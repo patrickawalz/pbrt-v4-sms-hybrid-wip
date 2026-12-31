@@ -307,7 +307,7 @@ namespace pbrt
         private static readonly HashSet<string> Diceable = new HashSet<string>
         {
             "sphere", "cylinder", "disk", "cone", "paraboloid", "hyperboloid", "torus", "patch", "patchmesh", "bilinearmesh", "nupatch", "catmarksubdiv",
-            "subdivisionmesh", "curvedpatches", "teapot"
+            "subdivisionmesh", "gregorypatches", "teapot"
         };
 
         // The shapes that cannot be displaced (no parameterization, a curve, a point, a volume, or a mesh that has its own displacement)

@@ -3966,9 +3966,9 @@ namespace pbrt
             {
                 shapes = SubdivisionMeshes.Create(renderFromObject, objectFromRender, reverseOrientation, parameters, loc);
             }
-            else if (name == "curvedpatches")
+            else if (name == "gregorypatches")
             {
-                shapes = CurvedPatches.Create(renderFromObject, objectFromRender, reverseOrientation, parameters, loc);
+                shapes = GregoryPatches.Create(renderFromObject, objectFromRender, reverseOrientation, parameters, loc);
             }
             else if (name == "ribbon")
             {

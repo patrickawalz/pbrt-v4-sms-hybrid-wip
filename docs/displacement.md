@@ -4,7 +4,7 @@ Magi has two kinds of geometric displacement. Which one a shape gets depends on 
 
 | Shapes | Displacement | How |
 | --- | --- | --- |
-| sphere, cylinder, disk, cone, paraboloid, hyperboloid, torus, patch, patchmesh (bilinear and bicubic), bilinearmesh, nupatch (NURBS, trimmed), catmarksubdiv, subdivisionmesh, curvedpatches, teapot | **diced** | the parameter domain is diced into micropolygons, displaced along the normal, intersected as triangles |
+| sphere, cylinder, disk, cone, paraboloid, hyperboloid, torus, patch, patchmesh (bilinear and bicubic), bilinearmesh, nupatch (NURBS, trimmed), catmarksubdiv, subdivisionmesh, gregorypatches, teapot | **diced** | the parameter domain is diced into micropolygons, displaced along the normal, intersected as triangles |
 | trianglemesh, plymesh | **tessellated** (default) or **shell mapped** | `"string displacementmode"` |
 | displacedmesh | shell mapped | tessellation free (Ogaki), unchanged |
 | curves, points, blobby, volume, sdf, ribbon, rocap, procedural, loopsubdiv, polygon shapes | none | a given `"texture displacement"` is ignored with a warning |

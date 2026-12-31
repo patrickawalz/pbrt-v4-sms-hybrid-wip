@@ -14,6 +14,9 @@ own originals, and features share one set of utilities. This file records the ru
 * One of each utility: quadratic and cubic solvers, bisection and Newton's method, random numbers (`RNG`), in `util/`.
 * Subfolders by area for what pbrt-v4 does not have (`shapes/`, `materials/`, `media/`, `lights/`, `integrators/`, `textures/`,
   `sdf/` and so on), tests beside their sources; pbrt-v4's own files stay where pbrt-v4 has them.
+* Every extension (a shape, a material, a medium, a light, a texture, an integrator or anything else pbrt-v4 does not have) is in a
+  file of its own, named after it, with its test file beside it. What several extensions share goes in a file named after what is
+  shared (`patchfit.cs`, `util/root.cs`), not into one of them.
 * Each stage keeps the build and the tests passing and is committed to `master` on its own.
 
 ## What the survey found (31 December 2026)
@@ -41,7 +44,7 @@ own originals, and features share one set of utilities. This file records the ru
      `PolynomialRoots`, `EvaluatePolynomial` and `FindClosedRoot` (from `polynomialroots.cs`); both files are gone. Now sharing them:
      the quadratic of `rocap.cs` (pbrt's `Quadratic`) and of `util/micrograin.cs`, and the bracketed Newton searches of
      `shellprism.cs` (`Bisect`) and `shapes_quadrics.cs` (`FindRoot`), which were copies of `FindClosedRoot`. Still their own:
-     `phongtriangle.cs` (`SolveCubic`, `SolveQuadratic`: its roots come in an order of its own), `shellprism.cs`
+     `shellprism.cs`
      (`QuadraticRoots`, `CubicRoots` over an interval, candidates for `PolynomialRoots`), `ugp_scene.cs` (`NewtonBisection`, in
      `double` where pbrt's is `Float`), `shapes_blobby.cs` (`Refine`, the Illinois method on a function).
    * e. One random number generator: `System.Random` (249 uses, most in tests) to `RNG`.
@@ -58,3 +61,9 @@ own originals, and features share one set of utilities. This file records the ru
 ## `double` that stays, and why
 
 (filled in during stage 2)
+
+## Removed
+
+* 31 December 2026: PN triangles, Phong tessellation triangles and Phong quads (`phongtriangle.cs`, the `"pn"` and `"phong"` types of
+  `Shape "curvedpatches"`). The Gregory patches are `Shape "gregorypatches"` in `gregorypatch.cs`; the helpers the other patch
+  shapes use are in `patchfit.cs`. No scene in `scenes/` used `curvedpatches`.

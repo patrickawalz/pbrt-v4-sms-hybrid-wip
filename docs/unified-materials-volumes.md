@@ -519,8 +519,7 @@ of the base surface (or in object space), so the surface can overhang and curl, 
 
 ## Curved patches and subdivision surfaces ray traced directly
 
-Sources: Tejima, Fujita, Matsuoka, "Direct Ray Tracing of Full-Featured Subdivision Surfaces with Bezier Clipping" (JCGT 2015); Ogaki, Tokuyoshi,
-"Direct Ray Tracing of Phong Tessellation" (EGSR 2011); Vlachos et al., "Curved PN Triangles" (2001, the surface definition only).
+Sources: Tejima, Fujita, Matsuoka, "Direct Ray Tracing of Full-Featured Subdivision Surfaces with Bezier Clipping" (JCGT 2015).
 
 Layout:
 - `src/ext/opensubdiv/{sdc,vtr,far}` is a strict C# port of OpenSubdiv 3.8.0 (see `PORTING.md`, and `tests/README.md` for the native-oracle comparison:
@@ -529,23 +528,19 @@ Layout:
   bilinear leaf, `failFlag` and the conservative split).
 - `bezierpatchshape.cs`: `BezierClipPatchShape`, a shape for one patch; the exact surface is evaluated at the hit through a `PatchSurface`.
 - `subdivsurface.cs`: `Shape "catmarksubdiv"`: feature adaptive refinement, regular B-spline patches converted exactly to Bezier, Gregory-basis end caps.
-- `curvedpatches.cs`: `Shape "curvedpatches"` (`"string type"` "pn", "phong", "gregory").
-- `phongtriangle.cs`: Phong tessellation triangles with the conic-pencil intersection of Ogaki and Tokuyoshi (`CurvedMesh` + `PhongTriangleShape`, one
-  shape per triangle with the mesh, like `Triangle`).
+- `gregorypatch.cs`: `Shape "gregorypatches"`, Gregory quads (20 control points) and Gregory triangles (18).
+- `patchfit.cs`: what the patch shapes share (`BezierFit`, `TriangleQuadMap`, `PatchTextureMap`, the normal fields, `FittedPatchSurface`).
 - `displacedpatch.cs`: displacement of any of the above (`"string displacement"` "scalar", "vector", "shell").
 
 Which algorithm each primitive uses:
-- Phong triangles: the conic pencil of the paper (default). With `"bool phongclip" true` (or with displacement) the Bezier clipping of the exact (2,2)
-  patches is used instead.
-- PN triangles, Phong quads, Gregory quads/triangles, subdivision patches: Bezier clipping. A triangle is split into three quads (vertex, edge midpoint,
-  centroid, edge midpoint) with a bilinear map of the barycentric coordinates, which makes a cubic (PN) or quadratic (Phong) Bezier triangle an exact
-  bicubic patch (found by interpolation on a 4 x 4 grid, `BezierFit`). I did not find a paper that ray traces PN triangles, PN quads or Phong quads
-  (Ogaki and Tokuyoshi give the bilinear Phong surface for quads but no ray test), so those use the clipping of Tejima et al. on the exact Bezier form;
-  the PN quad is therefore not provided, only the Phong quad.
+- Gregory quads and triangles, subdivision patches: Bezier clipping. A triangle is split into three quads (vertex, edge midpoint, centroid, edge
+  midpoint) with a bilinear map of the barycentric coordinates.
+- PN triangles and Phong tessellation (triangles and quads) were removed on 31 December 2026, with `phongtriangle.cs` and the shape name
+  `curvedpatches`.
 - Gregory patches are rational: the Bezier proxy for the clipping has the averaged inner control points, the exact basis is evaluated at the hit.
 
-Parameters of `curvedpatches`: `type`, `P`, `indices`, `faceVertexCounts` (3 or 4), `N` (computed from the faces when absent), `uv`, `alpha` (0.75),
-`epsilon`, `pixelspread`, `maxlevel`, `uvmargin`, `bezierclip`, `conservative`, and for "gregory" 18 (triangle) or 20 (quad) control points per patch in `P`.
+Parameters of `gregorypatches`: `P` (18 control points per triangle, 20 per quad), `faceVertexCounts` (3 or 4, all quads when absent), `uv` (three per
+triangle), `epsilon`, `pixelspread`, `maxlevel`, `uvmargin`, `bezierclip`, `conservative`.
 `catmarksubdiv` takes `P`, `indices`, `faceVertexCounts` or `filename` (PLY), `creaseindices/creaseweights`, `cornerindices/cornerweights`, `holes`,
 `levels`, `boundary`, `creasing`, `trisub` and the clipping parameters above.
 
@@ -568,19 +563,16 @@ Known limitations:
 - Texture-uv addressing of the displacement grid with non-affine uv is bounded by the corners of the footprint only (exact for the bilinear maps used here).
 - Area lights on these shapes are not supported.
 - The Gregory proxy is not a strict bound; the shape clips against the averaged patch.
-- Phong conic: the pair of lines of the degenerate conic is obtained with the adjugate (not the M11 > M22 branch of the paper), and two Newton steps polish
-  the hits; the bounding box is the box of the six control points of the quadratic Bezier triangle.
 
 ### Curved patches: robustness notes
 
 - `maxlevel` is chosen from the patch size and `epsilon` unless given (`autoMaxLevel`), so large patches no longer stop clipping early.
 - Hits are searched from `2 * epsilon`, so a ray leaving a surface does not find its own leaf again.
-- Where the interpolated (PN) normal and the surface normal disagree about which side faces the viewer, the surface normal is shaded, as in the Ogaki–Tokuyoshi rule for Phong tessellation.
 - Bézier clipping: a leaf hit is accepted only if the clamped point of the patch is within `epsilon` of the ray, and the conservative child test maps the child's (u, v) back with the order of `Split4` (low/low, high/low, low/high, high/high). The old offsets swapped u and v there, which produced black slivers along patch borders near the silhouette of `catmarksubdiv` surfaces (regression test `Subdiv.SilhouetteHitsLieOnTheRay`).
 
 ### Curved patches: area lights
 
-`catmarksubdiv`, `curvedpatches` (Bézier-clipped) and the displaced patches sample their surface for area lights (`patchsampling.cs`). The parameters (u, v) of a patch are drawn from a piecewise constant density over a table of cells (16 x 16 for a patch, 32 x 32 for a displaced patch) in proportion to the area estimated at the center of each cell; the area density of a sample is p_uv / J, with J = |dP/du x dP/dv| from central differences of the (displaced) position at the sampled point, so the sampling is unbiased whatever the estimate (Section 7 of Xu, Zhou, Budge, "Geometric Queries on Tessellation-Free Displaced Surfaces", with the descent through the hierarchy flattened into one table). `Area()` is the sum of the estimates. The solid angle density at a reference point is the area density converted with the cosine and the squared distance, and `PDF(ctx, wi)` traces the ray to the patch and evaluates the same density at the hit. Limits: each patch is its own light; a displaced emitter is sampled by area only (no emission or receiver weights), so a bumpy emitter is noisier than a smooth one; Phong triangle meshes do not sample yet.
+`catmarksubdiv`, `gregorypatches` and the displaced patches sample their surface for area lights (`patchsampling.cs`). The parameters (u, v) of a patch are drawn from a piecewise constant density over a table of cells (16 x 16 for a patch, 32 x 32 for a displaced patch) in proportion to the area estimated at the center of each cell; the area density of a sample is p_uv / J, with J = |dP/du x dP/dv| from central differences of the (displaced) position at the sampled point, so the sampling is unbiased whatever the estimate (Section 7 of Xu, Zhou, Budge, "Geometric Queries on Tessellation-Free Displaced Surfaces", with the descent through the hierarchy flattened into one table). `Area()` is the sum of the estimates. The solid angle density at a reference point is the area density converted with the cosine and the squared distance, and `PDF(ctx, wi)` traces the ray to the patch and evaluates the same density at the hit. Limits: each patch is its own light; a displaced emitter is sampled by area only (no emission or receiver weights), so a bumpy emitter is noisier than a smooth one; Phong triangle meshes do not sample yet.
 
 ## Ribbons and rocap hair
 
