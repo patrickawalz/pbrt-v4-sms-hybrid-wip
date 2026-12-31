@@ -49,17 +49,26 @@ namespace pbrt
             p2t.y += Sy * p2t.z;
 
             // Compute edge function coefficients _e0_, _e1_, and _e2_
-            // (not in pbrt-v4) The edge functions are evaluated in double precision: the product of two single precision numbers is exact in double precision,
-            // so the sign of each difference is exact, and the function of an edge is exactly the negative of the function of the same edge in the other
-            // direction. A ray cannot pass between two triangles (or a triangle and a Quad, see shapes_quad.cs) that share an edge. pbrt-v4 evaluates them in
-            // single precision and falls back to double precision only when one is exactly zero.
-            double e0Exact = (double)p1t.x * (double)p2t.y - (double)p1t.y * (double)p2t.x;
-            double e1Exact = (double)p2t.x * (double)p0t.y - (double)p2t.y * (double)p0t.x;
-            double e2Exact = (double)p0t.x * (double)p1t.y - (double)p0t.y * (double)p1t.x;
-            Float e0 = (Float)e0Exact, e1 = (Float)e1Exact, e2 = (Float)e2Exact;
+            Float e0 = DifferenceOfProducts(p1t.x, p2t.y, p1t.y, p2t.x);
+            Float e1 = DifferenceOfProducts(p2t.x, p0t.y, p2t.y, p0t.x);
+            Float e2 = DifferenceOfProducts(p0t.x, p1t.y, p0t.y, p1t.x);
+
+            // Fall back to double-precision test at triangle edges
+            if (sizeof(Float) == sizeof(float) && (e0 == 0.0f || e1 == 0.0f || e2 == 0.0f))
+            {
+                double p2txp1ty = (double)p2t.x * (double)p1t.y;
+                double p2typ1tx = (double)p2t.y * (double)p1t.x;
+                e0 = (Float)(p2typ1tx - p2txp1ty);
+                double p0txp2ty = (double)p0t.x * (double)p2t.y;
+                double p0typ2tx = (double)p0t.y * (double)p2t.x;
+                e1 = (Float)(p0typ2tx - p0txp2ty);
+                double p1txp0ty = (double)p1t.x * (double)p0t.y;
+                double p1typ0tx = (double)p1t.y * (double)p0t.x;
+                e2 = (Float)(p1typ0tx - p1txp0ty);
+            }
 
             // Perform triangle edge and determinant tests
-            if ((e0Exact < 0 || e1Exact < 0 || e2Exact < 0) && (e0Exact > 0 || e1Exact > 0 || e2Exact > 0))
+            if ((e0 < 0 || e1 < 0 || e2 < 0) && (e0 > 0 || e1 > 0 || e2 > 0))
                 return default;
             Float det = e0 + e1 + e2;
             if (det == 0)

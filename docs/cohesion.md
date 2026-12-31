@@ -39,6 +39,11 @@ own originals, and features share one set of utilities. This file records the ru
    * c. One vector family: the nine structs above onto `util/vecmath.cs`.
    * d. One set of root solvers and one random number generator in `util/`.
 2. **`Float`**: pbrt-v4's own code back to pbrt-v4's types first (triangle mesh, shapes, cameras, lights), then each added feature.
+   * `Triangle.IntersectTriangle` (`shapes.cs`): **done**, the edge functions are pbrt-v4's again (`DifferenceOfProducts` in `Float`,
+     the fall back to `double` only where one is zero).
+   * Still to compare with pbrt-v4, by their count of `double`: `util/spectrum.cs` (121), `util/math.cs` (106), `bxdfs.cs` (67),
+     `cameras.cs` (62), `cpu/integrators.cs` (51), `film.cs` (39), `util/transform.cs` (39), `shapes.cs` (the diced quadrics),
+     `util/sampling.cs` (26), `lights.cs` (15), `media.cs` (13), `samplers.cs` (8). Some of these are pbrt-v4's own.
 3. **Layout**: subfolders by area, tests beside sources, project and solution files updated.
 4. **Style**: one-line bodies expanded, names and comments in pbrt-v4's manner.
 5. **The other ports**: OIDN, OpenSubdiv, Open Shading Language, MaterialX, Open PGL, OpenVDB, Ptex and the rest against their originals.
