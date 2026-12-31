@@ -1,0 +1,33 @@
+# Guided lens sampling test scene (docs/pathguiding.md): a sphere in focus on a floor, and small bright lights far behind it, out of
+# focus: each shows as a circle of confusion.
+AttributeBegin
+  AreaLightSource "diffuse" "rgb L" [3 3 3] "bool twosided" true
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-2 4 -1  2 4 -1  2 4 3  -2 4 3]
+AttributeEnd
+Material "diffuse" "rgb reflectance" [0.5 0.5 0.5]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-20 0 -5  20 0 -5  20 0 40  -20 0 40]
+AttributeBegin
+  Material "coateddiffuse" "rgb reflectance" [0.1 0.45 0.12] "float roughness" 0.05
+  Translate 0 0.5 0
+  Shape "sphere" "float radius" 0.5
+AttributeEnd
+AttributeBegin
+  AreaLightSource "diffuse" "rgb L" [900 700 300]
+  Translate -1.6 1.2 14
+  Shape "sphere" "float radius" 0.03
+AttributeEnd
+AttributeBegin
+  AreaLightSource "diffuse" "rgb L" [300 700 900]
+  Translate 0.9 1.9 16
+  Shape "sphere" "float radius" 0.03
+AttributeEnd
+AttributeBegin
+  AreaLightSource "diffuse" "rgb L" [900 300 500]
+  Translate 2.6 0.9 12
+  Shape "sphere" "float radius" 0.03
+AttributeEnd
+AttributeBegin
+  AreaLightSource "diffuse" "rgb L" [800 800 700]
+  Translate -3.2 2.4 18
+  Shape "sphere" "float radius" 0.04
+AttributeEnd

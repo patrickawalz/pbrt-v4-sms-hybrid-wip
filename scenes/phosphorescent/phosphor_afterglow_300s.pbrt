@@ -1,0 +1,39 @@
+# Glow in the dark: four phosphors (zinc sulphide green, strontium aluminate green, calcium sulphide blue, europium calcium sulphide red) charged by a lamp. The afterglow five minutes after the lamp went off.
+LookAt 0 -7 3.2  0 0 0.9  0 0 1
+Camera "perspective" "float fov" 36
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 8 "float afterglow" 300
+Sampler "independent" "integer pixelsamples" 256 "integer seed" 3
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 1600 "integer xresolution" 480 "integer yresolution" 270 "string filename" "phosphor_afterglow_300s.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [0.0005 0.0005 0.0005]
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.4 0.4 0.4]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-14 -14 0 14 -14 0 14 14 0 -14 14 0]
+AttributeEnd
+AttributeBegin
+  Translate -2.7 0 0.9
+  Material "phosphorescent" "string phosphor" "zincsulfide" "rgb reflectance" [0.55 0.6 0.5]
+  Shape "sphere" "float radius" 0.9
+AttributeEnd
+AttributeBegin
+  Translate -0.9 0 0.9
+  Material "phosphorescent" "string phosphor" "strontiumaluminate" "rgb reflectance" [0.6 0.62 0.5]
+  Shape "sphere" "float radius" 0.9
+AttributeEnd
+AttributeBegin
+  Translate 0.9 0 0.9
+  Material "phosphorescent" "string phosphor" "calciumsulfide" "rgb reflectance" [0.6 0.6 0.6]
+  Shape "sphere" "float radius" 0.9
+AttributeEnd
+AttributeBegin
+  Translate 2.7 0 0.9
+  Material "phosphorescent" "string phosphor" "calciumsulfideeu" "rgb reflectance" [0.65 0.5 0.5]
+  Shape "sphere" "float radius" 0.9
+AttributeEnd
+AttributeBegin
+  Translate 0 -4 6
+  Rotate -35 1 0 0
+  AreaLightSource "diffuse" "spectrum L" [ 360 1 830 1 ] "float power" 400
+  Shape "trianglemesh" "integer indices" [0 2 1 0 3 2] "point3 P" [-3 -1.5 0 3 -1.5 0 3 1.5 0 -3 1.5 0]
+AttributeEnd

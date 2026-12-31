@@ -1,0 +1,33 @@
+# Fluorescence (Jarabo and Arellano 2017): optical brightener
+# A light with a blue and ultraviolet band on a pale floor, a diffuse sphere (left) and a sphere of an optical brightener (ultraviolet to blue) (right).
+# Three wavelengths per path (one in each third of the visible density), 3x3 re-radiation matrices on them. Independent sampler, scatter pass order.
+LookAt 0 -7 3.2  0 0 0.7  0 0 1
+Camera "perspective" "float fov" 36
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 8
+Sampler "independent" "integer pixelsamples" 256 "integer seed" 3
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 3 "integer xresolution" 320 "integer yresolution" 240 "string filename" "fluorescent_brightener.exr"
+WorldBegin
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.55 0.55 0.55]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-6 -6 0 6 -6 0 6 6 0 -6 6 0]
+AttributeEnd
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.55 0.55 0.55]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-6 3 0 6 3 0 6 3 5 -6 3 5]
+AttributeEnd
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.75 0.75 0.75]
+  Translate -1.2 0 0.8
+  Shape "sphere" "float radius" 0.8
+AttributeEnd
+AttributeBegin
+  Material "fluorescent" "rgb reflectance" [0.75 0.75 0.75] "string fluorophore" "brightener"
+  Translate 1.2 0 0.8
+  Shape "sphere" "float radius" 0.8
+AttributeEnd
+AttributeBegin
+  Translate 0 -1.5 4.5
+  AreaLightSource "diffuse" "spectrum L" [ 360 1 400 1 430 1 480 0.7 520 0 ] "float power" 400 "bool twosided" false
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1.2 -1.2 0 -1.2 1.2 0 1.2 1.2 0 1.2 -1.2 0]
+AttributeEnd

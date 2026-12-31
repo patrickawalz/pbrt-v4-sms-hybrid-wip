@@ -1,0 +1,53 @@
+# birefringent_quartz_sweep: quartz plates of [0.02, 0.04, 0.06, 0.08, 0.1, 0.15, 0.2, 0.3] mm with the axis at 45 degrees to the crossed polarisers (0 and 90 degrees): the interference colours of the retardance 2 pi (ne - no) d / lambda, in the order of the Michel-Levy chart (white of the first order, yellow, magenta, blue, green, ...); the left strip is without a plate
+Scale -1 1 1
+LookAt 0 -9 1.1  0 0 1.1  0 0 1
+Camera "perspective" "float fov" 30
+Integrator "volpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 8 "bool polarised" true
+Sampler "independent" "integer pixelsamples" 128 "integer seed" 7
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 6 "integer xresolution" 480 "integer yresolution" 240 "string filename" "birefringent_quartz_sweep.exr"
+WorldBegin
+AttributeBegin
+  AreaLightSource "diffuse" "spectrum L" "stdillum-D65" "float power" 2000 "bool twosided" false
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-6 3 -1.5 6 3 -1.5 6 3 3.7 -6 3 3.7] "normal N" [0 -1 0 0 -1 0 0 -1 0 0 -1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "opticalslab" "float thickness" 0.1 "float absorption1" 60 "float absorption2" 0 "float axis" 90
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-3.3 0.0 -0.1 3.3 0.0 -0.1 3.3 0.0 2.3 -3.3 0.0 2.3] "normal N" [0 -1 0 0 -1 0 0 -1 0 0 -1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "birefringentplate" "string preset" "quartz" "float thickness" 0.02 "float axisazimuth" 45 "float axisinclination" 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-2.95 -0.5 -0.1 -2.25 -0.5 -0.1 -2.25 -0.5 2.3 -2.95 -0.5 2.3] "normal N" [0 -1 0 0 -1 0 0 -1 0 0 -1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "birefringentplate" "string preset" "quartz" "float thickness" 0.04 "float axisazimuth" 45 "float axisinclination" 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-2.21 -0.5 -0.1 -1.51 -0.5 -0.1 -1.51 -0.5 2.3 -2.21 -0.5 2.3] "normal N" [0 -1 0 0 -1 0 0 -1 0 0 -1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "birefringentplate" "string preset" "quartz" "float thickness" 0.06 "float axisazimuth" 45 "float axisinclination" 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1.47 -0.5 -0.1 -0.77 -0.5 -0.1 -0.77 -0.5 2.3 -1.47 -0.5 2.3] "normal N" [0 -1 0 0 -1 0 0 -1 0 0 -1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "birefringentplate" "string preset" "quartz" "float thickness" 0.08 "float axisazimuth" 45 "float axisinclination" 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-0.73 -0.5 -0.1 -0.03 -0.5 -0.1 -0.03 -0.5 2.3 -0.73 -0.5 2.3] "normal N" [0 -1 0 0 -1 0 0 -1 0 0 -1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "birefringentplate" "string preset" "quartz" "float thickness" 0.1 "float axisazimuth" 45 "float axisinclination" 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [0.01 -0.5 -0.1 0.71 -0.5 -0.1 0.71 -0.5 2.3 0.01 -0.5 2.3] "normal N" [0 -1 0 0 -1 0 0 -1 0 0 -1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "birefringentplate" "string preset" "quartz" "float thickness" 0.15 "float axisazimuth" 45 "float axisinclination" 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [0.75 -0.5 -0.1 1.45 -0.5 -0.1 1.45 -0.5 2.3 0.75 -0.5 2.3] "normal N" [0 -1 0 0 -1 0 0 -1 0 0 -1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "birefringentplate" "string preset" "quartz" "float thickness" 0.2 "float axisazimuth" 45 "float axisinclination" 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [1.49 -0.5 -0.1 2.19 -0.5 -0.1 2.19 -0.5 2.3 1.49 -0.5 2.3] "normal N" [0 -1 0 0 -1 0 0 -1 0 0 -1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "birefringentplate" "string preset" "quartz" "float thickness" 0.3 "float axisazimuth" 45 "float axisinclination" 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [2.23 -0.5 -0.1 2.93 -0.5 -0.1 2.93 -0.5 2.3 2.23 -0.5 2.3] "normal N" [0 -1 0 0 -1 0 0 -1 0 0 -1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "opticalslab" "float thickness" 0.1 "float absorption1" 60 "float absorption2" 0 "float axis" 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-3.3 -1.0 -0.1 3.3 -1.0 -0.1 3.3 -1.0 2.3 -3.3 -1.0 2.3] "normal N" [0 -1 0 0 -1 0 0 -1 0 0 -1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd

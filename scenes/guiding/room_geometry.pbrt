@@ -1,0 +1,72 @@
+# A closed room lit only by light that has bounced: a lamp behind a baffle shines on the far corner of the ceiling, and
+# a second lamp sits in a side room behind a door that is ajar. Included by the guiding scenes.
+
+# the lamp under the baffle: a small bright panel that faces up, 20 cm below the ceiling
+AttributeBegin
+  AreaLightSource "diffuse" "blackbody L" [3200] "float scale" 220
+  Material "diffuse" "rgb reflectance" [0 0 0]
+  Shape "trianglemesh" "integer indices" [0 2 1 0 3 2]
+    "point3 P" [1.25 2.30 1.25  1.75 2.30 1.25  1.75 2.30 1.75  1.25 2.30 1.75]
+AttributeEnd
+# the baffle under the lamp (hides it from the room)
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.05 0.05 0.05]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3]
+    "point3 P" [1.05 2.28 1.05  1.95 2.28 1.05  1.95 2.28 1.95  1.05 2.28 1.95]
+AttributeEnd
+
+# the lamp of the side room (behind the wall x = -2), which the room sees through the door gap only
+AttributeBegin
+  AreaLightSource "diffuse" "blackbody L" [5600] "float scale" 160
+  Material "diffuse" "rgb reflectance" [0 0 0]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3]
+    "point3 P" [-3.4 2.45 -0.3  -2.8 2.45 -0.3  -2.8 2.45 0.3  -3.4 2.45 0.3]
+AttributeEnd
+
+# room: x in [-2, 2], y in [0, 2.5], z in [-2.5, 2]; side room: x in [-4, -2]
+Material "diffuse" "rgb reflectance" [0.74 0.72 0.68]
+# ceiling and back wall
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-4 2.5 -2.5  2 2.5 -2.5  2 2.5 2  -4 2.5 2]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-4 0 2  2 0 2  2 2.5 2  -4 2.5 2]
+# front wall (behind the camera)
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-4 0 -2.5  2 0 -2.5  2 2.5 -2.5  -4 2.5 -2.5]
+# right wall
+Material "diffuse" "rgb reflectance" [0.20 0.36 0.55]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [2 0 -2.5  2 0 2  2 2.5 2  2 2.5 -2.5]
+# far wall of the side room
+Material "diffuse" "rgb reflectance" [0.70 0.45 0.25]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-4 0 -2.5  -4 0 2  -4 2.5 2  -4 2.5 -2.5]
+# the wall between the rooms, with a door opening for z in [-0.45, 0.45], y in [0, 2.05]
+Material "diffuse" "rgb reflectance" [0.74 0.72 0.68]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-2 0 -2.5  -2 0 -0.45  -2 2.5 -0.45  -2 2.5 -2.5]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-2 0 0.45  -2 0 2  -2 2.5 2  -2 2.5 0.45]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-2 2.05 -0.45  -2 2.05 0.45  -2 2.5 0.45  -2 2.5 -0.45]
+# the door, ajar: hinged at z = 0.45, swung 20 degrees into the side room
+AttributeBegin
+  Material "coateddiffuse" "rgb reflectance" [0.35 0.20 0.10] "float roughness" 0.25
+  Translate -2 0 0.45
+  Rotate -20 0 1 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [0 0 -0.9  0 0 0  0 2.05 0  0 2.05 -0.9]
+AttributeEnd
+# floor: glossy boards
+Material "coateddiffuse" "rgb reflectance" [0.42 0.30 0.20] "float roughness" 0.18
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-4 0 -2.5  2 0 -2.5  2 0 2  -4 0 2]
+
+# things in the room
+AttributeBegin
+  Material "conductor" "spectrum eta" "metal-Cu-eta" "spectrum k" "metal-Cu-k" "float roughness" 0.3
+  Translate 0.9 0.4 0.3
+  Shape "sphere" "float radius" 0.4
+AttributeEnd
+AttributeBegin
+  Material "dielectric" "float eta" 1.5 "float roughness" 0.25
+  Translate -0.5 0.35 -0.2
+  Shape "sphere" "float radius" 0.35
+AttributeEnd
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.8 0.8 0.8]
+  Translate -0.9 0 1.1
+  Rotate 25 0 1 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3  4 5 6 4 6 7  0 1 5 0 5 4  1 2 6 1 6 5  2 3 7 2 7 6  3 0 4 3 4 7]
+    "point3 P" [-0.3 0 -0.3  0.3 0 -0.3  0.3 0 0.3  -0.3 0 0.3  -0.3 1.2 -0.3  0.3 1.2 -0.3  0.3 1.2 0.3  -0.3 1.2 0.3]
+AttributeEnd

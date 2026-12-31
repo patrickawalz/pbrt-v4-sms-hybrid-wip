@@ -1,0 +1,2739 @@
+scheme catmark
+adaptive 3 levels 4
+level 0 verts 25 edges 40 faces 16 faceverts 64
+fv 0 1 6 5
+fe 0 1 2 3
+fhole 0
+fv 1 2 7 6
+fe 4 5 6 1
+fhole 0
+fv 2 3 8 7
+fe 7 8 9 5
+fhole 0
+fv 3 4 9 8
+fe 10 11 12 8
+fhole 0
+fv 5 6 11 10
+fe 2 13 14 15
+fhole 0
+fv 6 7 12 11
+fe 6 16 17 13
+fhole 0
+fv 7 8 13 12
+fe 9 18 19 16
+fhole 0
+fv 8 9 14 13
+fe 12 20 21 18
+fhole 0
+fv 10 11 16 15
+fe 14 22 23 24
+fhole 0
+fv 11 12 17 16
+fe 17 25 26 22
+fhole 0
+fv 12 13 18 17
+fe 19 27 28 25
+fhole 0
+fv 13 14 19 18
+fe 21 29 30 27
+fhole 0
+fv 15 16 21 20
+fe 23 31 32 33
+fhole 0
+fv 16 17 22 21
+fe 26 34 35 31
+fhole 0
+fv 17 18 23 22
+fe 28 36 37 34
+fhole 0
+fv 18 19 24 23
+fe 30 38 39 36
+fhole 0
+ev 0 1
+ef 0
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 1 6
+ef 0 1
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 6 5
+ef 0 4
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 5 0
+ef 0
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 1 2
+ef 1
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 2 7
+ef 1 2
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 7 6
+ef 1 5
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 2 3
+ef 2
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 3 8
+ef 2 3
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 8 7
+ef 2 6
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 3 4
+ef 3
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 4 9
+ef 3
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 9 8
+ef 3 7
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 6 11
+ef 4 5
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 11 10
+ef 4 8
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 10 5
+ef 4
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 7 12
+ef 5 6
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 12 11
+ef 5 9
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 8 13
+ef 6 7
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 13 12
+ef 6 10
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 9 14
+ef 7
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 14 13
+ef 7 11
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 11 16
+ef 8 9
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 16 15
+ef 8 12
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 15 10
+ef 8
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 12 17
+ef 9 10
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 17 16
+ef 9 13
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 13 18
+ef 10 11
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 18 17
+ef 10 14
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 14 19
+ef 11
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 19 18
+ef 11 15
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 16 21
+ef 12 13
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 21 20
+ef 12
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 20 15
+ef 12
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 17 22
+ef 13 14
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 22 21
+ef 13
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 18 23
+ef 14 15
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 23 22
+ef 14
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 19 24
+ef 15
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 24 23
+ef 15
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ve 0 3
+vf 0
+vfl 0
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 4 1 0
+vf 1 0
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 7 5 4
+vf 2 1
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 10 8 7
+vf 3 2
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 11 10
+vf 3
+vfl 1
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 3 2 15
+vf 0 4
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 2 1 6 13
+vf 0 1 5 4
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 6 5 9 16
+vf 1 2 6 5
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 9 8 12 18
+vf 2 3 7 6
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 20 12 11
+vf 7 3
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 15 14 24
+vf 4 8
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 14 13 17 22
+vf 4 5 9 8
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 17 16 19 25
+vf 5 6 10 9
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 19 18 21 27
+vf 6 7 11 10
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 29 21 20
+vf 11 7
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 24 23 33
+vf 8 12
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 23 22 26 31
+vf 8 9 13 12
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 26 25 28 34
+vf 9 10 14 13
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 28 27 30 36
+vf 10 11 15 14
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 38 30 29
+vf 15 11
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 33 32
+vf 12
+vfl 3
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 32 31 35
+vf 12 13
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 35 34 37
+vf 13 14
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 37 36 39
+vf 14 15
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 39 38
+vf 15
+vfl 2
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+level 1 verts 64 edges 96 faces 36 faceverts 144
+fv 0 32 16 35
+fe 48 0 3 55
+fhole 0
+fv 32 1 33 16
+fe 49 50 1 0
+fhole 0
+fv 16 33 5 34
+fe 1 51 52 2
+fhole 0
+fv 35 16 34 4
+fe 3 2 53 54
+fhole 0
+fv 1 36 17 33
+fe 56 4 6 50
+fhole 0
+fv 33 17 37 5
+fe 6 5 57 51
+fhole 0
+fv 38 2 39 18
+fe 58 59 8 7
+fhole 0
+fv 18 39 6 40
+fe 8 60 61 9
+fhole 0
+fv 2 41 19 39
+fe 62 10 13 59
+fhole 0
+fv 41 3 42 19
+fe 63 64 11 10
+fhole 0
+fv 19 42 7 43
+fe 11 65 66 12
+fhole 0
+fv 39 19 43 6
+fe 13 12 67 60
+fhole 0
+fv 4 34 20 45
+fe 53 14 16 69
+fhole 0
+fv 34 5 44 20
+fe 52 68 15 14
+fhole 0
+fv 5 37 21 44
+fe 57 17 18 68
+fhole 0
+fv 40 6 46 22
+fe 61 70 20 19
+fhole 0
+fv 6 43 23 46
+fe 67 21 23 70
+fhole 0
+fv 43 7 47 23
+fe 66 71 22 21
+fhole 0
+fv 24 48 9 49
+fe 24 72 73 25
+fhole 0
+fv 50 24 49 8
+fe 26 25 74 75
+fhole 0
+fv 48 25 51 9
+fe 28 27 76 72
+fhole 0
+fv 26 52 10 53
+fe 29 77 78 30
+fhole 0
+fv 27 54 11 55
+fe 31 79 80 32
+fhole 0
+fv 52 27 55 10
+fe 33 32 81 77
+fhole 0
+fv 8 49 28 58
+fe 74 34 37 87
+fhole 0
+fv 49 9 56 28
+fe 73 82 35 34
+fhole 0
+fv 28 56 13 57
+fe 35 83 84 36
+fhole 0
+fv 58 28 57 12
+fe 37 36 85 86
+fhole 0
+fv 9 51 29 56
+fe 76 38 40 82
+fhole 0
+fv 56 29 59 13
+fe 40 39 88 83
+fhole 0
+fv 53 10 60 30
+fe 78 89 42 41
+fhole 0
+fv 30 60 14 61
+fe 42 90 91 43
+fhole 0
+fv 10 55 31 60
+fe 81 44 47 89
+fhole 0
+fv 55 11 62 31
+fe 80 92 45 44
+fhole 0
+fv 31 62 15 63
+fe 45 93 94 46
+fhole 0
+fv 60 31 63 14
+fe 47 46 95 90
+fhole 0
+ev 16 32
+ef 0 1
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 16 33
+ef 1 2
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 16 34
+ef 2 3
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 16 35
+ef 3 0
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 17 36
+ef 4
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 17 37
+ef 5
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 17 33
+ef 5 4
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 18 38
+ef 6
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 18 39
+ef 6 7
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 18 40
+ef 7
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 19 41
+ef 8 9
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 19 42
+ef 9 10
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 19 43
+ef 10 11
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 19 39
+ef 11 8
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 20 34
+ef 12 13
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 20 44
+ef 13
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 20 45
+ef 12
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 21 37
+ef 14
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 21 44
+ef 14
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 22 40
+ef 15
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 22 46
+ef 15
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 23 43
+ef 16 17
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 23 47
+ef 17
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 23 46
+ef 16
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 24 48
+ef 18
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 24 49
+ef 18 19
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 24 50
+ef 19
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 25 51
+ef 20
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 25 48
+ef 20
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 26 52
+ef 21
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 26 53
+ef 21
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 27 54
+ef 22
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 27 55
+ef 22 23
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 27 52
+ef 23
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 28 49
+ef 24 25
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 28 56
+ef 25 26
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 28 57
+ef 26 27
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 28 58
+ef 27 24
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 29 51
+ef 28
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 29 59
+ef 29
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 29 56
+ef 29 28
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 30 53
+ef 30
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 30 60
+ef 30 31
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 30 61
+ef 31
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 31 55
+ef 32 33
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 31 62
+ef 33 34
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 31 63
+ef 34 35
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 31 60
+ef 35 32
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 32 0
+ef 0
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 32 1
+ef 1
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 33 1
+ef 1 4
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 33 5
+ef 2 5
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 34 5
+ef 2 13
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 34 4
+ef 3 12
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 35 4
+ef 3
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 35 0
+ef 0
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 36 1
+ef 4
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 37 5
+ef 5 14
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 38 2
+ef 6
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 39 2
+ef 6 8
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 39 6
+ef 7 11
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 40 6
+ef 7 15
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 41 2
+ef 8
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 41 3
+ef 9
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 42 3
+ef 9
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 42 7
+ef 10
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 43 7
+ef 10 17
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 43 6
+ef 11 16
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 44 5
+ef 13 14
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 45 4
+ef 12
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 46 6
+ef 15 16
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 47 7
+ef 17
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 48 9
+ef 18 20
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 49 9
+ef 18 25
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 49 8
+ef 19 24
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 50 8
+ef 19
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 51 9
+ef 20 28
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 52 10
+ef 21 23
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 53 10
+ef 21 30
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 54 11
+ef 22
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 55 11
+ef 22 33
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 55 10
+ef 23 32
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 56 9
+ef 25 28
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 56 13
+ef 26 29
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 57 13
+ef 26
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 57 12
+ef 27
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 58 12
+ef 27
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 58 8
+ef 24
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 59 13
+ef 29
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 60 10
+ef 30 32
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 60 14
+ef 31 35
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 61 14
+ef 31
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 62 11
+ef 33
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 62 15
+ef 34
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 63 15
+ef 34
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 63 14
+ef 35
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ve 48 55
+vf 0
+vfl 0
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 56 50 49
+vf 4 1
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 62 59 58
+vf 8 6
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 64 63
+vf 9
+vfl 1
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 54 53 69
+vf 3 12
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 52 51 57 68
+vf 2 5 14 13
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 61 60 67 70
+vf 7 11 16 15
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 71 66 65
+vf 17 10
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 75 74 87
+vf 19 24
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 73 72 76 82
+vf 18 20 28 25
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 78 77 81 89
+vf 21 23 32 30
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 92 80 79
+vf 33 22
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 86 85
+vf 27
+vfl 3
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 84 83 88
+vf 26 29
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 91 90 95
+vf 31 35
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 94 93
+vf 34
+vfl 2
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 3 0 1 2
+vf 0 1 2 3
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 6 4 5
+vf 4 5
+vfl 2 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 7 8 9
+vf 6 7
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 13 10 11 12
+vf 8 9 10 11
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 16 14 15
+vf 12 13
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 18 17
+vf 14
+vfl 2
+vsharp 0 nonmanifold 0 boundary 0 corner 1 regular 1 infsharp 0 semisharp 0 rule 1
+ve 19 20
+vf 15
+vfl 3
+vsharp 0 nonmanifold 0 boundary 0 corner 1 regular 1 infsharp 0 semisharp 0 rule 1
+ve 23 21 22
+vf 16 17
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 26 24 25
+vf 18 19
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 28 27
+vf 20
+vfl 1
+vsharp 0 nonmanifold 0 boundary 0 corner 1 regular 1 infsharp 0 semisharp 0 rule 1
+ve 29 30
+vf 21
+vfl 0
+vsharp 0 nonmanifold 0 boundary 0 corner 1 regular 1 infsharp 0 semisharp 0 rule 1
+ve 33 31 32
+vf 22 23
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 37 34 35 36
+vf 24 25 26 27
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 40 38 39
+vf 28 29
+vfl 2 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 41 42 43
+vf 30 31
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 47 44 45 46
+vf 32 33 34 35
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 49 0 48
+vf 1 0
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 51 1 50 6
+vf 2 1 4 5
+vfl 1 2 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 53 2 52 14
+vf 3 2 13 12
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 55 3 54
+vf 0 3
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 56 4
+vf 4
+vfl 1
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 57 5 17
+vf 5 14
+vfl 2 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 58 7
+vf 6
+vfl 0
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 60 8 59 13
+vf 7 6 8 11
+vfl 1 2 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 61 9 19
+vf 7 15
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 63 10 62
+vf 9 8
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 65 11 64
+vf 10 9
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 67 12 66 21
+vf 11 10 17 16
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 68 15 18
+vf 13 14
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 69 16
+vf 12
+vfl 3
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 70 20 23
+vf 15 16
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 71 22
+vf 17
+vfl 2
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 72 24 28
+vf 18 20
+vfl 1 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 74 25 73 34
+vf 19 18 25 24
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 75 26
+vf 19
+vfl 0
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 76 27 38
+vf 20 28
+vfl 2 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 77 29 33
+vf 21 23
+vfl 1 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 78 30 41
+vf 21 30
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 79 31
+vf 22
+vfl 1
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 81 32 80 44
+vf 23 22 33 32
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 83 35 82 40
+vf 26 25 28 29
+vfl 1 2 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 85 36 84
+vf 27 26
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 87 37 86
+vf 24 27
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 88 39
+vf 29
+vfl 2
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 90 42 89 47
+vf 31 30 32 35
+vfl 1 2 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 91 43
+vf 31
+vfl 3
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 93 45 92
+vf 34 33
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 95 46 94
+vf 35 34
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+level 2 verts 64 edges 96 faces 36 faceverts 144
+fv 0 48 16 51
+fe 73 0 3 77
+fhole 0
+fv 48 8 32 16
+fe 72 49 1 0
+fhole 0
+fv 16 32 4 35
+fe 1 48 52 2
+fhole 0
+fv 51 16 35 9
+fe 3 2 53 76
+fhole 0
+fv 8 49 17 32
+fe 74 4 6 49
+fhole 0
+fv 32 17 33 4
+fe 6 5 50 48
+fhole 0
+fv 4 33 18 34
+fe 50 7 8 51
+fhole 0
+fv 9 35 19 50
+fe 53 9 11 75
+fhole 0
+fv 35 4 34 19
+fe 52 51 10 9
+fhole 0
+fv 52 10 36 20
+fe 78 55 13 12
+fhole 0
+fv 20 36 5 39
+fe 13 54 59 14
+fhole 0
+fv 10 53 21 36
+fe 79 15 18 55
+fhole 0
+fv 53 1 54 21
+fe 80 82 16 15
+fhole 0
+fv 21 54 11 37
+fe 16 81 57 17
+fhole 0
+fv 36 21 37 5
+fe 18 17 56 54
+fhole 0
+fv 5 37 22 38
+fe 56 19 21 58
+fhole 0
+fv 37 11 55 22
+fe 57 83 20 19
+fhole 0
+fv 39 5 38 23
+fe 59 58 23 22
+fhole 0
+fv 24 40 6 43
+fe 24 60 64 25
+fhole 0
+fv 59 24 43 13
+fe 26 25 65 89
+fhole 0
+fv 40 25 41 6
+fe 28 27 61 60
+fhole 0
+fv 6 41 26 42
+fe 61 29 31 62
+fhole 0
+fv 42 26 56 12
+fe 31 30 84 63
+fhole 0
+fv 13 43 27 58
+fe 65 32 35 87
+fhole 0
+fv 43 6 42 27
+fe 64 62 33 32
+fhole 0
+fv 27 42 12 57
+fe 33 63 85 34
+fhole 0
+fv 58 27 57 2
+fe 35 34 86 88
+fhole 0
+fv 28 44 7 47
+fe 36 66 71 37
+fhole 0
+fv 29 60 14 45
+fe 38 90 68 39
+fhole 0
+fv 44 29 45 7
+fe 40 39 67 66
+fhole 0
+fv 7 45 30 46
+fe 67 41 44 69
+fhole 0
+fv 45 14 61 30
+fe 68 91 42 41
+fhole 0
+fv 30 61 3 62
+fe 42 92 94 43
+fhole 0
+fv 46 30 62 15
+fe 44 43 93 70
+fhole 0
+fv 47 7 46 31
+fe 71 69 46 45
+fhole 0
+fv 31 46 15 63
+fe 46 70 95 47
+fhole 0
+ev 16 48
+ef 0 1
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 16 32
+ef 1 2
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 16 35
+ef 2 3
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 16 51
+ef 3 0
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 17 49
+ef 4
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 17 33
+ef 5
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 17 32
+ef 5 4
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 18 33
+ef 6
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 18 34
+ef 6
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 19 35
+ef 7 8
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 19 34
+ef 8
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 19 50
+ef 7
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 20 52
+ef 9
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 20 36
+ef 9 10
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 20 39
+ef 10
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 21 53
+ef 11 12
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 21 54
+ef 12 13
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 21 37
+ef 13 14
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 21 36
+ef 14 11
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 22 37
+ef 15 16
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 22 55
+ef 16
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 22 38
+ef 15
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 23 39
+ef 17
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 23 38
+ef 17
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 24 40
+ef 18
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 24 43
+ef 18 19
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 24 59
+ef 19
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 25 41
+ef 20
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 25 40
+ef 20
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 26 41
+ef 21
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 26 56
+ef 22
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 26 42
+ef 22 21
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 27 43
+ef 23 24
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 27 42
+ef 24 25
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 27 57
+ef 25 26
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 27 58
+ef 26 23
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 28 44
+ef 27
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 28 47
+ef 27
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 29 60
+ef 28
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 29 45
+ef 28 29
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 29 44
+ef 29
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 30 45
+ef 30 31
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 30 61
+ef 31 32
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 30 62
+ef 32 33
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 30 46
+ef 33 30
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 31 47
+ef 34
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 31 46
+ef 34 35
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 31 63
+ef 35
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 32 4
+ef 2 5
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 32 8
+ef 1 4
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 33 4
+ef 5 6
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 34 4
+ef 6 8
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 35 4
+ef 8 2
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 35 9
+ef 7 3
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 36 5
+ef 10 14
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 36 10
+ef 9 11
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 37 5
+ef 14 15
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 37 11
+ef 13 16
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 38 5
+ef 15 17
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 39 5
+ef 17 10
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 40 6
+ef 18 20
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 41 6
+ef 20 21
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 42 6
+ef 21 24
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 42 12
+ef 22 25
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 43 6
+ef 24 18
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 43 13
+ef 23 19
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 44 7
+ef 27 29
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 45 7
+ef 29 30
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 45 14
+ef 28 31
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 46 7
+ef 30 34
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 46 15
+ef 33 35
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 47 7
+ef 34 27
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 48 8
+ef 1
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 48 0
+ef 0
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 49 8
+ef 4
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 50 9
+ef 7
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 51 9
+ef 3
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 51 0
+ef 0
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 52 10
+ef 9
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 53 10
+ef 11
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 53 1
+ef 12
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 54 11
+ef 13
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 54 1
+ef 12
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 55 11
+ef 16
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 56 12
+ef 22
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 57 12
+ef 25
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 57 2
+ef 26
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 58 13
+ef 23
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 58 2
+ef 26
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 59 13
+ef 19
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 60 14
+ef 28
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 61 14
+ef 31
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 61 3
+ef 32
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 62 15
+ef 33
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 62 3
+ef 32
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 63 15
+ef 35
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ve 73 77
+vf 0
+vfl 0
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 82 80
+vf 12
+vfl 1
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 88 86
+vf 26
+vfl 3
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 94 92
+vf 32
+vfl 2
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 52 48 50 51
+vf 2 5 6 8
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 59 54 56 58
+vf 10 14 15 17
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 64 60 61 62
+vf 18 20 21 24
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 71 66 67 69
+vf 27 29 30 34
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 74 49 72
+vf 4 1
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 76 53 75
+vf 3 7
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 79 55 78
+vf 11 9
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 83 57 81
+vf 16 13
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 85 63 84
+vf 25 22
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 89 65 87
+vf 19 23
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 91 68 90
+vf 31 28
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 95 70 93
+vf 35 33
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 3 0 1 2
+vf 0 1 2 3
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 6 4 5
+vf 4 5
+vfl 2 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 8 7
+vf 6
+vfl 2
+vsharp 0 nonmanifold 0 boundary 0 corner 1 regular 1 infsharp 0 semisharp 0 rule 1
+ve 11 9 10
+vf 7 8
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 12 13 14
+vf 9 10
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 18 15 16 17
+vf 11 12 13 14
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 21 19 20
+vf 15 16
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 22 23
+vf 17
+vfl 3
+vsharp 0 nonmanifold 0 boundary 0 corner 1 regular 1 infsharp 0 semisharp 0 rule 1
+ve 26 24 25
+vf 18 19
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 28 27
+vf 20
+vfl 1
+vsharp 0 nonmanifold 0 boundary 0 corner 1 regular 1 infsharp 0 semisharp 0 rule 1
+ve 31 29 30
+vf 21 22
+vfl 2 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 35 32 33 34
+vf 23 24 25 26
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 36 37
+vf 27
+vfl 0
+vsharp 0 nonmanifold 0 boundary 0 corner 1 regular 1 infsharp 0 semisharp 0 rule 1
+ve 40 38 39
+vf 28 29
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 44 41 42 43
+vf 30 31 32 33
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 45 46 47
+vf 34 35
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 48 1 49 6
+vf 2 1 4 5
+vfl 1 2 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 50 5 7
+vf 5 6
+vfl 2 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 51 8 10
+vf 6 8
+vfl 3 2
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 52 9 53 2
+vf 8 7 3 2
+vfl 0 1 2 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 54 13 55 18
+vf 10 9 11 14
+vfl 1 2 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 56 17 57 19
+vf 14 13 16 15
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 58 21 23
+vf 15 17
+vfl 3 2
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 59 22 14
+vf 17 10
+vfl 0 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 60 24 28
+vf 18 20
+vfl 1 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 61 27 29
+vf 20 21
+vfl 2 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 62 31 63 33
+vf 21 22 25 24
+vfl 3 0 1 2
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 64 32 65 25
+vf 24 23 19 18
+vfl 0 1 2 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 66 36 40
+vf 27 29
+vfl 1 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 67 39 68 41
+vf 29 28 31 30
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 69 44 70 46
+vf 30 33 35 34
+vfl 3 0 1 2
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 71 45 37
+vf 34 27
+vfl 0 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 72 0 73
+vf 1 0
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 74 4
+vf 4
+vfl 1
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 75 11
+vf 7
+vfl 3
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 77 3 76
+vf 0 3
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 78 12
+vf 9
+vfl 0
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 80 15 79
+vf 12 11
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 81 16 82
+vf 13 12
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 83 20
+vf 16
+vfl 2
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 84 30
+vf 22
+vfl 2
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 86 34 85
+vf 26 25
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 87 35 88
+vf 23 26
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 89 26
+vf 19
+vfl 0
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 90 38
+vf 28
+vfl 1
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 92 42 91
+vf 32 31
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 93 43 94
+vf 33 32
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 95 47
+vf 35
+vfl 3
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+level 3 verts 64 edges 96 faces 36 faceverts 144
+fv 0 49 16 51
+fe 74 0 3 77
+fhole 0
+fv 49 8 32 16
+fe 73 49 1 0
+fhole 0
+fv 16 32 4 35
+fe 1 48 52 2
+fhole 0
+fv 51 16 35 9
+fe 3 2 53 76
+fhole 0
+fv 8 48 17 32
+fe 72 4 6 49
+fhole 0
+fv 32 17 33 4
+fe 6 5 50 48
+fhole 0
+fv 4 33 18 34
+fe 50 7 8 51
+fhole 0
+fv 9 35 19 50
+fe 53 9 11 75
+fhole 0
+fv 35 4 34 19
+fe 52 51 10 9
+fhole 0
+fv 52 10 36 20
+fe 78 55 13 12
+fhole 0
+fv 20 36 5 39
+fe 13 54 59 14
+fhole 0
+fv 10 53 21 36
+fe 79 15 18 55
+fhole 0
+fv 53 1 55 21
+fe 80 83 16 15
+fhole 0
+fv 21 55 11 37
+fe 16 82 57 17
+fhole 0
+fv 36 21 37 5
+fe 18 17 56 54
+fhole 0
+fv 5 37 22 38
+fe 56 19 21 58
+fhole 0
+fv 37 11 54 22
+fe 57 81 20 19
+fhole 0
+fv 39 5 38 23
+fe 59 58 23 22
+fhole 0
+fv 24 40 6 43
+fe 24 60 64 25
+fhole 0
+fv 58 24 43 13
+fe 26 25 65 87
+fhole 0
+fv 40 25 41 6
+fe 28 27 61 60
+fhole 0
+fv 6 41 26 42
+fe 61 29 31 62
+fhole 0
+fv 42 26 56 12
+fe 31 30 84 63
+fhole 0
+fv 13 43 27 59
+fe 65 32 35 88
+fhole 0
+fv 43 6 42 27
+fe 64 62 33 32
+fhole 0
+fv 27 42 12 57
+fe 33 63 85 34
+fhole 0
+fv 59 27 57 2
+fe 35 34 86 89
+fhole 0
+fv 28 44 7 47
+fe 36 66 71 37
+fhole 0
+fv 29 60 14 45
+fe 38 90 68 39
+fhole 0
+fv 44 29 45 7
+fe 40 39 67 66
+fhole 0
+fv 7 45 30 46
+fe 67 41 44 69
+fhole 0
+fv 45 14 61 30
+fe 68 91 42 41
+fhole 0
+fv 30 61 3 63
+fe 42 92 95 43
+fhole 0
+fv 46 30 63 15
+fe 44 43 94 70
+fhole 0
+fv 47 7 46 31
+fe 71 69 46 45
+fhole 0
+fv 31 46 15 62
+fe 46 70 93 47
+fhole 0
+ev 16 49
+ef 0 1
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 16 32
+ef 1 2
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 16 35
+ef 2 3
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 16 51
+ef 3 0
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 17 48
+ef 4
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 17 33
+ef 5
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 17 32
+ef 5 4
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 18 33
+ef 6
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 18 34
+ef 6
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 19 35
+ef 7 8
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 19 34
+ef 8
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 19 50
+ef 7
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 20 52
+ef 9
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 20 36
+ef 9 10
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 20 39
+ef 10
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 21 53
+ef 11 12
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 21 55
+ef 12 13
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 21 37
+ef 13 14
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 21 36
+ef 14 11
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 22 37
+ef 15 16
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 22 54
+ef 16
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 22 38
+ef 15
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 23 39
+ef 17
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 23 38
+ef 17
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 24 40
+ef 18
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 24 43
+ef 18 19
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 24 58
+ef 19
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 25 41
+ef 20
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 25 40
+ef 20
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 26 41
+ef 21
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 26 56
+ef 22
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 26 42
+ef 22 21
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 27 43
+ef 23 24
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 27 42
+ef 24 25
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 27 57
+ef 25 26
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 27 59
+ef 26 23
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 28 44
+ef 27
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 28 47
+ef 27
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 29 60
+ef 28
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 29 45
+ef 28 29
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 29 44
+ef 29
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 30 45
+ef 30 31
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 30 61
+ef 31 32
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 30 63
+ef 32 33
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 30 46
+ef 33 30
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 31 47
+ef 34
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 31 46
+ef 34 35
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 31 62
+ef 35
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 32 4
+ef 2 5
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 32 8
+ef 1 4
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 33 4
+ef 5 6
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 34 4
+ef 6 8
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 35 4
+ef 8 2
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 35 9
+ef 7 3
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 36 5
+ef 10 14
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 36 10
+ef 9 11
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 37 5
+ef 14 15
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 37 11
+ef 13 16
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 38 5
+ef 15 17
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 39 5
+ef 17 10
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 40 6
+ef 18 20
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 41 6
+ef 20 21
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 42 6
+ef 21 24
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 42 12
+ef 22 25
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 43 6
+ef 24 18
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 43 13
+ef 23 19
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 44 7
+ef 27 29
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 45 7
+ef 29 30
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 45 14
+ef 28 31
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 46 7
+ef 30 34
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 46 15
+ef 33 35
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 47 7
+ef 34 27
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 48 8
+ef 4
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 49 8
+ef 1
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 49 0
+ef 0
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 50 9
+ef 7
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 51 9
+ef 3
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 51 0
+ef 0
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 52 10
+ef 9
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 53 10
+ef 11
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 53 1
+ef 12
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 54 11
+ef 16
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 55 11
+ef 13
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 55 1
+ef 12
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 56 12
+ef 22
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 57 12
+ef 25
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 57 2
+ef 26
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 58 13
+ef 19
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 59 13
+ef 23
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 59 2
+ef 26
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 60 14
+ef 28
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 61 14
+ef 31
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 61 3
+ef 32
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 62 15
+ef 35
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 63 15
+ef 33
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 63 3
+ef 32
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ve 74 77
+vf 0
+vfl 0
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 83 80
+vf 12
+vfl 1
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 89 86
+vf 26
+vfl 3
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 95 92
+vf 32
+vfl 2
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 52 48 50 51
+vf 2 5 6 8
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 59 54 56 58
+vf 10 14 15 17
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 64 60 61 62
+vf 18 20 21 24
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 71 66 67 69
+vf 27 29 30 34
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 72 49 73
+vf 4 1
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 76 53 75
+vf 3 7
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 79 55 78
+vf 11 9
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 81 57 82
+vf 16 13
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 85 63 84
+vf 25 22
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 87 65 88
+vf 19 23
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 91 68 90
+vf 31 28
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 93 70 94
+vf 35 33
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 3 0 1 2
+vf 0 1 2 3
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 6 4 5
+vf 4 5
+vfl 2 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 8 7
+vf 6
+vfl 2
+vsharp 0 nonmanifold 0 boundary 0 corner 1 regular 1 infsharp 0 semisharp 0 rule 1
+ve 11 9 10
+vf 7 8
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 12 13 14
+vf 9 10
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 18 15 16 17
+vf 11 12 13 14
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 21 19 20
+vf 15 16
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 22 23
+vf 17
+vfl 3
+vsharp 0 nonmanifold 0 boundary 0 corner 1 regular 1 infsharp 0 semisharp 0 rule 1
+ve 26 24 25
+vf 18 19
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 28 27
+vf 20
+vfl 1
+vsharp 0 nonmanifold 0 boundary 0 corner 1 regular 1 infsharp 0 semisharp 0 rule 1
+ve 31 29 30
+vf 21 22
+vfl 2 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 35 32 33 34
+vf 23 24 25 26
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 36 37
+vf 27
+vfl 0
+vsharp 0 nonmanifold 0 boundary 0 corner 1 regular 1 infsharp 0 semisharp 0 rule 1
+ve 40 38 39
+vf 28 29
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 44 41 42 43
+vf 30 31 32 33
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 45 46 47
+vf 34 35
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 48 1 49 6
+vf 2 1 4 5
+vfl 1 2 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 50 5 7
+vf 5 6
+vfl 2 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 51 8 10
+vf 6 8
+vfl 3 2
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 52 9 53 2
+vf 8 7 3 2
+vfl 0 1 2 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 54 13 55 18
+vf 10 9 11 14
+vfl 1 2 3 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 56 17 57 19
+vf 14 13 16 15
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 58 21 23
+vf 15 17
+vfl 3 2
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 59 22 14
+vf 17 10
+vfl 0 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 60 24 28
+vf 18 20
+vfl 1 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 61 27 29
+vf 20 21
+vfl 2 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 62 31 63 33
+vf 21 22 25 24
+vfl 3 0 1 2
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 64 32 65 25
+vf 24 23 19 18
+vfl 0 1 2 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 66 36 40
+vf 27 29
+vfl 1 0
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 67 39 68 41
+vf 29 28 31 30
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 69 44 70 46
+vf 30 33 35 34
+vfl 3 0 1 2
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 71 45 37
+vf 34 27
+vfl 0 3
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 72 4
+vf 4
+vfl 1
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 73 0 74
+vf 1 0
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 75 11
+vf 7
+vfl 3
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 77 3 76
+vf 0 3
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 78 12
+vf 9
+vfl 0
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 80 15 79
+vf 12 11
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 81 20
+vf 16
+vfl 2
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 82 16 83
+vf 13 12
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 84 30
+vf 22
+vfl 2
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 86 34 85
+vf 26 25
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 87 26
+vf 19
+vfl 0
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 88 35 89
+vf 23 26
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 90 38
+vf 28
+vfl 1
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 92 42 91
+vf 32 31
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 93 47
+vf 35
+vfl 3
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 94 43 95
+vf 33 32
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+patchtable arrays 1 patches 52 cvs 832 localpoints 0 maxvalence 4
+array 0 type 6 patches 52 cvs 16
+param face 1 u 0 v 0 depth 0 nonquad 0 boundary 1 trans 8 reg 1
+pcv 1 1 1 1 0 1 2 3 5 6 7 8 10 11 12 13
+param face 2 u 0 v 0 depth 0 nonquad 0 boundary 1 trans 2 reg 1
+pcv 2 2 2 2 1 2 3 4 6 7 8 9 11 12 13 14
+param face 4 u 0 v 0 depth 0 nonquad 0 boundary 8 trans 1 reg 1
+pcv 5 0 1 2 5 5 6 7 5 10 11 12 5 15 16 17
+param face 5 u 0 v 0 depth 0 nonquad 0 boundary 0 trans 0 reg 1
+pcv 0 1 2 3 5 6 7 8 10 11 12 13 15 16 17 18
+param face 6 u 0 v 0 depth 0 nonquad 0 boundary 0 trans 0 reg 1
+pcv 1 2 3 4 6 7 8 9 11 12 13 14 16 17 18 19
+param face 7 u 0 v 0 depth 0 nonquad 0 boundary 2 trans 1 reg 1
+pcv 2 3 4 8 7 8 9 8 12 13 14 8 17 18 19 8
+param face 8 u 0 v 0 depth 0 nonquad 0 boundary 8 trans 4 reg 1
+pcv 10 5 6 7 10 10 11 12 10 15 16 17 10 20 21 22
+param face 9 u 0 v 0 depth 0 nonquad 0 boundary 0 trans 0 reg 1
+pcv 5 6 7 8 10 11 12 13 15 16 17 18 20 21 22 23
+param face 10 u 0 v 0 depth 0 nonquad 0 boundary 0 trans 0 reg 1
+pcv 6 7 8 9 11 12 13 14 16 17 18 19 21 22 23 24
+param face 11 u 0 v 0 depth 0 nonquad 0 boundary 2 trans 4 reg 1
+pcv 7 8 9 13 12 13 14 13 17 18 19 13 22 23 24 13
+param face 13 u 0 v 0 depth 0 nonquad 0 boundary 4 trans 8 reg 1
+pcv 10 11 12 13 15 16 17 18 20 21 22 23 16 16 16 16
+param face 14 u 0 v 0 depth 0 nonquad 0 boundary 4 trans 2 reg 1
+pcv 11 12 13 14 16 17 18 19 21 22 23 24 17 17 17 17
+param face 0 u 1 v 0 depth 1 nonquad 0 boundary 1 trans 8 reg 1
+pcv 57 57 57 57 25 57 26 61 60 41 58 42 29 59 30 62
+param face 0 u 1 v 1 depth 1 nonquad 0 boundary 0 trans 0 reg 1
+pcv 25 57 26 61 60 41 58 42 29 59 30 62 70 45 69 46
+param face 0 u 0 v 1 depth 1 nonquad 0 boundary 8 trans 1 reg 1
+pcv 60 25 57 26 60 60 41 58 60 29 59 30 60 70 45 69
+param face 3 u 0 v 0 depth 1 nonquad 0 boundary 1 trans 2 reg 1
+pcv 27 27 27 27 63 27 66 28 43 64 44 67 65 31 68 32
+param face 3 u 1 v 1 depth 1 nonquad 0 boundary 2 trans 1 reg 1
+pcv 27 66 28 44 64 44 67 44 31 68 32 44 71 48 72 44
+param face 3 u 0 v 1 depth 1 nonquad 0 boundary 0 trans 0 reg 1
+pcv 63 27 66 28 43 64 44 67 65 31 68 32 47 71 48 72
+param face 12 u 0 v 0 depth 1 nonquad 0 boundary 8 trans 4 reg 1
+pcv 33 75 49 73 33 33 74 34 33 83 53 81 33 37 82 38
+param face 12 u 1 v 0 depth 1 nonquad 0 boundary 0 trans 0 reg 1
+pcv 75 49 73 50 33 74 34 76 83 53 81 54 37 82 38 84
+param face 12 u 1 v 1 depth 1 nonquad 0 boundary 4 trans 8 reg 1
+pcv 33 74 34 76 83 53 81 54 37 82 38 84 53 53 53 53
+param face 15 u 0 v 0 depth 1 nonquad 0 boundary 0 trans 0 reg 1
+pcv 51 77 52 79 78 35 80 36 55 85 56 87 86 39 88 40
+param face 15 u 1 v 0 depth 1 nonquad 0 boundary 2 trans 4 reg 1
+pcv 77 52 79 80 35 80 36 80 85 56 87 80 39 88 40 80
+param face 15 u 0 v 1 depth 1 nonquad 0 boundary 4 trans 2 reg 1
+pcv 78 35 80 36 55 85 56 87 86 39 88 40 85 85 85 85
+param face 0 u 1 v 0 depth 2 nonquad 0 boundary 1 trans 8 reg 1
+pcv 137 137 137 137 89 137 97 138 140 105 121 106 98 124 93 122
+param face 0 u 1 v 1 depth 2 nonquad 0 boundary 0 trans 0 reg 1
+pcv 89 137 97 138 140 105 121 106 98 124 93 122 139 108 123 107
+param face 0 u 0 v 1 depth 2 nonquad 0 boundary 8 trans 1 reg 1
+pcv 140 89 137 97 140 140 105 121 140 98 124 93 140 139 108 123
+param face 3 u 2 v 0 depth 2 nonquad 0 boundary 1 trans 2 reg 1
+pcv 99 99 99 99 141 99 142 90 109 125 110 143 128 94 126 100
+param face 3 u 3 v 1 depth 2 nonquad 0 boundary 2 trans 1 reg 1
+pcv 99 142 90 110 125 110 143 110 94 126 100 110 127 111 144 110
+param face 3 u 2 v 1 depth 2 nonquad 0 boundary 0 trans 0 reg 1
+pcv 141 99 142 90 109 125 110 143 128 94 126 100 112 127 111 144
+param face 12 u 0 v 2 depth 2 nonquad 0 boundary 8 trans 4 reg 1
+pcv 102 148 113 129 102 102 132 95 102 147 116 131 102 91 146 101
+param face 12 u 1 v 2 depth 2 nonquad 0 boundary 0 trans 0 reg 1
+pcv 148 113 129 114 102 132 95 130 147 116 131 115 91 146 101 145
+param face 12 u 1 v 3 depth 2 nonquad 0 boundary 4 trans 8 reg 1
+pcv 102 132 95 130 147 116 131 115 91 146 101 145 116 116 116 116
+param face 15 u 2 v 2 depth 2 nonquad 0 boundary 0 trans 0 reg 1
+pcv 117 133 118 149 136 96 134 103 120 135 119 150 152 104 151 92
+param face 15 u 3 v 2 depth 2 nonquad 0 boundary 2 trans 4 reg 1
+pcv 133 118 149 134 96 134 103 134 135 119 150 134 104 151 92 134
+param face 15 u 2 v 3 depth 2 nonquad 0 boundary 4 trans 2 reg 1
+pcv 136 96 134 103 120 135 119 150 152 104 151 92 135 135 135 135
+param face 0 u 0 v 0 depth 3 nonquad 0 boundary 9 trans 0 reg 1
+pcv 153 153 153 153 153 153 202 161 153 204 169 185 153 162 188 157
+param face 0 u 1 v 0 depth 3 nonquad 0 boundary 1 trans 0 reg 1
+pcv 202 202 202 202 153 202 161 201 204 169 185 170 162 188 157 186
+param face 0 u 1 v 1 depth 3 nonquad 0 boundary 0 trans 0 reg 1
+pcv 153 202 161 201 204 169 185 170 162 188 157 186 203 172 187 171
+param face 0 u 0 v 1 depth 3 nonquad 0 boundary 8 trans 0 reg 1
+pcv 204 153 202 161 204 204 169 185 204 162 188 157 204 203 172 187
+param face 3 u 6 v 0 depth 3 nonquad 0 boundary 1 trans 0 reg 1
+pcv 163 163 163 163 205 163 206 154 173 189 174 208 192 158 190 164
+param face 3 u 7 v 0 depth 3 nonquad 0 boundary 3 trans 0 reg 1
+pcv 206 206 206 206 163 206 154 206 189 174 208 206 158 190 164 206
+param face 3 u 7 v 1 depth 3 nonquad 0 boundary 2 trans 0 reg 1
+pcv 163 206 154 174 189 174 208 174 158 190 164 174 191 175 207 174
+param face 3 u 6 v 1 depth 3 nonquad 0 boundary 0 trans 0 reg 1
+pcv 205 163 206 154 173 189 174 208 192 158 190 164 176 191 175 207
+param face 12 u 0 v 6 depth 3 nonquad 0 boundary 8 trans 0 reg 1
+pcv 166 211 177 193 166 166 196 159 166 212 180 195 166 155 210 165
+param face 12 u 1 v 6 depth 3 nonquad 0 boundary 0 trans 0 reg 1
+pcv 211 177 193 178 166 196 159 194 212 180 195 179 155 210 165 209
+param face 12 u 1 v 7 depth 3 nonquad 0 boundary 4 trans 0 reg 1
+pcv 166 196 159 194 212 180 195 179 155 210 165 209 180 180 180 180
+param face 12 u 0 v 7 depth 3 nonquad 0 boundary 12 trans 0 reg 1
+pcv 212 166 196 159 212 212 180 195 212 155 210 165 212 212 212 212
+param face 15 u 6 v 6 depth 3 nonquad 0 boundary 0 trans 0 reg 1
+pcv 181 197 182 213 200 160 198 167 184 199 183 214 215 168 216 156
+param face 15 u 7 v 6 depth 3 nonquad 0 boundary 2 trans 0 reg 1
+pcv 197 182 213 198 160 198 167 198 199 183 214 198 168 216 156 198
+param face 15 u 7 v 7 depth 3 nonquad 0 boundary 6 trans 0 reg 1
+pcv 160 198 167 183 199 183 214 183 168 216 156 183 183 183 183 183
+param face 15 u 6 v 7 depth 3 nonquad 0 boundary 4 trans 0 reg 1
+pcv 200 160 198 167 184 199 183 214 215 168 216 156 199 199 199 199
+quadoffsets 52
+localstencils none
+ptexfaces 16
+noeval 0 0.00 0.00 patch 36
+noeval 0 0.00 0.17 patch 39
+noeval 0 0.00 0.50 patch 14
+noeval 0 0.00 0.83 patch 14
+noeval 0 0.00 1.00 patch 14
+noeval 0 0.17 0.00 patch 37
+noeval 0 0.17 0.17 patch 38
+noeval 0 0.17 0.50 patch 14
+noeval 0 0.17 0.83 patch 14
+noeval 0 0.17 1.00 patch 14
+noeval 0 0.50 0.00 patch 12
+noeval 0 0.50 0.17 patch 12
+noeval 0 0.50 0.50 patch 13
+noeval 0 0.50 0.83 patch 13
+noeval 0 0.50 1.00 patch 13
+noeval 0 0.83 0.00 patch 12
+noeval 0 0.83 0.17 patch 12
+noeval 0 0.83 0.50 patch 13
+noeval 0 0.83 0.83 patch 13
+noeval 0 0.83 1.00 patch 13
+noeval 0 1.00 0.00 patch 12
+noeval 0 1.00 0.17 patch 12
+noeval 0 1.00 0.50 patch 13
+noeval 0 1.00 0.83 patch 13
+noeval 0 1.00 1.00 patch 13
+noeval 1 0.00 0.00 patch 0
+noeval 1 0.00 0.17 patch 0
+noeval 1 0.00 0.50 patch 0
+noeval 1 0.00 0.83 patch 0
+noeval 1 0.00 1.00 patch 0
+noeval 1 0.17 0.00 patch 0
+noeval 1 0.17 0.17 patch 0
+noeval 1 0.17 0.50 patch 0
+noeval 1 0.17 0.83 patch 0
+noeval 1 0.17 1.00 patch 0
+noeval 1 0.50 0.00 patch 0
+noeval 1 0.50 0.17 patch 0
+noeval 1 0.50 0.50 patch 0
+noeval 1 0.50 0.83 patch 0
+noeval 1 0.50 1.00 patch 0
+noeval 1 0.83 0.00 patch 0
+noeval 1 0.83 0.17 patch 0
+noeval 1 0.83 0.50 patch 0
+noeval 1 0.83 0.83 patch 0
+noeval 1 0.83 1.00 patch 0
+noeval 1 1.00 0.00 patch 0
+noeval 1 1.00 0.17 patch 0
+noeval 1 1.00 0.50 patch 0
+noeval 1 1.00 0.83 patch 0
+noeval 1 1.00 1.00 patch 0
+noeval 2 0.00 0.00 patch 1
+noeval 2 0.00 0.17 patch 1
+noeval 2 0.00 0.50 patch 1
+noeval 2 0.00 0.83 patch 1
+noeval 2 0.00 1.00 patch 1
+noeval 2 0.17 0.00 patch 1
+noeval 2 0.17 0.17 patch 1
+noeval 2 0.17 0.50 patch 1
+noeval 2 0.17 0.83 patch 1
+noeval 2 0.17 1.00 patch 1
+noeval 2 0.50 0.00 patch 1
+noeval 2 0.50 0.17 patch 1
+noeval 2 0.50 0.50 patch 1
+noeval 2 0.50 0.83 patch 1
+noeval 2 0.50 1.00 patch 1
+noeval 2 0.83 0.00 patch 1
+noeval 2 0.83 0.17 patch 1
+noeval 2 0.83 0.50 patch 1
+noeval 2 0.83 0.83 patch 1
+noeval 2 0.83 1.00 patch 1
+noeval 2 1.00 0.00 patch 1
+noeval 2 1.00 0.17 patch 1
+noeval 2 1.00 0.50 patch 1
+noeval 2 1.00 0.83 patch 1
+noeval 2 1.00 1.00 patch 1
+noeval 3 0.00 0.00 patch 15
+noeval 3 0.00 0.17 patch 15
+noeval 3 0.00 0.50 patch 17
+noeval 3 0.00 0.83 patch 17
+noeval 3 0.00 1.00 patch 17
+noeval 3 0.17 0.00 patch 15
+noeval 3 0.17 0.17 patch 15
+noeval 3 0.17 0.50 patch 17
+noeval 3 0.17 0.83 patch 17
+noeval 3 0.17 1.00 patch 17
+noeval 3 0.50 0.00 patch 27
+noeval 3 0.50 0.17 patch 27
+noeval 3 0.50 0.50 patch 16
+noeval 3 0.50 0.83 patch 16
+noeval 3 0.50 1.00 patch 16
+noeval 3 0.83 0.00 patch 40
+noeval 3 0.83 0.17 patch 43
+noeval 3 0.83 0.50 patch 16
+noeval 3 0.83 0.83 patch 16
+noeval 3 0.83 1.00 patch 16
+noeval 3 1.00 0.00 patch 41
+noeval 3 1.00 0.17 patch 42
+noeval 3 1.00 0.50 patch 16
+noeval 3 1.00 0.83 patch 16
+noeval 3 1.00 1.00 patch 16
+noeval 4 0.00 0.00 patch 2
+noeval 4 0.00 0.17 patch 2
+noeval 4 0.00 0.50 patch 2
+noeval 4 0.00 0.83 patch 2
+noeval 4 0.00 1.00 patch 2
+noeval 4 0.17 0.00 patch 2
+noeval 4 0.17 0.17 patch 2
+noeval 4 0.17 0.50 patch 2
+noeval 4 0.17 0.83 patch 2
+noeval 4 0.17 1.00 patch 2
+noeval 4 0.50 0.00 patch 2
+noeval 4 0.50 0.17 patch 2
+noeval 4 0.50 0.50 patch 2
+noeval 4 0.50 0.83 patch 2
+noeval 4 0.50 1.00 patch 2
+noeval 4 0.83 0.00 patch 2
+noeval 4 0.83 0.17 patch 2
+noeval 4 0.83 0.50 patch 2
+noeval 4 0.83 0.83 patch 2
+noeval 4 0.83 1.00 patch 2
+noeval 4 1.00 0.00 patch 2
+noeval 4 1.00 0.17 patch 2
+noeval 4 1.00 0.50 patch 2
+noeval 4 1.00 0.83 patch 2
+noeval 4 1.00 1.00 patch 2
+noeval 5 0.00 0.00 patch 3
+noeval 5 0.00 0.17 patch 3
+noeval 5 0.00 0.50 patch 3
+noeval 5 0.00 0.83 patch 3
+noeval 5 0.00 1.00 patch 3
+noeval 5 0.17 0.00 patch 3
+noeval 5 0.17 0.17 patch 3
+noeval 5 0.17 0.50 patch 3
+noeval 5 0.17 0.83 patch 3
+noeval 5 0.17 1.00 patch 3
+noeval 5 0.50 0.00 patch 3
+noeval 5 0.50 0.17 patch 3
+noeval 5 0.50 0.50 patch 3
+noeval 5 0.50 0.83 patch 3
+noeval 5 0.50 1.00 patch 3
+noeval 5 0.83 0.00 patch 3
+noeval 5 0.83 0.17 patch 3
+noeval 5 0.83 0.50 patch 3
+noeval 5 0.83 0.83 patch 3
+noeval 5 0.83 1.00 patch 3
+noeval 5 1.00 0.00 patch 3
+noeval 5 1.00 0.17 patch 3
+noeval 5 1.00 0.50 patch 3
+noeval 5 1.00 0.83 patch 3
+noeval 5 1.00 1.00 patch 3
+noeval 6 0.00 0.00 patch 4
+noeval 6 0.00 0.17 patch 4
+noeval 6 0.00 0.50 patch 4
+noeval 6 0.00 0.83 patch 4
+noeval 6 0.00 1.00 patch 4
+noeval 6 0.17 0.00 patch 4
+noeval 6 0.17 0.17 patch 4
+noeval 6 0.17 0.50 patch 4
+noeval 6 0.17 0.83 patch 4
+noeval 6 0.17 1.00 patch 4
+noeval 6 0.50 0.00 patch 4
+noeval 6 0.50 0.17 patch 4
+noeval 6 0.50 0.50 patch 4
+noeval 6 0.50 0.83 patch 4
+noeval 6 0.50 1.00 patch 4
+noeval 6 0.83 0.00 patch 4
+noeval 6 0.83 0.17 patch 4
+noeval 6 0.83 0.50 patch 4
+noeval 6 0.83 0.83 patch 4
+noeval 6 0.83 1.00 patch 4
+noeval 6 1.00 0.00 patch 4
+noeval 6 1.00 0.17 patch 4
+noeval 6 1.00 0.50 patch 4
+noeval 6 1.00 0.83 patch 4
+noeval 6 1.00 1.00 patch 4
+noeval 7 0.00 0.00 patch 5
+noeval 7 0.00 0.17 patch 5
+noeval 7 0.00 0.50 patch 5
+noeval 7 0.00 0.83 patch 5
+noeval 7 0.00 1.00 patch 5
+noeval 7 0.17 0.00 patch 5
+noeval 7 0.17 0.17 patch 5
+noeval 7 0.17 0.50 patch 5
+noeval 7 0.17 0.83 patch 5
+noeval 7 0.17 1.00 patch 5
+noeval 7 0.50 0.00 patch 5
+noeval 7 0.50 0.17 patch 5
+noeval 7 0.50 0.50 patch 5
+noeval 7 0.50 0.83 patch 5
+noeval 7 0.50 1.00 patch 5
+noeval 7 0.83 0.00 patch 5
+noeval 7 0.83 0.17 patch 5
+noeval 7 0.83 0.50 patch 5
+noeval 7 0.83 0.83 patch 5
+noeval 7 0.83 1.00 patch 5
+noeval 7 1.00 0.00 patch 5
+noeval 7 1.00 0.17 patch 5
+noeval 7 1.00 0.50 patch 5
+noeval 7 1.00 0.83 patch 5
+noeval 7 1.00 1.00 patch 5
+noeval 8 0.00 0.00 patch 6
+noeval 8 0.00 0.17 patch 6
+noeval 8 0.00 0.50 patch 6
+noeval 8 0.00 0.83 patch 6
+noeval 8 0.00 1.00 patch 6
+noeval 8 0.17 0.00 patch 6
+noeval 8 0.17 0.17 patch 6
+noeval 8 0.17 0.50 patch 6
+noeval 8 0.17 0.83 patch 6
+noeval 8 0.17 1.00 patch 6
+noeval 8 0.50 0.00 patch 6
+noeval 8 0.50 0.17 patch 6
+noeval 8 0.50 0.50 patch 6
+noeval 8 0.50 0.83 patch 6
+noeval 8 0.50 1.00 patch 6
+noeval 8 0.83 0.00 patch 6
+noeval 8 0.83 0.17 patch 6
+noeval 8 0.83 0.50 patch 6
+noeval 8 0.83 0.83 patch 6
+noeval 8 0.83 1.00 patch 6
+noeval 8 1.00 0.00 patch 6
+noeval 8 1.00 0.17 patch 6
+noeval 8 1.00 0.50 patch 6
+noeval 8 1.00 0.83 patch 6
+noeval 8 1.00 1.00 patch 6
+noeval 9 0.00 0.00 patch 7
+noeval 9 0.00 0.17 patch 7
+noeval 9 0.00 0.50 patch 7
+noeval 9 0.00 0.83 patch 7
+noeval 9 0.00 1.00 patch 7
+noeval 9 0.17 0.00 patch 7
+noeval 9 0.17 0.17 patch 7
+noeval 9 0.17 0.50 patch 7
+noeval 9 0.17 0.83 patch 7
+noeval 9 0.17 1.00 patch 7
+noeval 9 0.50 0.00 patch 7
+noeval 9 0.50 0.17 patch 7
+noeval 9 0.50 0.50 patch 7
+noeval 9 0.50 0.83 patch 7
+noeval 9 0.50 1.00 patch 7
+noeval 9 0.83 0.00 patch 7
+noeval 9 0.83 0.17 patch 7
+noeval 9 0.83 0.50 patch 7
+noeval 9 0.83 0.83 patch 7
+noeval 9 0.83 1.00 patch 7
+noeval 9 1.00 0.00 patch 7
+noeval 9 1.00 0.17 patch 7
+noeval 9 1.00 0.50 patch 7
+noeval 9 1.00 0.83 patch 7
+noeval 9 1.00 1.00 patch 7
+noeval 10 0.00 0.00 patch 8
+noeval 10 0.00 0.17 patch 8
+noeval 10 0.00 0.50 patch 8
+noeval 10 0.00 0.83 patch 8
+noeval 10 0.00 1.00 patch 8
+noeval 10 0.17 0.00 patch 8
+noeval 10 0.17 0.17 patch 8
+noeval 10 0.17 0.50 patch 8
+noeval 10 0.17 0.83 patch 8
+noeval 10 0.17 1.00 patch 8
+noeval 10 0.50 0.00 patch 8
+noeval 10 0.50 0.17 patch 8
+noeval 10 0.50 0.50 patch 8
+noeval 10 0.50 0.83 patch 8
+noeval 10 0.50 1.00 patch 8
+noeval 10 0.83 0.00 patch 8
+noeval 10 0.83 0.17 patch 8
+noeval 10 0.83 0.50 patch 8
+noeval 10 0.83 0.83 patch 8
+noeval 10 0.83 1.00 patch 8
+noeval 10 1.00 0.00 patch 8
+noeval 10 1.00 0.17 patch 8
+noeval 10 1.00 0.50 patch 8
+noeval 10 1.00 0.83 patch 8
+noeval 10 1.00 1.00 patch 8
+noeval 11 0.00 0.00 patch 9
+noeval 11 0.00 0.17 patch 9
+noeval 11 0.00 0.50 patch 9
+noeval 11 0.00 0.83 patch 9
+noeval 11 0.00 1.00 patch 9
+noeval 11 0.17 0.00 patch 9
+noeval 11 0.17 0.17 patch 9
+noeval 11 0.17 0.50 patch 9
+noeval 11 0.17 0.83 patch 9
+noeval 11 0.17 1.00 patch 9
+noeval 11 0.50 0.00 patch 9
+noeval 11 0.50 0.17 patch 9
+noeval 11 0.50 0.50 patch 9
+noeval 11 0.50 0.83 patch 9
+noeval 11 0.50 1.00 patch 9
+noeval 11 0.83 0.00 patch 9
+noeval 11 0.83 0.17 patch 9
+noeval 11 0.83 0.50 patch 9
+noeval 11 0.83 0.83 patch 9
+noeval 11 0.83 1.00 patch 9
+noeval 11 1.00 0.00 patch 9
+noeval 11 1.00 0.17 patch 9
+noeval 11 1.00 0.50 patch 9
+noeval 11 1.00 0.83 patch 9
+noeval 11 1.00 1.00 patch 9
+noeval 12 0.00 0.00 patch 18
+noeval 12 0.00 0.17 patch 18
+noeval 12 0.00 0.50 patch 30
+noeval 12 0.00 0.83 patch 44
+noeval 12 0.00 1.00 patch 47
+noeval 12 0.17 0.00 patch 18
+noeval 12 0.17 0.17 patch 18
+noeval 12 0.17 0.50 patch 30
+noeval 12 0.17 0.83 patch 45
+noeval 12 0.17 1.00 patch 46
+noeval 12 0.50 0.00 patch 19
+noeval 12 0.50 0.17 patch 19
+noeval 12 0.50 0.50 patch 20
+noeval 12 0.50 0.83 patch 20
+noeval 12 0.50 1.00 patch 20
+noeval 12 0.83 0.00 patch 19
+noeval 12 0.83 0.17 patch 19
+noeval 12 0.83 0.50 patch 20
+noeval 12 0.83 0.83 patch 20
+noeval 12 0.83 1.00 patch 20
+noeval 12 1.00 0.00 patch 19
+noeval 12 1.00 0.17 patch 19
+noeval 12 1.00 0.50 patch 20
+noeval 12 1.00 0.83 patch 20
+noeval 12 1.00 1.00 patch 20
+noeval 13 0.00 0.00 patch 10
+noeval 13 0.00 0.17 patch 10
+noeval 13 0.00 0.50 patch 10
+noeval 13 0.00 0.83 patch 10
+noeval 13 0.00 1.00 patch 10
+noeval 13 0.17 0.00 patch 10
+noeval 13 0.17 0.17 patch 10
+noeval 13 0.17 0.50 patch 10
+noeval 13 0.17 0.83 patch 10
+noeval 13 0.17 1.00 patch 10
+noeval 13 0.50 0.00 patch 10
+noeval 13 0.50 0.17 patch 10
+noeval 13 0.50 0.50 patch 10
+noeval 13 0.50 0.83 patch 10
+noeval 13 0.50 1.00 patch 10
+noeval 13 0.83 0.00 patch 10
+noeval 13 0.83 0.17 patch 10
+noeval 13 0.83 0.50 patch 10
+noeval 13 0.83 0.83 patch 10
+noeval 13 0.83 1.00 patch 10
+noeval 13 1.00 0.00 patch 10
+noeval 13 1.00 0.17 patch 10
+noeval 13 1.00 0.50 patch 10
+noeval 13 1.00 0.83 patch 10
+noeval 13 1.00 1.00 patch 10
+noeval 14 0.00 0.00 patch 11
+noeval 14 0.00 0.17 patch 11
+noeval 14 0.00 0.50 patch 11
+noeval 14 0.00 0.83 patch 11
+noeval 14 0.00 1.00 patch 11
+noeval 14 0.17 0.00 patch 11
+noeval 14 0.17 0.17 patch 11
+noeval 14 0.17 0.50 patch 11
+noeval 14 0.17 0.83 patch 11
+noeval 14 0.17 1.00 patch 11
+noeval 14 0.50 0.00 patch 11
+noeval 14 0.50 0.17 patch 11
+noeval 14 0.50 0.50 patch 11
+noeval 14 0.50 0.83 patch 11
+noeval 14 0.50 1.00 patch 11
+noeval 14 0.83 0.00 patch 11
+noeval 14 0.83 0.17 patch 11
+noeval 14 0.83 0.50 patch 11
+noeval 14 0.83 0.83 patch 11
+noeval 14 0.83 1.00 patch 11
+noeval 14 1.00 0.00 patch 11
+noeval 14 1.00 0.17 patch 11
+noeval 14 1.00 0.50 patch 11
+noeval 14 1.00 0.83 patch 11
+noeval 14 1.00 1.00 patch 11
+noeval 15 0.00 0.00 patch 21
+noeval 15 0.00 0.17 patch 21
+noeval 15 0.00 0.50 patch 23
+noeval 15 0.00 0.83 patch 23
+noeval 15 0.00 1.00 patch 23
+noeval 15 0.17 0.00 patch 21
+noeval 15 0.17 0.17 patch 21
+noeval 15 0.17 0.50 patch 23
+noeval 15 0.17 0.83 patch 23
+noeval 15 0.17 1.00 patch 23
+noeval 15 0.50 0.00 patch 22
+noeval 15 0.50 0.17 patch 22
+noeval 15 0.50 0.50 patch 33
+noeval 15 0.50 0.83 patch 35
+noeval 15 0.50 1.00 patch 35
+noeval 15 0.83 0.00 patch 22
+noeval 15 0.83 0.17 patch 22
+noeval 15 0.83 0.50 patch 34
+noeval 15 0.83 0.83 patch 48
+noeval 15 0.83 1.00 patch 51
+noeval 15 1.00 0.00 patch 22
+noeval 15 1.00 0.17 patch 22
+noeval 15 1.00 0.50 patch 34
+noeval 15 1.00 0.83 patch 49
+noeval 15 1.00 1.00 patch 50

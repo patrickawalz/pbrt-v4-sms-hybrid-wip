@@ -1,0 +1,102 @@
+# carpaint_matrix: settings matrix, coating thickness in nm across (40 55 70 85 100 115 130 145), mica flakes (clear coat over mica, wide substrate spread) in the back row, Xirallic-type flakes (narrow substrate spread) in the front row; all else equal
+Scale -1 1 1
+LookAt 0 -17 9  0 0.6 0.4  0 0 1
+Camera "perspective" "float fov" 27
+Sampler "independent" "integer pixelsamples" 96 "integer seed" 7
+Integrator "volpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 12 "bool polarised" true
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 60 "integer xresolution" 960 "integer yresolution" 420 "string filename" "carpaint_matrix.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [0.25 0.25 0.25]
+AttributeBegin
+  AreaLightSource "diffuse" "spectrum L" "stdillum-D65" "float power" 2500 "bool twosided" false
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-16 -9 11 16 -9 11 16 5 11 -16 5 11] "normal N" [0 0.1 -1 0 0.1 -1 0 0.1 -1 0 0.1 -1]
+AttributeEnd
+AttributeBegin
+  AreaLightSource "diffuse" "spectrum L" "stdillum-D65" "float power" 1500 "bool twosided" false
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-16 -21 3 16 -21 3 16 -21 11 -16 -21 11] "normal N" [0 1 0 0 1 0 0 1 0 0 1 0]
+AttributeEnd
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.12 0.12 0.12]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-40 -40 0 40 -40 0 40 40 0 -40 40 0] "normal N" [0 0 1 0 0 1 0 0 1 0 0 1]
+AttributeEnd
+AttributeBegin
+  Translate -8.05 3.00 1
+  Material "pearlescent" "string preset" "mica-silver" "float coatthickness" 40
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate -5.75 3.00 1
+  Material "pearlescent" "string preset" "mica-silver" "float coatthickness" 55
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate -3.45 3.00 1
+  Material "pearlescent" "string preset" "mica-silver" "float coatthickness" 70
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate -1.15 3.00 1
+  Material "pearlescent" "string preset" "mica-silver" "float coatthickness" 85
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate 1.15 3.00 1
+  Material "pearlescent" "string preset" "mica-silver" "float coatthickness" 100
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate 3.45 3.00 1
+  Material "pearlescent" "string preset" "mica-silver" "float coatthickness" 115
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate 5.75 3.00 1
+  Material "pearlescent" "string preset" "mica-silver" "float coatthickness" 130
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate 8.05 3.00 1
+  Material "pearlescent" "string preset" "mica-silver" "float coatthickness" 145
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate -8.05 0.00 1
+  Material "pearlescent" "string preset" "xirallic-silver" "float coatthickness" 40
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate -5.75 0.00 1
+  Material "pearlescent" "string preset" "xirallic-silver" "float coatthickness" 55
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate -3.45 0.00 1
+  Material "pearlescent" "string preset" "xirallic-silver" "float coatthickness" 70
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate -1.15 0.00 1
+  Material "pearlescent" "string preset" "xirallic-silver" "float coatthickness" 85
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate 1.15 0.00 1
+  Material "pearlescent" "string preset" "xirallic-silver" "float coatthickness" 100
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate 3.45 0.00 1
+  Material "pearlescent" "string preset" "xirallic-silver" "float coatthickness" 115
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate 5.75 0.00 1
+  Material "pearlescent" "string preset" "xirallic-silver" "float coatthickness" 130
+  Shape "sphere" "float radius" 1
+AttributeEnd
+AttributeBegin
+  Translate 8.05 0.00 1
+  Material "pearlescent" "string preset" "xirallic-silver" "float coatthickness" 145
+  Shape "sphere" "float radius" 1
+AttributeEnd

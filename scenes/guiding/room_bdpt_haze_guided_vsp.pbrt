@@ -1,0 +1,11 @@
+# Path guiding test scene (docs/pathguiding.md): a room lit only by bounced light, in a haze.
+# integralbdpt with "guiding" (the camera subpaths; surfaces and the medium), with volume scattering probability guiding ("guidingvsp").
+LookAt 1.4 1.3 -2.35  -0.4 0.9 0.6  0 1 0
+MakeNamedMedium "haze" "string type" "homogeneous" "rgb sigma_a" [0.004 0.004 0.004] "rgb sigma_s" [0.11 0.11 0.11] "float g" 0.6
+MediumInterface "" "haze"
+Camera "perspective" "float fov" 62
+Sampler "independent" "integer pixelsamples" 256
+Integrator "integralbdpt" "string passorder" "scatter" "integer maxdepth" 12 "bool guiding" true "bool guidingvsp" true
+Film "rgb" "integer xresolution" 640 "integer yresolution" 400 "string filename" "room_bdpt_haze_guided_vsp.exr"
+WorldBegin
+Include "room_geometry.pbrt"

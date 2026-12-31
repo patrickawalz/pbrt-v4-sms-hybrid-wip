@@ -1,0 +1,7 @@
+# (included by the displaced_*.pbrt scenes) lights, floor and the textures of the displacement
+LightSource "distant" "point3 from" [3 5 4] "point3 to" [0 0 0] "rgb L" [2.6 2.4 2.1]
+LightSource "infinite" "rgb L" [0.25 0.3 0.4]
+Texture "relief" "float" "imagemap" "string filename" "bricks_height.exr" "string encoding" "linear" "string filter" "bilinear"
+Material "diffuse" "rgb reflectance" [0.5 0.5 0.5]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-8 -0.02 -8  8 -0.02 -8  8 -0.02 8  -8 -0.02 8]
+Material "coateddiffuse" "rgb reflectance" [0.55 0.33 0.2] "float roughness" 0.25

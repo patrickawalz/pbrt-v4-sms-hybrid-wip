@@ -1,0 +1,19 @@
+# The scene scenes/horizoncloud/04_slice_cov02.pbrt rendered by "vcm": vertex connection and merging (cpu/vcm.cs), the points of the cloud merged with the ball kernel
+# Vertical slice of the density (height up) at coverage 0.2, cloud type 0.5
+LookAt 0 0 5  0 0 0  0 1 0
+Camera "orthographic" "float screenwindow" [-1 1 -1 1]
+Sampler "independent" "integer pixelsamples" 16 "integer seed" 1
+Integrator "vcm" "integer maxdepth" 2 "string passorder" "scatter" "string pixelimportance" "noise" "integer updateinterval" 4
+Film "rgb" "string aovs" ["normal" "albedo" "pixel_variance" "variance" "sample_heat" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 256 "integer yresolution" 256 "string filename" "04_slice_cov02_vcm.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [1 1 1]
+AttributeBegin
+  Translate -1 -1 0
+  Scale 2 2 2
+  Texture "n" "float" "horizoncloud" "float coverage" 0.2 "float density" 4
+AttributeEnd
+Texture "shade" "spectrum" "mix" "rgb tex1" [0.03 0.04 0.09] "rgb tex2" [0.98 0.93 0.82] "texture amount" "n"
+AttributeBegin
+  Material "diffuse" "texture reflectance" "shade"
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 -1 0 1 -1 0 1 1 0 -1 1 0]
+AttributeEnd

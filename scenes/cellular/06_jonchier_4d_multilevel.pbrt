@@ -1,0 +1,18 @@
+# 4D, multi-level grid (16 children), the slice w = 0.37
+LookAt 0 0 5  0 0 0  0 1 0
+Camera "orthographic" "float screenwindow" [-1 1 -1 1]
+Sampler "independent" "integer pixelsamples" 16 "integer seed" 1
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 2 "string passorder" "scatter"
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 256 "integer yresolution" 256 "string filename" "06_jonchier_4d_multilevel.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [1 1 1]
+AttributeBegin
+Scale 0.25 0.25 0.25
+Texture "n" "float" "simplex_noise" "string noise" "jonchier" "integer dimensions" 4 "bool multilevel" true "float w" 0.37 "float scale" 1.1
+AttributeEnd
+Texture "shade" "spectrum" "mix" "rgb tex1" [0.03 0.04 0.09] "rgb tex2" [0.98 0.93 0.82] "texture amount" "n"
+AttributeBegin
+  Material "diffuse" "texture reflectance" "shade"
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 -1 0 1 -1 0 1 1 0 -1 1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd

@@ -1,0 +1,28 @@
+# A camera obscura (docs/pathguiding.md, focal path guiding): a dark room, x in [-1, 1], y in [0, 2], z in [-1, 1], whose front wall
+# (z = 1) has a hole of 6 cm at its middle. Outside, three coloured panels of light; their image falls on the back wall through the
+# hole. All the light of the room passes through the hole: the focal point.
+AttributeBegin
+  AreaLightSource "diffuse" "bool twosided" true "rgb L" [800 120 80]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1.6 0.2 3  -0.6 0.2 3  -0.6 1.8 3  -1.6 1.8 3]
+AttributeEnd
+AttributeBegin
+  AreaLightSource "diffuse" "bool twosided" true "rgb L" [100 800 120]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-0.4 0.9 3  0.4 0.9 3  0.4 1.8 3  -0.4 1.8 3]
+AttributeEnd
+AttributeBegin
+  AreaLightSource "diffuse" "bool twosided" true "rgb L" [100 160 800]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [0.6 0.2 3  1.6 0.2 3  1.6 1.3 3  0.6 1.3 3]
+AttributeEnd
+Material "diffuse" "rgb reflectance" [0.7 0.7 0.7]
+# floor, ceiling, back wall, left and right walls
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 0 -1  1 0 -1  1 0 1  -1 0 1]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 2 -1  -1 2 1  1 2 1  1 2 -1]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 0 -1  -1 2 -1  1 2 -1  1 0 -1]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 0 -1  -1 0 1  -1 2 1  -1 2 -1]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [1 0 -1  1 2 -1  1 2 1  1 0 1]
+# the front wall around the hole (x and y in [-0.03, 0.03] about (0, 1))
+Material "diffuse" "rgb reflectance" [0.2 0.2 0.2]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 0 1  -0.03 0 1  -0.03 2 1  -1 2 1]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [0.03 0 1  1 0 1  1 2 1  0.03 2 1]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-0.03 0 1  0.03 0 1  0.03 0.97 1  -0.03 0.97 1]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-0.03 1.03 1  0.03 1.03 1  0.03 2 1  -0.03 2 1]

@@ -1,0 +1,26 @@
+# Control: the isotropic mean absorption, incandescent lamp.
+LookAt 0 -4.2 3.4  0 0 0  0 0 1
+Camera "perspective" "float fov" 28
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 40
+Sampler "independent" "integer pixelsamples" 128 "integer seed" 3
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 100 "integer xresolution" 480 "integer yresolution" 360 "string filename" "alexandrite_control_incandescent.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [0.02 0.02 0.02]
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.6 0.6 0.6]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-12 -12 -0.86 12 -12 -0.86 12 12 -0.86 -12 12 -0.86]
+AttributeEnd
+AttributeBegin
+  Translate 0 -3.5 4.5
+  Rotate -38 1 0 0
+  AreaLightSource "diffuse" "blackbody L" 2700 "float power" 400 "bool twosided" false
+  Shape "trianglemesh" "integer indices" [0 2 1 0 3 2] "point3 P" [-3 -3 0 3 -3 0 3 3 0 -3 3 0]
+AttributeEnd
+AttributeBegin
+  Rotate 0 0 0 1
+  MakeNamedMedium "gem" "string type" "homogeneous" "spectrum sigma_a" [ 360 3.33333 370 3.15741 380 2.98148 390 2.80556 400 2.62963 410 2.4537 420 2.27778 430 2.0763 440 1.87481 450 1.67333 460 1.47556 470 1.27778 480 1.17917 490 1.145 500 1.11083 510 1.11 520 1.17333 530 1.23667 540 1.38 550 1.52333 560 1.66667 570 2.06667 580 2.71111 590 3.19722 600 3.1 610 2.65 620 2.2 630 1.85833 640 1.65833 650 1.36111 660 1.11056 670 0.86 680 0.715694 690 0.571389 700 0.427083 710 0.409615 720 0.392147 730 0.374679 740 0.357212 750 0.339744 760 0.322276 770 0.304808 780 0.28734 790 0.269872 800 0.252404 810 0.234936 820 0.217468 830 0.2 ] "spectrum sigma_s" [ 360 0 830 0 ]
+  MediumInterface "gem" ""
+  Material "dielectric" "float eta" 1.745
+  Shape "trianglemesh" "integer indices" [ 0 1 9 0 9 8 17 8 9 0 16 1 1 2 10 1 10 9 17 9 10 1 16 2 2 3 11 2 11 10 17 10 11 2 16 3 3 4 12 3 12 11 17 11 12 3 16 4 4 5 13 4 13 12 17 12 13 4 16 5 5 6 14 5 14 13 17 13 14 5 16 6 6 7 15 6 15 14 17 14 15 6 16 7 7 0 8 7 8 15 17 15 8 7 16 0 ] "point3 P" [ 1 0 0 0.707107 0.707107 0 6.12323e-17 1 0 -0.707107 0.707107 0 -1 1.22465e-16 0 -0.707107 -0.707107 0 -1.83697e-16 -1 0 0.707107 -0.707107 0 0.55 0 0.38 0.388909 0.388909 0.38 3.36778e-17 0.55 0.38 -0.388909 0.388909 0.38 -0.55 6.73556e-17 0.38 -0.388909 -0.388909 0.38 -1.01033e-16 -0.55 0.38 0.388909 -0.388909 0.38 0 0 -0.85 0 0 0.38 ]
+AttributeEnd

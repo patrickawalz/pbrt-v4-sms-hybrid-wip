@@ -1,0 +1,22 @@
+# birefringent_calcite_extraordinary: the same block seen through a polariser along x (the axis plane): only the extraordinary image is left
+LookAt 0 -0.01 30  0 0 0  0 1 0
+Camera "perspective" "float fov" 20
+Integrator "volpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 8 "bool polarised" true
+Sampler "independent" "integer pixelsamples" 512 "integer seed" 7
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 12 "integer xresolution" 400 "integer yresolution" 300 "string filename" "birefringent_calcite_extraordinary.exr"
+WorldBegin
+Texture "checks" "spectrum" "checkerboard" "float uscale" 20 "float vscale" 20 "rgb tex1" [1 1 1] "rgb tex2" [0.04 0.04 0.04]
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0 0 0]
+  AreaLightSource "diffuse" "texture L" "checks" "float power" 600 "bool twosided" false
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-7 -7 0 7 -7 0 7 7 0 -7 7 0] "normal N" [0 0 1 0 0 1 0 0 1 0 0 1] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "birefringentcrystal" "string preset" "calcite" "vector3 axis" [1 0 1]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3 4 5 6 4 6 7 8 9 10 8 10 11 12 13 14 12 14 15 16 17 18 16 18 19 20 21 22 20 22 23] "point3 P" [-2.4 -2.4 0.002 -2.4 2.4 0.002 2.4 2.4 0.002 2.4 -2.4 0.002 -2.4 -2.4 3.0 2.4 -2.4 3.0 2.4 2.4 3.0 -2.4 2.4 3.0 -2.4 -2.4 0.002 2.4 -2.4 0.002 2.4 -2.4 3.0 -2.4 -2.4 3.0 -2.4 2.4 0.002 -2.4 2.4 3.0 2.4 2.4 3.0 2.4 2.4 0.002 -2.4 -2.4 0.002 -2.4 -2.4 3.0 -2.4 2.4 3.0 -2.4 2.4 0.002 2.4 -2.4 0.002 2.4 2.4 0.002 2.4 2.4 3.0 2.4 -2.4 3.0] "normal N" [0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 1 0 0 1 0 0 1 0 0 1 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 1 0 0 1 0 0 1 0 0 1 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 1 0 0 1 0 0 1 0 0 1 0 0] "point2 uv" [0 0 1 0 1 1 0 1 0 0 1 0 1 1 0 1 0 0 1 0 1 1 0 1 0 0 1 0 1 1 0 1 0 0 1 0 1 1 0 1 0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "opticalslab" "float thickness" 0.1 "float absorption1" 60 "float absorption2" 0 "float axis" 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-6 -6 6 6 -6 6 6 6 6 -6 6 6] "normal N" [0 0 -1 0 0 -1 0 0 -1 0 0 -1] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd

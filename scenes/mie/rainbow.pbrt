@@ -1,0 +1,16 @@
+# A rainbow: the sun low behind the camera, a shower of drops 0.2 mm across in front. Primary bow near 42 degrees from the antisolar point (the centre of the picture), the secondary near 51 with Alexander's dark band between them. The drops are the Mie solution of a gamma size distribution, polarised.
+LookAt 0 0 0  0 -0.985 -0.174  0 0 1
+MakeNamedMedium "rain" "string type" "homogeneous" "string phase" "mie" "float reff" 100 "float veff" 0.02 "integer radii" 100 "float wavelengthstep" 20 "float extinction" 0.02
+MediumInterface "" "rain"
+Camera "perspective" "float fov" 90
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 2
+Sampler "independent" "integer pixelsamples" 128 "integer seed" 3
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 100 "integer xresolution" 480 "integer yresolution" 360 "string filename" "rainbow.exr"
+WorldBegin
+LightSource "distant" "point3 from" [0 0.985 0.174] "point3 to" [0 0 0] "blackbody L" 5800 "float illuminance" 100
+AttributeBegin
+  MediumInterface "rain" ""
+  Material "interface"
+  Shape "sphere" "float radius" 60
+AttributeEnd

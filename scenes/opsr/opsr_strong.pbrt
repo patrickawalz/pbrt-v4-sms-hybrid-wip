@@ -1,0 +1,29 @@
+# Optimised path space regularisation (Weier et al. 2021): "strong".
+# A small light, a polished metal sphere (alpha 0.03) and a diffuse floor: the caustic of the sphere on the floor is found by the
+# glossy vertex after the floor, which next event estimation cannot connect to the light with its narrow lobe.
+# Independent sampler, scatter pass order.
+LookAt 0.6 -6.2 3.4  0.4 0 0.6  0 0 1
+Camera "perspective" "float fov" 36
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "string opsr" "strong" "integer maxdepth" 8
+Sampler "independent" "integer pixelsamples" 64 "integer seed" 3
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 40 "integer xresolution" 320 "integer yresolution" 240 "string filename" "opsr_strong.exr"
+WorldBegin
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.6 0.6 0.6]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-8 -8 0 8 -8 0 8 8 0 -8 8 0]
+AttributeEnd
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.6 0.6 0.6]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-8 4 0 8 4 0 8 4 6 -8 4 6]
+AttributeEnd
+AttributeBegin
+  Material "conductor" "spectrum eta" "metal-Ag-eta" "spectrum k" "metal-Ag-k" "float roughness" 0.03 "bool remaproughness" false
+  Translate 0 0 0.9
+  Shape "sphere" "float radius" 0.9
+AttributeEnd
+AttributeBegin
+  Translate -2.6 -1.2 3.2
+  AreaLightSource "diffuse" "blackbody L" 5500 "float power" 300
+  Shape "sphere" "float radius" 0.08
+AttributeEnd

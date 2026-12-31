@@ -1,0 +1,26 @@
+# Alexandrite (a pleochroic gem; the absorption along the three axes of the crystal differs) in daylight, the crystal axis z turned to look along x.
+LookAt 0 -4.2 3.4  0 0 0  0 0 1
+Camera "perspective" "float fov" 28
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 40
+Sampler "independent" "integer pixelsamples" 128 "integer seed" 3
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 100 "integer xresolution" 480 "integer yresolution" 360 "string filename" "alexandrite_daylight_x.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [0.02 0.02 0.02]
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.6 0.6 0.6]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-12 -12 -0.86 12 -12 -0.86 12 12 -0.86 -12 12 -0.86]
+AttributeEnd
+AttributeBegin
+  Translate 0 -3.5 4.5
+  Rotate -38 1 0 0
+  AreaLightSource "diffuse" "blackbody L" 6500 "float power" 400 "bool twosided" false
+  Shape "trianglemesh" "integer indices" [0 2 1 0 3 2] "point3 P" [-3 -3 0 3 -3 0 3 3 0 -3 3 0]
+AttributeEnd
+AttributeBegin
+  Rotate 90 0 1 0
+  MakeNamedMedium "gem" "string type" "homogeneous" "string pleochroic" "true" "spectrum sigma_a_x" [ 360 4 450 3 500 2.5 540 2.5 580 2.5 620 0.6 650 0.15 700 0.1 830 0.1 ] "spectrum sigma_a_y" [ 360 3 420 2 480 0.6 530 0.4 570 1.2 600 4 640 3.5 700 1 830 0.4 ] "spectrum sigma_a_z" [ 360 3 420 1.5 470 0.2 510 0.35 560 1.5 590 4.5 630 1.5 670 0.2 830 0.1 ] "vector3 axis_x" [1 0 0] "vector3 axis_z" [0 0 1]
+  MediumInterface "gem" ""
+  Material "dielectric" "float eta" 1.745
+  Shape "trianglemesh" "integer indices" [ 0 1 9 0 9 8 17 8 9 0 16 1 1 2 10 1 10 9 17 9 10 1 16 2 2 3 11 2 11 10 17 10 11 2 16 3 3 4 12 3 12 11 17 11 12 3 16 4 4 5 13 4 13 12 17 12 13 4 16 5 5 6 14 5 14 13 17 13 14 5 16 6 6 7 15 6 15 14 17 14 15 6 16 7 7 0 8 7 8 15 17 15 8 7 16 0 ] "point3 P" [ 1 0 0 0.707107 0.707107 0 6.12323e-17 1 0 -0.707107 0.707107 0 -1 1.22465e-16 0 -0.707107 -0.707107 0 -1.83697e-16 -1 0 0.707107 -0.707107 0 0.55 0 0.38 0.388909 0.388909 0.38 3.36778e-17 0.55 0.38 -0.388909 0.388909 0.38 -0.55 6.73556e-17 0.38 -0.388909 -0.388909 0.38 -1.01033e-16 -0.55 0.38 0.388909 -0.388909 0.38 0 0 -0.85 0 0 0.38 ]
+AttributeEnd

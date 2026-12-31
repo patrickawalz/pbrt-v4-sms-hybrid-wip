@@ -1,0 +1,8 @@
+# Light emission guiding test scene (docs/pathguiding.md): a camera obscura. integralbdpt with "lightguiding", "guiding" and "guidingfocal": both ends of the paths are sent through the hole.
+LookAt 0.75 1.1 0.85  -0.3 1.0 -1  0 1 0
+Camera "perspective" "float fov" 70
+Sampler "independent" "integer pixelsamples" 256
+Integrator "integralbdpt" "string passorder" "scatter" "integer maxdepth" 8 "bool lightguiding" true "bool guiding" true "bool guidingfocal" true
+Film "rgb" "integer xresolution" 640 "integer yresolution" 400 "string filename" "pinhole_bdpt_lightguided_focal.exr"
+WorldBegin
+Include "pinhole_geometry.pbrt"

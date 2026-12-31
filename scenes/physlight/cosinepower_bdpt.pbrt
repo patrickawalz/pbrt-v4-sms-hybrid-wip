@@ -1,0 +1,15 @@
+# Powered cosine area light (PhysLight): the radiance is L cos^n of the angle to the normal, and "power" sets the flux. cosinepower_bdpt.pbrt is the same scene with bdpt: they agree.
+LookAt 0 -6 3  0 0 0.3  0 0 1
+Camera "perspective" "float fov" 45
+Sampler "independent" "integer pixelsamples" 64
+Integrator "bdpt" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 4 "string passorder" "scatter"
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 96 "integer yresolution" 64 "string filename" "cosinepower_bdpt.exr"
+WorldBegin
+Material "diffuse" "rgb reflectance" [0.7 0.7 0.7]
+Shape "bilinearmesh" "point3 P" [-5 -5 0 5 -5 0 -5 5 0 5 5 0]
+AttributeBegin
+  Translate 0 0 2.2
+  AreaLightSource "diffuse" "rgb L" [1 1 1] "float power" 60 "float efficacy" 100 "float cosinepower" 8
+  Shape "bilinearmesh" "point3 P" [-0.5 0.5 0 0.5 0.5 0 -0.5 -0.5 0 0.5 -0.5 0]
+AttributeEnd

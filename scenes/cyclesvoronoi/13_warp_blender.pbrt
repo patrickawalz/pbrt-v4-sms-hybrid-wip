@@ -1,0 +1,21 @@
+# cycles_voronoi whose x coordinate is a Blender clouds texture and y a simplex fbm (the coordinate textures of the node)
+LookAt 0 0 5  0 0 0  0 1 0
+Camera "orthographic" "float screenwindow" [-1 1 -1 1]
+Sampler "independent" "integer pixelsamples" 16 "integer seed" 1
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 2 "string passorder" "scatter"
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 256 "integer yresolution" 256 "string filename" "13_warp_blender.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [1 1 1]
+AttributeBegin
+  Scale 1 1 1
+Texture "blend" "float" "blender_clouds" "float noisesize" 0.4 "integer noisedepth" 2
+Texture "wx" "float" "scale" "texture tex" "blend" "float scale" 6
+Texture "wy" "float" "simplex_fbm" "integer octaves" 3 "float scale" 4
+Texture "n" "float" "cycles_voronoi" "texture x" "wx" "texture y" "wy" "float scale" 1.5 "bool normalize" true
+AttributeEnd
+Texture "shade" "spectrum" "mix" "rgb tex1" [0.03 0.04 0.09] "rgb tex2" [0.98 0.93 0.82] "texture amount" "n"
+AttributeBegin
+  Material "diffuse" "texture reflectance" "shade"
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 -1 0 1 -1 0 1 1 0 -1 1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd

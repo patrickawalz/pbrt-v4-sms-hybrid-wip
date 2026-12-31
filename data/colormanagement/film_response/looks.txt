@@ -1,0 +1,67 @@
+Agfa Agfacolor Futura 100|agfa_agfacolor_futura_100.spi1d
+Agfa Agfacolor Futura 200|agfa_agfacolor_futura_200.spi1d
+Agfa Agfacolor Futura 400|agfa_agfacolor_futura_400.spi1d
+Agfa Agfacolor Futura II 100|agfa_agfacolor_futura_ii_100.spi1d
+Agfa Agfacolor Futura II 200|agfa_agfacolor_futura_ii_200.spi1d
+Agfa Agfacolor Futura II 400|agfa_agfacolor_futura_ii_400.spi1d
+Agfa Agfacolor HDC 100 plus|agfa_agfacolor_hdc_100_plus.spi1d
+Agfa Agfacolor HDC 400 plus|agfa_agfacolor_hdc_400_plus.spi1d
+Agfa Agfacolor HDC 200 plus|agfa_agfacolor_hdc_200_plus.spi1d
+Agfa Agfacolor Optima II 100|agfa_agfacolor_optima_ii_100.spi1d
+Agfa Agfacolor Optima II 200|agfa_agfacolor_optima_ii_200.spi1d
+Agfa Agfacolor Ultra 050|agfa_agfacolor_ultra_050.spi1d
+Agfa Agfacolor Vista 100|agfa_agfacolor_vista_100.spi1d
+Agfa Agfacolor Vista 200|agfa_agfacolor_vista_200.spi1d
+Agfa Agfacolor Vista 400|agfa_agfacolor_vista_400.spi1d
+Agfa Agfacolor Vista 800|agfa_agfacolor_vista_800.spi1d
+Agfa Agfachrome CT Precisa 100|agfa_agfachrome_ct_precisa_100.spi1d
+Agfa Agfachrome CT Precisa 200|agfa_agfachrome_ct_precisa_200.spi1d
+Agfa Agfachrome RSX2 050|agfa_agfachrome_rsx2_050.spi1d
+Agfa Agfachrome RSX2 100|agfa_agfachrome_rsx2_100.spi1d
+Agfa Agfachrome RSX2 200|agfa_agfachrome_rsx2_200.spi1d
+Agfa Advantix 100|agfa_advantix_100.spi1d
+Agfa Advantix 200|agfa_advantix_200.spi1d
+Agfa Advantix 400|agfa_advantix_400.spi1d
+Kodak Gold 100|kodak_gold_100.spi1d
+Kodak Gold 200|kodak_gold_200.spi1d
+Kodak Max Zoom 800|kodak_max_zoom_800.spi1d
+Kodak Portra 100T|kodak_portra_100t.spi1d
+Kodak Portra 160NC|kodak_portra_160nc.spi1d
+Kodak Portra 160VC|kodak_portra_160vc.spi1d
+Kodak Portra 800|kodak_portra_800.spi1d
+Kodak Portra 400VC|kodak_portra_400vc.spi1d
+Kodak Portra 400NC|kodak_portra_400nc.spi1d
+Kodak Ektachrome 100 plus|kodak_ektachrome_100_plus.spi1d
+Kodak Ektachrome 320T|kodak_ektachrome_320t.spi1d
+Kodak Ektachrome 400X|kodak_ektachrome_400x.spi1d
+Kodak Ektachrome 64|kodak_ektachrome_64.spi1d
+Kodak Ektachrome 64T|kodak_ektachrome_64t.spi1d
+Kodak Ektachrome E100S|kodak_ektachrome_e100s.spi1d
+Kodak Ektachrome 100|kodak_ektachrome_100.spi1d
+Kodak Kodachrome 200|kodak_kodachrome_200.spi1d
+Kodak Kodachrome 25|kodak_kodachrome_25.spi1d
+Kodak Kodachrome 64|kodak_kodachrome_64.spi1d
+Kodak DSCS 3151|kodak_dscs_3151.spi1d
+Kodak DSCS 3152|kodak_dscs_3152.spi1d
+Kodak DSCS 3153|kodak_dscs_3153.spi1d
+Kodak DSCS 3154|kodak_dscs_3154.spi1d
+Kodak DSCS 3155|kodak_dscs_3155.spi1d
+Kodak DSCS 3156|kodak_dscs_3156.spi1d
+Kodak KAI-0311|kodak_kai-0311.spi1d
+Kodak KAF-2001|kodak_kaf-2001.spi1d
+Kodak KAF-3000|kodak_kaf-3000.spi1d
+Kodak KAI-0372|kodak_kai-0372.spi1d
+Kodak KAI-1010|kodak_kai-1010.spi1d
+Eastman Double X Neg 12min|eastman_double_x_neg_12min.spi1d
+Eastman Double X Neg 6min|eastman_double_x_neg_6min.spi1d
+Eastman Double X Neg 5min|eastman_double_x_neg_5min.spi1d
+Eastman Double X Neg 4min|eastman_double_x_neg_4min.spi1d
+Fujifilm F-125|fujifilm_f-125.spi1d
+Fujifilm F-250|fujifilm_f-250.spi1d
+Fujifilm F-400|fujifilm_f-400.spi1d
+Fujifilm FCI|fujifilm_fci.spi1d
+Fujifilm FP2900Z|fujifilm_fp2900z.spi1d
+Canon Optura 981111|canon_optura_981111.spi1d
+Canon Optura 981113|canon_optura_981113.spi1d
+Canon Optura 981114|canon_optura_981114.spi1d
+Canon Optura 981111.SLRR|canon_optura_981111.slrr.spi1d

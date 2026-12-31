@@ -1,0 +1,745 @@
+# Converted from LuxCore SDL (Cannelle et Fromage, Sharlybg, LuxCoreTestScenes, Apache 2.0) by cef_port.py. Scene in LuxCore units (metres); the camera Scale undoes the mirror of pbrt.
+Scale -1 1 1
+LookAt 0.0313207 -2.45369 0.29589  0.0313207 -1.63541 0.29589  0 -4.37114e-08 1
+Camera "perspective" "float fov" 18.1806
+Film "rgb" "integer xresolution" [1080] "integer yresolution" [1080] "string filename" "cannelleetfromage_volpath_lux_noiseaware.exr" "float iso" 80 "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "user_mask" "painted_mask" "importance" "target_importance" "stat_moments"]
+Sampler "independent" "integer pixelsamples" 1000
+Integrator "integralvolpath" "string pixelimportance" "noise" "string passorder" "scatter" "integer maxdepth" 11 "integer updateinterval" 4
+PixelFilter "gaussian" "float xradius" 1.5 "float yradius" 1.5
+WorldBegin
+MakeNamedMedium "vol_139927275890696Volume" "string type" "homogeneous" "rgb sigma_a" [0 0 0] "rgb sigma_s" [360.816 403.752 500] "float g" 0 "float scale" 1
+MakeNamedMedium "vol_139927274517000" "string type" "homogeneous" "rgb sigma_a" [3.97079 0 0.785402] "rgb sigma_s" [0 0 0] "float scale" 1
+MakeNamedMedium "vol_139927241096200" "string type" "homogeneous" "rgb sigma_a" [0 0 0] "rgb sigma_s" [0 0 0] "float scale" 1
+MakeNamedMedium "vol_139927274010120" "string type" "homogeneous" "rgb sigma_a" [3.62233 0 0.642293] "rgb sigma_s" [0 0 0] "float scale" 1
+MakeNamedMedium "vol_139927275744264" "string type" "homogeneous" "rgb sigma_a" [0 17.071 68.1616] "rgb sigma_s" [0 0 0] "float scale" 1
+MakeNamedMedium "vol_139926905007624" "string type" "homogeneous" "rgb sigma_a" [0 0 0] "rgb sigma_s" [0 0 0] "float scale" 1
+MakeNamedMedium "vol_139927274011656" "string type" "homogeneous" "rgb sigma_a" [52.1523 74.807 93.1165] "rgb sigma_s" [0 0 0] "float scale" 1
+MakeNamedMedium "vol_139926908778504Volume" "string type" "homogeneous" "rgb sigma_a" [19.1487 192.813 606.647] "rgb sigma_s" [500 489.462 484.83] "float g" 0 "float scale" 1
+Texture "hsv_139927275889672Color" "spectrum" "imagemap" "string filename" "hsv_139927275889672Color.png" "string encoding" "linear" "float scale" 0.7
+Texture "img_139927275889160Color_s" "spectrum" "imagemap" "string filename" "imagemap-00001.png" "string encoding" "linear" "float scale" 1
+Texture "img_139926770053640Color_f" "float" "imagemap" "string filename" "imagemap-00002.png" "string encoding" "linear" "float scale" 1
+Texture "band_139926770053128Color" "float" "band" "texture amount" "img_139926770053640Color_f" "string interpolation" "linear" "float offset0" 0.045974 "rgb value0" [0 0 0] "float offset1" 0.368831 "rgb value1" [1 1 1]
+Texture "img_139926908703240Color_s" "spectrum" "imagemap" "string filename" "imagemap-00005.png" "string encoding" "linear" "float scale" 0.7
+Texture "img_139926908703240Color_f" "float" "imagemap" "string filename" "imagemap-00005.png" "string encoding" "linear" "float scale" 0.7
+Texture "scale_139926908702728Bump" "float" "scale" "texture tex" "img_139926908703240Color_f" "float scale" 0.0006
+Texture "hsv_139926770121736Color" "spectrum" "imagemap" "string filename" "hsv_139926770121736Color.png" "string encoding" "linear" "float scale" 1
+Texture "hsv_139927177659912Color" "spectrum" "imagemap" "string filename" "hsv_139927177659912Color.png" "string encoding" "linear" "float scale" 0.6
+Texture "hsv_139926770125832Color" "spectrum" "imagemap" "string filename" "hsv_139926770125832Color.png" "string encoding" "linear" "float scale" 0.672727
+Texture "img_139926770124808Color_f" "float" "imagemap" "string filename" "imagemap-00009.png" "string encoding" "linear" "float scale" 1
+Texture "scale_139926770125320Bump" "float" "scale" "texture tex" "img_139926770124808Color_f" "float scale" 0.0002
+Texture "img_139926770084360Color_f" "float" "imagemap" "string filename" "imagemap-00012.png" "string encoding" "linear" "float scale" 1
+Texture "band_139926770084872Color" "float" "band" "texture amount" "img_139926770084360Color_f" "string interpolation" "none" "float offset0" 0 "rgb value0" [0.969749 0.969749 0.969749] "float offset1" 0.220779 "rgb value1" [0.00159757 0.00159757 0.00159757]
+Texture "mix_139926770083848Color" "spectrum" "mix" "rgb tex1" [0.660019 0.363063 0.123413] "rgb tex2" [0.0156753 0.0129444 0.00992269] "texture amount" "band_139926770084872Color"
+Texture "scale_139926770085384Bump" "float" "scale" "texture tex" "img_139926770084360Color_f" "float scale" -5e-05
+Texture "img_139927348914184Color_f" "float" "imagemap" "string filename" "imagemap-00013.png" "string encoding" "linear" "float scale" 1
+Texture "band_139927348912648Color" "float" "band" "texture amount" "img_139927348914184Color_f" "string interpolation" "linear" "float offset0" 0.195402 "rgb value0" [0 0 0] "float offset1" 0.655173 "rgb value1" [1 1 1]
+Texture "hsv_139926908772872Color" "spectrum" "imagemap" "string filename" "hsv_139926908772872Color.png" "string encoding" "linear" "float scale" 0.6
+Texture "img_139926908773384Color_f" "float" "imagemap" "string filename" "imagemap-00015.png" "string encoding" "linear" "float scale" 1
+Texture "band_139926908743176Color" "float" "band" "texture amount" "img_139926908773384Color_f" "string interpolation" "linear" "float offset0" 0 "rgb value0" [0.196723 0.196723 0.196723] "float offset1" 0.220779 "rgb value1" [1 1 1]
+Texture "scale_139926908772360Bump" "float" "scale" "texture tex" "img_139926908773384Color_f" "float scale" 0.001
+Texture "img_139927299813896Color_f" "float" "imagemap" "string filename" "imagemap-00016.png" "string encoding" "linear" "float scale" 1
+Texture "scale_139927299814408Bump" "float" "scale" "texture tex" "img_139927299813896Color_f" "float scale" 0.0002
+Texture "img_139927090096136Color_s" "spectrum" "imagemap" "string filename" "imagemap-00017.png" "string encoding" "linear" "float scale" 1
+Texture "img_139927090096136Color_f" "float" "imagemap" "string filename" "imagemap-00017.png" "string encoding" "linear" "float scale" 1
+Texture "band_139927090096648Color" "float" "band" "texture amount" "img_139927090096136Color_f" "string interpolation" "linear" "float offset0" 0.103896 "rgb value0" [0.0448104 0.0448104 0.0448104] "float offset1" 0.714286 "rgb value1" [0.106069 0.106069 0.106069]
+Texture "scale_139927090097160Bump" "float" "scale" "texture tex" "img_139927090096136Color_f" "float scale" 0.0008
+Texture "img_139927177661960Color_f" "float" "imagemap" "string filename" "imagemap-00018.png" "string encoding" "linear" "float scale" 1 "float uscale" 0.49 "float vscale" 0.73 "float udelta" -0.27 "float vdelta" -0.52
+Texture "img_139927290978824Color_s" "spectrum" "imagemap" "string filename" "imagemap-00020.png" "string encoding" "linear" "float scale" 1
+Texture "img_139927290978824Color_f" "float" "imagemap" "string filename" "imagemap-00020.png" "string encoding" "linear" "float scale" 1
+Texture "scale_139927290979336Bump" "float" "scale" "texture tex" "img_139927290978824Color_f" "float scale" 0.00035
+Texture "img_139926770117640Color_f" "float" "imagemap" "string filename" "imagemap-00021.png" "string encoding" "linear" "float scale" 1
+Texture "scale_139926770119176Bump" "float" "scale" "texture tex" "img_139926770117640Color_f" "float scale" -0.002
+Texture "band_139926770119688Color" "float" "band" "texture amount" "img_139926770117640Color_f" "string interpolation" "linear" "float offset0" 0.038961 "rgb value0" [0 0 0] "float offset1" 0.207792 "rgb value1" [1 1 1]
+Texture "hsv_139927275752968Color" "spectrum" "imagemap" "string filename" "hsv_139927275752968Color.png" "string encoding" "linear" "float scale" 1
+Texture "img_139927275751432Color_f" "float" "imagemap" "string filename" "imagemap-00022.png" "string encoding" "linear" "float scale" 1
+Texture "band_139927275751944Color" "float" "band" "texture amount" "img_139927275751432Color_f" "string interpolation" "linear" "float offset0" 0.246753 "rgb value0" [0 0 0] "float offset1" 0.467533 "rgb value1" [1 1 1]
+Texture "scale_139927275752456Bump" "float" "scale" "texture tex" "img_139927275751432Color_f" "float scale" 3e-05
+Texture "img_139926770056200Color_f" "float" "imagemap" "string filename" "imagemap-00023.png" "string encoding" "linear" "float scale" 1
+Texture "band_139926770081800Color" "float" "band" "texture amount" "img_139926770056200Color_f" "string interpolation" "linear" "float offset0" 0 "rgb value0" [0.268759 0.268759 0.268759] "float offset1" 0.597403 "rgb value1" [0.00682092 0.00682092 0.00682092]
+Texture "scale_139926770056712Bump" "float" "scale" "texture tex" "img_139926770056200Color_f" "float scale" 2e-05
+Texture "hsv_139926908740104Color" "spectrum" "imagemap" "string filename" "hsv_139926908740104Color.png" "string encoding" "linear" "float scale" 0.945455
+Texture "mix_139926908741128Color" "spectrum" "mix" "texture tex1" "hsv_139926908740104Color" "rgb tex2" [0.040085 0.026151 0.0158213] "float amount" 0.758823
+Texture "img_139927751133192Color_s" "spectrum" "imagemap" "string filename" "imagemap-00027.png" "string encoding" "linear" "float scale" 1
+Texture "img_139927751133192Color_f" "float" "imagemap" "string filename" "imagemap-00027.png" "string encoding" "linear" "float scale" 1
+Texture "band_139927751132680Color" "float" "band" "texture amount" "img_139927751133192Color_f" "string interpolation" "linear" "float offset0" 0.584416 "rgb value0" [0 0 0] "float offset1" 0.922078 "rgb value1" [1 1 1]
+Texture "scale_139927751132168Bump" "float" "scale" "texture tex" "img_139927751133192Color_f" "float scale" 0.0003
+Texture "img_139927348917768Color_f" "float" "imagemap" "string filename" "imagemap-00028.png" "string encoding" "linear" "float scale" 1
+Texture "scale_139927348917256Bump" "float" "scale" "texture tex" "img_139927348917768Color_f" "float scale" 0.0003
+Texture "band_139927348918280Color" "float" "band" "texture amount" "img_139927348917768Color_f" "string interpolation" "linear" "float offset0" 0.168831 "rgb value0" [0 0 0] "float offset1" 0.337662 "rgb value1" [1 1 1]
+Texture "hsv_139927290454536Color" "spectrum" "imagemap" "string filename" "hsv_139927290454536Color.png" "string encoding" "linear" "float scale" 0.6
+Texture "img_139927290456584Color_f" "float" "imagemap" "string filename" "imagemap-00029.png" "string encoding" "linear" "float scale" 1
+Texture "sband_139927290455048Color" "spectrum" "band" "texture amount" "img_139927290456584Color_f" "string interpolation" "linear" "float offset0" 0.0649351 "rgb value0" [0 0 0] "float offset1" 0.584416 "rgb value1" [0.482769 0.482769 0.482769]
+Texture "band_139927290455560Color" "float" "band" "texture amount" "img_139927290456584Color_f" "string interpolation" "linear" "float offset0" 0 "rgb value0" [0 0 0] "float offset1" 0.532467 "rgb value1" [1 1 1]
+Texture "scale_139927290456072Bump" "float" "scale" "texture tex" "img_139927290456584Color_f" "float scale" 0.001
+Texture "img_139926770020360Color_f" "float" "imagemap" "string filename" "imagemap-00030.png" "string encoding" "linear" "float scale" 1 "float uscale" 2 "float vscale" 2 "float udelta" 0 "float vdelta" 0
+Texture "band_139926908788232Color" "float" "band" "texture amount" "img_139926770020360Color_f" "string interpolation" "linear" "float offset0" 0.0519481 "rgb value0" [0 0 0] "float offset1" 0.8 "rgb value1" [1 1 1]
+Texture "mix_139926908787720Color" "spectrum" "mix" "rgb tex1" [0.893103 0.893103 0.893103] "rgb tex2" [0.140506 0.145662 0.140197] "texture amount" "band_139926908788232Color"
+Texture "band_139926908786696Color" "float" "band" "texture amount" "img_139926770020360Color_f" "string interpolation" "linear" "float offset0" 0 "rgb value0" [1 1 1] "float offset1" 1 "rgb value1" [0.0266904 0.0266904 0.0266904]
+Texture "scale_139926908787208Bump" "float" "scale" "texture tex" "img_139926770020360Color_f" "float scale" 3e-05
+Texture "img_139926770132488Color_f" "float" "imagemap" "string filename" "imagemap-00031.png" "string encoding" "linear" "float scale" 1
+Texture "band_139926770131976Color" "float" "band" "texture amount" "img_139926770132488Color_f" "string interpolation" "linear" "float offset0" 0.2 "rgb value0" [0.0160949 0.0159661 0.0159661] "float offset1" 1 "rgb value1" [0.905189 0.905189 0.905189]
+Texture "mix_139926770131464Color" "spectrum" "mix" "rgb tex1" [1 0.777195 0.380056] "rgb tex2" [0.253381 0.131076 0.116779] "texture amount" "band_139926770131976Color"
+Texture "img_139927686726664Color_f" "float" "imagemap" "string filename" "imagemap-00013.png" "string encoding" "linear" "float scale" 1 "float uscale" 1.69 "float vscale" 1.69 "float udelta" 0 "float vdelta" 0
+Texture "band_139926770134024Color" "float" "band" "texture amount" "img_139927686726664Color_f" "string interpolation" "linear" "float offset0" 0.275862 "rgb value0" [0 0 0] "float offset1" 0.586207 "rgb value1" [1 1 1]
+Texture "img_139927290372616Color_f" "float" "imagemap" "string filename" "imagemap-00010.png" "string encoding" "linear" "float scale" 1
+Texture "band_139927290372104Color" "float" "band" "texture amount" "img_139927290372616Color_f" "string interpolation" "linear" "float offset0" 0.636364 "rgb value0" [0.0493155 0.0493155 0.0493155] "float offset1" 0.74026 "rgb value1" [1 1 1]
+Texture "scale_139927290289672Bump" "float" "scale" "texture tex" "img_139927290372616Color_f" "float scale" -0.00015
+MakeNamedMaterial "m_139928846396936_AREA_LIGHT_M_0" "string type" "diffuse" "rgb reflectance" [0 0 0]
+MakeNamedMaterial "m_rop139927274818312_1" "string type" "diffuse" "rgb reflectance" [0.104403 0.0905332 0.0680314]
+MakeNamedMaterial "m_Marble139927274815240_2" "string type" "luxglossytranslucent" "texture kd" "hsv_139927275889672Color" "texture kt" "img_139927275889160Color_s" "rgb ks" [1 1 1] "float uroughness" 0.002 "float vroughness" 0.002 "rgb ka" [0 0 0] "float d" 0 "float index" 2 "bool multibounce" false "rgb ks_bf" [1 1 1] "float uroughness_bf" 0.05 "float vroughness_bf" 0.05 "rgb ka_bf" [0 0 0] "float d_bf" 0 "float index_bf" 2 "bool multibounce_bf" false "float luxopacity" 0.5
+MakeNamedMaterial "m_cloth139928849414280_3" "string type" "diffusetransmission" "rgb reflectance" [1 1 1] "rgb transmittance" [0 0 0] "string normalmap" "imagemap-00003.png"
+MakeNamedMaterial "m_hair139927274814472_4" "string type" "diffusetransmission" "rgb reflectance" [0.65299 0.65299 0.65299] "rgb transmittance" [0.335405 0.335405 0.335405]
+MakeNamedMaterial "m_bois__claire__00113992884941_5" "string type" "luxglossy2" "texture kd" "img_139926908703240Color_s" "rgb ks" [0.0413149 0.0413149 0.0413149] "float uroughness" 0.1 "float vroughness" 0.1 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false "texture displacement" "scale_139926908702728Bump"
+MakeNamedMaterial "m_feuille139927274811400_6" "string type" "luxglossytranslucent" "texture kd" "hsv_139926770121736Color" "rgb kt" [0.110758 0.174091 0.00507468] "rgb ks" [0.0219535 0.0219535 0.0219535] "float uroughness" 0.05 "float vroughness" 0.05 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "rgb ks_bf" [0.0219535 0.0219535 0.0219535] "float uroughness_bf" 0.05 "float vroughness_bf" 0.05 "rgb ka_bf" [0 0 0] "float d_bf" 0 "float index_bf" 0 "bool multibounce_bf" false "string normalmap" "nm_139926770122248Bump_normalmap.png"
+MakeNamedMaterial "m_Tige139927274819464_7" "string type" "diffuse" "texture reflectance" "hsv_139927177659912Color"
+MakeNamedMaterial "m_feuille__seche13992727481178_8" "string type" "luxglossytranslucent" "texture kd" "hsv_139926770125832Color" "rgb kt" [0.0643956 0.122628 0.0626812] "rgb ks" [0.0336711 0.0336711 0.0336711] "float uroughness" 0.8 "float vroughness" 0.8 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "rgb ks_bf" [0.0336711 0.0336711 0.0336711] "float uroughness_bf" 0.05 "float vroughness_bf" 0.05 "rgb ka_bf" [0 0 0] "float d_bf" 0 "float index_bf" 0 "bool multibounce_bf" false "texture displacement" "scale_139926770125320Bump"
+MakeNamedMaterial "m_Glass__turquoise__camel13992_dry_9" "string type" "dielectric" "float eta" 1.5
+MakeNamedMaterial "m_Glass__turquoise__camel13992_wet_10" "string type" "dielectric" "float eta" 1.12528
+MakeNamedMaterial "m_Water139927274820232_liq_11" "string type" "dielectric" "float eta" 1.333
+MakeNamedMaterial "m_Cuivre139928849415048_12" "string type" "multiscatterconductor" "texture reflectance" "mix_139926770083848Color" "float uroughness" 0.075 "float vroughness" 0.3 "bool remaproughness" false "bool luxfresnel" true "bool luxggx" true "integer scatterdepth" 22 "texture displacement" "scale_139926770085384Bump"
+MakeNamedMaterial "m_139927686729224Material_bump_dry_14" "string type" "dielectric" "float eta" 1.5
+MakeNamedMaterial "m_139927348912136Material_bump_dry_15" "string type" "dielectric" "float eta" 1.5 "float roughness" 0.112779 "bool remaproughness" false
+MakeNamedMaterial "m_Glass__turquoise139927274812_dry_13" "string type" "mix" "string materials" ["m_139927686729224Material_bump_dry_14" "m_139927348912136Material_bump_dry_15"] "texture amount" "band_139927348912648Color"
+MakeNamedMaterial "m_139927686729224Material_bump_wet_17" "string type" "dielectric" "float eta" 1.12528
+MakeNamedMaterial "m_139927348912136Material_bump_wet_18" "string type" "dielectric" "float eta" 1.12528 "float roughness" 0.112779 "bool remaproughness" false
+MakeNamedMaterial "m_Glass__turquoise139927274812_wet_16" "string type" "mix" "string materials" ["m_139927686729224Material_bump_wet_17" "m_139927348912136Material_bump_wet_18"] "texture amount" "band_139927348912648Color"
+MakeNamedMaterial "m_Cannelle139928849411976_19" "string type" "luxglossy2" "texture kd" "hsv_139926908772872Color" "rgb ks" [0.0123716 0.0123716 0.0123716] "texture uroughness" "band_139926908743176Color" "texture vroughness" "band_139926908743176Color" "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false "texture displacement" "scale_139926908772360Bump"
+MakeNamedMaterial "m_rop__cannelle139927274818696_20" "string type" "luxglossytranslucent" "rgb kd" [0.62987 0.620693 0.534593] "rgb kt" [0.557504 0.520018 0.416566] "rgb ks" [0.0133534 0.0133534 0.0133534] "float uroughness" 0.5 "float vroughness" 0.5 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "rgb ks_bf" [0.0133534 0.0133534 0.0133534] "float uroughness_bf" 0.05 "float vroughness_bf" 0.05 "rgb ka_bf" [0 0 0] "float d_bf" 0 "float index_bf" 0 "bool multibounce_bf" false "texture displacement" "scale_139927299814408Bump"
+MakeNamedMaterial "m_Clay__Shader139928849413896_21" "string type" "diffuse" "rgb reflectance" [0.0447738 0.0447738 0.0447738]
+MakeNamedMaterial "m_Wood139927274820616_22" "string type" "luxglossy2" "texture kd" "img_139927090096136Color_s" "rgb ks" [0.0289872 0.0289872 0.0289872] "texture uroughness" "band_139927090096648Color" "texture vroughness" "band_139927090096648Color" "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false "texture displacement" "scale_139927090097160Bump"
+MakeNamedMaterial "m_Wall139927274819848_23" "string type" "luxglossy2" "rgb kd" [0.00819458 0.0238717 0.0113357] "rgb ks" [0.00876733 0.00876733 0.00876733] "texture uroughness" "img_139927177661960Color_f" "texture vroughness" "img_139927177661960Color_f" "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false "string normalmap" "nm_139927241093640Bump_normalmap.png"
+MakeNamedMaterial "m_planche__de__bord13992727481_24" "string type" "luxglossy2" "texture kd" "img_139927290978824Color_s" "rgb ks" [0.05 0.05 0.05] "float uroughness" 0.05 "float vroughness" 0.05 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false "texture displacement" "scale_139927290979336Bump"
+MakeNamedMaterial "m_Material__001139927274815624_25" "string type" "diffusetransmission" "rgb reflectance" [0.709864 0.709864 0.709864] "rgb transmittance" [0.290136 0.290136 0.290136]
+MakeNamedMaterial "m_139926770118152Material_bump_27" "string type" "multiscatterconductor" "rgb reflectance" [0.7 0.497691 0.0854616] "float uroughness" 0.03 "float vroughness" 0.03 "bool remaproughness" false "bool luxfresnel" true "bool luxggx" true "integer scatterdepth" 22 "texture displacement" "scale_139926770119176Bump"
+MakeNamedMaterial "m_139926770118664Material_bump_28" "string type" "luxglossy2" "rgb kd" [0.0619854 0.0606567 0.0484732] "rgb ks" [0.00431083 0.00431083 0.00431083] "float uroughness" 0.6 "float vroughness" 0.6 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false "texture displacement" "scale_139926770119176Bump"
+MakeNamedMaterial "m_etiquette139928849415816_26" "string type" "mix" "string materials" ["m_139926770118152Material_bump_27" "m_139926770118664Material_bump_28"] "texture amount" "band_139926770119688Color"
+MakeNamedMaterial "m_bronze139928849411208_29" "string type" "multiscatterconductor" "rgb reflectance" [0.617191 0.620833 0.452399] "float uroughness" 0.05 "float vroughness" 0.05 "bool remaproughness" false "bool luxfresnel" true "bool luxggx" true "integer scatterdepth" 22
+MakeNamedMaterial "m_knife__wood139927274814856_30" "string type" "luxglossy2" "texture kd" "hsv_139927275752968Color" "rgb ks" [0.0513445 0.0513445 0.0513445] "texture uroughness" "band_139927275751944Color" "texture vroughness" "band_139927275751944Color" "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false "texture displacement" "scale_139927275752456Bump"
+MakeNamedMaterial "m_couteau1139928849414664_31" "string type" "multiscatterconductor" "rgb reflectance" [0.7 0.7 0.7] "texture uroughness" "band_139926770081800Color" "texture vroughness" "band_139926770081800Color" "bool remaproughness" false "bool luxfresnel" true "bool luxggx" true "integer scatterdepth" 22 "texture displacement" "scale_139926770056712Bump"
+MakeNamedMaterial "m_sharp__knife139927274819080_32" "string type" "multiscatterconductor" "rgb reflectance" [0.7 0.7 0.7] "float uroughness" 0.01 "float vroughness" 0.01 "bool remaproughness" false "bool luxfresnel" true "bool luxggx" true "integer scatterdepth" 22
+MakeNamedMaterial "m_cannell__ecorce1399288494115_33" "string type" "luxglossy2" "texture kd" "mix_139926908741128Color" "rgb ks" [0.0229217 0.0229217 0.0229217] "float uroughness" 0.8 "float vroughness" 0.8 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false "string normalmap" "imagemap-00025.png"
+MakeNamedMaterial "m_graine__de__cannelle13992727_34" "string type" "luxglossy2" "rgb kd" [0.217285 0.112035 0.0437235] "rgb ks" [0.0234261 0.0234261 0.0234261] "float uroughness" 0.1 "float vroughness" 0.1 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false
+MakeNamedMaterial "m_graine__de__cannelle21399272_35" "string type" "luxglossy2" "rgb kd" [0.13333 0.0496914 0.0132857] "rgb ks" [0.0234261 0.0234261 0.0234261] "float uroughness" 0.02 "float vroughness" 0.02 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false
+MakeNamedMaterial "m_pot__de__miel139927274817928_dry_36" "string type" "dielectric" "float eta" 1.5
+MakeNamedMaterial "m_pot__de__miel139927274817928_wet_37" "string type" "dielectric" "float eta" 0.99734
+MakeNamedMaterial "m_Miel139927274816392_liq_38" "string type" "dielectric" "float eta" 1.504
+MakeNamedMaterial "m_plastic__gomme13992727481754_39" "string type" "luxglossy2" "rgb kd" [0.7 0.402941 0.0471423] "rgb ks" [0.05 0.05 0.05] "float uroughness" 0.1 "float vroughness" 0.1 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false
+MakeNamedMaterial "m_chrome139928849413128_40" "string type" "multiscatterconductor" "rgb reflectance" [0.7 0.7 0.7] "float uroughness" 0.02 "float vroughness" 0.02 "bool remaproughness" false "bool luxfresnel" true "bool luxggx" true "integer scatterdepth" 22
+MakeNamedMaterial "m_Air139928849409672_41" "string type" "dielectric" "float eta" 1.022
+MakeNamedMaterial "m_Ceramic139928849412360_42" "string type" "luxglossy2" "rgb kd" [0.7 0.7 0.7] "rgb ks" [1 1 1] "float uroughness" 0.02 "float vroughness" 0.02 "rgb ka" [0 0 0] "float d" 0 "float index" 1.8 "bool multibounce" false "bool doublesided" false
+MakeNamedMaterial "m_bois__claire139928849410440_43" "string type" "luxglossy2" "texture kd" "img_139927751133192Color_s" "rgb ks" [0.05 0.05 0.05] "texture uroughness" "band_139927751132680Color" "texture vroughness" "band_139927751132680Color" "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false "texture displacement" "scale_139927751132168Bump"
+MakeNamedMaterial "m_Miel139927274816392_44" "string type" "dielectric" "float eta" 1.504
+MakeNamedMaterial "m_139927348915720Material_bump_dry_46" "string type" "luxglossy2" "rgb kd" [0.00681054 0.00681054 0.00681054] "rgb ks" [0.00516453 0.00516453 0.00516453] "float uroughness" 0.05 "float vroughness" 0.05 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false "texture displacement" "scale_139927348917256Bump"
+MakeNamedMaterial "m_139927348915208Material_bump_dry_47" "string type" "dielectric" "float eta" 1.5
+MakeNamedMaterial "m_Glass__turquoise__grade13992_dry_45" "string type" "mix" "string materials" ["m_139927348915720Material_bump_dry_46" "m_139927348915208Material_bump_dry_47"] "texture amount" "band_139927348918280Color"
+MakeNamedMaterial "m_139927348915720Material_bump_wet_49" "string type" "luxglossy2" "rgb kd" [0.00681054 0.00681054 0.00681054] "rgb ks" [0.00516453 0.00516453 0.00516453] "float uroughness" 0.05 "float vroughness" 0.05 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false "texture displacement" "scale_139927348917256Bump"
+MakeNamedMaterial "m_139927348915208Material_bump_wet_50" "string type" "dielectric" "float eta" 1.12528
+MakeNamedMaterial "m_Glass__turquoise__grade13992_wet_48" "string type" "mix" "string materials" ["m_139927348915720Material_bump_wet_49" "m_139927348915208Material_bump_wet_50"] "texture amount" "band_139927348918280Color"
+MakeNamedMaterial "m_Moulin__bois139927274816776_51" "string type" "luxglossy2" "texture kd" "hsv_139927290454536Color" "texture ks" "sband_139927290455048Color" "texture uroughness" "band_139927290455560Color" "texture vroughness" "band_139927290455560Color" "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false "texture displacement" "scale_139927290456072Bump"
+MakeNamedMaterial "m_chrome__noir139928849413512_52" "string type" "multiscatterconductor" "texture reflectance" "mix_139926908787720Color" "texture uroughness" "band_139926908786696Color" "texture vroughness" "band_139926908786696Color" "bool remaproughness" false "bool luxfresnel" true "bool luxggx" true "integer scatterdepth" 22 "texture displacement" "scale_139926908787208Bump"
+MakeNamedMaterial "m_dark139928849415432_53" "string type" "luxglossy2" "rgb kd" [0.0116064 0.0116064 0.0116064] "rgb ks" [0.0279679 0.0279679 0.0279679] "float uroughness" 0.03 "float vroughness" 0.03 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "bool doublesided" false
+MakeNamedMaterial "m_139927686725640Material_bump_55" "string type" "dielectric" "float eta" 1.5 "rgb reflectiontint" [0.552711 0.552711 0.552711] "texture transmissiontint" "mix_139926770131464Color"
+MakeNamedMaterial "m_139926770134536Material_bump_56" "string type" "dielectric" "float eta" 1.5 "float roughness" 0.0809 "bool remaproughness" false "rgb reflectiontint" [0.552711 0.552711 0.552711]
+MakeNamedMaterial "m_glass__orange__dark139927274_54" "string type" "mix" "string materials" ["m_139927686725640Material_bump_55" "m_139926770134536Material_bump_56"] "texture amount" "band_139926770134024Color"
+MakeNamedMaterial "m_Area_Meshlight13992884941005_57" "string type" "diffuse" "rgb reflectance" [0 0 0]
+MakeNamedMaterial "m_139926908777992Material_bump_58" "string type" "luxglossytranslucent" "rgb kd" [0.714137 0.553717 0.162816] "rgb kt" [0.838277 0.747263 0.184842] "rgb ks" [0.455658 0.455658 0.455658] "float uroughness" 0.03 "float vroughness" 0.03 "rgb ka" [0 0 0] "float d" 0 "float index" 0 "bool multibounce" false "rgb ks_bf" [0.455658 0.455658 0.455658] "float uroughness_bf" 0.05 "float vroughness_bf" 0.05 "rgb ka_bf" [0 0 0] "float d_bf" 0 "float index_bf" 0 "bool multibounce_bf" false "string normalmap" "nm_139926908776456Bump_normalmap.png" "float luxopacity" 0.2
+MakeNamedMaterial "m_139926908777480Material_bump_59" "string type" "luxglossytranslucent" "rgb kd" [0.659761 0.431642 0.078433] "rgb kt" [0.838277 0.779677 0.643652] "rgb ks" [1 1 1] "float uroughness" 0.03 "float vroughness" 0.03 "rgb ka" [0 0 0] "float d" 0 "float index" 2 "bool multibounce" false "rgb ks_bf" [1 1 1] "float uroughness_bf" 0.05 "float vroughness_bf" 0.05 "rgb ka_bf" [0 0 0] "float d_bf" 0 "float index_bf" 2 "bool multibounce_bf" false "string normalmap" "nm_139926908776456Bump_normalmap.png" "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_01" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.0625 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_02" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.125 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_03" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.1875 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_04" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.25 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_05" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.3125 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_06" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.375 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_07" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.4375 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_08" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.5 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_09" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.5625 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_10" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.625 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_11" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.6875 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_12" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.75 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_13" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.8125 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_14" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.875 "float luxopacity" 0.2
+MakeNamedMaterial "mixlevel_Cheese13992884941274_15" "string type" "mix" "string materials" ["m_139926908777992Material_bump_58" "m_139926908777480Material_bump_59"] "float amount" 0.9375 "float luxopacity" 0.2
+MakeNamedMaterial "m_139927290288136Material_75" "string type" "luxglossy2" "rgb kd" [0.00530954 0.00530954 0.00530954] "rgb ks" [1 1 1] "texture uroughness" "band_139927290372104Color" "texture vroughness" "band_139927290372104Color" "rgb ka" [0 0 0] "float d" 0 "float index" 2 "bool multibounce" false "bool doublesided" false "texture displacement" "scale_139927290289672Bump"
+MakeNamedMaterial "m_139927290289160Material_76" "string type" "multiscatterconductor" "rgb reflectance" [0.836632 0.428564 0.296275] "texture uroughness" "band_139927290372104Color" "texture vroughness" "band_139927290372104Color" "bool remaproughness" false "bool luxfresnel" true "bool luxggx" true "integer scatterdepth" 22 "texture displacement" "scale_139927290289672Bump"
+MakeNamedMaterial "mixlevel_Material__0021399272_01" "string type" "mix" "string materials" ["m_139927290288136Material_75" "m_139927290289160Material_76"] "float amount" 0.0625
+MakeNamedMaterial "mixlevel_Material__0021399272_03" "string type" "mix" "string materials" ["m_139927290288136Material_75" "m_139927290289160Material_76"] "float amount" 0.1875
+MakeNamedMaterial "mixlevel_Material__0021399272_04" "string type" "mix" "string materials" ["m_139927290288136Material_75" "m_139927290289160Material_76"] "float amount" 0.25
+MakeNamedMaterial "mixlevel_Material__0021399272_06" "string type" "mix" "string materials" ["m_139927290288136Material_75" "m_139927290289160Material_76"] "float amount" 0.375
+MakeNamedMaterial "mixlevel_Material__0021399272_07" "string type" "mix" "string materials" ["m_139927290288136Material_75" "m_139927290289160Material_76"] "float amount" 0.4375
+MakeNamedMaterial "mixlevel_Material__0021399272_08" "string type" "mix" "string materials" ["m_139927290288136Material_75" "m_139927290289160Material_76"] "float amount" 0.5
+MakeNamedMaterial "mixlevel_Material__0021399272_09" "string type" "mix" "string materials" ["m_139927290288136Material_75" "m_139927290289160Material_76"] "float amount" 0.5625
+MakeNamedMaterial "mixlevel_Material__0021399272_11" "string type" "mix" "string materials" ["m_139927290288136Material_75" "m_139927290289160Material_76"] "float amount" 0.6875
+MakeNamedMaterial "mixlevel_Material__0021399272_13" "string type" "mix" "string materials" ["m_139927290288136Material_75" "m_139927290289160Material_76"] "float amount" 0.8125
+MakeNamedMaterial "mixlevel_Material__0021399272_14" "string type" "mix" "string materials" ["m_139927290288136Material_75" "m_139927290289160Material_76"] "float amount" 0.875
+AttributeBegin
+  AreaLightSource "diffuse" "rgb L" [0.999979 0.935428 0.764327] "float power" 2 "bool twosided" false
+  NamedMaterial "m_139928846396936_AREA_LIGHT_M_0"
+  Shape "plymesh" "string filename" "mesh-00000.ply" "bool cameravisible" false
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_rop139927274818312_1"
+  Shape "plymesh" "string filename" "mesh-00001.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_rop139927274818312_1"
+  Shape "plymesh" "string filename" "mesh-00002.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927275890696Volume" ""
+  NamedMaterial "m_Marble139927274815240_2"
+  Shape "plymesh" "string filename" "mesh-00003.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_cloth139928849414280_3"
+  Shape "plymesh" "string filename" "mesh-00004.ply" "texture alpha" "band_139926770053128Color"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_hair139927274814472_4"
+  Shape "plymesh" "string filename" "mesh-00005.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_bois__claire__00113992884941_5"
+  Shape "plymesh" "string filename" "mesh-00008.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_feuille139927274811400_6"
+  Shape "plymesh" "string filename" "mesh-00009.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Tige139927274819464_7"
+  Shape "plymesh" "string filename" "mesh-00010.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_feuille__seche13992727481178_8"
+  Shape "plymesh" "string filename" "mesh-00011.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_feuille__seche13992727481178_8"
+  Shape "plymesh" "string filename" "mesh-00012.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_feuille139927274811400_6"
+  Shape "plymesh" "string filename" "mesh-00013.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_feuille__seche13992727481178_8"
+  Shape "plymesh" "string filename" "mesh-00014.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_feuille__seche13992727481178_8"
+  Shape "plymesh" "string filename" "mesh-00015.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_feuille139927274811400_6"
+  Shape "plymesh" "string filename" "mesh-00016.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Tige139927274819464_7"
+  Shape "plymesh" "string filename" "mesh-00017.ply"
+AttributeEnd
+AttributeBegin
+  Transform [-0.001788466 0.0008158807 -0.001667144 0 -0.002194607 -0.00256343 0.001099802 0 -0.0009891754 0.001648192 0.001867766 0 0.3693483 -0.2273211 0.00347703 1]
+  NamedMaterial "m_feuille__seche13992727481178_8"
+  Shape "plymesh" "string filename" "mesh-00018.ply"
+AttributeEnd
+AttributeBegin
+  Transform [-0.001385824 0.0006139699 -0.001210282 0 -0.0016238 -0.001929044 0.0008807255 0 -0.0006984276 0.001240305 0.00142893 0 -0.002016051 -0.1839916 0.00271768 1]
+  NamedMaterial "m_feuille__seche13992727481178_8"
+  Shape "plymesh" "string filename" "mesh-00018.ply"
+AttributeEnd
+AttributeBegin
+  Transform [-0.00442476 -0.001475225 0.000574659 0 -0.000962595 0.004614275 0.004433662 0 -0.001477101 0.003063494 -0.003508985 0 0.3008842 -0.1791017 0.005597141 1]
+  NamedMaterial "m_feuille__seche13992727481178_8"
+  Shape "plymesh" "string filename" "mesh-00019.ply"
+AttributeEnd
+AttributeBegin
+  Transform [0.000464597 -0.003307973 0.0004105087 0 -0.003443629 -9.897193e-05 0.003099821 0 -0.002291666 -0.0006403267 -0.002566285 0 -0.05940792 -0.2030553 0.004546694 1]
+  NamedMaterial "m_feuille__seche13992727481178_8"
+  Shape "plymesh" "string filename" "mesh-00019.ply"
+AttributeEnd
+AttributeBegin
+  Transform [-0.001865121 -0.001787069 0.0005035537 0 0.0001643948 -0.001139757 -0.003435997 0 0.001926633 -0.001815148 0.0006942837 0 -0.2844951 -0.3682314 0.003833549 1]
+  NamedMaterial "m_feuille__seche13992727481178_8"
+  Shape "plymesh" "string filename" "mesh-00020.ply"
+AttributeEnd
+AttributeBegin
+  Transform [-0.0006850303 -0.001476133 0.0003172388 0 0.0003576524 -0.0006311918 -0.002164678 0 0.001546584 -0.0006237222 0.0004373987 0 0.3439947 -0.3092655 0.002465191 1]
+  NamedMaterial "m_feuille__seche13992727481178_8"
+  Shape "plymesh" "string filename" "mesh-00020.ply"
+AttributeEnd
+AttributeBegin
+  Transform [-0.002135542 0.001814108 -0.0003147674 0 -0.001502748 -0.001182707 0.003379073 0 0.001542007 0.002059276 0.00140653 0 -0.3175806 -0.1602014 0.003674748 1]
+  NamedMaterial "m_feuille__seche13992727481178_8"
+  Shape "plymesh" "string filename" "mesh-00021.ply"
+AttributeEnd
+AttributeBegin
+  Transform [-0.001607047 0.001365161 -0.0002368701 0 -0.001130854 -0.0008900154 0.002542834 0 0.001160398 0.001549655 0.001058448 0 -0.1258148 -0.09994582 0.003674748 1]
+  NamedMaterial "m_feuille__seche13992727481178_8"
+  Shape "plymesh" "string filename" "mesh-00021.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_feuille139927274811400_6"
+  Shape "plymesh" "string filename" "mesh-00022.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Tige139927274819464_7"
+  Shape "plymesh" "string filename" "mesh-00023.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_feuille139927274811400_6"
+  Shape "plymesh" "string filename" "mesh-00024.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Tige139927274819464_7"
+  Shape "plymesh" "string filename" "mesh-00025.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927274517000" ""
+  NamedMaterial "m_Glass__turquoise__camel13992_dry_9"
+  Shape "plymesh" "string filename" "carafe_glassdry.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927274517000" "vol_139927241096200"
+  NamedMaterial "m_Glass__turquoise__camel13992_wet_10"
+  Shape "plymesh" "string filename" "carafe_glasswet.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927241096200" ""
+  NamedMaterial "m_Water139927274820232_liq_11"
+  Shape "plymesh" "string filename" "carafe_juice.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Cuivre139928849415048_12"
+  Shape "plymesh" "string filename" "mesh-00029.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927274517000" ""
+  NamedMaterial "m_Glass__turquoise139927274812_dry_13"
+  Shape "plymesh" "string filename" "beaker_glassdry.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927274517000" "vol_139927241096200"
+  NamedMaterial "m_Glass__turquoise139927274812_wet_16"
+  Shape "plymesh" "string filename" "beaker_glasswet.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927241096200" ""
+  NamedMaterial "m_Water139927274820232_liq_11"
+  Shape "plymesh" "string filename" "beaker_juice.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Cannelle139928849411976_19"
+  Shape "plymesh" "string filename" "mesh-00032.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_rop__cannelle139927274818696_20"
+  Shape "plymesh" "string filename" "mesh-00033.ply" "float alpha" 0.9
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_rop__cannelle139927274818696_20"
+  Shape "plymesh" "string filename" "mesh-00034.ply" "float alpha" 0.9
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Clay__Shader139928849413896_21"
+  Shape "plymesh" "string filename" "mesh-00035.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Wood139927274820616_22"
+  Shape "plymesh" "string filename" "mesh-00036.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Wall139927274819848_23"
+  Shape "plymesh" "string filename" "mesh-00037.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_planche__de__bord13992727481_24"
+  Shape "plymesh" "string filename" "mesh-00038.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Material__001139927274815624_25"
+  Shape "plymesh" "string filename" "mesh-00039.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_etiquette139928849415816_26"
+  Shape "plymesh" "string filename" "mesh-00040.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_bronze139928849411208_29"
+  Shape "plymesh" "string filename" "mesh-00041.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_knife__wood139927274814856_30"
+  Shape "plymesh" "string filename" "mesh-00042.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_bronze139928849411208_29"
+  Shape "plymesh" "string filename" "mesh-00043.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_couteau1139928849414664_31"
+  Shape "plymesh" "string filename" "mesh-00044.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_sharp__knife139927274819080_32"
+  Shape "plymesh" "string filename" "mesh-00045.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_cannell__ecorce1399288494115_33"
+  Shape "plymesh" "string filename" "mesh-00046.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_graine__de__cannelle13992727_34"
+  Shape "plymesh" "string filename" "mesh-00047.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_graine__de__cannelle21399272_35"
+  Shape "plymesh" "string filename" "mesh-00048.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_cannell__ecorce1399288494115_33"
+  Shape "plymesh" "string filename" "mesh-00049.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_graine__de__cannelle13992727_34"
+  Shape "plymesh" "string filename" "mesh-00050.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_cannell__ecorce1399288494115_33"
+  Shape "plymesh" "string filename" "mesh-00051.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_graine__de__cannelle13992727_34"
+  Shape "plymesh" "string filename" "mesh-00052.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_graine__de__cannelle21399272_35"
+  Shape "plymesh" "string filename" "mesh-00053.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_cannell__ecorce1399288494115_33"
+  Shape "plymesh" "string filename" "mesh-00054.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_graine__de__cannelle13992727_34"
+  Shape "plymesh" "string filename" "mesh-00055.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927274010120" ""
+  NamedMaterial "m_pot__de__miel139927274817928_dry_36"
+  Shape "plymesh" "string filename" "honeypot_glassdry.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927274010120" "vol_139927275744264"
+  NamedMaterial "m_pot__de__miel139927274817928_wet_37"
+  Shape "plymesh" "string filename" "honeypot_glasswet.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927275744264" ""
+  NamedMaterial "m_Miel139927274816392_liq_38"
+  Shape "plymesh" "string filename" "honeypot_juice.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_plastic__gomme13992727481754_39"
+  Shape "plymesh" "string filename" "mesh-00058.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_chrome139928849413128_40"
+  Shape "plymesh" "string filename" "mesh-00059.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926905007624" ""
+  NamedMaterial "m_Air139928849409672_41"
+  Shape "plymesh" "string filename" "mesh-00060.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Ceramic139928849412360_42"
+  Shape "plymesh" "string filename" "mesh-00061.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_bois__claire139928849410440_43"
+  Shape "plymesh" "string filename" "mesh-00062.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927275744264" ""
+  NamedMaterial "m_Miel139927274816392_44"
+  Shape "plymesh" "string filename" "mesh-00063.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927274517000" ""
+  NamedMaterial "m_Glass__turquoise__grade13992_dry_45"
+  Shape "plymesh" "string filename" "cylinder_glassdry.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927274517000" "vol_139927241096200"
+  NamedMaterial "m_Glass__turquoise__grade13992_wet_48"
+  Shape "plymesh" "string filename" "cylinder_glasswet.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927241096200" ""
+  NamedMaterial "m_Water139927274820232_liq_11"
+  Shape "plymesh" "string filename" "cylinder_juice.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Moulin__bois139927274816776_51"
+  Shape "plymesh" "string filename" "mesh-00066.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_chrome__noir139928849413512_52"
+  Shape "plymesh" "string filename" "mesh-00067.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_dark139928849415432_53"
+  Shape "plymesh" "string filename" "mesh-00068.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_bois__claire139928849410440_43"
+  Shape "plymesh" "string filename" "mesh-00069.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_bois__claire139928849410440_43"
+  Shape "plymesh" "string filename" "mesh-00070.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139927274011656" ""
+  NamedMaterial "m_glass__orange__dark139927274_54"
+  Shape "plymesh" "string filename" "mesh-00071.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_feuille139927274811400_6"
+  Shape "plymesh" "string filename" "mesh-00072.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Tige139927274819464_7"
+  Shape "plymesh" "string filename" "mesh-00073.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_feuille139927274811400_6"
+  Shape "plymesh" "string filename" "mesh-00074.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_Tige139927274819464_7"
+  Shape "plymesh" "string filename" "mesh-00075.ply"
+AttributeEnd
+AttributeBegin
+  AreaLightSource "diffuse" "string filename" "emission_panel.exr" "float scale" 53.5 "bool twosided" false
+  NamedMaterial "m_Area_Meshlight13992884941005_57"
+  Shape "plymesh" "string filename" "mesh-00076.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "m_139926908777992Material_bump_58"
+  Shape "plymesh" "string filename" "mesh-00077_a00.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_01"
+  Shape "plymesh" "string filename" "mesh-00077_a01.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_02"
+  Shape "plymesh" "string filename" "mesh-00077_a02.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_03"
+  Shape "plymesh" "string filename" "mesh-00077_a03.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_04"
+  Shape "plymesh" "string filename" "mesh-00077_a04.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_05"
+  Shape "plymesh" "string filename" "mesh-00077_a05.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_06"
+  Shape "plymesh" "string filename" "mesh-00077_a06.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_07"
+  Shape "plymesh" "string filename" "mesh-00077_a07.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_08"
+  Shape "plymesh" "string filename" "mesh-00077_a08.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_09"
+  Shape "plymesh" "string filename" "mesh-00077_a09.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_10"
+  Shape "plymesh" "string filename" "mesh-00077_a10.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_11"
+  Shape "plymesh" "string filename" "mesh-00077_a11.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_12"
+  Shape "plymesh" "string filename" "mesh-00077_a12.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_13"
+  Shape "plymesh" "string filename" "mesh-00077_a13.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_14"
+  Shape "plymesh" "string filename" "mesh-00077_a14.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_15"
+  Shape "plymesh" "string filename" "mesh-00077_a15.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "m_139926908777480Material_bump_59"
+  Shape "plymesh" "string filename" "mesh-00077_a16.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "m_139926908777992Material_bump_58"
+  Shape "plymesh" "string filename" "mesh-00078_a00.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_01"
+  Shape "plymesh" "string filename" "mesh-00078_a01.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_02"
+  Shape "plymesh" "string filename" "mesh-00078_a02.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_03"
+  Shape "plymesh" "string filename" "mesh-00078_a03.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_04"
+  Shape "plymesh" "string filename" "mesh-00078_a04.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_05"
+  Shape "plymesh" "string filename" "mesh-00078_a05.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_06"
+  Shape "plymesh" "string filename" "mesh-00078_a06.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_07"
+  Shape "plymesh" "string filename" "mesh-00078_a07.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_08"
+  Shape "plymesh" "string filename" "mesh-00078_a08.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_09"
+  Shape "plymesh" "string filename" "mesh-00078_a09.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_10"
+  Shape "plymesh" "string filename" "mesh-00078_a10.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_11"
+  Shape "plymesh" "string filename" "mesh-00078_a11.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_12"
+  Shape "plymesh" "string filename" "mesh-00078_a12.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_13"
+  Shape "plymesh" "string filename" "mesh-00078_a13.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_14"
+  Shape "plymesh" "string filename" "mesh-00078_a14.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "mixlevel_Cheese13992884941274_15"
+  Shape "plymesh" "string filename" "mesh-00078_a15.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "vol_139926908778504Volume" ""
+  NamedMaterial "m_139926908777480Material_bump_59"
+  Shape "plymesh" "string filename" "mesh-00078_a16.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_139927290288136Material_75"
+  Shape "plymesh" "string filename" "mesh-00079_a00.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "mixlevel_Material__0021399272_01"
+  Shape "plymesh" "string filename" "mesh-00079_a01.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "mixlevel_Material__0021399272_03"
+  Shape "plymesh" "string filename" "mesh-00079_a03.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "mixlevel_Material__0021399272_04"
+  Shape "plymesh" "string filename" "mesh-00079_a04.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "mixlevel_Material__0021399272_06"
+  Shape "plymesh" "string filename" "mesh-00079_a06.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "mixlevel_Material__0021399272_07"
+  Shape "plymesh" "string filename" "mesh-00079_a07.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "mixlevel_Material__0021399272_08"
+  Shape "plymesh" "string filename" "mesh-00079_a08.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "mixlevel_Material__0021399272_09"
+  Shape "plymesh" "string filename" "mesh-00079_a09.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "mixlevel_Material__0021399272_11"
+  Shape "plymesh" "string filename" "mesh-00079_a11.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "mixlevel_Material__0021399272_13"
+  Shape "plymesh" "string filename" "mesh-00079_a13.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "mixlevel_Material__0021399272_14"
+  Shape "plymesh" "string filename" "mesh-00079_a14.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "m_139927290289160Material_76"
+  Shape "plymesh" "string filename" "mesh-00079_a16.ply"
+AttributeEnd

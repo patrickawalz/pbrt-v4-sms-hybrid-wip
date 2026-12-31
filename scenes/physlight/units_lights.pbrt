@@ -1,0 +1,45 @@
+# Unit system check: every kind of light in one scene. Render it with --unit-system nits and with --unit-system radiometric: the images are the same.
+LookAt 0 -9 4  0 0 0.5  0 0 1
+Camera "perspective" "float fov" 40
+Sampler "independent" "integer pixelsamples" 16
+Integrator "volpath" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 3 "string passorder" "scatter"
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 160 "integer yresolution" 100 "string filename" "units_lights.exr"
+WorldBegin
+Material "diffuse" "rgb reflectance" [0.6 0.6 0.6]
+AttributeBegin
+  Translate 0 0 -0.5
+  Shape "bilinearmesh" "point3 P" [-8 -8 0 8 -8 0 -8 8 0 8 8 0]
+AttributeEnd
+# an area light with a power in watts and an efficacy
+AttributeBegin
+  Translate -3 0 2.5
+  AreaLightSource "diffuse" "rgb L" [1 0.8 0.6] "float power" 40 "float efficacy" 17
+  Shape "sphere" "float radius" 0.4
+AttributeEnd
+# an area light with a plain radiance
+AttributeBegin
+  Translate -1.5 0 2.5
+  AreaLightSource "diffuse" "rgb L" [4 4 4]
+  Shape "sphere" "float radius" 0.25
+AttributeEnd
+# a point light with an intensity
+AttributeBegin
+  Translate 0 -1 3
+  LightSource "point" "rgb I" [20 10 5]
+AttributeEnd
+# a spot light with a power
+AttributeBegin
+  Translate 1.5 -2 4
+  LightSource "spot" "point3 from" [0 0 0] "point3 to" [0 1.5 -3.5] "float coneangle" 25 "float power" 30 "float efficacy" 17
+AttributeEnd
+# a distant light with an illuminance
+LightSource "distant" "point3 from" [-1 -1 2] "point3 to" [0 0 0] "float illuminance" 2.5
+# a uniform sky with a radiance
+LightSource "infinite" "rgb L" [0.05 0.07 0.1]
+# a blackbody
+AttributeBegin
+  Translate 3 0 2.5
+  AreaLightSource "diffuse" "float temperature" 3000 "float power" 20 "float efficacy" 17
+  Shape "sphere" "float radius" 0.3
+AttributeEnd

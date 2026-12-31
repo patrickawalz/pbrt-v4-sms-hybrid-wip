@@ -1,0 +1,28 @@
+# The scene scenes/horizoncloud/12_coverage_high.pbrt rendered by "vcm": vertex connection and merging (cpu/vcm.cs), the points of the cloud merged with the ball kernel
+# coverage 0.35
+# A cloud layer of the density of Horizon Zero Dawn (Schneider and Vos 2015, GPU Pro 7 ch. 4) as a texture medium, seen from the ground, the sun low.
+LookAt 0 0.4 0  0 2.4 6  0 1 0
+Camera "perspective" "float fov" 60
+Sampler "independent" "integer pixelsamples" 32 "integer seed" 1
+Integrator "vcm" "integer maxdepth" 24 "string passorder" "scatter" "string pixelimportance" "noise" "integer updateinterval" 4
+Film "rgb" "string aovs" ["normal" "albedo" "pixel_variance" "variance" "sample_heat" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 320 "integer yresolution" 180 "string filename" "12_coverage_high_vcm.exr"
+WorldBegin
+LightSource "distant" "point3 from" [0.7 0.5 -0.6] "point3 to" [0 0 0] "rgb L" [3.2 3.0 2.7]
+LightSource "infinite" "rgb L" [0.35 0.5 0.8]
+AttributeBegin
+  Translate -6 2 1
+  Scale 12 1.6 12
+  Texture "cloud" "float" "horizoncloud" "float density" 1 "float coverage" 0.35
+AttributeEnd
+MakeNamedMedium "sky" "string type" "texture" "string density" "cloud" "point3 p0" [-6 2 1] "point3 p1" [6 3.6 13]
+  "rgb sigma_a" [0.0 0.0 0.0] "rgb sigma_s" [200 200 200] "float g" 0.6 "integer nx" 48 "integer ny" 8 "integer nz" 48
+AttributeBegin
+  MediumInterface "sky" ""
+  Material "interface"
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3  4 5 6 4 6 7  0 1 5 0 5 4  2 3 7 2 7 6  1 2 6 1 6 5  0 3 7 0 7 4]
+    "point3 P" [-6 2 1  6 2 1  6 2 13  -6 2 13  -6 3.6 1  6 3.6 1  6 3.6 13  -6 3.6 13]
+AttributeEnd
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.12 0.14 0.1]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-40 0 -10  40 0 -10  40 0 60  -40 0 60]
+AttributeEnd

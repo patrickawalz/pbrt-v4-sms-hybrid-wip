@@ -1,0 +1,108 @@
+# Converted from LuxCore SDL (Orange Juice, ibotpl, LuxCoreTestScenes, Apache 2.0) by oj_port.py. Scene in LuxCore units (metres); the camera Scale undoes the mirror of pbrt.
+Scale -1 1 1
+LookAt 1.05586 -2.56714 0.664403  0.663072 -1.6681 0.470915  -0.0774629 0.177305 0.981103
+Camera "perspective" "float fov" 10.6909 "float lensradius" 0.0192375 "float focaldistance" 2.77816
+Film "rgb" "integer xresolution" [1000] "integer yresolution" [1250] "string filename" "orangejuice_bdpt_sms.exr" "float iso" 18.6417
+Sampler "independent" "integer pixelsamples" 4000
+Integrator "integralbdpt" "integer maxdepth" 17 "bool sms" true "integer smsmaxspecular" 4
+PixelFilter "gaussian" "float xradius" 1.5 "float yradius" 1.5
+WorldBegin
+MakeNamedMedium "glassmed" "string type" "homogeneous" "rgb sigma_a" [1.91824 0.970923 1.10875] "rgb sigma_s" [0 0 0] "float scale" 1
+MakeNamedMedium "juicemed" "string type" "homogeneous" "rgb sigma_a" [6.16211 15.1555 67.5203] "rgb sigma_s" [20 20 20] "float g" 0 "float scale" 1
+AttributeBegin
+  Transform [0.764471471 -0.644657552 0 0 -0.644657552 -0.764471471 0 0 0 0 1 0 0 0 0 1]
+  LightSource "infinite" "string filename" "env_equalarea.exr" "float scale" 1
+AttributeEnd
+Texture "img00000_f" "float" "imagemap" "string filename" "imagemap-00000.png" "string encoding" "linear" "float scale" 1 "float uscale" 3 "float vscale" 3 "float udelta" 0 "float vdelta" -11.7
+Texture "bc_1527198381864Color_s" "float" "scale" "texture tex" "img00000_f" "float scale" 1.972
+Texture "bc_1527198381864Color_a" "float" "add" "texture texture1" "bc_1527198381864Color_s" "float texture2" -0.429
+Texture "bc_1527198381864Color" "float" "clamp" "texture texture" "bc_1527198381864Color_a" "float min" 0 "float max" 1
+Texture "band_1527198376904Color" "float" "band" "texture amount" "bc_1527198381864Color" "string interpolation" "linear" "float offset0" 0.356321841 "rgb value0" [0 0 0] "float offset1" 0.390804589 "rgb value1" [1 1 1]
+Texture "img00001_f" "float" "imagemap" "string filename" "imagemap-00001.png" "string encoding" "linear" "float scale" 1 "float uscale" 4 "float vscale" 4 "float udelta" -1.5 "float vdelta" 9.15
+Texture "bc_1527198376408Color_s" "float" "scale" "texture tex" "img00001_f" "float scale" 1.6
+Texture "bc_1527198376408Color_a" "float" "add" "texture texture1" "bc_1527198376408Color_s" "float texture2" -0.48
+Texture "bc_1527198376408Color" "float" "clamp" "texture texture" "bc_1527198376408Color_a" "float min" 0 "float max" 1
+Texture "img00002_s" "spectrum" "imagemap" "string filename" "imagemap-00002.png" "string encoding" "linear" "float scale" 1
+Texture "img00003_f" "float" "imagemap" "string filename" "imagemap-00003.png" "string encoding" "linear" "float scale" 1
+Texture "img00004_f" "float" "imagemap" "string filename" "imagemap-00004.png" "string encoding" "linear" "float scale" 1
+Texture "img00006_s" "spectrum" "imagemap" "string filename" "imagemap-00006.png" "string encoding" "linear" "float scale" 1
+Texture "img00006_f" "float" "imagemap" "string filename" "imagemap-00006.png" "string encoding" "linear" "float scale" 1
+Texture "leaf_bump" "float" "scale" "texture tex" "img00006_f" "float scale" 0.001
+Texture "img00007_f" "float" "imagemap" "string filename" "imagemap-00007.png" "string encoding" "linear" "float scale" 1
+Texture "wood_base" "spectrum" "imagemap" "string filename" "wood_albedo_hsv.png" "string encoding" "linear" "float scale" 0.316667
+Texture "img00009_f" "float" "imagemap" "string filename" "imagemap-00009.png" "string encoding" "linear" "float scale" 2
+MakeNamedMaterial "cup_glass_dry" "string type" "dielectric" "float eta" 1.5 "texture uroughness" "band_1527198376904Color" "texture vroughness" "band_1527198376904Color" "bool remaproughness" false
+MakeNamedMaterial "cup_glass_wet" "string type" "dielectric" "float eta" 1.12528 "texture uroughness" "band_1527198376904Color" "texture vroughness" "band_1527198376904Color" "bool remaproughness" false
+MakeNamedMaterial "jug_glass_dry" "string type" "dielectric" "float eta" 1.5 "texture uroughness" "bc_1527198376408Color" "texture vroughness" "bc_1527198376408Color" "bool remaproughness" false
+MakeNamedMaterial "jug_glass_wet" "string type" "dielectric" "float eta" 1.12528 "texture uroughness" "bc_1527198376408Color" "texture vroughness" "bc_1527198376408Color" "bool remaproughness" false
+MakeNamedMaterial "juice" "string type" "dielectric" "float eta" 1.333 "bool remaproughness" false
+MakeNamedMaterial "white" "string type" "diffuse" "rgb reflectance" [0.869502 0.869502 0.869502]
+MakeNamedMaterial "black" "string type" "diffuse" "rgb reflectance" [0.00511645 0.00511645 0.00511645]
+MakeNamedMaterial "lightcard" "string type" "diffuse" "rgb reflectance" [0 0 0]
+MakeNamedMaterial "orange" "string type" "openpbr" "texture base_color" "img00002_s" "texture specular_roughness" "img00004_f" "float specular_ior" 1.5 "texture subsurface_weight" "img00003_f" "texture subsurface_color" "img00002_s" "string normalmap" "imagemap-00005.png"
+MakeNamedMaterial "tray" "string type" "openpbr" "rgb base_color" [0.00664238 0.00664238 0.00664238] "float specular_roughness" 0.321429 "float specular_ior" 1.19646
+MakeNamedMaterial "leaf" "string type" "openpbr" "texture base_color" "img00006_s" "float specular_roughness" 0.2 "float specular_ior" 1.51773 "float coat_weight" 0.25 "float coat_roughness" 0.03 "float coat_ior" 1.5 "texture displacement" "leaf_bump"
+MakeNamedMaterial "wood" "string type" "openpbr" "texture base_color" "wood_base" "texture specular_roughness" "img00009_f" "float specular_ior" 1.05822 "string normalmap" "wood_normal_scaled.png"
+AttributeBegin
+  AreaLightSource "diffuse" "rgb L" [0.715656 0.855392 1] "float power" 693.609 "float coneangle" 26.8403 "bool twosided" false
+  NamedMaterial "lightcard"
+  Shape "plymesh" "string filename" "mesh-00000.ply" "bool cameravisible" false
+AttributeEnd
+AttributeBegin
+  NamedMaterial "white"
+  Shape "plymesh" "string filename" "mesh-00001.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "black"
+  Shape "plymesh" "string filename" "mesh-00002.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "glassmed" ""
+  NamedMaterial "cup_glass_dry"
+  Shape "plymesh" "string filename" "cup_glassdry.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "glassmed" "juicemed"
+  NamedMaterial "cup_glass_wet"
+  Shape "plymesh" "string filename" "cup_glasswet.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "juicemed" ""
+  NamedMaterial "juice"
+  Shape "plymesh" "string filename" "cup_juice.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "glassmed" ""
+  NamedMaterial "jug_glass_dry"
+  Shape "plymesh" "string filename" "jug_glassdry.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "glassmed" "juicemed"
+  NamedMaterial "jug_glass_wet"
+  Shape "plymesh" "string filename" "jug_glasswet.ply"
+AttributeEnd
+AttributeBegin
+  MediumInterface "juicemed" ""
+  NamedMaterial "juice"
+  Shape "plymesh" "string filename" "jug_juice.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "orange"
+  Shape "plymesh" "string filename" "mesh-00005.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "orange"
+  Shape "plymesh" "string filename" "mesh-00006.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "tray"
+  Shape "plymesh" "string filename" "mesh-00007.ply"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "leaf"
+  Shape "plymesh" "string filename" "mesh-00010.ply" "texture alpha" "img00007_f"
+AttributeEnd
+AttributeBegin
+  NamedMaterial "wood"
+  Shape "plymesh" "string filename" "mesh-00011.ply"
+AttributeEnd

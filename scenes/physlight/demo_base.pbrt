@@ -1,0 +1,30 @@
+# Demo scene of the PhysLight update. VARIANT lines are replaced by the render script: the film (sensor, white balance method), the light (tint, cosine power) and the sun.
+LookAt 0 -7 3.2  0 0 0.6  0 0 1
+Camera "perspective" "float fov" 38 "float shutteropen" 0 "float shutterclose" 1
+Sampler "independent" "integer pixelsamples" 64
+Integrator "volpath" "integer maxdepth" 4 "string passorder" "scatter"
+FILMLINE
+WorldBegin
+Material "diffuse" "rgb reflectance" [0.55 0.55 0.55]
+Shape "bilinearmesh" "point3 P" [-8 -8 0 8 -8 0 -8 8 0 8 8 0]
+AttributeBegin
+  Translate -3 0 0.8
+  Material "diffuse" "rgb reflectance" [0.8 0.15 0.1]
+  Shape "sphere" "float radius" 0.8
+AttributeEnd
+AttributeBegin
+  Translate -1 0 0.8
+  Material "diffuse" "rgb reflectance" [0.15 0.6 0.15]
+  Shape "sphere" "float radius" 0.8
+AttributeEnd
+AttributeBegin
+  Translate 1 0 0.8
+  Material "diffuse" "rgb reflectance" [0.15 0.2 0.8]
+  Shape "sphere" "float radius" 0.8
+AttributeEnd
+AttributeBegin
+  Translate 3 0 0.8
+  Material "diffuse" "rgb reflectance" [0.9 0.9 0.9]
+  Shape "sphere" "float radius" 0.8
+AttributeEnd
+LIGHTLINE

@@ -1,0 +1,20 @@
+# The scene scenes/horizoncloud/03_noise_worley_shape.pbrt rendered by "vcm": vertex connection and merging (cpu/vcm.cs), the points of the cloud merged with the ball kernel
+# Perlin held at 0.9: the inverted Worley fBm shows in the result, as the dilation it gives the Perlin noise
+LookAt 0 0 5  0 0 0  0 1 0
+Camera "orthographic" "float screenwindow" [-1 1 -1 1]
+Sampler "independent" "integer pixelsamples" 16 "integer seed" 1
+Integrator "vcm" "integer maxdepth" 2 "string passorder" "scatter" "string pixelimportance" "noise" "integer updateinterval" 4
+Film "rgb" "string aovs" ["normal" "albedo" "pixel_variance" "variance" "sample_heat" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 256 "integer yresolution" 256 "string filename" "03_noise_worley_shape_vcm.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [1 1 1]
+AttributeBegin
+  Scale 0.5 0.5 0.5
+  Texture "zero" "float" "constant" "float value" 0
+  Texture "high" "float" "constant" "float value" 0.9
+  Texture "n" "float" "perlinworley" "texture perlin" "high" "float frequency" 4
+AttributeEnd
+Texture "shade" "spectrum" "mix" "rgb tex1" [0.03 0.04 0.09] "rgb tex2" [0.98 0.93 0.82] "texture amount" "n"
+AttributeBegin
+  Material "diffuse" "texture reflectance" "shade"
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 -1 0 1 -1 0 1 1 0 -1 1 0]
+AttributeEnd

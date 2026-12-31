@@ -1,0 +1,8 @@
+# Focal path guiding test scene (docs/pathguiding.md): a camera obscura. integralvolpath with "guiding" (the field of Open PGL alone).
+LookAt 0.75 1.1 0.85  -0.3 1.0 -1  0 1 0
+Camera "perspective" "float fov" 70
+Sampler "independent" "integer pixelsamples" 256
+Integrator "integralvolpath" "string passorder" "scatter" "integer maxdepth" 8 "bool guiding" true
+Film "rgb" "integer xresolution" 640 "integer yresolution" 400 "string filename" "pinhole_guided.exr"
+WorldBegin
+Include "pinhole_geometry.pbrt"

@@ -1,0 +1,111 @@
+# The scene scenes/horizoncloud/21_hero_cumulus.pbrt rendered by "vcm": vertex connection and merging (cpu/vcm.cs), the points of the cloud merged with the ball kernel
+# Hero cumulus: pyroclastic billows, Horizon cloud layers, Hosek sky
+LookAt 0 3 0  0 30 100  0 1 0
+Camera "perspective" "float fov" 52
+Sampler "independent" "integer pixelsamples" 32 "integer seed" 1
+Integrator "vcm" "integer maxdepth" 40 "string passorder" "scatter" "string pixelimportance" "noise" "integer updateinterval" 4
+Film "rgb" "string aovs" ["normal" "albedo" "pixel_variance" "variance" "sample_heat" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 480 "integer yresolution" 270 "string filename" "21_hero_cumulus_vcm.exr"
+WorldBegin
+LightSource "hosek" "vector3 up" [0 1 0] "vector3 sundir" [0.55 0.5 -0.35] "float turbidity" 2.2 "float scale" 0.00007
+AttributeBegin
+  Translate 0 22 170
+  Scale 17 13.60 17
+  Texture "b0" "float" "pyroclastic" "float scale" 0.4 "float amplitude" 0.3 "float octaves" 8 "integer seed" 2 "float filterwidth" 0.25 "bool pyroclastic2d" false
+AttributeEnd
+AttributeBegin
+  Translate -19 17 173
+  Scale 13 10.40 13
+  Texture "b1" "float" "pyroclastic" "float scale" 0.4 "float amplitude" 0.3 "float octaves" 8 "integer seed" 3 "float filterwidth" 0.25 "bool pyroclastic2d" false
+AttributeEnd
+AttributeBegin
+  Translate 18 19 168
+  Scale 14 11.20 14
+  Texture "b2" "float" "pyroclastic" "float scale" 0.4 "float amplitude" 0.3 "float octaves" 8 "integer seed" 4 "float filterwidth" 0.25 "bool pyroclastic2d" false
+AttributeEnd
+AttributeBegin
+  Translate -6 38 172
+  Scale 13 10.40 13
+  Texture "b3" "float" "pyroclastic" "float scale" 0.4 "float amplitude" 0.3 "float octaves" 8 "integer seed" 5 "float filterwidth" 0.25 "bool pyroclastic2d" false
+AttributeEnd
+AttributeBegin
+  Translate 8 33 164
+  Scale 12 9.60 12
+  Texture "b4" "float" "pyroclastic" "float scale" 0.4 "float amplitude" 0.3 "float octaves" 8 "integer seed" 6 "float filterwidth" 0.25 "bool pyroclastic2d" false
+AttributeEnd
+AttributeBegin
+  Translate -26 10 170
+  Scale 9 7.20 9
+  Texture "b5" "float" "pyroclastic" "float scale" 0.4 "float amplitude" 0.3 "float octaves" 8 "integer seed" 7 "float filterwidth" 0.25 "bool pyroclastic2d" false
+AttributeEnd
+AttributeBegin
+  Translate 27 11 172
+  Scale 10 8.00 10
+  Texture "b6" "float" "pyroclastic" "float scale" 0.4 "float amplitude" 0.3 "float octaves" 8 "integer seed" 8 "float filterwidth" 0.25 "bool pyroclastic2d" false
+AttributeEnd
+AttributeBegin
+  Translate 2 46 170
+  Scale 8 6.40 8
+  Texture "b7" "float" "pyroclastic" "float scale" 0.4 "float amplitude" 0.3 "float octaves" 8 "integer seed" 9 "float filterwidth" 0.25 "bool pyroclastic2d" false
+AttributeEnd
+Texture "u0" "float" "add" "texture texture1" "b0" "texture texture2" "b1"
+Texture "u1" "float" "add" "texture texture1" "u0" "texture texture2" "b2"
+Texture "u2" "float" "add" "texture texture1" "u1" "texture texture2" "b3"
+Texture "u3" "float" "add" "texture texture1" "u2" "texture texture2" "b4"
+Texture "u4" "float" "add" "texture texture1" "u3" "texture texture2" "b5"
+Texture "u5" "float" "add" "texture texture1" "u4" "texture texture2" "b6"
+Texture "u6" "float" "add" "texture texture1" "u5" "texture texture2" "b7"
+Texture "union" "float" "clamp" "texture texture" "u6" "float min" 0 "float max" 1
+AttributeBegin
+  Translate -60 0 100
+  Scale 120 70 120
+  Texture "pw" "float" "perlinworley" "float frequency" 10
+AttributeEnd
+Texture "erode" "float" "mix" "float tex1" 1 "texture tex2" "pw" "float amount" 0.55
+Texture "hero" "float" "scale" "texture tex" "union" "texture scale" "erode"
+MakeNamedMedium "hero" "string type" "texture" "string density" "hero" "point3 p0" [-48 0 100] "point3 p1" [48 62 240]
+  "rgb sigma_a" [0 0 0] "rgb sigma_s" [0.35 0.35 0.35] "float g" 0.7 "integer scout" 64 "float majorantgrowth" 2
+AttributeBegin
+  MediumInterface "hero" ""
+  Material "interface"
+  Shape "trianglemesh" "integer indices" [0 3 2 0 2 1 4 5 6 4 6 7 0 1 5 0 5 4 3 7 6 3 6 2 0 4 7 0 7 3 1 2 6 1 6 5] "point3 P" [-48 0 100 48 0 100 48 62 100 -48 62 100 -48 0 240 48 0 240 48 62 240 -48 62 240]
+AttributeEnd
+AttributeBegin
+  Translate -900 60 420
+  Scale 650 90 480
+  Texture "stratus" "float" "horizoncloud" "float density" 30 "float coverage" 0.3 "float cloudtype" 0.0 "float frequency" 6 "float curldistortion" 0.05
+AttributeEnd
+MakeNamedMedium "stratus" "string type" "texture" "string density" "stratus" "point3 p0" [-900 60 420] "point3 p1" [-250 150 900]
+  "rgb sigma_a" [0 0 0] "rgb sigma_s" [0.02 0.02 0.02] "float g" 0.6 "integer scout" 64 "float majorantgrowth" 2
+AttributeBegin
+  MediumInterface "stratus" ""
+  Material "interface"
+  Shape "trianglemesh" "integer indices" [0 3 2 0 2 1 4 5 6 4 6 7 0 1 5 0 5 4 3 7 6 3 6 2 0 4 7 0 7 3 1 2 6 1 6 5] "point3 P" [-900 60 420 -250 60 420 -250 150 420 -900 150 420 -900 60 900 -250 60 900 -250 150 900 -900 150 900]
+AttributeEnd
+AttributeBegin
+  Translate -200 80 600
+  Scale 700 120 700
+  Texture "stratocumulus" "float" "horizoncloud" "float density" 30 "float coverage" 0.3 "float cloudtype" 0.5 "float frequency" 6 "float curldistortion" 0.05
+AttributeEnd
+MakeNamedMedium "stratocumulus" "string type" "texture" "string density" "stratocumulus" "point3 p0" [-200 80 600] "point3 p1" [500 200 1300]
+  "rgb sigma_a" [0 0 0] "rgb sigma_s" [0.02 0.02 0.02] "float g" 0.6 "integer scout" 64 "float majorantgrowth" 2
+AttributeBegin
+  MediumInterface "stratocumulus" ""
+  Material "interface"
+  Shape "trianglemesh" "integer indices" [0 3 2 0 2 1 4 5 6 4 6 7 0 1 5 0 5 4 3 7 6 3 6 2 0 4 7 0 7 3 1 2 6 1 6 5] "point3 P" [-200 80 600 500 80 600 500 200 600 -200 200 600 -200 80 1300 500 80 1300 500 200 1300 -200 200 1300]
+AttributeEnd
+AttributeBegin
+  Translate 300 70 380
+  Scale 600 160 520
+  Texture "cumulus" "float" "horizoncloud" "float density" 30 "float coverage" 0.3 "float cloudtype" 1.0 "float frequency" 6 "float curldistortion" 0.05
+AttributeEnd
+MakeNamedMedium "cumulus" "string type" "texture" "string density" "cumulus" "point3 p0" [300 70 380] "point3 p1" [900 230 900]
+  "rgb sigma_a" [0 0 0] "rgb sigma_s" [0.02 0.02 0.02] "float g" 0.6 "integer scout" 64 "float majorantgrowth" 2
+AttributeBegin
+  MediumInterface "cumulus" ""
+  Material "interface"
+  Shape "trianglemesh" "integer indices" [0 3 2 0 2 1 4 5 6 4 6 7 0 1 5 0 5 4 3 7 6 3 6 2 0 4 7 0 7 3 1 2 6 1 6 5] "point3 P" [300 70 380 900 70 380 900 230 380 300 230 380 300 70 900 900 70 900 900 230 900 300 230 900]
+AttributeEnd
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.1 0.13 0.08]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-4000 0 -50  4000 0 -50  4000 0 4000  -4000 0 4000]
+AttributeEnd

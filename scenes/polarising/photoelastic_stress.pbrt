@@ -1,0 +1,73 @@
+# Photoelastic stress between crossed polarisers (the optical setup of photoelasticity): a light panel, a polariser, the plastic, a second polariser crossed with
+# the first, and the camera. Without stress the plastic is clear and the crossed polarisers are dark. The stress turns it into a wave plate: its colour at a point
+# is that of its retardation (the isochromatic fringes of the Michel-Levy chart), with a black isoclinic where an axis of the stress lies along a polariser.
+# Left: a colour chart of eight clear strips of 0, 100, 200, 275, 400, 550, 800 and 1200 nm retardation at 45 degrees. Middle and right: polycarbonate plates with a
+# noise stress of two strengths (72 Brewster, 2 mm). Between parallel polarisers it would be the complement of these colours.
+LookAt 0 -7 0  0 0 0  0 0 1
+Camera "perspective" "float fov" 62
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 12 "bool polarised" true
+Sampler "independent" "integer pixelsamples" 64
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 100 "integer xresolution" 480 "integer yresolution" 360 "string filename" "photoelastic_stress.exr"
+WorldBegin
+# a diffuse white light panel behind everything
+AttributeBegin
+  AreaLightSource "diffuse" "blackbody L" 6500 "float power" 60 "bool twosided" true
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-6 3 -5 6 3 -5 6 3 5 -6 3 5] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "opticalslab" "float thickness" 1 "float eta" 1.0 "float absorption1" 0 "float absorption2" 10 "float axis" 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-4.5 1.0 -3.5 4.5 1.0 -3.5 4.5 1.0 3.5 -4.5 1.0 3.5] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "photoelastic" "float eta" 1.0 "float thickness" 1 "float retardation" 0 "float stressangle" 45
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-4.4 0 -3.2 -3.95 0 -3.2 -3.95 0 -0.4 -4.4 0 -0.4] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "photoelastic" "float eta" 1.0 "float thickness" 1 "float retardation" 100 "float stressangle" 45
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-3.9000000000000004 0 -3.2 -3.45 0 -3.2 -3.45 0 -0.4 -3.9000000000000004 0 -0.4] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "photoelastic" "float eta" 1.0 "float thickness" 1 "float retardation" 200 "float stressangle" 45
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-3.4000000000000004 0 -3.2 -2.95 0 -3.2 -2.95 0 -0.4 -3.4000000000000004 0 -0.4] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "photoelastic" "float eta" 1.0 "float thickness" 1 "float retardation" 275 "float stressangle" 45
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-2.9000000000000004 0 -3.2 -2.45 0 -3.2 -2.45 0 -0.4 -2.9000000000000004 0 -0.4] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "photoelastic" "float eta" 1.0 "float thickness" 1 "float retardation" 400 "float stressangle" 45
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-2.4000000000000004 0 -3.2 -1.9500000000000004 0 -3.2 -1.9500000000000004 0 -0.4 -2.4000000000000004 0 -0.4] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "photoelastic" "float eta" 1.0 "float thickness" 1 "float retardation" 550 "float stressangle" 45
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1.9000000000000004 0 -3.2 -1.4500000000000004 0 -3.2 -1.4500000000000004 0 -0.4 -1.9000000000000004 0 -0.4] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "photoelastic" "float eta" 1.0 "float thickness" 1 "float retardation" 800 "float stressangle" 45
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1.4000000000000004 0 -3.2 -0.9500000000000004 0 -3.2 -0.9500000000000004 0 -0.4 -1.4000000000000004 0 -0.4] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "photoelastic" "float eta" 1.0 "float thickness" 1 "float retardation" 1200 "float stressangle" 45
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-0.9000000000000004 0 -3.2 -0.45000000000000034 0 -3.2 -0.45000000000000034 0 -0.4 -0.9000000000000004 0 -0.4] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+Texture "noise1" "float" "fbm" "integer octaves" 6 "float roughness" 0.55
+Texture "angle1" "float" "scale" "texture tex" "noise1" "float scale" 400
+Texture "stress0" "float" "scale" "texture tex" "noise1" "float scale" 14
+AttributeBegin
+  Material "photoelastic" "string preset" "polycarbonate" "float thickness" 2 "texture stress" "stress0" "texture stressangle" "angle1"
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [0.2 0 -3.2 2.4 0 -3.2 2.4 0 3.2 0.2 0 3.2] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+Texture "stress1" "float" "scale" "texture tex" "noise1" "float scale" 40
+AttributeBegin
+  Material "photoelastic" "string preset" "polycarbonate" "float thickness" 2 "texture stress" "stress1" "texture stressangle" "angle1"
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [2.5 0 -3.2 4.7 0 -3.2 4.7 0 3.2 2.5 0 3.2] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "photoelastic" "float eta" 1.0 "float thickness" 1 "float retardation" 0
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-4.4 0 0.3 -0.4 0 0.3 -0.4 0 3.2 -4.4 0 3.2] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Material "opticalslab" "float thickness" 1 "float eta" 1.0 "float absorption1" 0 "float absorption2" 10 "float axis" 90
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-4.5 -1.0 -3.5 4.5 -1.0 -3.5 4.5 -1.0 3.5 -4.5 -1.0 3.5] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd

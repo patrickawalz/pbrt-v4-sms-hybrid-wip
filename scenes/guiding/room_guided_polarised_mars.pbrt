@@ -1,0 +1,9 @@
+# Path guiding test scene (docs/pathguiding.md): a room lit only by bounced light.
+# integralvolpath, polarised, with "guiding" and MARS.
+LookAt 1.4 1.3 -2.35  -0.4 0.9 0.6  0 1 0
+Camera "perspective" "float fov" 62
+Sampler "independent" "integer pixelsamples" 256
+Integrator "integralvolpath" "string passorder" "scatter" "integer maxdepth" 12 "string rrs" "mars" "bool guiding" true "bool polarised" true
+Film "rgb" "integer xresolution" 640 "integer yresolution" 400 "string filename" "room_guided_polarised_mars.exr"
+WorldBegin
+Include "room_geometry.pbrt"

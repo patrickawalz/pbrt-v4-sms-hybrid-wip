@@ -1,0 +1,21 @@
+# Bump of a fractal smooth_f1 (detail 3), analytic gradient through the octaves
+LookAt 0 0 5  0 0 0  0 1 0
+Camera "orthographic" "float screenwindow" [-1 1 -1 1]
+Sampler "independent" "integer pixelsamples" 32 "integer seed" 1
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 2 "string passorder" "scatter"
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 256 "integer yresolution" 256 "string filename" "20_bump_fractal.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [0.08 0.08 0.08]
+LightSource "distant" "point3 from" [0.7 0.5 0.9] "point3 to" [0 0 0] "rgb L" [3.2 3.2 3.2]
+AttributeBegin
+  Scale 1 1 1
+Texture "vor" "float" "cycles_voronoi" "string feature" "smooth_f1" "float scale" 3 "float detail" 3 "float roughness" 0.5 "float smoothness" 1 "bool normalize" true
+Texture "n" "float" "constant" "float value" 0.8
+Texture "d" "float" "scale" "texture tex" "vor" "float scale" 0.25
+AttributeEnd
+Texture "shade" "spectrum" "mix" "rgb tex1" [0.03 0.04 0.09] "rgb tex2" [0.98 0.93 0.82] "texture amount" "n"
+AttributeBegin
+  Material "diffuse" "texture reflectance" "shade" "texture displacement" "d"
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 -1 0 1 -1 0 1 1 0 -1 1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd

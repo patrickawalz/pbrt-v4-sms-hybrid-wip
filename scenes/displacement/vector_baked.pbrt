@@ -1,0 +1,9 @@
+# Tessellation-free vector displacement of a 2 x 2 slab (a 513^2 map of vectors: the ridges lean over). Traditional control: the same map baked into a triangle mesh (one vertex a vector, 524288 triangles)
+LookAt 0 1.5 -3.0  0 0.1 0  0 1 0
+Camera "perspective" "float fov" 36
+Sampler "independent" "integer pixelsamples" 64
+Integrator "integralvolpath" "string passorder" "scatter" "integer maxdepth" 5
+Film "rgb" "integer xresolution" 800 "integer yresolution" 450 "string filename" "vector_baked.exr"
+WorldBegin
+Include "displaced_geometry.pbrt"
+Shape "plymesh" "string filename" "curl_vectors_baked.ply"

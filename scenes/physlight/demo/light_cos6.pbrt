@@ -1,0 +1,35 @@
+# Demo scene of the PhysLight update. VARIANT lines are replaced by the render script: the film (sensor, white balance method), the light (tint, cosine power) and the sun.
+LookAt 0 -7 3.2  0 0 0.6  0 0 1
+Camera "perspective" "float fov" 38 "float shutteropen" 0 "float shutterclose" 1
+Sampler "independent" "integer pixelsamples" 64
+Integrator "volpath" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 4 "string passorder" "scatter"
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 320 "integer yresolution" 200 "string filename" "light_cos6.exr" "float iso" 100 "string sensor" "canon_eos_5d_mkiii" "float whitebalance" 3000 "string whitebalancemethod" "divide" "string exposuremodel" "physlight" "float fnumber" 2 "float calibration" 250
+WorldBegin
+Material "diffuse" "rgb reflectance" [0.55 0.55 0.55]
+Shape "bilinearmesh" "point3 P" [-8 -8 0 8 -8 0 -8 8 0 8 8 0]
+AttributeBegin
+  Translate -3 0 0.8
+  Material "diffuse" "rgb reflectance" [0.8 0.15 0.1]
+  Shape "sphere" "float radius" 0.8
+AttributeEnd
+AttributeBegin
+  Translate -1 0 0.8
+  Material "diffuse" "rgb reflectance" [0.15 0.6 0.15]
+  Shape "sphere" "float radius" 0.8
+AttributeEnd
+AttributeBegin
+  Translate 1 0 0.8
+  Material "diffuse" "rgb reflectance" [0.15 0.2 0.8]
+  Shape "sphere" "float radius" 0.8
+AttributeEnd
+AttributeBegin
+  Translate 3 0 0.8
+  Material "diffuse" "rgb reflectance" [0.9 0.9 0.9]
+  Shape "sphere" "float radius" 0.8
+AttributeEnd
+AttributeBegin
+  Translate 0 0 5
+  AreaLightSource "diffuse" "float temperature" 3000 "float power" 30 "float efficacy" 100 "float cosinepower" 6
+  Shape "bilinearmesh" "point3 P" [-2 2 0 2 2 0 -2 -2 0 2 -2 0]
+AttributeEnd

@@ -1,0 +1,29 @@
+LookAt 0 -2.6 3.4  0 0 0  0 0 1
+Camera "perspective" "float fov" 38
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 10
+Sampler "independent" "integer pixelsamples" 128 "integer seed" 3
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 100 "integer xresolution" 480 "integer yresolution" 270 "string filename" "control_diffuse.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [0.06 0.065 0.07]
+AttributeBegin
+  Translate -4 -3 3.2
+  Rotate 50 1 0 0
+  Rotate 35 0 0 1
+  AreaLightSource "diffuse" "rgb L" [9 9 9] "bool twosided" false
+  Shape "trianglemesh" "integer indices" [0 2 1 0 3 2] "point3 P" [-1.5 -1 0 1.5 -1 0 1.5 1 0 -1.5 1 0]
+AttributeEnd
+AttributeBegin
+  Rotate 90 0 1 0
+  Texture "rings" "float" "bercon_wood" "string woodtype" "radial" "float size" 0.4
+  Texture "colour" "spectrum" "bercon_wood" "string woodtype" "radial" "float size" 0.4 "rgb tex1" [ .85 .62 .36 ] "rgb tex2" [ .33 .18 .06 ]
+AttributeEnd
+AttributeBegin
+  Scale 0.6 0.6 0.6
+  Texture "curlnoise" "float" "fbm" "integer octaves" 3
+AttributeEnd
+Texture "curl" "float" "scale" "texture tex" "curlnoise" "float scale" 24
+AttributeBegin
+  Material "diffuse" "texture reflectance" "colour"
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-3 -1.2 0 3 -1.2 0 3 1.2 0 -3 1.2 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd

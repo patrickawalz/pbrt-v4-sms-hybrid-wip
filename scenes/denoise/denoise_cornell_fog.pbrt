@@ -1,0 +1,52 @@
+# Volumetric Cornell box (heavy-tailed noise in the medium)
+# Test scene of the statistical denoisers (StatMC 2024, StatER 2025; src/pbrt/denoise). The film records the moments of the samples ("stat_moments", on by
+# default) next to the albedo, normal and variance layers; the Denoise window of Magiview 3 (or "imgtool denoise-stat --method stater|statmc") takes them.
+# A box filter of radius 0.5 keeps the samples of a pixel inside the pixel, as the statistics expect. Render at 16 spp for the noisy input and at a few
+# hundred for the reference.
+LookAt 0 1 -3.4  0 1 0  0 1 0
+MediumInterface "" "fog"
+Camera "perspective" "float fov" 40
+Sampler "independent" "integer pixelsamples" 16
+Integrator "volpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 50
+PixelFilter "box" "float xradius" 0.5 "float yradius" 0.5
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 160 "integer yresolution" 160 "string filename" "denoise_cornell_fog.exr"
+MakeNamedMedium "fog" "string type" "homogeneous" "rgb sigma_a" [0.02 0.02 0.02] "rgb sigma_s" [0.35 0.35 0.35] "float g" 0.3
+WorldBegin
+AttributeBegin
+ AreaLightSource "diffuse" "rgb L" [14 14 14] "bool twosided" true
+ Material "diffuse" "rgb reflectance" [0 0 0]
+ Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-0.35 1.98 -0.35  0.35 1.98 -0.35  0.35 1.98 0.35  -0.35 1.98 0.35]
+AttributeEnd
+AttributeBegin
+ Material "diffuse" "rgb reflectance" [0.73 0.73 0.73]
+ Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 0 -1  1 0 -1  1 0 1  -1 0 1]
+ AttributeEnd
+AttributeBegin
+ Material "diffuse" "rgb reflectance" [0.73 0.73 0.73]
+ Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 2 -1  1 2 -1  1 2 1  -1 2 1]
+ AttributeEnd
+AttributeBegin
+ Material "diffuse" "rgb reflectance" [0.73 0.73 0.73]
+ Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 0 1  1 0 1  1 2 1  -1 2 1]
+ AttributeEnd
+AttributeBegin
+ Material "diffuse" "rgb reflectance" [0.65 0.05 0.05]
+ Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 0 -1  -1 0 1  -1 2 1  -1 2 -1]
+ AttributeEnd
+AttributeBegin
+ Material "diffuse" "rgb reflectance" [0.12 0.45 0.15]
+ Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [1 0 -1  1 0 1  1 2 1  1 2 -1]
+ AttributeEnd
+AttributeBegin
+ Material "diffuse" "rgb reflectance" [0.73 0.73 0.73]
+ Translate -0.4 0.6 0.3
+ Rotate 20 0 1 0
+ Scale 0.3 0.6 0.3
+ Shape "trianglemesh" "integer indices" [0 2 1 0 3 2  4 5 6 4 6 7  0 1 5 0 5 4  3 7 6 3 6 2  0 4 7 0 7 3  1 2 6 1 6 5] "point3 P" [-1 -1 -1  1 -1 -1  1 -1 1  -1 -1 1  -1 1 -1  1 1 -1  1 1 1  -1 1 1]
+AttributeEnd
+AttributeBegin
+ Material "diffuse" "rgb reflectance" [0.73 0.73 0.73]
+ Translate 0.45 0.4 -0.2
+ Shape "sphere" "float radius" 0.4
+AttributeEnd

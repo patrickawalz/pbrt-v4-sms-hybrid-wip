@@ -1,0 +1,13 @@
+# A union of 14 convex solids as one Shape "sdf": sphere tracing as before
+LookAt 0 1.7 -4.6  0 0.6 0  0 1 0
+Camera "perspective" "float fov" 36
+Sampler "independent" "integer pixelsamples" 64
+Integrator "integralvolpath" "string passorder" "scatter" "integer maxdepth" 6
+Film "rgb" "integer xresolution" 800 "integer yresolution" 450 "string filename" "convex_control.exr"
+WorldBegin
+LightSource "distant" "point3 from" [3 5 -4] "point3 to" [0 0 0] "rgb L" [2.6 2.4 2.1]
+LightSource "infinite" "rgb L" [0.25 0.3 0.4]
+Material "diffuse" "rgb reflectance" [0.5 0.5 0.5]
+Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-8 -0.3 -8  8 -0.3 -8  8 -0.3 8  -8 -0.3 8]
+Material "coateddiffuse" "rgb reflectance" [0.6 0.4 0.15] "float roughness" 0.2
+Shape "sdf" "bool convexsteps" false "string sdf" "union(union(union(union(union(union(union(union(union(union(union(union(union(translate(box(0.28, 0.2, 0.24, 0.04), -0.074, 0.336, -0.506), translate(sphere(0.27), 0.733, 0.006, 0.004)), translate(capsule(-0.25, 0, 0, 0.25, 0.12, 0, 0.13), 0.797, 0.073, 0.076)), translate(box(0.28, 0.2, 0.24, 0.04), 0.233, 0.037, -0.169)), translate(sphere(0.27), 0.407, 0.407, 0.315)), translate(capsule(-0.25, 0, 0, 0.25, 0.12, 0, 0.13), -0.686, 0.214, -0.545)), translate(box(0.28, 0.2, 0.24, 0.04), 0.013, 0.831, 0.127)), translate(sphere(0.27), 0.548, 0.345, 0.345)), translate(capsule(-0.25, 0, 0, 0.25, 0.12, 0, 0.13), -0.797, 0.262, 0.244)), translate(box(0.28, 0.2, 0.24, 0.04), 0.451, 0.380, -0.577)), translate(sphere(0.27), -0.467, 0.189, -0.306)), translate(capsule(-0.25, 0, 0, 0.25, 0.12, 0, 0.13), 0.619, 0.180, 0.541)), translate(box(0.28, 0.2, 0.24, 0.04), 0.759, 0.049, -0.170)), translate(sphere(0.27), -0.017, 0.021, -0.105))"

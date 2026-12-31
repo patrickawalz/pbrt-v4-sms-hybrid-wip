@@ -1,0 +1,33 @@
+# smudged_control_clean: a pane of thin glass clean (the control), lit from the side and from a window behind the camera, over a dark room.
+LookAt 0 -6 0.6  0 0 0  0 0 1
+Camera "perspective" "float fov" 32
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 10 "bool polarised" true
+Sampler "independent" "integer pixelsamples" 128 "integer seed" 3
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 480 "integer yresolution" 360 "string filename" "smudged_control_clean.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [0.01 0.01 0.01]
+AttributeBegin
+  AreaLightSource "diffuse" "spectrum L" "stdillum-D65" "float power" 900 "bool twosided" false
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [4 -5 -2 5 -5 -2 5 -5 3 4 -5 3] "normal N" [-0.7 0.7 0 -0.7 0.7 0 -0.7 0.7 0 -0.7 0.7 0]
+AttributeEnd
+AttributeBegin
+  AreaLightSource "diffuse" "spectrum L" "stdillum-D65" "float power" 250 "bool twosided" false
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-3 5 -2 3 5 -2 3 5 3 -3 5 3] "normal N" [0 -1 0 0 -1 0 0 -1 0 0 -1 0]
+AttributeEnd
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.03 0.03 0.03]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-9 3 -4 9 3 -4 9 3 4 -9 3 4]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-9 -4 -2 9 -4 -2 9 3 -2 -9 3 -2]
+AttributeEnd
+MakeNamedMaterial "glass" "string type" "thindielectric" "float eta" 1.5
+AttributeBegin
+  Scale 0.3 0.3 0.3
+  Texture "covw" "float" "wrinkled" "float roughness" 0.6 "integer octaves" 5
+AttributeEnd
+Texture "cov" "float" "scale" "texture tex" "covw" "float scale" 1.4
+MakeNamedMaterial "smudge" "string type" "smudged" "string base" "glass" "texture coverage" "cov"
+AttributeBegin
+  NamedMaterial "glass"
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-2.4 0 -1.8 2.4 0 -1.8 2.4 0 1.8 -2.4 0 1.8] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd

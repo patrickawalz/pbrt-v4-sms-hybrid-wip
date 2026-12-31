@@ -1,0 +1,16 @@
+# Oriented ice crystals (column orientation, sun 30 degrees up behind the medium, camera looking at the sun): the oriented-crystal phase function for the direct sun, the halos of random orientation for the rest.
+LookAt 0 0 0  0 0.866 0.5  0 0 1
+MakeNamedMedium "cirrus" "string type" "homogeneous" "string phase" "ice" "string orientation" "column" "vector3 sun" [0 0.866 0.5] "float extinction" 0.02 "float aspect" 2.5
+MediumInterface "" "cirrus"
+Camera "perspective" "float fov" 100
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 2
+Sampler "independent" "integer pixelsamples" 128 "integer seed" 3
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 100 "integer xresolution" 480 "integer yresolution" 360 "string filename" "sundogs_column.exr"
+WorldBegin
+LightSource "distant" "point3 from" [0 0.866 0.5] "point3 to" [0 0 0] "blackbody L" 5800 "float illuminance" 100
+AttributeBegin
+  MediumInterface "cirrus" ""
+  Material "interface"
+  Shape "sphere" "float radius" 60
+AttributeEnd

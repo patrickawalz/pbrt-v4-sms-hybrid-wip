@@ -1,0 +1,17 @@
+LookAt 0 2.2 -3.2  0 0.2 0  0 1 0
+Camera "perspective" "float fov" 40
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 192 "integer yresolution" 192 "string filename" "control_plain_sms.exr"
+Sampler "independent" "integer pixelsamples" 512
+Integrator "integralvolpath" "string passorder" "scatter" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 6 "bool sms" true "integer smsmaxspecular" 1 "integer smsmaxiterations" 80 
+WorldBegin
+LightSource "point" "rgb I" [15 15 15] "point3 from" [2.5 2 0]
+AttributeBegin
+Material "diffuse" "rgb reflectance" [0.6 0.6 0.6]
+Shape "trianglemesh" "point3 P" [-4 0 -4  4 0 -4  4 0 4  -4 0 4] "integer indices" [0 2 1 0 3 2] "normal N" [0 1 0 0 1 0 0 1 0 0 1 0]
+AttributeEnd
+AttributeBegin
+Material "dielectric" "float eta" 1.5
+Translate 0 0.5 0
+Shape "sphere" "float radius" 0.5
+AttributeEnd

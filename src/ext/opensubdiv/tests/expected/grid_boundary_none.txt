@@ -1,0 +1,684 @@
+scheme catmark
+adaptive 2 levels 1
+level 0 verts 25 edges 40 faces 16 faceverts 64
+fv 0 1 6 5
+fe 0 1 2 3
+fhole 1
+fv 1 2 7 6
+fe 4 5 6 1
+fhole 1
+fv 2 3 8 7
+fe 7 8 9 5
+fhole 1
+fv 3 4 9 8
+fe 10 11 12 8
+fhole 1
+fv 5 6 11 10
+fe 2 13 14 15
+fhole 1
+fv 6 7 12 11
+fe 6 16 17 13
+fhole 0
+fv 7 8 13 12
+fe 9 18 19 16
+fhole 0
+fv 8 9 14 13
+fe 12 20 21 18
+fhole 1
+fv 10 11 16 15
+fe 14 22 23 24
+fhole 1
+fv 11 12 17 16
+fe 17 25 26 22
+fhole 0
+fv 12 13 18 17
+fe 19 27 28 25
+fhole 0
+fv 13 14 19 18
+fe 21 29 30 27
+fhole 1
+fv 15 16 21 20
+fe 23 31 32 33
+fhole 1
+fv 16 17 22 21
+fe 26 34 35 31
+fhole 1
+fv 17 18 23 22
+fe 28 36 37 34
+fhole 1
+fv 18 19 24 23
+fe 30 38 39 36
+fhole 1
+ev 0 1
+ef 0
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 1 6
+ef 0 1
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 6 5
+ef 0 4
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 5 0
+ef 0
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 1 2
+ef 1
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 2 7
+ef 1 2
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 7 6
+ef 1 5
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 2 3
+ef 2
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 3 8
+ef 2 3
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 8 7
+ef 2 6
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 3 4
+ef 3
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 4 9
+ef 3
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 9 8
+ef 3 7
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 6 11
+ef 4 5
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 11 10
+ef 4 8
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 10 5
+ef 4
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 7 12
+ef 5 6
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 12 11
+ef 5 9
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 8 13
+ef 6 7
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 13 12
+ef 6 10
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 9 14
+ef 7
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 14 13
+ef 7 11
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 11 16
+ef 8 9
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 16 15
+ef 8 12
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 15 10
+ef 8
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 12 17
+ef 9 10
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 17 16
+ef 9 13
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 13 18
+ef 10 11
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 18 17
+ef 10 14
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 14 19
+ef 11
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 19 18
+ef 11 15
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 16 21
+ef 12 13
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 21 20
+ef 12
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 20 15
+ef 12
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 17 22
+ef 13 14
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 22 21
+ef 13
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 18 23
+ef 14 15
+esharp 0 nonmanifold 0 boundary 0 infsharp 0 semisharp 0
+ev 23 22
+ef 14
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 19 24
+ef 15
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ev 24 23
+ef 15
+esharp 10 nonmanifold 0 boundary 1 infsharp 1 semisharp 0
+ve 0 3
+vf 0
+vfl 0
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 4 1 0
+vf 1 0
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 7 5 4
+vf 2 1
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 10 8 7
+vf 3 2
+vfl 0 1
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 11 10
+vf 3
+vfl 1
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 3 2 15
+vf 0 4
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 2 1 6 13
+vf 0 1 5 4
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 6 5 9 16
+vf 1 2 6 5
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 9 8 12 18
+vf 2 3 7 6
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 20 12 11
+vf 7 3
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 15 14 24
+vf 4 8
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 14 13 17 22
+vf 4 5 9 8
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 17 16 19 25
+vf 5 6 10 9
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 19 18 21 27
+vf 6 7 11 10
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 29 21 20
+vf 11 7
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 24 23 33
+vf 8 12
+vfl 3 0
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 23 22 26 31
+vf 8 9 13 12
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 26 25 28 34
+vf 9 10 14 13
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 28 27 30 36
+vf 10 11 15 14
+vfl 2 3 0 1
+vsharp 0 nonmanifold 0 boundary 0 corner 0 regular 1 infsharp 0 semisharp 0 rule 1
+ve 38 30 29
+vf 15 11
+vfl 1 2
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 33 32
+vf 12
+vfl 3
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+ve 32 31 35
+vf 12 13
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 35 34 37
+vf 13 14
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 37 36 39
+vf 14 15
+vfl 2 3
+vsharp 0 nonmanifold 0 boundary 1 corner 0 regular 1 infsharp 0 semisharp 0 rule 4
+ve 39 38
+vf 15
+vfl 2
+vsharp 0 nonmanifold 0 boundary 1 corner 1 regular 1 infsharp 0 semisharp 0 rule 4
+patchtable arrays 1 patches 4 cvs 64 localpoints 0 maxvalence 4
+array 0 type 6 patches 4 cvs 16
+param face 5 u 0 v 0 depth 0 nonquad 0 boundary 0 trans 0 reg 1
+pcv 0 1 2 3 5 6 7 8 10 11 12 13 15 16 17 18
+param face 6 u 0 v 0 depth 0 nonquad 0 boundary 0 trans 0 reg 1
+pcv 1 2 3 4 6 7 8 9 11 12 13 14 16 17 18 19
+param face 9 u 0 v 0 depth 0 nonquad 0 boundary 0 trans 0 reg 1
+pcv 5 6 7 8 10 11 12 13 15 16 17 18 20 21 22 23
+param face 10 u 0 v 0 depth 0 nonquad 0 boundary 0 trans 0 reg 1
+pcv 6 7 8 9 11 12 13 14 16 17 18 19 21 22 23 24
+quadoffsets 4
+localstencils none
+ptexfaces 16
+nopatch 0 0.00 0.00
+nopatch 0 0.00 0.17
+nopatch 0 0.00 0.50
+nopatch 0 0.00 0.83
+nopatch 0 0.00 1.00
+nopatch 0 0.17 0.00
+nopatch 0 0.17 0.17
+nopatch 0 0.17 0.50
+nopatch 0 0.17 0.83
+nopatch 0 0.17 1.00
+nopatch 0 0.50 0.00
+nopatch 0 0.50 0.17
+nopatch 0 0.50 0.50
+nopatch 0 0.50 0.83
+nopatch 0 0.50 1.00
+nopatch 0 0.83 0.00
+nopatch 0 0.83 0.17
+nopatch 0 0.83 0.50
+nopatch 0 0.83 0.83
+nopatch 0 0.83 1.00
+nopatch 0 1.00 0.00
+nopatch 0 1.00 0.17
+nopatch 0 1.00 0.50
+nopatch 0 1.00 0.83
+nopatch 0 1.00 1.00
+nopatch 1 0.00 0.00
+nopatch 1 0.00 0.17
+nopatch 1 0.00 0.50
+nopatch 1 0.00 0.83
+nopatch 1 0.00 1.00
+nopatch 1 0.17 0.00
+nopatch 1 0.17 0.17
+nopatch 1 0.17 0.50
+nopatch 1 0.17 0.83
+nopatch 1 0.17 1.00
+nopatch 1 0.50 0.00
+nopatch 1 0.50 0.17
+nopatch 1 0.50 0.50
+nopatch 1 0.50 0.83
+nopatch 1 0.50 1.00
+nopatch 1 0.83 0.00
+nopatch 1 0.83 0.17
+nopatch 1 0.83 0.50
+nopatch 1 0.83 0.83
+nopatch 1 0.83 1.00
+nopatch 1 1.00 0.00
+nopatch 1 1.00 0.17
+nopatch 1 1.00 0.50
+nopatch 1 1.00 0.83
+nopatch 1 1.00 1.00
+nopatch 2 0.00 0.00
+nopatch 2 0.00 0.17
+nopatch 2 0.00 0.50
+nopatch 2 0.00 0.83
+nopatch 2 0.00 1.00
+nopatch 2 0.17 0.00
+nopatch 2 0.17 0.17
+nopatch 2 0.17 0.50
+nopatch 2 0.17 0.83
+nopatch 2 0.17 1.00
+nopatch 2 0.50 0.00
+nopatch 2 0.50 0.17
+nopatch 2 0.50 0.50
+nopatch 2 0.50 0.83
+nopatch 2 0.50 1.00
+nopatch 2 0.83 0.00
+nopatch 2 0.83 0.17
+nopatch 2 0.83 0.50
+nopatch 2 0.83 0.83
+nopatch 2 0.83 1.00
+nopatch 2 1.00 0.00
+nopatch 2 1.00 0.17
+nopatch 2 1.00 0.50
+nopatch 2 1.00 0.83
+nopatch 2 1.00 1.00
+nopatch 3 0.00 0.00
+nopatch 3 0.00 0.17
+nopatch 3 0.00 0.50
+nopatch 3 0.00 0.83
+nopatch 3 0.00 1.00
+nopatch 3 0.17 0.00
+nopatch 3 0.17 0.17
+nopatch 3 0.17 0.50
+nopatch 3 0.17 0.83
+nopatch 3 0.17 1.00
+nopatch 3 0.50 0.00
+nopatch 3 0.50 0.17
+nopatch 3 0.50 0.50
+nopatch 3 0.50 0.83
+nopatch 3 0.50 1.00
+nopatch 3 0.83 0.00
+nopatch 3 0.83 0.17
+nopatch 3 0.83 0.50
+nopatch 3 0.83 0.83
+nopatch 3 0.83 1.00
+nopatch 3 1.00 0.00
+nopatch 3 1.00 0.17
+nopatch 3 1.00 0.50
+nopatch 3 1.00 0.83
+nopatch 3 1.00 1.00
+nopatch 4 0.00 0.00
+nopatch 4 0.00 0.17
+nopatch 4 0.00 0.50
+nopatch 4 0.00 0.83
+nopatch 4 0.00 1.00
+nopatch 4 0.17 0.00
+nopatch 4 0.17 0.17
+nopatch 4 0.17 0.50
+nopatch 4 0.17 0.83
+nopatch 4 0.17 1.00
+nopatch 4 0.50 0.00
+nopatch 4 0.50 0.17
+nopatch 4 0.50 0.50
+nopatch 4 0.50 0.83
+nopatch 4 0.50 1.00
+nopatch 4 0.83 0.00
+nopatch 4 0.83 0.17
+nopatch 4 0.83 0.50
+nopatch 4 0.83 0.83
+nopatch 4 0.83 1.00
+nopatch 4 1.00 0.00
+nopatch 4 1.00 0.17
+nopatch 4 1.00 0.50
+nopatch 4 1.00 0.83
+nopatch 4 1.00 1.00
+noeval 5 0.00 0.00 patch 0
+noeval 5 0.00 0.17 patch 0
+noeval 5 0.00 0.50 patch 0
+noeval 5 0.00 0.83 patch 0
+noeval 5 0.00 1.00 patch 0
+noeval 5 0.17 0.00 patch 0
+noeval 5 0.17 0.17 patch 0
+noeval 5 0.17 0.50 patch 0
+noeval 5 0.17 0.83 patch 0
+noeval 5 0.17 1.00 patch 0
+noeval 5 0.50 0.00 patch 0
+noeval 5 0.50 0.17 patch 0
+noeval 5 0.50 0.50 patch 0
+noeval 5 0.50 0.83 patch 0
+noeval 5 0.50 1.00 patch 0
+noeval 5 0.83 0.00 patch 0
+noeval 5 0.83 0.17 patch 0
+noeval 5 0.83 0.50 patch 0
+noeval 5 0.83 0.83 patch 0
+noeval 5 0.83 1.00 patch 0
+noeval 5 1.00 0.00 patch 0
+noeval 5 1.00 0.17 patch 0
+noeval 5 1.00 0.50 patch 0
+noeval 5 1.00 0.83 patch 0
+noeval 5 1.00 1.00 patch 0
+noeval 6 0.00 0.00 patch 1
+noeval 6 0.00 0.17 patch 1
+noeval 6 0.00 0.50 patch 1
+noeval 6 0.00 0.83 patch 1
+noeval 6 0.00 1.00 patch 1
+noeval 6 0.17 0.00 patch 1
+noeval 6 0.17 0.17 patch 1
+noeval 6 0.17 0.50 patch 1
+noeval 6 0.17 0.83 patch 1
+noeval 6 0.17 1.00 patch 1
+noeval 6 0.50 0.00 patch 1
+noeval 6 0.50 0.17 patch 1
+noeval 6 0.50 0.50 patch 1
+noeval 6 0.50 0.83 patch 1
+noeval 6 0.50 1.00 patch 1
+noeval 6 0.83 0.00 patch 1
+noeval 6 0.83 0.17 patch 1
+noeval 6 0.83 0.50 patch 1
+noeval 6 0.83 0.83 patch 1
+noeval 6 0.83 1.00 patch 1
+noeval 6 1.00 0.00 patch 1
+noeval 6 1.00 0.17 patch 1
+noeval 6 1.00 0.50 patch 1
+noeval 6 1.00 0.83 patch 1
+noeval 6 1.00 1.00 patch 1
+nopatch 7 0.00 0.00
+nopatch 7 0.00 0.17
+nopatch 7 0.00 0.50
+nopatch 7 0.00 0.83
+nopatch 7 0.00 1.00
+nopatch 7 0.17 0.00
+nopatch 7 0.17 0.17
+nopatch 7 0.17 0.50
+nopatch 7 0.17 0.83
+nopatch 7 0.17 1.00
+nopatch 7 0.50 0.00
+nopatch 7 0.50 0.17
+nopatch 7 0.50 0.50
+nopatch 7 0.50 0.83
+nopatch 7 0.50 1.00
+nopatch 7 0.83 0.00
+nopatch 7 0.83 0.17
+nopatch 7 0.83 0.50
+nopatch 7 0.83 0.83
+nopatch 7 0.83 1.00
+nopatch 7 1.00 0.00
+nopatch 7 1.00 0.17
+nopatch 7 1.00 0.50
+nopatch 7 1.00 0.83
+nopatch 7 1.00 1.00
+nopatch 8 0.00 0.00
+nopatch 8 0.00 0.17
+nopatch 8 0.00 0.50
+nopatch 8 0.00 0.83
+nopatch 8 0.00 1.00
+nopatch 8 0.17 0.00
+nopatch 8 0.17 0.17
+nopatch 8 0.17 0.50
+nopatch 8 0.17 0.83
+nopatch 8 0.17 1.00
+nopatch 8 0.50 0.00
+nopatch 8 0.50 0.17
+nopatch 8 0.50 0.50
+nopatch 8 0.50 0.83
+nopatch 8 0.50 1.00
+nopatch 8 0.83 0.00
+nopatch 8 0.83 0.17
+nopatch 8 0.83 0.50
+nopatch 8 0.83 0.83
+nopatch 8 0.83 1.00
+nopatch 8 1.00 0.00
+nopatch 8 1.00 0.17
+nopatch 8 1.00 0.50
+nopatch 8 1.00 0.83
+nopatch 8 1.00 1.00
+noeval 9 0.00 0.00 patch 2
+noeval 9 0.00 0.17 patch 2
+noeval 9 0.00 0.50 patch 2
+noeval 9 0.00 0.83 patch 2
+noeval 9 0.00 1.00 patch 2
+noeval 9 0.17 0.00 patch 2
+noeval 9 0.17 0.17 patch 2
+noeval 9 0.17 0.50 patch 2
+noeval 9 0.17 0.83 patch 2
+noeval 9 0.17 1.00 patch 2
+noeval 9 0.50 0.00 patch 2
+noeval 9 0.50 0.17 patch 2
+noeval 9 0.50 0.50 patch 2
+noeval 9 0.50 0.83 patch 2
+noeval 9 0.50 1.00 patch 2
+noeval 9 0.83 0.00 patch 2
+noeval 9 0.83 0.17 patch 2
+noeval 9 0.83 0.50 patch 2
+noeval 9 0.83 0.83 patch 2
+noeval 9 0.83 1.00 patch 2
+noeval 9 1.00 0.00 patch 2
+noeval 9 1.00 0.17 patch 2
+noeval 9 1.00 0.50 patch 2
+noeval 9 1.00 0.83 patch 2
+noeval 9 1.00 1.00 patch 2
+noeval 10 0.00 0.00 patch 3
+noeval 10 0.00 0.17 patch 3
+noeval 10 0.00 0.50 patch 3
+noeval 10 0.00 0.83 patch 3
+noeval 10 0.00 1.00 patch 3
+noeval 10 0.17 0.00 patch 3
+noeval 10 0.17 0.17 patch 3
+noeval 10 0.17 0.50 patch 3
+noeval 10 0.17 0.83 patch 3
+noeval 10 0.17 1.00 patch 3
+noeval 10 0.50 0.00 patch 3
+noeval 10 0.50 0.17 patch 3
+noeval 10 0.50 0.50 patch 3
+noeval 10 0.50 0.83 patch 3
+noeval 10 0.50 1.00 patch 3
+noeval 10 0.83 0.00 patch 3
+noeval 10 0.83 0.17 patch 3
+noeval 10 0.83 0.50 patch 3
+noeval 10 0.83 0.83 patch 3
+noeval 10 0.83 1.00 patch 3
+noeval 10 1.00 0.00 patch 3
+noeval 10 1.00 0.17 patch 3
+noeval 10 1.00 0.50 patch 3
+noeval 10 1.00 0.83 patch 3
+noeval 10 1.00 1.00 patch 3
+nopatch 11 0.00 0.00
+nopatch 11 0.00 0.17
+nopatch 11 0.00 0.50
+nopatch 11 0.00 0.83
+nopatch 11 0.00 1.00
+nopatch 11 0.17 0.00
+nopatch 11 0.17 0.17
+nopatch 11 0.17 0.50
+nopatch 11 0.17 0.83
+nopatch 11 0.17 1.00
+nopatch 11 0.50 0.00
+nopatch 11 0.50 0.17
+nopatch 11 0.50 0.50
+nopatch 11 0.50 0.83
+nopatch 11 0.50 1.00
+nopatch 11 0.83 0.00
+nopatch 11 0.83 0.17
+nopatch 11 0.83 0.50
+nopatch 11 0.83 0.83
+nopatch 11 0.83 1.00
+nopatch 11 1.00 0.00
+nopatch 11 1.00 0.17
+nopatch 11 1.00 0.50
+nopatch 11 1.00 0.83
+nopatch 11 1.00 1.00
+nopatch 12 0.00 0.00
+nopatch 12 0.00 0.17
+nopatch 12 0.00 0.50
+nopatch 12 0.00 0.83
+nopatch 12 0.00 1.00
+nopatch 12 0.17 0.00
+nopatch 12 0.17 0.17
+nopatch 12 0.17 0.50
+nopatch 12 0.17 0.83
+nopatch 12 0.17 1.00
+nopatch 12 0.50 0.00
+nopatch 12 0.50 0.17
+nopatch 12 0.50 0.50
+nopatch 12 0.50 0.83
+nopatch 12 0.50 1.00
+nopatch 12 0.83 0.00
+nopatch 12 0.83 0.17
+nopatch 12 0.83 0.50
+nopatch 12 0.83 0.83
+nopatch 12 0.83 1.00
+nopatch 12 1.00 0.00
+nopatch 12 1.00 0.17
+nopatch 12 1.00 0.50
+nopatch 12 1.00 0.83
+nopatch 12 1.00 1.00
+nopatch 13 0.00 0.00
+nopatch 13 0.00 0.17
+nopatch 13 0.00 0.50
+nopatch 13 0.00 0.83
+nopatch 13 0.00 1.00
+nopatch 13 0.17 0.00
+nopatch 13 0.17 0.17
+nopatch 13 0.17 0.50
+nopatch 13 0.17 0.83
+nopatch 13 0.17 1.00
+nopatch 13 0.50 0.00
+nopatch 13 0.50 0.17
+nopatch 13 0.50 0.50
+nopatch 13 0.50 0.83
+nopatch 13 0.50 1.00
+nopatch 13 0.83 0.00
+nopatch 13 0.83 0.17
+nopatch 13 0.83 0.50
+nopatch 13 0.83 0.83
+nopatch 13 0.83 1.00
+nopatch 13 1.00 0.00
+nopatch 13 1.00 0.17
+nopatch 13 1.00 0.50
+nopatch 13 1.00 0.83
+nopatch 13 1.00 1.00
+nopatch 14 0.00 0.00
+nopatch 14 0.00 0.17
+nopatch 14 0.00 0.50
+nopatch 14 0.00 0.83
+nopatch 14 0.00 1.00
+nopatch 14 0.17 0.00
+nopatch 14 0.17 0.17
+nopatch 14 0.17 0.50
+nopatch 14 0.17 0.83
+nopatch 14 0.17 1.00
+nopatch 14 0.50 0.00
+nopatch 14 0.50 0.17
+nopatch 14 0.50 0.50
+nopatch 14 0.50 0.83
+nopatch 14 0.50 1.00
+nopatch 14 0.83 0.00
+nopatch 14 0.83 0.17
+nopatch 14 0.83 0.50
+nopatch 14 0.83 0.83
+nopatch 14 0.83 1.00
+nopatch 14 1.00 0.00
+nopatch 14 1.00 0.17
+nopatch 14 1.00 0.50
+nopatch 14 1.00 0.83
+nopatch 14 1.00 1.00
+nopatch 15 0.00 0.00
+nopatch 15 0.00 0.17
+nopatch 15 0.00 0.50
+nopatch 15 0.00 0.83
+nopatch 15 0.00 1.00
+nopatch 15 0.17 0.00
+nopatch 15 0.17 0.17
+nopatch 15 0.17 0.50
+nopatch 15 0.17 0.83
+nopatch 15 0.17 1.00
+nopatch 15 0.50 0.00
+nopatch 15 0.50 0.17
+nopatch 15 0.50 0.50
+nopatch 15 0.50 0.83
+nopatch 15 0.50 1.00
+nopatch 15 0.83 0.00
+nopatch 15 0.83 0.17
+nopatch 15 0.83 0.50
+nopatch 15 0.83 0.83
+nopatch 15 0.83 1.00
+nopatch 15 1.00 0.00
+nopatch 15 1.00 0.17
+nopatch 15 1.00 0.50
+nopatch 15 1.00 0.83
+nopatch 15 1.00 1.00

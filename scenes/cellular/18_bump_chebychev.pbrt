@@ -1,0 +1,20 @@
+# Bump of the 3D chebychev cellular noise, lit from the side (the analytic gradient of the metric)
+LookAt 0 0 5  0 0 0  0 1 0
+Camera "orthographic" "float screenwindow" [-1 1 -1 1]
+Sampler "independent" "integer pixelsamples" 32 "integer seed" 1
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 2 "string passorder" "scatter"
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 256 "integer yresolution" 256 "string filename" "18_bump_chebychev.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [0.08 0.08 0.08]
+LightSource "distant" "point3 from" [0.7 0.5 0.9] "point3 to" [0 0 0] "rgb L" [3.2 3.2 3.2]
+AttributeBegin
+Scale 0.25 0.25 0.25
+Texture "w" "float" "simplex_noise" "string noise" "jonchier" "integer dimensions" 3 "string metric" "chebychev"
+Texture "d" "float" "scale" "texture tex" "w" "float scale" 0.05
+AttributeEnd
+Texture "shade" "spectrum" "constant" "rgb value" [0.8 0.78 0.72]
+AttributeBegin
+  Material "diffuse" "texture reflectance" "shade" "texture displacement" "d"
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-1 -1 0 1 -1 0 1 1 0 -1 1 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd

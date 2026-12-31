@@ -1,0 +1,16 @@
+# A fogbow: the sun low behind the camera, fog of drops 15 micrometres in radius. Wide, nearly white, with a blue-white inner and a faint red outer edge, strongly polarised.
+LookAt 0 0 0  0 -0.985 -0.174  0 0 1
+MakeNamedMedium "air" "string type" "homogeneous" "string phase" "mie" "float reff" 15 "float veff" 0.05 "integer radii" 150 "float extinction" 0.02
+MediumInterface "" "air"
+Camera "perspective" "float fov" 90
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 2
+Sampler "independent" "integer pixelsamples" 128 "integer seed" 3
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 100 "integer xresolution" 480 "integer yresolution" 360 "string filename" "fogbow.exr"
+WorldBegin
+LightSource "distant" "point3 from" [0 0.985 0.174] "point3 to" [0 0 0] "blackbody L" 5800 "float illuminance" 100
+AttributeBegin
+  MediumInterface "air" ""
+  Material "interface"
+  Shape "sphere" "float radius" 60
+AttributeEnd

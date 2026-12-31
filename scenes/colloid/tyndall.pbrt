@@ -1,0 +1,19 @@
+LookAt 0 -6 1.2  0 0 0  0 0 1
+Camera "perspective" "float fov" 30
+Sampler "independent" "integer pixelsamples" 128 "integer seed" 3
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 60 "string passorder" "scatter"
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 480 "integer yresolution" 360 "string filename" "tyndall.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [0.02 0.02 0.02]
+LightSource "distant" "point3 from" [4 -2 3] "point3 to" [0 0 0] "rgb L" [4 4 4]
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.5 0.5 0.5]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-8 -8 -1.5  8 -8 -1.5  8 8 -1.5  -8 8 -1.5]
+AttributeEnd
+MakeNamedMedium "m" "string type" "homogeneous" "string phase" "mie" "string preset" "tyndall" "float extinction" 1.5
+AttributeBegin
+  MediumInterface "m" ""
+  Material "interface"
+  Shape "sphere" "float radius" 1.5
+AttributeEnd

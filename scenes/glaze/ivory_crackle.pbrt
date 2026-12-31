@@ -1,0 +1,29 @@
+LookAt 0 -6 2.6  0 0 0.9  0 0 1
+Camera "perspective" "float fov" 30
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 20
+Sampler "independent" "integer pixelsamples" 128 "integer seed" 3
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 100 "integer xresolution" 420 "integer yresolution" 300 "string filename" "ivory_crackle.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [0.25 0.27 0.3]
+AttributeBegin
+  Translate 3 -4 6
+  Rotate 35 1 0 0
+  AreaLightSource "diffuse" "rgb L" [5 5 5] "bool twosided" false
+  Shape "trianglemesh" "integer indices" [0 2 1 0 3 2] "point3 P" [-2.5 -1.5 0 2.5 -1.5 0 2.5 1.5 0 -2.5 1.5 0]
+AttributeEnd
+AttributeBegin
+  Material "diffuse" "rgb reflectance" [0.35 0.33 0.3]
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-14 -14 0 14 -14 0 14 14 0 -14 14 0]
+AttributeEnd
+MakeNamedMaterial "white" "string type" "diffuse" "rgb reflectance" [0.88 0.86 0.8]
+AttributeBegin
+  Translate 0 0 0.95
+  Material "glaze" "string base" "white" "float thickness" 0.4 "float cracklescale" 9 "float crackwidth" 0.07 "float crackfraction" 0.7 "rgb crackcolor" [0.25 0.18 0.1] "float roughness" 0.01
+  Shape "sphere" "float radius" 0.95 
+AttributeEnd
+AttributeBegin
+  Translate 0 0 1.9
+  Material "glaze" "string base" "white" "float thickness" 0.4 "float cracklescale" 9 "float crackwidth" 0.07 "float crackfraction" 0.7 "rgb crackcolor" [0.25 0.18 0.1] "float roughness" 0.01
+  Shape "cylinder" "float radius" 0.3 "float zmin" 0 "float zmax" 0.6
+AttributeEnd

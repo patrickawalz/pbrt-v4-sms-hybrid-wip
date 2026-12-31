@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- (not in pbrt-v4) magiview3: a window that shows a render as it goes, for the progressive renderer. Windows only (WPF);
+       EnableWindowsTargeting lets it be compiled, though not run, on other systems. It is not part of the default build. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>magiview3</AssemblyName>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Optimize>true</Optimize>
+    <!-- (not InvariantGlobalization, which the programs of cmd have: a WPF text box asks for the culture of the keyboard when it
+         takes the focus, and there is none but the invariant one in that mode. The window sets the invariant culture for the
+         threads instead, for the numbers that the renderer reads and writes.) -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <RootNamespace>magiview3</RootNamespace>
+    <!-- (the program is the viewer, or with the render option a render process of it: Program.cs) -->
+    <StartupObject>magiview3.Program</StartupObject>
+    <!-- (the icon of the program: a camera lens seen head on, with a coating ring, an iris and a highlight; magiview3.svg is its drawing) -->
+    <ApplicationIcon>magiview3.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- (the icon of the window and the picture of it in the title bar) -->
+    <Resource Include="magiview3.ico" />
+    <Resource Include="magiview_icon.png" />
+    <ProjectReference Include="../pbrt/pbrt_lib.csproj" />
+    <ProjectReference Include="../controls/controls.csproj" />
+    <ProjectReference Include="../oidn/oidn_lib.csproj" />
+    <!-- (the weights of Open Image Denoise, next to the program: WeightsStore reads weights/<name>.tza) -->
+    <None Include="../oidn/weights/*.tza" Link="weights/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

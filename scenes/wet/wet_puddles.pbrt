@@ -1,0 +1,23 @@
+# Wet patches on dry stone: the wetness is a noise texture, so that the surface has puddles and damp edges (wetness above 0 only where the noise is positive).
+# A wet patch is darker and reflects the sky and the light. Polarised.
+LookAt 0 -7 3.2  0 0 0.2  0 0 1
+Camera "perspective" "float fov" 38
+Integrator "integralvolpath" "string pixelimportance" "noise" "integer updateinterval" 4 "string passorder" "scatter" "integer maxdepth" 8 "bool polarised" true
+Sampler "independent" "integer pixelsamples" 128
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "float iso" 40 "integer xresolution" 480 "integer yresolution" 320 "string filename" "wet_puddles.exr"
+WorldBegin
+LightSource "infinite" "rgb L" [0.25 0.3 0.4]
+Texture "noise" "float" "fbm" "integer octaves" 5 "float roughness" 0.5
+Texture "puddles" "float" "scale" "texture tex" "noise" "float scale" 6
+MakeNamedMaterial "stone" "string type" "diffuse" "rgb reflectance" [0.38 0.34 0.30]
+MakeNamedMaterial "wetstone" "string type" "wet" "string base" "stone" "texture wetness" "puddles" "float roughness" 0.0
+AttributeBegin
+  NamedMaterial "wetstone"
+  Shape "trianglemesh" "integer indices" [0 1 2 0 2 3] "point3 P" [-5 -3 0 5 -3 0 5 5 0 -5 5 0] "point2 uv" [0 0 1 0 1 1 0 1]
+AttributeEnd
+AttributeBegin
+  Translate 0 3 4
+  AreaLightSource "diffuse" "blackbody L" 5500 "float power" 600
+  Shape "sphere" "float radius" 0.35
+AttributeEnd
