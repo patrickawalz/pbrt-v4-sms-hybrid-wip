@@ -44,8 +44,9 @@ own originals, and features share one set of utilities. This file records the ru
      `PolynomialRoots`, `EvaluatePolynomial` and `FindClosedRoot` (from `polynomialroots.cs`); both files are gone. Now sharing them:
      the quadratic of `rocap.cs` (pbrt's `Quadratic`) and of `util/micrograin.cs`, and the bracketed Newton searches of
      `shellprism.cs` (`Bisect`) and `shapes_quadrics.cs` (`FindRoot`), which were copies of `FindClosedRoot`. Still their own:
-     `shellprism.cs`
-     (`QuadraticRoots`, `CubicRoots` over an interval, candidates for `PolynomialRoots`), `ugp_scene.cs` (`NewtonBisection`, in
+     `shellprism.cs` (`QuadraticRoots`, `CubicRoots` over an interval: calling `PolynomialRoots` instead was measured on
+     31 December 2026 and is kept out, the displacement traversal benchmark of `Displaced.*` went from 37-48 ms to 48-65 ms
+     a configuration with the same leaves and no mismatches, because the unrolled cubic is on the hot path of every prism), `ugp_scene.cs` (`NewtonBisection`, in
      `double` where pbrt's is `Float`), `shapes_blobby.cs` (`Refine`, the Illinois method on a function).
    * e. One random number generator: `System.Random` (249 uses, most in tests) to `RNG`.
 2. **`Float`**: pbrt-v4's own code back to pbrt-v4's types first (triangle mesh, shapes, cameras, lights), then each added feature.
