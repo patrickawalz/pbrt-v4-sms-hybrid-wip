@@ -16,7 +16,7 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 double angle = i * 0.7;
-                points[i] = new SdfVector(radius * Math.Cos(angle), radius * Math.Sin(angle), rise * i);
+                points[i] = new SdfVector(radius * std.cos(angle), radius * std.sin(angle), rise * i);
             }
             return points;
         }
@@ -26,7 +26,7 @@ namespace pbrt
             double[] widths = new double[count];
             for (int i = 0; i < count; ++i)
             {
-                widths[i] = width * (1 + 0.5 * Math.Sin(i));
+                widths[i] = width * (1 + 0.5 * std.sin(i));
             }
             return widths;
         }
@@ -89,7 +89,7 @@ namespace pbrt
                     }
                     else
                     {
-                        worstT = Math.Max(worstT, Math.Abs(actual - expected));
+                        worstT = std.max(worstT, std.abs(actual - expected));
                     }
                 }
                 else if (actual < double.MaxValue)
@@ -144,11 +144,11 @@ namespace pbrt
                 {
                     double v = -1 + 0.5 * k;
                     SdfVector end = segments[i].Position(1, v), start = segments[i + 1].Position(0, v);
-                    worstPosition = Math.Max(worstPosition, (end - start).Length());
+                    worstPosition = std.max(worstPosition, (end - start).Length());
                     segments[i].Derivatives(1, v, out SdfVector dpdu0, out SdfVector dpdv0);
                     segments[i + 1].Derivatives(0, v, out SdfVector dpdu1, out SdfVector dpdv1);
                     SdfVector n0 = SdfVector.Cross(dpdu0, dpdv0).Normalized(), n1 = SdfVector.Cross(dpdu1, dpdv1).Normalized();
-                    worstAngle = Math.Max(worstAngle, Math.Acos(Math.Min(1, Math.Abs(SdfVector.Dot(n0, n1)))));
+                    worstAngle = std.max(worstAngle, std.acos(std.min(1, std.abs(SdfVector.Dot(n0, n1)))));
                     // The same joint without the terms of the connection
                     RibbonSegment plain = new RibbonSegment();
                     plain.b0 = segments[i + 1].b0;
@@ -161,7 +161,7 @@ namespace pbrt
                     plain.width2 = segments[i + 1].width2;
                     plain.Derivatives(0, v, out SdfVector dpdu2, out SdfVector dpdv2);
                     SdfVector n2 = SdfVector.Cross(dpdu2, dpdv2).Normalized();
-                    worstUnconnected = Math.Max(worstUnconnected, Math.Acos(Math.Min(1, Math.Abs(SdfVector.Dot(n0, n2)))));
+                    worstUnconnected = std.max(worstUnconnected, std.acos(std.min(1, std.abs(SdfVector.Dot(n0, n2)))));
                 }
             }
             Console.WriteLine("joints: worst gap " + worstPosition + " worst angle between the normals " + worstAngle + " (without the connection terms " + worstUnconnected + ")");

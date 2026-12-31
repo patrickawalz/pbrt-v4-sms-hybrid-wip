@@ -77,7 +77,7 @@ namespace pbrt
                 {
                     if (part != null)
                     {
-                        size = Math.Max(size, part.size);
+                        size = std.max(size, part.size);
                     }
                 }
                 return size;
@@ -86,8 +86,8 @@ namespace pbrt
 
         static BernsteinPolynomial6 Combine(BernsteinPolynomial6 a, BernsteinPolynomial6 b, bool subtract)
         {
-            BernsteinPolynomial6 result = new BernsteinPolynomial6(Math.Max(a.sizes[0], b.sizes[0]), Math.Max(a.sizes[1], b.sizes[1]),
-                                                                   Math.Max(a.sizes[2], b.sizes[2]), Math.Max(a.sizes[3], b.sizes[3]));
+            BernsteinPolynomial6 result = new BernsteinPolynomial6(std.max(a.sizes[0], b.sizes[0]), std.max(a.sizes[1], b.sizes[1]),
+                                                                   std.max(a.sizes[2], b.sizes[2]), std.max(a.sizes[3], b.sizes[3]));
             for (int i0 = 0; i0 < result.sizes[0]; ++i0)
             {
                 for (int i1 = 0; i1 < result.sizes[1]; ++i1)
@@ -230,8 +230,8 @@ namespace pbrt
             {
                 foreach (double c in cell)
                 {
-                    maxValue = Math.Max(maxValue, c);
-                    minValue = Math.Min(minValue, c);
+                    maxValue = std.max(maxValue, c);
+                    minValue = std.min(minValue, c);
                 }
             }
             return new BoundingValue(minValue, maxValue);
@@ -239,9 +239,9 @@ namespace pbrt
 
         public BoundingValue FBound(BernsteinPolynomial6 other)
         {
-            int[] resultSizes = new int[] { Math.Max(sizes[0], other.sizes[0]), Math.Max(sizes[1], other.sizes[1]), Math.Max(sizes[2], other.sizes[2]),
-                                            Math.Max(sizes[3], other.sizes[3]) };
-            int resultUv = Math.Max(SizeUv, other.SizeUv);
+            int[] resultSizes = new int[] { std.max(sizes[0], other.sizes[0]), std.max(sizes[1], other.sizes[1]), std.max(sizes[2], other.sizes[2]),
+                                            std.max(sizes[3], other.sizes[3]) };
+            int resultUv = std.max(SizeUv, other.SizeUv);
             double[][,] bernstein = ToBernstein(resultSizes, resultUv);
             double[][,] otherBernstein = other.ToBernstein(resultSizes, resultUv);
             double maxValue = double.MinValue;
@@ -311,7 +311,7 @@ namespace pbrt
             lowFull.coeffs[0, 1] = fit[1];
             lowFull.coeffs[1, 0] = fit[2];
             lowFull.coeffs[1, 1] = fit[3];
-            double[,] elevated = lowFull.BernsteinCoefficients(Math.Max(n, 3));
+            double[,] elevated = lowFull.BernsteinCoefficients(std.max(n, 3));
             double[][,] compare = n >= 3 ? full : ToBernstein(sizes, 3);
             double maxError = 0;
             foreach (double[,] cell in compare)
@@ -320,7 +320,7 @@ namespace pbrt
                 {
                     for (int b = 0; b < elevated.GetLength(1); ++b)
                     {
-                        maxError = Math.Max(maxError, Math.Abs(cell[a, b] - elevated[a, b]));
+                        maxError = std.max(maxError, std.abs(cell[a, b] - elevated[a, b]));
                     }
                 }
             }
@@ -338,12 +338,12 @@ namespace pbrt
                 int pivot = column;
                 for (int r = column + 1; r < unknowns; ++r)
                 {
-                    if (Math.Abs(m[r, column]) > Math.Abs(m[pivot, column]))
+                    if (std.abs(m[r, column]) > std.abs(m[pivot, column]))
                     {
                         pivot = r;
                     }
                 }
-                if (Math.Abs(m[pivot, column]) < 1e-300)
+                if (std.abs(m[pivot, column]) < 1e-300)
                 {
                     continue;
                 }
@@ -368,7 +368,7 @@ namespace pbrt
             }
             for (int r = 0; r < unknowns; ++r)
             {
-                solution[r] = Math.Abs(m[r, r]) < 1e-300 ? 0 : m[r, 4] / m[r, r];
+                solution[r] = std.abs(m[r, r]) < 1e-300 ? 0 : m[r, 4] / m[r, r];
             }
             return solution;
         }
@@ -473,10 +473,10 @@ namespace pbrt
             {
                 r = l + BetaMin;
             }
-            a1 = (Math.Sqrt(r) - Math.Sqrt(l)) / (r - l);
-            a0 = Math.Sqrt(l) - a1 * l;
+            a1 = (std.sqrt(r) - std.sqrt(l)) / (r - l);
+            a0 = std.sqrt(l) - a1 * l;
             double xm = 1.0 / (4.0 * a1 * a1);
-            delta = 0.5 * (Math.Sqrt(xm) - a1 * xm - a0);
+            delta = 0.5 * (std.sqrt(xm) - a1 * xm - a0);
             a0 += delta;
         }
 
@@ -541,8 +541,8 @@ namespace pbrt
             // enter the square root as one sum)
             beta = beta.ReduceAll(3);
             BoundingValue betaBound = beta.Bound();
-            double l = Math.Max(betaBound.m, 0.0);
-            double r = Math.Max(betaBound.M, BetaMin * 0.99);
+            double l = std.max(betaBound.m, 0.0);
+            double r = std.max(betaBound.M, BetaMin * 0.99);
             LineForSqrt(l, r, out double a1n, out double a0n, out double delta);
             BernsteinPolynomial6 sqrtBeta = new BernsteinPolynomial6(a1n) * beta + new BernsteinPolynomial6(a0n) + BernsteinPolynomial6.Linear(3, -delta, 2 * delta);
             BernsteinPolynomial63 d1 = (d0 * n1n1 - n1 * n1d0) * etaPolynomial - n1 * sqrtBeta;
@@ -587,8 +587,8 @@ namespace pbrt
             {
                 return;
             }
-            double l2 = Math.Max(beta2Bound.m, 0.0);
-            double r2 = Math.Max(beta2Bound.M, BetaMin * 0.99);
+            double l2 = std.max(beta2Bound.m, 0.0);
+            double r2 = std.max(beta2Bound.M, BetaMin * 0.99);
             LineForSqrt(l2, r2, out double b1n, out double b0n, out double delta2);
             BernsteinPolynomial6 sqrtBeta2 = new BernsteinPolynomial6(b1n) * beta2 + new BernsteinPolynomial6(b0n) + BernsteinPolynomial6.Linear(2, -delta2, 2 * delta2);
             BernsteinPolynomial63 d2 = (d1 * n2n2 - n2 * n2d1) * eta2 - n2 * sqrtBeta2;
@@ -705,10 +705,10 @@ namespace pbrt
                 return;
             }
             int res = options.resolution;
-            int a = Math.Max(0, Math.Min(res, (int)(Math.Max(0.0, vD.m) * res)));
-            int b = Math.Max(0, Math.Min(res, (int)(Math.Min(1.0, vD.M) * res) + 1));
-            int c = Math.Max(0, Math.Min(res, (int)(Math.Max(0.0, uD.m) * res)));
-            int d = Math.Max(0, Math.Min(res, (int)(Math.Min(1.0, uD.M) * res) + 1));
+            int a = std.max(0, std.min(res, (int)(std.max(0.0, vD.m) * res)));
+            int b = std.max(0, std.min(res, (int)(std.min(1.0, vD.M) * res) + 1));
+            int c = std.max(0, std.min(res, (int)(std.max(0.0, uD.m) * res)));
+            int d = std.max(0, std.min(res, (int)(std.min(1.0, uD.M) * res) + 1));
             for (int i = a; i < b; ++i)
             {
                 for (int j = c; j < d; ++j)

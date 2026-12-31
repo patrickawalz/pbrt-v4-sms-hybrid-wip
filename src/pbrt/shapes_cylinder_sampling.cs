@@ -73,7 +73,7 @@ namespace pbrt
             {
                 return false;
             }
-            rho0 = Math.Sqrt(ox * ox + oy * oy);
+            rho0 = std.sqrt(ox * ox + oy * oy);
             if (rho0 > radius * (1.0 + WallMargin))
             {
                 surrounded = false;
@@ -86,7 +86,7 @@ namespace pbrt
             {
                 return false;
             }
-            phi0 = Math.Atan2(-oy, -ox);
+            phi0 = std.atan2(-oy, -ox);
             sinAlpha = surrounded ? 1.0 : radius / rho0;
             z0 = zMin - oz;
             z1 = zMax - oz;
@@ -132,7 +132,7 @@ namespace pbrt
             if (lo2 <= hi1)
             {
                 aLo = lo1;
-                aHi = Math.Max(hi1, hi2);
+                aHi = std.max(hi1, hi2);
                 bLo = 0;
                 bHi = 0;
                 return 1;
@@ -146,7 +146,7 @@ namespace pbrt
 
         static double HeightOf(double rho, double z)
         {
-            return z / Math.Sqrt(rho * rho + z * z);
+            return z / std.sqrt(rho * rho + z * z);
         }
 
         // The meridian of the table parameter (psi outside, the azimuth itself inside): its azimuth, dphi/dparameter, the near and far distances (the near one is not used inside)
@@ -156,17 +156,17 @@ namespace pbrt
             {
                 phi = parameter;
                 derivative = 1.0;
-                double b = ox * Math.Cos(phi) + oy * Math.Sin(phi);
+                double b = ox * std.cos(phi) + oy * std.sin(phi);
                 // the root behind the point is -b - sqrt(D) < 0; this one is positive, and stable as b^2 + R^2 - rho0^2 > 0
                 double discriminant = b * b + radius * radius - rho0 * rho0;
-                rhoFar = discriminant > 0 ? -b + Math.Sqrt(discriminant) : 0.0;
+                rhoFar = discriminant > 0 ? -b + std.sqrt(discriminant) : 0.0;
                 rhoNear = 0.0;
                 return;
             }
-            double s = sinAlpha * Math.Sin(parameter);
-            double cosDelta = Math.Sqrt(Math.Max(0.0, 1.0 - s * s));
-            phi = phi0 + Math.Asin(s);
-            double cosPsi = Math.Cos(parameter);
+            double s = sinAlpha * std.sin(parameter);
+            double cosDelta = std.sqrt(std.max(0.0, 1.0 - s * s));
+            phi = phi0 + std.asin(s);
+            double cosPsi = std.cos(parameter);
             derivative = sinAlpha * cosPsi / cosDelta;
             rhoFar = rho0 * cosDelta + radius * cosPsi;
             // rhoNear * rhoFar = rho0^2 - R^2: no cancellation near the tangent meridians
@@ -194,13 +194,13 @@ namespace pbrt
         // The weight of the direction with the height h in the measure that is sampled
         double Weight(double h)
         {
-            return projected ? Math.Abs(h) + tilt : 1.0;
+            return projected ? std.abs(h) + tilt : 1.0;
         }
 
         // The primitive of the weight: the measure of [lo, hi] is Primitive(hi) - Primitive(lo)
         double Primitive(double h)
         {
-            return projected ? 0.5 * h * Math.Abs(h) + tilt * h : h;
+            return projected ? 0.5 * h * std.abs(h) + tilt * h : h;
         }
 
         // The inverse of the primitive
@@ -212,9 +212,9 @@ namespace pbrt
             }
             if (y >= 0)
             {
-                return tilt > 0 ? -tilt + Math.Sqrt(tilt * tilt + 2.0 * y) : Math.Sqrt(2.0 * y);
+                return tilt > 0 ? -tilt + std.sqrt(tilt * tilt + 2.0 * y) : std.sqrt(2.0 * y);
             }
-            return tilt > 0 ? tilt - Math.Sqrt(tilt * tilt - 2.0 * y) : -Math.Sqrt(-2.0 * y);
+            return tilt > 0 ? tilt - std.sqrt(tilt * tilt - 2.0 * y) : -std.sqrt(-2.0 * y);
         }
 
         double Measure(int count, double aLo, double aHi, double bLo, double bHi)
@@ -249,11 +249,11 @@ namespace pbrt
             }
             double g0 = density[cell], g1 = density[cell + 1];
             double slope = g1 - g0;
-            double remaining = Math.Max(0.0, target - cumulative[cell]);
-            double discriminant = Math.Max(0.0, g0 * g0 + 2.0 * slope * remaining / cellWidth);
-            double denominator = g0 + Math.Sqrt(discriminant);
+            double remaining = std.max(0.0, target - cumulative[cell]);
+            double discriminant = std.max(0.0, g0 * g0 + 2.0 * slope * remaining / cellWidth);
+            double denominator = g0 + std.sqrt(discriminant);
             double offset = denominator > 0 ? 2.0 * remaining / denominator : 0.0;
-            offset = Math.Min(cellWidth, Math.Max(0.0, offset));
+            offset = std.min(cellWidth, std.max(0.0, offset));
             double psi = parameterStart + cell * cellWidth + offset;
 
             double phi, derivative, rhoNear, rhoFar;
@@ -274,18 +274,18 @@ namespace pbrt
             {
                 h = InversePrimitive(Primitive(bLo) + (t - firstMeasure));
             }
-            h = Math.Min(Math.Max(h, -1.0 + 1e-15), 1.0 - 1e-15);
+            h = std.min(std.max(h, -1.0 + 1e-15), 1.0 - 1e-15);
 
             // The wall that the direction meets first: the near one if h is in its interval
             bool nearWall = h >= nearLo && h <= nearHi;
             double rho = nearWall ? rhoNear : rhoFar;
-            double horizontal = Math.Sqrt(1.0 - h * h);
+            double horizontal = std.sqrt(1.0 - h * h);
             double dz = rho * h / horizontal;
-            double cosPhi = Math.Cos(phi), sinPhi = Math.Sin(phi);
+            double cosPhi = std.cos(phi), sinPhi = std.sin(phi);
             x = ox + rho * cosPhi;
             y = oy + rho * sinPhi;
-            z = Math.Min(zMax, Math.Max(zMin, oz + dz));
-            double hitRadius = Math.Sqrt(x * x + y * y);
+            z = std.min(zMax, std.max(zMin, oz + dz));
+            double hitRadius = std.sqrt(x * x + y * y);
             x *= radius / hitRadius;
             y *= radius / hitRadius;
 
@@ -302,26 +302,26 @@ namespace pbrt
             {
                 return 0.0;
             }
-            double phi = Math.Atan2(dy, dx);
+            double phi = std.atan2(dy, dx);
             double parameter;
             if (surrounded)
             {
-                parameter = phi - 2.0 * Math.PI * Math.Floor(phi / (2.0 * Math.PI));
+                parameter = phi - 2.0 * Math.PI * std.floor(phi / (2.0 * Math.PI));
             }
             else
             {
                 double delta = phi - phi0;
-                delta -= 2.0 * Math.PI * Math.Floor((delta + Math.PI) / (2.0 * Math.PI));
-                if (Math.Abs(delta) >= 0.5 * Math.PI)
+                delta -= 2.0 * Math.PI * std.floor((delta + Math.PI) / (2.0 * Math.PI));
+                if (std.abs(delta) >= 0.5 * Math.PI)
                 {
                     return 0.0;
                 }
-                double sinPsi = Math.Sin(delta) / sinAlpha;
-                if (Math.Abs(sinPsi) > 1.0)
+                double sinPsi = std.sin(delta) / sinAlpha;
+                if (std.abs(sinPsi) > 1.0)
                 {
                     return 0.0;
                 }
-                parameter = Math.Asin(sinPsi);
+                parameter = std.asin(sinPsi);
             }
             double meridianPhi, derivative, rhoNear, rhoFar;
             Meridian(parameter, out meridianPhi, out derivative, out rhoNear, out rhoFar);
@@ -339,7 +339,7 @@ namespace pbrt
                 return 0.0;
             }
             double position = (parameter - parameterStart) / cellWidth;
-            int cell = Math.Min(CellCount - 1, Math.Max(0, (int)position));
+            int cell = std.min(CellCount - 1, std.max(0, (int)position));
             double fraction = position - cell;
             double interpolated = density[cell] + (density[cell + 1] - density[cell]) * fraction;
             return interpolated * Weight(h) / (total * exact);

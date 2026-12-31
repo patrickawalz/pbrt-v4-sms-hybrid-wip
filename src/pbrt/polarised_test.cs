@@ -192,7 +192,7 @@ namespace pbrt
                 MitsubaFresnelPolarized(cosI, new Complex(eta, -k), out Complex a_s, out Complex a_p);
                 double rs = a_s.Magnitude * a_s.Magnitude, rp = a_p.Magnitude * a_p.Magnitude;
                 double delta = a_p.Phase - a_s.Phase;
-                double c = Math.Sqrt(rs * rp);
+                double c = std.sqrt(rs * rp);
 
                 Float Fs, Fp, Ds, Dp;
                 if (k == 0)
@@ -205,12 +205,12 @@ namespace pbrt
                 }
 
                 MuellerMatrix F = PolarisedLightSystem.Attenuation.Fresnel(S(1), Fs, Fp, Ds, Dp).GetMuellerMatrix();
-                EXPECT_LT(Math.Abs(F.m00[0] - 0.5 * (rs + rp)), 1e-4);
-                EXPECT_LT(Math.Abs(F.m01[0] - 0.5 * (rs - rp)), 1e-4);
-                EXPECT_LT(Math.Abs(F.m22[0] - c * Math.Cos(delta)), 1e-3);
-                EXPECT_LT(Math.Abs(F.m23[0] - (-c * Math.Sin(delta))), 1e-3);
-                EXPECT_LT(Math.Abs(F.m32[0] - c * Math.Sin(delta)), 1e-3);
-                EXPECT_LT(Math.Abs(F.m33[0] - c * Math.Cos(delta)), 1e-3);
+                EXPECT_LT(std.abs(F.m00[0] - 0.5 * (rs + rp)), 1e-4);
+                EXPECT_LT(std.abs(F.m01[0] - 0.5 * (rs - rp)), 1e-4);
+                EXPECT_LT(std.abs(F.m22[0] - c * std.cos(delta)), 1e-3);
+                EXPECT_LT(std.abs(F.m23[0] - (-c * std.sin(delta))), 1e-3);
+                EXPECT_LT(std.abs(F.m32[0] - c * std.sin(delta)), 1e-3);
+                EXPECT_LT(std.abs(F.m33[0] - c * std.cos(delta)), 1e-3);
             }
         }
 
@@ -594,20 +594,20 @@ namespace pbrt
         static Complex CharacteristicReflection(double ambient, double[] n, double[] d, double substrate, double wavelength,
                                                 double cosI, bool perpendicular, bool transmission = false)
         {
-            double sinI = Math.Sqrt(1 - cosI * cosI);
+            double sinI = std.sqrt(1 - cosI * cosI);
             Complex Eta(double index)
             {
-                double cos = Math.Sqrt(1 - Math.Pow(ambient * sinI / index, 2));
+                double cos = std.sqrt(1 - std.pow(ambient * sinI / index, 2));
                 return perpendicular ? index * cos : index / cos;
             }
             Complex m11 = 1, m12 = 0, m21 = 0, m22 = 1;
             for (int i = 0; i < n.Length; ++i)
             {
-                double cos = Math.Sqrt(1 - Math.Pow(ambient * sinI / n[i], 2));
+                double cos = std.sqrt(1 - std.pow(ambient * sinI / n[i], 2));
                 double delta = 2 * Math.PI * n[i] * d[i] * cos / wavelength;
                 Complex eta = Eta(n[i]);
-                Complex a11 = Math.Cos(delta), a12 = new Complex(0, Math.Sin(delta)) / eta;
-                Complex a21 = new Complex(0, Math.Sin(delta)) * eta, a22 = Math.Cos(delta);
+                Complex a11 = std.cos(delta), a12 = new Complex(0, std.sin(delta)) / eta;
+                Complex a21 = new Complex(0, std.sin(delta)) * eta, a22 = std.cos(delta);
                 Complex b11 = m11 * a11 + m12 * a21, b12 = m11 * a12 + m12 * a22;
                 Complex b21 = m21 * a11 + m22 * a21, b22 = m21 * a12 + m22 * a22;
                 m11 = b11; m12 = b12; m21 = b21; m22 = b22;
@@ -662,7 +662,7 @@ namespace pbrt
                     // this code; the sign of the parallel coefficient of the Fresnel equations of this code is the opposite)
                     double expectedDelta = Math.PI + rp.Phase - rs.Phase;
                     double deltaCode = Dp - Ds;
-                    EXPECT_LT(std.abs((Float)Math.Atan2(Math.Sin(deltaCode - expectedDelta), Math.Cos(deltaCode - expectedDelta))), (Float)1e-3);
+                    EXPECT_LT(std.abs((Float)std.atan2(std.sin(deltaCode - expectedDelta), std.cos(deltaCode - expectedDelta))), (Float)1e-3);
                 }
             }
 
@@ -680,9 +680,9 @@ namespace pbrt
                     Complex tp = CharacteristicReflection(1, layers, widths, 1.52, w, cosI, false, true);
                     double expectedDelta = tp.Phase - ts.Phase;
                     double deltaCode = DpT - DsT;
-                    EXPECT_LT(std.abs((Float)Math.Atan2(Math.Sin(deltaCode - expectedDelta), Math.Cos(deltaCode - expectedDelta))), (Float)1e-3);
+                    EXPECT_LT(std.abs((Float)std.atan2(std.sin(deltaCode - expectedDelta), std.cos(deltaCode - expectedDelta))), (Float)1e-3);
                     // The transmittance of the perpendicular polarisation from the amplitude: 1 - Fs
-                    double cosT = Math.Sqrt(1 - (1 - cosI * cosI) / (1.52 * 1.52));
+                    double cosT = std.sqrt(1 - (1 - cosI * cosI) / (1.52 * 1.52));
                     EXPECT_LT(std.abs((Float)(1.52 * cosT / cosI * ts.Magnitude * ts.Magnitude) - (1 - Fs)), (Float)1e-4);
 
                     Float Fs2, Fp2, Ds2, Dp2, DsT2, DpT2;
@@ -690,7 +690,7 @@ namespace pbrt
                                              new pstd.complex(1), out Fs2, out Fp2, out Ds2, out Dp2, out DsT2, out DpT2);
                     EXPECT_LT(std.abs(Fs - Fs2) + std.abs(Fp - Fp2), (Float)2e-4);
                     double other = DpT2 - DsT2;
-                    EXPECT_LT(std.abs((Float)Math.Atan2(Math.Sin(deltaCode - other), Math.Cos(deltaCode - other))), (Float)1e-3);
+                    EXPECT_LT(std.abs((Float)std.atan2(std.sin(deltaCode - other), std.cos(deltaCode - other))), (Float)1e-3);
                 }
             }
 

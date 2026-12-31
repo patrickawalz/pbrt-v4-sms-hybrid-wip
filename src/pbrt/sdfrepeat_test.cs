@@ -38,15 +38,15 @@ namespace pbrt
                 SdfVector p = new SdfVector(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
                                             extent * (2 * rng.Uniform<double>() - 1));
                 double va = a.Evaluate(p), vb = b.Evaluate(p);
-                compiledDiffers += Math.Abs(compiled.Evaluate(p) - va) > 1e-12 ? 1 : 0;
-                if (Math.Abs(vb) > 1e-9 && (va < 0) != (vb < 0))
+                compiledDiffers += std.abs(compiled.Evaluate(p) - va) > 1e-12 ? 1 : 0;
+                if (std.abs(vb) > 1e-9 && (va < 0) != (vb < 0))
                 {
                     ++otherSide;
                 }
                 else if (vb > 0 && va > vb + 1e-9)
                 {
                     ++tooFar;
-                    worst = Math.Max(worst, va - vb);
+                    worst = std.max(worst, va - vb);
                 }
             }
             Point3f lower = new Point3f((Float)(-extent), (Float)(-extent), (Float)(-extent)), upper = new Point3f((Float)extent, (Float)extent, (Float)extent);
@@ -69,7 +69,7 @@ namespace pbrt
                 else if (ha.has_value())
                 {
                     ++hits;
-                    apart += Math.Abs(ha.value().tHit - hb.value().tHit) > 1e-4 ? 1 : 0;
+                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-4 ? 1 : 0;
                 }
             }
             Console.WriteLine("{0}: of 200000 points {1} too far (by up to {2:F3}), {3} on the other side of the surface, {4} compiled values differ; of {5} rays {6} hit, {7} hit one only, {8} hits apart",

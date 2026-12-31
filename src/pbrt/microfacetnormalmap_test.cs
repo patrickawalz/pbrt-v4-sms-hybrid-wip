@@ -90,16 +90,16 @@ namespace pbrt
                         Albedo(same, wo, g, ref rng, count, out double eM, out double sM, out int belowM);
                         Albedo(heights, wo, g, ref rng, count, out double eH, out double sH, out int belowH);
                         EXPECT_EQ(0, belowA + belowS + belowW + belowM + belowH, name);
-                        worstAnalytic = Math.Max(worstAnalytic, Math.Abs(eA - sA) / sA);
-                        worstSecond = Math.Max(worstSecond, Math.Abs(eS - sS) / sS);
-                        worstWalk = Math.Max(worstWalk, Math.Abs(eW - sW) / sW);
-                        worstSame = Math.Max(worstSame, Math.Abs(eM - sM) / sM);
-                        worstHeights = Math.Max(worstHeights, Math.Abs(eH - sH) / sH);
-                        worstSecondAnalytic = Math.Max(worstSecondAnalytic, Math.Abs(sS - sA) / sA);
+                        worstAnalytic = std.max(worstAnalytic, std.abs(eA - sA) / sA);
+                        worstSecond = std.max(worstSecond, std.abs(eS - sS) / sS);
+                        worstWalk = std.max(worstWalk, std.abs(eW - sW) / sW);
+                        worstSame = std.max(worstSame, std.abs(eM - sM) / sM);
+                        worstHeights = std.max(worstHeights, std.abs(eH - sH) / sH);
+                        worstSecondAnalytic = std.max(worstSecondAnalytic, std.abs(sS - sA) / sA);
                         if (nested == white)
                         {
-                            lowest = Math.Min(lowest, Math.Min(sW, Math.Min(sM, sH)));
-                            highest = Math.Max(highest, Math.Max(Math.Max(sA, sW), Math.Max(sM, sH)));
+                            lowest = std.min(lowest, std.min(sW, std.min(sM, sH)));
+                            highest = std.max(highest, std.max(std.max(sA, sW), std.max(sM, sH)));
                             EXPECT_LT(sA, sW + 0.01);
                         }
                     }
@@ -145,7 +145,7 @@ namespace pbrt
                 double backward = analytic.f(wi, wo, TransportMode.Radiance)[0] * AbsCosTheta(wo) / Dot(wo, g);
                 if (forward + backward > 1e-3)
                 {
-                    worst = Math.Max(worst, Math.Abs(forward - backward) / (forward + backward));
+                    worst = std.max(worst, std.abs(forward - backward) / (forward + backward));
                     ++compared;
                 }
             }
@@ -214,7 +214,7 @@ namespace pbrt
                             // The analytic model: the glass from the facet and by the mirror
                             double both = (wo.z > 0 ? lam * glass.f(wo, wi, TransportMode.Radiance)[0] : 0) +
                                           (mirrored.z > 0 ? (1 - lam) * glass.f(mirrored, wi, TransportMode.Radiance)[0] : 0);
-                            worstGlass = Math.Max(worstGlass, Math.Abs(both - mapped.f(wo, wi, TransportMode.Radiance)[0]) / (both + 1e-3));
+                            worstGlass = std.max(worstGlass, std.abs(both - mapped.f(wo, wi, TransportMode.Radiance)[0]) / (both + 1e-3));
                         }
                         // A direction below the surface drawn from the glass at the mapped facet, met at once or after the mirror
                         // of the tangent facet: the density of PDF() there
@@ -259,17 +259,17 @@ namespace pbrt
                             power += ps.value().f[0] * AbsCosTheta(ps.value().wi) / ps.value().pdf / count;
                         }
                     }
-                    worstReflected = Math.Max(worstReflected, Math.Abs(evaluatedR - sampledR) / sampledR);
-                    worstTransmitted = Math.Max(worstTransmitted, Math.Abs(evaluatedT - sampledT) / sampledT);
-                    most = Math.Max(most, power);
+                    worstReflected = std.max(worstReflected, std.abs(evaluatedR - sampledR) / sampledR);
+                    worstTransmitted = std.max(worstTransmitted, std.abs(evaluatedT - sampledT) / sampledT);
+                    most = std.max(most, power);
                     if (m == 0)
                     {
-                        worstGlassSamples = Math.Max(worstGlassSamples, Math.Abs(glassSampledT - sampledT) / sampledT);
+                        worstGlassSamples = std.max(worstGlassSamples, std.abs(glassSampledT - sampledT) / sampledT);
                         transmittedByAnalytic[direction] = sampledT;
                     }
                     else
                     {
-                        leastGain = Math.Min(leastGain, sampledT / transmittedByAnalytic[direction]);
+                        leastGain = std.min(leastGain, sampledT / transmittedByAnalytic[direction]);
                     }
                 }
                 Console.Error.WriteLine(pbrt.StringPrintf("MEASURE microfacet normal map on rough glass, %s: integral of f against the samples: reflected " +
@@ -411,21 +411,21 @@ namespace pbrt
                 }
                 StokesVector mine = (matrix * new PolarisedLightSystem.Light(new SampledSpectrum(1f))).ToStokesVector();
                 StokesVector reference = (alone * new PolarisedLightSystem.Light(new SampledSpectrum(1f))).ToStokesVector();
-                double difference = Math.Abs(mine.s0[0] - reference.s0[0]) + Math.Abs(mine.s1[0] - reference.s1[0]) + Math.Abs(mine.s2[0] - reference.s2[0]) +
-                                    Math.Abs(mine.s3[0] - reference.s3[0]);
+                double difference = std.abs(mine.s0[0] - reference.s0[0]) + std.abs(mine.s1[0] - reference.s1[0]) + std.abs(mine.s2[0] - reference.s2[0]) +
+                                    std.abs(mine.s3[0] - reference.s3[0]);
                 // (the tangent facet of the test: t = -(p - c g) / |p - c g| in the frame of p)
                 Vector3f tangent = -Normalize(new Vector3f(-g.z * g.x, -g.z * g.y, 1 - g.z * g.z));
                 if (Dot(wo, tangent) <= 0 && Dot(wi, tangent) <= 0)
                 {
                     ++direct;
-                    worstDirect = Math.Max(worstDirect, difference);
-                    largestPolarisation = Math.Max(largestPolarisation, Math.Sqrt(reference.s1[0] * reference.s1[0] + reference.s2[0] * reference.s2[0]));
-                    EXPECT_LT(Math.Abs(mine.s0[0] - 1), 1e-4);
+                    worstDirect = std.max(worstDirect, difference);
+                    largestPolarisation = std.max(largestPolarisation, std.sqrt(reference.s1[0] * reference.s1[0] + reference.s2[0] * reference.s2[0]));
+                    EXPECT_LT(std.abs(mine.s0[0] - 1), 1e-4);
                 }
                 else
                 {
                     ++mirrored;
-                    largestChange = Math.Max(largestChange, difference);
+                    largestChange = std.max(largestChange, difference);
                 }
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE microfacet normal map, polarised: unpolarised light through the model against the BxDF " +

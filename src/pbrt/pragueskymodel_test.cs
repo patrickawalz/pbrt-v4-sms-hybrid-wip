@@ -150,7 +150,7 @@ namespace pbrt
         {
             double azimuth = reference[row, 1];
             double x = reference[row, 4], y = reference[row, 5], z = reference[row, 6];
-            return model.ComputeAngles(x * Math.Cos(azimuth) + y * Math.Sin(azimuth), -x * Math.Sin(azimuth) + y * Math.Cos(azimuth), z);
+            return model.ComputeAngles(x * std.cos(azimuth) + y * std.sin(azimuth), -x * std.sin(azimuth) + y * std.cos(azimuth), z);
         }
 
         private static void Compare(string filename, double[,] reference, bool polarisation)
@@ -166,13 +166,13 @@ namespace pbrt
                 PragueSkyModel.Angles angles = Angles(model, reference, row);
                 double wavelength = reference[row, 7];
                 // (the albedo of a row goes through a single precision spectrum here: to that precision)
-                EXPECT_NEAR(reference[row, 8], model.SkyRadiance(angles, wavelength), 2e-6 * Math.Abs(reference[row, 8]) + 1e-12, "sky, row " + row);
-                EXPECT_NEAR(reference[row, 9], model.SunRadiance(angles, wavelength), 1e-9 * Math.Abs(reference[row, 9]) + 1e-12, "sun, row " + row);
+                EXPECT_NEAR(reference[row, 8], model.SkyRadiance(angles, wavelength), 2e-6 * std.abs(reference[row, 8]) + 1e-12, "sky, row " + row);
+                EXPECT_NEAR(reference[row, 9], model.SunRadiance(angles, wavelength), 1e-9 * std.abs(reference[row, 9]) + 1e-12, "sun, row " + row);
                 if (polarisation)
                 {
-                    EXPECT_NEAR(reference[row, 10], model.Polarisation(angles, wavelength), 2e-6 * Math.Abs(reference[row, 10]) + 1e-9, "polarisation, row " + row);
+                    EXPECT_NEAR(reference[row, 10], model.Polarisation(angles, wavelength), 2e-6 * std.abs(reference[row, 10]) + 1e-9, "polarisation, row " + row);
                 }
-                EXPECT_NEAR(reference[row, 12], model.Transmittance(angles, wavelength, reference[row, 11]), 1e-9 * Math.Abs(reference[row, 12]) + 1e-12,
+                EXPECT_NEAR(reference[row, 12], model.Transmittance(angles, wavelength, reference[row, 11]), 1e-9 * std.abs(reference[row, 12]) + 1e-12,
                             "transmittance, row " + row);
                 sky += reference[row, 8] > 0 ? 1 : 0;
                 sun += reference[row, 9] > 0 ? 1 : 0;
@@ -366,7 +366,7 @@ namespace pbrt
                                               : SampleUniformHemisphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                     if (i % 4 == 0)
                     {
-                        w = new Vector3f((Float)Math.Cos(0.5), 0, (Float)Math.Sin(0.5));
+                        w = new Vector3f((Float)std.cos(0.5), 0, (Float)std.sin(0.5));
                     }
                     PragueSkyModel.Angles a = alone.ComputeAngles(w.x, w.y, w.z), b = both.ComputeAngles(w.x, w.y, w.z);
                     double wavelength = Lerp(rng.Uniform<Float>(), 300f, 900f);
@@ -398,7 +398,7 @@ namespace pbrt
                     double elevation = elevationDegrees * Math.PI / 180;
                     Vector3f zenith = Normalize(new Vector3f(0.2f, -0.3f, 1));
                     Vector3f side = Normalize(Cross(zenith, new Vector3f(1, 0, 0)));
-                    Vector3f toSun = Normalize((Float)Math.Sin(elevation) * zenith + (Float)Math.Cos(elevation) * side);
+                    Vector3f toSun = Normalize((Float)std.sin(elevation) * zenith + (Float)std.cos(elevation) * side);
                     PragueSkyLight light = new PragueSkyLight(zenith, toSun, filename, visibility, new ConstantSpectrum(0.35f), 1, sun, false, false, altitude);
                     light.Preprocess(new Bounds3f(new Point3f(-1, -1, -1), new Point3f(1, 1, 1)));
                     PragueSkyModel model = new PragueSkyModel(filename, elevation, visibility, new ConstantSpectrum(0.35f), altitude);
@@ -438,16 +438,16 @@ namespace pbrt
                     own /= count;
                     uniform /= count;
                     sphere /= count;
-                    double ownError = Math.Sqrt(Math.Max(0.0, ownSquares / count - own * own) / count);
-                    double uniformError = Math.Sqrt(Math.Max(0.0, uniformSquares / count - uniform * uniform) / count);
-                    double sphereError = Math.Sqrt(Math.Max(0.0, sphereSquares / count - sphere * sphere) / count);
+                    double ownError = std.sqrt(std.max(0.0, ownSquares / count - own * own) / count);
+                    double uniformError = std.sqrt(std.max(0.0, uniformSquares / count - uniform * uniform) / count);
+                    double sphereError = std.sqrt(std.max(0.0, sphereSquares / count - sphere * sphere) / count);
                     Console.WriteLine("altitude " + altitude + " m, sun " + sun + ": by the light's samples " + own + " +- " + ownError + ", by uniform directions " +
                                       uniform + " +- " + uniformError + "; the sphere " + sphere + " +- " + sphereError + "; below the horizon " + below);
                     if (!sun)
                     {
-                        EXPECT_LT(Math.Abs(own - uniform), 4 * Math.Sqrt(ownError * ownError + uniformError * uniformError));
+                        EXPECT_LT(std.abs(own - uniform), 4 * std.sqrt(ownError * ownError + uniformError * uniformError));
                     }
-                    EXPECT_LT(Math.Abs(sphere - 4 * Math.PI), 4 * sphereError + 1e-3);
+                    EXPECT_LT(std.abs(sphere - 4 * Math.PI), 4 * sphereError + 1e-3);
                     EXPECT_GT(below, count / 20);
                     EXPECT_LT(ownError, 0.02 * own);
                 }
@@ -482,8 +482,8 @@ namespace pbrt
                     if (i % 4 == 0)
                     {
                         // (toward the sun)
-                        double e = Math.Max(elevationDegrees * Math.PI / 180, 0.001);
-                        w = new Vector3f((Float)Math.Cos(e), 0, (Float)Math.Sin(e));
+                        double e = std.max(elevationDegrees * Math.PI / 180, 0.001);
+                        w = new Vector3f((Float)std.cos(e), 0, (Float)std.sin(e));
                     }
                     PragueSkyModel.Angles a = whole.ComputeAngles(w.x, w.y, w.z), b = cut.ComputeAngles(w.x, w.y, w.z);
                     double wavelength = Lerp(rng.Uniform<Float>(), 300f, 900f);
@@ -503,7 +503,7 @@ namespace pbrt
             double elevation = elevationDegrees * Math.PI / 180;
             zenith = Normalize(new Vector3f(0.2f, -0.3f, 1));
             Vector3f side = Normalize(Cross(zenith, new Vector3f(1, 0, 0)));
-            toSun = Normalize((Float)Math.Sin(elevation) * zenith + (Float)Math.Cos(elevation) * side);
+            toSun = Normalize((Float)std.sin(elevation) * zenith + (Float)std.cos(elevation) * side);
             PragueSkyLight light = new PragueSkyLight(zenith, toSun, filename, visibility, new ConstantSpectrum(0.35f), 1, sun, ground, polarised);
             light.Preprocess(new Bounds3f(new Point3f(-1, -1, -1), new Point3f(1, 1, 1)));
             return light;
@@ -575,17 +575,17 @@ namespace pbrt
                             own /= count;
                             uniform /= count;
                             sphere /= count;
-                            double ownError = Math.Sqrt(Math.Max(0.0, ownSquares / count - own * own) / count);
-                            double uniformError = Math.Sqrt(Math.Max(0.0, uniformSquares / count - uniform * uniform) / count);
-                            double sphereError = Math.Sqrt(Math.Max(0.0, sphereSquares / count - sphere * sphere) / count);
+                            double ownError = std.sqrt(std.max(0.0, ownSquares / count - own * own) / count);
+                            double uniformError = std.sqrt(std.max(0.0, uniformSquares / count - uniform * uniform) / count);
+                            double sphereError = std.sqrt(std.max(0.0, sphereSquares / count - sphere * sphere) / count);
                             Console.WriteLine(name + ", " + elevationDegrees + " deg, sun " + sun + " ground " + ground + ": by the light's samples " + own + " +- " + ownError +
                                               ", by uniform directions " + uniform + " +- " + uniformError + "; the sphere " + sphere + " +- " + sphereError);
                             if (!sun || elevationDegrees < 0)
                             {
-                                EXPECT_LT(Math.Abs(own - uniform), 4 * Math.Sqrt(ownError * ownError + uniformError * uniformError));
+                                EXPECT_LT(std.abs(own - uniform), 4 * std.sqrt(ownError * ownError + uniformError * uniformError));
                             }
                             // (without a ground no sample is below the horizon: the measure is the hemisphere)
-                            EXPECT_LT(Math.Abs(sphere - (ground ? 4 : 2) * Math.PI), 4 * sphereError + 1e-3);
+                            EXPECT_LT(std.abs(sphere - (ground ? 4 : 2) * Math.PI), 4 * sphereError + 1e-3);
                             EXPECT_LT(ownError, 0.02 * own);
                         }
                     }
@@ -611,8 +611,8 @@ namespace pbrt
             SampledWavelengths lambda = SampledWavelengths.SampleVisible(0.31f);
             double elevation = elevationDegrees * Math.PI / 180;
             // (the disc is small: its radiance is that of its centre)
-            PragueSkyModel.Angles centre = model.ComputeAngles(Math.Cos(elevation), 0, Math.Sin(elevation));
-            double expected = model.SunRadiance(centre, lambda[0]) * 2 * Math.PI * (1 - Math.Cos(PragueSkyModel.SunRadius));
+            PragueSkyModel.Angles centre = model.ComputeAngles(std.cos(elevation), 0, std.sin(elevation));
+            double expected = model.SunRadiance(centre, lambda[0]) * 2 * Math.PI * (1 - std.cos(PragueSkyModel.SunRadius));
             EXPECT_GT(expected, 0);
             RNG rng = new RNG(33);
             int count = 400000;
@@ -627,9 +627,9 @@ namespace pbrt
                 squares += va * va + vb * vb;
             }
             double difference = (sumWith - sumWithout) / count;
-            double error = Math.Sqrt(squares / count / count);
+            double error = std.sqrt(squares / count / count);
             Console.WriteLine("the disc by the samples " + difference + " +- " + error + ", by the model " + expected);
-            EXPECT_LT(Math.Abs(difference - expected), 4 * error + 0.01 * expected);
+            EXPECT_LT(std.abs(difference - expected), 4 * error + 0.01 * expected);
         }
 
         // The polarisation of the light is that of the dataset: across the plane of the sun and the direction where the
@@ -662,8 +662,8 @@ namespace pbrt
                     continue;
                 }
                 double expected = model.Polarisation(angles, lambda[0]);
-                most = Math.Max(most, expected);
-                least = Math.Min(least, expected);
+                most = std.max(most, expected);
+                least = std.min(least, expected);
                 negative += expected < 0 ? 1 : 0;
                 PolarisedLightSystem.Light found = PolarisedEmission.AtInfinity(sky, -toSky, lambda, scalar);
                 Vector3f across = Normalize(Cross(toSky, toSun));

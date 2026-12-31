@@ -88,13 +88,13 @@ namespace pbrt
                     for (int x = 0; x < count; ++x)
                     {
                         // The grid covers the box with a jitter that is the same on every run
-                        double jx = 0.5 + 0.37 * Math.Sin(12.9898 * x + 78.233 * y + 37.719 * z);
-                        double jy = 0.5 + 0.37 * Math.Sin(39.346 * x + 11.135 * y + 83.155 * z);
-                        double jz = 0.5 + 0.37 * Math.Sin(73.156 * x + 52.235 * y + 9.151 * z);
+                        double jx = 0.5 + 0.37 * std.sin(12.9898 * x + 78.233 * y + 37.719 * z);
+                        double jy = 0.5 + 0.37 * std.sin(39.346 * x + 11.135 * y + 83.155 * z);
+                        double jz = 0.5 + 0.37 * std.sin(73.156 * x + 52.235 * y + 9.151 * z);
                         SdfVector p = new SdfVector(lowerBound.x + size.x * (x + jx) / count, lowerBound.y + size.y * (y + jy) / count,
                                                     lowerBound.z + size.z * (z + jz) / count);
                         double byPseudonormal = Signed(p, 0);
-                        if (Math.Abs(byPseudonormal) < tolerance)
+                        if (std.abs(byPseudonormal) < tolerance)
                         {
                             continue;
                         }
@@ -127,7 +127,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return Math.Acos(Math.Min(Math.Max(SdfVector.Dot(a, b) / denominator, -1), 1));
+            return std.acos(std.min(std.max(SdfVector.Dot(a, b) / denominator, -1), 1));
         }
 
         private static long EdgeKey(int i, int j)
@@ -151,12 +151,12 @@ namespace pbrt
             double x1 = double.MinValue, y1 = double.MinValue, z1 = double.MinValue;
             for (int i = 0; i < vertices.Length; ++i)
             {
-                x0 = Math.Min(x0, vertices[i].x);
-                y0 = Math.Min(y0, vertices[i].y);
-                z0 = Math.Min(z0, vertices[i].z);
-                x1 = Math.Max(x1, vertices[i].x);
-                y1 = Math.Max(y1, vertices[i].y);
-                z1 = Math.Max(z1, vertices[i].z);
+                x0 = std.min(x0, vertices[i].x);
+                y0 = std.min(y0, vertices[i].y);
+                z0 = std.min(z0, vertices[i].z);
+                x1 = std.max(x1, vertices[i].x);
+                y1 = std.max(y1, vertices[i].y);
+                z1 = std.max(z1, vertices[i].z);
             }
             lower = new SdfVector(x0, y0, z0);
             upper = new SdfVector(x1, y1, z1);
@@ -201,19 +201,19 @@ namespace pbrt
                 for (int k = 0; k < 3; ++k)
                 {
                     SdfVector v = vertices[indices[3 * t + k]];
-                    node.x0 = Math.Min(node.x0, v.x);
-                    node.y0 = Math.Min(node.y0, v.y);
-                    node.z0 = Math.Min(node.z0, v.z);
-                    node.x1 = Math.Max(node.x1, v.x);
-                    node.y1 = Math.Max(node.y1, v.y);
-                    node.z1 = Math.Max(node.z1, v.z);
+                    node.x0 = std.min(node.x0, v.x);
+                    node.y0 = std.min(node.y0, v.y);
+                    node.z0 = std.min(node.z0, v.z);
+                    node.x1 = std.max(node.x1, v.x);
+                    node.y1 = std.max(node.y1, v.y);
+                    node.z1 = std.max(node.z1, v.z);
                 }
-                cx0 = Math.Min(cx0, centroids[t].x);
-                cy0 = Math.Min(cy0, centroids[t].y);
-                cz0 = Math.Min(cz0, centroids[t].z);
-                cx1 = Math.Max(cx1, centroids[t].x);
-                cy1 = Math.Max(cy1, centroids[t].y);
-                cz1 = Math.Max(cz1, centroids[t].z);
+                cx0 = std.min(cx0, centroids[t].x);
+                cy0 = std.min(cy0, centroids[t].y);
+                cz0 = std.min(cz0, centroids[t].z);
+                cx1 = std.max(cx1, centroids[t].x);
+                cy1 = std.max(cy1, centroids[t].y);
+                cz1 = std.max(cz1, centroids[t].z);
             }
             int index = nodes.Count;
             nodes.Add(node);
@@ -277,7 +277,7 @@ namespace pbrt
                 for (int k = 0; k < 3; ++k)
                 {
                     SdfVector v = vertices[indices[3 * t + k]];
-                    radius = Math.Max(radius, new SdfVector(v.x - cx, v.y - cy, v.z - cz).Length());
+                    radius = std.max(radius, new SdfVector(v.x - cx, v.y - cy, v.z - cz).Length());
                 }
             }
             node.ax = ax;
@@ -310,7 +310,7 @@ namespace pbrt
             }
             double r0 = new SdfVector(first.cx - node.cx, first.cy - node.cy, first.cz - node.cz).Length() + first.radius;
             double r1 = new SdfVector(second.cx - node.cx, second.cy - node.cy, second.cz - node.cz).Length() + second.radius;
-            node.radius = Math.Max(r0, r1);
+            node.radius = std.max(r0, r1);
         }
 
         // The signed solid angle of a triangle seen from p, divided by 4 pi (Van Oosterom and Strackee 1983): the winding number of
@@ -321,7 +321,7 @@ namespace pbrt
             double la = a.Length(), lb = b.Length(), lc = c.Length();
             double numerator = SdfVector.Dot(a, SdfVector.Cross(b, c));
             double denominator = la * lb * lc + SdfVector.Dot(a, b) * lc + SdfVector.Dot(a, c) * lb + SdfVector.Dot(b, c) * la;
-            return 2 * Math.Atan2(numerator, denominator) / (4 * Math.PI);
+            return 2 * std.atan2(numerator, denominator) / (4 * Math.PI);
         }
 
         // The generalized winding number at p, 1 inside a closed mesh and 0 outside: the sum over the triangles of their solid
@@ -342,7 +342,7 @@ namespace pbrt
                 double reach = 4 * node.radius;
                 if (distanceSquared > reach * reach)
                 {
-                    double distance = Math.Sqrt(distanceSquared);
+                    double distance = std.sqrt(distanceSquared);
                     sum += (node.ax * dx + node.ay * dy + node.az * dz) / (4 * Math.PI * distanceSquared * distance);
                 }
                 else if (node.triangleCount > 0)
@@ -376,9 +376,9 @@ namespace pbrt
         // The squared distance from p to a node's box
         private static double BoxDistanceSquared(HierarchyNode node, SdfVector p)
         {
-            double dx = Math.Max(Math.Max(node.x0 - p.x, 0), p.x - node.x1);
-            double dy = Math.Max(Math.Max(node.y0 - p.y, 0), p.y - node.y1);
-            double dz = Math.Max(Math.Max(node.z0 - p.z, 0), p.z - node.z1);
+            double dx = std.max(std.max(node.x0 - p.x, 0), p.x - node.x1);
+            double dy = std.max(std.max(node.y0 - p.y, 0), p.y - node.y1);
+            double dz = std.max(std.max(node.z0 - p.z, 0), p.z - node.z1);
             return dx * dx + dy * dy + dz * dz;
         }
 
@@ -496,7 +496,7 @@ namespace pbrt
         // The distance from p to the closest point of the mesh, without a sign (macrofacetvdb.cs)
         public double UnsignedDistance(SdfVector p)
         {
-            return Math.Sqrt(Nearest(p, out int bestTriangle, out int bestFeature, out SdfVector bestPoint));
+            return std.sqrt(Nearest(p, out int bestTriangle, out int bestFeature, out SdfVector bestPoint));
         }
 
         private double Signed(SdfVector p, int mode)
@@ -506,7 +506,7 @@ namespace pbrt
             {
                 return double.MaxValue;
             }
-            double distance = Math.Sqrt(best);
+            double distance = std.sqrt(best);
             return IsInside(p, bestPoint, bestTriangle, bestFeature, mode) ? -distance : distance;
         }
 
@@ -579,8 +579,8 @@ namespace pbrt
         // The largest distance from a point to a triangle, which is at one of its corners
         public double Farthest(SdfVector a, int triangle)
         {
-            return Math.Sqrt(Math.Max((Corner(triangle, 0) - a).LengthSquared(),
-                                      Math.Max((Corner(triangle, 1) - a).LengthSquared(), (Corner(triangle, 2) - a).LengthSquared())));
+            return std.sqrt(std.max((Corner(triangle, 0) - a).LengthSquared(),
+                                      std.max((Corner(triangle, 1) - a).LengthSquared(), (Corner(triangle, 2) - a).LengthSquared())));
         }
 
         // Whether a triangle whose closest point to the center is q can be the closest triangle to some point of the ball, when
@@ -594,7 +594,7 @@ namespace pbrt
         public bool CanBeClosest(SdfVector center, double radius, SdfVector a, SdfVector q, int triangle)
         {
             double nearest = (a - center).LengthSquared(), distance = (q - center).LengthSquared();
-            double reach = Math.Sqrt(nearest) + 2 * radius;
+            double reach = std.sqrt(nearest) + 2 * radius;
             if (distance > reach * reach * (1 + 1e-9))
             {
                 return false;
@@ -613,10 +613,10 @@ namespace pbrt
                 lower = upper = double.MaxValue;
                 return this;
             }
-            double value = IsInside(center, a, closestTriangle, closestFeature) ? -Math.Sqrt(squared) : Math.Sqrt(squared);
+            double value = IsInside(center, a, closestTriangle, closestFeature) ? -std.sqrt(squared) : std.sqrt(squared);
             lower = value - radius;
             upper = value + radius;
-            double reach = Math.Abs(value) + 2 * radius, reachSquared = reach * reach * (1 + 1e-9);
+            double reach = std.abs(value) + 2 * radius, reachSquared = reach * reach * (1 + 1e-9);
             List<int> near = new List<int>();
             Span<int> stack = stackalloc int[64];
             int stackSize = 0;
@@ -652,7 +652,7 @@ namespace pbrt
                 }
             }
             near.Sort();
-            return new SdfMeshPart(this, near.ToArray(), Math.Abs(value) <= radius ? 0 : (value < 0 ? -1 : 1));
+            return new SdfMeshPart(this, near.ToArray(), std.abs(value) <= radius ? 0 : (value < 0 ? -1 : 1));
         }
 
         private readonly SdfVector[] vertices;
@@ -702,7 +702,7 @@ namespace pbrt
             {
                 return double.MaxValue;
             }
-            double distance = Math.Sqrt(best);
+            double distance = std.sqrt(best);
             if (side != 0)
             {
                 return side * distance;
@@ -750,7 +750,7 @@ namespace pbrt
                     near.Add(triangles[i]);
                 }
             }
-            int sign = side != 0 ? side : (Math.Abs(value) <= radius ? 0 : (value < 0 ? -1 : 1));
+            int sign = side != 0 ? side : (std.abs(value) <= radius ? 0 : (value < 0 ? -1 : 1));
             return near.Count == triangles.Length && sign == side ? this : new SdfMeshPart(mesh, near.ToArray(), sign);
         }
 
@@ -810,9 +810,9 @@ namespace pbrt
 
         private double Sample(int x, int y, int z)
         {
-            x = Math.Min(Math.Max(x, 0), countX - 1);
-            y = Math.Min(Math.Max(y, 0), countY - 1);
-            z = Math.Min(Math.Max(z, 0), countZ - 1);
+            x = std.min(std.max(x, 0), countX - 1);
+            y = std.min(std.max(y, 0), countY - 1);
+            z = std.min(std.max(z, 0), countZ - 1);
             return values[x + countX * (y + countY * z)];
         }
 
@@ -828,12 +828,12 @@ namespace pbrt
         public override double Evaluate(SdfVector p)
         {
             // Outside the box the field continues as the distance to the box added to the border value
-            double cx = Math.Min(Math.Max(p.x, lower.x), upper.x);
-            double cy = Math.Min(Math.Max(p.y, lower.y), upper.y);
-            double cz = Math.Min(Math.Max(p.z, lower.z), upper.z);
+            double cx = std.min(std.max(p.x, lower.x), upper.x);
+            double cy = std.min(std.max(p.y, lower.y), upper.y);
+            double cz = std.min(std.max(p.z, lower.z), upper.z);
             double outside = new SdfVector(p.x - cx, p.y - cy, p.z - cz).Length();
             double gx = (cx - lower.x) / spacing.x, gy = (cy - lower.y) / spacing.y, gz = (cz - lower.z) / spacing.z;
-            int ix = Math.Min((int)gx, countX - 2), iy = Math.Min((int)gy, countY - 2), iz = Math.Min((int)gz, countZ - 2);
+            int ix = std.min((int)gx, countX - 2), iy = std.min((int)gy, countY - 2), iz = std.min((int)gz, countZ - 2);
             double fx = gx - ix, fy = gy - iy, fz = gz - iz;
             double value;
             if (cubic)
@@ -872,7 +872,7 @@ namespace pbrt
             {
                 return value;
             }
-            return value > 0 ? Math.Sqrt(outside * outside + value * value) : value + outside;
+            return value > 0 ? std.sqrt(outside * outside + value * value) : value + outside;
         }
 
         // The box of the grid, which holds the mesh and its padding
@@ -944,14 +944,14 @@ namespace pbrt
                 return exact;
             }
             exact.VertexBounds(out SdfVector lower, out SdfVector upper);
-            double side = Math.Max(upper.x - lower.x, Math.Max(upper.y - lower.y, upper.z - lower.z));
+            double side = std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
             double pad = padding * side;
             lower = new SdfVector(lower.x - pad, lower.y - pad, lower.z - pad);
             upper = new SdfVector(upper.x + pad, upper.y + pad, upper.z + pad);
-            double longest = Math.Max(upper.x - lower.x, Math.Max(upper.y - lower.y, upper.z - lower.z));
-            int rx = Math.Max(2, (int)Math.Ceiling(resolution * (upper.x - lower.x) / longest));
-            int ry = Math.Max(2, (int)Math.Ceiling(resolution * (upper.y - lower.y) / longest));
-            int rz = Math.Max(2, (int)Math.Ceiling(resolution * (upper.z - lower.z) / longest));
+            double longest = std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
+            int rx = std.max(2, (int)std.ceil(resolution * (upper.x - lower.x) / longest));
+            int ry = std.max(2, (int)std.ceil(resolution * (upper.y - lower.y) / longest));
+            int rz = std.max(2, (int)std.ceil(resolution * (upper.z - lower.z) / longest));
             return SdfGrid.Bake(exact, lower, upper, rx, ry, rz, true);
         }
     }

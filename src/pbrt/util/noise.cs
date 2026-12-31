@@ -101,7 +101,7 @@ namespace pbrt
             x %= 1 << 30;
             y %= 1 << 30;
             z %= 1 << 30;
-            int ix = (int)Math.Floor(x), iy = (int)Math.Floor(y), iz = (int)Math.Floor(z);
+            int ix = (int)std.floor(x), iy = (int)std.floor(y), iz = (int)std.floor(z);
             double dx = x - ix, dy = y - iy, dz = z - iz;
             ix &= NoisePermSize - 1;
             iy &= NoisePermSize - 1;

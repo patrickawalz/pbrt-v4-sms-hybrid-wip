@@ -14,17 +14,17 @@ namespace pbrt
         public static Float GlassE(Float mu, Float sqrtAlpha, Float eta)
         {
             bool inverse = eta < 1f;
-            Float z = System.MathF.Sqrt(System.MathF.Abs((eta - 1f) / (eta + 1f)));
+            Float z = std.sqrt(std.abs((eta - 1f) / (eta + 1f)));
             Float[] table = inverse ? EInverse : E;
-            Float fr = System.Math.Min(System.Math.Max(sqrtAlpha, 0f), 1f) * 16f - 0.5f;
-            Float fm = System.Math.Min(System.Math.Max(mu, 0f), 1f) * 16f - 0.5f;
-            Float fz = System.Math.Min(System.Math.Max(z, 0f), 0.9999f) * 16f - 0.5f;
-            int r0 = (int)System.Math.Min(System.Math.Max(System.MathF.Floor(fr), 0f), 14f);
-            int m0 = (int)System.Math.Min(System.Math.Max(System.MathF.Floor(fm), 0f), 14f);
-            int z0 = (int)System.Math.Min(System.Math.Max(System.MathF.Floor(fz), 0f), 14f);
-            Float tr = System.Math.Min(System.Math.Max(fr - r0, 0f), 1f);
-            Float tm = System.Math.Min(System.Math.Max(fm - m0, 0f), 1f);
-            Float tz = System.Math.Min(System.Math.Max(fz - z0, 0f), 1f);
+            Float fr = std.min(std.max(sqrtAlpha, 0f), 1f) * 16f - 0.5f;
+            Float fm = std.min(std.max(mu, 0f), 1f) * 16f - 0.5f;
+            Float fz = std.min(std.max(z, 0f), 0.9999f) * 16f - 0.5f;
+            int r0 = (int)std.min(std.max(std.floor(fr), 0f), 14f);
+            int m0 = (int)std.min(std.max(std.floor(fm), 0f), 14f);
+            int z0 = (int)std.min(std.max(std.floor(fz), 0f), 14f);
+            Float tr = std.min(std.max(fr - r0, 0f), 1f);
+            Float tm = std.min(std.max(fm - m0, 0f), 1f);
+            Float tz = std.min(std.max(fz - z0, 0f), 1f);
             Float[,,] c = new Float[2, 2, 2];
             for (int dr = 0; dr < 2; ++dr)
             {

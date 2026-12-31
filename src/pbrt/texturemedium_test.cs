@@ -13,14 +13,14 @@ namespace pbrt
             public override string ToString() { return "[ WaveTexture ]"; }
             public override Float MinValue() { return -.5f; }
             public override Float MaxValue() { return .5f; }
-            public override Float Evaluate(TextureEvalContext ctx) { return .5f * (Float)Math.Sin(4 * ctx.p.x - 2 * ctx.p.z); }
+            public override Float Evaluate(TextureEvalContext ctx) { return .5f * (Float)std.sin(4 * ctx.p.x - 2 * ctx.p.z); }
         }
 
         private class WaveTextureWithGradient : WaveTexture
         {
             public override Vector3f Gradient(TextureEvalContext ctx)
             {
-                Float c = .5f * (Float)Math.Cos(4 * ctx.p.x - 2 * ctx.p.z);
+                Float c = .5f * (Float)std.cos(4 * ctx.p.x - 2 * ctx.p.z);
                 return new Vector3f(4 * c, 0, -2 * c);
             }
         }
@@ -105,7 +105,7 @@ namespace pbrt
             public override Float Evaluate(TextureEvalContext ctx)
             {
                 Float x = ctx.p.x - .13f, y = ctx.p.y - 1.1f, z = ctx.p.z + .07f;
-                return 10 * (Float)Math.Exp(-(x * x + y * y + z * z) / .03f);
+                return 10 * (Float)std.exp(-(x * x + y * y + z * z) / .03f);
             }
         }
 
@@ -141,7 +141,7 @@ namespace pbrt
                 MediumProperties mp = medium.SamplePoint(ray.Apply((i + .5f) / n * tMax), lambda);
                 depth += mp.sigma_a[0] + mp.sigma_s[0];
             }
-            double reference = Math.Exp(-depth * tMax / n * Length(ray.d));
+            double reference = std.exp(-depth * tMax / n * Length(ray.d));
             // (the lookups of the quadrature are not passes: forget what they found)
             TextureMedium fresh = MakeMedium(new PeakTexture(), 8);
             TextureMedium.ClearProgressive();
@@ -169,8 +169,8 @@ namespace pbrt
                 sum2 += passSum * passSum;
                 TextureMedium.EndProgressivePass();
             }
-            double mean = sum / passes, stderr = Math.Sqrt(Math.Max(sum2 / passes - mean * mean, 0) / passes);
-            EXPECT_LT(Math.Abs(mean - reference), 4 * stderr + 1e-3);
+            double mean = sum / passes, stderr = std.sqrt(std.max(sum2 / passes - mean * mean, 0) / passes);
+            EXPECT_LT(std.abs(mean - reference), 4 * stderr + 1e-3);
             EXPECT_LT(reference, 0.6);
             TextureMedium.ClearProgressive();
         }
@@ -199,7 +199,7 @@ namespace pbrt
                 MediumProperties mp = medium.SamplePoint(ray.Apply((i + .5f) / n * tMax), lambda);
                 depth += mp.sigma_a[0] + mp.sigma_s[0];
             }
-            double reference = Math.Exp(-depth * tMax / n * Length(ray.d));
+            double reference = std.exp(-depth * tMax / n * Length(ray.d));
             TextureMedium fresh = MakeMedium(new PeakTexture(), 8);
             TextureMedium.ClearProgressive();
             fresh.SetProgressive(0.2f, 2, 1.25f, 0.5f, 0.5f, true);
@@ -238,8 +238,8 @@ namespace pbrt
                 sum2 += passSum * passSum;
                 TextureMedium.EndProgressivePass();
             }
-            double mean = sum / passes, stderr = Math.Sqrt(Math.Max(sum2 / passes - mean * mean, 0) / passes);
-            EXPECT_LT(Math.Abs(mean - reference), 4 * stderr + 1e-3);
+            double mean = sum / passes, stderr = std.sqrt(std.max(sum2 / passes - mean * mean, 0) / passes);
+            EXPECT_LT(std.abs(mean - reference), 4 * stderr + 1e-3);
             EXPECT_LT(reference, 0.6);
             TextureMedium.ClearProgressive();
         }
@@ -313,7 +313,7 @@ namespace pbrt
                         MediumProperties mp = reference.SamplePoint(ray.Apply((i + .5f) / n * tMax), lambda);
                         depth += mp.sigma_a[0] + mp.sigma_s[0];
                     }
-                    double quadrature = Math.Exp(-depth * tMax / n * Length(ray.d));
+                    double quadrature = std.exp(-depth * tMax / n * Length(ray.d));
                     TextureMedium.ClearProgressive();
                     TextureMedium medium = MakeMedium(new PeakTexture(), 8);
                     if (control)
@@ -345,19 +345,19 @@ namespace pbrt
                         sum2 += passSum * passSum;
                         TextureMedium.EndProgressivePass();
                     }
-                    double mean = sum / passes, stderr = firstPassOnly ? Math.Sqrt(Math.Max(estimateVariance, 0) / perPassUsed) : Math.Sqrt(Math.Max(sum2 / passes - mean * mean, 0) / passes);
+                    double mean = sum / passes, stderr = firstPassOnly ? std.sqrt(std.max(estimateVariance, 0) / perPassUsed) : std.sqrt(std.max(sum2 / passes - mean * mean, 0) / passes);
                     Console.WriteLine((firstPassOnly ? "AUDIT1 y=" : "AUDIT y=") + offsetY + " control=" + control + " " + name + ": mean " + mean.ToString("F5") + " +- " + stderr.ToString("G3") + " quadrature " + quadrature.ToString("F5") +
-                                      " z " + ((mean - quadrature) / Math.Max(stderr, 1e-9)).ToString("F2"));
+                                      " z " + ((mean - quadrature) / std.max(stderr, 1e-9)).ToString("F2"));
                     if (firstPassOnly)
                     {
                         // The estimators that "progressive" takes are exact (to the quadrature of the test, 0.2 per mille of the transmittance); the two that it refuses are not
                         if (name == "residualtracking" && offsetY < 1.4f || name == "nextflight" && offsetY < 1.4f)
                         {
-                            EXPECT_GT(Math.Abs(mean - quadrature), 8 * stderr);
+                            EXPECT_GT(std.abs(mean - quadrature), 8 * stderr);
                         }
                         else if (name != "residualtracking" && name != "nextflight")
                         {
-                            EXPECT_LT(Math.Abs(mean - quadrature), 4 * stderr + 2e-3 * quadrature);
+                            EXPECT_LT(std.abs(mean - quadrature), 4 * stderr + 2e-3 * quadrature);
                         }
                     }
                     TextureMedium.ClearProgressive();
@@ -382,7 +382,7 @@ namespace pbrt
                 MediumProperties mp = medium.SamplePoint(ray.Apply((i + .5f) / n * tMax), lambda);
                 depth += mp.sigma_a[0] + mp.sigma_s[0];
             }
-            double reference = Math.Exp(-depth * tMax / n * Length(ray.d));
+            double reference = std.exp(-depth * tMax / n * Length(ray.d));
             TextureMedium fresh = MakeMedium(new PeakTexture(), 8);
             TextureMedium.ClearProgressive();
             fresh.SetProgressive(0.02f, 0, 1.25f);
@@ -409,8 +409,8 @@ namespace pbrt
                 sum2 += passSum * passSum;
                 TextureMedium.EndProgressivePass();
             }
-            double mean = sum / passes, stderr = Math.Sqrt(Math.Max(sum2 / passes - mean * mean, 0) / passes);
-            EXPECT_LT(Math.Abs(mean - reference), 4 * stderr + 1e-3);
+            double mean = sum / passes, stderr = std.sqrt(std.max(sum2 / passes - mean * mean, 0) / passes);
+            EXPECT_LT(std.abs(mean - reference), 4 * stderr + 1e-3);
             EXPECT_LT(reference, 0.6);
             TextureMedium.ClearProgressive();
         }
@@ -433,7 +433,7 @@ namespace pbrt
                 MediumProperties mp = quadrature.SamplePoint(ray.Apply((i + .5f) / n * tMax), lambda);
                 depth += mp.sigma_a[0] + mp.sigma_s[0];
             }
-            double reference = Math.Exp(-depth * tMax / n * Length(ray.d));
+            double reference = std.exp(-depth * tMax / n * Length(ray.d));
             TextureMedium.ClearProgressive();
             TextureMedium a = MakeMedium(new PeakTexture(), 8);
             TextureMedium b = MakeMedium(new PeakTexture(), 8);
@@ -464,8 +464,8 @@ namespace pbrt
                 sum2 += passSum * passSum;
                 TextureMedium.EndProgressivePass();
             }
-            double mean = sum / passes, stderr = Math.Sqrt(Math.Max(sum2 / passes - mean * mean, 0) / passes);
-            EXPECT_LT(Math.Abs(mean - reference), 4 * stderr + 1e-3);
+            double mean = sum / passes, stderr = std.sqrt(std.max(sum2 / passes - mean * mean, 0) / passes);
+            EXPECT_LT(std.abs(mean - reference), 4 * stderr + 1e-3);
             EXPECT_LT(reference, 0.5);
             TextureMedium.ClearProgressive();
         }
@@ -488,7 +488,7 @@ namespace pbrt
                 MediumProperties mp = medium.SamplePoint(ray.Apply((i + .5f) / n * tMax), lambda);
                 depth += mp.sigma_a[0] + mp.sigma_s[0];
             }
-            double reference = Math.Exp(-depth * tMax / n * Length(ray.d));
+            double reference = std.exp(-depth * tMax / n * Length(ray.d));
 
             RNG rng = new RNG(11);
             int samples = 40000;
@@ -505,11 +505,11 @@ namespace pbrt
                 sum += T_ray;
                 sum2 += T_ray * T_ray;
             }
-            double mean = sum / samples, stderr = Math.Sqrt(Math.Max(sum2 / samples - mean * mean, 0) / samples);
-            EXPECT_LT(Math.Abs(mean - reference), 4 * stderr + 1e-3);
+            double mean = sum / samples, stderr = std.sqrt(std.max(sum2 / samples - mean * mean, 0) / samples);
+            EXPECT_LT(std.abs(mean - reference), 4 * stderr + 1e-3);
             EXPECT_LT(reference, 0.95);  // the ray goes through enough medium to matter
         }
 
-        private static double Length(Vector3f v) { return Math.Sqrt(v.x * v.x + v.y * v.y + v.z * v.z); }
+        private static double Length(Vector3f v) { return std.sqrt(v.x * v.x + v.y * v.y + v.z * v.z); }
     }
 }

@@ -39,7 +39,7 @@ namespace pbrt
                         y[c] += h / 6 * (k1[c] + 2 * k2[c] + 2 * k3[c] + k4[c]);
                     }
                 }
-                double worst = Math.Max(Math.Max((y[0] - j00).Magnitude, (y[1] - j01).Magnitude), Math.Max((y[2] - j10).Magnitude, (y[3] - j11).Magnitude));
+                double worst = std.max(std.max((y[0] - j00).Magnitude, (y[1] - j01).Magnitude), std.max((y[2] - j10).Magnitude, (y[3] - j11).Magnitude));
                 EXPECT_LT(worst, 1e-9);
             }
         }
@@ -122,9 +122,9 @@ namespace pbrt
                         Vector3f travel;
                         StokesVector output = Through(slab, wo, mode, Stokes(1, 1, 0, 0), up, out travel);
                         double i = output.s0[0];
-                        Console.WriteLine($"rotation phi {phi} side {mirrored} {mode}: Q {output.s1[0] / i:F4} U {output.s2[0] / i:F4} V {output.s3[0] / i:F4} (expected {Math.Cos(2 * theta):F4} {-Math.Sin(2 * theta):F4} 0)");
-                        EXPECT_NEAR(Math.Cos(2 * theta), output.s1[0] / i, 4e-3);
-                        EXPECT_NEAR(-Math.Sin(2 * theta), output.s2[0] / i, 4e-3);
+                        Console.WriteLine($"rotation phi {phi} side {mirrored} {mode}: Q {output.s1[0] / i:F4} U {output.s2[0] / i:F4} V {output.s3[0] / i:F4} (expected {std.cos(2 * theta):F4} {-std.sin(2 * theta):F4} 0)");
+                        EXPECT_NEAR(std.cos(2 * theta), output.s1[0] / i, 4e-3);
+                        EXPECT_NEAR(-std.sin(2 * theta), output.s2[0] / i, 4e-3);
                         EXPECT_NEAR(0, output.s3[0] / i, 4e-3);
                     }
                 }
@@ -145,19 +145,19 @@ namespace pbrt
                 Vector3f wo = CombineTests.Direction(0.9998f, phi);
                 PolarisationFrame frame = default;
                 frame.SetFromZX(wo, up);
-                Vector3f axis1 = new Vector3f((float)Math.Cos(axisDegrees * Math.PI / 180), (float)Math.Sin(axisDegrees * Math.PI / 180), 0);
-                double psi = Math.Atan2(Dot(axis1, frame.y), Dot(axis1, frame.x));
+                Vector3f axis1 = new Vector3f((float)std.cos(axisDegrees * Math.PI / 180), (float)std.sin(axisDegrees * Math.PI / 180), 0);
+                double psi = std.atan2(Dot(axis1, frame.y), Dot(axis1, frame.x));
                 Vector3f travel;
-                double along = Through(slab, wo, TransportMode.Radiance, Stokes(1, Math.Cos(2 * psi), Math.Sin(2 * psi), 0), up, out travel).s0[0];
-                double across = Through(slab, wo, TransportMode.Radiance, Stokes(1, -Math.Cos(2 * psi), -Math.Sin(2 * psi), 0), up, out travel).s0[0];
+                double along = Through(slab, wo, TransportMode.Radiance, Stokes(1, std.cos(2 * psi), std.sin(2 * psi), 0), up, out travel).s0[0];
+                double across = Through(slab, wo, TransportMode.Radiance, Stokes(1, -std.cos(2 * psi), -std.sin(2 * psi), 0), up, out travel).s0[0];
                 double unpolarised = Through(slab, wo, TransportMode.Radiance, Stokes(1, 0, 0, 0), up, out travel).s0[0];
                 Float Fs, Fp, Ds, Dp;
                 FrDielectricPolarised(0.9998f, 1.55f, out Fs, out Fp, out Ds, out Dp);
                 faces = (1 - Fs) * (1 - Fs);
-                Console.WriteLine($"dichroism phi {phi}: along {along / faces:F4} (expected {Math.Exp(-1):F4}), across {across / faces:F4} ({Math.Exp(-0.2):F4}), unpolarised {unpolarised / faces:F4} ({0.5 * (Math.Exp(-1) + Math.Exp(-0.2)):F4})");
-                EXPECT_NEAR(Math.Exp(-1.0), along / faces, 3e-3);
-                EXPECT_NEAR(Math.Exp(-0.2), across / faces, 3e-3);
-                EXPECT_NEAR(0.5 * (Math.Exp(-1.0) + Math.Exp(-0.2)), unpolarised / faces, 3e-3);
+                Console.WriteLine($"dichroism phi {phi}: along {along / faces:F4} (expected {std.exp(-1):F4}), across {across / faces:F4} ({std.exp(-0.2):F4}), unpolarised {unpolarised / faces:F4} ({0.5 * (std.exp(-1) + std.exp(-0.2)):F4})");
+                EXPECT_NEAR(std.exp(-1.0), along / faces, 3e-3);
+                EXPECT_NEAR(std.exp(-0.2), across / faces, 3e-3);
+                EXPECT_NEAR(0.5 * (std.exp(-1.0) + std.exp(-0.2)), unpolarised / faces, 3e-3);
             }
         }
 
@@ -173,10 +173,10 @@ namespace pbrt
             Vector3f travel;
             StokesVector left = Through(slab, wo, TransportMode.Radiance, Stokes(1, 0, 0, 1), up, out travel);
             StokesVector right = Through(slab, wo, TransportMode.Radiance, Stokes(1, 0, 0, -1), up, out travel);
-            Console.WriteLine($"circular dichroism: left {left.s0[0] / faces:F4} (expected {Math.Exp(-0.3):F4}) V {left.s3[0] / left.s0[0]:F4}, right {right.s0[0] / faces:F4} ({Math.Exp(0.3):F4})");
+            Console.WriteLine($"circular dichroism: left {left.s0[0] / faces:F4} (expected {std.exp(-0.3):F4}) V {left.s3[0] / left.s0[0]:F4}, right {right.s0[0] / faces:F4} ({std.exp(0.3):F4})");
             // (the reflections between the faces add 0.2 percent)
-            EXPECT_NEAR(Math.Exp(-0.3), left.s0[0] / faces, 8e-3);
-            EXPECT_NEAR(Math.Exp(0.3), right.s0[0] / faces, 8e-3);
+            EXPECT_NEAR(std.exp(-0.3), left.s0[0] / faces, 8e-3);
+            EXPECT_NEAR(std.exp(0.3), right.s0[0] / faces, 8e-3);
             EXPECT_NEAR(1, left.s3[0] / left.s0[0], 3e-3);
             EXPECT_NEAR(-1, right.s3[0] / right.s0[0], 3e-3);
         }
@@ -224,7 +224,7 @@ namespace pbrt
                             light = A * light;
                         }
                         double leak = light.ToStokesVector().s0[0] * scalar;
-                        double expected = Math.Pow(Math.Sin(rotation * Math.PI / 180), 2) * 0.5 * 0.9111 * 0.9111 * 0.9111;
+                        double expected = std.pow(std.sin(rotation * Math.PI / 180), 2) * 0.5 * 0.9111 * 0.9111 * 0.9111;
                         Console.WriteLine($"row phi {phi} cos {cosine} rotation {rotation}: {leak:E4} (expected about {expected:E4})");
                     }
                 }

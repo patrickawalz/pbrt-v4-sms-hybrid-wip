@@ -86,7 +86,7 @@ namespace pbrt
                 sw.Restart();
                 for (int i = 0; i < rays.Length; ++i)
                     anyHit[i] = bvh.IntersectP(rays[i], Infinity);
-                best = Math.Min(best, closest + sw.Elapsed.TotalMilliseconds);
+                best = std.min(best, closest + sw.Elapsed.TotalMilliseconds);
             }
             return best;
         }

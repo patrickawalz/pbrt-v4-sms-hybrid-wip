@@ -51,13 +51,13 @@ namespace pbrt
         public static ManifoldNee Create(ParameterDictionary parameters, Primitive aggregate, FileLoc loc)
         {
             bool enable = parameters.GetOneBool("sms", false);
-            int iterations = Math.Max(1, parameters.GetOneInt("smsmaxiterations", ManifoldSolver.DefaultMaxIterations));
-            int specular = Math.Max(1, Math.Min(ManifoldSolver.MaxChainVertices, parameters.GetOneInt("smsmaxspecular", 1)));
+            int iterations = std.max(1, parameters.GetOneInt("smsmaxiterations", ManifoldSolver.DefaultMaxIterations));
+            int specular = std.max(1, std.min(ManifoldSolver.MaxChainVertices, parameters.GetOneInt("smsmaxspecular", 1)));
             bool seedCache = parameters.GetOneBool("smsseedcache", true);
             bool ssp = parameters.GetOneBool("ssp", true);
-            int smsMaxTrials = Math.Max(1, parameters.GetOneInt("smsmaxtrials", 4096));
+            int smsMaxTrials = std.max(1, parameters.GetOneInt("smsmaxtrials", 4096));
             Float smsTolerance = parameters.GetOneFloat("smstolerance", 1e-2f);
-            int smsBatch = Math.Max(1, parameters.GetOneInt("smsbatch", 1));
+            int smsBatch = std.max(1, parameters.GetOneInt("smsbatch", 1));
             bool smsLightTracing = parameters.GetOneBool("smslighttracing", true);
             if (!enable)
             {
@@ -106,7 +106,7 @@ namespace pbrt
                 Point3f center;
                 Float radius;
                 bounds.BoundingSphere(&center, &radius);
-                manifold.cellSize = Math.Max(radius / ManifoldSeedCache.CellFraction, 1e-4f);
+                manifold.cellSize = std.max(radius / ManifoldSeedCache.CellFraction, 1e-4f);
                 manifold.sceneRadius = radius;
             }
             return manifold;
@@ -222,7 +222,7 @@ namespace pbrt
             List<Point3f> receiver = parameters.GetPoint3fArray("bernsteinreceiver");
             int resolution = parameters.GetOneInt("bernsteinresolution", 64);
             string pairBounds = parameters.GetOneString("bernsteinpairbounds", "interval");
-            int pairResolution = Math.Max(0, parameters.GetOneInt("bernsteinpairresolution", 0));
+            int pairResolution = std.max(0, parameters.GetOneInt("bernsteinpairresolution", 0));
             if (pairBounds != "polynomial" && pairBounds != "interval")
             {
                 ErrorExit(loc, StringPrintf("\"%s\": unknown \"bernsteinpairbounds\"; expected \"polynomial\" or \"interval\".", pairBounds));
@@ -330,7 +330,7 @@ namespace pbrt
                 return R > 0;
             }
             Float etap = cosTheta > 0 ? eta : 1 / eta;
-            Float sin2Theta = Math.Max((Float)0, 1 - cosTheta * cosTheta) / (etap * etap);
+            Float sin2Theta = std.max((Float)0, 1 - cosTheta * cosTheta) / (etap * etap);
             if (sin2Theta >= 1)
             {
                 return false;
@@ -456,7 +456,7 @@ namespace pbrt
                 }
             }
             // A cell that failed twice gets a probe of a small budget: the outcome of a solve is nearly the same for the same cell
-            int solveBudget = failEvidence >= 2u ? Math.Min(options.maxIterations, ManifoldSolver.FailProbeIterations) : options.maxIterations;
+            int solveBudget = failEvidence >= 2u ? std.min(options.maxIterations, ManifoldSolver.FailProbeIterations) : options.maxIterations;
 
             bool solveOk = ManifoldSolver.SolveSingleVertex(tracer, x0, x0.time, ep, shadowSurface, etaVertex, solveBudget, hasSeed, seedVertex,
                                                            out ManifoldVertex vtx, out SurfaceInteraction finalIntr, out BSDF finalBsdf, out Float solvedG,
@@ -502,7 +502,7 @@ namespace pbrt
             // The single vertex solve found no solution (the light is not visible from that vertex since a second refracting face is in the way): the
             // chain of N vertices (a closed slab or a ball of glass). The two are different structures of the path, so they never add to the same path.
             ManifoldChainVertex[] chain = new ManifoldChainVertex[ManifoldSolver.MaxChainVertices];
-            int maxVertices = Math.Min(options.maxSpecular, ManifoldSolver.MaxChainVertices);
+            int maxVertices = std.min(options.maxSpecular, ManifoldSolver.MaxChainVertices);
             int n = ManifoldSolver.ChainDiscover(tracer, x0, x0.time, ep, shadowSurface, chain, maxVertices);
             ManifoldStats.Count("chain-discovered-" + n);
             if (n < 2)
@@ -518,7 +518,7 @@ namespace pbrt
                 chainKey = ManifoldSeedCache.Key(seedLightIndex, chainMesh, blocker.p(), options.cellSize);
                 options.cache.Lookup(chainKey, seedLightIndex, chainMesh, false, out Point3f unusedP, out Normal3f unusedN, out chainEvidence);
             }
-            int chainBudget = chainEvidence >= 2u ? Math.Min(options.maxIterations, ManifoldSolver.FailProbeIterations) : options.maxIterations;
+            int chainBudget = chainEvidence >= 2u ? std.min(options.maxIterations, ManifoldSolver.FailProbeIterations) : options.maxIterations;
             ManifoldJacobianBlock[] geoBlocks = new ManifoldJacobianBlock[ManifoldSolver.MaxChainVertices];
             bool chainSolved = ManifoldSolver.SolveChain(tracer, x0.time, x0p, ep, chain, n, chainBudget, out string failWhy, geoBlocks);
             if (!chainSolved)
@@ -607,7 +607,7 @@ namespace pbrt
                 ManifoldStats.Count("sms-first-failed");
                 return total;
             }
-            if (hasFirst && manifold.sms.SameSolution(x0, firstVertex.p, Math.Max(firstSlack, ManifoldSolver.LastSolveSlack), vtx.p))
+            if (hasFirst && manifold.sms.SameSolution(x0, firstVertex.p, std.max(firstSlack, ManifoldSolver.LastSolveSlack), vtx.p))
             {
                 ManifoldStats.Count("sms-walk-on-first");
                 return total;
@@ -928,7 +928,7 @@ namespace pbrt
                 ManifoldStats.Count("sms-first-failed");
                 return total;
             }
-            if (hasFirst && manifold.sms.SameSolution(x0, firstVertex.p, Math.Max(firstSlack, ManifoldSolver.LastSolveSlack), vtx.p))
+            if (hasFirst && manifold.sms.SameSolution(x0, firstVertex.p, std.max(firstSlack, ManifoldSolver.LastSolveSlack), vtx.p))
             {
                 ManifoldStats.Count("sms-walk-on-first");
                 return total;
@@ -1019,7 +1019,7 @@ namespace pbrt
             }
             IntegratorManifoldTracer tracer = new IntegratorManifoldTracer(this, ctx.lambda);
             ManifoldChainVertex[] chain = new ManifoldChainVertex[ManifoldSolver.MaxChainVertices];
-            int maxVertices = Math.Min(Math.Min(manifold.maxSpecular, ManifoldSolver.MaxChainVertices), ChainBudget(ctx));
+            int maxVertices = std.min(std.min(manifold.maxSpecular, ManifoldSolver.MaxChainVertices), ChainBudget(ctx));
             if (maxVertices < 2)
             {
                 return none;
@@ -1258,7 +1258,7 @@ namespace pbrt
                 {
                     IntegratorManifoldTracer smsTracer = new IntegratorManifoldTracer(this, ctx.lambda);
                     lit *= manifold.sms.CountTrials(smsTracer, x0, ep, ctx.smsCaster, FoundOf(chain, n), ctx.smsShare, manifold.maxIterations, rs,
-                                                    Math.Min(Math.Min(manifold.maxSpecular, ManifoldSolver.MaxChainVertices), ChainBudget(ctx)));
+                                                    std.min(std.min(manifold.maxSpecular, ManifoldSolver.MaxChainVertices), ChainBudget(ctx)));
                 }
                 else
                 {
@@ -1630,7 +1630,7 @@ namespace pbrt
             {
                 return false;
             }
-            int maxVertices = Math.Min(options.maxSpecular, ManifoldSolver.MaxChainVertices);
+            int maxVertices = std.min(options.maxSpecular, ManifoldSolver.MaxChainVertices);
             ManifoldJacobianBlock[] geoBlocks = new ManifoldJacobianBlock[ManifoldSolver.MaxChainVertices];
             ManifoldChainVertex[] chain = new ManifoldChainVertex[ManifoldSolver.MaxChainVertices];
             int found = ManifoldSolver.ChainDiscover(tracer, origin, origin.time, ep, shadowSurface, chain, maxVertices);
@@ -1991,7 +1991,7 @@ namespace pbrt
             Float share = lightDensity / (lightDensity + scatterDensity);
             IntegratorManifoldTracer tracer = new IntegratorManifoldTracer(this, lambda);
             Float trials = manifold.sms.CountTrials(tracer, origin, smsHitEndpoint, smsHitCaster, smsHitFound, share, manifold.maxIterations, rs,
-                                                    Math.Min(Math.Min(manifold.maxSpecular, ManifoldSolver.MaxChainVertices), budget));
+                                                    std.min(std.min(manifold.maxSpecular, ManifoldSolver.MaxChainVertices), budget));
             return (1 - share) * trials;
         }
 
@@ -2275,8 +2275,8 @@ namespace pbrt
             }
             IntegratorManifoldTracer tracer = new IntegratorManifoldTracer(this, lambda);
             Services rs = NewServices(null, x0.stack, new RNG(Hash(x0.p()), Hash(found[found.Length - 1])));
-            return manifold.sms.CountTrials(tracer, x0.GetInteraction(), ep, caster, found, Math.Min(share, 1f), manifold.maxIterations, rs,
-                                            Math.Min(manifold.maxSpecular, ManifoldSolver.MaxChainVertices));
+            return manifold.sms.CountTrials(tracer, x0.GetInteraction(), ep, caster, found, std.min(share, 1f), manifold.maxIterations, rs,
+                                            std.min(manifold.maxSpecular, ManifoldSolver.MaxChainVertices));
         }
 
         // (the connection of the camera vertex to the light of ManifoldEyeConnect)

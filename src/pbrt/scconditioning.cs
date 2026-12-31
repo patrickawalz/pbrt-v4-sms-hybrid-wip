@@ -58,7 +58,7 @@ namespace pbrt
             SdfVector residual = targetGradient - noiseGradient;
             conditioning.gradientTerm = inverse.Multiply(inverse.MultiplyTranspose(residual)) / covariance.kernel.GradientVariance();
             double norm = map.NormBound();
-            conditioning.gradientBound = Math.Abs(conditioning.valueResidual) * covariance.kernel.CovarianceDerivativeMaximum() * norm +
+            conditioning.gradientBound = std.abs(conditioning.valueResidual) * covariance.kernel.CovarianceDerivativeMaximum() * norm +
                                          conditioning.gradientTerm.Length() * covariance.kernel.CovarianceSecondDerivativeMaximum() * norm * norm;
             return conditioning;
         }

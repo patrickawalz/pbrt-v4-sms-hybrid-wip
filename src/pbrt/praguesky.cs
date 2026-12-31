@@ -61,13 +61,13 @@ namespace pbrt
             model = new PragueSkyModel(filename, solarElevation, visibility, albedo, altitude);
             this.polarised = polarised && model.HasPolarisation;
             // The channels that the film can find
-            firstChannel = Math.Max((int)Math.Floor((Lambda_min - model.ChannelStart) / model.ChannelWidth), 0);
-            int lastChannel = Math.Min((int)Math.Floor((Lambda_max - model.ChannelStart) / model.ChannelWidth), model.Channels - 1);
-            channelCount = Math.Max(lastChannel - firstChannel + 1, 0);
+            firstChannel = std.max((int)std.floor((Lambda_min - model.ChannelStart) / model.ChannelWidth), 0);
+            int lastChannel = std.min((int)std.floor((Lambda_max - model.ChannelStart) / model.ChannelWidth), model.Channels - 1);
+            channelCount = std.max(lastChannel - firstChannel + 1, 0);
             double[] bandAlbedo = new double[channelCount];
             for (int band = 0; band < channelCount; ++band)
             {
-                bandAlbedo[band] = Math.Min(Math.Max((double)albedo.Evaluate((Float)BandWavelength(band)), 0.0), 1.0);
+                bandAlbedo[band] = std.min(std.max((double)albedo.Evaluate((Float)BandWavelength(band)), 0.0), 1.0);
             }
             Initialise(bandAlbedo, true);
         }
@@ -116,7 +116,7 @@ namespace pbrt
         {
             high = -1;
             weightHigh = 0;
-            low = (int)Math.Floor((wavelength - model.ChannelStart) / model.ChannelWidth) - firstChannel;
+            low = (int)std.floor((wavelength - model.ChannelStart) / model.ChannelWidth) - firstChannel;
             if (low < 0 || low >= channelCount)
             {
                 low = -1;

@@ -60,7 +60,7 @@ namespace pbrt
             get
             {
                 string[] choices = Looks;
-                return new EffectParameter[] { new EffectParameter("look", EffectParameterKind.Choice, 0, 0, Math.Max(choices.Length - 1, 0), choices) };
+                return new EffectParameter[] { new EffectParameter("look", EffectParameterKind.Choice, 0, 0, std.max(choices.Length - 1, 0), choices) };
             }
         }
 

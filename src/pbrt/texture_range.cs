@@ -113,7 +113,7 @@ namespace pbrt
                 return false;
             // The coordinates the lookup rounds to, with one more texel for the interpolation
             double first = std.floor(s0 * n - 0.5), last = std.floor(s1 * n - 0.5) + 1;
-            if (Math.Abs(first) > 1e9 || Math.Abs(last) > 1e9)
+            if (std.abs(first) > 1e9 || std.abs(last) > 1e9)
                 return false;
             int i0 = (int)first, i1 = (int)last;
             switch (wrap)

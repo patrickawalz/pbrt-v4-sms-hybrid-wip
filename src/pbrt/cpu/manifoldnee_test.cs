@@ -204,7 +204,7 @@ namespace pbrt
                     Float misalignment = Length(Cross(half, normals[i])) / Length(half);
                     EXPECT_LT(misalignment, 1e-4f, "trial " + trial + " root " + i);
                     EXPECT_GT(Dot(toFrom, normals[i]) * Dot(toTo, normals[i]), 0f);
-                    EXPECT_LT(Math.Abs(Distance(points[i], shape.center) - shape.radius), 1e-4f);
+                    EXPECT_LT(std.abs(Distance(points[i], shape.center) - shape.radius), 1e-4f);
                 }
                 // The great circle in the plane of the center and the two points (in double precision)
                 double[] c0 = { shape.center.x, shape.center.y, shape.center.z };
@@ -218,7 +218,7 @@ namespace pbrt
                     e1[d] = pa[d] - c0[d];
                     la += e1[d] * e1[d];
                 }
-                la = Math.Sqrt(la);
+                la = std.sqrt(la);
                 double projection = 0;
                 for (int d = 0; d < 3; ++d)
                 {
@@ -231,7 +231,7 @@ namespace pbrt
                     e2[d] = (pb[d] - c0[d]) - projection * e1[d];
                     lw += e2[d] * e2[d];
                 }
-                lw = Math.Sqrt(lw);
+                lw = std.sqrt(lw);
                 for (int d = 0; d < 3; ++d)
                 {
                     e2[d] /= lw;
@@ -251,16 +251,16 @@ namespace pbrt
                     double lv = 0;
                     for (int d = 0; d < 3; ++d)
                     {
-                        outward[d] = e1[d] * Math.Cos(angle) + e2[d] * Math.Sin(angle);
-                        tangent[d] = e2[d] * Math.Cos(angle) - e1[d] * Math.Sin(angle);
+                        outward[d] = e1[d] * std.cos(angle) + e2[d] * std.sin(angle);
+                        tangent[d] = e2[d] * std.cos(angle) - e1[d] * std.sin(angle);
                         double p = c0[d] + shape.radius * outward[d];
                         u[d] = pa[d] - p;
                         v[d] = pb[d] - p;
                         lu += u[d] * u[d];
                         lv += v[d] * v[d];
                     }
-                    lu = Math.Sqrt(lu);
-                    lv = Math.Sqrt(lv);
+                    lu = std.sqrt(lu);
+                    lv = std.sqrt(lv);
                     double nu = 0;
                     double nv = 0;
                     double g = 0;
@@ -295,7 +295,7 @@ namespace pbrt
             {
                 return false;
             }
-            double k = ratio * cosI - Math.Sqrt(1 - sin2);
+            double k = ratio * cosI - std.sqrt(1 - sin2);
             for (int i = 0; i < 3; ++i)
             {
                 t[i] = ratio * d[i] + k * n[i];
@@ -317,7 +317,7 @@ namespace pbrt
                 length += d[i] * d[i];
                 n[i] = (entry[i] - center[i]) / radius;
             }
-            length = Math.Sqrt(length);
+            length = std.sqrt(length);
             double facing = 0;
             for (int i = 0; i < 3; ++i)
             {
@@ -358,7 +358,7 @@ namespace pbrt
                 wl += w[i] * w[i];
                 ahead += w[i] * leaving[i];
             }
-            wl = Math.Sqrt(wl);
+            wl = std.sqrt(wl);
             if (ahead <= 0)
             {
                 return false;
@@ -409,7 +409,7 @@ namespace pbrt
                     e1[d] = pa[d] - c0[d];
                     la += e1[d] * e1[d];
                 }
-                la = Math.Sqrt(la);
+                la = std.sqrt(la);
                 for (int d = 0; d < 3; ++d)
                 {
                     e1[d] /= la;
@@ -421,7 +421,7 @@ namespace pbrt
                     e2[d] = (pb[d] - c0[d]) - projection * e1[d];
                     lw += e2[d] * e2[d];
                 }
-                lw = Math.Sqrt(lw);
+                lw = std.sqrt(lw);
                 for (int d = 0; d < 3; ++d)
                 {
                     e2[d] /= lw;
@@ -432,10 +432,10 @@ namespace pbrt
                     double[] pe = { entry[i].x, entry[i].y, entry[i].z };
                     double[] px = new double[3];
                     EXPECT_TRUE(GlassTrace(c0, radius, eta, pa, pb, pe, axis, px, out double miss), "trial " + trial + " root " + i);
-                    EXPECT_LT(Math.Abs(miss), 2e-4, "trial " + trial + " root " + i);
-                    EXPECT_LT(Math.Sqrt((px[0] - exit[i].x) * (px[0] - exit[i].x) + (px[1] - exit[i].y) * (px[1] - exit[i].y) + (px[2] - exit[i].z) * (px[2] - exit[i].z)),
+                    EXPECT_LT(std.abs(miss), 2e-4, "trial " + trial + " root " + i);
+                    EXPECT_LT(std.sqrt((px[0] - exit[i].x) * (px[0] - exit[i].x) + (px[1] - exit[i].y) * (px[1] - exit[i].y) + (px[2] - exit[i].z) * (px[2] - exit[i].z)),
                               2e-4 * (1 + radius), "trial " + trial + " exit " + i);
-                    EXPECT_LT(Math.Abs(Distance(entry[i], center) - radius), 1e-4f);
+                    EXPECT_LT(std.abs(Distance(entry[i], center) - radius), 1e-4f);
                 }
                 // the count of the zeros by the scan of the circle
                 int zeros = 0;
@@ -449,7 +449,7 @@ namespace pbrt
                     double t = -Math.PI + 2 * Math.PI * (k + 0.5) / steps;
                     for (int d = 0; d < 3; ++d)
                     {
-                        point[d] = c0[d] + radius * (Math.Cos(t) * e1[d] + Math.Sin(t) * e2[d]);
+                        point[d] = c0[d] + radius * (std.cos(t) * e1[d] + std.sin(t) * e2[d]);
                     }
                     if (!GlassTrace(c0, radius, eta, pa, pb, point, axis, unused, out double value))
                     {
@@ -488,21 +488,21 @@ namespace pbrt
             double inverseSum = 0;
             for (int i = 0; i < samples; ++i)
             {
-                pstd.optional<ShapeSample> sample = sphere.Sample(context, new Point2f(Math.Min((Float)random.NextDouble(), 0.99999994f), Math.Min((Float)random.NextDouble(), 0.99999994f)));
+                pstd.optional<ShapeSample> sample = sphere.Sample(context, new Point2f(std.min((Float)random.NextDouble(), 0.99999994f), std.min((Float)random.NextDouble(), 0.99999994f)));
                 EXPECT_TRUE((bool)sample);
                 Interaction at = sample.value().intr;
                 Vector3f toReference = Normalize(reference - at.p());
                 Float cosine = AbsDot(toReference, at.n);
                 belowThousandth += cosine < 1e-3f ? 1 : 0;
                 belowHundredth += cosine < 1e-2f ? 1 : 0;
-                inverseSum += 1 / Math.Max((double)cosine, 1e-9);
+                inverseSum += 1 / std.max((double)cosine, 1e-9);
             }
             // (the fractions of the cone are 1e-6 and 1e-4: 4 and 400 samples of 4 million)
             EXPECT_LT(belowThousandth, 40);
             EXPECT_LT(belowHundredth, 600);
             EXPECT_GT(belowHundredth, 250);
             // (the mean of 1 / cosine over the cone is 2)
-            EXPECT_LT(Math.Abs(inverseSum / samples - 2), 0.05);
+            EXPECT_LT(std.abs(inverseSum / samples - 2), 0.05);
         }
 
         [TEST("ManifoldNee", "AnalyticCylinderMirrorRoots")]
@@ -559,15 +559,15 @@ namespace pbrt
                             double a10 = (rt[1] - r[1]) / h;
                             double a11 = (rz[1] - r[1]) / h;
                             double det = a00 * a11 - a01 * a10;
-                            if (Math.Abs(det) < 1e-14)
+                            if (std.abs(det) < 1e-14)
                             {
                                 break;
                             }
                             double dTheta = (a11 * r[0] - a01 * r[1]) / det;
                             double dHeight = (-a10 * r[0] + a00 * r[1]) / det;
-                            theta -= Math.Max(-0.5, Math.Min(0.5, dTheta));
-                            height -= Math.Max(-0.5, Math.Min(0.5, dHeight));
-                            converged = Math.Abs(r[0]) < 1e-11 && Math.Abs(r[1]) < 1e-11;
+                            theta -= std.max(-0.5, std.min(0.5, dTheta));
+                            height -= std.max(-0.5, std.min(0.5, dHeight));
+                            converged = std.abs(r[0]) < 1e-11 && std.abs(r[1]) < 1e-11;
                         }
                         if (!converged)
                         {
@@ -586,8 +586,8 @@ namespace pbrt
                         bool known = false;
                         for (int k = 0; k < found.Count && !known; ++k)
                         {
-                            double d = Math.Abs(found[k][0] - wrapped);
-                            known = Math.Min(d, 2 * Math.PI - d) < 1e-6 && Math.Abs(found[k][1] - height) < 1e-6;
+                            double d = std.abs(found[k][0] - wrapped);
+                            known = std.min(d, 2 * Math.PI - d) < 1e-6 && std.abs(found[k][1] - height) < 1e-6;
                         }
                         if (!known)
                         {
@@ -605,8 +605,8 @@ namespace pbrt
         // points along the two tangents; `side` is positive where both points are on the same side of the surface
         static double[] CylinderResidual(double radius, Point3f from, Point3f to, double theta, double height, out double side)
         {
-            double nx = Math.Cos(theta);
-            double nz = Math.Sin(theta);
+            double nx = std.cos(theta);
+            double nz = std.sin(theta);
             double px = radius * nx;
             double pz = radius * nz;
             double ux = from.x - px;
@@ -615,8 +615,8 @@ namespace pbrt
             double vx = to.x - px;
             double vy = to.y - height;
             double vz = to.z - pz;
-            double lu = Math.Sqrt(ux * ux + uy * uy + uz * uz);
-            double lv = Math.Sqrt(vx * vx + vy * vy + vz * vz);
+            double lu = std.sqrt(ux * ux + uy * uy + uz * uz);
+            double lv = std.sqrt(vx * vx + vy * vy + vz * vz);
             double sx = ux / lu + vx / lv;
             double sy = uy / lu + vy / lv;
             double sz = uz / lu + vz / lv;

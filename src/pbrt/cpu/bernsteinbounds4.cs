@@ -75,7 +75,7 @@ namespace pbrt
                 {
                     if (part != null)
                     {
-                        size = Math.Max(size, part.size);
+                        size = std.max(size, part.size);
                     }
                 }
                 return size;
@@ -84,7 +84,7 @@ namespace pbrt
 
         public static BernsteinPolynomial4 operator +(BernsteinPolynomial4 a, BernsteinPolynomial4 b)
         {
-            BernsteinPolynomial4 result = new BernsteinPolynomial4(Math.Max(a.sizeX, b.sizeX), Math.Max(a.sizeY, b.sizeY));
+            BernsteinPolynomial4 result = new BernsteinPolynomial4(std.max(a.sizeX, b.sizeX), std.max(a.sizeY, b.sizeY));
             for (int i = 0; i < result.sizeX; ++i)
             {
                 for (int j = 0; j < result.sizeY; ++j)
@@ -97,7 +97,7 @@ namespace pbrt
 
         public static BernsteinPolynomial4 operator -(BernsteinPolynomial4 a, BernsteinPolynomial4 b)
         {
-            BernsteinPolynomial4 result = new BernsteinPolynomial4(Math.Max(a.sizeX, b.sizeX), Math.Max(a.sizeY, b.sizeY));
+            BernsteinPolynomial4 result = new BernsteinPolynomial4(std.max(a.sizeX, b.sizeX), std.max(a.sizeY, b.sizeY));
             for (int i = 0; i < result.sizeX; ++i)
             {
                 for (int j = 0; j < result.sizeY; ++j)
@@ -266,9 +266,9 @@ namespace pbrt
 
         public BoundingValue FBound(BernsteinPolynomial4 other)
         {
-            int resultX = Math.Max(sizeX, other.sizeX);
-            int resultY = Math.Max(sizeY, other.sizeY);
-            int resultUv = Math.Max(SizeUv, other.SizeUv);
+            int resultX = std.max(sizeX, other.sizeX);
+            int resultY = std.max(sizeY, other.sizeY);
+            int resultUv = std.max(SizeUv, other.SizeUv);
             double[,,,] bernstein = ToBernstein(resultX, resultY, resultUv);
             double[,,,] otherBernstein = other.ToBernstein(resultX, resultY, resultUv);
             double maxValue = int.MinValue;
@@ -393,18 +393,18 @@ namespace pbrt
             // The positional stage (get_rational_single_reflection_norm)
             BernsteinPolynomial4 u2p, v2p, k2, s0, s1, s2;
             {
-                double l = Math.Max(betaBound.m, 0.0);
-                double r = Math.Max(betaBound.M, BetaMin * 0.99);
+                double l = std.max(betaBound.m, 0.0);
+                double r = std.max(betaBound.M, BetaMin * 0.99);
                 if (!(r > l))
                 {
                     // (not in the authors' code: a range of no width has no chord)
                     r = l + BetaMin;
                 }
                 // (compute_line_approx_for_sqrt: the chord, raised by half of its greatest error `delta`)
-                double a1n = (Math.Sqrt(r) - Math.Sqrt(l)) / (r - l);
-                double a0n = Math.Sqrt(l) - a1n * l;
+                double a1n = (std.sqrt(r) - std.sqrt(l)) / (r - l);
+                double a0n = std.sqrt(l) - a1n * l;
                 double xm = 1.0 / (4.0 * a1n * a1n);
-                double delta = 0.5 * (Math.Sqrt(xm) - a1n * xm - a0n);
+                double delta = 0.5 * (std.sqrt(xm) - a1n * xm - a0n);
                 a0n += delta;
                 BernsteinPolynomial4 xi = BernsteinPolynomial4.LinearY(-delta, 2 * delta);
                 BernsteinPolynomial4 sqrtBeta = new BernsteinPolynomial4(a1n) * beta + new BernsteinPolynomial4(a0n) + xi;
@@ -429,13 +429,13 @@ namespace pbrt
             // The irradiance stage (get_rational_single_reflection_deriv and irradiance_explicit)
             if (answer >= 0)
             {
-                double l = Math.Max(betaBound.m, BetaMin * 0.5);
-                double r = Math.Max(Math.Max(betaBound.M, BetaMin * 0.99), l);
+                double l = std.max(betaBound.m, BetaMin * 0.5);
+                double r = std.max(std.max(betaBound.M, BetaMin * 0.99), l);
                 // (compute_easy_approx_for_sqrt)
-                double a1n = (1 / Math.Sqrt(l) + 1 / Math.Sqrt(r)) / 4;
-                double delta = (1 / Math.Sqrt(l) - 1 / Math.Sqrt(r)) / 4;
-                double a0n = Math.Sqrt(l) - a1n * l;
-                double delta1 = Math.Sqrt(r) - Math.Sqrt(l) - (r - l) / Math.Sqrt(r) / 2;
+                double a1n = (1 / std.sqrt(l) + 1 / std.sqrt(r)) / 4;
+                double delta = (1 / std.sqrt(l) - 1 / std.sqrt(r)) / 4;
+                double a0n = std.sqrt(l) - a1n * l;
+                double delta1 = std.sqrt(r) - std.sqrt(l) - (r - l) / std.sqrt(r) / 2;
                 BernsteinPolynomial4 xi = BernsteinPolynomial4.LinearY(-delta, 2 * delta);
                 BernsteinPolynomial4 zeta = BernsteinPolynomial4.LinearX(0, delta1);
                 BernsteinPolynomial4 sqrtBeta = new BernsteinPolynomial4(a1n) * beta + new BernsteinPolynomial4(a0n) + xi * (beta - new BernsteinPolynomial4(l)) + zeta;

@@ -100,11 +100,11 @@ namespace pbrt
             double b = w.Dot(p);
             double tStar = -b / ww;
             double perpendicularSquared = p.Dot(p) - b * b / ww;
-            double e = Math.Exp(-0.5 * perpendicularSquared);
+            double e = std.exp(-0.5 * perpendicularSquared);
             double u0 = t0 - tStar, u1 = t1 - tStar;
-            double h0 = Math.Exp(-0.5 * ww * u0 * u0), h1 = Math.Exp(-0.5 * ww * u1 * u1);
-            double rootHalfA = Math.Sqrt(0.5 * ww);
-            double h = Math.Sqrt(Math.PI / (2.0 * ww)) * (UgpMath.Erf(rootHalfA * u1) - UgpMath.Erf(rootHalfA * u0));
+            double h0 = std.exp(-0.5 * ww * u0 * u0), h1 = std.exp(-0.5 * ww * u1 * u1);
+            double rootHalfA = std.sqrt(0.5 * ww);
+            double h = std.sqrt(Math.PI / (2.0 * ww)) * (UgpMath.Erf(rootHalfA * u1) - UgpMath.Erf(rootHalfA * u0));
             double f = e * h;
             double k = 0.06349363593424097 / (scale.x * scale.y * scale.z);
             double probability = 0.5 * magnitude * k * f;
@@ -181,7 +181,7 @@ namespace pbrt
             this.position = position;
             this.width = width;
             this.height = height;
-            focalPixels = 0.5 * width / Math.Tan(0.5 * horizontalFieldOfView);
+            focalPixels = 0.5 * width / std.tan(0.5 * horizontalFieldOfView);
         }
 
         // The ray through the point (x, y) of the image in pixels (x to the right, y down)
@@ -234,12 +234,12 @@ namespace pbrt
         public void Step(double[] parameters, double[] gradient, double[] learningRate)
         {
             ++step;
-            double correction1 = 1.0 - Math.Pow(beta1, step), correction2 = 1.0 - Math.Pow(beta2, step);
+            double correction1 = 1.0 - std.pow(beta1, step), correction2 = 1.0 - std.pow(beta2, step);
             for (int i = 0; i < parameters.Length; ++i)
             {
                 first[i] = beta1 * first[i] + (1.0 - beta1) * gradient[i];
                 second[i] = beta2 * second[i] + (1.0 - beta2) * gradient[i] * gradient[i];
-                parameters[i] -= learningRate[i] * (first[i] / correction1) / (Math.Sqrt(second[i] / correction2) + epsilon);
+                parameters[i] -= learningRate[i] * (first[i] / correction1) / (std.sqrt(second[i] / correction2) + epsilon);
             }
         }
     }
@@ -314,7 +314,7 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 int o = i * Stride;
-                double norm = Math.Sqrt(values[o + 3] * values[o + 3] + values[o + 4] * values[o + 4] + values[o + 5] * values[o + 5] + values[o + 6] * values[o + 6]);
+                double norm = std.sqrt(values[o + 3] * values[o + 3] + values[o + 4] * values[o + 4] + values[o + 5] * values[o + 5] + values[o + 6] * values[o + 6]);
                 if (norm > 0.0)
                 {
                     for (int k = 3; k < 7; ++k)
@@ -324,12 +324,12 @@ namespace pbrt
                 }
                 for (int k = 7; k < 10; ++k)
                 {
-                    values[o + k] = Math.Max(values[o + k], minimumScale);
+                    values[o + k] = std.max(values[o + k], minimumScale);
                 }
-                values[o + 10] = Math.Max(values[o + 10], minimumMagnitude);
+                values[o + 10] = std.max(values[o + 10], minimumMagnitude);
                 for (int k = 11; k < 14; ++k)
                 {
-                    values[o + k] = Math.Max(values[o + k], 0.0);
+                    values[o + k] = std.max(values[o + k], 0.0);
                 }
             }
         }
@@ -395,8 +395,8 @@ namespace pbrt
                     double low = double.PositiveInfinity, high = double.NegativeInfinity;
                     foreach (UgpHit hit in leaf)
                     {
-                        low = Math.Min(low, hit.t0);
-                        high = Math.Max(high, hit.t1);
+                        low = std.min(low, hit.t0);
+                        high = std.max(high, hit.t1);
                     }
                     for (int iteration = 0; iteration < 60; ++iteration)
                     {
@@ -406,7 +406,7 @@ namespace pbrt
                         {
                             if (mid > hit.t0)
                             {
-                                total += scene.asset.gaussians[hit.primitive].StopProbability(new UgpRay(ray.origin, ray.direction, hit.t0, Math.Min(hit.t1, mid)));
+                                total += scene.asset.gaussians[hit.primitive].StopProbability(new UgpRay(ray.origin, ray.direction, hit.t0, std.min(hit.t1, mid)));
                             }
                         }
                         if (total < target)
@@ -424,7 +424,7 @@ namespace pbrt
                         if (saturating > hit.t0)
                         {
                             UgpHit clipped = hit;
-                            clipped.t1 = Math.Min(hit.t1, saturating);
+                            clipped.t1 = std.min(hit.t1, saturating);
                             clipped.probability = scene.asset.gaussians[hit.primitive].StopProbability(new UgpRay(ray.origin, ray.direction, clipped.t0, clipped.t1));
                             hits.Add(clipped);
                         }

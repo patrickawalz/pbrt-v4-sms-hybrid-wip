@@ -130,15 +130,15 @@ namespace pbrt
             double p1 = (double)xy * xy + (double)xz * xz + (double)yz * yz;
             if (p1 == 0)
             {
-                return pbrt.SafeSqrt(Math.Max(xx, Math.Max(yy, zz)));
+                return pbrt.SafeSqrt(std.max(xx, std.max(yy, zz)));
             }
             double q = ((double)xx + yy + zz) / 3;
             double p2 = (xx - q) * (xx - q) + (yy - q) * (yy - q) + (zz - q) * (zz - q) + 2 * p1;
-            double p = Math.Sqrt(p2 / 6);
+            double p = std.sqrt(p2 / 6);
             double bxx = (xx - q) / p, byy = (yy - q) / p, bzz = (zz - q) / p, bxy = xy / p, bxz = xz / p, byz = yz / p;
             double r = (bxx * (byy * bzz - byz * byz) - bxy * (bxy * bzz - byz * bxz) + bxz * (bxy * byz - byy * bxz)) / 2;
-            double phi = Math.Acos(Math.Clamp(r, -1.0, 1.0)) / 3;
-            return (Float)Math.Sqrt(Math.Max(0.0, q + 2 * p * Math.Cos(phi)));
+            double phi = std.acos(std.clamp(r, -1.0, 1.0)) / 3;
+            return (Float)std.sqrt(std.max(0.0, q + 2 * p * std.cos(phi)));
         }
     }
 

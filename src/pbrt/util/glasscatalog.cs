@@ -56,7 +56,7 @@ namespace pbrt
         {
             double l2 = (lambdaNanometres * 1e-3) * (lambdaNanometres * 1e-3);
             double n2 = a[0] + a[1] * l2 + a[2] / l2 + a[3] / (l2 * l2) + a[4] / (l2 * l2 * l2) + a[5] / (l2 * l2 * l2 * l2);
-            return n2 > 0 ? Math.Sqrt(n2) : 0;
+            return n2 > 0 ? std.sqrt(n2) : 0;
         }
 
         public override Float Evaluate(Float lambda)
@@ -103,7 +103,7 @@ namespace pbrt
         // The pole is at 167 nm, outside the rendered range; a range that contains it falls back to the quadrature.
         public override double Integral(Float lambdaMin, Float lambdaMax)
         {
-            double s = Math.Sqrt(Offset);
+            double s = std.sqrt(Offset);
             if (!(lambdaMax > lambdaMin) || lambdaMin * 1e-3 <= s)
             {
                 return base.Integral(lambdaMin, lambdaMax);
@@ -112,7 +112,7 @@ namespace pbrt
             {
                 double l = lambda * 1e-3;
                 double l2 = l * l;
-                double g = Math.Log(Math.Abs((l - s) / (l + s)));
+                double g = std.log(std.abs((l - s) / (l + s)));
                 double firstInverse = g / (2 * s);
                 double secondInverse = -l / (2 * Offset * (l2 - Offset)) - g / (4 * s * Offset);
                 return 1e3 * (c[0] * l + c[1] * firstInverse + c[2] * secondInverse + c[3] * l * l2 / 3 + c[4] * l2 * l2 * l / 5 + c[5] * l2 * l2 * l2 * l / 7);
@@ -141,7 +141,7 @@ namespace pbrt
         public override Float Evaluate(Float lambda)
         {
             double l = lambda * 1e-3;
-            return (Float)(n0 + a / l + b / Math.Pow(l, 3.5));
+            return (Float)(n0 + a / l + b / std.pow(l, 3.5));
         }
 
         // Exact: n0 l + A ln l - B l^-2.5 / 2.5
@@ -154,7 +154,7 @@ namespace pbrt
             Func<double, double> antiderivative = (double lambda) =>
             {
                 double l = lambda * 1e-3;
-                return 1e3 * (n0 * l + a * Math.Log(l) - b * Math.Pow(l, -2.5) / 2.5);
+                return 1e3 * (n0 * l + a * std.log(l) - b * std.pow(l, -2.5) / 2.5);
             };
             return antiderivative(lambdaMax) - antiderivative(lambdaMin);
         }

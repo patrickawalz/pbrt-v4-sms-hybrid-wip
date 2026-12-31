@@ -73,7 +73,7 @@ namespace pbrt
         private static double[] FieldDirection(UniaxialWave w, bool mirror)
         {
             double[] e = { w.E[0].Real, w.E[1].Real, w.E[2].Real };
-            double length = Math.Sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
+            double length = std.sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
             return new double[] { e[0] / length, e[1] / length, (mirror ? -1 : 1) * e[2] / length };
         }
 
@@ -145,10 +145,10 @@ namespace pbrt
                 Complex[] r, t;
                 exit.FromInside(kt, m, out inc, out reflectedWaves, out transmittedWaves, out r, out t);
                 double nanometres = thickness * 1e6;
-                double phase = 2 * Math.PI * Math.Abs(mode.K[2].Real) * nanometres / wavelengths[c];
-                double length = thickness / Math.Max(Math.Abs(mode.Direction[2]), 1e-6);
+                double phase = 2 * Math.PI * std.abs(mode.K[2].Real) * nanometres / wavelengths[c];
+                double length = thickness / std.max(std.abs(mode.Direction[2]), 1e-6);
                 double alpha = m == 0 ? absorptionOrdinary[c] : absorptionExtraordinary[c];
-                double a = Math.Exp(-0.5 * alpha * length);
+                double a = std.exp(-0.5 * alpha * length);
                 // (the sign of the field vector of a mode is a convention of each interface: the amplitude of the mode at the exit is that of the entry
                 // along the same field)
                 double sign = Dot3(FieldDirection(mode, false), FieldDirection(inc, true)) >= 0 ? 1 : -1;
@@ -256,7 +256,7 @@ namespace pbrt
                 double d00 = 1 - loop[0, 0], d01 = -loop[0, 1], d10 = -loop[1, 0], d11 = 1 - loop[1, 1];
                 double det = d00 * d11 - d01 * d10;
                 double[] S = { p0[0], p0[1] };
-                if (Math.Abs(det) > 1e-9)
+                if (std.abs(det) > 1e-9)
                 {
                     S[0] = (d11 * p0[0] - d01 * p0[1]) / det;
                     S[1] = (d00 * p0[1] - d10 * p0[0]) / det;
@@ -454,8 +454,8 @@ namespace pbrt
                 Vector3f a = Normalize(worldAxis);
                 return new Vector3f(Dot(a, s), Dot(a, t), Dot(a, n));
             }
-            Float ca = (Float)Math.Cos(inclination), sa = (Float)Math.Sin(inclination);
-            return new Vector3f(ca * (Float)Math.Cos(azimuth), ca * (Float)Math.Sin(azimuth), sa);
+            Float ca = (Float)std.cos(inclination), sa = (Float)std.sin(inclination);
+            return new Vector3f(ca * (Float)std.cos(azimuth), ca * (Float)std.sin(azimuth), sa);
         }
 
         public override BSDF GetBSDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)

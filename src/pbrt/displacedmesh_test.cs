@@ -84,10 +84,10 @@ namespace pbrt
                 ++hits;
                 // The plane z = 0.1 + 0.4 (x + 1) / 2 = 0.3 + 0.2 x
                 double t = ((double)0.3 + 0.2 * o.x - o.z) / (d.z - 0.2 * d.x);
-                worstT = Math.Max(worstT, Math.Abs(t - hit.tHit));
+                worstT = std.max(worstT, std.abs(t - hit.tHit));
                 Vector3f expected = pbrt.Normalize(new Vector3f(-0.2f, 0, 1));
                 Vector3f got = new Vector3f(hit.intr.n.x, hit.intr.n.y, hit.intr.n.z);
-                worstNormal = Math.Max(worstNormal, pbrt.Length(expected - got));
+                worstNormal = std.max(worstNormal, pbrt.Length(expected - got));
             }
             Console.WriteLine("tilted plane: " + hits + " hits, worst t error " + worstT + ", worst normal error " + worstNormal);
             EXPECT_GT(hits, 1200);
@@ -114,8 +114,8 @@ namespace pbrt
                 {
                     SdfVector c00 = Corner(i, j, resolution, z), c10 = Corner(i + 1, j, resolution, z), c01 = Corner(i, j + 1, resolution, z),
                               c11 = Corner(i + 1, j + 1, resolution, z);
-                    best = Math.Min(best, TriangleHit(o, d, c00, c10, c11));
-                    best = Math.Min(best, TriangleHit(o, d, c00, c11, c01));
+                    best = std.min(best, TriangleHit(o, d, c00, c10, c11));
+                    best = std.min(best, TriangleHit(o, d, c00, c11, c01));
                 }
             }
             return best;
@@ -132,7 +132,7 @@ namespace pbrt
             SdfVector e1 = b - a, e2 = c - a;
             SdfVector pvec = SdfVector.Cross(direction, e2);
             double det = SdfVector.Dot(e1, pvec);
-            if (Math.Abs(det) < 1e-300)
+            if (std.abs(det) < 1e-300)
             {
                 return double.MaxValue;
             }
@@ -153,7 +153,7 @@ namespace pbrt
         {
             Square(out Point3f[] p, out int[] indices, out Point2f[] uv, out Normal3f[] n);
             Func<double, double, double> height = (double u, double v) =>
-                0.5 + 0.45 * Math.Sin(23 * u) * Math.Cos(17 * v) * Math.Sin(5 * (u + v));
+                0.5 + 0.45 * std.sin(23 * u) * std.cos(17 * v) * std.sin(5 * (u + v));
             int resolution = 48;
             DisplacedMesh mesh = MakeMesh(p, indices, uv, n, height, resolution, 0.0, 0.3);
             List<DisplacedTriangle> triangles = Triangles(mesh);
@@ -183,8 +183,8 @@ namespace pbrt
                     ++missed;
                     continue;
                 }
-                double error = Math.Abs(hit.tHit - expected);
-                worst = Math.Max(worst, error);
+                double error = std.abs(hit.tHit - expected);
+                worst = std.max(worst, error);
                 if (error > 1e-4)
                 {
                     ++wrong;
@@ -210,7 +210,7 @@ namespace pbrt
                 for (int i = 0; i < side; ++i)
                 {
                     double x = -0.7 + 1.4 * i / cells, y = -0.7 + 1.4 * j / cells;
-                    double z = Math.Sqrt(1 - x * x - y * y);
+                    double z = std.sqrt(1 - x * x - y * y);
                     p[j * side + i] = new Point3f((Float)x, (Float)y, (Float)z);
                     n[j * side + i] = new Normal3f((Float)x, (Float)y, (Float)z);
                     uv[j * side + i] = new Point2f((Float)(0.5 + x / 2), (Float)(0.5 + y / 2));
@@ -255,7 +255,7 @@ namespace pbrt
         public static void Displaced_CurvedBaseMatchesMarchingThroughTheInverseMap()
         {
             Cap(6, out Point3f[] p, out int[] indices, out Point2f[] uv, out Normal3f[] n);
-            Func<double, double, double> height = (double u, double v) => 0.5 + 0.4 * Math.Sin(9 * u) * Math.Cos(7 * v);
+            Func<double, double, double> height = (double u, double v) => 0.5 + 0.4 * std.sin(9 * u) * std.cos(7 * v);
             DisplacedMesh mesh = MakeMesh(p, indices, uv, n, height, 40, 0.0, 0.12);
             List<DisplacedTriangle> triangles = Triangles(mesh);
             ShellPrism prism = new ShellPrism(new SdfVector[3], new SdfVector[3]);
@@ -314,7 +314,7 @@ namespace pbrt
                 {
                     ++missed;
                 }
-                else if (Math.Abs(hit.tHit - reference) > 2e-3)
+                else if (std.abs(hit.tHit - reference) > 2e-3)
                 {
                     ++wrong;
                     Console.WriteLine("  ray " + i + ": exact " + hit.tHit + " reference " + reference);
@@ -339,7 +339,7 @@ namespace pbrt
                 for (int k = 0; k < 4; ++k)
                 {
                     double du = u - centers[k, 0], dv = v - centers[k, 1];
-                    h = Math.Max(h, Math.Exp(-(du * du + dv * dv) / (2 * 0.012 * 0.012)));
+                    h = std.max(h, std.exp(-(du * du + dv * dv) / (2 * 0.012 * 0.012)));
                 }
                 return h;
             };
@@ -366,7 +366,7 @@ namespace pbrt
                 {
                     ++missed;
                 }
-                else if (Math.Abs(hit.tHit - expected) > 1e-4)
+                else if (std.abs(hit.tHit - expected) > 1e-4)
                 {
                     ++wrong;
                 }
@@ -381,7 +381,7 @@ namespace pbrt
         public static void Displaced_SecondaryRaysAndShadowRaysAreConsistent()
         {
             Cap(6, out Point3f[] p, out int[] indices, out Point2f[] uv, out Normal3f[] n);
-            Func<double, double, double> height = (double u, double v) => 0.5 + 0.4 * Math.Sin(9 * u) * Math.Cos(7 * v);
+            Func<double, double, double> height = (double u, double v) => 0.5 + 0.4 * std.sin(9 * u) * std.cos(7 * v);
             DisplacedMesh mesh = MakeMesh(p, indices, uv, n, height, 40, 0.0, 0.12, true);
             List<DisplacedTriangle> triangles = Triangles(mesh);
             RNG rng = new RNG(6);

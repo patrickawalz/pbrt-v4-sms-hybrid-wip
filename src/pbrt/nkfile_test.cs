@@ -26,8 +26,8 @@ namespace pbrt
             double worst = 0;
             for (Float lambda = Lambda_min; lambda <= Lambda_max; lambda += 1)
             {
-                worst = Math.Max(worst, Math.Abs(n.Evaluate(lambda) - eta.Evaluate(lambda)));
-                worst = Math.Max(worst, Math.Abs(kk.Evaluate(lambda) - k.Evaluate(lambda)));
+                worst = std.max(worst, std.abs(n.Evaluate(lambda) - eta.Evaluate(lambda)));
+                worst = std.max(worst, std.abs(kk.Evaluate(lambda) - k.Evaluate(lambda)));
             }
             return worst;
         }
@@ -99,12 +99,12 @@ namespace pbrt
             IndexFile file = IndexFiles.Parse("1 1.45 3.5 4\n1.064 14.4\n.987875 13.155\n.844 12.2\n.672625 11.445\n.514 10.8\n");
             EXPECT_EQ(0, file.warnings.Count);
             // (the wavelengths increase: the last energy first)
-            EXPECT_LT(Math.Abs(file.wavelengths[0] - 1239.841984 / 3.5), 1e-3);
-            EXPECT_LT(Math.Abs(file.n[0] - 0.514), 1e-6);
-            EXPECT_LT(Math.Abs(file.wavelengths[4] - 1239.841984 / 1.45), 1e-3);
-            EXPECT_LT(Math.Abs(file.k[4] - 14.4), 1e-5);
-            EXPECT_LT(Math.Abs(file.wavelengths[2] - 1239.841984 / 2.475), 1e-3);
-            EXPECT_LT(Math.Abs(file.n[2] - 0.844), 1e-6);
+            EXPECT_LT(std.abs(file.wavelengths[0] - 1239.841984 / 3.5), 1e-3);
+            EXPECT_LT(std.abs(file.n[0] - 0.514), 1e-6);
+            EXPECT_LT(std.abs(file.wavelengths[4] - 1239.841984 / 1.45), 1e-3);
+            EXPECT_LT(std.abs(file.k[4] - 14.4), 1e-5);
+            EXPECT_LT(std.abs(file.wavelengths[2] - 1239.841984 / 2.475), 1e-3);
+            EXPECT_LT(std.abs(file.n[2] - 0.844), 1e-6);
 
             // The same with semicolons, commas, several pairs on a line, exponents with D, Windows line ends, empty lines at
             // the end and a comment
@@ -119,19 +119,19 @@ namespace pbrt
             // A count of points where the count of intervals should be: read, and said
             IndexFile points = IndexFiles.Parse("4 400 800 3\n1 2\n1.5 2.5\n2 3\n");
             EXPECT_EQ(1 + 1, points.warnings.Count);  // (and the ends of the visible range)
-            EXPECT_LT(Math.Abs(points.wavelengths[2] - 600), 1e-3);
-            EXPECT_LT(Math.Abs(points.n[2] - 1.5), 1e-6);
+            EXPECT_LT(std.abs(points.wavelengths[2] - 600), 1e-3);
+            EXPECT_LT(std.abs(points.n[2] - 1.5), 1e-6);
 
             // Outside of its table a spectrum would be zero: the ends are held
             PiecewiseLinearSpectrum n = new PiecewiseLinearSpectrum(points.wavelengths, points.n);
-            EXPECT_LT(Math.Abs(n.Evaluate(365) - 1), 1e-6);
-            EXPECT_LT(Math.Abs(n.Evaluate(825) - 2), 1e-6);
+            EXPECT_LT(std.abs(n.Evaluate(365) - 1), 1e-6);
+            EXPECT_LT(std.abs(n.Evaluate(825) - 2), 1e-6);
 
             // A table: rows in any order, a repeated wavelength keeps its first row, k with a sign
             IndexFile table = IndexFiles.Parse("; nm  n  k\n700 1.3 -3\n400 1.1 1\n550 1.2 2\n550 9 9\n");
             EXPECT_EQ(5, table.wavelengths.Length);
-            EXPECT_LT(Math.Abs(table.n[2] - 1.2), 1e-6);
-            EXPECT_LT(Math.Abs(table.k[3] - 3), 1e-6);
+            EXPECT_LT(std.abs(table.n[2] - 1.2), 1e-6);
+            EXPECT_LT(std.abs(table.k[3] - 3), 1e-6);
             EXPECT_EQ(3, table.warnings.Count);
             // (a table of four columns whose first row could be the first line of a Sopra file is a table)
             IndexFile four = IndexFiles.Parse("; eV n k R\n2 1.5 3.5 4\n3 1.6 3.6 5\n");

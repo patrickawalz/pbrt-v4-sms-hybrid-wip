@@ -98,12 +98,12 @@ namespace pbrt
                     {
                         sum += spec.Evaluate((Float)(a + (i + 0.5) * (b - a) / n));
                     }
-                    EXPECT_NEAR(sum * (b - a) / n, spec.Integral((Float)a, (Float)b), 2e-4 * Math.Max(1.0, Math.Abs(sum * (b - a) / n)));
+                    EXPECT_NEAR(sum * (b - a) / n, spec.Integral((Float)a, (Float)b), 2e-4 * std.max(1.0, std.abs(sum * (b - a) / n)));
                 }
                 double scanned = 0;
                 for (double lambda = 360; lambda <= 780; lambda += 0.01)
                 {
-                    scanned = Math.Max(scanned, spec.Evaluate((Float)lambda));
+                    scanned = std.max(scanned, spec.Evaluate((Float)lambda));
                 }
                 EXPECT_TRUE(spec.MaxValue() >= scanned - 1e-6);
                 EXPECT_TRUE(spec.MaxValue() <= scanned * 1.02 + 1e-4);

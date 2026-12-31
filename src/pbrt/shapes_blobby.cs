@@ -151,7 +151,7 @@ namespace pbrt
                             kind[leaf] = Ellipsoid;
                             for (int axis = 0; axis < 3; ++axis)
                             {
-                                double extent = Math.Sqrt(matrix[axis] * matrix[axis] + matrix[4 + axis] * matrix[4 + axis] + matrix[8 + axis] * matrix[8 + axis]);
+                                double extent = std.sqrt(matrix[axis] * matrix[axis] + matrix[4 + axis] * matrix[4 + axis] + matrix[8 + axis] * matrix[8 + axis]);
                                 lo[axis] = matrix[12 + axis] - extent;
                                 hi[axis] = matrix[12 + axis] + extent;
                             }
@@ -179,21 +179,21 @@ namespace pbrt
                                 double[] q = new double[3];
                                 for (int axis = 0; axis < 3; ++axis)
                                 {
-                                    double min = Math.Min(s[axis], s[3 + axis]) - s[6], max = Math.Max(s[axis], s[3 + axis]) + s[6];
+                                    double min = std.min(s[axis], s[3 + axis]) - s[6], max = std.max(s[axis], s[3 + axis]) + s[6];
                                     q[axis] = ((corner >> axis) & 1) != 0 ? max : min;
                                 }
                                 for (int axis = 0; axis < 3; ++axis)
                                 {
                                     double v = q[0] * matrix[axis] + q[1] * matrix[4 + axis] + q[2] * matrix[8 + axis] + matrix[12 + axis];
-                                    lo[axis] = Math.Min(lo[axis], v);
-                                    hi[axis] = Math.Max(hi[axis], v);
+                                    lo[axis] = std.min(lo[axis], v);
+                                    hi[axis] = std.max(hi[axis], v);
                                 }
                             }
                         }
                         for (int axis = 0; axis < 3; ++axis)
                         {
-                            bmin[axis] = Math.Min(bmin[axis], lo[axis]);
-                            bmax[axis] = Math.Max(bmax[axis], hi[axis]);
+                            bmin[axis] = std.min(bmin[axis], lo[axis]);
+                            bmax[axis] = std.max(bmax[axis], hi[axis]);
                         }
                         any = true;
                     }
@@ -261,12 +261,12 @@ namespace pbrt
                 int pivot = column;
                 for (int i = column + 1; i < 4; ++i)
                 {
-                    if (Math.Abs(a[i, column]) > Math.Abs(a[pivot, column]))
+                    if (std.abs(a[i, column]) > std.abs(a[pivot, column]))
                     {
                         pivot = i;
                     }
                 }
-                if (Math.Abs(a[pivot, column]) < 1e-300)
+                if (std.abs(a[pivot, column]) < 1e-300)
                 {
                     return null;
                 }
@@ -364,7 +364,7 @@ namespace pbrt
                 ox -= 0.5 * (s[0] + s[3]);
                 oy -= 0.5 * (s[1] + s[4]);
                 oz -= 0.5 * (s[2] + s[5]);
-                radius = s[6] + 0.5 * Math.Sqrt((s[3] - s[0]) * (s[3] - s[0]) + (s[4] - s[1]) * (s[4] - s[1]) + (s[5] - s[2]) * (s[5] - s[2]));
+                radius = s[6] + 0.5 * std.sqrt((s[3] - s[0]) * (s[3] - s[0]) + (s[4] - s[1]) * (s[4] - s[1]) + (s[5] - s[2]) * (s[5] - s[2]));
             }
             double a = dx * dx + dy * dy + dz * dz, b = ox * dx + oy * dy + oz * dz, c = ox * ox + oy * oy + oz * oz - radius * radius;
             if (a == 0)
@@ -376,7 +376,7 @@ namespace pbrt
             {
                 return false;
             }
-            double root = Math.Sqrt(disc);
+            double root = std.sqrt(disc);
             t0 = (-b - root) / a;
             t1 = (-b + root) / a;
             return true;
@@ -390,12 +390,12 @@ namespace pbrt
             {
                 if (kind[l] != Constant && Support(rd, l, out double t0, out double t1))
                 {
-                    lo = Math.Min(lo, t0);
-                    hi = Math.Max(hi, t1);
+                    lo = std.min(lo, t0);
+                    hi = std.max(hi, t1);
                 }
             }
-            rd.tMin = Math.Max(0, lo);
-            rd.tMax = Math.Min(tMax, hi);
+            rd.tMin = std.max(0, lo);
+            rd.tMax = std.min(tMax, hi);
             return rd.tMin < rd.tMax;
         }
 
@@ -425,7 +425,7 @@ namespace pbrt
             double ex = s[3] - s[0], ey = s[4] - s[1], ez = s[5] - s[2];
             double length2 = ex * ex + ey * ey + ez * ez;
             double u = length2 > 0 ? ((px - s[0]) * ex + (py - s[1]) * ey + (pz - s[2]) * ez) / length2 : 0;
-            u = Math.Min(1, Math.Max(0, u));
+            u = std.min(1, std.max(0, u));
             nx = px - (s[0] + u * ex);
             ny = py - (s[1] + u * ey);
             nz = pz - (s[2] + u * ez);
@@ -460,14 +460,14 @@ namespace pbrt
                         v = values[r[0]];
                         for (int i = 1; i < r.Length; ++i)
                         {
-                            v = Math.Max(v, values[r[i]]);
+                            v = std.max(v, values[r[i]]);
                         }
                         break;
                     case 3:
                         v = values[r[0]];
                         for (int i = 1; i < r.Length; ++i)
                         {
-                            v = Math.Min(v, values[r[i]]);
+                            v = std.min(v, values[r[i]]);
                         }
                         break;
                     case 4:
@@ -543,17 +543,17 @@ namespace pbrt
             {
                 double a = dx * dx + dy * dy + dz * dz, b = ox * dx + oy * dy + oz * dz, c = ox * ox + oy * oy + oz * oz;
                 double sa = a * ta * ta + 2 * b * ta + c, sb = a * tb * tb + 2 * b * tb + c;
-                smax = Math.Max(sa, sb);
-                smin = Math.Min(sa, sb);
+                smax = std.max(sa, sb);
+                smin = std.min(sa, sb);
                 if (a > 0)
                 {
                     double tm = -b / a;
                     if (tm > ta && tm < tb)
                     {
-                        smin = Math.Min(smin, c - b * b / a);
+                        smin = std.min(smin, c - b * b / a);
                     }
                 }
-                smin = Math.Max(0, smin);
+                smin = std.max(0, smin);
             }
             else
             {
@@ -563,9 +563,9 @@ namespace pbrt
                 double pbx = ox + tb * dx, pby = oy + tb * dy, pbz = oz + tb * dz;
                 double ha2 = DistanceSquared(s, pax, pay, paz, out double ax, out double ay, out double az);
                 double hb2 = DistanceSquared(s, pbx, pby, pbz, out double bx, out double by, out double bz);
-                double ha = Math.Sqrt(ha2), hb = Math.Sqrt(hb2);
-                smax = Math.Max(ha2, hb2);
-                double dl = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+                double ha = std.sqrt(ha2), hb = std.sqrt(hb2);
+                smax = std.max(ha2, hb2);
+                double dl = std.sqrt(dx * dx + dy * dy + dz * dz);
                 double sla = ha > 0 ? (ax * dx + ay * dy + az * dz) / ha : -dl, slb = hb > 0 ? (bx * dx + by * dy + bz * dz) / hb : dl;
                 double minimum;
                 if (ha == 0 || hb == 0)
@@ -584,7 +584,7 @@ namespace pbrt
                 {
                     // the tangents at both ends of a convex function meet below it
                     double te = ((hb - slb * tb) - (ha - sla * ta)) / (sla - slb);
-                    minimum = Math.Max(0, ha + sla * (te - ta));
+                    minimum = std.max(0, ha + sla * (te - ta));
                 }
                 smin = minimum * minimum;
                 smax = smax / r2;
@@ -607,9 +607,9 @@ namespace pbrt
                 hi = 0;
                 return;
             }
-            double sa = Math.Max(smin, 0), sb = Math.Min(smax, 1);
+            double sa = std.max(smin, 0), sb = std.min(smax, 1);
             lo = -22.0 / 9 + sa * (34.0 / 9 - sa * 12.0 / 9);
-            hi = Math.Min(0, -22.0 / 9 + sb * (34.0 / 9 - sb * 12.0 / 9));
+            hi = std.min(0, -22.0 / 9 + sb * (34.0 / 9 - sb * 12.0 / 9));
         }
 
         // The interval of the derivative of a leaf along the ray over [ta, tb]: the slope of the profile times that of the squared
@@ -628,17 +628,17 @@ namespace pbrt
             {
                 double a = dx * dx + dy * dy + dz * dz, b = ox * dx + oy * dy + oz * dz, c = ox * ox + oy * oy + oz * oz;
                 double sa = a * ta * ta + 2 * b * ta + c, sb = a * tb * tb + 2 * b * tb + c;
-                smax = Math.Max(sa, sb);
-                smin = Math.Min(sa, sb);
+                smax = std.max(sa, sb);
+                smin = std.min(sa, sb);
                 if (a > 0)
                 {
                     double tm = -b / a;
                     if (tm > ta && tm < tb)
                     {
-                        smin = Math.Min(smin, c - b * b / a);
+                        smin = std.min(smin, c - b * b / a);
                     }
                 }
-                smin = Math.Max(0, smin);
+                smin = std.max(0, smin);
                 rateLow = 2 * (a * ta + b);
                 rateHigh = 2 * (a * tb + b);
             }
@@ -648,15 +648,15 @@ namespace pbrt
                 double r2 = s[6] * s[6];
                 double ha2 = DistanceSquared(s, ox + ta * dx, oy + ta * dy, oz + ta * dz, out double ax, out double ay, out double az);
                 double hb2 = DistanceSquared(s, ox + tb * dx, oy + tb * dy, oz + tb * dz, out double bx, out double by, out double bz);
-                double ha = Math.Sqrt(ha2), hb = Math.Sqrt(hb2);
-                double dl = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+                double ha = std.sqrt(ha2), hb = std.sqrt(hb2);
+                double dl = std.sqrt(dx * dx + dy * dy + dz * dz);
                 double sla = ha > 0 ? (ax * dx + ay * dy + az * dz) / ha : -dl, slb = hb > 0 ? (bx * dx + by * dy + bz * dz) / hb : dl;
                 // (the squared distance over r^2: its slope is 2 h h' / r^2, with h between 0 and the larger end and h' in [sla, slb])
-                double hMax = Math.Max(ha, hb);
+                double hMax = std.max(ha, hb);
                 smax = hMax * hMax / r2;
                 smin = 0;
-                rateLow = 2 * Math.Min(0, sla * hMax) / r2;
-                rateHigh = 2 * Math.Max(0, slb * hMax) / r2;
+                rateLow = 2 * std.min(0, sla * hMax) / r2;
+                rateHigh = 2 * std.max(0, slb * hMax) / r2;
             }
             ProfileSlope(smin, smax, out double profileLow, out double profileHigh);
             Multiply(profileLow, profileHigh, rateLow, rateHigh, out lo, out hi);
@@ -721,10 +721,10 @@ namespace pbrt
                         m1 = sh[r[0]];
                         for (int i = 1; i < r.Length; ++i)
                         {
-                            l0 = ins.code == 2 ? Math.Max(l0, vl[r[i]]) : Math.Min(l0, vl[r[i]]);
-                            h0 = ins.code == 2 ? Math.Max(h0, vh[r[i]]) : Math.Min(h0, vh[r[i]]);
-                            m0 = Math.Min(m0, sl[r[i]]);
-                            m1 = Math.Max(m1, sh[r[i]]);
+                            l0 = ins.code == 2 ? std.max(l0, vl[r[i]]) : std.min(l0, vl[r[i]]);
+                            h0 = ins.code == 2 ? std.max(h0, vh[r[i]]) : std.min(h0, vh[r[i]]);
+                            m0 = std.min(m0, sl[r[i]]);
+                            m1 = std.max(m1, sh[r[i]]);
                         }
                         break;
                     case 4:
@@ -815,8 +815,8 @@ namespace pbrt
                         h0 = vh[r[0]];
                         for (int i = 1; i < r.Length; ++i)
                         {
-                            l0 = Math.Max(l0, vl[r[i]]);
-                            h0 = Math.Max(h0, vh[r[i]]);
+                            l0 = std.max(l0, vl[r[i]]);
+                            h0 = std.max(h0, vh[r[i]]);
                         }
                         break;
                     case 3:
@@ -824,8 +824,8 @@ namespace pbrt
                         h0 = vh[r[0]];
                         for (int i = 1; i < r.Length; ++i)
                         {
-                            l0 = Math.Min(l0, vl[r[i]]);
-                            h0 = Math.Min(h0, vh[r[i]]);
+                            l0 = std.min(l0, vl[r[i]]);
+                            h0 = std.min(h0, vh[r[i]]);
                         }
                         break;
                     case 4:
@@ -867,8 +867,8 @@ namespace pbrt
             if (double.IsNaN(p1)) { p1 = 0; }
             if (double.IsNaN(p2)) { p2 = 0; }
             if (double.IsNaN(p3)) { p3 = 0; }
-            lo = Math.Min(Math.Min(p0, p1), Math.Min(p2, p3));
-            hi = Math.Max(Math.Max(p0, p1), Math.Max(p2, p3));
+            lo = std.min(std.min(p0, p1), std.min(p2, p3));
+            hi = std.max(std.max(p0, p1), std.max(p2, p3));
         }
 
         // The roots of f - threshold along the ray in its cut interval, in order; entering[i] is true where the ray goes into the inside. At most max roots.
@@ -958,8 +958,8 @@ namespace pbrt
                 {
                     // (a little inside the bounds, so that the ends keep their sides of the threshold)
                     double pad = 1e-12 * width;
-                    newA = Math.Max(ta, newA - pad);
-                    newB = Math.Min(tb, newB + pad);
+                    newA = std.max(ta, newA - pad);
+                    newB = std.min(tb, newB + pad);
                     double fNewA = newA > ta ? AlongRay(rd, newA) : fa, fNewB = newB < tb ? AlongRay(rd, newB) : fb;
                     return Search(rd, newA, newB, fNewA, fNewB, coarse, fine, roots, entering, max, ref count);
                 }
@@ -987,7 +987,7 @@ namespace pbrt
                     c = 0.5 * (a + b);
                 }
                 double fc = AlongRay(rd, c);
-                if (fc == 0 || b - a <= 1e-15 * Math.Max(1, Math.Abs(c)))
+                if (fc == 0 || b - a <= 1e-15 * std.max(1, std.abs(c)))
                 {
                     return c;
                 }
@@ -1011,7 +1011,7 @@ namespace pbrt
                     }
                     side = 1;
                 }
-                if (Math.Abs(fc) < 1e-14)
+                if (std.abs(fc) < 1e-14)
                 {
                     return c;
                 }
@@ -1056,8 +1056,8 @@ namespace pbrt
             center[1] = 0.5 * ((double)bounds.pMin.y + bounds.pMax.y);
             center[2] = 0.5 * ((double)bounds.pMin.z + bounds.pMax.z);
             radius = 0.5 * pbrt.Length(bounds.pMax - bounds.pMin);
-            size = Math.Sqrt(Sq(field.High[0] - field.Low[0]) + Sq(field.High[1] - field.Low[1]) + Sq(field.High[2] - field.Low[2]));
-            slots = Math.Max(4, Math.Min(64, 2 * field.LeafCount));
+            size = std.sqrt(Sq(field.High[0] - field.Low[0]) + Sq(field.High[1] - field.Low[1]) + Sq(field.High[2] - field.Low[2]));
+            slots = std.max(4, std.min(64, 2 * field.LeafCount));
         }
 
         private static double Sq(double x)
@@ -1084,7 +1084,7 @@ namespace pbrt
             }
             Point3f o = objectFromRender.Apply(ray.o);
             Vector3f d = objectFromRender.Apply(ray.d);
-            if (!bounds.IntersectP(ray.o, ray.d, (Float)Math.Min(tMax, float.MaxValue)))
+            if (!bounds.IntersectP(ray.o, ray.d, (Float)std.min(tMax, float.MaxValue)))
             {
                 return 0;
             }
@@ -1124,17 +1124,17 @@ namespace pbrt
         private void Local(double[] p, out double[] n, out Point2f uv)
         {
             field.Gradient(p[0], p[1], p[2], 1e-5 * size, out double gx, out double gy, out double gz);
-            double l = Math.Sqrt(gx * gx + gy * gy + gz * gz);
+            double l = std.sqrt(gx * gx + gy * gy + gz * gz);
             n = l > 0 ? new double[] { -gx / l, -gy / l, -gz / l } : new double[] { 0, 0, 1 };
             double cx = 0.5 * (field.Low[0] + field.High[0]), cy = 0.5 * (field.Low[1] + field.High[1]), cz = 0.5 * (field.Low[2] + field.High[2]);
             double rx = p[0] - cx, ry = p[1] - cy, rz = p[2] - cz;
-            double phi = Math.Atan2(ry, rx);
+            double phi = std.atan2(ry, rx);
             if (phi < 0)
             {
                 phi += 2 * Math.PI;
             }
-            double rr = Math.Sqrt(rx * rx + ry * ry + rz * rz);
-            double theta = rr > 0 ? Math.Acos(Math.Min(1, Math.Max(-1, rz / rr))) : 0;
+            double rr = std.sqrt(rx * rx + ry * ry + rz * rz);
+            double theta = rr > 0 ? std.acos(std.min(1, std.max(-1, rz / rr))) : 0;
             uv = new Point2f((Float)(phi / (2 * Math.PI)), (Float)(theta / Math.PI));
         }
 
@@ -1142,9 +1142,9 @@ namespace pbrt
         {
             Local(p, out double[] n, out Point2f uv);
             // tangents with dpdu x dpdv along the outward normal
-            double ax = Math.Abs(n[2]) < 0.9 ? 0 : 1, ay = 0, az = Math.Abs(n[2]) < 0.9 ? 1 : 0;
+            double ax = std.abs(n[2]) < 0.9 ? 0 : 1, ay = 0, az = std.abs(n[2]) < 0.9 ? 1 : 0;
             double ux = ay * n[2] - az * n[1], uy = az * n[0] - ax * n[2], uz = ax * n[1] - ay * n[0];
-            double ul = Math.Sqrt(ux * ux + uy * uy + uz * uz);
+            double ul = std.sqrt(ux * ux + uy * uy + uz * uz);
             ux *= size / ul;
             uy *= size / ul;
             uz *= size / ul;
@@ -1198,17 +1198,17 @@ namespace pbrt
         // The line of the numbers (a direction from the first two, a point of the disk from the other two); the origin is before the bounding sphere
         private Ray LineFrom(double a, double b, double c, double e)
         {
-            double z = 1 - 2 * a, r = Math.Sqrt(Math.Max(0, 1 - z * z)), phi = 2 * Math.PI * b;
-            double wx = r * Math.Cos(phi), wy = r * Math.Sin(phi), wz = z;
-            double hx = Math.Abs(wx) < 0.9 ? 1 : 0, hy = Math.Abs(wx) < 0.9 ? 0 : 1;
+            double z = 1 - 2 * a, r = std.sqrt(std.max(0, 1 - z * z)), phi = 2 * Math.PI * b;
+            double wx = r * std.cos(phi), wy = r * std.sin(phi), wz = z;
+            double hx = std.abs(wx) < 0.9 ? 1 : 0, hy = std.abs(wx) < 0.9 ? 0 : 1;
             double ux = wy * 0 - wz * hy, uy = wz * hx - wx * 0, uz = wx * hy - wy * hx;
-            double ul = Math.Sqrt(ux * ux + uy * uy + uz * uz);
+            double ul = std.sqrt(ux * ux + uy * uy + uz * uz);
             ux /= ul;
             uy /= ul;
             uz /= ul;
             double vx = wy * uz - wz * uy, vy = wz * ux - wx * uz, vz = wx * uy - wy * ux;
-            double rho = radius * Math.Sqrt(c), psi = 2 * Math.PI * e;
-            double s = rho * Math.Cos(psi), q = rho * Math.Sin(psi);
+            double rho = radius * std.sqrt(c), psi = 2 * Math.PI * e;
+            double s = rho * std.cos(psi), q = rho * std.sin(psi);
             double ox = center[0] + s * ux + q * vx - radius * wx, oy = center[1] + s * uy + q * vy - radius * wy, oz = center[2] + s * uz + q * vz - radius * wz;
             return new Ray(new Point3f((Float)ox, (Float)oy, (Float)oz), new Vector3f((Float)wx, (Float)wy, (Float)wz));
         }

@@ -10,7 +10,7 @@ namespace pbrt
     {
         static MieSpecies Water(double reff, double veff, int radii, double lambda)
         {
-            double minimum = reff * Math.Max(0.15, 1 - 5 * Math.Sqrt(veff)), maximum = reff * Math.Min(6.0, 1 + 7 * Math.Sqrt(veff));
+            double minimum = reff * std.max(0.15, 1 - 5 * std.sqrt(veff)), maximum = reff * std.min(6.0, 1 + 7 * std.sqrt(veff));
             return new MieSpecies(WaterData.Wavelength, WaterData.Real, WaterData.Imaginary, MieSpecies.LogarithmicRadii(minimum, maximum, radii),
                                   MieSpecies.GammaWeights(minimum, maximum, reff, veff, radii), 1.0, lambda, 10, 1, MieSpecies.FineAngles());
         }
@@ -58,7 +58,7 @@ namespace pbrt
             double integral = 0;
             for (int j = 1; j < rain.Angles.Length; ++j)
             {
-                integral += 0.5 * (rain.P11[0][j] * Math.Sin(rain.Angles[j]) + rain.P11[0][j - 1] * Math.Sin(rain.Angles[j - 1])) * (rain.Angles[j] - rain.Angles[j - 1]) * 2 * Math.PI;
+                integral += 0.5 * (rain.P11[0][j] * std.sin(rain.Angles[j]) + rain.P11[0][j - 1] * std.sin(rain.Angles[j - 1])) * (rain.Angles[j] - rain.Angles[j - 1]) * 2 * Math.PI;
             }
             EXPECT_NEAR(integral, 1.0, 0.01);
             string key = "test " + Guid.NewGuid();
@@ -68,7 +68,7 @@ namespace pbrt
             for (int j = 0; j < second.Angles.Length; j += 7)
             {
                 EXPECT_NEAR(second.P11[0][j], rain.P11[0][j], 1e-12 + 1e-12 * rain.P11[0][j]);
-                EXPECT_NEAR(second.P34[0][j], rain.P34[0][j], 1e-12 + 1e-12 * Math.Abs(rain.P34[0][j]));
+                EXPECT_NEAR(second.P34[0][j], rain.P34[0][j], 1e-12 + 1e-12 * std.abs(rain.P34[0][j]));
             }
         }
 
@@ -89,8 +89,8 @@ namespace pbrt
             for (int j = 0; j < ice.Angles.Length; ++j)
             {
                 double degrees = ice.Angles[j] * 180 / Math.PI;
-                if (Math.Abs(degrees - 15) < 0.1) { inside = j; }
-                if (Math.Abs(degrees - 21.9) < 0.1) { atHalo = j; }
+                if (std.abs(degrees - 15) < 0.1) { inside = j; }
+                if (std.abs(degrees - 21.9) < 0.1) { atHalo = j; }
             }
             EXPECT_TRUE(ice.P11[2][atHalo] > 20 * ice.P11[2][inside]);
         }
@@ -103,8 +103,8 @@ namespace pbrt
             IceHalo.OrientedTable table = IceHalo.OrientedTable.Build(setup, 0.3, 0.5, 400000, 100);
             // the sunlight travels along (0, -0.866, -0.5); the scattered light that reaches an observer who sees the parhelion at 25 degrees of azimuth from the sun and the height of the sun
             double azimuth = (-90 + 25) * Math.PI / 180;
-            double onCircle = table.Value(table.p11, 550, Math.Cos(azimuth) * 0.866, Math.Sin(azimuth) * 0.866, -0.5);
-            double offCircle = table.Value(table.p11, 550, Math.Cos(azimuth) * 0.5, Math.Sin(azimuth) * 0.5, -0.866);
+            double onCircle = table.Value(table.p11, 550, std.cos(azimuth) * 0.866, std.sin(azimuth) * 0.866, -0.5);
+            double offCircle = table.Value(table.p11, 550, std.cos(azimuth) * 0.5, std.sin(azimuth) * 0.5, -0.866);
             Console.WriteLine("[MieMedium] on the circle " + onCircle.ToString("G4") + ", off it " + offCircle.ToString("G4"));
             EXPECT_TRUE(onCircle > 30 * offCircle);
             // normalised: the integral over the sphere is one
@@ -117,7 +117,7 @@ namespace pbrt
                 {
                     double az = (b + 0.5) * Math.PI / n - Math.PI;
                     double dir = -Math.PI / 2 + az;
-                    sum += table.Value(table.p11, 550, Math.Sin(polar) * Math.Cos(dir), Math.Sin(polar) * Math.Sin(dir), Math.Cos(polar)) * Math.Sin(polar) * (Math.PI / n) * (Math.PI / n);
+                    sum += table.Value(table.p11, 550, std.sin(polar) * std.cos(dir), std.sin(polar) * std.sin(dir), std.cos(polar)) * std.sin(polar) * (Math.PI / n) * (Math.PI / n);
                 }
             }
             EXPECT_NEAR(sum, 1.0, 0.1);

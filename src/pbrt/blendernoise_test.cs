@@ -165,7 +165,7 @@ namespace pbrt
                     for (int i = 0; i < values.Length; ++i)
                     {
                         float expected = referenceValues[next++];
-                        EXPECT_NEAR(values[i], expected, 1e-5 * Math.Max(1.0, Math.Abs(expected)));
+                        EXPECT_NEAR(values[i], expected, 1e-5 * std.max(1.0, std.abs(expected)));
                     }
                 }
             }
@@ -178,7 +178,7 @@ namespace pbrt
                     for (int i = 0; i < 4; ++i)
                     {
                         float expected = referenceValues[next++];
-                        EXPECT_NEAR(values[i], expected, 1e-5 * Math.Max(1.0, Math.Abs(expected)));
+                        EXPECT_NEAR(values[i], expected, 1e-5 * std.max(1.0, std.abs(expected)));
                     }
                 }
             }

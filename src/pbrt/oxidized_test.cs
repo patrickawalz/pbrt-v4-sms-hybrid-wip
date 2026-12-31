@@ -81,9 +81,9 @@ namespace pbrt
         public static void TheGrowthOfTheFilm()
         {
             // The calibration: 20 nm at 230 C for an hour
-            EXPECT_LT(Math.Abs(OxideGrowth.SteelThickness(230, 3600, 20, 3770) - 20), 1e-3);
+            EXPECT_LT(std.abs(OxideGrowth.SteelThickness(230, 3600, 20, 3770) - 20), 1e-3);
             // The square root of the time
-            EXPECT_LT(Math.Abs(OxideGrowth.SteelThickness(230, 4 * 3600, 20, 3770) - 40), 1e-3);
+            EXPECT_LT(std.abs(OxideGrowth.SteelThickness(230, 4 * 3600, 20, 3770) - 40), 1e-3);
             // The blue of 300 C: two and a half times the straw
             Float ratio = OxideGrowth.SteelThickness(300, 3600, 20, 3770) / 20;
             EXPECT_GT(ratio, 2.3f);

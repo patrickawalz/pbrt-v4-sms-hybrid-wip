@@ -15,9 +15,9 @@ namespace pbrt
             {
                 RGB c = new RGB((float)random.NextDouble(), (float)random.NextDouble(), (float)random.NextDouble());
                 RGB back = pbrt.HSVToRGB(pbrt.RGBToHSVShift(c, 0, 1, 1));
-                CHECK_LT(Math.Abs(back.r - c.r), 1e-5);
-                CHECK_LT(Math.Abs(back.g - c.g), 1e-5);
-                CHECK_LT(Math.Abs(back.b - c.b), 1e-5);
+                CHECK_LT(std.abs(back.r - c.r), 1e-5);
+                CHECK_LT(std.abs(back.g - c.g), 1e-5);
+                CHECK_LT(std.abs(back.b - c.b), 1e-5);
             }
         }
 
@@ -44,9 +44,9 @@ namespace pbrt
                 {
                     dh += 6;
                 }
-                worstHue = Math.Max(worstHue, Math.Abs(dh) * 60);
-                worstSat = Math.Max(worstSat, Math.Abs(hsv.y / reference.y - 1));
-                worstVal = Math.Max(worstVal, Math.Abs(hsv.z / reference.z - 1));
+                worstHue = std.max(worstHue, std.abs(dh) * 60);
+                worstSat = std.max(worstSat, std.abs(hsv.y / reference.y - 1));
+                worstVal = std.max(worstVal, std.abs(hsv.z / reference.z - 1));
                 sumHue += dh * 60;
                 sumValue += hsv.z / reference.z - 1;
             }
@@ -55,8 +55,8 @@ namespace pbrt
             CHECK_GT(worstHue, 19);
             CHECK_LT(worstSat, 0.2501);
             CHECK_LT(worstVal, 0.3001);
-            CHECK_LT(Math.Abs(sumHue / count), 0.4);
-            CHECK_LT(Math.Abs(sumValue / count), 0.01);
+            CHECK_LT(std.abs(sumHue / count), 0.4);
+            CHECK_LT(std.abs(sumValue / count), 0.01);
         }
     }
 }

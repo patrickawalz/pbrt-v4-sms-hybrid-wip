@@ -35,8 +35,8 @@ namespace pbrt
 
         static mg.Vec3d Dir(double cosine, double phi)
         {
-            double s = Math.Sqrt(1 - cosine * cosine);
-            return new mg.Vec3d(s * Math.Cos(phi), s * Math.Sin(phi), cosine);
+            double s = std.sqrt(1 - cosine * cosine);
+            return new mg.Vec3d(s * std.cos(phi), s * std.sin(phi), cosine);
         }
 
         // A point x of the plane at height h is in the shadow of the unit sphere along d if the ray from it along d meets the
@@ -49,7 +49,7 @@ namespace pbrt
             }
             double b = x * d.x + y * d.y + h * d.z, c = x * x + y * y + h * h - 1;
             double disc = b * b - c;
-            return disc >= 0 && -b - Math.Sqrt(disc) >= 0 && (h + (-b - Math.Sqrt(disc)) * d.z) >= 0;
+            return disc >= 0 && -b - std.sqrt(disc) >= 0 && (h + (-b - std.sqrt(disc)) * d.z) >= 0;
         }
 
         [TEST("PolyGrain", "ShadowAreas")]
@@ -62,7 +62,7 @@ namespace pbrt
                 mg.Vec3d i = Dir(0.15 + 0.8 * rng.Uniform<double>(), 6.28 * rng.Uniform<double>()), o = Dir(0.15 + 0.8 * rng.Uniform<double>(), 6.28 * rng.Uniform<double>());
                 double h = 0.9 * rng.Uniform<double>();
                 // (the shadow of a direction of cosine c reaches 1 / c from the centre)
-                double reach = 1.05 / Math.Min(i.z, o.z);
+                double reach = 1.05 / std.min(i.z, o.z);
                 int n = 1400, one = 0, both = 0;
                 for (int a = 0; a < n; ++a)
                 {
@@ -75,8 +75,8 @@ namespace pbrt
                     }
                 }
                 double cell = 4 * reach * reach / ((double)n * n);
-                worstOne = Math.Max(worstOne, Math.Abs(one * cell - mg.ShadowArea(i, h)));
-                worstBoth = Math.Max(worstBoth, Math.Abs(both * cell - mg.ShadowOverlapArea(i, o, h)));
+                worstOne = std.max(worstOne, std.abs(one * cell - mg.ShadowArea(i, h)));
+                worstBoth = std.max(worstBoth, std.abs(both * cell - mg.ShadowOverlapArea(i, o, h)));
             }
             Console.WriteLine("MEASURE polygrain shadow areas against a count on a grid: one direction {0:E2}, the overlap of two {1:E2}", worstOne, worstBoth);
             EXPECT_LT(worstOne, 2e-2);
@@ -97,9 +97,9 @@ namespace pbrt
                 {
                     for (int b = 0; b < n; ++b)
                     {
-                        double px = Math.Tan(Math.PI * ((a + 0.5) / n - 0.5)), py = Math.Tan(Math.PI * ((b + 0.5) / n - 0.5));
+                        double px = std.tan(Math.PI * ((a + 0.5) / n - 0.5)), py = std.tan(Math.PI * ((b + 0.5) / n - 0.5));
                         double jac = (1 + px * px) * (1 + py * py) * (Math.PI / n) * (Math.PI / n);
-                        double len = Math.Sqrt(1 + px * px + py * py);
+                        double len = std.sqrt(1 + px * px + py * py);
                         mg.Vec3d m = new mg.Vec3d(-px / len, -py / len, 1 / len);
                         double dw = m.z * m.z * m.z * jac;
                         norm += d.NDF(m) * m.z * dw;
@@ -122,14 +122,14 @@ namespace pbrt
                         }
                     }
                 }
-                EXPECT_LT(Math.Abs(norm - 1), 5e-3);
+                EXPECT_LT(std.abs(norm - 1), 5e-3);
                 for (int q = 0; q < 3; ++q)
                 {
                     double pores = (1 - d.tauBar0) * d.BulkVisUni(w[q]);
                     double grains = d.tauBar0 * visible[q] / w[q].z;
                     Console.WriteLine("MEASURE polygrain, {0} types, tau0 {1:F2}, cosine {2}: grains seen {3:F4} + pores seen {4:F4} = {5:F4}", d.n, d.tauBar0, w[q].z,
                                       grains, pores, grains + pores);
-                    EXPECT_LT(Math.Abs(grains + pores - 1), 2e-2);
+                    EXPECT_LT(std.abs(grains + pores - 1), 2e-2);
                 }
                 // the sampling of the normals against its density: the mean height
                 RNG rng = new RNG(7);
@@ -147,14 +147,14 @@ namespace pbrt
                 {
                     for (int b = 0; b < n; ++b)
                     {
-                        double px = Math.Tan(Math.PI * ((a + 0.5) / n - 0.5)), py = Math.Tan(Math.PI * ((b + 0.5) / n - 0.5));
+                        double px = std.tan(Math.PI * ((a + 0.5) / n - 0.5)), py = std.tan(Math.PI * ((b + 0.5) / n - 0.5));
                         double jac = (1 + px * px) * (1 + py * py) * (Math.PI / n) * (Math.PI / n);
-                        double len = Math.Sqrt(1 + px * px + py * py);
+                        double len = std.sqrt(1 + px * px + py * py);
                         mg.Vec3d m = new mg.Vec3d(-px / len, -py / len, 1 / len);
                         expected += d.NDF(m) * m.z * m.z * m.z * m.z * m.z * jac;
                     }
                 }
-                EXPECT_LT(Math.Abs(mean - expected), 4e-3);
+                EXPECT_LT(std.abs(mean - expected), 4e-3);
             }
         }
 

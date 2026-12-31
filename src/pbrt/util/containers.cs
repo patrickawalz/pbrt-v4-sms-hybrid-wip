@@ -119,7 +119,7 @@ namespace pbrt
     {
 
         public size_t size() { return (size_t)dict.Count; }
-        public size_t capacity() { return (size_t)Math.Max(8, dict.EnsureCapacity(0)); }
+        public size_t capacity() { return (size_t)std.max(8, dict.EnsureCapacity(0)); }
         public void Clear() { dict.Clear(); }
         public HashMap() { }
 
@@ -537,7 +537,7 @@ namespace pbrt
         }
 
         public size_t size() { lock (sync) { return (size_t)table.Count; } }
-        public size_t capacity() { lock (sync) { return (size_t)Math.Max(256, table.Count * 4); } }
+        public size_t capacity() { lock (sync) { return (size_t)std.max(256, table.Count * 4); } }
 
         private readonly object sync = new object();
         private readonly Dictionary<T, T> table = new Dictionary<T, T>();

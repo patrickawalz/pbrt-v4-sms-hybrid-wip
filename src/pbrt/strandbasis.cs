@@ -105,7 +105,7 @@ namespace pbrt
                 double before = Distance(controlX, controlY, controlZ, a, b);
                 double along = Distance(controlX, controlY, controlZ, b, c);
                 double after = Distance(controlX, controlY, controlZ, c, d);
-                bounds[s] = along > 0 ? along * Math.Max(PieceBound(before / along), PieceBound(after / along)) : 0;
+                bounds[s] = along > 0 ? along * std.max(PieceBound(before / along), PieceBound(after / along)) : 0;
             }
             return true;
         }
@@ -138,11 +138,11 @@ namespace pbrt
                 int last = (i + n - 1) % n, next = (i + 1) % n;
                 double ax = controlX[last] - controlX[i], ay = controlY[last] - controlY[i], az = controlZ[last] - controlZ[i];
                 double bx = controlX[next] - controlX[i], by = controlY[next] - controlY[i], bz = controlZ[next] - controlZ[i];
-                double cosine = (ax * bx + ay * by + az * bz) / (Math.Sqrt(ax * ax + ay * ay + az * az) * Math.Sqrt(bx * bx + by * by + bz * bz));
+                double cosine = (ax * bx + ay * by + az * bz) / (std.sqrt(ax * ax + ay * ay + az * az) * std.sqrt(bx * bx + by * by + bz * bz));
                 // (more than 60 degrees: a cosine under one half)
                 if (!(cosine < 0.5))
                 {
-                    return "the angle at point " + (Pinned() ? i - 1 : i) + " is " + (Math.Acos(Math.Clamp(cosine, -1, 1)) * 180 / Math.PI).ToString("F1") +
+                    return "the angle at point " + (Pinned() ? i - 1 : i) + " is " + (std.acos(std.clamp(cosine, -1, 1)) * 180 / Math.PI).ToString("F1") +
                            " degrees, not more than 60";
                 }
             }
@@ -246,7 +246,7 @@ namespace pbrt
             {
                 int next = (j + 1) % n;
                 double dx = controlX[next] - controlX[j], dy = controlY[next] - controlY[j], dz = controlZ[next] - controlZ[j];
-                steps[j] = Math.Pow(Math.Sqrt(dx * dx + dy * dy + dz * dz), parameterization);
+                steps[j] = std.pow(std.sqrt(dx * dx + dy * dy + dz * dz), parameterization);
             }
             StrandBasis basis = new StrandBasis(name, degree, step, wrap, tension, knots, parameterization);
             basis.intervals = steps;
@@ -443,17 +443,17 @@ namespace pbrt
                 // (the neighbor has no length: the tangent there is along the piece)
                 return 0;
             }
-            double power = Math.Pow(r, a);
+            double power = std.pow(r, a);
             double fromLine = r / power / (4 * (1 + power));
             double inside = r * r - power * power * power * power;
-            double fromEnd = inside > 0 ? Math.Sqrt(inside) / (3 * power * (1 + power)) : 0;
-            return Math.Max(fromLine, fromEnd);
+            double fromEnd = inside > 0 ? std.sqrt(inside) / (3 * power * (1 + power)) : 0;
+            return std.max(fromLine, fromEnd);
         }
 
         private static double Distance(double[] x, double[] y, double[] z, int i, int j)
         {
             double dx = x[j] - x[i], dy = y[j] - y[i], dz = z[j] - z[i];
-            return Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            return std.sqrt(dx * dx + dy * dy + dz * dz);
         }
 
         // The distance between the straight piece from point a to b and that from c to d (the closest points of two segments:
@@ -466,20 +466,20 @@ namespace pbrt
             double uu = ux * ux + uy * uy + uz * uz, vv = vx * vx + vy * vy + vz * vz, uv = ux * vx + uy * vy + uz * vz;
             double uw = ux * wx + uy * wy + uz * wz, vw = vx * wx + vy * wy + vz * wz;
             double denominator = uu * vv - uv * uv;
-            double s = denominator > 0 ? Math.Clamp((uv * vw - vv * uw) / denominator, 0, 1) : 0;
+            double s = denominator > 0 ? std.clamp((uv * vw - vv * uw) / denominator, 0, 1) : 0;
             double t = vv > 0 ? (uv * s + vw) / vv : 0;
             if (t < 0)
             {
                 t = 0;
-                s = uu > 0 ? Math.Clamp(-uw / uu, 0, 1) : 0;
+                s = uu > 0 ? std.clamp(-uw / uu, 0, 1) : 0;
             }
             else if (t > 1)
             {
                 t = 1;
-                s = uu > 0 ? Math.Clamp((uv - uw) / uu, 0, 1) : 0;
+                s = uu > 0 ? std.clamp((uv - uw) / uu, 0, 1) : 0;
             }
             double px = wx + s * ux - t * vx, py = wy + s * uy - t * vy, pz = wz + s * uz - t * vz;
-            return Math.Sqrt(px * px + py * py + pz * pz);
+            return std.sqrt(px * px + py * py + pz * pz);
         }
 
         // The tangent, by the knot, at the middle one of three values with the knot intervals `before` and `after` between them:
@@ -507,7 +507,7 @@ namespace pbrt
             {
                 return 0;
             }
-            double held = Math.Min(Math.Abs(tangent), 2 * Math.Min(Math.Abs(slopeBefore), Math.Abs(slopeAfter)));
+            double held = std.min(std.abs(tangent), 2 * std.min(std.abs(slopeBefore), std.abs(slopeAfter)));
             return slopeBefore > 0 ? held : -held;
         }
 
@@ -538,7 +538,7 @@ namespace pbrt
                     tangent[i] = 0;
                     continue;
                 }
-                double held = Math.Min(0.5 * Math.Abs(before + after), 2 * Math.Min(Math.Abs(before), Math.Abs(after)));
+                double held = std.min(0.5 * std.abs(before + after), 2 * std.min(std.abs(before), std.abs(after)));
                 tangent[i] = before > 0 ? held : -held;
             }
             int curves = periodic ? n : n - 1;

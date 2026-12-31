@@ -34,12 +34,12 @@ namespace pbrt
             Vec3f cellPosition = new Vec3f(square.x + square_offset.x, square.y + square_offset.y, square.z + square_offset.z);
 
             // Infinite distance test to avoid computation of a square root if possible.
-            float d1 = MathF.Abs(query_point.x - cellPosition.x);
-            float d2 = MathF.Abs(query_point.y - cellPosition.y);
-            float d3 = MathF.Abs(query_point.z - cellPosition.z);
-            if (MathF.Max(MathF.Max(d1, d2), d3) < min_distance)
+            float d1 = std.abs(query_point.x - cellPosition.x);
+            float d2 = std.abs(query_point.y - cellPosition.y);
+            float d3 = std.abs(query_point.z - cellPosition.z);
+            if (std.max(std.max(d1, d2), d3) < min_distance)
             {
-                float candidate = MathF.Sqrt(d1 * d1 + d2 * d2 + d3 * d3);
+                float candidate = std.sqrt(d1 * d1 + d2 * d2 + d3 * d3);
                 if (candidate < min_distance)
                 {
                     min_distance = candidate;
@@ -66,12 +66,12 @@ namespace pbrt
             cellPosition.z *= square_size;
 
             // Infinite distance test to avoid computation of a square root if possible.
-            d1 = MathF.Abs(query_point.x - cellPosition.x);
-            d2 = MathF.Abs(query_point.y - cellPosition.y);
-            d3 = MathF.Abs(query_point.z - cellPosition.z);
-            if (MathF.Max(MathF.Max(d1, d2), d3) < min_distance)
+            d1 = std.abs(query_point.x - cellPosition.x);
+            d2 = std.abs(query_point.y - cellPosition.y);
+            d3 = std.abs(query_point.z - cellPosition.z);
+            if (std.max(std.max(d1, d2), d3) < min_distance)
             {
-                float candidate = MathF.Sqrt(d1 * d1 + d2 * d2 + d3 * d3);
+                float candidate = std.sqrt(d1 * d1 + d2 * d2 + d3 * d3);
                 if (candidate < min_distance)
                 {
                     min_distance = candidate;
@@ -103,7 +103,7 @@ namespace pbrt
                     d2 = (d2 < 0) ? (query_point.y - ((float)(offsetY + 1) * sub_square_size)) : d2;
                     d3 = (d3 < 0) ? (query_point.z - ((float)(offsetZ + 1) * sub_square_size)) : d3;
 
-                    float temp_threshold = MathF.Max(MathF.Max(d1, d2), d3);
+                    float temp_threshold = std.max(std.max(d1, d2), d3);
 
                     // updated threshold for sub square traversal
                     if (distance > temp_threshold)

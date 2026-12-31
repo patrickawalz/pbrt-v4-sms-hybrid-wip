@@ -40,7 +40,7 @@ namespace pbrt
             double ave = 0, delx = 0, dely = 0, delz = 0;
             for (int iteration = 0; iteration < 100; ++iteration)
             {
-                double sqrtx = Math.Sqrt(xt), sqrty = Math.Sqrt(yt), sqrtz = Math.Sqrt(zt);
+                double sqrtx = std.sqrt(xt), sqrty = std.sqrt(yt), sqrtz = std.sqrt(zt);
                 double alamb = sqrtx * (sqrty + sqrtz) + sqrty * sqrtz;
                 xt = 0.25 * (xt + alamb);
                 yt = 0.25 * (yt + alamb);
@@ -49,14 +49,14 @@ namespace pbrt
                 delx = (ave - xt) / ave;
                 dely = (ave - yt) / ave;
                 delz = (ave - zt) / ave;
-                if (Math.Max(Math.Abs(delx), Math.Max(Math.Abs(dely), Math.Abs(delz))) < 0.0025)
+                if (std.max(std.abs(delx), std.max(std.abs(dely), std.abs(delz))) < 0.0025)
                 {
                     break;
                 }
             }
             double e2 = delx * dely - delz * delz;
             double e3 = delx * dely * delz;
-            return (1.0 + (e2 / 24.0 - 0.1 - 3.0 * e3 / 44.0) * e2 + e3 / 14.0) / Math.Sqrt(ave);
+            return (1.0 + (e2 / 24.0 - 0.1 - 3.0 * e3 / 44.0) * e2 + e3 / 14.0) / std.sqrt(ave);
         }
 
         // RC(x, y) = RF(x, y, y), for y > 0 (the only case that RJ needs here)
@@ -65,17 +65,17 @@ namespace pbrt
             double xt = x, yt = y, ave = 0, s = 0;
             for (int iteration = 0; iteration < 100; ++iteration)
             {
-                double alamb = 2.0 * Math.Sqrt(xt) * Math.Sqrt(yt) + yt;
+                double alamb = 2.0 * std.sqrt(xt) * std.sqrt(yt) + yt;
                 xt = 0.25 * (xt + alamb);
                 yt = 0.25 * (yt + alamb);
                 ave = (xt + yt + yt) / 3.0;
                 s = (yt - ave) / ave;
-                if (Math.Abs(s) < 0.0012)
+                if (std.abs(s) < 0.0012)
                 {
                     break;
                 }
             }
-            return (1.0 + s * s * (0.3 + s * (1.0 / 7.0 + s * (0.375 + s * 9.0 / 22.0)))) / Math.Sqrt(ave);
+            return (1.0 + s * s * (0.3 + s * (1.0 / 7.0 + s * (0.375 + s * 9.0 / 22.0)))) / std.sqrt(ave);
         }
 
         // RJ(x, y, z, p) = 3/2 integral_0^inf dt / ((t + p) sqrt((t + x)(t + y)(t + z))), x, y, z >= 0 (at most one zero) and p > 0
@@ -94,7 +94,7 @@ namespace pbrt
             double ave = 0, delx = 0, dely = 0, delz = 0, delp = 0;
             for (int iteration = 0; iteration < 100; ++iteration)
             {
-                double sqrtx = Math.Sqrt(xt), sqrty = Math.Sqrt(yt), sqrtz = Math.Sqrt(zt);
+                double sqrtx = std.sqrt(xt), sqrty = std.sqrt(yt), sqrtz = std.sqrt(zt);
                 double alamb = sqrtx * (sqrty + sqrtz) + sqrty * sqrtz;
                 double alpha = pt * (sqrtx + sqrty + sqrtz) + sqrtx * sqrty * sqrtz;
                 alpha *= alpha;
@@ -110,7 +110,7 @@ namespace pbrt
                 dely = (ave - yt) / ave;
                 delz = (ave - zt) / ave;
                 delp = (ave - pt) / ave;
-                if (Math.Max(Math.Max(Math.Abs(delx), Math.Abs(dely)), Math.Max(Math.Abs(delz), Math.Abs(delp))) < 0.0015)
+                if (std.max(std.max(std.abs(delx), std.abs(dely)), std.max(std.abs(delz), std.abs(delp))) < 0.0015)
                 {
                     break;
                 }
@@ -121,20 +121,20 @@ namespace pbrt
             double ed = ea - 3.0 * ec;
             double ee = eb + 2.0 * delp * (ea - ec);
             return 3.0 * sum + fac * (1.0 + ed * (-C1 + C5 * ed - C6 * ee) + eb * (C7 + delp * (-C8 + delp * C4)) + delp * ea * (C2 - delp * C3) -
-                                      C2 * delp * ec) / (ave * Math.Sqrt(ave));
+                                      C2 * delp * ec) / (ave * std.sqrt(ave));
         }
 
         // F(phi | k) = integral_0^phi dtheta / sqrt(1 - k^2 sin^2 theta), odd in phi, |phi| <= pi/2
         public static double LegendreF(double phi, double k)
         {
-            double s = Math.Sin(phi), c = Math.Cos(phi);
+            double s = std.sin(phi), c = std.cos(phi);
             return s * RF(c * c, 1.0 - k * k * s * s, 1.0);
         }
 
         // Pi(n; phi | k) = integral_0^phi dtheta / ((1 - n sin^2 theta) sqrt(1 - k^2 sin^2 theta)), odd in phi, |phi| <= pi/2, n sin^2 phi < 1
         public static double LegendrePi(double phi, double n, double k)
         {
-            double s = Math.Sin(phi), c = Math.Cos(phi);
+            double s = std.sin(phi), c = std.cos(phi);
             double y = 1.0 - k * k * s * s;
             return s * RF(c * c, y, 1.0) + (n / 3.0) * s * s * s * RJ(c * c, y, 1.0, 1.0 - n * s * s);
         }
@@ -193,7 +193,7 @@ namespace pbrt
                 return false;
             }
             double lx = cx - px, ly = cy - py, lz = cz - pz;
-            double lengthL = Math.Sqrt(lx * lx + ly * ly + lz * lz);
+            double lengthL = std.sqrt(lx * lx + ly * ly + lz * lz);
             // The distance from the point to the plane of the disk, and the axis of the disk frame, pointing from the disk to the point's side
             d = -(lx * nx + ly * ny + lz * nz);
             if (d < 0)
@@ -221,16 +221,16 @@ namespace pbrt
             double lengthX2 = xdx * xdx + xdy * xdy + xdz * xdz;
             if (lengthX2 < 1e-24 * lengthL * lengthL)
             {
-                if (Math.Abs(zdx) > Math.Abs(zdz))
+                if (std.abs(zdx) > std.abs(zdz))
                 {
-                    double invLength = 1.0 / Math.Sqrt(zdx * zdx + zdy * zdy);
+                    double invLength = 1.0 / std.sqrt(zdx * zdx + zdy * zdy);
                     xdx = -zdy * invLength;
                     xdy = zdx * invLength;
                     xdz = 0;
                 }
                 else
                 {
-                    double invLength = 1.0 / Math.Sqrt(zdy * zdy + zdz * zdz);
+                    double invLength = 1.0 / std.sqrt(zdy * zdy + zdz * zdz);
                     xdx = 0;
                     xdy = -zdz * invLength;
                     xdz = zdy * invLength;
@@ -238,7 +238,7 @@ namespace pbrt
             }
             else
             {
-                double invLength = 1.0 / Math.Sqrt(lengthX2);
+                double invLength = 1.0 / std.sqrt(lengthX2);
                 xdx *= invLength;
                 xdy *= invLength;
                 xdz *= invLength;
@@ -252,13 +252,13 @@ namespace pbrt
 
             // The point projected onto the plane of the disk, and its distance to the center
             double opx = px + d * zdx - cx, opy = py + d * zdy - cy, opz = pz + d * zdz - cz;
-            double h = Math.Sqrt(opx * opx + opy * opy + opz * opz);
+            double h = std.sqrt(opx * opx + opy * opy + opz * opz);
 
             // The extreme points of the disk in the plane of the point and the axis (y0 nearer, y1 farther), and their projections onto the sphere
             double y0 = h - r;
             double y1 = h + r;
-            double invSqrt0 = 1.0 / Math.Sqrt(d * d + y0 * y0);
-            double invSqrt1 = 1.0 / Math.Sqrt(d * d + y1 * y1);
+            double invSqrt0 = 1.0 / std.sqrt(d * d + y0 * y0);
+            double invSqrt1 = 1.0 / std.sqrt(d * d + y1 * y1);
             double y0p = y0 * invSqrt0;
             double y1p = y1 * invSqrt1;
             double d0p = d * invSqrt0;
@@ -273,31 +273,31 @@ namespace pbrt
             {
                 return false;
             }
-            double rp = Math.Sqrt(chordSquared);
-            double x1p = rp / Math.Sqrt(rp * rp + yh * yh + d * d);
+            double rp = std.sqrt(chordSquared);
+            double x1p = rp / std.sqrt(rp * rp + yh * yh + d * d);
             a = x1p;
-            b = 0.5 * Math.Sqrt((y1p - y0p) * (y1p - y0p) + (d1p - d0p) * (d1p - d0p));
+            b = 0.5 * std.sqrt((y1p - y0p) * (y1p - y0p) + (d1p - d0p) * (d1p - d0p));
             if (a < Eps || b < Eps || !(a < 1.0) || !(b < 1.0) || b > a * (1.0 + 1e-9))
             {
                 return false;
             }
             // a point on the axis has a == b, to rounding
-            b = Math.Min(b, a);
+            b = std.min(b, a);
 
             double quadrantByQuadrature = QuadrantSolidAngleByPsi(0.5 * Math.PI);
             totalSolidAngle = 4.0 * quadrantByQuadrature;
             if (mapping == DiskSolidAngleMapping.Cylindrical)
             {
-                tangentA = a / Math.Sqrt(1.0 - a * a);
-                tangentB = b / Math.Sqrt(1.0 - b * b);
-                beta = Math.Asin(b);
+                tangentA = a / std.sqrt(1.0 - a * a);
+                tangentB = b / std.sqrt(1.0 - b * b);
+                beta = std.asin(b);
                 urenaP = 1.0 / (tangentB * tangentB);
                 urenaM = (tangentA * tangentA - tangentB * tangentB) / (tangentA * tangentA + 1.0);
-                urenaK = Math.Sqrt(urenaM);
+                urenaK = std.sqrt(urenaM);
                 urenaN = -tangentB * tangentB;
-                urenaC1 = 2.0 * tangentA / Math.Sqrt(1.0 + tangentA * tangentA);
+                urenaC1 = 2.0 * tangentA / std.sqrt(1.0 + tangentA * tangentA);
                 halfArea = UrenaIntegral(-0.5 * Math.PI);
-                if (!(Math.Abs(2.0 * halfArea - 4.0 * quadrantByQuadrature) <= 1e-6 * 4.0 * quadrantByQuadrature))
+                if (!(std.abs(2.0 * halfArea - 4.0 * quadrantByQuadrature) <= 1e-6 * 4.0 * quadrantByQuadrature))
                 {
                     // the closed form is not accurate for this thin ellipse: the polar mapping, which has the same density, is used
                     mapping = DiskSolidAngleMapping.Polar;
@@ -305,12 +305,12 @@ namespace pbrt
             }
             if (mapping != DiskSolidAngleMapping.Cylindrical)
             {
-                boothC = b * (1.0 - a * a) / (a * Math.Sqrt(1.0 - b * b));
-                boothK = Math.Sqrt((a * a - b * b) / (1.0 - b * b));
+                boothC = b * (1.0 - a * a) / (a * std.sqrt(1.0 - b * b));
+                boothK = std.sqrt((a * a - b * b) / (1.0 - b * b));
                 boothN = (a * a - b * b) / (a * a * (1.0 - b * b));
                 quadrant = quadrantByQuadrature;
-                asqrtb = a * Math.Sqrt(1.0 - b * b);
-                bsqrta = b * Math.Sqrt(1.0 - a * a);
+                asqrtb = a * std.sqrt(1.0 - b * b);
+                bsqrta = b * std.sqrt(1.0 - a * a);
                 boothPhiCoeff = bsqrta / asqrtb;
                 boothTCoeff = 1.0 / boothPhiCoeff;
             }
@@ -319,7 +319,7 @@ namespace pbrt
                 return false;
             }
 
-            double axisNorm = 1.0 / Math.Sqrt(yhp * yhp + dhp * dhp);
+            double axisNorm = 1.0 / std.sqrt(yhp * yhp + dhp * dhp);
             yhpNorm = yhp * axisNorm;
             dhpNorm = dhp * axisNorm;
             return true;
@@ -329,7 +329,7 @@ namespace pbrt
         // (phi - c Pi(n; t | k)); inaccurate for a thin small ellipse
         public double QuadrantSolidAngleBooth(double phi)
         {
-            double t = Math.Min(0.5 * Math.PI, Math.Max(0.0, Math.Atan(boothTCoeff * Math.Tan(phi))));
+            double t = std.min(0.5 * Math.PI, std.max(0.0, std.atan(boothTCoeff * std.tan(phi))));
             return phi - boothC * CarlsonElliptic.LegendrePi(t, boothN, boothK);
         }
 
@@ -342,7 +342,7 @@ namespace pbrt
             int count = QuadratureNodes.Length;
             for (int i = 0; i < count; ++i)
             {
-                double x = Math.Cos(Math.PI * (i + 0.75) / (count + 0.5));
+                double x = std.cos(Math.PI * (i + 0.75) / (count + 0.5));
                 double derivative = 1.0;
                 for (int iteration = 0; iteration < 100; ++iteration)
                 {
@@ -356,7 +356,7 @@ namespace pbrt
                     derivative = count * (x * p1 - p0) / (x * x - 1.0);
                     double step = p1 / derivative;
                     x -= step;
-                    if (Math.Abs(step) < 1e-15)
+                    if (std.abs(step) < 1e-15)
                     {
                         break;
                     }
@@ -374,8 +374,8 @@ namespace pbrt
             double oneMinusA2 = 1.0 - a * a, a2MinusB2 = a * a - b * b;
             for (int i = 0; i < QuadratureNodes.Length; ++i)
             {
-                double sinPsi = Math.Sin(middle + half * QuadratureNodes[i]);
-                double h = Math.Sqrt(oneMinusA2 + a2MinusB2 * sinPsi * sinPsi);
+                double sinPsi = std.sin(middle + half * QuadratureNodes[i]);
+                double h = std.sqrt(oneMinusA2 + a2MinusB2 * sinPsi * sinPsi);
                 sum += QuadratureWeights[i] / (1.0 + h);
             }
             return sum * half;
@@ -389,8 +389,8 @@ namespace pbrt
                 return 0.0;
             }
             // panels [psi / 2^(k+1), psi / 2^k], more of them the closer the near singularity (at the distance of about sqrt(1 - a^2) / sqrt(a^2 - b^2)) is to 0
-            double distance = Math.Sqrt((1.0 - a * a) / Math.Max(a * a - b * b, 1e-300));
-            int panels = distance < 1.0 ? Math.Min(40, (int)Math.Ceiling(Math.Log(1.0 / Math.Max(distance, 1e-12), 2.0)) + 1) : 0;
+            double distance = std.sqrt((1.0 - a * a) / std.max(a * a - b * b, 1e-300));
+            int panels = distance < 1.0 ? std.min(40, (int)std.ceil(Math.Log(1.0 / std.max(distance, 1e-12), 2.0)) + 1) : 0;
             double sum = 0.0;
             double hi = psi;
             for (int k = 0; k < panels; ++k)
@@ -406,15 +406,15 @@ namespace pbrt
         // The solid angle of the part of the quadrant of the ellipse swept by the azimuth phi in [0, pi/2] from the major axis
         public double QuadrantSolidAngle(double phi)
         {
-            return QuadrantSolidAngleByPsi(Math.Atan2(a * Math.Sin(phi), b * Math.Cos(phi)));
+            return QuadrantSolidAngleByPsi(std.atan2(a * std.sin(phi), b * std.cos(phi)));
         }
 
         // The height (z) of the boundary of the spherical ellipse at the azimuth phi
         double BoundaryHeight(double phi)
         {
-            double sinPhi = Math.Sin(phi), cosPhi = Math.Cos(phi);
-            double radius = a * b / Math.Sqrt(a * a * sinPhi * sinPhi + b * b * cosPhi * cosPhi);
-            return Math.Sqrt(Math.Max(0.0, 1.0 - radius * radius));
+            double sinPhi = std.sin(phi), cosPhi = std.cos(phi);
+            double radius = a * b / std.sqrt(a * a * sinPhi * sinPhi + b * b * cosPhi * cosPhi);
+            return std.sqrt(std.max(0.0, 1.0 - radius * radius));
         }
 
         // The azimuth in [0, pi/2] that sweeps the fraction u of the solid angle of a quadrant. Safeguarded Newton iterations: Omega_r is increasing, with the
@@ -423,15 +423,15 @@ namespace pbrt
         {
             double phiMax = u * 0.5 * Math.PI;
             double lo = 0.0, hi = phiMax;
-            double phi = Math.Min(phiMax, Math.Max(0.0, Math.Atan(boothPhiCoeff * Math.Tan(phiMax))));
+            double phi = std.min(phiMax, std.max(0.0, std.atan(boothPhiCoeff * std.tan(phiMax))));
             double target = u * quadrant;
-            double tolerance = Math.Max(1e-13 * quadrant, 1e-15);
+            double tolerance = std.max(1e-13 * quadrant, 1e-15);
             iterations = 0;
             for (int iteration = 0; iteration < 60; ++iteration)
             {
                 ++iterations;
                 double difference = QuadrantSolidAngle(phi) - target;
-                if (Math.Abs(difference) <= tolerance || hi - lo <= 1e-15)
+                if (std.abs(difference) <= tolerance || hi - lo <= 1e-15)
                 {
                     break;
                 }
@@ -445,7 +445,7 @@ namespace pbrt
                 }
                 double derivative = 1.0 - BoundaryHeight(phi);
                 double next = derivative > 1e-12 ? phi - difference / derivative : -1.0;
-                if (next > lo && next < hi && Math.Abs(next - phi) < 1e-11)
+                if (next > lo && next < hi && std.abs(next - phi) < 1e-11)
                 {
                     // converged in the angle; the area cannot be evaluated more accurately than this for a small ellipse
                     phi = next;
@@ -478,8 +478,8 @@ namespace pbrt
             {
                 return halfArea;
             }
-            double betaT = Math.Abs(beta * (2.0 * t - 1.0));
-            double amplitude = -Math.Asin(Math.Min(1.0, Math.Tan(betaT) / tangentB));
+            double betaT = std.abs(beta * (2.0 * t - 1.0));
+            double amplitude = -std.asin(std.min(1.0, std.tan(betaT) / tangentB));
             double integral = UrenaIntegral(amplitude);
             return halfArea + (t > 0.5 ? 1.0 : -1.0) * integral;
         }
@@ -488,7 +488,7 @@ namespace pbrt
         double UrenaInvert(double u, out int iterations)
         {
             double target = 2.0 * halfArea * u;
-            double tolerance = Math.Max(1e-13 * 2.0 * halfArea, 1e-15);
+            double tolerance = std.max(1e-13 * 2.0 * halfArea, 1e-15);
             double lo = 0.0, hi = 1.0;
             double t = u;
             iterations = 0;
@@ -496,7 +496,7 @@ namespace pbrt
             {
                 ++iterations;
                 double difference = UrenaOmega(t) - target;
-                if (Math.Abs(difference) <= tolerance || hi - lo <= 1e-15)
+                if (std.abs(difference) <= tolerance || hi - lo <= 1e-15)
                 {
                     break;
                 }
@@ -508,11 +508,11 @@ namespace pbrt
                 {
                     lo = t;
                 }
-                double tanBeta = Math.Tan(Math.Abs(beta * (2.0 * t - 1.0)));
+                double tanBeta = std.tan(std.abs(beta * (2.0 * t - 1.0)));
                 double ratio = (1.0 - urenaP * tanBeta * tanBeta) / (1.0 - urenaM * urenaP * tanBeta * tanBeta);
-                double derivative = 2.0 * beta * urenaC1 * Math.Sqrt(Math.Max(0.0, ratio));
+                double derivative = 2.0 * beta * urenaC1 * std.sqrt(std.max(0.0, ratio));
                 double next = derivative > 1e-12 ? t - difference / derivative : -1.0;
-                if (next > lo && next < hi && Math.Abs(next - t) < 1e-11)
+                if (next > lo && next < hi && std.abs(next - t) < 1e-11)
                 {
                     t = next;
                     break;
@@ -574,7 +574,7 @@ namespace pbrt
                     radius = 0.0;
                     theta = 0.0;
                 }
-                else if (Math.Abs(u) > Math.Abs(v))
+                else if (std.abs(u) > std.abs(v))
                 {
                     radius = u;
                     if (u < 0.0)
@@ -619,7 +619,7 @@ namespace pbrt
                 {
                     uFolded = theta / (0.5 * Math.PI);
                 }
-                double phi = InvertQuadrant(Math.Min(1.0, Math.Max(0.0, uFolded)), out iterations);
+                double phi = InvertQuadrant(std.min(1.0, std.max(0.0, uFolded)), out iterations);
                 if (theta > 1.5 * Math.PI)
                 {
                     phi = 2.0 * Math.PI - phi;
@@ -639,12 +639,12 @@ namespace pbrt
                 // Parallel chords: the chord by the area below it, then a point of the chord uniformly in the angle (on the great circle arc)
                 double t = UrenaInvert(e0, out iterations);
                 double betaT = (2.0 * t - 1.0) * beta;
-                double y1 = Math.Tan(betaT);
-                double x1 = tangentA * Math.Sqrt(Math.Max(0.0, 1.0 - y1 * y1 / (tangentB * tangentB)));
-                double norm = 1.0 / Math.Sqrt(x1 * x1 + y1 * y1 + 1.0);
+                double y1 = std.tan(betaT);
+                double x1 = tangentA * std.sqrt(std.max(0.0, 1.0 - y1 * y1 / (tangentB * tangentB)));
+                double norm = 1.0 / std.sqrt(x1 * x1 + y1 * y1 + 1.0);
                 double sx = x1 * norm, sy = y1 * norm, sz = norm;
                 double w = 2.0 * e1 - 1.0;
-                double f = Math.Sqrt(Math.Max(0.0, (1.0 - w * w * sx * sx) / (1.0 - sx * sx)));
+                double f = std.sqrt(std.max(0.0, (1.0 - w * w * sx * sx) / (1.0 - sx * sx)));
                 xu = sx * w;
                 yu = sy * f;
                 zu = sz * f;
@@ -663,11 +663,11 @@ namespace pbrt
         // The direction of the sphere at the azimuth phi (from the major axis), at the fraction v of the arc from the pole to the boundary of the ellipse
         void LocalFromAzimuth(double phi, double v, out double xu, out double yu, out double zu)
         {
-            double sinPhi = Math.Sin(phi), cosPhi = Math.Cos(phi);
-            double radius = a * b / Math.Sqrt(a * a * sinPhi * sinPhi + b * b * cosPhi * cosPhi);
-            double boundaryHeight = Math.Sqrt(Math.Max(0.0, 1.0 - radius * radius));
+            double sinPhi = std.sin(phi), cosPhi = std.cos(phi);
+            double radius = a * b / std.sqrt(a * a * sinPhi * sinPhi + b * b * cosPhi * cosPhi);
+            double boundaryHeight = std.sqrt(std.max(0.0, 1.0 - radius * radius));
             double height = 1.0 - (1.0 - boundaryHeight) * v;
-            double sphereRadius = Math.Sqrt(Math.Max(0.0, 1.0 - height * height));
+            double sphereRadius = std.sqrt(std.max(0.0, 1.0 - height * height));
             xu = sphereRadius * cosPhi;
             yu = sphereRadius * sinPhi;
             zu = height;

@@ -137,7 +137,7 @@ namespace pbrt
             switch (kind)
             {
                 case SimplexNoiseKind.Ridged:
-                    return 1f - MathF.Abs(library.Evaluate(dimensions, SimplexGradients.Perlin, 0f, q, false, false, out _, out _));
+                    return 1f - std.abs(library.Evaluate(dimensions, SimplexGradients.Perlin, 0f, q, false, false, out _, out _));
                 case SimplexNoiseKind.Worley:
                     return library.Worley(dimensions, q);
                 case SimplexNoiseKind.SmoothWorley:
@@ -155,7 +155,7 @@ namespace pbrt
                     {
                         float n = library.Evaluate(dimensions, SimplexGradients.Perlin, 0f, q, true, false, out gradient, out _);
                         gradient = gradient * (n < 0f ? 1f : -1f);
-                        return 1f - MathF.Abs(n);
+                        return 1f - std.abs(n);
                     }
                 case SimplexNoiseKind.Worley:
                     return library.Worley(dimensions, q, out gradient);
@@ -176,7 +176,7 @@ namespace pbrt
                         float sign = n < 0f ? 1f : -1f;
                         gradient = gradient * sign;
                         hessian = hessian * sign;
-                        return 1f - MathF.Abs(n);
+                        return 1f - std.abs(n);
                     }
                 case SimplexNoiseKind.Worley:
                 case SimplexNoiseKind.SmoothWorley:
@@ -195,7 +195,7 @@ namespace pbrt
                     high = 2.8284271f;
                     return;
                 case SimplexNoiseKind.SmoothWorley:
-                    low = -MathF.Log(dimensions == 3 ? 27f : 9f) / falloff;
+                    low = -std.log(dimensions == 3 ? 27f : 9f) / falloff;
                     high = 2.8284271f;
                     return;
                 case SimplexNoiseKind.Ridged:
@@ -224,17 +224,17 @@ namespace pbrt
             }
             else if (family == SimplexGradients.Perlin)
             {
-                gradientLength = dimensions == 2 ? MathF.Sqrt(5f) : (dimensions == 3 ? MathF.Sqrt(2f) : MathF.Sqrt(3f));
+                gradientLength = dimensions == 2 ? std.sqrt(5f) : (dimensions == 3 ? std.sqrt(2f) : std.sqrt(3f));
             }
             else if (family == SimplexGradients.Rotated)
             {
-                gradientLength = dimensions == 2 ? MathF.Sqrt(2f) : MathF.Sqrt(2f);
+                gradientLength = dimensions == 2 ? std.sqrt(2f) : std.sqrt(2f);
             }
             else
             {
-                gradientLength = dimensions == 2 ? MathF.Sqrt(2f) : (dimensions == 3 ? MathF.Sqrt(2f) : MathF.Sqrt(3f));
+                gradientLength = dimensions == 2 ? std.sqrt(2f) : (dimensions == 3 ? std.sqrt(2f) : std.sqrt(3f));
             }
-            float corner = MathF.Pow(8f * r / 9f, 4f) * MathF.Sqrt(r / 9f) * gradientLength;
+            float corner = std.pow(8f * r / 9f, 4f) * std.sqrt(r / 9f) * gradientLength;
             return (dimensions + 1) * corner * SimplexNoiseLibrary.ValueScale(dimensions, family);
         }
 
@@ -254,14 +254,14 @@ namespace pbrt
             }
             else if (family == SimplexGradients.Perlin)
             {
-                gradientLength = dimensions == 2 ? MathF.Sqrt(5f) : (dimensions == 3 ? MathF.Sqrt(2f) : MathF.Sqrt(3f));
+                gradientLength = dimensions == 2 ? std.sqrt(5f) : (dimensions == 3 ? std.sqrt(2f) : std.sqrt(3f));
             }
             else
             {
-                gradientLength = dimensions == 4 ? MathF.Sqrt(3f) : MathF.Sqrt(2f);
+                gradientLength = dimensions == 4 ? std.sqrt(3f) : std.sqrt(2f);
             }
-            float corner = 432f / 343f * MathF.Pow(r, 4f) * gradientLength;
-            return (dimensions + 1) * corner * SimplexNoiseLibrary.ValueScale(dimensions, family) * Math.Max(1f, RawGradientScale);
+            float corner = 432f / 343f * std.pow(r, 4f) * gradientLength;
+            return (dimensions + 1) * corner * SimplexNoiseLibrary.ValueScale(dimensions, family) * std.max(1f, RawGradientScale);
         }
 
         // SimplexNoiseField Private Methods
@@ -690,7 +690,7 @@ namespace pbrt
                 {
                     h = field.Value(ctx, at);
                 }
-                float a = ridgeOffset - MathF.Abs(h);
+                float a = ridgeOffset - std.abs(h);
                 float ridge = a * a;
                 sum += ridge * amplitude * previous;
                 if (wantGradient)
@@ -1003,7 +1003,7 @@ namespace pbrt
                 {
                     n = field.ValueGradient(ctx, at, out g);
                 }
-                sum += amplitude * (1f - MathF.Abs(n));
+                sum += amplitude * (1f - std.abs(n));
                 if (wantGradient)
                 {
                     // The Jacobian of the point of the octave by q: freq ( I + warp d dsum / d q )
@@ -1017,7 +1017,7 @@ namespace pbrt
                     {
                         nGradient = nGradient + pointJacobian[row] * g[row];
                     }
-                    gradient = gradient + amplitudeGradient * (1f - MathF.Abs(n)) + nGradient * (-amplitude * (n < 0f ? -1f : 1f));
+                    gradient = gradient + amplitudeGradient * (1f - std.abs(n)) + nGradient * (-amplitude * (n < 0f ? -1f : 1f));
                     // dsum += amp g ( -n ): its Jacobian
                     for (int row = 0; row < dimensions; ++row)
                     {
@@ -1034,7 +1034,7 @@ namespace pbrt
                     dsum[axis] += amplitude * g[axis] * -n;
                 }
                 frequency *= lacunarity;
-                float saturated = Math.Clamp(sum, 0f, 1f);
+                float saturated = std.clamp(sum, 0f, 1f);
                 if (wantGradient)
                 {
                     float slope = sum > 0f && sum < 1f ? 1f : 0f;
@@ -1192,7 +1192,7 @@ namespace pbrt
             float amplitude = 0.5f;
             for (int octave = 0; octave < octaves; ++octave)
             {
-                sumOfAbsolute += MathF.Abs(amplitude);
+                sumOfAbsolute += std.abs(amplitude);
                 sum += amplitude;
                 amplitude *= gain;
             }

@@ -601,8 +601,8 @@ namespace pbrt
 
         private static void ExpectClose(double actual, double expected, string what)
         {
-            double tolerance = 2e-5 * Math.Max(1.0, Math.Abs(expected));
-            if (!(Math.Abs(actual - expected) <= tolerance))
+            double tolerance = 2e-5 * std.max(1.0, std.abs(expected));
+            if (!(std.abs(actual - expected) <= tolerance))
             {
                 ++mismatches;
                 if (mismatches <= 10)

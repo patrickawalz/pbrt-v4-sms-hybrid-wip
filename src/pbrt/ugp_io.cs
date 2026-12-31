@@ -33,7 +33,7 @@ namespace pbrt
 
         public UgpQuaternion Normalized()
         {
-            double norm = Math.Sqrt(w * w + x * x + y * y + z * z);
+            double norm = std.sqrt(w * w + x * x + y * y + z * z);
             return new UgpQuaternion(w / norm, x / norm, y / norm, z / norm);
         }
 
@@ -63,7 +63,7 @@ namespace pbrt
             double trace = m[0, 0] + m[1, 1] + m[2, 2];
             if (trace > 0.0)
             {
-                double t = Math.Sqrt(trace + 1.0);
+                double t = std.sqrt(trace + 1.0);
                 w = 0.5 * t;
                 t = 0.5 / t;
                 q[0] = (m[2, 1] - m[1, 2]) * t;
@@ -83,7 +83,7 @@ namespace pbrt
                 }
                 int j = (i + 1) % 3;
                 int k = (j + 1) % 3;
-                double t = Math.Sqrt(m[i, i] - m[j, j] - m[k, k] + 1.0);
+                double t = std.sqrt(m[i, i] - m[j, j] - m[k, k] + 1.0);
                 q[i] = 0.5 * t;
                 t = 0.5 / t;
                 w = (m[k, j] - m[j, k]) * t;
@@ -101,7 +101,7 @@ namespace pbrt
         {
             this.linear = linear;
             this.translation = translation;
-            scale = Math.Cbrt(linear.Determinant());
+            scale = std.cbrt(linear.Determinant());
             if (!(scale > 0.0))
             {
                 throw new ArgumentException("A similarity transform must have a positive uniform scale (no mirroring).");
@@ -163,10 +163,10 @@ namespace pbrt
             double v = 2.0 * pv - 1.0;
             bool negativeU = double.IsNegative(u);
             bool negativeV = double.IsNegative(v);
-            u = Math.Abs(u);
-            v = Math.Abs(v);
+            u = std.abs(u);
+            v = std.abs(v);
             double signedDistance = 1.0 - (u + v);
-            double r = 1.0 - Math.Abs(signedDistance);
+            double r = 1.0 - std.abs(signedDistance);
             double phi = r == 0.0 ? 1.0 : (v - u) / r + 1.0;
             double r2 = r * r;
             double z = 1.0 - r2;
@@ -174,7 +174,7 @@ namespace pbrt
             {
                 z = -z;
             }
-            double sinTheta = r * Math.Sqrt(2.0 - r2);
+            double sinTheta = r * std.sqrt(2.0 - r2);
             double phi2 = phi * phi;
             double sp = S3 + S4 * phi2;
             sp = S2 + sp * phi2;
@@ -197,10 +197,10 @@ namespace pbrt
 
         public static void SphereToSquare(UgpVector d, out double u, out double v)
         {
-            double x = Math.Abs(d.x), y = Math.Abs(d.y), z = Math.Abs(d.z);
-            double r = Math.Sqrt(Math.Max(1.0 - z, 0.0));
-            double a = Math.Max(x, y);
-            double b = Math.Min(x, y);
+            double x = std.abs(d.x), y = std.abs(d.y), z = std.abs(d.z);
+            double r = std.sqrt(std.max(1.0 - z, 0.0));
+            double a = std.max(x, y);
+            double b = std.min(x, y);
             b = a == 0.0 ? 0.0 : b / a;
             double phi = T6 + T7 * b;
             phi = T5 + phi * b;
@@ -419,7 +419,7 @@ namespace pbrt
 
         public static double SrgbToLinear(double x)
         {
-            return x < 0.04045 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4);
+            return x < 0.04045 ? x / 12.92 : std.pow((x + 0.055) / 1.055, 2.4);
         }
 
         // The closure of a material that has no emission and is defined by a roughness (load_principle_bsdf_closure)
@@ -503,8 +503,8 @@ namespace pbrt
                 if (!unified)
                 {
                     // sigmoid for the opacity and exp for the scale of 3DGS
-                    magnitude = 1.0 / (1.0 + Math.Exp(-opacity[index])) * rawScalar.x;
-                    scale = new UgpVector(Math.Exp(scale0[index]), Math.Exp(scale1[index]), Math.Exp(scale2[index]));
+                    magnitude = 1.0 / (1.0 + std.exp(-opacity[index])) * rawScalar.x;
+                    scale = new UgpVector(std.exp(scale0[index]), std.exp(scale1[index]), std.exp(scale2[index]));
                 }
                 else
                 {
@@ -521,7 +521,7 @@ namespace pbrt
                 if (!unified)
                 {
                     // the conversion of the spherical harmonics of 3DGS to a colour (forward.cu of diff-gaussian-rasterization)
-                    UgpVector color = new UgpVector(Math.Max(dc0[index] * ShC0 + 0.5, 0.0), Math.Max(dc1[index] * ShC0 + 0.5, 0.0), Math.Max(dc2[index] * ShC0 + 0.5, 0.0));
+                    UgpVector color = new UgpVector(std.max(dc0[index] * ShC0 + 0.5, 0.0), std.max(dc1[index] * ShC0 + 0.5, 0.0), std.max(dc2[index] * ShC0 + 0.5, 0.0));
                     UgpClosure closure = new UgpClosure();
                     closure.basecolor = new UgpVector(SrgbToLinear(color.x), SrgbToLinear(color.y), SrgbToLinear(color.z));
                     closure.roughness = 1.0;
@@ -549,7 +549,7 @@ namespace pbrt
                     closure.basecolor = new UgpVector(file.Column("basecolor_r")[index], file.Column("basecolor_g")[index], file.Column("basecolor_b")[index]);
                     closure.ax = file.Column("ax")[index];
                     closure.ay = file.Column("ay")[index];
-                    closure.roughness = Math.Sqrt(0.5 * (closure.ax + closure.ay));
+                    closure.roughness = std.sqrt(0.5 * (closure.ax + closure.ay));
                     closure.metallic = file.Column("metallic")[index];
                     closure.ior = file.Column("ior")[index];
                     closure.specularR0Multiplier = file.Column("specular_r0_mul")[index];
@@ -668,8 +668,8 @@ namespace pbrt
                 UgpVector scale = new UgpVector((0.001 + rng.Next() * (0.05 - 0.001)) * extent.x, (0.001 + rng.Next() * (0.05 - 0.001)) * extent.y,
                                                 (0.001 + rng.Next() * (0.05 - 0.001)) * extent.z);
                 double u = rng.Next(), v = rng.Next(), w = rng.Next();
-                UgpQuaternion rotation = new UgpQuaternion(Math.Sqrt(1 - u) * Math.Sin(2 * Math.PI * v), Math.Sqrt(1 - u) * Math.Cos(2 * Math.PI * v),
-                                                           Math.Sqrt(u) * Math.Sin(2 * Math.PI * w), Math.Sqrt(u) * Math.Cos(2 * Math.PI * w));
+                UgpQuaternion rotation = new UgpQuaternion(std.sqrt(1 - u) * std.sin(2 * Math.PI * v), std.sqrt(1 - u) * std.cos(2 * Math.PI * v),
+                                                           std.sqrt(u) * std.sin(2 * Math.PI * w), std.sqrt(u) * std.cos(2 * Math.PI * w));
                 double intensity = (0.05 + rng.Next() * (1.0 - 0.05)) * globalIntensityScale;
                 asset.gaussians.Add(new UgpGaussian(mu, rotation, scale, intensity, UgpAlpha.Raw));
                 UgpClosure closure = new UgpClosure();
@@ -735,7 +735,7 @@ namespace pbrt
 
         private static uint QuantizeUnorm(double x, uint levelsMinusOne)
         {
-            x = Math.Min(Math.Max(x, 0.0), 1.0);
+            x = std.min(std.max(x, 0.0), 1.0);
             return (uint)Math.Round(x * levelsMinusOne, MidpointRounding.AwayFromZero);
         }
 
@@ -759,7 +759,7 @@ namespace pbrt
         private static uint PackQuaternion(UgpQuaternion q)
         {
             double[] c = { q.w, q.x, q.y, q.z };
-            double n = Math.Sqrt(c[0] * c[0] + c[1] * c[1] + c[2] * c[2] + c[3] * c[3]);
+            double n = std.sqrt(c[0] * c[0] + c[1] * c[1] + c[2] * c[2] + c[3] * c[3]);
             if (n > 0.0)
             {
                 for (int i = 0; i < 4; ++i)
@@ -770,7 +770,7 @@ namespace pbrt
             int largest = 0;
             for (int i = 1; i < 4; ++i)
             {
-                if (Math.Abs(c[i]) > Math.Abs(c[largest]))
+                if (std.abs(c[i]) > std.abs(c[largest]))
                 {
                     largest = i;
                 }
@@ -792,7 +792,7 @@ namespace pbrt
                 }
                 double v = c[i] / scale;
                 uint sign = v < 0.0 ? 1u : 0u;
-                uint magnitude = QuantizeUnorm(Math.Min(Math.Abs(v), 1.0), 511);
+                uint magnitude = QuantizeUnorm(std.min(std.abs(v), 1.0), 511);
                 packed = (packed << 10) | (sign << 9) | magnitude;
             }
             return packed;
@@ -826,7 +826,7 @@ namespace pbrt
                 c[order[k]] = v;
                 sumSquares += v * v;
             }
-            c[largest] = Math.Sqrt(Math.Max(0.0, 1.0 - sumSquares));
+            c[largest] = std.sqrt(std.max(0.0, 1.0 - sumSquares));
             return new UgpQuaternion(c[0], c[1], c[2], c[3]).Normalized();
         }
 
@@ -889,7 +889,7 @@ namespace pbrt
             }
             for (int d = 0; d < dimension; ++d)
             {
-                deviation[d] = Math.Sqrt(deviation[d] / n);
+                deviation[d] = std.sqrt(deviation[d] / n);
                 if (deviation[d] < 1e-8)
                 {
                     deviation[d] = 1.0;
@@ -942,7 +942,7 @@ namespace pbrt
                 centres[c] = (double[])x[pick].Clone();
                 for (int i = 0; i < n; ++i)
                 {
-                    squaredDistances[i] = Math.Min(squaredDistances[i], SquaredDistance(x[i], centres[c]));
+                    squaredDistances[i] = std.min(squaredDistances[i], SquaredDistance(x[i], centres[c]));
                 }
             }
             for (int iteration = 0; iteration < iterations; ++iteration)
@@ -1040,13 +1040,13 @@ namespace pbrt
             for (int i = 0; i < n; ++i)
             {
                 UgpGaussian g = asset.gaussians[i];
-                boundMin = new UgpVector(Math.Min(boundMin.x, g.mu.x), Math.Min(boundMin.y, g.mu.y), Math.Min(boundMin.z, g.mu.z));
-                boundMax = new UgpVector(Math.Max(boundMax.x, g.mu.x), Math.Max(boundMax.y, g.mu.y), Math.Max(boundMax.z, g.mu.z));
+                boundMin = new UgpVector(std.min(boundMin.x, g.mu.x), std.min(boundMin.y, g.mu.y), std.min(boundMin.z, g.mu.z));
+                boundMax = new UgpVector(std.max(boundMax.x, g.mu.x), std.max(boundMax.y, g.mu.y), std.max(boundMax.z, g.mu.z));
                 for (int d = 0; d < 3; ++d)
                 {
-                    double ls = Math.Log(Math.Max(g.scale[d], 1e-20));
-                    logMin = Math.Min(logMin, ls);
-                    logMax = Math.Max(logMax, ls);
+                    double ls = std.log(std.max(g.scale[d], 1e-20));
+                    logMin = std.min(logMin, ls);
+                    logMax = std.max(logMax, ls);
                 }
             }
             if (!(logMin <= logMax))
@@ -1059,9 +1059,9 @@ namespace pbrt
                 UgpSggx s = asset.materials[i].sggx;
                 if (!s.IsDelta())
                 {
-                    sigmaMax = Math.Max(sigmaMax, Math.Sqrt(Math.Max(s.xx, 0.0)));
-                    sigmaMax = Math.Max(sigmaMax, Math.Sqrt(Math.Max(s.yy, 0.0)));
-                    sigmaMax = Math.Max(sigmaMax, Math.Sqrt(Math.Max(s.zz, 0.0)));
+                    sigmaMax = std.max(sigmaMax, std.sqrt(std.max(s.xx, 0.0)));
+                    sigmaMax = std.max(sigmaMax, std.sqrt(std.max(s.yy, 0.0)));
+                    sigmaMax = std.max(sigmaMax, std.sqrt(std.max(s.zz, 0.0)));
                 }
             }
             if (sigmaMax <= 0.0)
@@ -1075,7 +1075,7 @@ namespace pbrt
             }
             List<double[]> codebook;
             int[] assignment;
-            KMeans(closures, Math.Min(Math.Min(codebookSize, n), 256), 25, out codebook, out assignment);
+            KMeans(closures, std.min(std.min(codebookSize, n), 256), 25, out codebook, out assignment);
             byte[] records = new byte[(long)n * RecordStride];
             for (int i = 0; i < n; ++i)
             {
@@ -1092,7 +1092,7 @@ namespace pbrt
                 double range = logMax - logMin;
                 for (int d = 0; d < 3; ++d)
                 {
-                    double ls = Math.Log(Math.Max(g.scale[d], 1e-20));
+                    double ls = std.log(std.max(g.scale[d], 1e-20));
                     double t = range > 0.0 ? (ls - logMin) / range : 0.0;
                     BinaryPrimitives.WriteUInt16LittleEndian(new Span<byte>(record, OffsetScale + 2 * d, 2), (ushort)QuantizeUnorm(t, 65535));
                 }
@@ -1108,7 +1108,7 @@ namespace pbrt
                 }
                 else
                 {
-                    double sx = Math.Sqrt(Math.Max(m.sggx.xx, 0.0)), sy = Math.Sqrt(Math.Max(m.sggx.yy, 0.0)), sz = Math.Sqrt(Math.Max(m.sggx.zz, 0.0));
+                    double sx = std.sqrt(std.max(m.sggx.xx, 0.0)), sy = std.sqrt(std.max(m.sggx.yy, 0.0)), sz = std.sqrt(std.max(m.sggx.zz, 0.0));
                     double inverseSigmaMax = sigmaMax > 0.0 ? 1.0 / sigmaMax : 0.0;
                     record[OffsetSggx] = (byte)QuantizeUnorm(sx * inverseSigmaMax, 255);
                     record[OffsetSggx + 1] = (byte)QuantizeUnorm(sy * inverseSigmaMax, 255);
@@ -1116,7 +1116,7 @@ namespace pbrt
                     Func<double, double, double, double> correlation = delegate (double sij, double si, double sj)
                     {
                         double denominator = si * sj;
-                        return denominator > 1e-12 ? Math.Min(Math.Max(sij / denominator, -1.0), 1.0) : 0.0;
+                        return denominator > 1e-12 ? std.min(std.max(sij / denominator, -1.0), 1.0) : 0.0;
                     };
                     record[OffsetSggx + 3] = (byte)QuantizeUnorm(0.5 * (correlation(m.sggx.xy, sx, sy) + 1.0), 255);
                     record[OffsetSggx + 4] = (byte)QuantizeUnorm(0.5 * (correlation(m.sggx.xz, sx, sz) + 1.0), 255);
@@ -1230,7 +1230,7 @@ namespace pbrt
                 for (int d = 0; d < 3; ++d)
                 {
                     double t = DequantizeUnorm(BinaryPrimitives.ReadUInt16LittleEndian(new ReadOnlySpan<byte>(data, r + OffsetScale + 2 * d, 2)), 65535);
-                    scale[d] = Math.Exp(logMin + t * (logMax - logMin));
+                    scale[d] = std.exp(logMin + t * (logMax - logMin));
                 }
                 double intensity = BinaryPrimitives.ReadSingleLittleEndian(new ReadOnlySpan<byte>(data, r + OffsetIntensity, 4));
                 byte flags = data[r + OffsetFlags];
@@ -1263,7 +1263,7 @@ namespace pbrt
                                                   DequantizeUnorm(data[r + OffsetBasecolor + 2], 255));
                 closure.ax = entry[0];
                 closure.ay = entry[1];
-                closure.roughness = Math.Sqrt(0.5 * (entry[0] + entry[1]));
+                closure.roughness = std.sqrt(0.5 * (entry[0] + entry[1]));
                 closure.metallic = entry[2];
                 closure.ior = entry[3];
                 closure.specularR0Multiplier = entry[4];

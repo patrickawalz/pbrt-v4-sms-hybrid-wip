@@ -63,7 +63,7 @@ namespace pbrt
             }
             int segments = bezier ? (colors.Length - 1) / 3 : colors.Length - 2;
             x = std.max(0f, std.min(1f, x));
-            int i = Math.Min((int)(x * segments), segments - 1);
+            int i = std.min((int)(x * segments), segments - 1);
             Float t = x * segments - i;
             if (bezier)
             {

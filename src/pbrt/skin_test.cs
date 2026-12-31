@@ -39,7 +39,7 @@ namespace pbrt
         {
             double m500 = SkinData.Melanin(500), m700 = SkinData.Melanin(700);
             Console.WriteLine("melanin: 500 nm " + m500 + " 1/cm, 700 nm " + m700 + " 1/cm");
-            EXPECT_NEAR((float)(m500 / m700), (float)Math.Pow(1.4, 3.33), 1e-3f);
+            EXPECT_NEAR((float)(m500 / m700), (float)std.pow(1.4, 3.33), 1e-3f);
             EXPECT_GT((float)SkinData.Epidermis(550, 0.2), 5f * (float)SkinData.Epidermis(550, 0.02));
             // the baseline is high in the blue and 0.24 1/cm in the red
             EXPECT_GT((float)SkinData.Baseline(400), (float)SkinData.Baseline(700));

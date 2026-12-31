@@ -65,12 +65,12 @@ namespace pbrt
             double rMm = r * 1000;
             double c = 1 / (radius * 1000);
             double conic = row == null ? 0 : row[0];
-            double sag = c * rMm * rMm / (1 + Math.Sqrt(1 - (1 + conic) * c * c * rMm * rMm));
+            double sag = c * rMm * rMm / (1 + std.sqrt(1 - (1 + conic) * c * c * rMm * rMm));
             if (row != null)
             {
                 for (int term = 0; term < 7; ++term)
                 {
-                    sag += row[1 + term] * Math.Pow(rMm, 4 + 2 * term);
+                    sag += row[1 + term] * std.pow(rMm, 4 + 2 * term);
                 }
             }
 
@@ -81,14 +81,14 @@ namespace pbrt
         static double Slope(int interfaceIndex, double r, bool aspheric = true)
         {
             double h = 1e-6;
-            double rLow = Math.Max(r - h, 0);
+            double rLow = std.max(r - h, 0);
             return (Sag(interfaceIndex, r + h, aspheric) - Sag(interfaceIndex, rLow, aspheric)) / (r + h - rLow);
         }
 
         // The normal of the front element towards the scene at (x, y) in camera space
         static Vector3f FrontNormal(Float x, Float y, bool aspheric = true)
         {
-            double r = Math.Sqrt((double)x * x + (double)y * y);
+            double r = std.sqrt((double)x * x + (double)y * y);
             double radial = r > 0 ? Slope(0, r, aspheric) / r : 0;
             return pbrt.Normalize(new Vector3f((Float)(radial * x), (Float)(radial * y), 1));
         }
@@ -125,7 +125,7 @@ namespace pbrt
             // Lens space has the z axis the other way round
             double[] p = { pCamera.x, pCamera.y, -pCamera.z };
             double[] d = { travelCamera.x, travelCamera.y, -travelCamera.z };
-            double r0 = Math.Sqrt(p[0] * p[0] + p[1] * p[1]);
+            double r0 = std.sqrt(p[0] * p[0] + p[1] * p[1]);
             double elementZ = p[2] - Sag(0, r0, aspheric);
             int count = lens.Length / 4;
             for (int i = 0; i < count; ++i)
@@ -149,7 +149,7 @@ namespace pbrt
                         double middle = 0.5 * (low + high);
                         double x = p[0] + middle * d[0];
                         double y = p[1] + middle * d[1];
-                        double f = p[2] + middle * d[2] - elementZ - Sag(i, Math.Sqrt(x * x + y * y), aspheric);
+                        double f = p[2] + middle * d[2] - elementZ - Sag(i, std.sqrt(x * x + y * y), aspheric);
                         if (f < 0)
                         {
                             low = middle;
@@ -164,12 +164,12 @@ namespace pbrt
                     p = new double[] { p[0] + t * d[0], p[1] + t * d[1], p[2] + t * d[2] };
                 }
 
-                double r = Math.Sqrt(p[0] * p[0] + p[1] * p[1]);
+                double r = std.sqrt(p[0] * p[0] + p[1] * p[1]);
                 double radial = r > 0 ? Slope(i, r, aspheric) / r : 0;
                 double nx = -radial * p[0];
                 double ny = -radial * p[1];
                 double nz = 1;
-                double nLength = Math.Sqrt(nx * nx + ny * ny + nz * nz);
+                double nLength = std.sqrt(nx * nx + ny * ny + nz * nz);
                 nx /= nLength;
                 ny /= nLength;
                 nz /= nLength;
@@ -192,12 +192,12 @@ namespace pbrt
                     return false;
                 }
 
-                double cosOut = Math.Sqrt(1 - sin2Out);
+                double cosOut = std.sqrt(1 - sin2Out);
                 double scale = cosIn / eta - cosOut;
                 double ex = d[0] / eta + nx * scale;
                 double ey = d[1] / eta + ny * scale;
                 double ez = d[2] / eta + nz * scale;
-                double eLength = Math.Sqrt(ex * ex + ey * ey + ez * ez);
+                double eLength = std.sqrt(ex * ex + ey * ey + ez * ez);
                 d = new double[] { ex / eLength, ey / eLength, ez / eLength };
                 elementZ += thickness;
             }
@@ -354,7 +354,7 @@ namespace pbrt
                 for (int i = 0; i < steps; ++i)
                 {
                     double r = (i + 0.5) * frontRadius / steps;
-                    area += 2 * Math.PI * r * Math.Sqrt(1 + Math.Pow(Slope(0, r, variant == 1), 2)) * frontRadius / steps;
+                    area += 2 * Math.PI * r * std.sqrt(1 + std.pow(Slope(0, r, variant == 1), 2)) * frontRadius / steps;
                 }
 
                 RNG rng = new RNG(4);
@@ -466,7 +466,7 @@ namespace pbrt
                     {
                         Point3f o = cameraRay.value().ray.o;
                         // The vertex in lens space, from the hit on the surface
-                        vertexZ = (Float)(-o.z - Sag(0, Math.Sqrt((double)o.x * o.x + (double)o.y * o.y)));
+                        vertexZ = (Float)(-o.z - Sag(0, std.sqrt((double)o.x * o.x + (double)o.y * o.y)));
                         haveVertex = true;
                     }
                 }
@@ -476,7 +476,7 @@ namespace pbrt
             }
 
             double pathMean = pathSum / nPath;
-            double pathError = Math.Sqrt((pathSum2 / nPath - pathMean * pathMean) / nPath);
+            double pathError = std.sqrt((pathSum2 / nPath - pathMean * pathMean) / nPath);
 
             Float frontRadius = RealisticCameraPolarisedTests.doubleGauss[3] * 0.0005f;
             Float diskArea = pbrt.Pi * frontRadius * frontRadius;
@@ -515,14 +515,14 @@ namespace pbrt
             }
 
             double successFraction = (double)nSuccess / nPath;
-            double successError = Math.Sqrt(successFraction * (1 - successFraction) / nPath);
+            double successError = std.sqrt(successFraction * (1 - successFraction) / nPath);
             double densityMean = densitySum / nRays;
-            double densityError = Math.Sqrt((densitySum2 / nRays - densityMean * densityMean) / nRays);
+            double densityError = std.sqrt((densitySum2 / nRays - densityMean * densityMean) / nRays);
             double importanceMean = importanceSum / nRays;
-            double importanceError = Math.Sqrt((importanceSum2 / nRays - importanceMean * importanceMean) / nRays);
-            EXPECT_NEAR(successFraction, densityMean, 4 * Math.Sqrt(successError * successError + densityError * densityError),
+            double importanceError = std.sqrt((importanceSum2 / nRays - importanceMean * importanceMean) / nRays);
+            EXPECT_NEAR(successFraction, densityMean, 4 * std.sqrt(successError * successError + densityError * densityError),
                         "density integral " + densityMean + " +- " + densityError + ", fraction of samples " + successFraction);
-            EXPECT_NEAR(pathMean, importanceMean, 4 * Math.Sqrt(pathError * pathError + importanceError * importanceError),
+            EXPECT_NEAR(pathMean, importanceMean, 4 * std.sqrt(pathError * pathError + importanceError * importanceError),
                         "path " + pathMean + " +- " + pathError + ", importance " + importanceMean + " +- " + importanceError);
         }
     }

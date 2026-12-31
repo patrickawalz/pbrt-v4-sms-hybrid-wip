@@ -74,16 +74,16 @@ namespace pbrt
 
             public Basis(Normal3f normal)
             {
-                double length = Math.Sqrt((double)normal.x * normal.x + (double)normal.y * normal.y + (double)normal.z * normal.z);
+                double length = std.sqrt((double)normal.x * normal.x + (double)normal.y * normal.y + (double)normal.z * normal.z);
                 zx = normal.x / length;
                 zy = normal.y / length;
                 zz = normal.z / length;
-                double hx = Math.Abs(zx) < 0.9 ? 1.0 : 0.0;
-                double hy = Math.Abs(zx) < 0.9 ? 0.0 : 1.0;
+                double hx = std.abs(zx) < 0.9 ? 1.0 : 0.0;
+                double hy = std.abs(zx) < 0.9 ? 0.0 : 1.0;
                 xx = hy * zz;
                 xy = -hx * zz;
                 xz = hx * zy - hy * zx;
-                double xLength = Math.Sqrt(xx * xx + xy * xy + xz * xz);
+                double xLength = std.sqrt(xx * xx + xy * xy + xz * xz);
                 xx /= xLength;
                 xy /= xLength;
                 xz /= xLength;
@@ -230,7 +230,7 @@ namespace pbrt
             {
                 discriminant = 0;
             }
-            double root = Math.Sqrt(discriminant);
+            double root = std.sqrt(discriminant);
             double q = -0.5 * (linear + (linear < 0 ? -root : root));
 
             // The roots are q / b and -alpha / q; the one in [0,1] (up to rounding) is the point of a convex quad
@@ -262,9 +262,9 @@ namespace pbrt
                     best = candidate;
                 }
             }
-            u = Math.Min(1.0, Math.Max(0.0, best));
+            u = std.min(1.0, std.max(0.0, best));
             double denominator = 1 + u * b;
-            if (Math.Abs(denominator) > 1e-300)
+            if (std.abs(denominator) > 1e-300)
             {
                 v = beta / denominator;
             }
@@ -272,7 +272,7 @@ namespace pbrt
             {
                 v = 0;
             }
-            v = Math.Min(1.0, Math.Max(0.0, v));
+            v = std.min(1.0, std.max(0.0, v));
         }
 
         // The (u,v) of the quad as it was given (corner 0 at (0,0)) from the (u,v) of the frame that starts at corner k
@@ -341,7 +341,7 @@ namespace pbrt
             double[][] c = { ToDouble(p0), ToDouble(p1), ToDouble(p2), ToDouble(p3) };
 
             // Degenerate: a zero edge, or a diagonal too short to measure against
-            double diagonal = Math.Max(Length(Sub(c[2], c[0])), Length(Sub(c[3], c[1])));
+            double diagonal = std.max(Length(Sub(c[2], c[0])), Length(Sub(c[3], c[1])));
             if (diagonal == 0)
             {
                 return false;
@@ -371,7 +371,7 @@ namespace pbrt
             }
             for (int i = 0; i < 4; ++i)
             {
-                if (Math.Abs(Dot(normal, Sub(c[i], center))) > PlanarTolerance * diagonal)
+                if (std.abs(Dot(normal, Sub(c[i], center))) > PlanarTolerance * diagonal)
                 {
                     return false;
                 }
@@ -397,7 +397,7 @@ namespace pbrt
                 double alpha;
                 double beta;
                 ComputeV11Coordinates(corners[k], corners[(k + 1) & 3], corners[(k + 2) & 3], corners[(k + 3) & 3], out alpha, out beta);
-                double score = Math.Min(alpha, beta);
+                double score = std.min(alpha, beta);
                 if (score > bestScore * (1 + 1e-9) + 1e-12)
                 {
                     bestScore = score;
@@ -429,7 +429,7 @@ namespace pbrt
 
         private static double Length(double[] a)
         {
-            return Math.Sqrt(Dot(a, a));
+            return std.sqrt(Dot(a, a));
         }
 
         // Edge function of the watertight test, in double precision: the products of single precision numbers are exact in double precision, so the
@@ -474,15 +474,15 @@ namespace pbrt
             double tHit = tScaled * invDet;
 
             // The hit must be conservatively in front of the ray origin
-            double maxZt = Math.Max(Math.Abs((double)z0), Math.Max(Math.Abs((double)z1), Math.Abs((double)z2)));
+            double maxZt = std.max(std.abs((double)z0), std.max(std.abs((double)z1), std.abs((double)z2)));
             double deltaZ = pbrt.gamma(3) * maxZt;
-            double maxXt = Math.Max(Math.Abs((double)x0), Math.Max(Math.Abs((double)x1), Math.Abs((double)x2)));
-            double maxYt = Math.Max(Math.Abs((double)y0), Math.Max(Math.Abs((double)y1), Math.Abs((double)y2)));
+            double maxXt = std.max(std.abs((double)x0), std.max(std.abs((double)x1), std.abs((double)x2)));
+            double maxYt = std.max(std.abs((double)y0), std.max(std.abs((double)y1), std.abs((double)y2)));
             double deltaX = pbrt.gamma(5) * (maxXt + maxZt);
             double deltaY = pbrt.gamma(5) * (maxYt + maxZt);
             double deltaE = 2 * (pbrt.gamma(2) * maxXt * maxYt + deltaY * maxXt + deltaX * maxYt);
-            double maxE = Math.Max(Math.Abs(e0), Math.Max(Math.Abs(e1), Math.Abs(e2)));
-            double deltaT = 3 * (pbrt.gamma(3) * maxE * maxZt + deltaE * maxZt + deltaZ * maxE) * Math.Abs(invDet);
+            double maxE = std.max(std.abs(e0), std.max(std.abs(e1), std.abs(e2)));
+            double deltaT = 3 * (pbrt.gamma(3) * maxE * maxZt + deltaE * maxZt + deltaZ * maxE) * std.abs(invDet);
             if (tHit <= deltaT)
             {
                 return false;
@@ -779,9 +779,9 @@ namespace pbrt
                 sign = -1;
                 u0 = (u0 - pUpper) / (1 - pUpper);
             }
-            u0 = Math.Min(u0, 1 - 1.1102230246251565e-16);
+            u0 = std.min(u0, 1 - 1.1102230246251565e-16);
             double lx, ly, lz;
-            chosen.Sample(u0, Math.Min((double)u[1], 1 - 1.1102230246251565e-16), out lx, out ly, out lz);
+            chosen.Sample(u0, std.min((double)u[1], 1 - 1.1102230246251565e-16), out lx, out ly, out lz);
             lz *= sign;
             double wx = lx * basis.xx + ly * basis.yx + lz * basis.zx;
             double wy = lx * basis.xy + ly * basis.yy + lz * basis.zy;
@@ -813,7 +813,7 @@ namespace pbrt
             Point2f uv = ToGivenFrame(rotation, u1, v1);
             Point3f point = new Point3f((Float)(reference.x + t * wx), (Float)(reference.y + t * wy), (Float)(reference.z + t * wz));
             Vector3f pError = pbrt.gamma(6) * (Vector3f)(pbrt.Abs(q0) + pbrt.Abs(q1) + pbrt.Abs(q2) + pbrt.Abs(q3));
-            return SampleAt(mesh, point, pError, uv, ctx.time, true, (Float)(Math.Abs(lz) / total));
+            return SampleAt(mesh, point, pError, uv, ctx.time, true, (Float)(std.abs(lz) / total));
         }
 
         public override pstd.optional<ShapeSample> Sample(ShapeSampleContext ctx, Point2f u)
@@ -926,7 +926,7 @@ namespace pbrt
             double upperArea, lowerArea;
             if (PrepareProjected(mesh, ctx, out projectedBasis, out upperPart, out lowerPart, out upperArea, out lowerArea))
             {
-                double cosine = Math.Abs((double)wi.x * projectedBasis.zx + (double)wi.y * projectedBasis.zy + (double)wi.z * projectedBasis.zz);
+                double cosine = std.abs((double)wi.x * projectedBasis.zx + (double)wi.y * projectedBasis.zy + (double)wi.z * projectedBasis.zz);
                 return (Float)(cosine / (upperArea + lowerArea));
             }
             Float omegaA, omegaB;

@@ -45,7 +45,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                least = Math.Min(least, field.Evaluate((0.9 / length) * d));
+                least = std.min(least, field.Evaluate((0.9 / length) * d));
             }
             Console.WriteLine("  least sampled value on the boundary " + least);
             CHECK_LT(proxy.Epsilon(), least + 1e-12);
@@ -75,8 +75,8 @@ namespace pbrt
                     }
                     SdfVector q = p + (0.05 / length) * d;
                     double a = proxy.Evaluate(p), b = proxy.Evaluate(q);
-                    double slope = Math.Abs(a - b) / (q - p).Length();
-                    steepest = Math.Max(steepest, slope);
+                    double slope = std.abs(a - b) / (q - p).Length();
+                    steepest = std.max(steepest, slope);
                     steep += slope > 1 + 1e-9 ? 1 : 0;
                     signChanged += (field.Evaluate(p) < 0) != (a < 0) ? 1 : 0;
                 }
@@ -102,7 +102,7 @@ namespace pbrt
                 double alpha = lod.Alpha(p);
                 double value = lod.Evaluate(p) * lod.Lambda();
                 double expected = (1 - alpha) * high.Evaluate(p) + alpha * low.Evaluate(p);
-                wrongEnds += Math.Abs(value - expected) > 1e-9 ? 1 : 0;
+                wrongEnds += std.abs(value - expected) > 1e-9 ? 1 : 0;
                 SdfVector d = new SdfVector(2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1);
                 double length = d.Length();
                 if (length < 1e-6)
@@ -110,7 +110,7 @@ namespace pbrt
                     continue;
                 }
                 SdfVector q = p + (0.05 / length) * d;
-                steep += Math.Abs(lod.Evaluate(p) - lod.Evaluate(q)) / (q - p).Length() > 1 + 1e-9 ? 1 : 0;
+                steep += std.abs(lod.Evaluate(p) - lod.Evaluate(q)) / (q - p).Length() > 1 + 1e-9 ? 1 : 0;
             }
             Console.WriteLine("  lambda " + lod.Lambda() + ", not 1-Lipschitz " + steep + ", interpolation mismatches " + wrongEnds);
             CHECK_EQ(steep, 0);
@@ -135,7 +135,7 @@ namespace pbrt
             SdfVector g1 = one.Gradient(p, 1e-4, false).Normalized();
             CHECK_LT((g1 - expected0).Length(), 1e-6);
             // the length is that of the geometric gradient
-            CHECK_LT(Math.Abs(zero.Gradient(p, 1e-4, false).Length() - simplified.Gradient(p, 1e-4, false).Length()), 1e-9);
+            CHECK_LT(std.abs(zero.Gradient(p, 1e-4, false).Length() - simplified.Gradient(p, 1e-4, false).Length()), 1e-9);
             // a detailed field whose normal points inward: the geometric normal
             SdfNode flipped = SdfParser.Parse("sphere(2)", new SdfParseContext());
             SdfNode inverted = new SdfNegated(flipped);
@@ -166,7 +166,7 @@ namespace pbrt
                 for (int i = 0; i < 50000; ++i)
                 {
                     SdfVector p = new SdfVector(2.5 * (2 * rng.Uniform<double>() - 1), 2.5 * (2 * rng.Uniform<double>() - 1), 2.5 * (2 * rng.Uniform<double>() - 1));
-                    different += Math.Abs(compiled.Evaluate(p) - node.Evaluate(p)) > 1e-12 ? 1 : 0;
+                    different += std.abs(compiled.Evaluate(p) - node.Evaluate(p)) > 1e-12 ? 1 : 0;
                 }
                 CHECK_EQ(different, 0);
             }
@@ -198,7 +198,7 @@ namespace pbrt
                 if (b > a + 1e-9)
                 {
                     ++above;
-                    worst = Math.Max(worst, b - a);
+                    worst = std.max(worst, b - a);
                 }
             }
             Console.WriteLine("  sign changes " + signs + ", above the field " + above + ", worst " + worst);
@@ -211,10 +211,10 @@ namespace pbrt
             {
                 SdfVector p = new SdfVector(1.4 * (2 * rng.Uniform<double>() - 1), 1.4 * (2 * rng.Uniform<double>() - 1), 1.4 * (2 * rng.Uniform<double>() - 1));
                 double a = compiled.Evaluate(p), b = proxied.Evaluate(p), c = plain.Evaluate(p);
-                if (Math.Abs(a - b) > 1e-9)
+                if (std.abs(a - b) > 1e-9)
                 {
                     ++different;
-                    largest = Math.Max(largest, Math.Abs(a - b));
+                    largest = std.max(largest, std.abs(a - b));
                 }
             }
             Console.WriteLine("  compiled differs from the nodes at " + different + " points, by up to " + largest);
@@ -248,8 +248,8 @@ namespace pbrt
                                 SdfVector q = new SdfVector(o.x + t * ray.d.x, o.y + t * ray.d.y, o.z + t * ray.d.z);
                                 double fp = proxied.Evaluate(q), fq = plain.Evaluate(q);
                                 Console.WriteLine("    t " + t + " proxied " + fp + " plain " + fq + " lip " + proxied.Lipschitz());
-                                t += Math.Max(fp, 0) / Math.Max(1, proxied.Lipschitz());
-                                if (Math.Abs(fp) < 1e-5)
+                                t += std.max(fp, 0) / std.max(1, proxied.Lipschitz());
+                                if (std.abs(fp) < 1e-5)
                                 {
                                     break;
                                 }
@@ -260,7 +260,7 @@ namespace pbrt
                     else if (ha.has_value())
                     {
                         ++hits;
-                        apart += Math.Abs(ha.value().tHit - hb.value().tHit) > 1e-5 ? 1 : 0;
+                        apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-5 ? 1 : 0;
                     }
                 }
                 Console.WriteLine("  mode " + (mode == 0 ? "plain" : "pruned cells") + ": hits " + hits + ", hit by one only " + onlyOne + ", apart " + apart);

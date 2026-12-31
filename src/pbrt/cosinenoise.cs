@@ -74,24 +74,24 @@ namespace pbrt
             weight = new double[count];
 
             // The rotation from one octave to the next: by the golden angle about a fixed axis
-            double axisLength = Math.Sqrt(14.0);
+            double axisLength = std.sqrt(14.0);
             double ax = 1.0 / axisLength, ay = 2.0 / axisLength, az = 3.0 / axisLength;
-            double angle = Math.PI * (3.0 - Math.Sqrt(5.0));
+            double angle = Math.PI * (3.0 - std.sqrt(5.0));
 
             amplitude = 0;
             double squares = 0;
             double octaveScale = frequency, octaveWeight = 1, octaveAngle = 0;
             for (int o = 0; o < octaves; ++o)
             {
-                double cosAngle = Math.Cos(octaveAngle), sinAngle = Math.Sin(octaveAngle);
+                double cosAngle = std.cos(octaveAngle), sinAngle = std.sin(octaveAngle);
                 for (int i = 0; i < waves; ++i)
                 {
                     int k = o * waves + i;
                     // A point of the spherical Fibonacci lattice
                     double z = 1.0 - (2.0 * i + 1.0) / waves;
-                    double radius = Math.Sqrt(Math.Max(0.0, 1.0 - z * z));
+                    double radius = std.sqrt(std.max(0.0, 1.0 - z * z));
                     double longitude = 2.0 * Math.PI * Fraction(i * 0.6180339887498949);
-                    double x = radius * Math.Cos(longitude), y = radius * Math.Sin(longitude);
+                    double x = radius * std.cos(longitude), y = radius * std.sin(longitude);
                     // Its length, 0.8 to 1.2
                     double length = 0.8 + 0.4 * Fraction((i + 1) * 0.7548776662466927);
                     // Turned about the axis by the angle of the octave (Rodrigues)
@@ -112,7 +112,7 @@ namespace pbrt
                 octaveWeight *= gain;
                 octaveAngle += angle;
             }
-            norm = Math.Sqrt(0.5 * squares);
+            norm = std.sqrt(0.5 * squares);
             this.offset = offset * norm;
             this.squared = squared;
             // The mean of the field: of the sum, its offset; of its square, the square of the offset and the variance of the waves
@@ -143,15 +143,15 @@ namespace pbrt
         {
             if (squared)
             {
-                return (Math.Abs(offset) + amplitude) * (Math.Abs(offset) + amplitude) / mean;
+                return (std.abs(offset) + amplitude) * (std.abs(offset) + amplitude) / mean;
             }
-            return Math.Max(0.0, offset + amplitude) / norm;
+            return std.max(0.0, offset + amplitude) / norm;
         }
 
         // The largest value of what the clamp adds to the field, max(0, -field), in units of the density
         public double ResidualBound()
         {
-            return squared ? 0.0 : Math.Max(0.0, amplitude - offset) / norm;
+            return squared ? 0.0 : std.max(0.0, amplitude - offset) / norm;
         }
 
         // offset + sum_k w_k cos(S_k . p + phase_k)
@@ -160,7 +160,7 @@ namespace pbrt
             double sum = offset;
             for (int k = 0; k < count; ++k)
             {
-                sum += weight[k] * Math.Cos(sx[k] * px + sy[k] * py + sz[k] * pz + phase[k]);
+                sum += weight[k] * std.cos(sx[k] * px + sy[k] * py + sz[k] * pz + phase[k]);
             }
             return squared ? sum * sum : sum;
         }
@@ -168,7 +168,7 @@ namespace pbrt
         // The density: the field in standard deviations of the sum of the waves, clamped at zero
         public Float Density(Point3f p)
         {
-            return (Float)(Math.Max(0.0, Field(p.x, p.y, p.z)) / Norm());
+            return (Float)(std.max(0.0, Field(p.x, p.y, p.z)) / Norm());
         }
 
         // The integral of the field over t in [t0, t1] along o + t d, in closed form. A wave is cos(a + b t) there with
@@ -190,8 +190,8 @@ namespace pbrt
                 double a = sx[k] * ox + sy[k] * oy + sz[k] * oz + phase[k];
                 double b = sx[k] * dx + sy[k] * dy + sz[k] * dz;
                 double half = 0.5 * b * dt;
-                double sinc = Math.Abs(half) < 1e-4 ? 1.0 - half * half / 6.0 : Math.Sin(half) / half;
-                sum += weight[k] * dt * Math.Cos(a + b * tMid) * sinc;
+                double sinc = std.abs(half) < 1e-4 ? 1.0 - half * half / 6.0 : std.sin(half) / half;
+                sum += weight[k] * dt * std.cos(a + b * tMid) * sinc;
             }
             return sum;
         }
@@ -209,7 +209,7 @@ namespace pbrt
                 PrepareStart(tStart);
             }
             // Bracket the distance, starting from where a field at its mean would reach the target
-            double lo = tStart, hi = Math.Min(tEnd, tStart + target / mean);
+            double lo = tStart, hi = std.min(tEnd, tStart + target / mean);
             double valueHi = squared ? PreparedIntegral(tStart, hi) : FieldIntegral(ox, oy, oz, dx, dy, dz, tStart, hi);
             while (valueHi < target)
             {
@@ -220,7 +220,7 @@ namespace pbrt
                     return false;
                 }
                 lo = hi;
-                hi = Math.Min(tEnd, tStart + 2.0 * (hi - tStart));
+                hi = std.min(tEnd, tStart + 2.0 * (hi - tStart));
                 valueHi = squared ? PreparedIntegral(tStart, hi) : FieldIntegral(ox, oy, oz, dx, dy, dz, tStart, hi);
             }
             toEnd = 0;
@@ -228,7 +228,7 @@ namespace pbrt
             for (int iteration = 0; iteration < 64; ++iteration)
             {
                 double value = (squared ? PreparedIntegral(tStart, t) : FieldIntegral(ox, oy, oz, dx, dy, dz, tStart, t)) - target;
-                if (Math.Abs(value) <= 1e-9 * target || hi - lo <= 1e-13 * Math.Max(1.0, Math.Abs(hi)))
+                if (std.abs(value) <= 1e-9 * target || hi - lo <= 1e-13 * std.max(1.0, std.abs(hi)))
                 {
                     break;
                 }
@@ -260,7 +260,7 @@ namespace pbrt
             for (int k = 0; k < count; ++k)
             {
                 double centre = sx[k] * cx + sy[k] * cy + sz[k] * cz + phase[k];
-                double half = Math.Abs(sx[k]) * hx + Math.Abs(sy[k]) * hy + Math.Abs(sz[k]) * hz;
+                double half = std.abs(sx[k]) * hx + std.abs(sy[k]) * hy + std.abs(sz[k]) * hz;
                 double waveLo, waveHi;
                 CosineBounds(centre - half, centre + half, out waveLo, out waveHi);
                 lo += weight[k] * waveLo;
@@ -269,8 +269,8 @@ namespace pbrt
             if (squared)
             {
                 // The square of an interval
-                double least = lo <= 0 && hi >= 0 ? 0.0 : Math.Min(lo * lo, hi * hi);
-                hi = Math.Max(lo * lo, hi * hi);
+                double least = lo <= 0 && hi >= 0 ? 0.0 : std.min(lo * lo, hi * hi);
+                hi = std.max(lo * lo, hi * hi);
                 lo = least;
             }
         }
@@ -350,16 +350,16 @@ namespace pbrt
         // at the middle by the length
         private static double CosineIntegral(double a, double b, double sineDifference, double dt, double tMid)
         {
-            if (Math.Abs(b * dt) < 1e-5)
+            if (std.abs(b * dt) < 1e-5)
             {
-                return dt * Math.Cos(a + b * tMid);
+                return dt * std.cos(a + b * tMid);
             }
             return sineDifference / b;
         }
 
         private static double Fraction(double v)
         {
-            return v - Math.Floor(v);
+            return v - std.floor(v);
         }
 
         // The bounds of the cosine over [a, b]
@@ -372,15 +372,15 @@ namespace pbrt
                 hi = 1;
                 return;
             }
-            double ca = Math.Cos(a), cb = Math.Cos(b);
-            lo = Math.Min(ca, cb);
-            hi = Math.Max(ca, cb);
+            double ca = std.cos(a), cb = std.cos(b);
+            lo = std.min(ca, cb);
+            hi = std.max(ca, cb);
             // A crest (a multiple of 2 pi) or a trough (an odd multiple of pi) inside the interval
-            if (Math.Floor(b / twoPi) > Math.Floor(a / twoPi) || a == Math.Floor(a / twoPi) * twoPi)
+            if (std.floor(b / twoPi) > std.floor(a / twoPi) || a == std.floor(a / twoPi) * twoPi)
             {
                 hi = 1;
             }
-            if (Math.Floor((b - Math.PI) / twoPi) > Math.Floor((a - Math.PI) / twoPi))
+            if (std.floor((b - Math.PI) / twoPi) > std.floor((a - Math.PI) / twoPi))
             {
                 lo = -1;
             }
@@ -444,8 +444,8 @@ namespace pbrt
             double fieldLo, fieldHi;
             noise.FieldBounds(box, out fieldLo, out fieldHi);
             // (the arithmetic of the bounds and that of the value round differently)
-            lo = (Float)Math.Max(0.0, density * Math.Max(0.0, fieldLo) / noise.Norm() - 1e-5);
-            hi = (Float)Math.Min(density * noise.MaxDensity(), density * Math.Max(0.0, fieldHi) / noise.Norm() + 1e-5);
+            lo = (Float)std.max(0.0, density * std.max(0.0, fieldLo) / noise.Norm() - 1e-5);
+            hi = (Float)std.min(density * noise.MaxDensity(), density * std.max(0.0, fieldHi) / noise.Norm() + 1e-5);
         }
 
         public static CosineNoiseTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters, FileLoc loc)
@@ -534,7 +534,7 @@ namespace pbrt
                             Bounds3f cell = new Bounds3f(bounds.Lerp(unit.pMin), bounds.Lerp(unit.pMax));
                             double fieldLo, fieldHi;
                             noise.FieldBounds(cell, out fieldLo, out fieldHi);
-                            densities.Set(x, y, (int)z, (Float)(Math.Max(0.0, fieldHi) / noise.Norm() * (1 + 1e-5)));
+                            densities.Set(x, y, (int)z, (Float)(std.max(0.0, fieldHi) / noise.Norm() * (1 + 1e-5)));
                             // How the transmittance through the cell is taken ("closedform"):
                             //     >= 0        the closed form of the field, and ratio tracking of what the clamp adds against this
                             //                 bound of it (zero where the field stays positive: the closed form alone)
@@ -544,8 +544,8 @@ namespace pbrt
                             // form where the field is mostly positive, tracking where it is mostly below zero and the density
                             // mostly nothing. (Measured, "offset" 0, the spread of one estimate: 0.007 this way, 0.10 with the
                             // closed form everywhere, 0.10 by ratio tracking alone.)
-                            double residualBound = Math.Max(0.0, -fieldLo) / noise.Norm() * (1 + 1e-5);
-                            double densityBound = Math.Max(0.0, fieldHi) / noise.Norm() * (1 + 1e-5);
+                            double residualBound = std.max(0.0, -fieldLo) / noise.Norm() * (1 + 1e-5);
+                            double densityBound = std.max(0.0, fieldHi) / noise.Norm() * (1 + 1e-5);
                             controls.Set(x, y, (int)z, densityBound == 0 ? Float.NegativeInfinity
                                                                          : residualBound <= densityBound ? (Float)residualBound
                                                                                                                          : (Float)(-densityBound));
@@ -615,7 +615,7 @@ namespace pbrt
                                                          : noise.FieldIntegral(r.o.x, r.o.y, r.o.z, r.d.x, r.d.y, r.d.z, tStart, tEnd) / noise.Norm();
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
-                        T_end[c] = sigma_t[c] > 0 ? (Float)Math.Exp(-sigma_t[c] * depth) : 1f;
+                        T_end[c] = sigma_t[c] > 0 ? (Float)std.exp(-sigma_t[c] * depth) : 1f;
                     }
                 }
                 return T_end;
@@ -623,14 +623,14 @@ namespace pbrt
             while (true)
             {
                 // The optical depth to the collision, in units of the density, and the distance that has it
-                double target = -Math.Log(1.0 - u) / sigma_t[0];
+                double target = -std.log(1.0 - u) / sigma_t[0];
                 double t, toEnd;
                 bool collided = noise.InvertFieldIntegral(r.o.x, r.o.y, r.o.z, r.d.x, r.d.y, r.d.z, tStart, tEnd, target * noise.Norm(), out t, out toEnd);
                 double depth = collided ? target : toEnd / noise.Norm();
                 SampledSpectrum T_maj = new SampledSpectrum(1f);
                 for (int c = 0; c < NSpectrumSamples; ++c)
                 {
-                    T_maj[c] = (Float)Math.Exp(-sigma_t[c] * depth);
+                    T_maj[c] = (Float)std.exp(-sigma_t[c] * depth);
                 }
                 if (!collided)
                 {
@@ -767,7 +767,7 @@ namespace pbrt
             }
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
-                T[c] = (Float)(Math.Exp(-sigma_t[c] * depth) * weights[c]);
+                T[c] = (Float)(std.exp(-sigma_t[c] * depth) * weights[c]);
             }
             return true;
         }
@@ -780,7 +780,7 @@ namespace pbrt
             double t = t0;
             while (true)
             {
-                t -= Math.Log(1.0 - rng.Uniform<Float>()) / (majorant * lengthPerT);
+                t -= std.log(1.0 - rng.Uniform<Float>()) / (majorant * lengthPerT);
                 if (!(t < t1))
                 {
                     return true;

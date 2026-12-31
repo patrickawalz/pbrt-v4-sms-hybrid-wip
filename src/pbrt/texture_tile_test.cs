@@ -1041,14 +1041,14 @@ namespace pbrt
                 TileParameters t = ParametersFor(bond, variant);
                 TilePoint tp = TileLibrary.Draw(new NoisePoint(n[0], n[1], n[2]), t);
 
-                bool good = Math.Abs(tp.d - n[3]) < 1e-4f;
+                bool good = std.abs(tp.d - n[3]) < 1e-4f;
                 if (n[3] >= 0f)
                 {
                     ++tiles;
-                    good = good && tp.id == (int)n[4] && Math.Abs(tp.center.x - n[5]) < 1e-3f && Math.Abs(tp.center.y - n[6]) < 1e-3f;
+                    good = good && tp.id == (int)n[4] && std.abs(tp.center.x - n[5]) < 1e-3f && std.abs(tp.center.y - n[6]) < 1e-3f;
                     if (t.mapUv)
                     {
-                        good = good && Math.Abs(tp.uvw.x - n[7]) < 1e-3f && Math.Abs(tp.uvw.y - n[8]) < 1e-3f;
+                        good = good && std.abs(tp.uvw.x - n[7]) < 1e-3f && std.abs(tp.uvw.y - n[8]) < 1e-3f;
                     }
                 }
                 if (!good)
@@ -1077,7 +1077,7 @@ namespace pbrt
                 float x = a.Signed();
                 EXPECT_TRUE(x >= -1f && x <= 1f);
                 EXPECT_NEAR(x, b.Signed(), 0.0);
-                differs = differs || Math.Abs(x - c.Signed()) > 1e-6f;
+                differs = differs || std.abs(x - c.Signed()) > 1e-6f;
             }
             EXPECT_TRUE(differs);
         }

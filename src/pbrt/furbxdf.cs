@@ -62,8 +62,8 @@ namespace pbrt
             // (the variances and the scale of HairBxDF)
             v0 = pbrt.Sqr(0.726f * beta_m + 0.812f * pbrt.Sqr(beta_m) + 3.7f * pbrt.Pow20(beta_m));
             s = 0.626657069f * (0.265f * beta_n + 1.194f * pbrt.Sqr(beta_n) + 5.372f * pbrt.Pow22(beta_n));
-            sinAlpha = Math.Sin(alpha * Math.PI / 180);
-            cosAlpha = Math.Cos(alpha * Math.PI / 180);
+            sinAlpha = std.sin(alpha * Math.PI / 180);
+            cosAlpha = std.cos(alpha * Math.PI / 180);
         }
 
         public static string Name()
@@ -122,7 +122,7 @@ namespace pbrt
                 return total / count;
             }
             Float sinTheta_i = wi.x, cosTheta_i = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_i));
-            Float phi_i = (Float)Math.Atan2(wi.z, wi.y);
+            Float phi_i = (Float)std.atan2(wi.z, wi.y);
             SampledSpectrum sum = new SampledSpectrum(0f);
             density = 0;
             for (int i = 0; i < count; ++i)
@@ -162,14 +162,14 @@ namespace pbrt
             // The direction of the walk, spread along the fiber (Mp) and around it (the logistic), as HairBxDF samples them
             Float variance = Variance(kind);
             Float sinTheta_e = (Float)(-ex), cosTheta_e = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_e));
-            Float cosTheta = 1 + variance * (Float)Math.Log(Math.Max(u[0], 1e-5f) + (1 - u[0]) * Math.Exp(-2 / variance));
+            Float cosTheta = 1 + variance * (Float)std.log(std.max(u[0], 1e-5f) + (1 - u[0]) * std.exp(-2 / variance));
             Float sinTheta = pbrt.SafeSqrt(1 - pbrt.Sqr(cosTheta));
-            Float cosPhi = (Float)Math.Cos(2 * Math.PI * u[1]);
+            Float cosPhi = (Float)std.cos(2 * Math.PI * u[1]);
             Float sinTheta_i = -cosTheta * sinTheta_e + sinTheta * cosPhi * cosTheta_e;
             Float cosTheta_i = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_i));
-            Float phi_i = (Float)Math.Atan2(ez, ey) + pbrt.SampleTrimmedLogistic(uc, s, -pbrt.Pi, pbrt.Pi);
+            Float phi_i = (Float)std.atan2(ez, ey) + pbrt.SampleTrimmedLogistic(uc, s, -pbrt.Pi, pbrt.Pi);
             Float kernel = Kernel(sinTheta_i, cosTheta_i, phi_i, ex, ey, ez, kind);
-            Vector3f wi = Turned(new Vector3f(sinTheta_i, cosTheta_i * (Float)Math.Cos(phi_i), cosTheta_i * (Float)Math.Sin(phi_i)), Orientation);
+            Vector3f wi = Turned(new Vector3f(sinTheta_i, cosTheta_i * (Float)std.cos(phi_i), cosTheta_i * (Float)std.sin(phi_i)), Orientation);
             if (!(kernel > 0) || pbrt.AbsCosTheta(wi) == 0)
             {
                 return default;
@@ -209,7 +209,7 @@ namespace pbrt
                 density += kernel;
             }
             double sine2 = (1 - cosine * cosine) / ((double)eta * eta);
-            double inside = Math.Sqrt(Math.Max(0, 1 - sine2));
+            double inside = std.sqrt(std.max(0, 1 - sine2));
             dx = dx / eta + (cosine / eta - inside) * nx;
             dy = dy / eta + (cosine / eta - inside) * ny;
             dz = dz / eta + (cosine / eta - inside) * nz;
@@ -237,7 +237,7 @@ namespace pbrt
                 if (reflectance < 1)
                 {
                     sine2 = (1 - cosine * cosine) * ((double)eta * eta);
-                    double outside = Math.Sqrt(Math.Max(0, 1 - sine2));
+                    double outside = std.sqrt(std.max(0, 1 - sine2));
                     ex = dx * eta + (outside - cosine * eta) * nx;
                     ey = dy * eta + (outside - cosine * eta) * ny;
                     ez = dz * eta + (outside - cosine * eta) * nz;
@@ -297,7 +297,7 @@ namespace pbrt
             }
             // Into the fiber
             double sine2 = (1 - cosine * cosine) / ((double)eta * eta);
-            double inside = Math.Sqrt(Math.Max(0, 1 - sine2));
+            double inside = std.sqrt(std.max(0, 1 - sine2));
             dx = dx / eta + (cosine / eta - inside) * nx;
             dy = dy / eta + (cosine / eta - inside) * ny;
             dz = dz / eta + (cosine / eta - inside) * nz;
@@ -335,7 +335,7 @@ namespace pbrt
                 }
                 // Out of the fiber
                 sine2 = (1 - cosine * cosine) * ((double)eta * eta);
-                double outside = Math.Sqrt(Math.Max(0, 1 - sine2));
+                double outside = std.sqrt(std.max(0, 1 - sine2));
                 ex = dx * eta + (outside - cosine * eta) * nx;
                 ey = dy * eta + (outside - cosine * eta) * ny;
                 ez = dz * eta + (outside - cosine * eta) * nz;
@@ -361,13 +361,13 @@ namespace pbrt
             {
                 return false;
             }
-            double ratio = inside ? eta : 1 / (double)eta, magnitude = Math.Abs(cosine);
+            double ratio = inside ? eta : 1 / (double)eta, magnitude = std.abs(cosine);
             double sine2 = (1 - magnitude * magnitude) * ratio * ratio;
             if (sine2 >= 1)
             {
                 return true;
             }
-            double beyond = Math.Sqrt(1 - sine2), sign = inside ? 1 : -1;
+            double beyond = std.sqrt(1 - sine2), sign = inside ? 1 : -1;
             double ry = dy * ratio + sign * (beyond - magnitude * ratio) * ny, rz = dz * ratio + sign * (beyond - magnitude * ratio) * nz;
             double through = ry * ny + rz * nz;
             return inside ? through > 0 : through < 0;
@@ -375,7 +375,7 @@ namespace pbrt
 
         private static void Untilt(ref double nx, ref double ny, ref double nz)
         {
-            double length = Math.Sqrt(ny * ny + nz * nz);
+            double length = std.sqrt(ny * ny + nz * nz);
             nx = 0;
             ny /= length;
             nz /= length;
@@ -439,7 +439,7 @@ namespace pbrt
                 ++steps;
                 // The frame of the surface here: the normal of the scales, and two directions across it
                 double tx, ty, tz;
-                if (Math.Abs(nx) < 0.9)
+                if (std.abs(nx) < 0.9)
                 {
                     tx = 0;
                     ty = nz;
@@ -451,7 +451,7 @@ namespace pbrt
                     ty = 0;
                     tz = nx;
                 }
-                double length = Math.Sqrt(tx * tx + ty * ty + tz * tz);
+                double length = std.sqrt(tx * tx + ty * ty + tz * tz);
                 tx /= length;
                 ty /= length;
                 tz /= length;
@@ -508,7 +508,7 @@ namespace pbrt
             nx = 0;
             ny = 0;
             nz = 0;
-            double across = Math.Sqrt((double)wo.y * wo.y + (double)wo.z * wo.z);
+            double across = std.sqrt((double)wo.y * wo.y + (double)wo.z * wo.z);
             if (!(across > 0))
             {
                 return false;
@@ -516,7 +516,7 @@ namespace pbrt
             double py = wo.y / across, pz = wo.z / across;
             // (across the ray, around the axis: the side of the offset h; the half width of the fiber seen from there)
             double ty = pz, tz = -py;
-            double width = Math.Sqrt(ty * ty + (double)Aspect * Aspect * tz * tz);
+            double width = std.sqrt(ty * ty + (double)Aspect * Aspect * tz * tz);
             double oy = ty * h * width, oz = tz * h * width / Aspect;
             double dy = -py, dz = -pz / Aspect;
             double a = dy * dy + dz * dz, b = oy * dy + oz * dz, c = oy * oy + oz * oz - 1;
@@ -525,7 +525,7 @@ namespace pbrt
             {
                 return false;
             }
-            double distance = (-b - Math.Sqrt(discriminant)) / a;
+            double distance = (-b - std.sqrt(discriminant)) / a;
             y = oy + distance * dy;
             z = oz + distance * dz;
             Normal(ref y, ref z, out nx, out ny, out nz);
@@ -536,11 +536,11 @@ namespace pbrt
         // along the fiber
         private void Normal(ref double y, ref double z, out double nx, out double ny, out double nz)
         {
-            double length = Math.Sqrt(y * y + z * z);
+            double length = std.sqrt(y * y + z * z);
             y /= length;
             z /= length;
             double my = y, mz = z / Aspect;
-            double unit = Math.Sqrt(my * my + mz * mz);
+            double unit = std.sqrt(my * my + mz * mz);
             nx = sinAlpha;
             ny = my / unit * cosAlpha;
             nz = mz / unit * cosAlpha;
@@ -570,21 +570,21 @@ namespace pbrt
                     double discriminant = b * b - a * (square - inner * inner);
                     if (discriminant > 0)
                     {
-                        distance = (-b - Math.Sqrt(discriminant)) / a;
+                        distance = (-b - std.sqrt(discriminant)) / a;
                         next = layer - 1;
                     }
                 }
                 if (next == layer)
                 {
                     double outer = bounds[layer];
-                    distance = (-b + Math.Sqrt(Math.Max(0, b * b - a * (square - outer * outer)))) / a;
+                    distance = (-b + std.sqrt(std.max(0, b * b - a * (square - outer * outer)))) / a;
                     next = layer + 1;
                 }
-                distance = Math.Max(0, distance);
+                distance = std.max(0, distance);
                 // A scattering on the way
                 if (scattering[layer] > 0)
                 {
-                    double flight = -Math.Log(1 - rng.Uniform<Float>()) / scattering[layer];
+                    double flight = -std.log(1 - rng.Uniform<Float>()) / scattering[layer];
                     if (flight < distance)
                     {
                         weight *= pbrt.Exp(absorption[layer] * (Float)(-flight));
@@ -619,7 +619,7 @@ namespace pbrt
             {
                 return w;
             }
-            Float cosine = (Float)Math.Cos(angle), sine = (Float)Math.Sin(angle);
+            Float cosine = (Float)std.cos(angle), sine = (Float)std.sin(angle);
             return new Vector3f(w.x, w.y * cosine - w.z * sine, w.y * sine + w.z * cosine);
         }
 
@@ -636,7 +636,7 @@ namespace pbrt
         private Float Kernel(Float sinTheta_i, Float cosTheta_i, Float phi_i, double ex, double ey, double ez, int kind)
         {
             Float sinTheta_e = (Float)(-ex), cosTheta_e = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_e));
-            Float dphi = phi_i - (Float)Math.Atan2(ez, ey);
+            Float dphi = phi_i - (Float)std.atan2(ez, ey);
             while (dphi > pbrt.Pi)
             {
                 dphi -= 2 * pbrt.Pi;
@@ -652,7 +652,7 @@ namespace pbrt
         private void Scatter(ref double dx, ref double dy, ref double dz, double u0, double u1)
         {
             double cosine;
-            if (Math.Abs(g) < 1e-3)
+            if (std.abs(g) < 1e-3)
             {
                 cosine = 1 - 2 * u0;
             }
@@ -661,10 +661,10 @@ namespace pbrt
                 double term = (1 - g * g) / (1 + g - 2 * g * u0);
                 cosine = (1 + g * g - term * term) / (2 * g);
             }
-            double sine = Math.Sqrt(Math.Max(0, 1 - cosine * cosine)), phi = 2 * Math.PI * u1;
+            double sine = std.sqrt(std.max(0, 1 - cosine * cosine)), phi = 2 * Math.PI * u1;
             // (two directions across the old one)
             double ax, ay, az;
-            if (Math.Abs(dx) < 0.9)
+            if (std.abs(dx) < 0.9)
             {
                 ax = 0;
                 ay = dz;
@@ -676,15 +676,15 @@ namespace pbrt
                 ay = 0;
                 az = dx;
             }
-            double length = Math.Sqrt(ax * ax + ay * ay + az * az);
+            double length = std.sqrt(ax * ax + ay * ay + az * az);
             ax /= length;
             ay /= length;
             az /= length;
             double bx = dy * az - dz * ay, by = dz * ax - dx * az, bz = dx * ay - dy * ax;
-            double c = sine * Math.Cos(phi), d = sine * Math.Sin(phi);
+            double c = sine * std.cos(phi), d = sine * std.sin(phi);
             double x = cosine * dx + c * ax + d * bx, yy = cosine * dy + c * ay + d * by, zz = cosine * dz + c * az + d * bz;
             // (of unit length again: the rounding of many scatterings adds up)
-            double unit = Math.Sqrt(x * x + yy * yy + zz * zz);
+            double unit = std.sqrt(x * x + yy * yy + zz * zz);
             dx = x / unit;
             dy = yy / unit;
             dz = zz / unit;

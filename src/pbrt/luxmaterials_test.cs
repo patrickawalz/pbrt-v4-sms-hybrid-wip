@@ -136,16 +136,16 @@ namespace pbrt
                 {
                     BSDFSample sample = bs.value();
                     int bin = Bin(sample.wi, cosBins, phiBins);
-                    double w = sample.f.Average() * MathF.Abs(sample.wi.z) / sample.pdf;
+                    double w = sample.f.Average() * std.abs(sample.wi.z) / sample.pdf;
                     sampled[bin] += w;
                     sampled2[bin] += w * w;
                 }
                 // A uniform direction of the sphere
                 Float z = 1f - 2f * rng.Uniform<Float>();
-                Float r = MathF.Sqrt(Math.Max(0f, 1f - z * z));
+                Float r = std.sqrt(std.max(0f, 1f - z * z));
                 Float phi = 2f * MathF.PI * rng.Uniform<Float>();
-                Vector3f wi = new Vector3f(r * MathF.Cos(phi), r * MathF.Sin(phi), z);
-                double value = bxdf.f(wo, wi, TransportMode.Radiance).Average() * MathF.Abs(wi.z) * 4.0 * Math.PI;
+                Vector3f wi = new Vector3f(r * std.cos(phi), r * std.sin(phi), z);
+                double value = bxdf.f(wo, wi, TransportMode.Radiance).Average() * std.abs(wi.z) * 4.0 * Math.PI;
                 int b2 = Bin(wi, cosBins, phiBins);
                 integral[b2] += value;
                 integral2[b2] += value * value;
@@ -157,14 +157,14 @@ namespace pbrt
             {
                 double ms = sampled[b] / n;
                 double mi = integral[b] / n;
-                double vs = Math.Max(0, sampled2[b] / n - ms * ms) / n;
-                double vi = Math.Max(0, integral2[b] / n - mi * mi) / n;
-                double sigma = Math.Sqrt(vs + vi);
+                double vs = std.max(0, sampled2[b] / n - ms * ms) / n;
+                double vi = std.max(0, integral2[b] / n - mi * mi) / n;
+                double sigma = std.sqrt(vs + vi);
                 totalSampled += ms;
                 totalIntegral += mi;
                 if (sigma > 0)
                 {
-                    worstSigma = Math.Max(worstSigma, Math.Abs(ms - mi) / sigma);
+                    worstSigma = std.max(worstSigma, std.abs(ms - mi) / sigma);
                 }
             }
             Console.WriteLine("MEASURE " + name + ": albedo by the sampler " + totalSampled + ", by the evaluation " + totalIntegral + ", worst bin " + worstSigma + " sigma");
@@ -172,13 +172,13 @@ namespace pbrt
 
         static int Bin(Vector3f w, int cosBins, int phiBins)
         {
-            int c = Math.Min(cosBins - 1, (int)((w.z * 0.5f + 0.5f) * cosBins));
-            Float phi = MathF.Atan2(w.y, w.x);
+            int c = std.min(cosBins - 1, (int)((w.z * 0.5f + 0.5f) * cosBins));
+            Float phi = std.atan2(w.y, w.x);
             if (phi < 0f)
             {
                 phi += 2f * MathF.PI;
             }
-            int p = Math.Min(phiBins - 1, (int)(phi / (2f * MathF.PI) * phiBins));
+            int p = std.min(phiBins - 1, (int)(phi / (2f * MathF.PI) * phiBins));
             return c * phiBins + p;
         }
 
@@ -247,7 +247,7 @@ namespace pbrt
                                                                   TransportMode.Radiance);
                 if ((bool)sampled && sampled.value().pdf > 0)
                 {
-                    sum += sampled.value().f[0] * MathF.Abs(sampled.value().wi.z) / sampled.value().pdf;
+                    sum += sampled.value().f[0] * std.abs(sampled.value().wi.z) / sampled.value().pdf;
                 }
             }
             return (Float)(sum / samples);
@@ -266,14 +266,14 @@ namespace pbrt
                 MultiScatterConductorBxDF walk = new MultiScatterConductorBxDF(distribution, new MicrosurfaceHeightUniform(), S(0.2f), S(3.9f), 32);
                 for (int c = 0; c < cosines.Length; ++c)
                 {
-                    Vector3f wo = new Vector3f(MathF.Sqrt(1f - cosines[c] * cosines[c]), 0f, cosines[c]);
+                    Vector3f wo = new Vector3f(std.sqrt(1f - cosines[c] * cosines[c]), 0f, cosines[c]);
                     Float albedoSingle = SampledAlbedo(single, wo, 200000, 3);
                     Float albedoCompensated = SampledAlbedo(compensated, wo, 200000, 3);
                     Float albedoWalk = SampledAlbedo(walk, wo, 200000, 3);
                     Console.WriteLine("MEASURE ms conductor alpha {0} cos {1}: single {2:F4}, compensation {3:F4}, walk {4:F4}", alphas[a], cosines[c],
                                       albedoSingle, albedoCompensated, albedoWalk);
                     EXPECT_GT(albedoCompensated, albedoSingle - 1e-3f);
-                    EXPECT_LT(MathF.Abs(albedoCompensated - albedoWalk), 0.06f, "the compensation is far from the walk");
+                    EXPECT_LT(std.abs(albedoCompensated - albedoWalk), 0.06f, "the compensation is far from the walk");
                 }
                 BxDFCheckOptions options = new BxDFCheckOptions();
                 options.bothSides = false;
@@ -293,13 +293,13 @@ namespace pbrt
                 {
                     foreach (Float sign in new Float[] { 1f, -1f })
                     {
-                        Vector3f wo = new Vector3f(MathF.Sqrt(1f - cosines[c] * cosines[c]), 0f, sign * cosines[c]);
+                        Vector3f wo = new Vector3f(std.sqrt(1f - cosines[c] * cosines[c]), 0f, sign * cosines[c]);
                         Float albedoCompensated = SampledAlbedo(compensated, wo, 200000, 5);
                         Float albedoWalk = SampledAlbedo(walk, wo, 200000, 5);
                         Console.WriteLine("MEASURE ms dielectric eta {0} cos {1}: compensation {2:F4}, walk {3:F4}", etas[e], sign * cosines[c], albedoCompensated, albedoWalk);
                         // (the albedo of Radiance mode carries the 1 / eta^2 of the radiance: it is the walk that it is compared to. From the
                         // entering side the table matches the walk to about 3 %, from inside it is up to about 18 % above it)
-                        EXPECT_LT(MathF.Abs(albedoCompensated - albedoWalk), (sign > 0f ? 0.04f : 0.20f) * albedoWalk, "the compensation is far from the walk");
+                        EXPECT_LT(std.abs(albedoCompensated - albedoWalk), (sign > 0f ? 0.04f : 0.20f) * albedoWalk, "the compensation is far from the walk");
                     }
                 }
                 BxDFCheckOptions options = new BxDFCheckOptions();

@@ -38,8 +38,8 @@ namespace pbrt
             double[] t20 = Means("phos_t20", "volpath", "\"float afterglow\" 20", Exponential, 256, 3);
             Console.WriteLine("[Phosphorescent] green: t=0 " + t0[1].ToString("F5") + ", t=10 " + t10[1].ToString("F5") + ", t=20 " + t20[1].ToString("F5"));
             EXPECT_TRUE(t0[1] > 1e-4);
-            EXPECT_NEAR(t10[1] / t0[1], Math.Exp(-1), 0.02);
-            EXPECT_NEAR(t20[1] / t0[1], Math.Exp(-2), 0.02);
+            EXPECT_NEAR(t10[1] / t0[1], std.exp(-1), 0.02);
+            EXPECT_NEAR(t20[1] / t0[1], std.exp(-2), 0.02);
             // the power law of the aluminates
             double[] p0 = Means("phos_p0", "volpath", "\"float afterglow\" 0", "\"phosphorescent\" \"string phosphor\" \"strontiumaluminate\" \"float tau\" 40 \"float alpha\" 1", 256, 3);
             double[] p40 = Means("phos_p40", "volpath", "\"float afterglow\" 40", "\"phosphorescent\" \"string phosphor\" \"strontiumaluminate\" \"float tau\" 40 \"float alpha\" 1", 256, 3);

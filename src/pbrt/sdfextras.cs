@@ -54,8 +54,8 @@ namespace pbrt
             for (int k = 0; k < count; ++k)
             {
                 double angle = degrees * k * Math.PI / 180;
-                cosines[k] = Math.Cos(angle);
-                sines[k] = Math.Sin(angle);
+                cosines[k] = std.cos(angle);
+                sines[k] = std.sin(angle);
             }
             prunable = SdfWarpMath.BallOf(child, out SdfVector ballCenter, out ballRadius);
             centers = new SdfVector[count];
@@ -80,7 +80,7 @@ namespace pbrt
                 double least = double.PositiveInfinity;
                 for (int k = 0; k < count; ++k)
                 {
-                    least = Math.Min(least, fast.Evaluate(Read(k, p)));
+                    least = std.min(least, fast.Evaluate(Read(k, p)));
                 }
                 return least;
             }
@@ -99,7 +99,7 @@ namespace pbrt
             {
                 if (k != nearest && gaps[k] < best)
                 {
-                    best = Math.Min(best, fast.Evaluate(Read(k, p)));
+                    best = std.min(best, fast.Evaluate(Read(k, p)));
                 }
             }
             return best;
@@ -142,10 +142,10 @@ namespace pbrt
             {
                 return SdfExtent.None(out lower, out upper, out grows);
             }
-            double reach = Math.Sqrt(Math.Max(lower.x * lower.x, upper.x * upper.x) + Math.Max(lower.z * lower.z, upper.z * upper.z));
+            double reach = std.sqrt(std.max(lower.x * lower.x, upper.x * upper.x) + std.max(lower.z * lower.z, upper.z * upper.z));
             double lift = (count - 1) * rise;
-            lower = new SdfVector(-reach, lower.y + Math.Min(0, lift), -reach);
-            upper = new SdfVector(reach, upper.y + Math.Max(0, lift), reach);
+            lower = new SdfVector(-reach, lower.y + std.min(0, lift), -reach);
+            upper = new SdfVector(reach, upper.y + std.max(0, lift), reach);
             return true;
         }
 
@@ -162,29 +162,29 @@ namespace pbrt
     {
         public override bool NativeUv(SdfVector p, out double u, out double v)
         {
-            double s = Math.Max(1 + k * p.y, floor);
+            double s = std.max(1 + k * p.y, floor);
             return child.NativeUv(new SdfVector(p.x / s, p.y, p.z / s), out u, out v);
         }
 
         public SdfTaper(SdfNode child, double k, double domainRadius)
         {
-            if (Math.Abs(k) * domainRadius >= 1)
+            if (std.abs(k) * domainRadius >= 1)
             {
                 throw new ArgumentException("the taper would reach zero width inside the domain (k times the domain radius must be below 1)");
             }
             this.child = child;
             this.k = k;
-            double smallest = 1 - Math.Abs(k) * domainRadius;
+            double smallest = 1 - std.abs(k) * domainRadius;
             floor = smallest;
             // The derivative of the read point: 1 / s along x and z, and -k x / s^2 (and -k z / s^2) with y
-            double side = Math.Abs(k) * domainRadius / (smallest * smallest);
+            double side = std.abs(k) * domainRadius / (smallest * smallest);
             double[] bound = { 1 / smallest, side, 0, 0, 1, 0, 0, side, 1 / smallest };
             lipschitz = child.Lipschitz() * SdfWarpMath.StretchBound(bound);
         }
 
         public override double Evaluate(SdfVector p)
         {
-            double s = Math.Max(1 + k * p.y, floor);
+            double s = std.max(1 + k * p.y, floor);
             return child.Evaluate(new SdfVector(p.x / s, p.y, p.z / s));
         }
 
@@ -211,7 +211,7 @@ namespace pbrt
 
         public override void Weights(SdfVector p, SdfWeights w, double weight)
         {
-            double s = Math.Max(1 + k * p.y, floor);
+            double s = std.max(1 + k * p.y, floor);
             child.Weights(new SdfVector(p.x / s, p.y, p.z / s), w, weight);
         }
 
@@ -221,11 +221,11 @@ namespace pbrt
             {
                 return SdfExtent.None(out lower, out upper, out grows);
             }
-            double atLower = Math.Max(1 + k * lower.y, floor), atUpper = Math.Max(1 + k * upper.y, floor);
-            double minX = Math.Min(Math.Min(lower.x * atLower, lower.x * atUpper), Math.Min(upper.x * atLower, upper.x * atUpper));
-            double maxX = Math.Max(Math.Max(lower.x * atLower, lower.x * atUpper), Math.Max(upper.x * atLower, upper.x * atUpper));
-            double minZ = Math.Min(Math.Min(lower.z * atLower, lower.z * atUpper), Math.Min(upper.z * atLower, upper.z * atUpper));
-            double maxZ = Math.Max(Math.Max(lower.z * atLower, lower.z * atUpper), Math.Max(upper.z * atLower, upper.z * atUpper));
+            double atLower = std.max(1 + k * lower.y, floor), atUpper = std.max(1 + k * upper.y, floor);
+            double minX = std.min(std.min(lower.x * atLower, lower.x * atUpper), std.min(upper.x * atLower, upper.x * atUpper));
+            double maxX = std.max(std.max(lower.x * atLower, lower.x * atUpper), std.max(upper.x * atLower, upper.x * atUpper));
+            double minZ = std.min(std.min(lower.z * atLower, lower.z * atUpper), std.min(upper.z * atLower, upper.z * atUpper));
+            double maxZ = std.max(std.max(lower.z * atLower, lower.z * atUpper), std.max(upper.z * atLower, upper.z * atUpper));
             lower = new SdfVector(minX, lower.y, minZ);
             upper = new SdfVector(maxX, upper.y, maxZ);
             grows = false;
@@ -250,22 +250,22 @@ namespace pbrt
                 case "p":
                     this.kind = 0;
                     // |grad f|^2 = sin^2 x + sin^2 y + sin^2 z
-                    gradientBound = Math.Sqrt(3);
+                    gradientBound = std.sqrt(3);
                     break;
                 case "d":
                     this.kind = 1;
                     // Each partial derivative is cos x cos(y - z) - sin x sin(y + z), at most sqrt(2)
-                    gradientBound = Math.Sqrt(6);
+                    gradientBound = std.sqrt(6);
                     break;
                 case "neovius":
                     this.kind = 2;
                     // Each partial derivative is -sin x (3 + 4 cos y cos z), at most 7
-                    gradientBound = 7 * Math.Sqrt(3);
+                    gradientBound = 7 * std.sqrt(3);
                     break;
                 case "iwp":
                     this.kind = 3;
                     // Each partial derivative is 2 sin x (2 cos x - cos y - cos z), at most 8
-                    gradientBound = 8 * Math.Sqrt(3);
+                    gradientBound = 8 * std.sqrt(3);
                     break;
                 default:
                     throw new ArgumentException("the kind is \"p\", \"d\", \"neovius\" or \"iwp\"");
@@ -284,7 +284,7 @@ namespace pbrt
                     {
                         double x = (i + 0.5) * step, y = (j + 0.5) * step, z = (k + 0.5) * step;
                         double f = Function(x, y, z);
-                        if (Math.Abs(f) < 0.08 * RangeOf(this.kind))
+                        if (std.abs(f) < 0.08 * RangeOf(this.kind))
                         {
                             double gx = (Function(x + h, y, z) - Function(x - h, y, z)) / (2 * h);
                             double gy = (Function(x, y + h, z) - Function(x, y - h, z)) / (2 * h);
@@ -295,7 +295,7 @@ namespace pbrt
                     }
                 }
             }
-            typicalSlope = Math.Sqrt(sum / Math.Max(count, 1));
+            typicalSlope = std.sqrt(sum / std.max(count, 1));
             inverseScale = 1 / (typicalSlope * frequency);
             lipschitz = gradientBound / typicalSlope;
         }
@@ -323,14 +323,14 @@ namespace pbrt
 
         private double Function(double x, double y, double z)
         {
-            double cx = Math.Cos(x), cy = Math.Cos(y), cz = Math.Cos(z);
+            double cx = std.cos(x), cy = std.cos(y), cz = std.cos(z);
             switch (kind)
             {
                 case 0:
                     return cx + cy + cz;
                 case 1:
                     {
-                        double sx = Math.Sin(x), sy = Math.Sin(y), sz = Math.Sin(z);
+                        double sx = std.sin(x), sy = std.sin(y), sz = std.sin(z);
                         return sx * sy * sz + sx * cy * cz + cx * sy * cz + cx * cy * sz;
                     }
                 case 2:
@@ -342,7 +342,7 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            return Math.Abs(Function(p.x * frequency, p.y * frequency, p.z * frequency)) * inverseScale - thickness;
+            return std.abs(Function(p.x * frequency, p.y * frequency, p.z * frequency)) * inverseScale - thickness;
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -415,7 +415,7 @@ namespace pbrt
                 double ratio = fixedSquared / minimumSquared;
                 SdfScalar t = SdfScalar.Select(r2.Lt(minimumSquared), SdfScalar.Of(context, ratio), SdfScalar.Select(r2.Lt(fixedSquared), fixedSquared / r2, SdfScalar.Of(context, 1)));
                 SdfScalar nx = scale * (wx * t) + px, ny = scale * (wy * t) + py, nz = scale * (wz * t) + pz;
-                SdfScalar nd = dr * t * Math.Abs(scale) + 1;
+                SdfScalar nd = dr * t * std.abs(scale) + 1;
                 SdfCondition running = active.Gt(0.5);
                 vx = SdfScalar.Select(running, nx, vx);
                 vy = SdfScalar.Select(running, ny, vy);
@@ -423,7 +423,7 @@ namespace pbrt
                 dr = SdfScalar.Select(running, nd, dr);
                 active = SdfScalar.Select(running & (nx * nx + ny * ny + nz * nz).Gt(1e8), 0, active);
             }
-            return (((vx * vx + vy * vy + vz * vz).Sqrt() - Math.Abs(scale - 1)) / dr.Abs() - Math.Pow(Math.Abs(scale), 1 - iterations)).expression;
+            return (((vx * vx + vy * vy + vz * vz).Sqrt() - std.abs(scale - 1)) / dr.Abs() - std.pow(std.abs(scale), 1 - iterations)).expression;
         }
 
         public override double Evaluate(SdfVector p)
@@ -431,9 +431,9 @@ namespace pbrt
             double vx = p.x, vy = p.y, vz = p.z, dr = 1;
             for (int i = 0; i < iterations; ++i)
             {
-                vx = Math.Min(Math.Max(vx, -foldingLimit), foldingLimit) * 2 - vx;
-                vy = Math.Min(Math.Max(vy, -foldingLimit), foldingLimit) * 2 - vy;
-                vz = Math.Min(Math.Max(vz, -foldingLimit), foldingLimit) * 2 - vz;
+                vx = std.min(std.max(vx, -foldingLimit), foldingLimit) * 2 - vx;
+                vy = std.min(std.max(vy, -foldingLimit), foldingLimit) * 2 - vy;
+                vz = std.min(std.max(vz, -foldingLimit), foldingLimit) * 2 - vz;
                 double r2 = vx * vx + vy * vy + vz * vz;
                 if (r2 < minimumSquared)
                 {
@@ -450,7 +450,7 @@ namespace pbrt
                 vx = scale * vx + p.x;
                 vy = scale * vy + p.y;
                 vz = scale * vz + p.z;
-                dr = dr * Math.Abs(scale) + 1;
+                dr = dr * std.abs(scale) + 1;
                 if (vx * vx + vy * vy + vz * vz > 1e8)
                 {
                     break;
@@ -458,7 +458,7 @@ namespace pbrt
             }
             // The estimate of Rrrola: the distance of the last point from the ball that the folds keep it in, over the derivative, less the
             // size that the last iteration cannot resolve; it is negative inside the set after a finite number of iterations
-            return (Math.Sqrt(vx * vx + vy * vy + vz * vz) - Math.Abs(scale - 1)) / Math.Abs(dr) - Math.Pow(Math.Abs(scale), 1 - iterations);
+            return (std.sqrt(vx * vx + vy * vy + vz * vz) - std.abs(scale - 1)) / std.abs(dr) - std.pow(std.abs(scale), 1 - iterations);
         }
 
         public override double Lipschitz()
@@ -497,7 +497,7 @@ namespace pbrt
             }
             this.iterations = iterations;
             this.scale = scale;
-            inverseScale = Math.Pow(scale, -iterations);
+            inverseScale = std.pow(scale, -iterations);
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -548,7 +548,7 @@ namespace pbrt
                 z = z * scale - (scale - 1);
             }
             // The distance to the tetrahedron from the faces: the planes (+-x +-y +-z = 1) with an odd number of minus signs
-            double d = Math.Max(Math.Max(-x - y - z, x + y - z), Math.Max(-x + y + z, x - y + z)) - 1;
+            double d = std.max(std.max(-x - y - z, x + y - z), std.max(-x + y + z, x - y + z)) - 1;
             return d * 0.57735026918962576451 * inverseScale;
         }
 
@@ -584,36 +584,36 @@ namespace pbrt
 
         private static double Modulo(double x, double y)
         {
-            return x - y * Math.Floor(x / y);
+            return x - y * std.floor(x / y);
         }
 
         private static double StairsUnion(double a, double b, double r, double n)
         {
             double s = r / n, u = b - r;
-            return Math.Min(Math.Min(a, b), 0.5 * (u + a + Math.Abs(Modulo(u - a + s, 2 * s) - s)));
+            return std.min(std.min(a, b), 0.5 * (u + a + std.abs(Modulo(u - a + s, 2 * s) - s)));
         }
 
         private static double ColumnsUnion(double a, double b, double r, double n)
         {
             if (!(a < r && b < r))
             {
-                return Math.Min(a, b);
+                return std.min(a, b);
             }
-            double columnRadius = r * Math.Sqrt(2) / ((n - 1) * 2 + Math.Sqrt(2));
+            double columnRadius = r * std.sqrt(2) / ((n - 1) * 2 + std.sqrt(2));
             // A turn of 45 degrees, then to the diagonal that the columns stand on
-            double px = (a + b) * Math.Sqrt(0.5), py = (b - a) * Math.Sqrt(0.5);
-            px -= Math.Sqrt(2) / 2 * r;
-            px += columnRadius * Math.Sqrt(2);
+            double px = (a + b) * std.sqrt(0.5), py = (b - a) * std.sqrt(0.5);
+            px -= std.sqrt(2) / 2 * r;
+            px += columnRadius * std.sqrt(2);
             if (n % 2 == 1)
             {
                 py += columnRadius;
             }
             double half = columnRadius;
             py = Modulo(py + half, columnRadius * 2) - half;
-            double result = Math.Sqrt(px * px + py * py) - columnRadius;
-            result = Math.Min(result, px);
-            result = Math.Min(result, a);
-            return Math.Min(result, b);
+            double result = std.sqrt(px * px + py * py) - columnRadius;
+            result = std.min(result, px);
+            result = std.min(result, a);
+            return std.min(result, b);
         }
 
         private double Union(double da, double db)
@@ -635,10 +635,10 @@ namespace pbrt
 
         private static SdfScalar ColumnsUnionCompiled(SdfScalar a, SdfScalar b, double r, double n)
         {
-            double columnRadius = r * Math.Sqrt(2) / ((n - 1) * 2 + Math.Sqrt(2));
-            SdfScalar px = (a + b) * Math.Sqrt(0.5), py = (b - a) * Math.Sqrt(0.5);
-            px = px - Math.Sqrt(2) / 2 * r;
-            px = px + columnRadius * Math.Sqrt(2);
+            double columnRadius = r * std.sqrt(2) / ((n - 1) * 2 + std.sqrt(2));
+            SdfScalar px = (a + b) * std.sqrt(0.5), py = (b - a) * std.sqrt(0.5);
+            px = px - std.sqrt(2) / 2 * r;
+            px = px + columnRadius * std.sqrt(2);
             if (n % 2 == 1)
             {
                 py = py + columnRadius;
@@ -687,7 +687,7 @@ namespace pbrt
         // The slope: the stairs add half of one operand to the other, the columns turn the pair by 45 degrees
         public override double Lipschitz()
         {
-            return Math.Max(a.Lipschitz(), b.Lipschitz()) * 1.5;
+            return std.max(a.Lipschitz(), b.Lipschitz()) * 1.5;
         }
 
         public override bool IsRigorous()
@@ -784,18 +784,18 @@ namespace pbrt
                 x = -1 + 2 * Fraction(0.5 * x + 0.5);
                 y = -1 + 2 * Fraction(0.5 * y + 0.5);
                 z = -1 + 2 * Fraction(0.5 * z + 0.5);
-                double k = inversionScale / Math.Max(x * x + y * y + z * z, 1e-300);
+                double k = inversionScale / std.max(x * x + y * y + z * z, 1e-300);
                 x *= k;
                 y *= k;
                 z *= k;
                 scale *= k;
             }
-            return 0.25 * Math.Abs(y) / scale - thickness;
+            return 0.25 * std.abs(y) / scale - thickness;
         }
 
         private static double Fraction(double v)
         {
-            return v - Math.Floor(v);
+            return v - std.floor(v);
         }
 
         public override double Lipschitz()

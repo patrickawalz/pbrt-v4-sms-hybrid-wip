@@ -42,14 +42,14 @@ namespace pbrt
     public static class LuxMath
     {
         public const Float Pi = (Float)System.Math.PI;
-        public static Float Sqrt(Float x) { return (Float)System.Math.Sqrt(x); }
-        public static Float Pow(Float x, Float y) { return (Float)System.Math.Pow(x, y); }
-        public static Float Abs(Float x) { return System.Math.Abs(x); }
-        public static Float Cos(Float x) { return (Float)System.Math.Cos(x); }
-        public static Float Sin(Float x) { return (Float)System.Math.Sin(x); }
+        public static Float Sqrt(Float x) { return (Float)std.sqrt(x); }
+        public static Float Pow(Float x, Float y) { return (Float)std.pow(x, y); }
+        public static Float Abs(Float x) { return std.abs(x); }
+        public static Float Cos(Float x) { return (Float)std.cos(x); }
+        public static Float Sin(Float x) { return (Float)std.sin(x); }
         public static Float Max(Float a, Float b) { return a > b ? a : b; }
-        public static Float Atan2(Float y, Float x) { return (Float)System.Math.Atan2(y, x); }
-        public static Float Floor(Float x) { return (Float)System.Math.Floor(x); }
+        public static Float Atan2(Float y, Float x) { return (Float)std.atan2(y, x); }
+        public static Float Floor(Float x) { return (Float)std.floor(x); }
     }
 
     // LuxFace Definition: the parameters of the coating of one face

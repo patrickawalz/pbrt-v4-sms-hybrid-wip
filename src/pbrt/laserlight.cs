@@ -112,7 +112,7 @@ namespace pbrt
             }
             double widthSquared = WidthSquared(pLight.z);
             double offsetSquared = (double)pLight.x * pLight.x + (double)pLight.y * pLight.y;
-            return 2 / (Math.PI * widthSquared) * Math.Exp(-2 * offsetSquared / widthSquared);
+            return 2 / (Math.PI * widthSquared) * std.exp(-2 * offsetSquared / widthSquared);
         }
 
         public override pstd.optional<LightLiSample> SampleLi(LightSampleContext ctx, Point2f u, SampledWavelengths lambda,
@@ -130,10 +130,10 @@ namespace pbrt
             double widthSquared = WidthSquared(p.z);
             double variance = waist * waist * divergence * divergence / (4 * widthSquared);
             double shift = fromWaist * divergence * divergence / widthSquared;
-            double radius = Math.Sqrt(-2 * Math.Log(1 - (double)u[0]) * variance);
+            double radius = std.sqrt(-2 * std.log(1 - (double)u[0]) * variance);
             double angle = 2 * Math.PI * u[1];
-            double slopeX = p.x * shift + radius * Math.Cos(angle);
-            double slopeY = p.y * shift + radius * Math.Sin(angle);
+            double slopeX = p.x * shift + radius * std.cos(angle);
+            double slopeY = p.y * shift + radius * std.sin(angle);
             double densitySlope = (1 - (double)u[0]) / (2 * Math.PI * variance);
             if (!Within(p.x - fromWaist * slopeX, p.y - fromWaist * slopeY, slopeX, slopeY))
             {
@@ -142,7 +142,7 @@ namespace pbrt
 
             // The point of the plane of the light that the ray left, and the density of its direction
             Point3f source = new Point3f((Float)(p.x - p.z * slopeX), (Float)(p.y - p.z * slopeY), 0);
-            double cosTheta = 1 / Math.Sqrt(1 + slopeX * slopeX + slopeY * slopeY);
+            double cosTheta = 1 / std.sqrt(1 + slopeX * slopeX + slopeY * slopeY);
             double density = densitySlope / (cosTheta * cosTheta * cosTheta);
             Point3f pSource = renderFromLight.Apply(source);
             Vector3f wi = pbrt.Normalize(pSource - ctx.p());
@@ -180,9 +180,9 @@ namespace pbrt
                 return;
             }
             centreDistance = -((double)o.x * d.x + (double)o.y * d.y) / across;
-            double nearest = Math.Min(Math.Max(centreDistance, 0.0), finite ? (double)tMax : double.MaxValue);
-            double width = Math.Sqrt(WidthSquared(Math.Max(o.z + nearest * d.z, 0.0)));
-            spread = width / (2 * Math.Sqrt(across));
+            double nearest = std.min(std.max(centreDistance, 0.0), finite ? (double)tMax : double.MaxValue);
+            double width = std.sqrt(WidthSquared(std.max(o.z + nearest * d.z, 0.0)));
+            spread = width / (2 * std.sqrt(across));
             double root2 = 1.4142135623730951;
             lower = 0.5 * (1 + SpectralLineSampling.ErrorFunction(-centreDistance / (spread * root2)));
             double upper = finite ? 0.5 * (1 + SpectralLineSampling.ErrorFunction((tMax - centreDistance) / (spread * root2))) : 1;
@@ -224,7 +224,7 @@ namespace pbrt
             else if (mass > 0)
             {
                 double inside = (u - uniformPart) / (1 - uniformPart);
-                double probability = Math.Min(Math.Max(lower + inside * mass, 1e-300), 1 - 1e-16);
+                double probability = std.min(std.max(lower + inside * mass, 1e-300), 1 - 1e-16);
                 distance = centreDistance + spread * 1.4142135623730951 * SpectralLineSampling.InverseErrorFunction(2 * probability - 1);
             }
             else
@@ -233,9 +233,9 @@ namespace pbrt
             }
             if (!Float.IsInfinity(tMax))
             {
-                distance = Math.Min(distance, (double)tMax);
+                distance = std.min(distance, (double)tMax);
             }
-            t = (Float)Math.Max(distance, 0.0);
+            t = (Float)std.max(distance, 0.0);
             pdf = (Float)DistanceDensityAt(t, tMax, centreDistance, spread, mass, uniformPart);
             return pdf > 0 && !Float.IsInfinity(pdf) && !Float.IsNaN(pdf);
         }
@@ -265,30 +265,30 @@ namespace pbrt
             // (the point at the waist and the slope are independent)
             double waistX = originX + waistDistance * slopeX, waistY = originY + waistDistance * slopeY;
             densityPoint = 2 / (Math.PI * sourceWidthSquared) *
-                           Math.Exp(-2 * (originX * originX + originY * originY) / sourceWidthSquared);
+                           std.exp(-2 * (originX * originX + originY * originY) / sourceWidthSquared);
             if (!(densityPoint > 0) || !Within(waistX, waistY, slopeX, slopeY))
             {
                 densityPoint = 0;
                 densityDirection = 0;
                 return;
             }
-            double joint = 2 / (Math.PI * waist * waist) * Math.Exp(-2 * (waistX * waistX + waistY * waistY) / (waist * waist)) *
+            double joint = 2 / (Math.PI * waist * waist) * std.exp(-2 * (waistX * waistX + waistY * waistY) / (waist * waist)) *
                            2 / (Math.PI * divergence * divergence) *
-                           Math.Exp(-2 * (slopeX * slopeX + slopeY * slopeY) / (divergence * divergence));
-            double cosTheta = 1 / Math.Sqrt(1 + slopeX * slopeX + slopeY * slopeY);
+                           std.exp(-2 * (slopeX * slopeX + slopeY * slopeY) / (divergence * divergence));
+            double cosTheta = 1 / std.sqrt(1 + slopeX * slopeX + slopeY * slopeY);
             densityDirection = joint / densityPoint / (cosTheta * cosTheta * cosTheta);
         }
 
         public override pstd.optional<LightLeSample> SampleLe(Point2f u1, Point2f u2, ref SampledWavelengths lambda, Float time)
         {
-            double radiusPoint = 0.5 * waist * Math.Sqrt(-2 * Math.Log(1 - (double)u1[0]));
+            double radiusPoint = 0.5 * waist * std.sqrt(-2 * std.log(1 - (double)u1[0]));
             double anglePoint = 2 * Math.PI * u1[1];
-            double radiusSlope = 0.5 * divergence * Math.Sqrt(-2 * Math.Log(1 - (double)u2[0]));
+            double radiusSlope = 0.5 * divergence * std.sqrt(-2 * std.log(1 - (double)u2[0]));
             double angleSlope = 2 * Math.PI * u2[1];
-            double slopeX = radiusSlope * Math.Cos(angleSlope), slopeY = radiusSlope * Math.Sin(angleSlope);
+            double slopeX = radiusSlope * std.cos(angleSlope), slopeY = radiusSlope * std.sin(angleSlope);
             // (from the waist back, or on, to the plane of the light)
-            double originX = radiusPoint * Math.Cos(anglePoint) - waistDistance * slopeX;
-            double originY = radiusPoint * Math.Sin(anglePoint) - waistDistance * slopeY;
+            double originX = radiusPoint * std.cos(anglePoint) - waistDistance * slopeX;
+            double originY = radiusPoint * std.sin(anglePoint) - waistDistance * slopeY;
             Densities(originX, originY, slopeX, slopeY, out double densityPoint, out double densityDirection);
             if (!(densityPoint > 0) || !(densityDirection > 0))
             {
@@ -334,7 +334,7 @@ namespace pbrt
         // spot light have it: over the square of the distance it is about the irradiance in the beam.
         public override pstd.optional<LightBounds> Bounds()
         {
-            Float extent = (Float)(1.5 * Edge * Math.Sqrt(sourceWidthSquared));
+            Float extent = (Float)(1.5 * Edge * std.sqrt(sourceWidthSquared));
             Bounds3f box = new Bounds3f();
             box = pbrt.Union(box, renderFromLight.Apply(new Point3f(-extent, -extent, 0)));
             box = pbrt.Union(box, renderFromLight.Apply(new Point3f(extent, -extent, 0)));
@@ -342,9 +342,9 @@ namespace pbrt
             box = pbrt.Union(box, renderFromLight.Apply(new Point3f(extent, extent, 0)));
             Vector3f w = pbrt.Normalize(renderFromLight.Apply(new Vector3f(0, 0, 1)));
             // (two milliradians more than the cone: the samplers keep the axis and the cosine in sixteen bits)
-            double halfAngle = Math.Min(Math.Atan(Edge * divergence) + 0.002, 0.5 * Math.PI);
+            double halfAngle = std.min(std.atan(Edge * divergence) + 0.002, 0.5 * Math.PI);
             Float phi = (Float)(8 * Luminous() / (divergence * divergence));
-            return new LightBounds(box, w, phi, 1, (Float)Math.Cos(halfAngle), false);
+            return new LightBounds(box, w, phi, 1, (Float)std.cos(halfAngle), false);
         }
 
         // The Stokes vector of the light that travels along w, of the intensity `scalar`

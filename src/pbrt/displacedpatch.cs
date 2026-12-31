@@ -84,7 +84,7 @@ namespace pbrt
             }
             else
             {
-                int resolution = Math.Max(2, parameters.GetOneInt("resolution", 1024));
+                int resolution = std.max(2, parameters.GetOneInt("resolution", 1024));
                 int depth = 1;
                 while ((1 << depth) < resolution - 1 && depth < 24)
                 {
@@ -169,8 +169,8 @@ namespace pbrt
                 corner[2 * c + 1] = uv.y;
             }
             texture = new PatchTextureMap(corner);
-            tileU = Math.Floor((corner[0] + corner[2] + corner[4] + corner[6]) / 4);
-            tileV = Math.Floor((corner[1] + corner[3] + corner[5] + corner[7]) / 4);
+            tileU = std.floor((corner[0] + corner[2] + corner[4] + corner[6]) / 4);
+            tileV = std.floor((corner[1] + corner[3] + corner[5] + corner[7]) / 4);
             GridFootprintBound(0, 1, 0, 1, out rootLow, out rootHigh);
             patch.GetMinMax(out SdfVector low, out SdfVector high, 0);
             Grow(ref low, ref high, rootLow, rootHigh);
@@ -298,9 +298,9 @@ namespace pbrt
         // The displacement vector at a point of the grid, bilinearly interpolated
         private void Vector(double gridX, double gridY, out double vx, out double vy, out double vz)
         {
-            double fx = Math.Max(0, Math.Min(field.cellsX, gridX));
-            double fy = Math.Max(0, Math.Min(field.cellsY, gridY));
-            int ix = Math.Min((int)fx, field.cellsX - 1), iy = Math.Min((int)fy, field.cellsY - 1);
+            double fx = std.max(0, std.min(field.cellsX, gridX));
+            double fy = std.max(0, std.min(field.cellsY, gridY));
+            int ix = std.min((int)fx, field.cellsX - 1), iy = std.min((int)fy, field.cellsY - 1);
             double tx = fx - ix, ty = fy - iy;
             field.Sample(ix, iy, out double ax, out double ay, out double az);
             field.Sample(ix + 1, iy, out double bx, out double by, out double bz);
@@ -317,11 +317,11 @@ namespace pbrt
             gridX = (textureU - tileU) * field.cellsX;
             gridY = (textureV - tileV) * field.cellsY;
             double rx = Math.Round(gridX), ry = Math.Round(gridY);
-            if (Math.Abs(gridX - rx) < 1e-3)
+            if (std.abs(gridX - rx) < 1e-3)
             {
                 gridX = rx;
             }
-            if (Math.Abs(gridY - ry) < 1e-3)
+            if (std.abs(gridY - ry) < 1e-3)
             {
                 gridY = ry;
             }
@@ -349,8 +349,8 @@ namespace pbrt
                 {
                     continue;
                 }
-                double position = Math.Max(0, Math.Min(cells, along * cells));
-                int index = Math.Min((int)position, (int)cells - 1);
+                double position = std.max(0, std.min(cells, along * cells));
+                int index = std.min((int)position, (int)cells - 1);
                 double fraction = position - index;
                 sum = sum + weight * ((1 - fraction) * edgeCorrection[e][index] + fraction * edgeCorrection[e][index + 1]);
                 weights += weight;
@@ -376,7 +376,7 @@ namespace pbrt
             for (int a = 0; a < patches.Count; ++a)
             {
                 DisplacedPatchShape patch = patches[a];
-                int cells = Math.Max(1, Math.Max(patch.field.cellsX, patch.field.cellsY));
+                int cells = std.max(1, std.max(patch.field.cellsX, patch.field.cellsY));
                 SdfVector[][] own = new SdfVector[4][];
                 for (int e = 0; e < 4; ++e)
                 {
@@ -433,7 +433,7 @@ namespace pbrt
                 {
                     SdfVector delta = average - offsets[entry[0]][entry[1]][entry[2]];
                     correction[entry[0]][entry[1]][entry[2]] = delta;
-                    pad[entry[0]] = Math.Max(pad[entry[0]], delta.Length());
+                    pad[entry[0]] = std.max(pad[entry[0]], delta.Length());
                 }
             }
             for (int a = 0; a < patches.Count; ++a)
@@ -452,7 +452,7 @@ namespace pbrt
                 return;
             }
             Vector3f px = settings.renderFromObject.Apply(new Vector3f(1, 0, 0)), py = settings.renderFromObject.Apply(new Vector3f(0, 1, 0)), pz = settings.renderFromObject.Apply(new Vector3f(0, 0, 1));
-            double scale = Math.Max(pbrt.Length(px), Math.Max(pbrt.Length(py), pbrt.Length(pz)));
+            double scale = std.max(pbrt.Length(px), std.max(pbrt.Length(py), pbrt.Length(pz)));
             Vector3f grow = new Vector3f((Float)(distance * scale * 1.01), (Float)(distance * scale * 1.01), (Float)(distance * scale * 1.01));
             bounds = new Bounds3f(bounds.pMin - grow, bounds.pMax + grow);
         }
@@ -481,7 +481,7 @@ namespace pbrt
             }
             SdfVector n = shading.LengthSquared() > 0 ? shading.Normalized() : SdfVector.Cross(dpdu, dpdv).Normalized();
             SdfVector t = dpdu - SdfVector.Dot(dpdu, n) * n;
-            t = t.LengthSquared() > 0 ? t.Normalized() : SdfVector.Cross(n, Math.Abs(n.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0)).Normalized();
+            t = t.LengthSquared() > 0 ? t.Normalized() : SdfVector.Cross(n, std.abs(n.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0)).Normalized();
             SdfVector b = SdfVector.Cross(n, t);
             return p + vx * t + vy * b + vz * n;
         }
@@ -494,17 +494,17 @@ namespace pbrt
             {
                 texture.Evaluate((c & 1) != 0 ? u1 : u0, (c & 2) != 0 ? v1 : v0, out double textureU, out double textureV);
                 GridPoint(textureU, textureV, out double gridX, out double gridY);
-                minX = Math.Min(minX, gridX);
-                maxX = Math.Max(maxX, gridX);
-                minY = Math.Min(minY, gridY);
-                maxY = Math.Max(maxY, gridY);
+                minX = std.min(minX, gridX);
+                maxX = std.max(maxX, gridX);
+                minY = std.min(minY, gridY);
+                maxY = std.max(maxY, gridY);
             }
-            int cellX0 = Math.Max(0, Math.Min(field.cellsX - 1, (int)Math.Floor(minX + 1e-9)));
-            int cellX1 = Math.Max(0, Math.Min(field.cellsX - 1, (int)Math.Ceiling(maxX - 1e-9) - 1));
-            int cellY0 = Math.Max(0, Math.Min(field.cellsY - 1, (int)Math.Floor(minY + 1e-9)));
-            int cellY1 = Math.Max(0, Math.Min(field.cellsY - 1, (int)Math.Ceiling(maxY - 1e-9) - 1));
-            cellX1 = Math.Max(cellX1, cellX0);
-            cellY1 = Math.Max(cellY1, cellY0);
+            int cellX0 = std.max(0, std.min(field.cellsX - 1, (int)std.floor(minX + 1e-9)));
+            int cellX1 = std.max(0, std.min(field.cellsX - 1, (int)std.ceil(maxX - 1e-9) - 1));
+            int cellY0 = std.max(0, std.min(field.cellsY - 1, (int)std.floor(minY + 1e-9)));
+            int cellY1 = std.max(0, std.min(field.cellsY - 1, (int)std.ceil(maxY - 1e-9) - 1));
+            cellX1 = std.max(cellX1, cellX0);
+            cellY1 = std.max(cellY1, cellY0);
             // The smallest level of the pyramid whose nodes cover the footprint with at most two nodes along each axis
             int level = 0;
             while (level < field.levels - 1 && ((cellX1 >> level) - (cellX0 >> level) > 1 || (cellY1 >> level) - (cellY0 >> level) > 1))
@@ -525,8 +525,8 @@ namespace pbrt
                     field.NodeBox(level, i, j, box);
                     for (int c = 0; c < 3; ++c)
                     {
-                        sum[c] = Math.Min(sum[c], box[c]);
-                        sum[3 + c] = Math.Max(sum[3 + c], box[3 + c]);
+                        sum[c] = std.min(sum[c], box[c]);
+                        sum[3 + c] = std.max(sum[3 + c], box[3 + c]);
                     }
                 }
             }
@@ -544,10 +544,10 @@ namespace pbrt
             }
             if (displacement.tangentSpace)
             {
-                double x = Math.Max(Math.Abs(displacementLow.x), Math.Abs(displacementHigh.x));
-                double y = Math.Max(Math.Abs(displacementLow.y), Math.Abs(displacementHigh.y));
-                double z = Math.Max(Math.Abs(displacementLow.z), Math.Abs(displacementHigh.z));
-                double radius = Math.Sqrt(x * x + y * y + z * z);
+                double x = std.max(std.abs(displacementLow.x), std.abs(displacementHigh.x));
+                double y = std.max(std.abs(displacementLow.y), std.abs(displacementHigh.y));
+                double z = std.max(std.abs(displacementLow.z), std.abs(displacementHigh.z));
+                double radius = std.sqrt(x * x + y * y + z * z);
                 low = low - new SdfVector(radius, radius, radius);
                 high = high + new SdfVector(radius, radius, radius);
             }
@@ -568,7 +568,7 @@ namespace pbrt
             hit = default;
             Point3f o = settings.objectFromRender.Apply(ray.o);
             Vector3f d = settings.objectFromRender.Apply(ray.d);
-            length = Math.Sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
+            length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
             if (length == 0 || double.IsNaN(length))
             {
                 return false;
@@ -599,10 +599,10 @@ namespace pbrt
             {
                 texture.Evaluate((c & 1) != 0 ? u1 : u0, (c & 2) != 0 ? v1 : v0, out double textureU, out double textureV);
                 GridPoint(textureU, textureV, out double gridX, out double gridY);
-                minX = Math.Min(minX, gridX);
-                maxX = Math.Max(maxX, gridX);
-                minY = Math.Min(minY, gridY);
-                maxY = Math.Max(maxY, gridY);
+                minX = std.min(minX, gridX);
+                maxX = std.max(maxX, gridX);
+                minY = std.min(minY, gridY);
+                maxY = std.max(maxY, gridY);
             }
             if ((maxX - minX <= 1 + 1e-9 && maxY - minY <= 1 + 1e-9) || depth >= displacement.maxDepth)
             {
@@ -722,7 +722,7 @@ namespace pbrt
             SdfVector e1 = p1 - p0, e2 = p2 - p0;
             SdfVector pv = SdfVector.Cross(d, e2);
             double det = SdfVector.Dot(e1, pv);
-            if (Math.Abs(det) < 1e-300)
+            if (std.abs(det) < 1e-300)
             {
                 return false;
             }
@@ -769,7 +769,7 @@ namespace pbrt
                 for (int c = 0; c < 4; ++c)
                 {
                     double cu = (c & 1) != 0 ? hit.u1 : hit.u0, cv = (c & 2) != 0 ? hit.v1 : hit.v0;
-                    double ua = Math.Max(0, cu - du), ub = Math.Min(1, cu + du), va = Math.Max(0, cv - dv), vb = Math.Min(1, cv + dv);
+                    double ua = std.max(0, cu - du), ub = std.min(1, cu + du), va = std.max(0, cv - dv), vb = std.min(1, cv + dv);
                     SdfVector tu = Displaced(ub, cv) - Displaced(ua, cv);
                     SdfVector tv = Displaced(cu, vb) - Displaced(cu, va);
                     cornerNormal[c] = SdfVector.Cross(tu, tv);
@@ -812,7 +812,7 @@ namespace pbrt
         private SdfVector ray_d(Ray ray)
         {
             Vector3f d = settings.objectFromRender.Apply(ray.d);
-            double length = Math.Sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
+            double length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
             return new SdfVector(d.x / length, d.y / length, d.z / length);
         }
 

@@ -57,10 +57,10 @@ namespace pbrt
                     if (random.NextDouble() < 0.2)
                     {
                         double angle = 2 * Math.PI * random.NextDouble();
-                        if (random.NextDouble() < 0.5 * (1 + 0.5 * Math.Cos(angle)) / 0.75)
+                        if (random.NextDouble() < 0.5 * (1 + 0.5 * std.cos(angle)) / 0.75)
                         {
                             Frame frame = Frame.FromZ(new Vector3f(0, 0, 1));
-                            int sector = VcmPlus.Sector(frame, new Point3f(1, 2, 3), new Point3f(1 + (Float)Math.Cos(angle), 2 + (Float)Math.Sin(angle), 3));
+                            int sector = VcmPlus.Sector(frame, new Point3f(1, 2, 3), new Point3f(1 + (Float)std.cos(angle), 2 + (Float)std.sin(angle), 3));
                             slope.Put(sector, 0.5 + random.NextDouble());
                         }
                     }

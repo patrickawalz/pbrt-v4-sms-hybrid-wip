@@ -1997,9 +1997,9 @@ namespace pbrt
         {
             this.Dimension = Dimension;
             ArraySize = Dimension;
-            m_param_size = new uint32_t[Math.Max(ArraySize, 1)];
-            m_param_strides = new uint32_t[Math.Max(ArraySize, 1)];
-            m_param_values = new float[Math.Max(ArraySize, 1)][];
+            m_param_size = new uint32_t[std.max(ArraySize, 1)];
+            m_param_strides = new uint32_t[std.max(ArraySize, 1)];
+            m_param_values = new float[std.max(ArraySize, 1)][];
             for (int i = 0; i < ArraySize; ++i)
                 m_param_values[i] = new float[0];
             m_data = new float[0];
@@ -2163,7 +2163,7 @@ namespace pbrt
             sample[1] = Clamp(sample[1], 1 - OneMinusEpsilon, OneMinusEpsilon);
 
             /* Look up parameter-related indices and weights (if Dimension != 0) */
-            float[] param_weight = new float[2 * Math.Max(ArraySize, 1)];
+            float[] param_weight = new float[2 * std.max(ArraySize, 1)];
             uint32_t slice_offset;
             ParamLookup(param, param_weight, out slice_offset);
 
@@ -2243,7 +2243,7 @@ namespace pbrt
             DCHECK_EQ(param.Length, Dimension);
 
             /* Look up parameter-related indices and weights (if Dimension != 0) */
-            float[] param_weight = new float[2 * Math.Max(ArraySize, 1)];
+            float[] param_weight = new float[2 * std.max(ArraySize, 1)];
             uint32_t slice_offset;
             ParamLookup(param, param_weight, out slice_offset);
 
@@ -2312,7 +2312,7 @@ namespace pbrt
             DCHECK_EQ(param.Length, Dimension);
 
             /* Look up parameter-related indices and weights (if Dimension != 0) */
-            float[] param_weight = new float[2 * Math.Max(ArraySize, 1)];
+            float[] param_weight = new float[2 * std.max(ArraySize, 1)];
             uint32_t slice_offset;
             ParamLookup(param, param_weight, out slice_offset);
 

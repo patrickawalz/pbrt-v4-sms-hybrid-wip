@@ -12,7 +12,7 @@ namespace pbrt
     {
         private static Vector3f Direction(double theta, double phi)
         {
-            return new Vector3f((Float)Math.Sin(theta), (Float)(Math.Cos(theta) * Math.Cos(phi)), (Float)(Math.Cos(theta) * Math.Sin(phi)));
+            return new Vector3f((Float)std.sin(theta), (Float)(std.cos(theta) * std.cos(phi)), (Float)(std.cos(theta) * std.sin(phi)));
         }
 
         [TEST("FurBxDF", "OneLayerIsTheHairOfPbrt")]
@@ -40,8 +40,8 @@ namespace pbrt
                         Float found = fur.Estimate(wo, wi, ref rng, 1, out Float density)[0] / pbrt.AbsCosTheta(wi);
                         // (one walk: nothing is left to chance in a fiber that does not scatter. HairBxDF spreads the reflections
                         // after the third evenly around the fiber, and the walk has each in its own direction: a little of both)
-                        double error = Math.Abs(found - expected) / Math.Max(expected, 0.05);
-                        worst = Math.Max(worst, error);
+                        double error = std.abs(found - expected) / std.max(expected, 0.05);
+                        worst = std.max(worst, error);
                         ++compared;
                         if (error > 0.03)
                         {
@@ -73,7 +73,7 @@ namespace pbrt
                     ++kinds[kind];
                     CHECK_EQ(weight[0], 1f);
                     // (as near to unit length as the single-precision direction that it came in by)
-                    CHECK_LT(Math.Abs(ex * ex + ey * ey + ez * ez - 1), 1e-6);
+                    CHECK_LT(std.abs(ex * ex + ey * ey + ez * ez - 1), 1e-6);
                 }
             }
             Console.WriteLine("fur without absorption: " + left + " of " + count + " walks leave (reflected " + kinds[0] + ", through " + kinds[1] + ", reflected inside " + kinds[2] +
@@ -97,8 +97,8 @@ namespace pbrt
                 {
                     sampled += sample.value().f[0] * pbrt.AbsCosTheta(sample.value().wi) / sample.value().pdf;
                 }
-                double zeta = 1 - 2 * rng.Uniform<Float>(), radius = Math.Sqrt(Math.Max(0, 1 - zeta * zeta)), phi = 2 * Math.PI * rng.Uniform<Float>();
-                Vector3f wi = new Vector3f((Float)zeta, (Float)(radius * Math.Cos(phi)), (Float)(radius * Math.Sin(phi)));
+                double zeta = 1 - 2 * rng.Uniform<Float>(), radius = std.sqrt(std.max(0, 1 - zeta * zeta)), phi = 2 * Math.PI * rng.Uniform<Float>();
+                Vector3f wi = new Vector3f((Float)zeta, (Float)(radius * std.cos(phi)), (Float)(radius * std.sin(phi)));
                 integrated += bxdf.f(wo, wi, TransportMode.Radiance)[0] * pbrt.AbsCosTheta(wi) * 4 * Math.PI;
             }
             sampled /= count;
@@ -121,7 +121,7 @@ namespace pbrt
                     Vector3f wi = Direction(-1.2 + 2.4 * rng.Uniform<Float>(), 2 * Math.PI * rng.Uniform<Float>());
                     Float expected = hair.f(wo, wi, TransportMode.Radiance)[0], found = fur.f(wo, wi, TransportMode.Radiance)[0];
                     // (HairBxDF has the reflections after the third as well: a little, evenly around the fiber)
-                    worst = Math.Max(worst, Math.Abs(found - expected) / Math.Max(expected, 0.05));
+                    worst = std.max(worst, std.abs(found - expected) / std.max(expected, 0.05));
                 }
             }
             Console.WriteLine("fur table without a medulla against HairBxDF: worst difference " + worst);
@@ -150,7 +150,7 @@ namespace pbrt
                 }
                 walked /= walks;
                 Console.WriteLine("fur table, h " + h + ": the light sent on, by its samples " + sampled + ", by its value " + integrated + "; by the walk " + walked);
-                CHECK_LT(Math.Abs(sampled - integrated), 0.01 * integrated);
+                CHECK_LT(std.abs(sampled - integrated), 0.01 * integrated);
                 CHECK_LT(sampled, 1.02);
             }
         }
@@ -165,11 +165,11 @@ namespace pbrt
                 double sum = 0, step = x / steps;
                 for (int k = 0; k <= steps; ++k)
                 {
-                    double t = k * step, value = t == 0 ? 1 : Math.Sin(t) / t;
+                    double t = k * step, value = t == 0 ? 1 : std.sin(t) / t;
                     sum += value * (k == 0 || k == steps ? 1 : k % 2 == 1 ? 4 : 2);
                 }
                 sum *= step / 3;
-                CHECK_LT(Math.Abs(FiberDiffractionBxDF.SineIntegral(x) - sum), 2e-6);
+                CHECK_LT(std.abs(FiberDiffractionBxDF.SineIntegral(x) - sum), 2e-6);
             }
             // The part of the lobe around the fiber is of unit integral, for narrow and wide fibers
             foreach (double width in new double[] { 0.3, 3, 40, 150 })
@@ -179,10 +179,10 @@ namespace pbrt
                 for (int k = 0; k < steps; ++k)
                 {
                     double phi = -0.5 * Math.PI + Math.PI * (k + 0.5) / steps;
-                    sum += Math.Cos(phi) * width * FiberDiffractionBxDF.Sinc2(width * Math.Sin(phi)) / FiberDiffractionBxDF.Whole(width) * Math.PI / steps;
+                    sum += std.cos(phi) * width * FiberDiffractionBxDF.Sinc2(width * std.sin(phi)) / FiberDiffractionBxDF.Whole(width) * Math.PI / steps;
                 }
                 Console.WriteLine("fiber diffraction: width " + width + " wavelengths: the integral of the lobe around the fiber " + sum);
-                CHECK_LT(Math.Abs(sum - 1), 1e-4);
+                CHECK_LT(std.abs(sum - 1), 1e-4);
             }
             // With the hair of pbrt: half its light and half the lobe's, by the samples of the two together
             HairBxDF hair = new HairBxDF(0.3f, 1.55f, new SampledSpectrum(0.5f), 0.3f, 0.3f, 2);
@@ -201,11 +201,11 @@ namespace pbrt
                 double sum = 0;
                 for (int k = 0; k < steps; ++k)
                 {
-                    double phi = -0.5 * Math.PI + Math.PI * (k + 0.5) / steps, x = width * Math.Sin(phi);
-                    double profile = Math.Abs(x) > 0.75 ? 1 / (2 * Math.PI * Math.PI * x * x) : FiberDiffractionBxDF.Sinc2(x);
-                    sum += Math.Cos(phi) * width * profile / FiberDiffractionBxDF.SmoothWhole(width) * Math.PI / steps;
+                    double phi = -0.5 * Math.PI + Math.PI * (k + 0.5) / steps, x = width * std.sin(phi);
+                    double profile = std.abs(x) > 0.75 ? 1 / (2 * Math.PI * Math.PI * x * x) : FiberDiffractionBxDF.Sinc2(x);
+                    sum += std.cos(phi) * width * profile / FiberDiffractionBxDF.SmoothWhole(width) * Math.PI / steps;
                 }
-                CHECK_LT(Math.Abs(sum - 1), 1e-4);
+                CHECK_LT(std.abs(sum - 1), 1e-4);
             }
             for (int variant = 0; variant < 2; ++variant)
             {
@@ -221,7 +221,7 @@ namespace pbrt
                 {
                     sampled += sample.value().f[0] * pbrt.AbsCosTheta(sample.value().wi) / sample.value().pdf;
                     // (within 30 degrees of straight on: the lobe is a fraction of a degree wide around the fiber, and as wide along it as Mp)
-                    if (pbrt.Dot(sample.value().wi, -wo) > Math.Cos(30 * Math.PI / 180))
+                    if (pbrt.Dot(sample.value().wi, -wo) > std.cos(30 * Math.PI / 180))
                     {
                         ++lobes;
                     }
@@ -230,7 +230,7 @@ namespace pbrt
             sampled /= count;
             forward = (double)lobes / count;
             Console.WriteLine("fiber diffraction (" + (variant == 1 ? "smooth" : "exact") + ") with hair: the light sent on " + sampled + " (hair alone " + hairSampled + "); samples within 30 degrees of straight on " + forward);
-            CHECK_LT(Math.Abs(sampled - 0.5 * (hairSampled + 1)), 0.01);
+            CHECK_LT(std.abs(sampled - 0.5 * (hairSampled + 1)), 0.01);
             CHECK_GT(forward, 0.45);
             }
         }
@@ -270,7 +270,7 @@ namespace pbrt
                 Console.WriteLine("fur " + (which <= 1 ? "with a cuticle of microfacets" : which < 4 ? "of an ellipse 0.65" : which == 4 ? "of an ellipse with microfacets" :
                                            which == 5 ? "with the microfacets of Heitz" : "with the microfacets of FacetForge") +
                                   (absorbing ? ", absorbing" : ", not absorbing") + ": the light sent on, by its samples " + sampled + ", by its value " + integrated);
-                CHECK_LT(Math.Abs(sampled - integrated), 0.02 * integrated);
+                CHECK_LT(std.abs(sampled - integrated), 0.02 * integrated);
                 CHECK_LT(sampled, 1.005);
                 if (!absorbing)
                 {
@@ -287,7 +287,7 @@ namespace pbrt
             Vector3f wi = Direction(-0.2, 3.9);
             Float a = round.Estimate(wo, wi, ref first, 1, out Float densityA)[0], b = turned.Estimate(wo, wi, ref second, 1, out Float densityB)[0];
             Console.WriteLine("fur round, and turned about its axis: " + a + " and " + b);
-            CHECK_LT(Math.Abs(a - b), 0.02 * a);
+            CHECK_LT(std.abs(a - b), 0.02 * a);
         }
 
         // The reflection of the cuticle of microfacets, over the offsets across the fiber, is the R lobe of Huang et al. 2022
@@ -304,7 +304,7 @@ namespace pbrt
             for (int k = 0; k < 12; ++k)
             {
                 Vector3f wo = Direction(-0.9 + 1.8 * rng.Uniform<Float>(), 0.3);
-                Vector3f wi = Direction(Math.Asin(-wo.x) + 0.3 * (rng.Uniform<Float>() - 0.5), 0.3 + 2.4 * (rng.Uniform<Float>() - 0.5));
+                Vector3f wi = Direction(std.asin(-wo.x) + 0.3 * (rng.Uniform<Float>() - 0.5), 0.3 + 2.4 * (rng.Uniform<Float>() - 0.5));
                 // The walk, over the offsets
                 int offsets = 4000;
                 double walked = 0;
@@ -321,7 +321,7 @@ namespace pbrt
                 for (int j = 0; j < steps; ++j)
                 {
                     double phi = 2 * Math.PI * (j + 0.5) / steps;
-                    Vector3f normal = new Vector3f(0, (Float)Math.Cos(phi), (Float)Math.Sin(phi));
+                    Vector3f normal = new Vector3f(0, (Float)std.cos(phi), (Float)std.sin(phi));
                     Float cosO = pbrt.Dot(wo, normal), cosI = pbrt.Dot(wi, normal);
                     if (cosO <= 0 || cosI <= 0)
                     {
@@ -335,7 +335,7 @@ namespace pbrt
                 }
                 Float cosThetaO = pbrt.SafeSqrt(1 - wo.x * wo.x);
                 double expected = pbrt.FrDielectric(pbrt.AbsDot(wo, half), eta) * integral / (8 * cosThetaO);
-                worst = Math.Max(worst, Math.Abs(walked - expected) / Math.Max(expected, 0.02));
+                worst = std.max(worst, std.abs(walked - expected) / std.max(expected, 0.02));
             }
             Console.WriteLine("fur with microfacets, the reflection over the offsets against the R lobe of the paper: worst difference " + worst);
             CHECK_LT(worst, 0.01);

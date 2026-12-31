@@ -19,7 +19,7 @@ namespace pbrt
             this.settings = settings;
             this.segment = segment;
             SdfVector chord = segment.Position(1) - segment.Position(0);
-            reference = Math.Abs(chord.x) <= Math.Abs(chord.y) && Math.Abs(chord.x) <= Math.Abs(chord.z) ? new SdfVector(1, 0, 0) : Math.Abs(chord.y) <= Math.Abs(chord.z) ? new SdfVector(0, 1, 0) : new SdfVector(0, 0, 1);
+            reference = std.abs(chord.x) <= std.abs(chord.y) && std.abs(chord.x) <= std.abs(chord.z) ? new SdfVector(1, 0, 0) : std.abs(chord.y) <= std.abs(chord.z) ? new SdfVector(0, 1, 0) : new SdfVector(0, 0, 1);
             segment.Bounds(out SdfVector low, out SdfVector high);
             Bounds3f result = new Bounds3f();
             for (int corner = 0; corner < 8; ++corner)
@@ -101,7 +101,7 @@ namespace pbrt
             SamplingTable table = Table();
             Point3f po = settings.objectFromRender.Apply(intr.p());
             SdfVector point = new SdfVector(po.x, po.y, po.z);
-            double parameter = Math.Max(0, Math.Min(1, (double)intr.uv.x * segment.count - segment.index));
+            double parameter = std.max(0, std.min(1, (double)intr.uv.x * segment.count - segment.index));
             Normal3f no = settings.objectFromRender.Apply(intr.n);
             SdfVector normalObject = new SdfVector(no.x, no.y, no.z).Normalized();
             for (int end = 0; end < 2; ++end)
@@ -118,7 +118,7 @@ namespace pbrt
             }
             SdfVector radial = point - segment.Position(parameter);
             SdfVector e1 = Frame(parameter, out SdfVector e2);
-            double angle = Math.Atan2(SdfVector.Dot(radial, e2), SdfVector.Dot(radial, e1));
+            double angle = std.atan2(SdfVector.Dot(radial, e2), SdfVector.Dot(radial, e1));
             if (!Surface(parameter, angle, out Point3f p, out Normal3f n, out double jacobian) || !(jacobian > 0))
             {
                 return 0;
@@ -176,12 +176,12 @@ namespace pbrt
             double slope = -segment.RadiusDerivative(u) / speed;
             double along = SdfVector.Dot(normal, tangent);
             const double tolerance = 1e-4;
-            if (u <= 1e-9 && along < slope - tolerance || u >= 1 - 1e-9 && along > slope + tolerance || Math.Abs(along - slope) > 0.05)
+            if (u <= 1e-9 && along < slope - tolerance || u >= 1 - 1e-9 && along > slope + tolerance || std.abs(along - slope) > 0.05)
             {
                 return 0;
             }
             SdfVector e1 = Frame(u, out SdfVector e2);
-            double angle = Math.Atan2(SdfVector.Dot(normal, e2), SdfVector.Dot(normal, e1));
+            double angle = std.atan2(SdfVector.Dot(normal, e2), SdfVector.Dot(normal, e1));
             if (angle < 0)
             {
                 angle += 2 * Math.PI;
@@ -197,7 +197,7 @@ namespace pbrt
             }
             double offset = angle - middle;
             offset -= 2 * Math.PI * Math.Round(offset / (2 * Math.PI));
-            double areaPdf = tubeShare * ParameterDensity(table, weights, total, u) * AngleDensity(Math.Max(-halfArc, Math.Min(halfArc, offset)), halfArc, cosine, amplitude) / jacobian;
+            double areaPdf = tubeShare * ParameterDensity(table, weights, total, u) * AngleDensity(std.max(-halfArc, std.min(halfArc, offset)), halfArc, cosine, amplitude) / jacobian;
             return PatchSampling.AreaToSolidAngle(areaPdf, n, p, ctx, wi);
         }
 
@@ -230,7 +230,7 @@ namespace pbrt
                 {
                     return default;
                 }
-                pstd.optional<ShapeSample> cap = SampleCap(end, table, Math.Min(choice / share, 1 - 1e-12), u.y);
+                pstd.optional<ShapeSample> cap = SampleCap(end, table, std.min(choice / share, 1 - 1e-12), u.y);
                 if (!cap)
                 {
                     return default;
@@ -239,7 +239,7 @@ namespace pbrt
                 result.pdf *= (Float)(share / table.capShare[end]);
                 return result;
             }
-            double parameter = SampleParameter(table, weights, total, Math.Min(choice / tubeShare, 1 - 1e-12));
+            double parameter = SampleParameter(table, weights, total, std.min(choice / tubeShare, 1 - 1e-12));
             double angle = 2 * Math.PI * u.y, anglePdf = 1 / (2 * Math.PI);
             if (facing)
             {
@@ -267,7 +267,7 @@ namespace pbrt
                 return default;
             }
             double around = angle / (2 * Math.PI);
-            around -= Math.Floor(around);
+            around -= std.floor(around);
             Vector3f pError = pbrt.gamma(8) * pbrt.Abs(new Vector3f(p.x, p.y, p.z));
             return new ShapeSample(new Interaction(new Point3fi(p, pError), n, new Point2f((Float)((segment.index + parameter) / segment.count), (Float)around)), (Float)pdf);
         }
@@ -307,8 +307,8 @@ namespace pbrt
                 double u = (double)i / Nodes;
                 double halfArc = VisibleArc(u, reference, out double middle, out double cosine, out double amplitude);
                 double distance = (reference - segment.Position(u)).Length();
-                double integral = amplitude > 0 ? 2 * amplitude * (Math.Sin(halfArc) - cosine * halfArc) : (halfArc > 0 ? 2 * Math.PI * (-cosine) : 0);
-                weights[i] = halfArc > 0 && distance > 0 ? Math.Max(0, Mass(u) / (2 * Math.PI) * integral / (distance * distance * distance)) : 0;
+                double integral = amplitude > 0 ? 2 * amplitude * (std.sin(halfArc) - cosine * halfArc) : (halfArc > 0 ? 2 * Math.PI * (-cosine) : 0);
+                weights[i] = halfArc > 0 && distance > 0 ? std.max(0, Mass(u) / (2 * Math.PI) * integral / (distance * distance * distance)) : 0;
             }
             for (int i = 0; i < Nodes; ++i)
             {
@@ -328,7 +328,7 @@ namespace pbrt
                 if (distance > 0)
                 {
                     double turned = SdfVector.Dot(end == 0 ? -axis : axis, toReference) / distance;
-                    caps[end] = table.capArea[end] * (0.25 + Math.Max(0, turned)) / (distance * distance);
+                    caps[end] = table.capArea[end] * (0.25 + std.max(0, turned)) / (distance * distance);
                 }
             }
             double all = total + caps[0] + caps[1];
@@ -358,9 +358,9 @@ namespace pbrt
                     {
                         // Inside the bin the density is the line from weights[i] to weights[i + 1]
                         double a = weights[i], b = weights[i + 1];
-                        double x = mass > 0 ? Math.Max(0, Math.Min(1, target / mass)) : 0.5;
-                        double within = Math.Abs(b - a) <= 1e-12 * (a + b) ? x : (Math.Sqrt(Math.Max(0, a * a + (b * b - a * a) * x)) - a) / (b - a);
-                        return (i + Math.Max(0, Math.Min(1, within))) / Nodes;
+                        double x = mass > 0 ? std.max(0, std.min(1, target / mass)) : 0.5;
+                        double within = std.abs(b - a) <= 1e-12 * (a + b) ? x : (std.sqrt(std.max(0, a * a + (b * b - a * a) * x)) - a) / (b - a);
+                        return (i + std.max(0, std.min(1, within))) / Nodes;
                     }
                     target -= mass;
                 }
@@ -380,7 +380,7 @@ namespace pbrt
                 }
             }
             double binMass = table.cumulative[low + 1] - table.cumulative[low];
-            double fraction = binMass > 0 ? Math.Min(1, (areaTarget - table.cumulative[low]) / binMass) : 0.5;
+            double fraction = binMass > 0 ? std.min(1, (areaTarget - table.cumulative[low]) / binMass) : 0.5;
             return (low + fraction) / table.bins;
         }
 
@@ -392,8 +392,8 @@ namespace pbrt
             {
                 return area;
             }
-            double position = Math.Max(0, Math.Min(1, u)) * Nodes;
-            int bin = Math.Min(Nodes - 1, (int)position);
+            double position = std.max(0, std.min(1, u)) * Nodes;
+            int bin = std.min(Nodes - 1, (int)position);
             double within = position - bin;
             return (1 - Defence) * ((1 - within) * weights[bin] + within * weights[bin + 1]) / total + Defence * area;
         }
@@ -407,12 +407,12 @@ namespace pbrt
                 return (2 * choice - 1) * halfArc;
             }
             // sin phi - k phi rises over the arc: the angle at which it is the wanted share of the way from one end to the other
-            double wanted = (2 * choice - 1) * (Math.Sin(halfArc) - cosine * halfArc);
+            double wanted = (2 * choice - 1) * (std.sin(halfArc) - cosine * halfArc);
             double low = -halfArc, high = halfArc;
             for (int i = 0; i < 48; ++i)
             {
                 double middle = 0.5 * (low + high);
-                if (Math.Sin(middle) - cosine * middle < wanted)
+                if (std.sin(middle) - cosine * middle < wanted)
                 {
                     low = middle;
                 }
@@ -430,8 +430,8 @@ namespace pbrt
             {
                 return 1 / (2 * halfArc);
             }
-            double norm = 2 * (Math.Sin(halfArc) - cosine * halfArc);
-            return norm > 0 ? Math.Max(0, Math.Cos(offset) - cosine) / norm : 0;
+            double norm = 2 * (std.sin(halfArc) - cosine * halfArc);
+            return norm > 0 ? std.max(0, std.cos(offset) - cosine) / norm : 0;
         }
 
         // Half of the arc of the angle around the strand at u whose points face the reference point (0 if no point of the ring
@@ -449,7 +449,7 @@ namespace pbrt
                 return 0;
             }
             double slope = -segment.RadiusDerivative(u) / speed;
-            if (Math.Abs(slope) >= 1 - 1e-9)
+            if (std.abs(slope) >= 1 - 1e-9)
             {
                 return 0;
             }
@@ -458,7 +458,7 @@ namespace pbrt
             SdfVector toReference = reference - segment.Position(u);
             double alongAxis = SdfVector.Dot(toReference, axis);
             double x = SdfVector.Dot(toReference, e1), y = SdfVector.Dot(toReference, e2);
-            double across = Math.Sqrt(x * x + y * y), ring = Math.Sqrt(1 - slope * slope);
+            double across = std.sqrt(x * x + y * y), ring = std.sqrt(1 - slope * slope);
             // n . D = slope alongAxis + ring across cos(angle - middle) > radius
             double needed = radius - slope * alongAxis;
             if (!(across * ring > 0))
@@ -466,14 +466,14 @@ namespace pbrt
                 cosine = needed;
                 return needed < 0 ? Math.PI : 0;
             }
-            middle = Math.Atan2(y, x);
+            middle = std.atan2(y, x);
             amplitude = across * ring;
             cosine = needed / amplitude;
             if (cosine >= 1)
             {
                 return 0;
             }
-            return cosine <= -1 ? Math.PI : Math.Acos(cosine);
+            return cosine <= -1 ? Math.PI : std.acos(cosine);
         }
 
         // Whether a point is between the planes of the two ends (always, without flat caps)
@@ -530,7 +530,7 @@ namespace pbrt
             double along = SdfVector.Dot(radial, axis);
             if (segment.FlatCaps)
             {
-                return Math.Abs(SdfVector.Dot(normal, axis)) >= 1 - 1e-6 && Math.Abs(along) <= 1e-4 * table.capRadius[end] &&
+                return std.abs(SdfVector.Dot(normal, axis)) >= 1 - 1e-6 && std.abs(along) <= 1e-4 * table.capRadius[end] &&
                        distance <= table.capRadius[end] * (1 + 1e-6);
             }
             if (!(distance > 0) || (end == 0 ? u > 1e-6 : u < 1 - 1e-6))
@@ -555,7 +555,7 @@ namespace pbrt
         // The area in render space of a unit of area of object space with the given unit normal
         private double AreaScale(SdfVector normal)
         {
-            SdfVector helper = Math.Abs(normal.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
+            SdfVector helper = std.abs(normal.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
             SdfVector first = SdfVector.Cross(normal, helper).Normalized(), second = SdfVector.Cross(normal, first);
             Vector3f a = settings.renderFromObject.Apply(new Vector3f((Float)first.x, (Float)first.y, (Float)first.z));
             Vector3f b = settings.renderFromObject.Apply(new Vector3f((Float)second.x, (Float)second.y, (Float)second.z));
@@ -569,19 +569,19 @@ namespace pbrt
             SdfVector axis = EndAxis(end, out double slope);
             SdfVector e1 = Frame(end, out SdfVector e2);
             double angle = 2 * Math.PI * second;
-            SdfVector across = e1 * Math.Cos(angle) + e2 * Math.Sin(angle);
+            SdfVector across = e1 * std.cos(angle) + e2 * std.sin(angle);
             if (segment.FlatCaps)
             {
                 normal = end == 0 ? -axis : axis;
-                point = segment.Position(end) + across * (table.capRadius[end] * Math.Sqrt(first));
+                point = segment.Position(end) + across * (table.capRadius[end] * std.sqrt(first));
                 // On the surface if a ray that comes at the plane from outside hits it there
                 double offset = 1e-2 * table.capRadius[end];
                 return segment.Intersect(point + normal * offset, -1 * normal, 0, 1e30, out double t, out double u, out SdfVector hitNormal) &&
-                       Math.Abs(t - offset) <= 1e-3 * offset;
+                       std.abs(t - offset) <= 1e-3 * offset;
             }
             // Uniform in the cosine to the tangent: from -1 to the slope at the start, from the slope to 1 at the end
             double along = end == 0 ? -1 + first * (1 + slope) : slope + first * (1 - slope);
-            normal = axis * along + across * Math.Sqrt(Math.Max(0, 1 - along * along));
+            normal = axis * along + across * std.sqrt(std.max(0, 1 - along * along));
             point = segment.Position(end) + normal * segment.Radius(end);
             return true;
         }
@@ -635,7 +635,7 @@ namespace pbrt
         // The density of the parameter u: the mass of its bin over the total and the width of the bin
         private static double AreaDensity(SamplingTable table, double u)
         {
-            int bin = Math.Max(0, Math.Min(table.bins - 1, (int)(u * table.bins)));
+            int bin = std.max(0, std.min(table.bins - 1, (int)(u * table.bins)));
             return (table.cumulative[bin + 1] - table.cumulative[bin]) * table.bins / table.total;
         }
 
@@ -687,7 +687,7 @@ namespace pbrt
                     }
                     else
                     {
-                        result.capArea[end] = 2 * Math.PI * radius * radius * Math.Max(0, end == 0 ? 1 + slope : 1 - slope);
+                        result.capArea[end] = 2 * Math.PI * radius * radius * std.max(0, end == 0 ? 1 + slope : 1 - slope);
                     }
                     if (!(result.capArea[end] > 0))
                     {
@@ -728,18 +728,18 @@ namespace pbrt
             SdfVector axis = EndAxis(end, out double slope);
             SdfVector origin = segment.Position(end);
             double[] radii = segment.Radii;
-            double largest = Math.Max(Math.Max(radii[0], radii[1]), Math.Max(radii[2], radii[3]));
+            double largest = std.max(std.max(radii[0], radii[1]), std.max(radii[2], radii[3]));
             SdfVector[] points = segment.ControlPoints;
-            double speed = 3 * Math.Max((points[1] - points[0]).Length(), Math.Max((points[2] - points[1]).Length(), (points[3] - points[2]).Length()));
+            double speed = 3 * std.max((points[1] - points[0]).Length(), std.max((points[2] - points[1]).Length(), (points[3] - points[2]).Length()));
             const int steps = 256;
             double slack = 0.5 * speed / steps, reach = 0;
             for (int i = 0; i <= steps; ++i)
             {
                 SdfVector offset = segment.Position((double)i / steps) - origin;
-                double depth = Math.Abs(SdfVector.Dot(offset, axis));
+                double depth = std.abs(SdfVector.Dot(offset, axis));
                 if (depth <= largest + slack)
                 {
-                    reach = Math.Max(reach, (offset - axis * SdfVector.Dot(offset, axis)).Length() + slack);
+                    reach = std.max(reach, (offset - axis * SdfVector.Dot(offset, axis)).Length() + slack);
                 }
             }
             return reach + largest;
@@ -750,8 +750,8 @@ namespace pbrt
         {
             double speed = segment.Velocity(u).Length();
             double dr = segment.RadiusDerivative(u);
-            double slant = Math.Sqrt(Math.Max(0, speed * speed - dr * dr));
-            return 2 * Math.PI * Math.Max(0, segment.Radius(u)) * slant;
+            double slant = std.sqrt(std.max(0, speed * speed - dr * dr));
+            return 2 * Math.PI * std.max(0, segment.Radius(u)) * slant;
         }
 
         // The frame around the tangent at u: the reference axis is the same along the segment, so that the frame turns continuously
@@ -761,7 +761,7 @@ namespace pbrt
             SdfVector first = reference - axis * SdfVector.Dot(reference, axis);
             if (first.LengthSquared() < 1e-12)
             {
-                first = Math.Abs(axis.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
+                first = std.abs(axis.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
                 first = first - axis * SdfVector.Dot(first, axis);
             }
             first = first.Normalized();
@@ -781,7 +781,7 @@ namespace pbrt
                 return false;
             }
             const double h = 1e-5;
-            double u0 = Math.Max(0, u - h), u1 = Math.Min(1, u + h);
+            double u0 = std.max(0, u - h), u1 = std.min(1, u + h);
             if (!ObjectPoint(u0, angle, out SdfVector a0, out SdfVector n0) || !ObjectPoint(u1, angle, out SdfVector a1, out SdfVector n1) ||
                 !ObjectPoint(u, angle - h, out SdfVector b0, out SdfVector m0) || !ObjectPoint(u, angle + h, out SdfVector b1, out SdfVector m1))
             {
@@ -835,14 +835,14 @@ namespace pbrt
                 return false;
             }
             double slope = -segment.RadiusDerivative(u) / speed;
-            if (Math.Abs(slope) >= 1 - 1e-9)
+            if (std.abs(slope) >= 1 - 1e-9)
             {
                 return false;
             }
             SdfVector axis = segment.Velocity(u) / speed;
             SdfVector e1 = Frame(u, out SdfVector e2);
-            double c = Math.Sqrt(1 - slope * slope);
-            normal = axis * slope + (e1 * Math.Cos(angle) + e2 * Math.Sin(angle)) * c;
+            double c = std.sqrt(1 - slope * slope);
+            normal = axis * slope + (e1 * std.cos(angle) + e2 * std.sin(angle)) * c;
             position = segment.Position(u) + normal * radius;
             return true;
         }
@@ -855,7 +855,7 @@ namespace pbrt
             normal = default;
             Point3f o = settings.objectFromRender.Apply(ray.o);
             Vector3f d = settings.objectFromRender.Apply(ray.d);
-            length = Math.Sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
+            length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
             if (length == 0 || double.IsNaN(length))
             {
                 return false;
@@ -883,30 +883,30 @@ namespace pbrt
                 SdfVector axisUnit = tangent.Normalized();
                 double slope = -segment.RadiusDerivative(u) / tangent.Length();
                 double alongNormal = SdfVector.Dot(normalObject, axisUnit);
-                if (Math.Abs(alongNormal - slope) < 0.05 && Math.Abs(slope) < 0.999)
+                if (std.abs(alongNormal - slope) < 0.05 && std.abs(slope) < 0.999)
                 {
                     SdfVector perpendicular = normalObject - axisUnit * alongNormal;
                     if (perpendicular.LengthSquared() > 1e-24)
                     {
-                        normalObject = axisUnit * slope + perpendicular.Normalized() * Math.Sqrt(1 - slope * slope);
+                        normalObject = axisUnit * slope + perpendicular.Normalized() * std.sqrt(1 - slope * slope);
                     }
                 }
             }
             // The tangent of the surface in the direction of the strand
             SdfVector along = tangent - normalObject * SdfVector.Dot(tangent, normalObject);
-            if (along.LengthSquared() < 1e-24 * Math.Max(1e-300, tangent.LengthSquared()) || along.LengthSquared() == 0)
+            if (along.LengthSquared() < 1e-24 * std.max(1e-300, tangent.LengthSquared()) || along.LengthSquared() == 0)
             {
-                SdfVector helper = Math.Abs(normalObject.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
+                SdfVector helper = std.abs(normalObject.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
                 along = SdfVector.Cross(normalObject, helper);
             }
             // Around the strand: the angle in the plane perpendicular to the tangent
             SdfVector axis = tangent.LengthSquared() > 0 ? tangent.Normalized() : new SdfVector(0, 0, 1);
-            SdfVector reference = Math.Abs(axis.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
+            SdfVector reference = std.abs(axis.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
             SdfVector side = SdfVector.Cross(axis, reference).Normalized();
             SdfVector up = SdfVector.Cross(axis, side);
-            double angle = Math.Atan2(SdfVector.Dot(normalObject, up), SdfVector.Dot(normalObject, side));
+            double angle = std.atan2(SdfVector.Dot(normalObject, up), SdfVector.Dot(normalObject, side));
             SdfVector around = SdfVector.Cross(normalObject, along);
-            double radius = Math.Max(Math.Max(0, segment.Radius(u)), 1e-12);
+            double radius = std.max(std.max(0, segment.Radius(u)), 1e-12);
             around = around.Normalized() * (2 * Math.PI * radius);
 
             Point3f p = renderFromObject.Apply(new Point3f((Float)position.x, (Float)position.y, (Float)position.z));
@@ -917,7 +917,7 @@ namespace pbrt
             Vector3f rayDirection = settings.objectFromRender.Apply(ray.d);
             SdfVector viewed = new SdfVector(rayDirection.x, rayDirection.y, rayDirection.z);
             SdfVector across = SdfVector.Cross(viewed, axis);
-            double h = across.LengthSquared() > 0 ? Math.Max(-1, Math.Min(1, SdfVector.Dot(normalObject, across.Normalized()))) : 0;
+            double h = across.LengthSquared() > 0 ? std.max(-1, std.min(1, SdfVector.Dot(normalObject, across.Normalized()))) : 0;
             Point2f uv = new Point2f((Float)((segment.index + u) / segment.count), (Float)(0.5 * (1 + h)));
             bool flipNormal = settings.reverseOrientation ^ settings.transformSwapsHandedness;
             Vector3f pError = pbrt.gamma(8) * pbrt.Abs(new Vector3f(p.x, p.y, p.z));
@@ -1023,8 +1023,8 @@ namespace pbrt
             for (int i = 0; i < points.Length; ++i)
             {
                 points[i] = new SdfVector(pointList[i].x, pointList[i].y, pointList[i].z);
-                minimum = new SdfVector(Math.Min(minimum.x, points[i].x), Math.Min(minimum.y, points[i].y), Math.Min(minimum.z, points[i].z));
-                maximum = new SdfVector(Math.Max(maximum.x, points[i].x), Math.Max(maximum.y, points[i].y), Math.Max(maximum.z, points[i].z));
+                minimum = new SdfVector(std.min(minimum.x, points[i].x), std.min(minimum.y, points[i].y), std.min(minimum.z, points[i].z));
+                maximum = new SdfVector(std.max(maximum.x, points[i].x), std.max(maximum.y, points[i].y), std.max(maximum.z, points[i].z));
             }
             double diagonal = (maximum - minimum).Length();
             double[] radii = new double[points.Length];
@@ -1099,7 +1099,7 @@ namespace pbrt
                     radii = basis.Curves(radii, 3);
                     for (int i = 0; i < radii.Length; ++i)
                     {
-                        radii[i] = Math.Max(0, radii[i]);
+                        radii[i] = std.max(0, radii[i]);
                     }
                 }
                 else
@@ -1120,7 +1120,7 @@ namespace pbrt
                     colors = new RGB[red.Length];
                     for (int i = 0; i < colors.Length; ++i)
                     {
-                        colors[i] = new RGB((Float)Math.Max(0, red[i]), (Float)Math.Max(0, green[i]), (Float)Math.Max(0, blue[i]));
+                        colors[i] = new RGB((Float)std.max(0, red[i]), (Float)std.max(0, green[i]), (Float)std.max(0, blue[i]));
                     }
                 }
             }

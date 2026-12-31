@@ -31,7 +31,7 @@ namespace pbrt
             double[] values = new double[count];
             for (int i = 0; i < count; ++i)
             {
-                float value = (float)Math.Pow(-Math.Log(1.0 - random.NextDouble()), 1.7);
+                float value = (float)std.pow(-std.log(1.0 - random.NextDouble()), 1.7);
                 values[i] = value;
                 buffer.AddSample(0, 0, value, value, value, (float)random.NextDouble() - 0.5f, (float)random.NextDouble() - 0.5f);
             }
@@ -51,9 +51,9 @@ namespace pbrt
                 m3 += d * d * d;
                 m4 += d * d * d * d;
             }
-            EXPECT_NEAR(buffer.Mean[0][0], mean, 1e-4 * Math.Abs(mean));
+            EXPECT_NEAR(buffer.Mean[0][0], mean, 1e-4 * std.abs(mean));
             EXPECT_NEAR(buffer.M2[0][0], m2, 1e-4 * m2);
-            EXPECT_NEAR(buffer.M3[0][1], m3, 1e-3 * Math.Abs(m3));
+            EXPECT_NEAR(buffer.M3[0][1], m3, 1e-3 * std.abs(m3));
             EXPECT_NEAR(buffer.M4[0][2], m4, 1e-3 * m4);
 
             // The transform with lambda 0.25
@@ -62,7 +62,7 @@ namespace pbrt
             {
                 transformedMean += StatMomentBuffer.Transform((float)values[i], 0.25f) / (double)count;
             }
-            EXPECT_NEAR(buffer.Mean[1][0], transformedMean, 1e-4 * Math.Abs(transformedMean));
+            EXPECT_NEAR(buffer.Mean[1][0], transformedMean, 1e-4 * std.abs(transformedMean));
         }
 
         // A film of two flat regions (a step) rendered with the noisy samples of an exponential distribution
@@ -85,7 +85,7 @@ namespace pbrt
                     }
                     for (int s = 0; s < samples; ++s)
                     {
-                        float value = expected * (float)-Math.Log(1.0 - random.NextDouble());
+                        float value = expected * (float)-std.log(1.0 - random.NextDouble());
                         moments.AddSample(x, y, value, value, value, (float)random.NextDouble() - 0.5f, (float)random.NextDouble() - 0.5f);
                     }
                     for (int c = 0; c < 3; ++c)
@@ -121,8 +121,8 @@ namespace pbrt
             // The columns on both sides of the step keep their level (a blur would carry the other side into them)
             for (int y = 4; y < size - 4; ++y)
             {
-                EXPECT_TRUE(Math.Abs(result.Film[3 * (size * y + size / 2 - 1)] - 1.0f) < 0.5f);
-                EXPECT_TRUE(Math.Abs(result.Film[3 * (size * y + size / 2)] - 3.0f) < 1.0f);
+                EXPECT_TRUE(std.abs(result.Film[3 * (size * y + size / 2 - 1)] - 1.0f) < 0.5f);
+                EXPECT_TRUE(std.abs(result.Film[3 * (size * y + size / 2)] - 3.0f) < 1.0f);
             }
             // The denoised variance of the samples of the flat parts is that of the distribution (variance expected^2)
             EXPECT_NEAR(result.VarianceOfSamples[3 * (size * 16 + 4)], 1.0, 0.4);
@@ -146,7 +146,7 @@ namespace pbrt
                 lock (guard)
                 {
                     backwards |= fraction < last - 1e-9;
-                    last = Math.Max(last, fraction);
+                    last = std.max(last, fraction);
                 }
                 return true;
             };

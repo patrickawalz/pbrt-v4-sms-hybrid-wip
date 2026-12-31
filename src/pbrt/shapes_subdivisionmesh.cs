@@ -157,7 +157,7 @@ namespace pbrt
                     case "crease":
                         {
                             // a chain of vertices and one sharpness
-                            float sharpness = nf > 0 ? Math.Min(10, floatArgs[floatCursor]) : 10;
+                            float sharpness = nf > 0 ? std.min(10, floatArgs[floatCursor]) : 10;
                             for (int i = 0; i + 1 < ni; ++i)
                             {
                                 creaseIndices.Add(intArgs[intCursor + i]);
@@ -170,7 +170,7 @@ namespace pbrt
                         for (int i = 0; i < ni; ++i)
                         {
                             cornerIndices.Add(intArgs[intCursor + i]);
-                            cornerWeights.Add(nf == ni ? Math.Min(10, floatArgs[floatCursor + i]) : (nf == 1 ? Math.Min(10, floatArgs[floatCursor]) : 10));
+                            cornerWeights.Add(nf == ni ? std.min(10, floatArgs[floatCursor + i]) : (nf == 1 ? std.min(10, floatArgs[floatCursor]) : 10));
                         }
                         break;
                     case "smooth":

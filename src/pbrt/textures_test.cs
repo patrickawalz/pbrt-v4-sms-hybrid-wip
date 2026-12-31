@@ -37,7 +37,7 @@ namespace pbrt
                 {
                     TextureEvalContext ctx = new TextureEvalContext();
                     ctx.p = new Point3f(50 * rng.Uniform<Float>(), 50 * rng.Uniform<Float>(), 50 * rng.Uniform<Float>());
-                    Float eps = (Float)Math.Pow(10, -4 * rng.Uniform<Float>());
+                    Float eps = (Float)std.pow(10, -4 * rng.Uniform<Float>());
                     ctx.dpdx = new Vector3f(eps, 0, 0);
                     ctx.dpdy = new Vector3f(0, eps, 0);
                     Float v = tex.Evaluate(ctx);

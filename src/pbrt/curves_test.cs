@@ -114,7 +114,7 @@ namespace pbrt
             double[][] p = new double[count][];
             for (int i = 0; i < count; ++i)
             {
-                p[i] = new double[] { x0 + dx * i, y0 + amplitude * Math.Sin(0.9 * i + phase), 0 };
+                p[i] = new double[] { x0 + dx * i, y0 + amplitude * std.sin(0.9 * i + phase), 0 };
             }
             return p;
         }
@@ -128,7 +128,7 @@ namespace pbrt
                 double s = 0.08 + 0.12 * k;
                 double[] c = position(s);
                 double[] a = position(s - 1e-4), b = position(s + 1e-4);
-                double tx = b[0] - a[0], ty = b[1] - a[1], l = Math.Sqrt(tx * tx + ty * ty);
+                double tx = b[0] - a[0], ty = b[1] - a[1], l = std.sqrt(tx * tx + ty * ty);
                 double lx = -ty / l, ly = tx / l;
                 double half = 0.5 * (w0 + (w1 - w0) * s);
                 foreach (double side in new double[] { -1, 1 })
@@ -219,7 +219,7 @@ namespace pbrt
             double[][] loop = new double[6][];
             for (int i = 0; i < 6; ++i)
             {
-                loop[i] = new double[] { 2.5 * Math.Cos(2 * Math.PI * i / 6), 2.5 * Math.Sin(2 * Math.PI * i / 6), 0 };
+                loop[i] = new double[] { 2.5 * std.cos(2 * Math.PI * i / 6), 2.5 * std.sin(2 * Math.PI * i / 6), 0 };
             }
             List<ParsedParameter> single = Parameters(new int[] { 6 }, loop, "cubic", "periodic", "b-spline", 1, new float[] { 0.1f, 0.12f, 0.14f, 0.16f, 0.18f, 0.2f });
             pstd.vector<Shape> shapes = Make(single);

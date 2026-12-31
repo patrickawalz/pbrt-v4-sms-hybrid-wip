@@ -18,7 +18,7 @@ namespace pbrt
         public PatchAreaSampler(PatchPositionFunction position, int resolution)
         {
             this.position = position;
-            this.resolution = Math.Max(1, resolution);
+            this.resolution = std.max(1, resolution);
             int cells = this.resolution * this.resolution;
             double[] weights = new double[cells];
             double sum = 0;
@@ -47,7 +47,7 @@ namespace pbrt
             double running = 0;
             for (int k = 0; k < cells; ++k)
             {
-                running += Math.Max(weights[k], floor);
+                running += std.max(weights[k], floor);
                 cumulative[k] = running;
             }
             total = running;
@@ -70,8 +70,8 @@ namespace pbrt
         public void Differences(double u, double v, out SdfVector pu, out SdfVector pv)
         {
             const double h = 1e-4;
-            double ua = Math.Max(0.0, u - h), ub = Math.Min(1.0, u + h);
-            double va = Math.Max(0.0, v - h), vb = Math.Min(1.0, v + h);
+            double ua = std.max(0.0, u - h), ub = std.min(1.0, u + h);
+            double va = std.max(0.0, v - h), vb = std.min(1.0, v + h);
             pu = (position(ub, v) - position(ua, v)) / (ub - ua);
             pv = (position(u, vb) - position(u, va)) / (vb - va);
         }
@@ -96,18 +96,18 @@ namespace pbrt
             int cell = low;
             double start = cell == 0 ? 0 : cumulative[cell - 1];
             double share = cumulative[cell] - start;
-            double remapped = share > 0 ? Math.Min((target - start) / share, 1 - 1e-12) : 0.5;
+            double remapped = share > 0 ? std.min((target - start) / share, 1 - 1e-12) : 0.5;
             int i = cell % resolution, j = cell / resolution;
             u = (i + remapped) / resolution;
-            v = (j + Math.Min((double)sample.y, 1 - 1e-12)) / resolution;
+            v = (j + std.min((double)sample.y, 1 - 1e-12)) / resolution;
             density = share / total * resolution * resolution;
         }
 
         // The density p_uv of the parameters at (u, v)
         public double Density(double u, double v)
         {
-            int i = Math.Max(0, Math.Min(resolution - 1, (int)(u * resolution)));
-            int j = Math.Max(0, Math.Min(resolution - 1, (int)(v * resolution)));
+            int i = std.max(0, std.min(resolution - 1, (int)(u * resolution)));
+            int j = std.max(0, std.min(resolution - 1, (int)(v * resolution)));
             int cell = j * resolution + i;
             double share = cumulative[cell] - (cell == 0 ? 0 : cumulative[cell - 1]);
             return share / total * resolution * resolution;
@@ -153,14 +153,14 @@ namespace pbrt
                     break;
                 }
                 double du = (c * e - b * f) / det, dv = (a * f - b * e) / det;
-                double step = Math.Max(Math.Abs(du), Math.Abs(dv));
+                double step = std.max(std.abs(du), std.abs(dv));
                 if (step > 0.25)
                 {
                     du *= 0.25 / step;
                     dv *= 0.25 / step;
                 }
-                u = Math.Min(1, Math.Max(0, u + du));
-                v = Math.Min(1, Math.Max(0, v + dv));
+                u = std.min(1, std.max(0, u + du));
+                v = std.min(1, std.max(0, v + dv));
                 if (step < 1e-12)
                 {
                     break;

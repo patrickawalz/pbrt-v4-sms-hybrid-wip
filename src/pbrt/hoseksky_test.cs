@@ -260,10 +260,10 @@ namespace pbrt
                 }
                 HosekSkyModel model = new HosekSkyModel(ReferenceStar[row, 0], ReferenceStar[row, 1], albedo, ReferenceStar[row, 3], ReferenceStar[row, 4]);
                 double radiance = model.Radiance(ReferenceStar[row, 5], ReferenceStar[row, 6], ReferenceStar[row, 7]);
-                EXPECT_NEAR(ReferenceStar[row, 8], radiance, 1e-11 * Math.Abs(ReferenceStar[row, 8]) + 1e-300, "row " + row);
+                EXPECT_NEAR(ReferenceStar[row, 8], radiance, 1e-11 * std.abs(ReferenceStar[row, 8]) + 1e-300, "row " + row);
                 EXPECT_NEAR(ReferenceStar[row, 9], model.DiscRadius, 1e-12 * ReferenceStar[row, 9], "row " + row);
                 double solar = model.SolarRadiance(ReferenceStar[row, 0], ReferenceStar[row, 10], ReferenceStar[row, 7]);
-                EXPECT_NEAR(ReferenceStar[row, 11], solar, 1e-9 * Math.Abs(ReferenceStar[row, 11]) + 1e-10, "row " + row);
+                EXPECT_NEAR(ReferenceStar[row, 11], solar, 1e-9 * std.abs(ReferenceStar[row, 11]) + 1e-10, "row " + row);
                 discs += solar > 0 ? 1 : 0;
             }
             EXPECT_GT(discs, rows / 2);
@@ -277,7 +277,7 @@ namespace pbrt
         {
             Vector3f zenith = new Vector3f(0, 0, 1);
             double elevation = 40 * Math.PI / 180;
-            Vector3f toSun = new Vector3f(0, (Float)Math.Cos(elevation), (Float)Math.Sin(elevation));
+            Vector3f toSun = new Vector3f(0, (Float)std.cos(elevation), (Float)std.sin(elevation));
             double[] albedo = new double[HosekSkyModel.Bands];
             LightSampleContext ctx = new LightSampleContext(new Point3fi(new Point3f(0, 0, 0)), new Normal3f(0, 0, 0), new Normal3f(0, 0, 0));
             double[] irradiance = new double[5];
@@ -307,7 +307,7 @@ namespace pbrt
                     }
                 }
                 irradiance[k] = sum / count;
-                double error = Math.Sqrt(Math.Max(0.0, squares / count - irradiance[k] * irradiance[k]) / count);
+                double error = std.sqrt(std.max(0.0, squares / count - irradiance[k] * irradiance[k]) / count);
                 Console.WriteLine("star " + temperatures[k] + " K, intensity " + intensities[k] + ": luminous irradiance " + irradiance[k] + " +- " + error);
                 EXPECT_LT(error, 0.01 * irradiance[k]);
             }
@@ -335,10 +335,10 @@ namespace pbrt
                 }
                 HosekSkyModel model = new HosekSkyModel(Reference[row, 0], Reference[row, 1], albedo);
                 double radiance = model.Radiance(Reference[row, 3], Reference[row, 4], Reference[row, 5]);
-                EXPECT_NEAR(Reference[row, 6], radiance, 1e-11 * Math.Abs(Reference[row, 6]) + 1e-300, "row " + row);
+                EXPECT_NEAR(Reference[row, 6], radiance, 1e-11 * std.abs(Reference[row, 6]) + 1e-300, "row " + row);
                 double solar = model.SolarRadiance(Reference[row, 0], Reference[row, 7], Reference[row, 5]);
                 // (the authors' value is a difference of two sums: to the last digits of the larger)
-                EXPECT_NEAR(Reference[row, 8], solar, 1e-9 * Math.Abs(Reference[row, 8]) + 1e-10, "row " + row);
+                EXPECT_NEAR(Reference[row, 8], solar, 1e-9 * std.abs(Reference[row, 8]) + 1e-10, "row " + row);
             }
         }
 
@@ -347,7 +347,7 @@ namespace pbrt
             double elevation = elevationDegrees * Math.PI / 180;
             Vector3f zenith = Normalize(new Vector3f(0.2f, -0.3f, 1));
             Vector3f side = Normalize(Cross(zenith, new Vector3f(1, 0, 0)));
-            Vector3f toSun = Normalize((Float)Math.Sin(elevation) * zenith + (Float)Math.Cos(elevation) * side);
+            Vector3f toSun = Normalize((Float)std.sin(elevation) * zenith + (Float)std.cos(elevation) * side);
             double[] albedo = new double[HosekSkyModel.Bands];
             for (int band = 0; band < HosekSkyModel.Bands; ++band)
             {
@@ -412,7 +412,7 @@ namespace pbrt
                         if (u > 0)
                         {
                             EXPECT_GT(pdf, 0);
-                            largest = Math.Max(largest, u / (4 * Math.PI) / pdf);
+                            largest = std.max(largest, u / (4 * Math.PI) / pdf);
                         }
                         uniform += u;
                         uniformSquares += u * u;
@@ -426,21 +426,21 @@ namespace pbrt
                     own /= count;
                     uniform /= count;
                     sphere /= count;
-                    double ownError = Math.Sqrt(Math.Max(0.0, ownSquares / count - own * own) / count);
-                    double uniformError = Math.Sqrt(Math.Max(0.0, uniformSquares / count - uniform * uniform) / count);
-                    double sphereError = Math.Sqrt(Math.Max(0.0, sphereSquares / count - sphere * sphere) / count);
+                    double ownError = std.sqrt(std.max(0.0, ownSquares / count - own * own) / count);
+                    double uniformError = std.sqrt(std.max(0.0, uniformSquares / count - uniform * uniform) / count);
+                    double sphereError = std.sqrt(std.max(0.0, sphereSquares / count - sphere * sphere) / count);
                     Console.WriteLine((mixture ? "mixture, " : "table, ") + elevationDegrees + " deg, turbidity " + turbidity + ", sun " + sun + " ground " + ground + ": by the light's samples " + own + " +- " + ownError +
                                       ", by uniform directions " + uniform + " +- " + uniformError + "; the sphere " + sphere + " +- " + sphereError +
                                       "; largest weight over the mean " + largest / own);
                     if (!sun)
                     {
-                        EXPECT_LT(Math.Abs(own - uniform), 4 * Math.Sqrt(ownError * ownError + uniformError * uniformError));
+                        EXPECT_LT(std.abs(own - uniform), 4 * std.sqrt(ownError * ownError + uniformError * uniformError));
                     }
                     if (ground || true)
                     {
                         // (the samples that carry no light, below the horizon without a ground, are not counted: with a ground
                         // every direction carries light)
-                        EXPECT_LT(Math.Abs(sphere - (ground ? 4 : 2) * Math.PI), 4 * sphereError + 1e-3);
+                        EXPECT_LT(std.abs(sphere - (ground ? 4 : 2) * Math.PI), 4 * sphereError + 1e-3);
                     }
                     EXPECT_LT(ownError, (mixture ? 0.05 : 0.02) * own);
                 }
@@ -464,12 +464,12 @@ namespace pbrt
             HosekSkyModel model = new HosekSkyModel(elevationDegrees * Math.PI / 180, turbidity, albedo);
             double expected = 0;
             int rings = 4000;
-            double cosRadius = Math.Cos(HosekSkyModel.SolarRadius);
+            double cosRadius = std.cos(HosekSkyModel.SolarRadius);
             for (int ring = 0; ring < rings; ++ring)
             {
                 double cosGamma = 1 - (ring + 0.5) / rings * (1 - cosRadius);
                 // (the elevation over the disc is that of its centre to within its radius: the radiance changes little)
-                expected += model.SolarRadiance(elevationDegrees * Math.PI / 180, Math.Acos(cosGamma), lambda[0]) * 2 * Math.PI * (1 - cosRadius) / rings;
+                expected += model.SolarRadiance(elevationDegrees * Math.PI / 180, std.acos(cosGamma), lambda[0]) * 2 * Math.PI * (1 - cosRadius) / rings;
             }
             RNG rng = new RNG(33);
             int count = 400000;
@@ -484,9 +484,9 @@ namespace pbrt
                 squares += va * va + vb * vb;
             }
             double difference = (sumWith - sumWithout) / count;
-            double error = Math.Sqrt(squares / count / count);
+            double error = std.sqrt(squares / count / count);
             Console.WriteLine("the disc by the samples " + difference + " +- " + error + ", by rings " + expected);
-            EXPECT_LT(Math.Abs(difference - expected), 4 * error + 0.01 * expected);
+            EXPECT_LT(std.abs(difference - expected), 4 * error + 0.01 * expected);
         }
 
         // The polarisation of the sky by the heuristic of Wilkie et al.: none at the sun, most near 90 degrees from it, less in
@@ -498,7 +498,7 @@ namespace pbrt
             double[] albedo = new double[HosekSkyModel.Bands];
             Vector3f zenith = new Vector3f(0, 0, 1);
             double elevation = 30 * Math.PI / 180;
-            Vector3f toSun = new Vector3f(0, (Float)Math.Cos(elevation), (Float)Math.Sin(elevation));
+            Vector3f toSun = new Vector3f(0, (Float)std.cos(elevation), (Float)std.sin(elevation));
             double previous = 2;
             foreach (double turbidity in new double[] { 2.5, 4, 7, 10 })
             {
@@ -509,7 +509,7 @@ namespace pbrt
                 {
                     // (along the sun's vertical, through the zenith)
                     double gamma = i * Math.PI / 180;
-                    double theta = Math.Abs(Math.PI / 2 - elevation - gamma);
+                    double theta = std.abs(Math.PI / 2 - elevation - gamma);
                     if (theta >= Math.PI / 2)
                     {
                         continue;
@@ -540,7 +540,7 @@ namespace pbrt
             {
                 toSky = -toSky;
             }
-            double expected = sky.DegreeOfPolarisation(Math.Acos(toSky.z), Math.PI / 2);
+            double expected = sky.DegreeOfPolarisation(std.acos(toSky.z), Math.PI / 2);
             EXPECT_GT(expected, 0.1);
             PolarisedLightSystem.Light found = PolarisedEmission.AtInfinity(sky, -toSky, lambda, scalar);
             Vector3f across = Normalize(Cross(toSky, toSun));

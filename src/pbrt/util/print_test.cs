@@ -87,9 +87,9 @@ namespace pbrt
             float val = float.Parse(pi, CultureInfo.InvariantCulture);
             EXPECT_EQ(val, pbrt.Pi);
 
-            string e = StringPrintf("%f", Math.Exp(1.0));
+            string e = StringPrintf("%f", std.exp(1.0));
             double dval = double.Parse(e, CultureInfo.InvariantCulture);
-            EXPECT_EQ(dval, Math.Exp(1.0));
+            EXPECT_EQ(dval, std.exp(1.0));
         }
 
         [TEST("OperatorLeftShiftPrint", "Basics")]

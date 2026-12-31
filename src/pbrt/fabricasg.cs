@@ -24,11 +24,11 @@ namespace pbrt
         public static void Frame(double[] q, int offset, out double[] x, out double[] y, out double[] z)
         {
             double t = q[offset], p = q[offset + 1], psi = q[offset + 2];
-            double ct = Math.Cos(t), st = Math.Sin(t), cp = Math.Cos(p), sp = Math.Sin(p);
+            double ct = std.cos(t), st = std.sin(t), cp = std.cos(p), sp = std.sin(p);
             z = new double[] { ct * cp, ct * sp, st };
             double[] x0 = new double[] { -sp, cp, 0 };
             double[] y0 = new double[] { -st * cp, -st * sp, ct };
-            double cs = Math.Cos(psi), sn = Math.Sin(psi);
+            double cs = std.cos(psi), sn = std.sin(psi);
             x = new double[] { cs * x0[0] - sn * y0[0], cs * x0[1] - sn * y0[1], cs * x0[2] - sn * y0[2] };
             y = new double[] { sn * x0[0] + cs * y0[0], sn * x0[1] + cs * y0[1], sn * x0[2] + cs * y0[2] };
         }
@@ -43,7 +43,7 @@ namespace pbrt
             }
             double a = vx * x[0] + vy * x[1] + vz * x[2];
             double b = vx * y[0] + vy * y[1] + vz * y[2];
-            return Math.Exp(q[offset + 5]) * s * Math.Exp(-Math.Exp(q[offset + 3]) * a * a - Math.Exp(q[offset + 4]) * b * b);
+            return std.exp(q[offset + 5]) * s * std.exp(-std.exp(q[offset + 3]) * a * a - std.exp(q[offset + 4]) * b * b);
         }
 
         // The integral of the lobe over the sphere: the amplitude times the integral of the Gaussian over the unit disk of the plane
@@ -52,12 +52,12 @@ namespace pbrt
         {
             // int_{-1}^{1} exp(-mu1 a^2) sqrt(pi / mu2) erf(sqrt(mu2 (1 - a^2))) da by the Gauss-Legendre rule of 32 points
             // (the range of a is cut where exp(-mu1 a^2) has fallen below e^-49, so that the rule has nodes inside a narrow lobe)
-            double extent = Math.Min(1, 7 / Math.Sqrt(mu1));
+            double extent = std.min(1, 7 / std.sqrt(mu1));
             double sum = 0;
             for (int i = 0; i < GaussPoints; ++i)
             {
                 double a = extent * GaussNodes[i];
-                sum += extent * GaussWeights[i] * Math.Exp(-mu1 * a * a) * Math.Sqrt(Math.PI / mu2) * Erf(Math.Sqrt(mu2 * (1 - a * a)));
+                sum += extent * GaussWeights[i] * std.exp(-mu1 * a * a) * std.sqrt(Math.PI / mu2) * Erf(std.sqrt(mu2 * (1 - a * a)));
             }
             return c * sum;
         }
@@ -66,14 +66,14 @@ namespace pbrt
         public static void Sample(double[] q, int offset, double u1, double u2, double u3, out double vx, out double vy, out double vz)
         {
             Frame(q, offset, out double[] x, out double[] y, out double[] z);
-            double mu1 = Math.Exp(q[offset + 3]), mu2 = Math.Exp(q[offset + 4]);
+            double mu1 = std.exp(q[offset + 3]), mu2 = std.exp(q[offset + 4]);
             double a = 0, b = 0;
             // (rejection of the points beyond the disk; the lobes that are so wide that most are rejected fall back to a uniform direction)
             for (int attempt = 0; attempt < 16; ++attempt)
             {
-                double r = Math.Sqrt(-2 * Math.Log(Math.Max(u1, 1e-12)));
-                a = r * Math.Cos(2 * Math.PI * u2) / Math.Sqrt(2 * mu1);
-                b = r * Math.Sin(2 * Math.PI * u2) / Math.Sqrt(2 * mu2);
+                double r = std.sqrt(-2 * std.log(std.max(u1, 1e-12)));
+                a = r * std.cos(2 * Math.PI * u2) / std.sqrt(2 * mu1);
+                b = r * std.sin(2 * Math.PI * u2) / std.sqrt(2 * mu2);
                 if (a * a + b * b < 1)
                 {
                     break;
@@ -84,11 +84,11 @@ namespace pbrt
             }
             if (a * a + b * b >= 1)
             {
-                double zz = 2 * u3 - 1, rr = Math.Sqrt(Math.Max(0, 1 - zz * zz)), ph = 2 * Math.PI * u2;
-                a = rr * Math.Cos(ph) * 0.5;
-                b = rr * Math.Sin(ph) * 0.5;
+                double zz = 2 * u3 - 1, rr = std.sqrt(std.max(0, 1 - zz * zz)), ph = 2 * Math.PI * u2;
+                a = rr * std.cos(ph) * 0.5;
+                b = rr * std.sin(ph) * 0.5;
             }
-            double c = Math.Sqrt(Math.Max(0, 1 - a * a - b * b));
+            double c = std.sqrt(std.max(0, 1 - a * a - b * b));
             vx = a * x[0] + b * y[0] + c * z[0];
             vy = a * x[1] + b * y[1] + c * z[1];
             vz = a * x[2] + b * y[2] + c * z[2];
@@ -96,15 +96,15 @@ namespace pbrt
 
         private static double Hash01(double v)
         {
-            double s = Math.Sin(v * 12.9898) * 43758.5453;
-            return s - Math.Floor(s);
+            double s = std.sin(v * 12.9898) * 43758.5453;
+            return s - std.floor(s);
         }
 
         // The error function (Abramowitz and Stegun 7.1.26 refined by a series for small arguments)
         public static double Erf(double x)
         {
             double sign = x < 0 ? -1 : 1;
-            x = Math.Abs(x);
+            x = std.abs(x);
             if (x < 2.5)
             {
                 // the Taylor series
@@ -114,12 +114,12 @@ namespace pbrt
                     term *= -x2 / n;
                     double add = term / (2 * n + 1);
                     sum += add;
-                    if (Math.Abs(add) < 1e-16)
+                    if (std.abs(add) < 1e-16)
                     {
                         break;
                     }
                 }
-                return sign * 2 / Math.Sqrt(Math.PI) * sum;
+                return sign * 2 / std.sqrt(Math.PI) * sum;
             }
             // the continued fraction of erfc
             double f = 0;
@@ -127,7 +127,7 @@ namespace pbrt
             {
                 f = k / 2.0 / (x + f);
             }
-            double erfc = Math.Exp(-x * x) / Math.Sqrt(Math.PI) / (x + f);
+            double erfc = std.exp(-x * x) / std.sqrt(Math.PI) / (x + f);
             return sign * (1 - erfc);
         }
 
@@ -141,7 +141,7 @@ namespace pbrt
             int n = GaussPoints;
             for (int i = 0; i < n; ++i)
             {
-                double z = Math.Cos(Math.PI * (i + 0.75) / (n + 0.5));
+                double z = std.cos(Math.PI * (i + 0.75) / (n + 0.5));
                 double pp = 1;
                 for (int iteration = 0; iteration < 100; ++iteration)
                 {
@@ -155,7 +155,7 @@ namespace pbrt
                     pp = n * (z * p1 - p2) / (z * z - 1);
                     double z1 = z;
                     z = z1 - p1 / pp;
-                    if (Math.Abs(z - z1) < 1e-15)
+                    if (std.abs(z - z1) < 1e-15)
                     {
                         break;
                     }
@@ -185,7 +185,7 @@ namespace pbrt
                 double gradientNorm = 0;
                 for (int i = 0; i < n; ++i)
                 {
-                    gradientNorm = Math.Max(gradientNorm, Math.Abs(g[i]));
+                    gradientNorm = std.max(gradientNorm, std.abs(g[i]));
                 }
                 if (gradientNorm < tolerance)
                 {
@@ -216,10 +216,10 @@ namespace pbrt
                 }
                 else
                 {
-                    double scale = 1 / Math.Max(1e-12, Math.Sqrt(Dot(g, g)));
+                    double scale = 1 / std.max(1e-12, std.sqrt(Dot(g, g)));
                     for (int i = 0; i < n; ++i)
                     {
-                        direction[i] *= Math.Min(1.0, scale);
+                        direction[i] *= std.min(1.0, scale);
                     }
                 }
                 for (int k = stored - 1; k >= 0; --k)
@@ -272,7 +272,7 @@ namespace pbrt
                     stored = 0;
                     continue;
                 }
-                double relative = (f - fNew) / Math.Max(1e-30, Math.Abs(f));
+                double relative = (f - fNew) / std.max(1e-30, std.abs(f));
                 f = fNew;
                 double[] ds = new double[n], dy = new double[n];
                 for (int i = 0; i < n; ++i)
@@ -287,7 +287,7 @@ namespace pbrt
                     y[head] = dy;
                     rho[head] = 1 / sy;
                     head = (head + 1) % memory;
-                    stored = Math.Min(stored + 1, memory);
+                    stored = std.min(stored + 1, memory);
                 }
                 if (relative < 1e-9 && iteration > 20)
                 {

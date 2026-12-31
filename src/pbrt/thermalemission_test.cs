@@ -38,7 +38,7 @@ namespace pbrt
                 squares += v * v;
             }
             mean = sum / count;
-            error = Math.Sqrt(Math.Max(0.0, squares / count - mean * mean) / count);
+            error = std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
         }
 
         private static void Emitted(BSDF bsdf, Vector3f wo, bool opaque, int count, ref RNG rng, out double mean, out double error)
@@ -54,7 +54,7 @@ namespace pbrt
                 squares += v * v;
             }
             mean = sum / count;
-            error = Math.Sqrt(Math.Max(0.0, squares / count - mean * mean) / count);
+            error = std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
         }
 
         // A smooth conductor emits one minus its Fresnel reflectance, without noise
@@ -93,18 +93,18 @@ namespace pbrt
                 {
                     Emitted(conductor, wo, false, 200000, ref rng, out emitted, out emittedError);
                     Returned(conductor, wo, 1, 2000000, ref rng, out returned, out returnedError);
-                    EXPECT_LT(Math.Abs(emitted + returned - 1), 4 * (emittedError + returnedError) + 1e-3);
+                    EXPECT_LT(std.abs(emitted + returned - 1), 4 * (emittedError + returnedError) + 1e-3);
 
                     Emitted(diffuse, wo, false, 200000, ref rng, out emitted, out emittedError);
                     Returned(diffuse, wo, 1, 2000000, ref rng, out returned, out returnedError);
-                    EXPECT_LT(Math.Abs(emitted + returned - 1), 4 * (emittedError + returnedError) + 1e-3);
-                    EXPECT_LT(Math.Abs(emitted - 0.4), 1e-3);
+                    EXPECT_LT(std.abs(emitted + returned - 1), 4 * (emittedError + returnedError) + 1e-3);
+                    EXPECT_LT(std.abs(emitted - 0.4), 1e-3);
                 }
                 // (in units of the furnace on the side of wo: n^2 inside)
                 double side = cosine > 0 ? 1 : n * n;
                 Emitted(dielectric, wo, false, 400000, ref rng, out emitted, out emittedError);
                 Returned(dielectric, wo, n, 4000000, ref rng, out returned, out returnedError);
-                EXPECT_LT(Math.Abs(emitted / side + returned - 1), 4 * (emittedError / side + returnedError) + 1e-3);
+                EXPECT_LT(std.abs(emitted / side + returned - 1), 4 * (emittedError / side + returnedError) + 1e-3);
             }
         }
 
@@ -129,8 +129,8 @@ namespace pbrt
                     squares += v * v;
                 }
                 double reflected = sum / count;
-                double reflectedError = Math.Sqrt(Math.Max(0.0, squares / count - reflected * reflected) / count);
-                EXPECT_LT(Math.Abs(emitted + reflected - 1), 4 * (emittedError + reflectedError) + 1e-3);
+                double reflectedError = std.sqrt(std.max(0.0, squares / count - reflected * reflected) / count);
+                EXPECT_LT(std.abs(emitted + reflected - 1), 4 * (emittedError + reflectedError) + 1e-3);
                 // (and it is far from the emission of a lossless glass, which is the energy that the microfacet model loses)
                 EXPECT_GT(emitted, 0.5);
             }
@@ -201,11 +201,11 @@ namespace pbrt
                     squaresBoth += weighted * weighted;
                 }
                 double meanLight = sumLight / count, meanBoth = sumBoth / count;
-                double errorLight = Math.Sqrt(Math.Max(0.0, squaresLight / count - meanLight * meanLight) / count);
-                double errorBoth = Math.Sqrt(Math.Max(0.0, squaresBoth / count - meanBoth * meanBoth) / count);
+                double errorLight = std.sqrt(std.max(0.0, squaresLight / count - meanLight * meanLight) / count);
+                double errorBoth = std.sqrt(std.max(0.0, squaresBoth / count - meanBoth * meanBoth) / count);
                 Console.WriteLine($"candidates {candidates}: light alone {meanLight / truth:F5} +- {errorLight / truth:F5}, with the cosine {meanBoth / truth:F5} +- {errorBoth / truth:F5} (of the quadrature)");
-                EXPECT_LT(Math.Abs(meanLight - truth), 4 * errorLight + 1e-4 * truth);
-                EXPECT_LT(Math.Abs(meanBoth - truth), 4 * errorBoth + 1e-4 * truth);
+                EXPECT_LT(std.abs(meanLight - truth), 4 * errorLight + 1e-4 * truth);
+                EXPECT_LT(std.abs(meanBoth - truth), 4 * errorBoth + 1e-4 * truth);
             }
         }
 

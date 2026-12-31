@@ -764,7 +764,7 @@ namespace pbrt
                 }
                 else
                 {
-                    light = integrator.lights[Math.Min((int)((2 * uChoice - 1) * count), count - 1)];
+                    light = integrator.lights[std.min((int)((2 * uChoice - 1) * count), count - 1)];
                 }
                 chosen = new VolumeLight();
                 chosen.light = light;
@@ -1290,7 +1290,7 @@ namespace pbrt
             {
                 VolumeIntegrator.GlobalDistanceSampling = VolumeDistanceSampling.MIS;
             }
-            equiangularSamples = Math.Max(1, parameters.GetOneInt("equiangularsamples", 1));
+            equiangularSamples = std.max(1, parameters.GetOneInt("equiangularsamples", 1));
             equiangularDepth = parameters.GetOneInt("equiangulardepth", int.MaxValue);
             PolarisedPathIntegrator.ParseSensor(parameters, loc, out analyser, out analyserAngle, out measurement);
             cameraUp = camera.GetCameraTransform().RenderFromCamera(new Vector3f(0, 1, 0), 0);
@@ -1321,7 +1321,7 @@ namespace pbrt
             {
                 ErrorExit(loc, StringPrintf("%s: unknown version. The versions are \"mis\", \"direct\", \"light\" and \"specularonly\".", name));
             }
-            minDepth = Math.Max(0, parameters.GetOneInt("minpathlength", 0));
+            minDepth = std.max(0, parameters.GetOneInt("minpathlength", 0));
         }
 
         protected bool polarised, regularize, shadowAware;

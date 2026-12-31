@@ -60,14 +60,14 @@ namespace pbrt
             {
                 double x = box * random.NextDouble(), y = box * random.NextDouble(), z = box * random.NextDouble();
                 double dx = random.NextDouble() - 0.5, dy = random.NextDouble() - 0.5, dz = random.NextDouble() - 0.5;
-                double dl = Math.Sqrt(dx * dx + dy * dy + dz * dz) + 1e-9;
+                double dl = std.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9;
                 dx /= dl;
                 dy /= dl;
                 dz /= dl;
                 // a vector across the needle
                 double cx = random.NextDouble() - 0.5, cy = random.NextDouble() - 0.5, cz = random.NextDouble() - 0.5;
                 double px = dy * cz - dz * cy, py = dz * cx - dx * cz, pz = dx * cy - dy * cx;
-                double pl = Math.Sqrt(px * px + py * py + pz * pz) + 1e-9;
+                double pl = std.sqrt(px * px + py * py + pz * pz) + 1e-9;
                 px *= width / pl;
                 py *= width / pl;
                 pz *= width / pl;
@@ -91,7 +91,7 @@ namespace pbrt
                 for (int i = 0; i <= n; ++i)
                 {
                     double x = i * scale, y = j * scale;
-                    double z = 0.3 * scale * n * Math.Sin(0.37 * i) * Math.Cos(0.29 * j);
+                    double z = 0.3 * scale * n * std.sin(0.37 * i) * std.cos(0.29 * j);
                     points.Add(new Point3f((Float)(ox + x), (Float)(oy + y), (Float)(oz + z)));
                 }
             }
@@ -240,7 +240,7 @@ namespace pbrt
 
         static double Length(Vector3f v)
         {
-            return Math.Sqrt((double)v.x * v.x + (double)v.y * v.y + (double)v.z * v.z);
+            return std.sqrt((double)v.x * v.x + (double)v.y * v.y + (double)v.z * v.z);
         }
 
         static Vector3f Normalize(Vector3f v)
@@ -322,8 +322,8 @@ namespace pbrt
                 }
                 ++hits;
                 double tb = b.value().tHit;
-                double relative = Math.Abs(bruteDistance - tb) / Math.Max(Math.Abs(bruteDistance), 1e-30);
-                worst = Math.Max(worst, relative);
+                double relative = std.abs(bruteDistance - tb) / std.max(std.abs(bruteDistance), 1e-30);
+                worst = std.max(worst, relative);
                 if (relative > tolerance)
                 {
                     ++distanceDifferences;

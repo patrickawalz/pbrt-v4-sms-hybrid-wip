@@ -109,7 +109,7 @@ namespace pbrt
                         double maxTrainingWeight = 0;
                         for (int bin = 0; bin < BinCount; ++bin)
                         {
-                            maxTrainingWeight = Math.Max(maxTrainingWeight, node.training[stratum * BinCount + bin].weight);
+                            maxTrainingWeight = std.max(maxTrainingWeight, node.training[stratum * BinCount + bin].weight);
                         }
                         node.child[stratum] = SplitNodeIfNecessary(maxTrainingWeight);
                     }
@@ -151,7 +151,7 @@ namespace pbrt
                 if (cost > 0)
                 {
                     sampling.earsFactorR = (Float)(second / cost);
-                    sampling.earsFactorS = (Float)(Math.Max(second - first * first, 0) / cost);
+                    sampling.earsFactorS = (Float)(std.max(second - first * first, 0) / cost);
                 }
                 else
                 {
@@ -174,14 +174,14 @@ namespace pbrt
             {
                 return 0;
             }
-            Float cosTheta = MathF.Min(MathF.Max(d.z, -1), 1);
-            Float phi = MathF.Atan2(d.y, d.x);
+            Float cosTheta = std.min(std.max(d.z, -1), 1);
+            Float phi = std.atan2(d.y, d.x);
             while (phi < 0)
             {
                 phi += 2 * MathF.PI;
             }
             Float x = (cosTheta + 1) / 2, y = phi / (2 * MathF.PI);
-            return Math.Min((int)(x * HistogramResolution), HistogramResolution - 1) + Math.Min((int)(y * HistogramResolution), HistogramResolution - 1) * HistogramResolution;
+            return std.min((int)(x * HistogramResolution), HistogramResolution - 1) + std.min((int)(y * HistogramResolution), HistogramResolution - 1) * HistogramResolution;
         }
 
         // The factors for a point (of the deepest node on the way to its leaf that has enough samples, or of the root's child), and the
@@ -521,8 +521,8 @@ namespace pbrt
         // one where the two disagree
         public Float Factor(Float throughput, EarsCache.Sampling sampling, bool maySplit)
         {
-            Float splittingFactorS = MathF.Sqrt(throughput * throughput * sampling.earsFactorS) * imageEarsFactor;
-            Float splittingFactorR = MathF.Sqrt(throughput * throughput * sampling.earsFactorR) * imageEarsFactor;
+            Float splittingFactorS = std.sqrt(throughput * throughput * sampling.earsFactorS) * imageEarsFactor;
+            Float splittingFactorR = std.sqrt(throughput * throughput * sampling.earsFactorR) * imageEarsFactor;
             Float factor;
             if (splittingFactorR > 1)
             {
@@ -536,8 +536,8 @@ namespace pbrt
             {
                 factor = 1;
             }
-            factor = MathF.Min(factor, maySplit && splitting ? splittingMax : 1);
-            return MathF.Max(factor, splittingMin);
+            factor = std.min(factor, maySplit && splitting ? splittingMax : 1);
+            return std.max(factor, splittingMin);
         }
         public Float splittingMin = 0.05f;
         public Float splittingMax = 20;
@@ -596,8 +596,8 @@ namespace pbrt
             config.contributionEstimate = true;
             config.vspEstimate = false;
             ears.buffer = new openpgl.ImageSpaceGuidingBuffer(config);
-            ears.outlierErrors = new double[Math.Max(ears.outlierRejection, 0)];
-            ears.outlierCosts = new double[Math.Max(ears.outlierRejection, 0)];
+            ears.outlierErrors = new double[std.max(ears.outlierRejection, 0)];
+            ears.outlierCosts = new double[std.max(ears.outlierRejection, 0)];
             return ears;
         }
 
@@ -625,7 +625,7 @@ namespace pbrt
             {
                 openpgl.Vector3 estimate = buffer.getContributionEstimate(at);
                 Float value = (estimate.x + estimate.y + estimate.z) / 3;
-                path.pixelEstimate = Float.IsNaN(value) || Float.IsInfinity(value) ? -1 : MathF.Max(value, 0);
+                path.pixelEstimate = Float.IsNaN(value) || Float.IsInfinity(value) ? -1 : std.max(value, 0);
             }
             return path;
         }
@@ -724,7 +724,7 @@ namespace pbrt
                 }
                 if (hadPixelEstimate && count > 0 && error > 0 && cost > 0)
                 {
-                    imageEarsFactor = (Float)Math.Sqrt((cost / count) / (error / count));
+                    imageEarsFactor = (Float)std.sqrt((cost / count) / (error / count));
                     hasImageFactor = !Float.IsNaN(imageEarsFactor) && !Float.IsInfinity(imageEarsFactor);
                 }
                 sampleCount = 0;

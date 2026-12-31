@@ -82,7 +82,7 @@ namespace pbrt
             {
                 return extendEdges ? (Float)values[n - 1] : 0;
             }
-            int i = Math.Min((int)position, n - 2);
+            int i = std.min((int)position, n - 2);
             double x = position - i;
             int c = i * 6;
             return (Float)(coefficients[c] + x * (coefficients[c + 1] + x * (coefficients[c + 2] + x * (coefficients[c + 3]
@@ -133,7 +133,7 @@ namespace pbrt
             {
                 return cumulative[n - 1] + (extendEdges ? (position - (n - 1)) * step * values[n - 1] : 0);
             }
-            int i = Math.Min((int)position, n - 2);
+            int i = std.min((int)position, n - 2);
             return cumulative[i] + step * PieceIntegral(i, position - i);
         }
 
@@ -164,9 +164,9 @@ namespace pbrt
                         double sum = 0;
                         for (int m = k; m < 6; ++m)
                         {
-                            sum += Choose(m, k) * coefficients[i * 6 + m] * Math.Pow(x0, m - k);
+                            sum += Choose(m, k) * coefficients[i * 6 + m] * std.pow(x0, m - k);
                         }
-                        shifted[k] = sum * Math.Pow(1.0 / parts, k);
+                        shifted[k] = sum * std.pow(1.0 / parts, k);
                     }
                     // The Bernstein coefficients: b_i = sum over k <= i of C(i, k) / C(5, k) times the power coefficient k
                     for (int b = 0; b < 6; ++b)
@@ -176,15 +176,15 @@ namespace pbrt
                         {
                             bernstein += Choose(b, k) / binomial[k] * shifted[k];
                         }
-                        most = Math.Max(most, bernstein);
+                        most = std.max(most, bernstein);
                     }
                 }
             }
             if (extendEdges)
             {
-                most = Math.Max(most, Math.Max(values[0], values[values.Length - 1]));
+                most = std.max(most, std.max(values[0], values[values.Length - 1]));
             }
-            return (Float)Math.Max(most, 0);
+            return (Float)std.max(most, 0);
         }
 
         private static double Choose(int n, int k)

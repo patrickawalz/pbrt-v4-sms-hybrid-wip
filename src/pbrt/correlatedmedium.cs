@@ -81,7 +81,7 @@ namespace pbrt
                 // (appendix B, equation 31: the variance along the direction is the square root of the direction's quadratic form in
                 // the matrix whose eigenvalues are the squares of the variances of the axes)
                 Vector3f v = relativeVariances[k];
-                along.variance[k] = Math.Sqrt((double)local.x * local.x * v.x * v.x + (double)local.y * local.y * v.y * v.y + (double)local.z * local.z * v.z * v.z);
+                along.variance[k] = std.sqrt((double)local.x * local.x * v.x * v.x + (double)local.y * local.y * v.y * v.y + (double)local.z * local.z * v.z * v.z);
             }
             return along;
         }
@@ -120,7 +120,7 @@ namespace pbrt
             List<Spectrum> absorption = parameters.GetSpectrumArray("sigma_a", SpectrumType.Unbounded);
             List<Spectrum> scattering = parameters.GetSpectrumArray("sigma_s", SpectrumType.Unbounded);
             List<Float> weightList = parameters.GetFloatArray("weights");
-            int count = Math.Max(1, weightList.Count);
+            int count = std.max(1, weightList.Count);
             if (absorption.Count != count || scattering.Count != count)
             {
                 ErrorExit(loc, "\"correlated\": \"sigma_a\" and \"sigma_s\" need one value for each of the \"weights\" (one value without them).");
@@ -156,8 +156,8 @@ namespace pbrt
                 sigmaS[k] = new DenselySampledSpectrum(scattering[k]);
                 sigmaA[k].Scale(scale);
                 sigmaS[k].Scale(scale);
-                phases[k] = new HGPhaseFunction(g.Count > 0 ? g[Math.Min(k, g.Count - 1)] : 0, rayleigh);
-                string name = names.Count > 0 ? names[Math.Min(k, names.Count - 1)] : "positive";
+                phases[k] = new HGPhaseFunction(g.Count > 0 ? g[std.min(k, g.Count - 1)] : 0, rayleigh);
+                string name = names.Count > 0 ? names[std.min(k, names.Count - 1)] : "positive";
                 if (name == "positive")
                 {
                     models[k] = CorrelationModel.Positive;
@@ -174,7 +174,7 @@ namespace pbrt
                 {
                     ErrorExit(loc, StringPrintf("\"%s\": unknown \"correlation\"; expected \"positive\", \"negative\" or \"gammaflight\".", name));
                 }
-                Float c = concentration.Count > 0 ? concentration[Math.Min(k, concentration.Count - 1)] : 1;
+                Float c = concentration.Count > 0 ? concentration[std.min(k, concentration.Count - 1)] : 1;
                 if (!(c > 0))
                 {
                     ErrorExit(loc, "\"correlated\": the \"concentration\" must be positive.");
@@ -183,11 +183,11 @@ namespace pbrt
                 Vector3f axes;
                 if (directional.Count > 0)
                 {
-                    axes = directional[Math.Min(k, directional.Count - 1)];
+                    axes = directional[std.min(k, directional.Count - 1)];
                 }
                 else
                 {
-                    Float isotropic = variance.Count > 0 ? variance[Math.Min(k, variance.Count - 1)] : 0;
+                    Float isotropic = variance.Count > 0 ? variance[std.min(k, variance.Count - 1)] : 0;
                     axes = new Vector3f(isotropic, isotropic, isotropic);
                 }
                 if (axes.x < 0 || axes.y < 0 || axes.z < 0)
@@ -195,7 +195,7 @@ namespace pbrt
                     ErrorExit(loc, "\"correlated\": a variance must not be negative.");
                 }
                 relative[k] = axes / (c * c);
-                flights[k] = flight.Count > 0 ? flight[Math.Min(k, flight.Count - 1)] : 0;
+                flights[k] = flight.Count > 0 ? flight[std.min(k, flight.Count - 1)] : 0;
                 if (models[k] == CorrelationModel.GammaFlight && !(flights[k] > 0))
                 {
                     ErrorExit(loc, "\"correlated\": \"gammaflight\" needs a positive \"flightvariance\".");
@@ -233,7 +233,7 @@ namespace pbrt
             switch (transport.models[k])
             {
             case CorrelationModel.Negative:
-                return Math.Max(0, 1 - mu * t);
+                return std.max(0, 1 - mu * t);
             case CorrelationModel.GammaFlight:
             {
                 // (S.62: k = mean^2 / Var(t), theta = Var(t) / mean, with the mean free path 1 / mu)
@@ -244,7 +244,7 @@ namespace pbrt
             {
                 // (equation 20, with sigma / beta = mu Var(C) / C^2 and alpha = C^2 / Var(C))
                 double v = variance[k];
-                return v < Classic ? Math.Exp(-mu * t) : Math.Exp(-Math.Log(1 + mu * v * t) / v);
+                return v < Classic ? std.exp(-mu * t) : std.exp(-std.log(1 + mu * v * t) / v);
             }
             }
         }
@@ -265,13 +265,13 @@ namespace pbrt
                     return 0;
                 }
                 double x = t / theta;
-                return Math.Exp((shape - 1) * Math.Log(x) - x - LogGamma(shape)) / theta;
+                return std.exp((shape - 1) * std.log(x) - x - LogGamma(shape)) / theta;
             }
             default:
             {
                 // (equation 21)
                 double v = variance[k];
-                return v < Classic ? mu * Math.Exp(-mu * t) : mu * Math.Exp(-(1 + 1 / v) * Math.Log(1 + mu * v * t));
+                return v < Classic ? mu * std.exp(-mu * t) : mu * std.exp(-(1 + 1 / v) * std.log(1 + mu * v * t));
             }
             }
         }
@@ -285,7 +285,7 @@ namespace pbrt
                 for (int k = 0; k < extinction.Length && product > 0; ++k)
                 {
                     double Tk = TransmittanceOf(k, i, t);
-                    product = Tk > 0 ? product * (extinction.Length == 1 ? Tk : Math.Pow(Tk, transport.weights[k])) : 0;
+                    product = Tk > 0 ? product * (extinction.Length == 1 ? Tk : std.pow(Tk, transport.weights[k])) : 0;
                 }
                 T[i] = (Float)product;
             }
@@ -351,7 +351,7 @@ namespace pbrt
                 }
                 double v = variance[0];
                 // (the inverse of equation 20)
-                return v < Classic ? -Math.Log(u) / mu : ExpMinusOne(-v * Math.Log(u)) / (mu * v);
+                return v < Classic ? -std.log(u) / mu : ExpMinusOne(-v * std.log(u)) / (mu * v);
             }
             // (a mixture, or the gamma distribution of the free path: T decreases, and is inverted by bisection)
             double low = 0, high = 1;
@@ -404,13 +404,13 @@ namespace pbrt
             double mu = extinction[0][0], v = variance[0];
             if (transport.models[0] == CorrelationModel.Negative)
             {
-                return (1 - Math.Sqrt(1 - xi)) / mu;
+                return (1 - std.sqrt(1 - xi)) / mu;
             }
             if (v < Classic)
             {
-                return -Math.Log(1 - xi) / mu;
+                return -std.log(1 - xi) / mu;
             }
-            return ExpMinusOne(-Math.Log(1 - xi) * v / (1 - v)) / (mu * v);
+            return ExpMinusOne(-std.log(1 - xi) * v / (1 - v)) / (mu * v);
         }
 
         // (equation 23: T(t) over its integral)
@@ -427,11 +427,11 @@ namespace pbrt
                 }
                 else if (v < Classic)
                 {
-                    density[i] = (Float)(mu * Math.Exp(-mu * t));
+                    density[i] = (Float)(mu * std.exp(-mu * t));
                 }
                 else
                 {
-                    density[i] = (Float)(mu * (1 - v) * Math.Exp(-Math.Log(1 + mu * v * t) / v));
+                    density[i] = (Float)(mu * (1 - v) * std.exp(-std.log(1 + mu * v * t) / v));
                 }
             }
             return density;
@@ -447,16 +447,16 @@ namespace pbrt
                 double mu = extinction[0][i];
                 if (transport.models[0] == CorrelationModel.Negative)
                 {
-                    double left = Math.Max(0, 1 - mu * d);
+                    double left = std.max(0, 1 - mu * d);
                     tail[i] = (Float)(left * left);
                 }
                 else if (v < Classic)
                 {
-                    tail[i] = (Float)Math.Exp(-mu * d);
+                    tail[i] = (Float)std.exp(-mu * d);
                 }
                 else
                 {
-                    tail[i] = (Float)Math.Exp(-Math.Log(1 + mu * v * d) * (1 - v) / v);
+                    tail[i] = (Float)std.exp(-std.log(1 + mu * v * d) * (1 - v) / v);
                 }
             }
             return tail;
@@ -465,7 +465,7 @@ namespace pbrt
         // exp(x) - 1, also for a small x
         private static double ExpMinusOne(double x)
         {
-            return Math.Abs(x) < 1e-5 ? x + 0.5 * x * x : Math.Exp(x) - 1;
+            return std.abs(x) < 1e-5 ? x + 0.5 * x * x : std.exp(x) - 1;
         }
 
         // The regularised upper incomplete gamma function Q(a, x) = 1 - gamma_P(a, x) / gamma(a) of S.62 (the series below a + 1, the
@@ -476,7 +476,7 @@ namespace pbrt
             {
                 return 1;
             }
-            double logFront = a * Math.Log(x) - x - LogGamma(a);
+            double logFront = a * std.log(x) - x - LogGamma(a);
             if (x < a + 1)
             {
                 double term = 1 / a, sum = term, n = a;
@@ -485,12 +485,12 @@ namespace pbrt
                     n += 1;
                     term *= x / n;
                     sum += term;
-                    if (Math.Abs(term) < Math.Abs(sum) * 1e-15)
+                    if (std.abs(term) < std.abs(sum) * 1e-15)
                     {
                         break;
                     }
                 }
-                return Math.Max(0, 1 - sum * Math.Exp(logFront));
+                return std.max(0, 1 - sum * std.exp(logFront));
             }
             const double tiny = 1e-300;
             double b = x + 1 - a, c = 1 / tiny, d = 1 / b, h = d;
@@ -499,24 +499,24 @@ namespace pbrt
                 double an = -step * (step - a);
                 b += 2;
                 d = an * d + b;
-                if (Math.Abs(d) < tiny)
+                if (std.abs(d) < tiny)
                 {
                     d = tiny;
                 }
                 c = b + an / c;
-                if (Math.Abs(c) < tiny)
+                if (std.abs(c) < tiny)
                 {
                     c = tiny;
                 }
                 d = 1 / d;
                 double delta = d * c;
                 h *= delta;
-                if (Math.Abs(delta - 1) < 1e-15)
+                if (std.abs(delta - 1) < 1e-15)
                 {
                     break;
                 }
             }
-            return Math.Min(1, Math.Exp(logFront) * h);
+            return std.min(1, std.exp(logFront) * h);
         }
     }
 

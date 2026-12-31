@@ -24,7 +24,7 @@ namespace pbrt
         static Vector3f Direction(Float cosTheta, Float phi)
         {
             Float sinTheta = SafeSqrt(1 - cosTheta * cosTheta);
-            return new Vector3f(sinTheta * (Float)Math.Cos(phi), sinTheta * (Float)Math.Sin(phi), cosTheta);
+            return new Vector3f(sinTheta * (Float)std.cos(phi), sinTheta * (Float)std.sin(phi), cosTheta);
         }
 
         static void Check(MicrofacetDistribution distribution, string name)
@@ -45,20 +45,20 @@ namespace pbrt
                     double step = (i + 0.5) / ThetaSteps;
                     double theta = 0.5 * Math.PI * (1 - step * step);
                     double dTheta = Math.PI * step / ThetaSteps;
-                    double sinTheta = Math.Sin(theta), cosThetaM = Math.Cos(theta);
+                    double sinTheta = std.sin(theta), cosThetaM = std.cos(theta);
                     for (int j = 0; j < PhiSteps; ++j)
                     {
                         double phi = (j + 0.5) * dPhi;
-                        Vector3f wm = new Vector3f((Float)(sinTheta * Math.Cos(phi)), (Float)(sinTheta * Math.Sin(phi)), (Float)cosThetaM);
-                        double value = distribution.D(wm) * Math.Max(0.0, (double)Dot(w, wm)) * sinTheta * dTheta * dPhi;
+                        Vector3f wm = new Vector3f((Float)(sinTheta * std.cos(phi)), (Float)(sinTheta * std.sin(phi)), (Float)cosThetaM);
+                        double value = distribution.D(wm) * std.max(0.0, (double)Dot(w, wm)) * sinTheta * dTheta * dPhi;
                         integral += value;
-                        cells[Math.Min(ThetaCells - 1, (int)(theta / (0.5 * Math.PI) * ThetaCells)) * PhiCells + j * PhiCells / PhiSteps] += value;
+                        cells[std.min(ThetaCells - 1, (int)(theta / (0.5 * Math.PI) * ThetaCells)) * PhiCells + j * PhiCells / PhiSteps] += value;
                     }
                 }
 
                 // The cross section
                 double sigma = distribution.Sigma(w);
-                double sigmaError = Math.Abs(sigma - integral) / integral;
+                double sigmaError = std.abs(sigma - integral) / integral;
                 EXPECT_LT(sigmaError, 2e-3, name + ": Sigma is not the integral of D(wm) max(0, w . wm)");
 
                 // Above the horizon: the density of pbrt-v4. Below: what its normalisation would integrate to
@@ -70,9 +70,9 @@ namespace pbrt
                     {
                         Vector3f wm = distribution.Sample_wm_SingleSided(w, new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                         double a = distribution.PDF_SingleSided(w, wm), b = distribution.PDF(w, wm);
-                        if (Math.Max(a, b) > 1e-3)
+                        if (std.max(a, b) > 1e-3)
                         {
-                            densityError = Math.Max(densityError, Math.Abs(a - b) / Math.Max(a, b));
+                            densityError = std.max(densityError, std.abs(a - b) / std.max(a, b));
                         }
                     }
                     EXPECT_LT(densityError, 2e-3, name + ": above the horizon the single sided density is not the two sided one");
@@ -80,7 +80,7 @@ namespace pbrt
                 }
                 else
                 {
-                    twoSided = integral * distribution.G1(w) / Math.Abs(cosTheta);
+                    twoSided = integral * distribution.G1(w) / std.abs(cosTheta);
                 }
 
                 // The sampled normals against the density
@@ -95,14 +95,14 @@ namespace pbrt
                         ++invalid;
                         continue;
                     }
-                    double theta = Math.Acos(Math.Min(1.0, (double)wm.z));
-                    double phi = Math.Atan2(wm.y, wm.x);
+                    double theta = std.acos(std.min(1.0, (double)wm.z));
+                    double phi = std.atan2(wm.y, wm.x);
                     if (phi < 0)
                     {
                         phi += 2 * Math.PI;
                     }
-                    int a = Math.Min(ThetaCells - 1, (int)(theta / (0.5 * Math.PI) * ThetaCells));
-                    int b = Math.Min(PhiCells - 1, (int)(phi / (2 * Math.PI) * PhiCells));
+                    int a = std.min(ThetaCells - 1, (int)(theta / (0.5 * Math.PI) * ThetaCells));
+                    int b = std.min(PhiCells - 1, (int)(phi / (2 * Math.PI) * PhiCells));
                     ++counts[a * PhiCells + b];
                 }
                 EXPECT_EQ(0, invalid, name + ": normals below the horizon, or facing away from the direction");
@@ -115,8 +115,8 @@ namespace pbrt
                         continue;
                     }
                     // The quadrature of a cell is good to about 0.1%
-                    double deviation = Math.Abs(counts[c] - expected) / Math.Sqrt(expected + Sqr(1e-3 * expected));
-                    worst = Math.Max(worst, deviation);
+                    double deviation = std.abs(counts[c] - expected) / std.sqrt(expected + Sqr(1e-3 * expected));
+                    worst = std.max(worst, deviation);
                 }
                 EXPECT_LT(worst, 5.0, name + ": the sampled normals do not have the density");
 
@@ -177,13 +177,13 @@ namespace pbrt
                 double[] d = new double[] { beckmann.D(wm), beckmann.Sigma(w), beckmann.Lambda(w) };
                 for (int k = 0; k < 3; ++k)
                 {
-                    if (Math.Max(a[k], b[k]) > 1e-4)
+                    if (std.max(a[k], b[k]) > 1e-4)
                     {
-                        worstGgx = Math.Max(worstGgx, Math.Abs(a[k] - b[k]) / Math.Max(a[k], b[k]));
+                        worstGgx = std.max(worstGgx, std.abs(a[k] - b[k]) / std.max(a[k], b[k]));
                     }
-                    if (Math.Max(c[k], d[k]) > 1e-2)
+                    if (std.max(c[k], d[k]) > 1e-2)
                     {
-                        worstBeckmann = Math.Max(worstBeckmann, Math.Abs(c[k] - d[k]) / Math.Max(c[k], d[k]));
+                        worstBeckmann = std.max(worstBeckmann, std.abs(c[k] - d[k]) / std.max(c[k], d[k]));
                     }
                 }
             }
@@ -244,7 +244,7 @@ namespace pbrt
                     EXPECT_LT(Length(wm - mirrored), 1e-5f);
                     EXPECT_GT(wm.z, 0f);
                     Float a = distribution.PDF(w, wm), b = distribution.PDF_SingleSided(-w, wm);
-                    EXPECT_LT(Math.Abs(a - b), 2e-3f * Math.Max(a, b) + 1e-5f);
+                    EXPECT_LT(std.abs(a - b), 2e-3f * std.max(a, b) + 1e-5f);
                 }
             }
         }
@@ -267,17 +267,17 @@ namespace pbrt
                     double step = (i + 0.5) / ThetaSteps;
                     double theta = 0.5 * Math.PI * (1 - step * step);
                     double dTheta = Math.PI * step / ThetaSteps;
-                    double sinTheta = Math.Sin(theta), cosThetaM = Math.Cos(theta);
+                    double sinTheta = std.sin(theta), cosThetaM = std.cos(theta);
                     for (int j = 0; j < PhiSteps; ++j)
                     {
                         double phi = (j + 0.5) * dPhi;
-                        Vector3f wm = new Vector3f((Float)(sinTheta * Math.Cos(phi)), (Float)(sinTheta * Math.Sin(phi)), (Float)cosThetaM);
+                        Vector3f wm = new Vector3f((Float)(sinTheta * std.cos(phi)), (Float)(sinTheta * std.sin(phi)), (Float)cosThetaM);
                         double value = distribution.PDF_VCavity(w, wm) * sinTheta * dTheta * dPhi;
                         integral += value;
-                        cells[Math.Min(ThetaCells - 1, (int)(theta / (0.5 * Math.PI) * ThetaCells)) * PhiCells + j * PhiCells / PhiSteps] += value;
+                        cells[std.min(ThetaCells - 1, (int)(theta / (0.5 * Math.PI) * ThetaCells)) * PhiCells + j * PhiCells / PhiSteps] += value;
                     }
                 }
-                EXPECT_LT(Math.Abs(integral - 1), 3e-3, name + ": the V-cavity density does not integrate to 1");
+                EXPECT_LT(std.abs(integral - 1), 3e-3, name + ": the V-cavity density does not integrate to 1");
 
                 int samples = 400000;
                 int[] counts = new int[ThetaCells * PhiCells];
@@ -290,14 +290,14 @@ namespace pbrt
                         ++invalid;
                         continue;
                     }
-                    double theta = Math.Acos(Math.Min(1.0, (double)wm.z));
-                    double phi = Math.Atan2(wm.y, wm.x);
+                    double theta = std.acos(std.min(1.0, (double)wm.z));
+                    double phi = std.atan2(wm.y, wm.x);
                     if (phi < 0)
                     {
                         phi += 2 * Math.PI;
                     }
-                    int a = Math.Min(ThetaCells - 1, (int)(theta / (0.5 * Math.PI) * ThetaCells));
-                    int b = Math.Min(PhiCells - 1, (int)(phi / (2 * Math.PI) * PhiCells));
+                    int a = std.min(ThetaCells - 1, (int)(theta / (0.5 * Math.PI) * ThetaCells));
+                    int b = std.min(PhiCells - 1, (int)(phi / (2 * Math.PI) * PhiCells));
                     ++counts[a * PhiCells + b];
                 }
                 EXPECT_EQ(0, invalid, name + ": normals below the horizon, or facing away from the direction");
@@ -310,8 +310,8 @@ namespace pbrt
                         continue;
                     }
                     // The quadrature of a cell is good to about 0.3% (the density has a step and a kink)
-                    double deviation = Math.Abs(counts[c] - expected) / Math.Sqrt(expected + Sqr(3e-3 * expected));
-                    worst = Math.Max(worst, deviation);
+                    double deviation = std.abs(counts[c] - expected) / std.sqrt(expected + Sqr(3e-3 * expected));
+                    worst = std.max(worst, deviation);
                 }
                 EXPECT_LT(worst, 5.0, name + ": the sampled normals do not have the V-cavity density");
                 Console.Error.WriteLine(pbrt.StringPrintf("MEASURE microfacet V-cavity %s, cos %.2f: H %.6f, density integrates to %.5f, samples against density %.1f sigma worst cell",
@@ -342,17 +342,17 @@ namespace pbrt
             {
                 Vector3f w = Direction(-0.02f - 0.95f * rng.Uniform<Float>(), 6 * rng.Uniform<Float>());
                 double b = Sqr((double)ax * w.x) + Sqr((double)ay * w.y), z = w.z;
-                double hGgx = 1 + (Math.Sqrt(b + 9 * z * z) - Math.Sqrt(b + z * z)) / (2 * z);
-                double v = z / Math.Sqrt(b);
-                double hBeckmann = 1 + (Math.Exp(-9 * v * v) - Math.Exp(-v * v)) / (2 * Math.Sqrt(Math.PI) * v) + (3 * pbrt.Erf(3 * v) - pbrt.Erf(v)) / 2;
+                double hGgx = 1 + (std.sqrt(b + 9 * z * z) - std.sqrt(b + z * z)) / (2 * z);
+                double v = z / std.sqrt(b);
+                double hBeckmann = 1 + (std.exp(-9 * v * v) - std.exp(-v * v)) / (2 * std.sqrt(Math.PI) * v) + (3 * pbrt.Erf(3 * v) - pbrt.Erf(v)) / 2;
                 double a = ggx.HitProbability_VCavity(w), c = beckmann.HitProbability_VCavity(w);
                 if (hGgx > 1e-4)
                 {
-                    worstGgx = Math.Max(worstGgx, Math.Abs(a - hGgx) / hGgx);
+                    worstGgx = std.max(worstGgx, std.abs(a - hGgx) / hGgx);
                 }
                 if (hBeckmann > 1e-4)
                 {
-                    worstBeckmann = Math.Max(worstBeckmann, Math.Abs(c - hBeckmann) / hBeckmann);
+                    worstBeckmann = std.max(worstBeckmann, std.abs(c - hBeckmann) / hBeckmann);
                 }
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE microfacet V-cavity hit probability against the closed forms: GGX %.1e, Beckmann %.1e (worst relative)",

@@ -10,9 +10,9 @@ namespace pbrt
 {
     public static unsafe class OpalTests
     {
-        private static Float NA() { return (Float)Math.Sqrt(0.90 * 1.46 * 1.46 + 0.10 * 1.33 * 1.33); }
-        private static Float NB() { return (Float)Math.Sqrt(0.58 * 1.46 * 1.46 + 0.42 * 1.33 * 1.33); }
-        private static Float Host() { return (Float)Math.Sqrt(0.74 * 1.46 * 1.46 + 0.26 * 1.33 * 1.33); }
+        private static Float NA() { return (Float)std.sqrt(0.90 * 1.46 * 1.46 + 0.10 * 1.33 * 1.33); }
+        private static Float NB() { return (Float)std.sqrt(0.58 * 1.46 * 1.46 + 0.42 * 1.33 * 1.33); }
+        private static Float Host() { return (Float)std.sqrt(0.74 * 1.46 * 1.46 + 0.26 * 1.33 * 1.33); }
 
         private static ThinFilmStack Film(SampledWavelengths lambda, Float diameter, int cells)
         {
@@ -31,8 +31,8 @@ namespace pbrt
             Float d = 0.8165f * diameter;
             foreach (double degrees in new double[] { 0, 25, 45 })
             {
-                double s = Math.Sin(degrees * Math.PI / 180), cosine = Math.Cos(degrees * Math.PI / 180), h = Host();
-                double expected = 2 * 0.5 * d * (Math.Sqrt(NA() * NA() - h * h * s * s) + Math.Sqrt(NB() * NB() - h * h * s * s));
+                double s = std.sin(degrees * Math.PI / 180), cosine = std.cos(degrees * Math.PI / 180), h = Host();
+                double expected = 2 * 0.5 * d * (std.sqrt(NA() * NA() - h * h * s * s) + std.sqrt(NB() * NB() - h * h * s * s));
                 double best = 0, bestR = 0;
                 for (int k = 0; k < 400; ++k)
                 {
@@ -90,7 +90,7 @@ namespace pbrt
                     Vector3f wi = r.value().wi;
                     // the half vector is the axis, and the mirror is its own inverse
                     Vector3f h = Normalize(wo + wi);
-                    EXPECT_NEAR(1, Math.Abs(Dot(h, axis)), 1e-4);
+                    EXPECT_NEAR(1, std.abs(Dot(h, axis)), 1e-4);
                     pstd.optional<BSDFSample> back = layer.Sample_f(wi, 0.0f, new Point2f(0.5f, 0.5f), TransportMode.Radiance, BxDFReflTransFlags.All);
                     EXPECT_TRUE((bool)back);
                     EXPECT_NEAR(0, Length(back.value().wi - wo), 1e-4);
@@ -124,7 +124,7 @@ namespace pbrt
                 }
                 BxDF[] layers = new BxDF[] { new DielectricBxDF(Host(), new TrowbridgeReitzDistribution(0, 0)), Domain(lambda, axis, 1), new DiffuseBxDF(new SampledSpectrum(1f)) };
                 LayerStackBxDF stack = new LayerStackBxDF(layers, media, 200, 1, true);
-                Vector3f wo = new Vector3f((Float)Math.Sqrt(1 - cosine * cosine), 0, cosine);
+                Vector3f wo = new Vector3f((Float)std.sqrt(1 - cosine * cosine), 0, cosine);
                 RNG rng = new RNG(11);
                 int count = 200000;
                 double[] total = new double[NSpectrumSamples];
@@ -165,7 +165,7 @@ namespace pbrt
                     {
                         int bin = (int)((lambda[c] - 360) / 0.25);
                         if (bin >= 0 && bin < 1600) { r[bin] = 0.5 * (Fs[c] + Fp[c]); }
-                        peak = Math.Max(peak, 0.5 * (Fs[c] + Fp[c]));
+                        peak = std.max(peak, 0.5 * (Fs[c] + Fp[c]));
                     }
                 }
                 double width = 0;
@@ -195,8 +195,8 @@ namespace pbrt
                     double v = bs.value().f[c] * AbsCosTheta(bs.value().wi);
                     if (bin >= 0 && bin < 1600 && (bs.value().flags & BxDFFlags.Reflection) != 0)
                     {
-                        r[bin] = Math.Max(r[bin], v);
-                        peak = Math.Max(peak, v);
+                        r[bin] = std.max(r[bin], v);
+                        peak = std.max(peak, v);
                     }
                 }
             }

@@ -402,7 +402,7 @@ namespace pbrt
             {
                 return 0;
             }
-            double root = Math.Sqrt(1 + x * x);
+            double root = std.sqrt(1 + x * x);
             return (Float)(((dc0 * l + dc1) * l + dc2) / (2 * root * root * root));
         }
 
@@ -489,7 +489,7 @@ namespace pbrt
                 double q = (double)rgb[0] * (1 - (double)rgb[0]);
                 if (q > 0)
                 {
-                    *dc2 = drgb[0] * 0.25 / (q * Math.Sqrt(q));
+                    *dc2 = drgb[0] * 0.25 / (q * std.sqrt(q));
                 }
                 return;
             }

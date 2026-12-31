@@ -233,7 +233,7 @@ namespace pbrt
                 double sum = 0;
                 for (int i = 0; i < rates.Length; ++i)
                 {
-                    sum += weights[i] * rates[i] * Math.Exp(-rates[i] * tau);
+                    sum += weights[i] * rates[i] * std.exp(-rates[i] * tau);
                 }
                 return sum;
             }
@@ -247,7 +247,7 @@ namespace pbrt
                 {
                     return shape == 1 ? rate : 0;
                 }
-                return Math.Exp(shape * Math.Log(rate) + (shape - 1) * Math.Log(tau) - rate * tau - LogGamma(shape));
+                return std.exp(shape * std.log(rate) + (shape - 1) * std.log(tau) - rate * tau - LogGamma(shape));
             }
             }
         }
@@ -282,7 +282,7 @@ namespace pbrt
                 double sum = 0;
                 for (int i = 0; i < rates.Length; ++i)
                 {
-                    sum += weights[i] * Math.Exp(-rates[i] * tau);
+                    sum += weights[i] * std.exp(-rates[i] * tau);
                 }
                 return sum;
             }
@@ -294,7 +294,7 @@ namespace pbrt
                     term *= x / j;
                     sum += term;
                 }
-                return Math.Exp(-x) * sum;
+                return std.exp(-x) * sum;
             }
             }
         }
@@ -319,7 +319,7 @@ namespace pbrt
                 double sum = 0;
                 for (int i = 0; i < positions.Length; ++i)
                 {
-                    sum += weights[i] * Math.Max(0, positions[i] - tau);
+                    sum += weights[i] * std.max(0, positions[i] - tau);
                 }
                 return sum / mean;
             }
@@ -354,7 +354,7 @@ namespace pbrt
                 double sum = 0;
                 for (int i = 0; i < rates.Length; ++i)
                 {
-                    sum += weights[i] / rates[i] * Math.Exp(-rates[i] * tau);
+                    sum += weights[i] / rates[i] * std.exp(-rates[i] * tau);
                 }
                 return sum / mean;
             }
@@ -366,7 +366,7 @@ namespace pbrt
                     term *= x / m;
                     sum += (shape - m) * term;
                 }
-                return Math.Exp(-x) * sum / shape;
+                return std.exp(-x) * sum / shape;
             }
             }
         }
@@ -385,11 +385,11 @@ namespace pbrt
             case FreePathDesign.Uniform:
                 return low + rs.GenerateRandomNumber() * (high - low);
             case FreePathDesign.Linear:
-                return high * (1 - Math.Sqrt(rs.GenerateRandomNumber()));
+                return high * (1 - std.sqrt(rs.GenerateRandomNumber()));
             case FreePathDesign.Exponentials:
             {
                 int i = ChooseByWeight(weights, rs.GenerateRandomNumber());
-                return -Math.Log(1 - rs.GenerateRandomNumber()) / rates[i];
+                return -std.log(1 - rs.GenerateRandomNumber()) / rates[i];
             }
             default:
                 return SampleErlang(shape, rs);
@@ -421,11 +421,11 @@ namespace pbrt
             {
                 // a point uniform in a free flight that is chosen by its length (pdf proportional to x pp(x))
                 double u = rs.GenerateRandomNumber();
-                double length = Math.Sqrt(low * low + u * (high * high - low * low));
+                double length = std.sqrt(low * low + u * (high * high - low * low));
                 return rs.GenerateRandomNumber() * length;
             }
             case FreePathDesign.Linear:
-                return high * (1 - Math.Pow(rs.GenerateRandomNumber(), 1.0 / 3));
+                return high * (1 - std.pow(rs.GenerateRandomNumber(), 1.0 / 3));
             case FreePathDesign.Exponentials:
             {
                 // fp = sum (w_i / rate_i / mean) rate_i exp(-rate_i tau)
@@ -440,12 +440,12 @@ namespace pbrt
                         break;
                     }
                 }
-                return -Math.Log(1 - rs.GenerateRandomNumber()) / rates[chosen];
+                return -std.log(1 - rs.GenerateRandomNumber()) / rates[chosen];
             }
             default:
             {
                 // fp is the mean of the Erlang densities of the shapes 1 to k
-                int j = Math.Min(shape - 1, (int)(rs.GenerateRandomNumber() * shape));
+                int j = std.min(shape - 1, (int)(rs.GenerateRandomNumber() * shape));
                 return SampleErlang(j + 1, rs);
             }
             }
@@ -457,7 +457,7 @@ namespace pbrt
         {
             for (int i = 0; i < positions.Length; ++i)
             {
-                if (Math.Abs(tau - positions[i]) <= 1e-6 * Math.Max(1, positions[i]))
+                if (std.abs(tau - positions[i]) <= 1e-6 * std.max(1, positions[i]))
                 {
                     return weights[i] / weights[atom];
                 }
@@ -470,9 +470,9 @@ namespace pbrt
             double product = 1;
             for (int j = 0; j < k; ++j)
             {
-                product *= Math.Max(1 - rs.GenerateRandomNumber(), 1e-300);
+                product *= std.max(1 - rs.GenerateRandomNumber(), 1e-300);
             }
-            return -Math.Log(product) / rate;
+            return -std.log(product) / rate;
         }
 
         private static int ChooseByWeight(double[] weights, double u)
@@ -537,7 +537,7 @@ namespace pbrt
                         break;
                     }
                     RayMajorantSegment segment = next.value();
-                    double a = Math.Max(segment.tMin, last), b = Math.Min(segment.tMax, distance);
+                    double a = std.max(segment.tMin, last), b = std.min(segment.tMax, distance);
                     if (a > last)
                     {
                         // (a gap between segments has no medium)
@@ -602,7 +602,7 @@ namespace pbrt
             }
             int k = FindPiece(s);
             Piece piece = pieces[k];
-            double upper = Math.Min(s, piece.end);
+            double upper = std.min(s, piece.end);
             for (int i = 0; i < Wavelengths; ++i)
             {
                 double inside = piece.constant ? (double.IsPositiveInfinity(upper) ? (piece.sigma[i] > 0 ? double.PositiveInfinity : 0) : piece.sigma[i] * (upper - piece.start)) : Quadrature(piece.start, upper, i);
@@ -752,7 +752,7 @@ namespace pbrt
                 {
                     double halves = first[i] + second[i];
                     // (a floor under the scale of the integral, so that an empty piece is not refined for ever)
-                    if (Math.Abs(whole[i] - halves) > tolerance * Math.Max(halves, 1e-9))
+                    if (std.abs(whole[i] - halves) > tolerance * std.max(halves, 1e-9))
                     {
                         accepted = false;
                         break;

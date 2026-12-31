@@ -130,7 +130,7 @@ namespace pbrt
 
         public static CloudDual Sqrt(CloudDual a)
         {
-            Float root = (Float)Math.Sqrt(a.value);
+            Float root = (Float)std.sqrt(a.value);
             return new CloudDual(root, root > 0 ? a.gradient * (0.5f / root) : new Vector3f(0, 0, 0));
         }
 
@@ -147,8 +147,8 @@ namespace pbrt
                 return Constant(0);
             }
             Float exponent = 1 / gamma;
-            Float magnitude = (Float)Math.Pow(Math.Abs(a.value), exponent);
-            Float slope = exponent * (Float)Math.Pow(Math.Abs(a.value), exponent - 1);
+            Float magnitude = (Float)std.pow(std.abs(a.value), exponent);
+            Float slope = exponent * (Float)std.pow(std.abs(a.value), exponent - 1);
             return new CloudDual(a.value < 0 ? -magnitude : magnitude, a.gradient * slope);
         }
 

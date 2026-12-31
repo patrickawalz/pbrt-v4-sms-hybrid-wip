@@ -35,11 +35,11 @@ namespace pbrt
                     if (grains.f(wo, wi, mode)[0] > 1e-4f && FacetForgePolarisedTests.Matrix(lobe, wo, wi, mode, out reference) &&
                         FacetForgePolarisedTests.Matrix(grains, wo, wi, mode, out a))
                     {
-                        worst = Math.Max(worst, FacetForgePolarisedTests.Difference(reference, a));
+                        worst = std.max(worst, FacetForgePolarisedTests.Difference(reference, a));
                         ++compared;
                     }
                     SampledSpectrum with = grains.f(frame, wo, wi, mode, out bool _, out Attenuation _), without = grains.f(wo, wi, mode);
-                    worstScalar = Math.Max(worstScalar, Math.Abs(with[0] - without[0]));
+                    worstScalar = std.max(worstScalar, std.abs(with[0] - without[0]));
                 }
             }
             Console.WriteLine("MEASURE polygrain polarised, one scattering on grains of one metal against the microfacet conductor of pbrt (worst element): {0:E1} ({1} " +
@@ -77,11 +77,11 @@ namespace pbrt
                     {
                         if (row != 0 || column != 0)
                         {
-                            worst = Math.Max(worst, Math.Abs(a.Get(row, column)[0]));
+                            worst = std.max(worst, std.abs(a.Get(row, column)[0]));
                         }
                     }
                 }
-                EXPECT_LT(Math.Abs(a.Get(0, 0)[0] - 1), 1e-4);
+                EXPECT_LT(std.abs(a.Get(0, 0)[0] - 1), 1e-4);
             }
             Console.WriteLine("MEASURE polygrain polarised, diffuse grains on a diffuse bulk: largest element beside the first {0:E1} ({1} pairs)", worst, compared);
             EXPECT_GT(compared, 250);
@@ -130,16 +130,16 @@ namespace pbrt
                     // what the later scatterings add to the element, from each end; they may differ by the 5 % that the walk is not
                     // reciprocal by
                     double la = a[c] - first[c], lb = b[c] - first[c];
-                    double error = Math.Sqrt(square[c]) / estimates + 1e-5;
-                    double excess = Math.Max(0.0, Math.Abs(la - lb) - 0.05 * Math.Max(Math.Abs(la), Math.Abs(lb)));
-                    sigmas = Math.Max(sigmas, excess / error);
-                    share = Math.Max(share, (Math.Abs(a[c] - b[c]) - 3 * error) / a[0]);
+                    double error = std.sqrt(square[c]) / estimates + 1e-5;
+                    double excess = std.max(0.0, std.abs(la - lb) - 0.05 * std.max(std.abs(la), std.abs(lb)));
+                    sigmas = std.max(sigmas, excess / error);
+                    share = std.max(share, (std.abs(a[c] - b[c]) - 3 * error) / a[0]);
                 }
                 Console.WriteLine("MEASURE polygrain polarised, pair {0}: from the camera f {1:F4}, m01 {2:F5}, m10 {3:F5}, m11 {4:F4}, m22 {5:F4}, m33 {6:F4}, m23 {7:F5}; " +
                                   "from the light f {8:F4}, m01 {9:F5}, m10 {10:F5}, m11 {11:F4}, m22 {12:F4}, m33 {13:F4}, m23 {14:F5}; one scattering f {15:F4}, m11 " +
                                   "{16:F4}; largest difference of an element {17:P1} of f", pair, a[0], a[1], a[4], a[5], a[10], a[15], a[11], b[0], b[1], b[4], b[5], b[10], b[15], b[11],
                                   first[0], first[5], share);
-                worst = Math.Max(worst, share);
+                worst = std.max(worst, share);
             }
             Console.WriteLine("MEASURE polygrain polarised, the walk from one direction: the elements of camera and light paths differ by up to {0:P1} of f", worst);
             EXPECT_LT(worst, 0.08);

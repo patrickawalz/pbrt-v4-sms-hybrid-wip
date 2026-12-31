@@ -65,7 +65,7 @@ namespace pbrt
                 case TileSoften.Round:
                 {
                     float x = 1f - d / r;
-                    float root = MathF.Sqrt(1f - x * x);
+                    float root = std.sqrt(1f - x * x);
                     return root > 0f ? x / (r * root) : 0f;
                 }
                 case TileSoften.Smooth:
@@ -291,7 +291,7 @@ namespace pbrt
                     {
                         return true;
                     }
-                    float root = MathF.Sqrt(d);
+                    float root = std.sqrt(d);
                     float distance = t.cornerRadius - root;
                     if (t.soften != TileSoften.None && distance < t.softenRadius)
                     {
@@ -371,7 +371,7 @@ namespace pbrt
                     scaleY = h;
                     break;
                 case TileAutoScale.UvFitAspect:
-                    scaleX = Math.Max(w, h);
+                    scaleX = std.max(w, h);
                     scaleY = scaleX;
                     break;
                 case TileAutoScale.UvNormalised:
@@ -379,14 +379,14 @@ namespace pbrt
                     scaleY = t.tileMaximumHeight;
                     break;
                 case TileAutoScale.UvNormalisedAspect:
-                    scaleX = Math.Max(t.tileMaximumWidth, t.tileMaximumHeight);
+                    scaleX = std.max(t.tileMaximumWidth, t.tileMaximumHeight);
                     scaleY = scaleX;
                     break;
             }
 
             if ((t.autoScale == TileAutoScale.UvFit || t.autoScale == TileAutoScale.UvFitAspect) && t.rotation != TileRotation.None)
             {
-                float scale = 2f * sqrtHalf * MathF.Cos(((angle > 0f ? -angle : angle) % halfPi) + quarterPi);
+                float scale = 2f * sqrtHalf * std.cos(((angle > 0f ? -angle : angle) % halfPi) + quarterPi);
                 scaleX *= scale;
                 scaleY *= scale;
             }
@@ -435,8 +435,8 @@ namespace pbrt
 
             if (t.rotation != TileRotation.None)
             {
-                float cosine = MathF.Cos(angle);
-                float sine = MathF.Sin(angle);
+                float cosine = std.cos(angle);
+                float sine = std.sin(angle);
                 dxdx = cosine * slopeX;
                 dxdy = -sine * slopeY;
                 dydx = sine * slopeX;

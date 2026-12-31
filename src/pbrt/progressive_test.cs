@@ -116,7 +116,7 @@ namespace pbrt
                 RGB a = film.GetPixelRGB(p, splatScale), b = plain.GetPixelRGB(p, splatScale);
                 for (int c = 0; c < 3; ++c)
                 {
-                    EXPECT_NEAR(a[c], b[c], 2e-5f * (1 + Math.Abs(b[c])));
+                    EXPECT_NEAR(a[c], b[c], 2e-5f * (1 + std.abs(b[c])));
                 }
             }
             Image image = film.GetImage(new ImageMetadata(), splatScale, LightLayers.Scene);
@@ -131,9 +131,9 @@ namespace pbrt
                 RGB b = plain.GetPixelRGB(p, splatScale), bw = warmOnly.GetPixelRGB(p, splatScale), bk = coolOnly.GetPixelRGB(p, splatScale);
                 for (int c = 0; c < 3; ++c)
                 {
-                    EXPECT_NEAR(all[c], b[c], 2e-5f * (1 + Math.Abs(b[c])));
-                    EXPECT_NEAR(w[c], bw[c], 2e-5f * (1 + Math.Abs(bw[c])));
-                    EXPECT_NEAR(k[c], bk[c], 2e-5f * (1 + Math.Abs(bk[c])));
+                    EXPECT_NEAR(all[c], b[c], 2e-5f * (1 + std.abs(b[c])));
+                    EXPECT_NEAR(w[c], bw[c], 2e-5f * (1 + std.abs(bw[c])));
+                    EXPECT_NEAR(k[c], bk[c], 2e-5f * (1 + std.abs(bk[c])));
                 }
             }
 
@@ -146,9 +146,9 @@ namespace pbrt
             {
                 ImageChannelValues all = set.GetChannels(p, rgbDesc), d = set.GetChannels(p, defaultDesc), k = set.GetChannels(p, coolDesc);
                 ImageChannelValues before = image.GetChannels(p, coolDesc);
-                EXPECT_NEAR(all[0], d[0] + 2 * k[0], 1e-4f * (1 + Math.Abs(all[0])));
-                EXPECT_NEAR(all[1], d[1] + 2 * 0.5f * k[1], 1e-4f * (1 + Math.Abs(all[1])));
-                EXPECT_NEAR(all[2], d[2] + 2 * 0.25f * k[2], 1e-4f * (1 + Math.Abs(all[2])));
+                EXPECT_NEAR(all[0], d[0] + 2 * k[0], 1e-4f * (1 + std.abs(all[0])));
+                EXPECT_NEAR(all[1], d[1] + 2 * 0.5f * k[1], 1e-4f * (1 + std.abs(all[1])));
+                EXPECT_NEAR(all[2], d[2] + 2 * 0.25f * k[2], 1e-4f * (1 + std.abs(all[2])));
                 EXPECT_EQ(k[0], before[0]);
             }
             // A colour temperature below that of white makes a layer redder than it makes it blue

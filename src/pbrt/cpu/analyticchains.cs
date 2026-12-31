@@ -232,14 +232,14 @@ namespace pbrt
             if (candidate.flat)
             {
                 Float scale = 1 + Distance(p, candidate.plane.point);
-                return Math.Abs(Dot(candidate.plane.normal, p - candidate.plane.point)) <= 1e-4f * scale;
+                return std.abs(Dot(candidate.plane.normal, p - candidate.plane.point)) <= 1e-4f * scale;
             }
             Vector3f offset = p - candidate.shape.center;
             if (candidate.shape.cylinder)
             {
                 offset = offset - candidate.shape.axis * Dot(offset, candidate.shape.axis);
             }
-            return Math.Abs(Length(offset) - candidate.shape.radius) <= 1e-3f * candidate.shape.radius;
+            return std.abs(Length(offset) - candidate.shape.radius) <= 1e-3f * candidate.shape.radius;
         }
 
         // Whether the chain at the points `found` is one that SolveExactChains sums over, from where its points are (the factor of the series of a chain that
@@ -466,7 +466,7 @@ namespace pbrt
                 for (int i = 0; i < objects.Length; ++i)
                 {
                     Point3f at = objects[i].flat ? objects[i].plane.point : objects[i].shape.center;
-                    farBase = Math.Max(farBase, Distance(from, at) + (objects[i].flat ? 0 : objects[i].shape.radius));
+                    farBase = std.max(farBase, Distance(from, at) + (objects[i].flat ? 0 : objects[i].shape.radius));
                 }
             }
             Point3f to = ep.isDir ? from + ep.dir * (1e4f * (farBase + 1)) : ep.pos;

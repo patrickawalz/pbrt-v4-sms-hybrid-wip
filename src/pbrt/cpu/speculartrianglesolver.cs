@@ -78,7 +78,7 @@ namespace pbrt
             {
                 return false;
             }
-            d1 = (d0 * nn - n * nd) * eta - n * Math.Sqrt(beta);
+            d1 = (d0 * nn - n * nd) * eta - n * std.sqrt(beta);
             return true;
         }
 
@@ -119,7 +119,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                double width = Math.Max(part.uM - part.um, part.vM - part.vm);
+                double width = std.max(part.uM - part.um, part.vM - part.vm);
                 if (width <= LeafWidth)
                 {
                     // (from the middle and from the corners: two roots of one part are found from different starts)
@@ -185,7 +185,7 @@ namespace pbrt
             double largest = 0;
             foreach (double c in coefficients)
             {
-                largest = Math.Max(largest, Math.Abs(c));
+                largest = std.max(largest, std.abs(c));
             }
             if (largest > 0)
             {
@@ -209,9 +209,9 @@ namespace pbrt
                 for (int j = 0; j <= degree; ++j)
                 {
                     double c = coefficients[i, j];
-                    least = Math.Min(least, c);
-                    greatest = Math.Max(greatest, c);
-                    largest = Math.Max(largest, Math.Abs(c));
+                    least = std.min(least, c);
+                    greatest = std.max(greatest, c);
+                    largest = std.max(largest, std.abs(c));
                 }
             }
             double margin = 1e-12 * largest + 1e-300;
@@ -270,7 +270,7 @@ namespace pbrt
                            BernsteinPolynomial lawDu, BernsteinPolynomial lawDv, Part part, double u, double v, BoundVector xD, BoundVector xL, BoundVector p0, BoundVector e1,
                            BoundVector e2, BoundVector n0, BoundVector m1, BoundVector m2, double eta, List<double> roots, int first)
         {
-            double reach = 2 * Math.Max(part.uM - part.um, part.vM - part.vm);
+            double reach = 2 * std.max(part.uM - part.um, part.vM - part.vm);
             bool converged = false;
             for (int iteration = 0; iteration < 30; ++iteration)
             {
@@ -287,11 +287,11 @@ namespace pbrt
                 double dv = (fu * g - f * gu) / determinant;
                 u -= du;
                 v -= dv;
-                if (Math.Abs(u - 0.5 * (part.um + part.uM)) > reach || Math.Abs(v - 0.5 * (part.vm + part.vM)) > reach)
+                if (std.abs(u - 0.5 * (part.um + part.uM)) > reach || std.abs(v - 0.5 * (part.vm + part.vM)) > reach)
                 {
                     return;
                 }
-                if (Math.Abs(du) + Math.Abs(dv) < 1e-12)
+                if (std.abs(du) + std.abs(dv) < 1e-12)
                 {
                     converged = true;
                     break;
@@ -308,7 +308,7 @@ namespace pbrt
             }
             for (int k = first; k + 1 < roots.Count; k += 2)
             {
-                if (Math.Abs(roots[k] - u) + Math.Abs(roots[k + 1] - v) < 1e-7)
+                if (std.abs(roots[k] - u) + std.abs(roots[k + 1] - v) < 1e-7)
                 {
                     return;
                 }

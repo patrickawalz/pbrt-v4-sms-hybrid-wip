@@ -89,9 +89,9 @@ namespace pbrt
         // The height of the surface made of the micro triangles, at the grid position (gx, gy)
         public double Value(double gx, double gy)
         {
-            gx = Math.Min(Math.Max(gx, 0), cellsX);
-            gy = Math.Min(Math.Max(gy, 0), cellsY);
-            int i = Math.Min((int)Math.Floor(gx), cellsX - 1), j = Math.Min((int)Math.Floor(gy), cellsY - 1);
+            gx = std.min(std.max(gx, 0), cellsX);
+            gy = std.min(std.max(gy, 0), cellsY);
+            int i = std.min((int)std.floor(gx), cellsX - 1), j = std.min((int)std.floor(gy), cellsY - 1);
             double fx = gx - i, fy = gy - j;
             double h00 = Sample(i, j), h10 = Sample(i + 1, j), h01 = Sample(i, j + 1), h11 = Sample(i + 1, j + 1);
             if (fx >= fy)
@@ -113,14 +113,14 @@ namespace pbrt
             double[] corners = { ax, ay, bx, by, cx, cy };
             // Nodes that the boundary of the triangle crosses are split down to cells, unless that takes more than a couple of
             // thousand of them (a huge grid): then they are taken whole at the level where it does, which only widens the range
-            double perimeter = Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)) + Math.Sqrt((cx - bx) * (cx - bx) + (cy - by) * (cy - by)) +
-                               Math.Sqrt((ax - cx) * (ax - cx) + (ay - cy) * (ay - cy));
+            double perimeter = std.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)) + std.sqrt((cx - bx) * (cx - bx) + (cy - by) * (cy - by)) +
+                               std.sqrt((ax - cx) * (ax - cx) + (ay - cy) * (ay - cy));
             int smallestLevel = 0;
             while (perimeter / (1 << smallestLevel) > 2048 && smallestLevel < levels - 1)
             {
                 ++smallestLevel;
             }
-            return TriangleNode(levels - 1, 0, 0, corners, orientation, Math.Abs(area) < 1e-12, smallestLevel, ref low, ref high);
+            return TriangleNode(levels - 1, 0, 0, corners, orientation, std.abs(area) < 1e-12, smallestLevel, ref low, ref high);
         }
 
         // ShellHeights Public Members
@@ -132,10 +132,10 @@ namespace pbrt
         {
             const double epsilon = 1e-6;
             double size = 1 << level;
-            double x0 = i * size, x1 = Math.Min((i + 1) * size, cellsX);
-            double y0 = j * size, y1 = Math.Min((j + 1) * size, cellsY);
-            double minX = Math.Min(t[0], Math.Min(t[2], t[4])), maxX = Math.Max(t[0], Math.Max(t[2], t[4]));
-            double minY = Math.Min(t[1], Math.Min(t[3], t[5])), maxY = Math.Max(t[1], Math.Max(t[3], t[5]));
+            double x0 = i * size, x1 = std.min((i + 1) * size, cellsX);
+            double y0 = j * size, y1 = std.min((j + 1) * size, cellsY);
+            double minX = std.min(t[0], std.min(t[2], t[4])), maxX = std.max(t[0], std.max(t[2], t[4]));
+            double minY = std.min(t[1], std.min(t[3], t[5])), maxY = std.max(t[1], std.max(t[3], t[5]));
             if (x1 < minX - epsilon || x0 > maxX + epsilon || y1 < minY - epsilon || y0 > maxY + epsilon)
             {
                 return false;
@@ -148,7 +148,7 @@ namespace pbrt
                     double px = t[2 * edge], py = t[2 * edge + 1];
                     double qx = t[2 * ((edge + 1) % 3)], qy = t[2 * ((edge + 1) % 3) + 1];
                     double ex = qx - px, ey = qy - py;
-                    double length = Math.Sqrt(ex * ex + ey * ey);
+                    double length = std.sqrt(ex * ex + ey * ey);
                     if (length == 0)
                     {
                         continue;
@@ -159,8 +159,8 @@ namespace pbrt
                     {
                         double cornerX = (corner & 1) != 0 ? x1 : x0, cornerY = (corner & 2) != 0 ? y1 : y0;
                         double distance = orientation * (ex * (cornerY - py) - ey * (cornerX - px)) / length;
-                        best = Math.Max(best, distance);
-                        worst = Math.Min(worst, distance);
+                        best = std.max(best, distance);
+                        worst = std.min(worst, distance);
                     }
                     if (best < -epsilon)
                     {
@@ -179,8 +179,8 @@ namespace pbrt
             if (contained || level <= smallestLevel)
             {
                 NodeRange(level, i, j, out double nodeLow, out double nodeHigh);
-                low = Math.Min(low, nodeLow);
-                high = Math.Max(high, nodeHigh);
+                low = std.min(low, nodeLow);
+                high = std.max(high, nodeHigh);
                 return true;
             }
             bool any = false;
@@ -233,7 +233,7 @@ namespace pbrt
                 ushort[] quantized = new ushort[width * height];
                 for (int k = 0; k < quantized.Length; ++k)
                 {
-                    quantized[k] = (ushort)Math.Min(Math.Max(Math.Round(heights[k] * 65535.0), 0), 65535);
+                    quantized[k] = (ushort)std.min(std.max(Math.Round(heights[k] * 65535.0), 0), 65535);
                 }
                 if (storage == ShellStorage.Fixed16)
                 {
@@ -255,7 +255,7 @@ namespace pbrt
             {
                 BuildFlat(flatness);
             }
-            BuildRectangles(rectangleResolution > 0 ? rectangleResolution : Math.Min(128, Math.Max(8, Math.Max(cellsX, cellsY) / 8)));
+            BuildRectangles(rectangleResolution > 0 ? rectangleResolution : std.min(128, std.max(8, std.max(cellsX, cellsY) / 8)));
         }
 
         public override double Sample(int x, int y)
@@ -282,8 +282,8 @@ namespace pbrt
             if (level == 0)
             {
                 int q00 = Quantized(i, j), q10 = Quantized(i + 1, j), q01 = Quantized(i, j + 1), q11 = Quantized(i + 1, j + 1);
-                low = Math.Min(Math.Min(q00, q10), Math.Min(q01, q11)) * InverseQuantum;
-                high = Math.Max(Math.Max(q00, q10), Math.Max(q01, q11)) * InverseQuantum;
+                low = std.min(std.min(q00, q10), std.min(q01, q11)) * InverseQuantum;
+                high = std.max(std.max(q00, q10), std.max(q01, q11)) * InverseQuantum;
                 return;
             }
             low = minimumQuantized[level][j * levelWidth[level] + i] * InverseQuantum;
@@ -320,7 +320,7 @@ namespace pbrt
         public void BuildPlanes(int minimumLevel, double gain = 0.6)
         {
             planes = new float[levels][];
-            for (int level = Math.Max(minimumLevel, 1); level < levels; ++level)
+            for (int level = std.max(minimumLevel, 1); level < levels; ++level)
             {
                 int size = 1 << level;
                 int w = levelWidth[level], h = levelHeight[level];
@@ -329,11 +329,11 @@ namespace pbrt
                 System.Threading.Tasks.Parallel.For(0, h, (int j) =>
                 {
                     int y0 = j * size;
-                    int ny = Math.Min(size, cellsY - y0);
+                    int ny = std.min(size, cellsY - y0);
                     for (int i = 0; i < w; ++i)
                     {
                         int x0 = i * size;
-                        int nx = Math.Min(size, cellsX - x0);
+                        int nx = std.min(size, cellsX - x0);
                         double sum = 0, sumX = 0, sumY = 0;
                         double meanX = 0.5 * nx, meanY = 0.5 * ny;
                         for (int y = 0; y <= ny; ++y)
@@ -356,8 +356,8 @@ namespace pbrt
                             for (int x = 0; x <= nx; ++x)
                             {
                                 double residual = Sample(x0 + x, y0 + y) - ((double)centre + (double)slopeX * x + (double)slopeY * y);
-                                low = Math.Min(low, residual);
-                                high = Math.Max(high, residual);
+                                low = std.min(low, residual);
+                                high = std.max(high, residual);
                             }
                         }
                         NodeRange(level, i, j, out double rangeLow, out double rangeHigh);
@@ -405,8 +405,8 @@ namespace pbrt
             {
                 return false;
             }
-            int i0 = Math.Max((int)Math.Floor(x0 - epsilon), 0), i1 = Math.Min((int)Math.Floor(x1 + epsilon), cellsX - 1);
-            int j0 = Math.Max((int)Math.Floor(y0 - epsilon), 0), j1 = Math.Min((int)Math.Floor(y1 + epsilon), cellsY - 1);
+            int i0 = std.max((int)std.floor(x0 - epsilon), 0), i1 = std.min((int)std.floor(x1 + epsilon), cellsX - 1);
+            int j0 = std.max((int)std.floor(y0 - epsilon), 0), j1 = std.min((int)std.floor(y1 + epsilon), cellsY - 1);
             if (i1 < i0 || j1 < j0)
             {
                 return false;
@@ -420,8 +420,8 @@ namespace pbrt
                     for (int i = i0; i <= i1; ++i)
                     {
                         NodeRange(0, i, j, out double cellLow, out double cellHigh);
-                        lowest = Math.Min(lowest, cellLow);
-                        highest = Math.Max(highest, cellHigh);
+                        lowest = std.min(lowest, cellLow);
+                        highest = std.max(highest, cellHigh);
                     }
                 }
                 low = lowest;
@@ -435,10 +435,10 @@ namespace pbrt
             int stride = blocksX - widthX + 1;
             ushort[] lows = rectangleMinimum[kx * rectangleLevelsY + ky], highs = rectangleMaximum[kx * rectangleLevelsY + ky];
             int ax = bx0, bx = bx1 - widthX + 1, ay = by0, by = by1 - widthY + 1;
-            low = Math.Min(Math.Min(lows[ay * stride + ax], lows[ay * stride + bx]), Math.Min(lows[by * stride + ax], lows[by * stride + bx])) *
+            low = std.min(std.min(lows[ay * stride + ax], lows[ay * stride + bx]), std.min(lows[by * stride + ax], lows[by * stride + bx])) *
                   InverseQuantum;
-            high = Math.Max(Math.Max(highs[ay * stride + ax], highs[ay * stride + bx]),
-                            Math.Max(highs[by * stride + ax], highs[by * stride + bx])) * InverseQuantum;
+            high = std.max(std.max(highs[ay * stride + ax], highs[ay * stride + bx]),
+                            std.max(highs[by * stride + ax], highs[by * stride + bx])) * InverseQuantum;
             return true;
         }
 
@@ -539,8 +539,8 @@ namespace pbrt
                 {
                     float h00 = heights[j * width + i], h10 = heights[j * width + i + 1];
                     float h01 = heights[(j + 1) * width + i], h11 = heights[(j + 1) * width + i + 1];
-                    minimum[0][j * cellsX + i] = Math.Min(Math.Min(h00, h10), Math.Min(h01, h11));
-                    maximum[0][j * cellsX + i] = Math.Max(Math.Max(h00, h10), Math.Max(h01, h11));
+                    minimum[0][j * cellsX + i] = std.min(std.min(h00, h10), std.min(h01, h11));
+                    maximum[0][j * cellsX + i] = std.max(std.max(h00, h10), std.max(h01, h11));
                 }
             }
             for (int level = 1; level < levels; ++level)
@@ -560,8 +560,8 @@ namespace pbrt
                                 int ci = 2 * i + dx, cj = 2 * j + dy;
                                 if (ci < levelWidth[level - 1] && cj < levelHeight[level - 1])
                                 {
-                                    low = Math.Min(low, minimum[level - 1][cj * levelWidth[level - 1] + ci]);
-                                    high = Math.Max(high, maximum[level - 1][cj * levelWidth[level - 1] + ci]);
+                                    low = std.min(low, minimum[level - 1][cj * levelWidth[level - 1] + ci]);
+                                    high = std.max(high, maximum[level - 1][cj * levelWidth[level - 1] + ci]);
                                 }
                             }
                         }
@@ -590,13 +590,13 @@ namespace pbrt
                         int low = 65535, high = 0;
                         if (level == 1)
                         {
-                            for (int y = 2 * j; y <= Math.Min(2 * j + 2, cellsY); ++y)
+                            for (int y = 2 * j; y <= std.min(2 * j + 2, cellsY); ++y)
                             {
-                                for (int x = 2 * i; x <= Math.Min(2 * i + 2, cellsX); ++x)
+                                for (int x = 2 * i; x <= std.min(2 * i + 2, cellsX); ++x)
                                 {
                                     int q = quantized[y * width + x];
-                                    low = Math.Min(low, q);
-                                    high = Math.Max(high, q);
+                                    low = std.min(low, q);
+                                    high = std.max(high, q);
                                 }
                             }
                         }
@@ -609,8 +609,8 @@ namespace pbrt
                                     int ci = 2 * i + dx, cj = 2 * j + dy;
                                     if (ci < levelWidth[level - 1] && cj < levelHeight[level - 1])
                                     {
-                                        low = Math.Min(low, (int)minimumQuantized[level - 1][cj * levelWidth[level - 1] + ci]);
-                                        high = Math.Max(high, (int)maximumQuantized[level - 1][cj * levelWidth[level - 1] + ci]);
+                                        low = std.min(low, (int)minimumQuantized[level - 1][cj * levelWidth[level - 1] + ci]);
+                                        high = std.max(high, (int)maximumQuantized[level - 1][cj * levelWidth[level - 1] + ci]);
                                     }
                                 }
                             }
@@ -657,7 +657,7 @@ namespace pbrt
                                 double fx = (double)x / size, fy = (double)y / size;
                                 double coarse = fx >= fy ? c00 + fx * (c10 - c00) + fy * (c11 - c10)
                                                          : c00 + fx * (c11 - c01) + fy * (c01 - c00);
-                                if (Math.Abs(Sample(x0 + x, y0 + y) - coarse) > tolerance)
+                                if (std.abs(Sample(x0 + x, y0 + y) - coarse) > tolerance)
                                 {
                                     isFlat = false;
                                     break;
@@ -692,8 +692,8 @@ namespace pbrt
                 {
                     NodeRange(blockShift, bx, by, out double low, out double high);
                     // Rounded outwards to 16 bits: the tables bound the heights, they need not be exact
-                    baseMinimum[by * blocksX + bx] = (ushort)Math.Min(Math.Max(Math.Floor(low * 65535.0 + 1e-7), 0), 65535);
-                    baseMaximum[by * blocksX + bx] = (ushort)Math.Min(Math.Max(Math.Ceiling(high * 65535.0 - 1e-7), 0), 65535);
+                    baseMinimum[by * blocksX + bx] = (ushort)std.min(std.max(std.floor(low * 65535.0 + 1e-7), 0), 65535);
+                    baseMaximum[by * blocksX + bx] = (ushort)std.min(std.max(std.ceil(high * 65535.0 - 1e-7), 0), 65535);
                 }
             }
             rectangleMinimum[0] = baseMinimum;
@@ -726,7 +726,7 @@ namespace pbrt
                 for (int x = 0; x < stride; ++x)
                 {
                     ushort a = source[y * sourceStride + x], b = source[y * sourceStride + x + shift];
-                    result[y * stride + x] = takeMinimum ? Math.Min(a, b) : Math.Max(a, b);
+                    result[y * stride + x] = takeMinimum ? std.min(a, b) : std.max(a, b);
                 }
             }
             return result;
@@ -740,7 +740,7 @@ namespace pbrt
                 for (int x = 0; x < stride; ++x)
                 {
                     ushort a = source[y * stride + x], b = source[(y + shift) * stride + x];
-                    result[y * stride + x] = takeMinimum ? Math.Min(a, b) : Math.Max(a, b);
+                    result[y * stride + x] = takeMinimum ? std.min(a, b) : std.max(a, b);
                 }
             }
             return result;
@@ -797,8 +797,8 @@ namespace pbrt
                         {
                             int residual = At(values, width, height, x0 + dx, y0 + dy) - Predict(q00, sx, sy, dx, dy);
                             residuals[dy * BlockSize + dx] = residual;
-                            lowest = Math.Min(lowest, residual);
-                            highest = Math.Max(highest, residual);
+                            lowest = std.min(lowest, residual);
+                            highest = std.max(highest, residual);
                         }
                     }
                     int bits = 0;
@@ -862,7 +862,7 @@ namespace pbrt
 
         private static int At(ushort[] values, int width, int height, int x, int y)
         {
-            return values[Math.Min(y, height - 1) * width + Math.Min(x, width - 1)];
+            return values[std.min(y, height - 1) * width + std.min(x, width - 1)];
         }
 
         private const int BlockShift = 4;
@@ -907,7 +907,7 @@ namespace pbrt
             this.scale = scale;
             this.offset = offset;
             // The range of the function: the union of the interval evaluations over blocks of the square
-            int blocks = Math.Min(32, 1 << depth);
+            int blocks = std.min(32, 1 << depth);
             double lowest = double.MaxValue, highest = double.MinValue;
             for (int by = 0; by < blocks; ++by)
             {
@@ -916,8 +916,8 @@ namespace pbrt
                     expression.Bounds((double)bx / blocks, (double)(bx + 1) / blocks, (double)by / blocks, (double)(by + 1) / blocks,
                                       out double low, out double high);
                     double a = scale * low + offset, b = scale * high + offset;
-                    lowest = Math.Min(lowest, Math.Min(a, b));
-                    highest = Math.Max(highest, Math.Max(a, b));
+                    lowest = std.min(lowest, std.min(a, b));
+                    highest = std.max(highest, std.max(a, b));
                 }
             }
             if (!(highest - lowest > 1e-9) || double.IsInfinity(highest - lowest))
@@ -955,8 +955,8 @@ namespace pbrt
             {
                 // The surface over a cell is made of the four corner values, so they give the range exactly
                 double h00 = Sample(i, j), h10 = Sample(i + 1, j), h01 = Sample(i, j + 1), h11 = Sample(i + 1, j + 1);
-                rangeLow = Math.Min(Math.Min(h00, h10), Math.Min(h01, h11));
-                rangeHigh = Math.Max(Math.Max(h00, h10), Math.Max(h01, h11));
+                rangeLow = std.min(std.min(h00, h10), std.min(h01, h11));
+                rangeHigh = std.max(std.max(h00, h10), std.max(h01, h11));
                 return;
             }
             ShellProceduralCache cache = caches.Value;
@@ -969,7 +969,7 @@ namespace pbrt
                 return;
             }
             double size = 1 << level;
-            Bounds(i * size, Math.Min((i + 1) * size, cellsX), j * size, Math.Min((j + 1) * size, cellsY), out rangeLow, out rangeHigh);
+            Bounds(i * size, std.min((i + 1) * size, cellsX), j * size, std.min((j + 1) * size, cellsY), out rangeLow, out rangeHigh);
             cache.rangeKeys[index] = key;
             cache.rangeLows[index] = rangeLow;
             cache.rangeHighs[index] = rangeHigh;
@@ -984,8 +984,8 @@ namespace pbrt
             {
                 return false;
             }
-            int i0 = Math.Max((int)Math.Floor(x0 - epsilon), 0), i1 = Math.Min((int)Math.Floor(x1 + epsilon), cellsX - 1);
-            int j0 = Math.Max((int)Math.Floor(y0 - epsilon), 0), j1 = Math.Min((int)Math.Floor(y1 + epsilon), cellsY - 1);
+            int i0 = std.max((int)std.floor(x0 - epsilon), 0), i1 = std.min((int)std.floor(x1 + epsilon), cellsX - 1);
+            int j0 = std.max((int)std.floor(y0 - epsilon), 0), j1 = std.min((int)std.floor(y1 + epsilon), cellsY - 1);
             if (i1 < i0 || j1 < j0)
             {
                 return false;
@@ -1015,8 +1015,8 @@ namespace pbrt
         {
             expression.Bounds(x0 / cellsX, x1 / cellsX, y0 / cellsY, y1 / cellsY, out double a, out double b);
             double p = (scale * a + offset - low) / (high - low), q = (scale * b + offset - low) / (high - low);
-            rangeLow = Math.Min(p, q);
-            rangeHigh = Math.Max(p, q);
+            rangeLow = std.min(p, q);
+            rangeHigh = std.max(p, q);
         }
 
         // ShellProceduralField Private Members

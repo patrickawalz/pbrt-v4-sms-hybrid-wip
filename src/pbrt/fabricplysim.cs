@@ -182,7 +182,7 @@ namespace pbrt
         private static void TraceBeamRay(PlyDescription ply, PlySimulationSettings settings, PlyInstance geometry, double theta, double h, ref SimRng rng, int n,
                                          double[] miss, double[] lost, double[] refl, double[] high, int bins)
         {
-            float cosT = (float)Math.Cos(theta), sinT = (float)Math.Sin(theta);
+            float cosT = (float)std.cos(theta), sinT = (float)std.sin(theta);
             Vector3 toLight = new Vector3(0, cosT, sinT);
             Vector3 e1 = new Vector3(1, 0, 0);
             Vector3 e2 = new Vector3(0, -sinT, cosT);
@@ -201,14 +201,14 @@ namespace pbrt
             if (flatLength > 0)
             {
                 Vector2 unit = flat / flatLength;
-                float distance = Math.Abs(waist.X * unit.Y - waist.Y * unit.X);
+                float distance = std.abs(waist.X * unit.Y - waist.Y * unit.X);
                 if (distance > boundRadius)
                 {
                     miss[n] += 1;
                     return;
                 }
             }
-            float back = (2 * boundRadius + 10) / Math.Max(cosT, 0.1f);
+            float back = (2 * boundRadius + 10) / std.max(cosT, 0.1f);
             Vector3 origin = waist + toLight * back;
             float weight = 1;
             float inside = 0;
@@ -273,7 +273,7 @@ namespace pbrt
                 }
                 if (depth > 6 && weight < 0.25f)
                 {
-                    float survive = Math.Max(weight, 0.05f);
+                    float survive = std.max(weight, 0.05f);
                     if (rng.Uniform() >= survive)
                     {
                         return;
@@ -285,14 +285,14 @@ namespace pbrt
 
         private static void Deposit(Vector3 direction, float weight, float inside, bool interior, PlySimulationSettings settings, int n, double[] refl, double[] high, int bins)
         {
-            double theta = Math.Asin(Math.Max(-1, Math.Min(1, direction.Z)));
-            double phi = Math.Atan2(direction.Y, direction.X);
+            double theta = std.asin(std.max(-1, std.min(1, direction.Z)));
+            double phi = std.atan2(direction.Y, direction.X);
             if (phi < 0)
             {
                 phi += 2 * Math.PI;
             }
-            int a = Math.Min(settings.thetaBins - 1, Math.Max(0, (int)((theta + Math.PI / 2) / Math.PI * settings.thetaBins)));
-            int b = Math.Min(settings.phiBins - 1, Math.Max(0, (int)(phi / (2 * Math.PI) * settings.phiBins)));
+            int a = std.min(settings.thetaBins - 1, std.max(0, (int)((theta + Math.PI / 2) / Math.PI * settings.thetaBins)));
+            int b = std.min(settings.phiBins - 1, std.max(0, (int)(phi / (2 * Math.PI) * settings.phiBins)));
             int bin = a * settings.phiBins + b;
             if (!interior)
             {
@@ -302,7 +302,7 @@ namespace pbrt
             int sigmaCount = settings.sigma.Length;
             for (int k = 0; k < sigmaCount; ++k)
             {
-                high[(n * sigmaCount + k) * bins + bin] += weight * Math.Exp(-settings.sigma[k] * inside);
+                high[(n * sigmaCount + k) * bins + bin] += weight * std.exp(-settings.sigma[k] * inside);
             }
         }
 
@@ -327,7 +327,7 @@ namespace pbrt
                 return Refract(wo, normal, eta, out next);
             }
             // The frame of the normal
-            Vector3 tangent = Math.Abs(normal.X) > 0.9f ? new Vector3(0, 1, 0) : new Vector3(1, 0, 0);
+            Vector3 tangent = std.abs(normal.X) > 0.9f ? new Vector3(0, 1, 0) : new Vector3(1, 0, 0);
             tangent = Vector3.Normalize(tangent - Vector3.Dot(tangent, normal) * normal);
             Vector3 bitangent = Vector3.Cross(normal, tangent);
             Vector3 local = new Vector3(Vector3.Dot(wo, tangent), Vector3.Dot(wo, bitangent), Vector3.Dot(wo, normal));
@@ -371,8 +371,8 @@ namespace pbrt
         private static float Lambda(float cosTheta, float alpha)
         {
             float cos2 = cosTheta * cosTheta;
-            float tan2 = Math.Max(0, 1 - cos2) / Math.Max(cos2, 1e-8f);
-            return 0.5f * (-1 + MathF.Sqrt(1 + alpha * alpha * tan2));
+            float tan2 = std.max(0, 1 - cos2) / std.max(cos2, 1e-8f);
+            return 0.5f * (-1 + std.sqrt(1 + alpha * alpha * tan2));
         }
 
         // The sampling of the visible normals of the GGX distribution (Heitz 2018), with wo in the frame of the normal
@@ -380,21 +380,21 @@ namespace pbrt
         {
             Vector3 stretched = Vector3.Normalize(new Vector3(alpha * wo.X, alpha * wo.Y, wo.Z));
             float lengthSquared = stretched.X * stretched.X + stretched.Y * stretched.Y;
-            Vector3 t1 = lengthSquared > 0 ? new Vector3(-stretched.Y, stretched.X, 0) / MathF.Sqrt(lengthSquared) : new Vector3(1, 0, 0);
+            Vector3 t1 = lengthSquared > 0 ? new Vector3(-stretched.Y, stretched.X, 0) / std.sqrt(lengthSquared) : new Vector3(1, 0, 0);
             Vector3 t2 = Vector3.Cross(stretched, t1);
-            float r = MathF.Sqrt(u1);
+            float r = std.sqrt(u1);
             float phi = 2 * MathF.PI * u2;
-            float p1 = r * MathF.Cos(phi);
-            float p2 = r * MathF.Sin(phi);
+            float p1 = r * std.cos(phi);
+            float p2 = r * std.sin(phi);
             float s = 0.5f * (1 + stretched.Z);
-            p2 = (1 - s) * MathF.Sqrt(Math.Max(0, 1 - p1 * p1)) + s * p2;
-            Vector3 nh = p1 * t1 + p2 * t2 + MathF.Sqrt(Math.Max(0, 1 - p1 * p1 - p2 * p2)) * stretched;
-            return Vector3.Normalize(new Vector3(alpha * nh.X, alpha * nh.Y, Math.Max(0, nh.Z)));
+            p2 = (1 - s) * std.sqrt(std.max(0, 1 - p1 * p1)) + s * p2;
+            Vector3 nh = p1 * t1 + p2 * t2 + std.sqrt(std.max(0, 1 - p1 * p1 - p2 * p2)) * stretched;
+            return Vector3.Normalize(new Vector3(alpha * nh.X, alpha * nh.Y, std.max(0, nh.Z)));
         }
 
         private static float Fresnel(float cosI, float eta)
         {
-            cosI = Math.Min(1, Math.Max(-1, cosI));
+            cosI = std.min(1, std.max(-1, cosI));
             if (cosI < 0)
             {
                 return 1;
@@ -404,7 +404,7 @@ namespace pbrt
             {
                 return 1;
             }
-            float cosT = MathF.Sqrt(1 - sin2T);
+            float cosT = std.sqrt(1 - sin2T);
             float parallel = (eta * cosI - cosT) / (eta * cosI + cosT);
             float perpendicular = (cosI - eta * cosT) / (cosI + eta * cosT);
             return 0.5f * (parallel * parallel + perpendicular * perpendicular);
@@ -420,7 +420,7 @@ namespace pbrt
                 wt = default;
                 return false;
             }
-            float cosT = MathF.Sqrt(1 - sin2T);
+            float cosT = std.sqrt(1 - sin2T);
             wt = -wo / eta + (cosI / eta - cosT) * normal;
             wt = Vector3.Normalize(wt);
             return true;
@@ -453,11 +453,11 @@ namespace pbrt
 
         public void Gaussian(out float x, out float y)
         {
-            float u1 = Math.Max(Uniform(), 1e-7f);
+            float u1 = std.max(Uniform(), 1e-7f);
             float u2 = Uniform();
-            float radius = MathF.Sqrt(-2 * MathF.Log(u1));
-            x = radius * MathF.Cos(2 * MathF.PI * u2);
-            y = radius * MathF.Sin(2 * MathF.PI * u2);
+            float radius = std.sqrt(-2 * std.log(u1));
+            x = radius * std.cos(2 * MathF.PI * u2);
+            y = radius * std.sin(2 * MathF.PI * u2);
         }
 
         private ulong state;
@@ -486,14 +486,14 @@ namespace pbrt
                     bound[f] = 0;
                     for (int j = 0; j < outline; ++j)
                     {
-                        bound[f] = Math.Max(bound[f], radii[f][j]);
+                        bound[f] = std.max(bound[f], radii[f][j]);
                     }
                     bool placed = false;
                     for (int tries = 0; tries < 400 && !placed; ++tries)
                     {
-                        double radius = Math.Sqrt(rng.Uniform()) * Math.Max(0, ply.plyRadius - bound[f]);
+                        double radius = std.sqrt(rng.Uniform()) * std.max(0, ply.plyRadius - bound[f]);
                         double angle = 2 * Math.PI * rng.Uniform();
-                        double x = radius * Math.Cos(angle), y = radius * Math.Sin(angle);
+                        double x = radius * std.cos(angle), y = radius * std.sin(angle);
                         bool free = true;
                         for (int g = 0; g < f && free; ++g)
                         {
@@ -516,9 +516,9 @@ namespace pbrt
                 scale *= 0.95;
             }
             double bounding = ply.plyRadius;
-            double window = 6 * bounding * Math.Max(1.0, Math.Abs(Math.Tan(theta))) + 50;
+            double window = 6 * bounding * std.max(1.0, std.abs(std.tan(theta))) + 50;
             double step = ply.fiberPitch / 64;
-            int segments = (int)Math.Ceiling(2 * window / step) + 1;
+            int segments = (int)std.ceil(2 * window / step) + 1;
             if (segments > 600)
             {
                 segments = 600;
@@ -536,12 +536,12 @@ namespace pbrt
                 {
                     double z = -window + s * dz;
                     double alpha = phase + chirality * 2 * Math.PI * z / ply.fiberPitch;
-                    double ca = Math.Cos(alpha), sa = Math.Sin(alpha);
+                    double ca = std.cos(alpha), sa = std.sin(alpha);
                     for (int j = 0; j < outline; ++j)
                     {
                         double angle = 2 * Math.PI * j / outline + orientation[f];
-                        double x = centersX[f] + radii[f][j] * Math.Cos(angle);
-                        double y = centersY[f] + radii[f][j] * Math.Sin(angle);
+                        double x = centersX[f] + radii[f][j] * std.cos(angle);
+                        double y = centersY[f] + radii[f][j] * std.sin(angle);
                         vertices[(f * segments + s) * outline + j] = new Vector3((float)(ca * x - sa * y), (float)(sa * x + ca * y), (float)z);
                     }
                 }
@@ -690,23 +690,23 @@ namespace pbrt
                 double radius = fiberRadius;
                 if (ply.crossSection == FiberCrossSection.Ellipse)
                 {
-                    double a = fiberRadius / Math.Sqrt(ply.ellipseAspect), b = fiberRadius * Math.Sqrt(ply.ellipseAspect);
-                    radius = a * b / Math.Sqrt(b * Math.Cos(angle) * b * Math.Cos(angle) + a * Math.Sin(angle) * a * Math.Sin(angle));
+                    double a = fiberRadius / std.sqrt(ply.ellipseAspect), b = fiberRadius * std.sqrt(ply.ellipseAspect);
+                    radius = a * b / std.sqrt(b * std.cos(angle) * b * std.cos(angle) + a * std.sin(angle) * a * std.sin(angle));
                 }
                 else if (ply.crossSection == FiberCrossSection.Kidney)
                 {
                     // (a hollow on one side: the cross-sections of cotton are kidney-shaped)
-                    double d = Math.Atan2(Math.Sin(angle - notchAngle), Math.Cos(angle - notchAngle));
-                    radius = fiberRadius * (1.12 - 0.42 * Math.Exp(-d * d / 0.5));
+                    double d = std.atan2(std.sin(angle - notchAngle), std.cos(angle - notchAngle));
+                    radius = fiberRadius * (1.12 - 0.42 * std.exp(-d * d / 0.5));
                 }
                 else if (ply.crossSection == FiberCrossSection.Triangle)
                 {
                     // (silk is triangular, with rounded corners)
-                    radius = fiberRadius * (1 + 0.16 * Math.Cos(3 * (angle - notchAngle)));
+                    radius = fiberRadius * (1 + 0.16 * std.cos(3 * (angle - notchAngle)));
                 }
                 for (int w = 0; w < 3; ++w)
                 {
-                    radius *= 1 + wobble[w] * Math.Cos((w + 2) * angle + w);
+                    radius *= 1 + wobble[w] * std.cos((w + 2) * angle + w);
                 }
                 radii[j] = radius;
             }
@@ -801,16 +801,16 @@ namespace pbrt
         {
             float t0 = 0, t1 = far;
             float a = (node.min.X - origin.X) * inverse.X, b = (node.max.X - origin.X) * inverse.X;
-            t0 = Math.Max(t0, Math.Min(a, b));
-            t1 = Math.Min(t1, Math.Max(a, b));
+            t0 = std.max(t0, std.min(a, b));
+            t1 = std.min(t1, std.max(a, b));
             a = (node.min.Y - origin.Y) * inverse.Y;
             b = (node.max.Y - origin.Y) * inverse.Y;
-            t0 = Math.Max(t0, Math.Min(a, b));
-            t1 = Math.Min(t1, Math.Max(a, b));
+            t0 = std.max(t0, std.min(a, b));
+            t1 = std.min(t1, std.max(a, b));
             a = (node.min.Z - origin.Z) * inverse.Z;
             b = (node.max.Z - origin.Z) * inverse.Z;
-            t0 = Math.Max(t0, Math.Min(a, b));
-            t1 = Math.Min(t1, Math.Max(a, b));
+            t0 = std.max(t0, std.min(a, b));
+            t1 = std.min(t1, std.max(a, b));
             return t0 <= t1;
         }
 
@@ -821,7 +821,7 @@ namespace pbrt
             Vector3 e2 = edge2[i];
             Vector3 p = Vector3.Cross(direction, e2);
             float determinant = Vector3.Dot(edge1[i], p);
-            if (Math.Abs(determinant) < 1e-12f)
+            if (std.abs(determinant) < 1e-12f)
             {
                 return false;
             }

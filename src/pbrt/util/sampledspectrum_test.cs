@@ -136,7 +136,7 @@ namespace pbrt
                 }
 
                 watch.Stop();
-                best = Math.Min(best, watch.Elapsed.TotalSeconds * 1e9 / iterations);
+                best = std.min(best, watch.Elapsed.TotalSeconds * 1e9 / iterations);
                 check = L.Average();
             }
 

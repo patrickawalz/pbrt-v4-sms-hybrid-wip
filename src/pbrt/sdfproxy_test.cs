@@ -35,10 +35,10 @@ namespace pbrt
                 SdfVector p = new SdfVector(1.6 * (2 * rng.Uniform<double>() - 1), 1.6 * (2 * rng.Uniform<double>() - 1), 1.6 * (2 * rng.Uniform<double>() - 1));
                 double a = plain.Evaluate(p), b = proxied.Evaluate(p);
                 replaced += a != b ? 1 : 0;
-                otherSide += Math.Abs(a) > 1e-9 && (a < 0) != (b < 0) ? 1 : 0;
+                otherSide += std.abs(a) > 1e-9 && (a < 0) != (b < 0) ? 1 : 0;
                 // The parts are exact distances outside and the proxies give distances to boxes around them
                 above += a > 0 && b > a + 1e-9 ? 1 : 0;
-                compiledDiffers += Math.Abs(compiled.Evaluate(p) - b) > 1e-12 * Math.Max(1.0, Math.Abs(b)) ? 1 : 0;
+                compiledDiffers += std.abs(compiled.Evaluate(p) - b) > 1e-12 * std.max(1.0, std.abs(b)) ? 1 : 0;
             }
             Point3f lower = new Point3f(-1.6f, -1.6f, -1.6f), upper = new Point3f(1.6f, 1.6f, 1.6f);
             SdfShape first = new SdfShape(new Transform(), new Transform(), false, SdfCompiledNode.Compile(plain), lower, upper, new SdfShapeOptions());
@@ -62,11 +62,11 @@ namespace pbrt
                 else if (ha.has_value())
                 {
                     ++hits;
-                    apart += Math.Abs(ha.value().tHit - hb.value().tHit) > 1e-5 || Math.Abs(ha.value().tHit - hc.value().tHit) > 1e-5 ? 1 : 0;
+                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-5 || std.abs(ha.value().tHit - hc.value().tHit) > 1e-5 ? 1 : 0;
                 }
             }
             Console.WriteLine("{0}...: {1} proxies; of 200000 points {2} get the box distance, {3} on the other side, {4} above the field, {5} compiled values differ; {6} hits, {7} hit by one only, {8} hits apart",
-                              expression.Substring(0, Math.Min(50, expression.Length)), added, replaced, otherSide, above, compiledDiffers, hits, different, apart);
+                              expression.Substring(0, std.min(50, expression.Length)), added, replaced, otherSide, above, compiledDiffers, hits, different, apart);
             CHECK_GE(added, expectedAtLeast);
             CHECK_EQ(otherSide, 0);
             CHECK_EQ(above, 0);
@@ -84,7 +84,7 @@ namespace pbrt
             for (int c = 0; c < 8; ++c)
             {
                 double angle = 2 * Math.PI * c / 8;
-                string cluster = Cluster(ref rng, 1.1 * Math.Cos(angle), 0.3 * Math.Sin(2 * angle), 1.1 * Math.Sin(angle), 25);
+                string cluster = Cluster(ref rng, 1.1 * std.cos(angle), 0.3 * std.sin(2 * angle), 1.1 * std.sin(angle), 25);
                 all = c == 0 ? cluster : "union(" + all + ", " + cluster + ")";
             }
             SdfNode plain = SdfParser.Parse(all, new SdfParseContext());

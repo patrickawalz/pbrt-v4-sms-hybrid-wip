@@ -92,8 +92,8 @@ namespace pbrt
             SnowBxDF probe = new SnowBxDF(new SampledSpectrum(0f), g, backWeight, backAsymmetry, null, 0, 1.31f, new Float[] { 1, 1 });
             for (int i = 0; i < table.Length; ++i)
             {
-                Float mu0 = Math.Max(i / 32.0f, 0.01f);
-                table[i] = 1 / Math.Max(1e-3f, probe.BodyAlbedo(mu0, 96));
+                Float mu0 = std.max(i / 32.0f, 0.01f);
+                table[i] = 1 / std.max(1e-3f, probe.BodyAlbedo(mu0, 96));
             }
             return table;
         }
@@ -105,7 +105,7 @@ namespace pbrt
                 return 1;
             }
             Float x = Clamp(mu, 0, 1) * 32;
-            int i = Math.Min((int)x, 31);
+            int i = std.min((int)x, 31);
             Float t = x - i;
             return normalisation[i] * (1 - t) + normalisation[i + 1] * t;
         }
@@ -113,7 +113,7 @@ namespace pbrt
         static Float HG(Float cosTheta, Float g)
         {
             Float denominator = 1 + g * g + 2 * g * cosTheta;
-            return (1 - g * g) / (denominator * (Float)Math.Sqrt(denominator));
+            return (1 - g * g) / (denominator * (Float)std.sqrt(denominator));
         }
 
         // The phase function of a grain (mean 1 over the sphere) at the angle between the directions of the light: cosTheta of the scattering is -dot(wi, wo)
@@ -134,7 +134,7 @@ namespace pbrt
                 return 0;
             }
             Float K0 = (3.0f / 7) * (1 + 2 * mu0), K1 = (3.0f / 7) * (1 + 2 * mu);
-            return R0 * (Float)Math.Exp(-yLane * K0 * K1 / R0);
+            return R0 * (Float)std.exp(-yLane * K0 * K1 / R0);
         }
 
         Float FacetReflectance(Vector3f w)
@@ -154,7 +154,7 @@ namespace pbrt
             SampledSpectrum body = default;
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
-                body[i] = dim * (float)Math.Sqrt(Factor(mu0) * Factor(mu)) * ReflectionFunction(mu0, mu, wo.z * wi.z < 0 ? -dot : dot, y[i]) * InvPi;
+                body[i] = dim * (float)std.sqrt(Factor(mu0) * Factor(mu)) * ReflectionFunction(mu0, mu, wo.z * wi.z < 0 ? -dot : dot, y[i]) * InvPi;
             }
             return body;
         }
@@ -316,17 +316,17 @@ namespace pbrt
         // The plane albedo the model has for the light from mu0, for the tests: the integral of the BRDF cos over the hemisphere (the body alone)
         public Float BodyAlbedo(Float mu0, int steps)
         {
-            Float sinTheta0 = (Float)Math.Sqrt(Math.Max(0, 1 - mu0 * mu0));
+            Float sinTheta0 = (Float)std.sqrt(std.max(0, 1 - mu0 * mu0));
             Vector3f wi = new Vector3f(sinTheta0, 0, mu0);
             double sum = 0;
             for (int i = 0; i < steps; ++i)
             {
                 Float mu = (i + 0.5f) / steps;
-                Float sinTheta = (Float)Math.Sqrt(1 - mu * mu);
+                Float sinTheta = (Float)std.sqrt(1 - mu * mu);
                 for (int j = 0; j < 2 * steps; ++j)
                 {
                     Float phi = (j + 0.5f) * (Float)Math.PI / steps;
-                    Vector3f wo = new Vector3f(sinTheta * (Float)Math.Cos(phi), sinTheta * (Float)Math.Sin(phi), mu);
+                    Vector3f wo = new Vector3f(sinTheta * (Float)std.cos(phi), sinTheta * (Float)std.sin(phi), mu);
                     sum += Body(wo, wi)[1] * mu;
                 }
             }
@@ -349,7 +349,7 @@ namespace pbrt
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
                 Float coAlbedo = IceAbsorption.CoAlbedo(lambda[i], radius, shapeFactor);
-                y[i] = 4 * (Float)Math.Sqrt(coAlbedo / (3 * (1 - asymmetry)));
+                y[i] = 4 * (Float)std.sqrt(coAlbedo / (3 * (1 - asymmetry)));
             }
             Float alpha = roughness.Evaluate(ctx);
             alpha = TrowbridgeReitzDistribution.RoughnessToAlpha(alpha);

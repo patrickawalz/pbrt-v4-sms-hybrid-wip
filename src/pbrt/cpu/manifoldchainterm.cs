@@ -53,7 +53,7 @@ namespace pbrt
             s = baseS;
             t = baseT;
             Point3f moved = vertex.v.p + (Float)a * vertex.v.dpdu + (Float)b * vertex.v.dpdv;
-            Float gap = (Float)(0.5 * (Math.Abs(a) + Math.Abs(b)));
+            Float gap = (Float)(0.5 * (std.abs(a) + std.abs(b)));
             if (!Reproject(tracer, moved, vertex.v.gn, gap, time, out SurfaceInteraction intr, out BSDF bsdf))
             {
                 return false;
@@ -186,7 +186,7 @@ namespace pbrt
             }
             for (int i = 0; i < n; ++i)
             {
-                double step = (tracer == null ? 1e-5 : 3e-4) * Math.Max(1e-3, Math.Min((points[i] - points[i + 1]).Norm(), ep.isDir && i == n - 1 ? double.MaxValue : (points[i + 2] - points[i + 1]).Norm()));
+                double step = (tracer == null ? 1e-5 : 3e-4) * std.max(1e-3, std.min((points[i] - points[i + 1]).Norm(), ep.isDir && i == n - 1 ? double.MaxValue : (points[i + 2] - points[i + 1]).Norm()));
                 for (int k = 0; k < 2; ++k)
                 {
                     if (!MovedVertex(tracer, time, chain[i], tangentS[i], tangentT[i], k == 0 ? step : 0, k == 0 ? 0 : step, out BoundVector pPlus,
@@ -241,10 +241,10 @@ namespace pbrt
             // The constraint of the last vertex by the end of the chain
             int last = n - 1;
             BoundVector toEnd = ep.isDir ? endDirection : (points[n + 1] - points[n]).Normalized();
-            BoundVector other = Math.Abs(toEnd.x) < 0.6 ? new BoundVector(1, 0, 0) : new BoundVector(0, 1, 0);
+            BoundVector other = std.abs(toEnd.x) < 0.6 ? new BoundVector(1, 0, 0) : new BoundVector(0, 1, 0);
             BoundVector axisA = toEnd.Cross(other).Normalized();
             BoundVector axisB = toEnd.Cross(axisA);
-            double endStep = ep.isDir ? 1e-5 : 1e-5 * Math.Max(1e-3, (points[n + 1] - points[n]).Norm());
+            double endStep = ep.isDir ? 1e-5 : 1e-5 * std.max(1e-3, (points[n + 1] - points[n]).Norm());
             double[] endJacobian = new double[4];
             BoundVector lastNormal = new BoundVector(chain[last].v.gn);
             for (int k = 0; k < 2; ++k)
@@ -316,7 +316,7 @@ namespace pbrt
             {
                 return false;
             }
-            double term = Math.Abs(d01.Dot(new BoundVector(chain[0].v.gn))) / (r01 * r01 * r01) * Math.Abs(determinant);
+            double term = std.abs(d01.Dot(new BoundVector(chain[0].v.gn))) / (r01 * r01 * r01) * std.abs(determinant);
             geometricTerm = (Float)term;
             failWhy = "geo-term";
             return term > 0 && !double.IsNaN(term) && !double.IsInfinity(term) && !Float.IsInfinity(geometricTerm);

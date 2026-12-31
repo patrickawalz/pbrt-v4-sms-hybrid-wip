@@ -48,10 +48,10 @@ namespace pbrt
                         ++dark;
                     }
                 }
-                double fraction = (double)met / count, sigma = Math.Sqrt(presence * (1 - presence) / count);
+                double fraction = (double)met / count, sigma = std.sqrt(presence * (1 - presence) / count);
                 Console.WriteLine("MEASURE presence {0:F2}: {1:F4} of the rays meet the surface (+- {2:F4}); {3} of them find it dark", presence, fraction, sigma, dark);
                 EXPECT_EQ(0, dark);
-                EXPECT_LT(Math.Abs(fraction - presence), 4 * sigma);
+                EXPECT_LT(std.abs(fraction - presence), 4 * sigma);
             }
         }
 
@@ -75,13 +75,13 @@ namespace pbrt
                         ++found;
                     }
                 }
-                double fraction = (double)found / count, sigma = Math.Sqrt(presence * (1 - presence) / count);
+                double fraction = (double)found / count, sigma = std.sqrt(presence * (1 - presence) / count);
                 double power = light.Phi(lambda)[0] / whole.Phi(lambda)[0];
                 Console.WriteLine("MEASURE presence {0:F2}: {1:F4} of the light samples find the light (+- {2:F4}); measured presence {3:F4}, power {4:F4} of the whole",
                                   presence, fraction, sigma, light.Presence(), power);
-                EXPECT_LT(Math.Abs(fraction - presence), 4 * sigma);
-                EXPECT_LT(Math.Abs(light.Presence() - presence), 1e-5);
-                EXPECT_LT(Math.Abs(power - presence), 1e-5);
+                EXPECT_LT(std.abs(fraction - presence), 4 * sigma);
+                EXPECT_LT(std.abs(light.Presence() - presence), 1e-5);
+                EXPECT_LT(std.abs(power - presence), 1e-5);
             }
         }
 
@@ -96,10 +96,10 @@ namespace pbrt
             part.SetPresence(new FloatConstantTexture(0.3f));
             double ratio = part.Phi(lambda)[0] / whole.Phi(lambda)[0];
             Console.WriteLine("MEASURE a light of given power with presence 0.3: power {0:F5} of the whole", ratio);
-            EXPECT_LT(Math.Abs(ratio - 1), 1e-5);
+            EXPECT_LT(std.abs(ratio - 1), 1e-5);
             // and again when the presence is set a second time (the alpha of the shape, then the opacity of the material)
             part.SetPresence(new FloatConstantTexture(0.6f));
-            EXPECT_LT(Math.Abs(part.Phi(lambda)[0] / whole.Phi(lambda)[0] - 1), 1e-5);
+            EXPECT_LT(std.abs(part.Phi(lambda)[0] / whole.Phi(lambda)[0] - 1), 1e-5);
         }
     }
 }

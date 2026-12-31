@@ -834,7 +834,7 @@ namespace pbrt
                 return 0;
             }
             Float t = tex.Evaluate(ctx, directions, dfdu != null ? &dt.u : null, dfdv != null ? &dt.v : null);
-            Float whole = (Float)Math.Truncate(t / modulus);
+            Float whole = (Float)std.trunc(t / modulus);
             if (dfdu != null)
             {
                 *dfdu = dt.u - whole * dm.u;

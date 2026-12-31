@@ -26,7 +26,7 @@ namespace pbrt
         public static void WoodDerivative(NoisePoint p, bool filtered, NoisePoint dpdx, NoisePoint dpdy, WoodParameters wood, float grainAmount,
                                           float grainFrequency, out NoisePoint ringGradient, out NoisePoint grainGradient)
         {
-            float filter = filtered ? Math.Max(dpdx.Length(), dpdy.Length()) : 0f;
+            float filter = filtered ? std.max(dpdx.Length(), dpdy.Length()) : 0f;
             NoisePoint unitX = new NoisePoint(1f, 0f, 0f);
             NoisePoint unitY = new NoisePoint(0f, 1f, 0f);
             NoisePoint unitZ = new NoisePoint(0f, 0f, 1f);
@@ -56,8 +56,8 @@ namespace pbrt
             float angleSlope = trunkScale * SimplexDerivative(trunkZ, wood.randomSeed + 3f).x * MathF.PI * wood.trunkFrequency;
             float length = trunkScale * Simplex(trunkZ, wood.randomSeed - 5.5f) * wood.trunkStrength;
             float lengthSlope = trunkScale * SimplexDerivative(trunkZ, wood.randomSeed - 5.5f).x * wood.trunkStrength * wood.trunkFrequency;
-            float cosine = MathF.Cos(angle);
-            float sine = MathF.Sin(angle);
+            float cosine = std.cos(angle);
+            float sine = std.sin(angle);
             NoisePoint rowX2 = rowX1 + unitZ * (cosine * lengthSlope - sine * length * angleSlope);
             NoisePoint rowY2 = rowY1 + unitZ * (sine * lengthSlope + cosine * length * angleSlope);
             NoisePoint rowZ2 = unitZ;
@@ -128,7 +128,7 @@ namespace pbrt
             }
             float smoothSlope = 6f * ratio * (1f - ratio) / (1f - low);
 
-            float powerStep = MathF.Pow(2f, -0.5f);
+            float powerStep = std.pow(2f, -0.5f);
             float power = 1f;
             float scale = 1f;
             NoisePoint sum = default;
@@ -164,7 +164,7 @@ namespace pbrt
             NoisePoint variedSlope = distanceSlope * widthSlope;
 
             // The rings that vary with the angle: a smoothstep of the distance, clamped to the angle radius, times the angular noise
-            float ratio = Math.Min(varied, wood.angleRadius) / wood.angleRadius;
+            float ratio = std.min(varied, wood.angleRadius) / wood.angleRadius;
             NoisePoint clampedSlope = varied > wood.angleRadius ? default : variedSlope * (1f / wood.angleRadius);
             float smooth = SmoothStep(ratio);
             float smoothSlope = 6f * ratio * (1f - ratio);
@@ -182,7 +182,7 @@ namespace pbrt
             {
                 case WoodParameters.WoodType.Radial:
                 {
-                    float distance = MathF.Sqrt(p.x * p.x + p.y * p.y);
+                    float distance = std.sqrt(p.x * p.x + p.y * p.y);
                     slope = distance > 0f ? new NoisePoint(p.x / distance, p.y / distance, 0f) : default;
                     return distance;
                 }

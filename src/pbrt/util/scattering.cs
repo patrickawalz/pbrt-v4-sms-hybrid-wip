@@ -300,7 +300,7 @@ namespace pbrt
             double boundary = 3 * cot;
             double h = 2 * UnitSlopeCdf(boundary) +
                        length * (UnitVisibleSlopeCdf(sinTheta, cosTheta, cot) - UnitVisibleSlopeCdf(sinTheta, cosTheta, boundary)) / -w.z;
-            return (Float)Math.Max(h, 0.0);
+            return (Float)std.max(h, 0.0);
         }
 
         public Float PDF_VCavity(Vector3f w, Vector3f wm)
@@ -373,8 +373,8 @@ namespace pbrt
         private void Stretch(Vector3f w, out double length, out double sinTheta, out double cosTheta, out double cosPhi, out double sinPhi)
         {
             double dx = (double)AlphaX() * w.x, dy = (double)AlphaY() * w.y, dz = w.z;
-            length = Math.Sqrt(dx * dx + dy * dy + dz * dz);
-            double planar = Math.Sqrt(dx * dx + dy * dy);
+            length = std.sqrt(dx * dx + dy * dy + dz * dz);
+            double planar = std.sqrt(dx * dx + dy * dy);
             sinTheta = planar / length;
             cosTheta = dz / length;
             cosPhi = planar > 0 ? dx / planar : 1;
@@ -385,11 +385,11 @@ namespace pbrt
         // interval by a Newton iteration kept inside a bracket.
         private double InvertUnitSlopeCdf(double target, double high)
         {
-            double low = -0.5 * Math.PI, top = Math.Atan(high);
+            double low = -0.5 * Math.PI, top = std.atan(high);
             double psi = 0.5 * (low + top);
             for (int i = 0; i < 80; ++i)
             {
-                double x = Math.Tan(psi);
+                double x = std.tan(psi);
                 double value = UnitSlopeCdf(x) - target;
                 if (value > 0)
                 {
@@ -403,13 +403,13 @@ namespace pbrt
                 {
                     break;
                 }
-                double cosPsi = Math.Cos(psi);
+                double cosPsi = std.cos(psi);
                 double derivative = UnitSlopeDensity(x) / (cosPsi * cosPsi);
                 double next = derivative > 0 ? psi - value / derivative : low - 1;
                 if (next > low && next < top)
                 {
                     // Newton has arrived when it no longer moves (the bracket closes from one side only)
-                    bool arrived = Math.Abs(next - psi) < 1e-9 * (1 + Math.Abs(psi));
+                    bool arrived = std.abs(next - psi) < 1e-9 * (1 + std.abs(psi));
                     psi = next;
                     if (arrived)
                     {
@@ -421,17 +421,17 @@ namespace pbrt
                     psi = 0.5 * (low + top);
                 }
             }
-            return Math.Tan(psi);
+            return std.tan(psi);
         }
 
         // The slope between `from` and `to` at which UnitVisibleSlopeCdf is `target`
         private double InvertUnitVisibleSlopeCdf(double sinTheta, double cosTheta, double target, double from, double to)
         {
-            double low = Math.Atan(from), top = Math.Atan(to);
+            double low = std.atan(from), top = std.atan(to);
             double psi = 0.5 * (low + top);
             for (int i = 0; i < 80; ++i)
             {
-                double x = Math.Tan(psi);
+                double x = std.tan(psi);
                 double value = UnitVisibleSlopeCdf(sinTheta, cosTheta, x) - target;
                 if (value > 0)
                 {
@@ -445,13 +445,13 @@ namespace pbrt
                 {
                     break;
                 }
-                double cosPsi = Math.Cos(psi);
+                double cosPsi = std.cos(psi);
                 double derivative = (cosTheta - x * sinTheta) * UnitSlopeDensity(x) / (cosPsi * cosPsi);
                 double next = derivative > 0 ? psi - value / derivative : low - 1;
                 if (next > low && next < top)
                 {
                     // Newton has arrived when it no longer moves (the bracket closes from one side only)
-                    bool arrived = Math.Abs(next - psi) < 1e-9 * (1 + Math.Abs(psi));
+                    bool arrived = std.abs(next - psi) < 1e-9 * (1 + std.abs(psi));
                     psi = next;
                     if (arrived)
                     {
@@ -463,7 +463,7 @@ namespace pbrt
                     psi = 0.5 * (low + top);
                 }
             }
-            return Math.Tan(psi);
+            return std.tan(psi);
         }
     }
 
@@ -579,18 +579,18 @@ namespace pbrt
         public override double UnitSlopeCdf(double x)
         {
             // (1 + x / sqrt(1 + x^2)) / 2, without the cancellation of a large negative slope
-            double root = Math.Sqrt(1 + x * x);
+            double root = std.sqrt(1 + x * x);
             return x < 0 ? 0.5 / (root * (root - x)) : 0.5 * (1 + x / root);
         }
 
         public override double UnitSlopeDensity(double x)
         {
-            return 0.5 / ((1 + x * x) * Math.Sqrt(1 + x * x));
+            return 0.5 / ((1 + x * x) * std.sqrt(1 + x * x));
         }
 
         public override double UnitSlopeMoment(double x)
         {
-            return 0.5 / Math.Sqrt(1 + x * x);
+            return 0.5 / std.sqrt(1 + x * x);
         }
 
         // The slope across is sqrt(1 + x^2) tan(psi), with psi of density (2 / pi) cos^2(psi)
@@ -600,7 +600,7 @@ namespace pbrt
             double psi = Math.PI * (u - 0.5);
             for (int i = 0; i < 60; ++i)
             {
-                double value = 0.5 + (psi + Math.Sin(psi) * Math.Cos(psi)) / Math.PI - u;
+                double value = 0.5 + (psi + std.sin(psi) * std.cos(psi)) / Math.PI - u;
                 if (value > 0)
                 {
                     high = psi;
@@ -613,13 +613,13 @@ namespace pbrt
                 {
                     break;
                 }
-                double cosPsi = Math.Cos(psi);
+                double cosPsi = std.cos(psi);
                 double derivative = 2 * cosPsi * cosPsi / Math.PI;
                 double next = derivative > 0 ? psi - value / derivative : low - 1;
                 if (next > low && next < high)
                 {
                     // Newton has arrived when it no longer moves (the bracket closes from one side only)
-                    bool arrived = Math.Abs(next - psi) < 1e-9 * (1 + Math.Abs(psi));
+                    bool arrived = std.abs(next - psi) < 1e-9 * (1 + std.abs(psi));
                     psi = next;
                     if (arrived)
                     {
@@ -631,7 +631,7 @@ namespace pbrt
                     psi = 0.5 * (low + high);
                 }
             }
-            return Math.Sqrt(1 + x * x) * Math.Tan(psi);
+            return std.sqrt(1 + x * x) * std.tan(psi);
         }
 
         // TrowbridgeReitzDistribution Private Members
@@ -678,11 +678,11 @@ namespace pbrt
             Float tan2Theta = Tan2Theta(w);
             if (IsInf(tan2Theta))
                 return 0;
-            double alpha = Math.Sqrt(Sqr(CosPhi(w) * alpha_x) + Sqr(SinPhi(w) * alpha_y));
-            double a = 1 / (alpha * Math.Sqrt(tan2Theta));
+            double alpha = std.sqrt(Sqr(CosPhi(w) * alpha_x) + Sqr(SinPhi(w) * alpha_y));
+            double a = 1 / (alpha * std.sqrt(tan2Theta));
             if (!(a < 1e8))
                 return 0;
-            return (Float)(-0.5 * Erfc(a) + Math.Exp(-a * a) / (2 * a * Math.Sqrt(Math.PI)));
+            return (Float)(-0.5 * Erfc(a) + std.exp(-a * a) / (2 * a * std.sqrt(Math.PI)));
         }
 
         // (w.z erfc(-w.z / sqrt(B)) + sqrt(B / pi) exp(-w.z^2 / B)) / 2, B = alpha_x^2 w.x^2 + alpha_y^2 w.y^2 (Tokuyoshi 2021,
@@ -694,9 +694,9 @@ namespace pbrt
             {
                 return std.max<Float>(w.z, 0);
             }
-            double rootB = Math.Sqrt(b);
+            double rootB = std.sqrt(b);
             double z = w.z / rootB;
-            return (Float)((w.z * Erfc(-z) + rootB / Math.Sqrt(Math.PI) * Math.Exp(-z * z)) / 2);
+            return (Float)((w.z * Erfc(-z) + rootB / std.sqrt(Math.PI) * std.exp(-z * z)) / 2);
         }
 
         // The visible slopes, exactly and without an inversion. With the direction stretched to the unit distribution, at the
@@ -710,11 +710,11 @@ namespace pbrt
         {
             // Stretch the direction: the slopes are then those of the distribution with alpha = 1
             double dx = (double)alpha_x * w.x, dy = (double)alpha_y * w.y, dz = w.z;
-            double length = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            double length = std.sqrt(dx * dx + dy * dy + dz * dz);
             dx /= length;
             dy /= length;
             dz /= length;
-            double sinTheta = Math.Sqrt(dx * dx + dy * dy), cosTheta = dz;
+            double sinTheta = std.sqrt(dx * dx + dy * dy), cosTheta = dz;
             if (cosTheta < 0 && sinTheta < 1e-9)
             {
                 // Straight from below nothing is visible
@@ -727,13 +727,13 @@ namespace pbrt
             if (cosTheta >= 0)
             {
                 // The integral of |x| P2(x) over the slopes below 0 is 1 / (2 sqrt(pi))
-                double second = sinTheta / (2 * Math.Sqrt(Math.PI));
+                double second = sinTheta / (2 * std.sqrt(Math.PI));
                 double chooseFirst = cosTheta / (cosTheta + second);
                 for (int attempt = 0; attempt < MaxAttempts; ++attempt)
                 {
                     if (xi < chooseFirst)
                     {
-                        slopeX = Math.Sqrt(-Math.Log(Math.Max(1e-300, 1 - xi / chooseFirst))) * Math.Cos(2 * Math.PI * rng.Uniform<Float>());
+                        slopeX = std.sqrt(-std.log(std.max(1e-300, 1 - xi / chooseFirst))) * std.cos(2 * Math.PI * rng.Uniform<Float>());
                         if (slopeX <= 0 || rng.Uniform<Float>() * cosTheta < cosTheta - slopeX * sinTheta)
                         {
                             break;
@@ -741,7 +741,7 @@ namespace pbrt
                     }
                     else
                     {
-                        slopeX = -Math.Sqrt(-Math.Log(Math.Max(1e-300, (xi - chooseFirst) / (1 - chooseFirst))));
+                        slopeX = -std.sqrt(-std.log(std.max(1e-300, (xi - chooseFirst) / (1 - chooseFirst))));
                         break;
                     }
                     xi = rng.Uniform<Float>();
@@ -752,7 +752,7 @@ namespace pbrt
                 double limit = cosTheta / sinTheta;
                 for (int attempt = 0; attempt < MaxAttempts; ++attempt)
                 {
-                    slopeX = -Math.Sqrt(limit * limit - Math.Log(Math.Max(1e-300, xi)));
+                    slopeX = -std.sqrt(limit * limit - std.log(std.max(1e-300, xi)));
                     // Kept with the probability 1 - limit / slopeX (both are negative)
                     if (rng.Uniform<Float>() * slopeX > slopeX - limit)
                     {
@@ -762,7 +762,7 @@ namespace pbrt
                 }
             }
             // The slope across is Gaussian (Box and Muller)
-            double slopeY = Math.Sqrt(-Math.Log(Math.Max(1e-300, 1.0 - rng.Uniform<Float>()))) * Math.Cos(2 * Math.PI * u[1]);
+            double slopeY = std.sqrt(-std.log(std.max(1e-300, 1.0 - rng.Uniform<Float>()))) * std.cos(2 * Math.PI * u[1]);
 
             // Rotate to the azimuth of the direction, unstretch, and take the normal of the slope
             double cosPhi = sinTheta > 0 ? dx / sinTheta : 1, sinPhi = sinTheta > 0 ? dy / sinTheta : 0;
@@ -801,12 +801,12 @@ namespace pbrt
 
         public override double UnitSlopeDensity(double x)
         {
-            return Math.Exp(-x * x) / Math.Sqrt(Math.PI);
+            return std.exp(-x * x) / std.sqrt(Math.PI);
         }
 
         public override double UnitSlopeMoment(double x)
         {
-            return Math.Exp(-x * x) / (2 * Math.Sqrt(Math.PI));
+            return std.exp(-x * x) / (2 * std.sqrt(Math.PI));
         }
 
         // The two slopes are independent
@@ -848,14 +848,14 @@ namespace pbrt
                 alpha_x = std.max<Float>(alpha_x, 1e-4f);
                 alpha_y = std.max<Float>(alpha_y, 1e-4f);
             }
-            this.gamma = Math.Max((double)gamma, 1.51);
+            this.gamma = std.max((double)gamma, 1.51);
             // c: the marginal integrates to 1. The integral of (1 + x^2 / (gamma - 1))^(1/2 - gamma) is
             // sqrt(gamma - 1) sqrt(pi) Gamma(gamma - 1) / Gamma(gamma - 1/2)
-            marginal = Math.Exp(LogGamma(this.gamma - 0.5) - LogGamma(this.gamma - 1)) / Math.Sqrt(Math.PI * (this.gamma - 1));
+            marginal = std.exp(LogGamma(this.gamma - 0.5) - LogGamma(this.gamma - 1)) / std.sqrt(Math.PI * (this.gamma - 1));
             // The logarithm of the beta function B(gamma - 1, 1/2), for the incomplete beta function of the cross section
             logBeta = LogGamma(this.gamma - 1) + LogGamma(0.5) - LogGamma(this.gamma - 0.5);
             // The slope across: the density proportional to (1 + t^2)^(-gamma) integrates to sqrt(pi) Gamma(gamma - 1/2) / Gamma(gamma)
-            across = Math.Exp(LogGamma(this.gamma) - LogGamma(this.gamma - 0.5)) / Math.Sqrt(Math.PI);
+            across = std.exp(LogGamma(this.gamma) - LogGamma(this.gamma - 0.5)) / std.sqrt(Math.PI);
         }
 
         // Without the cutoff near the horizon that the Trowbridge-Reitz D of pbrt has: below gamma = 2 the distribution grows
@@ -867,7 +867,7 @@ namespace pbrt
                 return 0;
             double cos2Theta = (double)wm.z * wm.z;
             double e = (Sqr((double)wm.x / alpha_x) + Sqr((double)wm.y / alpha_y)) / cos2Theta;
-            return (Float)(Math.Pow(1 + e / (gamma - 1), -gamma) / (Math.PI * alpha_x * alpha_y * cos2Theta * cos2Theta));
+            return (Float)(std.pow(1 + e / (gamma - 1), -gamma) / (Math.PI * alpha_x * alpha_y * cos2Theta * cos2Theta));
         }
 
         public override bool EffectivelySmooth() { return std.max(alpha_x, alpha_y) < 1e-3f; }
@@ -883,8 +883,8 @@ namespace pbrt
         public override Float Sigma(Vector3f w)
         {
             double dx = (double)alpha_x * w.x, dy = (double)alpha_y * w.y, dz = w.z;
-            double length = Math.Sqrt(dx * dx + dy * dy + dz * dz);
-            double sinTheta = Math.Sqrt(dx * dx + dy * dy) / length, cosTheta = dz / length;
+            double length = std.sqrt(dx * dx + dy * dy + dz * dz);
+            double sinTheta = std.sqrt(dx * dx + dy * dy) / length, cosTheta = dz / length;
             if (sinTheta < 1e-9)
             {
                 return std.max<Float>(w.z, 0);
@@ -896,11 +896,11 @@ namespace pbrt
         {
             // Stretch the direction: the slopes are then those of the distribution with alpha = 1
             double dx = (double)alpha_x * w.x, dy = (double)alpha_y * w.y, dz = w.z;
-            double length = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            double length = std.sqrt(dx * dx + dy * dy + dz * dz);
             dx /= length;
             dy /= length;
             dz /= length;
-            double sinTheta = Math.Sqrt(dx * dx + dy * dy);
+            double sinTheta = std.sqrt(dx * dx + dy * dy);
 
             // The slope along the direction, exactly and without an inversion, as for the Beckmann distribution: with
             // P2(x) = c (1 + x^2 / (gamma - 1))^(1/2 - gamma), a slope is taken from P2 (a Student's t variate, by the polar
@@ -923,8 +923,8 @@ namespace pbrt
                 {
                     if (xi < chooseFirst)
                     {
-                        double radius = Math.Max(1e-300, 1 - xi / chooseFirst);
-                        slopeX = Math.Sqrt((gamma - 1) * Math.Max(0.0, Math.Pow(radius, -2 / degrees) - 1)) * Math.Cos(2 * Math.PI * rng.Uniform<Float>());
+                        double radius = std.max(1e-300, 1 - xi / chooseFirst);
+                        slopeX = std.sqrt((gamma - 1) * std.max(0.0, std.pow(radius, -2 / degrees) - 1)) * std.cos(2 * Math.PI * rng.Uniform<Float>());
                         if (slopeX <= 0 || rng.Uniform<Float>() * cosTheta < cosTheta - slopeX * sinTheta)
                         {
                             break;
@@ -932,8 +932,8 @@ namespace pbrt
                     }
                     else
                     {
-                        double fraction = Math.Max(1e-300, (xi - chooseFirst) / (1 - chooseFirst));
-                        slopeX = -Math.Sqrt((gamma - 1) * Math.Max(0.0, Math.Pow(fraction, -tail) - 1));
+                        double fraction = std.max(1e-300, (xi - chooseFirst) / (1 - chooseFirst));
+                        slopeX = -std.sqrt((gamma - 1) * std.max(0.0, std.pow(fraction, -tail) - 1));
                         break;
                     }
                     xi = rng.Uniform<Float>();
@@ -945,7 +945,7 @@ namespace pbrt
                 double atLimit = 1 + limit * limit / (gamma - 1);
                 for (int attempt = 0; attempt < MaxAttempts; ++attempt)
                 {
-                    slopeX = -Math.Sqrt((gamma - 1) * Math.Max(0.0, atLimit * Math.Pow(Math.Max(1e-300, xi), -tail) - 1));
+                    slopeX = -std.sqrt((gamma - 1) * std.max(0.0, atLimit * std.pow(std.max(1e-300, xi), -tail) - 1));
                     // Kept with the probability 1 - limit / slopeX (both are negative)
                     if (rng.Uniform<Float>() * slopeX > slopeX - limit)
                     {
@@ -956,9 +956,9 @@ namespace pbrt
             }
             // The slope across is a Student's t variate again: sqrt(U^(-2 / nu) - 1) cos(2 pi V) has the density proportional
             // to (1 + t^2)^(-(nu + 1) / 2), here with nu = 2 gamma - 1
-            double radial = Math.Max(1e-300, 1.0 - rng.Uniform<Float>());
-            double across = Math.Sqrt(Math.Max(0.0, Math.Pow(radial, -2 / (2 * gamma - 1)) - 1)) * Math.Cos(2 * Math.PI * u[1]);
-            double slopeY = Math.Sqrt((gamma - 1) + slopeX * slopeX) * across;
+            double radial = std.max(1e-300, 1.0 - rng.Uniform<Float>());
+            double across = std.sqrt(std.max(0.0, std.pow(radial, -2 / (2 * gamma - 1)) - 1)) * std.cos(2 * Math.PI * u[1]);
+            double slopeY = std.sqrt((gamma - 1) + slopeX * slopeX) * across;
 
             // Rotate to the azimuth of the direction, unstretch, and take the normal of the slope
             double cosPhi = sinTheta > 0 ? dx / sinTheta : 1, sinPhi = sinTheta > 0 ? dy / sinTheta : 0;
@@ -998,7 +998,7 @@ namespace pbrt
         private double VisibleSlopeCdf(double sinTheta, double cosTheta, double x)
         {
             double a = 1 + x * x / (gamma - 1);
-            return cosTheta * MarginalCdf(x) + sinTheta * marginal * (gamma - 1) / (2 * gamma - 3) * Math.Pow(a, 1.5 - gamma);
+            return cosTheta * MarginalCdf(x) + sinTheta * marginal * (gamma - 1) / (2 * gamma - 3) * std.pow(a, 1.5 - gamma);
         }
 
         // A value t with the density proportional to (1 + t^2)^(-gamma). With t = tan(psi) the tail beyond |t| is
@@ -1009,7 +1009,7 @@ namespace pbrt
             double psi = Math.PI * (u - 0.5);
             for (int i = 0; i < 60; ++i)
             {
-                double cosPsi = Math.Cos(psi);
+                double cosPsi = std.cos(psi);
                 double tail = 0.5 * IncompleteBeta(gamma - 0.5, 0.5, cosPsi * cosPsi);
                 double value = (psi < 0 ? tail : 1 - tail) - u;
                 if (value > 0)
@@ -1024,12 +1024,12 @@ namespace pbrt
                 {
                     break;
                 }
-                double derivative = across * Math.Pow(cosPsi, 2 * gamma - 2);
+                double derivative = across * std.pow(cosPsi, 2 * gamma - 2);
                 double next = derivative > 0 ? psi - value / derivative : low - 1;
                 if (next > low && next < high)
                 {
                     // Newton has arrived when it no longer moves (the bracket closes from one side only)
-                    bool arrived = Math.Abs(next - psi) < 1e-9 * (1 + Math.Abs(psi));
+                    bool arrived = std.abs(next - psi) < 1e-9 * (1 + std.abs(psi));
                     psi = next;
                     if (arrived)
                     {
@@ -1041,7 +1041,7 @@ namespace pbrt
                     psi = 0.5 * (low + high);
                 }
             }
-            return Math.Tan(psi);
+            return std.tan(psi);
         }
 
         // The slopes of the unit distribution: P2(x) = c (1 + x^2 / (gamma - 1))^(1/2 - gamma)
@@ -1055,17 +1055,17 @@ namespace pbrt
 
         public override double UnitSlopeDensity(double x)
         {
-            return marginal * Math.Pow(1 + x * x / (gamma - 1), 0.5 - gamma);
+            return marginal * std.pow(1 + x * x / (gamma - 1), 0.5 - gamma);
         }
 
         public override double UnitSlopeMoment(double x)
         {
-            return marginal * (gamma - 1) / (2 * gamma - 3) * Math.Pow(1 + x * x / (gamma - 1), 1.5 - gamma);
+            return marginal * (gamma - 1) / (2 * gamma - 3) * std.pow(1 + x * x / (gamma - 1), 1.5 - gamma);
         }
 
         public override double SampleUnitSlopeAcross(double x, double u)
         {
-            return Math.Sqrt((gamma - 1) + x * x) * SampleAcross(u);
+            return std.sqrt((gamma - 1) + x * x) * SampleAcross(u);
         }
 
         // StudentTDistribution Private Members
@@ -1092,7 +1092,7 @@ namespace pbrt
         public CharlieDistribution(Float alpha)
         {
             // The tables are kept by roughness, in steps of 1 / 512
-            int key = Math.Clamp((int)Math.Round(alpha * RoughnessSteps), RoughnessSteps / 20, RoughnessSteps);
+            int key = std.clamp((int)Math.Round(alpha * RoughnessSteps), RoughnessSteps / 20, RoughnessSteps);
             this.alpha = (Float)key / RoughnessSteps;
             power = 1.0 / this.alpha;
             table = tables.GetOrAdd(key, BuildTable);
@@ -1100,8 +1100,8 @@ namespace pbrt
 
         public override Float D(Vector3f wm)
         {
-            double sin2Theta = Math.Max(0.0, 1 - (double)wm.z * wm.z);
-            return (Float)((2 + power) * Math.Pow(sin2Theta, 0.5 * power) / (2 * Math.PI));
+            double sin2Theta = std.max(0.0, 1 - (double)wm.z * wm.z);
+            return (Float)((2 + power) * std.pow(sin2Theta, 0.5 * power) / (2 * Math.PI));
         }
 
         // It has no smooth limit: a small roughness puts every normal at the horizon
@@ -1124,7 +1124,7 @@ namespace pbrt
         public override Float Sigma(Vector3f w)
         {
             double upper = UpperSigma(std.abs(w.z));
-            return (Float)(w.z >= 0 ? upper : Math.Max(0.0, upper + w.z));
+            return (Float)(w.z >= 0 ? upper : std.max(0.0, upper + w.z));
         }
 
         // The density of the visible normals over the polar angle t of the normal and its azimuth phi from that of w is
@@ -1139,8 +1139,8 @@ namespace pbrt
         // ever needed, so a proposal costs a power or a table and an arc cosine.
         public override Vector3f Sample_wm_SingleSided(Vector3f w, Point2f u)
         {
-            double cosTheta = Math.Clamp((double)w.z, -1.0, 1.0);
-            double sinTheta = Math.Sqrt(Math.Max(0.0, 1 - cosTheta * cosTheta));
+            double cosTheta = std.clamp((double)w.z, -1.0, 1.0);
+            double sinTheta = std.sqrt(std.max(0.0, 1 - cosTheta * cosTheta));
             if (cosTheta < 0 && sinTheta < 1e-7)
             {
                 // Straight from below nothing is visible
@@ -1148,7 +1148,7 @@ namespace pbrt
             }
             // The first proposals use the numbers given; the next ones come from a generator started from them
             RNG rng = new RNG(Hash(u[0], u[1]));
-            double xi = Math.Min((double)u[0], 0.99999994);
+            double xi = std.min((double)u[0], 0.99999994);
             double first = cosTheta > 0 ? 2 * Math.PI * cosTheta / (power + 2) : 0, second = 2 * sinTheta * table.total;
             double chooseFirst = first / (first + second);
             double envelopeCosine = cosTheta > 0 ? 2 * Math.PI * cosTheta : 0;
@@ -1157,15 +1157,15 @@ namespace pbrt
             {
                 if (xi < chooseFirst)
                 {
-                    sinNormal = Math.Pow(xi / chooseFirst, 1 / (power + 2));
+                    sinNormal = std.pow(xi / chooseFirst, 1 / (power + 2));
                 }
                 else
                 {
-                    double position = Math.Min((xi - chooseFirst) / (1 - chooseFirst), 0.99999994) * ThetaSteps;
+                    double position = std.min((xi - chooseFirst) / (1 - chooseFirst), 0.99999994) * ThetaSteps;
                     int index = (int)position;
                     sinNormal = table.sine[index] + (position - index) * (table.sine[index + 1] - table.sine[index]);
                 }
-                cosNormal = Math.Sqrt(Math.Max(0.0, 1 - sinNormal * sinNormal));
+                cosNormal = std.sqrt(std.max(0.0, 1 - sinNormal * sinNormal));
                 a = sinTheta * sinNormal;
                 b = cosTheta * cosNormal;
                 double integral;
@@ -1181,8 +1181,8 @@ namespace pbrt
                 else
                 {
                     double ratio = -b / a;
-                    phi0 = Math.Acos(ratio);
-                    integral = 2 * (b * phi0 + a * Math.Sqrt(Math.Max(0.0, 1 - ratio * ratio)));
+                    phi0 = std.acos(ratio);
+                    integral = 2 * (b * phi0 + a * std.sqrt(std.max(0.0, 1 - ratio * ratio)));
                 }
                 if (rng.Uniform<Float>() * (envelopeCosine * cosNormal + 2 * a) < integral)
                 {
@@ -1196,14 +1196,14 @@ namespace pbrt
             for (int attempt = 0; attempt < MaxAttempts; ++attempt)
             {
                 phi = (2 * v - 1) * phi0;
-                cosPhi = Math.Cos(phi);
+                cosPhi = std.cos(phi);
                 if (rng.Uniform<Float>() * (a + b) <= a * cosPhi + b)
                 {
                     break;
                 }
                 v = rng.Uniform<Float>();
             }
-            double sinPhi = Math.Sin(phi);
+            double sinPhi = std.sin(phi);
             double cx = sinTheta > 1e-9 ? w.x / sinTheta : 1, cy = sinTheta > 1e-9 ? w.y / sinTheta : 0;
             return new Vector3f((Float)(sinNormal * (cosPhi * cx - sinPhi * cy)), (Float)(sinNormal * (sinPhi * cx + cosPhi * cy)), (Float)cosNormal);
         }
@@ -1233,8 +1233,8 @@ namespace pbrt
 
         private double UpperSigma(double cosine)
         {
-            double position = Math.Clamp(cosine, 0.0, 1.0) * SigmaSteps;
-            int index = Math.Min((int)position, SigmaSteps - 1);
+            double position = std.clamp(cosine, 0.0, 1.0) * SigmaSteps;
+            int index = std.min((int)position, SigmaSteps - 1);
             return table.sigma[index] + (position - index) * (table.sigma[index + 1] - table.sigma[index]);
         }
 
@@ -1249,12 +1249,12 @@ namespace pbrt
             const int Quadrature = 2048;
             for (int i = 0; i <= SigmaSteps; ++i)
             {
-                double cosTheta = (double)i / SigmaSteps, sinTheta = Math.Sqrt(Math.Max(0.0, 1 - cosTheta * cosTheta));
+                double cosTheta = (double)i / SigmaSteps, sinTheta = std.sqrt(std.max(0.0, 1 - cosTheta * cosTheta));
                 double sum = 0;
                 for (int j = 0; j < Quadrature; ++j)
                 {
                     double thetaM = (j + 0.5) * 0.5 * Math.PI / Quadrature;
-                    double sinM = Math.Sin(thetaM), cosM = Math.Cos(thetaM);
+                    double sinM = std.sin(thetaM), cosM = std.cos(thetaM);
                     double a = sinTheta * sinM, b = cosTheta * cosM;
                     double azimuth;
                     if (b >= a)
@@ -1263,10 +1263,10 @@ namespace pbrt
                     }
                     else
                     {
-                        double phi0 = Math.Acos(Math.Clamp(-b / a, -1.0, 1.0));
-                        azimuth = 2 * (b * phi0 + a * Math.Sin(phi0));
+                        double phi0 = std.acos(std.clamp(-b / a, -1.0, 1.0));
+                        azimuth = 2 * (b * phi0 + a * std.sin(phi0));
                     }
-                    sum += Math.Pow(sinM, power + 1) * azimuth;
+                    sum += std.pow(sinM, power + 1) * azimuth;
                 }
                 result.sigma[i] = (2 + power) / (2 * Math.PI) * sum * 0.5 * Math.PI / Quadrature;
             }
@@ -1277,8 +1277,8 @@ namespace pbrt
             for (int k = 0; k < CumulativeSteps; ++k)
             {
                 double t0 = k * stepWidth, t1 = t0 + 0.5 * stepWidth, t2 = t0 + stepWidth;
-                cumulative[k + 1] = cumulative[k] + stepWidth / 6 * (Math.Pow(Math.Sin(t0), power + 2) + 4 * Math.Pow(Math.Sin(t1), power + 2) +
-                                                                                 Math.Pow(Math.Sin(t2), power + 2));
+                cumulative[k + 1] = cumulative[k] + stepWidth / 6 * (std.pow(std.sin(t0), power + 2) + 4 * std.pow(std.sin(t1), power + 2) +
+                                                                                 std.pow(std.sin(t2), power + 2));
             }
             int cell = 0;
             for (int j = 0; j <= ThetaSteps; ++j)
@@ -1290,7 +1290,7 @@ namespace pbrt
                 }
                 double width = cumulative[cell + 1] - cumulative[cell];
                 double fraction = width > 0 ? (target - cumulative[cell]) / width : 0;
-                result.sine[j] = Math.Sin((cell + Math.Clamp(fraction, 0.0, 1.0)) * stepWidth);
+                result.sine[j] = std.sin((cell + std.clamp(fraction, 0.0, 1.0)) * stepWidth);
             }
             result.total = cumulative[CumulativeSteps];
             return result;
@@ -1334,7 +1334,7 @@ namespace pbrt
     {
         public override Float C1(Float h)
         {
-            return (Float)(0.5 * Erfc(-h / Math.Sqrt(2.0)));
+            return (Float)(0.5 * Erfc(-h / std.sqrt(2.0)));
         }
 
         public override Float InvC1(Float u)
@@ -1373,7 +1373,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return (Float)Math.Pow(height.C1(h), Lambda(distribution, w));
+            return (Float)std.pow(height.C1(h), Lambda(distribution, w));
         }
 
         // The same with Lambda(distribution, w) given: the direction to which a walk connects at every step does not change,
@@ -1388,7 +1388,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return (Float)Math.Pow(height.C1(h), lambda);
+            return (Float)std.pow(height.C1(h), lambda);
         }
 
         // The height of the next intersection of the ray from the height h along w, or Left
@@ -1402,18 +1402,18 @@ namespace pbrt
             {
                 return height.InvC1(u * height.C1(h));
             }
-            if (Math.Abs(w.z) < 0.0001f)
+            if (std.abs(w.z) < 0.0001f)
             {
                 return h;
             }
             // One Lambda for the probability of leaving and for the height
             Float lambda = Lambda(distribution, w);
             Float c1 = height.C1(h);
-            if (w.z > 0 && u > 1 - (Float)Math.Pow(c1, lambda))
+            if (w.z > 0 && u > 1 - (Float)std.pow(c1, lambda))
             {
                 return Left;
             }
-            return height.InvC1((Float)(c1 / Math.Pow(1 - u, 1 / lambda)));
+            return height.InvC1((Float)(c1 / std.pow(1 - u, 1 / lambda)));
         }
     }
 }

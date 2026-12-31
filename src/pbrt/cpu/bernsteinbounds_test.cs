@@ -31,19 +31,19 @@ namespace pbrt
                     double u = random.NextDouble();
                     double v = random.NextDouble();
                     double value = product.Evaluate(u, v);
-                    EXPECT_LT(Math.Abs(value - a.Evaluate(u, v) * b.Evaluate(u, v)), 1e-9 * (1 + Math.Abs(value)));
-                    EXPECT_GE(value, bound.m - 1e-9 * (1 + Math.Abs(bound.m)));
-                    EXPECT_LE(value, bound.M + 1e-9 * (1 + Math.Abs(bound.M)));
+                    EXPECT_LT(std.abs(value - a.Evaluate(u, v) * b.Evaluate(u, v)), 1e-9 * (1 + std.abs(value)));
+                    EXPECT_GE(value, bound.m - 1e-9 * (1 + std.abs(bound.m)));
+                    EXPECT_LE(value, bound.M + 1e-9 * (1 + std.abs(bound.M)));
                     double ratio = a.Evaluate(u, v) / b.Evaluate(u, v);
-                    EXPECT_GE(ratio, quotient.m - 1e-9 * (1 + Math.Abs(quotient.m)));
-                    EXPECT_LE(ratio, quotient.M + 1e-9 * (1 + Math.Abs(quotient.M)));
+                    EXPECT_GE(ratio, quotient.m - 1e-9 * (1 + std.abs(quotient.m)));
+                    EXPECT_LE(ratio, quotient.M + 1e-9 * (1 + std.abs(quotient.M)));
                 }
                 // the derivatives, against differences
                 double h = 1e-5;
                 double du = (a.Evaluate(0.3 + h, 0.6) - a.Evaluate(0.3 - h, 0.6)) / (2 * h);
                 double dv = (a.Evaluate(0.3, 0.6 + h) - a.Evaluate(0.3, 0.6 - h)) / (2 * h);
-                EXPECT_LT(Math.Abs(du - a.Du().Evaluate(0.3, 0.6)), 1e-5 * (1 + Math.Abs(du)));
-                EXPECT_LT(Math.Abs(dv - a.Dv().Evaluate(0.3, 0.6)), 1e-5 * (1 + Math.Abs(dv)));
+                EXPECT_LT(std.abs(du - a.Du().Evaluate(0.3, 0.6)), 1e-5 * (1 + std.abs(du)));
+                EXPECT_LT(std.abs(dv - a.Dv().Evaluate(0.3, 0.6)), 1e-5 * (1 + std.abs(dv)));
             }
         }
 
@@ -131,7 +131,7 @@ namespace pbrt
 
                 BoundVector p0 = positions[0], e1 = positions[1] - positions[0], e2 = positions[2] - positions[0];
                 BoundVector n0 = normals[0], m1 = normals[1] - normals[0], m2 = normals[2] - normals[0];
-                double height = Math.Abs(e1.Cross(e2).Normalized().Dot(p0 - light));
+                double height = std.abs(e1.Cross(e2).Normalized().Dot(p0 - light));
                 double areaRatio = e1.Cross(e2).Norm() / edgeU.Cross(edgeV).Norm();
                 for (int k = 0; k < 400; ++k)
                 {
@@ -151,8 +151,8 @@ namespace pbrt
                         continue;
                     }
                     ++checkedPoints;
-                    int i = Math.Min(options.resolution - 1, (int)(v2 * options.resolution));
-                    int j = Math.Min(options.resolution - 1, (int)(u2 * options.resolution));
+                    int i = std.min(options.resolution - 1, (int)(v2 * options.resolution));
+                    int j = std.min(options.resolution - 1, (int)(u2 * options.resolution));
                     List<BoundEntry> cell = distribution.cells[i, j];
                     double bound = -1;
                     if (cell != null)
@@ -179,10 +179,10 @@ namespace pbrt
                     {
                         continue;
                     }
-                    double jacobian = Math.Abs(((u2a - u2b) * (v2c - v2d) - (u2c - u2d) * (v2a - v2b)) / (4 * h * h));
+                    double jacobian = std.abs(((u2a - u2b) * (v2c - v2d) - (u2c - u2d) * (v2a - v2b)) / (4 * h * h));
                     double r = (p0 + e1 * u + e2 * v - light).Norm();
                     double irradiance = height / (r * r * r) * areaRatio / jacobian;
-                    irradiance = Math.Min(irradiance, options.irradianceMax);
+                    irradiance = std.min(irradiance, options.irradianceMax);
                     if (irradiance > bound * 1.001)
                     {
                         ++below;
@@ -213,7 +213,7 @@ namespace pbrt
             {
                 return false;
             }
-            BoundVector d1 = (d0 * nn - n * n.Dot(d0)) * eta - n * Math.Sqrt(beta);
+            BoundVector d1 = (d0 * nn - n * n.Dot(d0)) * eta - n * std.sqrt(beta);
             BoundVector normal = edgeU.Cross(edgeV);
             double along = normal.Dot(d1);
             if (along == 0)
@@ -272,7 +272,7 @@ namespace pbrt
 
                 BoundVector p0 = positions[0], e1 = positions[1] - positions[0], e2 = positions[2] - positions[0];
                 BoundVector n0 = normals[0], m1 = normals[1] - normals[0], m2 = normals[2] - normals[0];
-                double height = Math.Abs(e1.Cross(e2).Normalized().Dot(p0 - light));
+                double height = std.abs(e1.Cross(e2).Normalized().Dot(p0 - light));
                 double areaRatio = e1.Cross(e2).Norm() / edgeU.Cross(edgeV).Norm();
                 for (int k = 0; k < 400; ++k)
                 {
@@ -292,8 +292,8 @@ namespace pbrt
                         continue;
                     }
                     ++checkedPoints;
-                    int i = Math.Min(options.resolution - 1, (int)(v2 * options.resolution));
-                    int j = Math.Min(options.resolution - 1, (int)(u2 * options.resolution));
+                    int i = std.min(options.resolution - 1, (int)(v2 * options.resolution));
+                    int j = std.min(options.resolution - 1, (int)(u2 * options.resolution));
                     List<BoundEntry> cell = distribution.cells[i, j];
                     double bound = -1;
                     if (cell != null)
@@ -319,10 +319,10 @@ namespace pbrt
                     {
                         continue;
                     }
-                    double jacobian = Math.Abs(((u2a - u2b) * (v2c - v2d) - (u2c - u2d) * (v2a - v2b)) / (4 * h * h));
+                    double jacobian = std.abs(((u2a - u2b) * (v2c - v2d) - (u2c - u2d) * (v2a - v2b)) / (4 * h * h));
                     double r = (p0 + e1 * u + e2 * v - light).Norm();
                     double irradiance = height / (r * r * r) * areaRatio / jacobian;
-                    irradiance = Math.Min(irradiance, options.irradianceMax);
+                    irradiance = std.min(irradiance, options.irradianceMax);
                     if (irradiance > bound * 1.001)
                     {
                         ++below;
@@ -387,7 +387,7 @@ namespace pbrt
                     for (int k = 0; k + 1 < roots.Count; k += 2)
                     {
                         ++solutions;
-                        if (Math.Abs(roots[k] - u) + Math.Abs(roots[k + 1] - v) < 1e-6)
+                        if (std.abs(roots[k] - u) + std.abs(roots[k + 1] - v) < 1e-6)
                         {
                             has = true;
                         }
@@ -491,7 +491,7 @@ namespace pbrt
                         solutions += roots.Count / 2;
                         for (int k = 0; k + 1 < roots.Count; k += 2)
                         {
-                            if (Math.Abs(roots[k] - u) + Math.Abs(roots[k + 1] - v) < 1e-6)
+                            if (std.abs(roots[k] - u) + std.abs(roots[k + 1] - v) < 1e-6)
                             {
                                 ++found;
                                 break;
@@ -518,7 +518,7 @@ namespace pbrt
             List<int> triangles = new List<int>();
             for (int i = 0; i < 40; ++i)
             {
-                bounds.Add((float)Math.Exp(6 * random.NextDouble() - 3));
+                bounds.Add((float)std.exp(6 * random.NextDouble() - 3));
                 triangles.Add(100 + i);
             }
             BoundedSampler sampler = new BoundedSampler();
@@ -534,7 +534,7 @@ namespace pbrt
                 for (int n = 0; n < taken.Count; ++n)
                 {
                     counts[taken[n].Key - 100] += 1;
-                    EXPECT_LT(Math.Abs(taken[n].Value - sampler.Probability(taken[n].Key)), 1e-6);
+                    EXPECT_LT(std.abs(taken[n].Value - sampler.Probability(taken[n].Key)), 1e-6);
                 }
             }
             for (int i = 0; i < 40; ++i)
@@ -542,9 +542,9 @@ namespace pbrt
                 double p = sampler.Probability(100 + i);
                 EXPECT_GT(p, 0.0);
                 // (in proportion to the bound, at most 1)
-                EXPECT_LT(Math.Abs(p - Math.Min(1.0, bounds[i] / sampler.slope)), 1e-5);
+                EXPECT_LT(std.abs(p - std.min(1.0, bounds[i] / sampler.slope)), 1e-5);
                 double frequency = counts[i] / (double)rounds;
-                EXPECT_LT(Math.Abs(frequency - p), 5 * Math.Sqrt(p * (1 - p) / rounds) + 1e-4, "triangle " + i + ": " + frequency + " for " + p);
+                EXPECT_LT(std.abs(frequency - p), 5 * std.sqrt(p * (1 - p) / rounds) + 1e-4, "triangle " + i + ": " + frequency + " for " + p);
             }
         }
 
@@ -566,7 +566,7 @@ namespace pbrt
             {
                 return false;
             }
-            BoundVector d1 = (d0 * nn - n1 * n1.Dot(d0)) * eta - n1 * Math.Sqrt(beta);
+            BoundVector d1 = (d0 * nn - n1 * n1.Dot(d0)) * eta - n1 * std.sqrt(beta);
             BoundVector face = q.p21.Cross(q.p22);
             double along = face.Dot(d1);
             if (along == 0)
@@ -600,7 +600,7 @@ namespace pbrt
             {
                 return false;
             }
-            BoundVector d2 = (d1 * mm - n2 * n2.Dot(d1)) * eta2 - n2 * Math.Sqrt(beta2);
+            BoundVector d2 = (d1 * mm - n2 * n2.Dot(d1)) * eta2 - n2 * std.sqrt(beta2);
             BoundVector floor = q.p31.Cross(q.p32);
             double along2 = floor.Dot(d2);
             if (along2 == 0)
@@ -696,8 +696,8 @@ namespace pbrt
                         continue;
                     }
                     ++checkedPoints;
-                    int i = Math.Min(options.resolution - 1, (int)(v3 * options.resolution));
-                    int j = Math.Min(options.resolution - 1, (int)(u3 * options.resolution));
+                    int i = std.min(options.resolution - 1, (int)(v3 * options.resolution));
+                    int j = std.min(options.resolution - 1, (int)(u3 * options.resolution));
                     if (!bounder.cells.Contains(i * options.resolution + j))
                     {
                         ++missed;
@@ -807,7 +807,7 @@ namespace pbrt
                     bool has = false;
                     for (int r = 0; r + 3 < roots.Count; r += 4)
                     {
-                        if (Math.Abs(roots[r] - u) + Math.Abs(roots[r + 1] - v) < 1e-6)
+                        if (std.abs(roots[r] - u) + std.abs(roots[r + 1] - v) < 1e-6)
                         {
                             has = true;
                         }
@@ -826,8 +826,8 @@ namespace pbrt
                 }
             }
             Console.WriteLine("pair solver: " + planted + " planted paths, " + missed + " missed, " + found + " found in all, " + wrong + " that are no path; " +
-                              (parts / (double)Math.Max(planted, 1)).ToString("F0") + " parts and " +
-                              (1e6 * watch.Elapsed.TotalSeconds / Math.Max(planted, 1)).ToString("F0") + " us a solve with a path, " +
+                              (parts / (double)std.max(planted, 1)).ToString("F0") + " parts and " +
+                              (1e6 * watch.Elapsed.TotalSeconds / std.max(planted, 1)).ToString("F0") + " us a solve with a path, " +
                               (emptyParts / (double)emptySolves).ToString("F0") + " parts and " +
                               (1e6 * emptyWatch.Elapsed.TotalSeconds / emptySolves).ToString("F0") + " us a solve of a random point; cap reached " +
                               SpecularPairSolver.capReached);
@@ -872,8 +872,8 @@ namespace pbrt
                             continue;
                         }
                         ++checkedPoints;
-                        int i = Math.Min(resolution - 1, (int)(v3 * resolution));
-                        int j = Math.Min(resolution - 1, (int)(u3 * resolution));
+                        int i = std.min(resolution - 1, (int)(v3 * resolution));
+                        int j = std.min(resolution - 1, (int)(u3 * resolution));
                         if (!listed.Contains(i * resolution + j))
                         {
                             ++missed;

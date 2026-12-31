@@ -33,10 +33,10 @@ namespace pbrt
         {
             int angleCount = cosines == null ? 0 : cosines.Length;
             double yReal = mReal * x, yImaginary = mImaginary * x;
-            double stop = x + 4.0 * Math.Pow(x, 1.0 / 3.0) + 2.0;
+            double stop = x + 4.0 * std.pow(x, 1.0 / 3.0) + 2.0;
             int nStop = (int)stop;
-            double yModulus = Math.Sqrt(yReal * yReal + yImaginary * yImaginary);
-            int nMx = (int)Math.Max(stop, yModulus) + 15;
+            double yModulus = std.sqrt(yReal * yReal + yImaginary * yImaginary);
+            int nMx = (int)std.max(stop, yModulus) + 15;
 
             if (derivativeReal.Length < nMx + 1)
             {
@@ -74,8 +74,8 @@ namespace pbrt
             }
 
             // Riccati-Bessel functions by upward recurrence
-            double psiPrevious = Math.Cos(x), psi = Math.Sin(x);
-            double chiPrevious = -Math.Sin(x), chi = Math.Cos(x);
+            double psiPrevious = std.cos(x), psi = std.sin(x);
+            double chiPrevious = -std.sin(x), chi = std.cos(x);
             double xiPreviousReal = psi, xiPreviousImaginary = -chi;
             double sumScattering = 0.0, sumExtinction = 0.0, sumAsymmetry = 0.0;
             double aPreviousReal = 0.0, aPreviousImaginary = 0.0, bPreviousReal = 0.0, bPreviousImaginary = 0.0;
@@ -178,7 +178,7 @@ namespace pbrt
             int geometric = 40;
             for (int i = 0; i < geometric; ++i)
             {
-                degrees.Add(0.01 * Math.Pow(0.5 / 0.01, (double)i / (geometric - 1)));
+                degrees.Add(0.01 * std.pow(0.5 / 0.01, (double)i / (geometric - 1)));
             }
             for (double d = 0.55; d < 2.0 - 1e-9; d += 0.05)
             {
@@ -238,10 +238,10 @@ namespace pbrt
         public static double[] LogarithmicRadii(double radiusMinimum, double radiusMaximum, int radiusCount)
         {
             double[] radii = new double[radiusCount];
-            double logMinimum = Math.Log(radiusMinimum), logMaximum = Math.Log(radiusMaximum);
+            double logMinimum = std.log(radiusMinimum), logMaximum = std.log(radiusMaximum);
             for (int i = 0; i < radiusCount; ++i)
             {
-                radii[i] = Math.Exp(logMinimum + (logMaximum - logMinimum) * i / (radiusCount - 1));
+                radii[i] = std.exp(logMinimum + (logMaximum - logMinimum) * i / (radiusCount - 1));
             }
             return radii;
         }
@@ -251,11 +251,11 @@ namespace pbrt
         {
             double[] radii = LogarithmicRadii(radiusMinimum, radiusMaximum, radiusCount);
             double[] weights = new double[radiusCount];
-            double logMode = Math.Log(radiusMode), logSigma = Math.Log(sigma);
+            double logMode = std.log(radiusMode), logSigma = std.log(sigma);
             for (int i = 0; i < radiusCount; ++i)
             {
-                double z = (Math.Log(radii[i]) - logMode) / logSigma;
-                weights[i] = Math.Exp(-0.5 * z * z);
+                double z = (std.log(radii[i]) - logMode) / logSigma;
+                weights[i] = std.exp(-0.5 * z * z);
             }
             return weights;
         }
@@ -269,7 +269,7 @@ namespace pbrt
             for (int i = 0; i < radiusCount; ++i)
             {
                 double ratio = radii[i] / effectiveRadius;
-                weights[i] = Math.Exp(((1.0 - 2.0 * effectiveVariance) / effectiveVariance) * Math.Log(ratio) - ratio / effectiveVariance);
+                weights[i] = std.exp(((1.0 - 2.0 * effectiveVariance) / effectiveVariance) * std.log(ratio) - ratio / effectiveVariance);
             }
             return weights;
         }
@@ -291,8 +291,8 @@ namespace pbrt
             cosAngles = new double[angleCount];
             for (int j = 0; j < angleCount; ++j)
             {
-                cosAngles[j] = Math.Cos(Angles[j]);
-                sinAngles[j] = Math.Sin(Angles[j]);
+                cosAngles[j] = std.cos(Angles[j]);
+                sinAngles[j] = std.sin(Angles[j]);
                 cosines[j] = cosAngles[j];
             }
             cosines[0] = 1.0;
@@ -310,7 +310,7 @@ namespace pbrt
             for (int i = 0; i < radiusCount; ++i)
             {
                 volumeSum += weights[i] * 4.0 / 3.0 * Math.PI * radii[i] * radii[i] * radii[i];
-                weightedAreaMaximum = Math.Max(weightedAreaMaximum, weights[i] * Math.PI * radii[i] * radii[i]);
+                weightedAreaMaximum = std.max(weightedAreaMaximum, weights[i] * Math.PI * radii[i] * radii[i]);
             }
 
             Parallel.For(0, wavelengthCount, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, (int w) =>
@@ -398,8 +398,8 @@ namespace pbrt
             cosAngles = new double[angles.Length];
             for (int j = 0; j < angles.Length; ++j)
             {
-                sinAngles[j] = Math.Sin(angles[j]);
-                cosAngles[j] = Math.Cos(angles[j]);
+                sinAngles[j] = std.sin(angles[j]);
+                cosAngles[j] = std.cos(angles[j]);
             }
             MassExtinction = new double[wavelengthCount];
             Albedo = new double[wavelengthCount];
@@ -460,8 +460,8 @@ namespace pbrt
             cosAngles = new double[Angles.Length];
             for (int j = 0; j < Angles.Length; ++j)
             {
-                sinAngles[j] = Math.Sin(Angles[j]);
-                cosAngles[j] = Math.Cos(Angles[j]);
+                sinAngles[j] = std.sin(Angles[j]);
+                cosAngles[j] = std.cos(Angles[j]);
             }
         }
 
@@ -665,7 +665,7 @@ namespace pbrt
                 double t = 0.5 * (lowT + highT);
                 double theta = theta0 + t;
                 double value = p[low] + slope * t;
-                double integral = 2.0 * Math.PI * (-(value * Math.Cos(theta)) + slope * Math.Sin(theta) - g0 - slope * sinAngles[low]);
+                double integral = 2.0 * Math.PI * (-(value * std.cos(theta)) + slope * std.sin(theta) - g0 - slope * sinAngles[low]);
                 if (integral < remaining)
                 {
                     lowT = t;
@@ -676,7 +676,7 @@ namespace pbrt
                 }
             }
             double thetaSample = theta0 + 0.5 * (lowT + highT);
-            pdfPerSteradian = Math.Max(p[low] + slope * (thetaSample - theta0), 0.0);
+            pdfPerSteradian = std.max(p[low] + slope * (thetaSample - theta0), 0.0);
             return thetaSample;
         }
     }

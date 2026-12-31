@@ -73,7 +73,7 @@ namespace pbrt
         {
             double low = -Math.PI / 2 + Math.PI * a / thetaBins;
             double up = -Math.PI / 2 + Math.PI * (a + 1) / thetaBins;
-            return (Math.Sin(up) - Math.Sin(low)) * 2 * Math.PI / phiBins;
+            return (std.sin(up) - std.sin(low)) * 2 * Math.PI / phiBins;
         }
 
         public int ReflIndex(int m, int n)

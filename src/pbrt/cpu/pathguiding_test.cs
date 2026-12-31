@@ -328,12 +328,12 @@ namespace pbrt
                 {
                     // (theta uniform in [0, pi]: d(cos) = sin d(theta))
                     double theta = Math.PI * (a + 0.5) / nTheta;
-                    double sinTheta = Math.Sin(theta), cosTheta = Math.Cos(theta);
+                    double sinTheta = std.sin(theta), cosTheta = std.cos(theta);
                     double ring = 0;
                     for (int b = 0; b < nPhi; ++b)
                     {
                         double phi = 2 * Math.PI * (b + 0.5) / nPhi;
-                        Vector3f w = frame.FromLocal(new Vector3f((Float)(sinTheta * Math.Cos(phi)), (Float)(sinTheta * Math.Sin(phi)), (Float)cosTheta));
+                        Vector3f w = frame.FromLocal(new Vector3f((Float)(sinTheta * std.cos(phi)), (Float)(sinTheta * std.sin(phi)), (Float)cosTheta));
                         ring += mixture.Pdf(ox, oy, oz, w);
                     }
                     double piece = ring / nPhi * 2 * Math.PI * sinTheta * Math.PI / nTheta;

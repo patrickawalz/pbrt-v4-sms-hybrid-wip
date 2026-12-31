@@ -42,7 +42,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return thickness230 * (Float)Math.Sqrt(seconds / 3600.0) * (Float)Math.Exp(activation * (1.0 / ReferenceTemperature - 1.0 / kelvin));
+            return thickness230 * (Float)std.sqrt(seconds / 3600.0) * (Float)std.exp(activation * (1.0 / ReferenceTemperature - 1.0 / kelvin));
         }
     }
 

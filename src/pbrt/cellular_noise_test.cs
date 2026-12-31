@@ -85,10 +85,10 @@ namespace pbrt
                         int[] cell = new int[5];
                         for (int axis = 0; axis < dimensions; ++axis)
                         {
-                            cell[axis] = (int)MathF.Floor(q[axis]) - 3;
+                            cell[axis] = (int)std.floor(q[axis]) - 3;
                         }
                         BruteForce(q, dimensions, multi == 1, null, 3, cell, 0, ref reference);
-                        if (MathF.Abs(optimal - reference) > 1e-5f || optimalDerivative != optimal)
+                        if (std.abs(optimal - reference) > 1e-5f || optimalDerivative != optimal)
                         {
                             if (bad < 8)
                             {
@@ -140,11 +140,11 @@ namespace pbrt
                             float valueLower = field.ValueGradient(default, lower, out SimplexPoint gradientLower);
                             float valueUpper = field.ValueGradient(default, upper, out SimplexPoint gradientUpper);
                             float fd = (valueUpper - valueLower) / (2f * step);
-                            gradientError = MathF.Max(gradientError, MathF.Abs(fd - gradient[axis]));
+                            gradientError = std.max(gradientError, std.abs(fd - gradient[axis]));
                             for (int other = 0; other < dimensions; ++other)
                             {
                                 columns[axis * 4 + other] = (gradientUpper[other] - gradientLower[other]) / (2f * step);
-                                if (MathF.Abs(gradientUpper[other] - gradientLower[other]) > 0.05f)
+                                if (std.abs(gradientUpper[other] - gradientLower[other]) > 0.05f)
                                 {
                                     sameFeaturePoint = false;
                                 }
@@ -160,11 +160,11 @@ namespace pbrt
                         {
                             for (int column = 0; column < dimensions; ++column)
                             {
-                                hessianError = MathF.Max(hessianError, MathF.Abs(columns[row * 4 + column] - hessian[row, column]) / (1f + MathF.Abs(columns[row * 4 + column])));
+                                hessianError = std.max(hessianError, std.abs(columns[row * 4 + column] - hessian[row, column]) / (1f + std.abs(columns[row * 4 + column])));
                             }
                         }
-                        worstGradient = MathF.Max(worstGradient, gradientError);
-                        worstHessian = MathF.Max(worstHessian, hessianError);
+                        worstGradient = std.max(worstGradient, gradientError);
+                        worstHessian = std.max(worstHessian, hessianError);
                         ++compared;
                     }
                 }
@@ -241,10 +241,10 @@ namespace pbrt
                             int radius = metric.Wide ? dimensions + 1 : 3;
                             for (int axis = 0; axis < dimensions; ++axis)
                             {
-                                cell[axis] = (int)MathF.Floor(q[axis]) - radius;
+                                cell[axis] = (int)std.floor(q[axis]) - radius;
                             }
                             BruteForce(q, dimensions, multi == 1, metric, radius, cell, 0, ref reference);
-                            bool differs = MathF.Abs(noise - reference) > 1e-5f * (1f + reference) || derivativeValue != noise;
+                            bool differs = std.abs(noise - reference) > 1e-5f * (1f + reference) || derivativeValue != noise;
                             if (metric.Kind == CellularNoise.CellularMetricKind.Minkowski && metric.Exponent < 1f)
                             {
                                 // (the neighborhood of the tables is not all that an exponent below 1 can need)
@@ -296,7 +296,7 @@ namespace pbrt
                             float gradientSize = 0f;
                             for (int axis = 0; axis < dimensions; ++axis)
                             {
-                                gradientSize = MathF.Max(gradientSize, MathF.Abs(gradient[axis]));
+                                gradientSize = std.max(gradientSize, std.abs(gradient[axis]));
                             }
                             if (value < 0.15f || gradientSize > 12f)
                             {
@@ -314,13 +314,13 @@ namespace pbrt
                                 float valueLower = field.ValueGradient(default, lower, out SimplexPoint gradientLower);
                                 float valueUpper = field.ValueGradient(default, upper, out SimplexPoint gradientUpper);
                                 float fd = (valueUpper - valueLower) / (2f * step);
-                                gradientError = MathF.Max(gradientError, MathF.Abs(fd - gradient[axis]) / (1f + MathF.Abs(fd)));
+                                gradientError = std.max(gradientError, std.abs(fd - gradient[axis]) / (1f + std.abs(fd)));
                                 SimplexPoint veryLower = q;
                                 SimplexPoint veryUpper = q;
                                 veryLower[axis] -= 4f * step;
                                 veryUpper[axis] += 4f * step;
                                 float fdFar = (field.Value(default, veryUpper) - field.Value(default, veryLower)) / (8f * step);
-                                if (MathF.Abs(fdFar - fd) > 0.01f * (1f + MathF.Abs(fd)))
+                                if (std.abs(fdFar - fd) > 0.01f * (1f + std.abs(fd)))
                                 {
                                     smooth = false;
                                 }
@@ -335,12 +335,12 @@ namespace pbrt
                                     field.ValueGradient(default, farLower, out SimplexPoint gradientFarLower);
                                     field.ValueGradient(default, farUpper, out SimplexPoint gradientFarUpper);
                                     float farColumn = (gradientFarUpper[other] - gradientFarLower[other]) / (8f * step);
-                                    if (MathF.Abs(farColumn - columns[axis * 4 + other]) > 0.02f * (1f + MathF.Abs(columns[axis * 4 + other])))
+                                    if (std.abs(farColumn - columns[axis * 4 + other]) > 0.02f * (1f + std.abs(columns[axis * 4 + other])))
                                     {
                                         smooth = false;
                                     }
                                     // (a change of the closest point, or of the sign of an offset, or of the largest of them, is a kink: not compared)
-                                    if (MathF.Abs(gradientUpper[other] - gradientLower[other]) > 0.05f * (1f + MathF.Abs(gradient[other])))
+                                    if (std.abs(gradientUpper[other] - gradientLower[other]) > 0.05f * (1f + std.abs(gradient[other])))
                                     {
                                         smooth = false;
                                     }
@@ -357,15 +357,15 @@ namespace pbrt
                             {
                                 for (int column = 0; column < dimensions; ++column)
                                 {
-                                    hessianError = MathF.Max(hessianError, MathF.Abs(columns[row * 4 + column] - hessian[row, column]) / (1f + MathF.Abs(columns[row * 4 + column])));
+                                    hessianError = std.max(hessianError, std.abs(columns[row * 4 + column] - hessian[row, column]) / (1f + std.abs(columns[row * 4 + column])));
                                 }
                             }
                             if (gradientError > 5e-3f || hessianError > hessianLimit)
                             {
                                 Console.WriteLine("bad " + metric.Kind + " " + metric.Exponent + " " + dimensions + "D multi " + multi + " value " + value + " gradient error " + gradientError + " hessian error " + hessianError);
                             }
-                            worstGradient = MathF.Max(worstGradient, gradientError);
-                            worstHessian = MathF.Max(worstHessian, hessianError / (hessianLimit / 5e-2f));
+                            worstGradient = std.max(worstGradient, gradientError);
+                            worstHessian = std.max(worstHessian, hessianError / (hessianLimit / 5e-2f));
                             ++compared;
                         }
                     }
@@ -406,7 +406,7 @@ namespace pbrt
             int[] home = new int[4];
             for (int axis = 0; axis < dimensions; ++axis)
             {
-                home[axis] = (int)MathF.Floor(q[axis]);
+                home[axis] = (int)std.floor(q[axis]);
             }
             int width = 2 * radius + 1;
             int count = 1;
@@ -467,7 +467,7 @@ namespace pbrt
                             float noise = SmoothNoise(q, dimensions, multi == 1, metric, smoothness, out float derivativeValue);
                             float plain = SmoothNoise(q, dimensions, multi == 1, metric, 0f, out _);
                             // the blend of the distances is never above the closest one, and not much below it
-                            if (noise > plain + 1e-5f * (1f + plain) || MathF.Abs(derivativeValue - noise) > 1e-5f * (1f + MathF.Abs(noise)))
+                            if (noise > plain + 1e-5f * (1f + plain) || std.abs(derivativeValue - noise) > 1e-5f * (1f + std.abs(noise)))
                             {
                                 if (bad < 8)
                                 {
@@ -478,7 +478,7 @@ namespace pbrt
                             if (multi == 0 && metric.Kind == CellularNoise.CellularMetricKind.Euclidean)
                             {
                                 float reference = SmoothReference(q, dimensions, metric, smoothness, dimensions == 4 ? 2 : 3);
-                                worstAgainstReference = MathF.Max(worstAgainstReference, MathF.Abs(noise - reference));
+                                worstAgainstReference = std.max(worstAgainstReference, std.abs(noise - reference));
                                 ++total;
                             }
                         }
@@ -506,7 +506,7 @@ namespace pbrt
                         float value = field.Value(default, new SimplexPoint(-3f + step * 1e-3f, 0.137f * line - 2f, 0f, 0f));
                         if (step > 0)
                         {
-                            worst = MathF.Max(worst, MathF.Abs(value - previous) / 1e-3f);
+                            worst = std.max(worst, std.abs(value - previous) / 1e-3f);
                         }
                         previous = value;
                     }
@@ -546,7 +546,7 @@ namespace pbrt
                             float gradientSize = 0f;
                             for (int axis = 0; axis < dimensions; ++axis)
                             {
-                                gradientSize = MathF.Max(gradientSize, MathF.Abs(gradient[axis]));
+                                gradientSize = std.max(gradientSize, std.abs(gradient[axis]));
                             }
                             if (value < 0.15f || gradientSize > 12f)
                             {
@@ -569,8 +569,8 @@ namespace pbrt
                                 float valueUpper = field.ValueGradient(default, upper, out SimplexPoint gradientUpper);
                                 float fd = (valueUpper - valueLower) / (2f * step);
                                 float fdFar = (field.Value(default, veryUpper) - field.Value(default, veryLower)) / (8f * step);
-                                gradientError = MathF.Max(gradientError, MathF.Abs(fd - gradient[axis]) / (1f + MathF.Abs(fd)));
-                                if (MathF.Abs(fdFar - fd) > 0.01f * (1f + MathF.Abs(fd)))
+                                gradientError = std.max(gradientError, std.abs(fd - gradient[axis]) / (1f + std.abs(fd)));
+                                if (std.abs(fdFar - fd) > 0.01f * (1f + std.abs(fd)))
                                 {
                                     smooth = false;
                                 }
@@ -580,8 +580,8 @@ namespace pbrt
                                 {
                                     columns[axis * 4 + other] = (gradientUpper[other] - gradientLower[other]) / (2f * step);
                                     float farColumn = (gradientFarUpper[other] - gradientFarLower[other]) / (8f * step);
-                                    if (MathF.Abs(farColumn - columns[axis * 4 + other]) > 0.02f * (1f + MathF.Abs(columns[axis * 4 + other])) ||
-                                        MathF.Abs(gradientUpper[other] - gradientLower[other]) > 0.05f * (1f + MathF.Abs(gradient[other])))
+                                    if (std.abs(farColumn - columns[axis * 4 + other]) > 0.02f * (1f + std.abs(columns[axis * 4 + other])) ||
+                                        std.abs(gradientUpper[other] - gradientLower[other]) > 0.05f * (1f + std.abs(gradient[other])))
                                     {
                                         smooth = false;
                                     }
@@ -597,7 +597,7 @@ namespace pbrt
                             {
                                 for (int column = 0; column < dimensions; ++column)
                                 {
-                                    hessianError = MathF.Max(hessianError, MathF.Abs(columns[row * 4 + column] - hessian[row, column]) / (1f + MathF.Abs(columns[row * 4 + column])));
+                                    hessianError = std.max(hessianError, std.abs(columns[row * 4 + column] - hessian[row, column]) / (1f + std.abs(columns[row * 4 + column])));
                                 }
                             }
                             bool singular = metric.Kind == CellularNoise.CellularMetricKind.Minkowski && metric.Exponent < 1f;
@@ -610,8 +610,8 @@ namespace pbrt
                             {
                                 Console.WriteLine("bad smooth " + metric.Kind + " " + metric.Exponent + " " + dimensions + "D multi " + multi + " value " + value + " gradient error " + gradientError + " hessian error " + hessianError);
                             }
-                            worstGradient = MathF.Max(worstGradient, gradientError);
-                            worstHessian = MathF.Max(worstHessian, hessianError / (hessianLimit / 5e-2f));
+                            worstGradient = std.max(worstGradient, gradientError);
+                            worstHessian = std.max(worstHessian, hessianError / (hessianLimit / 5e-2f));
                             ++compared;
                         }
                     }
@@ -679,13 +679,13 @@ namespace pbrt
             }
             if (metric == null)
             {
-                best = MathF.Min(best, MathF.Sqrt(squared));
+                best = std.min(best, std.sqrt(squared));
             }
             else
             {
                 CellularNoise.CellularMetric m = metric.Value;
                 float distance = dimensions == 2 ? CellularNoise.metric_distance(m, d[0], d[1]) : (dimensions == 3 ? CellularNoise.metric_distance(m, d[0], d[1], d[2]) : CellularNoise.metric_distance(m, d[0], d[1], d[2], d[3]));
-                best = MathF.Min(best, distance);
+                best = std.min(best, distance);
             }
         }
 

@@ -22,12 +22,12 @@ namespace pbrt
         // The roots of c0 + c1 x + c2 x^2 within [lower, upper], in increasing order; returns their number (0 to 2)
         public static int QuadraticRoots(double c0, double c1, double c2, double lower, double upper, double[] roots, int count = 0)
         {
-            double scale = Math.Max(Math.Abs(c0), Math.Max(Math.Abs(c1), Math.Abs(c2)));
+            double scale = std.max(std.abs(c0), std.max(std.abs(c1), std.abs(c2)));
             if (scale == 0)
             {
                 return count;
             }
-            if (Math.Abs(c2) <= 1e-14 * scale)
+            if (std.abs(c2) <= 1e-14 * scale)
             {
                 if (c1 != 0)
                 {
@@ -44,7 +44,7 @@ namespace pbrt
             {
                 return count;
             }
-            double root = Math.Sqrt(discriminant);
+            double root = std.sqrt(discriminant);
             double q = -0.5 * (c1 + (c1 >= 0 ? root : -root));
             double r0 = q / c2;
             double r1 = q != 0 ? c0 / q : r0;
@@ -73,12 +73,12 @@ namespace pbrt
 
         public static int CubicRoots(double c0, double c1, double c2, double c3, double lower, double upper, double[] roots)
         {
-            double scale = Math.Max(Math.Max(Math.Abs(c0), Math.Abs(c1)), Math.Max(Math.Abs(c2), Math.Abs(c3)));
+            double scale = std.max(std.max(std.abs(c0), std.abs(c1)), std.max(std.abs(c2), std.abs(c3)));
             if (scale == 0)
             {
                 return 0;
             }
-            if (Math.Abs(c3) <= 1e-14 * scale)
+            if (std.abs(c3) <= 1e-14 * scale)
             {
                 return QuadraticRoots(c0, c1, c2, lower, upper, roots);
             }
@@ -152,7 +152,7 @@ namespace pbrt
                 double derivative = (3 * c3 * x + 2 * c2) * x + c1;
                 double newton = derivative != 0 ? x - value / derivative : double.NaN;
                 double next = newton > lower && newton < upper ? newton : 0.5 * (lower + upper);
-                if (Math.Abs(next - x) <= 1e-16 * Math.Max(Math.Abs(x), 1e-300) || upper - lower <= 1e-16 * Math.Max(Math.Abs(upper), 1e-300))
+                if (std.abs(next - x) <= 1e-16 * std.max(std.abs(x), 1e-300) || upper - lower <= 1e-16 * std.max(std.abs(upper), 1e-300))
                 {
                     return next;
                 }
@@ -276,7 +276,7 @@ namespace pbrt
         // The rational functions alpha(h), beta(h) of the ray o + w t (w a unit vector); see the header
         public void RayCoefficients(SdfVector o, SdfVector w, ShellRay ray)
         {
-            SdfVector helper = Math.Abs(w.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
+            SdfVector helper = std.abs(w.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
             SdfVector e0 = SdfVector.Cross(w, helper).Normalized();
             SdfVector e1 = SdfVector.Cross(w, e0);
             SdfVector[] axis = new SdfVector[2] { e0, e1 };
@@ -343,7 +343,7 @@ namespace pbrt
                 }
             }
             // The three sides: Q(s, h) = (1 - h) ((1 - s) Pi + s Pj) + h ((1 - s) (Pi + Ni) + s (Pj + Nj))
-            SdfVector helper = Math.Abs(w.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
+            SdfVector helper = std.abs(w.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
             SdfVector e0 = SdfVector.Cross(w, helper).Normalized();
             SdfVector e1 = SdfVector.Cross(w, e0);
             for (int side = 0; side < 3; ++side)
@@ -366,7 +366,7 @@ namespace pbrt
                     double s = roots[k];
                     double d0 = b0 + m0 * s, d1 = b1 + m1 * s;
                     double h;
-                    if (Math.Abs(d0) >= Math.Abs(d1))
+                    if (std.abs(d0) >= std.abs(d1))
                     {
                         if (d0 == 0)
                         {
@@ -389,7 +389,7 @@ namespace pbrt
                         continue;
                     }
                     distances[count] = t;
-                    heights[count] = Math.Min(Math.Max(h, 0), 1);
+                    heights[count] = std.min(std.max(h, 0), 1);
                     ++count;
                 }
             }

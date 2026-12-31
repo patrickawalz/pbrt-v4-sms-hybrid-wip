@@ -1095,7 +1095,7 @@ namespace pbrt
                             variance += cumulativeVariance[last % varianceRing] - cumulativeVariance[(last - (varianceRing - 2)) % varianceRing] +
                                         scaleSquareMean * (double)(before - (varianceRing - 2));
                     }
-                    effSigma = sigmaHere * (Float)Math.Sqrt(variance);
+                    effSigma = sigmaHere * (Float)std.sqrt(variance);
                 }
                 Float delta = SampleNormal(rng.Uniform<Float>(), 0, effSigma);
                 X_i.value += delta;

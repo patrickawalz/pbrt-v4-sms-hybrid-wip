@@ -74,8 +74,8 @@ namespace pbrt
         }
         public Vec2i(Vec2f p)
         {
-            x = (int)MathF.Floor(p.x);
-            y = (int)MathF.Floor(p.y);
+            x = (int)std.floor(p.x);
+            y = (int)std.floor(p.y);
         }
     }
 
@@ -90,9 +90,9 @@ namespace pbrt
         }
         public Vec3i(Vec3f p)
         {
-            x = (int)MathF.Floor(p.x);
-            y = (int)MathF.Floor(p.y);
-            z = (int)MathF.Floor(p.z);
+            x = (int)std.floor(p.x);
+            y = (int)std.floor(p.y);
+            z = (int)std.floor(p.z);
         }
     }
 
@@ -108,10 +108,10 @@ namespace pbrt
         }
         public Vec4i(Vec4f p)
         {
-            x = (int)MathF.Floor(p.x);
-            y = (int)MathF.Floor(p.y);
-            z = (int)MathF.Floor(p.z);
-            w = (int)MathF.Floor(p.w);
+            x = (int)std.floor(p.x);
+            y = (int)std.floor(p.y);
+            z = (int)std.floor(p.z);
+            w = (int)std.floor(p.w);
         }
     }
 

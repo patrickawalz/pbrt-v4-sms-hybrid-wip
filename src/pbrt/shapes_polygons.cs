@@ -35,7 +35,7 @@ namespace pbrt
                 ny += ((double)a.z - b.z) * ((double)a.x + b.x);
                 nz += ((double)a.x - b.x) * ((double)a.y + b.y);
             }
-            int axis = Math.Abs(nx) > Math.Abs(ny) && Math.Abs(nx) > Math.Abs(nz) ? 0 : (Math.Abs(ny) > Math.Abs(nz) ? 1 : 2);
+            int axis = std.abs(nx) > std.abs(ny) && std.abs(nx) > std.abs(nz) ? 0 : (std.abs(ny) > std.abs(nz) ? 1 : 2);
             double dominant = axis == 0 ? nx : (axis == 1 ? ny : nz);
             if (dominant == 0)
             {
@@ -110,7 +110,7 @@ namespace pbrt
             double result = double.NegativeInfinity;
             foreach (int i in loop)
             {
-                result = Math.Max(result, u[i]);
+                result = std.max(result, u[i]);
             }
             return result;
         }
@@ -140,7 +140,7 @@ namespace pbrt
             {
                 int ia = ring[i], ib = ring[(i + 1) % ring.Count];
                 double ay = v[ia], by = v[ib];
-                if (ay == by || (my < Math.Min(ay, by)) || (my > Math.Max(ay, by)))
+                if (ay == by || (my < std.min(ay, by)) || (my > std.max(ay, by)))
                 {
                     continue;
                 }
@@ -191,7 +191,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    double tangent = Math.Abs(y - my) / Math.Max(1e-300, x - mx);
+                    double tangent = std.abs(y - my) / std.max(1e-300, x - mx);
                     if (tangent < bestTan || (tangent == bestTan && x < u[ring[chosen]]))
                     {
                         bestTan = tangent;
@@ -246,7 +246,7 @@ namespace pbrt
             double scale = 0;
             foreach (int w in ring)
             {
-                scale = Math.Max(scale, Math.Max(Math.Abs(u[w]), Math.Abs(v[w])));
+                scale = std.max(scale, std.max(std.abs(u[w]), std.abs(v[w])));
             }
             double epsilon = 1e-14 * scale * scale;
             while (ring.Count > 3)
@@ -256,7 +256,7 @@ namespace pbrt
                 for (int i = 0; i < n; ++i)
                 {
                     int a = ring[(i + n - 1) % n], b = ring[i], c = ring[(i + 1) % n];
-                    if (Math.Abs(Cross(u[a], v[a], u[b], v[b], u[c], v[c])) <= epsilon)
+                    if (std.abs(Cross(u[a], v[a], u[b], v[b], u[c], v[c])) <= epsilon)
                     {
                         ring.RemoveAt(i);
                         degenerate = true;
@@ -274,9 +274,9 @@ namespace pbrt
                 {
                     int a = ring[(i + n - 1) % n], b = ring[i], c = ring[(i + 1) % n];
                     double area = Cross(u[a], v[a], u[b], v[b], u[c], v[c]);
-                    if (Math.Abs(area) < smallest)
+                    if (std.abs(area) < smallest)
                     {
-                        smallest = Math.Abs(area);
+                        smallest = std.abs(area);
                         smallestIndex = i;
                     }
                     if (!(area > 0))
@@ -310,8 +310,8 @@ namespace pbrt
         // Whether another vertex of the ring lies in the triangle (a, b, c) of the ear at position i (vertices at the same place as a corner do not count)
         private static bool ContainsVertex(List<int> ring, int i, int a, int b, int c, double[] u, double[] v)
         {
-            double minX = Math.Min(u[a], Math.Min(u[b], u[c])), maxX = Math.Max(u[a], Math.Max(u[b], u[c]));
-            double minY = Math.Min(v[a], Math.Min(v[b], v[c])), maxY = Math.Max(v[a], Math.Max(v[b], v[c]));
+            double minX = std.min(u[a], std.min(u[b], u[c])), maxX = std.max(u[a], std.max(u[b], u[c]));
+            double minY = std.min(v[a], std.min(v[b], v[c])), maxY = std.max(v[a], std.max(v[b], v[c]));
             int n = ring.Count;
             for (int k = 0; k < n; ++k)
             {

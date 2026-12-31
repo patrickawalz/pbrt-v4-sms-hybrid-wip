@@ -33,7 +33,7 @@ namespace pbrt
             {
                 SdfVector p = Random(ref rng, 1.5);
                 double va = a.Evaluate(p), vb = b.Evaluate(p);
-                different += Math.Abs(va) > 1e-9 && Math.Abs(vb) > 1e-9 && (va < 0) != (vb < 0) ? 1 : 0;
+                different += std.abs(va) > 1e-9 && std.abs(vb) > 1e-9 && (va < 0) != (vb < 0) ? 1 : 0;
             }
             if (different > 0)
             {
@@ -75,18 +75,18 @@ namespace pbrt
                         continue;
                     }
                     double value = phases[k].Evaluate(p);
-                    near |= Math.Abs(value) < 1e-9;
+                    near |= std.abs(value) < 1e-9;
                     if (value < 0)
                     {
                         ++negative;
                         which = k;
                     }
-                    steep += slopes && Math.Abs(value - phases[k].Evaluate(q)) > phases[k].Lipschitz() * (p - q).Length() * (1 + 1e-9) + 1e-12 ? 1 : 0;
-                    compiledDiffers += Math.Abs(compiled[k].Evaluate(p) - value) > 1e-12 * Math.Max(1.0, Math.Abs(value)) ? 1 : 0;
+                    steep += slopes && std.abs(value - phases[k].Evaluate(q)) > phases[k].Lipschitz() * (p - q).Length() * (1 + 1e-9) + 1e-12 ? 1 : 0;
+                    compiledDiffers += std.abs(compiled[k].Evaluate(p) - value) > 1e-12 * std.max(1.0, std.abs(value)) ? 1 : 0;
                 }
                 double whole = tree.Evaluate(p);
-                compiledDiffers += Math.Abs(solid.Evaluate(p) - whole) > 1e-12 * Math.Max(1.0, Math.Abs(whole)) ? 1 : 0;
-                if (near || Math.Abs(whole) < 1e-9)
+                compiledDiffers += std.abs(solid.Evaluate(p) - whole) > 1e-12 * std.max(1.0, std.abs(whole)) ? 1 : 0;
+                if (near || std.abs(whole) < 1e-9)
                 {
                     continue;
                 }
@@ -128,7 +128,7 @@ namespace pbrt
                 {
                     SdfNode phase = tree.Phase(k);
                     double value = phase == null ? double.PositiveInfinity : phase.Evaluate(p);
-                    near |= Math.Abs(value) < 1e-9 || Math.Abs(values[k]) < 1e-9;
+                    near |= std.abs(value) < 1e-9 || std.abs(values[k]) < 1e-9;
                 }
                 if (near)
                 {
@@ -318,11 +318,11 @@ namespace pbrt
                 else if (ha.has_value())
                 {
                     ++hits;
-                    apart += Math.Abs(ha.value().tHit - hb.value().tHit) > 1e-5 ? 1 : 0;
+                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-5 ? 1 : 0;
                 }
             }
             Console.WriteLine("{0}...: {1} nodes, {2} proxies, {3} fields of cells; {4} hits, {5} hit by one only, {6} hits apart",
-                              expression.Substring(0, Math.Min(60, expression.Length)), plain.NodeCount(), proxied.NodeCount() - plain.NodeCount(),
+                              expression.Substring(0, std.min(60, expression.Length)), plain.NodeCount(), proxied.NodeCount() - plain.NodeCount(),
                               second.PrunedFields(), hits, different, apart);
             CHECK_GT(hits, 500);
             CHECK_GT(proxied.NodeCount(), plain.NodeCount());

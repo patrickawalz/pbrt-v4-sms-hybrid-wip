@@ -38,13 +38,13 @@ namespace pbrt
                 squares += w * w;
             }
             albedo = sum / count;
-            error = Math.Sqrt(Math.Max(0.0, squares / count - albedo * albedo) / count);
+            error = std.sqrt(std.max(0.0, squares / count - albedo * albedo) / count);
         }
 
         internal static Vector3f Direction(Float cosine, Float phi)
         {
             Float sine = SafeSqrt(1 - cosine * cosine);
-            return new Vector3f(sine * (Float)Math.Cos(phi), sine * (Float)Math.Sin(phi), cosine);
+            return new Vector3f(sine * (Float)std.cos(phi), sine * (Float)std.sin(phi), cosine);
         }
 
         [TEST("Combine", "Mix")]
@@ -59,7 +59,7 @@ namespace pbrt
             {
                 Vector3f wo = FacetForgePolarisedTests.Upper(ref rng), wi = FacetForgePolarisedTests.Upper(ref rng);
                 double expected = 0.3 * diffuse.f(wo, wi, TransportMode.Radiance)[0] + 0.7 * metal.f(wo, wi, TransportMode.Radiance)[0];
-                worst = Math.Max(worst, Math.Abs(mix.f(wo, wi, TransportMode.Radiance)[0] - expected));
+                worst = std.max(worst, std.abs(mix.f(wo, wi, TransportMode.Radiance)[0] - expected));
             }
             EXPECT_LT(worst, 1e-5);
             BxDFCheckOptions options = new BxDFCheckOptions();
@@ -86,7 +86,7 @@ namespace pbrt
                 Albedo(diffuse, wo, 1000, ref rng, out aDiffuse, out eDiffuse);
                 Albedo(mirror, wo, 1000, ref rng, out aMirror, out eMirror);
                 Console.WriteLine("MEASURE mix of a diffuse and a mirror, cosine {0}: albedo {1:F4} +- {2:F4}, expected {3:F4}", cosine, a, e, 0.6 * aDiffuse + 0.4 * aMirror);
-                EXPECT_LT(Math.Abs(a - (0.6 * aDiffuse + 0.4 * aMirror)), 4 * e + 1e-4);
+                EXPECT_LT(std.abs(a - (0.6 * aDiffuse + 0.4 * aMirror)), 4 * e + 1e-4);
             }
         }
 
@@ -102,8 +102,8 @@ namespace pbrt
                 double a, e, b, eb;
                 Albedo(stack, wo, 200000, ref rng, out a, out e);
                 Albedo(coated, wo, 200000, ref rng, out b, out eb);
-                Console.WriteLine("MEASURE stack against the coated diffuse of pbrt, cosine {0}: {1:F4} / {2:F4} (+- {3:F4})", cosine, a, b, Math.Sqrt(e * e + eb * eb));
-                EXPECT_LT(Math.Abs(a - b), 4 * Math.Sqrt(e * e + eb * eb));
+                Console.WriteLine("MEASURE stack against the coated diffuse of pbrt, cosine {0}: {1:F4} / {2:F4} (+- {3:F4})", cosine, a, b, std.sqrt(e * e + eb * eb));
+                EXPECT_LT(std.abs(a - b), 4 * std.sqrt(e * e + eb * eb));
             }
             BxDFCheckOptions options = new BxDFCheckOptions();
             options.repeats = 16;
@@ -132,16 +132,16 @@ namespace pbrt
             for (int i = 0; i < steps; ++i)
             {
                 double mu = (i + 0.5) / steps;
-                e3 += 2 * Math.Exp(-0.4 / mu) * mu / steps;
+                e3 += 2 * std.exp(-0.4 / mu) * mu / steps;
             }
             foreach (Float cosine in new Float[] { 0.95f, 0.5f, 0.2f })
             {
                 Vector3f wo = Direction(cosine, 2.1f);
                 double a, e;
                 Albedo(stack, wo, 300000, ref rng, out a, out e);
-                double expected = 0.8 * Math.Exp(-0.4 / cosine) * e3;
+                double expected = 0.8 * std.exp(-0.4 / cosine) * e3;
                 Console.WriteLine("MEASURE absorbing medium under a clear interface, cosine {0}: albedo {1:F5} +- {2:F5}, Beer's law {3:F5}", cosine, a, e, expected);
-                EXPECT_LT(Math.Abs(a - expected), 4 * e + 2e-4);
+                EXPECT_LT(std.abs(a - expected), 4 * e + 2e-4);
             }
             // by evaluation too
             Vector3f o = Direction(0.7f, 0.2f), i2 = Direction(0.6f, 2.5f);
@@ -152,9 +152,9 @@ namespace pbrt
                 Vector3f d = 1e-5f * new Vector3f(rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>() - 0.5f);
                 sum += stack.f(Normalize(o + d), Normalize(i2 - d), TransportMode.Radiance)[0];
             }
-            double exact = 0.8 / Math.PI * Math.Exp(-0.4 / 0.7 - 0.4 / 0.6);
+            double exact = 0.8 / Math.PI * std.exp(-0.4 / 0.7 - 0.4 / 0.6);
             Console.WriteLine("MEASURE absorbing medium, f: {0:F5} against {1:F5}", sum / count, exact);
-            EXPECT_LT(Math.Abs(sum / count - exact), 0.01 * exact);
+            EXPECT_LT(std.abs(sum / count - exact), 0.01 * exact);
         }
 
         [TEST("Combine", "OneScatteringInTheMedium")]
@@ -176,11 +176,11 @@ namespace pbrt
                 for (int i = 0; i < steps; ++i)
                 {
                     double mu = (i + 0.5) / steps;
-                    expected += 0.45 * mu / (cosine + mu) * (1 - Math.Exp(-(1 / cosine + 1 / mu))) / steps;
+                    expected += 0.45 * mu / (cosine + mu) * (1 - std.exp(-(1 / cosine + 1 / mu))) / steps;
                 }
                 Console.WriteLine("MEASURE slab of optical thickness 1 and albedo 0.9, cosine {0}: one scattering {1:F5} +- {2:F5} (Chandrasekhar {3:F5}); every " +
                                   "scattering {4:F5}", cosine, a, e, expected, b);
-                EXPECT_LT(Math.Abs(a - expected), 4 * e + 2e-4);
+                EXPECT_LT(std.abs(a - expected), 4 * e + 2e-4);
                 EXPECT_GT(b, a + 0.02);
             }
         }
@@ -216,10 +216,10 @@ namespace pbrt
                             x += u; x2 += u * u; y += v; y2 += v * v;
                         }
                         x /= count; y /= count;
-                        double error = Math.Sqrt((Math.Max(0, x2 / count - x * x) + Math.Max(0, y2 / count - y * y)) / count);
-                        double relative = Math.Abs(x - y) / Math.Max(x, y);
-                        worst = Math.Max(worst, relative);
-                        worstSigma = Math.Max(worstSigma, Math.Abs(x - y) / error);
+                        double error = std.sqrt((std.max(0, x2 / count - x * x) + std.max(0, y2 / count - y * y)) / count);
+                        double relative = std.abs(x - y) / std.max(x, y);
+                        worst = std.max(worst, relative);
+                        worstSigma = std.max(worstSigma, std.abs(x - y) / error);
                         mean += relative / a.Length;
                     }
                     Console.WriteLine("MEASURE stack, {0}{1}: f(wo, wi) against f(wi, wo), worst {2:P2} of f ({3:F1} sigma), mean {4:P2}", names[c],
@@ -286,7 +286,7 @@ namespace pbrt
                     continue;
                 }
                 A = A * (bm.value().f * AbsCosTheta(bm.value().wi) / bm.value().pdf);
-                worst = Math.Max(worst, FacetForgePolarisedTests.Difference(reference.GetMuellerMatrix(), A.GetMuellerMatrix()));
+                worst = std.max(worst, FacetForgePolarisedTests.Difference(reference.GetMuellerMatrix(), A.GetMuellerMatrix()));
                 ++compared;
             }
             Console.WriteLine("MEASURE polarised thin dielectric held by a mix against the lobe alone: worst element {0:E1} ({1} samples)", worst, compared);

@@ -41,28 +41,28 @@ namespace pbrt
         {
             z = CosineMinimum + (1 - CosineMinimum) * c / (CosineCount - 1);
             double phi = 2 * Math.PI * p / AzimuthCount;
-            double s = Math.Sqrt(Math.Max(0, 1 - z * z));
-            x = s * Math.Cos(phi);
-            y = s * Math.Sin(phi);
+            double s = std.sqrt(std.max(0, 1 - z * z));
+            x = s * std.cos(phi);
+            y = s * std.sin(phi);
         }
 
         // The tables at a direction of the upper hemisphere and a wavelength in micrometers
         public static void Lookup(double[] table, double wavelength, double x, double y, double z, out double value)
         {
-            double l = Math.Max(0, Math.Min(WavelengthCount - 1, (wavelength - 0.4) / 0.3 * (WavelengthCount - 1)));
-            int l0 = Math.Min((int)l, WavelengthCount - 2);
+            double l = std.max(0, std.min(WavelengthCount - 1, (wavelength - 0.4) / 0.3 * (WavelengthCount - 1)));
+            int l0 = std.min((int)l, WavelengthCount - 2);
             double fl = l - l0;
-            double c = Math.Max(0, Math.Min(CosineCount - 1, (Math.Abs(z) - CosineMinimum) / (1 - CosineMinimum) * (CosineCount - 1)));
-            int c0 = Math.Min((int)c, CosineCount - 2);
+            double c = std.max(0, std.min(CosineCount - 1, (std.abs(z) - CosineMinimum) / (1 - CosineMinimum) * (CosineCount - 1)));
+            int c0 = std.min((int)c, CosineCount - 2);
             double fc = c - c0;
-            double phi = Math.Atan2(y, x);
+            double phi = std.atan2(y, x);
             if (phi < 0)
             {
                 phi += 2 * Math.PI;
             }
             double p = phi / (2 * Math.PI) * AzimuthCount;
             int p0 = (int)p % AzimuthCount, p1 = (p0 + 1) % AzimuthCount;
-            double fp = p - Math.Floor(p);
+            double fp = p - std.floor(p);
             value = 0;
             for (int a = 0; a < 2; ++a)
             {
@@ -111,8 +111,8 @@ namespace pbrt
             FabricLayerTable.Lookup(top.forward, wavelength, x, y, z, out double ft);
             FabricLayerTable.Lookup(pair.backwardTotal, wavelength, x, y, z, out double btotal);
             FabricLayerTable.Lookup(pair.forwardTotal, wavelength, x, y, z, out double ftotal);
-            backwardScale = bt > 1e-6 ? Math.Max(1, btotal / bt) : 1;
-            forwardScale = ft > 1e-6 ? Math.Min(1, ftotal / ft) : 1;
+            backwardScale = bt > 1e-6 ? std.max(1, btotal / bt) : 1;
+            forwardScale = ft > 1e-6 ? std.min(1, ftotal / ft) : 1;
             forwardTotal = ftotal;
         }
 
@@ -160,7 +160,7 @@ namespace pbrt
                     int i = (l * FabricLayerTable.CosineCount + c) * FabricLayerTable.AzimuthCount + p;
                     double btb = ft > 1e-9 ? bottomBackward / ft : 0;
                     double ftb = ft > 1e-9 ? bottomForward / ft : 0;
-                    btb = Math.Min(btb, 0.98);
+                    btb = std.min(btb, 0.98);
                     pair.backwardTotal[i] = bt + btb * ft * ftb / (1 - btb * btb);
                     pair.forwardTotal[i] = ft * ftb / (1 - btb * btb);
                 }
@@ -221,7 +221,7 @@ namespace pbrt
         {
             for (int l = 0; l < lobes.count; ++l)
             {
-                double mu1 = Math.Exp(lobes.q[l * FabricAsg.Parameters + 3]), mu2 = Math.Exp(lobes.q[l * FabricAsg.Parameters + 4]), c = Math.Exp(lobes.q[l * FabricAsg.Parameters + 5]);
+                double mu1 = std.exp(lobes.q[l * FabricAsg.Parameters + 3]), mu2 = std.exp(lobes.q[l * FabricAsg.Parameters + 4]), c = std.exp(lobes.q[l * FabricAsg.Parameters + 5]);
                 double energy = scale * FabricAsg.Integral(mu1, mu2, c);
                 if (!(energy > 1e-9))
                 {

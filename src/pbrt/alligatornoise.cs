@@ -21,9 +21,9 @@ namespace pbrt
         {
             gradient = default;
             hessian = default;
-            float ix = MathF.Floor(x);
-            float iy = MathF.Floor(y);
-            float iz = MathF.Floor(z);
+            float ix = std.floor(x);
+            float iy = std.floor(y);
+            float iz = std.floor(z);
 
             float first = 0f;
             float second = 0f;
@@ -52,7 +52,7 @@ namespace pbrt
                 float dx = x - px;
                 float dy = y - py;
                 float dz = z - pz;
-                float distance = MathF.Sqrt(dx * dx + dy * dy + dz * dz);
+                float distance = std.sqrt(dx * dx + dy * dy + dz * dz);
                 if (distance < 1f)
                 {
                     float t = 1f - distance;

@@ -62,7 +62,7 @@ namespace pbrt
                     probability *= 1 - chooseLeft;
                     index = node.right;
                 }
-                u = Math.Min(Math.Max(u, 0), 1 - 1e-12);
+                u = std.min(std.max(u, 0), 1 - 1e-12);
             }
             remainder = u;
             return nodes[index].triangle;
@@ -157,19 +157,19 @@ namespace pbrt
                 for (int k = 0; k < 3; ++k)
                 {
                     SdfVector v = Vertex(t, k);
-                    node.x0 = Math.Min(node.x0, v.x);
-                    node.y0 = Math.Min(node.y0, v.y);
-                    node.z0 = Math.Min(node.z0, v.z);
-                    node.x1 = Math.Max(node.x1, v.x);
-                    node.y1 = Math.Max(node.y1, v.y);
-                    node.z1 = Math.Max(node.z1, v.z);
+                    node.x0 = std.min(node.x0, v.x);
+                    node.y0 = std.min(node.y0, v.y);
+                    node.z0 = std.min(node.z0, v.z);
+                    node.x1 = std.max(node.x1, v.x);
+                    node.y1 = std.max(node.y1, v.y);
+                    node.z1 = std.max(node.z1, v.z);
                 }
-                cx0 = Math.Min(cx0, centers[t].x);
-                cy0 = Math.Min(cy0, centers[t].y);
-                cz0 = Math.Min(cz0, centers[t].z);
-                cx1 = Math.Max(cx1, centers[t].x);
-                cy1 = Math.Max(cy1, centers[t].y);
-                cz1 = Math.Max(cz1, centers[t].z);
+                cx0 = std.min(cx0, centers[t].x);
+                cy0 = std.min(cy0, centers[t].y);
+                cz0 = std.min(cz0, centers[t].z);
+                cx1 = std.max(cx1, centers[t].x);
+                cy1 = std.max(cy1, centers[t].y);
+                cz1 = std.max(cz1, centers[t].z);
             }
             nodes.Add(node);
             if (end - begin == 1)
@@ -212,21 +212,21 @@ namespace pbrt
             node.az = mean.z;
             double angleLeft = AngleBetween(mean, new SdfVector(left.ax, left.ay, left.az)) + left.coneAngle;
             double angleRight = AngleBetween(mean, new SdfVector(right.ax, right.ay, right.az)) + right.coneAngle;
-            node.coneAngle = Math.Min(Math.Max(angleLeft, angleRight), Math.PI);
+            node.coneAngle = std.min(std.max(angleLeft, angleRight), Math.PI);
             nodes[index] = node;
             return index;
         }
 
         private static double AngleBetween(SdfVector a, SdfVector b)
         {
-            return Math.Acos(Math.Min(Math.Max(SdfVector.Dot(a, b), -1), 1));
+            return std.acos(std.min(std.max(SdfVector.Dot(a, b), -1), 1));
         }
 
         private static double BoxDistanceSquared(TreeNode node, SdfVector p)
         {
-            double dx = Math.Max(Math.Max(node.x0 - p.x, 0), p.x - node.x1);
-            double dy = Math.Max(Math.Max(node.y0 - p.y, 0), p.y - node.y1);
-            double dz = Math.Max(Math.Max(node.z0 - p.z, 0), p.z - node.z1);
+            double dx = std.max(std.max(node.x0 - p.x, 0), p.x - node.x1);
+            double dy = std.max(std.max(node.y0 - p.y, 0), p.y - node.y1);
+            double dz = std.max(std.max(node.z0 - p.z, 0), p.z - node.z1);
             return dx * dx + dy * dy + dz * dz;
         }
 
@@ -235,7 +235,7 @@ namespace pbrt
         {
             SdfVector center = new SdfVector(0.5 * (node.x0 + node.x1), 0.5 * (node.y0 + node.y1), 0.5 * (node.z0 + node.z1));
             double halfDiagonal = 0.5 * new SdfVector(node.x1 - node.x0, node.y1 - node.y0, node.z1 - node.z0).Length();
-            double distanceSquared = Math.Max(BoxDistanceSquared(node, p), 0.0625 * 4 * halfDiagonal * halfDiagonal);
+            double distanceSquared = std.max(BoxDistanceSquared(node, p), 0.0625 * 4 * halfDiagonal * halfDiagonal);
             SdfVector toPoint = p - center;
             double distanceToCenter = toPoint.Length();
             double cosine;
@@ -249,11 +249,11 @@ namespace pbrt
                 SdfVector axis = new SdfVector(node.ax, node.ay, node.az);
                 double theta = AngleBetween(axis, toPoint / distanceToCenter);
                 // Either side of the surface can emit
-                double folded = Math.Min(theta, Math.PI - theta);
-                double boundsAngle = Math.Asin(Math.Min(halfDiagonal / distanceToCenter, 1));
-                double reduced = Math.Max(0, folded - node.coneAngle - boundsAngle);
+                double folded = std.min(theta, Math.PI - theta);
+                double boundsAngle = std.asin(std.min(halfDiagonal / distanceToCenter, 1));
+                double reduced = std.max(0, folded - node.coneAngle - boundsAngle);
                 // Keep a little probability for grazing directions
-                cosine = Math.Max(Math.Cos(reduced), 0.01);
+                cosine = std.max(std.cos(reduced), 0.01);
             }
             return node.area * cosine / distanceSquared;
         }

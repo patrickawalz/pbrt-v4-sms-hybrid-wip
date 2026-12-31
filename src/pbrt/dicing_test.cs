@@ -48,7 +48,7 @@ namespace pbrt
 
         private static FloatTexture Bumps(double amplitude, double frequency)
         {
-            return new FunctionTexture((Point3f p, Point2f uv) => amplitude * Math.Sin(frequency * p.x) * Math.Cos(frequency * 1.3 * p.y) * Math.Sin(frequency * 0.7 * p.z + 1));
+            return new FunctionTexture((Point3f p, Point2f uv) => amplitude * std.sin(frequency * p.x) * std.cos(frequency * 1.3 * p.y) * std.sin(frequency * 0.7 * p.z + 1));
         }
 
         private static ParsedParameter Floats(string type, string name, params float[] values)
@@ -181,7 +181,7 @@ namespace pbrt
             {
                 for (int k = 0; k < perTriangle; ++k)
                 {
-                    worst = Math.Max(worst, Math.Abs(distance(RandomOnTriangle(mesh, t, random))));
+                    worst = std.max(worst, std.abs(distance(RandomOnTriangle(mesh, t, random))));
                 }
             }
             return worst;
@@ -220,8 +220,8 @@ namespace pbrt
                 DicedMesh mesh = Dicer.Dice(torus, Settings(Constant(0), edge));
                 double worst = WorstDistance(mesh, (SdfVector p) =>
                 {
-                    double rho = Math.Sqrt(p.x * p.x + p.y * p.y);
-                    return Math.Sqrt((rho - 2) * (rho - 2) + p.z * p.z) - 0.5;
+                    double rho = std.sqrt(p.x * p.x + p.y * p.y);
+                    return std.sqrt((rho - 2) * (rho - 2) + p.z * p.z) - 0.5;
                 }, 4, 2);
                 // the error of the polygon in the large circle is that of a segment of the circle of radius 2.5 too
                 EXPECT_LT(worst, 2.0 * edge * edge / (8 * 0.5) + 1e-6);
@@ -248,21 +248,21 @@ namespace pbrt
                 for (int i = 0; i < mesh.p.Length; ++i)
                 {
                     SdfVector p = P(mesh, i);
-                    worstRadius = Math.Max(worstRadius, Math.Abs(p.Length() - radius));
+                    worstRadius = std.max(worstRadius, std.abs(p.Length() - radius));
                     SdfVector n = new SdfVector(mesh.n[i].x, mesh.n[i].y, mesh.n[i].z);
-                    worstNormal = Math.Max(worstNormal, (n - p.Normalized()).Length());
+                    worstNormal = std.max(worstNormal, (n - p.Normalized()).Length());
                 }
                 EXPECT_LT(worstRadius, 2e-5);
                 // the normals come from the faces: an angle of the order of the angle between two vertices
                 EXPECT_LT(worstNormal, 0.03);
                 double area = TotalArea(mesh), expected = 4 * Math.PI * radius * radius;
-                EXPECT_LT(Math.Abs(area / expected - 1), 0.004);
+                EXPECT_LT(std.abs(area / expected - 1), 0.004);
                 double volume = 0;
                 for (int t = 0; t < mesh.TriangleCount; ++t)
                 {
                     volume += SdfVector.Dot(P(mesh, mesh.indices[3 * t]), SdfVector.Cross(P(mesh, mesh.indices[3 * t + 1]), P(mesh, mesh.indices[3 * t + 2]))) / 6;
                 }
-                EXPECT_LT(Math.Abs(volume / (4.0 / 3 * Math.PI * radius * radius * radius) - 1), 0.006);
+                EXPECT_LT(std.abs(volume / (4.0 / 3 * Math.PI * radius * radius * radius) - 1), 0.006);
                 Console.WriteLine("constant displacement reverse " + reverse + ": radius error " + worstRadius + " normal error " + worstNormal + " area ratio " +
                                   (area / expected) + " triangles " + mesh.TriangleCount);
             }
@@ -300,7 +300,7 @@ namespace pbrt
                 {
                     SdfVector a = P(stretched, stretched.indices[3 * t + k]), b = P(stretched, stretched.indices[3 * t + (k + 1) % 3]);
                     SdfVector d = b - a;
-                    worst = Math.Max(worst, new SdfVector(6 * d.x, d.y, d.z).Length());
+                    worst = std.max(worst, new SdfVector(6 * d.x, d.y, d.z).Length());
                 }
             }
             Console.WriteLine("stretched sphere: triangles " + stretched.TriangleCount + " vs " + uniform.TriangleCount + ", longest edge in render space " + worst);
@@ -365,9 +365,9 @@ namespace pbrt
                     double ox = x, oy = y, oz = z;
                     if (shape == 1)
                     {
-                        double angle = Math.Atan2(y, x);
-                        ox = 1.5 * Math.Cos(angle);
-                        oy = 1.5 * Math.Sin(angle);
+                        double angle = std.atan2(y, x);
+                        ox = 1.5 * std.cos(angle);
+                        oy = 1.5 * std.sin(angle);
                         oz = 0;
                     }
                     Ray ray = new Ray(new Point3f((Float)ox, (Float)oy, (Float)oz), new Vector3f((Float)dx, (Float)dy, (Float)dz));
@@ -398,13 +398,13 @@ namespace pbrt
                     ++boundary;
                     foreach (Point3f q in new Point3f[] { e.Key.Item1, e.Key.Item2 })
                     {
-                        double phi = Math.Atan2(q.y, q.x);
+                        double phi = std.atan2(q.y, q.x);
                         if (phi < 0)
                         {
                             phi += 2 * Math.PI;
                         }
-                        bool onZ = Math.Abs(q.z - radius * -0.5) < 1e-4 || Math.Abs(q.z - radius * 0.8) < 1e-4;
-                        bool onPhi = Math.Abs(phi) < 1e-4 || Math.Abs(phi - phiMax) < 1e-4 || Math.Abs(phi - 2 * Math.PI) < 1e-4;
+                        bool onZ = std.abs(q.z - radius * -0.5) < 1e-4 || std.abs(q.z - radius * 0.8) < 1e-4;
+                        bool onPhi = std.abs(phi) < 1e-4 || std.abs(phi - phiMax) < 1e-4 || std.abs(phi - 2 * Math.PI) < 1e-4;
                         if (!onZ && !onPhi)
                         {
                             ++wrong;
@@ -432,7 +432,7 @@ namespace pbrt
                 {
                     points.Add(i / 3.0f);
                     points.Add(j / 3.0f);
-                    points.Add(0.35f * (float)(Math.Sin(i * 1.1) * Math.Cos(j * 0.9)));
+                    points.Add(0.35f * (float)(std.sin(i * 1.1) * std.cos(j * 0.9)));
                 }
             }
             Transform identity = new Transform();
@@ -503,13 +503,13 @@ namespace pbrt
             {
                 area += shapes[s].Area();
             }
-            EXPECT_LT(Math.Abs(area / TotalArea(mesh) - 1), 1e-4);
+            EXPECT_LT(std.abs(area / TotalArea(mesh) - 1), 1e-4);
 
             // the integral over the directions of the number of crossings of the ray: by ray casting and by sampling the triangles
             Point3f reference = new Point3f(3.2f, 0.4f, -0.7f);
-            double distance = Math.Sqrt(3.2 * 3.2 + 0.4 * 0.4 + 0.7 * 0.7);
+            double distance = std.sqrt(3.2 * 3.2 + 0.4 * 0.4 + 0.7 * 0.7);
             double radius = 1.2;   // bounds the displaced sphere
-            double cosCone = Math.Sqrt(1 - radius * radius / (distance * distance));
+            double cosCone = std.sqrt(1 - radius * radius / (distance * distance));
             double coneSolidAngle = 2 * Math.PI * (1 - cosCone);
             Vector3f axis = new Vector3f((Float)(-3.2 / distance), (Float)(-0.4 / distance), (Float)(0.7 / distance));
             Vector3f t1, t2;
@@ -520,8 +520,8 @@ namespace pbrt
             for (int i = 0; i < rays; ++i)
             {
                 double u0 = random.NextDouble(), u1 = random.NextDouble();
-                double cosTheta = 1 - u0 * (1 - cosCone), sinTheta = Math.Sqrt(Math.Max(0, 1 - cosTheta * cosTheta)), phi = 2 * Math.PI * u1;
-                Vector3f dir = (Float)(sinTheta * Math.Cos(phi)) * t1 + (Float)(sinTheta * Math.Sin(phi)) * t2 + (Float)cosTheta * axis;
+                double cosTheta = 1 - u0 * (1 - cosCone), sinTheta = std.sqrt(std.max(0, 1 - cosTheta * cosTheta)), phi = 2 * Math.PI * u1;
+                Vector3f dir = (Float)(sinTheta * std.cos(phi)) * t1 + (Float)(sinTheta * std.sin(phi)) * t2 + (Float)cosTheta * axis;
                 // all the crossings along the ray
                 int crossings = 0;
                 Point3f origin = reference;
@@ -540,7 +540,7 @@ namespace pbrt
                 sum2 += (double)crossings * crossings;
             }
             double mean = sum / rays, variance = sum2 / rays - mean * mean;
-            double castEstimate = mean * coneSolidAngle, castSigma = Math.Sqrt(variance / rays) * coneSolidAngle;
+            double castEstimate = mean * coneSolidAngle, castSigma = std.sqrt(variance / rays) * coneSolidAngle;
 
             // sum over the triangles of the mean of 1 / pdf (the solid angle of the triangle)
             ShapeSampleContext ctx = new ShapeSampleContext(new Point3fi(reference), new Normal3f(0, 0, 0), new Normal3f(0, 0, 0), 0);
@@ -559,12 +559,12 @@ namespace pbrt
                 }
                 double m = sumTriangle / perTriangle;
                 sampled += m;
-                sampledVariance += Math.Max(0, sumTriangle2 / perTriangle - m * m) / perTriangle;
+                sampledVariance += std.max(0, sumTriangle2 / perTriangle - m * m) / perTriangle;
             }
-            double sigma = Math.Sqrt(castSigma * castSigma + sampledVariance);
+            double sigma = std.sqrt(castSigma * castSigma + sampledVariance);
             double z = (castEstimate - sampled) / sigma;
-            Console.WriteLine("area light: ray cast " + castEstimate + " +- " + castSigma + ", triangle sampling " + sampled + " +- " + Math.Sqrt(sampledVariance) + ", z = " + z);
-            EXPECT_LT(Math.Abs(z), 4);
+            Console.WriteLine("area light: ray cast " + castEstimate + " +- " + castSigma + ", triangle sampling " + sampled + " +- " + std.sqrt(sampledVariance) + ", z = " + z);
+            EXPECT_LT(std.abs(z), 4);
         }
         private static double ExactArea(pstd.vector<Shape> exact)
         {
@@ -594,7 +594,7 @@ namespace pbrt
                 {
                     grid.Add(i - 1.5f);
                     grid.Add(j - 1.5f);
-                    grid.Add(0.4f * (float)Math.Sin(i + 2 * j));
+                    grid.Add(0.4f * (float)std.sin(i + 2 * j));
                 }
             }
             list.Add(("patch", new ParsedParameter[] { Text("string", "type", "bicubic"), Floats("point3", "P", grid.ToArray()) }));
@@ -651,7 +651,7 @@ namespace pbrt
                     }
                 }
                 Console.WriteLine(name + ": " + mesh.TriangleCount + " triangles, area " + area + " vs exact " + expected + " (" + (area / expected) + "), orientation " + agree + "/" + hit + " of " + tried);
-                EXPECT_LT(Math.Abs(area / expected - 1), 0.02);
+                EXPECT_LT(std.abs(area / expected - 1), 0.02);
                 EXPECT_GT(hit, 0.85 * tried);
                 EXPECT_GT(agree, 0.97 * hit);
             }
@@ -731,7 +731,7 @@ namespace pbrt
 
         private static ParsedParameter[] TrimmedPlane(float centerU, float centerV, float radius)
         {
-            float w = (float)Math.Sqrt(0.5);
+            float w = (float)std.sqrt(0.5);
             float[] cu = { 1, 1, 0, -1, -1, -1, 0, 1, 1 }, cv = { 0, 1, 1, 1, 0, -1, -1, -1, 0 };
             float[] weights = { 1, w, 1, w, 1, w, 1, w, 1 };
             List<float> u = new List<float>(), v = new List<float>(), ww = new List<float>();
@@ -777,17 +777,17 @@ namespace pbrt
                     ++boundaryEdges;
                     foreach (Point3f q in new Point3f[] { e.Key.Item1, e.Key.Item2 })
                     {
-                        worstVertex = Math.Max(worstVertex, Math.Abs(Math.Sqrt((q.x - cu) * (q.x - cu) + (q.y - cv) * (q.y - cv)) - radius));
+                        worstVertex = std.max(worstVertex, std.abs(std.sqrt((q.x - cu) * (q.x - cu) + (q.y - cv) * (q.y - cv)) - radius));
                     }
                     Point3f a = e.Key.Item1, b = e.Key.Item2;
                     double mx = 0.5 * (a.x + b.x), my = 0.5 * (a.y + b.y);
-                    worstChord = Math.Max(worstChord, radius - Math.Sqrt((mx - cu) * (mx - cu) + (my - cv) * (my - cv)));
+                    worstChord = std.max(worstChord, radius - std.sqrt((mx - cu) * (mx - cu) + (my - cv) * (my - cv)));
                 }
                 Console.WriteLine("trimmed disc edge " + edge + ": area ratio " + (area / expected) + ", boundary edges " + boundaryEdges + ", boundary vertex off the circle " +
                                   worstVertex + ", chord depth " + worstChord);
                 // float positions: 1e-6; the area of the inscribed polygon is below the disc by about h^2 / 12 R per unit
                 EXPECT_LT(worstVertex, 3e-6);
-                EXPECT_LT(Math.Abs(area / expected - 1), 0.02 / (1 << (2 * level)) + 1e-4);
+                EXPECT_LT(std.abs(area / expected - 1), 0.02 / (1 << (2 * level)) + 1e-4);
                 EXPECT_GT(boundaryEdges, 8);
                 if (level > 0)
                 {

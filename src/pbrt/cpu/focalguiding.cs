@@ -67,12 +67,12 @@ namespace pbrt
         public double SumDensities()
         {
             Vector3f extent = bounds.Diagonal();
-            double volume = Math.Abs((double)extent.x * extent.y * extent.z);
+            double volume = std.abs((double)extent.x * extent.y * extent.z);
             if (volume == 0)
             {
                 return 0;
             }
-            rootChildVolume = Math.Min(volume, 1e+20) / 8;
+            rootChildVolume = std.min(volume, 1e+20) / 8;
             rootWeight = SumDensities(0, out double rootAccumulator, rootChildVolume);
             splittingThreshold = threshold * rootWeight;
             return splittingThreshold;
@@ -86,7 +86,7 @@ namespace pbrt
             for (int stratum = 0; stratum < 8; ++stratum)
             {
                 // (a leaf that gathered nothing keeps a little, so that no density is zero)
-                children[stratum].accumulator = Math.Max(children[stratum].accumulator, 1e-20);
+                children[stratum].accumulator = std.max(children[stratum].accumulator, 1e-20);
                 accumulator += children[stratum].accumulator;
                 children[stratum].densityTimesVolume = children[stratum].accumulator;
                 if (children[stratum].index != 0)
@@ -260,7 +260,7 @@ namespace pbrt
 
             public double MaxT()
             {
-                return Math.Min(tFarX, Math.Min(tFarY, tFarZ));
+                return std.min(tFarX, std.min(tFarY, tFarZ));
             }
         }
 
@@ -308,11 +308,11 @@ namespace pbrt
         private void Traverse<V>(ref V visitor, int nodeIndex, int a, double nearX, double nearY, double nearZ, double farX, double farY, double farZ, double tMax)
             where V : struct, ILeafVisitor
         {
-            if (Math.Min(farX, Math.Min(farY, farZ)) < 0)
+            if (std.min(farX, std.min(farY, farZ)) < 0)
             {
                 return;
             }
-            if (Math.Max(nearX, Math.Max(nearY, nearZ)) > tMax)
+            if (std.max(nearX, std.max(nearY, nearZ)) > tMax)
             {
                 return;
             }
@@ -329,11 +329,11 @@ namespace pbrt
                 int stratum = a ^ currNode;
                 if (node.children[stratum].index == 0)
                 {
-                    double t0 = Math.Max(childNearX, Math.Max(childNearY, childNearZ));
-                    double t1 = Math.Min(childFarX, Math.Min(childFarY, childFarZ));
+                    double t0 = std.max(childNearX, std.max(childNearY, childNearZ));
+                    double t1 = std.min(childFarX, std.min(childFarY, childFarZ));
                     if (t1 >= 0 && t0 < t1 && t0 < tMax)
                     {
-                        visitor.Leaf(node, stratum, Math.Max(t0, 0), Math.Min(t1, tMax));
+                        visitor.Leaf(node, stratum, std.max(t0, 0), std.min(t1, tMax));
                     }
                 }
                 else
@@ -353,7 +353,7 @@ namespace pbrt
             Traversal traversal = new Traversal(bounds, origin, direction);
             PdfVisitor visitor = new PdfVisitor();
             double tMax = double.PositiveInfinity;
-            if (Math.Max(traversal.tNearX, Math.Max(traversal.tNearY, traversal.tNearZ)) < traversal.MaxT())
+            if (std.max(traversal.tNearX, std.max(traversal.tNearY, traversal.tNearZ)) < traversal.MaxT())
             {
                 Traverse(ref visitor, 0, traversal.a, traversal.tNearX, traversal.tNearY, traversal.tNearZ, traversal.tFarX, traversal.tFarY, traversal.tFarZ, tMax);
             }
@@ -368,14 +368,14 @@ namespace pbrt
                 return;
             }
             Traversal traversal = new Traversal(bounds, origin, direction);
-            double length = Math.Min(distance, traversal.MaxT());
+            double length = std.min(distance, traversal.MaxT());
             if (!(length > 0) || double.IsInfinity(length))
             {
                 return;
             }
             SplatVisitor visitor = new SplatVisitor();
             visitor.weight = contribution / length;
-            if (Math.Max(traversal.tNearX, Math.Max(traversal.tNearY, traversal.tNearZ)) < traversal.MaxT())
+            if (std.max(traversal.tNearX, std.max(traversal.tNearY, traversal.tNearZ)) < traversal.MaxT())
             {
                 Traverse(ref visitor, 0, traversal.a, traversal.tNearX, traversal.tNearY, traversal.tNearZ, traversal.tFarX, traversal.tFarY, traversal.tFarZ, length);
             }
@@ -537,7 +537,7 @@ namespace pbrt
 
         private static Float Length(Vector3f v)
         {
-            return MathF.Sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+            return std.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
         }
     }
 

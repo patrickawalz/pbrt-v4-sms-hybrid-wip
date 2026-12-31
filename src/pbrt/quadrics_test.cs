@@ -27,7 +27,7 @@ namespace pbrt
 
         private static double PhiOf(double x, double y)
         {
-            double phi = Math.Atan2(y, x);
+            double phi = std.atan2(y, x);
             return phi < 0 ? phi + 2 * Math.PI : phi;
         }
 
@@ -38,7 +38,7 @@ namespace pbrt
 
         private static Reference MakeSphere(string name, double r, double zmin, double zmax, double phimaxDegrees)
         {
-            double lo = Math.Max(-r, Math.Min(zmin, zmax)), hi = Math.Min(r, Math.Max(zmin, zmax)), phiMax = Sweep(phimaxDegrees);
+            double lo = std.max(-r, std.min(zmin, zmax)), hi = std.min(r, std.max(zmin, zmax)), phiMax = Sweep(phimaxDegrees);
             return new Reference
             {
                 name = name,
@@ -47,10 +47,10 @@ namespace pbrt
                 inRange = (double x, double y, double z, double e) => z >= lo - e && z <= hi + e && (PhiOf(x, y) <= phiMax + e),
                 parameterization = (double u, double v) =>
                 {
-                    double thetaMin = Math.Acos(lo / r), thetaMax = Math.Acos(hi / r);
+                    double thetaMin = std.acos(lo / r), thetaMax = std.acos(hi / r);
                     double phi = u * phiMax, theta = thetaMin + v * (thetaMax - thetaMin);
-                    return new Point3f((Float)(r * Math.Sin(theta) * Math.Cos(phi)), (Float)(r * Math.Sin(theta) * Math.Sin(phi)),
-                                       (Float)(r * Math.Cos(theta)));
+                    return new Point3f((Float)(r * std.sin(theta) * std.cos(phi)), (Float)(r * std.sin(theta) * std.sin(phi)),
+                                       (Float)(r * std.cos(theta)));
                 }
             };
         }
@@ -65,13 +65,13 @@ namespace pbrt
                 implicitFunction = (double x, double y, double z) => z - h,
                 inRange = (double x, double y, double z, double e) =>
                 {
-                    double rho = Math.Sqrt(x * x + y * y);
+                    double rho = std.sqrt(x * x + y * y);
                     return rho >= inner - e && rho <= r + e && PhiOf(x, y) <= phiMax + e;
                 },
                 parameterization = (double u, double v) =>
                 {
                     double rho = r - v * (r - inner), phi = u * phiMax;
-                    return new Point3f((Float)(rho * Math.Cos(phi)), (Float)(rho * Math.Sin(phi)), (Float)h);
+                    return new Point3f((Float)(rho * std.cos(phi)), (Float)(rho * std.sin(phi)), (Float)h);
                 }
             };
         }
@@ -88,7 +88,7 @@ namespace pbrt
                 parameterization = (double u, double v) =>
                 {
                     double phi = u * phiMax;
-                    return new Point3f((Float)(r * Math.Cos(phi)), (Float)(r * Math.Sin(phi)), (Float)(zmin + v * (zmax - zmin)));
+                    return new Point3f((Float)(r * std.cos(phi)), (Float)(r * std.sin(phi)), (Float)(zmin + v * (zmax - zmin)));
                 }
             };
         }
@@ -105,7 +105,7 @@ namespace pbrt
                 parameterization = (double u, double v) =>
                 {
                     double z = zmin + v * (zmax - zmin), rho = k * (height - z), phi = u * phiMax;
-                    return new Point3f((Float)(rho * Math.Cos(phi)), (Float)(rho * Math.Sin(phi)), (Float)z);
+                    return new Point3f((Float)(rho * std.cos(phi)), (Float)(rho * std.sin(phi)), (Float)z);
                 }
             };
         }
@@ -121,8 +121,8 @@ namespace pbrt
                 inRange = (double x, double y, double z, double e) => z >= zmin - e && z <= zmax + e && PhiOf(x, y) <= phiMax + e,
                 parameterization = (double u, double v) =>
                 {
-                    double z = zmin + v * (zmax - zmin), rho = Math.Sqrt(c2 * z), phi = u * phiMax;
-                    return new Point3f((Float)(rho * Math.Cos(phi)), (Float)(rho * Math.Sin(phi)), (Float)z);
+                    double z = zmin + v * (zmax - zmin), rho = std.sqrt(c2 * z), phi = u * phiMax;
+                    return new Point3f((Float)(rho * std.cos(phi)), (Float)(rho * std.sin(phi)), (Float)z);
                 }
             };
         }
@@ -130,7 +130,7 @@ namespace pbrt
         private static Reference MakeHyperboloid(string name, Point3f p1, Point3f p2, double phimaxDegrees)
         {
             double phiMax = Sweep(phimaxDegrees);
-            double zLow = Math.Min(p1.z, p2.z), zHigh = Math.Max(p1.z, p2.z);
+            double zLow = std.min(p1.z, p2.z), zHigh = std.max(p1.z, p2.z);
             Func<double, double[]> segment = (double z) =>
             {
                 double s = (z - p1.z) / ((double)p2.z - p1.z);
@@ -152,7 +152,7 @@ namespace pbrt
                         return false;
                     }
                     double[] q = segment(z);
-                    double phi = Math.Atan2(q[0] * y - q[1] * x, q[0] * x + q[1] * y);
+                    double phi = std.atan2(q[0] * y - q[1] * x, q[0] * x + q[1] * y);
                     if (phi < 0)
                     {
                         phi += 2 * Math.PI;
@@ -163,7 +163,7 @@ namespace pbrt
                 {
                     double x = p1.x + v * ((double)p2.x - p1.x), y = p1.y + v * ((double)p2.y - p1.y), z = p1.z + v * ((double)p2.z - p1.z);
                     double phi = u * phiMax;
-                    return new Point3f((Float)(Math.Cos(phi) * x - Math.Sin(phi) * y), (Float)(Math.Sin(phi) * x + Math.Cos(phi) * y), (Float)z);
+                    return new Point3f((Float)(std.cos(phi) * x - std.sin(phi) * y), (Float)(std.sin(phi) * x + std.cos(phi) * y), (Float)z);
                 }
             };
         }
@@ -178,21 +178,21 @@ namespace pbrt
                 make = (Transform t, Transform ti, bool rev) => new Torus(t, ti, rev, (Float)major, (Float)minor, (Float)phiMinDegrees, (Float)phiMaxDegrees, (Float)thetaMaxDegrees),
                 implicitFunction = (double x, double y, double z) =>
                 {
-                    double rho = Math.Sqrt(x * x + y * y) - major;
+                    double rho = std.sqrt(x * x + y * y) - major;
                     return rho * rho + z * z - minor * minor;
                 },
                 inRange = (double x, double y, double z, double e) =>
                 {
-                    double rho = Math.Sqrt(x * x + y * y) - major;
-                    double phi = Math.Atan2(z, rho) - phiMin;
-                    phi -= 2 * Math.PI * Math.Floor(phi / (2 * Math.PI));
+                    double rho = std.sqrt(x * x + y * y) - major;
+                    double phi = std.atan2(z, rho) - phiMin;
+                    phi -= 2 * Math.PI * std.floor(phi / (2 * Math.PI));
                     return PhiOf(x, y) <= thetaMax + e && (phiSweep >= 2 * Math.PI || phi <= phiSweep + e);
                 },
                 parameterization = (double u, double v) =>
                 {
                     double theta = u * thetaMax, phi = phiMin + v * phiSweep;
-                    double rho = major + minor * Math.Cos(phi);
-                    return new Point3f((Float)(rho * Math.Cos(theta)), (Float)(rho * Math.Sin(theta)), (Float)(minor * Math.Sin(phi)));
+                    double rho = major + minor * std.cos(phi);
+                    return new Point3f((Float)(rho * std.cos(theta)), (Float)(rho * std.sin(theta)), (Float)(minor * std.sin(phi)));
                 }
             };
         }
@@ -350,7 +350,7 @@ namespace pbrt
                         }
                         else if (hit)
                         {
-                            EXPECT_NEAR(tRef, si.value().tHit, 2e-3 * Math.Max(1.0, tRef), reference.name + " t");
+                            EXPECT_NEAR(tRef, si.value().tHit, 2e-3 * std.max(1.0, tRef), reference.name + " t");
                             Point3f p = si.value().intr.p();
                             if (p.x < bounds.pMin.x - pad || p.y < bounds.pMin.y - pad || p.z < bounds.pMin.z - pad ||
                                 p.x > bounds.pMax.x + pad || p.y > bounds.pMax.y + pad || p.z > bounds.pMax.z + pad)
@@ -526,7 +526,7 @@ namespace pbrt
                             }
                             Point3f po = ti.Apply(p);
                             double f = reference.implicitFunction(po.x, po.y, po.z);
-                            if (!reference.inRange(po.x, po.y, po.z, 1e-3) || Math.Abs(f) > 1e-3 * (1 + Math.Abs(po.x) + Math.Abs(po.y) + Math.Abs(po.z)))
+                            if (!reference.inRange(po.x, po.y, po.z, 1e-3) || std.abs(f) > 1e-3 * (1 + std.abs(po.x) + std.abs(po.y) + std.abs(po.z)))
                             {
                                 ++off;
                             }
@@ -727,17 +727,17 @@ namespace pbrt
 
             public double ZWeighted()
             {
-                return (weightedByDirections - weightedBySamples) / Math.Sqrt(Sq(weightedByDirectionsError) + Sq(weightedBySamplesError) + 1e-300);
+                return (weightedByDirections - weightedBySamples) / std.sqrt(Sq(weightedByDirectionsError) + Sq(weightedBySamplesError) + 1e-300);
             }
 
             public double ZSolidAngle()
             {
-                return (solidAngleByDirections - solidAngleBySamples) / Math.Sqrt(Sq(solidAngleByDirectionsError) + Sq(solidAngleBySamplesError) + 1e-300);
+                return (solidAngleByDirections - solidAngleBySamples) / std.sqrt(Sq(solidAngleByDirectionsError) + Sq(solidAngleBySamplesError) + 1e-300);
             }
 
             public double ZPdfIntegral()
             {
-                return (pdfIntegral - visibleShare) / Math.Sqrt(Sq(pdfIntegralError) + Sq(visibleShareError) + 1e-300);
+                return (pdfIntegral - visibleShare) / std.sqrt(Sq(pdfIntegralError) + Sq(visibleShareError) + 1e-300);
             }
 
             private static double Sq(double x)
@@ -785,13 +785,13 @@ namespace pbrt
             }
             double fraction = hits / (double)nDirections;
             stats.solidAngleByDirections = 4 * Math.PI * fraction;
-            stats.solidAngleByDirectionsError = 4 * Math.PI * Math.Sqrt(fraction * (1 - fraction) / nDirections);
+            stats.solidAngleByDirectionsError = 4 * Math.PI * std.sqrt(fraction * (1 - fraction) / nDirections);
             double distMean = distSum / nDirections;
             stats.weightedByDirections = 4 * Math.PI * distMean;
-            stats.weightedByDirectionsError = 4 * Math.PI * Math.Sqrt(Math.Max(0, distSquares / nDirections - distMean * distMean) / nDirections);
+            stats.weightedByDirectionsError = 4 * Math.PI * std.sqrt(std.max(0, distSquares / nDirections - distMean * distMean) / nDirections);
             double pdfMean = pdfSum / nDirections;
             stats.pdfIntegral = 4 * Math.PI * pdfMean;
-            stats.pdfIntegralError = 4 * Math.PI * Math.Sqrt(Math.Max(0, pdfSquares / nDirections - pdfMean * pdfMean) / nDirections);
+            stats.pdfIntegralError = 4 * Math.PI * std.sqrt(std.max(0, pdfSquares / nDirections - pdfMean * pdfMean) / nDirections);
 
             int visible = 0;
             double inverseSum = 0, inverseSquares = 0, weightedSum = 0, weightedSquares = 0;
@@ -837,12 +837,12 @@ namespace pbrt
             }
             double inverseMean = inverseSum / nSamples;
             stats.solidAngleBySamples = inverseMean;
-            stats.solidAngleBySamplesError = Math.Sqrt(Math.Max(0, inverseSquares / nSamples - inverseMean * inverseMean) / nSamples);
+            stats.solidAngleBySamplesError = std.sqrt(std.max(0, inverseSquares / nSamples - inverseMean * inverseMean) / nSamples);
             double weightedMean = weightedSum / nSamples;
             stats.weightedBySamples = weightedMean;
-            stats.weightedBySamplesError = Math.Sqrt(Math.Max(0, weightedSquares / nSamples - weightedMean * weightedMean) / nSamples);
+            stats.weightedBySamplesError = std.sqrt(std.max(0, weightedSquares / nSamples - weightedMean * weightedMean) / nSamples);
             stats.visibleShare = visible / (double)nSamples;
-            stats.visibleShareError = Math.Sqrt(stats.visibleShare * (1 - stats.visibleShare) / nSamples);
+            stats.visibleShareError = std.sqrt(stats.visibleShare * (1 - stats.visibleShare) / nSamples);
             return stats;
         }
 
@@ -922,16 +922,16 @@ namespace pbrt
             EXPECT_NEAR(Math.PI * (2.25 - 0.25), new Disk(id, id, false, 0, 1.5f, 0.5f, 360).Area(), 1e-3);
             EXPECT_NEAR(twoPi * 1 * 2, new Cylinder(id, id, false, 1, -1, 1, 360).Area(), 1e-3);
             // the lateral area of a cone: pi r sqrt(r^2 + h^2); and of a frustum between the heights
-            EXPECT_NEAR(Math.PI * 1.2 * Math.Sqrt(1.44 + 4), new Cone(id, id, false, 2, 1.2f, 0, 2, 360).Area(), 1e-3);
-            double slant = Math.Sqrt(1.44 + 4);
+            EXPECT_NEAR(Math.PI * 1.2 * std.sqrt(1.44 + 4), new Cone(id, id, false, 2, 1.2f, 0, 2, 360).Area(), 1e-3);
+            double slant = std.sqrt(1.44 + 4);
             double rLow = 1.2 * (1 - 0.3 / 2), rHigh = 1.2 * (1 - 1.7 / 2);
             EXPECT_NEAR(Math.PI * (rLow + rHigh) * (slant * 1.4 / 2) * (300.0 / 360), new Cone(id, id, false, 2, 1.2f, 0.3f, 1.7f, 300).Area(), 2e-3);
             // a hyperboloid whose segment is that of the cone is the cone
             Hyperboloid asCone = new Hyperboloid(id, id, false, new Point3f(1.2f, 0, 0), new Point3f(0, 0, 2), 360);
-            EXPECT_NEAR(Math.PI * 1.2 * Math.Sqrt(1.44 + 4), asCone.Area(), 1e-3);
+            EXPECT_NEAR(Math.PI * 1.2 * std.sqrt(1.44 + 4), asCone.Area(), 1e-3);
             // the paraboloid of revolution: (pi / 6) (r / h^2) ((r^2 + 4 h^2)^(3/2) - r^3) for z = h (r^2 = ... ): use the integral form
             double r = 1.1, zmax = 1.5, c2 = r * r / zmax, m = c2 / 4;
-            EXPECT_NEAR(twoPi * (2 * Math.Sqrt(c2) / 3) * (Math.Pow(zmax + m, 1.5) - Math.Pow(m, 1.5)),
+            EXPECT_NEAR(twoPi * (2 * std.sqrt(c2) / 3) * (std.pow(zmax + m, 1.5) - std.pow(m, 1.5)),
                         new Paraboloid(id, id, false, 1.1f, 0, 1.5f, 360).Area(), 2e-3);
             // the torus: 4 pi^2 R r, and the part of it
             EXPECT_NEAR(4 * Math.PI * Math.PI * 1.2 * 0.4, new Torus(id, id, false, 1.2f, 0.4f, 0, 360, 360).Area(), 1e-3);
@@ -957,7 +957,7 @@ namespace pbrt
                 if (a.has_value() && b.has_value())
                 {
                     ++hits;
-                    EXPECT_NEAR(a.value().tHit, b.value().tHit, 1e-4 * Math.Max(1.0, a.value().tHit));
+                    EXPECT_NEAR(a.value().tHit, b.value().tHit, 1e-4 * std.max(1.0, a.value().tHit));
                     EXPECT_NEAR(a.value().intr.uv.x, b.value().intr.uv.x, 1e-3);
                     EXPECT_NEAR(a.value().intr.uv.y, b.value().intr.uv.y, 1e-3);
                 }
@@ -986,7 +986,7 @@ namespace pbrt
             {
                 Point3f q = along.value().intr.p();
                 EXPECT_FALSE(IsNaN(along.value().tHit));
-                EXPECT_NEAR(Math.Sqrt((double)q.x * q.x + (double)q.y * q.y), 0.5 * (2 - q.z), 1e-4);
+                EXPECT_NEAR(std.sqrt((double)q.x * q.x + (double)q.y * q.y), 0.5 * (2 - q.z), 1e-4);
             }
 
             // a ray down into the bowl of a paraboloid close to its axis hits it near the apex
@@ -1010,8 +1010,8 @@ namespace pbrt
                     double minor = major * (0.05 + 0.9 * rng.NextDouble());
                     Torus torus = new Torus(id, id, false, (Float)major, (Float)minor, 0, 360, 360);
                     double theta = rng.NextDouble() * 2 * Math.PI, phi = rng.NextDouble() * 2 * Math.PI;
-                    double rho = major + minor * Math.Cos(phi);
-                    Point3f aim = new Point3f((Float)(rho * Math.Cos(theta)), (Float)(rho * Math.Sin(theta)), (Float)(minor * Math.Sin(phi)));
+                    double rho = major + minor * std.cos(phi);
+                    Point3f aim = new Point3f((Float)(rho * std.cos(theta)), (Float)(rho * std.sin(theta)), (Float)(minor * std.sin(phi)));
                     Vector3f dir = RandomDirection(rng);
                     Point3f o = aim - (Float)(major * (3 + 40 * rng.NextDouble())) * dir;
                     pstd.optional<ShapeIntersection> si = torus.Intersect(new Ray(o, dir));
@@ -1022,8 +1022,8 @@ namespace pbrt
                         continue;
                     }
                     Point3f p = si.value().intr.p();
-                    double radial = Math.Sqrt((double)p.x * p.x + (double)p.y * p.y) - major;
-                    double residual = Math.Abs(radial * radial + (double)p.z * p.z - minor * minor) / (minor * minor);
+                    double radial = std.sqrt((double)p.x * p.x + (double)p.y * p.y) - major;
+                    double residual = std.abs(radial * radial + (double)p.z * p.z - minor * minor) / (minor * minor);
                     if (residual > 1e-4 || si.value().tHit > Distance(o, aim) + 1e-3 * major)
                     {
                         ++offSurface;
@@ -1056,7 +1056,7 @@ namespace pbrt
                 bool found = false;
                 for (int i = 0; i < count; ++i)
                 {
-                    if (Math.Abs(roots[i] - root) <= tolerance * (1 + Math.Abs(root)))
+                    if (std.abs(roots[i] - root) <= tolerance * (1 + std.abs(root)))
                     {
                         found = true;
                     }
@@ -1089,7 +1089,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                double a = (random.NextDouble() + 0.1) * Math.Pow(10, random.Next(-3, 4)) * (random.Next(2) == 0 ? 1 : -1);
+                double a = (random.NextDouble() + 0.1) * std.pow(10, random.Next(-3, 4)) * (random.Next(2) == 0 ? 1 : -1);
                 int count;
                 ++total;
                 if (MissedRoots(expected, a, 1e-7, out count) != 0 || count != 4)
@@ -1110,7 +1110,7 @@ namespace pbrt
             for (int k = 0; k < 30000; ++k)
             {
                 double r0 = random.NextDouble() * 6 - 3, r1 = random.NextDouble() * 6 - 3;
-                if (Math.Abs(r0 - r1) < 0.02)
+                if (std.abs(r0 - r1) < 0.02)
                 {
                     continue;
                 }
@@ -1123,8 +1123,8 @@ namespace pbrt
                 bool found0 = false, found1 = false;
                 for (int i = 0; i < count; ++i)
                 {
-                    found0 |= Math.Abs(roots[i] - r0) < 1e-7 * (1 + Math.Abs(r0));
-                    found1 |= Math.Abs(roots[i] - r1) < 1e-7 * (1 + Math.Abs(r1));
+                    found0 |= std.abs(roots[i] - r0) < 1e-7 * (1 + std.abs(r0));
+                    found1 |= std.abs(roots[i] - r1) < 1e-7 * (1 + std.abs(r1));
                 }
                 if (count != 2 || !found0 || !found1)
                 {
@@ -1212,7 +1212,7 @@ namespace pbrt
             Shape cone = create("cone", new List<ParsedParameter> { param("float", "height", new Float[] { 2 }), param("float", "radius", new Float[] { 1 }),
                                                                    param("float", "thetamax", new Float[] { 180 }) });
             EXPECT_TRUE(cone is Cone);
-            EXPECT_NEAR(0.5 * Math.PI * Math.Sqrt(5), cone.Area(), 1e-3);
+            EXPECT_NEAR(0.5 * Math.PI * std.sqrt(5), cone.Area(), 1e-3);
             // the same with pbrt's phimax
             Shape cone2 = create("cone", new List<ParsedParameter> { param("float", "height", new Float[] { 2 }), param("float", "radius", new Float[] { 1 }),
                                                                     param("float", "phimax", new Float[] { 180 }) });
@@ -1222,11 +1222,11 @@ namespace pbrt
                                                                               param("float", "zmax", new Float[] { 1 }), param("float", "thetamax", new Float[] { 90 }) });
             EXPECT_TRUE(paraboloid is Paraboloid);
             double c2 = 1.0, m = c2 / 4;
-            EXPECT_NEAR(0.5 * Math.PI * (2.0 / 3) * (Math.Pow(1 + m, 1.5) - Math.Pow(0.25 + m, 1.5)), paraboloid.Area(), 1e-3);
+            EXPECT_NEAR(0.5 * Math.PI * (2.0 / 3) * (std.pow(1 + m, 1.5) - std.pow(0.25 + m, 1.5)), paraboloid.Area(), 1e-3);
 
             Shape hyperboloid = create("hyperboloid", new List<ParsedParameter> { param("point3", "p1", new Float[] { 1.2f, 0, 0 }), param("point3", "p2", new Float[] { 0, 0, 2 }) });
             EXPECT_TRUE(hyperboloid is Hyperboloid);
-            EXPECT_NEAR(Math.PI * 1.2 * Math.Sqrt(1.44 + 4), hyperboloid.Area(), 1e-3);
+            EXPECT_NEAR(Math.PI * 1.2 * std.sqrt(1.44 + 4), hyperboloid.Area(), 1e-3);
 
             Shape torus = create("torus", new List<ParsedParameter> { param("float", "majorradius", new Float[] { 2 }), param("float", "minorradius", new Float[] { 0.5f }),
                                                                     param("float", "phimin", new Float[] { 0 }), param("float", "phimax", new Float[] { 360 }),

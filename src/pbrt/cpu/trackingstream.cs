@@ -45,7 +45,7 @@ namespace pbrt
         public static void Configure(bool samplerTracking, int trackingDimensions)
         {
             enabled = samplerTracking;
-            blockSize = Math.Max(1, trackingDimensions);
+            blockSize = std.max(1, trackingDimensions);
         }
 
         // The evaluation of a path of the sampler begins on this thread

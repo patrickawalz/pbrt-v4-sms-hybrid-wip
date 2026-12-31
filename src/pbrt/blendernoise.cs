@@ -194,7 +194,7 @@ namespace pbrt
                 z *= noiseSize;
             }
             float noise = Basis(basis, BlenderNoiseForm.Unsigned, x, y, z);
-            return hard ? MathF.Abs(2f * noise - 1f) : noise;
+            return hard ? std.abs(2f * noise - 1f) : noise;
         }
 
         // BLI_gTurbulence: the sum of octaves + 1 octaves of the noise, each twice the frequency and half the amplitude of the
@@ -215,7 +215,7 @@ namespace pbrt
                 z *= noiseSize;
             }
             // The octaves of Blender's are 0 to 25: the frequency of the last of them is 2^25
-            octaves = Math.Clamp(octaves, 0, 25);
+            octaves = std.clamp(octaves, 0, 25);
 
             float sum = 0f;
             float amplitude = 1f;
@@ -225,7 +225,7 @@ namespace pbrt
                 float noise = Basis(basis, BlenderNoiseForm.Turbulence, frequency * x, frequency * y, frequency * z);
                 if (hard)
                 {
-                    noise = MathF.Abs(2f * noise - 1f);
+                    noise = std.abs(2f * noise - 1f);
                 }
                 sum += noise * amplitude;
             }
@@ -242,7 +242,7 @@ namespace pbrt
         {
             float value = 0f;
             float power = 1f;
-            float powerStep = MathF.Pow(lacunarity, -fractalIncrement);
+            float powerStep = std.pow(lacunarity, -fractalIncrement);
             for (int octave = 0; octave < (int)octaves; ++octave)
             {
                 value += Basis(basis, BlenderNoiseForm.Signed, x, y, z) * power;
@@ -251,7 +251,7 @@ namespace pbrt
                 y *= lacunarity;
                 z *= lacunarity;
             }
-            float remainder = octaves - MathF.Floor(octaves);
+            float remainder = octaves - std.floor(octaves);
             if (remainder != 0f)
             {
                 value += remainder * Basis(basis, BlenderNoiseForm.Signed, x, y, z) * power;
@@ -265,7 +265,7 @@ namespace pbrt
         {
             float value = 1f;
             float power = 1f;
-            float powerStep = MathF.Pow(lacunarity, -fractalIncrement);
+            float powerStep = std.pow(lacunarity, -fractalIncrement);
             for (int octave = 0; octave < (int)octaves; ++octave)
             {
                 value *= power * Basis(basis, BlenderNoiseForm.Signed, x, y, z) + 1f;
@@ -274,7 +274,7 @@ namespace pbrt
                 y *= lacunarity;
                 z *= lacunarity;
             }
-            float remainder = octaves - MathF.Floor(octaves);
+            float remainder = octaves - std.floor(octaves);
             if (remainder != 0f)
             {
                 value *= remainder * Basis(basis, BlenderNoiseForm.Signed, x, y, z) * power + 1f;
@@ -286,7 +286,7 @@ namespace pbrt
         // level.
         public static float HeteroTerrain(float x, float y, float z, float fractalIncrement, float lacunarity, float octaves, float offset, BlenderNoiseBasis basis)
         {
-            float powerStep = MathF.Pow(lacunarity, -fractalIncrement);
+            float powerStep = std.pow(lacunarity, -fractalIncrement);
             // The loop starts with the second octave
             float power = powerStep;
 
@@ -306,7 +306,7 @@ namespace pbrt
                 z *= lacunarity;
             }
 
-            float remainder = octaves - MathF.Floor(octaves);
+            float remainder = octaves - std.floor(octaves);
             if (remainder != 0f)
             {
                 float increment = (Basis(basis, BlenderNoiseForm.Signed, x, y, z) + offset) * power * value;
@@ -318,7 +318,7 @@ namespace pbrt
         // Hybrid additive and multiplicative multifractal terrain. Good values to start with: fractalIncrement 0.25, offset 0.7.
         public static float HybridMultiFractal(float x, float y, float z, float fractalIncrement, float lacunarity, float octaves, float offset, float gain, BlenderNoiseBasis basis)
         {
-            float powerStep = MathF.Pow(lacunarity, -fractalIncrement);
+            float powerStep = std.pow(lacunarity, -fractalIncrement);
             float power = powerStep;
 
             float result = Basis(basis, BlenderNoiseForm.Signed, x, y, z) + offset;
@@ -343,7 +343,7 @@ namespace pbrt
                 z *= lacunarity;
             }
 
-            float remainder = octaves - MathF.Floor(octaves);
+            float remainder = octaves - std.floor(octaves);
             if (remainder != 0f)
             {
                 result += remainder * ((Basis(basis, BlenderNoiseForm.Signed, x, y, z) + offset) * power);
@@ -354,10 +354,10 @@ namespace pbrt
         // Ridged multifractal terrain. Good values to start with: fractalIncrement 1, offset 1, gain 2.
         public static float RidgedMultiFractal(float x, float y, float z, float fractalIncrement, float lacunarity, float octaves, float offset, float gain, BlenderNoiseBasis basis)
         {
-            float powerStep = MathF.Pow(lacunarity, -fractalIncrement);
+            float powerStep = std.pow(lacunarity, -fractalIncrement);
             float power = powerStep;
 
-            float signal = offset - MathF.Abs(Basis(basis, BlenderNoiseForm.Signed, x, y, z));
+            float signal = offset - std.abs(Basis(basis, BlenderNoiseForm.Signed, x, y, z));
             signal *= signal;
             float result = signal;
 
@@ -375,7 +375,7 @@ namespace pbrt
                 {
                     weight = 0f;
                 }
-                signal = offset - MathF.Abs(Basis(basis, BlenderNoiseForm.Signed, x, y, z));
+                signal = offset - std.abs(Basis(basis, BlenderNoiseForm.Signed, x, y, z));
                 signal *= signal;
                 signal *= weight;
                 result += signal * power;
@@ -399,9 +399,9 @@ namespace pbrt
         // four nearest of the 27 are kept. "exponent" is the exponent of the Minkowski metric, which no other metric reads.
         public static VoronoiDistances Voronoi(float x, float y, float z, VoronoiDistanceMetric metric, float exponent)
         {
-            int cellX = (int)MathF.Floor(x);
-            int cellY = (int)MathF.Floor(y);
-            int cellZ = (int)MathF.Floor(z);
+            int cellX = (int)std.floor(x);
+            int cellY = (int)std.floor(y);
+            int cellZ = (int)std.floor(z);
 
             float f1 = 1e10f;
             float f2 = 1e10f;
@@ -454,7 +454,7 @@ namespace pbrt
         // The waveforms of the wood and the marble: 0 to 1 over a period of 2 pi
         public static float SineWave(float angle)
         {
-            return 0.5f + 0.5f * MathF.Sin(angle);
+            return 0.5f + 0.5f * std.sin(angle);
         }
 
         public static float SawWave(float angle)
@@ -473,7 +473,7 @@ namespace pbrt
         {
             const float period = 2f * MathF.PI;
             float periods = angle * (1f / period);
-            return 1f - 2f * MathF.Abs(MathF.Floor(periods + 0.5f) - periods);
+            return 1f - 2f * std.abs(std.floor(periods + 0.5f) - periods);
         }
 
         // BlenderNoise Private Methods
@@ -518,12 +518,12 @@ namespace pbrt
                 case VoronoiDistanceMetric.DistanceSquared:
                     return x * x + y * y + z * z;
                 case VoronoiDistanceMetric.Manhattan:
-                    return MathF.Abs(x) + MathF.Abs(y) + MathF.Abs(z);
+                    return std.abs(x) + std.abs(y) + std.abs(z);
                 case VoronoiDistanceMetric.Chebychev:
-                    return MathF.Max(MathF.Abs(z), MathF.Max(MathF.Abs(x), MathF.Abs(y)));
+                    return std.max(std.abs(z), std.max(std.abs(x), std.abs(y)));
                 case VoronoiDistanceMetric.MinkowskiHalf:
                 {
-                    float sum = MathF.Sqrt(MathF.Abs(x)) + MathF.Sqrt(MathF.Abs(y)) + MathF.Sqrt(MathF.Abs(z));
+                    float sum = std.sqrt(std.abs(x)) + std.sqrt(std.abs(y)) + std.sqrt(std.abs(z));
                     return sum * sum;
                 }
                 case VoronoiDistanceMetric.MinkowskiFour:
@@ -531,13 +531,13 @@ namespace pbrt
                     x *= x;
                     y *= y;
                     z *= z;
-                    return MathF.Sqrt(MathF.Sqrt(x * x + y * y + z * z));
+                    return std.sqrt(std.sqrt(x * x + y * y + z * z));
                 }
                 case VoronoiDistanceMetric.Minkowski:
                     // (The C++ has the reciprocal of the exponent in double precision.)
-                    return MathF.Pow(MathF.Pow(MathF.Abs(x), exponent) + MathF.Pow(MathF.Abs(y), exponent) + MathF.Pow(MathF.Abs(z), exponent), (float)(1.0 / exponent));
+                    return std.pow(std.pow(std.abs(x), exponent) + std.pow(std.abs(y), exponent) + std.pow(std.abs(z), exponent), (float)(1.0 / exponent));
                 default:
-                    return MathF.Sqrt(x * x + y * y + z * z);
+                    return std.sqrt(x * x + y * y + z * z);
             }
         }
 
@@ -545,9 +545,9 @@ namespace pbrt
         // wraps)
         private static float CellNoise(float x, float y, float z)
         {
-            int cellX = (int)MathF.Floor(x);
-            int cellY = (int)MathF.Floor(y);
-            int cellZ = (int)MathF.Floor(z);
+            int cellX = (int)std.floor(x);
+            int cellY = (int)std.floor(y);
+            int cellZ = (int)std.floor(z);
             unchecked
             {
                 uint n = (uint)(cellX + cellY * 1301 + cellZ * 314159);
@@ -560,9 +560,9 @@ namespace pbrt
         // of the distance to its corner along each axis, and added to a half
         private static float BlenderOriginal(float x, float y, float z)
         {
-            int cellX = (int)MathF.Floor(x);
-            int cellY = (int)MathF.Floor(y);
-            int cellZ = (int)MathF.Floor(z);
+            int cellX = (int)std.floor(x);
+            int cellY = (int)std.floor(y);
+            int cellZ = (int)std.floor(z);
             float offsetX = x - cellX;
             float offsetY = y - cellY;
             float offsetZ = z - cellZ;
@@ -624,9 +624,9 @@ namespace pbrt
         // gradients (the edges of the cube) that the low four bits of the hash of a corner choose
         private static float ImprovedPerlin(float x, float y, float z)
         {
-            float floorX = MathF.Floor(x);
-            float floorY = MathF.Floor(y);
-            float floorZ = MathF.Floor(z);
+            float floorX = std.floor(x);
+            float floorY = std.floor(y);
+            float floorZ = std.floor(z);
             // The unit cube that contains the point
             int cubeX = (int)floorX & 255;
             int cubeY = (int)floorY & 255;

@@ -65,7 +65,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                double a = Math.Max(knots[k], lo), b = Math.Min(knots[k + 1], hi);
+                double a = std.max(knots[k], lo), b = std.min(knots[k + 1], hi);
                 if (!(a < b))
                 {
                     continue;
@@ -286,10 +286,10 @@ namespace pbrt
                     s.y[i] = piece.control[3 * i + 1];
                     s.w[i] = piece.control[3 * i + 2];
                     double u = s.x[i] / s.w[i], v = s.y[i] / s.w[i];
-                    s.minU = Math.Min(s.minU, u);
-                    s.maxU = Math.Max(s.maxU, u);
-                    s.minV = Math.Min(s.minV, v);
-                    s.maxV = Math.Max(s.maxV, v);
+                    s.minU = std.min(s.minU, u);
+                    s.maxU = std.max(s.maxU, u);
+                    s.minV = std.min(s.minV, v);
+                    s.maxV = std.max(s.maxV, v);
                 }
                 segments.Add(s);
             }
@@ -379,8 +379,8 @@ namespace pbrt
             bool inside = winding > 0;
             for (int k = 0; k <= order.Length; ++k)
             {
-                double gapEnd = k < order.Length ? Math.Min(positions[order[k]], u1) : u1;
-                double gapStart = Math.Max(start, u0);
+                double gapEnd = k < order.Length ? std.min(positions[order[k]], u1) : u1;
+                double gapStart = std.max(start, u0);
                 if (inside && gapEnd > gapStart)
                 {
                     if (ends.Count > 0 && ends[ends.Count - 1] >= gapStart - 1e-15)
@@ -395,7 +395,7 @@ namespace pbrt
                 }
                 if (k < order.Length)
                 {
-                    start = Math.Max(start, positions[order[k]]);
+                    start = std.max(start, positions[order[k]]);
                     winding -= signs[order[k]];
                     inside = winding > 0;
                 }
@@ -517,20 +517,20 @@ namespace pbrt
                             }
                             double w = cell.net[(i * (pv + 1) + j) * 4 + 3];
                             double x = cell.net[(i * (pv + 1) + j) * 4] / w, y = cell.net[(i * (pv + 1) + j) * 4 + 1] / w, z = cell.net[(i * (pv + 1) + j) * 4 + 2] / w;
-                            cell.minX = Math.Min(cell.minX, x);
-                            cell.maxX = Math.Max(cell.maxX, x);
-                            cell.minY = Math.Min(cell.minY, y);
-                            cell.maxY = Math.Max(cell.maxY, y);
-                            cell.minZ = Math.Min(cell.minZ, z);
-                            cell.maxZ = Math.Max(cell.maxZ, z);
+                            cell.minX = std.min(cell.minX, x);
+                            cell.maxX = std.max(cell.maxX, x);
+                            cell.minY = std.min(cell.minY, y);
+                            cell.maxY = std.max(cell.maxY, y);
+                            cell.minZ = std.min(cell.minZ, z);
+                            cell.maxZ = std.max(cell.maxZ, z);
                         }
                     }
-                    low[0] = Math.Min(low[0], cell.minX);
-                    low[1] = Math.Min(low[1], cell.minY);
-                    low[2] = Math.Min(low[2], cell.minZ);
-                    high[0] = Math.Max(high[0], cell.maxX);
-                    high[1] = Math.Max(high[1], cell.maxY);
-                    high[2] = Math.Max(high[2], cell.maxZ);
+                    low[0] = std.min(low[0], cell.minX);
+                    low[1] = std.min(low[1], cell.minY);
+                    low[2] = std.min(low[2], cell.minZ);
+                    high[0] = std.max(high[0], cell.maxX);
+                    high[1] = std.max(high[1], cell.maxY);
+                    high[2] = std.max(high[2], cell.maxZ);
                     cells.Add(cell);
                     lookup[(long)a * 1000003L + b] = cell;
                 }
@@ -550,8 +550,8 @@ namespace pbrt
 
         public Cell Locate(double u, double v)
         {
-            int a = Math.Max(0, Math.Min(uBreaks.Count - 2, UpperBound(uBreaks, u) - 1));
-            int b = Math.Max(0, Math.Min(vBreaks.Count - 2, UpperBound(vBreaks, v) - 1));
+            int a = std.max(0, std.min(uBreaks.Count - 2, UpperBound(uBreaks, u) - 1));
+            int b = std.max(0, std.min(vBreaks.Count - 2, UpperBound(vBreaks, v) - 1));
             return lookup[(long)a * 1000003L + b];
         }
 
@@ -634,7 +634,7 @@ namespace pbrt
         {
             Cell cell = Locate(u, v);
             double s = (u - cell.u0) / (cell.u1 - cell.u0), t = (v - cell.v0) / (cell.v1 - cell.v0);
-            EvaluateCell(cell, Math.Min(1, Math.Max(0, s)), Math.Min(1, Math.Max(0, t)), p, pu_, pv_);
+            EvaluateCell(cell, std.min(1, std.max(0, s)), std.min(1, std.max(0, t)), p, pu_, pv_);
             for (int c = 0; c < 3; ++c)
             {
                 pu_[c] /= cell.u1 - cell.u0;
@@ -668,7 +668,7 @@ namespace pbrt
             this.objectFromRender = objectFromRender;
             this.reverseOrientation = reverseOrientation;
             transformSwapsHandedness = renderFromObject.SwapsHandedness();
-            size = Math.Sqrt(Sq(surface.high[0] - surface.low[0]) + Sq(surface.high[1] - surface.low[1]) + Sq(surface.high[2] - surface.low[2]));
+            size = std.sqrt(Sq(surface.high[0] - surface.low[0]) + Sq(surface.high[1] - surface.low[1]) + Sq(surface.high[2] - surface.low[2]));
             resolution = 32;
             Bounds3f result = new Bounds3f();
             for (int corner = 0; corner < 8; ++corner)
@@ -717,7 +717,7 @@ namespace pbrt
             hitU = hitV = hitT = 0;
             Point3f oo = objectFromRender.Apply(ray.o);
             Vector3f dd = objectFromRender.Apply(ray.d);
-            length = Math.Sqrt((double)dd.x * dd.x + (double)dd.y * dd.y + (double)dd.z * dd.z);
+            length = std.sqrt((double)dd.x * dd.x + (double)dd.y * dd.y + (double)dd.z * dd.z);
             if (length == 0 || double.IsNaN(length))
             {
                 return false;
@@ -728,13 +728,13 @@ namespace pbrt
             double tMin = 1e-6 * size;
             // two unit vectors orthogonal to d and to each other
             double[] n1 = new double[3], n2 = new double[3];
-            int axis = Math.Abs(d[0]) < Math.Abs(d[1]) ? (Math.Abs(d[0]) < Math.Abs(d[2]) ? 0 : 2) : (Math.Abs(d[1]) < Math.Abs(d[2]) ? 1 : 2);
+            int axis = std.abs(d[0]) < std.abs(d[1]) ? (std.abs(d[0]) < std.abs(d[2]) ? 0 : 2) : (std.abs(d[1]) < std.abs(d[2]) ? 1 : 2);
             double[] e = new double[3];
             e[axis] = 1;
             n1[0] = d[1] * e[2] - d[2] * e[1];
             n1[1] = d[2] * e[0] - d[0] * e[2];
             n1[2] = d[0] * e[1] - d[1] * e[0];
-            double l1 = Math.Sqrt(n1[0] * n1[0] + n1[1] * n1[1] + n1[2] * n1[2]);
+            double l1 = std.sqrt(n1[0] * n1[0] + n1[1] * n1[1] + n1[2] * n1[2]);
             n1[0] /= l1;
             n1[1] /= l1;
             n1[2] /= l1;
@@ -785,8 +785,8 @@ namespace pbrt
                     near = far;
                     far = tmp;
                 }
-                t0 = Math.Max(t0, near);
-                t1 = Math.Min(t1, far);
+                t0 = std.max(t0, near);
+                t1 = std.min(t1, far);
                 if (t0 > t1)
                 {
                     return false;
@@ -814,7 +814,7 @@ namespace pbrt
             double scale = 0;
             for (int k = 0; k < count; ++k)
             {
-                scale = Math.Max(scale, Math.Max(Math.Abs(root.f1[k]), Math.Abs(root.f2[k])));
+                scale = std.max(scale, std.max(std.abs(root.f1[k]), std.abs(root.f2[k])));
             }
             double tolerance = 1e-12 * scale;
             bool found = false;
@@ -891,8 +891,8 @@ namespace pbrt
             double low = f[0], high = f[0];
             for (int k = 1; k < count; ++k)
             {
-                low = Math.Min(low, f[k]);
-                high = Math.Max(high, f[k]);
+                low = std.min(low, f[k]);
+                high = std.max(high, f[k]);
             }
             return low > tolerance || high < -tolerance;
         }
@@ -948,7 +948,7 @@ namespace pbrt
                 double a = n1[0] * ps[0] + n1[1] * ps[1] + n1[2] * ps[2], b = n1[0] * pt[0] + n1[1] * pt[1] + n1[2] * pt[2];
                 double c = n2[0] * ps[0] + n2[1] * ps[1] + n2[2] * ps[2], e = n2[0] * pt[0] + n2[1] * pt[1] + n2[2] * pt[2];
                 double det = a * e - b * c;
-                if (Math.Abs(f1) + Math.Abs(f2) < 1e-13 * size && iteration > 0)
+                if (std.abs(f1) + std.abs(f2) < 1e-13 * size && iteration > 0)
                 {
                     break;
                 }
@@ -957,7 +957,7 @@ namespace pbrt
                     return false;
                 }
                 double ds = (e * f1 - b * f2) / det, dt = (-c * f1 + a * f2) / det;
-                double step = Math.Max(Math.Abs(ds), Math.Abs(dt));
+                double step = std.max(std.abs(ds), std.abs(dt));
                 if (step > 0.5)
                 {
                     ds *= 0.5 / step;
@@ -965,9 +965,9 @@ namespace pbrt
                 }
                 s -= ds;
                 t -= dt;
-                s = Math.Min(1.05, Math.Max(-0.05, s));
-                t = Math.Min(1.05, Math.Max(-0.05, t));
-                if (Math.Abs(ds) + Math.Abs(dt) < 1e-14)
+                s = std.min(1.05, std.max(-0.05, s));
+                t = std.min(1.05, std.max(-0.05, t));
+                if (std.abs(ds) + std.abs(dt) < 1e-14)
                 {
                     break;
                 }
@@ -976,12 +976,12 @@ namespace pbrt
             {
                 return false;
             }
-            s = Math.Min(1, Math.Max(0, s));
-            t = Math.Min(1, Math.Max(0, t));
+            s = std.min(1, std.max(0, s));
+            t = std.min(1, std.max(0, t));
             surface.EvaluateCell(cell, s, t, p, ps, pt);
             double qx = p[0] - o[0], qy = p[1] - o[1], qz = p[2] - o[2];
             double g1 = n1[0] * qx + n1[1] * qy + n1[2] * qz, g2 = n2[0] * qx + n2[1] * qy + n2[2] * qz;
-            return Math.Abs(g1) + Math.Abs(g2) < 1e-9 * size;
+            return std.abs(g1) + std.abs(g2) < 1e-9 * size;
         }
 
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
@@ -1050,7 +1050,7 @@ namespace pbrt
             Vector3f a = renderFromObject.Apply(new Vector3f((Float)pu[0], (Float)pu[1], (Float)pu[2]));
             Vector3f b = renderFromObject.Apply(new Vector3f((Float)pv[0], (Float)pv[1], (Float)pv[2]));
             Vector3f c = pbrt.Cross(a, b);
-            return Math.Sqrt((double)c.x * c.x + (double)c.y * c.y + (double)c.z * c.z);
+            return std.sqrt((double)c.x * c.x + (double)c.y * c.y + (double)c.z * c.z);
         }
 
         private static readonly double[] GaussNodes = { -0.9324695142031521, -0.6612093864662645, -0.2386191860831969, 0.2386191860831969, 0.6612093864662645, 0.9324695142031521 };
@@ -1075,7 +1075,7 @@ namespace pbrt
             // v is integrated adaptively (the visible length on a line is not smooth where a trim curve has a vertex or a tangent line), u exactly
             double cellParameterArea = (u1 - u0) * (v1 - v0);
             double center = Jacobian(0.5 * (u0 + u1), 0.5 * (v0 + v1));
-            AdaptiveLines(v0, v1, u0, u1, ends, 0, 1e-11 * cellParameterArea, 1e-11 * cellParameterArea * Math.Max(center, 1e-300), out visible, out areaIntegral);
+            AdaptiveLines(v0, v1, u0, u1, ends, 0, 1e-11 * cellParameterArea, 1e-11 * cellParameterArea * std.max(center, 1e-300), out visible, out areaIntegral);
         }
 
         // Gauss-Legendre over [va, vb] of the visible length and of the integral of the Jacobian along the lines
@@ -1110,7 +1110,7 @@ namespace pbrt
             LineIntegrals(va, mid, u0, u1, ends, out double leftVisible, out double leftArea);
             LineIntegrals(mid, vb, u0, u1, ends, out double rightVisible, out double rightArea);
             double split = leftVisible + rightVisible, splitArea = leftArea + rightArea;
-            if (depth >= 16 || (Math.Abs(split - whole) <= toleranceVisible && Math.Abs(splitArea - wholeArea) <= toleranceArea))
+            if (depth >= 16 || (std.abs(split - whole) <= toleranceVisible && std.abs(splitArea - wholeArea) <= toleranceArea))
             {
                 visible = split;
                 areaIntegral = splitArea;
@@ -1167,8 +1167,8 @@ namespace pbrt
         private double AreaDensity(double u, double v)
         {
             BuildSampler();
-            int i = Math.Max(0, Math.Min(resolution - 1, (int)((u - surface.uMin) / (surface.uMax - surface.uMin) * resolution)));
-            int j = Math.Max(0, Math.Min(resolution - 1, (int)((v - surface.vMin) / (surface.vMax - surface.vMin) * resolution)));
+            int i = std.max(0, std.min(resolution - 1, (int)((u - surface.uMin) / (surface.uMax - surface.uMin) * resolution)));
+            int j = std.max(0, std.min(resolution - 1, (int)((v - surface.vMin) / (surface.vMax - surface.vMin) * resolution)));
             int cell = j * resolution + i;
             double jacobian = Jacobian(u, v);
             if (!(cellVisible[cell] > 0) || !(jacobian > 0) || !(area > 0))
@@ -1217,7 +1217,7 @@ namespace pbrt
             }
             int cell = low;
             double start = cell == 0 ? 0 : cellCumulative[cell - 1];
-            double remapped = cellWeights[cell] > 0 ? Math.Min((target - start) / cellWeights[cell], 1 - 1e-12) : 0.5;
+            double remapped = cellWeights[cell] > 0 ? std.min((target - start) / cellWeights[cell], 1 - 1e-12) : 0.5;
             int ci = cell % resolution, cj = cell / resolution;
             double u0 = surface.uMin + (surface.uMax - surface.uMin) * ci / resolution, u1 = surface.uMin + (surface.uMax - surface.uMin) * (ci + 1) / resolution;
             double v0 = surface.vMin + (surface.vMax - surface.vMin) * cj / resolution, v1 = surface.vMin + (surface.vMax - surface.vMin) * (cj + 1) / resolution;
@@ -1226,7 +1226,7 @@ namespace pbrt
             ulong state = ((ulong)BitConverter.SingleToInt32Bits(u.x) << 32 | (uint)BitConverter.SingleToInt32Bits(u.y)) * 0x9E3779B97F4A7C15UL + 0x1234567UL;
             for (int attempt = 0; attempt < 200; ++attempt)
             {
-                double su = u0 + (u1 - u0) * Math.Min(x, 1 - 1e-12), sv = v0 + (v1 - v0) * Math.Min(y, 1 - 1e-12);
+                double su = u0 + (u1 - u0) * std.min(x, 1 - 1e-12), sv = v0 + (v1 - v0) * std.min(y, 1 - 1e-12);
                 if (trim.Inside(su, sv))
                 {
                     double density = AreaDensity(su, sv);
@@ -1412,7 +1412,7 @@ namespace pbrt
                         pbrt.Error(loc, "nupatch: trim curve: " + curveError + ".");
                         return none;
                     }
-                    trim.AddCurve(order, curveKnots, n, uvw, Math.Max(mins[c], curveKnots[order - 1]), Math.Min(maxs[c], curveKnots[n]));
+                    trim.AddCurve(order, curveKnots, n, uvw, std.max(mins[c], curveKnots[order - 1]), std.min(maxs[c], curveKnots[n]));
                     knotCursor += n + order;
                     pointCursor += n;
                 }

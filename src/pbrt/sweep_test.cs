@@ -58,7 +58,7 @@ namespace pbrt
         {
             SdfVector e1 = b - a, e2 = c - a, p = SdfVector.Cross(d, e2);
             double determinant = SdfVector.Dot(e1, p);
-            if (Math.Abs(determinant) < 1e-300)
+            if (std.abs(determinant) < 1e-300)
             {
                 return -1;
             }
@@ -104,7 +104,7 @@ namespace pbrt
                 {
                     // (well inside the rim, and not where the ray only touches)
                     SdfVector normal = SdfVector.Cross(du, dv).Normalized();
-                    return u > 1e-3 && u < 1 - 1e-3 && v > 1e-3 && v < 1 - 1e-3 && Math.Abs(SdfVector.Dot(normal, d)) > 1e-2 && Math.Abs(SdfVector.Dot(p - o, d) - t) < 5e-3;
+                    return u > 1e-3 && u < 1 - 1e-3 && v > 1e-3 && v < 1 - 1e-3 && std.abs(SdfVector.Dot(normal, d)) > 1e-2 && std.abs(SdfVector.Dot(p - o, d) - t) < 5e-3;
                 }
                 double xu = SdfVector.Dot(e1, du), xv = SdfVector.Dot(e1, dv), yu = SdfVector.Dot(e2, du), yv = SdfVector.Dot(e2, dv);
                 double determinant = xu * yv - xv * yu;
@@ -120,8 +120,8 @@ namespace pbrt
 
         private static SdfVector Direction(Random random)
         {
-            double z = 1 - 2 * random.NextDouble(), radius = Math.Sqrt(Math.Max(0, 1 - z * z)), phi = 2 * Math.PI * random.NextDouble();
-            return new SdfVector(radius * Math.Cos(phi), radius * Math.Sin(phi), z);
+            double z = 1 - 2 * random.NextDouble(), radius = std.sqrt(std.max(0, 1 - z * z)), phi = 2 * Math.PI * random.NextDouble();
+            return new SdfVector(radius * std.cos(phi), radius * std.sin(phi), z);
         }
 
         // The rays hit the shape where they hit the surface in fine triangles: rays from all sides at points of the surface and
@@ -173,7 +173,7 @@ namespace pbrt
                             hitCount += shape.IntersectP(timed) ? 1 : 0;
                         }
                         timer.Stop();
-                        best = Math.Min(best, timer.Elapsed.TotalMilliseconds * 1e6 / rayCount);
+                        best = std.min(best, timer.Elapsed.TotalMilliseconds * 1e6 / rayCount);
                     }
                     Console.WriteLine("  sweep of degree " + surface.Degree + ": " + hitCount + " hits, " + best.ToString("f0") + " ns a ray");
                 }
@@ -200,7 +200,7 @@ namespace pbrt
                             hitCount += ribbon.IntersectP(timed) ? 1 : 0;
                         }
                         timer.Stop();
-                        best = Math.Min(best, timer.Elapsed.TotalMilliseconds * 1e6 / rayCount);
+                        best = std.min(best, timer.Elapsed.TotalMilliseconds * 1e6 / rayCount);
                     }
                     Console.WriteLine("  \"ribbon3\" of the same centerline: " + hitCount + " hits, " + best.ToString("f0") + " ns a ray");
                 }
@@ -252,14 +252,14 @@ namespace pbrt
                     {
                         ++onlyTriangles;
                     }
-                    else if (Math.Abs(nearest - found[r]) > 5e-3)
+                    else if (std.abs(nearest - found[r]) > 5e-3)
                     {
                         ++far;
                     }
                     else
                     {
                         ++agreed;
-                        worst = Math.Max(worst, Math.Abs(nearest - found[r]));
+                        worst = std.max(worst, std.abs(nearest - found[r]));
                     }
                 }
                 Console.WriteLine("sweep kind " + kind + " (degree " + surface.Degree + ", polynomial of degree " + 6 * surface.Degree + "): " + agreed +
@@ -280,9 +280,9 @@ namespace pbrt
             const double radius = 0.4, half = 1.1;
             SdfVector[] points = { new SdfVector(0, 0, 0), new SdfVector(0, 0, 1), new SdfVector(0, 0, 2), new SdfVector(0, 0, 3) };
             SdfVector[] normals = { new SdfVector(0, 1, 0), new SdfVector(0, 1, 0), new SdfVector(0, 1, 0), new SdfVector(0, 1, 0) };
-            double[] x = { -radius * Math.Sin(half), 0, radius * Math.Sin(half) };
-            double[] y = { radius * Math.Cos(half), radius / Math.Cos(half), radius * Math.Cos(half) };
-            double[] weights = { 1, Math.Cos(half), 1 };
+            double[] x = { -radius * std.sin(half), 0, radius * std.sin(half) };
+            double[] y = { radius * std.cos(half), radius / std.cos(half), radius * std.cos(half) };
+            double[] weights = { 1, std.cos(half), 1 };
             double[] scales = { 1, 1, 1, 1 };
             SweepSurface surface = Sweeps.Surfaces(points, normals, x, y, weights, scales, 2, 1, true)[0];
             CHECK_EQ(surface.Degree, 2);
@@ -294,7 +294,7 @@ namespace pbrt
             {
                 surface.Evaluate(random.NextDouble(), random.NextDouble(), out SdfVector target, out SdfVector du, out SdfVector dv);
                 // (on the cylinder)
-                worst = Math.Max(worst, Math.Abs(Math.Sqrt(target.x * target.x + target.y * target.y) - radius));
+                worst = std.max(worst, std.abs(std.sqrt(target.x * target.x + target.y * target.y) - radius));
                 if (r % 3 == 2)
                 {
                     target = target + Direction(random) * 0.2;
@@ -312,11 +312,11 @@ namespace pbrt
                 {
                     for (int side = 0; side < 2 && expected < 0; ++side)
                     {
-                        double t = (-b + (side == 0 ? -1 : 1) * Math.Sqrt(discriminant)) / (2 * a);
+                        double t = (-b + (side == 0 ? -1 : 1) * std.sqrt(discriminant)) / (2 * a);
                         double px = ox + t * dx, py = oy + t * dy, pz = oz + t * dz;
-                        double angle = Math.Atan2(px, py);
-                        rim |= Math.Abs(Math.Abs(angle) - half) < 1e-5 || Math.Abs(pz) < 1e-5 || Math.Abs(pz - 3) < 1e-5 || discriminant < 1e-8;
-                        if (t > 0 && Math.Abs(angle) <= half && pz >= 0 && pz <= 3)
+                        double angle = std.atan2(px, py);
+                        rim |= std.abs(std.abs(angle) - half) < 1e-5 || std.abs(pz) < 1e-5 || std.abs(pz - 3) < 1e-5 || discriminant < 1e-8;
+                        if (t > 0 && std.abs(angle) <= half && pz >= 0 && pz <= 3)
                         {
                             expected = t;
                         }
@@ -335,7 +335,7 @@ namespace pbrt
                 else
                 {
                     ++hits;
-                    wrong += !si || Math.Abs(si.value().tHit - expected) > 2e-5 ? 1 : 0;
+                    wrong += !si || std.abs(si.value().tHit - expected) > 2e-5 ? 1 : 0;
                 }
             }
             Console.WriteLine("sweep arc: " + hits + " hits and " + misses + " misses of the cylinder, " + wrong + " wrong; the surface is off the cylinder by " +
@@ -370,7 +370,7 @@ namespace pbrt
                 {
                     raised.Evaluate(i / 20.0, j / 20.0, out SdfVector p, out SdfVector du, out SdfVector dv);
                     lowered.Evaluate(i / 20.0, j / 20.0, out SdfVector q, out SdfVector qu, out SdfVector qv);
-                    worst = Math.Max(worst, Math.Max((p - q).Length(), Math.Max((du - qu).Length(), (dv - qv).Length())));
+                    worst = std.max(worst, std.max((p - q).Length(), std.max((du - qu).Length(), (dv - qv).Length())));
                 }
             }
             CHECK_LT(worst, 1e-12);
@@ -416,14 +416,14 @@ namespace pbrt
                     }
                     sum += 1.0 / ss.value().pdf;
                     Float pdf = shape.PDF(ss.value().intr);
-                    mismatched += Math.Abs(pdf - ss.value().pdf) > 1e-3 * ss.value().pdf ? 1 : 0;
+                    mismatched += std.abs(pdf - ss.value().pdf) > 1e-3 * ss.value().pdf ? 1 : 0;
                 }
                 double area = sum / count;
                 Console.WriteLine("sweep kind " + kind + " area: triangles " + triangles + ", Area() " + shape.Area() + ", samples " + area + "; " + mismatched +
                                   " densities differ");
                 CHECK_LE(mismatched, count / 20000);
-                CHECK_LT(Math.Abs(area - triangles) / triangles, 0.01);
-                CHECK_LT(Math.Abs(shape.Area() - triangles) / triangles, 1e-3);
+                CHECK_LT(std.abs(area - triangles) / triangles, 0.01);
+                CHECK_LT(std.abs(shape.Area() - triangles) / triangles, 1e-3);
             }
         }
 
@@ -470,13 +470,13 @@ namespace pbrt
                         {
                             Float pdf = shape.PDF(ctx, wi);
                             ++compared;
-                            mismatched += Math.Abs(pdf - ss.value().pdf) > 2e-2 * ss.value().pdf ? 1 : 0;
+                            mismatched += std.abs(pdf - ss.value().pdf) > 2e-2 * ss.value().pdf ? 1 : 0;
                         }
                     }
                     mean /= count;
                     Console.WriteLine("sweep kind " + kind + " from " + reference + ": solid angle by directions " + byDirections + ", by samples " + mean + "; " + mismatched +
                                       " of " + compared + " densities differ");
-                    CHECK_LT(Math.Abs(mean - byDirections), 0.03 * byDirections + 0.002);
+                    CHECK_LT(std.abs(mean - byDirections), 0.03 * byDirections + 0.002);
                     CHECK_LE(mismatched, compared / 100 + 2);
                 }
             }

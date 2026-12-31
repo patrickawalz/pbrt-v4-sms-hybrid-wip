@@ -131,8 +131,8 @@ namespace pbrt
                         own.Add(points);
                         // (the curve is given in its Bezier values, whatever the basis of the strand)
                         own.Add(Strings(loc, "basis", "bezier"));
-                        own.Add(Floats(loc, "width0", Math.Max(0, width[4 * curve])));
-                        own.Add(Floats(loc, "width1", Math.Max(0, width[4 * curve + 3])));
+                        own.Add(Floats(loc, "width0", std.max(0, width[4 * curve])));
+                        own.Add(Floats(loc, "width1", std.max(0, width[4 * curve + 3])));
                         made = Curve.Create(renderFromObject, objectFromRender, reverseOrientation, new ParameterDictionary(own, given, parameters.ColorSpace()), loc);
                         for (int i = 0; i < (int)made.size(); ++i)
                         {
@@ -190,14 +190,14 @@ namespace pbrt
             {
                 pbrt.ErrorExit(loc, "hairfile: \"mesh\" is \"tube\" or \"ribbon\".");
             }
-            int sides = kind == "ribbon" ? 2 : Math.Max(3, parameters.GetOneInt("sides", 6));
+            int sides = kind == "ribbon" ? 2 : std.max(3, parameters.GetOneInt("sides", 6));
             string tessellation = parameters.GetOneString("tessellation", "adaptive");
             if (tessellation != "adaptive" && tessellation != "uniform")
             {
                 pbrt.ErrorExit(loc, "hairfile: \"tessellation\" is \"adaptive\" or \"uniform\".");
             }
             double angle = parameters.GetOneFloat("angle", 10), error = parameters.GetOneFloat("error", 0.1f);
-            int maxDepth = parameters.GetOneInt("maxdepth", 6), steps = Math.Max(1, parameters.GetOneInt("steps", 4));
+            int maxDepth = parameters.GetOneInt("maxdepth", 6), steps = std.max(1, parameters.GetOneInt("steps", 4));
             bool hasBasis = parameters.GetOneString("basis", "") != "";
             StrandBasis basis = hasBasis ? StrandBasis.Read(parameters, "hairfile", "catmull-rom", 3, loc)
                                          : new StrandBasis("catmull-rom", 3, 1, parameters.GetOneString("wrap", "pinned"), 0.5, null,
@@ -248,7 +248,7 @@ namespace pbrt
                     {
                         centers.Add(HairTessellator.Point(p, cuts[i]));
                         tangents.Add(HairTessellator.Tangent(p, cuts[i]));
-                        radii.Add(Math.Max(0, HairTessellator.Value(r, cuts[i])));
+                        radii.Add(std.max(0, HairTessellator.Value(r, cuts[i])));
                         along.Add((curve + cuts[i]) / curves);
                     }
                 }

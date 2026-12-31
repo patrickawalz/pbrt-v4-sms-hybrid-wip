@@ -350,7 +350,7 @@ namespace pbrt
                         bool[] even = new bool[SdfPhaseNode.MaxPhases], odd = new bool[SdfPhaseNode.MaxPhases];
                         even[0] = true;
                         odd[1] = true;
-                        SdfNode[] fields = new SdfNode[Math.Max(phaseA, phaseB) + 1];
+                        SdfNode[] fields = new SdfNode[std.max(phaseA, phaseB) + 1];
                         fields[phaseA] = new SdfPhaseMerge(cubes, even);
                         fields[phaseB] = new SdfPhaseMerge(cubes, odd);
                         return new SdfPhaseTree(new SdfUnion(fields[phaseA], fields[phaseB]), fields, false);
@@ -459,7 +459,7 @@ namespace pbrt
         // The union in which the phases of a keep their volume: a phase is that phase of a and what b has of it outside of a
         private static SdfPhaseTree Under(SdfPhaseTree a, SdfPhaseTree b)
         {
-            SdfNode[] fields = new SdfNode[Math.Max(a.Count(), b.Count())];
+            SdfNode[] fields = new SdfNode[std.max(a.Count(), b.Count())];
             for (int i = 0; i < fields.Length; ++i)
             {
                 SdfNode kept = a.Phase(i), filled = b.Phase(i) == null ? null : new SdfSubtraction(b.Phase(i), a.Solid());
@@ -491,7 +491,7 @@ namespace pbrt
                 // The smooth union of the authors' code: the cubic blend over six times the radius, which dips by the radius at most
                 blend = new SdfSmoothCombine(first, second, 6 * radius, SdfBlendKind.Cubic, 0);
             }
-            SdfNode[] fields = new SdfNode[Math.Max(phaseA, phaseB) + 1];
+            SdfNode[] fields = new SdfNode[std.max(phaseA, phaseB) + 1];
             fields[phaseA] = new SdfIntersection(blend ?? first, new SdfPhaseSeparation(first, second, alpha));
             fields[phaseB] = new SdfIntersection(blend ?? second, new SdfPhaseSeparation(second, first, 1 - alpha));
             return new SdfPhaseTree(blend ?? new SdfUnion(first, second), fields, false);
@@ -500,7 +500,7 @@ namespace pbrt
         // A coat of a thickness around the other phases as the phase `phase`: those phases grown by the thickness, less themselves
         private static SdfPhaseTree Layer(SdfPhaseTree tree, int phase, double thickness)
         {
-            SdfNode[] fields = new SdfNode[Math.Max(tree.Count(), phase + 1)];
+            SdfNode[] fields = new SdfNode[std.max(tree.Count(), phase + 1)];
             SdfNode others = null;
             for (int i = 0; i < tree.Count(); ++i)
             {
@@ -534,7 +534,7 @@ namespace pbrt
             {
                 return tree;
             }
-            SdfNode[] fields = new SdfNode[Math.Max(tree.Count(), to + 1)];
+            SdfNode[] fields = new SdfNode[std.max(tree.Count(), to + 1)];
             for (int i = 0; i < tree.Count(); ++i)
             {
                 fields[i] = tree.Phase(i);
@@ -658,7 +658,7 @@ namespace pbrt
         private static int Index(List<object> a, int index, string name, Action<string> fail)
         {
             double value = Number(a, index, name, fail);
-            if (value != Math.Floor(value) || value < 0 || value > 4095)
+            if (value != std.floor(value) || value < 0 || value > 4095)
             {
                 fail(name + ": a phase is a whole number from 0 up");
             }

@@ -52,7 +52,7 @@ namespace pbrt
         public double Dot(UgpVector b) { return x * b.x + y * b.y + z * b.z; }
         public UgpVector Cross(UgpVector b) { return new UgpVector(y * b.z - z * b.y, z * b.x - x * b.z, x * b.y - y * b.x); }
         public double SquaredNorm() { return x * x + y * y + z * z; }
-        public double Norm() { return Math.Sqrt(x * x + y * y + z * z); }
+        public double Norm() { return std.sqrt(x * x + y * y + z * z); }
         public UgpVector Normalized() { return this / Norm(); }
         public bool IsZero() { return x == 0 && y == 0 && z == 0; }
         public bool AllFinite() { return double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z); }
@@ -164,7 +164,7 @@ namespace pbrt
         // A number in [0, 1)
         public double Next()
         {
-            return Math.Min((NextUInt() >> 8) * (1.0 / 16777216.0), 0.99999999999);
+            return std.min((NextUInt() >> 8) * (1.0 / 16777216.0), 0.99999999999);
         }
 
         private ulong state, increment;
@@ -178,9 +178,9 @@ namespace pbrt
         public const double HalfPi = 1.57079632679489661923;
 
         public static double Square(double x) { return x * x; }
-        public static double Saturate(double x) { return Math.Min(Math.Max(x, 0.0), 1.0); }
+        public static double Saturate(double x) { return std.min(std.max(x, 0.0), 1.0); }
         public static double Lerp(double a, double b, double t) { return a + t * (b - a); }
-        public static double SafeSqrt(double x) { return Math.Sqrt(Math.Max(x, 0.0)); }
+        public static double SafeSqrt(double x) { return std.sqrt(std.max(x, 0.0)); }
         public static double Luminance(UgpVector rgb) { return 0.212671 * rgb.x + 0.715160 * rgb.y + 0.072169 * rgb.z; }
 
         // power_heur<1> of the released code: f / (f + g)
@@ -226,7 +226,7 @@ namespace pbrt
                 wt = UgpVector.Zero;
                 return false;
             }
-            wt = -eta * wi + (eta * cosine - Math.Sqrt(k)) * n;
+            wt = -eta * wi + (eta * cosine - std.sqrt(k)) * n;
             return true;
         }
 
@@ -238,7 +238,7 @@ namespace pbrt
             {
                 return 1.0;
             }
-            double cosineT = Math.Sqrt(Math.Max(1.0 - sineTSquared, 0.0));
+            double cosineT = std.sqrt(std.max(1.0 - sineTSquared, 0.0));
             double rs = (eta * cosineT - cosineI) / (eta * cosineT + cosineI);
             double rp = (eta * cosineI - cosineT) / (eta * cosineI + cosineT);
             return 0.5 * (rs * rs + rp * rp);
@@ -254,13 +254,13 @@ namespace pbrt
         public static double HenyeyGreenstein(double cosine, double g)
         {
             double denominator = 1.0 + g * g - 2.0 * g * cosine;
-            return ((1.0 - g * g) / Math.Pow(Math.Max(denominator, 0.0), 1.5)) * (InversePi * 0.25);
+            return ((1.0 - g * g) / std.pow(std.max(denominator, 0.0), 1.5)) * (InversePi * 0.25);
         }
 
         public static UgpVector SampleHenyeyGreenstein(UgpVector d, double g, double u, double v, out double pdf)
         {
             double cosine;
-            if (Math.Abs(g) < 1e-3)
+            if (std.abs(g) < 1e-3)
             {
                 cosine = 1.0 - 2.0 * u;
                 pdf = InversePi * 0.25;
@@ -275,7 +275,7 @@ namespace pbrt
             double phi = TwoPi * v;
             UgpVector t, b;
             OrthonormalBasis(d, out t, out b);
-            return t * (sine * Math.Cos(phi)) + b * (sine * Math.Sin(phi)) + d * cosine;
+            return t * (sine * std.cos(phi)) + b * (sine * std.sin(phi)) + d * cosine;
         }
 
         public static void SampleDisk(double u0, double u1, out double x, out double y)
@@ -298,15 +298,15 @@ namespace pbrt
                 r = b;
                 phi = HalfPi - 0.25 * Math.PI * (a / b);
             }
-            x = r * Math.Cos(phi);
-            y = r * Math.Sin(phi);
+            x = r * std.cos(phi);
+            y = r * std.sin(phi);
         }
 
         public static UgpVector SampleCosineHemisphere(double u0, double u1)
         {
             double x, y;
             SampleDisk(u0, u1, out x, out y);
-            return new UgpVector(x, y, Math.Sqrt(Math.Max(0.0, 1.0 - x * x - y * y)));
+            return new UgpVector(x, y, std.sqrt(std.max(0.0, 1.0 - x * x - y * y)));
         }
 
         // The direction around n of the released code's sample_cosine_hemisphere(u, n): the normal of a flake whose projection onto the
@@ -318,7 +318,7 @@ namespace pbrt
             a *= 0.999;
             b *= 0.999;
             double phi = TwoPi * u1;
-            return new UgpVector(n.x + b * Math.Cos(phi), n.y + b * Math.Sin(phi), n.z + a).Normalized();
+            return new UgpVector(n.x + b * std.cos(phi), n.y + b * std.sin(phi), n.z + a).Normalized();
         }
 
         public static UgpVector SampleUniformSphere(double u0, double u1)
@@ -326,7 +326,7 @@ namespace pbrt
             double z = 1.0 - 2.0 * u1;
             double r = SafeSqrt(1.0 - z * z);
             double phi = TwoPi * u0;
-            return new UgpVector(r * Math.Cos(phi), r * Math.Sin(phi), z);
+            return new UgpVector(r * std.cos(phi), r * std.sin(phi), z);
         }
 
         // The index chosen among weights; `remapped` is the random number scaled to the chosen weight
@@ -378,7 +378,7 @@ namespace pbrt
             };
             if (x < 0.5)
             {
-                return Math.Log(Math.PI / Math.Abs(Math.Sin(Math.PI * x))) - LogGamma(1.0 - x);
+                return std.log(Math.PI / std.abs(std.sin(Math.PI * x))) - LogGamma(1.0 - x);
             }
             x -= 1.0;
             double a = c[0];
@@ -387,12 +387,12 @@ namespace pbrt
             {
                 a += c[i] / (x + i);
             }
-            return 0.5 * Math.Log(2.0 * Math.PI) + (x + 0.5) * Math.Log(t) - t + Math.Log(a);
+            return 0.5 * std.log(2.0 * Math.PI) + (x + 0.5) * std.log(t) - t + std.log(a);
         }
 
         public static double Beta(double a, double b)
         {
-            return Math.Exp(LogGamma(a) + LogGamma(b) - LogGamma(a + b));
+            return std.exp(LogGamma(a) + LogGamma(b) - LogGamma(a + b));
         }
 
         // The eigen decomposition of a symmetric 3x3 matrix by Jacobi rotations: eigenvalues ascending, eigenvectors as columns
@@ -410,7 +410,7 @@ namespace pbrt
             }
             for (int sweep = 0; sweep < 32; ++sweep)
             {
-                double off = Math.Abs(m[0, 1]) + Math.Abs(m[0, 2]) + Math.Abs(m[1, 2]);
+                double off = std.abs(m[0, 1]) + std.abs(m[0, 2]) + std.abs(m[1, 2]);
                 if (off < 1e-300)
                 {
                     break;
@@ -419,13 +419,13 @@ namespace pbrt
                 {
                     for (int q = p + 1; q < 3; ++q)
                     {
-                        if (Math.Abs(m[p, q]) < 1e-300)
+                        if (std.abs(m[p, q]) < 1e-300)
                         {
                             continue;
                         }
                         double theta = (m[q, q] - m[p, p]) / (2.0 * m[p, q]);
-                        double t = Math.Sign(theta == 0 ? 1.0 : theta) / (Math.Abs(theta) + Math.Sqrt(theta * theta + 1.0));
-                        double c = 1.0 / Math.Sqrt(t * t + 1.0), s = t * c;
+                        double t = Math.Sign(theta == 0 ? 1.0 : theta) / (std.abs(theta) + std.sqrt(theta * theta + 1.0));
+                        double c = 1.0 / std.sqrt(t * t + 1.0), s = t * c;
                         for (int k = 0; k < 3; ++k)
                         {
                             double mkp = m[k, p], mkq = m[k, q];

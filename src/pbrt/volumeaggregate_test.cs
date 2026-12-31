@@ -114,7 +114,7 @@ namespace pbrt
                     EXPECT_GT(interval.End(), interval.Start());
                     if (previous >= 0)
                     {
-                        worstGap = Math.Max(worstGap, Math.Abs(interval.Start() - previous));
+                        worstGap = std.max(worstGap, std.abs(interval.Start() - previous));
                     }
                     previous = interval.End();
                     int[] held = interval.Volumes();
@@ -209,10 +209,10 @@ namespace pbrt
                     }
                 }
                 estimate /= count;
-                double error = Math.Sqrt(Math.Max(0, squares / count - estimate * estimate) / count);
+                double error = std.sqrt(std.max(0, squares / count - estimate * estimate) / count);
                 Console.WriteLine("MEASURE volume aggregate, transmittance between two points ({0}): {1:F5} +- {2:F5}, quadrature {3:F5}", pair, estimate, error, exact);
                 // (the quadrature is the mean over 400 draws of the wavelengths: its own error is that of the colour)
-                EXPECT_LT(Math.Abs(estimate - exact), 4 * error + 0.01);
+                EXPECT_LT(std.abs(estimate - exact), 4 * error + 0.01);
             }
         }
 
@@ -283,7 +283,7 @@ namespace pbrt
                                     if (mp.sigma_a[c] + mp.sigma_s[c] > sg.sigma_maj[c] * 1.0001f + 1e-6f)
                                     {
                                         ++above;
-                                        worst = Math.Max(worst, (mp.sigma_a[c] + mp.sigma_s[c]) / Math.Max(1e-9, sg.sigma_maj[c]));
+                                        worst = std.max(worst, (mp.sigma_a[c] + mp.sigma_s[c]) / std.max(1e-9, sg.sigma_maj[c]));
                                     }
                                 }
                             }
@@ -332,11 +332,11 @@ namespace pbrt
                     }
                     double nanoseconds = watch.Elapsed.TotalMilliseconds * 1e6 / count;
                     double lookups = (double)(GridMedium.lookups - before) / count;
-                    double mean = sum / count, deviation = Math.Sqrt(Math.Max(0, squares / count - mean * mean));
+                    double mean = sum / count, deviation = std.sqrt(std.max(0, squares / count - mean * mean));
                     Console.WriteLine("MEASURE aggregate2, transmittance ({0}), {1,-16}: {2:F5} +- {3:F5} (quadrature {4:F5}), deviation {5:F4}, lookups {6:F2}, " +
-                                      "{7:F0} ns, deviation^2 x ns {8:F2}", pair, e == 0 ? "\"aggregate\"" : names[e], mean, deviation / Math.Sqrt(count), exact, deviation, lookups,
+                                      "{7:F0} ns, deviation^2 x ns {8:F2}", pair, e == 0 ? "\"aggregate\"" : names[e], mean, deviation / std.sqrt(count), exact, deviation, lookups,
                                       nanoseconds, deviation * deviation * nanoseconds);
-                    EXPECT_LT(Math.Abs(mean - exact), 4 * deviation / Math.Sqrt(count) + 5e-4);
+                    EXPECT_LT(std.abs(mean - exact), 4 * deviation / std.sqrt(count) + 5e-4);
                 }
             }
         }
@@ -385,13 +385,13 @@ namespace pbrt
                     }
                 }
             }
-            double es = Math.Sqrt((scatteredSquares[0] + scatteredSquares[1]) / count) / Math.Sqrt(count), et = Math.Sqrt((throughSquares[0] + throughSquares[1]) / count) / Math.Sqrt(count);
+            double es = std.sqrt((scatteredSquares[0] + scatteredSquares[1]) / count) / std.sqrt(count), et = std.sqrt((throughSquares[0] + throughSquares[1]) / count) / std.sqrt(count);
             Console.WriteLine("MEASURE volume aggregate of one volume against the volume by itself: scattered {0:F5} / {1:F5} (+- {2:F5}), at the mean distance {3:F4} / {4:F4}; " +
                               "to the wall {5:F5} / {6:F5} (+- {7:F5})", scattered[0] / count, scattered[1] / count, es, depth[0] / scattered[0], depth[1] / scattered[1],
                               through[0] / count, through[1] / count, et);
-            EXPECT_LT(Math.Abs(scattered[0] - scattered[1]) / count, 4 * es);
-            EXPECT_LT(Math.Abs(through[0] - through[1]) / count, 4 * et);
-            EXPECT_LT(Math.Abs(depth[0] / scattered[0] - depth[1] / scattered[1]), 0.01);
+            EXPECT_LT(std.abs(scattered[0] - scattered[1]) / count, 4 * es);
+            EXPECT_LT(std.abs(through[0] - through[1]) / count, 4 * et);
+            EXPECT_LT(std.abs(depth[0] / scattered[0] - depth[1] / scattered[1]), 0.01);
         }
 
         // Two volumes that overlap: what the aggregate scatters and lets through, against the sum of the two as the other
@@ -437,11 +437,11 @@ namespace pbrt
                     }
                 }
             }
-            double es = Math.Sqrt((scatteredSquares[0] + scatteredSquares[1]) / count) / Math.Sqrt(count), et = Math.Sqrt((throughSquares[0] + throughSquares[1]) / count) / Math.Sqrt(count);
+            double es = std.sqrt((scatteredSquares[0] + scatteredSquares[1]) / count) / std.sqrt(count), et = std.sqrt((throughSquares[0] + throughSquares[1]) / count) / std.sqrt(count);
             Console.WriteLine("MEASURE volume aggregate of three volumes against their sum tracked with pbrt's majorants: scattered {0:F5} / {1:F5} (+- {2:F5}); " +
                               "to the wall {3:F5} / {4:F5} (+- {5:F5})", scattered[0] / count, scattered[1] / count, es, through[0] / count, through[1] / count, et);
-            EXPECT_LT(Math.Abs(scattered[0] - scattered[1]) / count, 4 * es);
-            EXPECT_LT(Math.Abs(through[0] - through[1]) / count, 4 * et);
+            EXPECT_LT(std.abs(scattered[0] - scattered[1]) / count, 4 * es);
+            EXPECT_LT(std.abs(through[0] - through[1]) / count, 4 * et);
         }
     }
 }

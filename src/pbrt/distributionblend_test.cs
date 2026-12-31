@@ -47,14 +47,14 @@ namespace pbrt
             {
                 Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                if (Math.Abs(wo.z) < 0.05f || Math.Abs(wi.z) < 0.05f || (wo.z * wi.z < 0) != through)
+                if (std.abs(wo.z) < 0.05f || std.abs(wi.z) < 0.05f || (wo.z * wi.z < 0) != through)
                 {
                     continue;
                 }
                 double x = a.f(wo, wi, TransportMode.Radiance)[0], y = b.f(wo, wi, TransportMode.Radiance)[0];
-                if (Math.Max(x, y) > 1e-3)
+                if (std.max(x, y) > 1e-3)
                 {
-                    worst = Math.Max(worst, Math.Abs(x - y) / Math.Max(x, y));
+                    worst = std.max(worst, std.abs(x - y) / std.max(x, y));
                     ++count;
                 }
             }
@@ -76,7 +76,7 @@ namespace pbrt
                 }
             }
             double mean = sum / count;
-            error = Math.Sqrt(Math.Max(0.0, squares / count - mean * mean) / count);
+            error = std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
             return mean;
         }
 
@@ -91,13 +91,13 @@ namespace pbrt
             {
                 for (int b = 0; b < n; ++b)
                 {
-                    double px = Math.Tan(Math.PI * ((a + 0.5) / n - 0.5)), py = Math.Tan(Math.PI * ((b + 0.5) / n - 0.5));
+                    double px = std.tan(Math.PI * ((a + 0.5) / n - 0.5)), py = std.tan(Math.PI * ((b + 0.5) / n - 0.5));
                     double jac = (1 + px * px) * (1 + py * py) * (Math.PI / n) * (Math.PI / n);
                     Vector3f m = Normalize(new Vector3f((Float)(-px), (Float)(-py), 1));
-                    area += mixture.D(m) * Math.Pow(m.z, 4) * jac;
+                    area += mixture.D(m) * std.pow(m.z, 4) * jac;
                 }
             }
-            EXPECT_LT(Math.Abs(area - 1), 5e-3);
+            EXPECT_LT(std.abs(area - 1), 5e-3);
 
             // The first reflection of the Facet Forge blend
             ff.Surface surface = Three(false);
@@ -123,8 +123,8 @@ namespace pbrt
                 double e0, e1;
                 double mine = Albedo(walked, wo, 100000, ref rng, out e0), theirs = Albedo(forge, wo, 100000, ref rng, out e1);
                 Console.WriteLine("MEASURE mixture of three, cosine {0}: first reflection against facet forge {1:E2}; albedo with every reflection {2:F4} against " +
-                                  "{3:F4} (+- {4:F4})", cosine, worst, mine, theirs, Math.Sqrt(e0 * e0 + e1 * e1));
-                EXPECT_LT(Math.Abs(mine - theirs), 5 * Math.Sqrt(e0 * e0 + e1 * e1) + 2e-3);
+                                  "{3:F4} (+- {4:F4})", cosine, worst, mine, theirs, std.sqrt(e0 * e0 + e1 * e1));
+                EXPECT_LT(std.abs(mine - theirs), 5 * std.sqrt(e0 * e0 + e1 * e1) + 2e-3);
             }
             BxDFCheck.Expect(BxDFCheck.Run(new ConductorBxDF(mixture, new SampledSpectrum(0.2f), new SampledSpectrum(3.5f)), "Conductor on a mixture of three",
                                            new BxDFCheckOptions()), "Conductor on a mixture of three", 2e-3, 1.005, 5, 0.9);

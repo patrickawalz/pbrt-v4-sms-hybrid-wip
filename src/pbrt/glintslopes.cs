@@ -100,7 +100,7 @@ namespace pbrt
                 for (int index = 0; index < width * height; ++index)
                 {
                     double x = nx[index], y = ny[index];
-                    double z = Math.Sqrt(Math.Max(1e-12, 1 - x * x - y * y));
+                    double z = std.sqrt(std.max(1e-12, 1 - x * x - y * y));
                     sx[index] = (float)(x / z);
                     sy[index] = (float)(y / z);
                 }
@@ -115,10 +115,10 @@ namespace pbrt
                         int i1 = i + 1 == width ? 0 : i + 1;
                         int v00 = j * width + i, v10 = j * width + i1, v01 = j1 * width + i, v11 = j1 * width + i1;
                         int index = 4 * (j * width + i);
-                        cells[index] = MathF.BitDecrement(Math.Min(Math.Min(sx[v00], sx[v10]), Math.Min(sx[v01], sx[v11])));
-                        cells[index + 1] = MathF.BitDecrement(Math.Min(Math.Min(sy[v00], sy[v10]), Math.Min(sy[v01], sy[v11])));
-                        cells[index + 2] = MathF.BitIncrement(Math.Max(Math.Max(sx[v00], sx[v10]), Math.Max(sx[v01], sx[v11])));
-                        cells[index + 3] = MathF.BitIncrement(Math.Max(Math.Max(sy[v00], sy[v10]), Math.Max(sy[v01], sy[v11])));
+                        cells[index] = MathF.BitDecrement(std.min(std.min(sx[v00], sx[v10]), std.min(sx[v01], sx[v11])));
+                        cells[index + 1] = MathF.BitDecrement(std.min(std.min(sy[v00], sy[v10]), std.min(sy[v01], sy[v11])));
+                        cells[index + 2] = MathF.BitIncrement(std.max(std.max(sx[v00], sx[v10]), std.max(sx[v01], sx[v11])));
+                        cells[index + 3] = MathF.BitIncrement(std.max(std.max(sy[v00], sy[v10]), std.max(sy[v01], sy[v11])));
                     }
                 }
                 all[0] = cells;
@@ -141,10 +141,10 @@ namespace pbrt
                                     if (childX < belowWidth && childY < belowHeight)
                                     {
                                         int child = 4 * (childY * belowWidth + childX);
-                                        minX = Math.Min(minX, below[child]);
-                                        minY = Math.Min(minY, below[child + 1]);
-                                        maxX = Math.Max(maxX, below[child + 2]);
-                                        maxY = Math.Max(maxY, below[child + 3]);
+                                        minX = std.min(minX, below[child]);
+                                        minY = std.min(minY, below[child + 1]);
+                                        maxX = std.max(maxX, below[child + 2]);
+                                        maxY = std.max(maxY, below[child + 3]);
                                     }
                                 }
                             }
@@ -158,7 +158,7 @@ namespace pbrt
                     all[level] = here;
                 }
                 // The moments of the slopes of the blocks from the level MomentLevel up (count, sum of x, of y, of x^2 + y^2), for the lobe
-                int first = Math.Min(MomentLevel, levels - 1);
+                int first = std.min(MomentLevel, levels - 1);
                 double[][] sums = new double[levels - first][];
                 double[] lowest = new double[4 * levelWidth[first] * levelHeight[first]];
                 for (int y = 0; y < height; ++y)
@@ -210,31 +210,31 @@ namespace pbrt
             query.footprint = footprint;
             query.curvature = curvature;
             query.alpha = alpha;
-            query.radius = (alpha > 0 && clamp < 1) ? alpha * Math.Sqrt(clamp / (1 - clamp)) : double.PositiveInfinity;
+            query.radius = (alpha > 0 && clamp < 1) ? alpha * std.sqrt(clamp / (1 - clamp)) : double.PositiveInfinity;
             // (a corner of a triangle that the footprint reaches is at most its extent and a texel from the centre)
-            double ex = Math.Abs(footprint.ax) + Math.Abs(footprint.bx), ey = Math.Abs(footprint.ay) + Math.Abs(footprint.by);
-            double farX = Math.Abs(footprint.cx - curvature.ox) + ex + 2, farY = Math.Abs(footprint.cy - curvature.oy) + ey + 2;
-            query.reachX = Math.Abs(curvature.c00) * farX + Math.Abs(curvature.c01) * farY;
-            query.reachY = Math.Abs(curvature.c10) * farX + Math.Abs(curvature.c11) * farY;
+            double ex = std.abs(footprint.ax) + std.abs(footprint.bx), ey = std.abs(footprint.ay) + std.abs(footprint.by);
+            double farX = std.abs(footprint.cx - curvature.ox) + ex + 2, farY = std.abs(footprint.cy - curvature.oy) + ey + 2;
+            query.reachX = std.abs(curvature.c00) * farX + std.abs(curvature.c01) * farY;
+            query.reachY = std.abs(curvature.c10) * farX + std.abs(curvature.c11) * farY;
             if (alpha > 0 && clamp < 1)
             {
                 // The block of the map that holds the footprint: its mean slope and the spread of its slopes
                 int level = momentFirst;
-                while (level < levels - 1 && (1 << level) < 2 * Math.Max(ex, ey))
+                while (level < levels - 1 && (1 << level) < 2 * std.max(ex, ey))
                 {
                     ++level;
                 }
-                double fx = Math.Floor(footprint.cx), fy = Math.Floor(footprint.cy);
-                int i = (int)(fx - Math.Floor(fx / width) * width), j = (int)(fy - Math.Floor(fy / height) * height);
+                double fx = std.floor(footprint.cx), fy = std.floor(footprint.cy);
+                int i = (int)(fx - std.floor(fx / width) * width), j = (int)(fy - std.floor(fy / height) * height);
                 int index = 4 * ((j >> level) * levelWidth[level] + (i >> level));
                 double[] sums = moments[level - momentFirst];
-                double count = Math.Max(1, sums[index]);
+                double count = std.max(1, sums[index]);
                 double meanX = sums[index + 1] / count, meanY = sums[index + 2] / count;
-                double spread = Math.Max(0, sums[index + 3] / count - meanX * meanX - meanY * meanY);
+                double spread = std.max(0, sums[index + 3] / count - meanX * meanX - meanY * meanY);
                 double dx = footprint.cx - curvature.ox, dy = footprint.cy - curvature.oy;
                 query.lobeX = meanX + curvature.c00 * dx + curvature.c01 * dy;
                 query.lobeY = meanY + curvature.c10 * dx + curvature.c11 * dy;
-                query.lobeAlpha = Math.Sqrt(alpha * alpha + spread + (query.reachX * query.reachX + query.reachY * query.reachY) / 3);
+                query.lobeAlpha = std.sqrt(alpha * alpha + spread + (query.reachX * query.reachX + query.reachY * query.reachY) / 3);
                 query.lobeShare = 1 - clamp;
             }
             return query;
@@ -245,16 +245,16 @@ namespace pbrt
         public double EvaluateSlopes(in GlintSlopeQuery query, double hx, double hy, bool estimate)
         {
             GlintFootprint footprint = query.footprint;
-            double ex = Math.Abs(footprint.ax) + Math.Abs(footprint.bx), ey = Math.Abs(footprint.ay) + Math.Abs(footprint.by);
-            long x0 = (long)Math.Floor(footprint.cx - ex), x1 = (long)Math.Floor(footprint.cx + ex);
-            long y0 = (long)Math.Floor(footprint.cy - ey), y1 = (long)Math.Floor(footprint.cy + ey);
+            double ex = std.abs(footprint.ax) + std.abs(footprint.bx), ey = std.abs(footprint.ay) + std.abs(footprint.by);
+            long x0 = (long)std.floor(footprint.cx - ex), x1 = (long)std.floor(footprint.cx + ex);
+            long y0 = (long)std.floor(footprint.cy - ey), y1 = (long)std.floor(footprint.cy + ey);
             double sum = 0;
             for (long tileY = FloorDivide(y0, height); tileY <= FloorDivide(y1, height); ++tileY)
             {
                 for (long tileX = FloorDivide(x0, width); tileX <= FloorDivide(x1, width); ++tileX)
                 {
-                    int left = (int)(Math.Max(x0, tileX * width) - tileX * width), right = (int)(Math.Min(x1, tileX * width + width - 1) - tileX * width);
-                    int top = (int)(Math.Max(y0, tileY * height) - tileY * height), bottom = (int)(Math.Min(y1, tileY * height + height - 1) - tileY * height);
+                    int left = (int)(std.max(x0, tileX * width) - tileX * width), right = (int)(std.min(x1, tileX * width + width - 1) - tileX * width);
+                    int top = (int)(std.max(y0, tileY * height) - tileY * height), bottom = (int)(std.min(y1, tileY * height + height - 1) - tileY * height);
                     sum += DescendSlopes(levels - 1, 0, 0, left, right, top, bottom, hx, hy, query, tileX * (double)width, tileY * (double)height);
                 }
             }
@@ -279,9 +279,9 @@ namespace pbrt
             GlintFootprint footprint = query.footprint;
             double s = 2 * (double)u[0] - 1, t = 2 * (double)u[1] - 1;
             double x = footprint.cx + s * footprint.ax + t * footprint.bx, y = footprint.cy + s * footprint.ay + t * footprint.by;
-            double floorX = Math.Floor(x), floorY = Math.Floor(y);
+            double floorX = std.floor(x), floorY = std.floor(y);
             double fx = x - floorX, fy = y - floorY;
-            int i = (int)(floorX - Math.Floor(floorX / width) * width), j = (int)(floorY - Math.Floor(floorY / height) * height);
+            int i = (int)(floorX - std.floor(floorX / width) * width), j = (int)(floorY - std.floor(floorY / height) * height);
             bool upper = fx + fy >= 1;
             SlopeCorners(i, j, upper, floorX, floorY, query.curvature, out double ax, out double ay, out double bx, out double by, out double cx,
                          out double cy);
@@ -294,10 +294,10 @@ namespace pbrt
             hy = l0 * ay + l1 * by + l2 * cy;
             if (query.alpha > 0)
             {
-                double v = Math.Min((double)offset[0], 1 - 1e-12);
-                double radius = query.alpha * Math.Sqrt(v / (1 - v)), angle = 2 * Math.PI * (double)offset[1];
-                hx += radius * Math.Cos(angle);
-                hy += radius * Math.Sin(angle);
+                double v = std.min((double)offset[0], 1 - 1e-12);
+                double radius = query.alpha * std.sqrt(v / (1 - v)), angle = 2 * Math.PI * (double)offset[1];
+                hx += radius * std.cos(angle);
+                hy += radius * std.sin(angle);
             }
         }
 
@@ -325,10 +325,10 @@ namespace pbrt
         // A triangle of slopes of smooth facets that is too small is the equilateral triangle of the smallest Jacobian about its centre
         private static void Smallest(ref double ax, ref double ay, ref double bx, ref double by, ref double cx, ref double cy, out double jacobian)
         {
-            jacobian = Math.Abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax));
+            jacobian = std.abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax));
             if (jacobian < MinimumSlopeJacobian)
             {
-                double radius = Math.Sqrt(2 * MinimumSlopeJacobian / (3 * Math.Sqrt(3.0)));
+                double radius = std.sqrt(2 * MinimumSlopeJacobian / (3 * std.sqrt(3.0)));
                 double centreX = (ax + bx + cx) / 3, centreY = (ay + by + cy) / 3;
                 ax = centreX;
                 ay = centreY + radius;
@@ -345,7 +345,7 @@ namespace pbrt
         {
             double abx = bx - ax, aby = by - ay, bcx = cx - bx, bcy = cy - by, cax = ax - cx, cay = ay - cy;
             double ab = abx * abx + aby * aby, bc = bcx * bcx + bcy * bcy, ca = cax * cax + cay * cay;
-            double longest = Math.Sqrt(Math.Max(ab, Math.Max(bc, ca)));
+            double longest = std.sqrt(std.max(ab, std.max(bc, ca)));
             // A triangle that is a point for the distribution: the distribution there
             if (longest < 1e-7 * alpha)
             {
@@ -355,7 +355,7 @@ namespace pbrt
             // corner across its longest side is moved off that side by 1e-7 of the roughness, less than the single precision of the slopes
             double doubled = abx * (cy - ay) - aby * (cx - ax);
             double least = 1e-7 * alpha;
-            if (Math.Abs(doubled) < least * longest)
+            if (std.abs(doubled) < least * longest)
             {
                 double sign = doubled < 0 ? -1 : 1;
                 if (ab >= bc && ab >= ca)
@@ -375,15 +375,15 @@ namespace pbrt
                 }
                 doubled = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
             }
-            return SlopeSpace.Integral(ax, ay, bx, by, cx, cy, alpha) / (0.5 * Math.Abs(doubled));
+            return SlopeSpace.Integral(ax, ay, bx, by, cx, cy, alpha) / (0.5 * std.abs(doubled));
         }
 
         // The square of the distance from the slope asked for (the origin) to the box of three corners
         private static double BoxDistanceSquared(double ax, double ay, double bx, double by, double cx, double cy)
         {
-            double minX = Math.Min(ax, Math.Min(bx, cx)), maxX = Math.Max(ax, Math.Max(bx, cx));
-            double minY = Math.Min(ay, Math.Min(by, cy)), maxY = Math.Max(ay, Math.Max(by, cy));
-            double dx = Math.Max(0, Math.Max(minX, -maxX)), dy = Math.Max(0, Math.Max(minY, -maxY));
+            double minX = std.min(ax, std.min(bx, cx)), maxX = std.max(ax, std.max(bx, cx));
+            double minY = std.min(ay, std.min(by, cy)), maxY = std.max(ay, std.max(by, cy));
+            double dx = std.max(0, std.max(minX, -maxX)), dy = std.max(0, std.max(minY, -maxY));
             return dx * dx + dy * dy;
         }
 
@@ -407,7 +407,7 @@ namespace pbrt
             for (int k = 0; k < 3; ++k)
             {
                 double s = s0 + footprint.i00 * x[k] + footprint.i01 * y[k], t = t0 + footprint.i10 * x[k] + footprint.i11 * y[k];
-                if (!(Math.Abs(s) <= 1 && Math.Abs(t) <= 1))
+                if (!(std.abs(s) <= 1 && std.abs(t) <= 1))
                 {
                     whole = false;
                 }
@@ -438,7 +438,7 @@ namespace pbrt
             double sum = 0;
             for (int k = 1; k + 1 < count; ++k)
             {
-                double area = 0.5 * Math.Abs((x[k] - x[0]) * (y[k + 1] - y[0]) - (x[k + 1] - x[0]) * (y[k] - y[0])) * footprint.density;
+                double area = 0.5 * std.abs((x[k] - x[0]) * (y[k + 1] - y[0]) - (x[k + 1] - x[0]) * (y[k] - y[0])) * footprint.density;
                 if (area > 0)
                 {
                     share += area;
@@ -491,9 +491,9 @@ namespace pbrt
             RNG rng = new RNG(pbrt.Hash(pbrt.GetOptions().seed, hx, hy), pbrt.Hash(footprint.cx, footprint.cy, footprint.ax, footprint.by));
             double s = 2 * rng.Uniform<double>() - 1, t = 2 * rng.Uniform<double>() - 1;
             double x = footprint.cx + s * footprint.ax + t * footprint.bx, y = footprint.cy + s * footprint.ay + t * footprint.by;
-            double floorX = Math.Floor(x), floorY = Math.Floor(y);
+            double floorX = std.floor(x), floorY = std.floor(y);
             double fx = x - floorX, fy = y - floorY;
-            int i = (int)(floorX - Math.Floor(floorX / width) * width), j = (int)(floorY - Math.Floor(floorY / height) * height);
+            int i = (int)(floorX - std.floor(floorX / width) * width), j = (int)(floorY - std.floor(floorY / height) * height);
             bool upper = fx + fy >= 1;
             SlopeCorners(i, j, upper, floorX, floorY, query.curvature, out double ax, out double ay, out double bx, out double by, out double cx,
                          out double cy);
@@ -525,7 +525,7 @@ namespace pbrt
             // The slopes of the block, with what the curvature can add, from the slope asked for
             double minX = range[index] - query.reachX - hx, maxX = range[index + 2] + query.reachX - hx;
             double minY = range[index + 1] - query.reachY - hy, maxY = range[index + 3] + query.reachY - hy;
-            double dx = Math.Max(0, Math.Max(minX, -maxX)), dy = Math.Max(0, Math.Max(minY, -maxY));
+            double dx = std.max(0, std.max(minX, -maxX)), dy = std.max(0, std.max(minY, -maxY));
             if (!(query.alpha > 0))
             {
                 // (with the smallest triangle of a flat piece)

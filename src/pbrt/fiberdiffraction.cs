@@ -160,11 +160,11 @@ namespace pbrt
             // the wavelengths
             RNG rng = new RNG(pbrt.Hash(pbrt.GetOptions().seed, wo), pbrt.Hash(uc, u));
             Float sinTheta_o = wo.x, cosTheta_o = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_o));
-            Float cosTheta = 1 + variance * (Float)Math.Log(Math.Max(u[0], 1e-5f) + (1 - u[0]) * Math.Exp(-2 / variance));
+            Float cosTheta = 1 + variance * (Float)std.log(std.max(u[0], 1e-5f) + (1 - u[0]) * std.exp(-2 / variance));
             Float sinTheta = pbrt.SafeSqrt(1 - pbrt.Sqr(cosTheta));
-            Float sinTheta_i = -cosTheta * sinTheta_o + sinTheta * (Float)Math.Cos(2 * Math.PI * u[1]) * cosTheta_o;
+            Float sinTheta_i = -cosTheta * sinTheta_o + sinTheta * (Float)std.cos(2 * Math.PI * u[1]) * cosTheta_o;
             Float cosTheta_i = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_i));
-            int wavelength = Math.Min(pbrt.NSpectrumSamples - 1, (int)(rng.Uniform<Float>() * pbrt.NSpectrumSamples));
+            int wavelength = std.min(pbrt.NSpectrumSamples - 1, (int)(rng.Uniform<Float>() * pbrt.NSpectrumSamples));
             double width = sizes[wavelength] * cosTheta_o;
             if (!(width > 0))
             {
@@ -175,7 +175,7 @@ namespace pbrt
             for (int attempt = 0; attempt < 64 && !drawn; ++attempt)
             {
                 x = Envelope(width, rng.Uniform<Float>());
-                double bound = Math.Min(1, 1 / (Math.PI * Math.PI * x * x));
+                double bound = std.min(1, 1 / (Math.PI * Math.PI * x * x));
                 drawn = rng.Uniform<Float>() * bound <= Profile(x);
             }
             if (!drawn)
@@ -183,8 +183,8 @@ namespace pbrt
                 return default;
             }
             // (phi_d is from the direction that the light goes in: across the fiber from wo)
-            Float phi_i = (Float)(Math.Atan2(wo.z, wo.y) + Math.PI + Math.Asin(Math.Max(-1, Math.Min(1, x / width))));
-            Vector3f wi = new Vector3f(sinTheta_i, cosTheta_i * (Float)Math.Cos(phi_i), cosTheta_i * (Float)Math.Sin(phi_i));
+            Float phi_i = (Float)(std.atan2(wo.z, wo.y) + Math.PI + std.asin(std.max(-1, std.min(1, x / width))));
+            Vector3f wi = new Vector3f(sinTheta_i, cosTheta_i * (Float)std.cos(phi_i), cosTheta_i * (Float)std.sin(phi_i));
             SampledSpectrum value = Lobe(wo, wi, out Float lobeDensity);
             if (!(lobeDensity > 0) || pbrt.AbsCosTheta(wi) == 0)
             {
@@ -204,7 +204,7 @@ namespace pbrt
             SampledSpectrum lobe = new SampledSpectrum(0f);
             Float sinTheta_o = wo.x, cosTheta_o = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_o));
             Float sinTheta_i = wi.x, cosTheta_i = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_i));
-            double around = Math.Atan2(wi.z, wi.y) - Math.Atan2(wo.z, wo.y) - Math.PI;
+            double around = std.atan2(wi.z, wi.y) - std.atan2(wo.z, wo.y) - Math.PI;
             while (around > Math.PI)
             {
                 around -= 2 * Math.PI;
@@ -213,7 +213,7 @@ namespace pbrt
             {
                 around += 2 * Math.PI;
             }
-            if (Math.Abs(around) >= 0.5 * Math.PI)
+            if (std.abs(around) >= 0.5 * Math.PI)
             {
                 return lobe;
             }
@@ -225,8 +225,8 @@ namespace pbrt
                 {
                     continue;
                 }
-                double value = Math.Cos(around) * width * Profile(width * Math.Sin(around)) / (smooth ? SmoothWhole(width) : Whole(width));
-                lobe[i] = along * (Float)(paperIntegral ? width * Profile(width * Math.Sin(around)) : value);
+                double value = std.cos(around) * width * Profile(width * std.sin(around)) / (smooth ? SmoothWhole(width) : Whole(width));
+                lobe[i] = along * (Float)(paperIntegral ? width * Profile(width * std.sin(around)) : value);
                 density += along * (Float)value / pbrt.NSpectrumSamples;
             }
             return lobe;
@@ -236,7 +236,7 @@ namespace pbrt
         // their mean
         private double Profile(double x)
         {
-            return smooth && Math.Abs(x) > 0.75 ? 1 / (2 * Math.PI * Math.PI * x * x) : Sinc2(x);
+            return smooth && std.abs(x) > 0.75 ? 1 / (2 * Math.PI * Math.PI * x * x) : Sinc2(x);
         }
 
         // The integral of the smooth lobe from -A to A
@@ -249,18 +249,18 @@ namespace pbrt
         public static double Sinc2(double x)
         {
             double argument = Math.PI * x;
-            if (Math.Abs(argument) < 1e-4)
+            if (std.abs(argument) < 1e-4)
             {
                 return 1 - argument * argument / 3;
             }
-            double sinc = Math.Sin(argument) / argument;
+            double sinc = std.sin(argument) / argument;
             return sinc * sinc;
         }
 
         // The integral of sinc^2 from -A to A: (2 / pi) (Si(2 pi A) - sin^2(pi A) / (pi A))
         public static double Whole(double A)
         {
-            double argument = Math.PI * A, sine = Math.Sin(argument);
+            double argument = Math.PI * A, sine = std.sin(argument);
             return 2 / Math.PI * (SineIntegral(2 * argument) - sine * sine / argument);
         }
 
@@ -283,7 +283,7 @@ namespace pbrt
                        (x2 * (x2 * (x2 * (x2 + 40.021433) + 322.624911) + 570.236280) + 157.105423) / x;
             double g = (x2 * (x2 * (x2 * (x2 + 42.242855) + 302.757865) + 352.018498) + 21.821899) /
                        (x2 * (x2 * (x2 * (x2 + 48.196927) + 482.485984) + 1114.978885) + 449.690326) / x2;
-            return 0.5 * Math.PI - f * Math.Cos(x) - g * Math.Sin(x);
+            return 0.5 * Math.PI - f * std.cos(x) - g * std.sin(x);
         }
 
         // FiberDiffractionBxDF Private Methods

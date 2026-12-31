@@ -236,13 +236,13 @@ namespace pbrt
         {
             LuxWeave weave = LuxWeaves.Weaves[preset];
             Float u = uIn * repeatU;
-            int bu = (int)MathF.Floor(u);
+            int bu = (int)std.floor(u);
             Float ou = u - bu;
             Float v = vIn * repeatV;
-            int bv = (int)MathF.Floor(v);
+            int bv = (int)std.floor(v);
             Float ov = v - bv;
-            int lx = Math.Min(weave.tileWidth - 1, FloorToUInt(ou * weave.tileWidth));
-            int ly = weave.tileHeight - 1 - Math.Min(weave.tileHeight - 1, FloorToUInt(ov * weave.tileHeight));
+            int lx = std.min(weave.tileWidth - 1, FloorToUInt(ou * weave.tileWidth));
+            int ly = weave.tileHeight - 1 - std.min(weave.tileHeight - 1, FloorToUInt(ov * weave.tileHeight));
 
             int yarnId = LuxWeaves.Patterns[preset][lx + weave.tileWidth * ly] - 1;
             LuxYarn yarn = LuxWeaves.Yarns[preset][yarnId];
@@ -262,7 +262,7 @@ namespace pbrt
                 uint index1 = ToUInt((center.x + xy.x) * weave.fineness);
                 uint index2 = ToUInt((center.y + xy.y) * weave.fineness);
                 Float xi = SampleTEAFloat(index1, index2, teaIterations);
-                scale *= Math.Min(-MathF.Log(xi), 10f);
+                scale *= std.min(-std.log(xi), 10f);
             }
             return yarn;
         }
@@ -287,7 +287,7 @@ namespace pbrt
         // LuxCloth Private Methods
         private static int FloorToUInt(Float value)
         {
-            return value > 0f ? (int)(uint)MathF.Floor(value) : 0;
+            return value > 0f ? (int)(uint)std.floor(value) : 0;
         }
 
         // The conversion of a float to the unsigned 32 bit integer of the compiler of LuxCore: through a 64 bit one, so that a
@@ -322,8 +322,8 @@ namespace pbrt
         // The von Mises distribution (a = 0, b > 0 the concentration)
         private static Float VonMises(Float cosX, Float b)
         {
-            Float factor = MathF.Exp(b * cosX) * pbrt.Inv2Pi;
-            Float absB = MathF.Abs(b);
+            Float factor = std.exp(b * cosX) * pbrt.Inv2Pi;
+            Float absB = std.abs(b);
             if (absB <= 3.75f)
             {
                 Float t0 = absB / 3.75f;
@@ -333,7 +333,7 @@ namespace pbrt
             else
             {
                 Float t = 3.75f / absB;
-                return factor * MathF.Sqrt(absB) / (MathF.Exp(absB) * (0.39894228f + t * (0.01328592f + t * (0.00225319f +
+                return factor * std.sqrt(absB) / (std.exp(absB) * (0.39894228f + t * (0.01328592f + t * (0.00225319f +
                        t * (-0.00157565f + t * (0.00916281f + t * (-0.02057706f + t * (0.02635537f + t * (-0.01647633f + t * 0.00392377f)))))))));
             }
         }
@@ -342,8 +342,8 @@ namespace pbrt
         private static Float Seeliger(Float cosTh1, Float cosTh2, Float sgA, Float sgS)
         {
             Float al = sgS / (sgA + sgS);
-            Float c1 = Math.Max(0f, cosTh1);
-            Float c2 = Math.Max(0f, cosTh2);
+            Float c1 = std.max(0f, cosTh1);
+            Float c2 = std.max(0f, cosTh2);
             if (c1 == 0f || c2 == 0f)
             {
                 return 0f;
@@ -401,39 +401,39 @@ namespace pbrt
         private static Float RadiusOfCurvature(LuxYarn yarn, Float u, Float umaxMod)
         {
             // rhat decides whether the spine is a segment of an ellipse, a parabola or a hyperbola (section 5.3)
-            Float rhat = 1.0f + yarn.kappa * (1.0f + 1.0f / MathF.Tan(umaxMod));
+            Float rhat = 1.0f + yarn.kappa * (1.0f + 1.0f / std.tan(umaxMod));
             Float a = 0.5f * yarn.width;
 
             if (rhat == 1.0f)
             {
                 // A circle (5.3.1)
-                return 0.5f * yarn.length / MathF.Sin(umaxMod) - a;
+                return 0.5f * yarn.length / std.sin(umaxMod) - a;
             }
             else if (rhat > 0.0f)
             {
                 // An ellipse
-                Float tmax = MathF.Atan(rhat * MathF.Tan(umaxMod));
-                Float bhat = (0.5f * yarn.length - a * MathF.Sin(umaxMod)) / MathF.Sin(tmax);
+                Float tmax = std.atan(rhat * std.tan(umaxMod));
+                Float bhat = (0.5f * yarn.length - a * std.sin(umaxMod)) / std.sin(tmax);
                 Float ahat = bhat / rhat;
-                Float t = MathF.Atan(rhat * MathF.Tan(u));
-                return MathF.Pow(bhat * bhat * MathF.Cos(t) * MathF.Cos(t) + ahat * ahat * MathF.Sin(t) * MathF.Sin(t), 1.5f) / (ahat * bhat);
+                Float t = std.atan(rhat * std.tan(u));
+                return std.pow(bhat * bhat * std.cos(t) * std.cos(t) + ahat * ahat * std.sin(t) * std.sin(t), 1.5f) / (ahat * bhat);
             }
             else if (rhat < 0.0f)
             {
                 // A hyperbola (5.3.3)
-                Float tmax = -MathF.Atanh(rhat * MathF.Tan(umaxMod));
-                Float bhat = (0.5f * yarn.length - a * MathF.Sin(umaxMod)) / MathF.Sinh(tmax);
+                Float tmax = -std.atanh(rhat * std.tan(umaxMod));
+                Float bhat = (0.5f * yarn.length - a * std.sin(umaxMod)) / std.sinh(tmax);
                 Float ahat = bhat / rhat;
-                Float t = -MathF.Atanh(rhat * MathF.Tan(u));
-                return -MathF.Pow(bhat * bhat * MathF.Cosh(t) * MathF.Cosh(t) + ahat * ahat * MathF.Sinh(t) * MathF.Sinh(t), 1.5f) / (ahat * bhat);
+                Float t = -std.atanh(rhat * std.tan(u));
+                return -std.pow(bhat * bhat * std.cosh(t) * std.cosh(t) + ahat * ahat * std.sinh(t) * std.sinh(t), 1.5f) / (ahat * bhat);
             }
             else
             {
                 // A parabola (5.3.2)
-                Float tmax = MathF.Tan(umaxMod);
-                Float ahat = (0.5f * yarn.length - a * MathF.Sin(umaxMod)) / (2f * tmax);
-                Float t = MathF.Tan(u);
-                return 2f * ahat * MathF.Pow(1f + t * t, 1.5f);
+                Float tmax = std.tan(umaxMod);
+                Float ahat = (0.5f * yarn.length - a * std.sin(umaxMod)) / (2f * tmax);
+                Float t = std.tan(u);
+                return 2f * ahat * std.pow(1f + t * t, 1.5f);
             }
         }
 
@@ -447,7 +447,7 @@ namespace pbrt
                 return 0f;
             }
             // w sin(umax) < l
-            if (yarn.width * MathF.Sin(umaxMod) >= yarn.length)
+            if (yarn.width * std.sin(umaxMod) >= yarn.length)
             {
                 return 0f;
             }
@@ -461,10 +461,10 @@ namespace pbrt
             Vector3f h = pbrt.Normalize(omR + omI);
 
             // u_of_v is the location of the specular reflection
-            Float uOfV = MathF.Atan2(h.y, h.z);
+            Float uOfV = std.atan2(h.y, h.z);
 
             // Whether it is within the range of the valid u
-            if (MathF.Abs(uOfV) >= umaxMod)
+            if (std.abs(uOfV) >= umaxMod)
             {
                 return 0f;
             }
@@ -473,23 +473,23 @@ namespace pbrt
             Float deltaU = umaxMod * weave.hWidth;
 
             // |u(v) - u| < delta_u
-            if (MathF.Abs(uOfV - u) >= deltaU)
+            if (std.abs(uOfV - u) >= deltaU)
             {
                 return 0f;
             }
 
             // n is the normal of the yarn surface and t the tangent of the fibers
-            Vector3f n = pbrt.Normalize(new Vector3f(MathF.Sin(v), MathF.Sin(uOfV) * MathF.Cos(v), MathF.Cos(uOfV) * MathF.Cos(v)));
-            Vector3f t = pbrt.Normalize(new Vector3f(0f, MathF.Cos(uOfV), -MathF.Sin(uOfV)));
+            Vector3f n = pbrt.Normalize(new Vector3f(std.sin(v), std.sin(uOfV) * std.cos(v), std.cos(uOfV) * std.cos(v)));
+            Vector3f t = pbrt.Normalize(new Vector3f(0f, std.cos(uOfV), -std.sin(uOfV)));
 
             // R is the radius of curvature
-            Float R = RadiusOfCurvature(yarn, Math.Min(MathF.Abs(uOfV), (1f - weave.ss) * umaxMod), (1f - weave.ss) * umaxMod);
+            Float R = RadiusOfCurvature(yarn, std.min(std.abs(uOfV), (1f - weave.ss) * umaxMod), (1f - weave.ss) * umaxMod);
 
             // G is the geometry factor
             Float a = 0.5f * yarn.width;
             Vector3f omIPlusOmR = omI + omR;
             Vector3f tCrossH = pbrt.Cross(t, h);
-            Float Gu = a * (R + a * MathF.Cos(v)) / (pbrt.Length(omIPlusOmR) * MathF.Abs(tCrossH.x));
+            Float Gu = a * (R + a * std.cos(v)) / (pbrt.Length(omIPlusOmR) * std.abs(tCrossH.x));
 
             // fc is the phase function
             Float fc = weave.alpha + VonMises(-pbrt.Dot(omI, omR), weave.beta);
@@ -498,7 +498,7 @@ namespace pbrt
             Float As = Seeliger(pbrt.Dot(n, omI), pbrt.Dot(n, omR), 0f, 1f);
             if (weave.ss > 0f)
             {
-                As *= SmoothStep(0f, 1f, (umaxMod - MathF.Abs(uOfV)) / (weave.ss * umaxMod));
+                As *= SmoothStep(0f, 1f, (umaxMod - std.abs(uOfV)) / (weave.ss * umaxMod));
             }
 
             // fs is the scattering function
@@ -513,7 +513,7 @@ namespace pbrt
             LuxWeave weave = LuxWeaves.Weaves[preset];
 
             // w sin(umax) < l
-            if (yarn.width * MathF.Sin(umaxMod) >= yarn.length)
+            if (yarn.width * std.sin(umaxMod) >= yarn.length)
             {
                 return 0f;
             }
@@ -527,33 +527,33 @@ namespace pbrt
             Vector3f h = pbrt.Normalize(omI + omR);
 
             // v_of_u is the location of the specular reflection
-            Float D = (h.y * MathF.Cos(u) - h.z * MathF.Sin(u)) /
-                      (MathF.Sqrt(h.x * h.x + MathF.Pow(h.y * MathF.Sin(u) + h.z * MathF.Cos(u), 2f)) * MathF.Tan(Radians(yarn.psi)));
-            if (!(MathF.Abs(D) < 1f))
+            Float D = (h.y * std.cos(u) - h.z * std.sin(u)) /
+                      (std.sqrt(h.x * h.x + std.pow(h.y * std.sin(u) + h.z * std.cos(u), 2f)) * std.tan(Radians(yarn.psi)));
+            if (!(std.abs(D) < 1f))
             {
                 return 0f;
             }
-            Float vOfU = MathF.Atan2(-h.y * MathF.Sin(u) - h.z * MathF.Cos(u), h.x) + MathF.Acos(D);
+            Float vOfU = std.atan2(-h.y * std.sin(u) - h.z * std.cos(u), h.x) + std.acos(D);
 
             // The highlight has the constant width delta_x on the screen
             Float deltaV = 0.5f * MathF.PI * weave.hWidth;
 
             // |x(v(u)) - x(v)| < delta_x / 2
-            if (MathF.Abs(vOfU - v) >= deltaV)
+            if (std.abs(vOfU - v) >= deltaV)
             {
                 return 0f;
             }
 
             // n is the normal of the yarn surface
-            Vector3f n = pbrt.Normalize(new Vector3f(MathF.Sin(vOfU), MathF.Sin(u) * MathF.Cos(vOfU), MathF.Cos(u) * MathF.Cos(vOfU)));
+            Vector3f n = pbrt.Normalize(new Vector3f(std.sin(vOfU), std.sin(u) * std.cos(vOfU), std.cos(u) * std.cos(vOfU)));
 
             // R is the radius of curvature
-            Float R = RadiusOfCurvature(yarn, MathF.Abs(u), umaxMod);
+            Float R = RadiusOfCurvature(yarn, std.abs(u), umaxMod);
 
             // G is the geometry factor
             Float a = 0.5f * yarn.width;
             Vector3f omIPlusOmR = omI + omR;
-            Float Gv = a * (R + a * MathF.Cos(vOfU)) / (pbrt.Length(omIPlusOmR) * pbrt.Dot(n, h) * MathF.Abs(MathF.Sin(Radians(yarn.psi))));
+            Float Gv = a * (R + a * std.cos(vOfU)) / (pbrt.Length(omIPlusOmR) * pbrt.Dot(n, h) * std.abs(std.sin(Radians(yarn.psi))));
 
             // fc is the phase function
             Float fc = weave.alpha + VonMises(-pbrt.Dot(omI, omR), weave.beta);
@@ -648,7 +648,7 @@ namespace pbrt
 
         public override pstd.optional<BSDFSample> Sample_f(Vector3f wo, Float uc, Point2f u, TransportMode mode, BxDFReflTransFlags sampleFlags)
         {
-            if ((sampleFlags & BxDFReflTransFlags.Reflection) == 0 || MathF.Abs(wo.z) < 1e-5f)
+            if ((sampleFlags & BxDFReflTransFlags.Reflection) == 0 || std.abs(wo.z) < 1e-5f)
             {
                 return default;
             }
@@ -657,7 +657,7 @@ namespace pbrt
             {
                 wi.z = -wi.z;
             }
-            if (MathF.Abs(wi.z) < 1e-5f)
+            if (std.abs(wi.z) < 1e-5f)
             {
                 return default;
             }

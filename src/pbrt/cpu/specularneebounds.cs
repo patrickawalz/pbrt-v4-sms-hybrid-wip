@@ -66,7 +66,7 @@ namespace pbrt
             {
                 return specularNeeBoundSamples;
             }
-            double t = Math.Min(1, Math.Max(0, (Math.Log(Math.Max(o.alpha, 1e-6)) - Math.Log(0.001)) / (Math.Log(0.05) - Math.Log(0.001))));
+            double t = std.min(1, std.max(0, (std.log(std.max(o.alpha, 1e-6)) - std.log(0.001)) / (std.log(0.05) - std.log(0.001))));
             return (int)(500 + 1500 * t);
         }
 
@@ -90,7 +90,7 @@ namespace pbrt
                 RNG rng = new RNG((ulong)k, 0x534e4545UL);
                 for (int s = 0; s < samples; ++s)
                 {
-                    double root = Math.Sqrt(rng.Uniform<double>()), second = rng.Uniform<double>();
+                    double root = std.sqrt(rng.Uniform<double>()), second = rng.Uniform<double>();
                     BoundVector at = p0 * (1 - root) + p1 * (root * (1 - second)) + p2 * (root * second);
                     Point3f point = new Point3f((Float)at.x, (Float)at.y, (Float)at.z);
                     Float uLight0 = rng.Uniform<Float>(), uLight1 = rng.Uniform<Float>();
@@ -149,12 +149,12 @@ namespace pbrt
                         }
                         else
                         {
-                            box[0] = Math.Min(box[0], r.x);
-                            box[1] = Math.Min(box[1], r.y);
-                            box[2] = Math.Min(box[2], r.z);
-                            box[3] = Math.Max(box[3], r.x);
-                            box[4] = Math.Max(box[4], r.y);
-                            box[5] = Math.Max(box[5], r.z);
+                            box[0] = std.min(box[0], r.x);
+                            box[1] = std.min(box[1], r.y);
+                            box[2] = std.min(box[2], r.z);
+                            box[3] = std.max(box[3], r.x);
+                            box[4] = std.max(box[4], r.y);
+                            box[5] = std.max(box[5], r.z);
                         }
                         made.irradiance[entry] += radiance * area * AbsDot(wi, hit.n) * AbsDot(wi, receiver.n) / far;
                         ++counts[entry];
@@ -171,7 +171,7 @@ namespace pbrt
                 }
                 made.irradiance[entry] /= counts[entry];
                 // (the points of a surface are in a box that has no thickness across it)
-                double pad = 1e-4 * (Math.Abs(box[3] - box[0]) + Math.Abs(box[4] - box[1]) + Math.Abs(box[5] - box[2])) + 1e-6;
+                double pad = 1e-4 * (std.abs(box[3] - box[0]) + std.abs(box[4] - box[1]) + std.abs(box[5] - box[2])) + 1e-6;
                 for (int axis = 0; axis < 3; ++axis)
                 {
                     box[axis] -= pad;
@@ -202,13 +202,13 @@ namespace pbrt
                 double[] box = bounds.boxes[entries[i]];
                 for (int axis = 0; axis < 3; ++axis)
                 {
-                    node.box[axis] = Math.Min(node.box[axis], box[axis]);
-                    node.box[axis + 3] = Math.Max(node.box[axis + 3], box[axis + 3]);
+                    node.box[axis] = std.min(node.box[axis], box[axis]);
+                    node.box[axis + 3] = std.max(node.box[axis + 3], box[axis + 3]);
                     double centre = 0.5 * (box[axis] + box[axis + 3]);
-                    low[axis] = Math.Min(low[axis], centre);
-                    high[axis] = Math.Max(high[axis], centre);
+                    low[axis] = std.min(low[axis], centre);
+                    high[axis] = std.max(high[axis], centre);
                 }
-                node.irradiance = Math.Max(node.irradiance, bounds.irradiance[entries[i]]);
+                node.irradiance = std.max(node.irradiance, bounds.irradiance[entries[i]]);
             }
             node.left = -1;
             node.right = -1;
@@ -285,7 +285,7 @@ namespace pbrt
                 double probability = above;
                 if (next != null && specularNeePrune > 0)
                 {
-                    probability = Math.Min(1, node.irradiance / specularNeePrune);
+                    probability = std.min(1, node.irradiance / specularNeePrune);
                     if (!(probability > 0))
                     {
                         continue;
@@ -294,7 +294,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    probability = Math.Min(probability, above);
+                    probability = std.min(probability, above);
                 }
                 if (node.entry < 0)
                 {
@@ -338,7 +338,7 @@ namespace pbrt
             {
                 return false;
             }
-            double target = Math.Min(uTriangle, 0.999999999) * total;
+            double target = std.min(uTriangle, 0.999999999) * total;
             int chosen = found.Count - 1;
             double running = 0;
             for (int i = 0; i < found.Count; ++i)

@@ -154,10 +154,10 @@ namespace pbrt
                 long x = arguments[0].Eval(qx, qy, qz);
                 if (name == "abs")
                 {
-                    return Math.Abs(x);
+                    return std.abs(x);
                 }
                 long y = arguments[1].Eval(qx, qy, qz);
-                return name == "min" ? Math.Min(x, y) : (name == "max" ? Math.Max(x, y) : Mod(x, y));
+                return name == "min" ? std.min(x, y) : (name == "max" ? std.max(x, y) : Mod(x, y));
             }
         }
 
@@ -569,16 +569,16 @@ namespace pbrt
                 a.Bound(lo, hi, out double al, out double ah, out double an);
                 b.Bound(lo, hi, out double bl, out double bh, out double bn);
                 double p1 = al * bl, p2 = al * bh, p3 = ah * bl, p4 = ah * bh;
-                low = Math.Min(Math.Min(p1, p2), Math.Min(p3, p4));
-                high = Math.Max(Math.Max(p1, p2), Math.Max(p3, p4));
-                lipschitz = Math.Max(Math.Abs(bl), Math.Abs(bh)) * an + Math.Max(Math.Abs(al), Math.Abs(ah)) * bn;
+                low = std.min(std.min(p1, p2), std.min(p3, p4));
+                high = std.max(std.max(p1, p2), std.max(p3, p4));
+                lipschitz = std.max(std.abs(bl), std.abs(bh)) * an + std.max(std.abs(al), std.abs(ah)) * bn;
             }
             // The second derivatives of a b: a (second of b) + b (second of a) + 2 |grad a| |grad b|
             public override double Second(SdfVector lo, SdfVector hi)
             {
                 a.Bound(lo, hi, out double al, out double ah, out double an);
                 b.Bound(lo, hi, out double bl, out double bh, out double bn);
-                return Math.Max(Math.Abs(al), Math.Abs(ah)) * b.Second(lo, hi) + Math.Max(Math.Abs(bl), Math.Abs(bh)) * a.Second(lo, hi) + 2 * an * bn;
+                return std.max(std.abs(al), std.abs(ah)) * b.Second(lo, hi) + std.max(std.abs(bl), std.abs(bh)) * a.Second(lo, hi) + 2 * an * bn;
             }
             public override bool Smooth { get { return a.Smooth && b.Smooth; } }
             public override void Gradient(GradientContext context, Expression x, Expression y, Expression z, out Expression value,
@@ -603,16 +603,16 @@ namespace pbrt
                 return;
             }
             double shift = cosine ? 0 : Math.PI / 2;  // sin(u) = cos(u - pi / 2): look for the maxima of cos(u - shift)
-            double fa = cosine ? Math.Cos(a) : Math.Sin(a), fb = cosine ? Math.Cos(b) : Math.Sin(b);
-            low = Math.Min(fa, fb);
-            high = Math.Max(fa, fb);
+            double fa = cosine ? std.cos(a) : std.sin(a), fb = cosine ? std.cos(b) : std.sin(b);
+            low = std.min(fa, fb);
+            high = std.max(fa, fb);
             // A maximum (value 1) of cos(u - shift) is at u = shift + 2 pi k, a minimum (value -1) at u = shift + pi + 2 pi k
-            double k = Math.Ceiling((a - shift) / (2 * Math.PI));
+            double k = std.ceil((a - shift) / (2 * Math.PI));
             if (shift + 2 * Math.PI * k <= b)
             {
                 high = 1;
             }
-            k = Math.Ceiling((a - shift - Math.PI) / (2 * Math.PI));
+            k = std.ceil((a - shift - Math.PI) / (2 * Math.PI));
             if (shift + Math.PI + 2 * Math.PI * k <= b)
             {
                 low = -1;
@@ -648,13 +648,13 @@ namespace pbrt
                 double u = a.Eval(x, y, z);
                 switch (name)
                 {
-                    case "sin": return Math.Sin(u);
-                    case "cos": return Math.Cos(u);
-                    case "abs": return Math.Abs(u);
+                    case "sin": return std.sin(u);
+                    case "cos": return std.cos(u);
+                    case "abs": return std.abs(u);
                     case "sq": return u * u;
-                    case "pow": return Math.Pow(u, power);
-                    case "min": return Math.Min(u, b.Eval(x, y, z));
-                    default: return Math.Max(u, b.Eval(x, y, z));
+                    case "pow": return std.pow(u, power);
+                    case "min": return std.min(u, b.Eval(x, y, z));
+                    default: return std.max(u, b.Eval(x, y, z));
                 }
             }
 
@@ -668,7 +668,7 @@ namespace pbrt
                 }
                 a.Bound(lo, hi, out double al, out double ah, out double an);
                 double inner = a.Second(lo, hi);
-                double magnitude = Math.Max(Math.Abs(al), Math.Abs(ah));
+                double magnitude = std.max(std.abs(al), std.abs(ah));
                 switch (name)
                 {
                     case "sin":
@@ -678,7 +678,7 @@ namespace pbrt
                     case "sq":
                         return 2 * an * an + 2 * magnitude * inner;
                     default:
-                        return power * (power - 1) * Math.Pow(magnitude, Math.Max(power - 2, 0)) * an * an + power * Math.Pow(magnitude, power - 1) * inner;
+                        return power * (power - 1) * std.pow(magnitude, std.max(power - 2, 0)) * an * an + power * std.pow(magnitude, power - 1) * inner;
                 }
             }
 
@@ -717,7 +717,7 @@ namespace pbrt
             public override void Bound(SdfVector lo, SdfVector hi, out double low, out double high, out double lipschitz)
             {
                 a.Bound(lo, hi, out double al, out double ah, out double an);
-                double magnitude = Math.Max(Math.Abs(al), Math.Abs(ah));
+                double magnitude = std.max(std.abs(al), std.abs(ah));
                 switch (name)
                 {
                     case "sin":
@@ -725,7 +725,7 @@ namespace pbrt
                         TrigonometricRange(name == "cos", al, ah, out low, out high);
                         // The slope of sin is cos (and of cos is -sin): its largest size over the range of the argument, not 1
                         TrigonometricRange(name != "cos", al, ah, out double slopeLow, out double slopeHigh);
-                        lipschitz = an * Math.Max(Math.Abs(slopeLow), Math.Abs(slopeHigh));
+                        lipschitz = an * std.max(std.abs(slopeLow), std.abs(slopeHigh));
                         return;
                     case "abs":
                         low = al >= 0 ? al : (ah <= 0 ? -ah : 0);
@@ -736,26 +736,26 @@ namespace pbrt
                     case "pow":
                         {
                             int n = name == "sq" ? 2 : power;
-                            double top = Math.Pow(magnitude, n);
+                            double top = std.pow(magnitude, n);
                             if (n % 2 == 0)
                             {
-                                low = al >= 0 ? Math.Pow(al, n) : (ah <= 0 ? Math.Pow(-ah, n) : 0);
+                                low = al >= 0 ? std.pow(al, n) : (ah <= 0 ? std.pow(-ah, n) : 0);
                                 high = top;
                             }
                             else
                             {
-                                low = Math.Pow(al, n);
-                                high = Math.Pow(ah, n);
+                                low = std.pow(al, n);
+                                high = std.pow(ah, n);
                             }
-                            lipschitz = n * Math.Pow(magnitude, n - 1) * an;
+                            lipschitz = n * std.pow(magnitude, n - 1) * an;
                             return;
                         }
                     default:
                         {
                             b.Bound(lo, hi, out double bl, out double bh, out double bn);
-                            low = name == "min" ? Math.Min(al, bl) : Math.Max(al, bl);
-                            high = name == "min" ? Math.Min(ah, bh) : Math.Max(ah, bh);
-                            lipschitz = Math.Max(an, bn);
+                            low = name == "min" ? std.min(al, bl) : std.max(al, bl);
+                            high = name == "min" ? std.min(ah, bh) : std.max(ah, bh);
+                            lipschitz = std.max(an, bn);
                             return;
                         }
                 }
@@ -779,7 +779,7 @@ namespace pbrt
             {
                 throw new FormatException("formula \"" + expression + "\": unexpected \"" + text.Substring(position) + "\"");
             }
-            lipschitz = Math.Max(LipschitzOver(new SdfVector(-extent, -extent, -extent), new SdfVector(extent, extent, extent)), 1e-12);
+            lipschitz = std.max(LipschitzOver(new SdfVector(-extent, -extent, -extent), new SdfVector(extent, extent, extent)), 1e-12);
             BuildGradientBound();
         }
 
@@ -917,13 +917,13 @@ namespace pbrt
                 double bound = 0;
                 for (int i = 0; i < branchSecond.Length; ++i)
                 {
-                    bound = Math.Max(bound, buffer[i] + branchSecond[i] * radius);
+                    bound = std.max(bound, buffer[i] + branchSecond[i] * radius);
                 }
-                return Math.Min(lipschitz, Math.Max(bound * (1 + 1e-9), 1e-12));
+                return std.min(lipschitz, std.max(bound * (1 + 1e-9), 1e-12));
             }
             SdfVector lo = new SdfVector(center.x - radius, center.y - radius, center.z - radius);
             SdfVector hi = new SdfVector(center.x + radius, center.y + radius, center.z + radius);
-            return Math.Min(lipschitz, Math.Max(LipschitzOver(lo, hi), 1e-12));
+            return std.min(lipschitz, std.max(LipschitzOver(lo, hi), 1e-12));
         }
 
         public override bool HasLocalBounds()
@@ -1092,7 +1092,7 @@ namespace pbrt
                         throw new FormatException("formula \"" + text + "\": pow takes the term and an integer power");
                     }
                     Term n = ParseSum();
-                    if (!(n is Number) || ((Number)n).value != Math.Floor(((Number)n).value) || ((Number)n).value < 1 || ((Number)n).value > 16)
+                    if (!(n is Number) || ((Number)n).value != std.floor(((Number)n).value) || ((Number)n).value < 1 || ((Number)n).value > 16)
                     {
                         throw new FormatException("formula \"" + text + "\": the power of pow is an integer from 1 to 16");
                     }
@@ -1127,9 +1127,9 @@ namespace pbrt
         // The exact distance to a box of half sizes h
         public static double Box(SdfVector v, double h)
         {
-            double qx = Math.Abs(v.x) - h, qy = Math.Abs(v.y) - h, qz = Math.Abs(v.z) - h;
-            double ox = Math.Max(qx, 0), oy = Math.Max(qy, 0), oz = Math.Max(qz, 0);
-            return Math.Sqrt(ox * ox + oy * oy + oz * oz) + Math.Min(Math.Max(qx, Math.Max(qy, qz)), 0);
+            double qx = std.abs(v.x) - h, qy = std.abs(v.y) - h, qz = std.abs(v.z) - h;
+            double ox = std.max(qx, 0), oy = std.max(qy, 0), oz = std.max(qz, 0);
+            return std.sqrt(ox * ox + oy * oy + oz * oz) + std.min(std.max(qx, std.max(qy, qz)), 0);
         }
 
         // The exact distance to a cylinder of radius r and half length hl about an axis (0 = x, 1 = y, 2 = z)
@@ -1138,10 +1138,10 @@ namespace pbrt
             double a = axis == 0 ? v.x : (axis == 1 ? v.y : v.z);
             double u = axis == 0 ? v.y : (axis == 1 ? v.z : v.x);
             double w = axis == 0 ? v.z : (axis == 1 ? v.x : v.y);
-            double dr = Math.Sqrt(u * u + w * w) - r;
-            double da = Math.Abs(a) - hl;
-            double outside = Math.Sqrt(Math.Max(dr, 0) * Math.Max(dr, 0) + Math.Max(da, 0) * Math.Max(da, 0));
-            return outside + Math.Min(Math.Max(dr, da), 0);
+            double dr = std.sqrt(u * u + w * w) - r;
+            double da = std.abs(a) - hl;
+            double outside = std.sqrt(std.max(dr, 0) * std.max(dr, 0) + std.max(da, 0) * std.max(da, 0));
+            return outside + std.min(std.max(dr, da), 0);
         }
     }
 
@@ -1373,14 +1373,14 @@ namespace pbrt
                 // d(p) = w(p) g(p / w(p)), with g a 1-Lipschitz function of at most 2 sqrt(3) in magnitude over the 8 cells; its gradient is
                 // grad w g + (I - p grad w^T / w)^T grad g
                 double gradientLength = widthGradient.Length();
-                lipschitzBound = 1 + gradientLength * (2 * Math.Sqrt(3) + widthExtent / widthMin);
+                lipschitzBound = 1 + gradientLength * (2 * std.sqrt(3) + widthExtent / widthMin);
             }
         }
 
         // The distribution function of the standard normal
         private static double Phi(double x)
         {
-            return 0.5 * (1 + pbrt.Erf(x / Math.Sqrt(2)));
+            return 0.5 * (1 + pbrt.Erf(x / std.sqrt(2)));
         }
 
         // The inverse of Phi (Acklam's rational approximation, refined with two Newton steps)
@@ -1401,12 +1401,12 @@ namespace pbrt
             double x;
             if (p < 0.02425)
             {
-                double q = Math.Sqrt(-2 * Math.Log(p));
+                double q = std.sqrt(-2 * std.log(p));
                 x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
             }
             else if (p > 1 - 0.02425)
             {
-                double q = Math.Sqrt(-2 * Math.Log(1 - p));
+                double q = std.sqrt(-2 * std.log(1 - p));
                 x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
             }
             else
@@ -1417,7 +1417,7 @@ namespace pbrt
             for (int i = 0; i < 2; ++i)
             {
                 double e = Phi(x) - p;
-                double u = e * Math.Sqrt(2 * Math.PI) * Math.Exp(x * x / 2);
+                double u = e * std.sqrt(2 * Math.PI) * std.exp(x * x / 2);
                 x -= u / (1 + x * u / 2);
             }
             return x;
@@ -1477,7 +1477,7 @@ namespace pbrt
             switch (sizeKind)
             {
                 case SizeKind.Normal:
-                    size = Math.Min(Math.Max(sizeMean + sizeDeviation * InversePhi(normalLow + xi4 * (normalHigh - normalLow)), sizeMin), sizeMax);
+                    size = std.min(std.max(sizeMean + sizeDeviation * InversePhi(normalLow + xi4 * (normalHigh - normalLow)), sizeMin), sizeMax);
                     break;
                 case SizeKind.Bins:
                     {
@@ -1487,7 +1487,7 @@ namespace pbrt
                             ++bin;
                         }
                         double fraction = binCdf[bin + 1] > binCdf[bin] ? (xi4 - binCdf[bin]) / (binCdf[bin + 1] - binCdf[bin]) : 0;
-                        size = sizeMin + (bin + Math.Min(fraction, 1)) * (sizeMax - sizeMin) / bins.Length;
+                        size = sizeMin + (bin + std.min(fraction, 1)) * (sizeMax - sizeMin) / bins.Length;
                         break;
                     }
                 default:
@@ -1500,12 +1500,12 @@ namespace pbrt
                 case RejectKind.Probability:
                     return xi5 < rejectValue;
                 case RejectKind.AbsSin:
-                    return xi5 < Math.Abs(Math.Sin(rejectFrequency * centre[rejectAxis] * width));
+                    return xi5 < std.abs(std.sin(rejectFrequency * centre[rejectAxis] * width));
                 case RejectKind.Modular:
                     {
                         double half = rejectModulus / 2.0;
-                        return SdfCellRule.Mod(Math.Abs(qx), rejectModulus) < half && SdfCellRule.Mod(Math.Abs(qy), rejectModulus) < half &&
-                               SdfCellRule.Mod(Math.Abs(qz), rejectModulus) < half;
+                        return SdfCellRule.Mod(std.abs(qx), rejectModulus) < half && SdfCellRule.Mod(std.abs(qy), rejectModulus) < half &&
+                               SdfCellRule.Mod(std.abs(qz), rejectModulus) < half;
                     }
             }
             return true;
@@ -1513,28 +1513,28 @@ namespace pbrt
 
         public double WidthAt(SdfVector p)
         {
-            return varyingWidth ? Math.Min(Math.Max(width + SdfVector.Dot(widthGradient, p), widthMin), widthMax) : width;
+            return varyingWidth ? std.min(std.max(width + SdfVector.Dot(widthGradient, p), widthMin), widthMax) : width;
         }
 
         public override double Evaluate(SdfVector p)
         {
             double w = WidthAt(p);
             SdfVector pw = p / w;
-            long q0x = (long)Math.Floor(pw.x - 0.5), q0y = (long)Math.Floor(pw.y - 0.5), q0z = (long)Math.Floor(pw.z - 0.5);
+            long q0x = (long)std.floor(pw.x - 0.5), q0y = (long)std.floor(pw.y - 0.5), q0z = (long)std.floor(pw.z - 0.5);
             double best = double.PositiveInfinity;
             for (int i = 0; i < 8; ++i)
             {
                 if (Cell(q0x + (i & 1), q0y + ((i >> 1) & 1), q0z + ((i >> 2) & 1), out SdfVector centre, out double size, out bool box))
                 {
                     SdfVector v = pw - centre;
-                    double d = box ? SdfParticleDistance.Box(v, size / (2 * Math.Sqrt(3))) : SdfParticleDistance.Sphere(v, size / 2);
-                    best = Math.Min(best, d);
+                    double d = box ? SdfParticleDistance.Box(v, size / (2 * std.sqrt(3))) : SdfParticleDistance.Sphere(v, size / 2);
+                    best = std.min(best, d);
                 }
             }
             // The particles outside of the 8 cells: their centres are at least m cells from p, with m the margin of p to the block
-            double m = Math.Min(Math.Min(Math.Min(pw.x - q0x, q0x + 2 - pw.x), Math.Min(pw.y - q0y, q0y + 2 - pw.y)), Math.Min(pw.z - q0z, q0z + 2 - pw.z));
+            double m = std.min(std.min(std.min(pw.x - q0x, q0x + 2 - pw.x), std.min(pw.y - q0y, q0y + 2 - pw.y)), std.min(pw.z - q0z, q0z + 2 - pw.z));
             double outside = m - sizeMax / 2;
-            return w * Math.Min(best, outside);
+            return w * std.min(best, outside);
         }
 
         // The distance to the nearest particle of the cells within `range` cells of p (for tests): what the 8 cells are compared with
@@ -1542,7 +1542,7 @@ namespace pbrt
         {
             double w = WidthAt(p);
             SdfVector pw = p / w;
-            long qx = (long)Math.Floor(pw.x), qy = (long)Math.Floor(pw.y), qz = (long)Math.Floor(pw.z);
+            long qx = (long)std.floor(pw.x), qy = (long)std.floor(pw.y), qz = (long)std.floor(pw.z);
             double best = double.PositiveInfinity;
             for (long z = qz - range; z <= qz + range; ++z)
             {
@@ -1553,7 +1553,7 @@ namespace pbrt
                         if (Cell(x, y, z, out SdfVector centre, out double size, out bool box))
                         {
                             SdfVector v = pw - centre;
-                            best = Math.Min(best, box ? SdfParticleDistance.Box(v, size / (2 * Math.Sqrt(3))) : SdfParticleDistance.Sphere(v, size / 2));
+                            best = std.min(best, box ? SdfParticleDistance.Box(v, size / (2 * std.sqrt(3))) : SdfParticleDistance.Sphere(v, size / 2));
                         }
                     }
                 }
@@ -1591,10 +1591,10 @@ namespace pbrt
             switch (shape)
             {
                 case SdfParticleShape.Box:
-                    boundingRadius = radius * Math.Sqrt(3);
+                    boundingRadius = radius * std.sqrt(3);
                     break;
                 case SdfParticleShape.Cylinder:
-                    boundingRadius = Math.Sqrt(radius * radius + halfLength * halfLength);
+                    boundingRadius = std.sqrt(radius * radius + halfLength * halfLength);
                     break;
                 default:
                     boundingRadius = radius;
@@ -1660,7 +1660,7 @@ namespace pbrt
         // The distance in cell units about the cell of the scaled point
         public double Scaled(SdfVector pw)
         {
-            long qx = (long)Math.Floor(pw.x), qy = (long)Math.Floor(pw.y), qz = (long)Math.Floor(pw.z);
+            long qx = (long)std.floor(pw.x), qy = (long)std.floor(pw.y), qz = (long)std.floor(pw.z);
             double best = double.PositiveInfinity;
             for (int k = -1; k <= 1; ++k)
             {
@@ -1687,13 +1687,13 @@ namespace pbrt
                                 d = SdfParticleDistance.Sphere(v, radius);
                                 break;
                         }
-                        best = Math.Min(best, d);
+                        best = std.min(best, d);
                     }
                 }
             }
             // The particles outside of the 27 cells have their centres at least m cells away, m the margin to the block (at least one)
-            double m = Math.Min(Math.Min(Math.Min(pw.x - (qx - 1), qx + 2 - pw.x), Math.Min(pw.y - (qy - 1), qy + 2 - pw.y)), Math.Min(pw.z - (qz - 1), qz + 2 - pw.z));
-            return Math.Min(best, m - boundingRadius);
+            double m = std.min(std.min(std.min(pw.x - (qx - 1), qx + 2 - pw.x), std.min(pw.y - (qy - 1), qy + 2 - pw.y)), std.min(pw.z - (qz - 1), qz + 2 - pw.z));
+            return std.min(best, m - boundingRadius);
         }
 
         public override double Evaluate(SdfVector p)
@@ -1739,7 +1739,7 @@ namespace pbrt
             this.seed = seed;
             deformed = amplitude != 0;
             double rx = rotationDegrees.x * Math.PI / 180, ry = rotationDegrees.y * Math.PI / 180, rz = rotationDegrees.z * Math.PI / 180;
-            double cx = Math.Cos(rx), sx = Math.Sin(rx), cy = Math.Cos(ry), sy = Math.Sin(ry), cz = Math.Cos(rz), sz = Math.Sin(rz);
+            double cx = std.cos(rx), sx = std.sin(rx), cy = std.cos(ry), sy = std.sin(ry), cz = std.cos(rz), sz = std.sin(rz);
             // R = Rz Ry Rx
             rotation = new double[]
             {
@@ -1756,10 +1756,10 @@ namespace pbrt
                 }
                 double kernelRadius = 0.5 * noiseCell;
                 // N has at most 8 impulses within the radius of p, each a vector of length at most sqrt(3) times a kernel of value at most 1
-                double noiseJacobian = 8 * Math.Sqrt(3) * KernelSlope / kernelRadius;
-                double noiseMagnitude = 8 * Math.Sqrt(3);
-                double largestConvexity = Math.Max(Math.Abs(convexityMin), Math.Abs(convexityMax));
-                bound = 1 + Math.Abs(amplitude) * (largestConvexity * noiseJacobian + convexityGradient.Length() * noiseMagnitude);
+                double noiseJacobian = 8 * std.sqrt(3) * KernelSlope / kernelRadius;
+                double noiseMagnitude = 8 * std.sqrt(3);
+                double largestConvexity = std.max(std.abs(convexityMin), std.abs(convexityMax));
+                bound = 1 + std.abs(amplitude) * (largestConvexity * noiseJacobian + convexityGradient.Length() * noiseMagnitude);
                 if (convexityGradient.Length() > 0 && !(extent > 0))
                 {
                     throw new FormatException("piling: a convexity that varies needs the extent");
@@ -1772,7 +1772,7 @@ namespace pbrt
         private SdfVector Noise(SdfVector p)
         {
             SdfVector pc = p / noiseCell;
-            long q0x = (long)Math.Floor(pc.x - 0.5), q0y = (long)Math.Floor(pc.y - 0.5), q0z = (long)Math.Floor(pc.z - 0.5);
+            long q0x = (long)std.floor(pc.x - 0.5), q0y = (long)std.floor(pc.y - 0.5), q0z = (long)std.floor(pc.z - 0.5);
             double nx = 0, ny = 0, nz = 0;
             for (int i = 0; i < 8; ++i)
             {
@@ -1804,7 +1804,7 @@ namespace pbrt
             {
                 return r;
             }
-            double convexity = Math.Min(Math.Max(convexity0 + SdfVector.Dot(convexityGradient, p), convexityMin), convexityMax);
+            double convexity = std.min(std.max(convexity0 + SdfVector.Dot(convexityGradient, p), convexityMin), convexityMax);
             return r + amplitude * convexity * Noise(p);
         }
 
@@ -1830,15 +1830,15 @@ namespace pbrt
         {
             this.child = child;
             this.a = a;
-            double frobenius = Math.Sqrt(a.Sum(v => v * v));
+            double frobenius = std.sqrt(a.Sum(v => v * v));
             // |J| <= |T| + |p| |dT|: |T| <= |A|_F * 3 (|D|_F <= 3), and |dT| <= sqrt(3) |A|_F by the structure of D (each entry depends on one coordinate).
             // The bound of the paper (3 for the matrix of ones) holds for a T that does not depend on p.
-            lipschitz = child.Lipschitz() * frobenius * (3 + Math.Sqrt(3) * extent);
+            lipschitz = child.Lipschitz() * frobenius * (3 + std.sqrt(3) * extent);
         }
 
         public SdfVector Map(SdfVector p)
         {
-            double sx = Math.Sin(p.x), sy = Math.Sin(p.y), sz = Math.Sin(p.z);
+            double sx = std.sin(p.x), sy = std.sin(p.y), sz = std.sin(p.z);
             double[] d = { sy, sz, sx, sz, sx, sy, sx, sy, sz };
             double[] t = new double[9];
             for (int i = 0; i < 3; ++i)
@@ -1882,7 +1882,7 @@ namespace pbrt
             this.amplitude = amplitude;
             this.frequency = frequency;
             this.noise = noise;
-            double largest = Math.Max(Math.Abs(amplitude.x), Math.Max(Math.Abs(amplitude.y), Math.Abs(amplitude.z)));
+            double largest = std.max(std.abs(amplitude.x), std.max(std.abs(amplitude.y), std.abs(amplitude.z)));
             // The sine warp has a permutation-like Jacobian with entries a f cos(): norm at most f max|a|. The noise warp has rows a_c f grad n_c: at most
             // f |a| times the largest gradient of the noise (measured, with a margin, as for the noise displacement of the SDF language).
             double warp = noise ? frequency * amplitude.Length() * SdfNoiseDisplacement.NoiseGradientBound : frequency * largest;
@@ -1900,7 +1900,7 @@ namespace pbrt
             }
             else
             {
-                h = new SdfVector(amplitude.x * Math.Sin(frequency * p.y), amplitude.y * Math.Sin(frequency * p.z), amplitude.z * Math.Sin(frequency * p.x));
+                h = new SdfVector(amplitude.x * std.sin(frequency * p.y), amplitude.y * std.sin(frequency * p.z), amplitude.z * std.sin(frequency * p.x));
             }
             return child.Evaluate(p + h);
         }
@@ -1936,7 +1936,7 @@ namespace pbrt
 
         public override double Lipschitz()
         {
-            return a.Lipschitz() + Math.Abs(c) * b.Lipschitz();
+            return a.Lipschitz() + std.abs(c) * b.Lipschitz();
         }
 
         public override bool IsRigorous()
@@ -2027,7 +2027,7 @@ namespace pbrt
                         }
                         string axis = options.Get("axis", "z");
                         string rule = options.Get("rule", null);
-                        return new SdfLatticeCloud(Num(a, 0, name), kind, Num(a, 2, name), halfLength, Math.Max("xyz".IndexOf(axis), 0), options.Number("jitter", 0),
+                        return new SdfLatticeCloud(Num(a, 0, name), kind, Num(a, 2, name), halfLength, std.max("xyz".IndexOf(axis), 0), options.Number("jitter", 0),
                                                    (ulong)options.Number("seed", 0), rule == null ? null : new SdfCellRule(rule));
                     }
                 case "piling":
@@ -2105,7 +2105,7 @@ namespace pbrt
                         string expression = null;
                         for (int i = 3; i < a.Count; ++i)
                         {
-                            double theta = Num(a, i, name) * Math.PI / 180, c = Math.Cos(theta), s = Math.Sin(theta);
+                            double theta = Num(a, i, name) * Math.PI / 180, c = std.cos(theta), s = std.sin(theta);
                             string x = F(eta * c) + "*x+" + F(eta * s) + "*z", y = F(eta) + "*y", z = F(-eta * s) + "*x+" + F(eta * c) + "*z";
                             string tx = F(eta * c) + "*y+" + F(eta * s) + "*y", tz = F(-eta * s) + "*y+" + F(eta * c) + "*y";
                             string term = "sq" + Gyroid(x, y, z, "+" + F(shift)) + "+sq" + Gyroid(tx, y, tz, "+" + F(shift));

@@ -112,7 +112,7 @@ namespace pbrt
 
         private static double[] NormalizeD(double x, double y, double z)
         {
-            double l = Math.Sqrt(x * x + y * y + z * z);
+            double l = std.sqrt(x * x + y * y + z * z);
             return new double[] { x / l, y / l, z / l };
         }
 
@@ -147,7 +147,7 @@ namespace pbrt
                 double[] ad = NormalizeD(a.x, a.y, a.z);
                 double[] bd = NormalizeD(b.x, b.y, b.z);
 
-                Float[] v = { (Float)Math.Acos(ad[0] * bd[0] + ad[1] * bd[1] + ad[2] * bd[2]), AngleBetween(a, b) };
+                Float[] v = { (Float)std.acos(ad[0] * bd[0] + ad[1] * bd[1] + ad[2] * bd[2]), AngleBetween(a, b) };
                 Float err = std.abs(v[0] - v[1]) / v[0];
                 maxErr = std.max(err, maxErr);
                 sumErr += err;
@@ -169,7 +169,7 @@ namespace pbrt
                 double[] ad = NormalizeD(a.x, a.y, a.z);
                 double[] bd = NormalizeD(b.x, b.y, b.z);
 
-                Float[] v = { (Float)Math.Acos(ad[0] * bd[0] + ad[1] * bd[1] + ad[2] * bd[2]), AngleBetween(a, b) };
+                Float[] v = { (Float)std.acos(ad[0] * bd[0] + ad[1] * bd[1] + ad[2] * bd[2]), AngleBetween(a, b) };
                 Float err = std.abs(v[0] - v[1]) / v[0];
                 maxErr = std.max(err, maxErr);
                 sumErr += err;
@@ -182,7 +182,7 @@ namespace pbrt
             double[] ad2 = NormalizeD(1, 1, 1), bd2 = NormalizeD(-1, -1.0001, -1);
 
             Float naive = SafeACos(Dot(a2, b2));
-            Float precise = (Float)Math.Acos(Math.Clamp(ad2[0] * bd2[0] + ad2[1] * bd2[1] + ad2[2] * bd2[2], -1.0, 1.0));
+            Float precise = (Float)std.acos(std.clamp(ad2[0] * bd2[0] + ad2[1] * bd2[1] + ad2[2] * bd2[2], -1.0, 1.0));
             Float abet = AngleBetween(a2, b2);
             EXPECT_EQ(abet, precise, StringPrintf("vs naive %f", naive));
         }
@@ -476,7 +476,7 @@ namespace pbrt
             // tan theta = (sqrt(.5^2 + .5^2)) / .5
             c = BoundSubtendedDirections(b, new Point3f(-.5f, .5f, .5f));
             Float theta = std.acos(c.cosTheta);
-            Float precise = (Float)Math.Atan(Math.Sqrt(.5 * .5 + .5 * .5) / .5);
+            Float precise = (Float)std.atan(std.sqrt(.5 * .5 + .5 * .5) / .5);
             // Make sure the returned bound isn't too small.
             EXPECT_GE(theta, 1.0001 * precise);
             // It's fine for it to be a bit big (as it is in practice due to

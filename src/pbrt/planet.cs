@@ -44,19 +44,19 @@ namespace pbrt
             double dx = r.d.x, dy = r.d.y, dz = r.d.z;
             double a = dx * dx + dy * dy + dz * dz;
             double b = 2 * (ox * dx + oy * dy + oz * dz);
-            double distance = Math.Sqrt(ox * ox + oy * oy + oz * oz);
+            double distance = std.sqrt(ox * ox + oy * oy + oz * oz);
             double c = (distance - radius) * (distance + radius);
 
             // The discriminant from the distance of the line to the centre, which does not cancel for rays that start near the surface
             double f = b / (2 * a);
             double vx = ox - f * dx, vy = oy - f * dy, vz = oz - f * dz;
-            double length = Math.Sqrt(vx * vx + vy * vy + vz * vz);
+            double length = std.sqrt(vx * vx + vy * vy + vz * vz);
             double discrim = 4 * a * (radius + length) * (radius - length);
             if (discrim < 0)
             {
                 return false;
             }
-            double rootDiscrim = Math.Sqrt(discrim);
+            double rootDiscrim = std.sqrt(discrim);
             double q = b < 0 ? -0.5 * (b - rootDiscrim) : -0.5 * (b + rootDiscrim);
             double t0 = q / a;
             double t1 = c / q;
@@ -92,7 +92,7 @@ namespace pbrt
 
             // The hit point relative to the centre, put exactly on the sphere
             double x = ray.o.x + t * ray.d.x - cx, y = ray.o.y + t * ray.d.y - cy, z = ray.o.z + t * ray.d.z - cz;
-            double scale = radius / Math.Sqrt(x * x + y * y + z * z);
+            double scale = radius / std.sqrt(x * x + y * y + z * z);
             x *= scale;
             y *= scale;
             z *= scale;
@@ -100,14 +100,14 @@ namespace pbrt
             {
                 x = 1e-5 * radius;
             }
-            double zRadius = Math.Sqrt(x * x + z * z);
+            double zRadius = std.sqrt(x * x + z * z);
             double cosPhi = x / zRadius, sinPhi = z / zRadius;
-            double phi = Math.Atan2(z, x);
+            double phi = std.atan2(z, x);
             if (phi < 0)
             {
                 phi += 2 * Math.PI;
             }
-            double theta = Math.Acos(Math.Clamp(y / radius, -1.0, 1.0));
+            double theta = std.acos(std.clamp(y / radius, -1.0, 1.0));
 
             Vector3f dpdu = new Vector3f((Float)(-2 * Math.PI * z), 0, (Float)(2 * Math.PI * x));
             Vector3f dpdv = new Vector3f((Float)(Math.PI * y * cosPhi), (Float)(-Math.PI * zRadius), (Float)(Math.PI * y * sinPhi));

@@ -1467,7 +1467,7 @@ namespace pbrt
         // one less the complementary function beyond
         public static double Erf(double x)
         {
-            double a = Math.Abs(x);
+            double a = std.abs(x);
             if (a < 0.5)
             {
                 double sum = x, term = x;
@@ -1476,12 +1476,12 @@ namespace pbrt
                     term *= -x * x / n;
                     double add = term / (2 * n + 1);
                     sum += add;
-                    if (Math.Abs(add) < 1e-17 * Math.Abs(sum))
+                    if (std.abs(add) < 1e-17 * std.abs(sum))
                     {
                         break;
                     }
                 }
-                return 2 / Math.Sqrt(Math.PI) * sum;
+                return 2 / std.sqrt(Math.PI) * sum;
             }
             double erfc = ErfcPositive(a);
             return x > 0 ? 1 - erfc : erfc - 1;
@@ -1533,7 +1533,7 @@ namespace pbrt
             previous = d; d = ty * d - dd + -9.561514786808631e-3; dd = previous;
             previous = d; d = ty * d - dd + 1.9476473204185836e-2; dd = previous;
             previous = d; d = ty * d - dd + 6.4196979235649026e-1; dd = previous;
-            return t * Math.Exp(-z * z + 0.5 * (-1.3026537197817094 + ty * d) - dd);
+            return t * std.exp(-z * z + 0.5 * (-1.3026537197817094 + ty * d) - dd);
         }
 
         // (not in pbrt-v4) The logarithm of the gamma function for a positive argument (Lanczos, g = 7, 9 terms)
@@ -1542,14 +1542,14 @@ namespace pbrt
             if (x < 0.5)
             {
                 // Reflection
-                return Math.Log(Math.PI / Math.Sin(Math.PI * x)) - LogGamma(1 - x);
+                return std.log(Math.PI / std.sin(Math.PI * x)) - LogGamma(1 - x);
             }
             x -= 1;
             double sum = 0.99999999999980993 + 676.5203681218851 / (x + 1) - 1259.1392167224028 / (x + 2) +
                          771.32342877765313 / (x + 3) - 176.61502916214059 / (x + 4) + 12.507343278686905 / (x + 5) -
                          0.13857109526572012 / (x + 6) + 9.9843695780195716e-6 / (x + 7) + 1.5056327351493116e-7 / (x + 8);
             double t = x + 7.5;
-            return 0.5 * Math.Log(2 * Math.PI) + (x + 0.5) * Math.Log(t) - t + Math.Log(sum);
+            return 0.5 * std.log(2 * Math.PI) + (x + 0.5) * std.log(t) - t + std.log(sum);
         }
 
         // (not in pbrt-v4) The regularised incomplete beta function I_x(a, b), by its continued fraction (the modified Lentz
@@ -1570,7 +1570,7 @@ namespace pbrt
             {
                 return 1;
             }
-            double front = Math.Exp(a * Math.Log(x) + b * Math.Log(1 - x) - logBeta);
+            double front = std.exp(a * std.log(x) + b * std.log(1 - x) - logBeta);
             if (x < (a + 1) / (a + b + 2))
             {
                 return front * IncompleteBetaFraction(a, b, x) / a;
@@ -1583,7 +1583,7 @@ namespace pbrt
             const double tiny = 1e-300;
             double qab = a + b, qap = a + 1, qam = a - 1;
             double c = 1, d = 1 - qab * x / qap;
-            if (Math.Abs(d) < tiny)
+            if (std.abs(d) < tiny)
             {
                 d = tiny;
             }
@@ -1594,12 +1594,12 @@ namespace pbrt
                 int m2 = 2 * m;
                 double aa = m * (b - m) * x / ((qam + m2) * (a + m2));
                 d = 1 + aa * d;
-                if (Math.Abs(d) < tiny)
+                if (std.abs(d) < tiny)
                 {
                     d = tiny;
                 }
                 c = 1 + aa / c;
-                if (Math.Abs(c) < tiny)
+                if (std.abs(c) < tiny)
                 {
                     c = tiny;
                 }
@@ -1607,19 +1607,19 @@ namespace pbrt
                 h *= d * c;
                 aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
                 d = 1 + aa * d;
-                if (Math.Abs(d) < tiny)
+                if (std.abs(d) < tiny)
                 {
                     d = tiny;
                 }
                 c = 1 + aa / c;
-                if (Math.Abs(c) < tiny)
+                if (std.abs(c) < tiny)
                 {
                     c = tiny;
                 }
                 d = 1 / d;
                 double delta = d * c;
                 h *= delta;
-                if (Math.Abs(delta - 1) < 1e-15)
+                if (std.abs(delta - 1) < 1e-15)
                 {
                     break;
                 }

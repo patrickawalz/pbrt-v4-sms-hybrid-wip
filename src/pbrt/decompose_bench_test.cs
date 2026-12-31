@@ -53,25 +53,25 @@ namespace pbrt
             Quat q;
             if (trace > 0)
             {
-                double s = Math.Sqrt(trace + 1) * 2;
+                double s = std.sqrt(trace + 1) * 2;
                 q = new Quat(0.25 * s, (r[7] - r[5]) / s, (r[2] - r[6]) / s, (r[3] - r[1]) / s);
             }
             else if (r[0] > r[4] && r[0] > r[8])
             {
-                double s = Math.Sqrt(1 + r[0] - r[4] - r[8]) * 2;
+                double s = std.sqrt(1 + r[0] - r[4] - r[8]) * 2;
                 q = new Quat((r[7] - r[5]) / s, 0.25 * s, (r[1] + r[3]) / s, (r[2] + r[6]) / s);
             }
             else if (r[4] > r[8])
             {
-                double s = Math.Sqrt(1 + r[4] - r[0] - r[8]) * 2;
+                double s = std.sqrt(1 + r[4] - r[0] - r[8]) * 2;
                 q = new Quat((r[2] - r[6]) / s, (r[1] + r[3]) / s, 0.25 * s, (r[5] + r[7]) / s);
             }
             else
             {
-                double s = Math.Sqrt(1 + r[8] - r[0] - r[4]) * 2;
+                double s = std.sqrt(1 + r[8] - r[0] - r[4]) * 2;
                 q = new Quat((r[3] - r[1]) / s, (r[2] + r[6]) / s, (r[5] + r[7]) / s, 0.25 * s);
             }
-            double length = Math.Sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
+            double length = std.sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
             return new Quat(q.w / length, q.x / length, q.y / length, q.z / length);
         }
 
@@ -92,18 +92,18 @@ namespace pbrt
 
         private static double NormOne(double[] m)
         {
-            double a = Math.Abs(m[0]) + Math.Abs(m[3]) + Math.Abs(m[6]);
-            double b = Math.Abs(m[1]) + Math.Abs(m[4]) + Math.Abs(m[7]);
-            double c = Math.Abs(m[2]) + Math.Abs(m[5]) + Math.Abs(m[8]);
-            return Math.Max(a, Math.Max(b, c));
+            double a = std.abs(m[0]) + std.abs(m[3]) + std.abs(m[6]);
+            double b = std.abs(m[1]) + std.abs(m[4]) + std.abs(m[7]);
+            double c = std.abs(m[2]) + std.abs(m[5]) + std.abs(m[8]);
+            return std.max(a, std.max(b, c));
         }
 
         private static double NormInf(double[] m)
         {
-            double a = Math.Abs(m[0]) + Math.Abs(m[1]) + Math.Abs(m[2]);
-            double b = Math.Abs(m[3]) + Math.Abs(m[4]) + Math.Abs(m[5]);
-            double c = Math.Abs(m[6]) + Math.Abs(m[7]) + Math.Abs(m[8]);
-            return Math.Max(a, Math.Max(b, c));
+            double a = std.abs(m[0]) + std.abs(m[1]) + std.abs(m[2]);
+            double b = std.abs(m[3]) + std.abs(m[4]) + std.abs(m[5]);
+            double c = std.abs(m[6]) + std.abs(m[7]) + std.abs(m[8]);
+            return std.max(a, std.max(b, c));
         }
 
         // ------------------------------------------------------------------------------------------
@@ -143,7 +143,7 @@ namespace pbrt
                 if (scaling)
                 {
                     double inverseNorms = NormOne(c) * NormInf(c) / (det * det);
-                    gamma = Math.Pow(inverseNorms / (NormOne(r) * NormInf(r)), 0.25);
+                    gamma = std.pow(inverseNorms / (NormOne(r) * NormInf(r)), 0.25);
                 }
                 double a = gamma / 2;
                 double b = 1 / (2 * gamma * det);
@@ -151,8 +151,8 @@ namespace pbrt
                     next[i] = a * r[i] + b * c[i];
                 norm = 0;
                 for (int i = 0; i < 3; ++i)
-                    norm = Math.Max(norm, Math.Abs(r[3 * i] - next[3 * i]) + Math.Abs(r[3 * i + 1] - next[3 * i + 1]) +
-                                          Math.Abs(r[3 * i + 2] - next[3 * i + 2]));
+                    norm = std.max(norm, std.abs(r[3 * i] - next[3 * i]) + std.abs(r[3 * i + 1] - next[3 * i + 1]) +
+                                          std.abs(r[3 * i + 2] - next[3 * i + 2]));
                 Array.Copy(next, r, 9);
                 if (norm < 1e-2)
                     scaling = false;
@@ -194,7 +194,7 @@ namespace pbrt
             double c1 = -8 * detS;
             double c0 = Det4(n);
 
-            double x = Math.Sqrt(3 * sumSquares);
+            double x = std.sqrt(3 * sumSquares);
             int iterations = 0;
             bool converged = false;
             for (; iterations < 50; ++iterations)
@@ -209,7 +209,7 @@ namespace pbrt
                 }
                 double delta = f / df;
                 x -= delta;
-                if (Math.Abs(delta) < 1e-12 * x)
+                if (std.abs(delta) < 1e-12 * x)
                 {
                     converged = true;
                     ++iterations;
@@ -242,10 +242,10 @@ namespace pbrt
                     Array.Copy(row, best, 4);
                 }
                 // The first row that is not tiny relative to the scale is good
-                if (norm > 1e-6 * Math.Pow(sumSquares, 3))
+                if (norm > 1e-6 * std.pow(sumSquares, 3))
                     break;
             }
-            double length = Math.Sqrt(bestNorm);
+            double length = std.sqrt(bestNorm);
             if (!(length > 0))
                 return new Quat(1, 0, 0, 0);
             return new Quat(best[0] / length, best[1] / length, best[2] / length, best[3] / length);
@@ -288,7 +288,7 @@ namespace pbrt
         // the maximum of trace(R^T M); q <- exp(omega) q until omega is small.
         private static Quat Mueller(double[] m, Quat start, double tolerance)
         {
-            double scale = Math.Sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2] + m[3] * m[3] + m[4] * m[4] + m[5] * m[5] +
+            double scale = std.sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2] + m[3] * m[3] + m[4] * m[4] + m[5] * m[5] +
                                      m[6] * m[6] + m[7] * m[7] + m[8] * m[8]);
             double[] r = new double[9];
             Quat q = start;
@@ -307,24 +307,24 @@ namespace pbrt
                     oz += rx * ay - ry * ax;
                     dot += rx * ax + ry * ay + rz * az;
                 }
-                double inverse = 1 / (Math.Abs(dot) + 1e-9 * scale + 1e-300);
+                double inverse = 1 / (std.abs(dot) + 1e-9 * scale + 1e-300);
                 ox *= inverse;
                 oy *= inverse;
                 oz *= inverse;
-                double w = Math.Sqrt(ox * ox + oy * oy + oz * oz);
+                double w = std.sqrt(ox * ox + oy * oy + oz * oz);
                 if (w < tolerance)
                 {
                     converged = true;
                     break;
                 }
-                double s = Math.Sin(w / 2) / w;
-                double dw = Math.Cos(w / 2), dx = ox * s, dy = oy * s, dz = oz * s;
+                double s = std.sin(w / 2) / w;
+                double dw = std.cos(w / 2), dx = ox * s, dy = oy * s, dz = oz * s;
                 // q = dq * q
                 Quat n = new Quat(dw * q.w - dx * q.x - dy * q.y - dz * q.z,
                                   dw * q.x + dx * q.w + dy * q.z - dz * q.y,
                                   dw * q.y - dx * q.z + dy * q.w + dz * q.x,
                                   dw * q.z + dx * q.y - dy * q.x + dz * q.w);
-                double length = Math.Sqrt(n.w * n.w + n.x * n.x + n.y * n.y + n.z * n.z);
+                double length = std.sqrt(n.w * n.w + n.x * n.x + n.y * n.y + n.z * n.z);
                 q = new Quat(n.w / length, n.x / length, n.y / length, n.z / length);
             }
             Count(count, converged);
@@ -336,7 +336,7 @@ namespace pbrt
         {
             double a0x = m[0], a0y = m[3], a0z = m[6];
             double a1x = m[1], a1y = m[4], a1z = m[7];
-            double l0 = Math.Sqrt(a0x * a0x + a0y * a0y + a0z * a0z);
+            double l0 = std.sqrt(a0x * a0x + a0y * a0y + a0z * a0z);
             if (!(l0 > 0))
                 return new Quat(1, 0, 0, 0);
             a0x /= l0;
@@ -346,7 +346,7 @@ namespace pbrt
             a1x -= d * a0x;
             a1y -= d * a0y;
             a1z -= d * a0z;
-            double l1 = Math.Sqrt(a1x * a1x + a1y * a1y + a1z * a1z);
+            double l1 = std.sqrt(a1x * a1x + a1y * a1y + a1z * a1z);
             if (!(l1 > 0))
                 return new Quat(1, 0, 0, 0);
             a1x /= l1;
@@ -401,27 +401,27 @@ namespace pbrt
         {
             double u = 1 - random.NextDouble();
             double v = random.NextDouble();
-            return Math.Sqrt(-2 * Math.Log(u)) * Math.Cos(2 * Math.PI * v);
+            return std.sqrt(-2 * std.log(u)) * std.cos(2 * Math.PI * v);
         }
 
         private static Quat RandomRotation(Random random)
         {
             double w = Gaussian(random), x = Gaussian(random), y = Gaussian(random), z = Gaussian(random);
-            double length = Math.Sqrt(w * w + x * x + y * y + z * z);
+            double length = std.sqrt(w * w + x * x + y * y + z * z);
             return new Quat(w / length, x / length, y / length, z / length);
         }
 
         private static Quat RandomRotation(Random random, Quat around, double angle)
         {
             double x = Gaussian(random), y = Gaussian(random), z = Gaussian(random);
-            double length = Math.Sqrt(x * x + y * y + z * z);
-            double s = Math.Sin(angle / 2) / length;
-            Quat d = new Quat(Math.Cos(angle / 2), x * s, y * s, z * s);
+            double length = std.sqrt(x * x + y * y + z * z);
+            double s = std.sin(angle / 2) / length;
+            Quat d = new Quat(std.cos(angle / 2), x * s, y * s, z * s);
             Quat q = new Quat(d.w * around.w - d.x * around.x - d.y * around.y - d.z * around.z,
                               d.w * around.x + d.x * around.w + d.y * around.z - d.z * around.y,
                               d.w * around.y - d.x * around.z + d.y * around.w + d.z * around.x,
                               d.w * around.z + d.x * around.y - d.y * around.x + d.z * around.w);
-            double l = Math.Sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
+            double l = std.sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
             return new Quat(q.w / l, q.x / l, q.y / l, q.z / l);
         }
 
@@ -450,7 +450,7 @@ namespace pbrt
                 for (int i = 0; i < 3; ++i)
                 {
                     double t = random.NextDouble();
-                    d[4 * i] = minScale * Math.Pow(maxScale / minScale, t);
+                    d[4 * i] = minScale * std.pow(maxScale / minScale, t);
                 }
                 Multiply(v, d, vd);
                 for (int i = 0; i < 3; ++i)
@@ -489,7 +489,7 @@ namespace pbrt
             double x = -a.w * b.x + a.x * b.w - a.y * b.z + a.z * b.y;
             double y = -a.w * b.y + a.x * b.z + a.y * b.w - a.z * b.x;
             double z = -a.w * b.z - a.x * b.y + a.y * b.x + a.z * b.w;
-            return 2 * Math.Atan2(Math.Sqrt(x * x + y * y + z * z), Math.Abs(w));
+            return 2 * std.atan2(std.sqrt(x * x + y * y + z * z), std.abs(w));
         }
 
         // The asymmetry of S = R^T M relative to M (zero at the polar factor), and trace(R^T M) / |M|_F
@@ -504,8 +504,8 @@ namespace pbrt
             double scale = 0;
             for (int i = 0; i < 9; ++i)
                 scale += m[i] * m[i];
-            scale = Math.Sqrt(scale);
-            asymmetry = Math.Max(Math.Abs(s[1] - s[3]), Math.Max(Math.Abs(s[2] - s[6]), Math.Abs(s[5] - s[7]))) / scale;
+            scale = std.sqrt(scale);
+            asymmetry = std.max(std.abs(s[1] - s[3]), std.max(std.abs(s[2] - s[6]), std.abs(s[5] - s[7]))) / scale;
             trace = (s[0] + s[4] + s[8]) / scale;
         }
 
@@ -525,7 +525,7 @@ namespace pbrt
         {
             double[] sorted = (double[])values.Clone();
             Array.Sort(sorted);
-            return sorted[Math.Min(sorted.Length - 1, (int)(p * sorted.Length))].ToString("E1");
+            return sorted[std.min(sorted.Length - 1, (int)(p * sorted.Length))].ToString("E1");
         }
 
         private static void RunSet(string title, double[][] matrices, SquareMatrix4[] matrices4, Transform[] transforms,
@@ -593,7 +593,7 @@ namespace pbrt
                     Stopwatch sw = Stopwatch.StartNew();
                     for (int i = 0; i < n; ++i)
                         sink += method.run(i).w;
-                    best = Math.Min(best, sw.Elapsed.TotalMilliseconds);
+                    best = std.min(best, sw.Elapsed.TotalMilliseconds);
                 }
                 if (double.IsNaN(sink))
                     Console.WriteLine("nan");
@@ -725,7 +725,7 @@ namespace pbrt
                 double[] m = RandomMatrix(random, RandomRotation(random), 0.5, 2, false, false);
                 // Rank 2: remove the part along a random direction
                 double[] dir = { Gaussian(random), Gaussian(random), Gaussian(random) };
-                double length = Math.Sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+                double length = std.sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
                 for (int k = 0; k < 3; ++k)
                     dir[k] /= length;
                 for (int r = 0; r < 3; ++r)
@@ -753,15 +753,15 @@ namespace pbrt
                 {
                     ++finiteHorn;
                     Quality(singular[i], a, out asymmetry, out trace);
-                    worstAsymmetryHorn = Math.Max(worstAsymmetryHorn, asymmetry);
+                    worstAsymmetryHorn = std.max(worstAsymmetryHorn, asymmetry);
                 }
                 if (!double.IsNaN(b.w + b.x + b.y + b.z))
                 {
                     ++finiteMueller;
                     Quality(singular[i], b, out asymmetry, out trace);
-                    worstAsymmetryMueller = Math.Max(worstAsymmetryMueller, asymmetry);
+                    worstAsymmetryMueller = std.max(worstAsymmetryMueller, asymmetry);
                 }
-                worstDisagreement = Math.Max(worstDisagreement, AngleBetween(a, b));
+                worstDisagreement = std.max(worstDisagreement, AngleBetween(a, b));
             }
             Console.WriteLine($"[DECOMP] --- singular (rank 2): {n} matrices. Horn: {finiteHorn} finite, worst asymmetry {worstAsymmetryHorn:E1}; " +
                               $"Gram-Schmidt + Mueller: {finiteMueller} finite, worst asymmetry {worstAsymmetryMueller:E1}; worst angle between them " +

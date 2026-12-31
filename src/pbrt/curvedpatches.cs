@@ -77,7 +77,7 @@ namespace pbrt
                 int pivot = c;
                 for (int r = c + 1; r < 4; ++r)
                 {
-                    if (Math.Abs(matrix[r, c]) > Math.Abs(matrix[pivot, c]))
+                    if (std.abs(matrix[r, c]) > std.abs(matrix[pivot, c]))
                     {
                         pivot = r;
                     }
@@ -213,7 +213,7 @@ namespace pbrt
             double b = (1 - u) * (cornerUv[4] - cornerUv[0]) + u * (cornerUv[6] - cornerUv[2]);
             double d = (1 - u) * (cornerUv[5] - cornerUv[1]) + u * (cornerUv[7] - cornerUv[3]);
             double determinant = a * d - b * c;
-            if (Math.Abs(determinant) < 1e-12)
+            if (std.abs(determinant) < 1e-12)
             {
                 dpdTextureU = dpdu;
                 dpdTextureV = dpdv;
@@ -636,8 +636,8 @@ namespace pbrt
             for (int i = 0; i < points.Length; ++i)
             {
                 points[i] = new SdfVector(pointList[i].x, pointList[i].y, pointList[i].z);
-                minimum = new SdfVector(Math.Min(minimum.x, points[i].x), Math.Min(minimum.y, points[i].y), Math.Min(minimum.z, points[i].z));
-                maximum = new SdfVector(Math.Max(maximum.x, points[i].x), Math.Max(maximum.y, points[i].y), Math.Max(maximum.z, points[i].z));
+                minimum = new SdfVector(std.min(minimum.x, points[i].x), std.min(minimum.y, points[i].y), std.min(minimum.z, points[i].z));
+                maximum = new SdfVector(std.max(maximum.x, points[i].x), std.max(maximum.y, points[i].y), std.max(maximum.z, points[i].z));
             }
             double diagonal = points.Length != 0 ? (maximum - minimum).Length() : 1;
 

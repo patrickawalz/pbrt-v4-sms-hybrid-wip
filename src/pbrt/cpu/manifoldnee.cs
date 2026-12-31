@@ -312,7 +312,7 @@ namespace pbrt
         // The coordinate system of the Cycles-like frame of LuxCore (MneeCoordinateSystem)
         public static void CoordinateSystem(Vector3f n, out Vector3f s, out Vector3f t)
         {
-            if (Math.Abs(n.x) > Math.Abs(n.y))
+            if (std.abs(n.x) > std.abs(n.y))
             {
                 Float invNorm = 1 / std.sqrt(n.x * n.x + n.z * n.z);
                 s = new Vector3f(-n.z * invNorm, 0, n.x * invNorm);
@@ -574,15 +574,15 @@ namespace pbrt
             jacVertex = j1;
             det1Out = det1;
             det2Out = det2;
-            if (Math.Abs(det1) < 1e-9f || Math.Abs(det2) < 1e-15f)
+            if (std.abs(det1) < 1e-9f || std.abs(det2) < 1e-15f)
             {
                 return 0;
             }
 
-            Float dx1Dx2 = Math.Abs(det2 / det1);
+            Float dx1Dx2 = std.abs(det2 / det1);
             Vector3f d01 = x0p - vtx.p;
             Float r01sq = LengthSquared(d01);
-            Float dw0Dx1 = Math.Abs(Dot(d01, vtx.gn)) / (std.sqrt(r01sq) * r01sq);
+            Float dw0Dx1 = std.abs(Dot(d01, vtx.gn)) / (std.sqrt(r01sq) * r01sq);
             return dw0Dx1 * dx1Dx2;
         }
 
@@ -658,7 +658,7 @@ namespace pbrt
             // (a seed that is a solution already, the exact solutions of analyticmirror.cs, is not moved)
             if (shiftSeed)
             {
-                Float seedShift = Math.Max(1e-4f, 1e-3f * Distance(x0p, vtx.p));
+                Float seedShift = std.max(1e-4f, 1e-3f * Distance(x0p, vtx.p));
                 vtx.p += (vtx.dpdu + vtx.dpdv) * (seedShift / std.sqrt(2f));
             }
 
@@ -693,7 +693,7 @@ namespace pbrt
                 }
 
                 Float det = jac.Determinant();
-                if (Math.Abs(det) < 1e-9f)
+                if (std.abs(det) < 1e-9f)
                 {
                     ManifoldStats.Count("single-fail-det");
                     break;
@@ -757,7 +757,7 @@ namespace pbrt
                         {
                             crawlStrikes = 0;
                         }
-                        beta = Math.Min(1f, 2 * beta);
+                        beta = std.min(1f, 2 * beta);
                         vtx = vProp;
                         finalIntr = propIntr;
                         finalBsdf = propBsdf;
@@ -799,7 +799,7 @@ namespace pbrt
                     lastDet2 = polishDet2;
                     Float polishNorm = std.sqrt(polishResidual.x * polishResidual.x + polishResidual.y * polishResidual.y);
                     Float polishDeterminant = polishJac.Determinant();
-                    if (polishNorm < 1e-6f || Math.Abs(polishDeterminant) < 1e-9f)
+                    if (polishNorm < 1e-6f || std.abs(polishDeterminant) < 1e-9f)
                     {
                         break;
                     }
@@ -837,19 +837,19 @@ namespace pbrt
                     lastDet2 = slackDet2;
                     Float slackDeterminant = slackJac.Determinant();
                     Float slackNorm = std.sqrt(slackResidual.x * slackResidual.x + slackResidual.y * slackResidual.y);
-                    if (Math.Abs(slackDeterminant) > 1e-12f)
+                    if (std.abs(slackDeterminant) > 1e-12f)
                     {
                         ManifoldMat2 slackInverse = slackJac.Inverse(slackDeterminant);
                         Float inverseNorm = std.sqrt(slackInverse.a11 * slackInverse.a11 + slackInverse.a12 * slackInverse.a12 +
                                                      slackInverse.a21 * slackInverse.a21 + slackInverse.a22 * slackInverse.a22);
-                        LastSolveSlack = inverseNorm * Math.Max(slackNorm, 1e-6f) * Math.Max(Length(vtx.dpdu), Length(vtx.dpdv));
+                        LastSolveSlack = inverseNorm * std.max(slackNorm, 1e-6f) * std.max(Length(vtx.dpdu), Length(vtx.dpdv));
                     }
                     else
                     {
                         LastSolveSlack = Infinity;
                     }
                     // (never more than a part of the distance, where two solutions are two)
-                    LastSolveSlack = Math.Min(LastSolveSlack, 0.02f * Distance(x0p, vtx.p));
+                    LastSolveSlack = std.min(LastSolveSlack, 0.02f * Distance(x0p, vtx.p));
                 }
             }
 
@@ -961,7 +961,7 @@ namespace pbrt
                 {
                     return false;
                 }
-                maxResidual = Math.Max(maxResidual, std.sqrt(residual[i].x * residual[i].x + residual[i].y * residual[i].y));
+                maxResidual = std.max(maxResidual, std.sqrt(residual[i].x * residual[i].x + residual[i].y * residual[i].y));
             }
             return true;
         }
@@ -987,7 +987,7 @@ namespace pbrt
 
             for (int i = 0; i < n; ++i)
             {
-                Float eps = Math.Max(1e-5f, 1e-4f * Distance(pts[i], pts[i + 1]));
+                Float eps = std.max(1e-5f, 1e-4f * Distance(pts[i], pts[i + 1]));
                 for (int k = 0; k < 2; ++k)
                 {
                     Point3f pPert = chain[i].v.p + (k == 0 ? eps * chain[i].v.dpdu : eps * chain[i].v.dpdv);
@@ -1070,7 +1070,7 @@ namespace pbrt
                 return false;
             }
             Float det = blocks[0].cur.Determinant();
-            if (Math.Abs(det) < 1e-12f)
+            if (std.abs(det) < 1e-12f)
             {
                 return false;
             }
@@ -1081,7 +1081,7 @@ namespace pbrt
                 tmp[i] = blocks[i].prev * invLambda[i - 1];
                 ManifoldMat2 m = blocks[i].cur - tmp[i] * blocks[i - 1].next;
                 det = m.Determinant();
-                if (Math.Abs(det) < 1e-12f)
+                if (std.abs(det) < 1e-12f)
                 {
                     return false;
                 }
@@ -1447,7 +1447,7 @@ namespace pbrt
                     bool projected = true;
                     for (int i = 0; i < n; ++i)
                     {
-                        Float eps = Math.Max(1e-5f, 1e-4f * Distance(x0p, chain[i].v.p));
+                        Float eps = std.max(1e-5f, 1e-4f * Distance(x0p, chain[i].v.p));
                         Point3f pProp = chain[i].v.p - beta * (chain[i].v.dpdu * dx[i].x + chain[i].v.dpdv * dx[i].y);
                         if (!Reproject(tracer, pProp, chain[i].v.gn, 0.5f * eps, time, out SurfaceInteraction propIntr, out BSDF propBsdf))
                         {
@@ -1492,7 +1492,7 @@ namespace pbrt
                         {
                             chain[i] = trial[i];
                         }
-                        beta = Math.Min(1f, 2 * beta);
+                        beta = std.min(1f, 2 * beta);
                         stepAccepted = true;
                         break;
                     }
@@ -1550,7 +1550,7 @@ namespace pbrt
                 return false;
             }
             Point3f pPrev = n >= 2 ? chain[n - 2].v.p : x0p;
-            Float epsLight = Math.Max(1e-5f, 1e-4f * Distance(x0p, chain[n - 1].v.p));
+            Float epsLight = std.max(1e-5f, 1e-4f * Distance(x0p, chain[n - 1].v.p));
             ManifoldMat2 lightJac = ChainLightJacobian(pPrev, ep, chain[n - 1].v, chain[n - 1].etaVertex, epsLight);
             ManifoldMat2 dxDy = dxFirst * lightJac;
 
@@ -1561,8 +1561,8 @@ namespace pbrt
             {
                 return false;
             }
-            Float dw0Dx1 = Math.Abs(Dot(d01, chain[0].v.gn)) / (std.sqrt(r01sq) * r01sq);
-            geometricTerm = dw0Dx1 * Math.Abs(dxDy.Determinant());
+            Float dw0Dx1 = std.abs(Dot(d01, chain[0].v.gn)) / (std.sqrt(r01sq) * r01sq);
+            geometricTerm = dw0Dx1 * std.abs(dxDy.Determinant());
             failWhy = "geo-term";
             return geometricTerm > 0 && !std.isnan(geometricTerm) && !std.isinf(geometricTerm);
         }

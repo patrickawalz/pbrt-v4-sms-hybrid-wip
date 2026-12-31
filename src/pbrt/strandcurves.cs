@@ -132,7 +132,7 @@ namespace pbrt
             double h0 = 0.5 * w0, h1 = 0.5 * w1;
             double[] halves = { h0, h0 + (h1 - h0) / 3, h0 + 2 * (h1 - h0) / 3, h1 };
             // The segment in 2^splitDepth shapes, as the Curve of pbrt-v4 is: shapes with tighter bounds (the same strand)
-            int pieces = 1 << Math.Max(0, Math.Min(6, splitDepth));
+            int pieces = 1 << std.max(0, std.min(6, splitDepth));
             if (type == CurveType.Cylinder && !options.pbrtLook)
             {
                 for (int i = 0; i < pieces; ++i)
@@ -205,14 +205,14 @@ namespace pbrt
             double lx = points[0].x, ly = points[0].y, lz = points[0].z, hx = lx, hy = ly, hz = lz;
             for (int i = 1; i < points.Count; ++i)
             {
-                lx = Math.Min(lx, points[i].x);
-                ly = Math.Min(ly, points[i].y);
-                lz = Math.Min(lz, points[i].z);
-                hx = Math.Max(hx, points[i].x);
-                hy = Math.Max(hy, points[i].y);
-                hz = Math.Max(hz, points[i].z);
+                lx = std.min(lx, points[i].x);
+                ly = std.min(ly, points[i].y);
+                lz = std.min(lz, points[i].z);
+                hx = std.max(hx, points[i].x);
+                hy = std.max(hy, points[i].y);
+                hz = std.max(hz, points[i].z);
             }
-            return Math.Sqrt((hx - lx) * (hx - lx) + (hy - ly) * (hy - ly) + (hz - lz) * (hz - lz));
+            return std.sqrt((hx - lx) * (hx - lx) + (hy - ly) * (hy - ly) + (hz - lz) * (hz - lz));
         }
     }
 }

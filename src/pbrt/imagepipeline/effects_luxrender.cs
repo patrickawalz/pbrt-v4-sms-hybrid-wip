@@ -92,12 +92,12 @@ namespace pbrt
                 sum += y[i];
                 ++count;
             }
-            sum = sum / Math.Max(1, count);
+            sum = sum / std.max(1, count);
             if (sum <= 0)
             {
                 return image.Clone();
             }
-            float factor = 1.25f / sum * (float)Math.Pow(118.0 / 255.0, context.Gamma);
+            float factor = 1.25f / sum * (float)std.pow(118.0 / 255.0, context.Gamma);
             return LuxRenderHelpers.Scale(image, delegate (int i) { return factor; });
         }
     }
@@ -114,7 +114,7 @@ namespace pbrt
             float maxY = 0;
             for (int i = 0; i < y.Length; ++i)
             {
-                maxY = Math.Max(maxY, y[i]);
+                maxY = std.max(maxY, y[i]);
             }
             float s = 1.0f / maxY;
             return LuxRenderHelpers.Scale(image, delegate (int i) { return s; });
@@ -145,10 +145,10 @@ namespace pbrt
                     {
                         continue;
                     }
-                    Ywa += (float)Math.Log(y[i]);
+                    Ywa += (float)std.log(y[i]);
                     ++count;
                 }
-                Ywa = (float)Math.Exp(Ywa / Math.Max(1, count));
+                Ywa = (float)std.exp(Ywa / std.max(1, count));
                 invY2 = 1.0f / (Ywa * Ywa);
             }
             else
@@ -189,11 +189,11 @@ namespace pbrt
             {
                 if (y[i] > 0)
                 {
-                    Ywa += (float)Math.Log(Math.Max(y[i], 1e-6f));
+                    Ywa += (float)std.log(std.max(y[i], 1e-6f));
                     ++count;
                 }
             }
-            Ywa = count > 0 ? (float)Math.Exp(Ywa / count) : 1.0f;
+            Ywa = count > 0 ? (float)std.exp(Ywa / count) : 1.0f;
             float invB2 = burn > 0 ? 1.0f / (burn * burn) : 1e5f;
             float scale = a / Ywa;
             float preScale = scale / prescaleParameter;
@@ -227,11 +227,11 @@ namespace pbrt
                 {
                     continue;
                 }
-                Ywa += (float)Math.Log(y[i]);
+                Ywa += (float)std.log(y[i]);
                 ++count;
             }
-            Ywa = (float)Math.Exp(Ywa / Math.Max(1, count));
-            float s = (float)Math.Pow((1.219f + Math.Pow(displayAdaptationY, 0.4f)) / (1.219f + Math.Pow(Ywa, 0.4f)), 2.5f) / LuxRenderHelpers.MaxDisplayY;
+            Ywa = (float)std.exp(Ywa / std.max(1, count));
+            float s = (float)std.pow((1.219f + std.pow(displayAdaptationY, 0.4f)) / (1.219f + std.pow(Ywa, 0.4f)), 2.5f) / LuxRenderHelpers.MaxDisplayY;
             return LuxRenderHelpers.Scale(image, delegate (int i) { return s; });
         }
     }
@@ -264,7 +264,7 @@ namespace pbrt
 
         private static float[] Std(float falseValue)
         {
-            int value = (int)(Math.Min(Math.Max(falseValue, 0.0f), 1.0f) * 1023);
+            int value = (int)(std.min(std.max(falseValue, 0.0f), 1.0f) * 1023);
             int i = value / 128;
             int v = value % 128;
             if (value == 0)
@@ -287,7 +287,7 @@ namespace pbrt
 
         private static float[] Lmk(float falseValue)
         {
-            int value = (int)(Math.Min(Math.Max(falseValue, 0.0f), 1.0f) * 1279);
+            int value = (int)(std.min(std.max(falseValue, 0.0f), 1.0f) * 1279);
             int i = value / 256;
             int v = value % 256;
             if (value == 0)
@@ -307,7 +307,7 @@ namespace pbrt
 
         private static float[] Speos(float falseValue)
         {
-            int value = (int)(Math.Min(Math.Max(falseValue, 0.0f), 1.0f) * 1535);
+            int value = (int)(std.min(std.max(falseValue, 0.0f), 1.0f) * 1535);
             int i = value / 256;
             int v = value % 256;
             if (value == 0)
@@ -328,7 +328,7 @@ namespace pbrt
 
         private static float[] ValueToRGB(int colorScale, float value)
         {
-            float v = Math.Min(Math.Max(value, 0.0f), 1.0f);
+            float v = std.min(std.max(value, 0.0f), 1.0f);
             switch (colorScale)
             {
                 case 0: return Std(value);
@@ -345,8 +345,8 @@ namespace pbrt
         {
             switch (method)
             {
-                case 1: return (float)Math.Log10(1.0f + 9.0f * value);
-                case 2: return (float)Math.Pow(Math.Log10(1.0f + 9.0f * value), 1.0f / 3.0f);
+                case 1: return (float)std.log10(1.0f + 9.0f * value);
+                case 2: return (float)std.pow(std.log10(1.0f + 9.0f * value), 1.0f / 3.0f);
                 default: return value;
             }
         }
@@ -407,7 +407,7 @@ namespace pbrt
             PipelineImage result = image.Clone();
             for (int i = 0; i < y.Length; ++i)
             {
-                float luminance = Math.Min(Math.Max(y[i], minY), maxY);
+                float luminance = std.min(std.max(y[i], minY), maxY);
                 luminance = (luminance - minY) / (maxY - minY);
                 float[] c = ValueToRGB(colorScale, ValueScale(method, luminance));
                 double X = xyzFromRgb[0, 0] * c[0] + xyzFromRgb[0, 1] * c[1] + xyzFromRgb[0, 2] * c[2];

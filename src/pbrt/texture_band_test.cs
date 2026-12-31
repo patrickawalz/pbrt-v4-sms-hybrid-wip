@@ -63,8 +63,8 @@ namespace pbrt
                 for (int i = 0; i <= 20000; ++i)
                 {
                     Float value = table.Evaluate(overshooting, i / 20000f);
-                    seenLo = Math.Min(seenLo, value);
-                    seenHi = Math.Max(seenHi, value);
+                    seenLo = std.min(seenLo, value);
+                    seenHi = std.max(seenHi, value);
                 }
                 EXPECT_TRUE(lo <= seenLo + 1e-6f);
                 EXPECT_TRUE(hi >= seenHi - 1e-6f);

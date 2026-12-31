@@ -22,11 +22,11 @@ namespace pbrt
             for (int i = 0; i < pairs; ++i)
             {
                 SdfVector a = new SdfVector((random.NextDouble() * 2 - 1) * extent, (random.NextDouble() * 2 - 1) * extent, (random.NextDouble() * 2 - 1) * extent);
-                double h = Math.Pow(10, -4 + 3.5 * random.NextDouble());
+                double h = std.pow(10, -4 + 3.5 * random.NextDouble());
                 SdfVector direction = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5).Normalized();
                 SdfVector b = a + h * direction;
-                double slope = Math.Abs(node.Evaluate(a) - node.Evaluate(b)) / h;
-                worst = Math.Max(worst, slope / node.Lipschitz());
+                double slope = std.abs(node.Evaluate(a) - node.Evaluate(b)) / h;
+                worst = std.max(worst, slope / node.Lipschitz());
             }
             return worst;
         }
@@ -52,7 +52,7 @@ namespace pbrt
             // The mesoscale rule of the supplement (the polynomial P of its equation 8 within an interval)
             SdfCellRule shell = new SdfCellRule("2*qx + qy*qy + qz*qz - qx*qy - qy*qz - qz*qx > 3 && 2*qx + qy*qy + qz*qz - qx*qy - qy*qz - qz*qx < 9");
             EXPECT_TRUE(shell.Holds(2, 1, 0) == (2 * 2 + 1 - 2 > 3 && 2 * 2 + 1 - 2 < 9));
-            EXPECT_TRUE(new SdfCellRule("!(qx < 0) && min(qx, qy) == mod(-1, 5) - 4 + abs(-4)").Holds(4, 9, 0) == (!(4 < 0) && Math.Min(4, 9) == 4));
+            EXPECT_TRUE(new SdfCellRule("!(qx < 0) && min(qx, qy) == mod(-1, 5) - 4 + abs(-4)").Holds(4, 9, 0) == (!(4 < 0) && std.min(4, 9) == 4));
         }
 
         [TEST("SdfMultiscale", "FormulaMatchesGyroid")]
@@ -63,8 +63,8 @@ namespace pbrt
             for (int i = 0; i < 100; ++i)
             {
                 double x = random.NextDouble() * 6, y = random.NextDouble() * 6, z = random.NextDouble() * 6;
-                double expected = Math.Abs(Math.Sin(x) * Math.Cos(y) + Math.Sin(y) * Math.Cos(z) + Math.Sin(z) * Math.Cos(x)) / 6 - 0.1;
-                EXPECT_TRUE(Math.Abs(formula.Evaluate(new SdfVector(x, y, z)) - expected) < 1e-12);
+                double expected = std.abs(std.sin(x) * std.cos(y) + std.sin(y) * std.cos(z) + std.sin(z) * std.cos(x)) / 6 - 0.1;
+                EXPECT_TRUE(std.abs(formula.Evaluate(new SdfVector(x, y, z)) - expected) < 1e-12);
             }
             // The bound is a bound and not far off for the gyroid (the gradient of the sum has a norm of at most sqrt(6)... the sum rule gives 6 / 6)
             EXPECT_TRUE(LipschitzRatio(formula, 6, 20000, 1) <= 1.0000001);
@@ -118,7 +118,7 @@ namespace pbrt
                         ++notAbove;
                     }
                     // and equal to it unless the bound of the cells outside is the smaller one
-                    if (Math.Abs(f - reference) < 1e-12 || f < reference)
+                    if (std.abs(f - reference) < 1e-12 || f < reference)
                     {
                         ++tight;
                     }
@@ -141,7 +141,7 @@ namespace pbrt
                 double f = lattice.Evaluate(p);
                 // Brute force over the cells within 5 (jittered centres within 0.3 of the cell centre)
                 SdfVector pw = p / 0.5;
-                long qx = (long)Math.Floor(pw.x), qy = (long)Math.Floor(pw.y), qz = (long)Math.Floor(pw.z);
+                long qx = (long)std.floor(pw.x), qy = (long)std.floor(pw.y), qz = (long)std.floor(pw.z);
                 double best = double.PositiveInfinity;
                 for (long z = qz - 5; z <= qz + 5; ++z)
                 {
@@ -156,7 +156,7 @@ namespace pbrt
                             ulong state = SdfCellRandom.Seed(x, y, z, 2, 3);
                             SdfVector centre = new SdfVector(x + 0.5, y + 0.5, z + 0.5) +
                                                0.6 * new SdfVector(SdfCellRandom.Next(ref state) - 0.5, SdfCellRandom.Next(ref state) - 0.5, SdfCellRandom.Next(ref state) - 0.5);
-                            best = Math.Min(best, (pw - centre).Length() - 0.8);
+                            best = std.min(best, (pw - centre).Length() - 0.8);
                         }
                     }
                 }
@@ -175,7 +175,7 @@ namespace pbrt
             // Without deformation the lattice of spheres of radius half a cell: spheres touch but the field is zero only at the contacts and
             // positive between the spheres
             SdfNode piling = Make("piling(1, 0.5, \"\")");
-            EXPECT_TRUE(Math.Abs(piling.Evaluate(new SdfVector(1, 0.5, 0.5))) < 1e-12);
+            EXPECT_TRUE(std.abs(piling.Evaluate(new SdfVector(1, 0.5, 0.5))) < 1e-12);
             EXPECT_TRUE(piling.Evaluate(new SdfVector(0.5, 0.5, 0.5)) < -0.49);
             EXPECT_TRUE(piling.Evaluate(new SdfVector(1, 1, 0.5)) > 0.2);
         }
@@ -194,7 +194,7 @@ namespace pbrt
                 for (int i = 0; i < 4000; ++i)
                 {
                     SdfVector c = new SdfVector(random.NextDouble() * 2 - 1, random.NextDouble() * 2 - 1, random.NextDouble() * 2 - 1);
-                    double r = Math.Pow(10, -3 + 3 * random.NextDouble());
+                    double r = std.pow(10, -3 + 3 * random.NextDouble());
                     SdfVector d = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5).Normalized();
                     SdfVector a = c + r * random.NextDouble() * d;
                     SdfVector e = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5).Normalized();
@@ -204,8 +204,8 @@ namespace pbrt
                     {
                         continue;
                     }
-                    double slope = Math.Abs(node.Evaluate(a) - node.Evaluate(b)) / length;
-                    worst = Math.Max(worst, slope / node.Lipschitz(c, r));
+                    double slope = std.abs(node.Evaluate(a) - node.Evaluate(b)) / length;
+                    worst = std.max(worst, slope / node.Lipschitz(c, r));
                 }
                 EXPECT_TRUE(worst <= 1 + 1e-6);
             }

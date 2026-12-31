@@ -250,10 +250,10 @@ namespace pbrt
         public void PatchDomain(int patch, out double u0, out double u1, out double v0, out double v1)
         {
             NurbsSurfaceData.Cell cell = surface.cells[patch];
-            u0 = Math.Max(cell.u0, surface.uMin);
-            u1 = Math.Min(cell.u1, surface.uMax);
-            v0 = Math.Max(cell.v0, surface.vMin);
-            v1 = Math.Min(cell.v1, surface.vMax);
+            u0 = std.max(cell.u0, surface.uMin);
+            u1 = std.min(cell.u1, surface.uMax);
+            v0 = std.max(cell.v0, surface.vMin);
+            v1 = std.min(cell.v1, surface.vMax);
         }
 
         private bool Frame(double u, double v, double[] p, out SdfVector n)

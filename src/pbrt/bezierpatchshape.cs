@@ -81,8 +81,8 @@ namespace pbrt
             if (settings.autoMaxLevel)
             {
                 double size = (high - low).Length();
-                int needed = size > settings.epsilon && settings.epsilon > 0 ? (int)Math.Ceiling(Math.Log(size / settings.epsilon, 2)) + 1 : 10;
-                options.maxLevel = Math.Max(options.maxLevel, Math.Min(needed, 24));
+                int needed = size > settings.epsilon && settings.epsilon > 0 ? (int)std.ceil(Math.Log(size / settings.epsilon, 2)) + 1 : 10;
+                options.maxLevel = std.max(options.maxLevel, std.min(needed, 24));
             }
             intersection.Options = options;
             Bounds3f result = new Bounds3f();
@@ -235,7 +235,7 @@ namespace pbrt
         {
             Point3f o = settings.objectFromRender.Apply(ray.o);
             Vector3f d = settings.objectFromRender.Apply(ray.d);
-            length = Math.Sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
+            length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
             hit = default;
             if (length == 0 || double.IsNaN(length))
             {

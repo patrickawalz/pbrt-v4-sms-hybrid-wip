@@ -19,8 +19,8 @@ namespace pbrt
                 for (int plane = 0; plane < 2 * pairs; ++plane)
                 {
                     double sign = plane % 2 == 0 ? 1 : -1;
-                    real += sign * Math.Cos(phase);
-                    imaginary += sign * Math.Sin(phase);
+                    real += sign * std.cos(phase);
+                    imaginary += sign * std.sin(phase);
                     double thickness = plane % 2 == 0 ? da + Gaussian(random) * sigmaA : db + Gaussian(random) * sigmaB;
                     phase += (plane % 2 == 0 ? pa : pb) * thickness;
                 }
@@ -32,7 +32,7 @@ namespace pbrt
         static double Gaussian(Random random)
         {
             double a = 1 - random.NextDouble(), b = random.NextDouble();
-            return Math.Sqrt(-2 * Math.Log(a)) * Math.Cos(2 * Math.PI * b);
+            return std.sqrt(-2 * std.log(a)) * std.cos(2 * Math.PI * b);
         }
 
         // The closed form against the exact expectation of equation 3 (equation 7 for every interface, no sampling noise), for the
@@ -53,7 +53,7 @@ namespace pbrt
                         double derived = LabradorescenceModel.Intensity(lambda, cosine, 1.56, 1.53, 1.58, set[0], set[1], set[2], set[3], false, out r2);
                         double printed = LabradorescenceModel.Intensity(lambda, cosine, 1.56, 1.53, 1.58, set[0], set[1], set[2], set[3], true, out r2);
                         double sine2 = (1 - cosine * cosine) * 1.56 * 1.56;
-                        double ca = Math.Sqrt(1.53 * 1.53 - sine2), cb = Math.Sqrt(1.58 * 1.58 - sine2);
+                        double ca = std.sqrt(1.53 * 1.53 - sine2), cb = std.sqrt(1.58 * 1.58 - sine2);
                         double pa = 2 * Math.PI / lambda * 2 * ca, pb = 2 * Math.PI / lambda * 2 * cb;
                         System.Numerics.Complex ua = System.Numerics.Complex.Exp(new System.Numerics.Complex(-0.5 * pa * set[2] * pa * set[2], pa * set[0]));
                         System.Numerics.Complex ub = System.Numerics.Complex.Exp(new System.Numerics.Complex(-0.5 * pb * set[3] * pb * set[3], pb * set[1]));
@@ -67,9 +67,9 @@ namespace pbrt
                             total += ((k % 2 == 0) ? 1.0 : -1.0) * running.Real;
                         }
                         double exact = (interfaces + 2 * total) / interfaces;
-                        double scale = Math.Max(exact, 0.2);
-                        worstDerived = Math.Max(worstDerived, Math.Abs(derived - exact) / scale);
-                        worstPrinted = Math.Max(worstPrinted, Math.Abs(printed - exact) / scale);
+                        double scale = std.max(exact, 0.2);
+                        worstDerived = std.max(worstDerived, std.abs(derived - exact) / scale);
+                        worstPrinted = std.max(worstPrinted, std.abs(printed - exact) / scale);
                     }
                 }
             }
@@ -96,11 +96,11 @@ namespace pbrt
                 double derived = LabradorescenceModel.Intensity(c[0], 1, 1.56, 1.53, 1.58, c[1], c[2], c[3], c[4], false, out double r2);
                 double printed = LabradorescenceModel.Intensity(c[0], 1, 1.56, 1.53, 1.58, c[1], c[2], c[3], c[4], true, out double _);
                 // (the sum has the 1/N edge terms of a finite stack that the closed form leaves out, and the noise of the trials)
-                double derivedError = Math.Abs(derived - sum) / Math.Max(sum, 0.05);
-                double printedError = Math.Abs(printed - sum) / Math.Max(sum, 0.05);
+                double derivedError = std.abs(derived - sum) / std.max(sum, 0.05);
+                double printedError = std.abs(printed - sum) / std.max(sum, 0.05);
                 Console.Error.WriteLine("MEASURE labradorescence lambda " + c[0] + " da " + c[1] + " db " + c[2] + " sum " + sum + " derived " + derived + " printed " + printed);
-                worstDerived = Math.Max(worstDerived, derivedError);
-                worstPrinted = Math.Max(worstPrinted, printedError);
+                worstDerived = std.max(worstDerived, derivedError);
+                worstPrinted = std.max(worstPrinted, printedError);
             }
             Console.Error.WriteLine("MEASURE labradorescence worst relative difference to the sum: derived " + worstDerived + ", printed " + worstPrinted);
             EXPECT_LT(worstDerived, 0.1, "the closed form follows the sum of equations 3 to 8");
@@ -133,13 +133,13 @@ namespace pbrt
                 for (int order = 1; order <= 3; ++order)
                 {
                     double candidate = expected / order;
-                    if (Math.Abs(candidate - bestLambda) < Math.Abs(nearest - bestLambda))
+                    if (std.abs(candidate - bestLambda) < std.abs(nearest - bestLambda))
                     {
                         nearest = candidate;
                     }
                 }
                 Console.Error.WriteLine("MEASURE labradorescence thickness scale " + scale + " peak at " + bestLambda + " nm, Bragg " + nearest + " nm, R " + best);
-                EXPECT_LT(Math.Abs(bestLambda - nearest) / nearest, 0.03, "the peak is at the wavelength of Bragg's law");
+                EXPECT_LT(std.abs(bestLambda - nearest) / nearest, 0.03, "the peak is at the wavelength of Bragg's law");
                 previous = bestLambda;
             }
             // The peak moves to longer wavelengths with the thickness of one kind of lamella, at one order
@@ -283,8 +283,8 @@ namespace pbrt
             FloatZoneMapTexture smooth = new FloatZoneMapTexture(constant, new Float[] { 0.5f, 0.7f, 0.8f, 0.9f }, new Float[] { 70, 72, 80, 90 }, false);
             EXPECT_EQ(70f, smooth.Map(0.1f));
             EXPECT_EQ(70f, smooth.Map(0.5f));
-            EXPECT_LT(Math.Abs(smooth.Map(0.6f) - 71), 1e-4);
-            EXPECT_LT(Math.Abs(smooth.Map(0.75f) - 76), 1e-4);
+            EXPECT_LT(std.abs(smooth.Map(0.6f) - 71), 1e-4);
+            EXPECT_LT(std.abs(smooth.Map(0.75f) - 76), 1e-4);
             EXPECT_EQ(90f, smooth.Map(0.95f));
             FloatZoneMapTexture sharp = new FloatZoneMapTexture(constant, new Float[] { 0.5f, 0.7f, 0.8f, 0.9f }, new Float[] { 70, 72, 80, 90 }, true);
             EXPECT_EQ(70f, sharp.Map(0.69f));

@@ -54,21 +54,21 @@ namespace pbrt
             }
             PixelSamplingOptions options = new PixelSamplingOptions();
             options.scatter = order == "scatter";
-            options.tileSize = Math.Clamp(parameters.GetOneInt("scattertile", 1), 1, 64);
+            options.tileSize = std.clamp(parameters.GetOneInt("scattertile", 1), 1, 64);
             options.weighted = importance == "luminance" || importance == "noise";
-            options.pilotPasses = Math.Max(1, parameters.GetOneInt("importancepilot", 16));
-            options.extraSamples = Math.Max(0, parameters.GetOneFloat("extrasamples", 1));
-            options.stageGrowth = Math.Max(1.05f, parameters.GetOneFloat("stagegrowth", 2));
+            options.pilotPasses = std.max(1, parameters.GetOneInt("importancepilot", 16));
+            options.extraSamples = std.max(0, parameters.GetOneFloat("extrasamples", 1));
+            options.stageGrowth = std.max(1.05f, parameters.GetOneFloat("stagegrowth", 2));
             options.noiseExponent = parameters.GetOneFloat("noiseexponent", 1);
             options.noiseEpsilon = parameters.GetOneFloat("noiseepsilon", 0.05f);
             options.noiseBlurRadius = parameters.GetOneInt("noiseblur", 3);
-            options.importanceRange = Math.Min(parameters.GetOneFloat("importancerange", 16), PixelSampling.MaxCalls);
-            options.noiseGroups = Math.Max(2, parameters.GetOneInt("noisegroups", 8));
-            options.updateInterval = Math.Max(0, parameters.GetOneInt("updateinterval", 0));
+            options.importanceRange = std.min(parameters.GetOneFloat("importancerange", 16), PixelSampling.MaxCalls);
+            options.noiseGroups = std.max(2, parameters.GetOneInt("noisegroups", 8));
+            options.updateInterval = std.max(0, parameters.GetOneInt("updateinterval", 0));
             if (options.updateInterval > 0)
             {
-                options.updateInterval = Math.Max(2, options.updateInterval);
-                options.noiseGroups = Math.Min(options.noiseGroups, options.updateInterval);
+                options.updateInterval = std.max(2, options.updateInterval);
+                options.noiseGroups = std.min(options.noiseGroups, options.updateInterval);
                 options.pilotPasses = options.updateInterval;
                 options.stageGrowth = 1;
             }
@@ -90,11 +90,11 @@ namespace pbrt
             {
                 // (the pixels follow the weight alone by default, "luminancescale" 1 also follows the luminance as mlt does; the shares of the stages by
                 // default are the noise stage alone)
-                Float mixturePilot = Math.Max(0, parameters.GetOneFloat("mixturepilot", 0));
-                Float mixtureNoise = Math.Max(0, parameters.GetOneFloat("mixturenoise", 1));
-                Float mixtureTail = Math.Max(0, parameters.GetOneFloat("mixturetail", 0));
+                Float mixturePilot = std.max(0, parameters.GetOneFloat("mixturepilot", 0));
+                Float mixtureNoise = std.max(0, parameters.GetOneFloat("mixturenoise", 1));
+                Float mixtureTail = std.max(0, parameters.GetOneFloat("mixturetail", 0));
                 // (all three zero: the fireflies alone, 1 plus "fireflyboost" on the pixels that the firefly map flags and the pixels near them)
-                NoiseAwareImportance noiseModel = new NoiseAwareImportance(Math.Clamp(parameters.GetOneFloat("luminancescale", 0), 0, 1), mixturePilot, mixtureNoise,
+                NoiseAwareImportance noiseModel = new NoiseAwareImportance(std.clamp(parameters.GetOneFloat("luminancescale", 0), 0, 1), mixturePilot, mixtureNoise,
                                                                            mixtureTail, options.fireflyBoost, options.fireflyGrow, "", 0.5f);
                 noiseModel.NoiseExponent = options.noiseExponent;
                 noiseModel.NoiseEpsilon = options.noiseEpsilon;
@@ -158,7 +158,7 @@ namespace pbrt
             luminanceSums = new double[width * height];
             luminanceCounts = new int[width * height];
             Array.Fill(probabilities, (Float)1);
-            stageLength = Math.Max(options.pilotPasses, options.noiseGroups);
+            stageLength = std.max(options.pilotPasses, options.noiseGroups);
             PublishLayers();
         }
 
@@ -166,7 +166,7 @@ namespace pbrt
         public int Calls(Point2i pPixel, int pass)
         {
             Float q = probabilities[(pPixel.y - originY) * width + (pPixel.x - originX)];
-            int whole = (int)MathF.Floor(q);
+            int whole = (int)std.floor(q);
             Float rest = q - whole;
             ulong h = (ulong)(uint)pPixel.x * 0x9E3779B97F4A7C15ul ^ (ulong)(uint)pPixel.y * 0xC2B2AE3D27D4EB4Ful ^
                       (ulong)(uint)pass * 0x165667B19E3779F9ul;
@@ -176,7 +176,7 @@ namespace pbrt
             h *= 0xc4ceb9fe1a85ec53ul;
             h ^= h >> 33;
             Float u = (Float)((h >> 40) / 16777216.0);
-            return Math.Max(1, Math.Min(MaxCalls, whole + (u < rest ? 1 : 0)));
+            return std.max(1, std.min(MaxCalls, whole + (u < rest ? 1 : 0)));
         }
 
         // A sample of the pixel in the pass, with luminance y (before the scaling by 1 / q)
@@ -208,7 +208,7 @@ namespace pbrt
             PublishLayers();
             estimate = model.NewNoiseEstimate(map, options.noiseGroups);
             stagePasses = 0;
-            stageLength = Math.Max(options.noiseGroups, (int)MathF.Ceiling(stageLength * options.stageGrowth));
+            stageLength = std.max(options.noiseGroups, (int)std.ceil(stageLength * options.stageGrowth));
         }
 
         // PixelSampling Private Methods
@@ -242,7 +242,7 @@ namespace pbrt
                 float[] shown = new float[probabilities.Length];
                 for (int i = 0; i < shown.Length; ++i)
                 {
-                    shown[i] = Math.Clamp(0.5f + 0.5f * MathF.Log((float)(Math.Max(wantedSamples != null ? wantedSamples[i] : probabilities[i], 1e-6f) / meanSamples)) / MathF.Log(options.importanceRange), 0f, 1f);
+                    shown[i] = std.clamp(0.5f + 0.5f * std.log((float)(std.max(wantedSamples != null ? wantedSamples[i] : probabilities[i], 1e-6f) / meanSamples)) / std.log(options.importanceRange), 0f, 1f);
                 }
                 buffer.SetLayer("importance", shown);
             }
@@ -258,7 +258,7 @@ namespace pbrt
                 meanSamples /= probabilities.Length;
                 for (int i = 0; i < shown.Length; ++i)
                 {
-                    shown[i] = Math.Clamp(0.5f + 0.5f * MathF.Log((float)(Math.Max(wantedSamples != null ? wantedSamples[i] : probabilities[i], 1e-6f) / meanSamples)) / MathF.Log(options.importanceRange), 0f, 1f);
+                    shown[i] = std.clamp(0.5f + 0.5f * std.log((float)(std.max(wantedSamples != null ? wantedSamples[i] : probabilities[i], 1e-6f) / meanSamples)) / std.log(options.importanceRange), 0f, 1f);
                 }
                 buffer.SetLayer("target_importance", shown);
             }
@@ -269,7 +269,7 @@ namespace pbrt
                 {
                     for (int x = 0; x < width; ++x)
                     {
-                        shown[y * width + x] = Math.Clamp(0.5f + 0.5f * MathF.Log(map.VisitWeight(x, y)) / MathF.Log(options.importanceRange), 0f, 1f);
+                        shown[y * width + x] = std.clamp(0.5f + 0.5f * std.log(map.VisitWeight(x, y)) / std.log(options.importanceRange), 0f, 1f);
                     }
                 }
                 buffer.SetLayer("noise_importance", shown);
@@ -281,7 +281,7 @@ namespace pbrt
                 {
                     for (int x = 0; x < width; ++x)
                     {
-                        shown[y * width + x] = Math.Clamp(0.5f + 0.5f * MathF.Log(map.TailVisitWeight(x, y)) / MathF.Log(options.importanceRange), 0f, 1f);
+                        shown[y * width + x] = std.clamp(0.5f + 0.5f * std.log(map.TailVisitWeight(x, y)) / std.log(options.importanceRange), 0f, 1f);
                     }
                 }
                 buffer.SetLayer("tail_importance", shown);
@@ -332,7 +332,7 @@ namespace pbrt
                 double mean = 0;
                 for (int i = 0; i < q.Length; ++i)
                 {
-                    q[i] = (Float)Math.Clamp(c * target[i], 1, MaxCalls);
+                    q[i] = (Float)std.clamp(c * target[i], 1, MaxCalls);
                     mean += q[i];
                 }
                 mean /= q.Length;
@@ -351,7 +351,7 @@ namespace pbrt
             wantedSamples = new Float[q.Length];
             for (int i = 0; i < q.Length; ++i)
             {
-                wantedSamples[i] = (Float)Math.Min(MaxCalls, scale * target[i]);
+                wantedSamples[i] = (Float)std.min(MaxCalls, scale * target[i]);
             }
         }
 

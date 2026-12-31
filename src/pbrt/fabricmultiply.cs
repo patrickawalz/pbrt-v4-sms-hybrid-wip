@@ -36,7 +36,7 @@ namespace pbrt
         // The radius of the circle of the centers of the plies when they touch their neighbours
         public double RingRadius(double plyRadius)
         {
-            return plyCount == 1 ? 0 : plyCount == 2 ? plyRadius : plyRadius / Math.Sin(Math.PI / plyCount);
+            return plyCount == 1 ? 0 : plyCount == 2 ? plyRadius : plyRadius / std.sin(Math.PI / plyCount);
         }
     }
 
@@ -50,7 +50,7 @@ namespace pbrt
             Grid grid = new Grid(multi);
             double radius = single.plyRadius;
             double ring = yarn.RingRadius(radius);
-            double alpha = Math.Atan(2 * Math.PI * ring / yarn.plyPitch);
+            double alpha = std.atan(2 * Math.PI * ring / yarn.plyPitch);
             Configuration[] configurations = new Configuration[yarn.rotationCount];
             for (int c = 0; c < yarn.rotationCount; ++c)
             {
@@ -76,7 +76,7 @@ namespace pbrt
         {
             double thetaI = multi.Incident(m);
             double h = multi.Position(n);
-            double[] w = new double[] { 0, Math.Cos(thetaI), Math.Sin(thetaI) };
+            double[] w = new double[] { 0, std.cos(thetaI), std.sin(thetaI) };
             int kinds = 1 + single.sigma.Length;
             double[][] sums = new double[kinds][];
             for (int kind = 0; kind < kinds; ++kind)
@@ -104,7 +104,7 @@ namespace pbrt
                         continue;
                     }
                     double hA = configuration.Lateral(a, h, frame);
-                    double thetaA = Math.Asin(Math.Max(-1, Math.Min(1, w[0] * frame[6] + w[1] * frame[7] + w[2] * frame[8])));
+                    double thetaA = std.asin(std.max(-1, std.min(1, w[0] * frame[6] + w[1] * frame[7] + w[2] * frame[8])));
                     lit += 1 - PlyModelEvaluator.MissFraction(single, thetaA, hA);
                     // (the reflection-only light that goes on to another ply has entered fibers: its scattering belongs to the higher-order tables)
                     LobeSet reflection = PlyModelEvaluator.Reflection(single, thetaA, hA);
@@ -115,7 +115,7 @@ namespace pbrt
                         Contribution(single, yarn, grid, configuration, a, frame, high, k, thetaI, sums[1 + k], sums[1 + k]);
                     }
                 }
-                missSum += Math.Max(0, 1 - lit);
+                missSum += std.max(0, 1 - lit);
             }
             if (valid == 0)
             {
@@ -191,7 +191,7 @@ namespace pbrt
                     for (int b = 0; b < grid.phiBins; b += 2)
                     {
                         int d = a * grid.phiBins + b;
-                        maximum = Math.Max(maximum, fPrimary[d] * configuration.hitFraction[primary][p][b] * grid.solid[d]);
+                        maximum = std.max(maximum, fPrimary[d] * configuration.hitFraction[primary][p][b] * grid.solid[d]);
                     }
                 }
                 if (maximum <= 0)
@@ -215,7 +215,7 @@ namespace pbrt
                         {
                             continue;
                         }
-                        double thetaP = Math.Asin(Math.Max(-1, Math.Min(1, wm[0] * frameP[6] + wm[1] * frameP[7] + wm[2] * frameP[8])));
+                        double thetaP = std.asin(std.max(-1, std.min(1, wm[0] * frameP[6] + wm[1] * frameP[7] + wm[2] * frameP[8])));
                         double offsetX = configuration.hitOffsetX[primary][p][b], offsetY = configuration.hitOffsetY[primary][p][b];
                         double lateral = Configuration.LateralOf(offsetX, offsetY, frameP);
                         LobeSet secondary = PlyModelEvaluator.Reflection(single, thetaP, lateral);
@@ -259,7 +259,7 @@ namespace pbrt
                 return;
             }
             double sFarField = s3 / s1, sRescatter = (s2 - s3) / s1;
-            double residual = s1 * sFarField / Math.Max(1 - sRescatter, 1e-6) - s3;
+            double residual = s1 * sFarField / std.max(1 - sRescatter, 1e-6) - s3;
             if (residual <= 0)
             {
                 return;
@@ -270,7 +270,7 @@ namespace pbrt
             for (int d = 0; d < count; ++d)
             {
                 double delta = grid.theta[d] + thetaI;
-                band[d] = Math.Exp(-0.5 * delta * delta / (width * width)) / (2 * Math.PI);
+                band[d] = std.exp(-0.5 * delta * delta / (width * width)) / (2 * Math.PI);
                 norm += band[d] * grid.solid[d];
             }
             if (norm <= 0)
@@ -304,9 +304,9 @@ namespace pbrt
                         int d = a * phiBins + b;
                         theta[d] = table.ThetaOut(a);
                         phi[d] = table.PhiOut(b);
-                        vx[d] = Math.Cos(theta[d]) * Math.Cos(phi[d]);
-                        vy[d] = Math.Cos(theta[d]) * Math.Sin(phi[d]);
-                        vz[d] = Math.Sin(theta[d]);
+                        vx[d] = std.cos(theta[d]) * std.cos(phi[d]);
+                        vy[d] = std.cos(theta[d]) * std.sin(phi[d]);
+                        vz[d] = std.sin(theta[d]);
                         solid[d] = table.BinSolidAngle(a);
                     }
                 }
@@ -328,9 +328,9 @@ namespace pbrt
                 axes = new double[plyCount][];
                 // The ply 0 is at the origin and the center of the yarn is at (cos psi, sin psi) ring away. The axis of the yarn in the frame of
                 // the ply 0 (z_0 = cos(alpha) Z + sin(alpha) T_0)
-                double[] ringDirection = new double[] { -Math.Cos(psi), -Math.Sin(psi), 0 };
-                double[] t0 = new double[] { Math.Sin(psi), -Math.Cos(psi), 0 };
-                double ca = Math.Cos(alpha), sa = Math.Sin(alpha);
+                double[] ringDirection = new double[] { -std.cos(psi), -std.sin(psi), 0 };
+                double[] t0 = new double[] { std.sin(psi), -std.cos(psi), 0 };
+                double ca = std.cos(alpha), sa = std.sin(alpha);
                 double[] yarnAxis = new double[] { ca * 0 - sa * t0[0], -sa * t0[1], ca };
                 double[] yarnX = ringDirection;
                 double[] yarnY = new double[] { ca * t0[0], ca * t0[1], sa };
@@ -339,7 +339,7 @@ namespace pbrt
                 for (int j = 0; j < plyCount; ++j)
                 {
                     double delta = 2 * Math.PI * j / plyCount;
-                    double cd = Math.Cos(delta), sd = Math.Sin(delta);
+                    double cd = std.cos(delta), sd = std.sin(delta);
                     double[] u = new double[3], tangent = new double[3];
                     for (int c = 0; c < 3; ++c)
                     {
@@ -353,7 +353,7 @@ namespace pbrt
                     {
                         z[c] = ca * yarnAxis[c] + sa * tangent[c];
                     }
-                    double length = Math.Sqrt(z[0] * z[0] + z[1] * z[1] + z[2] * z[2]);
+                    double length = std.sqrt(z[0] * z[0] + z[1] * z[1] + z[2] * z[2]);
                     axes[j] = new double[] { z[0] / length, z[1] / length, z[2] / length };
                 }
                 int phiBins = grid.phiBins;
@@ -377,13 +377,13 @@ namespace pbrt
                     for (int b = 0; b < phiBins; ++b)
                     {
                         double phi = 2 * Math.PI * (b + 0.5) / phiBins;
-                        double dx = Math.Cos(phi), dy = Math.Sin(phi), nx = -dy, ny = dx;
+                        double dx = std.cos(phi), dy = std.sin(phi), nx = -dy, ny = dx;
                         for (int ray = 0; ray < Rays; ++ray)
                         {
                             // (rays spread evenly across the width of the ply, from the points where they leave it)
                             double s = radius * (-1 + 2 * (ray + 0.5) / Rays);
-                            double ox = centerX[a] + s * nx + Math.Sqrt(radius * radius - s * s) * dx;
-                            double oy = centerY[a] + s * ny + Math.Sqrt(radius * radius - s * s) * dy;
+                            double ox = centerX[a] + s * nx + std.sqrt(radius * radius - s * s) * dx;
+                            double oy = centerY[a] + s * ny + std.sqrt(radius * radius - s * s) * dy;
                             int hit = -1;
                             double nearest = double.MaxValue, hx = 0, hy = 0;
                             for (int p = 0; p < plyCount; ++p)
@@ -400,7 +400,7 @@ namespace pbrt
                                 {
                                     continue;
                                 }
-                                double t = -bq - Math.Sqrt(disc);
+                                double t = -bq - std.sqrt(disc);
                                 if (t > 1e-9 && t < nearest)
                                 {
                                     nearest = t;
@@ -436,22 +436,22 @@ namespace pbrt
             private double Top(int j, double x)
             {
                 double d = x - centerX[j];
-                if (Math.Abs(d) >= radius)
+                if (std.abs(d) >= radius)
                 {
                     return double.NegativeInfinity;
                 }
-                return centerY[j] + Math.Sqrt(radius * radius - d * d);
+                return centerY[j] + std.sqrt(radius * radius - d * d);
             }
 
             // Whether the beam (position h across the ply 0, cut at beamCut) reaches the ply a, whose top is not covered at the
             // point of the beam that is nearest to it
             public bool Illuminated(int a, double h, double beamCut)
             {
-                if (Math.Abs(h - centerX[a]) >= radius + beamCut)
+                if (std.abs(h - centerX[a]) >= radius + beamCut)
                 {
                     return false;
                 }
-                double x = Math.Max(centerX[a] - radius * 0.999, Math.Min(centerX[a] + radius * 0.999, h));
+                double x = std.max(centerX[a] - radius * 0.999, std.min(centerX[a] + radius * 0.999, h));
                 double top = Top(a, x);
                 for (int j = 0; j < plyCount; ++j)
                 {
@@ -476,7 +476,7 @@ namespace pbrt
                 double[] z = axes[a];
                 double s = w[0] * z[0] + w[1] * z[1] + w[2] * z[2];
                 double[] y = new double[] { w[0] - s * z[0], w[1] - s * z[1], w[2] - s * z[2] };
-                double length = Math.Sqrt(y[0] * y[0] + y[1] * y[1] + y[2] * y[2]);
+                double length = std.sqrt(y[0] * y[0] + y[1] * y[1] + y[2] * y[2]);
                 frame = null;
                 if (length < 1e-3)
                 {
@@ -498,7 +498,7 @@ namespace pbrt
 
             public static double LateralOf(double offsetX, double offsetY, double[] frame)
             {
-                double length = Math.Sqrt(frame[0] * frame[0] + frame[1] * frame[1]);
+                double length = std.sqrt(frame[0] * frame[0] + frame[1] * frame[1]);
                 if (length < 1e-6)
                 {
                     return 0;

@@ -65,7 +65,7 @@ namespace pbrt
         // P(C) of equation 8: the mass of the density of the seeds (equation 7) on the 3 x 3 tiles around (cx, cy)
         Float MassOf(SmsTileSet prior, int cx, int cy)
         {
-            int span = Math.Min(3, tiles);
+            int span = std.min(3, tiles);
             Float uniform = (Float)(span * span) / ((Float)tiles * tiles);
             if (prior == null)
             {
@@ -106,11 +106,11 @@ namespace pbrt
             if (prior != null && rs.GenerateRandomNumber() < priorAlpha)
             {
                 Float pick = rs.GenerateRandomNumber();
-                prior.Nth(Math.Min((int)(pick * prior.Count), prior.Count - 1), out tx, out ty);
+                prior.Nth(std.min((int)(pick * prior.Count), prior.Count - 1), out tx, out ty);
                 return;
             }
-            tx = Math.Min((int)(rs.GenerateRandomNumber() * tiles), tiles - 1);
-            ty = Math.Min((int)(rs.GenerateRandomNumber() * tiles), tiles - 1);
+            tx = std.min((int)(rs.GenerateRandomNumber() * tiles), tiles - 1);
+            ty = std.min((int)(rs.GenerateRandomNumber() * tiles), tiles - 1);
         }
 
         // A tile of the seeds of the trials (equation 9): from the tiles of the prior inside C with the probability alpha', from all the tiles of C otherwise
@@ -136,13 +136,13 @@ namespace pbrt
                 Float alphaPrime = priorAlpha * inside / prior.Count / mass;
                 if (inside > 0 && rs.GenerateRandomNumber() < alphaPrime)
                 {
-                    int pick = Math.Min((int)(rs.GenerateRandomNumber() * inside), inside - 1);
+                    int pick = std.min((int)(rs.GenerateRandomNumber() * inside), inside - 1);
                     tx = insideX[pick];
                     ty = insideY[pick];
                     return;
                 }
             }
-            int which = Math.Min((int)(rs.GenerateRandomNumber() * n), n - 1);
+            int which = std.min((int)(rs.GenerateRandomNumber() * n), n - 1);
             tx = xs[which];
             ty = ys[which];
         }
@@ -315,9 +315,9 @@ namespace pbrt
             List<int> important = ImportantObjects(light);
             if (important.Count > 0 && rs.GenerateRandomNumber() < priorAlpha)
             {
-                return important[Math.Min((int)(rs.GenerateRandomNumber() * important.Count), important.Count - 1)];
+                return important[std.min((int)(rs.GenerateRandomNumber() * important.Count), important.Count - 1)];
             }
-            return Math.Min((int)(rs.GenerateRandomNumber() * keys.Count), keys.Count - 1);
+            return std.min((int)(rs.GenerateRandomNumber() * keys.Count), keys.Count - 1);
         }
     }
 }

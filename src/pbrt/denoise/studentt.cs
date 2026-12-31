@@ -40,7 +40,7 @@ namespace pbrt
                 }
             }
             double x = 0.5 * (low + high);
-            return Math.Sqrt(degrees * (1.0 - x) / x);
+            return std.sqrt(degrees * (1.0 - x) / x);
         }
 
         // The table of the quantiles: entry k is the quantile for k + 1 degrees of freedom (the index of the authors' code is the number of
@@ -73,7 +73,7 @@ namespace pbrt
             {
                 double middle = 0.5 * (low + high);
                 // The probability that |Z| > middle
-                if (Erfc(middle / Math.Sqrt(2.0)) > alpha)
+                if (Erfc(middle / std.sqrt(2.0)) > alpha)
                 {
                     low = middle;
                 }
@@ -109,12 +109,12 @@ namespace pbrt
                     denominator += 1.0;
                     term *= x / denominator;
                     sum += term;
-                    if (Math.Abs(term) < Math.Abs(sum) * 1e-16)
+                    if (std.abs(term) < std.abs(sum) * 1e-16)
                     {
                         break;
                     }
                 }
-                return sum * Math.Exp(-x + a * Math.Log(x) - logGamma);
+                return sum * std.exp(-x + a * std.log(x) - logGamma);
             }
             double tiny = 1e-300;
             double b = x + 1.0 - a;
@@ -126,24 +126,24 @@ namespace pbrt
                 double an = -i * (i - a);
                 b += 2.0;
                 d = an * d + b;
-                if (Math.Abs(d) < tiny)
+                if (std.abs(d) < tiny)
                 {
                     d = tiny;
                 }
                 c = b + an / c;
-                if (Math.Abs(c) < tiny)
+                if (std.abs(c) < tiny)
                 {
                     c = tiny;
                 }
                 d = 1.0 / d;
                 double delta = d * c;
                 h *= delta;
-                if (Math.Abs(delta - 1.0) < 1e-16)
+                if (std.abs(delta - 1.0) < 1e-16)
                 {
                     break;
                 }
             }
-            return 1.0 - Math.Exp(-x + a * Math.Log(x) - logGamma) * h;
+            return 1.0 - std.exp(-x + a * std.log(x) - logGamma) * h;
         }
 
         private static double LogGamma(double x)
@@ -156,7 +156,7 @@ namespace pbrt
             };
             if (x < 0.5)
             {
-                return Math.Log(Math.PI / Math.Abs(Math.Sin(Math.PI * x))) - LogGamma(1.0 - x);
+                return std.log(Math.PI / std.abs(std.sin(Math.PI * x))) - LogGamma(1.0 - x);
             }
             x -= 1.0;
             double sum = coefficients[0];
@@ -165,7 +165,7 @@ namespace pbrt
             {
                 sum += coefficients[i] / (x + i);
             }
-            return 0.5 * Math.Log(2.0 * Math.PI) + (x + 0.5) * Math.Log(t) - t + Math.Log(sum);
+            return 0.5 * std.log(2.0 * Math.PI) + (x + 0.5) * std.log(t) - t + std.log(sum);
         }
 
         private static double RegularisedIncompleteBeta(double a, double b, double x)
@@ -178,7 +178,7 @@ namespace pbrt
             {
                 return 1.0;
             }
-            double front = Math.Exp(LogGamma(a + b) - LogGamma(a) - LogGamma(b) + a * Math.Log(x) + b * Math.Log(1.0 - x));
+            double front = std.exp(LogGamma(a + b) - LogGamma(a) - LogGamma(b) + a * std.log(x) + b * std.log(1.0 - x));
             if (x < (a + 1.0) / (a + b + 2.0))
             {
                 return front * BetaContinuedFraction(a, b, x) / a;
@@ -194,7 +194,7 @@ namespace pbrt
             double qam = a - 1.0;
             double c = 1.0;
             double d = 1.0 - qab * x / qap;
-            if (Math.Abs(d) < tiny)
+            if (std.abs(d) < tiny)
             {
                 d = tiny;
             }
@@ -205,12 +205,12 @@ namespace pbrt
                 int m2 = 2 * m;
                 double aa = m * (b - m) * x / ((qam + m2) * (a + m2));
                 d = 1.0 + aa * d;
-                if (Math.Abs(d) < tiny)
+                if (std.abs(d) < tiny)
                 {
                     d = tiny;
                 }
                 c = 1.0 + aa / c;
-                if (Math.Abs(c) < tiny)
+                if (std.abs(c) < tiny)
                 {
                     c = tiny;
                 }
@@ -218,19 +218,19 @@ namespace pbrt
                 h *= d * c;
                 aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
                 d = 1.0 + aa * d;
-                if (Math.Abs(d) < tiny)
+                if (std.abs(d) < tiny)
                 {
                     d = tiny;
                 }
                 c = 1.0 + aa / c;
-                if (Math.Abs(c) < tiny)
+                if (std.abs(c) < tiny)
                 {
                     c = tiny;
                 }
                 d = 1.0 / d;
                 double delta = d * c;
                 h *= delta;
-                if (Math.Abs(delta - 1.0) < 1e-15)
+                if (std.abs(delta - 1.0) < 1e-15)
                 {
                     break;
                 }

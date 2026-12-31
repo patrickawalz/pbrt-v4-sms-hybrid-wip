@@ -291,7 +291,7 @@ namespace pbrt
         // (the render) The names of the light layers and the lights in each, with the settings they start with
         public void PublishLayers(LightLayers layers)
         {
-            int count = Math.Min(layers.Count, MaxLayers);
+            int count = std.min(layers.Count, MaxLayers);
             for (int i = 0; i < count; ++i)
             {
                 int at = OffLayers + i * LayerSize;
@@ -324,7 +324,7 @@ namespace pbrt
         // (the viewer) The settings of the layers, for the render to take
         public void WriteLayerSettings(LightLayers source)
         {
-            int count = Math.Min(Math.Min(source.Count, MaxLayers), Read(OffLayerCount));
+            int count = std.min(std.min(source.Count, MaxLayers), Read(OffLayerCount));
             for (int i = 0; i < count; ++i)
             {
                 WriteLayerSettings(OffLayers + i * LayerSize, source[i]);
@@ -340,7 +340,7 @@ namespace pbrt
             {
                 return false;
             }
-            int count = Math.Min(target.Count, MaxLayers);
+            int count = std.min(target.Count, MaxLayers);
             for (int i = 0; i < count; ++i)
             {
                 ReadLayerSettings(OffLayers + i * LayerSize, target[i]);
@@ -534,7 +534,7 @@ namespace pbrt
             file.Dispose();
             stream.Dispose();
             double wanted = ReadDouble(OffMaskBlend);
-            blend = wanted > 0 ? (float)Math.Min(1.0, wanted) : 0.5f;
+            blend = wanted > 0 ? (float)std.min(1.0, wanted) : 0.5f;
             known = generation;
             return true;
         }
@@ -630,7 +630,7 @@ namespace pbrt
         private void WriteText(int offset, int size, string text)
         {
             byte[] bytes = Encoding.UTF8.GetBytes(text ?? "");
-            int length = Math.Min(bytes.Length, size - 1);
+            int length = std.min(bytes.Length, size - 1);
             for (int i = 0; i < length; ++i)
             {
                 headerPointer[offset + i] = bytes[i];

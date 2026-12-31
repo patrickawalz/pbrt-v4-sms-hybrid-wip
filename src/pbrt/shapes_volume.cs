@@ -52,7 +52,7 @@ namespace pbrt
                 Vector3f a = renderFromObject.Apply(new Vector3f((Float)pu[0], (Float)pu[1], (Float)pu[2]));
                 Vector3f b = renderFromObject.Apply(new Vector3f((Float)pv[0], (Float)pv[1], (Float)pv[2]));
                 Vector3f c = pbrt.Cross(a, b);
-                faceArea[face] = Math.Sqrt((double)c.x * c.x + (double)c.y * c.y + (double)c.z * c.z);
+                faceArea[face] = std.sqrt((double)c.x * c.x + (double)c.y * c.y + (double)c.z * c.z);
                 running += faceArea[face];
                 faceCumulative[face] = running;
             }
@@ -178,8 +178,8 @@ namespace pbrt
             int a = face >> 1, s = face & 1;
             int a1 = (a + 1) % 3, a2 = (a + 2) % 3;
             double x1 = (p[a1] - min[a1]) / (max[a1] - min[a1]), x2 = (p[a2] - min[a2]) / (max[a2] - min[a2]);
-            x1 = Math.Min(1, Math.Max(0, x1));
-            x2 = Math.Min(1, Math.Max(0, x2));
+            x1 = std.min(1, std.max(0, x1));
+            x2 = std.min(1, std.max(0, x2));
             uv = s == 1 ? new Point2f((Float)x1, (Float)x2) : new Point2f((Float)x2, (Float)x1);
         }
 
@@ -228,8 +228,8 @@ namespace pbrt
                 ++face;
             }
             double start = face == 0 ? 0 : faceCumulative[face - 1];
-            double fx = faceArea[face] > 0 ? Math.Min((target - start) / faceArea[face], 1 - 1e-12) : 0.5;
-            double fy = Math.Min((double)u.y, 1 - 1e-12);
+            double fx = faceArea[face] > 0 ? std.min((target - start) / faceArea[face], 1 - 1e-12) : 0.5;
+            double fy = std.min((double)u.y, 1 - 1e-12);
             FaceFrame(face, out double[] origin, out double[] pu, out double[] pv);
             double[] p = new double[3];
             for (int a = 0; a < 3; ++a)
@@ -299,8 +299,8 @@ namespace pbrt
                     pbrt.Error(loc, "volume: \"bound\" [xmin xmax ymin ymax zmin zmax] (or \"p0\" and \"p1\") is required.");
                     return shapes;
                 }
-                low = new double[] { Math.Min(p0.x, p1.x), Math.Min(p0.y, p1.y), Math.Min(p0.z, p1.z) };
-                high = new double[] { Math.Max(p0.x, p1.x), Math.Max(p0.y, p1.y), Math.Max(p0.z, p1.z) };
+                low = new double[] { std.min(p0.x, p1.x), std.min(p0.y, p1.y), std.min(p0.z, p1.z) };
+                high = new double[] { std.max(p0.x, p1.x), std.max(p0.y, p1.y), std.max(p0.z, p1.z) };
             }
             for (int a = 0; a < 3; ++a)
             {

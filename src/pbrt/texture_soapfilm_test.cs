@@ -28,9 +28,9 @@ namespace pbrt
             foreach (Float z in new Float[] { 1f, 0.5f, 0f, -0.5f, -1f })
             {
                 double s = 0.5 * (1 - z);
-                double expected = 1100 * Math.Sqrt((s + 0.02) / 5) / 100;
-                Console.WriteLine($"soap film at z {z}: {At(film, (Float)Math.Sqrt(1 - z * z), 0, z) * 100:F1} nm (law {expected * 100:F1})");
-                EXPECT_NEAR(expected, At(film, (Float)Math.Sqrt(1 - z * z), 0, z), 2e-3);
+                double expected = 1100 * std.sqrt((s + 0.02) / 5) / 100;
+                Console.WriteLine($"soap film at z {z}: {At(film, (Float)std.sqrt(1 - z * z), 0, z) * 100:F1} nm (law {expected * 100:F1})");
+                EXPECT_NEAR(expected, At(film, (Float)std.sqrt(1 - z * z), 0, z), 2e-3);
             }
             EXPECT_LT(At(film, 0, 0, 1), At(film, 0, 0, -1));
         }
@@ -45,9 +45,9 @@ namespace pbrt
             double different = 0;
             for (int i = 0; i < 50; ++i)
             {
-                Float x = 0.8f * (Float)Math.Cos(i), y = 0.8f * (Float)Math.Sin(i), z = 0.6f * (Float)Math.Sin(0.37 * i);
+                Float x = 0.8f * (Float)std.cos(i), y = 0.8f * (Float)std.sin(i), z = 0.6f * (Float)std.sin(0.37 * i);
                 EXPECT_EQ(At(a, x, y, z), At(b, x, y, z));
-                different += Math.Abs(At(a, x, y, z) - At(c, x, y, z));
+                different += std.abs(At(a, x, y, z) - At(c, x, y, z));
             }
             EXPECT_GT(different, 0.1);
         }

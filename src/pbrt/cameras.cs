@@ -1061,7 +1061,7 @@ namespace pbrt
                 return double.NaN;
             }
 
-            double root = Math.Sqrt(radicand);
+            double root = std.sqrt(radicand);
             double sagMm = curvature * rMm * rMm / (1 + root);
             slope = curvature * rMm / root;
             if (element.aspheric != null)
@@ -1070,8 +1070,8 @@ namespace pbrt
                 {
                     int power = 4 + 2 * term;
                     double coefficient = element.aspheric[1 + term];
-                    sagMm += coefficient * Math.Pow(rMm, power);
-                    slope += power * coefficient * Math.Pow(rMm, power - 1);
+                    sagMm += coefficient * std.pow(rMm, power);
+                    slope += power * coefficient * std.pow(rMm, power - 1);
                 }
             }
 
@@ -1097,7 +1097,7 @@ namespace pbrt
                 n2 += coefficients[i] * lambda2 / (lambda2 - coefficients[3 + i]);
             }
 
-            return n2 > 0 ? Math.Sqrt(n2) : 0;
+            return n2 > 0 ? std.sqrt(n2) : 0;
         }
 
         // (not in pbrt-v4) Cauchy: n = A + B / l^2 + C / l^4, the wavelength l in micrometres
@@ -1275,9 +1275,9 @@ namespace pbrt
             for (int i = 0; i <= FrontAreaTableSize; ++i)
             {
                 // dA / d(r^2) = pi sqrt(1 + sag'^2)
-                double r = Math.Sqrt(radiusSquared * i / FrontAreaTableSize);
+                double r = std.sqrt(radiusSquared * i / FrontAreaTableSize);
                 ElementSag(front, r, out double slope);
-                double integrand = Math.PI * Math.Sqrt(1 + slope * slope);
+                double integrand = Math.PI * std.sqrt(1 + slope * slope);
                 if (i > 0)
                 {
                     frontAreaTable[i] = frontAreaTable[i - 1] +
@@ -1322,11 +1322,11 @@ namespace pbrt
 
             double fraction = (target - frontAreaTable[low]) / (frontAreaTable[low + 1] - frontAreaTable[low]);
             double radiusSquared = (double)FrontElementRadius() * FrontElementRadius();
-            double r = Math.Sqrt(radiusSquared * (low + fraction) / FrontAreaTableSize);
+            double r = std.sqrt(radiusSquared * (low + fraction) / FrontAreaTableSize);
             double phi = 2 * Math.PI * u.y;
             double sag = ElementSag(elementInterfaces[0], r, out _);
             // The vertex is at -LensFrontZ in lens space; camera space has the z axis the other way round
-            return new Point3f((Float)(r * Math.Cos(phi)), (Float)(r * Math.Sin(phi)), (Float)(LensFrontZ() - sag));
+            return new Point3f((Float)(r * std.cos(phi)), (Float)(r * std.sin(phi)), (Float)(LensFrontZ() - sag));
         }
 
         // The normal of the front element, towards the scene, at a point of it (in camera space)
@@ -1493,7 +1493,7 @@ namespace pbrt
                 px = ray.o.x + tCurrent * ray.d.x;
                 py = ray.o.y + tCurrent * ray.d.y;
                 double pz = ray.o.z + tCurrent * ray.d.z;
-                r = Math.Sqrt(px * px + py * py);
+                r = std.sqrt(px * px + py * py);
                 double sag = ElementSag(element, r, out slope);
                 if (double.IsNaN(sag))
                 {
@@ -1509,7 +1509,7 @@ namespace pbrt
 
                 double step = f / fPrime;
                 tCurrent -= step;
-                converged = Math.Abs(step) < 1e-12;
+                converged = std.abs(step) < 1e-12;
             }
 
             if (!converged || tCurrent < 0)
@@ -1521,7 +1521,7 @@ namespace pbrt
             // The gradient of F: the normal is perpendicular to the surface, facing the ray
             px = ray.o.x + tCurrent * ray.d.x;
             py = ray.o.y + tCurrent * ray.d.y;
-            r = Math.Sqrt(px * px + py * py);
+            r = std.sqrt(px * px + py * py);
             ElementSag(element, r, out slope);
             double radial = r > 0 ? slope / r : 0;
             *n = new Normal3f((Float)(-radial * px), (Float)(-radial * py), 1);

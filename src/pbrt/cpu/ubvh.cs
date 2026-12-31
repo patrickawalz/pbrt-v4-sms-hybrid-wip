@@ -136,7 +136,7 @@ namespace pbrt
             dopNz = new double[DopSlabs];
             for (int i = 0; i < DopSlabs; ++i)
             {
-                double length = Math.Sqrt(normals[i][0] * normals[i][0] + normals[i][1] * normals[i][1] + normals[i][2] * normals[i][2]);
+                double length = std.sqrt(normals[i][0] * normals[i][0] + normals[i][1] * normals[i][1] + normals[i][2] * normals[i][2]);
                 dopNx[i] = normals[i][0] / length;
                 dopNy[i] = normals[i][1] / length;
                 dopNz[i] = normals[i][2] / length;
@@ -227,8 +227,8 @@ namespace pbrt
                     triangleVertices[3 * i + 2] = p2;
                     for (int axis = 0; axis < 3; ++axis)
                     {
-                        itemMin[3 * i + axis] = Math.Min((double)p0[axis], Math.Min((double)p1[axis], (double)p2[axis]));
-                        itemMax[3 * i + axis] = Math.Max((double)p0[axis], Math.Max((double)p1[axis], (double)p2[axis]));
+                        itemMin[3 * i + axis] = std.min((double)p0[axis], std.min((double)p1[axis], (double)p2[axis]));
+                        itemMax[3 * i + axis] = std.max((double)p0[axis], std.max((double)p1[axis], (double)p2[axis]));
                     }
                 }
                 else
@@ -249,8 +249,8 @@ namespace pbrt
                 ++active;
                 for (int axis = 0; axis < 3; ++axis)
                 {
-                    allMin[axis] = Math.Min(allMin[axis], itemMin[3 * i + axis]);
-                    allMax[axis] = Math.Max(allMax[axis], itemMax[3 * i + axis]);
+                    allMin[axis] = std.min(allMin[axis], itemMin[3 * i + axis]);
+                    allMax[axis] = std.max(allMax[axis], itemMax[3 * i + axis]);
                 }
             }
             if (active == 0)
@@ -268,14 +268,14 @@ namespace pbrt
                 double magnitude = 0;
                 for (int axis = 0; axis < 3; ++axis)
                 {
-                    magnitude = Math.Max(magnitude, Math.Max(Math.Abs(allMin[axis]), Math.Abs(allMax[axis])));
+                    magnitude = std.max(magnitude, std.max(std.abs(allMin[axis]), std.abs(allMax[axis])));
                 }
                 double epsilonFloat = sizeof(Float) == sizeof(float) ? 5.9604644775390625e-8 : 1.1102230246251565e-16;
                 slabSlack = 16 * epsilonFloat * magnitude;
             }
             BuildClusters(pairing, active, allMin, allMax);
             BuildBinary();
-            nodes = new UnifiedBVHNode[Math.Max(1, clusterCount)];
+            nodes = new UnifiedBVHNode[std.max(1, clusterCount)];
             nodeCount = 0;
             int rootIndex = BuildWide(binaryRoot, new double[64 * (binaryDepth + 3)], 1);
             if (rootIndex != 0)
@@ -354,7 +354,7 @@ namespace pbrt
         // The order of the n boxes (6 numbers each: minimum, maximum) by the Morton code of their centres, equal codes in the order of the boxes
         static int[] MortonOrder(double[] boxes, int n, double[] cubeMinimum, double cubeEdge)
         {
-            double scale = 1.0 / Math.Max(cubeEdge, 1e-30);
+            double scale = 1.0 / std.max(cubeEdge, 1e-30);
             ulong[] keys = new ulong[n];
             for (int i = 0; i < n; ++i)
             {
@@ -431,8 +431,8 @@ namespace pbrt
             double e2x = (double)p3.x - p1.x, e2y = (double)p3.y - p1.y, e2z = (double)p3.z - p1.z;
             double c0x = e0y * e1z - e0z * e1y, c0y = e0z * e1x - e0x * e1z, c0z = e0x * e1y - e0y * e1x;
             double c1x = e2y * e1z - e2z * e1y, c1y = e2z * e1x - e2x * e1z, c1z = e2x * e1y - e2y * e1x;
-            double l0 = Math.Sqrt(c0x * c0x + c0y * c0y + c0z * c0z), l1 = Math.Sqrt(c1x * c1x + c1y * c1y + c1z * c1z);
-            double test = Math.Abs((c0x * c1x + c0y * c1y + c0z * c1z) / (l0 * l1));
+            double l0 = std.sqrt(c0x * c0x + c0y * c0y + c0z * c0z), l1 = std.sqrt(c1x * c1x + c1y * c1y + c1z * c1z);
+            double test = std.abs((c0x * c1x + c0y * c1y + c0z * c1z) / (l0 * l1));
             int type;
             if (test > 0.9999)
             {
@@ -440,7 +440,7 @@ namespace pbrt
                 double mx = 0.5 * ((double)p1.x + p2.x) - 0.5 * ((double)p0.x + p3.x);
                 double my = 0.5 * ((double)p1.y + p2.y) - 0.5 * ((double)p0.y + p3.y);
                 double mz = 0.5 * ((double)p1.z + p2.z) - 0.5 * ((double)p0.z + p3.z);
-                type = Math.Sqrt(mx * mx + my * my + mz * mz) < 1e-4 ? LeafParallelogram : LeafTriangle;
+                type = std.sqrt(mx * mx + my * my + mz * mz) < 1e-4 ? LeafParallelogram : LeafTriangle;
             }
             else
             {
@@ -459,7 +459,7 @@ namespace pbrt
         // The clusters of the tree, in the order of their Morton code (the pairs are made of the triangles in the order that the pairing wants)
         void BuildClusters(UnifiedBVHPairing pairing, int active, double[] allMin, double[] allMax)
         {
-            double cubeEdge = Math.Max(Math.Max(allMax[0] - allMin[0], allMax[1] - allMin[1]), allMax[2] - allMin[2]);
+            double cubeEdge = std.max(std.max(allMax[0] - allMin[0], allMax[1] - allMin[1]), allMax[2] - allMin[2]);
             double[] cubeMinimum = new double[] { allMin[0], allMin[1], allMin[2] };
             int[] activeItems = new int[active];
             double[] boxes = new double[6 * active];
@@ -564,8 +564,8 @@ namespace pbrt
                     double lo = itemMin[3 * memberFirst[m] + a], hi = itemMax[3 * memberFirst[m] + a];
                     if (memberSecond[m] >= 0)
                     {
-                        lo = Math.Min(lo, itemMin[3 * memberSecond[m] + a]);
-                        hi = Math.Max(hi, itemMax[3 * memberSecond[m] + a]);
+                        lo = std.min(lo, itemMin[3 * memberSecond[m] + a]);
+                        hi = std.max(hi, itemMax[3 * memberSecond[m] + a]);
                     }
                     memberBox[6 * m + a] = lo;
                     memberBox[6 * m + 3 + a] = hi;
@@ -655,9 +655,9 @@ namespace pbrt
                         int type = ClassifyPair(itemJ, itemI, null);
                         if (type != LeafTriangle)
                         {
-                            float dx = (float)(Math.Max(itemMax[3 * itemI], itemMax[3 * itemJ]) - Math.Min(itemMin[3 * itemI], itemMin[3 * itemJ]));
-                            float dy = (float)(Math.Max(itemMax[3 * itemI + 1], itemMax[3 * itemJ + 1]) - Math.Min(itemMin[3 * itemI + 1], itemMin[3 * itemJ + 1]));
-                            float dz = (float)(Math.Max(itemMax[3 * itemI + 2], itemMax[3 * itemJ + 2]) - Math.Min(itemMin[3 * itemI + 2], itemMin[3 * itemJ + 2]));
+                            float dx = (float)(std.max(itemMax[3 * itemI], itemMax[3 * itemJ]) - std.min(itemMin[3 * itemI], itemMin[3 * itemJ]));
+                            float dy = (float)(std.max(itemMax[3 * itemI + 1], itemMax[3 * itemJ + 1]) - std.min(itemMin[3 * itemI + 1], itemMin[3 * itemJ + 1]));
+                            float dz = (float)(std.max(itemMax[3 * itemI + 2], itemMax[3 * itemJ + 2]) - std.min(itemMin[3 * itemI + 2], itemMin[3 * itemJ + 2]));
                             distance = 2f * (dx * dy + dx * dz + dz * dy);
                             if (type == LeafParallelogram)
                             {
@@ -667,8 +667,8 @@ namespace pbrt
                         ulong high = (ulong)BitConverter.SingleToUInt32Bits(distance) << 32;
                         ulong forI = high | (uint)((j << 2) | type);
                         ulong forJ = high | (uint)((i << 2) | type);
-                        nearest[i] = Math.Min(nearest[i], forI);
-                        nearest[j] = Math.Min(nearest[j], forJ);
+                        nearest[i] = std.min(nearest[i], forI);
+                        nearest[j] = std.min(nearest[j], forJ);
                     }
                 }
                 int nextCount = 0;
@@ -714,10 +714,10 @@ namespace pbrt
         // slab holds the triangle in spite of the rounding of what is stored.
         void EncodeSlab(double nx, double ny, double nz, double dmin, double dmax, Float* slab)
         {
-            double slack = slabSlack * (Math.Abs(nx) + Math.Abs(ny) + Math.Abs(nz));
+            double slack = slabSlack * (std.abs(nx) + std.abs(ny) + std.abs(nz));
             dmin -= slack;
             dmax += slack;
-            double scale = SlabScale / Math.Max(dmax - dmin, MinimumSlabWidth);
+            double scale = SlabScale / std.max(dmax - dmin, MinimumSlabWidth);
             slab[0] = (Float)(nx * scale);
             slab[1] = (Float)(ny * scale);
             slab[2] = (Float)(nz * scale);
@@ -727,18 +727,18 @@ namespace pbrt
         // The slab over two distances in any order
         void EncodeSlabOf(double nx, double ny, double nz, double da, double db, Float* slab)
         {
-            EncodeSlab(nx, ny, nz, Math.Min(da, db), Math.Max(da, db), slab);
+            EncodeSlab(nx, ny, nz, std.min(da, db), std.max(da, db), slab);
         }
 
         // The same, widened by MinimumSlabWidth (dSlabEncodeWider of the reference)
         void EncodeSlabWider(double nx, double ny, double nz, double da, double db, Float* slab)
         {
-            EncodeSlab(nx, ny, nz, Math.Min(da, db) - MinimumSlabWidth, Math.Max(da, db) + MinimumSlabWidth, slab);
+            EncodeSlab(nx, ny, nz, std.min(da, db) - MinimumSlabWidth, std.max(da, db) + MinimumSlabWidth, slab);
         }
 
         static void Normalize(ref double x, ref double y, ref double z)
         {
-            double length = Math.Sqrt(x * x + y * y + z * z);
+            double length = std.sqrt(x * x + y * y + z * z);
             x /= length;
             y /= length;
             z /= length;
@@ -841,9 +841,9 @@ namespace pbrt
 
         static float MergedArea(double[] box, int a, int b)
         {
-            float dx = (float)(Math.Max(box[6 * a + 3], box[6 * b + 3]) - Math.Min(box[6 * a], box[6 * b]));
-            float dy = (float)(Math.Max(box[6 * a + 4], box[6 * b + 4]) - Math.Min(box[6 * a + 1], box[6 * b + 1]));
-            float dz = (float)(Math.Max(box[6 * a + 5], box[6 * b + 5]) - Math.Min(box[6 * a + 2], box[6 * b + 2]));
+            float dx = (float)(std.max(box[6 * a + 3], box[6 * b + 3]) - std.min(box[6 * a], box[6 * b]));
+            float dy = (float)(std.max(box[6 * a + 4], box[6 * b + 4]) - std.min(box[6 * a + 1], box[6 * b + 1]));
+            float dz = (float)(std.max(box[6 * a + 5], box[6 * b + 5]) - std.min(box[6 * a + 2], box[6 * b + 2]));
             return 2f * (dx * dy + dx * dz + dz * dy);
         }
 
@@ -894,8 +894,8 @@ namespace pbrt
                             break;
                         }
                         ulong high = (ulong)BitConverter.SingleToUInt32Bits(MergedArea(binaryBox, list[i], list[j])) << 32;
-                        nearest[i] = Math.Min(nearest[i], high | (uint)j);
-                        nearest[j] = Math.Min(nearest[j], high | (uint)i);
+                        nearest[i] = std.min(nearest[i], high | (uint)j);
+                        nearest[j] = std.min(nearest[j], high | (uint)i);
                     }
                 }
                 int nextCount = 0;
@@ -914,10 +914,10 @@ namespace pbrt
                             binaryRight[node] = right;
                             for (int a = 0; a < 3; ++a)
                             {
-                                binaryBox[6 * node + a] = Math.Min(binaryBox[6 * left + a], binaryBox[6 * right + a]);
-                                binaryBox[6 * node + 3 + a] = Math.Max(binaryBox[6 * left + 3 + a], binaryBox[6 * right + 3 + a]);
+                                binaryBox[6 * node + a] = std.min(binaryBox[6 * left + a], binaryBox[6 * right + a]);
+                                binaryBox[6 * node + 3 + a] = std.max(binaryBox[6 * left + 3 + a], binaryBox[6 * right + 3 + a]);
                             }
-                            depth[node] = 1 + Math.Max(depth[left], depth[right]);
+                            depth[node] = 1 + std.max(depth[left], depth[right]);
                             listNext[nextCount++] = node;
                         }
                     }
@@ -942,7 +942,7 @@ namespace pbrt
         // leaves are first in the node
         int BuildWide(int root, double[] scratch, int depth)
         {
-            wideDepth = Math.Max(wideDepth, depth);
+            wideDepth = std.max(wideDepth, depth);
             if (depth == 1)
             {
                 // the areas of the SOBBs of the interior nodes, from the k-DOPs
@@ -1117,8 +1117,8 @@ namespace pbrt
                     double d0 = dopNx[s] * ax + dopNy[s] * ay + dopNz[s] * az;
                     double d1 = dopNx[s] * bx + dopNy[s] * by + dopNz[s] * bz;
                     double d2 = dopNx[s] * cx + dopNy[s] * cy + dopNz[s] * cz;
-                    dop[offset + s] = Math.Min(d0, Math.Min(d1, d2));
-                    dop[offset + DopSlabs + s] = Math.Max(d0, Math.Max(d1, d2));
+                    dop[offset + s] = std.min(d0, std.min(d1, d2));
+                    dop[offset + DopSlabs + s] = std.max(d0, std.max(d1, d2));
                 }
             }
             else
@@ -1132,8 +1132,8 @@ namespace pbrt
                         double y = ((corner & 2) != 0 ? itemMax[3 * item + 1] : itemMin[3 * item + 1]);
                         double z = ((corner & 4) != 0 ? itemMax[3 * item + 2] : itemMin[3 * item + 2]);
                         double d = dopNx[s] * x + dopNy[s] * y + dopNz[s] * z;
-                        lo = Math.Min(lo, d);
-                        hi = Math.Max(hi, d);
+                        lo = std.min(lo, d);
+                        hi = std.max(hi, d);
                     }
                     dop[offset + s] = lo;
                     dop[offset + DopSlabs + s] = hi;
@@ -1154,8 +1154,8 @@ namespace pbrt
                     ItemDop(clusterSecond[cluster], dop, offset + 2 * DopSlabs);
                     for (int s = 0; s < DopSlabs; ++s)
                     {
-                        dop[offset + s] = Math.Min(dop[offset + s], dop[offset + 2 * DopSlabs + s]);
-                        dop[offset + DopSlabs + s] = Math.Max(dop[offset + DopSlabs + s], dop[offset + 3 * DopSlabs + s]);
+                        dop[offset + s] = std.min(dop[offset + s], dop[offset + 2 * DopSlabs + s]);
+                        dop[offset + DopSlabs + s] = std.max(dop[offset + DopSlabs + s], dop[offset + 3 * DopSlabs + s]);
                     }
                 }
                 return;
@@ -1164,8 +1164,8 @@ namespace pbrt
             ComputeDop(binaryRight[binaryNode], dop, offset + 2 * DopSlabs, recordArea);
             for (int s = 0; s < DopSlabs; ++s)
             {
-                dop[offset + s] = Math.Min(dop[offset + s], dop[offset + 2 * DopSlabs + s]);
-                dop[offset + DopSlabs + s] = Math.Max(dop[offset + DopSlabs + s], dop[offset + 3 * DopSlabs + s]);
+                dop[offset + s] = std.min(dop[offset + s], dop[offset + 2 * DopSlabs + s]);
+                dop[offset + DopSlabs + s] = std.max(dop[offset + DopSlabs + s], dop[offset + 3 * DopSlabs + s]);
             }
             if (recordArea)
             {
@@ -1212,8 +1212,8 @@ namespace pbrt
                     {
                         continue;
                     }
-                    double det = Math.Abs(detX * dopNx[k] + detY * dopNy[k] + detZ * dopNz[k]);
-                    double area = 2 * Math.Abs(a1 + d[k] * a2) / det;
+                    double det = std.abs(detX * dopNx[k] + detY * dopNy[k] + detZ * dopNz[k]);
+                    double area = 2 * std.abs(a1 + d[k] * a2) / det;
                     if (area < bestArea)
                     {
                         bestArea = area;
@@ -1224,11 +1224,11 @@ namespace pbrt
             }
             // The area of the encoded box (the widths of the slabs are not less than the floor of EncodeSlab)
             double floor = MinimumSlabWidth;
-            double wi = Math.Max(d[besti], floor), wj = Math.Max(d[bestj], floor), wk = Math.Max(d[bestk], floor);
+            double wi = std.max(d[besti], floor), wj = std.max(d[bestj], floor), wk = std.max(d[bestk], floor);
             double cdx = dopNy[bestj] * dopNz[bestk] - dopNz[bestj] * dopNy[bestk];
             double cdy = dopNz[bestj] * dopNx[bestk] - dopNx[bestj] * dopNz[bestk];
             double cdz = dopNx[bestj] * dopNy[bestk] - dopNy[bestj] * dopNx[bestk];
-            double determinant = Math.Abs(n1x * cdx + n1y * cdy + n1z * cdz);
+            double determinant = std.abs(n1x * cdx + n1y * cdy + n1z * cdz);
             double result = 2 * (wi * wj + wi * wk + wj * wk) / determinant;
             return double.IsFinite(result) ? result : 0;
         }
@@ -1282,7 +1282,7 @@ namespace pbrt
             Float nx = data[16 * s + child], ny = data[16 * s + 4 + child], nz = data[16 * s + 8 + child], w = data[16 * s + 12 + child];
             Float o = nx * ox + ny * oy + nz * oz;
             Float v = nx * dx + ny * dy + nz * dz;
-            Float denominator = Math.Abs(v) > (Float)ParallelDistance ? v : (v < 0 ? (Float)(-ParallelDistance) : (Float)ParallelDistance);
+            Float denominator = std.abs(v) > (Float)ParallelDistance ? v : (v < 0 ? (Float)(-ParallelDistance) : (Float)ParallelDistance);
             a = (w - o) / denominator;
             b = (w + (Float)SlabScale - o) / denominator;
         }
@@ -1320,10 +1320,10 @@ namespace pbrt
             SlabDistances(data, child, 0, ox, oy, oz, dx, dy, dz, out Float a0, out Float b0);
             SlabDistances(data, child, 1, ox, oy, oz, dx, dy, dz, out Float a1, out Float b1);
             SlabDistances(data, child, 2, ox, oy, oz, dx, dy, dz, out Float a2, out Float b2);
-            Float near0 = Math.Min(a0, b0), near1 = Math.Min(a1, b1), near2 = Math.Min(a2, b2);
-            Float far0 = Math.Max(a0, b0), far1 = Math.Max(a1, b1), far2 = Math.Max(a2, b2);
-            Float tNear = Math.Max(Math.Max(near0, near1), Math.Max(near2, (Float)0));
-            Float tFar = Math.Min(Math.Min(far0, far1), Math.Min(far2, limit));
+            Float near0 = std.min(a0, b0), near1 = std.min(a1, b1), near2 = std.min(a2, b2);
+            Float far0 = std.max(a0, b0), far1 = std.max(a1, b1), far2 = std.max(a2, b2);
+            Float tNear = std.max(std.max(near0, near1), std.max(near2, (Float)0));
+            Float tFar = std.min(std.min(far0, far1), std.min(far2, limit));
             if (!(tFar * FarScale >= tNear))
             {
                 return 0;
@@ -1351,20 +1351,20 @@ namespace pbrt
             // a ray through their shared edge, or just past a face, can be on the face that the point is not on.
             Float faceTolerance = tolerance - 1;
             int chosen = 0;
-            if (Math.Abs(w) <= faceTolerance && u + v <= tolerance)
+            if (std.abs(w) <= faceTolerance && u + v <= tolerance)
             {
                 chosen |= 1;
             }
-            if (Math.Abs(u) <= faceTolerance && w + v <= tolerance)
+            if (std.abs(u) <= faceTolerance && w + v <= tolerance)
             {
                 chosen |= 2;
             }
             SobbCoordinates(data, child, ox, oy, oz, dx, dy, dz, tFar, far0, far1, far2, out u, out v, out w);
-            if (Math.Abs(w) <= faceTolerance && u + v <= tolerance)
+            if (std.abs(w) <= faceTolerance && u + v <= tolerance)
             {
                 chosen |= 1;
             }
-            if (Math.Abs(u) <= faceTolerance && w + v <= tolerance)
+            if (std.abs(u) <= faceTolerance && w + v <= tolerance)
             {
                 chosen |= 2;
             }

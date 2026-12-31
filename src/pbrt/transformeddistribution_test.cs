@@ -24,7 +24,7 @@ namespace pbrt
         {
             double angle = 2 * Math.PI * rng.Uniform<double>();
             double sx = 0.5 + 1.5 * rng.Uniform<double>(), sy = 0.5 + 1.5 * rng.Uniform<double>(), shear = 3 * rng.Uniform<double>() - 1.5;
-            double c = Math.Cos(angle), s = Math.Sin(angle);
+            double c = std.cos(angle), s = std.sin(angle);
             return new Float[] { (Float)(c * sx), (Float)(c * shear - s * sy), (Float)(s * sx), (Float)(s * shear + c * sy) };
         }
 
@@ -67,8 +67,8 @@ namespace pbrt
                     {
                         // (the first half above the horizon, the others below)
                         double cosine = (i < Directions / 2 ? 1 : -1) * (0.1 + 0.85 * rng.Uniform<double>()), phi = 2 * Math.PI * rng.Uniform<double>();
-                        double sine = Math.Sqrt(1 - cosine * cosine);
-                        directions[i] = new Vector3f((Float)(sine * Math.Cos(phi)), (Float)(sine * Math.Sin(phi)), (Float)cosine);
+                        double sine = std.sqrt(1 - cosine * cosine);
+                        directions[i] = new Vector3f((Float)(sine * std.cos(phi)), (Float)(sine * std.sin(phi)), (Float)cosine);
                     }
                     double area = 0;
                     // The hemisphere of the normals, by the polar angle (pi / 2) t^2 (finer at the normal, where the distributions peak)
@@ -77,31 +77,31 @@ namespace pbrt
                     for (int a = 0; a < n; ++a)
                     {
                         double t = (a + 0.5) / n, theta = 0.5 * Math.PI * t * t;
-                        double sinTheta = Math.Sin(theta), cosTheta = Math.Cos(theta);
+                        double sinTheta = std.sin(theta), cosTheta = std.cos(theta);
                         double jac = sinTheta * Math.PI * t / n * (2 * Math.PI / n);
                         for (int b = 0; b < n; ++b)
                         {
                             double phi = 2 * Math.PI * (b + 0.5) / n;
-                            Vector3f h = new Vector3f((Float)(sinTheta * Math.Cos(phi)), (Float)(sinTheta * Math.Sin(phi)), (Float)cosTheta);
+                            Vector3f h = new Vector3f((Float)(sinTheta * std.cos(phi)), (Float)(sinTheta * std.sin(phi)), (Float)cosTheta);
                             double weight = d.D(h) * jac;
                             area += weight * h.z;
                             for (int i = 0; i < Directions; ++i)
                             {
-                                visible[i] += weight * Math.Max(0.0, Dot(directions[i], h));
+                                visible[i] += weight * std.max(0.0, Dot(directions[i], h));
                             }
                         }
                     }
-                    worstArea = Math.Max(worstArea, Math.Abs(area - 1));
+                    worstArea = std.max(worstArea, std.abs(area - 1));
                     for (int i = 0; i < Directions; ++i)
                     {
                         double sigma = d.Sigma(directions[i]);
                         // (below the horizon the projected area is small, and the single precision of Sigma is an absolute error near
                         // 1e-6, that of the untransformed distribution too)
-                        worstVisible = Math.Max(worstVisible, Math.Max(0.0, Math.Abs(visible[i] - sigma) - 5e-6) / visible[i]);
+                        worstVisible = std.max(worstVisible, std.max(0.0, std.abs(visible[i] - sigma) - 5e-6) / visible[i]);
                         if (directions[i].z > 0)
                         {
                             // The shadowing constraint of the paper: the visible normals fill the projected area v.z / G1(v)
-                            worstMasking = Math.Max(worstMasking, Math.Abs(visible[i] * d.G1(directions[i]) / directions[i].z - 1));
+                            worstMasking = std.max(worstMasking, std.abs(visible[i] * d.G1(directions[i]) / directions[i].z - 1));
                         }
                     }
                 }
@@ -128,24 +128,24 @@ namespace pbrt
             {
                 Vector3f w = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 Vector3f h = SampleUniformHemisphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                if (Math.Abs(w.z) < 0.02f || h.z < 0.02f)
+                if (std.abs(w.z) < 0.02f || h.z < 0.02f)
                 {
                     continue;
                 }
-                worstStretch = Math.Max(worstStretch, Math.Abs(stretched.D(h) - direct.D(h)) / Math.Max(direct.D(h), 1e-3f));
-                worstStretch = Math.Max(worstStretch, Math.Abs(stretched.Sigma(w) - direct.Sigma(w)) / Math.Max(direct.Sigma(w), 1e-3f));
-                worstStretch = Math.Max(worstStretch, Math.Abs(stretched.G1(w) - direct.G1(w)));
+                worstStretch = std.max(worstStretch, std.abs(stretched.D(h) - direct.D(h)) / std.max(direct.D(h), 1e-3f));
+                worstStretch = std.max(worstStretch, std.abs(stretched.Sigma(w) - direct.Sigma(w)) / std.max(direct.Sigma(w), 1e-3f));
+                worstStretch = std.max(worstStretch, std.abs(stretched.G1(w) - direct.G1(w)));
                 // The turned frame: R^T v
                 Vector3f hBack = new Vector3f(c * h.x + s * h.y, -s * h.x + c * h.y, h.z), wBack = new Vector3f(c * w.x + s * w.y, -s * w.x + c * w.y, w.z);
-                worstTurn = Math.Max(worstTurn, Math.Abs(turned.D(h) - anisotropic.D(hBack)) / Math.Max(anisotropic.D(hBack), 1e-3f));
-                worstTurn = Math.Max(worstTurn, Math.Abs(turned.Sigma(w) - anisotropic.Sigma(wBack)) / Math.Max(anisotropic.Sigma(wBack), 1e-3f));
+                worstTurn = std.max(worstTurn, std.abs(turned.D(h) - anisotropic.D(hBack)) / std.max(anisotropic.D(hBack), 1e-3f));
+                worstTurn = std.max(worstTurn, std.abs(turned.Sigma(w) - anisotropic.Sigma(wBack)) / std.max(anisotropic.Sigma(wBack), 1e-3f));
             }
             Console.WriteLine("MEASURE transformed ggx: a stretch against the roughnesses divided by it {0:E2}; a rotation against the turned frame {1:E2}", worstStretch,
                               worstTurn);
             EXPECT_LT(worstStretch, 1e-3);
             EXPECT_LT(worstTurn, 1e-3);
-            EXPECT_LT(Math.Abs(stretched.AlphaX() - alpha / sx), 1e-5);
-            EXPECT_LT(Math.Abs(stretched.AlphaY() - alpha / sy), 1e-5);
+            EXPECT_LT(std.abs(stretched.AlphaX() - alpha / sx), 1e-5);
+            EXPECT_LT(std.abs(stretched.AlphaY() - alpha / sy), 1e-5);
         }
 
         [TEST("TransformedDistribution", "ChecksOfTheLobes")]
@@ -178,14 +178,14 @@ namespace pbrt
             {
                 Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                if (Math.Abs(wo.z) < 0.05f || Math.Abs(wi.z) < 0.05f || wo.z * wi.z < 0)
+                if (std.abs(wo.z) < 0.05f || std.abs(wi.z) < 0.05f || wo.z * wi.z < 0)
                 {
                     continue;
                 }
                 double x = a.f(wo, wi, TransportMode.Radiance)[0], y = b.f(wo, wi, TransportMode.Radiance)[0];
-                if (Math.Max(x, y) > 1e-3)
+                if (std.max(x, y) > 1e-3)
                 {
-                    worst = Math.Max(worst, Math.Abs(x - y) / Math.Max(x, y));
+                    worst = std.max(worst, std.abs(x - y) / std.max(x, y));
                     ++count;
                 }
             }
@@ -207,7 +207,7 @@ namespace pbrt
                 }
             }
             double mean = sum / count;
-            error = Math.Sqrt(Math.Max(0.0, squares / count - mean * mean) / count);
+            error = std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
             return mean;
         }
 
@@ -240,8 +240,8 @@ namespace pbrt
                 double e0, e1;
                 double mine = Albedo(walked, wo, 100000, ref rng, out e0), theirs = Albedo(forge, wo, 100000, ref rng, out e1);
                 Console.WriteLine("MEASURE transformed ggx, cosine {0}: albedo with every reflection {1:F4} against facet forge {2:F4} (+- {3:F4})", cosine, mine, theirs,
-                                  Math.Sqrt(e0 * e0 + e1 * e1));
-                EXPECT_LT(Math.Abs(mine - theirs), 5 * Math.Sqrt(e0 * e0 + e1 * e1) + 2e-3);
+                                  std.sqrt(e0 * e0 + e1 * e1));
+                EXPECT_LT(std.abs(mine - theirs), 5 * std.sqrt(e0 * e0 + e1 * e1) + 2e-3);
             }
         }
 
@@ -265,7 +265,7 @@ namespace pbrt
                 }
             }
             double mean = sum / count;
-            error = Math.Sqrt(Math.Max(0.0, squares / count - mean * mean) / count);
+            error = std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
             total = all / count;
             return mean;
         }
@@ -306,12 +306,12 @@ namespace pbrt
                     double e0, e1, t0, t1;
                     double a = ReflectedAlbedo(mine[which], wo, 100000, ref rng, out e0, out t0), b = ReflectedAlbedo(theirs[which], wo, 100000, ref rng, out e1, out t1);
                     Console.WriteLine("MEASURE walk of Heitz on two sheared parts, {0}, cosine {1}: reflected albedo {2:F4} against facet forge {3:F4} (+- {4:F4}); " +
-                                      "whole albedo {5:F4} against {6:F4}", names[which], cosine, a, b, Math.Sqrt(e0 * e0 + e1 * e1), t0, t1);
-                    EXPECT_LT(Math.Abs(a - b), 5 * Math.Sqrt(e0 * e0 + e1 * e1) + 2e-3);
+                                      "whole albedo {5:F4} against {6:F4}", names[which], cosine, a, b, std.sqrt(e0 * e0 + e1 * e1), t0, t1);
+                    EXPECT_LT(std.abs(a - b), 5 * std.sqrt(e0 * e0 + e1 * e1) + 2e-3);
                     if (which == 0)
                     {
                         // Nothing is absorbed
-                        EXPECT_LT(Math.Abs(t0 - 1), 5e-3);
+                        EXPECT_LT(std.abs(t0 - 1), 5e-3);
                     }
                 }
             }
@@ -320,7 +320,7 @@ namespace pbrt
             double e, t;
             double white = ReflectedAlbedo(mirror, new Vector3f(0.48f, 0.64f, 0.6f), 100000, ref rng, out e, out t);
             Console.WriteLine("MEASURE walk of Heitz on two sheared parts, conductor: white furnace {0:F4} (+- {1:F4})", white, e);
-            EXPECT_LT(Math.Abs(white - 1), 5 * e + 3e-3);
+            EXPECT_LT(std.abs(white - 1), 5 * e + 3e-3);
         }
 
         [TEST("TransformedDistribution", "TransformedVmf")]
@@ -337,26 +337,26 @@ namespace pbrt
             ff.Rnd rnd = new ff.Rnd(new RNG(23));
             foreach (double cosine in new double[] { 0.9, 0.3, -0.4 })
             {
-                double sine = Math.Sqrt(1 - cosine * cosine);
-                ff.V3 wi = new ff.V3(sine * Math.Cos(2.1), sine * Math.Sin(2.1), cosine);
+                double sine = std.sqrt(1 - cosine * cosine);
+                ff.V3 wi = new ff.V3(sine * std.cos(2.1), sine * std.sin(2.1), cosine);
                 // The quadrature over the sphere of the normals
                 double sigma = 0, mx = 0, my = 0, mz = 0;
                 int nt = 1200, np = 1200;
                 for (int a = 0; a < nt; ++a)
                 {
-                    double mu = -1 + 2 * (a + 0.5) / nt, sm = Math.Sqrt(1 - mu * mu);
+                    double mu = -1 + 2 * (a + 0.5) / nt, sm = std.sqrt(1 - mu * mu);
                     for (int b = 0; b < np; ++b)
                     {
                         double phi = 2 * Math.PI * (b + 0.5) / np;
-                        ff.V3 normal = new ff.V3(sm * Math.Cos(phi), sm * Math.Sin(phi), mu);
-                        double weight = c.D(normal) * Math.Max(0.0, ff.Dot(wi, normal)) * (2.0 / nt) * (2 * Math.PI / np);
+                        ff.V3 normal = new ff.V3(sm * std.cos(phi), sm * std.sin(phi), mu);
+                        double weight = c.D(normal) * std.max(0.0, ff.Dot(wi, normal)) * (2.0 / nt) * (2 * Math.PI / np);
                         sigma += weight;
                         mx += weight * normal.x;
                         my += weight * normal.y;
                         mz += weight * normal.z;
                     }
                 }
-                double off = Math.Abs(sigma - c.Sigma(wi)) / sigma;
+                double off = std.abs(sigma - c.Sigma(wi)) / sigma;
                 int count = 200000;
                 double sx = 0, sy = 0, sz = 0;
                 for (int i = 0; i < count; ++i)
@@ -366,10 +366,10 @@ namespace pbrt
                     sy += normal.y;
                     sz += normal.z;
                 }
-                double error = Math.Abs(sx / count - mx / sigma) + Math.Abs(sy / count - my / sigma) + Math.Abs(sz / count - mz / sigma);
+                double error = std.abs(sx / count - mx / sigma) + std.abs(sy / count - my / sigma) + std.abs(sz / count - mz / sigma);
                 Console.WriteLine("MEASURE transformed vmf, cosine {0}: projected area against a quadrature {1:E2}; mean visible normal off by {2:E2}", cosine, off, error);
                 EXPECT_LT(off, 3e-3);
-                EXPECT_LT(error, 15 / Math.Sqrt(count) + 5e-3);
+                EXPECT_LT(error, 15 / std.sqrt(count) + 5e-3);
             }
 
             // A white furnace: mirror facets lose nothing
@@ -384,7 +384,7 @@ namespace pbrt
                 double e;
                 double albedo = Albedo(forge, wo, 60000, ref rng, out e);
                 Console.WriteLine("MEASURE transformed vmf, cosine {0}: white furnace {1:F4} (+- {2:F4})", cosine, albedo, e);
-                EXPECT_LT(Math.Abs(albedo - 1), 5 * e + 3e-3);
+                EXPECT_LT(std.abs(albedo - 1), 5 * e + 3e-3);
             }
         }
 
@@ -397,8 +397,8 @@ namespace pbrt
             {
                 foreach (double cosine in new double[] { 0.9, 0.3, 0.02, -0.05 })
                 {
-                    double sine = Math.Sqrt(1 - cosine * cosine);
-                    ff.V3 wi = new ff.V3(sine * Math.Cos(2.1), sine * Math.Sin(2.1), cosine);
+                    double sine = std.sqrt(1 - cosine * cosine);
+                    ff.V3 wi = new ff.V3(sine * std.cos(2.1), sine * std.sin(2.1), cosine);
                     ff.NullTable table = new ff.NullTable();
                     table.Init(ff.Kind.VMF, alpha, 2);
                     ff.Comp c = new ff.Comp();
@@ -410,13 +410,13 @@ namespace pbrt
                     for (int a = 0; a < nt; ++a)
                     {
                         double t = (a + 0.5) / nt, theta = Math.PI * t * t * t;
-                        double sm = Math.Sin(theta), mu = Math.Cos(theta);
+                        double sm = std.sin(theta), mu = std.cos(theta);
                         double jac = sm * 3 * Math.PI * t * t / nt * (2 * Math.PI / np);
                         for (int b = 0; b < np; ++b)
                         {
                             double phi = 2 * Math.PI * (b + 0.5) / np;
-                            ff.V3 normal = new ff.V3(sm * Math.Cos(phi), sm * Math.Sin(phi), mu);
-                            double weight = c.D(normal) * Math.Max(0.0, ff.Dot(wi, normal)) * jac;
+                            ff.V3 normal = new ff.V3(sm * std.cos(phi), sm * std.sin(phi), mu);
+                            double weight = c.D(normal) * std.max(0.0, ff.Dot(wi, normal)) * jac;
                             sigma += weight;
                             mx += weight * normal.x;
                             my += weight * normal.y;
@@ -448,13 +448,13 @@ namespace pbrt
                             sz += normal.z;
                         }
                         seconds[sampler] = watch.Elapsed.TotalSeconds;
-                        error[sampler] = Math.Abs(sx / count - mx / sigma) + Math.Abs(sy / count - my / sigma) + Math.Abs(sz / count - mz / sigma);
+                        error[sampler] = std.abs(sx / count - mx / sigma) + std.abs(sy / count - my / sigma) + std.abs(sz / count - mz / sigma);
                     }
                     Console.WriteLine("MEASURE vmf alpha {0}, cosine {1}: sigma {2:E2}; disc {3:F3} s, mean normal off {4:E2}, {5} without a normal; lobe {6:F3} s, " +
                                       "off {7:E2}, {8} without a normal; {9:F0} times faster", alpha, cosine, sigma, seconds[0], error[0], failed[0], seconds[1],
                                       error[1], failed[1], seconds[0] / seconds[1]);
                     // (the spread of the normals of a lobe is near alpha)
-                    EXPECT_LT(error[1], 15 * Math.Max(alpha, 0.05) / Math.Sqrt(count) + 2e-3);
+                    EXPECT_LT(error[1], 15 * std.max(alpha, 0.05) / std.sqrt(count) + 2e-3);
                     EXPECT_EQ(failed[1], 0);
                 }
             }

@@ -62,11 +62,11 @@ namespace pbrt
                 total += strengths[i];
                 slope += strengths[i] * KernelSlope * children[i].Lipschitz() / falloff;
             }
-            inverseSlope = 1 / Math.Max(slope, 1e-12);
+            inverseSlope = 1 / std.max(slope, 1e-12);
             inverseFalloff = 1 / falloff;
             // A point of the surface has a kernel of at least threshold / total strength, so it is within reach of some child
             double share = threshold / total;
-            reach = share >= 1 ? 0 : falloff * Math.Sqrt(1 - Math.Pow(share, 1.0 / 3.0));
+            reach = share >= 1 ? 0 : falloff * std.sqrt(1 - std.pow(share, 1.0 / 3.0));
         }
 
         public override double Evaluate(SdfVector p)
@@ -75,16 +75,16 @@ namespace pbrt
             for (int i = 0; i < children.Length; ++i)
             {
                 double distance = children[i].Evaluate(p);
-                nearest = Math.Min(nearest, distance);
+                nearest = std.min(nearest, distance);
                 if (distance < falloff)
                 {
-                    double s = Math.Max(distance, 0) * inverseFalloff;
-                    double kernel = Math.Max(1 - s * s, 0);
+                    double s = std.max(distance, 0) * inverseFalloff;
+                    double kernel = std.max(1 - s * s, 0);
                     sum += strengths[i] * kernel * kernel * kernel;
                 }
             }
             double blob = (threshold - sum) * inverseSlope;
-            return blob > 0 ? Math.Max(blob, nearest - reach) : blob;
+            return blob > 0 ? std.max(blob, nearest - reach) : blob;
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -121,8 +121,8 @@ namespace pbrt
                 }
                 if (distances[i] < falloff)
                 {
-                    double s = Math.Max(distances[i], 0) * inverseFalloff;
-                    double kernel = Math.Max(1 - s * s, 0);
+                    double s = std.max(distances[i], 0) * inverseFalloff;
+                    double kernel = std.max(1 - s * s, 0);
                     sum += strengths[i] * kernel * kernel * kernel;
                 }
             }
@@ -156,8 +156,8 @@ namespace pbrt
                 {
                     return SdfExtent.None(out lower, out upper, out grows);
                 }
-                minX = Math.Min(minX, childLower.x); minY = Math.Min(minY, childLower.y); minZ = Math.Min(minZ, childLower.z);
-                maxX = Math.Max(maxX, childUpper.x); maxY = Math.Max(maxY, childUpper.y); maxZ = Math.Max(maxZ, childUpper.z);
+                minX = std.min(minX, childLower.x); minY = std.min(minY, childLower.y); minZ = std.min(minZ, childLower.z);
+                maxX = std.max(maxX, childUpper.x); maxY = std.max(maxY, childUpper.y); maxZ = std.max(maxZ, childUpper.z);
             }
             lower = new SdfVector(minX, minY, minZ);
             upper = new SdfVector(maxX, maxY, maxZ);
@@ -204,8 +204,8 @@ namespace pbrt
                 }
                 if (distance < falloff)
                 {
-                    double s = Math.Max(distance, 0) * inverseFalloff;
-                    double kernel = Math.Max(1 - s * s, 0);
+                    double s = std.max(distance, 0) * inverseFalloff;
+                    double kernel = std.max(1 - s * s, 0);
                     contributions[i] = strengths[i] * kernel * kernel * kernel;
                     sum += contributions[i];
                 }

@@ -133,7 +133,7 @@ namespace pbrt
 
         private static double Rel(double a, double b)
         {
-            return Math.Abs(a - b) / Math.Max(1e-6, Math.Max(Math.Abs(a), Math.Abs(b)));
+            return std.abs(a - b) / std.max(1e-6, std.max(std.abs(a), std.abs(b)));
         }
 
         private static bool BitsEqual(Float a, Float b)
@@ -222,7 +222,7 @@ namespace pbrt
             DiffuseAreaLight moving = MovingLight(kind, motion, twoSided, alpha);
             DiffuseAreaLight reference = StaticLight(kind, atTime, twoSided, alpha);
             SampledWavelengths lambda = SampledWavelengths.SampleUniform(0.61f);
-            errors.phi = Math.Max(errors.phi, Rel(moving.Phi(lambda)[0], reference.Phi(lambda)[0]));
+            errors.phi = std.max(errors.phi, Rel(moving.Phi(lambda)[0], reference.Phi(lambda)[0]));
             bool pointwise = kind != "sphere";   // the sampling of the cone of a sphere turns about the axis of the cone in a way that depends on the frame
             RNG rng = new RNG((ulong)kind.Length * 977, (ulong)(time * 1000) + 5);
             for (int i = 0; i < 400; ++i)
@@ -248,27 +248,27 @@ namespace pbrt
                     {
                         Point3f pObject = atTime.ApplyInverse(p);
                         Vector3f wObject = atTime.ApplyInverse(toLight);
-                        errors.worstPlaneDistance = Math.Abs(pObject.z);
-                        errors.worstCosine = Math.Abs(wObject.z) / Length(wObject);
+                        errors.worstPlaneDistance = std.abs(pObject.z);
+                        errors.worstCosine = std.abs(wObject.z) / Length(wObject);
                     }
-                    errors.pdfLi = Math.Max(errors.pdfLi, relativeDifference);
-                    errors.pdfLiFloor = Math.Max(errors.pdfLiFloor, Rel(reference.PDF_Li(ctxNear, toLight), reference.PDF_Li(ctx, toLight)));
+                    errors.pdfLi = std.max(errors.pdfLi, relativeDifference);
+                    errors.pdfLiFloor = std.max(errors.pdfLiFloor, Rel(reference.PDF_Li(ctxNear, toLight), reference.PDF_Li(ctx, toLight)));
                 }
                 if (!a)
                     continue;
                 ++errors.samples;
-                errors.pdf = Math.Max(errors.pdf, Rel(a.value().pdf, b.value().pdf));
+                errors.pdf = std.max(errors.pdf, Rel(a.value().pdf, b.value().pdf));
                 if (c)
-                    errors.pdfFloor = Math.Max(errors.pdfFloor, Rel(c.value().pdf, b.value().pdf));
+                    errors.pdfFloor = std.max(errors.pdfFloor, Rel(c.value().pdf, b.value().pdf));
                 if (pointwise)
                 {
-                    errors.wi = Math.Max(errors.wi, Length(a.value().wi - b.value().wi));
-                    errors.point = Math.Max(errors.point, Distance(a.value().pLight.p(), b.value().pLight.p()));
-                    errors.normal = Math.Max(errors.normal, Length(a.value().pLight.n - b.value().pLight.n));
+                    errors.wi = std.max(errors.wi, Length(a.value().wi - b.value().wi));
+                    errors.point = std.max(errors.point, Distance(a.value().pLight.p(), b.value().pLight.p()));
+                    errors.normal = std.max(errors.normal, Length(a.value().pLight.n - b.value().pLight.n));
                     if (c)
                     {
-                        errors.wiFloor = Math.Max(errors.wiFloor, Length(c.value().wi - b.value().wi));
-                        errors.pointFloor = Math.Max(errors.pointFloor, Distance(c.value().pLight.p(), b.value().pLight.p()));
+                        errors.wiFloor = std.max(errors.wiFloor, Length(c.value().wi - b.value().wi));
+                        errors.pointFloor = std.max(errors.pointFloor, Distance(c.value().pLight.p(), b.value().pLight.p()));
                     }
                 }
                 else
@@ -276,10 +276,10 @@ namespace pbrt
                     // on the moved sphere, with the outward normal
                     Point3f centre = atTime.Apply(new Point3f(0, 0, 0));
                     Vector3f radial = a.value().pLight.p() - centre;
-                    errors.surface = Math.Max(errors.surface, Math.Abs(Length(radial) - 0.7f));
-                    errors.normal = Math.Max(errors.normal, Length(Normalize(radial) - new Vector3f(a.value().pLight.n.x, a.value().pLight.n.y, a.value().pLight.n.z)));
+                    errors.surface = std.max(errors.surface, std.abs(Length(radial) - 0.7f));
+                    errors.normal = std.max(errors.normal, Length(Normalize(radial) - new Vector3f(a.value().pLight.n.x, a.value().pLight.n.y, a.value().pLight.n.z)));
                 }
-                errors.L = Math.Max(errors.L, Rel(a.value().L[0], b.value().L[0]));
+                errors.L = std.max(errors.L, Rel(a.value().L[0], b.value().L[0]));
                 // PDF_Li along the sampled direction. When that direction is nearly parallel to the emitter the density goes with 1 / cosine and 1e-7 of
                 // rounding becomes a large difference: the static light does not even agree with itself when the receiver moves by 1e-5. Those samples
                 // are counted and left out, the others are compared.
@@ -293,20 +293,20 @@ namespace pbrt
                     }
                     else
                     {
-                        errors.pdfLi = Math.Max(errors.pdfLi, Rel(moving.PDF_Li(ctx, a.value().wi), reference.PDF_Li(ctx, a.value().wi)));
-                        errors.pdfLiFloor = Math.Max(errors.pdfLiFloor, conditioning);
+                        errors.pdfLi = std.max(errors.pdfLi, Rel(moving.PDF_Li(ctx, a.value().wi), reference.PDF_Li(ctx, a.value().wi)));
+                        errors.pdfLiFloor = std.max(errors.pdfLiFloor, conditioning);
                     }
                 }
                 // the density of the sample is the density of its direction
-                errors.pdfLi = Math.Max(errors.pdfLi, 0);
+                errors.pdfLi = std.max(errors.pdfLi, 0);
                 // L() of the emitter hit by a ray at that time
                 Float lm = moving.L(a.value().pLight.p(), a.value().pLight.n, a.value().pLight.uv, -a.value().wi, lambda, time)[0];
                 Float lr = reference.L(a.value().pLight.p(), a.value().pLight.n, a.value().pLight.uv, -a.value().wi, lambda, time)[0];
-                errors.L = Math.Max(errors.L, Rel(lm, lr));
+                errors.L = std.max(errors.L, Rel(lm, lr));
                 // the reverse side: the same on both
                 Float lbm = moving.L(a.value().pLight.p(), a.value().pLight.n, a.value().pLight.uv, a.value().wi, lambda, time)[0];
                 Float lbr = reference.L(a.value().pLight.p(), a.value().pLight.n, a.value().pLight.uv, a.value().wi, lambda, time)[0];
-                errors.L = Math.Max(errors.L, Rel(lbm, lbr));
+                errors.L = std.max(errors.L, Rel(lbm, lbr));
             }
         }
 
@@ -398,17 +398,17 @@ namespace pbrt
                             if (!a)
                                 continue;
                             ++n;
-                            worstPos = Math.Max(worstPos, Distance(a.value().ray.o, b.value().ray.o));
-                            worstDir = Math.Max(worstDir, Length(a.value().ray.d - b.value().ray.d));
-                            worstL = Math.Max(worstL, Rel(a.value().L[0], b.value().L[0]));
-                            worstPdf = Math.Max(worstPdf, Math.Max(Rel(a.value().pdfPos, b.value().pdfPos), Rel(a.value().pdfDir, b.value().pdfDir)));
+                            worstPos = std.max(worstPos, Distance(a.value().ray.o, b.value().ray.o));
+                            worstDir = std.max(worstDir, Length(a.value().ray.d - b.value().ray.d));
+                            worstL = std.max(worstL, Rel(a.value().L[0], b.value().L[0]));
+                            worstPdf = std.max(worstPdf, std.max(Rel(a.value().pdfPos, b.value().pdfPos), Rel(a.value().pdfDir, b.value().pdfDir)));
                             EXPECT_EQ(time, a.value().ray.time);
                             EXPECT_EQ(time, a.value().intr.value().time);
                             // PDF_Le at the sampled point
                             Float pp0, pd0, pp1, pd1;
                             moving.PDF_Le(a.value().intr.value(), a.value().ray.d, &pp0, &pd0);
                             reference.PDF_Le(b.value().intr.value(), b.value().ray.d, &pp1, &pd1);
-                            worstPdfLe = Math.Max(worstPdfLe, Math.Max(Rel(pp0, pp1), Rel(pd0, pd1)));
+                            worstPdfLe = std.max(worstPdfLe, std.max(Rel(pp0, pp1), Rel(pd0, pd1)));
                         }
                     }
                 }
@@ -472,7 +472,7 @@ namespace pbrt
                     {
                         for (int j = 0; j < n; ++j)
                         {
-                            double su = Math.Sqrt((i + 0.5) / n);
+                            double su = std.sqrt((i + 0.5) / n);
                             double b0 = 1 - su, b1 = (j + 0.5) / n * su, b2 = 1 - b0 - b1;
                             cells.Add(new Cell { p = new Point3f((Float)(b0 * v0.x + b1 * v1.x + b2 * v2.x), (Float)(b0 * v0.y + b1 * v1.y + b2 * v2.y), 0),
                                                  n = new Vector3f(0, 0, 1), dA = 2.0 / (n * n) });
@@ -489,9 +489,9 @@ namespace pbrt
                         for (int j = 0; j < 2 * n; ++j)
                         {
                             double phi = Math.PI * (j + 0.5) / n;
-                            Vector3f dir = new Vector3f((Float)(Math.Sin(theta) * Math.Cos(phi)), (Float)(Math.Sin(theta) * Math.Sin(phi)), (Float)Math.Cos(theta));
+                            Vector3f dir = new Vector3f((Float)(std.sin(theta) * std.cos(phi)), (Float)(std.sin(theta) * std.sin(phi)), (Float)std.cos(theta));
                             cells.Add(new Cell { p = new Point3f((Float)r * dir.x, (Float)r * dir.y, (Float)r * dir.z), n = dir,
-                                                 dA = r * r * Math.Sin(theta) * (Math.PI / n) * (Math.PI / n) });
+                                                 dA = r * r * std.sin(theta) * (Math.PI / n) * (Math.PI / n) });
                         }
                     }
                     break;
@@ -505,7 +505,7 @@ namespace pbrt
                         for (int j = 0; j < 2 * n; ++j)
                         {
                             double phi = Math.PI * (j + 0.5) / n;
-                            cells.Add(new Cell { p = new Point3f((Float)(r * Math.Cos(phi)), (Float)(r * Math.Sin(phi)), 0), n = new Vector3f(0, 0, 1),
+                            cells.Add(new Cell { p = new Point3f((Float)(r * std.cos(phi)), (Float)(r * std.sin(phi)), 0), n = new Vector3f(0, 0, 1),
                                                  dA = r * (R / n) * (Math.PI / n) });
                         }
                     }
@@ -527,10 +527,10 @@ namespace pbrt
                 Vector3f nl = Normalize(renderFromLight.Apply(c.n));
                 Vector3f d = q - p;
                 double d2 = LengthSquared(d);
-                Vector3f wi = d / (Float)Math.Sqrt(d2);
+                Vector3f wi = d / (Float)std.sqrt(d2);
                 double cosL = Dot(nl, -wi);
-                cosL = twoSided ? Math.Abs(cosL) : Math.Max(0, cosL);
-                double cosR = Math.Max(0, Dot(new Vector3f(nr.x, nr.y, nr.z), wi));
+                cosL = twoSided ? std.abs(cosL) : std.max(0, cosL);
+                double cosR = std.max(0, Dot(new Vector3f(nr.x, nr.y, nr.z), wi));
                 solidAngle += cosL / d2 * c.dA;
                 irradiance += radiance * cosL * cosR / d2 * c.dA;
             }
@@ -564,7 +564,7 @@ namespace pbrt
                             pstd.optional<LightLiSample> ls = light.SampleLi(ctx, new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), lambda);
                             if (ls && ls.value().pdf > 0)
                             {
-                                x = ls.value().L[0] * Math.Max(0, Dot(new Vector3f(nr.x, nr.y, nr.z), ls.value().wi)) / ls.value().pdf;
+                                x = ls.value().L[0] * std.max(0, Dot(new Vector3f(nr.x, nr.y, nr.z), ls.value().wi)) / ls.value().pdf;
                                 o = 1.0 / ls.value().pdf;
                             }
                             sum += x;
@@ -572,20 +572,20 @@ namespace pbrt
                             sumO += o;
                             sumO2 += o * o;
                         }
-                        double mean = sum / samples, se = Math.Sqrt(Math.Max(1e-30, sum2 / samples - mean * mean) / samples);
-                        double meanO = sumO / samples, seO = Math.Sqrt(Math.Max(1e-30, sumO2 / samples - meanO * meanO) / samples);
-                        double z = (mean - irradiance) / Math.Max(se, 1e-9 * irradiance + 1e-12);
-                        double zO = (meanO - solidAngle) / Math.Max(seO, 1e-9 * solidAngle + 1e-12);
-                        worstZ = Math.Max(worstZ, Math.Abs(z));
-                        worstZOmega = Math.Max(worstZOmega, Math.Abs(zO));
+                        double mean = sum / samples, se = std.sqrt(std.max(1e-30, sum2 / samples - mean * mean) / samples);
+                        double meanO = sumO / samples, seO = std.sqrt(std.max(1e-30, sumO2 / samples - meanO * meanO) / samples);
+                        double z = (mean - irradiance) / std.max(se, 1e-9 * irradiance + 1e-12);
+                        double zO = (meanO - solidAngle) / std.max(seO, 1e-9 * solidAngle + 1e-12);
+                        worstZ = std.max(worstZ, std.abs(z));
+                        worstZOmega = std.max(worstZOmega, std.abs(zO));
                         Report(kind + " " + keys + " keys t=" + time.ToString(CultureInfo.InvariantCulture) + ": irradiance MC " + mean.ToString("F5", CultureInfo.InvariantCulture) +
                                " +- " + se.ToString("F5", CultureInfo.InvariantCulture) + ", quadrature " + irradiance.ToString("F5", CultureInfo.InvariantCulture) +
                                " (z " + z.ToString("F2", CultureInfo.InvariantCulture) + "); E[1/pdf] " + meanO.ToString("F5", CultureInfo.InvariantCulture) + " +- " +
                                seO.ToString("F5", CultureInfo.InvariantCulture) + ", solid angle by quadrature " + solidAngle.ToString("F5", CultureInfo.InvariantCulture) +
                                " (z " + zO.ToString("F2", CultureInfo.InvariantCulture) + ")");
                         // the quadrature itself has an error of about 1e-4 (relative)
-                        EXPECT_LT(Math.Abs(mean - irradiance), 4.5 * se + 2e-4 * irradiance);
-                        EXPECT_LT(Math.Abs(meanO - solidAngle), 4.5 * seO + 2e-4 * solidAngle);
+                        EXPECT_LT(std.abs(mean - irradiance), 4.5 * se + 2e-4 * irradiance);
+                        EXPECT_LT(std.abs(meanO - solidAngle), 4.5 * seO + 2e-4 * solidAngle);
                     }
                 }
             }
@@ -617,11 +617,11 @@ namespace pbrt
                         sum2 += v * v;
                         sumStatic += reference.PDF_Li(ctx, w) * 4 * Math.PI;
                     }
-                    double mean = sum / samples, se = Math.Sqrt((sum2 / samples - mean * mean) / samples);
+                    double mean = sum / samples, se = std.sqrt((sum2 / samples - mean * mean) / samples);
                     Report(kind + " t=" + time.ToString(CultureInfo.InvariantCulture) + ": the static light at that time gives " + (sumStatic / samples).ToString("F5", CultureInfo.InvariantCulture));
                     Report(kind + " t=" + time.ToString(CultureInfo.InvariantCulture) + ": integral of PDF_Li " + mean.ToString("F5", CultureInfo.InvariantCulture) + " +- " +
                            se.ToString("F5", CultureInfo.InvariantCulture));
-                    EXPECT_LT(Math.Abs(mean - 1), 4.5 * se + 1e-3);
+                    EXPECT_LT(std.abs(mean - 1), 4.5 * se + 1e-3);
                 }
             }
         }
@@ -631,7 +631,7 @@ namespace pbrt
 
         private static double AngleBetween(Vector3f a, Vector3f b)
         {
-            return Math.Acos(Math.Max(-1, Math.Min(1, (double)Dot(Normalize(a), Normalize(b)))));
+            return std.acos(std.max(-1, std.min(1, (double)Dot(Normalize(a), Normalize(b)))));
         }
 
         // Samples the moving shape at random times of the shutter and checks the points and normals against the bounds of the light. Returns the
@@ -645,7 +645,7 @@ namespace pbrt
             outsideBox = 0;
             outsideCone = 0;
             Float extent = Length(lb.bounds.Diagonal());
-            double coneAngle = Math.Acos(Math.Max(-1, Math.Min(1, (double)lb.cosTheta_o)));
+            double coneAngle = std.acos(std.max(-1, std.min(1, (double)lb.cosTheta_o)));
             for (int i = 0; i < samples; ++i)
             {
                 Float time = i < 6 ? (Float)(i % 2) : rng.Uniform<Float>();
@@ -655,11 +655,11 @@ namespace pbrt
                 Transform t = motion.Interpolate(time);
                 Point3f p = t.Apply(ss.value().intr.p());
                 Vector3f n = Normalize(t.Apply(new Vector3f(ss.value().intr.n.x, ss.value().intr.n.y, ss.value().intr.n.z)));
-                double d = Math.Max(Math.Max(Math.Max(lb.bounds.pMin.x - p.x, p.x - lb.bounds.pMax.x), Math.Max(lb.bounds.pMin.y - p.y, p.y - lb.bounds.pMax.y)),
-                                    Math.Max(lb.bounds.pMin.z - p.z, p.z - lb.bounds.pMax.z));
-                outsideBox = Math.Max(outsideBox, d / extent);
+                double d = std.max(std.max(std.max(lb.bounds.pMin.x - p.x, p.x - lb.bounds.pMax.x), std.max(lb.bounds.pMin.y - p.y, p.y - lb.bounds.pMax.y)),
+                                    std.max(lb.bounds.pMin.z - p.z, p.z - lb.bounds.pMax.z));
+                outsideBox = std.max(outsideBox, d / extent);
                 if (lb.cosTheta_o > -1)
-                    outsideCone = Math.Max(outsideCone, AngleBetween(n, lb.w) - coneAngle);
+                    outsideCone = std.max(outsideCone, AngleBetween(n, lb.w) - coneAngle);
             }
         }
 
@@ -679,18 +679,18 @@ namespace pbrt
                     CheckBounds(kind, kv.Value, 100000, out double outsideBox, out double outsideCone, out LightBounds lb);
                     Report(kind + ", " + kv.Key + ": 1e5 samples, largest distance outside the box " + outsideBox.ToString("E2", CultureInfo.InvariantCulture) +
                            " of its diagonal, largest angle outside the cone " + outsideCone.ToString("E2", CultureInfo.InvariantCulture) + " rad, cone half angle " +
-                           (Math.Acos(Math.Max(-1, Math.Min(1, (double)lb.cosTheta_o))) * 180 / Math.PI).ToString("F3", CultureInfo.InvariantCulture) + " degrees");
+                           (std.acos(std.max(-1, std.min(1, (double)lb.cosTheta_o))) * 180 / Math.PI).ToString("F3", CultureInfo.InvariantCulture) + " degrees");
                     EXPECT_LT(outsideBox, 2e-6);
                     EXPECT_LT(outsideCone, 2e-6);
                 }
             }
             // the cone is as tight as the method allows: half of the rotation of the path, plus the cone of the shape
             DiffuseAreaLight quad = MovingLight("quad", TwoKeys(), true);
-            double half = Math.Acos(quad.Bounds().value().cosTheta_o) * 180 / Math.PI;
+            double half = std.acos(quad.Bounds().value().cosTheta_o) * 180 / Math.PI;
             Report("quad, two keys: cone half angle " + half.ToString("F4", CultureInfo.InvariantCulture) + " degrees (rotation 75 degrees)");
             EXPECT_NEAR(37.5, half, 0.01);
             DiffuseAreaLight quad4 = MovingLight("quad", FourKeys(), true);
-            EXPECT_NEAR(100, Math.Acos(quad4.Bounds().value().cosTheta_o) * 180 / Math.PI, 0.01);
+            EXPECT_NEAR(100, std.acos(quad4.Bounds().value().cosTheta_o) * 180 / Math.PI, 0.01);
             // a translation does not open the cone
             EXPECT_GT(MovingLight("quad", TranslationOnly(), true).Bounds().value().cosTheta_o, 1 - 1e-6f);
             // more than a half turn of rotation in all: the entire sphere
@@ -746,9 +746,9 @@ namespace pbrt
                     string line = "receiver " + receiver + " t=" + time.ToString(CultureInfo.InvariantCulture) + ": pmf/frequency";
                     for (int l = 0; l < lights.Length; ++l)
                     {
-                        double pmf = firstPmf[l], freq = (double)counts[l] / draws, se = Math.Sqrt(pmf * (1 - pmf) / draws);
+                        double pmf = firstPmf[l], freq = (double)counts[l] / draws, se = std.sqrt(pmf * (1 - pmf) / draws);
                         line += " " + pmf.ToString("F4", CultureInfo.InvariantCulture) + "/" + freq.ToString("F4", CultureInfo.InvariantCulture);
-                        EXPECT_LT(Math.Abs(freq - pmf), 4.5 * se + 1e-6);
+                        EXPECT_LT(std.abs(freq - pmf), 4.5 * se + 1e-6);
                     }
                     Report(line);
                 }
@@ -787,15 +787,15 @@ namespace pbrt
                     {
                         pstd.optional<LightLiSample> ls = sl.value().light.SampleLi(ctx, new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), lambda);
                         if (ls && ls.value().pdf > 0)
-                            x = ls.value().L[0] * Math.Max(0, Dot(new Vector3f(nr.x, nr.y, nr.z), ls.value().wi)) / (ls.value().pdf * sl.value().p);
+                            x = ls.value().L[0] * std.max(0, Dot(new Vector3f(nr.x, nr.y, nr.z), ls.value().wi)) / (ls.value().pdf * sl.value().p);
                     }
                     sum += x;
                     sum2 += x * x;
                 }
-                double mean = sum / samples, se = Math.Sqrt((sum2 / samples - mean * mean) / samples);
+                double mean = sum / samples, se = std.sqrt((sum2 / samples - mean * mean) / samples);
                 Report("four moving lights, t=" + time.ToString(CultureInfo.InvariantCulture) + ": BVH sampler estimate " + mean.ToString("F5", CultureInfo.InvariantCulture) +
                        " +- " + se.ToString("F5", CultureInfo.InvariantCulture) + ", quadrature " + truth.ToString("F5", CultureInfo.InvariantCulture));
-                EXPECT_LT(Math.Abs(mean - truth), 4.5 * se + 3e-4 * truth);
+                EXPECT_LT(std.abs(mean - truth), 4.5 * se + 3e-4 * truth);
             }
         }
 
@@ -888,9 +888,9 @@ namespace pbrt
                         MediumProperties a = moving.SamplePoint(p, lambda, time), b = reference.SamplePoint(p, lambda);
                         for (int c = 0; c < NSpectrumSamples; ++c)
                         {
-                            worst = Math.Max(worst, Math.Abs(a.sigma_a[c] - b.sigma_a[c]));
-                            worst = Math.Max(worst, Math.Abs(a.sigma_s[c] - b.sigma_s[c]));
-                            worst = Math.Max(worst, Math.Abs(a.Le[c] - b.Le[c]));
+                            worst = std.max(worst, std.abs(a.sigma_a[c] - b.sigma_a[c]));
+                            worst = std.max(worst, std.abs(a.sigma_s[c] - b.sigma_s[c]));
+                            worst = std.max(worst, std.abs(a.Le[c] - b.Le[c]));
                         }
                         if (a.sigma_a[0] > 0)
                             ++nonzero;
@@ -906,8 +906,8 @@ namespace pbrt
                         double da = OpticalDepthBound(a), db = OpticalDepthBound(b);
                         // The majorants are bounds, not values. The static medium at that pose bounds the density of the box of a rotated cell, which is larger
                         // than the cell, so its bounds are never tighter than the ones of the moving medium, whose grid is in the space of the medium.
-                        worstDepth = Math.Max(worstDepth, (da - db) / Math.Max(1e-3, db));
-                        sumRatio += da / Math.Max(1e-6, db);
+                        worstDepth = std.max(worstDepth, (da - db) / std.max(1e-3, db));
+                        sumRatio += da / std.max(1e-6, db);
                         ++rays;
                     }
                     Report(keys + " keys, t=" + time.ToString(CultureInfo.InvariantCulture) + ": moving vs static texture medium: largest difference of the coefficients " + F(worst) + " over " +
@@ -991,7 +991,7 @@ namespace pbrt
                 {
                     MediumProperties mp = moving.SamplePoint(ray.Apply((Float)((i + 0.5) * h)), lambda, time);
                     tau += (mp.sigma_a[0] + mp.sigma_s[0]) * 0.5 * h;
-                    reference += mp.sigma_a[0] * mp.Le[0] * Math.Exp(-tau) * h;
+                    reference += mp.sigma_a[0] * mp.Le[0] * std.exp(-tau) * h;
                     tau += (mp.sigma_a[0] + mp.sigma_s[0]) * 0.5 * h;
                 }
                 int n = 30000;
@@ -1004,20 +1004,20 @@ namespace pbrt
                     SampleT_maj(ray, moving, tMax, u, ref rg, lambda, (Point3f p, MediumProperties mp, SampledSpectrum sigma_maj, SampledSpectrum T_maj) =>
                     {
                         L += beta * mp.sigma_a[0] * mp.Le[0] / sigma_maj[0];
-                        beta *= Math.Max(0, sigma_maj[0] - mp.sigma_a[0] - mp.sigma_s[0]) / sigma_maj[0];
+                        beta *= std.max(0, sigma_maj[0] - mp.sigma_a[0] - mp.sigma_s[0]) / sigma_maj[0];
                         return beta > 0;
                     });
                     sum += L;
                     sum2 += L * L;
                 }
-                double mean = sum / n, se = Math.Sqrt(Math.Max(0, sum2 / n - mean * mean) / (n - 1));
-                double z = (mean - reference) / Math.Max(se, 1e-12);
+                double mean = sum / n, se = std.sqrt(std.max(0, sum2 / n - mean * mean) / (n - 1));
+                double z = (mean - reference) / std.max(se, 1e-12);
                 Report("t=" + time.ToString("F3", CultureInfo.InvariantCulture) + ": emission along a ray, delta tracking " + mean.ToString("F5", CultureInfo.InvariantCulture) + " +- " +
                        se.ToString("F5", CultureInfo.InvariantCulture) + ", quadrature " + reference.ToString("F5", CultureInfo.InvariantCulture) + " (z " + z.ToString("F2", CultureInfo.InvariantCulture) + ")");
                 if (reference > 1e-4)
                 {
-                    EXPECT_LT(Math.Abs(z), 4.5);
-                    worstZ = Math.Max(worstZ, Math.Abs(z));
+                    EXPECT_LT(std.abs(z), 4.5);
+                    worstZ = std.max(worstZ, std.abs(z));
                 }
             }
         }
@@ -1025,7 +1025,7 @@ namespace pbrt
         private static double VoxelWeightedVolume(Transform renderFromMedium)
         {
             Vector3f ex = renderFromMedium.Apply(new Vector3f(2, 0, 0)), ey = renderFromMedium.Apply(new Vector3f(0, 2, 0)), ez = renderFromMedium.Apply(new Vector3f(0, 0, 2));
-            return Math.Abs(Dot(Cross(ex, ey), ez));
+            return std.abs(Dot(Cross(ex, ey), ez));
         }
 
         // Sampling the emission of the moving medium as a light: the estimate of the integral of the emission divided by the squared distance
@@ -1086,7 +1086,7 @@ namespace pbrt
                         sum += v;
                         sum2 += v * v;
                     }
-                    double mean = sum / samples, se = Math.Sqrt((sum2 / samples - mean * mean) / samples);
+                    double mean = sum / samples, se = std.sqrt((sum2 / samples - mean * mean) / samples);
                     // The same count for a static medium at that pose: a sample on a voxel face of the density can be looked up in the next voxel
                     int staticMismatch = 0;
                     {
@@ -1119,7 +1119,7 @@ namespace pbrt
                     Report(keys + " keys, t=" + time.ToString(CultureInfo.InvariantCulture) + ": integral of E/d^2 by sampling the emission light " + mean.ToString("F5", CultureInfo.InvariantCulture) +
                            " +- " + se.ToString("F5", CultureInfo.InvariantCulture) + ", quadrature " + quadrature.ToString("F5", CultureInfo.InvariantCulture) + "; samples outside the medium or the bounds " +
                            outside + ", density mismatches " + pdfMismatch + " (static medium at that pose: " + staticMismatch + " of " + samples + ", samples on voxel faces), emitting points with zero density " + starved + " of " + emitting);
-                    EXPECT_LT(Math.Abs(mean - quadrature), 4.5 * se + 1e-3 * quadrature);
+                    EXPECT_LT(std.abs(mean - quadrature), 4.5 * se + 1e-3 * quadrature);
                     EXPECT_EQ(0, outside);
                     EXPECT_LE(pdfMismatch, staticMismatch + 3);
                     EXPECT_EQ(0, starved);
@@ -1150,9 +1150,9 @@ namespace pbrt
                     sum += v;
                     sum2 += v * v;
                 }
-                double mean = sum / samples, se = Math.Sqrt((sum2 / samples - mean * mean) / samples);
+                double mean = sum / samples, se = std.sqrt((sum2 / samples - mean * mean) / samples);
                 Report("t=" + time.ToString(CultureInfo.InvariantCulture) + ": integral of PdfPoint " + mean.ToString("F5", CultureInfo.InvariantCulture) + " +- " + se.ToString("F5", CultureInfo.InvariantCulture));
-                EXPECT_LT(Math.Abs(mean - 1), 4.5 * se + 1e-3);
+                EXPECT_LT(std.abs(mean - 1), 4.5 * se + 1e-3);
                 // over the directions
                 Point3f x = new Point3f(0, 0, 0) + 4.0f * SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 sum = 0;
@@ -1166,9 +1166,9 @@ namespace pbrt
                     sum2 += v * v;
                 }
                 mean = sum / samples;
-                se = Math.Sqrt((sum2 / samples - mean * mean) / samples);
+                se = std.sqrt((sum2 / samples - mean * mean) / samples);
                 Report("t=" + time.ToString(CultureInfo.InvariantCulture) + ": integral of PdfDirection " + mean.ToString("F5", CultureInfo.InvariantCulture) + " +- " + se.ToString("F5", CultureInfo.InvariantCulture));
-                EXPECT_LT(Math.Abs(mean - 1), 4.5 * se + 2e-3);
+                EXPECT_LT(std.abs(mean - 1), 4.5 * se + 2e-3);
             }
         }
 
@@ -1187,8 +1187,8 @@ namespace pbrt
                 Float time = rng.Uniform<Float>();
                 Point3f pm = new Point3f(-1 + 2 * rng.Uniform<Float>(), -1 + 2 * rng.Uniform<Float>(), -1 + 2 * rng.Uniform<Float>());
                 Point3f p = motion.Interpolate(time).Apply(pm);
-                worst = Math.Max(worst, Math.Max(Math.Max(Math.Max(lb.bounds.pMin.x - p.x, p.x - lb.bounds.pMax.x), Math.Max(lb.bounds.pMin.y - p.y, p.y - lb.bounds.pMax.y)),
-                                                 Math.Max(lb.bounds.pMin.z - p.z, p.z - lb.bounds.pMax.z)));
+                worst = std.max(worst, std.max(std.max(std.max(lb.bounds.pMin.x - p.x, p.x - lb.bounds.pMax.x), std.max(lb.bounds.pMin.y - p.y, p.y - lb.bounds.pMax.y)),
+                                                 std.max(lb.bounds.pMin.z - p.z, p.z - lb.bounds.pMax.z)));
             }
             Report("the bounds of the emission light cover 1e5 points of the moving medium; the largest distance outside is " + F(worst));
             EXPECT_LT(worst, 1e-5);
@@ -1247,8 +1247,8 @@ namespace pbrt
                     MediumProperties a = moving.SamplePoint(p, lambda, time), b = reference.SamplePoint(p, lambda, time);
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
-                        worst = Math.Max(worst, Math.Abs(a.sigma_a[c] - b.sigma_a[c]));
-                        worst = Math.Max(worst, Math.Abs(a.Le[c] - b.Le[c]) / Math.Max(1, Math.Abs(b.Le[c])));
+                        worst = std.max(worst, std.abs(a.sigma_a[c] - b.sigma_a[c]));
+                        worst = std.max(worst, std.abs(a.Le[c] - b.Le[c]) / std.max(1, std.abs(b.Le[c])));
                     }
                     if (a.sigma_a[0] > 0.01f)
                         ++nonzero;
@@ -1318,7 +1318,7 @@ namespace pbrt
                 {
                     MediumProperties mp = moving.SamplePoint(ray.Apply((Float)((i + 0.5) * h)), lambda, time);
                     tau += (mp.sigma_a[0] + mp.sigma_s[0]) * 0.5 * h;
-                    reference += mp.sigma_a[0] * mp.Le[0] * Math.Exp(-tau) * h;
+                    reference += mp.sigma_a[0] * mp.Le[0] * std.exp(-tau) * h;
                     tau += (mp.sigma_a[0] + mp.sigma_s[0]) * 0.5 * h;
                 }
                 int n = 20000;
@@ -1331,20 +1331,20 @@ namespace pbrt
                     SampleT_maj(ray, moving, tMax, u, ref rg, lambda, (Point3f p, MediumProperties mp, SampledSpectrum sigma_maj, SampledSpectrum T_maj) =>
                     {
                         L += beta * mp.sigma_a[0] * mp.Le[0] / sigma_maj[0];
-                        beta *= Math.Max(0, sigma_maj[0] - mp.sigma_a[0] - mp.sigma_s[0]) / sigma_maj[0];
+                        beta *= std.max(0, sigma_maj[0] - mp.sigma_a[0] - mp.sigma_s[0]) / sigma_maj[0];
                         return beta > 0;
                     });
                     sum += L;
                     sum2 += L * L;
                 }
-                double mean = sum / n, se = Math.Sqrt(Math.Max(0, sum2 / n - mean * mean) / (n - 1));
-                double z = (mean - reference) / Math.Max(se, 1e-12);
+                double mean = sum / n, se = std.sqrt(std.max(0, sum2 / n - mean * mean) / (n - 1));
+                double z = (mean - reference) / std.max(se, 1e-12);
                 Report("OSL t=" + time.ToString("F2", CultureInfo.InvariantCulture) + ": emission along a ray, delta tracking " + mean.ToString("F5", CultureInfo.InvariantCulture) + " +- " +
                        se.ToString("F5", CultureInfo.InvariantCulture) + ", quadrature " + reference.ToString("F5", CultureInfo.InvariantCulture) + " (z " + z.ToString("F2", CultureInfo.InvariantCulture) + ")");
                 if (reference > 1e-3)
                 {
-                    EXPECT_LT(Math.Abs(z), 4.5);
-                    worstZ = Math.Max(worstZ, Math.Abs(z));
+                    EXPECT_LT(std.abs(z), 4.5);
+                    worstZ = std.max(worstZ, std.abs(z));
                 }
             }
         }
@@ -1431,8 +1431,8 @@ namespace pbrt
             {
                 pstd.optional<LightLiSample> ls = light.SampleLi(ctx, new Point2f((i + 0.5f) / 50, (i * 0.618f) % 1), lambda);
                 ASSERT_TRUE(ls.has_value());
-                EXPECT_LE(Math.Abs(ls.value().pLight.p().x), 0.5001f);
-                EXPECT_LE(Math.Abs(ls.value().pLight.p().y), 0.5001f);
+                EXPECT_LE(std.abs(ls.value().pLight.p().x), 0.5001f);
+                EXPECT_LE(std.abs(ls.value().pLight.p().y), 0.5001f);
                 EXPECT_NEAR(3, ls.value().pLight.p().z, 1e-5);
                 EXPECT_EQ(0.5f, ls.value().pLight.time);
             }
@@ -1486,7 +1486,7 @@ namespace pbrt
 
             public Transform At(Float time)
             {
-                time = Math.Max(times[0], Math.Min(times[times.Length - 1], time));
+                time = std.max(times[0], std.min(times[times.Length - 1], time));
                 int k = 0;
                 while (k < times.Length - 2 && time >= times[k + 1])
                     ++k;
@@ -1666,7 +1666,7 @@ namespace pbrt
                 double d = 0;
                 double[][] centres = new double[][] { new double[] { 0.3, 0.35, 0.4 }, new double[] { 0.7, 0.6, 0.35 }, new double[] { 0.5, 0.75, 0.7 }, new double[] { 0.35, 0.3, 0.75 } };
                 foreach (double[] c in centres)
-                    d += Math.Exp(-((x + 0.5) / 8 - c[0]) * ((x + 0.5) / 8 - c[0]) / (2 * 0.13 * 0.13) - ((y + 0.5) / 8 - c[1]) * ((y + 0.5) / 8 - c[1]) / (2 * 0.13 * 0.13) -
+                    d += std.exp(-((x + 0.5) / 8 - c[0]) * ((x + 0.5) / 8 - c[0]) / (2 * 0.13 * 0.13) - ((y + 0.5) / 8 - c[1]) * ((y + 0.5) / 8 - c[1]) / (2 * 0.13 * 0.13) -
                                    ((z + 0.5) / 8 - c[2]) * ((z + 0.5) / 8 - c[2]) / (2 * 0.13 * 0.13));
                 values += (d / 1.6).ToString("F5", CultureInfo.InvariantCulture) + " ";
             }

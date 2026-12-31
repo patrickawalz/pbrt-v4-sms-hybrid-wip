@@ -66,7 +66,7 @@ namespace pbrt
         {
             double t = thetaDegrees * Math.PI / 180;
             double p = phiDegrees * Math.PI / 180;
-            return new Vector3f((Float)(Math.Sin(t) * Math.Cos(p)), (Float)(Math.Sin(t) * Math.Sin(p)), (Float)Math.Cos(t));
+            return new Vector3f((Float)(std.sin(t) * std.cos(p)), (Float)(std.sin(t) * std.sin(p)), (Float)std.cos(t));
         }
 
         // ------------------------------------------------------------------------------------------------------------------------------
@@ -76,12 +76,12 @@ namespace pbrt
         public static void IesLambertianFluxAndMeans()
         {
             const double I0 = 800;
-            IesProfile profile = Parse(BuildIes(1, Range(0, 90, 2.5), new double[] { 0 }, (h, v) => I0 * Math.Cos(v * Math.PI / 180)));
+            IesProfile profile = Parse(BuildIes(1, Range(0, 90, 2.5), new double[] { 0 }, (h, v) => I0 * std.cos(v * Math.PI / 180)));
             // The flux of a cosine distribution is pi I0, the cosine-weighted mean of I0 cos is 2 I0 / 3
             EXPECT_NEAR(profile.Flux / (Math.PI * I0), 1.0, 2e-3);
             EXPECT_NEAR(profile.CosineWeightedMean / (2 * I0 / 3), 1.0, 2e-3);
             EXPECT_NEAR(profile.MaxCandela / I0, 1.0, 1e-3);
-            EXPECT_NEAR(profile.Candela(Direction(30, 123)) / (I0 * Math.Cos(30 * Math.PI / 180)), 1.0, 1e-4);
+            EXPECT_NEAR(profile.Candela(Direction(30, 123)) / (I0 * std.cos(30 * Math.PI / 180)), 1.0, 1e-4);
             // nothing below the horizon: the table ends at 90 degrees
             EXPECT_EQ(profile.Candela(Direction(120, 10)), 0.0);
             EXPECT_EQ(profile.Candela(Direction(180, 10)), 0.0);
@@ -139,14 +139,14 @@ namespace pbrt
         public static void IesTypesAandBMatchTypeCForTheSameLuminaire()
         {
             // A luminaire that is the same around its axis: the intensity depends on the angle to the axis only, a smooth function of it
-            Func<double, double> g = (thetaDegrees) => 500 * Math.Pow(Math.Cos(thetaDegrees * Math.PI / 180), 3);
+            Func<double, double> g = (thetaDegrees) => 500 * std.pow(std.cos(thetaDegrees * Math.PI / 180), 3);
             double[] angles = Range(-90, 90, 2.5);
             IesProfile typeC = Parse(BuildIes(1, Range(0, 90, 2.5), new double[] { 0 }, (h, v) => g(v)));
             // type B: H toward x and V the elevation about x: cos(theta) = cos H cos V; type A: V toward y, H about y: the same
             Func<double, double, double> table = (h, v) =>
             {
-                double c = Math.Cos(h * Math.PI / 180) * Math.Cos(v * Math.PI / 180);
-                return g(Math.Acos(Math.Max(-1, Math.Min(1, c))) * 180 / Math.PI);
+                double c = std.cos(h * Math.PI / 180) * std.cos(v * Math.PI / 180);
+                return g(std.acos(std.max(-1, std.min(1, c))) * 180 / Math.PI);
             };
             IesProfile typeB = Parse(BuildIes(2, angles, angles, table));
             IesProfile typeA = Parse(BuildIes(3, angles, angles, table));
@@ -156,12 +156,12 @@ namespace pbrt
             {
                 Float u0 = rng.Uniform<Float>(), u1 = rng.Uniform<Float>();
                 // the front hemisphere, not too close to the horizon where the cube of the cosine is small and the angles are far from the grid
-                double theta = Math.Acos(0.2 + 0.8 * u0) * 180 / Math.PI;
+                double theta = std.acos(0.2 + 0.8 * u0) * 180 / Math.PI;
                 Vector3f w = Direction(theta, 360 * u1);
                 double reference = typeC.Candela(w);
                 double b = typeB.Candela(w);
                 double a = typeA.Candela(w);
-                worst = Math.Max(worst, Math.Max(Math.Abs(a - reference), Math.Abs(b - reference)) / 500);
+                worst = std.max(worst, std.max(std.abs(a - reference), std.abs(b - reference)) / 500);
             }
             Console.WriteLine("the largest difference of the types A and B from type C, in the units of the peak: " + worst.ToString("G3", CultureInfo.InvariantCulture));
             EXPECT_LT(worst, 3e-3);
@@ -176,14 +176,14 @@ namespace pbrt
         [TEST("LightUnits", "IesTypesAandBAreMirroredWhenGivenOneHalf")]
         public static void IesTypesAandBAreMirroredWhenGivenOneHalf()
         {
-            Func<double, double, double> f = (h, v) => 100 + 2 * Math.Abs(h) + 3 * Math.Abs(v);
+            Func<double, double, double> f = (h, v) => 100 + 2 * std.abs(h) + 3 * std.abs(v);
             IesProfile half = Parse(BuildIes(2, Range(0, 90, 15), Range(0, 90, 15), f));
             IesProfile full = Parse(BuildIes(2, Range(-90, 90, 15), Range(-90, 90, 15), f));
             RNG rng = new RNG(3);
             for (int i = 0; i < 200; ++i)
             {
                 Float u0 = rng.Uniform<Float>(), u1 = rng.Uniform<Float>();
-                Vector3f w = Direction(Math.Acos(0.1 + 0.9 * u0) * 180 / Math.PI, 360 * u1);
+                Vector3f w = Direction(std.acos(0.1 + 0.9 * u0) * 180 / Math.PI, 360 * u1);
                 EXPECT_NEAR(half.Candela(w), full.Candela(w), 1e-6);
             }
         }
@@ -356,9 +356,9 @@ namespace pbrt
                 for (int j = 0; j < phiSteps; ++j)
                 {
                     double phi = 2 * Math.PI * (j + 0.5) / phiSteps;
-                    row += intensity(new Vector3f((Float)(Math.Sin(theta) * Math.Cos(phi)), (Float)(Math.Sin(theta) * Math.Sin(phi)), (Float)Math.Cos(theta)));
+                    row += intensity(new Vector3f((Float)(std.sin(theta) * std.cos(phi)), (Float)(std.sin(theta) * std.sin(phi)), (Float)std.cos(theta)));
                 }
-                sum += row * Math.Sin(theta) * (Math.PI / thetaSteps) * (2 * Math.PI / phiSteps);
+                sum += row * std.sin(theta) * (Math.PI / thetaSteps) * (2 * Math.PI / phiSteps);
             }
             return sum;
         }
@@ -411,7 +411,7 @@ namespace pbrt
             SampledWavelengths lambda = SampledWavelengths.SampleVisible(0.3f);
             FileLoc loc = new FileLoc();
             // an asymmetric luminaire: a beam toward +x of the profile, to see that the axis and the profile are where they should be
-            Func<double, double, double> f = (h, v) => v <= 60 ? 400 * Math.Cos(v * Math.PI / 180) * (1 + 0.5 * Math.Cos(h * Math.PI / 180)) : 0;
+            Func<double, double, double> f = (h, v) => v <= 60 ? 400 * std.cos(v * Math.PI / 180) * (1 + 0.5 * std.cos(h * Math.PI / 180)) : 0;
             string path = WriteIes(BuildIes(1, Range(0, 90, 2.5), Range(0, 360, 15), f));
             try
             {
@@ -466,7 +466,7 @@ namespace pbrt
             FileLoc loc = new FileLoc();
             Shape shape = MakeTriangle();
             // a luminaire that is not the same all around, and that has light below the horizon of the surface (it is cut off by the surface)
-            Func<double, double, double> f = (h, v) => 300 * Math.Pow(Math.Cos(Math.Min(v, 89) * Math.PI / 180), 1.5) * (1 + 0.6 * Math.Sin(h * Math.PI / 180));
+            Func<double, double, double> f = (h, v) => 300 * std.pow(std.cos(std.min(v, 89) * Math.PI / 180), 1.5) * (1 + 0.6 * std.sin(h * Math.PI / 180));
             string path = WriteIes(BuildIes(1, Range(0, 180, 2.5), Range(0, 360, 15), f));
             try
             {
@@ -498,10 +498,10 @@ namespace pbrt
                         for (int j = 0; j < phiSteps; ++j)
                         {
                             double phi = 2 * Math.PI * (j + 0.5) / phiSteps;
-                            Vector3f w = new Vector3f((Float)(Math.Sin(theta) * Math.Cos(phi)), (Float)(Math.Sin(theta) * Math.Sin(phi)), (Float)Math.Cos(theta));
+                            Vector3f w = new Vector3f((Float)(std.sin(theta) * std.cos(phi)), (Float)(std.sin(theta) * std.sin(phi)), (Float)std.cos(theta));
                             row += Luminous(light.L(pt, n, new Point2f(0.5f, 0.5f), w, lambda, 0));
                         }
-                        sum += row * Math.Cos(theta) * Math.Sin(theta) * (0.5 * Math.PI / thetaSteps) * (2 * Math.PI / phiSteps);
+                        sum += row * std.cos(theta) * std.sin(theta) * (0.5 * Math.PI / thetaSteps) * (2 * Math.PI / phiSteps);
                     }
                     return sum * area;
                 };
@@ -540,7 +540,7 @@ namespace pbrt
             for (int i = 0; i < vertical.Length; ++i)
                 vertical[i] = 2.5 * i;
             string path = Path.Combine(Path.GetTempPath(), "bdptdarkoutside_" + Environment.ProcessId + ".ies");
-            File.WriteAllText(path, BuildIes(1, vertical, new double[] { 0 }, (h, v) => v <= 45 ? 1000 * Math.Pow(Math.Cos(v * Math.PI / 180), 40) : 0));
+            File.WriteAllText(path, BuildIes(1, vertical, new double[] { 0 }, (h, v) => v <= 45 ? 1000 * std.pow(std.cos(v * Math.PI / 180), 40) : 0));
             try
             {
                 double[] means = new double[2];
@@ -602,14 +602,14 @@ namespace pbrt
         public static void EulumdatFilesOfTheFiveSymmetries()
         {
             // The luminous intensity in cd per klm, with the symmetry of each indicator: none, about the vertical axis, about C0 to C180, about C90 to C270, both
-            Func<double, double, double> radial = (double c, double g) => 1000 * Math.Pow(Math.Cos(g * Math.PI / 180), 2);
+            Func<double, double, double> radial = (double c, double g) => 1000 * std.pow(std.cos(g * Math.PI / 180), 2);
             Func<double, double>[] azimuth =
             {
-                (double c) => 1 + 0.4 * Math.Cos(c * Math.PI / 180) + 0.3 * Math.Sin(c * Math.PI / 180),
+                (double c) => 1 + 0.4 * std.cos(c * Math.PI / 180) + 0.3 * std.sin(c * Math.PI / 180),
                 (double c) => 1,
-                (double c) => 1 + 0.4 * Math.Cos(c * Math.PI / 180),
-                (double c) => 1 + 0.4 * Math.Sin(c * Math.PI / 180),
-                (double c) => 1 + 0.4 * Math.Pow(Math.Cos(c * Math.PI / 180), 2),
+                (double c) => 1 + 0.4 * std.cos(c * Math.PI / 180),
+                (double c) => 1 + 0.4 * std.sin(c * Math.PI / 180),
+                (double c) => 1 + 0.4 * std.pow(std.cos(c * Math.PI / 180), 2),
             };
             Random random = new Random(7);
             for (int symmetry = 0; symmetry <= 4; ++symmetry)
@@ -627,16 +627,16 @@ namespace pbrt
                             double c = random.NextDouble() * 360;
                             double g = random.NextDouble() * 88;
                             double cr = c * Math.PI / 180, gr = g * Math.PI / 180;
-                            double got = profile.Candela(Math.Sin(gr) * Math.Cos(cr), Math.Sin(gr) * Math.Sin(cr), Math.Cos(gr));
+                            double got = profile.Candela(std.sin(gr) * std.cos(cr), std.sin(gr) * std.sin(cr), std.cos(gr));
                             double expected = klm(c, g) * flux / 1000;
-                            worst = Math.Max(worst, Math.Abs(got - expected));
+                            worst = std.max(worst, std.abs(got - expected));
                         }
                         Console.WriteLine("[LightUnits] EULUMDAT symmetry " + symmetry + (commas ? ", decimal commas" : "") + (allAngles ? "" : ", only the angles of the planes") +
                                           ": worst difference " + worst.ToString("F3") + " cd of " + (1000 * flux / 1000 * 1.7).ToString("F0"));
                         EXPECT_LT(worst, 0.01 * 1000 * flux / 1000 * 1.7);
                         double peakAzimuth = 0;
                         for (int degrees = 0; degrees < 360; ++degrees)
-                            peakAzimuth = Math.Max(peakAzimuth, azimuth[symmetry](degrees));
+                            peakAzimuth = std.max(peakAzimuth, azimuth[symmetry](degrees));
                         EXPECT_NEAR(profile.MaxCandela / (1000 * flux / 1000 * peakAzimuth), 1.0, 0.02);
                     }
                 }
@@ -698,7 +698,7 @@ namespace pbrt
             {
                 double peak = 0;
                 for (double lambda = 380; lambda <= 720; lambda += 0.01)
-                    peak = Math.Max(peak, pbrt.Blackbody((Float)lambda, (Float)temperature));
+                    peak = std.max(peak, pbrt.Blackbody((Float)lambda, (Float)temperature));
                 double expected = 0;
                 for (int lambda = 360; lambda <= 830; ++lambda)
                     expected += Spectra.Y().Evaluate(lambda) * pbrt.Blackbody(lambda, (Float)temperature) / peak;

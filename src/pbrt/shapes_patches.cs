@@ -73,7 +73,7 @@ namespace pbrt
                 int pivot = c;
                 for (int r = c + 1; r < 4; ++r)
                 {
-                    if (Math.Abs(a[r, c]) > Math.Abs(a[pivot, c]))
+                    if (std.abs(a[r, c]) > std.abs(a[pivot, c]))
                     {
                         pivot = r;
                     }
@@ -163,8 +163,8 @@ namespace pbrt
             {
                 for (int m = 0; m < 4; ++m)
                 {
-                    ub[i] += Math.Pow(u, 3 - m) * uBasis[m, i];
-                    vb[i] += Math.Pow(v, 3 - m) * vBasis[m, i];
+                    ub[i] += std.pow(u, 3 - m) * uBasis[m, i];
+                    vb[i] += std.pow(v, 3 - m) * vBasis[m, i];
                 }
             }
             SdfVector sum = new SdfVector(0, 0, 0);

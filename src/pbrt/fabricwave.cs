@@ -15,7 +15,7 @@ namespace pbrt
         // J_n(z) for n = 0..count - 1, by the downward recurrence of Miller, normalized by J_0 + 2 sum J_2k = 1
         public static Complex[] J(int count, Complex z)
         {
-            int start = Math.Max(count, (int)Complex.Abs(z)) + 40;
+            int start = std.max(count, (int)Complex.Abs(z)) + 40;
             if ((start & 1) == 1)
             {
                 ++start;
@@ -94,7 +94,7 @@ namespace pbrt
             {
                 // term_k = term_{k-1} * (mu - (2k-1)^2) / (k * 8x)
                 term *= (mu - (2.0 * k - 1) * (2.0 * k - 1)) / (k * eightX);
-                double magnitude = Math.Abs(term);
+                double magnitude = std.abs(term);
                 if (magnitude > previousMagnitude || magnitude < 1e-17)
                 {
                     break;
@@ -120,7 +120,7 @@ namespace pbrt
                 }
             }
             double chi = x - (order / 2.0 + 0.25) * Math.PI;
-            return Math.Sqrt(2 / (Math.PI * x)) * (p * Math.Sin(chi) + q * Math.Cos(chi));
+            return std.sqrt(2 / (Math.PI * x)) * (p * std.sin(chi) + q * std.cos(chi));
         }
     }
 
@@ -132,7 +132,7 @@ namespace pbrt
         public static Complex[] Coefficients(double radius, double wavelength, Complex m, out int count)
         {
             double x = 2 * Math.PI * radius / wavelength;
-            count = (int)Math.Ceiling(x + 4 * Math.Pow(x, 1.0 / 3.0) + 12);
+            count = (int)std.ceil(x + 4 * std.pow(x, 1.0 / 3.0) + 12);
             FabricBessel.JY(count + 1, x, out double[] j, out double[] y);
             Complex[] jm = FabricBessel.J(count + 1, m * x);
             Complex[] b = new Complex[count];
@@ -157,7 +157,7 @@ namespace pbrt
             for (int n = -(count - 1); n <= count - 1; ++n)
             {
                 double s = (n + k * h) / (k * waist);
-                beam[n + count - 1] = Math.Exp(-s * s);
+                beam[n + count - 1] = std.exp(-s * s);
             }
             double[] result = new double[phi.Length];
             for (int i = 0; i < phi.Length; ++i)
@@ -175,7 +175,7 @@ namespace pbrt
         public static double RandomNormal(Random random)
         {
             double u1 = 1 - random.NextDouble(), u2 = random.NextDouble();
-            return Math.Sqrt(-2 * Math.Log(u1)) * Math.Cos(2 * Math.PI * u2);
+            return std.sqrt(-2 * std.log(u1)) * std.cos(2 * Math.PI * u2);
         }
 
         // The power spectral density of the speckle of the intensity of a set of fibers: the intensities of 200 instances (the beam center
@@ -206,7 +206,7 @@ namespace pbrt
                         double[] black = Intensity(bb, countBlack, wavelength, waist, h, phi);
                         for (int i = 0; i < samples; ++i)
                         {
-                            candidate[i] = Math.Max(0, candidate[i] - black[i]);
+                            candidate[i] = std.max(0, candidate[i] - black[i]);
                         }
                     }
                     bool finite = true;
@@ -274,7 +274,7 @@ namespace pbrt
                 for (int i = 0; i < samples; ++i)
                 {
                     double f = (i <= samples / 2 ? i : i - samples) / (double)samples;
-                    double g = Math.Exp(-2 * Math.PI * Math.PI * windowSamples * windowSamples * f * f);
+                    double g = std.exp(-2 * Math.PI * Math.PI * windowSamples * windowSamples * f * f);
                     re[i] *= g;
                     im[i] *= g;
                 }
@@ -285,7 +285,7 @@ namespace pbrt
                 {
                     double smooth = re[i] / samples;
                     ratio[i] = smooth > 1e-12 * (1 + mean[i]) ? intensity[n][i] / smooth : 1;
-                    ratio[i] = Math.Min(ratio[i], 50);
+                    ratio[i] = std.min(ratio[i], 50);
                     ratioSum += ratio[i] / samples;
                 }
                 ratioMean[0] += ratioSum / instances;
@@ -322,14 +322,14 @@ namespace pbrt
             double length = samples;
             for (int i = 1; i < samples / 2; ++i)
             {
-                double rho = c0 > 0 ? Math.Sqrt(Math.Max(0, (correlation[i] - 1) / c0)) : 0;
+                double rho = c0 > 0 ? std.sqrt(std.max(0, (correlation[i] - 1) / c0)) : 0;
                 // (a slowly varying rho: the average over three lags removes the noise of the estimate)
-                double rhoNext = c0 > 0 ? Math.Sqrt(Math.Max(0, (correlation[i + 1] - 1) / c0)) : 0;
+                double rhoNext = c0 > 0 ? std.sqrt(std.max(0, (correlation[i + 1] - 1) / c0)) : 0;
                 double smooth = (previousRho + rho + rhoNext) / 3;
-                if (smooth < Math.Exp(-0.5))
+                if (smooth < std.exp(-0.5))
                 {
-                    double t = (previousRho - Math.Exp(-0.5)) / Math.Max(1e-12, previousRho - smooth);
-                    length = i - 1 + Math.Max(0, Math.Min(1, t));
+                    double t = (previousRho - std.exp(-0.5)) / std.max(1e-12, previousRho - smooth);
+                    length = i - 1 + std.max(0, std.min(1, t));
                     break;
                 }
                 previousRho = smooth;
@@ -362,7 +362,7 @@ namespace pbrt
                 for (int i = 0; i < surfaceCount; ++i)
                 {
                     double f = (i <= surfaceCount / 2 ? i : i - surfaceCount) / (surfaceCount * arcStep);
-                    double g = Math.Exp(-Math.PI * Math.PI * correlationLength * correlationLength * f * f);
+                    double g = std.exp(-Math.PI * Math.PI * correlationLength * correlationLength * f * f);
                     heightRe[i] *= g;
                     heightIm[i] *= g;
                 }
@@ -372,7 +372,7 @@ namespace pbrt
                 {
                     variance += heightRe[i] * heightRe[i] / surfaceCount;
                 }
-                double scale = roughness / Math.Sqrt(variance);
+                double scale = roughness / std.sqrt(variance);
                 double h = (2 * random.NextDouble() - 1) * radius * 1.1;
                 // The lit points: weight, position
                 int lit = 0;
@@ -380,7 +380,7 @@ namespace pbrt
                 for (int i = 0; i < surfaceCount; ++i)
                 {
                     double theta = 2 * Math.PI * i / surfaceCount;
-                    double c = Math.Cos(theta), sn = Math.Sin(theta);
+                    double c = std.cos(theta), sn = std.sin(theta);
                     if (c >= -0.02)
                     {
                         continue;
@@ -388,7 +388,7 @@ namespace pbrt
                     double r = radius + heightRe[i] * scale;
                     px[lit] = r * c;
                     py[lit] = r * sn;
-                    double beam = Math.Exp(-(r * sn - h) * (r * sn - h) / (waist * waist));
+                    double beam = std.exp(-(r * sn - h) * (r * sn - h) / (waist * waist));
                     weight[lit] = -c * beam * arcStep;
                     ++lit;
                 }
@@ -396,13 +396,13 @@ namespace pbrt
                 for (int j = 0; j < samples; ++j)
                 {
                     double phi = Math.PI / 2 + (j + 0.5) * step;
-                    double ox = Math.Cos(phi), oy = Math.Sin(phi);
+                    double ox = std.cos(phi), oy = std.sin(phi);
                     double re = 0, im = 0;
                     for (int i = 0; i < lit; ++i)
                     {
                         double phase = k * ((1 - ox) * px[i] - oy * py[i]);
-                        re += weight[i] * Math.Cos(phase);
-                        im += weight[i] * Math.Sin(phase);
+                        re += weight[i] * std.cos(phase);
+                        im += weight[i] * std.sin(phase);
                     }
                     result[j] = re * re + im * im;
                 }
@@ -440,7 +440,7 @@ namespace pbrt
             for (int length = 2; length <= n; length <<= 1)
             {
                 double angle = 2 * Math.PI / length * (inverse ? 1 : -1);
-                double wr = Math.Cos(angle), wi = Math.Sin(angle);
+                double wr = std.cos(angle), wi = std.sin(angle);
                 for (int i = 0; i < n; i += length)
                 {
                     double cr = 1, ci = 0;

@@ -42,7 +42,7 @@ namespace pbrt
                 ImageChannelDesc channels = loaded.image.GetChannelDesc(new string[] { "R", "G", "B" });
                 Image rgb = loaded.image.SelectChannels(channels);
                 int width = rgb.Resolution().x, height = rgb.Resolution().y;
-                int scale = Math.Max(1, (width + maxWidth - 1) / maxWidth);
+                int scale = std.max(1, (width + maxWidth - 1) / maxWidth);
                 int outputWidth = width / scale, outputHeight = height / scale;
                 float[] pixels = new float[outputWidth * outputHeight * 3];
                 for (int y = 0; y < outputHeight; ++y)
@@ -95,7 +95,7 @@ namespace pbrt
             for (int i = 0; i < 11; ++i)
             {
                 double d = i - 5;
-                w[i] = Math.Exp(-d * d / (2.0 * 1.5 * 1.5));
+                w[i] = std.exp(-d * d / (2.0 * 1.5 * 1.5));
                 sum += w[i];
             }
             for (int i = 0; i < 11; ++i)
@@ -332,20 +332,20 @@ namespace pbrt
             UgpVector min = new UgpVector(double.MaxValue, double.MaxValue, double.MaxValue), max = new UgpVector(-double.MaxValue, -double.MaxValue, -double.MaxValue);
             foreach (UgpVector p in mesh.positions)
             {
-                min = new UgpVector(Math.Min(min.x, p.x), Math.Min(min.y, p.y), Math.Min(min.z, p.z));
-                max = new UgpVector(Math.Max(max.x, p.x), Math.Max(max.y, p.y), Math.Max(max.z, p.z));
+                min = new UgpVector(std.min(min.x, p.x), std.min(min.y, p.y), std.min(min.z, p.z));
+                max = new UgpVector(std.max(max.x, p.x), std.max(max.y, p.y), std.max(max.z, p.z));
             }
             UgpVector centre = (min + max) * 0.5;
             double radius = 0.5 * (max - min).Norm();
             double fieldOfView = 0.6;
-            double distance = radius / Math.Sin(0.5 * fieldOfView * 0.9);
+            double distance = radius / std.sin(0.5 * fieldOfView * 0.9);
             List<UgpTransmittanceView> views = new List<UgpTransmittanceView>();
             for (int i = 0; i < viewCount; ++i)
             {
                 double z = 1.0 - 2.0 * (i + 0.5) / viewCount;
-                double ring = Math.Sqrt(Math.Max(0.0, 1.0 - z * z)), angle = i * 2.399963229728653;
-                UgpVector direction = new UgpVector(ring * Math.Cos(angle), ring * Math.Sin(angle), z);
-                UgpVector up = Math.Abs(z) > 0.95 ? new UgpVector(0, 1, 0) : new UgpVector(0, 0, 1);
+                double ring = std.sqrt(std.max(0.0, 1.0 - z * z)), angle = i * 2.399963229728653;
+                UgpVector direction = new UgpVector(ring * std.cos(angle), ring * std.sin(angle), z);
+                UgpVector up = std.abs(z) > 0.95 ? new UgpVector(0, 1, 0) : new UgpVector(0, 0, 1);
                 views.Add(UgpTransmittanceView.FromMesh(mesh, UgpCamera.LookAt(centre + direction * distance, centre, up, resolution, resolution, fieldOfView)));
             }
             return Optimize(asset, views, settings, log);
@@ -443,11 +443,11 @@ namespace pbrt
             double sum = 0.0;
             for (int i = 0; i < a.Length; ++i)
             {
-                double d = Math.Min(Math.Max(a[i], 0.0), 1.0) - Math.Min(Math.Max(b[i], 0.0), 1.0);
+                double d = std.min(std.max(a[i], 0.0), 1.0) - std.min(std.max(b[i], 0.0), 1.0);
                 sum += d * d;
             }
             double mse = sum / a.Length;
-            return mse <= 0.0 ? 100.0 : -10.0 * Math.Log10(mse);
+            return mse <= 0.0 ? 100.0 : -10.0 * std.log10(mse);
         }
 
         // The estimated opacity of a Gaussian along its shortest axis (the stop probability of a ray through the centre)
@@ -486,8 +486,8 @@ namespace pbrt
                     cursor = 0;
                 }
                 UgpView view = views[order[cursor++]];
-                double beta = Math.Min(1.0, settings.betaStart + (1.0 - settings.betaStart) * iteration / Math.Max(1.0, settings.betaFraction * settings.iterations));
-                double decay = Math.Pow(0.01, (double)iteration / Math.Max(1, settings.iterations));
+                double beta = std.min(1.0, settings.betaStart + (1.0 - settings.betaStart) * iteration / std.max(1.0, settings.betaFraction * settings.iterations));
+                double decay = std.pow(0.01, (double)iteration / std.max(1, settings.iterations));
                 for (int i = 0; i < model.count; ++i)
                 {
                     for (int k = 0; k < stride; ++k)
@@ -532,14 +532,14 @@ namespace pbrt
                 for (int i = 0; i < model.count; ++i)
                 {
                     int o = i * stride;
-                    double norm = Math.Sqrt(theta[o + 3] * theta[o + 3] + theta[o + 4] * theta[o + 4] + theta[o + 5] * theta[o + 5] + theta[o + 6] * theta[o + 6]);
+                    double norm = std.sqrt(theta[o + 3] * theta[o + 3] + theta[o + 4] * theta[o + 4] + theta[o + 5] * theta[o + 5] + theta[o + 6] * theta[o + 6]);
                     for (int k = 3; k < 7; ++k)
                     {
                         theta[o + k] /= norm;
                     }
                     for (int k = 11; k < 14; ++k)
                     {
-                        theta[o + k] = Math.Max(theta[o + k], 0.0);
+                        theta[o + k] = std.max(theta[o + k], 0.0);
                     }
                 }
                 if (log != null)
@@ -591,7 +591,7 @@ namespace pbrt
                 int o = i * UgpModel.Stride;
                 for (int k = 7; k < 11; ++k)
                 {
-                    theta[o + k] = Math.Log(Math.Max(theta[o + k], 1e-12));
+                    theta[o + k] = std.log(std.max(theta[o + k], 1e-12));
                 }
             }
             return theta;
@@ -604,7 +604,7 @@ namespace pbrt
                 int o = i * UgpModel.Stride;
                 for (int k = 0; k < UgpModel.Stride; ++k)
                 {
-                    model.values[o + k] = (k >= 7 && k < 11) ? Math.Exp(theta[o + k]) : theta[o + k];
+                    model.values[o + k] = (k >= 7 && k < 11) ? std.exp(theta[o + k]) : theta[o + k];
                 }
             }
         }
@@ -651,7 +651,7 @@ namespace pbrt
             for (int i = 0; i < rendered.Length; ++i)
             {
                 double d = rendered[i] - view.image[i];
-                l1 += Math.Abs(d);
+                l1 += std.abs(d);
                 imageGradient[i] = (float)(beta * (1.0 - lambda) * Math.Sign(d) / rendered.Length);
             }
             l1 /= rendered.Length;
@@ -680,7 +680,7 @@ namespace pbrt
                     {
                         UgpVector emission = model.Emission(hit.primitive);
                         UgpVector difference = emission - target;
-                        double surfaceLoss = (Math.Abs(difference.x) + Math.Abs(difference.y) + Math.Abs(difference.z)) / 3.0;
+                        double surfaceLoss = (std.abs(difference.x) + std.abs(difference.y) + std.abs(difference.z)) / 3.0;
                         rowLoss += hit.probability * surfaceLoss;
                         // dLoss / d probability: the radiance surface term and the image term
                         double dProbability = (1.0 - beta) * surfaceLoss / pixels + emission.Dot(upstream);

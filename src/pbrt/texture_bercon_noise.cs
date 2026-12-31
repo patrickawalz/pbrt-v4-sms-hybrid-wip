@@ -63,10 +63,10 @@ namespace pbrt
             switch (coordinates)
             {
                 case Coordinates.Radial:
-                    p = new NoisePoint(MathF.Sqrt(p.x * p.x + p.y * p.y), 0f, p.z);
+                    p = new NoisePoint(std.sqrt(p.x * p.x + p.y * p.y), 0f, p.z);
                     break;
                 case Coordinates.Spherical:
-                    p = new NoisePoint(MathF.Sqrt(p.x * p.x + p.y * p.y + p.z * p.z), 0f, 0f);
+                    p = new NoisePoint(std.sqrt(p.x * p.x + p.y * p.y + p.z * p.z), 0f, 0f);
                     break;
             }
 
@@ -76,7 +76,7 @@ namespace pbrt
             }
             NoisePoint dpdx = new NoisePoint((float)c.dpdx.x / size, (float)c.dpdx.y / size, (float)c.dpdx.z / size);
             NoisePoint dpdy = new NoisePoint((float)c.dpdy.x / size, (float)c.dpdy.y / size, (float)c.dpdy.z / size);
-            return BerconNoiseLibrary.Limited(p, Math.Max(dpdx.Length(), dpdy.Length()), parameters);
+            return BerconNoiseLibrary.Limited(p, std.max(dpdx.Length(), dpdy.Length()), parameters);
         }
 
         // The derivative of the noise along each of the two directions of the surface, where a pointer is given: the gradient of the
@@ -94,11 +94,11 @@ namespace pbrt
             switch (coordinates)
             {
                 case Coordinates.Radial:
-                    length = MathF.Sqrt(x * x + y * y);
+                    length = std.sqrt(x * x + y * y);
                     p = new NoisePoint(length, 0f, z);
                     break;
                 case Coordinates.Spherical:
-                    length = MathF.Sqrt(x * x + y * y + z * z);
+                    length = std.sqrt(x * x + y * y + z * z);
                     p = new NoisePoint(length, 0f, 0f);
                     break;
             }
@@ -108,7 +108,7 @@ namespace pbrt
             {
                 NoisePoint dpdx = new NoisePoint((float)c.dpdx.x / size, (float)c.dpdx.y / size, (float)c.dpdx.z / size);
                 NoisePoint dpdy = new NoisePoint((float)c.dpdy.x / size, (float)c.dpdy.y / size, (float)c.dpdy.z / size);
-                footprint = Math.Max(dpdx.Length(), dpdy.Length());
+                footprint = std.max(dpdx.Length(), dpdy.Length());
             }
             NoisePoint gradient = BerconNoiseLibrary.LimitedDerivative(p, filter, footprint, parameters);
 

@@ -69,8 +69,8 @@ namespace pbrt
                 }
                 else if (a.has_value())
                 {
-                    double gap = Math.Abs(a.value().tHit - b.value().tHit);
-                    worst = Math.Max(worst, gap);
+                    double gap = std.abs(a.value().tHit - b.value().tHit);
+                    worst = std.max(worst, gap);
                     if (gap > 1e-5)
                     {
                         ++apart;
@@ -121,12 +121,12 @@ namespace pbrt
                 if (a.has_value())
                 {
                     ++hits;
-                    apart += Math.Abs(a.value().tHit - b.value().tHit) > 1e-5 ? 1 : 0;
+                    apart += std.abs(a.value().tHit - b.value().tHit) > 1e-5 ? 1 : 0;
                     turned += Dot(a.value().intr.n, b.value().intr.n) < 1 - 1e-6 ? 1 : 0;
                 }
             }
             Console.WriteLine("{0}...: {1} different fields for the cells; {2} rays, {3} hits, {4} hit on one side only, {5} hits apart, {6} normals turned, {7} shadow rays that differ",
-                              expression.Substring(0, Math.Min(60, expression.Length)), cells.PrunedFields(), rays, hits, different, apart, turned, shadows);
+                              expression.Substring(0, std.min(60, expression.Length)), cells.PrunedFields(), rays, hits, different, apart, turned, shadows);
             CHECK_GT(hits, 2000);
             CHECK_EQ(different, 0);
             CHECK_EQ(apart, 0);
@@ -258,7 +258,7 @@ namespace pbrt
                             distances[c][i] = si.has_value() ? si.value().tHit : -1;
                             hits[c] += si.has_value() ? 1 : 0;
                         }
-                        best[c] = Math.Min(best[c], watch.Elapsed.TotalMilliseconds);
+                        best[c] = std.min(best[c], watch.Elapsed.TotalMilliseconds);
                         values[c] = shape.marchEvaluations / (double)rays;
                     }
                 }
@@ -272,7 +272,7 @@ namespace pbrt
                     }
                     else if (distances[0][i] >= 0)
                     {
-                        largest = Math.Max(largest, Math.Abs(distances[0][i] - distances[1][i]));
+                        largest = std.max(largest, std.abs(distances[0][i] - distances[1][i]));
                     }
                 }
                 Console.WriteLine("convex steps: {0}: sphere tracing {1:F1} values a ray, {2:F1} ms; convex steps {3:F1} values a ray, {4:F1} ms; {5} hits, {6} rays that differ in hit or miss, largest difference of distance {7:E1}",
@@ -292,8 +292,8 @@ namespace pbrt
             {
                 double angle = 2 * Math.PI * i / 36;
                 string part = (i % 3 == 0 ? "torus(0.16, 0.05)" : "sphere(0.14)");
-                part = "translate(" + part + ", " + (1.1 * Math.Cos(angle)).ToString("F3") + ", " + (0.25 * Math.Sin(3 * angle)).ToString("F3") + ", " +
-                       (1.1 * Math.Sin(angle)).ToString("F3") + ")";
+                part = "translate(" + part + ", " + (1.1 * std.cos(angle)).ToString("F3") + ", " + (0.25 * std.sin(3 * angle)).ToString("F3") + ", " +
+                       (1.1 * std.sin(angle)).ToString("F3") + ")";
                 chain = i == 0 ? part : "smoothunion(" + chain + ", " + part + ", 0.08)";
             }
             string[] names = { "twist(box(0.5, 1.0, 0.25, 0.05), 1.2)", "bend(box(1.0, 0.2, 0.3), 0.8)", "ring of 36 blended parts",
@@ -307,7 +307,7 @@ namespace pbrt
                 Point3f lower = new Point3f((Float)(lo.x - 0.05), (Float)(lo.y - 0.05), (Float)(lo.z - 0.05));
                 Point3f upper = new Point3f((Float)(up.x + 0.05), (Float)(up.y + 0.05), (Float)(up.z + 0.05));
                 context = new SdfParseContext();
-                context.domainRadius = Math.Max(lo.Length(), up.Length());
+                context.domainRadius = std.max(lo.Length(), up.Length());
                 SdfLocalBounds.warps = true;
                 parsed = SdfParser.Parse(expressions[e], context);
                 SdfLocalBounds.warps = false;
@@ -367,7 +367,7 @@ namespace pbrt
                 else if (ha.has_value())
                 {
                     ++hits;
-                    apart += Math.Abs(ha.value().tHit - hb.value().tHit) > 1e-5 ? 1 : 0;
+                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-5 ? 1 : 0;
                 }
             }
         }
@@ -388,7 +388,7 @@ namespace pbrt
                     for (int i = 0; i < count; ++i)
                     {
                         double angle = 2 * Math.PI * i / count, turns = 7 * angle;
-                        double x = (1.0 + 0.25 * Math.Cos(turns)) * Math.Cos(angle), y = 0.25 * Math.Sin(turns), z = (1.0 + 0.25 * Math.Cos(turns)) * Math.Sin(angle);
+                        double x = (1.0 + 0.25 * std.cos(turns)) * std.cos(angle), y = 0.25 * std.sin(turns), z = (1.0 + 0.25 * std.cos(turns)) * std.sin(angle);
                         string part = "translate(" + (i % 3 == 0 ? "torus(0.05, 0.015)" : "sphere(" + (0.02 + 0.03 * rng.Uniform<double>()).ToString("F3") + ")") + ", " +
                                       x.ToString("F3") + ", " + y.ToString("F3") + ", " + z.ToString("F3") + ")";
                         field = i == 0 ? part : (smooth == 1 ? "smoothunion(" + field + ", " + part + ", 0.02)" : "union(" + field + ", " + part + ")");
@@ -446,7 +446,7 @@ namespace pbrt
                 for (int j = 0; j < across; ++j)
                 {
                     double a = 2 * Math.PI * j / across;
-                    vertices[i * across + j] = center + side * (0.12 * Math.Cos(a)) + up * (0.12 * Math.Sin(a));
+                    vertices[i * across + j] = center + side * (0.12 * std.cos(a)) + up * (0.12 * std.sin(a));
                     int i1 = (i + 1) % around, j1 = (j + 1) % across, at = 6 * (i * across + j);
                     indices[at] = i * across + j;
                     indices[at + 1] = i * across + j1;
@@ -481,8 +481,8 @@ namespace pbrt
                         SdfVector p = center + offset * radius, q = inner + offset * (0.5 * radius);
                         double expected = mesh.Evaluate(p), value = part.Evaluate(p);
                         ++triedPoints;
-                        wrong += Math.Abs(value - expected) > 1e-12 || expected < least - 1e-12 || expected > most + 1e-12 ? 1 : 0;
-                        wrong += Math.Abs(smaller.Evaluate(q) - mesh.Evaluate(q)) > 1e-12 ? 1 : 0;
+                        wrong += std.abs(value - expected) > 1e-12 || expected < least - 1e-12 || expected > most + 1e-12 ? 1 : 0;
+                        wrong += std.abs(smaller.Evaluate(q) - mesh.Evaluate(q)) > 1e-12 ? 1 : 0;
                     }
                 }
                 Point3f lower = new Point3f(-1.3f, -0.6f, -1.3f), upper = new Point3f(1.3f, 0.6f, 1.3f);
@@ -504,8 +504,8 @@ namespace pbrt
 
         private static SdfVector Knot(double t)
         {
-            double r = 0.8 + 0.3 * Math.Cos(3 * t);
-            return new SdfVector(r * Math.Cos(2 * t), 0.3 * Math.Sin(3 * t), r * Math.Sin(2 * t));
+            double r = 0.8 + 0.3 * std.cos(3 * t);
+            return new SdfVector(r * std.cos(2 * t), 0.3 * std.sin(3 * t), r * std.sin(2 * t));
         }
 
         [TEST("SdfDda", "SameHits")]

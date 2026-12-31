@@ -154,7 +154,7 @@ namespace pbrt
                 writer.Write(set.defaultGreen);
                 writer.Write(set.defaultBlue);
                 byte[] note = new byte[88];
-                Encoding.ASCII.GetBytes(set.note, 0, Math.Min(87, set.note.Length), note, 0);
+                Encoding.ASCII.GetBytes(set.note, 0, std.min(87, set.note.Length), note, 0);
                 writer.Write(note);
                 if (!even)
                 {

@@ -19,7 +19,7 @@ namespace pbrt
             double e2x = (double)c.x - a.x, e2y = (double)c.y - a.y, e2z = (double)c.z - a.z;
             double px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x;
             double det = e1x * px + e1y * py + e1z * pz;
-            if (Math.Abs(det) < 1e-14)
+            if (std.abs(det) < 1e-14)
             {
                 return false;
             }
@@ -111,7 +111,7 @@ namespace pbrt
                 }
                 Vector3f d = q - x;
                 double dist2 = pbrt.LengthSquared(d);
-                double cosine = Math.Abs(pbrt.Dot(normal, d)) / Math.Sqrt(dist2);
+                double cosine = std.abs(pbrt.Dot(normal, d)) / std.sqrt(dist2);
                 sum += cosine / dist2;
             }
             return area * sum / n;
@@ -156,7 +156,7 @@ namespace pbrt
                         }
                         // the density that Density gives for the same point is the density of the sample
                         double again = light.Density(x, q, out double smoothingAgain);
-                        if (!(Math.Abs(again - density) <= 1e-4 * Math.Max(1, density)))
+                        if (!(std.abs(again - density) <= 1e-4 * std.max(1, density)))
                         {
                             ++inconsistent;
                         }
@@ -179,7 +179,7 @@ namespace pbrt
                     double pdensity = light.Density(x, p, out double ignored);
                     Vector3f d = p - x;
                     double dist2 = pbrt.LengthSquared(d);
-                    double cosine = Math.Abs(pbrt.Dot(normal, d)) / Math.Sqrt(dist2);
+                    double cosine = std.abs(pbrt.Dot(normal, d)) / std.sqrt(dist2);
                     integral += pdensity * area * cosine / dist2;
                 }
                 estimate /= n;
@@ -189,8 +189,8 @@ namespace pbrt
                 EXPECT_TRUE(inconsistent <= n / 1000);
                 // the visible solid angle by the lines, and the density that integrates to one (the density is what the lines draw from: a point that is
                 // hidden for sure has none, a point that is only hidden from a shadow ray has)
-                EXPECT_TRUE(Math.Abs(estimate - reference) <= 0.02 * reference + 1e-3);
-                EXPECT_TRUE(Math.Abs(integral - 1) <= 0.03);
+                EXPECT_TRUE(std.abs(estimate - reference) <= 0.02 * reference + 1e-3);
+                EXPECT_TRUE(std.abs(integral - 1) <= 0.03);
             }
         }
 
@@ -285,7 +285,7 @@ namespace pbrt
                         Point3f onRay = ray.Apply((Float)t);
                         if (Visible(onRay, pivot, blockers))
                         {
-                            truth += Math.Exp(-t) * 6.0 / steps;
+                            truth += std.exp(-t) * 6.0 / steps;
                         }
                         else if (density.PDF((Float)t) == 0)
                         {
@@ -300,15 +300,15 @@ namespace pbrt
                     {
                         Float t = density.Sample(rng.Uniform<Float>());
                         Float pdf = density.PDF(t);
-                        double value = pdf > 0 && Visible(ray.Apply(t), pivot, blockers) ? Math.Exp(-t) / pdf : 0;
+                        double value = pdf > 0 && Visible(ray.Apply(t), pivot, blockers) ? std.exp(-t) / pdf : 0;
                         estimate += value;
                         squares += value * value;
                     }
                     estimate /= count;
-                    double error = Math.Sqrt(Math.Max(0, squares / count - estimate * estimate) / count);
+                    double error = std.sqrt(std.max(0, squares / count - estimate * estimate) / count);
                     EXPECT_TRUE(density.valid);
-                    EXPECT_TRUE(Math.Abs(mass - 1) <= 2e-3);
-                    EXPECT_TRUE(Math.Abs(estimate - truth) <= 4 * error + 2e-4);
+                    EXPECT_TRUE(std.abs(mass - 1) <= 2e-3);
+                    EXPECT_TRUE(std.abs(estimate - truth) <= 4 * error + 2e-4);
                 }
                 // the blocked parts of the ray are not drawn from (the line is used)
                 EXPECT_TRUE(blockedWithoutDensity > 1000);

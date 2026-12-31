@@ -222,7 +222,7 @@ namespace pbrt
         // The attenuation factor of the subpath that starts at a vertex, of up to five vertices (get_roughening_attenuation_factor_5d)
         private Float Factor(int size, int start, bool virtualStart, Vector2f virtualRoughness)
         {
-            int length = Math.Min(size, Opsr.LongestTable);
+            int length = std.min(size, Opsr.LongestTable);
             int index = 0;
             int weight = 1;
             for (int i = start; i < start + length; i++)

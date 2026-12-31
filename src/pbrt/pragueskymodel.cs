@@ -211,9 +211,9 @@ namespace pbrt
         // The channels of a dataset that hold a wavelength of the range (nm)
         private static int ChannelsWithin(Layout layout, double firstWavelength, double lastWavelength)
         {
-            int first = Math.Max((int)Math.Floor((firstWavelength - layout.channelStart) / layout.channelWidth), 0);
-            int last = Math.Min((int)Math.Floor((lastWavelength - layout.channelStart) / layout.channelWidth), layout.channels - 1);
-            return Math.Max(last - first + 1, 0);
+            int first = std.max((int)std.floor((firstWavelength - layout.channelStart) / layout.channelWidth), 0);
+            int last = std.min((int)std.floor((lastWavelength - layout.channelStart) / layout.channelWidth), layout.channels - 1);
+            return std.max(last - first + 1, 0);
         }
 
         // `solarElevation`: of the sun at the ground, radians; `visibility`: the meteorological range at the ground, km;
@@ -227,7 +227,7 @@ namespace pbrt
         {
             this.solarElevation = solarElevation;
             // (the model takes the observer at least at the safety altitude: ComputeAngles)
-            height = Math.Max(observerAltitude, 0.0) + SafetyAltitude;
+            height = std.max(observerAltitude, 0.0) + SafetyAltitude;
             using (FileStream stream = new FileStream(filename, FileMode.Open, FileAccess.Read, FileShare.Read))
             using (BinaryReader reader = new BinaryReader(stream))
             {
@@ -264,7 +264,7 @@ namespace pbrt
                 {
                     double centre = layout.channelStart + (channel + 0.5) * layout.channelWidth;
                     InterpolationParameter albedoParameter =
-                        GetInterpolationParameter(Math.Min(Math.Max((double)albedo.Evaluate((Float)centre), 0.0), 1.0), layout.albedos);
+                        GetInterpolationParameter(std.min(std.max((double)albedo.Evaluate((Float)centre), 0.0), 1.0), layout.albedos);
                     albedoFactor[channel] = albedoParameter.factor;
                     radianceCoefs[channel] = new float[16][];
                     if (polarisationCoefs != null)
@@ -273,10 +273,10 @@ namespace pbrt
                     }
                     for (int i = 0; i < 16; ++i)
                     {
-                        int visibilityIndex = Math.Min(visibilityParameter.index + i / 8, layout.visibilities.Length - 1);
-                        int albedoIndex = Math.Min(albedoParameter.index + i % 8 / 4, layout.albedos.Length - 1);
-                        int altitudeIndex = Math.Min(altitudeParameter.index + i % 4 / 2, layout.altitudes.Length - 1);
-                        int elevationIndex = Math.Min(elevationParameter.index + i % 2, layout.elevations.Length - 1);
+                        int visibilityIndex = std.min(visibilityParameter.index + i / 8, layout.visibilities.Length - 1);
+                        int albedoIndex = std.min(albedoParameter.index + i % 8 / 4, layout.albedos.Length - 1);
+                        int altitudeIndex = std.min(altitudeParameter.index + i % 4 / 2, layout.altitudes.Length - 1);
+                        int elevationIndex = std.min(elevationParameter.index + i % 2, layout.elevations.Length - 1);
                         long config = channel + (long)layout.channels * elevationIndex +
                                       (long)layout.channels * layout.elevations.Length * altitudeIndex +
                                       (long)layout.channels * layout.elevations.Length * layout.altitudes.Length * albedoIndex +
@@ -306,7 +306,7 @@ namespace pbrt
                 transU = new float[2][];
                 for (int k = 0; k < 2; ++k)
                 {
-                    int altitudeIndex = Math.Min(transAltitude.index + k, layout.altitudesTrans.Length - 1);
+                    int altitudeIndex = std.min(transAltitude.index + k, layout.altitudesTrans.Length - 1);
                     stream.Position = layout.transmittanceUStart + 4L * baseCount * altitudeIndex;
                     transU[k] = new float[baseCount];
                     for (int i = 0; i < baseCount; ++i)
@@ -393,17 +393,17 @@ namespace pbrt
         {
             Angles angles;
             double distanceToView = PlanetRadius + height;
-            double sunX = Math.Cos(solarElevation), sunZ = Math.Sin(solarElevation);
+            double sunX = std.cos(solarElevation), sunZ = std.sin(solarElevation);
             // (the direction as it is seen from the ground below the observer)
-            double correction = Math.Sqrt(distanceToView * distanceToView - PlanetRadius * PlanetRadius) / distanceToView;
+            double correction = std.sqrt(distanceToView * distanceToView - PlanetRadius * PlanetRadius) / distanceToView;
             double correctX = x, correctY = y, correctZ = z + correction;
-            double length = Math.Sqrt(correctX * correctX + correctY * correctY + correctZ * correctZ);
+            double length = std.sqrt(correctX * correctX + correctY * correctY + correctZ * correctZ);
             correctX /= length;
             correctY /= length;
             correctZ /= length;
             angles.gamma = Arccos(x * sunX + z * sunZ);
             double shadowAngle = solarElevation + Math.PI * 0.5;
-            angles.shadow = Arccos(correctX * Math.Cos(shadowAngle) + correctZ * Math.Sin(shadowAngle));
+            angles.shadow = Arccos(correctX * std.cos(shadowAngle) + correctZ * std.sin(shadowAngle));
             angles.zero = Arccos(correctZ);
             angles.theta = Arccos(z);
             return angles;
@@ -411,12 +411,12 @@ namespace pbrt
 
         private static double Arccos(double cosine)
         {
-            return Math.Acos(Math.Min(Math.Max(cosine, -1.0), 1.0));
+            return std.acos(std.min(std.max(cosine, -1.0), 1.0));
         }
 
         private static InterpolationParameter GetInterpolationParameter(double queryValue, double[] breaks)
         {
-            double clamped = Math.Min(Math.Max(queryValue, breaks[0]), breaks[breaks.Length - 1]);
+            double clamped = std.min(std.max(queryValue, breaks[0]), breaks[breaks.Length - 1]);
             // (the first break after the first that is above the value, by bisection)
             int low = 1, high = breaks.Length;
             while (low < high)
@@ -458,7 +458,7 @@ namespace pbrt
             if (metadata.emphBreaks != null)
             {
                 result *= EvalPL(coefs, metadata.emphOffset + zero.index, zero.factor);
-                result = Math.Max(result, 0.0);
+                result = std.max(result, 0.0);
             }
             return result;
         }
@@ -488,7 +488,7 @@ namespace pbrt
             {
                 return 0.0;
             }
-            int channel = (int)Math.Floor((wavelength - layout.channelStart) / layout.channelWidth);
+            int channel = (int)std.floor((wavelength - layout.channelStart) / layout.channelWidth);
             InterpolationParameter gamma = GetInterpolationParameter(angles.gamma, metadata.sunBreaks);
             InterpolationParameter alpha, zero = default;
             if (metadata.emphBreaks != null)
@@ -519,9 +519,9 @@ namespace pbrt
                 return 0.0;
             }
             double index = (wavelength - PragueSkyData.SunRadianceStart) / PragueSkyData.SunRadianceStep;
-            int whole = (int)Math.Floor(index);
+            int whole = (int)std.floor(index);
             double fraction = index - whole;
-            double radiance = table[whole] * (1.0 - fraction) + table[Math.Min(whole + 1, table.Length - 1)] * fraction;
+            double radiance = table[whole] * (1.0 - fraction) + table[std.min(whole + 1, table.Length - 1)] * fraction;
             return radiance * Transmittance(angles, wavelength, double.MaxValue);
         }
 
@@ -542,22 +542,22 @@ namespace pbrt
             {
                 return -1.0;
             }
-            discriminant = Math.Sqrt(discriminant);
+            discriminant = std.sqrt(discriminant);
             double d1 = (-qB + discriminant) / (2.0 * qA);
             double d2 = (-qB - discriminant) / (2.0 * qA);
-            return d1 > 0.0 && d2 > 0.0 ? Math.Min(d1, d2) : Math.Max(d1, d2);
+            return d1 > 0.0 && d2 > 0.0 ? std.min(d1, d2) : std.max(d1, d2);
         }
 
         private static InterpolationParameter GetInterpolationParameterTrans(double value, int parameterCount, int power)
         {
             InterpolationParameter parameter;
-            parameter.index = Math.Min((int)(value * parameterCount), parameterCount - 1);
+            parameter.index = std.min((int)(value * parameterCount), parameterCount - 1);
             parameter.factor = 0.0;
             if (parameter.index < parameterCount - 1)
             {
-                double c1 = Math.Pow((double)parameter.index / parameterCount, power);
-                double c2 = Math.Pow((double)(parameter.index + 1) / parameterCount, power);
-                parameter.factor = Math.Min(Math.Max((Math.Pow(value, power) - c1) / (c2 - c1), 0.0), 1.0);
+                double c1 = std.pow((double)parameter.index / parameterCount, power);
+                double c2 = std.pow((double)(parameter.index + 1) / parameterCount, power);
+                parameter.factor = std.min(std.max((std.pow(value, power) - c1) / (c2 - c1), 0.0), 1.0);
             }
             return parameter;
         }
@@ -566,7 +566,7 @@ namespace pbrt
         private double ReconstructTrans(int visibilityIndex, int layer, InterpolationParameter altitude, InterpolationParameter distance,
                                         int channel)
         {
-            int altitudeIndex = Math.Min(transAltitude.index + layer, layout.altitudesTrans.Length - 1);
+            int altitudeIndex = std.min(transAltitude.index + layer, layout.altitudesTrans.Length - 1);
             int weights = ((visibilityIndex * layout.altitudesTrans.Length + altitudeIndex) * layout.channels + channel) * layout.rankTrans;
             float[] baseCoefs = transU[layer];
             double t0 = 0, t1 = 0, t2 = 0, t3 = 0;
@@ -613,10 +613,10 @@ namespace pbrt
                 t0 = (1.0 - distance.factor) * t0 + distance.factor * t1;
                 t1 = (1.0 - distance.factor) * t2 + distance.factor * t3;
             }
-            t0 = Math.Max(t0, 0.0);
+            t0 = std.max(t0, 0.0);
             if (altitude.factor > 0.0)
             {
-                t1 = Math.Max(t1, 0.0);
+                t1 = std.max(t1, 0.0);
                 t0 = (1.0 - altitude.factor) * t0 + altitude.factor * t1;
             }
             return t0;
@@ -640,22 +640,22 @@ namespace pbrt
             {
                 return 0.0;
             }
-            int channel = (int)Math.Floor((wavelength - layout.channelStart) / layout.channelWidth);
+            int channel = (int)std.floor((wavelength - layout.channelStart) / layout.channelWidth);
 
             // Where the ray ends: at the ground, or else at the edge of the atmosphere (the observer is at the safety altitude
             // or above, which is not what the reference calls a low altitude)
-            double rayDirX = Math.Sin(angles.theta), rayDirY = Math.Cos(angles.theta);
+            double rayDirX = std.sin(angles.theta), rayDirY = std.cos(angles.theta);
             double rayPosY = PlanetRadius + height;
             double distanceToIntersection = IntersectRayWithCircle2D(rayDirX, rayDirY, rayPosY, PlanetRadius);
             if (distanceToIntersection < 0.0)
             {
                 distanceToIntersection = IntersectRayWithCircle2D(rayDirX, rayDirY, rayPosY, PlanetRadius + AtmosphereWidth);
             }
-            distanceToIntersection = Math.Min(distanceToIntersection, distance);
+            distanceToIntersection = std.min(distanceToIntersection, distance);
             double x = rayDirX * distanceToIntersection, y = rayDirY * distanceToIntersection + rayPosY;
-            double fromCentre = Math.Sqrt(x * x + y * y);
-            double altitudeValue = Math.Pow(Math.Min(Math.Max(fromCentre - PlanetRadius, 0.0), AtmosphereWidth) / AtmosphereWidth, 1.0 / 3.0);
-            double distanceValue = Math.Min(1.0, Math.Sqrt(Math.Sqrt(Arccos(y / fromCentre) * PlanetRadius / DistanceToEdge)));
+            double fromCentre = std.sqrt(x * x + y * y);
+            double altitudeValue = std.pow(std.min(std.max(fromCentre - PlanetRadius, 0.0), AtmosphereWidth) / AtmosphereWidth, 1.0 / 3.0);
+            double distanceValue = std.min(1.0, std.sqrt(std.sqrt(Arccos(y / fromCentre) * PlanetRadius / DistanceToEdge)));
             InterpolationParameter altitude = GetInterpolationParameterTrans(altitudeValue, layout.aDim, 3);
             InterpolationParameter far = GetInterpolationParameterTrans(distanceValue, layout.dDim, 4);
 
@@ -674,7 +674,7 @@ namespace pbrt
             input.Position = start;
             while (count > 0)
             {
-                int read = input.Read(buffer, 0, (int)Math.Min(buffer.Length, count));
+                int read = input.Read(buffer, 0, (int)std.min(buffer.Length, count));
                 if (read <= 0)
                 {
                     throw new EndOfStreamException("Prague sky dataset: the file ends before its data");
@@ -712,7 +712,7 @@ namespace pbrt
 
         private static void TrimOne(FileStream input, FileStream output, BinaryWriter writer, Layout layout, double firstWavelength, double lastWavelength)
         {
-            int first = Math.Max((int)Math.Floor((firstWavelength - layout.channelStart) / layout.channelWidth), 0);
+            int first = std.max((int)std.floor((firstWavelength - layout.channelStart) / layout.channelWidth), 0);
             int kept = ChannelsWithin(layout, firstWavelength, lastWavelength);
             long outerConfigs = layout.Configs() / layout.channels;
 

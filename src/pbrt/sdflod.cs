@@ -64,7 +64,7 @@ namespace pbrt
 
         public override double Distance(SdfVector p)
         {
-            return Math.Max((p - center).Length() - radius, 0);
+            return std.max((p - center).Length() - radius, 0);
         }
 
         public override Expression CompileDistance(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -78,7 +78,7 @@ namespace pbrt
 
         public override double Depth(SdfVector p)
         {
-            return Math.Max(radius - (p - center).Length(), 0);
+            return std.max(radius - (p - center).Length(), 0);
         }
 
         public override bool Contains(SdfVector p)
@@ -106,15 +106,15 @@ namespace pbrt
         public override SdfVector[] BoundaryPoints(int count, out double covering)
         {
             SdfVector[] points = new SdfVector[count];
-            double golden = Math.PI * (3 - Math.Sqrt(5));
+            double golden = Math.PI * (3 - std.sqrt(5));
             for (int i = 0; i < count; ++i)
             {
                 double z = 1 - 2 * (i + 0.5) / count;
-                double r = Math.Sqrt(Math.Max(0, 1 - z * z));
+                double r = std.sqrt(std.max(0, 1 - z * z));
                 double phi = golden * i;
-                points[i] = center + radius * new SdfVector(r * Math.Cos(phi), r * Math.Sin(phi), z);
+                points[i] = center + radius * new SdfVector(r * std.cos(phi), r * std.sin(phi), z);
             }
-            covering = 2 * radius * Math.Sqrt(4 * Math.PI / count);
+            covering = 2 * radius * std.sqrt(4 * Math.PI / count);
             return points;
         }
 
@@ -146,7 +146,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return Math.Min(Math.Min(Math.Min(p.x - lower.x, upper.x - p.x), Math.Min(p.y - lower.y, upper.y - p.y)), Math.Min(p.z - lower.z, upper.z - p.z));
+            return std.min(std.min(std.min(p.x - lower.x, upper.x - p.x), std.min(p.y - lower.y, upper.y - p.y)), std.min(p.z - lower.z, upper.z - p.z));
         }
 
         public override bool Contains(SdfVector p)
@@ -173,7 +173,7 @@ namespace pbrt
         // A grid on each of the six faces; the half diagonal of a cell covers its face
         public override SdfVector[] BoundaryPoints(int count, out double covering)
         {
-            int m = Math.Max(2, (int)Math.Ceiling(Math.Sqrt(count / 6.0)));
+            int m = std.max(2, (int)std.ceil(std.sqrt(count / 6.0)));
             SdfVector size = upper - lower;
             SdfVector[] points = new SdfVector[6 * m * m];
             int k = 0;
@@ -186,7 +186,7 @@ namespace pbrt
                 double[] s = { size.x, size.y, size.z };
                 double[] lo = { lower.x, lower.y, lower.z };
                 double cellA = s[a] / m, cellB = s[b] / m;
-                worst = Math.Max(worst, 0.5 * Math.Sqrt(cellA * cellA + cellB * cellB));
+                worst = std.max(worst, 0.5 * std.sqrt(cellA * cellA + cellB * cellB));
                 for (int i = 0; i < m; ++i)
                 {
                     for (int j = 0; j < m; ++j)
@@ -216,7 +216,7 @@ namespace pbrt
             this.volume = volume;
             this.inside = inside;
             this.epsilon = epsilon >= 0 ? epsilon : Epsilon(child, volume, inside);
-            lipschitz = Math.Max(child.Lipschitz(), 1);
+            lipschitz = std.max(child.Lipschitz(), 1);
         }
 
         // eps = min f over the boundary of V (inside: min of -f), as a lower bound: the least sample minus the Lipschitz bound times the covering radius
@@ -228,9 +228,9 @@ namespace pbrt
             for (int i = 0; i < points.Length; ++i)
             {
                 double v = field.Evaluate(points[i]);
-                least = Math.Min(least, inside ? -v : v);
+                least = std.min(least, inside ? -v : v);
             }
-            return Math.Max(0, least - Math.Max(field.Lipschitz(), 1) * covering);
+            return std.max(0, least - std.max(field.Lipschitz(), 1) * covering);
         }
 
         public double Epsilon()
@@ -286,8 +286,8 @@ namespace pbrt
                 SdfNode prunedInside = child.Prune(center, radius, out least, out most);
                 if (distance - radius <= 0)
                 {
-                    least = Math.Min(least, -(volume.Radius() + epsilon));
-                    most = Math.Max(most, -epsilon);
+                    least = std.min(least, -(volume.Radius() + epsilon));
+                    most = std.max(most, -epsilon);
                 }
                 return new SdfConservativeProxy(prunedInside, volume, true, epsilon);
             }
@@ -298,8 +298,8 @@ namespace pbrt
                 return this;
             }
             SdfNode pruned = child.Prune(center, radius, out least, out most);
-            least = Math.Min(least, epsilon);
-            most = Math.Max(most, distance + radius + epsilon);
+            least = std.min(least, epsilon);
+            most = std.max(most, distance + radius + epsilon);
             return new SdfConservativeProxy(pruned, volume, false, epsilon);
         }
 
@@ -341,7 +341,7 @@ namespace pbrt
             this.smooth = smooth;
             double lambdaS = smooth ? 1.5 : 1;
             double r = volume.Radius();
-            double fieldBound = Math.Max(child.Lipschitz(), 1);
+            double fieldBound = std.max(child.Lipschitz(), 1);
             lambda = fieldBound + lambdaS * (2 * r + deltaR) / deltaR;
         }
 
@@ -428,7 +428,7 @@ namespace pbrt
             this.r = r;
             this.deltaR = deltaR;
             this.deviation = deviation >= 0 ? deviation : Deviation(high, low);
-            lambda = Math.Max(1, Math.Max(high.Lipschitz(), low.Lipschitz())) + this.deviation / deltaR;
+            lambda = std.max(1, std.max(high.Lipschitz(), low.Lipschitz())) + this.deviation / deltaR;
         }
 
         // sup |h - l|: for exact distances the Hausdorff distance of the two surfaces. Estimated by sampling the boxes of both, expanded by a quarter,
@@ -441,8 +441,8 @@ namespace pbrt
             {
                 return 1;
             }
-            SdfVector lower = new SdfVector(Math.Min(lowerA.x, lowerB.x), Math.Min(lowerA.y, lowerB.y), Math.Min(lowerA.z, lowerB.z));
-            SdfVector upper = new SdfVector(Math.Max(upperA.x, upperB.x), Math.Max(upperA.y, upperB.y), Math.Max(upperA.z, upperB.z));
+            SdfVector lower = new SdfVector(std.min(lowerA.x, lowerB.x), std.min(lowerA.y, lowerB.y), std.min(lowerA.z, lowerB.z));
+            SdfVector upper = new SdfVector(std.max(upperA.x, upperB.x), std.max(upperA.y, upperB.y), std.max(upperA.z, upperB.z));
             SdfVector size = upper - lower;
             lower = lower - 0.25 * size;
             upper = upper + 0.25 * size;
@@ -452,7 +452,7 @@ namespace pbrt
             {
                 SdfVector p = new SdfVector(lower.x + random.NextDouble() * (upper.x - lower.x), lower.y + random.NextDouble() * (upper.y - lower.y),
                                             lower.z + random.NextDouble() * (upper.z - lower.z));
-                worst = Math.Max(worst, Math.Abs(high.Evaluate(p) - low.Evaluate(p)));
+                worst = std.max(worst, std.abs(high.Evaluate(p) - low.Evaluate(p)));
             }
             return 1.25 * worst;
         }
@@ -534,8 +534,8 @@ namespace pbrt
             bool growsA, growsB;
             if (high.Bounds(out lowerA, out upperA, out growsA) && low.Bounds(out lowerB, out upperB, out growsB))
             {
-                lower = new SdfVector(Math.Min(lowerA.x, lowerB.x), Math.Min(lowerA.y, lowerB.y), Math.Min(lowerA.z, lowerB.z));
-                upper = new SdfVector(Math.Max(upperA.x, upperB.x), Math.Max(upperA.y, upperB.y), Math.Max(upperA.z, upperB.z));
+                lower = new SdfVector(std.min(lowerA.x, lowerB.x), std.min(lowerA.y, lowerB.y), std.min(lowerA.z, lowerB.z));
+                upper = new SdfVector(std.max(upperA.x, upperB.x), std.max(upperA.y, upperB.y), std.max(upperA.z, upperB.z));
                 grows = false;
                 return true;
             }

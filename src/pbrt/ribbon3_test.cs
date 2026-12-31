@@ -37,11 +37,11 @@ namespace pbrt
                 // (the Bezier values of a normal that goes round and leans on the way)
                 values = new SdfVector[]
                 {
-                    new SdfVector(0, 0, 1), new SdfVector(0.4, Math.Sin(angle / 3), Math.Cos(angle / 3)), new SdfVector(-0.3, Math.Sin(2 * angle / 3), Math.Cos(2 * angle / 3)),
-                    new SdfVector(0, Math.Sin(angle), Math.Cos(angle))
+                    new SdfVector(0, 0, 1), new SdfVector(0.4, std.sin(angle / 3), std.cos(angle / 3)), new SdfVector(-0.3, std.sin(2 * angle / 3), std.cos(2 * angle / 3)),
+                    new SdfVector(0, std.sin(angle), std.cos(angle))
                 };
             }
-            return new Ribbon3Curve(points, widths, new SdfVector(0, 0, 1), new SdfVector(0, Math.Sin(angle), Math.Cos(angle)), interpolation, values, null, 0, 1);
+            return new Ribbon3Curve(points, widths, new SdfVector(0, 0, 1), new SdfVector(0, std.sin(angle), std.cos(angle)), interpolation, values, null, 0, 1);
         }
 
         // The distance to the triangle along the ray (Moller and Trumbore), or -1
@@ -49,7 +49,7 @@ namespace pbrt
         {
             SdfVector e1 = b - a, e2 = c - a, p = SdfVector.Cross(d, e2);
             double determinant = SdfVector.Dot(e1, p);
-            if (Math.Abs(determinant) < 1e-300)
+            if (std.abs(determinant) < 1e-300)
             {
                 return -1;
             }
@@ -105,9 +105,9 @@ namespace pbrt
                     SdfVector target = curve.Position(u, v);
                     curve.Derivatives(u, v, out SdfVector du, out SdfVector dv);
                     SdfVector normal = SdfVector.Cross(du, dv).Normalized();
-                    double zeta = 1 - 2 * random.NextDouble(), radius = Math.Sqrt(Math.Max(0, 1 - zeta * zeta)), phi = 2 * Math.PI * random.NextDouble();
-                    SdfVector d = new SdfVector(radius * Math.Cos(phi), radius * Math.Sin(phi), zeta);
-                    if (Math.Abs(SdfVector.Dot(d, normal)) < 0.05)
+                    double zeta = 1 - 2 * random.NextDouble(), radius = std.sqrt(std.max(0, 1 - zeta * zeta)), phi = 2 * Math.PI * random.NextDouble();
+                    SdfVector d = new SdfVector(radius * std.cos(phi), radius * std.sin(phi), zeta);
+                    if (std.abs(SdfVector.Dot(d, normal)) < 0.05)
                     {
                         continue;
                     }
@@ -127,17 +127,17 @@ namespace pbrt
                             double t2 = Triangle(o, d, grid[i, j], grid[i + 1, j + 1], grid[i, j + 1]);
                             if (t1 > 0)
                             {
-                                expected = Math.Min(expected, t1);
+                                expected = std.min(expected, t1);
                             }
                             if (t2 > 0)
                             {
-                                expected = Math.Min(expected, t2);
+                                expected = std.min(expected, t2);
                             }
                         }
                     }
                     double found = double.MaxValue, offSurface = 0;
                     Ray r = new Ray(new Point3f((Float)o.x, (Float)o.y, (Float)o.z), new Vector3f((Float)d.x, (Float)d.y, (Float)d.z));
-                    double length = Math.Sqrt((double)r.d.x * r.d.x + (double)r.d.y * r.d.y + (double)r.d.z * r.d.z);
+                    double length = std.sqrt((double)r.d.x * r.d.x + (double)r.d.y * r.d.y + (double)r.d.z * r.d.z);
                     foreach (Ribbon3Shape shape in shapes)
                     {
                         pstd.optional<ShapeIntersection> hit = shape.Intersect(r);
@@ -153,12 +153,12 @@ namespace pbrt
                     }
                     ++rays;
                     // (a ray within a hundredth of the half width of the edge may fall on either side of it in the triangles)
-                    bool edge = Math.Abs(Math.Abs(v) - 1) < 0.01;
+                    bool edge = std.abs(std.abs(v) - 1) < 0.01;
                     if (expected < double.MaxValue && found < double.MaxValue)
                     {
                         ++hits;
-                        worst = Math.Max(worst, Math.Abs(found - expected));
-                        worstOff = Math.Max(worstOff, offSurface);
+                        worst = std.max(worst, std.abs(found - expected));
+                        worstOff = std.max(worstOff, offSurface);
                     }
                     else if (expected < double.MaxValue && !edge)
                     {
@@ -201,9 +201,9 @@ namespace pbrt
                     SdfVector across = (normal - tangent * SdfVector.Dot(normal, tangent)).Normalized();
                     curve.Derivatives(u, 0, out SdfVector du, out SdfVector dv);
                     SdfVector surface = SdfVector.Cross(du, dv).Normalized();
-                    worst = Math.Max(worst, Math.Acos(Math.Min(1, Math.Abs(SdfVector.Dot(surface, across)))) * 180 / Math.PI);
+                    worst = std.max(worst, std.acos(std.min(1, std.abs(SdfVector.Dot(surface, across)))) * 180 / Math.PI);
                     SdfVector bitangent = curve.Position(u, 1) - curve.Position(u, -1);
-                    worstWidth = Math.Max(worstWidth, Math.Abs((bitangent - tangent * SdfVector.Dot(bitangent, tangent)).Length() / (2 * curve.Width(u)) - 1));
+                    worstWidth = std.max(worstWidth, std.abs((bitangent - tangent * SdfVector.Dot(bitangent, tangent)).Length() / (2 * curve.Width(u)) - 1));
                 }
                 Console.WriteLine("ribbon3 (" + interpolation + ") twisted by " + twist + " degrees: the surface is up to " + worst + " degrees from the normals, the width off by up to " + worstWidth);
                 CHECK_LT(worst, 1e-5);
@@ -220,7 +220,7 @@ namespace pbrt
             SdfVector[] points = { new SdfVector(0, 0, 0), new SdfVector(1, 0.3, 0), new SdfVector(2, -0.3, 0), new SdfVector(3, 0, 0) };
             double[] widths = { 0.1, 0.1, 0.1, 0.1 };
             double angle = 150 * Math.PI / 180;
-            SdfVector n0 = new SdfVector(0, 0, 1), n1 = new SdfVector(0, Math.Sin(angle), Math.Cos(angle));
+            SdfVector n0 = new SdfVector(0, 0, 1), n1 = new SdfVector(0, std.sin(angle), std.cos(angle));
             SdfVector[] values = { n0, new SdfVector(0, 0.2, 1), new SdfVector(0, 1, -0.3), n1 };
             Ribbon3Curve round = new Ribbon3Curve(points, widths, n0, n1, Ribbon3Normals.Slerp, values, null, 0, 1);
             Ribbon3Curve line = new Ribbon3Curve(points, widths, n0, n1, Ribbon3Normals.Linear, values, null, 0, 1);
@@ -230,25 +230,25 @@ namespace pbrt
             {
                 double u = i / 32.0, s = 1 - u;
                 SdfVector a = round.Normal(u, out SdfVector da), b = line.Normal(u, out SdfVector db), c = basis.Normal(u, out SdfVector dc);
-                double between = Math.Acos(Math.Max(-1, Math.Min(1, SdfVector.Dot(a, b)))) * 180 / Math.PI;
-                apart = Math.Max(apart, between);
+                double between = std.acos(std.max(-1, std.min(1, SdfVector.Dot(a, b)))) * 180 / Math.PI;
+                apart = std.max(apart, between);
                 if (i == 0 || i == 32)
                 {
-                    ends = Math.Max(ends, Math.Max(between, Math.Acos(Math.Max(-1, Math.Min(1, SdfVector.Dot(a, c)))) * 180 / Math.PI));
+                    ends = std.max(ends, std.max(between, std.acos(std.max(-1, std.min(1, SdfVector.Dot(a, c)))) * 180 / Math.PI));
                 }
                 if (i == 16)
                 {
                     middle = between;
                 }
                 SdfVector expected = (values[0] * (s * s * s) + values[1] * (3 * u * s * s) + values[2] * (3 * u * u * s) + values[3] * (u * u * u)).Normalized();
-                basisOff = Math.Max(basisOff, (c - expected).Length());
+                basisOff = std.max(basisOff, (c - expected).Length());
                 // The derivatives against differences
                 const double h = 1e-6;
                 if (i > 0 && i < 32)
                 {
                     SdfVector lineDifference = (line.Normal(u + h, out SdfVector d1) - line.Normal(u - h, out SdfVector d2)) / (2 * h);
                     SdfVector basisDifference = (basis.Normal(u + h, out SdfVector d3) - basis.Normal(u - h, out SdfVector d4)) / (2 * h);
-                    derivativeOff = Math.Max(derivativeOff, Math.Max((lineDifference - db).Length(), (basisDifference - dc).Length()));
+                    derivativeOff = std.max(derivativeOff, std.max((lineDifference - db).Length(), (basisDifference - dc).Length()));
                 }
             }
             Console.WriteLine("ribbon3 normals over a curve that turns them by 150 degrees: in a line they are up to " + apart + " degrees from the round way (" + middle +
@@ -272,7 +272,7 @@ namespace pbrt
             double[] x = new double[10], y = new double[10], z = new double[10], w = new double[10], nx = new double[10], ny = new double[10], nz = new double[10];
             for (int i = 0; i < 10; ++i)
             {
-                points[i] = new SdfVector(-1.6 + 0.36 * i, 0.55 + (i % 2 == 1 ? 0.28 : -0.28), 0.9 + 0.1 * Math.Sin(i));
+                points[i] = new SdfVector(-1.6 + 0.36 * i, 0.55 + (i % 2 == 1 ? 0.28 : -0.28), 0.9 + 0.1 * std.sin(i));
                 normals[i] = new SdfVector(0, 0, 1);
                 widths[i] = 0.09;
                 x[i] = points[i].x;
@@ -293,12 +293,12 @@ namespace pbrt
                 for (int i = 0; i <= 16; ++i)
                 {
                     double u = i / 16.0;
-                    worst = Math.Max(worst, (curves[s].Position(u, 0) - segments[s].Position(u, 0)).Length());
+                    worst = std.max(worst, (curves[s].Position(u, 0) - segments[s].Position(u, 0)).Length());
                     curves[s].Derivatives(u, 0, out SdfVector du, out SdfVector dv);
                     SdfVector surface = SdfVector.Cross(du, dv).Normalized();
                     SdfVector tangent = du.Normalized();
                     SdfVector across = (new SdfVector(0, 0, 1) - tangent * tangent.z).Normalized();
-                    lean = Math.Max(lean, Math.Acos(Math.Min(1, Math.Abs(SdfVector.Dot(surface, across)))) * 180 / Math.PI);
+                    lean = std.max(lean, std.acos(std.min(1, std.abs(SdfVector.Dot(surface, across)))) * 180 / Math.PI);
                     up += surface.z > 0 ? 1 : 0;
                 }
             }
@@ -319,7 +319,7 @@ namespace pbrt
             double[] x = new double[10], y = new double[10], z = new double[10], w = new double[10], nx = new double[10], ny = new double[10], nz = new double[10];
             for (int i = 0; i < 10; ++i)
             {
-                points[i] = new SdfVector(-1.6 + 0.36 * i, 0.55 + (i % 2 == 1 ? 0.28 : -0.28), 0.9 + 0.1 * Math.Sin(i));
+                points[i] = new SdfVector(-1.6 + 0.36 * i, 0.55 + (i % 2 == 1 ? 0.28 : -0.28), 0.9 + 0.1 * std.sin(i));
                 normals[i] = new SdfVector(0, 0, 1);
                 widths[i] = 0.09;
                 x[i] = points[i].x;
@@ -343,18 +343,18 @@ namespace pbrt
                     curves[s].Derivatives(u, 0, out SdfVector du, out SdfVector dv);
                     segments[s].Derivatives(u, 0, out SdfVector du2, out SdfVector dv2);
                     SdfVector mine = SdfVector.Cross(du, dv).Normalized(), theirs = SdfVector.Cross(du2, dv2).Normalized();
-                    double angle = Math.Acos(Math.Max(-1, Math.Min(1, SdfVector.Dot(mine, theirs)))) * 180 / Math.PI;
+                    double angle = std.acos(std.max(-1, std.min(1, SdfVector.Dot(mine, theirs)))) * 180 / Math.PI;
                     // (the normal turns over where the ribbon narrows to nothing: compared where both are a quarter wide)
                     SdfVector t1 = du.Normalized(), t2 = du2.Normalized();
                     SdfVector g1 = dv.Normalized(), g2 = dv2.Normalized();
                     if (SdfVector.Cross(t1, g1).Length() > 0.25 && SdfVector.Cross(t2, g2).Length() > 0.25)
                     {
-                        within = Math.Max(within, angle);
+                        within = std.max(within, angle);
                     }
-                    positions = Math.Max(positions, (curves[s].Position(u, 1) - segments[s].Position(u, 1)).Length());
+                    positions = std.max(positions, (curves[s].Position(u, 1) - segments[s].Position(u, 1)).Length());
                     if (i == 0 || i == 16)
                     {
-                        atEnds = Math.Max(atEnds, angle);
+                        atEnds = std.max(atEnds, angle);
                         opposite += SdfVector.Dot(mine, theirs) < 0 ? 1 : 0;
                     }
                 }
@@ -381,7 +381,7 @@ namespace pbrt
             {
                 x[i] = -1.6 + 0.36 * i;
                 y[i] = 0.55 + (i % 2 == 1 ? 0.28 : -0.28);
-                z[i] = 0.9 + 0.1 * Math.Sin(i);
+                z[i] = 0.9 + 0.1 * std.sin(i);
                 nz[i] = 1;
             }
             StrandBasis basis = new StrandBasis("catmull-rom", 3, 1, "nonperiodic", 0.5, null);
@@ -402,11 +402,11 @@ namespace pbrt
                     {
                         double local = i / 8.0, u = (k + local) / pieces;
                         RibbonSegment segment = segments[s * pieces + k];
-                        centers = Math.Max(centers, (curves[s].Position(u, 0) - segment.Position(local, 0)).Length());
-                        edges = Math.Max(edges, (curves[s].Position(u, 1) - segment.Position(local, 1)).Length());
+                        centers = std.max(centers, (curves[s].Position(u, 0) - segment.Position(local, 0)).Length());
+                        edges = std.max(edges, (curves[s].Position(u, 1) - segment.Position(local, 1)).Length());
                         SdfVector mine = (curves[s].Position(u, 1) - curves[s].Position(u, 0)).Normalized();
                         SdfVector theirs = (segment.Position(local, 1) - segment.Position(local, 0)).Normalized();
-                        directions = Math.Max(directions, (mine - theirs).Length());
+                        directions = std.max(directions, (mine - theirs).Length());
                         curves[s].Derivatives(u, 0, out SdfVector du, out SdfVector dv);
                         up += SdfVector.Cross(du, dv).z > 0 ? 1 : 0;
                         ++places;
@@ -432,7 +432,7 @@ namespace pbrt
             {
                 x[i] = -1.6 + 0.36 * i;
                 y[i] = 0.55 + (i % 2 == 1 ? 0.28 : -0.28);
-                z[i] = 0.9 + 0.1 * Math.Sin(i);
+                z[i] = 0.9 + 0.1 * std.sin(i);
                 nz[i] = 1;
             }
             StrandBasis basis = new StrandBasis("catmull-rom", 3, 1, "nonperiodic", 0.5, null);
@@ -454,11 +454,11 @@ namespace pbrt
                     {
                         double local = i / 8.0, u = (k + local) / pieces;
                         RibbonSegment segment = segments[s * pieces + k];
-                        centers = Math.Max(centers, (curves[s].Position(u, 0) - segment.Position(local, 0)).Length());
-                        edges = Math.Max(edges, (curves[s].Position(u, 1) - segment.Position(local, 1)).Length());
+                        centers = std.max(centers, (curves[s].Position(u, 0) - segment.Position(local, 0)).Length());
+                        edges = std.max(edges, (curves[s].Position(u, 1) - segment.Position(local, 1)).Length());
                         SdfVector mine = (curves[s].Position(u, 1) - curves[s].Position(u, 0)).Normalized();
                         SdfVector theirs = (segment.Position(local, 1) - segment.Position(local, 0)).Normalized();
-                        directions = Math.Max(directions, Math.Acos(Math.Max(-1, Math.Min(1, SdfVector.Dot(mine, theirs)))) * 180 / Math.PI);
+                        directions = std.max(directions, std.acos(std.max(-1, std.min(1, SdfVector.Dot(mine, theirs)))) * 180 / Math.PI);
                     }
                 }
                 curves[s].Derivatives(0, 0, out SdfVector a0, out SdfVector b0);
@@ -485,7 +485,7 @@ namespace pbrt
             {
                 x[i] = -1.6 + 0.36 * i;
                 y[i] = 0.55 + (i % 2 == 1 ? 0.28 : -0.28);
-                z[i] = 0.9 + 0.1 * Math.Sin(i);
+                z[i] = 0.9 + 0.1 * std.sin(i);
                 nz[i] = 1;
             }
             foreach (string name in new string[] { "catmull-rom", "b-spline" })
@@ -514,7 +514,7 @@ namespace pbrt
                             RibbonSegment segment = segments[s * pieces + k];
                             SdfVector mine = (curves[s].Position(u, 1) - curves[s].Position(u, 0)).Normalized();
                             SdfVector theirs = (segment.Position(local, 1) - segment.Position(local, 0)).Normalized();
-                            directions = Math.Max(directions, Math.Acos(Math.Max(-1, Math.Min(1, SdfVector.Dot(mine, theirs)))) * 180 / Math.PI);
+                            directions = std.max(directions, std.acos(std.max(-1, std.min(1, SdfVector.Dot(mine, theirs)))) * 180 / Math.PI);
                         }
                     }
                     // The face that is up at the middle of the curve (the end of a stretch)
@@ -561,7 +561,7 @@ namespace pbrt
                 {
                     curve.Derivatives(i / 16.0, 0, out SdfVector du, out SdfVector dv);
                     SdfVector surface = SdfVector.Cross(du, dv).Normalized();
-                    worst = Math.Max(worst, Math.Acos(Math.Min(1, Math.Abs(surface.z))) * 180 / Math.PI);
+                    worst = std.max(worst, std.acos(std.min(1, std.abs(surface.z))) * 180 / Math.PI);
                     up += surface.z > 0 ? 1 : 0;
                     ++places;
                 }
@@ -600,12 +600,12 @@ namespace pbrt
                 }
                 sum += 1.0 / ss.value().pdf;
                 Float pdf = shape.PDF(ss.value().intr);
-                mismatched += Math.Abs(pdf - ss.value().pdf) > 1e-3 * ss.value().pdf ? 1 : 0;
+                mismatched += std.abs(pdf - ss.value().pdf) > 1e-3 * ss.value().pdf ? 1 : 0;
             }
             double area = sum / count;
             Console.WriteLine("ribbon3 area: by samples " + area + ", Area() " + shape.Area() + "; " + mismatched + " densities differ");
             CHECK_LE(mismatched, count / 20000);
-            CHECK_LT(Math.Abs(area - shape.Area()) / area, 0.01);
+            CHECK_LT(std.abs(area - shape.Area()) / area, 0.01);
         }
 
         // From a point: the solid angle of the ribbon by the directions that hit it and by the samples (the mean of 1 / pdf of
@@ -624,8 +624,8 @@ namespace pbrt
                 int hits = 0;
                 for (int i = 0; i < count; ++i)
                 {
-                    double z = 1 - 2 * random.NextDouble(), radius = Math.Sqrt(Math.Max(0, 1 - z * z)), phi = 2 * Math.PI * random.NextDouble();
-                    Vector3f wi = new Vector3f((Float)(radius * Math.Cos(phi)), (Float)(radius * Math.Sin(phi)), (Float)z);
+                    double z = 1 - 2 * random.NextDouble(), radius = std.sqrt(std.max(0, 1 - z * z)), phi = 2 * Math.PI * random.NextDouble();
+                    Vector3f wi = new Vector3f((Float)(radius * std.cos(phi)), (Float)(radius * std.sin(phi)), (Float)z);
                     hits += shape.IntersectP(ctx.SpawnRay(wi)) ? 1 : 0;
                 }
                 double byDirections = 4 * Math.PI * hits / count;
@@ -654,16 +654,16 @@ namespace pbrt
                         {
                             ++compared;
                             Float pdf = sampled.PDF(ctx, wi);
-                            mismatched += Math.Abs(pdf - ss.value().pdf) > 0.02 * ss.value().pdf ? 1 : 0;
+                            mismatched += std.abs(pdf - ss.value().pdf) > 0.02 * ss.value().pdf ? 1 : 0;
                         }
                     }
                 }
-                double deviation = Math.Sqrt(Math.Max(0, square[0] - mean[0] * mean[0])), deviationPlain = Math.Sqrt(Math.Max(0, square[1] - mean[1] * mean[1]));
+                double deviation = std.sqrt(std.max(0, square[0] - mean[0] * mean[0])), deviationPlain = std.sqrt(std.max(0, square[1] - mean[1] * mean[1]));
                 Console.WriteLine("ribbon3 from " + reference + ": solid angle by directions " + byDirections.ToString("0.00000") + ", by samples " + mean[0].ToString("0.00000") +
                                   " (deviation " + deviation.ToString("0.0000") + "), by area samples " + mean[1].ToString("0.00000") + " (deviation " +
                                   deviationPlain.ToString("0.0000") + "); " + mismatched + " of " + compared + " densities differ");
-                double tolerance = 3 * Math.Sqrt(byDirections * (4 * Math.PI - byDirections) / count) + 4 * deviation / Math.Sqrt(count) + 0.005 * byDirections;
-                CHECK_LT(Math.Abs(mean[0] - byDirections), tolerance);
+                double tolerance = 3 * std.sqrt(byDirections * (4 * Math.PI - byDirections) / count) + 4 * deviation / std.sqrt(count) + 0.005 * byDirections;
+                CHECK_LT(std.abs(mean[0] - byDirections), tolerance);
                 CHECK_GT(compared, 500);
                 CHECK_LE(mismatched, compared / 100);
                 CHECK_LT(deviation, deviationPlain);

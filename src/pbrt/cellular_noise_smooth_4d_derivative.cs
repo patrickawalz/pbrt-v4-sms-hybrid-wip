@@ -31,10 +31,10 @@ namespace pbrt
         {
             float size = multi_level ? square_size_at_depth(depth) : 1f;
             float gap_max = 0f;
-            gap_max = MathF.Max(gap_max, MathF.Max(MathF.Max((float)x * size - query_point.x, query_point.x - (float)(x + 1) * size), 0f));
-            gap_max = MathF.Max(gap_max, MathF.Max(MathF.Max((float)y * size - query_point.y, query_point.y - (float)(y + 1) * size), 0f));
-            gap_max = MathF.Max(gap_max, MathF.Max(MathF.Max((float)z * size - query_point.z, query_point.z - (float)(z + 1) * size), 0f));
-            gap_max = MathF.Max(gap_max, MathF.Max(MathF.Max((float)w * size - query_point.w, query_point.w - (float)(w + 1) * size), 0f));
+            gap_max = std.max(gap_max, std.max(std.max((float)x * size - query_point.x, query_point.x - (float)(x + 1) * size), 0f));
+            gap_max = std.max(gap_max, std.max(std.max((float)y * size - query_point.y, query_point.y - (float)(y + 1) * size), 0f));
+            gap_max = std.max(gap_max, std.max(std.max((float)z * size - query_point.z, query_point.z - (float)(z + 1) * size), 0f));
+            gap_max = std.max(gap_max, std.max(std.max((float)w * size - query_point.w, query_point.w - (float)(w + 1) * size), 0f));
             if (!(metric_lower_bound(metric, gap_max) < bound))
             {
                 return;
@@ -97,18 +97,18 @@ namespace pbrt
 
             float closest = cellular_noise_opti_metric_derivative(query_point, metric, out _, null);
             float bound = closest + smoothness;
-            float reach = metric.Kind == CellularMetricKind.SquaredEuclidean ? MathF.Sqrt(bound) : bound;
+            float reach = metric.Kind == CellularMetricKind.SquaredEuclidean ? std.sqrt(bound) : bound;
             float* distances = stackalloc float[1024];
             float* offsets = stackalloc float[4096];
             int count = 0;
-            int x_first = (int)MathF.Floor(query_point.x - reach);
-            int x_last = (int)MathF.Floor(query_point.x + reach);
-            int y_first = (int)MathF.Floor(query_point.y - reach);
-            int y_last = (int)MathF.Floor(query_point.y + reach);
-            int z_first = (int)MathF.Floor(query_point.z - reach);
-            int z_last = (int)MathF.Floor(query_point.z + reach);
-            int w_first = (int)MathF.Floor(query_point.w - reach);
-            int w_last = (int)MathF.Floor(query_point.w + reach);
+            int x_first = (int)std.floor(query_point.x - reach);
+            int x_last = (int)std.floor(query_point.x + reach);
+            int y_first = (int)std.floor(query_point.y - reach);
+            int y_last = (int)std.floor(query_point.y + reach);
+            int z_first = (int)std.floor(query_point.z - reach);
+            int z_last = (int)std.floor(query_point.z + reach);
+            int w_first = (int)std.floor(query_point.w - reach);
+            int w_last = (int)std.floor(query_point.w + reach);
             for (int x = x_first; x <= x_last; x++)
             {
                 for (int y = y_first; y <= y_last; y++)
@@ -155,18 +155,18 @@ namespace pbrt
 
             float closest = cellular_noise_multi_opti_metric_derivative(query_point, metric, out _, null);
             float bound = closest + smoothness;
-            float reach = metric.Kind == CellularMetricKind.SquaredEuclidean ? MathF.Sqrt(bound) : bound;
+            float reach = metric.Kind == CellularMetricKind.SquaredEuclidean ? std.sqrt(bound) : bound;
             float* distances = stackalloc float[1024];
             float* offsets = stackalloc float[4096];
             int count = 0;
-            int x_first = (int)MathF.Floor(query_point.x - reach);
-            int x_last = (int)MathF.Floor(query_point.x + reach);
-            int y_first = (int)MathF.Floor(query_point.y - reach);
-            int y_last = (int)MathF.Floor(query_point.y + reach);
-            int z_first = (int)MathF.Floor(query_point.z - reach);
-            int z_last = (int)MathF.Floor(query_point.z + reach);
-            int w_first = (int)MathF.Floor(query_point.w - reach);
-            int w_last = (int)MathF.Floor(query_point.w + reach);
+            int x_first = (int)std.floor(query_point.x - reach);
+            int x_last = (int)std.floor(query_point.x + reach);
+            int y_first = (int)std.floor(query_point.y - reach);
+            int y_last = (int)std.floor(query_point.y + reach);
+            int z_first = (int)std.floor(query_point.z - reach);
+            int z_last = (int)std.floor(query_point.z + reach);
+            int w_first = (int)std.floor(query_point.w - reach);
+            int w_last = (int)std.floor(query_point.w + reach);
             for (int x = x_first; x <= x_last; x++)
             {
                 for (int y = y_first; y <= y_last; y++)

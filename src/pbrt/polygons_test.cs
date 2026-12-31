@@ -31,7 +31,7 @@ namespace pbrt
             for (int i = 0; i < nOuter; ++i)
             {
                 double radius = 0.3 + 0.7 * rng.NextDouble();
-                outer.Add(new Point2f((Float)(radius * Math.Cos(angles[i])), (Float)(radius * Math.Sin(angles[i]))));
+                outer.Add(new Point2f((Float)(radius * std.cos(angles[i])), (Float)(radius * std.sin(angles[i]))));
             }
             AddLoop(polygon, outer, reverse);
             Point2f[] centers = { new Point2f(0.1f, 0.0f), new Point2f(-0.1f, 0.06f), new Point2f(0.0f, -0.12f) };
@@ -43,7 +43,7 @@ namespace pbrt
                 {
                     double angle = -2 * Math.PI * (i + 0.1 + 0.8 * rng.NextDouble()) / n;  // clockwise: the opposite of the outer loop
                     double radius = 0.025 + 0.025 * rng.NextDouble();
-                    hole.Add(new Point2f((Float)(centers[h].x + radius * Math.Cos(angle)), (Float)(centers[h].y + radius * Math.Sin(angle))));
+                    hole.Add(new Point2f((Float)(centers[h].x + radius * std.cos(angle)), (Float)(centers[h].y + radius * std.sin(angle))));
                 }
                 if (HoleFits(outer, hole))
                 {
@@ -54,7 +54,7 @@ namespace pbrt
             polygon.area = 0;
             for (int l = 0; l < polygon.loops2D.Count; ++l)
             {
-                double a = Math.Abs(SignedArea(polygon.loops2D[l]));
+                double a = std.abs(SignedArea(polygon.loops2D[l]));
                 polygon.area += l == 0 ? a : -a;
             }
             return polygon;
@@ -137,8 +137,8 @@ namespace pbrt
                         inside = !inside;
                     }
                     double dx = b.x - a.x, dy = b.y - a.y;
-                    double t = Math.Max(0, Math.Min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy)));
-                    edgeDistance = Math.Min(edgeDistance, Math.Sqrt(Math.Pow(x - a.x - t * dx, 2) + Math.Pow(y - a.y - t * dy, 2)));
+                    double t = std.max(0, std.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy)));
+                    edgeDistance = std.min(edgeDistance, std.sqrt(std.pow(x - a.x - t * dx, 2) + std.pow(y - a.y - t * dy, 2)));
                 }
             }
             return inside;
@@ -163,7 +163,7 @@ namespace pbrt
                 {
                     Point3f a = polygon.points[triangles[t]], b = polygon.points[triangles[t + 1]], c = polygon.points[triangles[t + 2]];
                     double signed = 0.5 * (((double)b.x - a.x) * ((double)c.y - a.y) - ((double)b.y - a.y) * ((double)c.x - a.x));
-                    total += Math.Abs(signed);
+                    total += std.abs(signed);
                     EXPECT_TRUE(reverse ? signed < 0 : signed > 0, label + " triangle winding");
                 }
                 EXPECT_NEAR(polygon.area, total, 1e-5, label + " area of the triangles");
@@ -288,7 +288,7 @@ namespace pbrt
                         {
                             ++hits;
                             // counterclockwise outer loop: the normal is +z, reversed loops: -z
-                            if (Math.Abs(nz - (trial % 2 == 1 ? -1 : 1)) > 1e-3)
+                            if (std.abs(nz - (trial % 2 == 1 ? -1 : 1)) > 1e-3)
                             {
                                 ++wrongNormal;
                             }

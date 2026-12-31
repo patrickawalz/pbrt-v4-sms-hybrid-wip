@@ -15,7 +15,7 @@ namespace pbrt
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
                 lambda[i] = i == 0 ? 450 : (i == 1 ? 550 : (i == 2 ? 650 : 800));
-                y[i] = 4 * (Float)Math.Sqrt(IceAbsorption.CoAlbedo(lambda[i], radiusMm * 1e-3f, 1.6f) / (3 * (1 - 0.89f)));
+                y[i] = 4 * (Float)std.sqrt(IceAbsorption.CoAlbedo(lambda[i], radiusMm * 1e-3f, 1.6f) / (3 * (1 - 0.89f)));
             }
             BxDF facets = new DielectricBxDF(1.31f, new TrowbridgeReitzDistribution(0.3f, 0.3f));
             return new SnowBxDF(y, 0.89f, 0.05f, -0.4f, facets, sparkle, 1.31f);
@@ -41,8 +41,8 @@ namespace pbrt
                 foreach (Float mu0 in new Float[] { 1.0f, 0.7f, 0.4f, 0.15f })
                 {
                     Float albedo = snow.BodyAlbedo(mu0, 160);
-                    Float yGreen = 4 * (Float)Math.Sqrt(IceAbsorption.CoAlbedo(550, radius * 1e-3f, 1.6f) / (3 * (1 - 0.89f)));
-                    Float expected = (Float)Math.Exp(-yGreen * (3.0f / 7) * (1 + 2 * mu0));
+                    Float yGreen = 4 * (Float)std.sqrt(IceAbsorption.CoAlbedo(550, radius * 1e-3f, 1.6f) / (3 * (1 - 0.89f)));
+                    Float expected = (Float)std.exp(-yGreen * (3.0f / 7) * (1 + 2 * mu0));
                     Console.WriteLine("[Snow] radius " + radius + " mm, mu0 " + mu0 + ": albedo " + albedo.ToString("F4") + ", asymptotic " + expected.ToString("F4"));
                     EXPECT_TRUE(albedo <= 1.0f);
                     EXPECT_NEAR(albedo / expected, 1.0, 0.08);

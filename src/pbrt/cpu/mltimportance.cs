@@ -100,11 +100,11 @@ namespace pbrt
             {
                 return;
             }
-            blend = Math.Clamp(blend, 0, 1);
+            blend = std.clamp(blend, 0, 1);
             double sum = 0;
             for (int i = 0; i < mask.Length; ++i)
             {
-                sum += Math.Max(0, mask[i]);
+                sum += std.max(0, mask[i]);
             }
             double mean = sum / mask.Length;
             userWeights = new Float[mask.Length];
@@ -112,8 +112,8 @@ namespace pbrt
             Array.Copy(mask, rawMask, mask.Length);
             for (int i = 0; i < mask.Length; ++i)
             {
-                double normalized = mean > 0 ? Math.Max(0, mask[i]) / mean : 1;
-                userWeights[i] = (Float)Math.Clamp((1 - blend) + blend * normalized, 1.0 / range, (double)range);
+                double normalized = mean > 0 ? std.max(0, mask[i]) / mean : 1;
+                userWeights[i] = (Float)std.clamp((1 - blend) + blend * normalized, 1.0 / range, (double)range);
             }
             if (!reset)
             {
@@ -161,14 +161,14 @@ namespace pbrt
         // noise stage and of the tail stage, each already normalised to 0 to 1 as the layers show them, added in the shares of the mixture
         public float[] MixedCopy(Float pilotShare, Float noiseShare, Float tailShare)
         {
-            double sum = Math.Max(1e-9, (double)pilotShare + noiseShare + tailShare);
+            double sum = std.max(1e-9, (double)pilotShare + noiseShare + tailShare);
             float[] pilot = LayerCopy("pilot_mix");
             float[] noise = LayerCopy("noise_importance");
             float[] tail = LayerCopy("tail_importance");
             float[] copy = new float[weights.Length];
             for (int i = 0; i < copy.Length; ++i)
             {
-                copy[i] = (float)Math.Clamp((pilotShare * pilot[i] + noiseShare * noise[i] + tailShare * tail[i]) / sum, 0, 1);
+                copy[i] = (float)std.clamp((pilotShare * pilot[i] + noiseShare * noise[i] + tailShare * tail[i]) / sum, 0, 1);
             }
             return copy;
         }
@@ -177,23 +177,23 @@ namespace pbrt
         // (the weight alone for 0), on a logarithmic scale around its mean like the other weights
         public float[] TargetCopy(Float pilotShare, Float noiseShare, Float tailShare, Float luminanceScale)
         {
-            double sum = Math.Max(1e-9, (double)pilotShare + noiseShare + tailShare);
+            double sum = std.max(1e-9, (double)pilotShare + noiseShare + tailShare);
             double[] target = new double[weights.Length];
             double total = 0;
             for (int i = 0; i < target.Length; ++i)
             {
                 double mixed = (pilotShare * (pilotWeights != null ? pilotWeights[i] : (userWeights == null ? 1 : userWeights[i])) + noiseShare * (noiseWeights == null ? 1 : noiseWeights[i]) +
                                 tailShare * (tailWeights == null ? 1 : tailWeights[i])) / sum;
-                double luminance = relativeLuminance != null && luminanceScale > 0 ? Math.Pow(Math.Max(1e-9, relativeLuminance[i]), luminanceScale) : 1;
+                double luminance = relativeLuminance != null && luminanceScale > 0 ? std.pow(std.max(1e-9, relativeLuminance[i]), luminanceScale) : 1;
                 target[i] = mixed * luminance;
                 total += target[i];
             }
             double mean = total / target.Length;
             float[] copy = new float[target.Length];
-            double logRange = Math.Log(Math.Max(1.0001, range));
+            double logRange = std.log(std.max(1.0001, range));
             for (int i = 0; i < copy.Length; ++i)
             {
-                copy[i] = mean > 0 ? (float)Math.Clamp(0.5 + 0.5 * Math.Log(Math.Max(1e-9, target[i] / mean)) / logRange, 0, 1) : 0.5f;
+                copy[i] = mean > 0 ? (float)std.clamp(0.5 + 0.5 * std.log(std.max(1e-9, target[i] / mean)) / logRange, 0, 1) : 0.5f;
             }
             return copy;
         }
@@ -212,10 +212,10 @@ namespace pbrt
             // firefly flags and the mask as they are. A linear scale would leave all of it black but a few pixels.
             if (name == "noise_importance" || name == "tail_importance" || name == "user_mask" || name == "pilot_mix")
             {
-                double logRange = Math.Log(Math.Max(1.0001, range));
+                double logRange = std.log(std.max(1.0001, range));
                 for (int i = 0; i < copy.Length; ++i)
                 {
-                    copy[i] = source == null ? 0.5f : (float)Math.Clamp(0.5 + 0.5 * Math.Log(Math.Max(1e-9, source[i])) / logRange, 0, 1);
+                    copy[i] = source == null ? 0.5f : (float)std.clamp(0.5 + 0.5 * std.log(std.max(1e-9, source[i])) / logRange, 0, 1);
                 }
             }
             else if (name == "variance")
@@ -233,7 +233,7 @@ namespace pbrt
                 double mean = counted > 0 ? sum / counted : 1;
                 for (int i = 0; i < copy.Length; ++i)
                 {
-                    copy[i] = copy[i] > 0 ? (float)Math.Clamp(0.5 + Math.Log10(copy[i] / mean) / 4, 0, 1) : 0;
+                    copy[i] = copy[i] > 0 ? (float)std.clamp(0.5 + std.log10(copy[i] / mean) / 4, 0, 1) : 0;
                 }
             }
             return copy;
@@ -253,8 +253,8 @@ namespace pbrt
             {
                 return 1;
             }
-            int x = Math.Clamp((int)MathF.Floor(pRaster.x) - originX, 0, width - 1);
-            int y = Math.Clamp((int)MathF.Floor(pRaster.y) - originY, 0, height - 1);
+            int x = std.clamp((int)std.floor(pRaster.x) - originX, 0, width - 1);
+            int y = std.clamp((int)std.floor(pRaster.y) - originY, 0, height - 1);
             return pilot[y * width + x];
         }
 
@@ -277,8 +277,8 @@ namespace pbrt
 
         public Float Weight(Point2f pRaster)
         {
-            int x = Math.Clamp((int)MathF.Floor(pRaster.x) - originX, 0, width - 1);
-            int y = Math.Clamp((int)MathF.Floor(pRaster.y) - originY, 0, height - 1);
+            int x = std.clamp((int)std.floor(pRaster.x) - originX, 0, width - 1);
+            int y = std.clamp((int)std.floor(pRaster.y) - originY, 0, height - 1);
             return weights[y * width + x];
         }
 
@@ -354,7 +354,7 @@ namespace pbrt
                     plainSquares += (estimates[k] - stageLuminance[i]) * (estimates[k] - stageLuminance[i]);
                 }
                 double plainRelative = plainSquares / (groups - 1) * visits / groups /
-                                       Math.Pow(stageLuminance[i] + epsilon * meanLuminance, 2);
+                                       std.pow(stageLuminance[i] + epsilon * meanLuminance, 2);
                 pooledPlainVariance[i] += visits * plainRelative;
                 int used = groups;
                 double center = stageLuminance[i];
@@ -389,7 +389,7 @@ namespace pbrt
                         int farthest = 0;
                         for (int k = 1; k < groups; ++k)
                         {
-                            if (Math.Abs(estimates[k] - median) > Math.Abs(estimates[farthest] - median))
+                            if (std.abs(estimates[k] - median) > std.abs(estimates[farthest] - median))
                             {
                                 farthest = k;
                             }
@@ -412,7 +412,7 @@ namespace pbrt
                 double groupVariance = squares / (used - 1);
                 // A group has visits / groups visits: the variance of its estimate is the variance per visit over that number
                 double perVisit = groupVariance * visits / groups;
-                double relative = perVisit / Math.Pow(center + epsilon * meanLuminance, 2);
+                double relative = perVisit / std.pow(center + epsilon * meanLuminance, 2);
                 pooledVariance[i] += visits * relative;
                 pooledVisits[i] += visits;
                 pooledLuminance[i] += visits * stageLuminance[i];
@@ -462,8 +462,8 @@ namespace pbrt
             {
                 for (int i = 0; i < weights.Length; ++i)
                 {
-                    smooth[i] = Math.Max(smooth[i], variance[i]);
-                    smoothPlain[i] = Math.Max(smoothPlain[i], plainVariance[i]);
+                    smooth[i] = std.max(smooth[i], variance[i]);
+                    smoothPlain[i] = std.max(smoothPlain[i], plainVariance[i]);
                 }
             }
             LastFlaggedPixels = flaggedPixels;
@@ -480,8 +480,8 @@ namespace pbrt
             double sumTail = 0;
             for (int i = 0; i < weights.Length; ++i)
             {
-                noiseTarget[i] = Math.Pow(smooth[i], 0.5 * exponent) / (robustLuminance[i] + 0.01 * meanLuminance);
-                tailTarget[i] = Math.Pow(smoothPlain[i], 0.5 * exponent) / Math.Pow(luminance[i] + 0.01 * meanLuminance, tailExponent);
+                noiseTarget[i] = std.pow(smooth[i], 0.5 * exponent) / (robustLuminance[i] + 0.01 * meanLuminance);
+                tailTarget[i] = std.pow(smoothPlain[i], 0.5 * exponent) / std.pow(luminance[i] + 0.01 * meanLuminance, tailExponent);
                 sumNoise += noiseTarget[i];
                 sumTail += tailTarget[i];
             }
@@ -492,7 +492,7 @@ namespace pbrt
             double sumVisit = 0;
             for (int i = 0; i < weights.Length; ++i)
             {
-                sumVisit += Math.Pow(smooth[i], 0.5 * exponent);
+                sumVisit += std.pow(smooth[i], 0.5 * exponent);
             }
             double meanVisit = sumVisit / weights.Length;
             // (and the same of the plain variance, which the pixels of the tail stage follow: the fireflies count in it)
@@ -504,18 +504,18 @@ namespace pbrt
             double meanTailVisit = sumTailVisit / weights.Length;
             for (int i = 0; i < weights.Length; ++i)
             {
-                visitWeights[i] = (Float)Math.Clamp(Math.Pow(smooth[i], 0.5 * exponent) / meanVisit, 1.0 / range, (double)range);
+                visitWeights[i] = (Float)std.clamp(std.pow(smooth[i], 0.5 * exponent) / meanVisit, 1.0 / range, (double)range);
                 if (userWeights != null)
                 {
                     visitWeights[i] *= userWeights[i];
                 }
-                tailVisitWeights[i] = (Float)Math.Clamp(meanTailVisit > 0 ? TailVisit(smoothPlain[i], exponent) / meanTailVisit : 1, 1.0 / range, (double)range);
+                tailVisitWeights[i] = (Float)std.clamp(meanTailVisit > 0 ? TailVisit(smoothPlain[i], exponent) / meanTailVisit : 1, 1.0 / range, (double)range);
                 if (userWeights != null)
                 {
                     tailVisitWeights[i] *= userWeights[i];
                 }
-                noiseWeights[i] = (Float)Math.Clamp(noiseTarget[i] / meanNoise, 1.0 / range, (double)range);
-                tailWeights[i] = (Float)Math.Clamp(tailTarget[i] / meanTail, 1.0 / range, (double)range);
+                noiseWeights[i] = (Float)std.clamp(noiseTarget[i] / meanNoise, 1.0 / range, (double)range);
+                tailWeights[i] = (Float)std.clamp(tailTarget[i] / meanTail, 1.0 / range, (double)range);
                 if (userWeights != null)
                 {
                     noiseWeights[i] *= userWeights[i];
@@ -571,7 +571,7 @@ namespace pbrt
                 for (int i = 0; i < array.Length; ++i)
                 {
                     double baseWeight = array[i] / ratio[i];
-                    double next = mixing ? Math.Max(1.0 / range, (1 - fireflyShare) * baseWeight + fireflyShare * meanBase * area[i] / meanArea) : baseWeight;
+                    double next = mixing ? std.max(1.0 / range, (1 - fireflyShare) * baseWeight + fireflyShare * meanBase * area[i] / meanArea) : baseWeight;
                     Float nextRatio = (Float)(next / baseWeight);
                     array[i] = (Float)next;
                     ratio[i] = nextRatio;
@@ -593,7 +593,7 @@ namespace pbrt
                 for (int i = 0; i < pilotWeights.Length; ++i)
                 {
                     Float user = userWeights == null ? 1 : userWeights[i];
-                    pilotWeights[i] = (Float)Math.Max(1.0 / range, (1 - fireflyShare) * user + fireflyShare * meanUser * area[i] / meanArea);
+                    pilotWeights[i] = (Float)std.max(1.0 / range, (1 - fireflyShare) * user + fireflyShare * meanUser * area[i] / meanArea);
                 }
             }
             else
@@ -606,8 +606,8 @@ namespace pbrt
         // it, and the pixels within grow pixels of them (a square around each) take part
         public void SetFireflyBoost(Float boost, int grow)
         {
-            Float share = Math.Clamp(boost / 10, 0, 1);
-            fireflyGrow = Math.Max(0, grow);
+            Float share = std.clamp(boost / 10, 0, 1);
+            fireflyGrow = std.max(0, grow);
             if (fireflyRatios != null || share > 0 || fireflyShare > 0)
             {
                 fireflyShare = share;
@@ -637,7 +637,7 @@ namespace pbrt
                 for (int x = 0; x < width; ++x)
                 {
                     Float value = 0;
-                    for (int k = Math.Max(0, x - radius); k <= Math.Min(width - 1, x + radius) && value == 0; ++k)
+                    for (int k = std.max(0, x - radius); k <= std.min(width - 1, x + radius) && value == 0; ++k)
                     {
                         value = flags[y * width + k];
                     }
@@ -650,7 +650,7 @@ namespace pbrt
                 for (int x = 0; x < width; ++x)
                 {
                     Float value = 0;
-                    for (int k = Math.Max(0, y - radius); k <= Math.Min(height - 1, y + radius) && value == 0; ++k)
+                    for (int k = std.max(0, y - radius); k <= std.min(height - 1, y + radius) && value == 0; ++k)
                     {
                         value = along[k * width + x];
                     }
@@ -663,8 +663,8 @@ namespace pbrt
         // The noise and the tail weights of the pixel that a raster position is in (the mixture stage uses all of them at once)
         public void PixelWeights(Point2f pRaster, out Float noiseWeight, out Float tailWeight)
         {
-            int x = Math.Clamp((int)MathF.Floor(pRaster.x) - originX, 0, width - 1);
-            int y = Math.Clamp((int)MathF.Floor(pRaster.y) - originY, 0, height - 1);
+            int x = std.clamp((int)std.floor(pRaster.x) - originX, 0, width - 1);
+            int y = std.clamp((int)std.floor(pRaster.y) - originY, 0, height - 1);
             noiseWeight = noiseWeights[y * width + x];
             tailWeight = tailWeights[y * width + x];
         }
@@ -682,7 +682,7 @@ namespace pbrt
         // The standard deviation to the power of the exponent of a smoothed plain variance, which is not a number where a pixel has no luminance
         static double TailVisit(double smoothedVariance, double exponent)
         {
-            double value = Math.Pow(smoothedVariance, 0.5 * exponent);
+            double value = std.pow(smoothedVariance, 0.5 * exponent);
             return double.IsFinite(value) ? value : 0;
         }
 
@@ -733,12 +733,12 @@ namespace pbrt
         // 1e-4 times the mean so that no pixel has zero variance
         double[] BlurVariance(double[] variance, double sigma, double meanVariance, bool logarithmic)
         {
-            int radius = Math.Max(1, (int)Math.Ceiling(3 * sigma));
+            int radius = std.max(1, (int)std.ceil(3 * sigma));
             double[] kernel = new double[2 * radius + 1];
             double kernelSum = 0;
             for (int k = -radius; k <= radius; ++k)
             {
-                kernel[k + radius] = Math.Exp(-0.5 * k * k / (sigma * sigma));
+                kernel[k + radius] = std.exp(-0.5 * k * k / (sigma * sigma));
                 kernelSum += kernel[k + radius];
             }
             double[] source = variance;
@@ -747,7 +747,7 @@ namespace pbrt
                 source = new double[variance.Length];
                 for (int i = 0; i < variance.Length; ++i)
                 {
-                    source[i] = Math.Log(variance[i] + 1e-4 * meanVariance);
+                    source[i] = std.log(variance[i] + 1e-4 * meanVariance);
                 }
             }
             double[] horizontal = new double[variance.Length];
@@ -759,7 +759,7 @@ namespace pbrt
                     double sum = 0;
                     for (int k = -radius; k <= radius; ++k)
                     {
-                        sum += kernel[k + radius] * source[y * width + Math.Clamp(x + k, 0, width - 1)];
+                        sum += kernel[k + radius] * source[y * width + std.clamp(x + k, 0, width - 1)];
                     }
                     horizontal[y * width + x] = sum / kernelSum;
                 }
@@ -771,9 +771,9 @@ namespace pbrt
                     double sum = 0;
                     for (int k = -radius; k <= radius; ++k)
                     {
-                        sum += kernel[k + radius] * horizontal[Math.Clamp(y + k, 0, height - 1) * width + x];
+                        sum += kernel[k + radius] * horizontal[std.clamp(y + k, 0, height - 1) * width + x];
                     }
-                    result[y * width + x] = logarithmic ? Math.Exp(sum / kernelSum) : sum / kernelSum + 1e-4 * meanVariance;
+                    result[y * width + x] = logarithmic ? std.exp(sum / kernelSum) : sum / kernelSum + 1e-4 * meanVariance;
                 }
             }
             return result;
@@ -787,16 +787,16 @@ namespace pbrt
             for (int i = 0; i < variance.Length; ++i)
             {
                 // (a variance that is not a number, or infinite, would spread over the whole window of the blur as a square: it is NaN as nothing, infinite as a very large one)
-                double finiteVariance = double.IsNaN(variance[i]) ? 0 : Math.Min(variance[i], 1e6 * Math.Max(meanVariance, 1e-30));
-                logVariance[i] = Math.Log(Math.Max(finiteVariance, 0) + floorVariance);
-                guide[i] = Math.Log(Math.Max(luminance[i], 0) + 0.05 * meanLuminance);
+                double finiteVariance = double.IsNaN(variance[i]) ? 0 : std.min(variance[i], 1e6 * std.max(meanVariance, 1e-30));
+                logVariance[i] = std.log(std.max(finiteVariance, 0) + floorVariance);
+                guide[i] = std.log(std.max(luminance[i], 0) + 0.05 * meanLuminance);
             }
             if (radius <= 0)
             {
                 double[] same = new double[variance.Length];
                 for (int i = 0; i < variance.Length; ++i)
                 {
-                    same[i] = Math.Exp(logVariance[i]);
+                    same[i] = std.exp(logVariance[i]);
                 }
                 return same;
             }
@@ -811,19 +811,19 @@ namespace pbrt
                     double sum = 0, total = 0;
                     for (int dy = -radius; dy <= radius; ++dy)
                     {
-                        int yy = Math.Clamp(y + dy, 0, height - 1);
+                        int yy = std.clamp(y + dy, 0, height - 1);
                         for (int dx = -radius; dx <= radius; ++dx)
                         {
-                            int xx = Math.Clamp(x + dx, 0, width - 1);
+                            int xx = std.clamp(x + dx, 0, width - 1);
                             int index = yy * width + xx;
                             double difference = guide[index] - guide[center];
-                            double w = Math.Exp(-(dx * dx + dy * dy) / (2 * sigmaSpace * sigmaSpace) -
+                            double w = std.exp(-(dx * dx + dy * dy) / (2 * sigmaSpace * sigmaSpace) -
                                                 difference * difference / (2 * sigmaGuide * sigmaGuide));
                             sum += w * logVariance[index];
                             total += w;
                         }
                     }
-                    result[center] = Math.Exp(sum / total);
+                    result[center] = std.exp(sum / total);
                 }
             }
             return result;
@@ -882,7 +882,7 @@ namespace pbrt
 
         public void AddOutlier(int pixelX, int pixelY)
         {
-            outliers[Math.Clamp(pixelY, 0, height - 1) * width + Math.Clamp(pixelX, 0, width - 1)] = 1;
+            outliers[std.clamp(pixelY, 0, height - 1) * width + std.clamp(pixelX, 0, width - 1)] = 1;
         }
 
         public double Sum(int group, int pixel) { return sums[group][pixel]; }
@@ -894,7 +894,7 @@ namespace pbrt
         // mass is the probability that the splat stands for (accept or one minus it); value is the luminance that it adds to the pixel
         public void Add(int pixelX, int pixelY, int group, double mass, double value)
         {
-            int index = Math.Clamp(pixelY, 0, height - 1) * width + Math.Clamp(pixelX, 0, width - 1);
+            int index = std.clamp(pixelY, 0, height - 1) * width + std.clamp(pixelX, 0, width - 1);
             AtomicAdd(ref sums[group][index], value);
             AtomicAdd(ref visits[index], mass);
             if (groupVisits != null)
@@ -1004,7 +1004,7 @@ namespace pbrt
             {
                 count += fraction * counts[index * bufferCount + lower + 1];
             }
-            double threshold = Math.Max(3.0, samplesPerPixel / bufferCount);
+            double threshold = std.max(3.0, samplesPerPixel / bufferCount);
             return count < threshold;
         }
 
@@ -1034,7 +1034,7 @@ namespace pbrt
             {
                 count += fraction * source[index * bufferCount + lower + 1];
             }
-            if (!(count < Math.Max(3.0, total / bufferCount)))
+            if (!(count < std.max(3.0, total / bufferCount)))
             {
                 return false;
             }
@@ -1060,8 +1060,8 @@ namespace pbrt
             {
                 for (int x = 0; x < width; ++x)
                 {
-                    int x0 = Math.Max(0, x - poolRadius);
-                    int x1 = Math.Min(width - 1, x + poolRadius);
+                    int x0 = std.max(0, x - poolRadius);
+                    int x1 = std.min(width - 1, x + poolRadius);
                     for (int k = 0; k < bufferCount; ++k)
                     {
                         float sum = 0;
@@ -1075,8 +1075,8 @@ namespace pbrt
             }
             for (int y = 0; y < height; ++y)
             {
-                int y0 = Math.Max(0, y - poolRadius);
-                int y1 = Math.Min(height - 1, y + poolRadius);
+                int y0 = std.max(0, y - poolRadius);
+                int y1 = std.min(height - 1, y + poolRadius);
                 for (int x = 0; x < width; ++x)
                 {
                     for (int k = 0; k < bufferCount; ++k)
@@ -1095,22 +1095,22 @@ namespace pbrt
         // MLTOutlierDetector Private Methods
         int PixelIndex(Point2f pRaster)
         {
-            int x = Math.Clamp((int)MathF.Floor(pRaster.x) - originX, 0, width - 1);
-            int y = Math.Clamp((int)MathF.Floor(pRaster.y) - originY, 0, height - 1);
+            int x = std.clamp((int)std.floor(pRaster.x) - originX, 0, width - 1);
+            int y = std.clamp((int)std.floor(pRaster.y) - originY, 0, height - 1);
             return y * width + x;
         }
 
         // The lower buffer of a luminance and the share of the upper one
         static void Position(Float luminance, out int lower, out Float fraction)
         {
-            Float position = MathF.Log2(MathF.Max(luminance, 1e-8f) / alpha);
+            Float position = std.log2(std.max(luminance, 1e-8f) / alpha);
             if (position <= 0)
             {
                 lower = 0;
                 fraction = 0;
                 return;
             }
-            int j = (int)MathF.Floor(position);
+            int j = (int)std.floor(position);
             if (j >= bufferCount - 1)
             {
                 lower = bufferCount - 1;

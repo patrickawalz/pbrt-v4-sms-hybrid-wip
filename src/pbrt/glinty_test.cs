@@ -98,12 +98,12 @@ namespace pbrt
                 pstd.optional<BSDFSample> a = smooth.Sample_f(wo, uc, u, TransportMode.Radiance, BxDFReflTransFlags.All);
                 if (a.has_value() && a.value().pdf > 0)
                 {
-                    albedoSmooth += a.value().f[0] * Math.Abs(a.value().wi.z) / a.value().pdf;
+                    albedoSmooth += a.value().f[0] * std.abs(a.value().wi.z) / a.value().pdf;
                 }
                 pstd.optional<BSDFSample> b = glint.Sample_f(wo, uc, u, TransportMode.Radiance, BxDFReflTransFlags.All);
                 if (b.has_value() && b.value().pdf > 0)
                 {
-                    albedoGlint += b.value().f[0] * Math.Abs(b.value().wi.z) / b.value().pdf;
+                    albedoGlint += b.value().f[0] * std.abs(b.value().wi.z) / b.value().pdf;
                 }
             }
             // The mean of the glinty albedo over places is the smooth albedo (the estimator of the paper is 4 to 5 % below it)
@@ -118,7 +118,7 @@ namespace pbrt
             Vector3f w = pbrt.Normalize(new Vector3f(0.4f, 0.2f, 0.8f));
             // The mean of 1/pdf over the samples is the solid angle of the support of the density: the normals above the
             // surface that face w, 2 (pi - theta) for the angle theta between w and the normal
-            double theta = Math.Acos(w.z);
+            double theta = std.acos(w.z);
             double sum = 0;
             int n = 200000;
             for (int i = 0; i < n; ++i)
@@ -145,7 +145,7 @@ namespace pbrt
                 Vector3f wi = pbrt.Normalize(new Vector3f((Float)(random.NextDouble() - 0.5), (Float)(random.NextDouble() - 0.5), (Float)(0.2 + random.NextDouble())));
                 Float a = bxdf.f(wo, wi, TransportMode.Radiance)[0];
                 Float c = bxdf.f(wi, wo, TransportMode.Radiance)[0];
-                EXPECT_NEAR(a, c, 1e-4 * Math.Max(1.0, Math.Abs(a)));
+                EXPECT_NEAR(a, c, 1e-4 * std.max(1.0, std.abs(a)));
             }
         }
 
@@ -168,8 +168,8 @@ namespace pbrt
                 BSDFSample s = sample.value();
                 Float f = bxdf.f(wo, s.wi, TransportMode.Radiance)[0];
                 Float pdf = bxdf.PDF(wo, s.wi, TransportMode.Radiance, BxDFReflTransFlags.All);
-                EXPECT_NEAR(f, s.f[0], 1e-3 * Math.Max(1.0, Math.Abs(f)));
-                EXPECT_NEAR(pdf, s.pdf, 1e-3 * Math.Max(1.0, Math.Abs(pdf)));
+                EXPECT_NEAR(f, s.f[0], 1e-3 * std.max(1.0, std.abs(f)));
+                EXPECT_NEAR(pdf, s.pdf, 1e-3 * std.max(1.0, std.abs(pdf)));
                 ++checkedCount;
             }
             EXPECT_TRUE(checkedCount > 500);

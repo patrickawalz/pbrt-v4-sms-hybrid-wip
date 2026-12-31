@@ -362,8 +362,8 @@ namespace pbrt
             }
             distrib.sum += sum;
             distrib.count += count;
-            distrib.min = Math.Min(distrib.min, min);
-            distrib.max = Math.Max(distrib.max, max);
+            distrib.min = std.min(distrib.min, min);
+            distrib.max = std.max(distrib.max, max);
         }
 
         public void ReportFloatDistribution(string name, double sum, int64_t count, double min, double max)
@@ -378,8 +378,8 @@ namespace pbrt
             }
             distrib.sum += sum;
             distrib.count += count;
-            distrib.min = Math.Min(distrib.min, min);
-            distrib.max = Math.Max(distrib.max, max);
+            distrib.min = std.min(distrib.min, min);
+            distrib.max = std.max(distrib.max, max);
         }
 
         public void AccumulatePixelStats(PixelStatsAccumulator accum)
@@ -458,11 +458,11 @@ namespace pbrt
         private static string printBytes(size_t bytes)
         {
             float kb = (float)((double)bytes / 1024.0);
-            if (Math.Abs(kb) < 1024.0f)
+            if (std.abs(kb) < 1024.0f)
                 return pbrt.StringPrintf("%9.2f kB", kb);
 
             float mib = kb / 1024.0f;
-            if (Math.Abs(mib) < 1024.0f)
+            if (std.abs(mib) < 1024.0f)
                 return pbrt.StringPrintf("%9.2f MiB", mib);
 
             float gib = mib / 1024.0f;

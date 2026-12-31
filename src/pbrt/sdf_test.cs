@@ -12,7 +12,7 @@ namespace pbrt
                                           SdfShapeOptions options = null)
         {
             SdfParseContext context = new SdfParseContext();
-            context.domainRadius = extent * Math.Sqrt(3);
+            context.domainRadius = extent * std.sqrt(3);
             context.meshLoader = SdfMeshLoader.Load;
             context.vdbLoader = SdfVdbLoader.Load;
             SdfNode field = SdfParser.Parse(expression, context);
@@ -52,7 +52,7 @@ namespace pbrt
                 }
                 ++hits;
                 // The float analytic quadric loses accuracy at grazing angles, where the hit moves fast along the ray
-                double grazing = Math.Max(0.01, Math.Abs(Dot(b.value().intr.n, -ray.d)));
+                double grazing = std.max(0.01, std.abs(Dot(b.value().intr.n, -ray.d)));
                 EXPECT_NEAR(a.value().tHit, b.value().tHit, 4e-6 / grazing);
                 EXPECT_NEAR(Distance(a.value().intr.p(), b.value().intr.p()), 0, 4e-6 / grazing);
                 EXPECT_NEAR(Dot(a.value().intr.n, b.value().intr.n), 1, 1e-5);
@@ -158,7 +158,7 @@ namespace pbrt
                 {
                     double t = length * s / steps;
                     Point3f p = ray.o + (Float)t * ray.d;
-                    if (Math.Abs(p.x) > extent || Math.Abs(p.y) > extent || Math.Abs(p.z) > extent)
+                    if (std.abs(p.x) > extent || std.abs(p.y) > extent || std.abs(p.z) > extent)
                     {
                         previous = double.NaN;
                         continue;
@@ -214,16 +214,16 @@ namespace pbrt
             for (int i = 0; i < 400000; ++i)
             {
                 SdfVector a = new SdfVector((rng.Uniform<double>() - 0.5) * 3, (rng.Uniform<double>() - 0.5) * 3, (rng.Uniform<double>() - 0.5) * 3);
-                double scale = Math.Pow(10, -4 * rng.Uniform<double>());
+                double scale = std.pow(10, -4 * rng.Uniform<double>());
                 SdfVector b = a + new SdfVector(rng.Uniform<double>() - 0.5, rng.Uniform<double>() - 0.5, rng.Uniform<double>() - 0.5) * scale;
                 double length = (b - a).Length();
-                double slope = Math.Abs(field.Evaluate(a) - field.Evaluate(b)) / length;
+                double slope = std.abs(field.Evaluate(a) - field.Evaluate(b)) / length;
                 ++total;
                 if (slope > field.Lipschitz())
                 {
                     ++above;
                 }
-                worst = Math.Max(worst, slope);
+                worst = std.max(worst, slope);
             }
             Console.WriteLine("mandelbulb slope: bound " + field.Lipschitz() + ", worst " + worst + ", pairs above the bound " + above + " of " + total);
             // The estimate really does exceed its nominal bound, so it must not be reported as rigorous
@@ -303,9 +303,9 @@ namespace pbrt
             // Distance to a surface point displaced along the normal is the displacement
             EXPECT_NEAR(SdfParser.Parse("sphere(1)", context).Evaluate(new SdfVector(0, 3, 0)), 2, 1e-12);
             EXPECT_NEAR(SdfParser.Parse("box(1,2,3)", context).Evaluate(new SdfVector(4, 0, 0)), 3, 1e-12);
-            EXPECT_NEAR(SdfParser.Parse("box(1,2,3)", context).Evaluate(new SdfVector(4, 6, 0)), Math.Sqrt(9 + 16), 1e-12);
+            EXPECT_NEAR(SdfParser.Parse("box(1,2,3)", context).Evaluate(new SdfVector(4, 6, 0)), std.sqrt(9 + 16), 1e-12);
             EXPECT_NEAR(SdfParser.Parse("torus(2, .5)", context).Evaluate(new SdfVector(3.5, 0, 0)), 1, 1e-12);
-            EXPECT_NEAR(SdfParser.Parse("cylinder(1, 2)", context).Evaluate(new SdfVector(3, 5, 0)), Math.Sqrt(4 + 9), 1e-12);
+            EXPECT_NEAR(SdfParser.Parse("cylinder(1, 2)", context).Evaluate(new SdfVector(3, 5, 0)), std.sqrt(4 + 9), 1e-12);
             EXPECT_NEAR(SdfParser.Parse("capsule(0,0,0, 0,2,0, .5)", context).Evaluate(new SdfVector(2, 1, 0)), 1.5, 1e-12);
             EXPECT_NEAR(SdfParser.Parse("plane(0,1,0, 1)", context).Evaluate(new SdfVector(7, 4, 2)), 3, 1e-12);
             EXPECT_NEAR(SdfParser.Parse("octahedron(1)", context).Evaluate(new SdfVector(2, 0, 0)), 1, 1e-12);
@@ -334,13 +334,13 @@ namespace pbrt
                 for (int i = 0; i < 400; ++i)
                 {
                     SdfVector p = new SdfVector(4 * rng.Uniform<Float>() - 2, 4 * rng.Uniform<Float>() - 2, 4 * rng.Uniform<Float>() - 2);
-                    if (Math.Abs(node.Evaluate(p)) < 0.02)
+                    if (std.abs(node.Evaluate(p)) < 0.02)
                     {
                         continue;
                     }
                     double length = node.Gradient(p, 1e-6).Length();
                     // Inside a box-like field the gradient is also a unit vector except on the medial axis; allow those few points
-                    if (Math.Abs(length - 1) < 1e-4)
+                    if (std.abs(length - 1) < 1e-4)
                     {
                         ++unit;
                     }
@@ -362,7 +362,7 @@ namespace pbrt
                 for (int s = 0; s < segments; ++s)
                 {
                     double phi = 2 * Math.PI * s / segments;
-                    v.Add(new SdfVector(Math.Sin(theta) * Math.Cos(phi), Math.Sin(theta) * Math.Sin(phi), Math.Cos(theta)));
+                    v.Add(new SdfVector(std.sin(theta) * std.cos(phi), std.sin(theta) * std.sin(phi), std.cos(theta)));
                 }
             }
             v.Add(new SdfVector(0, 0, -1));
@@ -405,7 +405,7 @@ namespace pbrt
                 double got = mesh.Evaluate(p);
                 // Inscribed polygons lie inside the sphere by at most the sagitta (about 5e-4 here)
                 EXPECT_NEAR(got, expected, 1.5e-3);
-                if (Math.Abs(expected) > 2e-3)
+                if (std.abs(expected) > 2e-3)
                 {
                     EXPECT_EQ(got < 0, expected < 0);
                 }
@@ -428,7 +428,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                worst = Math.Max(worst, Math.Abs(cubic.Evaluate(p) - exact.Evaluate(p)));
+                worst = std.max(worst, std.abs(cubic.Evaluate(p) - exact.Evaluate(p)));
             }
             // The grid spacing is 1.4 / 48 = 0.03 and the cubic reconstruction of a smooth distance is far better than that
             EXPECT_LT(worst, 2e-3);
@@ -666,7 +666,7 @@ namespace pbrt
                 {
                     SdfVector p = new SdfVector(6 * (rng.Uniform<Float>() - .5), 6 * (rng.Uniform<Float>() - .5), 6 * (rng.Uniform<Float>() - .5));
                     double expected = interpreted.Evaluate(p);
-                    EXPECT_NEAR(compiled.Evaluate(p), expected, 1e-12 * (1 + Math.Abs(expected)));
+                    EXPECT_NEAR(compiled.Evaluate(p), expected, 1e-12 * (1 + std.abs(expected)));
                 }
                 EXPECT_EQ(compiled.Lipschitz(), interpreted.Lipschitz());
                 EXPECT_EQ(compiled.IsRigorous(), interpreted.IsRigorous());
@@ -692,7 +692,7 @@ namespace pbrt
                 for (int i = 0; i < points.Length; ++i)
                 {
                     double t = i * 0.37;
-                    points[i] = new SdfVector(Math.Sin(t) * 2, Math.Cos(t * 1.3) * 2, Math.Sin(t * .7) * 2);
+                    points[i] = new SdfVector(std.sin(t) * 2, std.cos(t * 1.3) * 2, std.sin(t * .7) * 2);
                 }
                 for (int pass = 0; pass < 4; ++pass)
                 {
@@ -706,7 +706,7 @@ namespace pbrt
                     watch.Stop();
                     if (pass >= 2)
                     {
-                        Console.WriteLine("BENCH {0} {1}: {2:F1} ns/eval (checksum {3:F3})", expressions[e].Substring(0, Math.Min(30, expressions[e].Length)),
+                        Console.WriteLine("BENCH {0} {1}: {2:F1} ns/eval (checksum {3:F3})", expressions[e].Substring(0, std.min(30, expressions[e].Length)),
                                           pass == 2 ? "interpreted" : "compiled", watch.Elapsed.TotalMilliseconds * 1e6 / 8000000, sum);
                     }
                 }
@@ -723,13 +723,13 @@ namespace pbrt
             for (int i = 0; i < 2000; ++i)
             {
                 SdfVector p = new SdfVector(5 * rng.Uniform<Float>() - 2.5, 5 * rng.Uniform<Float>() - 2.5, 5 * rng.Uniform<Float>() - 2.5);
-                if (Math.Abs(p.Length() - 1) < 0.02)
+                if (std.abs(p.Length() - 1) < 0.02)
                 {
                     continue;
                 }
                 double exact = mesh.WindingNumberExact(p);
                 double fast = mesh.WindingNumber(p);
-                worst = Math.Max(worst, Math.Abs(exact - fast));
+                worst = std.max(worst, std.abs(exact - fast));
                 // 1 inside a closed mesh, 0 outside
                 EXPECT_NEAR(exact, p.Length() < 1 ? 1 : 0, 2e-3);
             }
@@ -750,7 +750,7 @@ namespace pbrt
             {
                 SdfVector center = (vertices[indices[3 * t]] + vertices[indices[3 * t + 1]] + vertices[indices[3 * t + 2]]) / 3.0;
                 bool pole = center.z > 0.8;
-                bool equator = Math.Abs(center.z) < 0.15 && center.x > 0.8;
+                bool equator = std.abs(center.z) < 0.15 && center.x > 0.8;
                 if (!pole && !equator)
                 {
                     kept.Add(indices[3 * t]);
@@ -769,7 +769,7 @@ namespace pbrt
             {
                 SdfVector p = new SdfVector(2.4 * rng.Uniform<Float>() - 1.2, 2.4 * rng.Uniform<Float>() - 1.2, 2.4 * rng.Uniform<Float>() - 1.2);
                 // Away from the surface and from the middle of the sphere (where the hole is seen at a wide angle)
-                if (Math.Abs(p.Length() - 1) < 0.08)
+                if (std.abs(p.Length() - 1) < 0.08)
                 {
                     continue;
                 }
@@ -797,8 +797,8 @@ namespace pbrt
                 for (int j = 0; j < tubeCount; ++j)
                 {
                     double u = 2 * Math.PI * i / ringCount, v = 2 * Math.PI * j / tubeCount;
-                    grid[i * tubeCount + j] = new SdfVector((major + minor * Math.Cos(v)) * Math.Cos(u),
-                                                            (major + minor * Math.Cos(v)) * Math.Sin(u), minor * Math.Sin(v));
+                    grid[i * tubeCount + j] = new SdfVector((major + minor * std.cos(v)) * std.cos(u),
+                                                            (major + minor * std.cos(v)) * std.sin(u), minor * std.sin(v));
                 }
             }
             List<int> welded = new List<int>();
@@ -830,8 +830,8 @@ namespace pbrt
             for (int i = 0; i < 6000; ++i)
             {
                 SdfVector p = new SdfVector(3.2 * rng.Uniform<Float>() - 1.6, 3.2 * rng.Uniform<Float>() - 1.6, 1.2 * rng.Uniform<Float>() - 0.6);
-                double torusDistance = Math.Sqrt(Math.Pow(Math.Sqrt(p.x * p.x + p.y * p.y) - major, 2) + p.z * p.z) - minor;
-                if (Math.Abs(torusDistance) < 0.02)
+                double torusDistance = std.sqrt(std.pow(std.sqrt(p.x * p.x + p.y * p.y) - major, 2) + p.z * p.z) - minor;
+                if (std.abs(torusDistance) < 0.02)
                 {
                     continue;
                 }
@@ -874,8 +874,8 @@ namespace pbrt
             {
                 SdfVector p = new SdfVector(3 * rng.Uniform<Float>() - 1.5, 3 * rng.Uniform<Float>() - 1.5, 3 * rng.Uniform<Float>() - 1.5);
                 double left = (p - new SdfVector(-0.4, 0, 0)).Length() - 1, right = (p - new SdfVector(0.4, 0, 0)).Length() - 1;
-                double unionDistance = Math.Min(left, right);
-                if (Math.Abs(left) < 0.02 || Math.Abs(right) < 0.02)
+                double unionDistance = std.min(left, right);
+                if (std.abs(left) < 0.02 || std.abs(right) < 0.02)
                 {
                     continue;
                 }
@@ -913,7 +913,7 @@ namespace pbrt
                 sumSquares += value * value;
             }
             mean = sum / count;
-            relativeDeviation = Math.Sqrt(Math.Max(sumSquares / count - mean * mean, 0)) / mean;
+            relativeDeviation = std.sqrt(std.max(sumSquares / count - mean * mean, 0)) / mean;
         }
 
         [TEST("Sdf", "ImportanceSamplingIsUnbiasedAndCheaperOnAThinLight")]
@@ -962,7 +962,7 @@ namespace pbrt
                 }
                 ++compared;
                 double ratio = shape.PDF(ctx, wi) / s.value().pdf;
-                if (Math.Abs(ratio - 1) < 0.1)
+                if (std.abs(ratio - 1) < 0.1)
                 {
                     ++close;
                 }
@@ -1008,17 +1008,17 @@ namespace pbrt
             {
                 SdfVector p = new SdfVector(3 * rng.Uniform<Float>() - 1.5, 3 * rng.Uniform<Float>() - 1.5, 3 * rng.Uniform<Float>() - 1.5);
                 // NanoVDB makes the torus around the y axis
-                double exact = Math.Sqrt(Math.Pow(Math.Sqrt(p.x * p.x + p.z * p.z) - 0.7, 2) + p.y * p.y) - 0.25;
-                double bestError = Math.Abs(grid.Evaluate(p) - exact);
+                double exact = std.sqrt(std.pow(std.sqrt(p.x * p.x + p.z * p.z) - 0.7, 2) + p.y * p.y) - 0.25;
+                double bestError = std.abs(grid.Evaluate(p) - exact);
                 ++tested;
-                if (Math.Abs(exact) < 0.1)
+                if (std.abs(exact) < 0.1)
                 {
                     ++inBand;
-                    worstInBand = Math.Max(worstInBand, bestError);
+                    worstInBand = std.max(worstInBand, bestError);
                 }
                 else
                 {
-                    worstOutside = Math.Max(worstOutside, bestError);
+                    worstOutside = std.max(worstOutside, bestError);
                 }
             }
             Console.WriteLine("VDB torus: {0} points, {1} in the band, worst error in the band {2:E2}", tested, inBand, worstInBand);
@@ -1039,8 +1039,8 @@ namespace pbrt
                 for (int j = 0; j < tubeCount; ++j)
                 {
                     double u = 2 * Math.PI * i / ringCount, v = 2 * Math.PI * j / tubeCount;
-                    vertices[i * tubeCount + j] = new SdfVector((major + minor * Math.Cos(v)) * Math.Cos(u),
-                                                                (major + minor * Math.Cos(v)) * Math.Sin(u), minor * Math.Sin(v));
+                    vertices[i * tubeCount + j] = new SdfVector((major + minor * std.cos(v)) * std.cos(u),
+                                                                (major + minor * std.cos(v)) * std.sin(u), minor * std.sin(v));
                 }
             }
             List<int> list = new List<int>();
@@ -1065,8 +1065,8 @@ namespace pbrt
             for (int i = 0; i < 6000; ++i)
             {
                 SdfVector p = new SdfVector(3.2 * rng.Uniform<Float>() - 1.6, 3.2 * rng.Uniform<Float>() - 1.6, 1.2 * rng.Uniform<Float>() - 0.6);
-                double distance = Math.Sqrt(Math.Pow(Math.Sqrt(p.x * p.x + p.y * p.y) - major, 2) + p.z * p.z) - minor;
-                if (Math.Abs(distance) < 0.03)
+                double distance = std.sqrt(std.pow(std.sqrt(p.x * p.x + p.y * p.y) - major, 2) + p.z * p.z) - minor;
+                if (std.abs(distance) < 0.03)
                 {
                     continue;
                 }
@@ -1091,7 +1091,7 @@ namespace pbrt
                     perforated.Add(indices[3 * t]); perforated.Add(indices[3 * t + 1]); perforated.Add(indices[3 * t + 2]);
                 }
                 SdfVector center = (vertices[indices[3 * t]] + vertices[indices[3 * t + 1]] + vertices[indices[3 * t + 2]]) / 3.0;
-                double angle = Math.Atan2(center.y, center.x);
+                double angle = std.atan2(center.y, center.x);
                 if (!(angle > 0 && angle < 0.5 * Math.PI))
                 {
                     opened.Add(indices[3 * t]); opened.Add(indices[3 * t + 1]); opened.Add(indices[3 * t + 2]);
@@ -1116,7 +1116,7 @@ namespace pbrt
         public static void Sdf_SpatiallyVaryingMixBlendsByTheWeightField()
         {
             SdfParseContext context = new SdfParseContext();
-            context.domainRadius = 2 * Math.Sqrt(3);
+            context.domainRadius = 2 * std.sqrt(3);
             SdfNode sphere = SdfParser.Parse("sphere(1)", context);
             SdfNode box = SdfParser.Parse("box(.8, .8, .8)", context);
             SdfNode mixed = SdfParser.Parse("mix(sphere(1), box(.8, .8, .8), ramp(plane(1, 0, 0, 0), -.5, .5))", context);
@@ -1135,8 +1135,8 @@ namespace pbrt
                 }
                 else
                 {
-                    EXPECT_GE(got, Math.Min(a, b) - 1e-12);
-                    EXPECT_LE(got, Math.Max(a, b) + 1e-12);
+                    EXPECT_GE(got, std.min(a, b) - 1e-12);
+                    EXPECT_LE(got, std.max(a, b) + 1e-12);
                 }
             }
             // A weight field reverses with the order of the ramp
@@ -1149,7 +1149,7 @@ namespace pbrt
         public static void Sdf_SpatiallyVaryingMixKeepsItsLipschitzBound()
         {
             SdfParseContext context = new SdfParseContext();
-            context.domainRadius = 2 * Math.Sqrt(3);
+            context.domainRadius = 2 * std.sqrt(3);
             string[] expressions = new string[]
             {
                 "mix(sphere(1), box(.8, .8, .8), ramp(plane(1, 0, 0, 0), -.5, .5))",
@@ -1167,7 +1167,7 @@ namespace pbrt
                     SdfVector p = new SdfVector(4 * rng.Uniform<Float>() - 2, 4 * rng.Uniform<Float>() - 2, 4 * rng.Uniform<Float>() - 2);
                     SdfVector q = p + new SdfVector(0.02 * (rng.Uniform<Float>() - .5), 0.02 * (rng.Uniform<Float>() - .5), 0.02 * (rng.Uniform<Float>() - .5));
                     double distance = (p - q).Length();
-                    worst = Math.Max(worst, Math.Abs(node.Evaluate(p) - node.Evaluate(q)) / distance);
+                    worst = std.max(worst, std.abs(node.Evaluate(p) - node.Evaluate(q)) / distance);
                 }
                 Console.WriteLine("MIX {0}: bound {1:F2}, largest slope found {2:F2}", expressions[e], bound, worst);
                 EXPECT_LE(worst, bound);
@@ -1180,7 +1180,7 @@ namespace pbrt
         public static void Sdf_LocalLipschitzBoundsHoldInTheirBalls()
         {
             SdfParseContext context = new SdfParseContext();
-            context.domainRadius = 2 * Math.Sqrt(3);
+            context.domainRadius = 2 * std.sqrt(3);
             string[] expressions = new string[]
             {
                 "mix(sphere(1), box(.8, .8, .8), ramp(plane(1, 0, 0, 0), -.5, .5))",
@@ -1216,7 +1216,7 @@ namespace pbrt
                         {
                             continue;
                         }
-                        double slope = Math.Abs(node.Evaluate(p) - node.Evaluate(q)) / (p - q).Length();
+                        double slope = std.abs(node.Evaluate(p) - node.Evaluate(q)) / (p - q).Length();
                         EXPECT_LE(slope, bound * (1 + 1e-9) + 1e-9);
                     }
                 }
@@ -1245,22 +1245,22 @@ namespace pbrt
                 {
                     double f = field.Evaluate(q);
                     SdfVector g = field.Gradient(q, 1e-6);
-                    if (Math.Abs(f) < 1e-12 || g.LengthSquared() == 0)
+                    if (std.abs(f) < 1e-12 || g.LengthSquared() == 0)
                     {
                         break;
                     }
                     q = q - g * (f / g.LengthSquared());
                 }
-                if (Math.Abs(field.Evaluate(q)) > 1e-9 || q.Length() > 1.4)
+                if (std.abs(field.Evaluate(q)) > 1e-9 || q.Length() > 1.4)
                 {
                     continue;
                 }
                 SdfVector n = field.Gradient(q, 1e-6).Normalized();
-                SdfVector helper = Math.Abs(n.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
+                SdfVector helper = std.abs(n.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
                 SdfVector e1 = SdfVector.Cross(n, helper).Normalized(), e2 = SdfVector.Cross(n, e1);
                 double angle = 2 * Math.PI * rng.Uniform<Float>();
-                SdfVector direction = e1 * Math.Cos(angle) + e2 * Math.Sin(angle);
-                double depth = 3 * Math.Pow(10, -5 + 3 * rng.Uniform<Float>());
+                SdfVector direction = e1 * std.cos(angle) + e2 * std.sin(angle);
+                double depth = 3 * std.pow(10, -5 + 3 * rng.Uniform<Float>());
                 SdfVector start = q - direction * 3 - n * depth;
                 Ray ray = new Ray(new Point3f((Float)start.x, (Float)start.y, (Float)start.z),
                                   new Vector3f((Float)direction.x, (Float)direction.y, (Float)direction.z));
@@ -1271,7 +1271,7 @@ namespace pbrt
                 {
                     double tt = 6.0 * s / fineSteps;
                     Point3f pp = ray.o + (Float)tt * ray.d;
-                    if (Math.Abs(pp.x) > 1.5 || Math.Abs(pp.y) > 1.5 || Math.Abs(pp.z) > 1.5)
+                    if (std.abs(pp.x) > 1.5 || std.abs(pp.y) > 1.5 || std.abs(pp.z) > 1.5)
                     {
                         previous = double.NaN;
                         continue;

@@ -59,19 +59,19 @@ namespace pbrt
                 ctx.si = si;
                 ctx.dpdx = pixel * along;
                 ctx.dpdy = pixel * Cross(normal, along);
-                double expected = Math.Min(ToSegmentLine(p, p0, p1), Math.Min(ToSegmentLine(p, p0, p2), ToSegmentLine(p, p1, p2)));
+                double expected = std.min(ToSegmentLine(p, p0, p1), std.min(ToSegmentLine(p, p0, p2), ToSegmentLine(p, p1, p2)));
                 double world = Wireframe.Distance(ctx, Settings(WireframeUnits.World, 0.02f, false));
                 double pixels = Wireframe.Distance(ctx, Settings(WireframeUnits.Pixels, 1.5f, false));
-                worstWorld = Math.Max(worstWorld, Math.Abs(world - expected));
-                worstPixel = Math.Max(worstPixel, Math.Abs(pixels - expected / pixel) / (1 + expected / pixel));
+                worstWorld = std.max(worstWorld, std.abs(world - expected));
+                worstPixel = std.max(worstPixel, std.abs(pixels - expected / pixel) / (1 + expected / pixel));
 
                 // The same vertices as a patch (a parallelogram): its four edges
                 si.edgeKind = 2;
                 si.edgeCoordinates = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
                 Point3f q = p0 + si.edgeCoordinates[0] * si.edgeU + si.edgeCoordinates[1] * si.edgeV;
                 Point3f p3 = p1 + si.edgeV;
-                double patch = Math.Min(Math.Min(ToSegmentLine(q, p0, p1), ToSegmentLine(q, p0, p2)), Math.Min(ToSegmentLine(q, p1, p3), ToSegmentLine(q, p2, p3)));
-                worstPatch = Math.Max(worstPatch, Math.Abs(Wireframe.Distance(ctx, Settings(WireframeUnits.World, 0.02f, false)) - patch));
+                double patch = std.min(std.min(ToSegmentLine(q, p0, p1), ToSegmentLine(q, p0, p2)), std.min(ToSegmentLine(q, p1, p3), ToSegmentLine(q, p2, p3)));
+                worstPatch = std.max(worstPatch, std.abs(Wireframe.Distance(ctx, Settings(WireframeUnits.World, 0.02f, false)) - patch));
             }
             Console.WriteLine("MEASURE wireframe: distance to the edges of a triangle off by {0:E2} in space and {1:E2} (relative) in pixels, of a patch {2:E2}", worstWorld,
                               worstPixel, worstPatch);
@@ -93,8 +93,8 @@ namespace pbrt
             ctx.si = si;
             ctx.dpdx = new Vector3f(0.01f, 0, 0);
             ctx.dpdy = new Vector3f(0, 0.01f, 0);
-            EXPECT_LT(Math.Abs(Wireframe.Distance(ctx, Settings(WireframeUnits.World, 0.02f, false)) - 0.02 / Math.Sqrt(2)), 1e-5);
-            EXPECT_LT(Math.Abs(Wireframe.Distance(ctx, Settings(WireframeUnits.World, 0.02f, true)) - 0.49), 1e-5);
+            EXPECT_LT(std.abs(Wireframe.Distance(ctx, Settings(WireframeUnits.World, 0.02f, false)) - 0.02 / std.sqrt(2)), 1e-5);
+            EXPECT_LT(std.abs(Wireframe.Distance(ctx, Settings(WireframeUnits.World, 0.02f, true)) - 0.49), 1e-5);
             EXPECT_EQ(1f, Wireframe.Coverage(ctx, Settings(WireframeUnits.World, 0.05f, false)));
             EXPECT_EQ(0f, Wireframe.Coverage(ctx, Settings(WireframeUnits.World, 0.05f, true)));
 
@@ -114,7 +114,7 @@ namespace pbrt
                         si.edgeCoordinates = new Point2f(0.3f, (i + 0.5f) / steps * reach);
                         covered += Wireframe.Coverage(ctx, Settings(WireframeUnits.Pixels, width, true)) * reach / steps;
                     }
-                    EXPECT_LT(Math.Abs(covered / pixel - width / 2), 0.01);
+                    EXPECT_LT(std.abs(covered / pixel - width / 2), 0.01);
                 }
             }
             FloatWireframeTexture texture = new FloatWireframeTexture(Settings(WireframeUnits.World, 0.05f, true), new FloatConstantTexture(3), new FloatConstantTexture(0.5f));
@@ -134,14 +134,14 @@ namespace pbrt
             ctx.uv = new Point2f(0.26f, 0.4f);
             ctx.dudx = 0.005f;
             ctx.dvdy = 0.01f;
-            EXPECT_LT(Math.Abs(Wireframe.Distance(ctx, Settings(WireframeUnits.Parameter, 0.01f, true)) - 0.01), 1e-6);
-            EXPECT_LT(Math.Abs(Wireframe.Distance(ctx, Settings(WireframeUnits.Pixels, 1, true)) - 2), 1e-4);
+            EXPECT_LT(std.abs(Wireframe.Distance(ctx, Settings(WireframeUnits.Parameter, 0.01f, true)) - 0.01), 1e-6);
+            EXPECT_LT(std.abs(Wireframe.Distance(ctx, Settings(WireframeUnits.Pixels, 1, true)) - 2), 1e-4);
             ctx.uv = new Point2f(0.31f, 0.52f);
-            EXPECT_LT(Math.Abs(Wireframe.Distance(ctx, Settings(WireframeUnits.Parameter, 0.01f, true)) - 0.02), 1e-6);
-            EXPECT_LT(Math.Abs(Wireframe.Distance(ctx, Settings(WireframeUnits.Pixels, 1, true)) - 2), 1e-4);
+            EXPECT_LT(std.abs(Wireframe.Distance(ctx, Settings(WireframeUnits.Parameter, 0.01f, true)) - 0.02), 1e-6);
+            EXPECT_LT(std.abs(Wireframe.Distance(ctx, Settings(WireframeUnits.Pixels, 1, true)) - 2), 1e-4);
             WireframeSettings onlyU = Settings(WireframeUnits.Parameter, 0.01f, true);
             onlyU.vSteps = 0;
-            EXPECT_LT(Math.Abs(Wireframe.Distance(ctx, onlyU) - 0.06), 1e-6);
+            EXPECT_LT(std.abs(Wireframe.Distance(ctx, onlyU) - 0.06), 1e-6);
         }
     }
 }

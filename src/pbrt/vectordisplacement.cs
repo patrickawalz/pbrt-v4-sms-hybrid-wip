@@ -61,7 +61,7 @@ namespace pbrt
                 double du1 = uv[v[1]].x - uv[v[0]].x, dv1 = uv[v[1]].y - uv[v[0]].y;
                 double du2 = uv[v[2]].x - uv[v[0]].x, dv2 = uv[v[2]].y - uv[v[0]].y;
                 double determinant = du1 * dv2 - du2 * dv1;
-                if (Math.Abs(determinant) < 1e-300)
+                if (std.abs(determinant) < 1e-300)
                 {
                     continue;
                 }
@@ -76,7 +76,7 @@ namespace pbrt
                 for (int k = 0; k < 3; ++k)
                 {
                     SdfVector a = (q[(k + 1) % 3] - q[k]).Normalized(), b = (q[(k + 2) % 3] - q[k]).Normalized();
-                    double angle = Math.Acos(Math.Max(-1, Math.Min(1, SdfVector.Dot(a, b))));
+                    double angle = std.acos(std.max(-1, std.min(1, SdfVector.Dot(a, b))));
                     sum[v[k]] = sum[v[k]] + unitU * angle;
                     SdfVector unitNormal = new SdfVector(n[v[k]].x, n[v[k]].y, n[v[k]].z);
                     sign[v[k]] += angle * (SdfVector.Dot(faceCross, unitNormal) >= 0 ? 1 : -1);
@@ -149,10 +149,10 @@ namespace pbrt
         // The vector at (u, v) by bilinear interpolation of the texels; at the texel centers it is exactly the value of the texel
         public void Bilinear(double u, double v, out double x, out double y, out double z)
         {
-            double fx = Math.Max(0, Math.Min(1, u)) * (width - 1), fy = Math.Max(0, Math.Min(1, v)) * (height - 1);
-            int ix = Math.Min((int)fx, Math.Max(0, width - 2)), iy = Math.Min((int)fy, Math.Max(0, height - 2));
+            double fx = std.max(0, std.min(1, u)) * (width - 1), fy = std.max(0, std.min(1, v)) * (height - 1);
+            int ix = std.min((int)fx, std.max(0, width - 2)), iy = std.min((int)fy, std.max(0, height - 2));
             double tx = fx - ix, ty = fy - iy;
-            int ix1 = Math.Min(ix + 1, width - 1), iy1 = Math.Min(iy + 1, height - 1);
+            int ix1 = std.min(ix + 1, width - 1), iy1 = std.min(iy + 1, height - 1);
             double[] result = new double[3];
             for (int c = 0; c < 3; ++c)
             {
@@ -234,7 +234,7 @@ namespace pbrt
                 {
                     for (int i = 0; i < nodesX; ++i)
                     {
-                        int x0 = i * size, x1 = Math.Min((i + 1) * size, cellsX), y0 = j * size, y1 = Math.Min((j + 1) * size, cellsY);
+                        int x0 = i * size, x1 = std.min((i + 1) * size, cellsX), y0 = j * size, y1 = std.min((j + 1) * size, cellsY);
                         float[] box = new float[6];
                         for (int c = 0; c < 3; ++c)
                         {
@@ -250,8 +250,8 @@ namespace pbrt
                                     for (int c = 0; c < 3; ++c)
                                     {
                                         float value = image.values[3 * (y * image.width + x) + c];
-                                        box[c] = Math.Min(box[c], value);
-                                        box[3 + c] = Math.Max(box[3 + c], value);
+                                        box[c] = std.min(box[c], value);
+                                        box[3 + c] = std.max(box[3 + c], value);
                                     }
                                 }
                             }
@@ -268,8 +268,8 @@ namespace pbrt
                                         int child = 6 * (cj * LevelWidth(level - 1) + ci);
                                         for (int c = 0; c < 3; ++c)
                                         {
-                                            box[c] = Math.Min(box[c], pyramid[level - 1][child + c]);
-                                            box[3 + c] = Math.Max(box[3 + c], pyramid[level - 1][child + 3 + c]);
+                                            box[c] = std.min(box[c], pyramid[level - 1][child + c]);
+                                            box[3 + c] = std.max(box[3 + c], pyramid[level - 1][child + 3 + c]);
                                         }
                                     }
                                 }
@@ -312,7 +312,7 @@ namespace pbrt
         public void BuildAffine(int minimumLevel)
         {
             regressions = new float[levels][];
-            for (int level = Math.Max(minimumLevel, 1); level < levels; ++level)
+            for (int level = std.max(minimumLevel, 1); level < levels; ++level)
             {
                 int size = 1 << level;
                 int nodesX = LevelWidth(level), nodesY = LevelHeight(level);
@@ -321,11 +321,11 @@ namespace pbrt
                 System.Threading.Tasks.Parallel.For(0, nodesY, (int j) =>
                 {
                     int y0 = j * size;
-                    int ny = Math.Min(size, cellsY - y0);
+                    int ny = std.min(size, cellsY - y0);
                     for (int i = 0; i < nodesX; ++i)
                     {
                         int x0 = i * size;
-                        int nx = Math.Min(size, cellsX - x0);
+                        int nx = std.min(size, cellsX - x0);
                         double meanX = 0.5 * nx, meanY = 0.5 * ny;
                         double varianceX = nx * (nx + 1.0) * (nx + 2.0) / 12 * (ny + 1), varianceY = ny * (ny + 1.0) * (ny + 2.0) / 12 * (nx + 1);
                         int at = 12 * (j * nodesX + i);
@@ -350,12 +350,12 @@ namespace pbrt
                                 for (int x = 0; x <= nx; ++x)
                                 {
                                     double residual = image.values[3 * ((y0 + y) * image.width + x0 + x) + c] - (centre + (double)slopeX * x + (double)slopeY * y);
-                                    low = Math.Min(low, residual);
-                                    high = Math.Max(high, residual);
+                                    low = std.min(low, residual);
+                                    high = std.max(high, residual);
                                 }
                             }
                             float stored = (float)(centre + 0.5 * (low + high));
-                            double error = 0.5 * (high - low) + Math.Abs(stored - (centre + 0.5 * (low + high)));
+                            double error = 0.5 * (high - low) + std.abs(stored - (centre + 0.5 * (low + high)));
                             levelAffine[at + c] = stored;
                             levelAffine[at + 3 + c] = slopeX;
                             levelAffine[at + 6 + c] = slopeY;
@@ -382,8 +382,8 @@ namespace pbrt
                         int offset = 3 * (y * image.width + x);
                         for (int c = 0; c < 3; ++c)
                         {
-                            box[c] = Math.Min(box[c], image.values[offset + c]);
-                            box[3 + c] = Math.Max(box[3 + c], image.values[offset + c]);
+                            box[c] = std.min(box[c], image.values[offset + c]);
+                            box[3 + c] = std.max(box[3 + c], image.values[offset + c]);
                         }
                     }
                 }
@@ -403,7 +403,7 @@ namespace pbrt
             {
                 total += 4L * pyramid[level].Length;
             }
-            return (int)Math.Min(total, int.MaxValue);
+            return (int)std.min(total, int.MaxValue);
         }
 
         private readonly VectorMapImage image;
@@ -432,14 +432,14 @@ namespace pbrt
         public override void NodeBox(int level, int i, int j, double[] box)
         {
             int size = 1 << level;
-            double u0 = (double)(i * size) / cellsX, u1 = (double)Math.Min((i + 1) * size, cellsX) / cellsX;
-            double v0 = (double)(j * size) / cellsY, v1 = (double)Math.Min((j + 1) * size, cellsY) / cellsY;
+            double u0 = (double)(i * size) / cellsX, u1 = (double)std.min((i + 1) * size, cellsX) / cellsX;
+            double v0 = (double)(j * size) / cellsY, v1 = (double)std.min((j + 1) * size, cellsY) / cellsY;
             for (int c = 0; c < 3; ++c)
             {
                 expressions[c].Bounds(u0, u1, v0, v1, out double low, out double high);
                 double a = scale * low, b = scale * high;
-                box[c] = Math.Min(a, b);
-                box[3 + c] = Math.Max(a, b);
+                box[c] = std.min(a, b);
+                box[3 + c] = std.max(a, b);
             }
         }
 
@@ -498,8 +498,8 @@ namespace pbrt
             for (int t = 0; t < triangleCount; ++t)
             {
                 Point2f t0 = uv[indices[3 * t]], t1 = uv[indices[3 * t + 1]], t2 = uv[indices[3 * t + 2]];
-                tileU[t] = Math.Floor(((double)t0.x + t1.x + t2.x) / 3);
-                tileV[t] = Math.Floor(((double)t0.y + t1.y + t2.y) / 3);
+                tileU[t] = std.floor(((double)t0.x + t1.x + t2.x) / 3);
+                tileV[t] = std.floor(((double)t0.y + t1.y + t2.y) / 3);
                 gridCorners[6 * t] = (t0.x - tileU[t]) * field.cellsX;
                 gridCorners[6 * t + 1] = (t0.y - tileV[t]) * field.cellsY;
                 gridCorners[6 * t + 2] = (t1.x - tileU[t]) * field.cellsX;
@@ -511,7 +511,7 @@ namespace pbrt
                 for (int k = 0; k < 6; ++k)
                 {
                     double rounded = Math.Round(gridCorners[6 * t + k]);
-                    if (Math.Abs(gridCorners[6 * t + k] - rounded) < 1e-3)
+                    if (std.abs(gridCorners[6 * t + k] - rounded) < 1e-3)
                     {
                         gridCorners[6 * t + k] = rounded;
                     }
@@ -579,10 +579,10 @@ namespace pbrt
             aY = -ex2 / determinant;
             bX = -ey1 / determinant;
             bY = ex1 / determinant;
-            footprintX0 = Math.Max(0, (int)Math.Floor(Math.Min(corners[0], Math.Min(corners[2], corners[4])) + 1e-9));
-            footprintX1 = Math.Min(mesh.field.cellsX, (int)Math.Ceiling(Math.Max(corners[0], Math.Max(corners[2], corners[4])) - 1e-9));
-            footprintY0 = Math.Max(0, (int)Math.Floor(Math.Min(corners[1], Math.Min(corners[3], corners[5])) + 1e-9));
-            footprintY1 = Math.Min(mesh.field.cellsY, (int)Math.Ceiling(Math.Max(corners[1], Math.Max(corners[3], corners[5])) - 1e-9));
+            footprintX0 = std.max(0, (int)std.floor(std.min(corners[0], std.min(corners[2], corners[4])) + 1e-9));
+            footprintX1 = std.min(mesh.field.cellsX, (int)std.ceil(std.max(corners[0], std.max(corners[2], corners[4])) - 1e-9));
+            footprintY0 = std.max(0, (int)std.floor(std.min(corners[1], std.min(corners[3], corners[5])) + 1e-9));
+            footprintY1 = std.min(mesh.field.cellsY, (int)std.ceil(std.max(corners[1], std.max(corners[3], corners[5])) - 1e-9));
             bounds = ComputeBounds();
         }
 
@@ -681,13 +681,13 @@ namespace pbrt
                 ShellVectorGrid grid = new ShellVectorGrid(image);
                 if (parameters.GetOneBool("affine", true))
                 {
-                    grid.BuildAffine(Math.Max(1, parameters.GetOneInt("affinelevel", 2)));
+                    grid.BuildAffine(std.max(1, parameters.GetOneInt("affinelevel", 2)));
                 }
                 field = grid;
             }
             else
             {
-                int resolution = Math.Max(2, parameters.GetOneInt("resolution", 1024));
+                int resolution = std.max(2, parameters.GetOneInt("resolution", 1024));
                 int depth = 1;
                 while ((1 << depth) < resolution - 1 && depth < 24)
                 {
@@ -806,8 +806,8 @@ namespace pbrt
                 field.NodeBox(level, i, j, nodeBox);
                 for (int c = 0; c < 3; ++c)
                 {
-                    boxLow[c] = Math.Min(boxLow[c], nodeBox[c]);
-                    boxHigh[c] = Math.Max(boxHigh[c], nodeBox[3 + c]);
+                    boxLow[c] = std.min(boxLow[c], nodeBox[c]);
+                    boxHigh[c] = std.max(boxHigh[c], nodeBox[3 + c]);
                 }
             }
             Bounds3f result = new Bounds3f();
@@ -830,10 +830,10 @@ namespace pbrt
                     first = false;
                 }
             }
-            float extent = Math.Max(Math.Max(Math.Abs(result.pMin.x), Math.Abs(result.pMax.x)),
-                                    Math.Max(Math.Max(Math.Abs(result.pMin.y), Math.Abs(result.pMax.y)),
-                                             Math.Max(Math.Abs(result.pMin.z), Math.Abs(result.pMax.z))));
-            float amount = 1e-5f * Math.Max(1f, extent);
+            float extent = std.max(std.max(std.abs(result.pMin.x), std.abs(result.pMax.x)),
+                                    std.max(std.max(std.abs(result.pMin.y), std.abs(result.pMax.y)),
+                                             std.max(std.abs(result.pMin.z), std.abs(result.pMax.z))));
+            float amount = 1e-5f * std.max(1f, extent);
             Vector3f pad = new Vector3f(amount, amount, amount);
             return new Bounds3f(result.pMin - pad, result.pMax + pad);
         }
@@ -842,8 +842,8 @@ namespace pbrt
         private bool RectangleTouchesTriangle(double x0, double y0, double x1, double y1)
         {
             double[] g = corners;
-            double minX = Math.Min(g[0], Math.Min(g[2], g[4])), maxX = Math.Max(g[0], Math.Max(g[2], g[4]));
-            double minY = Math.Min(g[1], Math.Min(g[3], g[5])), maxY = Math.Max(g[1], Math.Max(g[3], g[5]));
+            double minX = std.min(g[0], std.min(g[2], g[4])), maxX = std.max(g[0], std.max(g[2], g[4]));
+            double minY = std.min(g[1], std.min(g[3], g[5])), maxY = std.max(g[1], std.max(g[3], g[5]));
             if (maxX < x0 || minX > x1 || maxY < y0 || minY > y1)
             {
                 return false;
@@ -860,8 +860,8 @@ namespace pbrt
                     ny = -ny;
                 }
                 // The triangle is on the positive side; the rectangle is outside when all of its corners are on the negative side
-                double best = Math.Max(Math.Max(nx * (x0 - ax) + ny * (y0 - ay), nx * (x1 - ax) + ny * (y0 - ay)),
-                                       Math.Max(nx * (x0 - ax) + ny * (y1 - ay), nx * (x1 - ax) + ny * (y1 - ay)));
+                double best = std.max(std.max(nx * (x0 - ax) + ny * (y0 - ay), nx * (x1 - ax) + ny * (y0 - ay)),
+                                       std.max(nx * (x0 - ax) + ny * (y1 - ay), nx * (x1 - ax) + ny * (y1 - ay)));
                 if (best < 0)
                 {
                     return false;
@@ -877,38 +877,38 @@ namespace pbrt
             ShellVectorField field = mesh.field;
             field.NodeBox(level, i, j, ws.box);
             int size = 1 << level;
-            double x0 = i * size, x1 = Math.Min((i + 1) * size, field.cellsX), y0 = j * size, y1 = Math.Min((j + 1) * size, field.cellsY);
+            double x0 = i * size, x1 = std.min((i + 1) * size, field.cellsX), y0 = j * size, y1 = std.min((j + 1) * size, field.cellsY);
             double a0 = double.MaxValue, a1 = double.MinValue, b0 = double.MaxValue, b1 = double.MinValue;
             for (int corner = 0; corner < 4; ++corner)
             {
                 GridToBarycentric((corner & 1) != 0 ? x1 : x0, (corner & 2) != 0 ? y1 : y0, out double a, out double b);
-                a0 = Math.Min(a0, a);
-                a1 = Math.Max(a1, a);
-                b0 = Math.Min(b0, b);
-                b1 = Math.Max(b1, b);
+                a0 = std.min(a0, a);
+                a1 = std.max(a1, a);
+                b0 = std.min(b0, b);
+                b1 = std.max(b1, b);
             }
-            a0 = Math.Max(0, a0);
-            b0 = Math.Max(0, b0);
-            a1 = Math.Min(1, a1);
-            b1 = Math.Min(1, b1);
+            a0 = std.max(0, a0);
+            b0 = std.max(0, b0);
+            a1 = std.min(1, a1);
+            b1 = std.min(1, b1);
             if (constantFrame)
             {
                 // The frame is one matrix: the point is P(a, b) + F V with P affine in (a, b), so every component is the sum of the
                 // ranges of the terms
                 double[] vb = ws.box;
-                double rx = p0.x + Math.Min(dp1.x * a0, dp1.x * a1) + Math.Min(dp2.x * b0, dp2.x * b1);
-                double sx = p0.x + Math.Max(dp1.x * a0, dp1.x * a1) + Math.Max(dp2.x * b0, dp2.x * b1);
-                double ry = p0.y + Math.Min(dp1.y * a0, dp1.y * a1) + Math.Min(dp2.y * b0, dp2.y * b1);
-                double sy = p0.y + Math.Max(dp1.y * a0, dp1.y * a1) + Math.Max(dp2.y * b0, dp2.y * b1);
-                double rz = p0.z + Math.Min(dp1.z * a0, dp1.z * a1) + Math.Min(dp2.z * b0, dp2.z * b1);
-                double sz = p0.z + Math.Max(dp1.z * a0, dp1.z * a1) + Math.Max(dp2.z * b0, dp2.z * b1);
-                double fx0 = rx + Math.Min(t0.x * vb[0], t0.x * vb[3]) + Math.Min(binormal0.x * vb[1], binormal0.x * vb[4]) + Math.Min(n0.x * vb[2], n0.x * vb[5]);
-                double fx1 = sx + Math.Max(t0.x * vb[0], t0.x * vb[3]) + Math.Max(binormal0.x * vb[1], binormal0.x * vb[4]) + Math.Max(n0.x * vb[2], n0.x * vb[5]);
-                double fy0 = ry + Math.Min(t0.y * vb[0], t0.y * vb[3]) + Math.Min(binormal0.y * vb[1], binormal0.y * vb[4]) + Math.Min(n0.y * vb[2], n0.y * vb[5]);
-                double fy1 = sy + Math.Max(t0.y * vb[0], t0.y * vb[3]) + Math.Max(binormal0.y * vb[1], binormal0.y * vb[4]) + Math.Max(n0.y * vb[2], n0.y * vb[5]);
-                double fz0 = rz + Math.Min(t0.z * vb[0], t0.z * vb[3]) + Math.Min(binormal0.z * vb[1], binormal0.z * vb[4]) + Math.Min(n0.z * vb[2], n0.z * vb[5]);
-                double fz1 = sz + Math.Max(t0.z * vb[0], t0.z * vb[3]) + Math.Max(binormal0.z * vb[1], binormal0.z * vb[4]) + Math.Max(n0.z * vb[2], n0.z * vb[5]);
-                double fastPad = 1e-9 * (Math.Abs(fx0) + Math.Abs(fy0) + Math.Abs(fz0) + Math.Abs(fx1) + Math.Abs(fy1) + Math.Abs(fz1) + 1);
+                double rx = p0.x + std.min(dp1.x * a0, dp1.x * a1) + std.min(dp2.x * b0, dp2.x * b1);
+                double sx = p0.x + std.max(dp1.x * a0, dp1.x * a1) + std.max(dp2.x * b0, dp2.x * b1);
+                double ry = p0.y + std.min(dp1.y * a0, dp1.y * a1) + std.min(dp2.y * b0, dp2.y * b1);
+                double sy = p0.y + std.max(dp1.y * a0, dp1.y * a1) + std.max(dp2.y * b0, dp2.y * b1);
+                double rz = p0.z + std.min(dp1.z * a0, dp1.z * a1) + std.min(dp2.z * b0, dp2.z * b1);
+                double sz = p0.z + std.max(dp1.z * a0, dp1.z * a1) + std.max(dp2.z * b0, dp2.z * b1);
+                double fx0 = rx + std.min(t0.x * vb[0], t0.x * vb[3]) + std.min(binormal0.x * vb[1], binormal0.x * vb[4]) + std.min(n0.x * vb[2], n0.x * vb[5]);
+                double fx1 = sx + std.max(t0.x * vb[0], t0.x * vb[3]) + std.max(binormal0.x * vb[1], binormal0.x * vb[4]) + std.max(n0.x * vb[2], n0.x * vb[5]);
+                double fy0 = ry + std.min(t0.y * vb[0], t0.y * vb[3]) + std.min(binormal0.y * vb[1], binormal0.y * vb[4]) + std.min(n0.y * vb[2], n0.y * vb[5]);
+                double fy1 = sy + std.max(t0.y * vb[0], t0.y * vb[3]) + std.max(binormal0.y * vb[1], binormal0.y * vb[4]) + std.max(n0.y * vb[2], n0.y * vb[5]);
+                double fz0 = rz + std.min(t0.z * vb[0], t0.z * vb[3]) + std.min(binormal0.z * vb[1], binormal0.z * vb[4]) + std.min(n0.z * vb[2], n0.z * vb[5]);
+                double fz1 = sz + std.max(t0.z * vb[0], t0.z * vb[3]) + std.max(binormal0.z * vb[1], binormal0.z * vb[4]) + std.max(n0.z * vb[2], n0.z * vb[5]);
+                double fastPad = 1e-9 * (std.abs(fx0) + std.abs(fy0) + std.abs(fz0) + std.abs(fx1) + std.abs(fy1) + std.abs(fz1) + 1);
                 low = new SdfVector(fx0 - fastPad, fy0 - fastPad, fz0 - fastPad);
                 high = new SdfVector(fx1 + fastPad, fy1 + fastPad, fz1 + fastPad);
                 return;
@@ -931,14 +931,14 @@ namespace pbrt
                 double bz0 = frameB.z * box[1], bz1 = frameB.z * box[4];
                 double nx0 = frameN.x * box[2], nx1 = frameN.x * box[5], ny0 = frameN.y * box[2], ny1 = frameN.y * box[5];
                 double nz0 = frameN.z * box[2], nz1 = frameN.z * box[5];
-                lx = Math.Min(lx, point.x + Math.Min(tx0, tx1) + Math.Min(bx0, bx1) + Math.Min(nx0, nx1));
-                hx = Math.Max(hx, point.x + Math.Max(tx0, tx1) + Math.Max(bx0, bx1) + Math.Max(nx0, nx1));
-                ly = Math.Min(ly, point.y + Math.Min(ty0, ty1) + Math.Min(by0, by1) + Math.Min(ny0, ny1));
-                hy = Math.Max(hy, point.y + Math.Max(ty0, ty1) + Math.Max(by0, by1) + Math.Max(ny0, ny1));
-                lz = Math.Min(lz, point.z + Math.Min(tz0, tz1) + Math.Min(bz0, bz1) + Math.Min(nz0, nz1));
-                hz = Math.Max(hz, point.z + Math.Max(tz0, tz1) + Math.Max(bz0, bz1) + Math.Max(nz0, nz1));
+                lx = std.min(lx, point.x + std.min(tx0, tx1) + std.min(bx0, bx1) + std.min(nx0, nx1));
+                hx = std.max(hx, point.x + std.max(tx0, tx1) + std.max(bx0, bx1) + std.max(nx0, nx1));
+                ly = std.min(ly, point.y + std.min(ty0, ty1) + std.min(by0, by1) + std.min(ny0, ny1));
+                hy = std.max(hy, point.y + std.max(ty0, ty1) + std.max(by0, by1) + std.max(ny0, ny1));
+                lz = std.min(lz, point.z + std.min(tz0, tz1) + std.min(bz0, bz1) + std.min(nz0, nz1));
+                hz = std.max(hz, point.z + std.max(tz0, tz1) + std.max(bz0, bz1) + std.max(nz0, nz1));
             }
-            double pad = 1e-9 * (Math.Abs(lx) + Math.Abs(ly) + Math.Abs(lz) + Math.Abs(hx) + Math.Abs(hy) + Math.Abs(hz) + 1);
+            double pad = 1e-9 * (std.abs(lx) + std.abs(ly) + std.abs(lz) + std.abs(hx) + std.abs(hy) + std.abs(hz) + 1);
             low = new SdfVector(lx - pad, ly - pad, lz - pad);
             high = new SdfVector(hx + pad, hy + pad, hz + pad);
         }
@@ -971,8 +971,8 @@ namespace pbrt
                     near = far;
                     far = swap;
                 }
-                t0 = Math.Max(t0, near);
-                t1 = Math.Min(t1, far);
+                t0 = std.max(t0, near);
+                t1 = std.min(t1, far);
                 if (t0 > t1)
                 {
                     tEnter = 0;
@@ -996,7 +996,7 @@ namespace pbrt
             ShellVectorField field = mesh.field;
             int size = 1 << level;
             double x0 = i * size, y0 = j * size;
-            double halfX = 0.5 * (Math.Min((i + 1) * size, field.cellsX) - x0), halfY = 0.5 * (Math.Min((j + 1) * size, field.cellsY) - y0);
+            double halfX = 0.5 * (std.min((i + 1) * size, field.cellsX) - x0), halfY = 0.5 * (std.min((j + 1) * size, field.cellsY) - y0);
             GridToBarycentric(x0 + halfX, y0 + halfY, out double a, out double b);
             // (the vector at the centre of the node)
             double v0 = f[0] + f[3] * halfX + f[6] * halfY, v1 = f[1] + f[4] * halfX + f[7] * halfY, v2 = f[2] + f[5] * halfX + f[8] * halfY;
@@ -1026,21 +1026,21 @@ namespace pbrt
                 return true;
             }
             normal = normal / length;
-            double thickness = Math.Abs(SdfVector.Dot(normal, frameT)) * f[9] + Math.Abs(SdfVector.Dot(normal, frameB)) * f[10] + Math.Abs(SdfVector.Dot(normal, frameN)) * f[11];
+            double thickness = std.abs(SdfVector.Dot(normal, frameT)) * f[9] + std.abs(SdfVector.Dot(normal, frameB)) * f[10] + std.abs(SdfVector.Dot(normal, frameN)) * f[11];
             if (!constantFrame)
             {
-                thickness += (Math.Abs(SdfVector.Dot(normal, dt1 * aX + dt2 * bX)) * halfX + Math.Abs(SdfVector.Dot(normal, dt1 * aY + dt2 * bY)) * halfY) *
-                             (Math.Abs(f[3]) * halfX + Math.Abs(f[6]) * halfY + f[9]) +
-                             (Math.Abs(SdfVector.Dot(normal, dbinormal1 * aX + dbinormal2 * bX)) * halfX + Math.Abs(SdfVector.Dot(normal, dbinormal1 * aY + dbinormal2 * bY)) * halfY) *
-                             (Math.Abs(f[4]) * halfX + Math.Abs(f[7]) * halfY + f[10]) +
-                             (Math.Abs(SdfVector.Dot(normal, dn1 * aX + dn2 * bX)) * halfX + Math.Abs(SdfVector.Dot(normal, dn1 * aY + dn2 * bY)) * halfY) *
-                             (Math.Abs(f[5]) * halfX + Math.Abs(f[8]) * halfY + f[11]);
+                thickness += (std.abs(SdfVector.Dot(normal, dt1 * aX + dt2 * bX)) * halfX + std.abs(SdfVector.Dot(normal, dt1 * aY + dt2 * bY)) * halfY) *
+                             (std.abs(f[3]) * halfX + std.abs(f[6]) * halfY + f[9]) +
+                             (std.abs(SdfVector.Dot(normal, dbinormal1 * aX + dbinormal2 * bX)) * halfX + std.abs(SdfVector.Dot(normal, dbinormal1 * aY + dbinormal2 * bY)) * halfY) *
+                             (std.abs(f[4]) * halfX + std.abs(f[7]) * halfY + f[10]) +
+                             (std.abs(SdfVector.Dot(normal, dn1 * aX + dn2 * bX)) * halfX + std.abs(SdfVector.Dot(normal, dn1 * aY + dn2 * bY)) * halfY) *
+                             (std.abs(f[5]) * halfX + std.abs(f[8]) * halfY + f[11]);
             }
             double offset = SdfVector.Dot(normal, o - centre), rate = SdfVector.Dot(normal, w);
-            thickness = thickness * (1 + 1e-9) + 1e-12 * (Math.Abs(offset) + centre.Length() + 1);
+            thickness = thickness * (1 + 1e-9) + 1e-12 * (std.abs(offset) + centre.Length() + 1);
             if (rate == 0)
             {
-                return Math.Abs(offset) <= thickness;
+                return std.abs(offset) <= thickness;
             }
             double near = (-thickness - offset) / rate, far = (thickness - offset) / rate;
             if (near > far)
@@ -1049,8 +1049,8 @@ namespace pbrt
                 near = far;
                 far = swap;
             }
-            tEnter = Math.Max(tEnter, near);
-            tExit = Math.Min(tExit, far);
+            tEnter = std.max(tEnter, near);
+            tExit = std.min(tExit, far);
             return tEnter <= tExit;
         }
 
@@ -1180,7 +1180,7 @@ namespace pbrt
             SdfVector e1 = p1 - p0, e2 = p2 - p0;
             SdfVector pvec = SdfVector.Cross(w, e2);
             double determinant = SdfVector.Dot(e1, pvec);
-            if (Math.Abs(determinant) < 1e-300)
+            if (std.abs(determinant) < 1e-300)
             {
                 return false;
             }
@@ -1309,7 +1309,7 @@ namespace pbrt
             for (int k = 0; k < 4; ++k)
             {
                 // Only samples of the footprint of this triangle: an atlas has the data of other faces right next to it
-                int gx = Math.Max(footprintX0, Math.Min(footprintX1, x + dx[k])), gy = Math.Max(footprintY0, Math.Min(footprintY1, y + dy[k]));
+                int gx = std.max(footprintX0, std.min(footprintX1, x + dx[k])), gy = std.max(footprintY0, std.min(footprintY1, y + dy[k]));
                 field.Sample(gx, gy, out double vx, out double vy, out double vz);
                 GridToBarycentric(gx, gy, out double a, out double b);
                 neighbor[k] = Embed(a, b, vx, vy, vz);
@@ -1341,8 +1341,8 @@ namespace pbrt
             {
                 // Bilinear blend of the normals at the four corners of the cell
                 double fx = hit.hitX - hit.cellX, fy = hit.hitY - hit.cellY;
-                fx = Math.Max(0, Math.Min(1, fx));
-                fy = Math.Max(0, Math.Min(1, fy));
+                fx = std.max(0, std.min(1, fx));
+                fy = std.max(0, std.min(1, fy));
                 SdfVector blended = GridNormal(hit.cellX, hit.cellY) * ((1 - fx) * (1 - fy)) + GridNormal(hit.cellX + 1, hit.cellY) * (fx * (1 - fy)) +
                                     GridNormal(hit.cellX, hit.cellY + 1) * ((1 - fx) * fy) + GridNormal(hit.cellX + 1, hit.cellY + 1) * (fx * fy);
                 if (blended.LengthSquared() > 1e-12)
@@ -1416,12 +1416,12 @@ namespace pbrt
             pbrt.ParallelFor(0, vertexCount, (int i) =>
             {
                 // Tiles repeat: the fractional part of the uv would lose the map at u = 1, so only the integer tile is removed
-                double u = uv[i].x - Math.Floor(uv[i].x), v = uv[i].y - Math.Floor(uv[i].y);
-                if (uv[i].x == Math.Floor(uv[i].x) && uv[i].x > 0)
+                double u = uv[i].x - std.floor(uv[i].x), v = uv[i].y - std.floor(uv[i].y);
+                if (uv[i].x == std.floor(uv[i].x) && uv[i].x > 0)
                 {
                     u = 1;
                 }
-                if (uv[i].y == Math.Floor(uv[i].y) && uv[i].y > 0)
+                if (uv[i].y == std.floor(uv[i].y) && uv[i].y > 0)
                 {
                     v = 1;
                 }

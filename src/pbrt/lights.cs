@@ -596,8 +596,8 @@ namespace pbrt
             this.scale = scale;
             this.limbDarkening = limbDarkening;
             double alpha = 0.5 * angularDiameterDegrees * Math.PI / 180.0;
-            sinHalfAlpha2 = (Float)Math.Pow(Math.Sin(0.5 * alpha), 2);
-            solidAngle = (Float)(2 * Math.PI * 2 * Math.Pow(Math.Sin(0.5 * alpha), 2));
+            sinHalfAlpha2 = (Float)std.pow(std.sin(0.5 * alpha), 2);
+            solidAngle = (Float)(2 * Math.PI * 2 * std.pow(std.sin(0.5 * alpha), 2));
             sunDirection = pbrt.Normalize(renderFromLight.Apply(new Vector3f(0, 0, 1)));
             Vector3f t1, t2;
             pbrt.CoordinateSystem(sunDirection, &t1, &t2);
@@ -612,7 +612,7 @@ namespace pbrt
             SampledSpectrum f = new SampledSpectrum(1);
             if (limbDarkening)
             {
-                Float mu = (Float)Math.Sqrt(Math.Max(0, 1 - q));
+                Float mu = (Float)std.sqrt(std.max(0, 1 - q));
                 for (int i = 0; i < NSpectrumSamples; ++i)
                 {
                     Float u = LimbU(lambda[i]);
@@ -642,11 +642,11 @@ namespace pbrt
         {
             q = u.x;
             Float s2 = q * sinHalfAlpha2;
-            Float sinTheta = 2 * (Float)Math.Sqrt(s2 * (1 - s2));
+            Float sinTheta = 2 * (Float)std.sqrt(s2 * (1 - s2));
             Float cosTheta = 1 - 2 * s2;
             Float phi = 2 * Pi * u.y;
             return sunDirection * cosTheta +
-                   (tangent1 * (Float)Math.Cos(phi) + tangent2 * (Float)Math.Sin(phi)) * sinTheta;
+                   (tangent1 * (Float)std.cos(phi) + tangent2 * (Float)std.sin(phi)) * sinTheta;
         }
 
         public override pstd.optional<LightLiSample> SampleLi(LightSampleContext ctx, Point2f u,
@@ -1377,7 +1377,7 @@ namespace pbrt
             {
                 Float u1 = (i + 0.5f) / n;
                 Float g = i * 0.61803398875f;
-                Float u2 = g - (Float)Math.Floor(g);
+                Float u2 = g - (Float)std.floor(g);
                 pstd.optional<ShapeSample> ss = shape.Sample(new Point2f(u1, u2));
                 if (!ss || ss.value().pdf == 0)
                     continue;
@@ -1897,7 +1897,7 @@ namespace pbrt
             Float iesFactor = ies != null ? IesFactor(n, w) : 1;
             // (not in pbrt-v4) A powered cosine: the radiance is that of the light times cos^n of the angle to the normal (see SetCosinePower)
             if (cosinePower > 0)
-                iesFactor *= (Float)Math.Pow(twoSided ? pbrt.AbsDot(n, w) : pbrt.Dot(n, w), cosinePower);
+                iesFactor *= (Float)std.pow(twoSided ? pbrt.AbsDot(n, w) : pbrt.Dot(n, w), cosinePower);
             if (emissionTexture != null)
             {
                 // (not in pbrt-v4) The radiance is that of a texture of the scene at the point (see SetEmissionTexture)
@@ -2056,7 +2056,7 @@ namespace pbrt
             {
                 Float u1 = (i + 0.5f) / points;
                 Float g = i * 0.61803398875f;
-                Float u2 = g - (Float)Math.Floor(g);
+                Float u2 = g - (Float)std.floor(g);
                 pstd.optional<ShapeSample> ss = shape.Sample(new Point2f(u1, u2));
                 if (!ss || ss.value().pdf == 0)
                     continue;
@@ -2088,13 +2088,13 @@ namespace pbrt
             {
                 Float u1 = (i + 0.5f) / points;
                 Float g = i * 0.61803398875f;
-                Float u2 = g - (Float)Math.Floor(g);
+                Float u2 = g - (Float)std.floor(g);
                 pstd.optional<ShapeSample> ss = shape.Sample(new Point2f(u1, u2));
                 if (!ss || ss.value().pdf == 0)
                     continue;
                 // (a different set of wavelengths at each point, stratified by the golden ratio)
                 Float h = (i + 0.5f) * 0.7548776662f;
-                SampledWavelengths lambda = SampledWavelengths.SampleVisible(h - (Float)Math.Floor(h));
+                SampledWavelengths lambda = SampledWavelengths.SampleVisible(h - (Float)std.floor(h));
                 TextureEvalContext context = new TextureEvalContext(ss.value().intr);
                 SampledSpectrum value = pbrt.ClampZero(emissionTexture.Evaluate(context, lambda));
                 double w = 1.0 / ss.value().pdf;
@@ -2139,7 +2139,7 @@ namespace pbrt
         {
             if (cosinePower > 0)
             {
-                Float cosTheta = (Float)Math.Pow(u[0], 1.0 / (cosinePower + 2));
+                Float cosTheta = (Float)std.pow(u[0], 1.0 / (cosinePower + 2));
                 Float sinTheta = std.sqrt(std.max<Float>(0, 1 - cosTheta * cosTheta));
                 Float azimuth = 2 * Pi * u[1];
                 return new Vector3f(sinTheta * std.cos(azimuth), sinTheta * std.sin(azimuth), cosTheta);
@@ -2155,7 +2155,7 @@ namespace pbrt
         private Float EmissionDirectionPDF(Float cosine)
         {
             if (cosinePower > 0)
-                return cosine > 0 ? (cosinePower + 2) / (2 * Pi) * (Float)Math.Pow(cosine, cosinePower + 1) : 0;
+                return cosine > 0 ? (cosinePower + 2) / (2 * Pi) * (Float)std.pow(cosine, cosinePower + 1) : 0;
             if (!(cosCone > 0))
                 return pbrt.CosineHemispherePDF(cosine);
             return cosine >= cosCone ? cosine / (Pi * coneSin2) : 0;
@@ -2252,7 +2252,7 @@ namespace pbrt
             bool blackbody = parameters.GetOneBool("blackbody", false);
             light.thermal = new ThermalEmission(shape, temperature, scale, opaque, blackbody);
             // ("thermal2": the point of a light sample is resampled by the temperature)
-            light.thermal.candidates = resampled ? Math.Max(1, parameters.GetOneInt("candidates", 8)) : 1;
+            light.thermal.candidates = resampled ? std.max(1, parameters.GetOneInt("candidates", 8)) : 1;
             light.SetPresence(alphaTex);
             light.SetMotion(renderFromLightAnimated);
             return light;
@@ -3102,7 +3102,7 @@ namespace pbrt
                         continue;
                     Float h = (count + (Float)0.5f) * 0.7548776662f;
                     ++count;
-                    SampledWavelengths lambda = SampledWavelengths.SampleVisible(h - (Float)Math.Floor(h));
+                    SampledWavelengths lambda = SampledWavelengths.SampleVisible(h - (Float)std.floor(h));
                     SampledSpectrum value = Iemit.Sample(lambda) * CookieValue(w, lambda);
                     sum += weight * value.ToXYZ(lambda).Y * pbrt.CIE_Y_integral;
                     weightSum += weight;

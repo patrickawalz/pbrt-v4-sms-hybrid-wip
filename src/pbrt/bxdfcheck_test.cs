@@ -140,7 +140,7 @@ namespace pbrt
                 sum2 += average * average;
             }
             double mean = sum / repeats;
-            standardError = Math.Sqrt(Math.Max(0, sum2 / repeats - mean * mean) / repeats);
+            standardError = std.sqrt(std.max(0, sum2 / repeats - mean * mean) / repeats);
             return total / repeats;
         }
 
@@ -154,15 +154,15 @@ namespace pbrt
                 Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 if (!options.bothSides)
                 {
-                    wo.z = Math.Abs(wo.z);
+                    wo.z = std.abs(wo.z);
                 }
                 if (!transmissive)
                 {
                     // A reflection: both directions on the same side
-                    wi.z = wo.z > 0 ? Math.Abs(wi.z) : -Math.Abs(wi.z);
+                    wi.z = wo.z > 0 ? std.abs(wi.z) : -std.abs(wi.z);
                 }
                 // Away from grazing, where the cosines in the denominators of the models amplify the rounding
-                if (Math.Abs(wo.z) < 0.02f || Math.Abs(wi.z) < 0.02f)
+                if (std.abs(wo.z) < 0.02f || std.abs(wi.z) < 0.02f)
                 {
                     continue;
                 }
@@ -176,21 +176,21 @@ namespace pbrt
                     }
                 }
                 double x = a.Average(), y = b.Average();
-                double scale = Math.Max(Math.Abs(x), Math.Abs(y));
+                double scale = std.max(std.abs(x), std.abs(y));
                 if (scale < 1e-4)
                 {
                     continue;
                 }
                 ++result.reciprocityPairs;
-                double relative = Math.Abs(x - y) / scale;
-                double error = Math.Sqrt(errorA * errorA + errorB * errorB);
+                double relative = std.abs(x - y) / scale;
+                double error = std.sqrt(errorA * errorA + errorB * errorB);
                 if (options.repeats > 1 && error > 0)
                 {
-                    result.reciprocitySigmas = Math.Max(result.reciprocitySigmas, Math.Abs(x - y) / error);
+                    result.reciprocitySigmas = std.max(result.reciprocitySigmas, std.abs(x - y) / error);
                     chi2 += Sqr(x - y) / Sqr(error);
                     ++chi2Count;
                 }
-                result.reciprocity = Math.Max(result.reciprocity, relative);
+                result.reciprocity = std.max(result.reciprocity, relative);
             }
             result.reciprocityChi2 = chi2Count > 0 ? chi2 / chi2Count : 0;
         }
@@ -207,7 +207,7 @@ namespace pbrt
                 {
                     Float sine = SafeSqrt(1 - cosine * cosine);
                     Float phi = 2 * Pi * rng.Uniform<Float>();
-                    Vector3f wo = new Vector3f(sine * (Float)Math.Cos(phi), sine * (Float)Math.Sin(phi), side == 0 ? cosine : -cosine);
+                    Vector3f wo = new Vector3f(sine * (Float)std.cos(phi), sine * (Float)std.sin(phi), side == 0 ? cosine : -cosine);
 
                     // The albedo by Sample_f, and what Sample_f returns against f() and PDF()
                     double sum = 0, sum2 = 0;
@@ -232,22 +232,22 @@ namespace pbrt
                         {
                             double f = bxdf.f(wo, s.wi, TransportMode.Importance).Average();
                             double pdf = bxdf.PDF(wo, s.wi, TransportMode.Importance, BxDFReflTransFlags.All);
-                            double fScale = Math.Max(Math.Abs(f), Math.Abs(s.f.Average()));
+                            double fScale = std.max(std.abs(f), std.abs(s.f.Average()));
                             if (fScale > 1e-4)
                             {
-                                result.sampleF = Math.Max(result.sampleF, Math.Abs(f - s.f.Average()) / fScale);
+                                result.sampleF = std.max(result.sampleF, std.abs(f - s.f.Average()) / fScale);
                             }
-                            double pdfScale = Math.Max(pdf, s.pdf);
+                            double pdfScale = std.max(pdf, s.pdf);
                             if (pdfScale > 1e-4)
                             {
-                                result.samplePdf = Math.Max(result.samplePdf, Math.Abs(pdf - s.pdf) / pdfScale);
+                                result.samplePdf = std.max(result.samplePdf, std.abs(pdf - s.pdf) / pdfScale);
                             }
                         }
                     }
                     double sampled = sum / options.samples;
-                    double sampledError = Math.Sqrt(Math.Max(0, sum2 / options.samples - sampled * sampled) / options.samples);
-                    result.albedoMax = Math.Max(result.albedoMax, sampled);
-                    result.albedoMin = Math.Min(result.albedoMin, sampled);
+                    double sampledError = std.sqrt(std.max(0, sum2 / options.samples - sampled * sampled) / options.samples);
+                    result.albedoMax = std.max(result.albedoMax, sampled);
+                    result.albedoMin = std.min(result.albedoMin, sampled);
                     if (specular)
                     {
                         // A specular part is in Sample_f only: nothing to compare it with
@@ -259,7 +259,7 @@ namespace pbrt
                     // lobe is some percent wrong at this count, which is the size of what the check is to find. (The error of
                     // the albedo below is computed as for independent directions, and so is an upper limit.)
                     double uniformSum = 0, uniformSum2 = 0, pdfSum = 0;
-                    int grid = Math.Max(1, (int)Math.Sqrt((double)options.samples));
+                    int grid = std.max(1, (int)std.sqrt((double)options.samples));
                     int uniformSamples = grid * grid;
                     for (int i = 0; i < uniformSamples; ++i)
                     {
@@ -276,19 +276,19 @@ namespace pbrt
                         pdfSum += bxdf.PDF(wo, wi, TransportMode.Importance, BxDFReflTransFlags.All) * 4 * Pi;
                     }
                     double uniform = uniformSum / uniformSamples;
-                    double uniformError = Math.Sqrt(Math.Max(0, uniformSum2 / uniformSamples - uniform * uniform) / uniformSamples);
-                    double error = Math.Sqrt(sampledError * sampledError + uniformError * uniformError);
+                    double uniformError = std.sqrt(std.max(0, uniformSum2 / uniformSamples - uniform * uniform) / uniformSamples);
+                    double error = std.sqrt(sampledError * sampledError + uniformError * uniformError);
                     if (error > 0)
                     {
-                        result.albedoSigmas = Math.Max(result.albedoSigmas, Math.Abs(sampled - uniform) / error);
+                        result.albedoSigmas = std.max(result.albedoSigmas, std.abs(sampled - uniform) / error);
                     }
-                    if (Math.Max(sampled, uniform) > 1e-3)
+                    if (std.max(sampled, uniform) > 1e-3)
                     {
-                        result.albedoRelative = Math.Max(result.albedoRelative, Math.Abs(sampled - uniform) / Math.Max(sampled, uniform));
+                        result.albedoRelative = std.max(result.albedoRelative, std.abs(sampled - uniform) / std.max(sampled, uniform));
                     }
                     double pdfIntegral = pdfSum / uniformSamples;
-                    result.pdfMax = Math.Max(result.pdfMax, pdfIntegral);
-                    result.pdfMin = Math.Min(result.pdfMin, pdfIntegral);
+                    result.pdfMax = std.max(result.pdfMax, pdfIntegral);
+                    result.pdfMin = std.min(result.pdfMin, pdfIntegral);
                 }
             }
             if (specular)
@@ -308,8 +308,8 @@ namespace pbrt
             BxDFCheckResult result = BxDFCheck.Run(new DiffuseBxDF(new SampledSpectrum(0.8f)), "Lambertian", new BxDFCheckOptions());
             BxDFCheck.Expect(result, "Lambertian");
             // Its albedo is its reflectance
-            EXPECT_LT(Math.Abs(result.albedoMax - 0.8), 5e-3);
-            EXPECT_LT(Math.Abs(result.albedoMin - 0.8), 5e-3);
+            EXPECT_LT(std.abs(result.albedoMax - 0.8), 5e-3);
+            EXPECT_LT(std.abs(result.albedoMin - 0.8), 5e-3);
         }
 
         [TEST("BxDFCheck", "DiffuseTransmission")]
@@ -318,7 +318,7 @@ namespace pbrt
             BxDF bxdf = new DiffuseTransmissionBxDF(new SampledSpectrum(0.5f), new SampledSpectrum(0.4f));
             BxDFCheckResult result = BxDFCheck.Run(bxdf, "DiffuseTransmission", new BxDFCheckOptions());
             BxDFCheck.Expect(result, "DiffuseTransmission");
-            EXPECT_LT(Math.Abs(result.albedoMax - 0.9), 5e-3);
+            EXPECT_LT(std.abs(result.albedoMax - 0.9), 5e-3);
         }
 
         [TEST("BxDFCheck", "RoughConductor")]
@@ -432,16 +432,16 @@ namespace pbrt
                     }
                     double f0 = bare.f(wo, wi, mode).Average(), f1 = film.f(wo, wi, mode).Average();
                     double p0 = bare.PDF(wo, wi, mode, BxDFReflTransFlags.All), p1 = film.PDF(wo, wi, mode, BxDFReflTransFlags.All);
-                    if (Math.Max(f0, f1) > 1e-3)
+                    if (std.max(f0, f1) > 1e-3)
                     {
                         // Next to total reflection the transmittance 1 - R is the difference of two numbers near 1, good to the
                         // rounding of R (1e-7) only: the difference is allowed that much on top of the relative one
-                        worstF = Math.Max(worstF, Math.Max(0, Math.Abs(f0 - f1) - 3e-6) / Math.Max(f0, f1));
+                        worstF = std.max(worstF, std.max(0, std.abs(f0 - f1) - 3e-6) / std.max(f0, f1));
                         ++compared;
                     }
-                    if (Math.Max(p0, p1) > 1e-3)
+                    if (std.max(p0, p1) > 1e-3)
                     {
-                        worstPdf = Math.Max(worstPdf, Math.Max(0, Math.Abs(p0 - p1) - 3e-6) / Math.Max(p0, p1));
+                        worstPdf = std.max(worstPdf, std.max(0, std.abs(p0 - p1) - 3e-6) / std.max(p0, p1));
                     }
                 }
             }
@@ -459,8 +459,8 @@ namespace pbrt
             BxDFCheckResult result = BxDFCheck.Run(bxdf, "SmoothDielectric eta 1.5", new BxDFCheckOptions());
             // Specular: only the energy is checked. Nothing is absorbed
             EXPECT_EQ(0, result.invalid);
-            EXPECT_LT(Math.Abs(result.albedoMax - 1), 5e-3);
-            EXPECT_LT(Math.Abs(result.albedoMin - 1), 5e-3);
+            EXPECT_LT(std.abs(result.albedoMax - 1), 5e-3);
+            EXPECT_LT(std.abs(result.albedoMin - 1), 5e-3);
         }
 
         [TEST("BxDFCheck", "ThinDielectric")]
@@ -468,15 +468,15 @@ namespace pbrt
         {
             BxDFCheckResult result = BxDFCheck.Run(new ThinDielectricBxDF(1.5f), "ThinDielectric eta 1.5", new BxDFCheckOptions());
             EXPECT_EQ(0, result.invalid);
-            EXPECT_LT(Math.Abs(result.albedoMax - 1), 5e-3);
-            EXPECT_LT(Math.Abs(result.albedoMin - 1), 5e-3);
+            EXPECT_LT(std.abs(result.albedoMax - 1), 5e-3);
+            EXPECT_LT(std.abs(result.albedoMin - 1), 5e-3);
         }
 
         // The error function by its series near 0 and the continued fraction of the complementary function beyond: slow, and
         // independent of the Chebyshev series that pbrt.Erf and pbrt.Erfc use
         static double ReferenceErf(double x)
         {
-            double a = Math.Abs(x);
+            double a = std.abs(x);
             if (a > 6)
             {
                 return x > 0 ? 1 : -1;
@@ -489,12 +489,12 @@ namespace pbrt
                     term *= -x * x / n;
                     double add = term / (2 * n + 1);
                     sum += add;
-                    if (Math.Abs(add) < 1e-17 * Math.Abs(sum))
+                    if (std.abs(add) < 1e-17 * std.abs(sum))
                     {
                         break;
                     }
                 }
-                return 2 / Math.Sqrt(Math.PI) * sum;
+                return 2 / std.sqrt(Math.PI) * sum;
             }
             // erfc(a) = exp(-a^2) / (a sqrt(pi)) * 1 / (1 + 1 / (2 a^2) / (1 + 2 / (2 a^2) / (1 + ...)))
             double fraction = 1;
@@ -502,7 +502,7 @@ namespace pbrt
             {
                 fraction = 1 + n / (2 * a * a) / fraction;
             }
-            double erfc = Math.Exp(-a * a) / (a * Math.Sqrt(Math.PI)) / fraction;
+            double erfc = std.exp(-a * a) / (a * std.sqrt(Math.PI)) / fraction;
             return x > 0 ? 1 - erfc : erfc - 1;
         }
 
@@ -527,7 +527,7 @@ namespace pbrt
             {
                 fraction = 1 + n / (2 * x * x) / fraction;
             }
-            return Math.Exp(-x * x) / (x * Math.Sqrt(Math.PI)) / fraction;
+            return std.exp(-x * x) / (x * std.sqrt(Math.PI)) / fraction;
         }
 
         [TEST("BxDFCheck", "ErfAgainstSeries")]
@@ -537,7 +537,7 @@ namespace pbrt
             for (int i = -6000; i <= 6000; ++i)
             {
                 double x = i / 1000.0;
-                worstErf = Math.Max(worstErf, Math.Abs(pbrt.Erf(x) - ReferenceErf(x)));
+                worstErf = std.max(worstErf, std.abs(pbrt.Erf(x) - ReferenceErf(x)));
             }
             // The complementary function to its relative precision, as far as its reference keeps it (the series loses it
             // where 1 - erf is small: the continued fraction takes over at 2.5)
@@ -547,11 +547,11 @@ namespace pbrt
                 double reference = ReferenceErfc(x), value = pbrt.Erfc(x);
                 if (x < 2.5)
                 {
-                    worstErf = Math.Max(worstErf, Math.Abs(value - reference));
+                    worstErf = std.max(worstErf, std.abs(value - reference));
                 }
                 else if (reference > 1e-300)
                 {
-                    worstErfc = Math.Max(worstErfc, Math.Abs(value - reference) / reference);
+                    worstErfc = std.max(worstErfc, std.abs(value - reference) / reference);
                 }
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE erf against its series and continued fraction: absolute %.1e, erfc beyond 2.5 relative %.1e",
@@ -569,8 +569,8 @@ namespace pbrt
                                           0.9993114861033550, 0.9997639655834707, 0.9999779095030014, 0.9999999845827421 };
             for (int i = 0; i < x.Length; ++i)
             {
-                EXPECT_LT(Math.Abs(pbrt.Erf(x[i]) - erf[i]), 1e-13);
-                EXPECT_LT(Math.Abs(pbrt.Erf(-x[i]) + erf[i]), 1e-13);
+                EXPECT_LT(std.abs(pbrt.Erf(x[i]) - erf[i]), 1e-13);
+                EXPECT_LT(std.abs(pbrt.Erf(-x[i]) + erf[i]), 1e-13);
             }
         }
 
@@ -682,8 +682,8 @@ namespace pbrt
             options.bothSides = false;
             BxDFCheckResult single = BxDFCheck.Run(new ConductorBxDF(new TrowbridgeReitzDistribution(0.5f, 0.5f), new SampledSpectrum(1f),
                                                                      new SampledSpectrum(1e4f)), "Conductor GGX 0.5 (pbrt, single scattering)", options);
-            EXPECT_LT(Math.Abs(first.albedoMin - single.albedoMin), 0.01);
-            EXPECT_LT(Math.Abs(first.albedoMax - single.albedoMax), 0.01);
+            EXPECT_LT(std.abs(first.albedoMin - single.albedoMin), 0.01);
+            EXPECT_LT(std.abs(first.albedoMax - single.albedoMax), 0.01);
         }
 
         [TEST("BxDFCheck", "MultiScatterConductorBeckmann")]
@@ -794,11 +794,11 @@ namespace pbrt
                 sumB2 += y * y;
             }
             double meanA = sumA / estimates, meanB = sumB / estimates;
-            double error = Math.Sqrt((sumA2 / estimates - meanA * meanA + sumB2 / estimates - meanB * meanB) / estimates);
-            mean = Math.Max(meanA, meanB);
-            other = Math.Min(meanA, meanB);
-            z = error > 0 ? Math.Abs(meanA - meanB) / error : 0;
-            relative = mean > 0 ? Math.Abs(meanA - meanB) / mean : 0;
+            double error = std.sqrt((sumA2 / estimates - meanA * meanA + sumB2 / estimates - meanB * meanB) / estimates);
+            mean = std.max(meanA, meanB);
+            other = std.min(meanA, meanB);
+            z = error > 0 ? std.abs(meanA - meanB) / error : 0;
+            relative = mean > 0 ? std.abs(meanA - meanB) / mean : 0;
         }
 
         // A pair whose difference stands out (above 3 sigma) is estimated again, independently and 16 times longer: a
@@ -813,7 +813,7 @@ namespace pbrt
             {
                 Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                if (Math.Abs(wo.z) < 0.02f || Math.Abs(wi.z) < 0.02f)
+                if (std.abs(wo.z) < 0.02f || std.abs(wi.z) < 0.02f)
                 {
                     continue;
                 }
@@ -835,10 +835,10 @@ namespace pbrt
                                                               name, wo.z, wi.z, first, 16 * estimates, z, relative, mean, other));
                 }
                 ++used;
-                worstZ = Math.Max(worstZ, z);
+                worstZ = std.max(worstZ, z);
                 if (mean > 0.02)
                 {
-                    worstRelative = Math.Max(worstRelative, relative);
+                    worstRelative = std.max(worstRelative, relative);
                 }
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE bxdf %s: reciprocity of %d random pairs (both sides, to grazing), %d estimates each (%d pairs looked at " +
@@ -895,9 +895,9 @@ namespace pbrt
                     sumB2 += y * y;
                 }
                 double meanA = sumA / repeats, meanB = sumB / repeats;
-                double error = Math.Sqrt((sumA2 / repeats - meanA * meanA + sumB2 / repeats - meanB * meanB) / repeats);
-                worstZ = Math.Max(worstZ, Math.Abs(meanA - meanB) / error);
-                worstRelative = Math.Max(worstRelative, Math.Abs(meanA - meanB) / Math.Max(meanA, meanB));
+                double error = std.sqrt((sumA2 / repeats - meanA * meanA + sumB2 / repeats - meanB * meanB) / repeats);
+                worstZ = std.max(worstZ, std.abs(meanA - meanB) / error);
+                worstRelative = std.max(worstRelative, std.abs(meanA - meanB) / std.max(meanA, meanB));
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE bxdf %s: reciprocity of 8 pairs, %d estimates each: worst %.1f sigma, worst relative difference %.2e",
                                                       name, repeats, worstZ, worstRelative));
@@ -938,8 +938,8 @@ namespace pbrt
                                                    "RoughThinFilm on a conductor, GGX 0.5", options);
             BxDFCheckResult first = BxDFCheck.Run(new MultiScatterConductorBxDF(distribution, new MicrosurfaceHeightUniform(), eta, k, 1, film),
                                                   "MultiScatterConductor with a film, GGX 0.5, one reflection", options);
-            EXPECT_LT(Math.Abs(first.albedoMax - single.albedoMax), 0.01);
-            EXPECT_LT(Math.Abs(first.albedoMin - single.albedoMin), 0.01);
+            EXPECT_LT(std.abs(first.albedoMax - single.albedoMax), 0.01);
+            EXPECT_LT(std.abs(first.albedoMin - single.albedoMin), 0.01);
             TightReciprocity(new MultiScatterConductorBxDF(distribution, new MicrosurfaceHeightUniform(), eta, k, 100, film),
                              "MultiScatterConductor with a film, GGX 0.5", false);
 
@@ -990,12 +990,12 @@ namespace pbrt
                     }
                     sampled /= n;
                     evaluated /= n;
-                    double error = Math.Sqrt((sampled2 / n - sampled * sampled + evaluated2 / n - evaluated * evaluated) / n);
-                    double sigmas = Math.Abs(sampled - evaluated) / error;
+                    double error = std.sqrt((sampled2 / n - sampled * sampled + evaluated2 / n - evaluated * evaluated) / n);
+                    double sigmas = std.abs(sampled - evaluated) / error;
                     Console.Error.WriteLine(pbrt.StringPrintf("MEASURE bxdf layered %s, cos %.1f: albedo sampled %.4f, evaluated %.4f (%.1f sigma, %.2f%%)", names[b],
-                                                              cosine, sampled, evaluated, sigmas, 100 * Math.Abs(sampled - evaluated) / evaluated));
+                                                              cosine, sampled, evaluated, sigmas, 100 * std.abs(sampled - evaluated) / evaluated));
                     EXPECT_LT(sigmas, 4.0, names[b]);
-                    EXPECT_LT(Math.Abs(sampled - evaluated), 0.01 * evaluated, names[b]);
+                    EXPECT_LT(std.abs(sampled - evaluated), 0.01 * evaluated, names[b]);
                 }
             }
         }

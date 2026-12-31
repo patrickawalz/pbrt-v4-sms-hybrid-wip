@@ -24,7 +24,7 @@ namespace pbrt
         public FabricNoise(double fiberRadius, double eta, Action<string> log)
         {
             // (the solver needs a fiber of at least 20 wavelengths of size parameter)
-            double radius = Math.Max(fiberRadius, 3.4);
+            double radius = std.max(fiberRadius, 3.4);
             double reflectionAngle = FiberWave.RoughReflectionAngle(radius, 0.4, YarnConstants.BeamWaist, 2048, 200, 11, 0.3, 1.0);
             double highAngle = FiberWave.SpeckleAngle(radius, 0.4, new Complex(eta, 0), YarnConstants.BeamWaist, true, new Complex(eta, 1.0), 2048, 200, 17);
             if (log != null)
@@ -72,15 +72,15 @@ namespace pbrt
         {
             uint instance = Hash(key, 1) % InstanceCount;
             double shift = (Hash(key, 2) & 0xffffff) / (double)0x1000000;
-            double scale = 400.0 / Math.Max(400.0, wavelengthNanometers);
+            double scale = 400.0 / std.max(400.0, wavelengthNanometers);
             double width = 2 * Math.PI * WavelengthRatio, step = width / PhiSize;
             double u = (phi < 0 ? phi + 2 * Math.PI : phi) * scale / step + shift * PhiSize;
             int rows = RowCount();
             double v = (theta * scale + Math.PI / 2) / step;
-            v = Math.Max(0, Math.Min(rows - 1.001, v));
+            v = std.max(0, std.min(rows - 1.001, v));
             int row = (int)v;
             double fy = v - row;
-            double ux = u - Math.Floor(u / PhiSize) * PhiSize;
+            double ux = u - std.floor(u / PhiSize) * PhiSize;
             int x0 = (int)ux, x1 = (x0 + 1) % PhiSize;
             double fx = ux - x0;
             float[] tile = tiles[instance];
@@ -92,7 +92,7 @@ namespace pbrt
         private static int RowCount()
         {
             double step = 2 * Math.PI * WavelengthRatio / PhiSize;
-            return (int)Math.Ceiling(Math.PI / step) + 2;
+            return (int)std.ceil(Math.PI / step) + 2;
         }
 
         // A tile: the two fields from white noise through the Gaussian spectrum of the correlation angle, the quadratic form, and the
@@ -114,7 +114,7 @@ namespace pbrt
                 for (int p = 0; p < PhiSize; ++p)
                 {
                     double fp = (p <= PhiSize / 2 ? p : p - PhiSize) / (PhiSize * step);
-                    double g = Math.Exp(-Math.PI * Math.PI * correlationAngle * correlationAngle * (ft * ft + fp * fp));
+                    double g = std.exp(-Math.PI * Math.PI * correlationAngle * correlationAngle * (ft * ft + fp * fp));
                     re[t * PhiSize + p] *= g;
                     im[t * PhiSize + p] *= g;
                 }
@@ -125,20 +125,20 @@ namespace pbrt
             {
                 sumSquares += re[i] * re[i] + im[i] * im[i];
             }
-            double norm = Math.Sqrt(sumSquares / (2.0 * re.Length));
+            double norm = std.sqrt(sumSquares / (2.0 * re.Length));
             int rows = RowCount();
             float[] result = new float[rows * PhiSize];
             double[] line = new double[PhiSize];
             for (int row = 0; row < rows; ++row)
             {
-                double theta = Math.Max(-Math.PI / 2, Math.Min(Math.PI / 2, -Math.PI / 2 + row * step));
+                double theta = std.max(-Math.PI / 2, std.min(Math.PI / 2, -Math.PI / 2 + row * step));
                 int source = row % ThetaSize;
                 for (int p = 0; p < PhiSize; ++p)
                 {
                     double r = re[source * PhiSize + p] / norm, i = im[source * PhiSize + p] / norm;
                     line[p] = 0.5 * (r * r + i * i);
                 }
-                int width = Math.Max(1, (int)Math.Round(1 / Math.Max(0.1, Math.Cos(theta))));
+                int width = std.max(1, (int)Math.Round(1 / std.max(0.1, std.cos(theta))));
                 for (int p = 0; p < PhiSize; ++p)
                 {
                     double sum = 0;
@@ -209,9 +209,9 @@ namespace pbrt
         // (equation S.40)
         public static void MemoryEffect(double thetaI, double ox, double oy, double oz, out double theta, out double phi)
         {
-            double ix = 0, iy = Math.Cos(thetaI), iz = Math.Sin(thetaI);
+            double ix = 0, iy = std.cos(thetaI), iz = std.sin(thetaI);
             double hx = ix + ox, hy = iy + oy, hz = iz + oz;
-            double length = Math.Sqrt(hx * hx + hy * hy + hz * hz);
+            double length = std.sqrt(hx * hx + hy * hy + hz * hz);
             double qx, qy, qz;
             if (length < 1e-6)
             {
@@ -229,8 +229,8 @@ namespace pbrt
                 qy = 2 * hy * hy - 1;
                 qz = 2 * hy * hz;
             }
-            theta = Math.Asin(Math.Max(-1, Math.Min(1, qz)));
-            phi = Math.Atan2(qy, qx);
+            theta = std.asin(std.max(-1, std.min(1, qz)));
+            phi = std.atan2(qy, qx);
         }
 
         private static readonly Dictionary<string, FabricNoise> cache = new Dictionary<string, FabricNoise>();

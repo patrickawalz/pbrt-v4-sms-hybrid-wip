@@ -79,7 +79,7 @@ namespace pbrt
                     {
                         facing = -facing;
                     }
-                    amount *= (Float)Math.Pow(std.max<Float>(0, facing), coats[i].orientationPower);
+                    amount *= (Float)std.pow(std.max<Float>(0, facing), coats[i].orientationPower);
                 }
                 if (amount <= 0)
                 {

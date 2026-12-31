@@ -891,8 +891,8 @@ namespace pbrt
                 if (!wrong && wideHit.value().tHit != binaryHit.value().tHit)
                 {
                     // Two triangles that share an edge, at distances that differ by rounding (the test of a triangle against tMax depends on what was found first)
-                    Float difference = Math.Abs(wideHit.value().tHit - binaryHit.value().tHit);
-                    if (difference <= 1e-5f * Math.Max(wideHit.value().tHit, binaryHit.value().tHit))
+                    Float difference = std.abs(wideHit.value().tHit - binaryHit.value().tHit);
+                    if (difference <= 1e-5f * std.max(wideHit.value().tHit, binaryHit.value().tHit))
                     {
                         Interlocked.Increment(ref verifyTies);
                     }

@@ -111,7 +111,7 @@ namespace pbrt
             }
             else
             {
-                float tanhalffov = (float)Math.Tan(0.5f * OSLScene.cameraFov * Math.PI / 180.0);
+                float tanhalffov = (float)std.tan(0.5f * OSLScene.cameraFov * Math.PI / 180.0);
                 cameraToScreen = new Matrix44(1 / tanhalffov, 0, 0, 0, 0, 1 / tanhalffov, 0, 0, 0, 0, yon / depthrange, 1, 0, 0,
                                               -yon * hither / depthrange, 0);
             }

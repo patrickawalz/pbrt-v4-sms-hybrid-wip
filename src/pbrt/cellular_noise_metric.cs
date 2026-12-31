@@ -60,61 +60,61 @@ namespace pbrt
         // The distance of the metric of the offsets d1, d2, ... (their absolute values are taken)
         public static float metric_distance(in CellularMetric metric, float d1, float d2)
         {
-            d1 = MathF.Abs(d1);
-            d2 = MathF.Abs(d2);
+            d1 = std.abs(d1);
+            d2 = std.abs(d2);
             switch (metric.Kind)
             {
                 case CellularMetricKind.Euclidean:
-                    return MathF.Sqrt(d1 * d1 + d2 * d2);
+                    return std.sqrt(d1 * d1 + d2 * d2);
                 case CellularMetricKind.SquaredEuclidean:
                     return d1 * d1 + d2 * d2;
                 case CellularMetricKind.Manhattan:
                     return d1 + d2;
                 case CellularMetricKind.Chebychev:
-                    return MathF.Max(d1, d2);
+                    return std.max(d1, d2);
                 default:
-                    return MathF.Pow(MathF.Pow(d1, metric.Exponent) + MathF.Pow(d2, metric.Exponent), 1f / metric.Exponent);
+                    return std.pow(std.pow(d1, metric.Exponent) + std.pow(d2, metric.Exponent), 1f / metric.Exponent);
             }
         }
 
         public static float metric_distance(in CellularMetric metric, float d1, float d2, float d3)
         {
-            d1 = MathF.Abs(d1);
-            d2 = MathF.Abs(d2);
-            d3 = MathF.Abs(d3);
+            d1 = std.abs(d1);
+            d2 = std.abs(d2);
+            d3 = std.abs(d3);
             switch (metric.Kind)
             {
                 case CellularMetricKind.Euclidean:
-                    return MathF.Sqrt(d1 * d1 + d2 * d2 + d3 * d3);
+                    return std.sqrt(d1 * d1 + d2 * d2 + d3 * d3);
                 case CellularMetricKind.SquaredEuclidean:
                     return d1 * d1 + d2 * d2 + d3 * d3;
                 case CellularMetricKind.Manhattan:
                     return d1 + d2 + d3;
                 case CellularMetricKind.Chebychev:
-                    return MathF.Max(MathF.Max(d1, d2), d3);
+                    return std.max(std.max(d1, d2), d3);
                 default:
-                    return MathF.Pow(MathF.Pow(d1, metric.Exponent) + MathF.Pow(d2, metric.Exponent) + MathF.Pow(d3, metric.Exponent), 1f / metric.Exponent);
+                    return std.pow(std.pow(d1, metric.Exponent) + std.pow(d2, metric.Exponent) + std.pow(d3, metric.Exponent), 1f / metric.Exponent);
             }
         }
 
         public static float metric_distance(in CellularMetric metric, float d1, float d2, float d3, float d4)
         {
-            d1 = MathF.Abs(d1);
-            d2 = MathF.Abs(d2);
-            d3 = MathF.Abs(d3);
-            d4 = MathF.Abs(d4);
+            d1 = std.abs(d1);
+            d2 = std.abs(d2);
+            d3 = std.abs(d3);
+            d4 = std.abs(d4);
             switch (metric.Kind)
             {
                 case CellularMetricKind.Euclidean:
-                    return MathF.Sqrt(d1 * d1 + d2 * d2 + d3 * d3 + d4 * d4);
+                    return std.sqrt(d1 * d1 + d2 * d2 + d3 * d3 + d4 * d4);
                 case CellularMetricKind.SquaredEuclidean:
                     return d1 * d1 + d2 * d2 + d3 * d3 + d4 * d4;
                 case CellularMetricKind.Manhattan:
                     return d1 + d2 + d3 + d4;
                 case CellularMetricKind.Chebychev:
-                    return MathF.Max(MathF.Max(d1, d2), MathF.Max(d3, d4));
+                    return std.max(std.max(d1, d2), std.max(d3, d4));
                 default:
-                    return MathF.Pow(MathF.Pow(d1, metric.Exponent) + MathF.Pow(d2, metric.Exponent) + MathF.Pow(d3, metric.Exponent) + MathF.Pow(d4, metric.Exponent), 1f / metric.Exponent);
+                    return std.pow(std.pow(d1, metric.Exponent) + std.pow(d2, metric.Exponent) + std.pow(d3, metric.Exponent) + std.pow(d4, metric.Exponent), 1f / metric.Exponent);
             }
         }
 
@@ -141,11 +141,11 @@ namespace pbrt
             Vec2f cellPosition = new Vec2f(square.x + square_offset.x, square.y + square_offset.y);
 
             // Infinite distance test to avoid computation of a square root if possible.
-            float d1 = MathF.Abs(query_point.x - cellPosition.x);
-            float d2 = MathF.Abs(query_point.y - cellPosition.y);
-            if (metric_lower_bound(metric, MathF.Max(d1, d2)) < min_distance)
+            float d1 = std.abs(query_point.x - cellPosition.x);
+            float d2 = std.abs(query_point.y - cellPosition.y);
+            if (metric_lower_bound(metric, std.max(d1, d2)) < min_distance)
             {
-                min_distance = MathF.Min(min_distance, metric_distance(metric, d1, d2));
+                min_distance = std.min(min_distance, metric_distance(metric, d1, d2));
             }
         }
 
@@ -166,11 +166,11 @@ namespace pbrt
             cellPosition.y *= square_size;
 
             // Infinite distance test to avoid computation of a square root if possible.
-            d1 = MathF.Abs(query_point.x - cellPosition.x);
-            d2 = MathF.Abs(query_point.y - cellPosition.y);
-            if (metric_lower_bound(metric, MathF.Max(d1, d2)) < min_distance)
+            d1 = std.abs(query_point.x - cellPosition.x);
+            d2 = std.abs(query_point.y - cellPosition.y);
+            if (metric_lower_bound(metric, std.max(d1, d2)) < min_distance)
             {
-                min_distance = MathF.Min(min_distance, metric_distance(metric, d1, d2));
+                min_distance = std.min(min_distance, metric_distance(metric, d1, d2));
             }
         }
 
@@ -194,7 +194,7 @@ namespace pbrt
                     d1 = (d1 < 0) ? (query_point.x - ((float)(offsetX + 1) * sub_square_size)) : d1;
                     d2 = (d2 < 0) ? (query_point.y - ((float)(offsetY + 1) * sub_square_size)) : d2;
 
-                    float temp_threshold = MathF.Max(d1, d2);
+                    float temp_threshold = std.max(d1, d2);
 
                     // updated threshold for sub square traversal
                     if (distance > metric_lower_bound(metric, temp_threshold))
@@ -352,12 +352,12 @@ namespace pbrt
             Vec3f cellPosition = new Vec3f(square.x + square_offset.x, square.y + square_offset.y, square.z + square_offset.z);
 
             // Infinite distance test to avoid computation of a square root if possible.
-            float d1 = MathF.Abs(query_point.x - cellPosition.x);
-            float d2 = MathF.Abs(query_point.y - cellPosition.y);
-            float d3 = MathF.Abs(query_point.z - cellPosition.z);
-            if (metric_lower_bound(metric, MathF.Max(MathF.Max(d1, d2), d3)) < min_distance)
+            float d1 = std.abs(query_point.x - cellPosition.x);
+            float d2 = std.abs(query_point.y - cellPosition.y);
+            float d3 = std.abs(query_point.z - cellPosition.z);
+            if (metric_lower_bound(metric, std.max(std.max(d1, d2), d3)) < min_distance)
             {
-                min_distance = MathF.Min(min_distance, metric_distance(metric, d1, d2, d3));
+                min_distance = std.min(min_distance, metric_distance(metric, d1, d2, d3));
             }
         }
 
@@ -379,12 +379,12 @@ namespace pbrt
             cellPosition.z *= square_size;
 
             // Infinite distance test to avoid computation of a square root if possible.
-            d1 = MathF.Abs(query_point.x - cellPosition.x);
-            d2 = MathF.Abs(query_point.y - cellPosition.y);
-            d3 = MathF.Abs(query_point.z - cellPosition.z);
-            if (metric_lower_bound(metric, MathF.Max(MathF.Max(d1, d2), d3)) < min_distance)
+            d1 = std.abs(query_point.x - cellPosition.x);
+            d2 = std.abs(query_point.y - cellPosition.y);
+            d3 = std.abs(query_point.z - cellPosition.z);
+            if (metric_lower_bound(metric, std.max(std.max(d1, d2), d3)) < min_distance)
             {
-                min_distance = MathF.Min(min_distance, metric_distance(metric, d1, d2, d3));
+                min_distance = std.min(min_distance, metric_distance(metric, d1, d2, d3));
             }
         }
 
@@ -411,7 +411,7 @@ namespace pbrt
                     d2 = (d2 < 0) ? (query_point.y - ((float)(offsetY + 1) * sub_square_size)) : d2;
                     d3 = (d3 < 0) ? (query_point.z - ((float)(offsetZ + 1) * sub_square_size)) : d3;
 
-                    float temp_threshold = MathF.Max(MathF.Max(d1, d2), d3);
+                    float temp_threshold = std.max(std.max(d1, d2), d3);
 
                     // updated threshold for sub square traversal
                     if (distance > metric_lower_bound(metric, temp_threshold))
@@ -587,13 +587,13 @@ namespace pbrt
             Vec4f cellPosition = new Vec4f(square.x + square_offset.x, square.y + square_offset.y, square.z + square_offset.z, square.w + square_offset.w);
 
             // Infinite distance test to avoid computation of a square root if possible.
-            float d1 = MathF.Abs(query_point.x - cellPosition.x);
-            float d2 = MathF.Abs(query_point.y - cellPosition.y);
-            float d3 = MathF.Abs(query_point.z - cellPosition.z);
-            float d4 = MathF.Abs(query_point.w - cellPosition.w);
-            if (metric_lower_bound(metric, MathF.Max(MathF.Max(MathF.Max(d1, d2), d3), d4)) < min_distance)
+            float d1 = std.abs(query_point.x - cellPosition.x);
+            float d2 = std.abs(query_point.y - cellPosition.y);
+            float d3 = std.abs(query_point.z - cellPosition.z);
+            float d4 = std.abs(query_point.w - cellPosition.w);
+            if (metric_lower_bound(metric, std.max(std.max(std.max(d1, d2), d3), d4)) < min_distance)
             {
-                min_distance = MathF.Min(min_distance, metric_distance(metric, d1, d2, d3, d4));
+                min_distance = std.min(min_distance, metric_distance(metric, d1, d2, d3, d4));
             }
         }
 
@@ -616,13 +616,13 @@ namespace pbrt
             cellPosition.w *= square_size;
 
             // Infinite distance test to avoid computation of a square root if possible.
-            d1 = MathF.Abs(query_point.x - cellPosition.x);
-            d2 = MathF.Abs(query_point.y - cellPosition.y);
-            d3 = MathF.Abs(query_point.z - cellPosition.z);
-            d4 = MathF.Abs(query_point.w - cellPosition.w);
-            if (metric_lower_bound(metric, MathF.Max(MathF.Max(MathF.Max(d1, d2), d3), d4)) < min_distance)
+            d1 = std.abs(query_point.x - cellPosition.x);
+            d2 = std.abs(query_point.y - cellPosition.y);
+            d3 = std.abs(query_point.z - cellPosition.z);
+            d4 = std.abs(query_point.w - cellPosition.w);
+            if (metric_lower_bound(metric, std.max(std.max(std.max(d1, d2), d3), d4)) < min_distance)
             {
-                min_distance = MathF.Min(min_distance, metric_distance(metric, d1, d2, d3, d4));
+                min_distance = std.min(min_distance, metric_distance(metric, d1, d2, d3, d4));
             }
         }
 
@@ -652,7 +652,7 @@ namespace pbrt
                     d3 = (d3 < 0) ? (query_point.z - ((float)(offsetZ + 1) * sub_square_size)) : d3;
                     d4 = (d4 < 0) ? (query_point.w - ((float)(offsetW + 1) * sub_square_size)) : d4;
 
-                    float temp_threshold = MathF.Max(MathF.Max(MathF.Max(d1, d2), d3), d4);
+                    float temp_threshold = std.max(std.max(std.max(d1, d2), d3), d4);
 
                     // updated threshold for sub square traversal
                     if (distance > metric_lower_bound(metric, temp_threshold))

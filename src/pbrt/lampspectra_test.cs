@@ -68,7 +68,7 @@ namespace pbrt
                 double x0, y0, x1, y1;
                 Cct(GetNamedSpectrum(mine[i]), out x0, out y0);
                 Cct(GetNamedSpectrum(cie[i]), out x1, out y1);
-                double distance = Math.Sqrt((x0 - x1) * (x0 - x1) + (y0 - y1) * (y0 - y1));
+                double distance = std.sqrt((x0 - x1) * (x0 - x1) + (y0 - y1) * (y0 - y1));
                 Console.WriteLine($"{mine[i]} xy {x0:F4} {y0:F4}, {cie[i]} xy {x1:F4} {y1:F4}: distance {distance:F4}");
                 EXPECT_LT(distance, tolerances[i]);
             }
@@ -248,9 +248,9 @@ namespace pbrt
                 for (int c = 0; c < 3; ++c)
                 {
                     mean[c] /= count;
-                    double error = Math.Sqrt(Math.Max(0.0, squares[c] / count - mean[c] * mean[c]) / count);
+                    double error = std.sqrt(std.max(0.0, squares[c] / count - mean[c] * mean[c]) / count);
                     Console.WriteLine($"{name} component {c}: {mean[c]:F5} +- {error:F5} expected {expected[c]:F5}");
-                    EXPECT_LT(Math.Abs(mean[c] - expected[c]), 4 * error + 1e-4 * expected[c]);
+                    EXPECT_LT(std.abs(mean[c] - expected[c]), 4 * error + 1e-4 * expected[c]);
                 }
             }
             SpectralLineSampling.Clear();

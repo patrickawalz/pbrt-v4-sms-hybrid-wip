@@ -35,7 +35,7 @@ namespace pbrt
             data.Modes(new Vector3f(1, 0, 0), lambda, out larger, out smaller);
             EXPECT_NEAR(larger[0], 7.0, 1e-4);
             EXPECT_NEAR(smaller[0], 3.0, 1e-4);
-            Float r = 1 / (Float)Math.Sqrt(2.0);
+            Float r = 1 / (Float)std.sqrt(2.0);
             data.Modes(new Vector3f(r, r, 0), lambda, out larger, out smaller);
             EXPECT_NEAR(larger[0], 7.0, 1e-4);
             EXPECT_NEAR(smaller[0], 2.0, 1e-4);
@@ -54,8 +54,8 @@ namespace pbrt
             int upper = 0, flips = 0, count = 200000;
             for (int i = 0; i < count; ++i)
             {
-                double z = 2 * random.NextDouble() - 1, phi = 2 * Math.PI * random.NextDouble(), s = Math.Sqrt(1 - z * z);
-                Vector3f d = new Vector3f((Float)(s * Math.Cos(phi)), (Float)(s * Math.Sin(phi)), (Float)z);
+                double z = 2 * random.NextDouble() - 1, phi = 2 * Math.PI * random.NextDouble(), s = std.sqrt(1 - z * z);
+                Vector3f d = new Vector3f((Float)(s * std.cos(phi)), (Float)(s * std.sin(phi)), (Float)z);
                 Point3f p = new Point3f((Float)(random.NextDouble() * 4 - 2), (Float)(random.NextDouble() * 4 - 2), (Float)(random.NextDouble() * 4 - 2));
                 if (PleochroicData.UpperMode(p, d))
                 {

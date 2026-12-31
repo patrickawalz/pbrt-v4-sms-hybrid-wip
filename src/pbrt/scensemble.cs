@@ -99,11 +99,11 @@ namespace pbrt
             SdfVector u = SdfVector.Cross(w, q);
             if (u.LengthSquared() < 1e-12 * q.LengthSquared())
             {
-                u = Math.Abs(w.x) < 0.9 ? SdfVector.Cross(w, new SdfVector(1, 0, 0)) : SdfVector.Cross(w, new SdfVector(0, 1, 0));
+                u = std.abs(w.x) < 0.9 ? SdfVector.Cross(w, new SdfVector(1, 0, 0)) : SdfVector.Cross(w, new SdfVector(0, 1, 0));
             }
             u = u.Normalized();
             SdfVector v = SdfVector.Cross(w, u);
-            double scaleGradient = sigma * Math.Sqrt(gradientVariance);
+            double scaleGradient = sigma * std.sqrt(gradientVariance);
             ScEnsembleHit hit = new ScEnsembleHit();
             hit.model = model;
             hit.position = p;
@@ -153,7 +153,7 @@ namespace pbrt
             }
             SdfVector n = h / hl;
             double cosine = SdfVector.Dot(n, wo);
-            if (!(cosine > 1e-9) || !(Math.Abs(alongRay) > 1e-300))
+            if (!(cosine > 1e-9) || !(std.abs(alongRay) > 1e-300))
             {
                 return false;
             }
@@ -180,7 +180,7 @@ namespace pbrt
 
         private static double Density(double x)
         {
-            return Math.Exp(-0.5 * x * x) / Math.Sqrt(2 * Math.PI);
+            return std.exp(-0.5 * x * x) / std.sqrt(2 * Math.PI);
         }
 
         // The density of the direction that the normal of (gu, gv) reflects wo into, per solid angle
@@ -260,12 +260,12 @@ namespace pbrt
             SdfVector e2 = SdfVector.Cross(m, e1);
             double c1 = SdfVector.Dot(c, e1), c2 = SdfVector.Dot(c, e2);
             double wo1 = SdfVector.Dot(wo, e1), wo2 = SdfVector.Dot(wo, e2), woM = SdfVector.Dot(wo, m);
-            double rho = Math.Sqrt(wo1 * wo1 + wo2 * wo2);
-            double alpha = Math.Atan2(wo2, wo1);
+            double rho = std.sqrt(wo1 * wo1 + wo2 * wo2);
+            double alpha = std.atan2(wo2, wo1);
             // (the reflections of wo by the normals of the great circle, with the angle psi = 2 phi - alpha: a circle of the radius rho around -(wo . m) m)
             double A = -woM * SdfVector.Dot(m, axis);
             double B = rho * SdfVector.Dot(e1, axis), C = rho * SdfVector.Dot(e2, axis);
-            double R = Math.Sqrt(B * B + C * C);
+            double R = std.sqrt(B * B + C * C);
             if (R < 1e-12)
             {
                 arc.kind = A >= cosHalf ? 1 : 0;
@@ -283,10 +283,10 @@ namespace pbrt
             {
                 return arc;
             }
-            double delta = Math.Acos(t);
-            double psi0 = Math.Atan2(C, B);
+            double delta = std.acos(t);
+            double psi0 = std.atan2(C, B);
             double phi1 = 0.5 * (psi0 - delta + alpha);
-            phi1 -= Math.PI * Math.Floor(phi1 / Math.PI);
+            phi1 -= Math.PI * std.floor(phi1 / Math.PI);
             double phi2 = phi1 + delta;
             if (phi2 <= Math.PI)
             {
@@ -309,12 +309,12 @@ namespace pbrt
         // The gu of the line of normals at the angle phi of the plane of the great circle
         private static double ValueAt(double phi, double c1, double c2, double al)
         {
-            double s = Math.Sin(phi);
+            double s = std.sin(phi);
             if (!(s > 1e-300))
             {
                 return phi < 0.5 * Math.PI ? double.PositiveInfinity : double.NegativeInfinity;
             }
-            return (c2 * Math.Cos(phi) / s - c1) / al;
+            return (c2 * std.cos(phi) / s - c1) / al;
         }
 
         private static double Mass(double low, double high)
@@ -332,10 +332,10 @@ namespace pbrt
             if (low >= 0)
             {
                 double q = GpMath.NormalTail(low) - u * (GpMath.NormalTail(low) - GpMath.NormalTail(high));
-                return -GpMath.NormalQuantile(Math.Max(q, 1e-300));
+                return -GpMath.NormalQuantile(std.max(q, 1e-300));
             }
             double p = GpMath.NormalCdf(low) + u * (GpMath.NormalCdf(high) - GpMath.NormalCdf(low));
-            return GpMath.NormalQuantile(Math.Min(Math.Max(p, 1e-300), 1 - 1e-16));
+            return GpMath.NormalQuantile(std.min(std.max(p, 1e-300), 1 - 1e-16));
         }
 
         // The conditional product next event estimation: a direction towards the cone of a light, with its density
@@ -343,7 +343,7 @@ namespace pbrt
         {
             wi = default;
             pdf = 0;
-            double gv = GpMath.NormalQuantile(Math.Min(Math.Max(uv, 1e-12), 1 - 1e-12));
+            double gv = GpMath.NormalQuantile(std.min(std.max(uv, 1e-12), 1 - 1e-12));
             ScCapArc arc = Arc(gv, wo, axis, cosHalf);
             if (arc.kind == 0 || !(arc.mass > 1e-14))
             {
@@ -352,7 +352,7 @@ namespace pbrt
             double gu;
             if (arc.kind == 1)
             {
-                gu = GpMath.NormalQuantile(Math.Min(Math.Max(uu, 1e-12), 1 - 1e-12));
+                gu = GpMath.NormalQuantile(std.min(std.max(uu, 1e-12), 1 - 1e-12));
             }
             else if (arc.kind == 2)
             {
@@ -428,7 +428,7 @@ namespace pbrt
             }
             axis = toCentre / distance;
             double sine = r / distance;
-            cosHalf = Math.Sqrt(Math.Max(0, 1 - sine * sine));
+            cosHalf = std.sqrt(std.max(0, 1 - sine * sine));
             return true;
         }
     }
@@ -488,7 +488,7 @@ namespace pbrt
             }
             wm = ToLocal(n);
             SampledSpectrum F = FrComplex(AbsDot(wo, wm), eta, k);
-            f = F * (Float)(density / Math.Abs(wi.z));
+            f = F * (Float)(density / std.abs(wi.z));
             pdf = (Float)density;
             if (pending)
             {
@@ -527,12 +527,12 @@ namespace pbrt
             {
                 return default;
             }
-            double r = Math.Sqrt(-2 * Math.Log(Math.Max((double)u.x, 1e-300)));
+            double r = std.sqrt(-2 * std.log(std.max((double)u.x, 1e-300)));
             double phi = 2 * Math.PI * u.y;
             SdfVector wiRender;
             double density;
             SdfVector gradient;
-            if (!hit.Sample(Render(wo), r * Math.Cos(phi), r * Math.Sin(phi), out wiRender, out density, out gradient))
+            if (!hit.Sample(Render(wo), r * std.cos(phi), r * std.sin(phi), out wiRender, out density, out gradient))
             {
                 return default;
             }
@@ -552,7 +552,7 @@ namespace pbrt
             {
                 SetPending(gradient);
             }
-            return new BSDFSample(F * (Float)(density / Math.Abs(wi.z)), wi, (Float)density, BxDFFlags.GlossyReflection);
+            return new BSDFSample(F * (Float)(density / std.abs(wi.z)), wi, (Float)density, BxDFFlags.GlossyReflection);
         }
 
         public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)

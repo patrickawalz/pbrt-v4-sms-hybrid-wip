@@ -77,12 +77,12 @@ namespace pbrt
             return fallback;
         }
 
-        private static Float At(Float[] v, int i) { return v[Math.Min(i, v.Length - 1)]; }
+        private static Float At(Float[] v, int i) { return v[std.min(i, v.Length - 1)]; }
 
         private Float[] Map2(string a, string b, TextureEvalContext ctx, Float fa, Float fb, Func<Float, Float, Float> f)
         {
             Float[] x = A(a, ctx, fa), y = A(b, ctx, fb);
-            Float[] r = new Float[Math.Max(Math.Max(x.Length, y.Length), 1)];
+            Float[] r = new Float[std.max(std.max(x.Length, y.Length), 1)];
             for (int i = 0; i < r.Length; ++i)
             {
                 r[i] = f(At(x, i), At(y, i));
@@ -108,7 +108,7 @@ namespace pbrt
 
         private static void ToHsv(Float r, Float g, Float b, out Float h, out Float s, out Float v)
         {
-            Float max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
+            Float max = std.max(r, std.max(g, b)), min = std.min(r, std.min(g, b));
             v = max;
             Float d = max - min;
             s = max > 0 ? d / max : 0;
@@ -132,8 +132,8 @@ namespace pbrt
 
         private static void FromHsv(Float h, Float s, Float v, out Float r, out Float g, out Float b)
         {
-            h = (h - (Float)Math.Floor(h)) * 6;
-            int sector = (int)Math.Floor(h);
+            h = (h - (Float)std.floor(h)) * 6;
+            int sector = (int)std.floor(h);
             Float f = h - sector, p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
             switch (sector % 6)
             {
@@ -191,22 +191,22 @@ namespace pbrt
             case "subtract": return Map2("in1", "in2", ctx, 0, 0, (Float x, Float y) => x - y);
             case "multiply": return Map2("in1", "in2", ctx, 0, 1, (Float x, Float y) => x * y);
             case "divide": return Map2("in1", "in2", ctx, 0, 1, (Float x, Float y) => y != 0 ? x / y : 0);
-            case "modulo": return Map2("in1", "in2", ctx, 0, 1, (Float x, Float y) => y != 0 ? x - y * (Float)Math.Floor(x / y) : 0);
-            case "power": return Map2("in1", "in2", ctx, 0, 1, (Float x, Float y) => (Float)Math.Pow(Math.Max(x, 0), y));
-            case "min": return Map2("in1", "in2", ctx, 0, 0, (Float x, Float y) => Math.Min(x, y));
-            case "max": return Map2("in1", "in2", ctx, 0, 0, (Float x, Float y) => Math.Max(x, y));
-            case "absval": return Map1(ctx, (Float x) => Math.Abs(x));
+            case "modulo": return Map2("in1", "in2", ctx, 0, 1, (Float x, Float y) => y != 0 ? x - y * (Float)std.floor(x / y) : 0);
+            case "power": return Map2("in1", "in2", ctx, 0, 1, (Float x, Float y) => (Float)std.pow(std.max(x, 0), y));
+            case "min": return Map2("in1", "in2", ctx, 0, 0, (Float x, Float y) => std.min(x, y));
+            case "max": return Map2("in1", "in2", ctx, 0, 0, (Float x, Float y) => std.max(x, y));
+            case "absval": return Map1(ctx, (Float x) => std.abs(x));
             case "sign": return Map1(ctx, (Float x) => Math.Sign(x));
-            case "sqrt": return Map1(ctx, (Float x) => (Float)Math.Sqrt(Math.Max(x, 0)));
-            case "exp": return Map1(ctx, (Float x) => (Float)Math.Exp(x));
-            case "ln": return Map1(ctx, (Float x) => (Float)Math.Log(Math.Max(x, 1e-30f)));
-            case "sin": return Map1(ctx, (Float x) => (Float)Math.Sin(x));
-            case "cos": return Map1(ctx, (Float x) => (Float)Math.Cos(x));
-            case "tan": return Map1(ctx, (Float x) => (Float)Math.Tan(x));
-            case "floor": return Map1(ctx, (Float x) => (Float)Math.Floor(x));
-            case "ceil": return Map1(ctx, (Float x) => (Float)Math.Ceiling(x));
+            case "sqrt": return Map1(ctx, (Float x) => (Float)std.sqrt(std.max(x, 0)));
+            case "exp": return Map1(ctx, (Float x) => (Float)std.exp(x));
+            case "ln": return Map1(ctx, (Float x) => (Float)std.log(std.max(x, 1e-30f)));
+            case "sin": return Map1(ctx, (Float x) => (Float)std.sin(x));
+            case "cos": return Map1(ctx, (Float x) => (Float)std.cos(x));
+            case "tan": return Map1(ctx, (Float x) => (Float)std.tan(x));
+            case "floor": return Map1(ctx, (Float x) => (Float)std.floor(x));
+            case "ceil": return Map1(ctx, (Float x) => (Float)std.ceil(x));
             case "round": return Map1(ctx, (Float x) => (Float)Math.Round(x));
-            case "fract": return Map1(ctx, (Float x) => x - (Float)Math.Floor(x));
+            case "fract": return Map1(ctx, (Float x) => x - (Float)std.floor(x));
             case "dot":
             case "normalmap":
             case "convert":
@@ -240,14 +240,14 @@ namespace pbrt
                     Float[] r = new Float[x.Length];
                     for (int i = 0; i < r.Length; ++i)
                     {
-                        r[i] = Math.Min(Math.Max(x[i], At(low, i)), At(high, i));
+                        r[i] = std.min(std.max(x[i], At(low, i)), At(high, i));
                     }
                     return r;
                 }
             case "mix":
                 {
                     Float[] fg = A("fg", ctx, 0), bg = A("bg", ctx, 0), mix = A("mix", ctx, 0);
-                    Float[] r = new Float[Math.Max(fg.Length, bg.Length)];
+                    Float[] r = new Float[std.max(fg.Length, bg.Length)];
                     for (int i = 0; i < r.Length; ++i)
                     {
                         Float m = At(mix, i);
@@ -273,7 +273,7 @@ namespace pbrt
                     for (int i = 0; i < r.Length; ++i)
                     {
                         Float span = At(high, i) - At(low, i);
-                        Float t = span != 0 ? Math.Min(Math.Max((x[i] - At(low, i)) / span, 0), 1) : (x[i] < At(low, i) ? 0 : 1);
+                        Float t = span != 0 ? std.min(std.max((x[i] - At(low, i)) / span, 0), 1) : (x[i] < At(low, i) ? 0 : 1);
                         r[i] = t * t * (3 - 2 * t);
                     }
                     return r;
@@ -282,7 +282,7 @@ namespace pbrt
                 {
                     Float[] x = A("in1", ctx, 0), y = A("in2", ctx, 0);
                     Float sum = 0;
-                    for (int i = 0; i < Math.Max(x.Length, y.Length); ++i)
+                    for (int i = 0; i < std.max(x.Length, y.Length); ++i)
                     {
                         sum += At(x, i) * At(y, i);
                     }
@@ -297,7 +297,7 @@ namespace pbrt
                     {
                         sum += x[i] * x[i];
                     }
-                    Float length = (Float)Math.Sqrt(sum);
+                    Float length = (Float)std.sqrt(sum);
                     if (op == "magnitude")
                     {
                         return new Float[] { length };
@@ -312,7 +312,7 @@ namespace pbrt
             case "extract":
                 {
                     Float[] x = A("in", ctx, 0), which = A("index", ctx, 0);
-                    return new Float[] { At(x, Math.Max(0, (int)which[0])) };
+                    return new Float[] { At(x, std.max(0, (int)which[0])) };
                 }
             case "separate2":
             case "separate3":
@@ -327,7 +327,7 @@ namespace pbrt
             case "swizzle":
                 {
                     Float[] x = A("in", ctx, 0);
-                    Float[] r = new Float[Math.Max(text.Length, 1)];
+                    Float[] r = new Float[std.max(text.Length, 1)];
                     for (int i = 0; i < text.Length; ++i)
                     {
                         int c = "rgba".IndexOf(text[i]);
@@ -335,7 +335,7 @@ namespace pbrt
                         {
                             c = "xyzw".IndexOf(text[i]);
                         }
-                        r[i] = text[i] == '0' ? 0 : text[i] == '1' ? 1 : At(x, Math.Max(c, 0));
+                        r[i] = text[i] == '0' ? 0 : text[i] == '1' ? 1 : At(x, std.max(c, 0));
                     }
                     return r;
                 }
@@ -396,7 +396,7 @@ namespace pbrt
                         }
                         else
                         {
-                            int octaves = Math.Max(1, (int)A("octaves", ctx, 3)[0]);
+                            int octaves = std.max(1, (int)A("octaves", ctx, 3)[0]);
                             Float lacunarity = A("lacunarity", ctx, 2)[0], diminish = A("diminish", ctx, 0.5f)[0];
                             Float scale = 1, weight = 1;
                             value = 0;
@@ -409,7 +409,7 @@ namespace pbrt
                         }
                     }
                     Float pivot = A("pivot", ctx, 0)[0];
-                    Float[] r = new Float[Math.Max(size, 1)];
+                    Float[] r = new Float[std.max(size, 1)];
                     for (int i = 0; i < r.Length; ++i)
                     {
                         r[i] = value * At(amplitude, i) + pivot;
@@ -420,7 +420,7 @@ namespace pbrt
                 {
                     Float[] uv = Coordinates(ctx), tiling = A("uvtiling", ctx, 8, 8), offset = A("uvoffset", ctx, 0, 0);
                     Float[] c1 = A("color1", ctx, 1, 1, 1), c2 = A("color2", ctx, 0, 0, 0);
-                    int cell = (int)Math.Floor(At(uv, 0) * At(tiling, 0) - At(offset, 0)) + (int)Math.Floor(At(uv, 1) * At(tiling, 1) - At(offset, 1));
+                    int cell = (int)std.floor(At(uv, 0) * At(tiling, 0) - At(offset, 0)) + (int)std.floor(At(uv, 1) * At(tiling, 1) - At(offset, 1));
                     return (cell & 1) == 0 ? c1 : c2;
                 }
             case "ramplr":
@@ -428,8 +428,8 @@ namespace pbrt
                 {
                     Float[] uv = Coordinates(ctx);
                     Float[] a = A(op == "ramplr" ? "valuel" : "valuet", ctx, 0), b = A(op == "ramplr" ? "valuer" : "valueb", ctx, 1);
-                    Float t = Math.Min(Math.Max(op == "ramplr" ? At(uv, 0) : 1 - At(uv, 1), 0), 1);
-                    Float[] r = new Float[Math.Max(a.Length, b.Length)];
+                    Float t = std.min(std.max(op == "ramplr" ? At(uv, 0) : 1 - At(uv, 1), 0), 1);
+                    Float[] r = new Float[std.max(a.Length, b.Length)];
                     for (int i = 0; i < r.Length; ++i)
                     {
                         r[i] = At(a, i) * (1 - t) + At(b, i) * t;
@@ -443,7 +443,7 @@ namespace pbrt
                     Float x = At(uv, 0) - At(pivot, 0), y = At(uv, 1) - At(pivot, 1);
                     x = At(scale, 0) != 0 ? x / At(scale, 0) : x;
                     y = At(scale, 1) != 0 ? y / At(scale, 1) : y;
-                    Float c = (Float)Math.Cos(rotate), s = (Float)Math.Sin(rotate);
+                    Float c = (Float)std.cos(rotate), s = (Float)std.sin(rotate);
                     return new Float[] { c * x + s * y - At(offset, 0) + At(pivot, 0), -s * x + c * y - At(offset, 1) + At(pivot, 1) };
                 }
             case "ifgreater":
@@ -455,7 +455,7 @@ namespace pbrt
                     return yes ? A("in1", ctx, 0) : A("in2", ctx, 0);
                 }
             }
-            return new Float[Math.Max(size, 1)];
+            return new Float[std.max(size, 1)];
         }
 
         public static bool Known(string category)
@@ -508,9 +508,9 @@ namespace pbrt
             Float r = v.Length > 0 ? v[0] : 0, g = v.Length > 1 ? v[1] : r, b = v.Length > 2 ? v[2] : r;
             if (unbounded)
             {
-                return new RGBUnboundedSpectrum(RGBColorSpace.sRGB, new RGB(Math.Max(r, 0), Math.Max(g, 0), Math.Max(b, 0))).Sample(lambda);
+                return new RGBUnboundedSpectrum(RGBColorSpace.sRGB, new RGB(std.max(r, 0), std.max(g, 0), std.max(b, 0))).Sample(lambda);
             }
-            return new RGBAlbedoSpectrum(RGBColorSpace.sRGB, new RGB(Math.Min(Math.Max(r, 0), 1), Math.Min(Math.Max(g, 0), 1), Math.Min(Math.Max(b, 0), 1))).Sample(lambda);
+            return new RGBAlbedoSpectrum(RGBColorSpace.sRGB, new RGB(std.min(std.max(r, 0), 1), std.min(std.max(g, 0), 1), std.min(std.max(b, 0), 1))).Sample(lambda);
         }
 
         public override Float MaxValue() { return unbounded ? Float.PositiveInfinity : 1; }

@@ -65,7 +65,7 @@ namespace pbrt
 
         private static Float Sinc2(Float x)
         {
-            Float s = MathF.Abs(x) < 1e-6f ? 1f : MathF.Sin(x) / x;
+            Float s = std.abs(x) < 1e-6f ? 1f : std.sin(x) / x;
             return s * s;
         }
 
@@ -97,11 +97,11 @@ namespace pbrt
             Float cF = fixedDir.z;
             Float lOverD = wavelength / spacing;
 
-            Float sb2 = Math.Max(0f, 1f - bF * bF);
-            Float sb = MathF.Sqrt(sb2);
-            int maxO = Math.Min(maxOrder, 32);
-            int mMin = Math.Max(-maxO, (int)MathF.Ceiling((aF - sb) / lOverD - 1e-4f));
-            int mMax = Math.Min(maxO, (int)MathF.Floor((aF + sb) / lOverD + 1e-4f));
+            Float sb2 = std.max(0f, 1f - bF * bF);
+            Float sb = std.sqrt(sb2);
+            int maxO = std.min(maxOrder, 32);
+            int mMin = std.max(-maxO, (int)std.ceil((aF - sb) / lOverD - 1e-4f));
+            int mMax = std.min(maxO, (int)std.floor((aF + sb) / lOverD + 1e-4f));
 
             Vector3f sampled;
             if (mMin > mMax)
@@ -111,7 +111,7 @@ namespace pbrt
             }
             else
             {
-                Float aSpec = -aF * MathF.Cos(2f * blaze) + cF * MathF.Sin(2f * blaze);
+                Float aSpec = -aF * std.cos(2f * blaze) + cF * std.sin(2f * blaze);
                 Float envScale = MathF.PI * fillFactor / lOverD;
                 Float[] w = new Float[65];
                 Float wSum = 0f;
@@ -146,7 +146,7 @@ namespace pbrt
                     for (int m = mMin; m <= mMax; ++m)
                     {
                         Float am = -aF + m * lOverD;
-                        Float e = MathF.Abs(am - aSpec);
+                        Float e = std.abs(am - aSpec);
                         if (e < best)
                         {
                             best = e;
@@ -160,9 +160,9 @@ namespace pbrt
                 {
                     Float sigma = roughness * 0.25f;
                     Float uj2 = Hash01(uc, u.x, u.y);
-                    Float r = MathF.Sqrt(-2f * MathF.Log(Math.Max(1e-30f, 1f - u.y)));
-                    Float ga = r * MathF.Cos(2f * MathF.PI * uj2) * sigma;
-                    Float gb = r * MathF.Sin(2f * MathF.PI * uj2) * sigma;
+                    Float r = std.sqrt(-2f * std.log(std.max(1e-30f, 1f - u.y)));
+                    Float ga = r * std.cos(2f * MathF.PI * uj2) * sigma;
+                    Float gb = r * std.sin(2f * MathF.PI * uj2) * sigma;
                     Float aj = aM + ga;
                     Float bj = bM + gb;
                     if (aj * aj + bj * bj < 1f)
@@ -171,7 +171,7 @@ namespace pbrt
                         bM = bj;
                     }
                 }
-                Float cM = MathF.Sqrt(Math.Max(0f, 1f - aM * aM - bM * bM));
+                Float cM = std.sqrt(std.max(0f, 1f - aM * aM - bM * bM));
                 sampled = new Vector3f(aM * sx + bM * tx, aM * sy + bM * ty, cM);
             }
             Vector3f wi = new Vector3f(sampled.x, sampled.y, sampled.z * zSign);
@@ -179,7 +179,7 @@ namespace pbrt
             {
                 return default;
             }
-            return new BSDFSample(kr / MathF.Abs(wi.z), wi, 1f, BxDFFlags.SpecularReflection);
+            return new BSDFSample(kr / std.abs(wi.z), wi, 1f, BxDFFlags.SpecularReflection);
         }
 
         public static string Name() { return "LuxDiffractionBxDF"; }
@@ -254,7 +254,7 @@ namespace pbrt
             }
             Frame frame = Frame.FromXZ(pbrt.Normalize(ctx.dpdus), n);
             Vector3f rl = frame.ToLocal(pbrt.Normalize(radial));
-            Float len = MathF.Sqrt(rl.x * rl.x + rl.y * rl.y);
+            Float len = std.sqrt(rl.x * rl.x + rl.y * rl.y);
             if (len >= 1e-6f)
             {
                 sx = rl.x / len;
@@ -267,7 +267,7 @@ namespace pbrt
             // One wavelength is diffracted (the hero), the others of the sample end here
             lambda.TerminateSecondary();
             SampledSpectrum reflectance = pbrt.Clamp(kr.Evaluate(ctx, lambda), 0, 1);
-            Float d = Math.Max(1e-3f, spacing.Evaluate(ctx));
+            Float d = std.max(1e-3f, spacing.Evaluate(ctx));
             Float fill = pbrt.Clamp(fillFactor.Evaluate(ctx), 0f, 1f);
             Float rough = pbrt.Clamp(roughness.Evaluate(ctx), 0f, 1f);
             Float sx, sy;
@@ -306,8 +306,8 @@ namespace pbrt
                 return null;
             }
             Point3f center = parameters.GetOnePoint3f("center", new Point3f(0, 0, 0));
-            int orders = (int)Math.Max(0f, parameters.GetOneFloat("orders", parameters.GetOneInt("orders", 8)));
-            orders = Math.Min(Math.Max(orders, 1), 32);
+            int orders = (int)std.max(0f, parameters.GetOneFloat("orders", parameters.GetOneInt("orders", 8)));
+            orders = std.min(std.max(orders, 1), 32);
             return new LuxDiffractionMaterial(SpectrumParameter(parameters, "kr", 1f), parameters.GetFloatTexture("spacing", 1600f),
                                               parameters.GetFloatTexture("roughness", 0f), parameters.GetFloatTexture("fillfactor", 0.5f),
                                               orientation, center, pbrt.Clamp(parameters.GetOneFloat("centeru", 0.5f), 0f, 1f),

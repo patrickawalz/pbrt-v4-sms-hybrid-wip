@@ -302,9 +302,9 @@ namespace pbrt
             if (index >= 0)
                 return index;
             index = ~index;
-            if (index < angles.Length && Math.Abs(angles[index] - angle) <= 1e-6)
+            if (index < angles.Length && std.abs(angles[index] - angle) <= 1e-6)
                 return index;
-            if (index > 0 && Math.Abs(angles[index - 1] - angle) <= 1e-6)
+            if (index > 0 && std.abs(angles[index - 1] - angle) <= 1e-6)
                 return index - 1;
             return -1;
         }
@@ -425,7 +425,7 @@ namespace pbrt
                 if (quantity == -1 || quantity == 4294967295.0)
                     quantity = 1;
             }
-            if (quantity < 1 || quantity != Math.Floor(quantity) || quantity > 1e6)
+            if (quantity < 1 || quantity != std.floor(quantity) || quantity > 1e6)
                 Fail(what + " has the quantity " + quantity);
             emitter.quantity = (int)quantity;
             emitter.ratedLumens = AtlaOptional(node.Child("RatedLumens"));
@@ -649,7 +649,7 @@ namespace pbrt
                 return false;
             for (int i = 0; i < a.Length; ++i)
             {
-                if (Math.Abs(a[i] - b[i]) > 1e-6)
+                if (std.abs(a[i] - b[i]) > 1e-6)
                     return false;
             }
             return true;
@@ -725,9 +725,9 @@ namespace pbrt
                     for (int g = 0; g < vertical.Length; ++g)
                     {
                         double theta = vertical[g] * Math.PI / 180;
-                        double sinTheta = Math.Sin(theta);
+                        double sinTheta = std.sin(theta);
                         foreach (AtlaEmitter emitter in emitters)
-                            table[k][g] += emitter.quantity * emitter.profile.Candela(sinTheta * Math.Cos(phi), sinTheta * Math.Sin(phi), Math.Cos(theta));
+                            table[k][g] += emitter.quantity * emitter.profile.Candela(sinTheta * std.cos(phi), sinTheta * std.sin(phi), std.cos(theta));
                     }
                 }
             }

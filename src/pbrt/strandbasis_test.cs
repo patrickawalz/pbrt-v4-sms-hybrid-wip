@@ -59,7 +59,7 @@ namespace pbrt
                         for (int j = 0; j <= 8; ++j)
                         {
                             double t = j / 8.0;
-                            worst = Math.Max(worst, Math.Abs(Bezier(curves, degree, c, t) - ((1 - t) * g[c] + t * g[(c + 1) % 6])));
+                            worst = std.max(worst, std.abs(Bezier(curves, degree, c, t) - ((1 - t) * g[c] + t * g[(c + 1) % 6])));
                         }
                     }
                 }
@@ -81,16 +81,16 @@ namespace pbrt
                 CHECK_EQ(curves.Length, 4 * 5);
                 for (int c = 0; c < 5; ++c)
                 {
-                    worstPoint = Math.Max(worstPoint, Math.Max(Math.Abs(curves[4 * c] - g[c + 1]), Math.Abs(curves[4 * c + 3] - g[c + 2])));
-                    worstTangent = Math.Max(worstTangent, Math.Abs(EndDerivative(curves, 3, c, false) - tension * (g[c + 2] - g[c])));
-                    worstTangent = Math.Max(worstTangent, Math.Abs(EndDerivative(curves, 3, c, true) - tension * (g[c + 3] - g[c + 1])));
+                    worstPoint = std.max(worstPoint, std.max(std.abs(curves[4 * c] - g[c + 1]), std.abs(curves[4 * c + 3] - g[c + 2])));
+                    worstTangent = std.max(worstTangent, std.abs(EndDerivative(curves, 3, c, false) - tension * (g[c + 2] - g[c])));
+                    worstTangent = std.max(worstTangent, std.abs(EndDerivative(curves, 3, c, true) - tension * (g[c + 3] - g[c + 1])));
                 }
                 if (tension == 0.5)
                 {
                     double[] catmull = new StrandBasis("catmull-rom", 3, 1, "nonperiodic", 0.5, null).Curves(g, 3);
                     for (int i = 0; i < curves.Length; ++i)
                     {
-                        worstCatmull = Math.Max(worstCatmull, Math.Abs(curves[i] - catmull[i]));
+                        worstCatmull = std.max(worstCatmull, std.abs(curves[i] - catmull[i]));
                     }
                 }
             }
@@ -112,12 +112,12 @@ namespace pbrt
                 double[] open = new StrandBasis(name, 3, 1, "nonperiodic", 0.3, null).Curves(g, 3);
                 CHECK_EQ(pinned.Length, 4 * 6);
                 CHECK_EQ(open.Length, 4 * 4);
-                double ends = Math.Max(Math.Abs(pinned[0] - g[0]), Math.Abs(pinned[pinned.Length - 1] - g[6]));
+                double ends = std.max(std.abs(pinned[0] - g[0]), std.abs(pinned[pinned.Length - 1] - g[6]));
                 double startSlope = EndDerivative(pinned, 3, 0, false) / (g[1] - g[0]), endSlope = EndDerivative(pinned, 3, 5, true) / (g[6] - g[5]);
                 double inner = 0;
                 for (int i = 0; i < open.Length; ++i)
                 {
-                    inner = Math.Max(inner, Math.Abs(open[i] - pinned[4 + i]));
+                    inner = std.max(inner, std.abs(open[i] - pinned[4 + i]));
                 }
                 Console.WriteLine("pinned " + name + ": misses the ends by " + ends + ", leaves along the first two points with " + startSlope + " and " + endSlope +
                                   " of their difference, inner curves differ by " + inner);
@@ -141,7 +141,7 @@ namespace pbrt
                 double[] g = Values(count, 4);
                 StrandBasis basis = new StrandBasis(names[which], degrees[which], step, "periodic", 0.4, null);
                 CHECK(basis.Check(count) == null);
-                int degree = Math.Max(2, degrees[which]);
+                int degree = std.max(2, degrees[which]);
                 double[] curves = basis.Curves(g, degree);
                 int number = curves.Length / (degree + 1);
                 int expected = names[which] == "bezier" ? (degrees[which] == 2 ? 3 : 2) : 7;
@@ -150,8 +150,8 @@ namespace pbrt
                 for (int c = 0; c < number; ++c)
                 {
                     int next = (c + 1) % number;
-                    gap = Math.Max(gap, Math.Abs(Bezier(curves, degree, c, 1) - Bezier(curves, degree, next, 0)));
-                    slope = Math.Max(slope, Math.Abs(EndDerivative(curves, degree, c, true) - EndDerivative(curves, degree, next, false)));
+                    gap = std.max(gap, std.abs(Bezier(curves, degree, c, 1) - Bezier(curves, degree, next, 0)));
+                    slope = std.max(slope, std.abs(EndDerivative(curves, degree, c, true) - EndDerivative(curves, degree, next, false)));
                 }
                 Console.WriteLine("periodic " + names[which] + " of the degree " + degrees[which] + ": " + number + " curves, gaps " + gap + ", tangents differ by " + slope);
                 CHECK_LT(gap, 1e-14);
@@ -179,7 +179,7 @@ namespace pbrt
                 {
                     for (int j = 0; j <= 8; ++j)
                     {
-                        worst = Math.Max(worst, Math.Abs(Bezier(quadratic, 2, c, j / 8.0) - Bezier(cubic, 3, c, j / 8.0)));
+                        worst = std.max(worst, std.abs(Bezier(quadratic, 2, c, j / 8.0) - Bezier(cubic, 3, c, j / 8.0)));
                     }
                 }
                 if (name == "b-spline")
@@ -195,7 +195,7 @@ namespace pbrt
                     {
                         for (int k = 0; k < 3; ++k)
                         {
-                            worstRibbon = Math.Max(worstRibbon, Math.Abs(run.points[2 * c + k].x - quadratic[3 * c + k]));
+                            worstRibbon = std.max(worstRibbon, std.abs(run.points[2 * c + k].x - quadratic[3 * c + k]));
                         }
                     }
                 }
@@ -249,10 +249,10 @@ namespace pbrt
                         {
                             expected += g[i] * BasisFunction(knots, i, degree, u);
                         }
-                        worst = Math.Max(worst, Math.Abs(Bezier(curves, degree, c, t) - expected));
+                        worst = std.max(worst, std.abs(Bezier(curves, degree, c, t) - expected));
                     }
                 }
-                double ends = Math.Max(Math.Abs(curves[0] - g[0]), Math.Abs(curves[curves.Length - 1] - g[7]));
+                double ends = std.max(std.abs(curves[0] - g[0]), std.abs(curves[curves.Length - 1] - g[7]));
                 Console.WriteLine("b-spline with knots, degree " + degree + ": " + spans.Count + " spans, differs from the basis functions by " + worst +
                                   "; the ends miss the first and last point by " + ends);
                 CHECK_LT(worst, 1e-13);
@@ -270,7 +270,7 @@ namespace pbrt
             double difference = 0;
             for (int i = 0; i < byKnots.Length; ++i)
             {
-                difference = Math.Max(difference, Math.Abs(byKnots[i] - byMatrix[i]));
+                difference = std.max(difference, std.abs(byKnots[i] - byMatrix[i]));
             }
             Console.WriteLine("b-spline with uniform knots differs from the uniform cubic b-spline by " + difference);
             CHECK_LT(difference, 1e-14);
@@ -339,19 +339,19 @@ namespace pbrt
                     {
                         // (closed, the first curve is from the second point, as that of catmull-rom)
                         int from = closed ? (s + 1) % n : s;
-                        double a = g[from], b = g[(from + 1) % n], low = Math.Min(a, b), high = Math.Max(a, b);
-                        misses = Math.Max(misses, Math.Max(Math.Abs(held[4 * s] - a), Math.Abs(held[4 * s + 3] - b)));
+                        double a = g[from], b = g[(from + 1) % n], low = std.min(a, b), high = std.max(a, b);
+                        misses = std.max(misses, std.max(std.abs(held[4 * s] - a), std.abs(held[4 * s + 3] - b)));
                         for (int k = 0; k <= 50; ++k)
                         {
                             double value = Bezier(held, 3, s, k / 50.0), other = Bezier(free, 3, s, k / 50.0);
-                            outside = Math.Max(outside, Math.Max(low - value, value - high));
-                            outsideFree = Math.Max(outsideFree, Math.Max(low - other, other - high));
+                            outside = std.max(outside, std.max(low - value, value - high));
+                            outsideFree = std.max(outsideFree, std.max(low - other, other - high));
                         }
                         // (the tangent goes on from one curve to the next)
                         if (closed || s + 1 < curves)
                         {
                             int next = (s + 1) % curves;
-                            jump = Math.Max(jump, Math.Abs(held[4 * s + 3] - held[4 * s + 2] - (held[4 * next + 1] - held[4 * next])));
+                            jump = std.max(jump, std.abs(held[4 * s + 3] - held[4 * s + 2] - (held[4 * next + 1] - held[4 * next])));
                         }
                     }
                     Console.WriteLine("monotone (" + wrap + ", " + n + " values): misses the points by " + misses + ", leaves them by " + outside + " (catmull-rom by " +
@@ -370,8 +370,8 @@ namespace pbrt
                 double worst = 0, worstVectors = 0;
                 for (int i = 0; i < one.Length; ++i)
                 {
-                    worst = Math.Max(worst, Math.Abs(one[i] - two[i]));
-                    worstVectors = Math.Max(worstVectors, Math.Abs(vectors[i] - plain[i]));
+                    worst = std.max(worst, std.abs(one[i] - two[i]));
+                    worstVectors = std.max(worstVectors, std.abs(vectors[i] - plain[i]));
                 }
                 Console.WriteLine("monotone (" + wrap + "): differs from catmull-rom where nothing is held by " + worst + ", its points by " + worstVectors);
                 // (closed, the values fall back from the last to the first, and are held there: the curves away from that)
@@ -380,7 +380,7 @@ namespace pbrt
                     worst = 0;
                     for (int i = 4; i < one.Length - 12; ++i)
                     {
-                        worst = Math.Max(worst, Math.Abs(one[i] - two[i]));
+                        worst = std.max(worst, std.abs(one[i] - two[i]));
                     }
                 }
                 CHECK_LT(worst, 1e-14);
@@ -394,7 +394,7 @@ namespace pbrt
             {
                 for (int j = 0; j < 4; ++j)
                 {
-                    CHECK_LT(Math.Abs(matrix[i, j] - expected[i, j]), 1e-12);
+                    CHECK_LT(std.abs(matrix[i, j] - expected[i, j]), 1e-12);
                 }
             }
         }
@@ -410,9 +410,9 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 // (steps from a hundredth to ten: three orders between neighbors)
-                double length = Math.Pow(10, 3 * random.NextDouble() - 2);
+                double length = std.pow(10, 3 * random.NextDouble() - 2);
                 double dx = 2 * random.NextDouble() - 1, dy = 2 * random.NextDouble() - 1, dz = 2 * random.NextDouble() - 1;
-                double norm = Math.Sqrt(dx * dx + dy * dy + dz * dz) + 1e-9;
+                double norm = std.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9;
                 px += length * dx / norm;
                 py += length * dy / norm;
                 pz += length * dz / norm;
@@ -482,7 +482,7 @@ namespace pbrt
                         for (int i = 1; i < ax.Length; ++i)
                         {
                             double dx = ax[i] - ax[i - 1], dy = ay[i] - ay[i - 1], dz = az[i] - az[i - 1];
-                            knots[i] = knots[i - 1] + Math.Pow(Math.Sqrt(dx * dx + dy * dy + dz * dz), power);
+                            knots[i] = knots[i - 1] + std.pow(std.sqrt(dx * dx + dy * dy + dz * dz), power);
                         }
                         double[][] given = { x, y, z, radius };
                         for (int value = 0; value < 4; ++value)
@@ -493,7 +493,7 @@ namespace pbrt
                             double scale = 0;
                             foreach (double g in around)
                             {
-                                scale = Math.Max(scale, Math.Abs(g));
+                                scale = std.max(scale, std.abs(g));
                             }
                             for (int c = 0; c < curves.Length / 4; ++c)
                             {
@@ -502,7 +502,7 @@ namespace pbrt
                                 {
                                     double u = j / 16.0;
                                     double t = (1 - u) * knots[c + 1] + u * knots[c + 2];
-                                    worst = Math.Max(worst, Math.Abs(Bezier(curves, 3, c, u) - Pyramid(around, knots, c, t)) / scale);
+                                    worst = std.max(worst, std.abs(Bezier(curves, 3, c, u) - Pyramid(around, knots, c, t)) / scale);
                                 }
                             }
                         }
@@ -522,8 +522,8 @@ namespace pbrt
             for (int i = 0; i < n; ++i)
             {
                 // (a ring: the same chord between every two neighbors)
-                x[i] = 3 * Math.Cos(2 * Math.PI * i / n);
-                y[i] = 3 * Math.Sin(2 * Math.PI * i / n);
+                x[i] = 3 * std.cos(2 * Math.PI * i / n);
+                y[i] = 3 * std.sin(2 * Math.PI * i / n);
                 z[i] = 0.5;
             }
             double[] radius = Values(n, 4);
@@ -542,7 +542,7 @@ namespace pbrt
                         CHECK_EQ(curves.Length, expected.Length);
                         for (int i = 0; i < curves.Length; ++i)
                         {
-                            worst = Math.Max(worst, Math.Abs(curves[i] - expected[i]));
+                            worst = std.max(worst, std.abs(curves[i] - expected[i]));
                         }
                     }
                 }
@@ -572,20 +572,20 @@ namespace pbrt
                     for (int c = 0; c < n - 1; ++c)
                     {
                         double ex = x[c + 1] - x[c], ey = y[c + 1] - y[c], ez = z[c + 1] - z[c];
-                        double edge = Math.Sqrt(ex * ex + ey * ey + ez * ez);
+                        double edge = std.sqrt(ex * ex + ey * ey + ez * ez);
                         for (int j = 0; j <= 64; ++j)
                         {
                             double t = j / 64.0;
                             double dx = Bezier(cx, 3, c, t) - x[c], dy = Bezier(cy, 3, c, t) - y[c], dz = Bezier(cz, 3, c, t) - z[c];
                             double along = (dx * ex + dy * ey + dz * ez) / edge;
-                            double away = Math.Sqrt(Math.Max(0, dx * dx + dy * dy + dz * dz - along * along));
-                            farthest[p] = Math.Max(farthest[p], away / edge);
+                            double away = std.sqrt(std.max(0, dx * dx + dy * dy + dz * dz - along * along));
+                            farthest[p] = std.max(farthest[p], away / edge);
                             // (the speed of the curve over the distance between its points)
                             double s = 1 - t;
                             double vx = 3 * (s * s * (cx[4 * c + 1] - cx[4 * c]) + 2 * s * t * (cx[4 * c + 2] - cx[4 * c + 1]) + t * t * (cx[4 * c + 3] - cx[4 * c + 2]));
                             double vy = 3 * (s * s * (cy[4 * c + 1] - cy[4 * c]) + 2 * s * t * (cy[4 * c + 2] - cy[4 * c + 1]) + t * t * (cy[4 * c + 3] - cy[4 * c + 2]));
                             double vz = 3 * (s * s * (cz[4 * c + 1] - cz[4 * c]) + 2 * s * t * (cz[4 * c + 2] - cz[4 * c + 1]) + t * t * (cz[4 * c + 3] - cz[4 * c + 2]));
-                            slowest[p] = Math.Min(slowest[p], Math.Sqrt(vx * vx + vy * vy + vz * vz) / edge);
+                            slowest[p] = std.min(slowest[p], std.sqrt(vx * vx + vy * vy + vz * vz) / edge);
                         }
                     }
                 }
@@ -635,12 +635,12 @@ namespace pbrt
                     for (int s = 0; s < curves; ++s)
                     {
                         int from = closed ? (s + 1) % n : s;
-                        double a = g[from], b = g[(from + 1) % n], low = Math.Min(a, b), high = Math.Max(a, b);
-                        misses = Math.Max(misses, Math.Max(Math.Abs(held[4 * s] - a), Math.Abs(held[4 * s + 3] - b)));
+                        double a = g[from], b = g[(from + 1) % n], low = std.min(a, b), high = std.max(a, b);
+                        misses = std.max(misses, std.max(std.abs(held[4 * s] - a), std.abs(held[4 * s + 3] - b)));
                         for (int k = 0; k <= 50; ++k)
                         {
                             double value = Bezier(held, 3, s, k / 50.0);
-                            outside = Math.Max(outside, Math.Max(low - value, value - high));
+                            outside = std.max(outside, std.max(low - value, value - high));
                         }
                     }
                 }
@@ -655,9 +655,9 @@ namespace pbrt
         {
             double ex = bx - ax, ey = by - ay, ez = bz - az;
             double length2 = ex * ex + ey * ey + ez * ez;
-            double t = length2 > 0 ? Math.Clamp(((px - ax) * ex + (py - ay) * ey + (pz - az) * ez) / length2, 0, 1) : 0;
+            double t = length2 > 0 ? std.clamp(((px - ax) * ex + (py - ay) * ey + (pz - az) * ez) / length2, 0, 1) : 0;
             double dx = px - ax - t * ex, dy = py - ay - t * ey, dz = pz - az - t * ez;
-            return Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            return std.sqrt(dx * dx + dy * dy + dz * dz);
         }
 
         // "cardinal" with a parameterization: the tension 0.5 is catmull-rom, 0 gives straight pieces, and the tangents are in
@@ -679,15 +679,15 @@ namespace pbrt
                     double[] expected = catmull.Vectors(g, 3), same = half.Vectors(g, 3), pieces = none.Curves(g, 3), scaled = third.Vectors(g, 3);
                     for (int i = 0; i < expected.Length; ++i)
                     {
-                        sameAsCatmullRom = Math.Max(sameAsCatmullRom, Math.Abs(expected[i] - same[i]));
+                        sameAsCatmullRom = std.max(sameAsCatmullRom, std.abs(expected[i] - same[i]));
                     }
                     for (int c = 0; c < expected.Length / 4; ++c)
                     {
                         double a = expected[4 * c], b = expected[4 * c + 3];
-                        straight = Math.Max(straight, Math.Max(Math.Abs(pieces[4 * c + 1] - a), Math.Abs(pieces[4 * c + 2] - b)));
+                        straight = std.max(straight, std.max(std.abs(pieces[4 * c + 1] - a), std.abs(pieces[4 * c + 2] - b)));
                         // (the tangents: 0.3 / 0.5 of those of catmull-rom)
-                        proportion = Math.Max(proportion, Math.Abs((scaled[4 * c + 1] - a) - 0.6 * (expected[4 * c + 1] - a)));
-                        proportion = Math.Max(proportion, Math.Abs((scaled[4 * c + 2] - b) - 0.6 * (expected[4 * c + 2] - b)));
+                        proportion = std.max(proportion, std.abs((scaled[4 * c + 1] - a) - 0.6 * (expected[4 * c + 1] - a)));
+                        proportion = std.max(proportion, std.abs((scaled[4 * c + 2] - b) - 0.6 * (expected[4 * c + 2] - b)));
                     }
                 }
             }
@@ -720,16 +720,16 @@ namespace pbrt
                         for (int c = 0; c < bounds.Length; ++c)
                         {
                             double ax = cx[4 * c], ay = cy[4 * c], az = cz[4 * c], bx = cx[4 * c + 3], by = cy[4 * c + 3], bz = cz[4 * c + 3];
-                            double edge = Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay) + (bz - az) * (bz - az));
+                            double edge = std.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay) + (bz - az) * (bz - az));
                             double farthest = 0;
                             for (int j = 0; j <= 64; ++j)
                             {
                                 double t = j / 64.0;
-                                farthest = Math.Max(farthest, FromPiece(Bezier(cx, 3, c, t), Bezier(cy, 3, c, t), Bezier(cz, 3, c, t), ax, ay, az, bx, by, bz));
+                                farthest = std.max(farthest, FromPiece(Bezier(cx, 3, c, t), Bezier(cy, 3, c, t), Bezier(cz, 3, c, t), ax, ay, az, bx, by, bz));
                             }
-                            worst = Math.Max(worst, (farthest - bounds[c]) / edge);
+                            worst = std.max(worst, (farthest - bounds[c]) / edge);
                             used += bounds[c] > 0 ? farthest / bounds[c] : 1;
-                            largest = Math.Max(largest, bounds[c] / edge);
+                            largest = std.max(largest, bounds[c] / edge);
                             ++curvesSeen;
                         }
                     }
@@ -766,7 +766,7 @@ namespace pbrt
                         for (int j = 0; j <= 32; ++j)
                         {
                             double dx = Bezier(cx, 3, t, j / 32.0) - ax, dy = Bezier(cy, 3, t, j / 32.0) - ay, dz = Bezier(cz, 3, t, j / 32.0) - az;
-                            closest = Math.Min(closest, Math.Sqrt(dx * dx + dy * dy + dz * dz));
+                            closest = std.min(closest, std.sqrt(dx * dx + dy * dy + dz * dz));
                         }
                     }
                 }
@@ -784,8 +784,8 @@ namespace pbrt
             double[] x = new double[n], y = new double[n], z = new double[n];
             for (int i = 0; i < n; ++i)
             {
-                x[i] = Math.Cos(0.9 * i);
-                y[i] = Math.Sin(0.9 * i);
+                x[i] = std.cos(0.9 * i);
+                y[i] = std.sin(0.9 * i);
                 z[i] = 0.35 * i;
             }
             string helix = centripetal.Parameterized(x, y, z).SelfIntersection(x, y, z);
@@ -799,7 +799,7 @@ namespace pbrt
             CHECK(eight != null);
 
             // (a turn of 150 degrees: an angle of 30 between the pieces)
-            double[] sx = { 0, 1, 2, 2 - Math.Cos(Math.PI / 6), 2 - 2 * Math.Cos(Math.PI / 6) }, sy = { 0, 0, 0, 0.5, 1 }, sz = new double[5];
+            double[] sx = { 0, 1, 2, 2 - std.cos(Math.PI / 6), 2 - 2 * std.cos(Math.PI / 6) }, sy = { 0, 0, 0, 0.5, 1 }, sz = new double[5];
             string sharp = centripetal.Parameterized(sx, sy, sz).SelfIntersection(sx, sy, sz);
             Console.WriteLine("sharp turn: " + sharp);
             CHECK(sharp != null && sharp.Contains("angle at point 2"));
@@ -820,15 +820,15 @@ namespace pbrt
                 {
                     heading += (2 * random.NextDouble() - 1) * 1.9;
                     double length = 0.3 + 1.7 * random.NextDouble();
-                    px[i] = px[i - 1] + length * Math.Cos(heading);
-                    py[i] = py[i - 1] + length * Math.Sin(heading);
+                    px[i] = px[i - 1] + length * std.cos(heading);
+                    py[i] = py[i - 1] + length * std.sin(heading);
                 }
                 StrandBasis basis = centripetal.Parameterized(px, py, pz);
                 double closest = ClosestApproach(basis.Vectors(px, 3), basis.Vectors(py, 3), basis.Vectors(pz, 3), false);
                 if (basis.SelfIntersection(px, py, pz) == null)
                 {
                     ++passed;
-                    closestPassed = Math.Min(closestPassed, closest);
+                    closestPassed = std.min(closestPassed, closest);
                 }
                 else
                 {

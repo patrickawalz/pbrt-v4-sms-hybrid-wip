@@ -64,7 +64,7 @@ namespace pbrt
             double largest = double.NegativeInfinity;
             for (int i = 0; i < Count; ++i)
             {
-                largest = Math.Max(largest, parameters[Count * 4 + i]);
+                largest = std.max(largest, parameters[Count * 4 + i]);
             }
             double sum = 0;
             for (int i = 0; i < Count; ++i)
@@ -72,8 +72,8 @@ namespace pbrt
                 mean[3 * i] = parameters[3 * i];
                 mean[3 * i + 1] = parameters[3 * i + 1];
                 mean[3 * i + 2] = parameters[3 * i + 2];
-                sigma[i] = Math.Max(SigmaScale / (1 + Math.Exp(-parameters[Count * 3 + i])), 1e-4);
-                weight[i] = Math.Exp(parameters[Count * 4 + i] - largest);
+                sigma[i] = std.max(SigmaScale / (1 + std.exp(-parameters[Count * 3 + i])), 1e-4);
+                weight[i] = std.exp(parameters[Count * 4 + i] - largest);
                 sum += weight[i];
             }
             double running = 0;
@@ -90,12 +90,12 @@ namespace pbrt
         public static double DirectionalPdf(double d, double cosTheta, double s)
         {
             double s2 = s * s;
-            double sin2 = Math.Max(0, 1 - cosTheta * cosTheta);
+            double sin2 = std.max(0, 1 - cosTheta * cosTheta);
             double dc = d * cosTheta;
-            double first = s2 * Math.Exp(-d * d / (2 * s2)) * dc;
+            double first = s2 * std.exp(-d * d / (2 * s2)) * dc;
             // (1 + erf(x) as erfc(-x): it stays accurate where the direction points away from the mean)
-            double second = Math.Sqrt(Math.PI / 2) * s * Math.Exp(-d * d * sin2 / (2 * s2)) * (s2 + dc * dc) * Erfc(-dc / (Math.Sqrt(2) * s));
-            double value = (first + second) / Math.Pow(2 * Math.PI * s2, 1.5);
+            double second = std.sqrt(Math.PI / 2) * s * std.exp(-d * d * sin2 / (2 * s2)) * (s2 + dc * dc) * Erfc(-dc / (std.sqrt(2) * s));
+            double value = (first + second) / std.pow(2 * Math.PI * s2, 1.5);
             return value > 0 && !double.IsInfinity(value) ? value : 0;
         }
 
@@ -106,9 +106,9 @@ namespace pbrt
             for (int i = 0; i < Count; ++i)
             {
                 double mx = mean[3 * i] - x, my = mean[3 * i + 1] - y, mz = mean[3 * i + 2] - z;
-                double d = Math.Sqrt(mx * mx + my * my + mz * mz);
+                double d = std.sqrt(mx * mx + my * my + mz * mz);
                 double cosTheta = d > 0 ? (mx * w.x + my * w.y + mz * w.z) / d : 0;
-                pdf += weight[i] * DirectionalPdf(d, Math.Clamp(cosTheta, -1, 1), sigma[i]);
+                pdf += weight[i] * DirectionalPdf(d, std.clamp(cosTheta, -1, 1), sigma[i]);
             }
             return pdf;
         }
@@ -122,10 +122,10 @@ namespace pbrt
                 ++i;
             }
             // (three normal numbers by Box and Muller)
-            double r0 = Math.Sqrt(-2 * Math.Log(Math.Max(1 - u0.x, 1e-30))), r1 = Math.Sqrt(-2 * Math.Log(Math.Max(1 - u1.x, 1e-30)));
-            double n0 = r0 * Math.Cos(2 * Math.PI * u0.y), n1 = r0 * Math.Sin(2 * Math.PI * u0.y), n2 = r1 * Math.Cos(2 * Math.PI * u1.y);
+            double r0 = std.sqrt(-2 * std.log(std.max(1 - u0.x, 1e-30))), r1 = std.sqrt(-2 * std.log(std.max(1 - u1.x, 1e-30)));
+            double n0 = r0 * std.cos(2 * Math.PI * u0.y), n1 = r0 * std.sin(2 * Math.PI * u0.y), n2 = r1 * std.cos(2 * Math.PI * u1.y);
             double dx = mean[3 * i] + sigma[i] * n0 - x, dy = mean[3 * i + 1] + sigma[i] * n1 - y, dz = mean[3 * i + 2] + sigma[i] * n2 - z;
-            double length = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            double length = std.sqrt(dx * dx + dy * dy + dz * dz);
             if (!(length > 0) || double.IsInfinity(length))
             {
                 w = new Vector3f(0, 0, 1);
@@ -144,9 +144,9 @@ namespace pbrt
             {
                 double mx = mean[3 * i] - x, my = mean[3 * i + 1] - y, mz = mean[3 * i + 2] - z;
                 double along = mx * w.x + my * w.y + mz * w.z;
-                double across2 = Math.Max(0, mx * mx + my * my + mz * mz - along * along);
+                double across2 = std.max(0, mx * mx + my * my + mz * mz - along * along);
                 double s2 = sigma[i] * sigma[i];
-                pdf += weight[i] * Math.Exp(-across2 / (2 * s2)) / (2 * Math.PI * s2);
+                pdf += weight[i] * std.exp(-across2 / (2 * s2)) / (2 * Math.PI * s2);
             }
             return pdf;
         }
@@ -159,10 +159,10 @@ namespace pbrt
             {
                 ++i;
             }
-            double r0 = Math.Sqrt(-2 * Math.Log(Math.Max(1 - u0.x, 1e-30))), r1 = Math.Sqrt(-2 * Math.Log(Math.Max(1 - u1.x, 1e-30)));
-            x = mean[3 * i] + sigma[i] * r0 * Math.Cos(2 * Math.PI * u0.y);
-            y = mean[3 * i + 1] + sigma[i] * r0 * Math.Sin(2 * Math.PI * u0.y);
-            z = mean[3 * i + 2] + sigma[i] * r1 * Math.Cos(2 * Math.PI * u1.y);
+            double r0 = std.sqrt(-2 * std.log(std.max(1 - u0.x, 1e-30))), r1 = std.sqrt(-2 * std.log(std.max(1 - u1.x, 1e-30)));
+            x = mean[3 * i] + sigma[i] * r0 * std.cos(2 * Math.PI * u0.y);
+            y = mean[3 * i + 1] + sigma[i] * r0 * std.sin(2 * Math.PI * u0.y);
+            z = mean[3 * i + 2] + sigma[i] * r1 * std.cos(2 * Math.PI * u1.y);
         }
 
         // A first point of a light subpath of this light (scaled) that was used `uses` times, emitted with the density q
@@ -193,7 +193,7 @@ namespace pbrt
                 {
                     double dx = x - mean[3 * i], dy = y - mean[3 * i + 1], dz = z - mean[3 * i + 2];
                     double s = sigma[i];
-                    double value = weight[i] * Math.Exp(-(dx * dx + dy * dy + dz * dz) / (2 * s * s)) / Math.Pow(2 * Math.PI * s * s, 1.5);
+                    double value = weight[i] * std.exp(-(dx * dx + dy * dy + dz * dz) / (2 * s * s)) / std.pow(2 * Math.PI * s * s, 1.5);
                     responsibility[i] = value;
                     total += value;
                 }
@@ -255,7 +255,7 @@ namespace pbrt
                 }
                 ++steps;
                 // (the rate goes from 0.1 down to 0.01)
-                double rate = 0.01 + 0.09 * Math.Exp(-steps / 32.0);
+                double rate = 0.01 + 0.09 * std.exp(-steps / 32.0);
                 const double beta1 = 0.9, beta2 = 0.999, epsilon = 1e-8;
                 for (int k = 0; k < parameters.Length; ++k)
                 {
@@ -266,9 +266,9 @@ namespace pbrt
                     }
                     firstMoment[k] = beta1 * firstMoment[k] + (1 - beta1) * g;
                     secondMoment[k] = beta2 * secondMoment[k] + (1 - beta2) * g * g;
-                    double mHat = firstMoment[k] / (1 - Math.Pow(beta1, steps));
-                    double vHat = secondMoment[k] / (1 - Math.Pow(beta2, steps));
-                    parameters[k] -= rate * mHat / (Math.Sqrt(vHat) + epsilon);
+                    double mHat = firstMoment[k] / (1 - std.pow(beta1, steps));
+                    double vHat = secondMoment[k] / (1 - std.pow(beta2, steps));
+                    parameters[k] -= rate * mHat / (std.sqrt(vHat) + epsilon);
                     gradient[k] = 0;
                 }
                 gradientWeight = 0;
@@ -284,7 +284,7 @@ namespace pbrt
             double[] centre = new double[Count * 3];
             for (int i = 0; i < Count; ++i)
             {
-                int pick = (int)Math.Min((long)(rng.Uniform<Float>() * n), n - 1);
+                int pick = (int)std.min((long)(rng.Uniform<Float>() * n), n - 1);
                 centre[3 * i] = startPoints[4 * pick];
                 centre[3 * i + 1] = startPoints[4 * pick + 1];
                 centre[3 * i + 2] = startPoints[4 * pick + 2];
@@ -337,10 +337,10 @@ namespace pbrt
                 parameters[3 * i + 1] = centre[3 * i + 1];
                 parameters[3 * i + 2] = centre[3 * i + 2];
                 // (the spread of the points of the cluster about its centre, per dimension)
-                double spread = sums[5 * i + 3] > 0 ? Math.Sqrt(sums[5 * i + 4] / sums[5 * i + 3] / 3) : 0.1;
-                double s = Math.Clamp(spread, 0.03, 0.6);
-                parameters[Count * 3 + i] = Math.Log(s / (SigmaScale - s));
-                parameters[Count * 4 + i] = Math.Log(Math.Max(sums[5 * i + 3] / totalWeight, 1e-3));
+                double spread = sums[5 * i + 3] > 0 ? std.sqrt(sums[5 * i + 4] / sums[5 * i + 3] / 3) : 0.1;
+                double s = std.clamp(spread, 0.03, 0.6);
+                parameters[Count * 3 + i] = std.log(s / (SigmaScale - s));
+                parameters[Count * 4 + i] = std.log(std.max(sums[5 * i + 3] / totalWeight, 1e-3));
             }
             Refresh();
         }
@@ -355,7 +355,7 @@ namespace pbrt
                 {
                     ++heavy;
                 }
-                smallest = Math.Min(smallest, sigma[i]);
+                smallest = std.min(smallest, sigma[i]);
             }
             return ready ? heavy + " Gaussians above half the mean weight, the smallest deviation " + smallest.ToString("F3") + ", " + steps + " steps" : "not started";
         }
@@ -418,7 +418,7 @@ namespace pbrt
         public void PreparePass(int pass)
         {
             // (the first pass is without guiding: its points start the Gaussians)
-            beta = pass < 1 ? 0 : (ramp > 0 ? fraction * Math.Min(1.0f, (Float)pass / ramp) : fraction);
+            beta = pass < 1 ? 0 : (ramp > 0 ? fraction * std.min(1.0f, (Float)pass / ramp) : fraction);
             lock (gate)
             {
                 foreach (GaussianEmissionMixture mixture in mixtures.Values)

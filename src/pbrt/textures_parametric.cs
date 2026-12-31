@@ -313,7 +313,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                double n = Math.Sqrt(n2);
+                double n = std.sqrt(n2);
                 value[i] = (Float)n;
                 // d(n^2)/dB = l^2 / (l^2 - C), d(n^2)/dC = B l^2 / (l^2 - C)^2; dn = d(n^2) / (2 n)
                 double k1 = b1.value * r1 / (l2 - c1.value), k2 = b2.value * r2 / (l2 - c2.value), k3 = b3.value * r3 / (l2 - c3.value);

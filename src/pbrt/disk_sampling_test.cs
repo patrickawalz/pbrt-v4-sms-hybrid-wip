@@ -19,7 +19,7 @@ namespace pbrt
             weights = new double[count];
             for (int i = 0; i < count; ++i)
             {
-                double x = Math.Cos(Math.PI * (i + 0.75) / (count + 0.5));
+                double x = std.cos(Math.PI * (i + 0.75) / (count + 0.5));
                 double derivative = 1;
                 for (int iteration = 0; iteration < 100; ++iteration)
                 {
@@ -33,7 +33,7 @@ namespace pbrt
                     derivative = count * (x * p1 - p0) / (x * x - 1);
                     double step = p1 / derivative;
                     x -= step;
-                    if (Math.Abs(step) < 1e-15)
+                    if (std.abs(step) < 1e-15)
                     {
                         break;
                     }
@@ -58,7 +58,7 @@ namespace pbrt
                 for (int i = 0; i < nodes.Length; ++i)
                 {
                     double psi = 0.5 * (lo + hi) + 0.5 * (hi - lo) * nodes[i];
-                    double h = Math.Sqrt(Math.Max(0, 1 - a * a * Math.Cos(psi) * Math.Cos(psi) - b * b * Math.Sin(psi) * Math.Sin(psi)));
+                    double h = std.sqrt(std.max(0, 1 - a * a * std.cos(psi) * std.cos(psi) - b * b * std.sin(psi) * std.sin(psi)));
                     sum += weights[i] * 0.5 * (hi - lo) / (1 + h);
                 }
             }
@@ -80,9 +80,9 @@ namespace pbrt
                 for (int j = 0; j < azimuths; ++j)
                 {
                     double phi = 2 * Math.PI * (j + 0.5) / azimuths;
-                    double x = rho * Math.Cos(phi) - lateral, y = rho * Math.Sin(phi);
+                    double x = rho * std.cos(phi) - lateral, y = rho * std.sin(phi);
                     double dist2 = x * x + y * y + depth * depth;
-                    ring += depth / (dist2 * Math.Sqrt(dist2));
+                    ring += depth / (dist2 * std.sqrt(dist2));
                 }
                 sum += weights[i] * 0.5 * radius * rho * ring * 2 * Math.PI / azimuths;
             }
@@ -97,7 +97,7 @@ namespace pbrt
                 double length2 = x * x + y * y + z * z;
                 if (length2 > 0.01 && length2 < 1)
                 {
-                    double invLength = 1 / Math.Sqrt(length2);
+                    double invLength = 1 / std.sqrt(length2);
                     return new Vector3f((Float)(x * invLength), (Float)(y * invLength), (Float)(z * invLength));
                 }
             }
@@ -112,24 +112,24 @@ namespace pbrt
             {
                 double k = random.NextDouble() * 0.999;
                 double phi = (random.NextDouble() * 2 - 1) * 0.5 * Math.PI;
-                double sinMax2 = Math.Sin(phi) * Math.Sin(phi);
+                double sinMax2 = std.sin(phi) * std.sin(phi);
                 // n below 1 / sin^2(phi), negative too (the cylindrical mapping has n < 0)
-                double n = test % 2 == 0 ? -random.NextDouble() * 30 : random.NextDouble() * 0.9 / Math.Max(sinMax2, 1e-9);
+                double n = test % 2 == 0 ? -random.NextDouble() * 30 : random.NextDouble() * 0.9 / std.max(sinMax2, 1e-9);
                 int steps = 20000;
                 double h = phi / steps;
                 double sumF = 0, sumPi = 0;
                 for (int i = 0; i <= steps; ++i)
                 {
                     double theta = i * h;
-                    double s2 = Math.Sin(theta) * Math.Sin(theta);
-                    double rootTerm = 1 / Math.Sqrt(1 - k * k * s2);
+                    double s2 = std.sin(theta) * std.sin(theta);
+                    double rootTerm = 1 / std.sqrt(1 - k * k * s2);
                     double weight = (i == 0 || i == steps) ? 1 : (i % 2 == 1 ? 4 : 2);
                     sumF += weight * rootTerm;
                     sumPi += weight * rootTerm / (1 - n * s2);
                 }
                 double referenceF = sumF * h / 3, referencePi = sumPi * h / 3;
-                worstF = Math.Max(worstF, Math.Abs(CarlsonElliptic.LegendreF(phi, k) - referenceF) / Math.Max(Math.Abs(referenceF), 1e-3));
-                worstPi = Math.Max(worstPi, Math.Abs(CarlsonElliptic.LegendrePi(phi, n, k) - referencePi) / Math.Max(Math.Abs(referencePi), 1e-3));
+                worstF = std.max(worstF, std.abs(CarlsonElliptic.LegendreF(phi, k) - referenceF) / std.max(std.abs(referenceF), 1e-3));
+                worstPi = std.max(worstPi, std.abs(CarlsonElliptic.LegendrePi(phi, n, k) - referencePi) / std.max(std.abs(referencePi), 1e-3));
             }
             Console.WriteLine("[DiskSampling] elliptic integrals: worst relative error F " + worstF.ToString("E1", CultureInfo.InvariantCulture) + ", Pi " +
                               worstPi.ToString("E1", CultureInfo.InvariantCulture));
@@ -141,7 +141,7 @@ namespace pbrt
         // grazing and nearly in-plane points, and points on the axis
         private static void RandomConfiguration(Random random, int index, out double depth, out double lateral)
         {
-            double scale = Math.Pow(10, random.NextDouble() * 3 - 1.2);
+            double scale = std.pow(10, random.NextDouble() * 3 - 1.2);
             depth = scale * (0.02 + random.NextDouble());
             lateral = scale * random.NextDouble() * 3;
             if (index % 7 == 0)
@@ -182,30 +182,30 @@ namespace pbrt
                     ++ordered;
                 }
                 double byEllipse = EllipseSolidAngleByQuadrature(sampler.MajorAxis, sampler.MinorAxis);
-                double ellipseError = Math.Abs(sampler.SolidAngle - byEllipse) / byEllipse;
+                double ellipseError = std.abs(sampler.SolidAngle - byEllipse) / byEllipse;
                 if (sampler.SolidAngle > 0.05)
                 {
                     // Booth's closed form agrees where it is well conditioned
                     double byBooth = 4 * sampler.QuadrantSolidAngleBooth(0.5 * Math.PI);
                     if (mapping != DiskSolidAngleMapping.Cylindrical)
                     {
-                        worstBooth = Math.Max(worstBooth, Math.Abs(byBooth - sampler.SolidAngle) / sampler.SolidAngle);
+                        worstBooth = std.max(worstBooth, std.abs(byBooth - sampler.SolidAngle) / sampler.SolidAngle);
                     }
                 }
-                worstEllipse = Math.Max(worstEllipse, ellipseError);
+                worstEllipse = std.max(worstEllipse, ellipseError);
                 if (reference > 1e-3)
                 {
                     // the planar quadrature loses accuracy for a disk that is very close to the point, which it resolves poorly
                     if (depth > 0.05 || lateral > 1.5)
                     {
-                        worstPlanar = Math.Max(worstPlanar, Math.Abs(sampler.SolidAngle - reference) / reference);
+                        worstPlanar = std.max(worstPlanar, std.abs(sampler.SolidAngle - reference) / reference);
                     }
                 }
                 // the axes against the closed form for the point on the axis: a = b = sin(half angle) = 1 / sqrt(1 + depth^2)
                 if (lateral == 0)
                 {
-                    worstAxes = Math.Max(worstAxes, Math.Abs(sampler.MajorAxis - 1 / Math.Sqrt(1 + depth * depth)));
-                    worstAxes = Math.Max(worstAxes, Math.Abs(sampler.MinorAxis - sampler.MajorAxis));
+                    worstAxes = std.max(worstAxes, std.abs(sampler.MajorAxis - 1 / std.sqrt(1 + depth * depth)));
+                    worstAxes = std.max(worstAxes, std.abs(sampler.MinorAxis - sampler.MajorAxis));
                 }
             }
             Console.WriteLine("[DiskSampling] solid angle: prepared " + prepared + ", a >= b in " + ordered + ", worst relative error against the ellipse quadrature " +
@@ -242,11 +242,11 @@ namespace pbrt
                 Disk disk = new Disk(t, ti, false, height, (Float)radius, 0, 360, sampling);
                 double depth, lateral;
                 RandomConfiguration(random, test * 3 + 1, out depth, out lateral);
-                depth = Math.Max(depth, 0.1);
+                depth = std.max(depth, 0.1);
                 // the reference point in object space, on either side of the disk, then in render space
                 double azimuth = random.NextDouble() * 2 * Math.PI;
                 double side = test % 2 == 0 ? 1 : -1;
-                Point3f pObjectRef = new Point3f((Float)(lateral * Math.Cos(azimuth)), (Float)(lateral * Math.Sin(azimuth)), (Float)(height + side * depth));
+                Point3f pObjectRef = new Point3f((Float)(lateral * std.cos(azimuth)), (Float)(lateral * std.sin(azimuth)), (Float)(height + side * depth));
                 Point3f p = t.Apply(pObjectRef);
                 Vector3f nrm = RandomUnit(random);
                 Normal3f ns = new Normal3f(nrm.x, nrm.y, nrm.z);
@@ -274,9 +274,9 @@ namespace pbrt
                                 {
                                     continue;
                                 }
-                                double dx = x - lateral * Math.Cos(azimuth), dy = y - lateral * Math.Sin(azimuth);
+                                double dx = x - lateral * std.cos(azimuth), dy = y - lateral * std.sin(azimuth);
                                 double dist2 = dx * dx + dy * dy + depth * depth;
-                                sum += depth / (dist2 * Math.Sqrt(dist2));
+                                sum += depth / (dist2 * std.sqrt(dist2));
                             }
                         }
                         expected[cu * cells + cv] = sum;
@@ -300,24 +300,24 @@ namespace pbrt
                     }
                     ++accepted;
                     Point3f q = ti.Apply(ss.value().intr.p());
-                    int cu = Math.Min(cells - 1, Math.Max(0, (int)((q.x + radius) / (2 * radius) * cells)));
-                    int cv = Math.Min(cells - 1, Math.Max(0, (int)((q.y + radius) / (2 * radius) * cells)));
+                    int cu = std.min(cells - 1, std.max(0, (int)((q.x + radius) / (2 * radius) * cells)));
+                    int cv = std.min(cells - 1, std.max(0, (int)((q.y + radius) / (2 * radius) * cells)));
                     ++counts[cu * cells + cv];
                     // inside the disk and on its plane
-                    EXPECT_LT(Math.Abs(q.z - height), 1e-4);
+                    EXPECT_LT(std.abs(q.z - height), 1e-4);
                     EXPECT_LT(q.x * q.x + q.y * q.y, radius * radius * (1 + 1e-4));
                     // the density is one over the solid angle, and PDF agrees
-                    worstSolidAngle = Math.Max(worstSolidAngle, Math.Abs(1 / (ss.value().pdf * omega) - 1));
+                    worstSolidAngle = std.max(worstSolidAngle, std.abs(1 / (ss.value().pdf * omega) - 1));
                     Vector3f wi = Normalize(ss.value().intr.p() - p);
                     Float pdf = disk.PDF(ctx, wi);
-                    double mismatch = Math.Abs(pdf - ss.value().pdf) / ss.value().pdf;
+                    double mismatch = std.abs(pdf - ss.value().pdf) / ss.value().pdf;
                     if (mismatch > 1e-3)
                     {
                         ++misses;
                     }
                     else
                     {
-                        worstPdf = Math.Max(worstPdf, mismatch);
+                        worstPdf = std.max(worstPdf, mismatch);
                     }
                     ++total;
                 }
@@ -329,16 +329,16 @@ namespace pbrt
                 {
                     double probability = expected[c] / expectedTotal;
                     double mean = accepted * probability;
-                    double sigma = Math.Sqrt(Math.Max(accepted * probability * (1 - probability), 1.0));
+                    double sigma = std.sqrt(std.max(accepted * probability * (1 - probability), 1.0));
                     double z = (counts[c] - mean) / sigma;
-                    worstZ = Math.Max(worstZ, Math.Abs(z));
+                    worstZ = std.max(worstZ, std.abs(z));
                     if (mean >= 5)
                     {
                         chiSquare += z * z;
                         ++degrees;
                     }
                 }
-                worstChi = Math.Max(worstChi, chiSquare / Math.Max(degrees, 1));
+                worstChi = std.max(worstChi, chiSquare / std.max(degrees, 1));
 
                 // the iterations of the inversion
                 for (int i = 0; i < 2000; ++i)
@@ -346,7 +346,7 @@ namespace pbrt
                     double x, y, z;
                     int iterations;
                     sampler.Sample(random.NextDouble(), random.NextDouble(), out x, out y, out z, out iterations);
-                    maxIterations = Math.Max(maxIterations, iterations);
+                    maxIterations = std.max(maxIterations, iterations);
                     iterationSum += iterations;
                     ++iterationSamples;
                     if (iterations > 12)
@@ -419,7 +419,7 @@ namespace pbrt
                     }
                     ++tested;
                     Float pdf = disk.PDF(ctx, Normalize(ss.value().intr.p() - above));
-                    if (Math.Abs(pdf - ss.value().pdf) <= 1e-3 * ss.value().pdf)
+                    if (std.abs(pdf - ss.value().pdf) <= 1e-3 * ss.value().pdf)
                     {
                         ++agreeing;
                     }

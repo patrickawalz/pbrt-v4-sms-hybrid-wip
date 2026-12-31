@@ -43,7 +43,7 @@ namespace pbrt
         {
             // One ball of strength 1: the surface is where (1 - s^2)^3 = 0.5
             SdfNode balls = Parse("metaballs(0.5, 0, 0, 0, 1, 1)");
-            double s = Math.Sqrt(1 - Math.Pow(0.5, 1.0 / 3.0));
+            double s = std.sqrt(1 - std.pow(0.5, 1.0 / 3.0));
             EXPECT_TRUE(At(balls, 0.9 * s, 0, 0) < 0);
             EXPECT_TRUE(At(balls, 1.1 * s, 0, 0) > 0);
             // Two close balls join into one blob: the middle is inside though neither alone reaches it
@@ -56,7 +56,7 @@ namespace pbrt
             {
                 SdfVector p = new SdfVector(2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1);
                 SdfVector q = p + new SdfVector(0.01, 0.0, 0.0);
-                EXPECT_TRUE(Math.Abs(pair.Evaluate(p) - pair.Evaluate(q)) <= 0.01 * pair.Lipschitz() + 1e-12);
+                EXPECT_TRUE(std.abs(pair.Evaluate(p) - pair.Evaluate(q)) <= 0.01 * pair.Lipschitz() + 1e-12);
             }
 
             SdfNode julia = Parse("julia(-0.2, 0.6, 0.2, 0, 12)");
@@ -78,12 +78,12 @@ namespace pbrt
         {
             // One sphere: the surface is where its kernel is the threshold, which is reach beyond its own
             double threshold = 0.5, falloff = 0.8;
-            double reach = falloff * Math.Sqrt(1 - Math.Pow(threshold, 1.0 / 3.0));
+            double reach = falloff * std.sqrt(1 - std.pow(threshold, 1.0 / 3.0));
             SdfNode single = Parse("metashapes(0.5, 0.8, sphere(0.4))");
-            EXPECT_TRUE(Math.Abs(At(single, 0.4 + reach, 0, 0)) < 1e-9);
+            EXPECT_TRUE(std.abs(At(single, 0.4 + reach, 0, 0)) < 1e-9);
             EXPECT_TRUE(At(single, 0.4 + 0.9 * reach, 0, 0) < 0);
             // Far away the value is the distance to the surface itself
-            EXPECT_TRUE(Math.Abs(At(single, 3, 0, 0) - (3 - 0.4 - reach)) < 1e-9);
+            EXPECT_TRUE(std.abs(At(single, 3, 0, 0) - (3 - 0.4 - reach)) < 1e-9);
             // Two boxes that do not touch join into one blob; either alone does not reach the middle
             SdfNode pair = Parse("metashapes(0.5, 0.5, translate(box(0.2,0.2,0.2), -0.5, 0, 0), translate(box(0.2,0.2,0.2), 0.5, 0, 0))");
             SdfNode alone = Parse("metashapes(0.5, 0.5, translate(box(0.2,0.2,0.2), -0.5, 0, 0))");
@@ -100,9 +100,9 @@ namespace pbrt
             {
                 SdfVector p = new SdfVector(2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1);
                 SdfVector q = p + new SdfVector(0.003, -0.002, 0.004);
-                EXPECT_TRUE(Math.Abs(mixed.Evaluate(p) - mixed.Evaluate(q)) <= 0.0054 * mixed.Lipschitz() + 1e-12);
+                EXPECT_TRUE(std.abs(mixed.Evaluate(p) - mixed.Evaluate(q)) <= 0.0054 * mixed.Lipschitz() + 1e-12);
                 SdfVector analytic = mixed.AnalyticGradient(p, 1e-4), numeric = mixed.Gradient(p, 1e-5);
-                badGradient += (analytic - numeric).Length() > 1e-3 * Math.Max(1.0, numeric.Length()) ? 1 : 0;
+                badGradient += (analytic - numeric).Length() > 1e-3 * std.max(1.0, numeric.Length()) ? 1 : 0;
             }
             Console.WriteLine("metashapes: {0} of 4000 gradients differ from the central difference", badGradient);
             EXPECT_TRUE(badGradient <= 40);
@@ -132,7 +132,7 @@ namespace pbrt
             {
                 SdfVector p = new SdfVector(2 * (2 * rng.Uniform<double>() - 1), 2 * (2 * rng.Uniform<double>() - 1), 2 * (2 * rng.Uniform<double>() - 1));
                 double expected = walked.Evaluate(p), value = compiled.Evaluate(p);
-                different += Math.Abs(expected - value) > 1e-11 * Math.Max(1.0, Math.Abs(expected)) ? 1 : 0;
+                different += std.abs(expected - value) > 1e-11 * std.max(1.0, std.abs(expected)) ? 1 : 0;
             }
             EXPECT_TRUE(different == 0);
         }
@@ -158,8 +158,8 @@ namespace pbrt
                 {
                     SdfVector p = new SdfVector(2 * (2 * rng.Uniform<double>() - 1), 2 * (2 * rng.Uniform<double>() - 1), 2 * (2 * rng.Uniform<double>() - 1));
                     SdfVector q = p + new SdfVector(0.003, -0.002, 0.004);
-                    different += Math.Abs(walked.Evaluate(p) - compiled.Evaluate(p)) > 1e-11 * Math.Max(1.0, Math.Abs(walked.Evaluate(p))) ? 1 : 0;
-                    crossed += Math.Abs(walked.Evaluate(p) - walked.Evaluate(q)) > 0.0054 * walked.Lipschitz() + 1e-12 ? 1 : 0;
+                    different += std.abs(walked.Evaluate(p) - compiled.Evaluate(p)) > 1e-11 * std.max(1.0, std.abs(walked.Evaluate(p))) ? 1 : 0;
+                    crossed += std.abs(walked.Evaluate(p) - walked.Evaluate(q)) > 0.0054 * walked.Lipschitz() + 1e-12 ? 1 : 0;
                 }
                 Console.WriteLine("{0}: {1} compiled values differ, {2} steps exceed the bound", field, different, crossed);
                 EXPECT_TRUE(different == 0);
@@ -256,7 +256,7 @@ namespace pbrt
             SdfNode checker = Parse("texdisplace(sphere(1), \"checker\", 0.1, 0, 1, \"xy\", 1)");
             double up = At(checker, 0.5, 0.5, 0), down = At(checker, 1.5, 0.5, 0);
             double bare = Parse("sphere(1)").Evaluate(new SdfVector(0.5, 0.5, 0));
-            EXPECT_NEAR(Math.Abs(up - bare) + Math.Abs(down - Parse("sphere(1)").Evaluate(new SdfVector(1.5, 0.5, 0))), 0.1, 1e-12);
+            EXPECT_NEAR(std.abs(up - bare) + std.abs(down - Parse("sphere(1)").Evaluate(new SdfVector(1.5, 0.5, 0))), 0.1, 1e-12);
             // The bound grows as the step scale shrinks
             SdfNode fine = Parse("texdisplace(sphere(1), \"fbm\", 0.1, 0, 0.5, \"xyz\", 4)");
             SdfNode coarse = Parse("texdisplace(sphere(1), \"fbm\", 0.1, 0, 1, \"xyz\", 4)");

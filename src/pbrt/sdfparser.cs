@@ -364,7 +364,7 @@ namespace pbrt
         private int PhaseIndex(List<object> arguments, int index, string function)
         {
             double value = Number(arguments, index, function, this);
-            if (value != Math.Floor(value) || value < 0 || value >= SdfPhaseNode.MaxPhases)
+            if (value != std.floor(value) || value < 0 || value >= SdfPhaseNode.MaxPhases)
             {
                 Fail(function + ": a phase is a whole number from 0 to " + (SdfPhaseNode.MaxPhases - 1));
             }
@@ -476,9 +476,9 @@ namespace pbrt
         {
             // The field is rotated by rx about x, then ry about y, then rz about z; the matrix applied to the point is the inverse
             double a = rx * Math.PI / 180, b = ry * Math.PI / 180, c = rz * Math.PI / 180;
-            double[] mx = { 1, 0, 0, 0, Math.Cos(a), -Math.Sin(a), 0, Math.Sin(a), Math.Cos(a) };
-            double[] my = { Math.Cos(b), 0, Math.Sin(b), 0, 1, 0, -Math.Sin(b), 0, Math.Cos(b) };
-            double[] mz = { Math.Cos(c), -Math.Sin(c), 0, Math.Sin(c), Math.Cos(c), 0, 0, 0, 1 };
+            double[] mx = { 1, 0, 0, 0, std.cos(a), -std.sin(a), 0, std.sin(a), std.cos(a) };
+            double[] my = { std.cos(b), 0, std.sin(b), 0, 1, 0, -std.sin(b), 0, std.cos(b) };
+            double[] mz = { std.cos(c), -std.sin(c), 0, std.sin(c), std.cos(c), 0, 0, 0, 1 };
             double[] forward = Multiply(mz, Multiply(my, mx));
             return Transpose(forward);
         }
@@ -504,7 +504,7 @@ namespace pbrt
         private static double[] AxisRotation(SdfVector axis, double degrees)
         {
             SdfVector k = axis.Normalized();
-            double t = degrees * Math.PI / 180, c = Math.Cos(t), s = Math.Sin(t), v = 1 - c;
+            double t = degrees * Math.PI / 180, c = std.cos(t), s = std.sin(t), v = 1 - c;
             double[] forward = {
                 c + k.x * k.x * v, k.x * k.y * v - k.z * s, k.x * k.z * v + k.y * s,
                 k.y * k.x * v + k.z * s, c + k.y * k.y * v, k.y * k.z * v - k.x * s,
@@ -1104,7 +1104,7 @@ namespace pbrt
                     return Checked(name, () =>
                     {
                         double slope = Number(a, 1, name, this);
-                        return new SdfTaper(Node(a, 0, name), slope, a.Count > 2 ? Number(a, 2, name, this) : 0.5 / Math.Max(Math.Abs(slope), 1e-12));
+                        return new SdfTaper(Node(a, 0, name), slope, a.Count > 2 ? Number(a, 2, name, this) : 0.5 / std.max(std.abs(slope), 1e-12));
                     });
                 case "tpms":
                     Count(a, name, 3, 3);

@@ -75,7 +75,7 @@ namespace pbrt
             {
                 Stopwatch stopwatch = Stopwatch.StartNew();
                 action();
-                best = Math.Min(best, stopwatch.Elapsed.TotalMilliseconds * 1e6 / Calls);
+                best = std.min(best, stopwatch.Elapsed.TotalMilliseconds * 1e6 / Calls);
             }
             return best;
         }

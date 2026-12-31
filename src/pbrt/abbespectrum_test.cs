@@ -19,8 +19,8 @@ namespace pbrt
                 Float nD = n.Evaluate(AbbeDispersionSpectrum.LambdaD);
                 Float nF = n.Evaluate(AbbeDispersionSpectrum.LambdaF);
                 Float nC = n.Evaluate(AbbeDispersionSpectrum.LambdaC);
-                EXPECT_LT(Math.Abs(nD - glass[0]), 2e-6);
-                EXPECT_LT(Math.Abs((nD - 1) / (nF - nC) - glass[1]) / glass[1], 2e-3);
+                EXPECT_LT(std.abs(nD - glass[0]), 2e-6);
+                EXPECT_LT(std.abs((nD - 1) / (nF - nC) - glass[1]) / glass[1], 2e-3);
                 EXPECT_GE(n.MaxValue(), n.Evaluate(400));
             }
         }
@@ -36,7 +36,7 @@ namespace pbrt
             double worst = 0;
             foreach (Float[] line in lines)
             {
-                worst = Math.Max(worst, Math.Abs(n.Evaluate(line[0]) - line[1]));
+                worst = std.max(worst, std.abs(n.Evaluate(line[0]) - line[1]));
             }
             Console.Error.WriteLine("MEASURE abbe: BK7, worst difference to the catalogue index over 405-707 nm " + worst +
                                     ", Cauchy A " + n.CauchyA() + " B " + n.CauchyB());

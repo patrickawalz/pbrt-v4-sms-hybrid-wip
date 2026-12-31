@@ -56,18 +56,18 @@ namespace pbrt
         {
             double ax = (double)c[1].x - c[0].x, ay = (double)c[1].y - c[0].y, az = (double)c[1].z - c[0].z;
             double bx = (double)c[3].x - c[0].x, by = (double)c[3].y - c[0].y, bz = (double)c[3].z - c[0].z;
-            double la = Math.Sqrt(ax * ax + ay * ay + az * az), lb = Math.Sqrt(bx * bx + by * by + bz * bz);
+            double la = std.sqrt(ax * ax + ay * ay + az * az), lb = std.sqrt(bx * bx + by * by + bz * bz);
             if (la == 0 || lb == 0)
             {
                 return false;
             }
-            if (Math.Abs(ax * bx + ay * by + az * bz) > RightAngleTolerance * la * lb)
+            if (std.abs(ax * bx + ay * by + az * bz) > RightAngleTolerance * la * lb)
             {
                 return false;
             }
-            double scale = Math.Max(la, lb);
+            double scale = std.max(la, lb);
             double dx = (double)c[2].x - c[0].x - ax - bx, dy = (double)c[2].y - c[0].y - ay - by, dz = (double)c[2].z - c[0].z - az - bz;
-            return Math.Sqrt(dx * dx + dy * dy + dz * dz) <= RightAngleTolerance * scale;
+            return std.sqrt(dx * dx + dy * dy + dz * dz) <= RightAngleTolerance * scale;
         }
 
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
@@ -126,8 +126,8 @@ namespace pbrt
             double x0 = dx * xx + dy * xy + dz * xz;
             double y0 = dx * yx + dy * yy + dz * yz;
             double z0 = dx * zx + dy * zy + dz * zz;
-            double size = Math.Max(lengthX, lengthY);
-            if (Math.Abs(z0) <= InPlaneTolerance * (size + Math.Abs(x0) + Math.Abs(y0)))
+            double size = std.max(lengthX, lengthY);
+            if (std.abs(z0) <= InPlaneTolerance * (size + std.abs(x0) + std.abs(y0)))
             {
                 return false;
             }
@@ -142,10 +142,10 @@ namespace pbrt
             double x1 = x0 + lengthX, y1 = y0 + lengthY;
             double[] v00 = { x0, y0, z0 }, v01 = { x0, y1, z0 }, v10 = { x1, y0, z0 }, v11 = { x1, y1, z0 };
             double[] n0 = NormalizedCross(v00, v10), n1 = NormalizedCross(v10, v11), n2 = NormalizedCross(v11, v01), n3 = NormalizedCross(v01, v00);
-            double g0 = Math.Acos(Math.Max(-1, Math.Min(1, -Dot(n0, n1))));
-            double g1 = Math.Acos(Math.Max(-1, Math.Min(1, -Dot(n1, n2))));
-            double g2 = Math.Acos(Math.Max(-1, Math.Min(1, -Dot(n2, n3))));
-            double g3 = Math.Acos(Math.Max(-1, Math.Min(1, -Dot(n3, n0))));
+            double g0 = std.acos(std.max(-1, std.min(1, -Dot(n0, n1))));
+            double g1 = std.acos(std.max(-1, std.min(1, -Dot(n1, n2))));
+            double g2 = std.acos(std.max(-1, std.min(1, -Dot(n2, n3))));
+            double g3 = std.acos(std.max(-1, std.min(1, -Dot(n3, n0))));
             sr.solidAngle = g0 + g1 + g2 + g3 - 2 * Math.PI;
             if (!(sr.solidAngle >= MinSphericalSampleArea))
             {
@@ -174,7 +174,7 @@ namespace pbrt
         private static double[] NormalizedCross(double[] a, double[] b)
         {
             double cx = a[1] * b[2] - a[2] * b[1], cy = a[2] * b[0] - a[0] * b[2], cz = a[0] * b[1] - a[1] * b[0];
-            double length = Math.Sqrt(cx * cx + cy * cy + cz * cz);
+            double length = std.sqrt(cx * cx + cy * cy + cz * cz);
             return new double[] { cx / length, cy / length, cz / length };
         }
 
@@ -183,20 +183,20 @@ namespace pbrt
         {
             // Ureña et al. 2013, section 4: the u and v of the spherical rectangle
             double au = u[0] * sr.solidAngle + sr.k;
-            double sinAu = Math.Sin(au), cosAu = Math.Cos(au);
+            double sinAu = std.sin(au), cosAu = std.cos(au);
             double fu = (cosAu * sr.b0 - sr.b1) / sinAu;
-            double cu = 1 / Math.Sqrt(fu * fu + sr.b0Squared);
+            double cu = 1 / std.sqrt(fu * fu + sr.b0Squared);
             cu = fu >= 0 ? cu : -cu;
-            cu = Math.Max(-1, Math.Min(1, cu));
-            double xu = -(cu * sr.z0) / Math.Sqrt(Math.Max(1 - cu * cu, 1e-300));
-            xu = Math.Max(sr.x0, Math.Min(sr.x1, xu));
-            double d = Math.Sqrt(xu * xu + sr.z0 * sr.z0);
-            double h0 = sr.y0 / Math.Sqrt(d * d + sr.y0 * sr.y0);
-            double h1 = sr.y1 / Math.Sqrt(d * d + sr.y1 * sr.y1);
+            cu = std.max(-1, std.min(1, cu));
+            double xu = -(cu * sr.z0) / std.sqrt(std.max(1 - cu * cu, 1e-300));
+            xu = std.max(sr.x0, std.min(sr.x1, xu));
+            double d = std.sqrt(xu * xu + sr.z0 * sr.z0);
+            double h0 = sr.y0 / std.sqrt(d * d + sr.y0 * sr.y0);
+            double h1 = sr.y1 / std.sqrt(d * d + sr.y1 * sr.y1);
             double hv = h0 + u[1] * (h1 - h0);
             double hv2 = hv * hv;
-            double yv = hv2 < 1 - 1e-12 ? (hv * d) / Math.Sqrt(1 - hv2) : sr.y1;
-            yv = Math.Max(sr.y0, Math.Min(sr.y1, yv));
+            double yv = hv2 < 1 - 1e-12 ? (hv * d) / std.sqrt(1 - hv2) : sr.y1;
+            yv = std.max(sr.y0, std.min(sr.y1, yv));
 
             // the point, in the frame of the reference point: x along the first edge, y along the second, z0 along the (flipped) normal
             wx = xu * edgeX.x + yv * edgeY.x + sr.z0 * sr.zx;

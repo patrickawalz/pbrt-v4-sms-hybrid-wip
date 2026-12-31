@@ -16,8 +16,8 @@ namespace pbrt
     {
         private static Float Field(Float x, Float y, Float z)
         {
-            Float smooth = 0.5f + 0.5f * (Float)(Math.Sin(3.1 * x + 0.7) * Math.Sin(2.3 * y + 1.1) * Math.Cos(2.7 * z));
-            Float peak = (Float)Math.Exp(-((x - .2) * (x - .2) + (y + .1) * (y + .1) + (z - .1) * (z - .1)) / .06);
+            Float smooth = 0.5f + 0.5f * (Float)(std.sin(3.1 * x + 0.7) * std.sin(2.3 * y + 1.1) * std.cos(2.7 * z));
+            Float peak = (Float)std.exp(-((x - .2) * (x - .2) + (y + .1) * (y + .1) + (z - .1) * (z - .1)) / .06);
             return 0.1f + 0.5f * smooth + 0.9f * peak;
         }
 
@@ -56,7 +56,7 @@ namespace pbrt
                 double sum = 0, amplitudes = 0, amplitude = 1, frequency = 1.7;
                 for (int octave = 0; octave < 8; ++octave)
                 {
-                    double s = Math.Sin(frequency * ctx.p.x + octave) * Math.Sin(frequency * ctx.p.y + 1.3 * octave) * Math.Cos(frequency * ctx.p.z + 0.7 * octave);
+                    double s = std.sin(frequency * ctx.p.x + octave) * std.sin(frequency * ctx.p.y + 1.3 * octave) * std.cos(frequency * ctx.p.z + 0.7 * octave);
                     sum += amplitude * 0.5 * (1 + s);
                     amplitudes += amplitude;
                     amplitude *= 0.7;
@@ -155,8 +155,8 @@ namespace pbrt
                         {
                             Float o = axis == 1 ? ray.o.y : ray.o.z, d = axis == 1 ? ray.d.y : ray.d.z;
                             Float a = (-1 - o) / d, b = (1 - o) / d;
-                            t0 = Math.Max(t0, Math.Min(a, b));
-                            t1 = Math.Min(t1, Math.Max(a, b));
+                            t0 = std.max(t0, std.min(a, b));
+                            t1 = std.min(t1, std.max(a, b));
                         }
                     }
                     // The scale that gives the optical depth tau (the mean over the wavelengths)
@@ -186,7 +186,7 @@ namespace pbrt
                         }
                         for (int c = 0; c < NSpectrumSamples; ++c)
                         {
-                            reference[c] = (Float)Math.Exp(-depth[c] * (t1 - t0) / n * Length(ray.d));
+                            reference[c] = (Float)std.exp(-depth[c] * (t1 - t0) / n * Length(ray.d));
                         }
                     }
                     List<Row> rows = new List<Row>();
@@ -224,10 +224,10 @@ namespace pbrt
                             for (int c = 0; c < NSpectrumSamples; ++c)
                             {
                                 double mean = sum[c] / count;
-                                double v = Math.Max(sum2[c] / count - mean * mean, 1e-12);
+                                double v = std.max(sum2[c] / count - mean * mean, 1e-12);
                                 variance += v / NSpectrumSamples;
-                                worst = Math.Max(worst, Math.Abs(mean - reference[c]) / Math.Sqrt(v / count));
-                                relative = Math.Max(relative, Math.Abs(mean - reference[c]) / reference[c]);
+                                worst = std.max(worst, std.abs(mean - reference[c]) / std.sqrt(v / count));
+                                relative = std.max(relative, std.abs(mean - reference[c]) / reference[c]);
                             }
                             row.variance = variance;
                             row.worstZ = worst;

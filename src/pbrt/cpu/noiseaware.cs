@@ -100,13 +100,13 @@ namespace pbrt
         {
             if (LuminanceScale >= 1)
             {
-                return exponent == 1 ? cValue : MathF.Pow(cValue, exponent);
+                return exponent == 1 ? cValue : std.pow(cValue, exponent);
             }
             if (!(cValue > 0))
             {
                 return 0;
             }
-            return LuminanceScale <= 0 ? 1 : MathF.Pow(cValue, exponent * LuminanceScale);
+            return LuminanceScale <= 0 ? 1 : std.pow(cValue, exponent * LuminanceScale);
         }
 
         // The shares of the pilot, the noise and the tail stages of the mixture, which add up to one
@@ -165,7 +165,7 @@ namespace pbrt
         // slider (0 to 10) over ten. 1 is the fireflies alone, whatever the shares of the mixture say
         public Float FireflyMixShare
         {
-            get { return FirefliesAlone ? Math.Clamp(appliedFireflyBoost / 10, 0, 1) : 0; }
+            get { return FirefliesAlone ? std.clamp(appliedFireflyBoost / 10, 0, 1) : 0; }
         }
 
         Float appliedFireflyBoost;
@@ -250,7 +250,7 @@ namespace pbrt
         // luminance of its samples so far: the luminance to the power of the scale, and what the map says about the noise
         public virtual Float PixelWeight(MLTImportanceMap map, int x, int y, Float meanLuminance)
         {
-            Float luminanceWeight = LuminanceScale > 0 && meanLuminance > 0 ? MathF.Pow(meanLuminance, LuminanceScale) : 1;
+            Float luminanceWeight = LuminanceScale > 0 && meanLuminance > 0 ? std.pow(meanLuminance, LuminanceScale) : 1;
             return luminanceWeight * map.UserWeight(x, y);
         }
 
@@ -296,8 +296,8 @@ namespace pbrt
             {
                 for (int x = 0; x < width; ++x)
                 {
-                    int ix = Math.Min(resolution.x - 1, (int)((x + 0.5f) * resolution.x / width));
-                    int iy = Math.Min(resolution.y - 1, (int)((y + 0.5f) * resolution.y / height));
+                    int ix = std.min(resolution.x - 1, (int)((x + 0.5f) * resolution.x / width));
+                    int iy = std.min(resolution.y - 1, (int)((y + 0.5f) * resolution.y / height));
                     values[y * width + x] = image.GetChannels(new Point2i(ix, iy)).Average();
                 }
             }
@@ -442,12 +442,12 @@ namespace pbrt
 
         public override int StageCount(int mutationsPerPixel)
         {
-            return Math.Max(1, Math.Min(Schedule != null ? Schedule.Length : Stages, mutationsPerPixel));
+            return std.max(1, std.min(Schedule != null ? Schedule.Length : Stages, mutationsPerPixel));
         }
 
         public override MLTStageKind StageKind(int stage)
         {
-            return stage == 0 ? MLTStageKind.Pilot : (Schedule != null ? Schedule[Math.Min(stage, Schedule.Length - 1)] : MLTStageKind.Noise);
+            return stage == 0 ? MLTStageKind.Pilot : (Schedule != null ? Schedule[std.min(stage, Schedule.Length - 1)] : MLTStageKind.Noise);
         }
 
         public override MLTNoiseEstimate NewNoiseEstimate(MLTImportanceMap importance, int groups)
@@ -534,7 +534,7 @@ namespace pbrt
 
         public override Float PixelWeight(MLTImportanceMap map, int x, int y, Float meanLuminance)
         {
-            Float luminanceWeight = LuminanceScale > 0 && meanLuminance > 0 ? MathF.Pow(meanLuminance, LuminanceScale) : 1;
+            Float luminanceWeight = LuminanceScale > 0 && meanLuminance > 0 ? std.pow(meanLuminance, LuminanceScale) : 1;
             return luminanceWeight * map.MixedVisitWeight(x, y, MixturePilot, MixtureNoise, MixtureTail);
         }
 

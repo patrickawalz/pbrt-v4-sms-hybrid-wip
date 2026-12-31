@@ -77,8 +77,8 @@ namespace pbrt
             settings.offset = parameters.GetOneFloat("displacementoffset", 0);
             settings.bound = parameters.GetOneFloat("displacementbound", 0);
             settings.edgeLength = parameters.GetOneFloat("edgelength", 1.0f) * (double)pbrt.Options.displacementEdgeScale;
-            settings.maxEdgeRate = Math.Max(1, parameters.GetOneInt("dicemaxrate", 1024));
-            settings.maxMicropolygons = Math.Max(16, parameters.GetOneInt("dicemaxquads", 8000000));
+            settings.maxEdgeRate = std.max(1, parameters.GetOneInt("dicemaxrate", 1024));
+            settings.maxMicropolygons = std.max(16, parameters.GetOneInt("dicemaxquads", 8000000));
             settings.creaseAngle = parameters.GetOneFloat("dicecreaseangle", 80);
             settings.renderFromObject = renderFromObject;
             settings.reverseOrientation = reverseOrientation;
@@ -176,7 +176,7 @@ namespace pbrt
         private static int RateOf(double length, double edgeLength, int maxRate)
         {
             double quotient = Math.Round(length / edgeLength * 1e4) / 1e4;
-            double rate = Math.Ceiling(quotient);
+            double rate = std.ceil(quotient);
             if (!(rate >= 1))
             {
                 return 1;
@@ -195,8 +195,8 @@ namespace pbrt
             int rR = RateOf(CurveLength(surface, patch, u1, v0, u1, v1, m), edgeLength, maxRate);
             int mu = RateOf(CurveLength(surface, patch, u0, vm, u1, vm, m), edgeLength, maxRate);
             int mv = RateOf(CurveLength(surface, patch, um, v0, um, v1, m), edgeLength, maxRate);
-            int nu = Math.Min(maxRate, Math.Max(2, Math.Max(Math.Max(rB, rT), mu)));
-            int nv = Math.Min(maxRate, Math.Max(2, Math.Max(Math.Max(rL, rR), mv)));
+            int nu = std.min(maxRate, std.max(2, std.max(std.max(rB, rT), mu)));
+            int nv = std.min(maxRate, std.max(2, std.max(std.max(rL, rR), mv)));
             return new int[] { rB, rR, rT, rL, nu, nv };
         }
 
@@ -428,11 +428,11 @@ namespace pbrt
             double lowX = double.MaxValue, lowY = double.MaxValue, lowZ = double.MaxValue, highX = double.MinValue, highY = double.MinValue, highZ = double.MinValue;
             for (int i = 0; i < count; ++i)
             {
-                lowX = Math.Min(lowX, points[i].x); highX = Math.Max(highX, points[i].x);
-                lowY = Math.Min(lowY, points[i].y); highY = Math.Max(highY, points[i].y);
-                lowZ = Math.Min(lowZ, points[i].z); highZ = Math.Max(highZ, points[i].z);
+                lowX = std.min(lowX, points[i].x); highX = std.max(highX, points[i].x);
+                lowY = std.min(lowY, points[i].y); highY = std.max(highY, points[i].y);
+                lowZ = std.min(lowZ, points[i].z); highZ = std.max(highZ, points[i].z);
             }
-            double diagonal = Math.Sqrt((highX - lowX) * (highX - lowX) + (highY - lowY) * (highY - lowY) + (highZ - lowZ) * (highZ - lowZ));
+            double diagonal = std.sqrt((highX - lowX) * (highX - lowX) + (highY - lowY) * (highY - lowY) + (highZ - lowZ) * (highZ - lowZ));
             if (!(diagonal > 0))
             {
                 diagonal = 1;
@@ -462,7 +462,7 @@ namespace pbrt
                             for (; g >= 0; g = next[g])
                             {
                                 SdfVector q = points[representative[g]];
-                                if (Math.Abs(q.x - p.x) <= tolerance && Math.Abs(q.y - p.y) <= tolerance && Math.Abs(q.z - p.z) <= tolerance)
+                                if (std.abs(q.x - p.x) <= tolerance && std.abs(q.y - p.y) <= tolerance && std.abs(q.z - p.z) <= tolerance)
                                 {
                                     found = g;
                                     break;
@@ -475,7 +475,7 @@ namespace pbrt
                 {
                     found = groupCount++;
                     representative.Add(i);
-                    ulong key = Key((int)Math.Floor((p.x - lowX) / cell), (int)Math.Floor((p.y - lowY) / cell), (int)Math.Floor((p.z - lowZ) / cell));
+                    ulong key = Key((int)std.floor((p.x - lowX) / cell), (int)std.floor((p.y - lowY) / cell), (int)std.floor((p.z - lowZ) / cell));
                     heads.TryGetValue(key, out int head);
                     next.Add(heads.ContainsKey(key) ? head : -1);
                     heads[key] = found;
@@ -487,7 +487,7 @@ namespace pbrt
 
         private static int Cells(double x, double tolerance, double cell, int[] cells)
         {
-            int lo = (int)Math.Floor((x - tolerance) / cell), hi = (int)Math.Floor((x + tolerance) / cell);
+            int lo = (int)std.floor((x - tolerance) / cell), hi = (int)std.floor((x + tolerance) / cell);
             cells[0] = lo;
             if (hi != lo)
             {
@@ -529,7 +529,7 @@ namespace pbrt
                 {
                     break;
                 }
-                edgeLength *= Math.Max(1.05, Math.Sqrt(cells / settings.maxMicropolygons));
+                edgeLength *= std.max(1.05, std.sqrt(cells / settings.maxMicropolygons));
                 if (attempt == 0)
                 {
                     pbrt.Warning(settings.shapeName + ": diced displacement would make " + (long)cells + " micropolygons (more than \"dicemaxquads\" " +
@@ -638,8 +638,8 @@ namespace pbrt
             int violations = 0;
             for (int g = 0; g < groupCount; ++g)
             {
-                double a = Math.Abs(displacementOf[g]);
-                maxDisplacement = Math.Max(maxDisplacement, a);
+                double a = std.abs(displacementOf[g]);
+                maxDisplacement = std.max(maxDisplacement, a);
                 if (settings.bound > 0 && a > settings.bound * (1 + 1e-4))
                 {
                     ++violations;
@@ -698,7 +698,7 @@ namespace pbrt
                     corners[cornerStart[g] + fill[g]++] = 3 * t + k;
                 }
             }
-            double cosCrease = Math.Cos(Math.Min(179.0, Math.Max(0.0, settings.creaseAngle)) * Math.PI / 180);
+            double cosCrease = std.cos(std.min(179.0, std.max(0.0, settings.creaseAngle)) * Math.PI / 180);
             int[] outputOf = new int[3 * triangleCount];
             List<Point3f> outP = new List<Point3f>();
             List<Normal3f> outN = new List<Normal3f>();
@@ -738,8 +738,8 @@ namespace pbrt
                     int ia = group[tri[3 * t + k]], ib = group[tri[3 * t + (k + 1) % 3]], ic = group[tri[3 * t + (k + 2) % 3]];
                     SdfVector e1 = new SdfVector(position[ib].x - position[ia].x, position[ib].y - position[ia].y, position[ib].z - position[ia].z);
                     SdfVector e2 = new SdfVector(position[ic].x - position[ia].x, position[ic].y - position[ia].y, position[ic].z - position[ia].z);
-                    double cosAngle = SdfVector.Dot(e1, e2) / Math.Max(1e-300, e1.Length() * e2.Length());
-                    double angle = Math.Acos(Math.Max(-1, Math.Min(1, cosAngle)));
+                    double cosAngle = SdfVector.Dot(e1, e2) / std.max(1e-300, e1.Length() * e2.Length());
+                    double angle = std.acos(std.max(-1, std.min(1, cosAngle)));
                     clusterSum[cluster] = clusterSum[cluster] + angle * fn;
                     clusterOf.Add(cluster);
                 }
@@ -759,8 +759,8 @@ namespace pbrt
                         int vertex = -1;
                         for (int w = clusterStart; w < outP.Count; ++w)
                         {
-                            double tol = 1e-6 * (1 + Math.Abs(uv.x) + Math.Abs(uv.y));
-                            if (Math.Abs(outUv[w].x - uv.x) <= tol && Math.Abs(outUv[w].y - uv.y) <= tol)
+                            double tol = 1e-6 * (1 + std.abs(uv.x) + std.abs(uv.y));
+                            if (std.abs(outUv[w].x - uv.x) <= tol && std.abs(outUv[w].y - uv.y) <= tol)
                             {
                                 vertex = w;
                                 break;

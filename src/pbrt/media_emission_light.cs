@@ -272,7 +272,7 @@ namespace pbrt
             for (int axis = 0; axis < 3; ++axis)
             {
                 Float position = o[axis] + d[axis] * tEnter;
-                cell[axis] = std.min(std.max((int)Math.Floor(position), 0), res - 1);
+                cell[axis] = std.min(std.max((int)std.floor(position), 0), res - 1);
                 if (d[axis] > 0)
                 {
                     step[axis] = 1;

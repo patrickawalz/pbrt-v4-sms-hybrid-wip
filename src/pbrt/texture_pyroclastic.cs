@@ -72,7 +72,7 @@ namespace pbrt
 
         public override Float MaxValue()
         {
-            return density * (pyroclastic ? 1 : std.max((Float)0, 1 + Math.Max(Math.Abs(amplitude) * FractalRange(), 0)));
+            return density * (pyroclastic ? 1 : std.max((Float)0, 1 + std.max(std.abs(amplitude) * FractalRange(), 0)));
         }
 
         // The largest value of the fractal sum after the gamma and the amplitude, 0 or more: the sum of the octave contributions times the largest of the noise (1)
@@ -88,7 +88,7 @@ namespace pbrt
             {
                 sum += contribution * remaining;
             }
-            return (Float)Math.Pow(sum, 1 / gamma);
+            return (Float)std.pow(sum, 1 / gamma);
         }
 
         public override Float Evaluate(TextureEvalContext ctx)
@@ -183,7 +183,7 @@ namespace pbrt
             }
             Point3f nearest = new Point3f(Clamp((Float)0, box.pMin.x, box.pMax.x), Clamp((Float)0, box.pMin.y, box.pMax.y), Clamp((Float)0, box.pMin.z, box.pMax.z));
             Float nearestDistance = Length(new Vector3f(nearest.x, nearest.y, nearest.z));
-            Float displacement = Math.Abs(amplitude) * FractalRange();
+            Float displacement = std.abs(amplitude) * FractalRange();
             lo = 0;
             if (pyroclastic)
             {

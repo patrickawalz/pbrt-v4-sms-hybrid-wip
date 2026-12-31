@@ -56,7 +56,7 @@ namespace pbrt
                 return image.Clone();
             }
             // Exposure, f-stop and sensitivity cancel out: the constants collected
-            float scale = 1.25f / luminanceSum * (float)Math.Pow(118.0 / 255.0, context.Gamma);
+            float scale = 1.25f / luminanceSum * (float)std.pow(118.0 / 255.0, context.Gamma);
             return EffectHelpers.ScaleWhereSampled(image, scale);
         }
     }
@@ -82,7 +82,7 @@ namespace pbrt
         // exposure / (fstop * fstop) * sensitivity * .65 / 10 * (118 / 255)^gamma
         public static float GetScale(float sensitivity, float exposure, float fstop, float gamma)
         {
-            return exposure / (fstop * fstop) * sensitivity * 0.65f / 10.0f * (float)Math.Pow(118.0 / 255.0, gamma);
+            return exposure / (fstop * fstop) * sensitivity * 0.65f / 10.0f * (float)std.pow(118.0 / 255.0, gamma);
         }
 
         public override PipelineImage Apply(PipelineImage image, EffectValues values, PipelineContext context)
@@ -122,13 +122,13 @@ namespace pbrt
             {
                 if (image.Has(i) && !EffectHelpers.IsInfinite(image, i))
                 {
-                    logSum += (float)Math.Log(Math.Max(image.Luminance(i), 1e-6f));
+                    logSum += (float)std.log(std.max(image.Luminance(i), 1e-6f));
                 }
             }
             float Ywa = 0;
             if (pixelCount > 0)
             {
-                Ywa = (float)Math.Exp(logSum / pixelCount);
+                Ywa = (float)std.exp(logSum / pixelCount);
             }
             // Avoid division by zero
             if (Ywa == 0)
@@ -182,7 +182,7 @@ namespace pbrt
             float dx = 1.0f / tableSize;
             for (int i = 0; i < tableSize; ++i, x += dx)
             {
-                table[i] = (float)Math.Pow(Math.Min(Math.Max(x, 0), 1), 1.0f / gamma);
+                table[i] = (float)std.pow(std.min(std.max(x, 0), 1), 1.0f / gamma);
             }
             PipelineImage result = image.Clone();
             int pixelCount = image.Width * image.Height;
@@ -192,8 +192,8 @@ namespace pbrt
                 {
                     for (int c = 0; c < 3; ++c)
                     {
-                        float v = Math.Min(Math.Max(image.Pixels[i * 3 + c], 0), 1);
-                        int index = Math.Min(Math.Max((int)Math.Floor(tableSize * v), 0), tableSize - 1);
+                        float v = std.min(std.max(image.Pixels[i * 3 + c], 0), 1);
+                        int index = std.min(std.max((int)std.floor(tableSize * v), 0), tableSize - 1);
                         result.Pixels[i * 3 + c] = table[index];
                     }
                 }
@@ -231,8 +231,8 @@ namespace pbrt
                         float ny = y * invHeight;
                         float xOffset = (nx - 0.5f) * 2.0f;
                         float yOffset = (ny - 0.5f) * 2.0f;
-                        float tOffset = (float)Math.Sqrt(xOffset * xOffset + yOffset * yOffset);
-                        float invOffset = 1.0f - Math.Abs(tOffset) * 1.42f;
+                        float tOffset = (float)std.sqrt(xOffset * xOffset + yOffset * yOffset);
+                        float invOffset = 1.0f - std.abs(tOffset) * 1.42f;
                         float vWeight = (1.0f - invOffset) * (1.0f - scale) + invOffset * 1.0f;
                         result.Pixels[index * 3] *= vWeight;
                         result.Pixels[index * 3 + 1] *= vWeight;
@@ -267,14 +267,14 @@ namespace pbrt
             float weight = values.Float("weight");
             int width = image.Width;
             int height = image.Height;
-            int bloomSupport = (int)(radius * Math.Max(width, height));
+            int bloomSupport = (int)(radius * std.max(width, height));
             int bloomWidth = bloomSupport / 2;
             int bloomFilterSize = 2 * bloomWidth * bloomWidth + 1;
             float[] bloomFilter = new float[bloomFilterSize];
             for (int i = 0; i < bloomWidth * bloomWidth; ++i)
             {
                 const float z0 = 3.8317f;
-                float dist = z0 * (float)Math.Sqrt(i) / bloomWidth;
+                float dist = z0 * (float)std.sqrt(i) / bloomWidth;
                 if (dist == 0)
                 {
                     bloomFilter[i] = 1;
@@ -287,7 +287,7 @@ namespace pbrt
                 {
                     // The Airy disc approximated by a Gaussian
                     const float sigma2 = 1.698022698724f;
-                    bloomFilter[i] = (float)Math.Exp(-dist * dist / sigma2);
+                    bloomFilter[i] = (float)std.exp(-dist * dist / sigma2);
                 }
             }
             float[] tmp = new float[width * height * 3];
@@ -300,8 +300,8 @@ namespace pbrt
                     {
                         continue;
                     }
-                    int x0 = Math.Max(x, bloomWidth) - bloomWidth;
-                    int x1 = Math.Min(x + bloomWidth, width - 1);
+                    int x0 = std.max(x, bloomWidth) - bloomWidth;
+                    int x1 = std.min(x + bloomWidth, width - 1);
                     float sumWeight = 0;
                     float r = 0, g = 0, b = 0;
                     for (int bx = x0; bx <= x1; ++bx)
@@ -341,8 +341,8 @@ namespace pbrt
                     {
                         continue;
                     }
-                    int y0 = Math.Max(y, bloomWidth) - bloomWidth;
-                    int y1 = Math.Min(y + bloomWidth, height - 1);
+                    int y0 = std.max(y, bloomWidth) - bloomWidth;
+                    int y1 = std.min(y + bloomWidth, height - 1);
                     float sumWeight = 0;
                     float r = 0, g = 0, b = 0;
                     for (int by = y0; by <= y1; ++by)

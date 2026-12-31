@@ -49,15 +49,15 @@ namespace pbrt
             double exponential = 0;
             if (sigma > 0)
             {
-                double all = double.IsInfinity(tMax) ? 1 : 1 - Math.Exp(-sigma * tMax);
-                exponential = all > 0 ? sigma * Math.Exp(-sigma * t) / all : 0;
+                double all = double.IsInfinity(tMax) ? 1 : 1 - std.exp(-sigma * tMax);
+                exponential = all > 0 ? sigma * std.exp(-sigma * t) / all : 0;
             }
             double along = Dot(pivot - o, d);
             double away = Distance(pivot, o + d * (Float)along);
             double equiangular = 0;
             if (away > 0)
             {
-                double first = Math.Atan2(-along, away), last = double.IsInfinity(tMax) ? 0.5 * Math.PI : Math.Atan2(tMax - along, away);
+                double first = std.atan2(-along, away), last = double.IsInfinity(tMax) ? 0.5 * Math.PI : std.atan2(tMax - along, away);
                 equiangular = last > first ? away / ((last - first) * (away * away + (t - along) * (t - along))) : 0;
             }
             if (!(exponential > 0))
@@ -83,20 +83,20 @@ namespace pbrt
             }
             if (hasExponential && (!hasEquiangular || uChoice < 0.5))
             {
-                double all = double.IsInfinity(tMax) ? 1 : 1 - Math.Exp(-sigma * tMax);
-                return -Math.Log(1 - u * all) / sigma;
+                double all = double.IsInfinity(tMax) ? 1 : 1 - std.exp(-sigma * tMax);
+                return -std.log(1 - u * all) / sigma;
             }
-            double first = Math.Atan2(-along, away), last = double.IsInfinity(tMax) ? 0.5 * Math.PI : Math.Atan2(tMax - along, away);
-            return along + away * Math.Tan(first + u * (last - first));
+            double first = std.atan2(-along, away), last = double.IsInfinity(tMax) ? 0.5 * Math.PI : std.atan2(tMax - along, away);
+            return along + away * std.tan(first + u * (last - first));
         }
 
         // The density U2 of Georgiev, Krivanek, Hachisuka, Nowrouzezahrai and Jarosz 2013 (equation 27) of a direction at the angle theta from the
         // direction of the other end of the connection: (pi - theta) / (pi^3 sin theta)
         public static double SubdivisionU2Pdf(Vector3f axis, Vector3f direction)
         {
-            double cosine = Math.Max(-1.0, Math.Min(1.0, Dot(axis, direction)));
-            double theta = Math.Acos(cosine);
-            double sine = Math.Sqrt(Math.Max(0.0, 1 - cosine * cosine));
+            double cosine = std.max(-1.0, std.min(1.0, Dot(axis, direction)));
+            double theta = std.acos(cosine);
+            double sine = std.sqrt(std.max(0.0, 1 - cosine * cosine));
             if (!(sine > 1e-12))
             {
                 return 0;
@@ -107,10 +107,10 @@ namespace pbrt
         // A direction with the density U2 about the axis: the angle has the density 2 (pi - theta) / pi^2
         public static Vector3f SubdivisionSampleU2(Vector3f axis, Point2f u)
         {
-            double theta = Math.PI * (1 - Math.Sqrt(1 - u.x));
+            double theta = Math.PI * (1 - std.sqrt(1 - u.x));
             double phi = 2 * Math.PI * u.y;
             Frame frame = Frame.FromZ(axis);
-            return frame.FromLocal(new Vector3f((Float)(Math.Sin(theta) * Math.Cos(phi)), (Float)(Math.Sin(theta) * Math.Sin(phi)), (Float)Math.Cos(theta)));
+            return frame.FromLocal(new Vector3f((Float)(std.sin(theta) * std.cos(phi)), (Float)(std.sin(theta) * std.sin(phi)), (Float)std.cos(theta)));
         }
 
         // The distance to the first surface along a ray (infinite where there is none)
@@ -207,8 +207,8 @@ namespace pbrt
                 // (the scattering alone goes through the boundary with the probability of the transmission)
                 pstd.optional<BSDFSample> leaves = bk.Sample_f(back, 0.999999f, new Point2f(0.5f, 0.5f), TransportMode.Radiance, BxDFReflTransFlags.All);
                 double pLeaves = leaves && leaves.value().IsTransmission() ? leaves.value().pdf : 0;
-                other = phaseI.PDF(xi.wo, toJ) * sigma * Math.Exp(-sigma * farJ) / (farJ * farJ) *
-                        phaseJ.PDF(-toJ, -back) * Math.Exp(-sigma * farBack) * AbsDot(back, xk.n) / (farBack * farBack) * pLeaves;
+                other = phaseI.PDF(xi.wo, toJ) * sigma * std.exp(-sigma * farJ) / (farJ * farJ) *
+                        phaseJ.PDF(-toJ, -back) * std.exp(-sigma * farBack) * AbsDot(back, xk.n) / (farBack * farBack) * pLeaves;
                 return mine > 0 && !double.IsInfinity(mine) && !double.IsNaN(mine);
             }
             double pRefracted = bk.PDF(toLight, back, TransportMode.Importance, BxDFReflTransFlags.Transmission);
@@ -227,8 +227,8 @@ namespace pbrt
                 up = pUp * SubdivisionDistancePdf(farJ, reach, sigma, xi.p(), toJ, xk.p()) / (farJ * farJ);
             }
             mine = pBoundary * (down + up);
-            other = pPhase * sigma * Math.Exp(-sigma * farJ) / (farJ * farJ) *
-                    phaseJ.PDF(-toJ, -back) * Math.Exp(-sigma * farBack) * AbsDot(back, xk.n) / (farBack * farBack);
+            other = pPhase * sigma * std.exp(-sigma * farJ) / (farJ * farJ) *
+                    phaseJ.PDF(-toJ, -back) * std.exp(-sigma * farBack) * AbsDot(back, xk.n) / (farBack * farBack);
             return mine > 0 && !double.IsInfinity(mine) && !double.IsNaN(mine);
         }
 

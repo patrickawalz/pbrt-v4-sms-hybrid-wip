@@ -129,18 +129,18 @@ namespace pbrt
                 ctx.dpdx = b.p() - a.p();
                 ctx.dpdy = -0.5f * (b.p() - a.p());
                 TexCoord2D c = mapping.Map(ctx);
-                EXPECT_LT(Math.Abs(c.st[0] - (su * uvA[0] + du)), 1e-5);
-                EXPECT_LT(Math.Abs(c.st[1] - (sv * uvA[1] + dv)), 1e-5);
-                EXPECT_LT(Math.Abs(c.dsdx - su * (uvB[0] - uvA[0])), 1e-5);
-                EXPECT_LT(Math.Abs(c.dtdx - sv * (uvB[1] - uvA[1])), 1e-5);
-                EXPECT_LT(Math.Abs(c.dsdy + 0.5f * su * (uvB[0] - uvA[0])), 1e-5);
-                EXPECT_LT(Math.Abs(c.dtdy + 0.5f * sv * (uvB[1] - uvA[1])), 1e-5);
+                EXPECT_LT(std.abs(c.st[0] - (su * uvA[0] + du)), 1e-5);
+                EXPECT_LT(std.abs(c.st[1] - (sv * uvA[1] + dv)), 1e-5);
+                EXPECT_LT(std.abs(c.dsdx - su * (uvB[0] - uvA[0])), 1e-5);
+                EXPECT_LT(std.abs(c.dtdx - sv * (uvB[1] - uvA[1])), 1e-5);
+                EXPECT_LT(std.abs(c.dsdy + 0.5f * su * (uvB[0] - uvA[0])), 1e-5);
+                EXPECT_LT(std.abs(c.dtdy + 0.5f * sv * (uvB[1] - uvA[1])), 1e-5);
                 // A context moved to the other hit, as a finite difference moves it, maps to the other hit
                 TextureEvalContext moved = ctx;
                 moved.shift = b.p() - a.p();
                 TexCoord2D m = mapping.Map(moved);
-                EXPECT_LT(Math.Abs(m.st[0] - (su * uvB[0] + du)), 1e-5);
-                EXPECT_LT(Math.Abs(m.st[1] - (sv * uvB[1] + dv)), 1e-5);
+                EXPECT_LT(std.abs(m.st[0] - (su * uvB[0] + du)), 1e-5);
+                EXPECT_LT(std.abs(m.st[1] - (sv * uvB[1] + dv)), 1e-5);
             }
             // The mapping of the first channel is what it was
             TexCoord2D stock = new UVMapping(su, sv, du, dv).Map(new TextureEvalContext(a));

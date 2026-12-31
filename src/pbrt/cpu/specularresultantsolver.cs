@@ -67,7 +67,7 @@ namespace pbrt
                 // (no positive coefficient: the greatest magnitude, so that the scale is the same in every case)
                 foreach (double c in coefficients)
                 {
-                    maxValue = Math.Max(maxValue, Math.Abs(c));
+                    maxValue = std.max(maxValue, std.abs(c));
                 }
             }
             maxValue *= 1e-6;
@@ -86,9 +86,9 @@ namespace pbrt
         static double[,] Square(BernsteinPolynomial polynomial)
         {
             double[,] coefficients = new double[MatrixSize, MatrixSize];
-            for (int i = 0; i < Math.Min(MatrixSize, polynomial.size); ++i)
+            for (int i = 0; i < std.min(MatrixSize, polynomial.size); ++i)
             {
-                for (int j = 0; j < Math.Min(MatrixSize, polynomial.size); ++j)
+                for (int j = 0; j < std.min(MatrixSize, polynomial.size); ++j)
                 {
                     coefficients[i, j] = polynomial.coeffs[i, j];
                 }
@@ -99,7 +99,7 @@ namespace pbrt
         // The product of two polynomials of one variable, cut off above the degree `cutoff` (operator* of resultant_uvp.h)
         static double[] Multiply(double[] a, double[] b, int cutoff)
         {
-            double[] result = new double[Math.Min(PolynomialSize, a.Length + b.Length - 1)];
+            double[] result = new double[std.min(PolynomialSize, a.Length + b.Length - 1)];
             for (int i = 0; i < a.Length; ++i)
             {
                 for (int j = 0; j < b.Length; ++j)
@@ -116,7 +116,7 @@ namespace pbrt
 
         static double[] Add(double[] a, double[] b, double sign)
         {
-            double[] result = new double[Math.Max(a.Length, b.Length)];
+            double[] result = new double[std.max(a.Length, b.Length)];
             for (int i = 0; i < a.Length; ++i)
             {
                 result[i] = a[i];
@@ -181,7 +181,7 @@ namespace pbrt
                 {
                     if (!IsZero(f[i][j]))
                     {
-                        m = Math.Max(m, Math.Max(i, j));
+                        m = std.max(m, std.max(i, j));
                     }
                 }
             }
@@ -196,7 +196,7 @@ namespace pbrt
                 {
                     for (int k = 0; k < f[i][j].Length; ++k)
                     {
-                        sum += Math.Abs(f[i][j][k]);
+                        sum += std.abs(f[i][j][k]);
                     }
                 }
             }
@@ -386,7 +386,7 @@ namespace pbrt
             double[][][] bezout = BezoutMatrix(a, b, cutoffResultant);
             double[] resultant = Determinant(bezout, cutoffResultant);
             double[] padded = new double[PolynomialSize];
-            Array.Copy(resultant, padded, Math.Min(resultant.Length, PolynomialSize));
+            Array.Copy(resultant, padded, std.min(resultant.Length, PolynomialSize));
             List<double> rootsV = new List<double>();
             Roots(padded, PolynomialSize - 1, -0.01, 1.01, 1e-9, rootsV);
 

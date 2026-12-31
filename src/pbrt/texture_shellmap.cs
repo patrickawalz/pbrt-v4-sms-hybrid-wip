@@ -48,12 +48,12 @@ namespace pbrt
                     for (int level = 0; level < 2; ++level)
                     {
                         SdfVector q = baseP[v] + offset[v] * level;
-                        lx = Math.Min(lx, q.x);
-                        ly = Math.Min(ly, q.y);
-                        lz = Math.Min(lz, q.z);
-                        ux = Math.Max(ux, q.x);
-                        uy = Math.Max(uy, q.y);
-                        uz = Math.Max(uz, q.z);
+                        lx = std.min(lx, q.x);
+                        ly = std.min(ly, q.y);
+                        lz = std.min(lz, q.z);
+                        ux = std.max(ux, q.x);
+                        uy = std.max(uy, q.y);
+                        uz = std.max(uz, q.z);
                     }
                 }
                 lower[t] = new SdfVector(lx, ly, lz);
@@ -155,19 +155,19 @@ namespace pbrt
             for (int i = first; i < first + count; ++i)
             {
                 int t = order[i];
-                lx = Math.Min(lx, lower[t].x);
-                ly = Math.Min(ly, lower[t].y);
-                lz = Math.Min(lz, lower[t].z);
-                ux = Math.Max(ux, upper[t].x);
-                uy = Math.Max(uy, upper[t].y);
-                uz = Math.Max(uz, upper[t].z);
+                lx = std.min(lx, lower[t].x);
+                ly = std.min(ly, lower[t].y);
+                lz = std.min(lz, lower[t].z);
+                ux = std.max(ux, upper[t].x);
+                uy = std.max(uy, upper[t].y);
+                uz = std.max(uz, upper[t].z);
                 double mx = 0.5 * (lower[t].x + upper[t].x), my = 0.5 * (lower[t].y + upper[t].y), mz = 0.5 * (lower[t].z + upper[t].z);
-                cx0 = Math.Min(cx0, mx);
-                cy0 = Math.Min(cy0, my);
-                cz0 = Math.Min(cz0, mz);
-                cx1 = Math.Max(cx1, mx);
-                cy1 = Math.Max(cy1, my);
-                cz1 = Math.Max(cz1, mz);
+                cx0 = std.min(cx0, mx);
+                cy0 = std.min(cy0, my);
+                cz0 = std.min(cz0, mz);
+                cx1 = std.max(cx1, mx);
+                cy1 = std.max(cy1, my);
+                cz1 = std.max(cz1, mz);
             }
             nodeLower.Add(new SdfVector(lx, ly, lz));
             nodeUpper.Add(new SdfVector(ux, uy, uz));
@@ -234,7 +234,7 @@ namespace pbrt
                 offset[i] = new SdfVector(unit.x, unit.y, unit.z) * thickness;
             }
             tree = new ShellPrismTree(baseP, offset, indices);
-            tolerance = 1e-9 * Math.Max(1, thickness);
+            tolerance = 1e-9 * std.max(1, thickness);
         }
 
         // The texture space position (u, v, w) of a point of the texture's space, or false outside every prism
@@ -256,7 +256,7 @@ namespace pbrt
                         Point2f t0 = uv[v0], t1 = uv[v1], t2 = uv[v2];
                         foundU = (t0.x + alphas[k] * (t1.x - t0.x) + betas[k] * (t2.x - t0.x)) * uScale;
                         foundV = (t0.y + alphas[k] * (t1.y - t0.y) + betas[k] * (t2.y - t0.y)) * vScale;
-                        foundW = Math.Min(Math.Max(heights[k], 0), 1);
+                        foundW = std.min(std.max(heights[k], 0), 1);
                         found = true;
                         return true;
                     }
@@ -284,12 +284,12 @@ namespace pbrt
 
         public override Float MinValue()
         {
-            return Math.Min(inner.MinValue(), (Float)outside);
+            return std.min(inner.MinValue(), (Float)outside);
         }
 
         public override Float MaxValue()
         {
-            return Math.Max(inner.MaxValue(), (Float)outside);
+            return std.max(inner.MaxValue(), (Float)outside);
         }
 
         public override void RegionBounds(Bounds3f region, out Float lo, out Float hi)
@@ -343,12 +343,12 @@ namespace pbrt
                     Point2f t0 = uv[v0], t1 = uv[v1], t2 = uv[v2];
                     double u = (t0.x + alphas[0] * (t1.x - t0.x) + betas[0] * (t2.x - t0.x)) * uScale;
                     double v = (t0.y + alphas[0] * (t1.y - t0.y) + betas[0] * (t2.y - t0.y)) * vScale;
-                    minU = Math.Min(minU, u);
-                    maxU = Math.Max(maxU, u);
-                    minV = Math.Min(minV, v);
-                    maxV = Math.Max(maxV, v);
-                    minW = Math.Min(minW, heights[0]);
-                    maxW = Math.Max(maxW, heights[0]);
+                    minU = std.min(minU, u);
+                    maxU = std.max(maxU, u);
+                    minV = std.min(minV, v);
+                    maxV = std.max(maxV, v);
+                    minW = std.min(minW, heights[0]);
+                    maxW = std.max(maxW, heights[0]);
                 }
                 if (mapped < 27)
                 {
@@ -360,16 +360,16 @@ namespace pbrt
                 }
                 double padU = 0.25 * (maxU - minU), padV = 0.25 * (maxV - minV), padW = 0.25 * (maxW - minW);
                 Bounds3f textureBox = new Bounds3f(
-                    new Point3f((Float)(minU - padU), (Float)(minV - padV), (Float)Math.Max(minW - padW, 0)),
-                    new Point3f((Float)(maxU + padU), (Float)(maxV + padV), (Float)Math.Min(maxW + padW, 1)));
+                    new Point3f((Float)(minU - padU), (Float)(minV - padV), (Float)std.max(minW - padW, 0)),
+                    new Point3f((Float)(maxU + padU), (Float)(maxV + padV), (Float)std.min(maxW + padW, 1)));
                 inner.RegionBounds(textureBox, out Float innerLow, out Float innerHigh);
-                low = Math.Min(low, innerLow);
-                high = Math.Max(high, innerHigh);
+                low = std.min(low, innerLow);
+                high = std.max(high, innerHigh);
             });
             if (!overlapped || anyOutside)
             {
-                low = Math.Min(low, outside);
-                high = Math.Max(high, outside);
+                low = std.min(low, outside);
+                high = std.max(high, outside);
             }
             lo = (Float)low;
             hi = (Float)high;

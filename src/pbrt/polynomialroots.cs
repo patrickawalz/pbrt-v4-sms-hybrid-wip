@@ -47,7 +47,7 @@ namespace pbrt
             double value = coef[degree];
             for (int i = degree - 1; i >= 0; --i)
             {
-                value = Math.FusedMultiplyAdd(value, x, coef[i]);
+                value = std.fma(value, x, coef[i]);
             }
             return value;
         }
@@ -116,9 +116,9 @@ namespace pbrt
                 roots[0] = root;
                 return root >= x0 && root <= x1 ? 1 : 0;
             }
-            double q = -0.5 * (b + Math.CopySign(Math.Sqrt(discriminant), b));
+            double q = -0.5 * (b + std.copysign(std.sqrt(discriminant), b));
             double first = q / a, second = c / q;
-            double low = Math.Min(first, second), high = Math.Max(first, second);
+            double low = std.min(first, second), high = std.max(first, second);
             int count = 0;
             if (low >= x0 && low <= x1)
             {
@@ -155,7 +155,7 @@ namespace pbrt
                 double next = root - value / Evaluate(derivative, degree - 1, root);
                 if (next > low && next < high)
                 {
-                    double step = Math.Abs(root - next);
+                    double step = std.abs(root - next);
                     root = next;
                     if (!(step > xError))
                     {

@@ -70,8 +70,8 @@ namespace pbrt
             for (int length = 2; length <= n; length <<= 1)
             {
                 double angle = -2 * Math.PI / length;
-                double wr = Math.Cos(angle);
-                double wi = Math.Sin(angle);
+                double wr = std.cos(angle);
+                double wi = std.sin(angle);
                 for (int start = 0; start < n; start += length)
                 {
                     double cr = 1;
@@ -99,7 +99,7 @@ namespace pbrt
         {
             Float rearZ = LensRearZ();
             Vector3f toRear = new Vector3f(-pFilm.x, -pFilm.y, rearZ);
-            double distance = Math.Sqrt(toRear.x * toRear.x + toRear.y * toRear.y + toRear.z * toRear.z);
+            double distance = std.sqrt(toRear.x * toRear.x + toRear.y * toRear.y + toRear.z * toRear.z);
             double centreX = toRear.x / distance;
             double centreY = toRear.y / distance;
             double half = 1.6 * RearElementRadius() / rearZ;
@@ -121,13 +121,13 @@ namespace pbrt
                         continue;
                     }
 
-                    Ray ray = new Ray(pFilm, new Vector3f((Float)sx, (Float)sy, (Float)Math.Sqrt(1 - sx * sx - sy * sy)));
+                    Ray ray = new Ray(pFilm, new Vector3f((Float)sx, (Float)sy, (Float)std.sqrt(1 - sx * sx - sy * sy)));
                     if (TraceLensesFromFilm(ray, null) != 0)
                     {
-                        minX = Math.Min(minX, sx);
-                        maxX = Math.Max(maxX, sx);
-                        minY = Math.Min(minY, sy);
-                        maxY = Math.Max(maxY, sy);
+                        minX = std.min(minX, sx);
+                        maxX = std.max(maxX, sx);
+                        minY = std.min(minY, sy);
+                        maxY = std.max(maxY, sy);
                     }
                 }
             }
@@ -138,7 +138,7 @@ namespace pbrt
             }
 
             double cell = 2 * half / coarse;
-            double span = Math.Max(maxX - minX, maxY - minY) + 4 * cell;
+            double span = std.max(maxX - minX, maxY - minY) + 4 * cell;
             double deltaS = span / DiffractionPupilSamples;
             double originX = (minX + maxX) / 2 - span / 2;
             double originY = (minY + maxY) / 2 - span / 2;
@@ -158,11 +158,11 @@ namespace pbrt
                         continue;
                     }
 
-                    Ray ray = new Ray(pFilm, new Vector3f((Float)sx, (Float)sy, (Float)Math.Sqrt(1 - sx * sx - sy * sy)));
+                    Ray ray = new Ray(pFilm, new Vector3f((Float)sx, (Float)sy, (Float)std.sqrt(1 - sx * sx - sy * sy)));
                     Float weight = TraceLensesFromFilm(ray, null);
                     if (weight > 0)
                     {
-                        re[b * m + a] = Math.Sqrt(weight);
+                        re[b * m + a] = std.sqrt(weight);
                         ++inside;
                     }
                 }

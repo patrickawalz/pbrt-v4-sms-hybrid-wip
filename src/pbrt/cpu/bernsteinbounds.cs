@@ -85,7 +85,7 @@ namespace pbrt
 
         public double Norm()
         {
-            return Math.Sqrt(Dot(this));
+            return std.sqrt(Dot(this));
         }
 
         public BoundVector Normalized()
@@ -202,7 +202,7 @@ namespace pbrt
 
         public static BernsteinPolynomial operator +(BernsteinPolynomial a, BernsteinPolynomial b)
         {
-            int resultSize = Math.Max(a.size, b.size);
+            int resultSize = std.max(a.size, b.size);
             BernsteinPolynomial result = new BernsteinPolynomial(resultSize);
             for (int i = 0; i < resultSize; ++i)
             {
@@ -216,7 +216,7 @@ namespace pbrt
 
         public static BernsteinPolynomial operator -(BernsteinPolynomial a, BernsteinPolynomial b)
         {
-            int resultSize = Math.Max(a.size, b.size);
+            int resultSize = std.max(a.size, b.size);
             BernsteinPolynomial result = new BernsteinPolynomial(resultSize);
             for (int i = 0; i < resultSize; ++i)
             {
@@ -375,7 +375,7 @@ namespace pbrt
         // quotient lies between them over the unit square where `other` keeps its sign (fbound)
         public BoundingValue FBound(BernsteinPolynomial other)
         {
-            int resultSize = Math.Max(size, other.size);
+            int resultSize = std.max(size, other.size);
             double[,] bernstein = ToBernstein(resultSize);
             double[,] otherBernstein = other.ToBernstein(resultSize);
             double maxValue = int.MinValue;
@@ -698,19 +698,19 @@ namespace pbrt
             double u1m = node.um, u1M = node.uM;
             double receiverArea = (receiverDomain.uM - receiverDomain.um) * (receiverDomain.vM - receiverDomain.vm);
             PointTriangleDistRange(PL, P10, P11, P12, node, out double rm, out double rM);
-            double h = Math.Abs(P11.Cross(P12).Normalized().Dot(P10 - PL));
+            double h = std.abs(P11.Cross(P12).Normalized().Dot(P10 - PL));
             double areaRatio = P11.Cross(P12).Norm() / P21.Cross(P22).Norm();
             double fqm = irradianceDenominator.m, fqM = irradianceDenominator.M, fm = irradiance.m, fM = irradiance.M;
-            double absoluteMin = Math.Min(Math.Abs(fm), Math.Abs(fM));
+            double absoluteMin = std.min(std.abs(fm), std.abs(fM));
             if (fm * fM < 0)
             {
                 absoluteMin = 0.0;
             }
-            double absoluteMax = Math.Max(Math.Abs(fm), Math.Abs(fM));
+            double absoluteMax = std.max(std.abs(fm), std.abs(fM));
             double valueMax = absoluteMax * h / rm * areaRatio;
             double valueMin = absoluteMin * h / rM * areaRatio;
-            valueMin = Math.Max(options.irradianceMin, valueMin);
-            valueMax = Math.Min(options.irradianceMax, valueMax);
+            valueMin = std.max(options.irradianceMin, valueMin);
+            valueMax = std.min(options.irradianceMax, valueMax);
 
             if (fqm * fqM < 0)
             {
@@ -767,10 +767,10 @@ namespace pbrt
                 return;
             }
             int res = options.resolution;
-            int a = Math.Max(0, Math.Min(res, (int)(Math.Max(0.0, domain.vm) * res)));
-            int b = Math.Max(0, Math.Min(res, (int)(Math.Min(1.0, domain.vM) * res) + 1));
-            int c = Math.Max(0, Math.Min(res, (int)(Math.Max(0.0, domain.um) * res)));
-            int d = Math.Max(0, Math.Min(res, (int)(Math.Min(1.0, domain.uM) * res) + 1));
+            int a = std.max(0, std.min(res, (int)(std.max(0.0, domain.vm) * res)));
+            int b = std.max(0, std.min(res, (int)(std.min(1.0, domain.vM) * res) + 1));
+            int c = std.max(0, std.min(res, (int)(std.max(0.0, domain.um) * res)));
+            int d = std.max(0, std.min(res, (int)(std.min(1.0, domain.uM) * res) + 1));
             for (int i = a; i < b; ++i)
             {
                 for (int j = c; j < d; ++j)
@@ -835,29 +835,29 @@ namespace pbrt
             double u1m = domain.um, u1M = domain.uM, v1m = domain.vm, v1M = domain.vM;
             BoundVector point = p10 + p11 * u1m + p12 * v1m;
             double r = (point - pL).Norm();
-            rm = Math.Min(rm, r);
-            rM = Math.Max(rM, r);
+            rm = std.min(rm, r);
+            rM = std.max(rM, r);
             point = p10 + p11 * u1m + p12 * v1M;
             r = (point - pL).Norm();
-            rm = Math.Min(rm, r);
-            rM = Math.Max(rM, r);
+            rm = std.min(rm, r);
+            rM = std.max(rM, r);
             point = p10 + p11 * u1M + p12 * v1m;
             r = (point - pL).Norm();
-            rm = Math.Min(rm, r);
-            rM = Math.Max(rM, r);
+            rm = std.min(rm, r);
+            rM = std.max(rM, r);
             point = p10 + p11 * u1M + p12 * v1M;
             r = (point - pL).Norm();
-            rm = Math.Min(rm, r);
-            rM = Math.Max(rM, r);
+            rm = std.min(rm, r);
+            rM = std.max(rM, r);
             Intersect3d(pL, p11.Cross(p12), p10, p11, p12, out double u, out double v);
             if (u != -1.0)
             {
-                u = Math.Max(u1m, Math.Min(u1M, u));
-                v = Math.Max(v1m, Math.Min(v1M, v));
+                u = std.max(u1m, std.min(u1M, u));
+                v = std.max(v1m, std.min(v1M, v));
                 point = p10 + p11 * u + p12 * v;
                 r = (point - pL).Norm();
-                rm = Math.Min(rm, r);
-                rM = Math.Max(rM, r);
+                rm = std.min(rm, r);
+                rM = std.max(rM, r);
             }
         }
     }
@@ -951,19 +951,19 @@ namespace pbrt
         // (compute_easy_approx_for_sqrt) The line a x + b for the square root over [l, r] that the derivatives use
         static void EasyApproximationForSqrt(double l, double r, out double a, out double b)
         {
-            a = (1 / Math.Sqrt(l) + 1 / Math.Sqrt(r)) / 4;
+            a = (1 / std.sqrt(l) + 1 / std.sqrt(r)) / 4;
             double mid = l;
-            b = Math.Sqrt(mid) - a * mid;
+            b = std.sqrt(mid) - a * mid;
         }
 
         // (compute_line_approx_for_sqrt) The line a x + b for the square root over [l, r]: the chord, raised by half of its greatest error
         static void LineApproximationForSqrt(double l, double r, out double a, out double b)
         {
-            a = Math.Sqrt(r) - Math.Sqrt(l);
+            a = std.sqrt(r) - std.sqrt(l);
             a /= (r - l);
-            b = Math.Sqrt(l) - a * l;
+            b = std.sqrt(l) - a * l;
             double xm = 1.0 / (4.0 * a * a);
-            double delta = 0.5 * (Math.Sqrt(xm) - a * xm - b);
+            double delta = 0.5 * (std.sqrt(xm) - a * xm - b);
             b += delta;
         }
 
@@ -1002,8 +1002,8 @@ namespace pbrt
             BernsteinPolynomial3 d0 = x1 - pL;
             BernsteinPolynomial beta = n1.Dot(n1) * d0.Dot(d0) - (n1.Dot(n1) * d0.Dot(d0) - n1.Dot(d0) * n1.Dot(d0)) * etaPolynomial * etaPolynomial;
             BoundingValue betaBound = beta.Bound();
-            betaBound.m = Math.Max(betaBound.m, approximateDerivative ? BetaMin * 0.5 : 0);
-            betaBound.M = Math.Max(betaBound.M, BetaMin * 0.99);
+            betaBound.m = std.max(betaBound.m, approximateDerivative ? BetaMin * 0.5 : 0);
+            betaBound.M = std.max(betaBound.M, BetaMin * 0.99);
             double a1n, a0n;
             if (approximateDerivative)
             {
@@ -1126,10 +1126,10 @@ namespace pbrt
                 float variance = 0;
                 for (int i = 0; i < n; ++i)
                 {
-                    float p = Math.Min(1.0f, bounds[i] / mid);
+                    float p = std.min(1.0f, bounds[i] / mid);
                     if (useMaximumVariance)
                     {
-                        variance += (float)(bounds[i] * bounds[i] * Math.Max(p < 1 ? 1.0 : 0.0, (1.0 / p - 1) * (1.0 / p - 1)));
+                        variance += (float)(bounds[i] * bounds[i] * std.max(p < 1 ? 1.0 : 0.0, (1.0 / p - 1) * (1.0 / p - 1)));
                     }
                     else
                     {
@@ -1170,7 +1170,7 @@ namespace pbrt
             float[] p = new float[bounds.Length];
             for (int i = 0; i < bounds.Length; ++i)
             {
-                p[i] = Math.Min(1.0f, Math.Max(1e-15f, bounds[i] / slope));
+                p[i] = std.min(1.0f, std.max(1e-15f, bounds[i] / slope));
             }
             BinPacking(p);
             bounds = null;
@@ -1357,7 +1357,7 @@ namespace pbrt
                     List<int> triangles = new List<int>(cell.Count);
                     for (int n = 0; n < cell.Count; ++n)
                     {
-                        a.Add((float)Math.Max(distributionMin, Math.Min(distributionMax, cell[n].bound * 1.0)));
+                        a.Add((float)std.max(distributionMin, std.min(distributionMax, cell[n].bound * 1.0)));
                         triangles.Add(cell[n].triangle);
                     }
                     sampler.Init(a, triangles);
@@ -1370,8 +1370,8 @@ namespace pbrt
         public BoundedSampler SamplerAt(float u, float v)
         {
             int res = options.resolution;
-            int i = Math.Min(res - 1, Math.Max(0, (int)(v * res)));
-            int j = Math.Min(res - 1, Math.Max(0, (int)(u * res)));
+            int i = std.min(res - 1, std.max(0, (int)(v * res)));
+            int j = std.min(res - 1, std.max(0, (int)(u * res)));
             return samplers[i, j];
         }
 

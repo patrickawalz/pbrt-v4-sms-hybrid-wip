@@ -146,7 +146,7 @@ namespace pbrt
             double[] across = Mean("wood_y", Scene("volpath", "", White, "Material \"wood\" \"float fibreroughness\" 0.08 \"float surfaceroughness\" 0.05 \"float fibre\" [0 1 0]"), 256, 3);
             Console.WriteLine("[Wood] early " + early[1].ToString("G4") + " late " + late[1].ToString("G4") + "; grain x " + along[1].ToString("G4") + " grain y " + across[1].ToString("G4"));
             EXPECT_TRUE(late[1] < 0.8 * early[1]);
-            EXPECT_TRUE(Math.Abs(along[1] - across[1]) > 0.15 * Math.Max(along[1], across[1]));
+            EXPECT_TRUE(std.abs(along[1] - across[1]) > 0.15 * std.max(along[1], across[1]));
         }
 
         [TEST("Wood", "IntegratorsAgree")]

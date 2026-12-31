@@ -49,7 +49,7 @@ namespace pbrt
             double[] pu = { (a[0] - b[0]) / (2 * h), (a[1] - b[1]) / (2 * h), (a[2] - b[2]) / (2 * h) };
             double[] pv = { (c[0] - d[0]) / (2 * h), (c[1] - d[1]) / (2 * h), (c[2] - d[2]) / (2 * h) };
             double x = pu[1] * pv[2] - pu[2] * pv[1], y = pu[2] * pv[0] - pu[0] * pv[2], z = pu[0] * pv[1] - pu[1] * pv[0];
-            return Math.Sqrt(x * x + y * y + z * z);
+            return std.sqrt(x * x + y * y + z * z);
         }
 
         private static readonly double[] GaussNodes = { -0.9324695142031521, -0.6612093864662645, -0.2386191860831969, 0.2386191860831969, 0.6612093864662645, 0.9324695142031521 };
@@ -123,19 +123,19 @@ namespace pbrt
                 sum += inverse;
                 sum2 += inverse * inverse;
                 Point3f q = ss.value().intr.p();
-                int bx = Math.Min(3, (int)(q.x / 3 * 4)), by = Math.Min(3, (int)(q.y / 3 * 4));
+                int bx = std.min(3, (int)(q.x / 3 * 4)), by = std.min(3, (int)(q.y / 3 * 4));
                 ++bins[by * 4 + bx];
                 if (i < 5000)
                 {
                     double pdf = shape.PDF(ss.value().intr);
-                    if (Math.Abs(pdf / ss.value().pdf - 1) > 2e-3)
+                    if (std.abs(pdf / ss.value().pdf - 1) > 2e-3)
                     {
                         ++mismatches;
                     }
                 }
             }
-            double mean = sum / count, se = Math.Sqrt(Math.Max(0, sum2 / count - mean * mean) / count);
-            EXPECT_LT(Math.Abs(mean - area) / se, 4.0, "E[1 / pdf] " + mean + " +- " + se + " vs the area " + area);
+            double mean = sum / count, se = std.sqrt(std.max(0, sum2 / count - mean * mean) / count);
+            EXPECT_LT(std.abs(mean - area) / se, 4.0, "E[1 / pdf] " + mean + " +- " + se + " vs the area " + area);
             // sampled pdf against PDF(Interaction): only points within 1e-3 of the border of a cell can differ
             EXPECT_LT(mismatches, 25, "PDF(Interaction) differs from the pdf of the sample");
             // the bins
@@ -151,8 +151,8 @@ namespace pbrt
                         return shape.PDF(intr) * Jacobian(u, v);
                     }, bx / 4.0, (bx + 1) / 4.0, by / 4.0, (by + 1) / 4.0, 4);
                     total += probability;
-                    double observed = bins[by * 4 + bx] / (double)count, sigma = Math.Sqrt(probability * (1 - probability) / count);
-                    EXPECT_LT(Math.Abs(observed - probability) / sigma, 4.5, "bin " + bx + "," + by + ": " + observed + " vs " + probability);
+                    double observed = bins[by * 4 + bx] / (double)count, sigma = std.sqrt(probability * (1 - probability) / count);
+                    EXPECT_LT(std.abs(observed - probability) / sigma, 4.5, "bin " + bx + "," + by + ": " + observed + " vs " + probability);
                 }
             }
             EXPECT_NEAR(1.0, total, 5e-3, "the pdf integrates to one over the patch");

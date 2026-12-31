@@ -56,18 +56,18 @@ namespace pbrt
             double B = 2.0 * w * p + (double)rc * (2 - 2.0 * w);
             double C = -(double)rc;
             double u;
-            if (Math.Abs(A) < 1e-12)
+            if (std.abs(A) < 1e-12)
             {
                 u = -C / B;
             }
             else
             {
-                double disc = Math.Max(0.0, B * B - 4 * A * C);
-                double q = -0.5 * (B + (B >= 0 ? 1 : -1) * Math.Sqrt(disc));
+                double disc = std.max(0.0, B * B - 4 * A * C);
+                double q = -0.5 * (B + (B >= 0 ? 1 : -1) * std.sqrt(disc));
                 double u1 = q / A, u2 = (q != 0) ? C / q : 0.0;
                 u = (u1 >= -1e-9 && u1 <= 1 + 1e-9) ? u1 : u2;
             }
-            u = Math.Min(1.0, Math.Max(0.0, u));
+            u = std.min(1.0, std.max(0.0, u));
             double den = (1 - u) * (1 - u) + 2 * (1 - u) * u * w + u * u;
             return (Float)(2 * (1 - u) * u * w * betaH / den);
         }
@@ -77,14 +77,14 @@ namespace pbrt
         public static void GulbrandsenEtaK(Float r, Float g, out Float eta, out Float k)
         {
             // (in double: k is the root of a small difference of large terms when r is close to 1 or g to 0)
-            double rr = Math.Min(Math.Max((double)r, 0.0), 0.99995);
-            double s = Math.Sqrt(rr);
+            double rr = std.min(std.max((double)r, 0.0), 0.99995);
+            double s = std.sqrt(rr);
             double nmin = (1 - rr) / (1 + rr), nmax = (1 + s) / (1 - s);
             double n = g * nmin + (1 - (double)g) * nmax;
             double k2 = (rr * (n + 1) * (n + 1) - (n - 1) * (n - 1)) / (1 - rr);
             eta = (Float)n;
             // (without an edge tint the index is real: a dielectric, as in the shaders of the paper)
-            k = g == 0 ? 0 : (Float)Math.Sqrt(Math.Max(k2, 0.0));
+            k = g == 0 ? 0 : (Float)std.sqrt(std.max(k2, 0.0));
         }
     }
 

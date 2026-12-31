@@ -83,7 +83,7 @@ namespace pbrt
         // factor by which the spread of the thickness damps W(1)
         static int Terms(Complex c, double gauss)
         {
-            double magnitude = Math.Min(Math.Sqrt(c.Real * c.Real + c.Imaginary * c.Imaginary), 0.999999);
+            double magnitude = std.min(std.sqrt(c.Real * c.Real + c.Imaginary * c.Imaginary), 0.999999);
             double size = 1, step = magnitude * gauss, gaussSquared = gauss * gauss;
             int terms = 0;
             while (terms < MaxTerms && size > 1e-9)
@@ -92,7 +92,7 @@ namespace pbrt
                 step *= gaussSquared;
                 ++terms;
             }
-            return Math.Max(terms, 2);
+            return std.max(terms, 2);
         }
 
         // <r1 r2*> from the coefficients of the two amplitudes and W(0..terms). The pairs (m, n) of the double sum with
@@ -127,7 +127,7 @@ namespace pbrt
         public static void Reflectance(double cosContainer, double wavelength, PearlescentStack stack, out double Fs, out double Fp, out double C,
                                        out double S)
         {
-            cosContainer = Math.Min(Math.Max(cosContainer, 1e-4), 1.0);
+            cosContainer = std.min(std.max(cosContainer, 1e-4), 1.0);
             double coatingEta = Cauchy(stack.coatingEta, stack.coatingAbbe, wavelength);
             double substrateEta = Cauchy(stack.substrateEta, stack.substrateAbbe, wavelength);
             Complex cosCoating = CosineIn(stack.containerEta, cosContainer, coatingEta);
@@ -138,15 +138,15 @@ namespace pbrt
             Coefficients(false, stack.containerEta, cosContainer, coatingEta, cosCoating, substrateEta, cosSubstrate, coatingPhase, out Complex aP,
                          out Complex bP, out Complex cP);
 
-            if (Math.Abs(cosSubstrate.Imaginary) > 1e-9 || !(stack.substrateDeviation > 0))
+            if (std.abs(cosSubstrate.Imaginary) > 1e-9 || !(stack.substrateDeviation > 0))
             {
                 // One thickness: the amplitude itself. Also under total reflection at the substrate (a container of higher
                 // index), where the wave tunnels through a platelet of the mean thickness.
                 Complex across = Complex.Exp(new Complex(0, -2) * (2 * Math.PI * substrateEta * cosSubstrate * stack.substrateThickness / wavelength));
                 Complex rS = aS + bS * across / (1.0 - cS * across), rP = aP + bP * across / (1.0 - cP * across);
                 Complex cross = rS * Complex.Conjugate(rP);
-                Fs = Math.Min(rS.Real * rS.Real + rS.Imaginary * rS.Imaginary, 1.0);
-                Fp = Math.Min(rP.Real * rP.Real + rP.Imaginary * rP.Imaginary, 1.0);
+                Fs = std.min(rS.Real * rS.Real + rS.Imaginary * rS.Imaginary, 1.0);
+                Fp = std.min(rP.Real * rP.Real + rP.Imaginary * rP.Imaginary, 1.0);
                 C = cross.Real;
                 S = cross.Imaginary;
                 return;
@@ -158,8 +158,8 @@ namespace pbrt
             Complex* W = stackalloc Complex[MaxTerms + 1];
             (double sinMean, double cosMean) = Math.SinCos(-2.0 * mean);
             Complex unit = new Complex(cosMean, sinMean), unitPower = 1.0;
-            double gauss = Math.Exp(-2.0 * deviation * deviation), gaussSquared = gauss * gauss, gaussPower = 1, gaussStep = gauss;
-            int termsS = Terms(cS, gauss), termsP = Terms(cP, gauss), terms = Math.Max(termsS, termsP);
+            double gauss = std.exp(-2.0 * deviation * deviation), gaussSquared = gauss * gauss, gaussPower = 1, gaussStep = gauss;
+            int termsS = Terms(cS, gauss), termsP = Terms(cP, gauss), terms = std.max(termsS, termsP);
             for (int k = 0; k <= terms; ++k)
             {
                 W[k] = unitPower * gaussPower;
@@ -167,11 +167,11 @@ namespace pbrt
                 gaussPower *= gaussStep;
                 gaussStep *= gaussSquared;
             }
-            Fs = Math.Min(Math.Max(Correlation(aS, bS, cS, aS, bS, cS, W, termsS).Real, 0.0), 1.0);
-            Fp = Math.Min(Math.Max(Correlation(aP, bP, cP, aP, bP, cP, W, termsP).Real, 0.0), 1.0);
+            Fs = std.min(std.max(Correlation(aS, bS, cS, aS, bS, cS, W, termsS).Real, 0.0), 1.0);
+            Fp = std.min(std.max(Correlation(aP, bP, cP, aP, bP, cP, W, termsP).Real, 0.0), 1.0);
             Complex between = Correlation(aS, bS, cS, aP, bP, cP, W, terms);
             // The mean of a product is never above the product of the root mean squares: what rounding may break
-            double limit = Math.Sqrt(Fs * Fp), size = Complex.Abs(between);
+            double limit = std.sqrt(Fs * Fp), size = Complex.Abs(between);
             if (size > limit && size > 0)
             {
                 between *= limit / size;
@@ -184,7 +184,7 @@ namespace pbrt
         [SkipLocalsInit]
         public static double Reflectance(double cosContainer, double wavelength, PearlescentStack stack)
         {
-            cosContainer = Math.Min(Math.Max(cosContainer, 1e-4), 1.0);
+            cosContainer = std.min(std.max(cosContainer, 1e-4), 1.0);
             double coatingEta = Cauchy(stack.coatingEta, stack.coatingAbbe, wavelength);
             double substrateEta = Cauchy(stack.substrateEta, stack.substrateAbbe, wavelength);
             Complex cosCoating = CosineIn(stack.containerEta, cosContainer, coatingEta);
@@ -195,11 +195,11 @@ namespace pbrt
             Coefficients(false, stack.containerEta, cosContainer, coatingEta, cosCoating, substrateEta, cosSubstrate, coatingPhase, out Complex aP,
                          out Complex bP, out Complex cP);
 
-            if (Math.Abs(cosSubstrate.Imaginary) > 1e-9 || !(stack.substrateDeviation > 0))
+            if (std.abs(cosSubstrate.Imaginary) > 1e-9 || !(stack.substrateDeviation > 0))
             {
                 Complex across = Complex.Exp(new Complex(0, -2) * (2 * Math.PI * substrateEta * cosSubstrate * stack.substrateThickness / wavelength));
                 Complex rS = aS + bS * across / (1.0 - cS * across), rP = aP + bP * across / (1.0 - cP * across);
-                return Math.Min(0.5 * (rS.Real * rS.Real + rS.Imaginary * rS.Imaginary + rP.Real * rP.Real + rP.Imaginary * rP.Imaginary), 1.0);
+                return std.min(0.5 * (rS.Real * rS.Real + rS.Imaginary * rS.Imaginary + rP.Real * rP.Real + rP.Imaginary * rP.Imaginary), 1.0);
             }
 
             double mean = 2 * Math.PI * substrateEta * cosSubstrate.Real * stack.substrateThickness / wavelength;
@@ -207,8 +207,8 @@ namespace pbrt
             Complex* W = stackalloc Complex[MaxTerms + 1];
             (double sinMean, double cosMean) = Math.SinCos(-2.0 * mean);
             Complex unit = new Complex(cosMean, sinMean), unitPower = 1.0;
-            double gauss = Math.Exp(-2.0 * deviation * deviation), gaussSquared = gauss * gauss, gaussPower = 1, gaussStep = gauss;
-            int termsS = Terms(cS, gauss), termsP = Terms(cP, gauss), terms = Math.Max(termsS, termsP);
+            double gauss = std.exp(-2.0 * deviation * deviation), gaussSquared = gauss * gauss, gaussPower = 1, gaussStep = gauss;
+            int termsS = Terms(cS, gauss), termsP = Terms(cP, gauss), terms = std.max(termsS, termsP);
             for (int k = 0; k <= terms; ++k)
             {
                 W[k] = unitPower * gaussPower;
@@ -217,7 +217,7 @@ namespace pbrt
                 gaussStep *= gaussSquared;
             }
             double sum = Correlation(aS, bS, cS, aS, bS, cS, W, termsS).Real + Correlation(aP, bP, cP, aP, bP, cP, W, termsP).Real;
-            return Math.Min(Math.Max(0.5 * sum, 0.0), 1.0);
+            return std.min(std.max(0.5 * sum, 0.0), 1.0);
         }
     }
 }

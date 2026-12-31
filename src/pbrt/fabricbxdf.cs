@@ -90,7 +90,7 @@ namespace pbrt
             double[] v = new double[] { scattered.x, scattered.y, scattered.z * flip };
             List<PlyContribution> plies = evaluation.plies;
             bool both = evaluation.both, gapCase = evaluation.gapCase;
-            double cosine = Math.Abs(scattered.z);
+            double cosine = std.abs(scattered.z);
             if (gapCase)
             {
                 if (!diffraction || v[2] >= 0)
@@ -185,9 +185,9 @@ namespace pbrt
             if (chosen == null)
             {
                 // The uniform sphere
-                double z = 1 - 2 * u[0], r = Math.Sqrt(Math.Max(0, 1 - z * z)), phi = 2 * Math.PI * u[1];
-                direction[0] = r * Math.Cos(phi);
-                direction[1] = r * Math.Sin(phi);
+                double z = 1 - 2 * u[0], r = std.sqrt(std.max(0, 1 - z * z)), phi = 2 * Math.PI * u[1];
+                direction[0] = r * std.cos(phi);
+                direction[1] = r * std.sin(phi);
                 direction[2] = z;
             }
             else if (chosen.kind == ComponentKind.Delta)
@@ -198,7 +198,7 @@ namespace pbrt
                 SampledSpectrum fDelta = new SampledSpectrum(0f);
                 for (int k = 0; k < FabricLayer.Wavelengths; ++k)
                 {
-                    fDelta[k] = (float)(chosen.delta * DeltaFactor(k, w) / Math.Abs(wo.z));
+                    fDelta[k] = (float)(chosen.delta * DeltaFactor(k, w) / std.abs(wo.z));
                 }
                 if (!Allowed(wo, wiDelta, sampleFlags))
                 {
@@ -215,7 +215,7 @@ namespace pbrt
             }
             else
             {
-                FabricAsg.Sample(chosen.lobe, 0, u[0], u[1], Math.Min(0.999999, Math.Max(0.000001, local)), out double px, out double py, out double pz);
+                FabricAsg.Sample(chosen.lobe, 0, u[0], u[1], std.min(0.999999, std.max(0.000001, local)), out double px, out double py, out double pz);
                 double[] f = chosen.frame;
                 direction[0] = px * f[0] + py * f[3] + pz * f[6];
                 direction[1] = px * f[1] + py * f[4] + pz * f[7];
@@ -335,7 +335,7 @@ namespace pbrt
                             lastNeighbour = ply.neighbour;
                         }
                     }
-                    secondPass = 1 - Math.Min(1, covered);
+                    secondPass = 1 - std.min(1, covered);
                     // (the light that the first layer lets by, straight or bent at the edges of its plies, meets the second)
                     foreach (PlyContribution ply in plies)
                     {
@@ -404,12 +404,12 @@ namespace pbrt
         private void ApertureOf(out double ax, out double ay, out double saturation)
         {
             double beamCut = gapTable.beamCut;
-            double left = Math.Min(gap.leftX, beamCut), right = Math.Min(gap.rightX, beamCut);
-            double low = Math.Min(gap.lowY, beamCut), high = Math.Min(gap.highY, beamCut);
-            ax = Math.Max(0.5, 0.5 * (left + right));
-            ay = Math.Max(0.5, 0.5 * (low + high));
-            double offsetX = Math.Abs(right - left) * 0.5 / ax, offsetY = Math.Abs(high - low) * 0.5 / ay;
-            saturation = 1 - SaturationLoss * Math.Max(offsetX, offsetY);
+            double left = std.min(gap.leftX, beamCut), right = std.min(gap.rightX, beamCut);
+            double low = std.min(gap.lowY, beamCut), high = std.min(gap.highY, beamCut);
+            ax = std.max(0.5, 0.5 * (left + right));
+            ay = std.max(0.5, 0.5 * (low + high));
+            double offsetX = std.abs(right - left) * 0.5 / ax, offsetY = std.abs(high - low) * 0.5 / ay;
+            saturation = 1 - SaturationLoss * std.max(offsetX, offsetY);
         }
 
         // The density of the directions of the pattern of the gap at v for the beam from w: the mean over the wavelengths of the density
@@ -425,7 +425,7 @@ namespace pbrt
             for (int k = 0; k < FabricLayer.Wavelengths; ++k)
             {
                 double fx = (w[0] + v[0]) / wavelengths[k], fy = (w[1] + v[1]) / wavelengths[k];
-                density += gapTable.AxisDensity(ax, fx) * gapTable.AxisDensity(ay, fy) * Math.Abs(v[2]) / (wavelengths[k] * wavelengths[k]) / FabricLayer.Wavelengths;
+                density += gapTable.AxisDensity(ax, fx) * gapTable.AxisDensity(ay, fy) * std.abs(v[2]) / (wavelengths[k] * wavelengths[k]) / FabricLayer.Wavelengths;
             }
             return density;
         }
@@ -438,7 +438,7 @@ namespace pbrt
                 return false;
             }
             ApertureOf(out double ax, out double ay, out double saturation);
-            int k = Math.Min(FabricLayer.Wavelengths - 1, (int)(rng.Uniform<Float>() * FabricLayer.Wavelengths));
+            int k = std.min(FabricLayer.Wavelengths - 1, (int)(rng.Uniform<Float>() * FabricLayer.Wavelengths));
             double fx = gapTable.SampleAxis(ax, rng.Uniform<Float>(), rng.Uniform<Float>());
             double fy = gapTable.SampleAxis(ay, rng.Uniform<Float>(), rng.Uniform<Float>());
             double x = wavelengths[k] * fx - w[0], y = wavelengths[k] * fy - w[1];
@@ -449,7 +449,7 @@ namespace pbrt
             }
             direction[0] = x;
             direction[1] = y;
-            direction[2] = -Math.Sqrt(z2);
+            direction[2] = -std.sqrt(z2);
             return true;
         }
 
@@ -520,7 +520,7 @@ namespace pbrt
                 component.kind = ComponentKind.Lobe;
                 component.lobe = new double[FabricAsg.Parameters];
                 Array.Copy(lobes.q, l * FabricAsg.Parameters, component.lobe, 0, FabricAsg.Parameters);
-                double mu1 = Math.Exp(component.lobe[3]), mu2 = Math.Exp(component.lobe[4]), c = Math.Exp(component.lobe[5]);
+                double mu1 = std.exp(component.lobe[3]), mu2 = std.exp(component.lobe[4]), c = std.exp(component.lobe[5]);
                 component.integral = FabricAsg.Integral(mu1, mu2, c);
                 component.weight = scale * component.integral;
                 component.frame = ply.frame;

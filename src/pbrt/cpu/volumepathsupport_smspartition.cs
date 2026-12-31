@@ -25,10 +25,10 @@ namespace pbrt
 
         protected void ParseSmsPartition(ParameterDictionary parameters, FileLoc loc)
         {
-            int tiles = Math.Max(1, parameters.GetOneInt("smstiles", 1));
+            int tiles = std.max(1, parameters.GetOneInt("smstiles", 1));
             Float alpha = parameters.GetOneFloat("smsprior", 0.8f);
-            smsPriorBlock = Math.Max(1, parameters.GetOneInt("smspriorblock", 16));
-            smsPriorWalks = Math.Max(1, parameters.GetOneInt("smspriorwalks", 128));
+            smsPriorBlock = std.max(1, parameters.GetOneInt("smspriorblock", 16));
+            smsPriorWalks = std.max(1, parameters.GetOneInt("smspriorwalks", 128));
             if (tiles <= 1 || manifold == null || manifold.sms == null)
             {
                 return;
@@ -50,8 +50,8 @@ namespace pbrt
         SmsTileSet SmsPriorOf(CasterKey key, Light light)
         {
             Point2i pixel = ImageTileIntegrator.CurrentPixel;
-            int bx = (int)Math.Floor((double)pixel.x / smsPriorBlock);
-            int by = (int)Math.Floor((double)pixel.y / smsPriorBlock);
+            int bx = (int)std.floor((double)pixel.x / smsPriorBlock);
+            int by = (int)std.floor((double)pixel.y / smsPriorBlock);
             return smsPriors.GetOrAdd((bx, by, key, light), (k) => new Lazy<SmsTileSet>(() => BuildSmsPrior(bx, by, key, light))).Value;
         }
 
@@ -69,8 +69,8 @@ namespace pbrt
             for (int walk = 0; walk < smsPriorWalks; ++walk)
             {
                 // A shading point: the first surface of a camera ray through a pixel of the block that does not bend the light
-                int px = bx * smsPriorBlock + Math.Min((int)(rng.Uniform<Float>() * smsPriorBlock), smsPriorBlock - 1);
-                int py = by * smsPriorBlock + Math.Min((int)(rng.Uniform<Float>() * smsPriorBlock), smsPriorBlock - 1);
+                int px = bx * smsPriorBlock + std.min((int)(rng.Uniform<Float>() * smsPriorBlock), smsPriorBlock - 1);
+                int py = by * smsPriorBlock + std.min((int)(rng.Uniform<Float>() * smsPriorBlock), smsPriorBlock - 1);
                 if (px < pixelBounds.pMin.x || py < pixelBounds.pMin.y || px >= pixelBounds.pMax.x || py >= pixelBounds.pMax.y)
                 {
                     continue;

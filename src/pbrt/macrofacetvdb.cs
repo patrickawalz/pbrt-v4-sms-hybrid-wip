@@ -67,14 +67,14 @@ namespace pbrt
                 ++count;
                 sum += value;
                 sumOfSquares += (double)value * value;
-                minimum = Math.Min(minimum, value);
-                maximum = Math.Max(maximum, value);
-                minI = Math.Min(minI, i);
-                minJ = Math.Min(minJ, j);
-                minK = Math.Min(minK, k);
-                maxI = Math.Max(maxI, i);
-                maxJ = Math.Max(maxJ, j);
-                maxK = Math.Max(maxK, k);
+                minimum = std.min(minimum, value);
+                maximum = std.max(maximum, value);
+                minI = std.min(minI, i);
+                minJ = std.min(minJ, j);
+                minK = std.min(minK, k);
+                maxI = std.max(maxI, i);
+                maxJ = std.max(maxJ, j);
+                maxK = std.max(maxK, k);
             }
 
             public void Add(Statistics other)
@@ -86,14 +86,14 @@ namespace pbrt
                 count += other.count;
                 sum += other.sum;
                 sumOfSquares += other.sumOfSquares;
-                minimum = Math.Min(minimum, other.minimum);
-                maximum = Math.Max(maximum, other.maximum);
-                minI = Math.Min(minI, other.minI);
-                minJ = Math.Min(minJ, other.minJ);
-                minK = Math.Min(minK, other.minK);
-                maxI = Math.Max(maxI, other.maxI);
-                maxJ = Math.Max(maxJ, other.maxJ);
-                maxK = Math.Max(maxK, other.maxK);
+                minimum = std.min(minimum, other.minimum);
+                maximum = std.max(maximum, other.maximum);
+                minI = std.min(minI, other.minI);
+                minJ = std.min(minJ, other.minJ);
+                minK = std.min(minK, other.minK);
+                maxI = std.max(maxI, other.maxI);
+                maxJ = std.max(maxJ, other.maxJ);
+                maxK = std.max(maxK, other.maxK);
             }
 
             public float Average()
@@ -108,7 +108,7 @@ namespace pbrt
                     return 0f;
                 }
                 double mean = sum / count;
-                return (float)Math.Sqrt(Math.Max(0.0, sumOfSquares / count - mean * mean));
+                return (float)std.sqrt(std.max(0.0, sumOfSquares / count - mean * mean));
             }
         }
 
@@ -479,8 +479,8 @@ namespace pbrt
         // The density k phi(x) / Phi(x) of the signed distance x for the standard deviation sigma (k = 1 in the generator)
         public static float Density(float x, float sigma, float k)
         {
-            double pdf = Math.Exp(-0.5 * (double)x * x / ((double)sigma * sigma)) / ((double)sigma * Math.Sqrt(2 * Math.PI));
-            double cdf = 0.5 * (1.0 + pbrt.Erf((double)x / ((double)sigma * Math.Sqrt(2.0))));
+            double pdf = std.exp(-0.5 * (double)x * x / ((double)sigma * sigma)) / ((double)sigma * std.sqrt(2 * Math.PI));
+            double cdf = 0.5 * (1.0 + pbrt.Erf((double)x / ((double)sigma * std.sqrt(2.0))));
             return (float)(k * pdf / cdf);
         }
 
@@ -499,12 +499,12 @@ namespace pbrt
             for (int v = 0; v < vertices.Length; ++v)
             {
                 vertices[v] = new SdfVector(mesh.p[v].x, mesh.p[v].y, mesh.p[v].z);
-                minX = Math.Min(minX, vertices[v].x);
-                minY = Math.Min(minY, vertices[v].y);
-                minZ = Math.Min(minZ, vertices[v].z);
-                maxX = Math.Max(maxX, vertices[v].x);
-                maxY = Math.Max(maxY, vertices[v].y);
-                maxZ = Math.Max(maxZ, vertices[v].z);
+                minX = std.min(minX, vertices[v].x);
+                minY = std.min(minY, vertices[v].y);
+                minZ = std.min(minZ, vertices[v].z);
+                maxX = std.max(maxX, vertices[v].x);
+                maxY = std.max(maxY, vertices[v].y);
+                maxZ = std.max(maxZ, vertices[v].z);
             }
             int[] indices = new int[mesh.triIndices.size()];
             for (int n = 0; n < indices.Length; ++n)
@@ -520,11 +520,11 @@ namespace pbrt
             maxX += offset;
             maxY += offset;
             maxZ += offset;
-            double dx = Math.Min((maxX - minX) / xRes, Math.Min((maxY - minY) / yRes, (maxZ - minZ) / zRes));
+            double dx = std.min((maxX - minX) / xRes, std.min((maxY - minY) / yRes, (maxZ - minZ) / zRes));
             Console.WriteLine("sigma={0}\nalpha={1}\nx={2}\ny={3}\nz={4}\ndx={5}", sigma, alpha, xRes, yRes, zRes, dx);
-            int firstI = (int)Math.Floor(minX / dx), lastI = (int)Math.Floor(maxX / dx);
-            int firstJ = (int)Math.Floor(minY / dx), lastJ = (int)Math.Floor(maxY / dx);
-            int firstK = (int)Math.Floor(minZ / dx), lastK = (int)Math.Floor(maxZ / dx);
+            int firstI = (int)std.floor(minX / dx), lastI = (int)std.floor(maxX / dx);
+            int firstJ = (int)std.floor(minY / dx), lastJ = (int)std.floor(maxY / dx);
+            int firstK = (int)std.floor(minZ / dx), lastK = (int)std.floor(maxZ / dx);
             NanoVdbFloatGrid density = new NanoVdbFloatGrid("density", dx);
             NanoVdbFloatGrid alphas = new NanoVdbFloatGrid("alpha", dx);
             NanoVdbFloatGrid sdf = new NanoVdbFloatGrid("sdf", dx);
@@ -538,7 +538,7 @@ namespace pbrt
                         SdfVector p = new SdfVector(i * dx, j * dx, k * dx);
                         double unsignedDistance = distance.UnsignedDistance(p);
                         double winding = distance.WindingNumber(p);
-                        float signedDistance = (float)(unsignedDistance * (1.0 - 2.0 * Math.Abs(winding)));
+                        float signedDistance = (float)(unsignedDistance * (1.0 - 2.0 * std.abs(winding)));
                         if (-3f * sigma < signedDistance && signedDistance < 3f * sigma)
                         {
                             lock (guard)

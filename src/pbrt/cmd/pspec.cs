@@ -226,7 +226,7 @@ Options:
         }
         else if (samplerName == "grid")
         {
-            int sqrtSamples = (int)Math.Sqrt((double)nPoints);
+            int sqrtSamples = (int)std.sqrt((double)nPoints);
             nPoints = Sqr(sqrtSamples);
 
             for (int i = 0; i < sqrtSamples; ++i)
@@ -308,7 +308,7 @@ Options:
                 sampler = new IndependentSampler(nPoints, Options.seed);
             else if (samplerName == "stratified")
             {
-                int sqrtSamples = (int)Math.Sqrt((double)nPoints);
+                int sqrtSamples = (int)std.sqrt((double)nPoints);
                 nPoints = Sqr(sqrtSamples);
                 sampler = new StratifiedSampler(sqrtSamples, sqrtSamples, true, Options.seed);
             }
@@ -473,11 +473,11 @@ Options:
         for (int y = 0; y < res; ++y)
             for (int x = 0; x < res; ++x)
             {
-                int dx = Math.Abs(x - res / 2), dy = Math.Abs(y - res / 2);
+                int dx = std.abs(x - res / 2), dy = std.abs(y - res / 2);
                 if (dx == 0 && dy == 0)
                     // skip the central spike
                     continue;
-                int bucket = (int)Math.Sqrt((double)(dx * dx + dy * dy));
+                int bucket = (int)std.sqrt((double)(dx * dx + dy * dy));
                 if (bucket >= sumPower.Length)
                     continue;
                 sumPower[bucket] += pspec.GetChannel(new Point2i(x, y), 0);

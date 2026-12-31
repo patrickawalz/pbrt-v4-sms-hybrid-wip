@@ -14,7 +14,7 @@ namespace pbrt
             PowerLawSpectrum rayleigh = new PowerLawSpectrum(0.2f, 4, 550);
             EXPECT_NEAR(0.2, rayleigh.Evaluate(550), 1e-6);
             // Blue light is scattered (440 / 550)^-4 = 2.44 times as much as green
-            EXPECT_NEAR(0.2 * Math.Pow(440.0 / 550, -4), rayleigh.Evaluate(440), 1e-5);
+            EXPECT_NEAR(0.2 * std.pow(440.0 / 550, -4), rayleigh.Evaluate(440), 1e-5);
             PowerLawSpectrum rising = new PowerLawSpectrum(1, -2, 550);
             PowerLawSpectrum flat = new PowerLawSpectrum(0.3f, 0, 550);
             EXPECT_NEAR(0.3, flat.Evaluate(400), 1e-6);
@@ -44,7 +44,7 @@ namespace pbrt
                         sum += spec.Evaluate((Float)(a + (i + 0.5) * (b - a) / n));
                     }
                     double expected = sum * (b - a) / n;
-                    EXPECT_NEAR(expected, spec.Integral((Float)a, (Float)b), 1e-5 * Math.Max(1.0, Math.Abs(expected)));
+                    EXPECT_NEAR(expected, spec.Integral((Float)a, (Float)b), 1e-5 * std.max(1.0, std.abs(expected)));
                 }
             }
             EXPECT_EQ(0.0, new PowerLawSpectrum(1, 4, 550).Integral(600, 500));

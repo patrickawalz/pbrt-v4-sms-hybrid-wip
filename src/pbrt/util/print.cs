@@ -170,7 +170,7 @@ namespace pbrt
                             {
                                 double d = Convert.ToDouble(v, CultureInfo.InvariantCulture);
                                 string sign = (d < 0 || (d == 0 && double.IsNegative(d))) ? "-" : (plus ? "+" : (space ? " " : ""));
-                                double ad = Math.Abs(d);
+                                double ad = std.abs(d);
                                 string digits;
                                 if (double.IsNaN(d)) { sign = plus ? "+" : ""; digits = char.IsUpper(conv) ? "NAN" : "nan"; zero = false; }
                                 else if (double.IsInfinity(d)) { digits = char.IsUpper(conv) ? "INF" : "inf"; zero = false; }
@@ -387,7 +387,7 @@ namespace pbrt
                 }
                 sb.Append('e');
                 if (exponent < 0) sb.Append('-');
-                sb.Append(Math.Abs(exponent).ToString(CultureInfo.InvariantCulture));
+                sb.Append(std.abs(exponent).ToString(CultureInfo.InvariantCulture));
             }
             return sb.ToString();
         }
@@ -397,7 +397,7 @@ namespace pbrt
             if (float.IsNaN(v)) return "NaN";
             if (float.IsInfinity(v)) return v < 0 ? "-Inf" : "Inf";
             bool neg = float.IsNegative(v);
-            return ShortestToString(Math.Abs(v).ToString("R", CultureInfo.InvariantCulture), neg);
+            return ShortestToString(std.abs(v).ToString("R", CultureInfo.InvariantCulture), neg);
         }
 
         public static string DoubleToString(double v)
@@ -405,7 +405,7 @@ namespace pbrt
             if (double.IsNaN(v)) return "NaN";
             if (double.IsInfinity(v)) return v < 0 ? "-Inf" : "Inf";
             bool neg = double.IsNegative(v);
-            return ShortestToString(Math.Abs(v).ToString("R", CultureInfo.InvariantCulture), neg);
+            return ShortestToString(std.abs(v).ToString("R", CultureInfo.InvariantCulture), neg);
         }
 
         // https://en.wikipedia.org/wiki/ANSI_escape_code#Colors

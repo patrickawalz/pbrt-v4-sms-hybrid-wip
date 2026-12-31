@@ -237,11 +237,11 @@ namespace pbrt
                     double room = planes[i + 3] - (planes[i] * o.x + planes[i + 1] * o.y + planes[i + 2] * o.z);
                     if (along > 0)
                     {
-                        far = Math.Min(far, room / along);
+                        far = std.min(far, room / along);
                     }
                     else if (along < 0)
                     {
-                        near = Math.Max(near, room / along);
+                        near = std.max(near, room / along);
                     }
                     else if (room < 0)
                     {
@@ -268,7 +268,7 @@ namespace pbrt
                 double near = from[i], far = to[i];
                 for (++i; i < count && from[i] <= far; ++i)
                 {
-                    far = Math.Max(far, to[i]);
+                    far = std.max(far, to[i]);
                 }
                 if (MarchCells(o, w, near, far, polish, out uHit))
                 {
@@ -295,20 +295,20 @@ namespace pbrt
             uHit = 0;
             // The cell of the point a little way into the span, and for each axis the distance at which the ray leaves it
             SdfVector start = o + w * (u0 + 1e-9 * (u1 - u0));
-            int ix = Math.Min(Math.Max((int)Math.Floor((start.x - lower.x) / cellSize.x), 0), cellsX - 1);
-            int iy = Math.Min(Math.Max((int)Math.Floor((start.y - lower.y) / cellSize.y), 0), cellsY - 1);
-            int iz = Math.Min(Math.Max((int)Math.Floor((start.z - lower.z) / cellSize.z), 0), cellsZ - 1);
+            int ix = std.min(std.max((int)std.floor((start.x - lower.x) / cellSize.x), 0), cellsX - 1);
+            int iy = std.min(std.max((int)std.floor((start.y - lower.y) / cellSize.y), 0), cellsY - 1);
+            int iz = std.min(std.max((int)std.floor((start.z - lower.z) / cellSize.z), 0), cellsZ - 1);
             int stepX = w.x > 0 ? 1 : -1, stepY = w.y > 0 ? 1 : -1, stepZ = w.z > 0 ? 1 : -1;
-            double deltaX = w.x != 0 ? cellSize.x / Math.Abs(w.x) : double.PositiveInfinity;
-            double deltaY = w.y != 0 ? cellSize.y / Math.Abs(w.y) : double.PositiveInfinity;
-            double deltaZ = w.z != 0 ? cellSize.z / Math.Abs(w.z) : double.PositiveInfinity;
+            double deltaX = w.x != 0 ? cellSize.x / std.abs(w.x) : double.PositiveInfinity;
+            double deltaY = w.y != 0 ? cellSize.y / std.abs(w.y) : double.PositiveInfinity;
+            double deltaZ = w.z != 0 ? cellSize.z / std.abs(w.z) : double.PositiveInfinity;
             double nextX = w.x != 0 ? (lower.x + (ix + (w.x > 0 ? 1 : 0)) * cellSize.x - o.x) / w.x : double.PositiveInfinity;
             double nextY = w.y != 0 ? (lower.y + (iy + (w.y > 0 ? 1 : 0)) * cellSize.y - o.y) / w.y : double.PositiveInfinity;
             double nextZ = w.z != 0 ? (lower.z + (iz + (w.z > 0 ? 1 : 0)) * cellSize.z - o.z) / w.z : double.PositiveInfinity;
             double from = u0, runStart = -1;
             while (true)
             {
-                double to = Math.Min(Math.Min(nextX, nextY), Math.Min(nextZ, u1));
+                double to = std.min(std.min(nextX, nextY), std.min(nextZ, u1));
                 if (occupied[(iz * cellsY + iy) * cellsX + ix])
                 {
                     if (runStart < 0)
@@ -373,8 +373,8 @@ namespace pbrt
             {
                 return field;
             }
-            int ix = (int)Math.Floor((p.x - lower.x) / cellSize.x), iy = (int)Math.Floor((p.y - lower.y) / cellSize.y);
-            int iz = (int)Math.Floor((p.z - lower.z) / cellSize.z);
+            int ix = (int)std.floor((p.x - lower.x) / cellSize.x), iy = (int)std.floor((p.y - lower.y) / cellSize.y);
+            int iz = (int)std.floor((p.z - lower.z) / cellSize.z);
             if (ix < 0 || iy < 0 || iz < 0 || ix >= cellsX || iy >= cellsY || iz >= cellsZ)
             {
                 return field;
@@ -394,8 +394,8 @@ namespace pbrt
         // 64 hits a cell also takes the compiled form if another cell with the same field has had it made.
         private void CountHit(SdfVector p)
         {
-            int ix = (int)Math.Floor((p.x - lower.x) / cellSize.x), iy = (int)Math.Floor((p.y - lower.y) / cellSize.y);
-            int iz = (int)Math.Floor((p.z - lower.z) / cellSize.z);
+            int ix = (int)std.floor((p.x - lower.x) / cellSize.x), iy = (int)std.floor((p.y - lower.y) / cellSize.y);
+            int iz = (int)std.floor((p.z - lower.z) / cellSize.z);
             if (ix < 0 || iy < 0 || iz < 0 || ix >= cellsX || iy >= cellsY || iz >= cellsZ)
             {
                 return;
@@ -510,7 +510,7 @@ namespace pbrt
                 return;
             }
             // The range of a blend is wider than its values; the value at the center tells as much as it does for BuildCells
-            if (Math.Abs(pruned.Evaluate(center)) > lipschitz * 0.5 * size * cellSize.Length() * (1 + 1e-9))
+            if (std.abs(pruned.Evaluate(center)) > lipschitz * 0.5 * size * cellSize.Length() * (1 + 1e-9))
             {
                 return;
             }
@@ -539,10 +539,10 @@ namespace pbrt
         private void SizeCells(int resolution)
         {
             SdfVector extent = upper - lower;
-            double size = Math.Max(extent.x, Math.Max(extent.y, extent.z)) / resolution;
-            cellsX = Math.Max(1, (int)Math.Ceiling(extent.x / size - 1e-9));
-            cellsY = Math.Max(1, (int)Math.Ceiling(extent.y / size - 1e-9));
-            cellsZ = Math.Max(1, (int)Math.Ceiling(extent.z / size - 1e-9));
+            double size = std.max(extent.x, std.max(extent.y, extent.z)) / resolution;
+            cellsX = std.max(1, (int)std.ceil(extent.x / size - 1e-9));
+            cellsY = std.max(1, (int)std.ceil(extent.y / size - 1e-9));
+            cellsZ = std.max(1, (int)std.ceil(extent.z / size - 1e-9));
             cellSize = new SdfVector(extent.x / cellsX, extent.y / cellsY, extent.z / cellsZ);
         }
 
@@ -585,7 +585,7 @@ namespace pbrt
             for (int i = 0; i < 512; ++i)
             {
                 SdfVector q = new SdfVector(lower.x + random.NextDouble() * extent.x, lower.y + random.NextDouble() * extent.y, lower.z + random.NextDouble() * extent.z);
-                nearest.Add(new KeyValuePair<double, SdfVector>(Math.Abs(field.Evaluate(q)), q));
+                nearest.Add(new KeyValuePair<double, SdfVector>(std.abs(field.Evaluate(q)), q));
             }
             nearest.Sort((a, b) => a.Key.CompareTo(b.Key));
             double gain = 0;
@@ -594,12 +594,12 @@ namespace pbrt
             {
                 if (nearest[i].Key > 0)
                 {
-                    gain += lipschitz / Math.Min(field.Lipschitz(nearest[i].Value, nearest[i].Key / lipschitz) * options.lipschitzFactor, lipschitz);
+                    gain += lipschitz / std.min(field.Lipschitz(nearest[i].Value, nearest[i].Key / lipschitz) * options.lipschitzFactor, lipschitz);
                     ++used;
                 }
             }
             gain = used > 0 ? gain / used : 1;
-            double cost = 1 + (1 + options.stepBisections) * boundTicks * 64.0 / Math.Max(evaluateTicks, 1);
+            double cost = 1 + (1 + options.stepBisections) * boundTicks * 64.0 / std.max(evaluateTicks, 1);
             GC.KeepAlive(sink.ToString());
             return gain < SdfShapeOptions.LocalBoundGainMargin * cost;
         }
@@ -617,8 +617,8 @@ namespace pbrt
                     {
                         SdfVector center = new SdfVector(lower.x + (ix + 0.5) * cellSize.x, lower.y + (iy + 0.5) * cellSize.y,
                                                          lower.z + (iz + 0.5) * cellSize.z);
-                        double bound = localBounds ? Math.Min(field.Lipschitz(center, reach) * options.lipschitzFactor, lipschitz) : lipschitz;
-                        occupied[(iz * cellsY + iy) * cellsX + ix] = Math.Abs(field.Evaluate(center)) <= bound * reach * (1 + 1e-9);
+                        double bound = localBounds ? std.min(field.Lipschitz(center, reach) * options.lipschitzFactor, lipschitz) : lipschitz;
+                        occupied[(iz * cellsY + iy) * cellsX + ix] = std.abs(field.Evaluate(center)) <= bound * reach * (1 + 1e-9);
                     }
                 }
             }
@@ -651,13 +651,13 @@ namespace pbrt
                 for (int k = 0; k < convexParts; ++k)
                 {
                     current[k] = convexFields[k].Evaluate(p);
-                    f = Math.Min(f, current[k]);
+                    f = std.min(f, current[k]);
                 }
                 if (double.IsNaN(f))
                 {
                     return false;
                 }
-                if (Math.Abs(f) <= Math.Max(epsilon, options.hitFootprint * u))
+                if (std.abs(f) <= std.max(epsilon, options.hitFootprint * u))
                 {
                     uHit = polish ? Polish(o, w, u, f) : u;
                     return uHit <= u1 * (1 + 1e-12);
@@ -675,9 +675,9 @@ namespace pbrt
                     if (hasPrevious)
                     {
                         double slope = (current[k] - previous[k]) / (u - previousU);
-                        reach = slope >= 0 ? double.PositiveInfinity : Math.Max(reach, current[k] / -slope);
+                        reach = slope >= 0 ? double.PositiveInfinity : std.max(reach, current[k] / -slope);
                     }
-                    advance = Math.Min(advance, reach);
+                    advance = std.min(advance, reach);
                 }
                 if (double.IsPositiveInfinity(advance))
                 {
@@ -719,7 +719,7 @@ namespace pbrt
             int plainSteps = 0;
             // The bound of the field along this stretch of the ray, where the field has one that depends on the direction
             double rayBound = options.rayBounds && rigorousField ?
-                Math.Min(field.RayLipschitz(o + w * u0, o + w * u1) * options.lipschitzFactor, lipschitz) : lipschitz;
+                std.min(field.RayLipschitz(o + w * u0, o + w * u1) * options.lipschitzFactor, lipschitz) : lipschitz;
             for (int step = 0; step < options.maxSteps; ++step)
             {
                 SdfVector p = o + w * u;
@@ -733,9 +733,9 @@ namespace pbrt
                     // A value that is not a number makes every later step one too: leave the ray as a miss
                     return false;
                 }
-                double distance = Math.Abs(f);
-                if (validate && step > 0 && Math.Abs(stepLength) > 8 * epsilon &&
-                    previousSigned - side * f > options.validation * Math.Abs(stepLength))
+                double distance = std.abs(f);
+                if (validate && step > 0 && std.abs(stepLength) > 8 * epsilon &&
+                    previousSigned - side * f > options.validation * std.abs(stepLength))
                 {
                     // The estimate fell faster than a distance can along this step, so it overestimated the distance at the previous
                     // point: take half of the step instead (the previous point stays the reference)
@@ -745,8 +745,8 @@ namespace pbrt
                     continue;
                 }
                 previousSigned = side * f;
-                double signedRadius = side * f / Math.Min(StepBound(p, distance), rayBound);
-                double radius = Math.Abs(signedRadius);
+                double signedRadius = side * f / std.min(StepBound(p, distance), rayBound);
+                double radius = std.abs(signedRadius);
                 if (omega > 1 && radius + previousRadius < stepLength)
                 {
                     // The spheres do not overlap: go back to the safe step of the previous sphere and trace without relaxation
@@ -764,7 +764,7 @@ namespace pbrt
                     continue;
                 }
                 // (Quilez, "binary search for SDFs": a hit once the surface is nearer than the size of a pixel at this distance)
-                if (distance <= Math.Max(epsilon, options.hitFootprint * u))
+                if (distance <= std.max(epsilon, options.hitFootprint * u))
                 {
                     uHit = u;
                     if (polish)
@@ -786,8 +786,8 @@ namespace pbrt
                     }
                     else if (step > 0 && stepLength > 0)
                     {
-                        double slope = Math.Min((radius - previousRadius) / stepLength, 0.5);
-                        factor = Math.Min(Math.Max(0.9 * 2 / (1 - slope), 1), options.relaxation);
+                        double slope = std.min((radius - previousRadius) / stepLength, 0.5);
+                        factor = std.min(std.max(0.9 * 2 / (1 - slope), 1), options.relaxation);
                     }
                 }
                 previousU = u;
@@ -824,7 +824,7 @@ namespace pbrt
             {
                 return lipschitz;
             }
-            double bound = Math.Min(LocalBound(p, distance) * options.lipschitzFactor, lipschitz);
+            double bound = std.min(LocalBound(p, distance) * options.lipschitzFactor, lipschitz);
             if (bound < 1)
             {
                 // A step of distance / bound would leave the ball that the bound was found for
@@ -834,7 +834,7 @@ namespace pbrt
             // is safe stays safe when it is made larger up to that one: bisect between the safe radius of the first bound and the
             // radius that the bound of the safe ball allows
             double safe = distance / bound;
-            double allowed = distance / Math.Max(Math.Min(LocalBound(p, safe) * options.lipschitzFactor, bound), 1.0);
+            double allowed = distance / std.max(std.min(LocalBound(p, safe) * options.lipschitzFactor, bound), 1.0);
             if (!(allowed > safe * (1 + 1e-12)))
             {
                 return bound;
@@ -842,7 +842,7 @@ namespace pbrt
             for (int i = 0; i < options.stepBisections; ++i)
             {
                 double middle = 0.5 * (safe + allowed);
-                double atMiddle = Math.Min(LocalBound(p, middle) * options.lipschitzFactor, bound);
+                double atMiddle = std.min(LocalBound(p, middle) * options.lipschitzFactor, bound);
                 if (middle * atMiddle <= distance)
                 {
                     safe = middle;
@@ -861,8 +861,8 @@ namespace pbrt
         {
             if (cellFields != null && r < pruneReach)
             {
-                int ix = (int)Math.Floor((p.x - lower.x) / cellSize.x), iy = (int)Math.Floor((p.y - lower.y) / cellSize.y);
-                int iz = (int)Math.Floor((p.z - lower.z) / cellSize.z);
+                int ix = (int)std.floor((p.x - lower.x) / cellSize.x), iy = (int)std.floor((p.y - lower.y) / cellSize.y);
+                int iz = (int)std.floor((p.z - lower.z) / cellSize.z);
                 if (ix >= 0 && iy >= 0 && iz >= 0 && ix < cellsX && iy < cellsY && iz < cellsZ)
                 {
                     SdfNode cell = cellFields[(iz * cellsY + iy) * cellsX + ix];
@@ -885,12 +885,12 @@ namespace pbrt
                 SdfVector p = o + w * u;
                 SdfVector g = FieldAt(p).Gradient(p, gradientStep, options.analyticGradient);
                 double slope = SdfVector.Dot(g, w);
-                if (Math.Abs(slope) < 0.05 * g.Length() || g.Length() == 0)
+                if (std.abs(slope) < 0.05 * g.Length() || g.Length() == 0)
                 {
                     break;
                 }
                 double next = u - f / slope;
-                if (Math.Abs(next - u) > 100 * epsilon)
+                if (std.abs(next - u) > 100 * epsilon)
                 {
                     break;
                 }
@@ -933,8 +933,8 @@ namespace pbrt
                     near = far;
                     far = swap;
                 }
-                u0 = Math.Max(u0, near);
-                u1 = Math.Min(u1, far * (1 + 1e-12));
+                u0 = std.max(u0, near);
+                u1 = std.min(u1, far * (1 + 1e-12));
                 if (u0 > u1)
                 {
                     return false;
@@ -977,7 +977,7 @@ namespace pbrt
             // The offset of the normal's central difference grows with the distance along the ray when a footprint is given
             // (Quilez, "normals for an SDF": an offset of the size of the pixel filters the detail that the pixel cannot show)
             SurfaceInteraction intr = InteractionFromPoint(pObject, objectFromRender.Apply(-ray.d), ray.time,
-                                                           Math.Max(gradientStep, options.normalFootprint * u));
+                                                           std.max(gradientStep, options.normalFootprint * u));
             return new ShapeIntersection(intr, (Float)tHit);
         }
 
@@ -994,9 +994,9 @@ namespace pbrt
         {
             double twoPi = 2 * Math.PI;
             double rho2 = p.x * p.x + p.y * p.y;
-            double rho = Math.Sqrt(rho2);
-            double rho2Safe = Math.Max(rho2, 1e-30);
-            double phi = Math.Atan2(p.y, p.x);
+            double rho = std.sqrt(rho2);
+            double rho2Safe = std.max(rho2, 1e-30);
+            double phi = std.atan2(p.y, p.x);
             if (phi < 0)
             {
                 phi += twoPi;
@@ -1025,7 +1025,7 @@ namespace pbrt
             }
             if (mode == SdfUvMapping.Box)
             {
-                int axis = Math.Abs(n.x) >= Math.Abs(n.y) && Math.Abs(n.x) >= Math.Abs(n.z) ? 0 : (Math.Abs(n.y) >= Math.Abs(n.z) ? 1 : 2);
+                int axis = std.abs(n.x) >= std.abs(n.y) && std.abs(n.x) >= std.abs(n.z) ? 0 : (std.abs(n.y) >= std.abs(n.z) ? 1 : 2);
                 if (axis == 0)
                 {
                     uv = new Point2f((Float)p.y, (Float)p.z);
@@ -1075,11 +1075,11 @@ namespace pbrt
                 return;
             }
             double r = p.Length();
-            double r2 = Math.Max(r * r, 1e-30);
-            double theta = Math.Acos(Math.Min(Math.Max(p.z / Math.Max(r, 1e-30), -1), 1));
+            double r2 = std.max(r * r, 1e-30);
+            double theta = std.acos(std.min(std.max(p.z / std.max(r, 1e-30), -1), 1));
             uv = new Point2f((Float)(phi / twoPi), (Float)(theta / Math.PI));
             gradU = gradPhi / twoPi;
-            double rhoSafe = Math.Max(rho, 1e-15);
+            double rhoSafe = std.max(rho, 1e-15);
             SdfVector gradTheta = new SdfVector(p.x * p.z / (r2 * rhoSafe), p.y * p.z / (r2 * rhoSafe), -rho / r2);
             gradV = gradTheta / Math.PI;
         }
@@ -1123,7 +1123,7 @@ namespace pbrt
             SdfVector dndu = NormalDerivative(pObject, dpdu), dndv = NormalDerivative(pObject, dpdv);
 
             // The residual of the field bounds the distance of the point to the true surface
-            double residual = Math.Abs(FieldAt(pObject).Evaluate(pObject)) / Math.Max(lipschitz, 1e-300);
+            double residual = std.abs(FieldAt(pObject).Evaluate(pObject)) / std.max(lipschitz, 1e-300);
             Vector3f pError = pbrt.gamma(5) * pbrt.Abs(new Vector3f((Float)pObject.x, (Float)pObject.y, (Float)pObject.z)) +
                               new Vector3f((Float)residual, (Float)residual, (Float)residual);
 
@@ -1197,7 +1197,7 @@ namespace pbrt
                 normal *= -1;
             }
             UvMapping(pObject, n, out Point2f uv, out SdfVector gradU, out SdfVector gradV);
-            double residual = Math.Abs(FieldAt(pObject).Evaluate(pObject)) / Math.Max(lipschitz, 1e-300);
+            double residual = std.abs(FieldAt(pObject).Evaluate(pObject)) / std.max(lipschitz, 1e-300);
             Vector3f pError = pbrt.gamma(5) * pbrt.Abs(new Vector3f((Float)pObject.x, (Float)pObject.y, (Float)pObject.z)) +
                               new Vector3f((Float)residual, (Float)residual, (Float)residual);
             Point3fi pi = renderFromObject.Apply(
@@ -1339,7 +1339,7 @@ namespace pbrt
                 if (SdfParser.Parse(expression, probe).Bounds(out SdfVector fieldLower, out SdfVector fieldUpper, out bool grows))
                 {
                     // A margin keeps the surfaces that lie in a face of the box inside it
-                    double margin = 0.02 * Math.Max(fieldUpper.x - fieldLower.x, Math.Max(fieldUpper.y - fieldLower.y, fieldUpper.z - fieldLower.z)) + 1e-6;
+                    double margin = 0.02 * std.max(fieldUpper.x - fieldLower.x, std.max(fieldUpper.y - fieldLower.y, fieldUpper.z - fieldLower.z)) + 1e-6;
                     lower = new Point3f((Float)(fieldLower.x - margin), (Float)(fieldLower.y - margin), (Float)(fieldLower.z - margin));
                     upper = new Point3f((Float)(fieldUpper.x + margin), (Float)(fieldUpper.y + margin), (Float)(fieldUpper.z + margin));
                     boxKnown = true;
@@ -1355,7 +1355,7 @@ namespace pbrt
                 if (found != null)
                 {
                     found.Bounds(out SdfVector fieldLower, out SdfVector fieldUpper);
-                    double margin = 0.02 * Math.Max(fieldUpper.x - fieldLower.x, Math.Max(fieldUpper.y - fieldLower.y, fieldUpper.z - fieldLower.z)) + 1e-6;
+                    double margin = 0.02 * std.max(fieldUpper.x - fieldLower.x, std.max(fieldUpper.y - fieldLower.y, fieldUpper.z - fieldLower.z)) + 1e-6;
                     lower = new Point3f((Float)(fieldLower.x - margin), (Float)(fieldLower.y - margin), (Float)(fieldLower.z - margin));
                     upper = new Point3f((Float)(fieldUpper.x + margin), (Float)(fieldUpper.y + margin), (Float)(fieldUpper.z + margin));
                     boxKnown = true;
@@ -1373,22 +1373,22 @@ namespace pbrt
             if (parameters.GetOneBool("carve", false))
             {
                 SdfVector boxCenter = new SdfVector(0.5 * (lower.x + upper.x), 0.5 * (lower.y + upper.y), 0.5 * (lower.z + upper.z));
-                double reach = 0.5 * Math.Sqrt((upper.x - lower.x) * (upper.x - lower.x) + (upper.y - lower.y) * (upper.y - lower.y) +
+                double reach = 0.5 * std.sqrt((upper.x - lower.x) * (upper.x - lower.x) + (upper.y - lower.y) * (upper.y - lower.y) +
                                                (upper.z - lower.z) * (upper.z - lower.z));
                 // V0 far away for an exact distance (twelve points cover it), closer for the small balls of a looser bound
                 SdfCarving carving = carvable ? SdfCarving.FromExpression(expression, newContext, boxCenter, 4 * reach, 1.5 / 4,
                                                                           carveThreshold * reach, carveSpheres) : null;
                 if (carving != null)
                 {
-                    carvedHulls = SdfCarvedHulls.FromCarving(carving, Math.Max(1, parameters.GetOneInt("carvehulls", 1)), carvePlanes);
+                    carvedHulls = SdfCarvedHulls.FromCarving(carving, std.max(1, parameters.GetOneInt("carvehulls", 1)), carvePlanes);
                     carvedEpsilon = 0.01 * reach;
                     // The box of the carved points, within the box so far
                     carving.Bounds(out SdfVector carvedLower, out SdfVector carvedUpper);
                     double margin = 0.01 * reach + 1e-6;
-                    Point3f tightLower = new Point3f((Float)Math.Max(lower.x, carvedLower.x - margin), (Float)Math.Max(lower.y, carvedLower.y - margin),
-                                                     (Float)Math.Max(lower.z, carvedLower.z - margin));
-                    Point3f tightUpper = new Point3f((Float)Math.Min(upper.x, carvedUpper.x + margin), (Float)Math.Min(upper.y, carvedUpper.y + margin),
-                                                     (Float)Math.Min(upper.z, carvedUpper.z + margin));
+                    Point3f tightLower = new Point3f((Float)std.max(lower.x, carvedLower.x - margin), (Float)std.max(lower.y, carvedLower.y - margin),
+                                                     (Float)std.max(lower.z, carvedLower.z - margin));
+                    Point3f tightUpper = new Point3f((Float)std.min(upper.x, carvedUpper.x + margin), (Float)std.min(upper.y, carvedUpper.y + margin),
+                                                     (Float)std.min(upper.z, carvedUpper.z + margin));
                     if (tightLower.x < tightUpper.x && tightLower.y < tightUpper.y && tightLower.z < tightUpper.z)
                     {
                         lower = tightLower;
@@ -1408,17 +1408,17 @@ namespace pbrt
             SdfShapeOptions options = new SdfShapeOptions();
             options.epsilon = parameters.GetOneFloat("epsilon", (Float)options.epsilon);
             options.maxSteps = parameters.GetOneInt("maxsteps", options.maxSteps);
-            options.relaxation = Math.Max(1.0, parameters.GetOneFloat("relaxation", (Float)options.relaxation));
-            options.stepBisections = Math.Max(0, parameters.GetOneInt("stepbisections", options.stepBisections));
-            options.validation = Math.Max(0.0, parameters.GetOneFloat("validation", (Float)options.validation));
+            options.relaxation = std.max(1.0, parameters.GetOneFloat("relaxation", (Float)options.relaxation));
+            options.stepBisections = std.max(0, parameters.GetOneInt("stepbisections", options.stepBisections));
+            options.validation = std.max(0.0, parameters.GetOneFloat("validation", (Float)options.validation));
             options.lipschitzFactor = parameters.GetOneFloat("lipschitz", 1);
             options.tessellation = parameters.GetOneInt("tessellation", options.tessellation);
             options.areaSubdivisions = parameters.GetOneInt("areasubdivisions", options.areaSubdivisions);
             options.importanceSampling = parameters.GetOneBool("importance", options.importanceSampling);
             options.analyticGradient = parameters.GetOneBool("analyticgradient", options.analyticGradient);
-            options.normalFootprint = Math.Max(0.0, parameters.GetOneFloat("normalfootprint", 0));
-            options.hitFootprint = Math.Max(0.0, parameters.GetOneFloat("hitfootprint", 0));
-            options.ddaResolution = Math.Max(0, parameters.GetOneInt("dda", 0));
+            options.normalFootprint = std.max(0.0, parameters.GetOneFloat("normalfootprint", 0));
+            options.hitFootprint = std.max(0.0, parameters.GetOneFloat("hitfootprint", 0));
+            options.ddaResolution = std.max(0, parameters.GetOneInt("dda", 0));
             options.localBoundMode = parameters.GetOneBool("localbounds", true) ? (parameters.GetOneBool("autolocalbounds", true) ? -1 : 1) : 0;
             options.prune = parameters.GetOneBool("prune", false);
             options.slopeRelaxation = parameters.GetOneBool("sloperelaxation", false);
@@ -1469,9 +1469,9 @@ namespace pbrt
                 pbrt.ErrorExit(loc, pbrt.StringPrintf("%s: unknown sdf \"uvmapping\".", mapping));
             }
             SdfParseContext context = newContext();
-            context.domainRadius = Math.Sqrt(Math.Max(lower.x * lower.x, upper.x * upper.x) +
-                                             Math.Max(lower.y * lower.y, upper.y * upper.y) +
-                                             Math.Max(lower.z * lower.z, upper.z * upper.z));
+            context.domainRadius = std.sqrt(std.max(lower.x * lower.x, upper.x * upper.x) +
+                                             std.max(lower.y * lower.y, upper.y * upper.y) +
+                                             std.max(lower.z * lower.z, upper.z * upper.z));
             SdfLocalBounds.warps = parameters.GetOneBool("warpbounds", false);
             SdfNode field = SdfParser.Parse(expression, context);
             SdfLocalBounds.warps = false;

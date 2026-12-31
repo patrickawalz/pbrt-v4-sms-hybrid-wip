@@ -633,7 +633,7 @@ namespace pbrt
                 float expectedSum = float.Parse(f[4], CultureInfo.InvariantCulture);
                 float n = AlligatorNoise.Evaluate(x, y, z, false, false, out _, out _);
                 float sum = SimplexOperators.AlligatorFractal(field, ctx, new SimplexPoint(x, y, z, 0f), 5, 2.3f, 0.6f, false, out _);
-                if (MathF.Abs(n - expected) > 1e-5f || MathF.Abs(sum - expectedSum) > 1e-4f)
+                if (std.abs(n - expected) > 1e-5f || std.abs(sum - expectedSum) > 1e-4f)
                 {
                     if (bad < 8)
                     {
@@ -680,7 +680,7 @@ namespace pbrt
                     float fd = (values[axis * 2] - values[axis * 2 + 1]) / (2f * step);
                     float forward = (values[axis * 2] - AlligatorNoise.Evaluate(q.x, q.y, q.z, false, false, out _, out _)) / step;
                     float backward = (AlligatorNoise.Evaluate(q.x, q.y, q.z, false, false, out _, out _) - values[axis * 2 + 1]) / step;
-                    if (MathF.Abs(forward - backward) > 0.01f * (1f + MathF.Abs(fd)))
+                    if (std.abs(forward - backward) > 0.01f * (1f + std.abs(fd)))
                     {
                         smooth = false;
                     }
@@ -692,11 +692,11 @@ namespace pbrt
                 for (int axis = 0; axis < 3; ++axis)
                 {
                     float fd = (values[axis * 2] - values[axis * 2 + 1]) / (2f * step);
-                    worstGradient = MathF.Max(worstGradient, MathF.Abs(fd - g[axis]) / (1f + MathF.Abs(fd)));
+                    worstGradient = std.max(worstGradient, std.abs(fd - g[axis]) / (1f + std.abs(fd)));
                     for (int other = 0; other < 3; ++other)
                     {
                         float fdh = (gradients[axis * 2][other] - gradients[axis * 2 + 1][other]) / (2f * step);
-                        worstHessian = MathF.Max(worstHessian, MathF.Abs(fdh - h[other, axis]) / (1f + MathF.Abs(fdh)));
+                        worstHessian = std.max(worstHessian, std.abs(fdh - h[other, axis]) / (1f + std.abs(fdh)));
                     }
                     ++compared;
                 }

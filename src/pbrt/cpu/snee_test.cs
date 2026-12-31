@@ -33,11 +33,11 @@ namespace pbrt
                             for (int j = 0; j < inSector; ++j)
                             {
                                 double phi = 2 * Math.PI * (s + (j + 0.5) / inSector) / sectors;
-                                Vector3f direction = frame.FromLocal(new Vector3f((Float)(Math.Sin(theta) * Math.Cos(phi)), (Float)(Math.Sin(theta) * Math.Sin(phi)),
-                                                                                  (Float)Math.Cos(theta)));
+                                Vector3f direction = frame.FromLocal(new Vector3f((Float)(std.sin(theta) * std.cos(phi)), (Float)(std.sin(theta) * std.sin(phi)),
+                                                                                  (Float)std.cos(theta)));
                                 double density = VolumePathSupport.SubdivisionU2Pdf(axis, direction);
                                 EXPECT_TRUE(density >= 0 && !double.IsInfinity(density));
-                                double weight = density * Math.Sin(theta) * (Math.PI / (bands * inBand)) * (2 * Math.PI / (sectors * inSector));
+                                double weight = density * std.sin(theta) * (Math.PI / (bands * inBand)) * (2 * Math.PI / (sectors * inSector));
                                 expected[b * sectors + s] += weight;
                                 total += weight;
                             }
@@ -52,20 +52,20 @@ namespace pbrt
                 {
                     Vector3f direction = frame.ToLocal(VolumePathSupport.SubdivisionSampleU2(axis, new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>())));
                     EXPECT_NEAR(1.0, Length(direction), 1e-4);
-                    double theta = Math.Acos(Math.Max(-1.0, Math.Min(1.0, (double)direction.z)));
-                    double phi = Math.Atan2(direction.y, direction.x);
+                    double theta = std.acos(std.max(-1.0, std.min(1.0, (double)direction.z)));
+                    double phi = std.atan2(direction.y, direction.x);
                     if (phi < 0)
                     {
                         phi += 2 * Math.PI;
                     }
-                    int b = Math.Min(bands - 1, (int)(theta / Math.PI * bands)), s = Math.Min(sectors - 1, (int)(phi / (2 * Math.PI) * sectors));
+                    int b = std.min(bands - 1, (int)(theta / Math.PI * bands)), s = std.min(sectors - 1, (int)(phi / (2 * Math.PI) * sectors));
                     sampled[b * sectors + s] += 1.0 / count;
                 }
                 double worst = 0;
                 for (int k = 0; k < bands * sectors; ++k)
                 {
-                    double error = Math.Sqrt(Math.Max(expected[k], 1e-9) / count);
-                    worst = Math.Max(worst, Math.Abs(sampled[k] - expected[k]) / (error + 2e-3 * expected[k]));
+                    double error = std.sqrt(std.max(expected[k], 1e-9) / count);
+                    worst = std.max(worst, std.abs(sampled[k] - expected[k]) / (error + 2e-3 * expected[k]));
                 }
                 Console.WriteLine("U2 about (" + axis.x + ", " + axis.y + ", " + axis.z + "): the density integrates to " + total + "; the worst of " + bands * sectors +
                                   " bins is off by " + worst + " sigma");

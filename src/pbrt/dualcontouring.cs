@@ -40,11 +40,11 @@ namespace pbrt
         public ContouringGrid(SdfVector lower, SdfVector upper, int resolution)
         {
             this.lower = lower;
-            double extent = Math.Max(upper.x - lower.x, Math.Max(upper.y - lower.y, upper.z - lower.z));
-            cell = extent / Math.Max(resolution, 2);
-            cellsX = Math.Max(2, (int)Math.Ceiling((upper.x - lower.x) / cell - 1e-9));
-            cellsY = Math.Max(2, (int)Math.Ceiling((upper.y - lower.y) / cell - 1e-9));
-            cellsZ = Math.Max(2, (int)Math.Ceiling((upper.z - lower.z) / cell - 1e-9));
+            double extent = std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
+            cell = extent / std.max(resolution, 2);
+            cellsX = std.max(2, (int)std.ceil((upper.x - lower.x) / cell - 1e-9));
+            cellsY = std.max(2, (int)std.ceil((upper.y - lower.y) / cell - 1e-9));
+            cellsZ = std.max(2, (int)std.ceil((upper.z - lower.z) / cell - 1e-9));
         }
 
         public int NodeCount
@@ -112,9 +112,9 @@ namespace pbrt
         public double Interpolate(double[] values, SdfVector p)
         {
             double x = (p.x - lower.x) / cell, y = (p.y - lower.y) / cell, z = (p.z - lower.z) / cell;
-            int i = Math.Max(0, Math.Min(cellsX - 1, (int)Math.Floor(x)));
-            int j = Math.Max(0, Math.Min(cellsY - 1, (int)Math.Floor(y)));
-            int k = Math.Max(0, Math.Min(cellsZ - 1, (int)Math.Floor(z)));
+            int i = std.max(0, std.min(cellsX - 1, (int)std.floor(x)));
+            int j = std.max(0, std.min(cellsY - 1, (int)std.floor(y)));
+            int k = std.max(0, std.min(cellsZ - 1, (int)std.floor(z)));
             double u = x - i, v = y - j, w = z - k;
             double c00 = values[NodeIndex(i, j, k)] * (1 - u) + values[NodeIndex(i + 1, j, k)] * u;
             double c10 = values[NodeIndex(i, j + 1, k)] * (1 - u) + values[NodeIndex(i + 1, j + 1, k)] * u;
@@ -175,7 +175,7 @@ namespace pbrt
             {
                 order[i] = i;
             }
-            int capacity = Math.Max(1, 2 * n);
+            int capacity = std.max(1, 2 * n);
             boxes = new double[6 * capacity];
             first = new int[capacity];
             count = new int[capacity];
@@ -205,13 +205,13 @@ namespace pbrt
                 for (int axis = 0; axis < 3; ++axis)
                 {
                     double cc = ContouringGrid.Component(c, axis);
-                    clo[axis] = Math.Min(clo[axis], cc);
-                    chi[axis] = Math.Max(chi[axis], cc);
+                    clo[axis] = std.min(clo[axis], cc);
+                    chi[axis] = std.max(chi[axis], cc);
                     for (int v = 0; v < 3; ++v)
                     {
                         double x = ContouringGrid.Component(vertices[triangles[3 * triangle + v]], axis);
-                        lo[axis] = Math.Min(lo[axis], x);
-                        hi[axis] = Math.Max(hi[axis], x);
+                        lo[axis] = std.min(lo[axis], x);
+                        hi[axis] = std.max(hi[axis], x);
                     }
                 }
             }
@@ -292,7 +292,7 @@ namespace pbrt
             for (int axis = 0; axis < 3; ++axis)
             {
                 double x = ContouringGrid.Component(p, axis);
-                double d = Math.Max(boxes[6 * node + axis] - x, Math.Max(0, x - boxes[6 * node + 3 + axis]));
+                double d = std.max(boxes[6 * node + axis] - x, std.max(0, x - boxes[6 * node + 3 + axis]));
                 sum += d * d;
             }
             return sum;
@@ -524,7 +524,7 @@ namespace pbrt
             double c01 = a02 * a12 - a01 * a22;
             double c02 = a01 * a12 - a02 * a11;
             double determinant = a00 * c00 + a01 * c01 + a02 * c02;
-            if (!(Math.Abs(determinant) > 1e-300))
+            if (!(std.abs(determinant) > 1e-300))
             {
                 return fallback;
             }
@@ -553,7 +553,7 @@ namespace pbrt
             }
             for (int sweep = 0; sweep < 32; ++sweep)
             {
-                double off = Math.Abs(a[0, 1]) + Math.Abs(a[0, 2]) + Math.Abs(a[1, 2]);
+                double off = std.abs(a[0, 1]) + std.abs(a[0, 2]) + std.abs(a[1, 2]);
                 if (off < 1e-300)
                 {
                     break;
@@ -562,13 +562,13 @@ namespace pbrt
                 {
                     for (int q = p + 1; q < 3; ++q)
                     {
-                        if (Math.Abs(a[p, q]) < 1e-300)
+                        if (std.abs(a[p, q]) < 1e-300)
                         {
                             continue;
                         }
                         double theta = (a[q, q] - a[p, p]) / (2 * a[p, q]);
-                        double t = Math.Sign(theta == 0 ? 1 : theta) / (Math.Abs(theta) + Math.Sqrt(theta * theta + 1));
-                        double cosine = 1 / Math.Sqrt(t * t + 1);
+                        double t = Math.Sign(theta == 0 ? 1 : theta) / (std.abs(theta) + std.sqrt(theta * theta + 1));
+                        double cosine = 1 / std.sqrt(t * t + 1);
                         double sine = t * cosine;
                         for (int r = 0; r < 3; ++r)
                         {
@@ -663,7 +663,7 @@ namespace pbrt
                 cy = grid.cellsY;
                 cz = grid.cellsZ;
                 cellCount = grid.CellCount;
-                double extent = grid.cell * Math.Max(cx, Math.Max(cy, cz));
+                double extent = grid.cell * std.max(cx, std.max(cy, cz));
                 scale = 1.0 / extent;
                 h = grid.cell * scale;
                 s = new double[values.Length];
@@ -694,9 +694,9 @@ namespace pbrt
             // The gradient of the trilinear interpolant of the eight values of a cell at p (clamped to the cell)
             private SdfVector TrilinearGradientAt(double[] c, int ci, int cj, int ck, SdfVector p)
             {
-                double u = Math.Max(0, Math.Min(1, (p.x - ci * h) / h));
-                double v = Math.Max(0, Math.Min(1, (p.y - cj * h) / h));
-                double w = Math.Max(0, Math.Min(1, (p.z - ck * h) / h));
+                double u = std.max(0, std.min(1, (p.x - ci * h) / h));
+                double v = std.max(0, std.min(1, (p.y - cj * h) / h));
+                double w = std.max(0, std.min(1, (p.z - ck * h) / h));
                 double omu = 1 - u, omv = 1 - v, omw = 1 - w;
                 double du = (c[1] - c[0]) * omv * omw + (c[2] - c[3]) * v * omw + (c[5] - c[4]) * omv * w + (c[6] - c[7]) * v * w;
                 double dv = (c[3] - c[0]) * omu * omw + (c[2] - c[1]) * u * omw + (c[7] - c[4]) * omu * w + (c[6] - c[5]) * u * w;
@@ -1028,15 +1028,15 @@ namespace pbrt
                     sphereSign = new sbyte[0];
                     return;
                 }
-                double cellDiagonal = h * Math.Sqrt(3.0);
+                double cellDiagonal = h * std.sqrt(3.0);
                 int nodeCount = s.Length;
-                int bounded = Math.Min(options.maxBatch, nodeCount);
+                int bounded = std.min(options.maxBatch, nodeCount);
                 List<int> batch = new List<int>();
                 List<int> others = new List<int>();
                 double band = options.narrowBand > 0 ? options.narrowBand * cellDiagonal : double.MaxValue;
                 for (int node = 0; node < nodeCount; ++node)
                 {
-                    if (Math.Abs(s[node]) < band)
+                    if (std.abs(s[node]) < band)
                     {
                         batch.Add(node);
                     }
@@ -1074,14 +1074,14 @@ namespace pbrt
                     {
                         return;
                     }
-                    double radius = Math.Abs(s[node]);
-                    if (Math.Sqrt(distanceSquared) - radius >= cellDiagonal)
+                    double radius = std.abs(s[node]);
+                    if (std.sqrt(distanceSquared) - radius >= cellDiagonal)
                     {
                         return;
                     }
-                    int i = Math.Max(0, Math.Min(cx - 1, (int)Math.Floor(closest.x / h)));
-                    int j = Math.Max(0, Math.Min(cy - 1, (int)Math.Floor(closest.y / h)));
-                    int k = Math.Max(0, Math.Min(cz - 1, (int)Math.Floor(closest.z / h)));
+                    int i = std.max(0, std.min(cx - 1, (int)std.floor(closest.x / h)));
+                    int j = std.max(0, std.min(cy - 1, (int)std.floor(closest.y / h)));
+                    int k = std.max(0, std.min(cz - 1, (int)std.floor(closest.z / h)));
                     chosenCell[b] = grid.CellIndex(i, j, k);
                 });
                 int total = 0;
@@ -1122,7 +1122,7 @@ namespace pbrt
                     for (int n = 0; n < length; ++n)
                     {
                         items[n] = members[begin + n];
-                        keys[n] = Math.Abs(s[items[n]]);
+                        keys[n] = std.abs(s[items[n]]);
                     }
                     Array.Sort(keys, items);
                     for (int n = 0; n < length; ++n)
@@ -1175,7 +1175,7 @@ namespace pbrt
                                 double plane = (d % 2 == 0) ? ContouringGrid.Component(highCorner, axis) : ContouringGrid.Component(lowCorner, axis);
                                 double numerator = plane - ContouringGrid.Component(v, axis);
                                 double denominator = ContouringGrid.Component(direction, axis);
-                                if (Math.Abs(denominator) < 1e-9)
+                                if (std.abs(denominator) < 1e-9)
                                 {
                                     continue;
                                 }
@@ -1251,7 +1251,7 @@ namespace pbrt
                     }
                     SdfVector edgeDirection = (pB - pA).Normalized();
                     double denominator = SdfVector.Dot(normal, edgeDirection);
-                    if (Math.Abs(denominator) > 1e-6)
+                    if (std.abs(denominator) > 1e-6)
                     {
                         double t = SdfVector.Dot(normal, centroid - pA) / denominator;
                         double edgeLength = (pB - pA).Length();
@@ -1297,7 +1297,7 @@ namespace pbrt
                 double p1 = SdfVector.Dot(ep, e1);
                 double p2 = SdfVector.Dot(ep, e2);
                 double denominator = d11 * d22 - d12 * d12;
-                if (Math.Abs(denominator) < 1e-12)
+                if (std.abs(denominator) < 1e-12)
                 {
                     return new SdfVector(1, 0, 0);
                 }
@@ -1356,7 +1356,7 @@ namespace pbrt
                 int spheres = sphereStart[cell + 1] - begin;
                 if (scratch.alpha.Length < spheres)
                 {
-                    int size = Math.Max(spheres, 2 * scratch.alpha.Length);
+                    int size = std.max(spheres, 2 * scratch.alpha.Length);
                     scratch.alpha = new double[size];
                     scratch.beta = new double[size];
                     scratch.gamma = new double[size];
@@ -1417,13 +1417,13 @@ namespace pbrt
                 }
                 int begin = sphereStart[cell];
                 int spheres = sphereStart[cell + 1] - begin;
-                double rootSphereWeight = Math.Sqrt(options.sphereWeight);
+                double rootSphereWeight = std.sqrt(options.sphereWeight);
                 for (int n = 0; n < spheres; ++n)
                 {
                     double alpha = scratch.alpha[n];
                     double beta = scratch.beta[n];
                     double gamma = scratch.gamma[n];
-                    if (Math.Abs(alpha) < 1e-6)
+                    if (std.abs(alpha) < 1e-6)
                     {
                         alpha = 1.0;
                         beta = 0.0;
@@ -1445,7 +1445,7 @@ namespace pbrt
                     double rhs = SdfVector.Dot(q, d) - beta * SdfVector.Dot(p, d) - gamma * SdfVector.Dot(fip, d);
                     AddRow(ata, atb, (alpha * rootSphereWeight) * d, rootSphereWeight * rhs);
                 }
-                double rootMu = Math.Sqrt(options.regularization);
+                double rootMu = std.sqrt(options.regularization);
                 AddRow(ata, atb, new SdfVector(rootMu, 0, 0), rootMu * previous.x);
                 AddRow(ata, atb, new SdfVector(0, rootMu, 0), rootMu * previous.y);
                 AddRow(ata, atb, new SdfVector(0, 0, rootMu), rootMu * previous.z);

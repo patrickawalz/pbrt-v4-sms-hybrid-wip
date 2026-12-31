@@ -68,12 +68,12 @@ namespace pbrt
         // The residual of the reflection law at the angle t
         static double Residual(double radius, double a, double bx, double by, double t, out double sideA, out double sideB)
         {
-            double c = Math.Cos(t);
-            double s = Math.Sin(t);
+            double c = std.cos(t);
+            double s = std.sin(t);
             double px = radius * c;
             double py = radius * s;
-            double la = Math.Sqrt((a - px) * (a - px) + py * py);
-            double lb = Math.Sqrt((bx - px) * (bx - px) + (by - py) * (by - py));
+            double la = std.sqrt((a - px) * (a - px) + py * py);
+            double lb = std.sqrt((bx - px) * (bx - px) + (by - py) * (by - py));
             sideA = a * c - radius;
             sideB = bx * c + by * s - radius;
             if (la == 0 || lb == 0)
@@ -113,7 +113,7 @@ namespace pbrt
                 int count = PolynomialRoots.Roots(coefficients, 6, -1.0, 1.0, 1e-13, rootBuffer);
                 for (int i = 0; i < count; ++i)
                 {
-                    candidates[candidateCount++] = 2 * Math.Atan(rootBuffer[i]) + (chart == 0 ? 0 : Math.PI);
+                    candidates[candidateCount++] = 2 * std.atan(rootBuffer[i]) + (chart == 0 ? 0 : Math.PI);
                 }
             }
             // (the roots of even multiplicity of the squared form are not found by the solver: the axis of the symmetric configurations)
@@ -127,19 +127,19 @@ namespace pbrt
                 double sideA;
                 double sideB;
                 double g = Residual(radius, a, bx, by, t, out sideA, out sideB);
-                for (int step = 0; step < 4 && Math.Abs(g) > 1e-12 && !double.IsInfinity(g); ++step)
+                for (int step = 0; step < 4 && std.abs(g) > 1e-12 && !double.IsInfinity(g); ++step)
                 {
                     const double h = 1e-6;
                     double gPlus = Residual(radius, a, bx, by, t + h, out double unusedPlusA, out double unusedPlusB);
                     double gMinus = Residual(radius, a, bx, by, t - h, out double unusedMinusA, out double unusedMinusB);
                     double slope = (gPlus - gMinus) / (2 * h);
-                    if (!(Math.Abs(slope) > 1e-14))
+                    if (!(std.abs(slope) > 1e-14))
                     {
                         break;
                     }
                     double next = t - g / slope;
                     double gNext = Residual(radius, a, bx, by, next, out double nextA, out double nextB);
-                    if (!(Math.Abs(gNext) < Math.Abs(g)))
+                    if (!(std.abs(gNext) < std.abs(g)))
                     {
                         break;
                     }
@@ -148,7 +148,7 @@ namespace pbrt
                     sideA = nextA;
                     sideB = nextB;
                 }
-                if (double.IsInfinity(g) || Math.Abs(g) > 1e-6 || !(sideA * sideB > 0))
+                if (double.IsInfinity(g) || std.abs(g) > 1e-6 || !(sideA * sideB > 0))
                 {
                     continue;
                 }
@@ -156,8 +156,8 @@ namespace pbrt
                 bool duplicate = false;
                 for (int k = 0; k < found; ++k)
                 {
-                    double difference = Math.Abs(wrapped - angles[k]);
-                    if (Math.Min(difference, 2 * Math.PI - difference) < 1e-4)
+                    double difference = std.abs(wrapped - angles[k]);
+                    if (std.min(difference, 2 * Math.PI - difference) < 1e-4)
                     {
                         duplicate = true;
                         break;
@@ -202,7 +202,7 @@ namespace pbrt
                 b3y -= zb * uy;
                 b3z -= zb * uz;
             }
-            double a = Math.Sqrt(a3x * a3x + a3y * a3y + a3z * a3z);
+            double a = std.sqrt(a3x * a3x + a3y * a3y + a3z * a3z);
             if (a < 1e-9 * radius)
             {
                 degenerate = true;
@@ -215,11 +215,11 @@ namespace pbrt
             double wx = b3x - bx * e1x;
             double wy = b3y - bx * e1y;
             double wz = b3z - bx * e1z;
-            double by = Math.Sqrt(wx * wx + wy * wy + wz * wz);
+            double by = std.sqrt(wx * wx + wy * wy + wz * wz);
             double e2x;
             double e2y;
             double e2z;
-            double scale = Math.Sqrt(b3x * b3x + b3y * b3y + b3z * b3z) + radius;
+            double scale = std.sqrt(b3x * b3x + b3y * b3y + b3z * b3z) + radius;
             if (by > 1e-12 * scale)
             {
                 e2x = wx / by;
@@ -238,9 +238,9 @@ namespace pbrt
                 else
                 {
                     // any direction perpendicular to e1: the cross product with the axis of the smallest component
-                    double ax = Math.Abs(e1x);
-                    double ay = Math.Abs(e1y);
-                    double az = Math.Abs(e1z);
+                    double ax = std.abs(e1x);
+                    double ay = std.abs(e1y);
+                    double az = std.abs(e1z);
                     double kx = ax <= ay && ax <= az ? 1 : 0;
                     double ky = kx == 0 && ay <= az ? 1 : 0;
                     double kz = kx == 0 && ky == 0 ? 1 : 0;
@@ -248,7 +248,7 @@ namespace pbrt
                     e2y = e1z * kx - e1x * kz;
                     e2z = e1x * ky - e1y * kx;
                 }
-                double length = Math.Sqrt(e2x * e2x + e2y * e2y + e2z * e2z);
+                double length = std.sqrt(e2x * e2x + e2y * e2y + e2z * e2z);
                 e2x /= length;
                 e2y /= length;
                 e2z /= length;
@@ -259,8 +259,8 @@ namespace pbrt
             int kept = 0;
             for (int i = 0; i < count; ++i)
             {
-                double c = Math.Cos(angles[i]);
-                double s = Math.Sin(angles[i]);
+                double c = std.cos(angles[i]);
+                double s = std.sin(angles[i]);
                 double nx = c * e1x + s * e2x;
                 double ny = c * e1y + s * e2y;
                 double nz = c * e1z + s * e2z;
@@ -269,8 +269,8 @@ namespace pbrt
                 double pz = shape.center.z + radius * nz;
                 if (shape.cylinder)
                 {
-                    double la = Math.Sqrt((a - radius * c) * (a - radius * c) + (radius * s) * (radius * s));
-                    double lb = Math.Sqrt((bx - radius * c) * (bx - radius * c) + (by - radius * s) * (by - radius * s));
+                    double la = std.sqrt((a - radius * c) * (a - radius * c) + (radius * s) * (radius * s));
+                    double lb = std.sqrt((bx - radius * c) * (bx - radius * c) + (by - radius * s) * (by - radius * s));
                     double z = za + (zb - za) * la / (la + lb);
                     if (z < shape.zLow || z > shape.zHigh)
                     {
@@ -309,7 +309,7 @@ namespace pbrt
             {
                 return false;
             }
-            double cosT = Math.Sqrt(1 - sin2);
+            double cosT = std.sqrt(1 - sin2);
             double k = ratio * cosI - cosT;
             tx = ratio * dx + k * nx;
             ty = ratio * dy + k * ny;
@@ -321,7 +321,7 @@ namespace pbrt
         static double Miss(double t, double radius, double eta, double ax, double endX, double endY, bool directional, out bool valid, out double p1x, out double p1y,
                            out double p2x, out double p2y)
         {
-            return MissAt(Math.Cos(t), Math.Sin(t), radius, eta, ax, endX, endY, directional, out valid, out p1x, out p1y, out p2x, out p2y);
+            return MissAt(std.cos(t), std.sin(t), radius, eta, ax, endX, endY, directional, out valid, out p1x, out p1y, out p2x, out p2y);
         }
 
         // (the same at the cosine and the sine of the angle)
@@ -335,7 +335,7 @@ namespace pbrt
             p1y = radius * s;
             double dx = p1x - ax;
             double dy = p1y;
-            double length = Math.Sqrt(dx * dx + dy * dy);
+            double length = std.sqrt(dx * dx + dy * dy);
             dx /= length;
             dy /= length;
             if (dx * c + dy * s >= 0)
@@ -357,7 +357,7 @@ namespace pbrt
             }
             double wx = directional ? endX : endX - p2x;
             double wy = directional ? endY : endY - p2y;
-            double wl = Math.Sqrt(wx * wx + wy * wy);
+            double wl = std.sqrt(wx * wx + wy * wy);
             if (!(wl > 0) || d2x * wx + d2y * wy <= 0)
             {
                 return 0;
@@ -375,7 +375,7 @@ namespace pbrt
             double radius = radiusF;
             double eta = etaF;
             double ux = from.x - center.x, uy = from.y - center.y, uz = from.z - center.z;
-            double ul = Math.Sqrt(ux * ux + uy * uy + uz * uz);
+            double ul = std.sqrt(ux * ux + uy * uy + uz * uz);
             if (!(ul > radius * (1 + 1e-6)) || !(eta > 0) || eta == 1)
             {
                 return false;
@@ -400,24 +400,24 @@ namespace pbrt
             }
             double wd = wx * e1x + wy * e1y + wz * e1z;
             double qx = wx - wd * e1x, qy = wy - wd * e1y, qz = wz - wd * e1z;
-            double ql = Math.Sqrt(qx * qx + qy * qy + qz * qz);
-            double wl = Math.Sqrt(wx * wx + wy * wy + wz * wz);
+            double ql = std.sqrt(qx * qx + qy * qy + qz * qz);
+            double wl = std.sqrt(wx * wx + wy * wy + wz * wz);
             if (!(ql > 1e-9 * wl))
             {
                 return false;
             }
             double e2x = qx / ql, e2y = qy / ql, e2z = qz / ql;
             double endX = wd, endY = ql;
-            double cap = Math.Acos(radius / ul) * (1 - 1e-9);
+            double cap = std.acos(radius / ul) * (1 - 1e-9);
             double* ts = stackalloc double[Samples + 1];
             double* fs = stackalloc double[Samples + 1];
             bool* ok = stackalloc bool[Samples + 1];
             // (the cosines and the sines of the samples by the rotation of one step)
             double step = 2 * cap / Samples;
-            double stepCos = Math.Cos(step);
-            double stepSin = Math.Sin(step);
-            double sampleCos = Math.Cos(-cap);
-            double sampleSin = Math.Sin(-cap);
+            double stepCos = std.cos(step);
+            double stepSin = std.sin(step);
+            double sampleCos = std.cos(-cap);
+            double sampleSin = std.sin(-cap);
             for (int i = 0; i <= Samples; ++i)
             {
                 ts[i] = -cap + step * i;
@@ -502,7 +502,7 @@ namespace pbrt
                     }
                 }
                 else if (i > 0 && ok[i - 1] && ok[i] && ok[i + 1] && fs[i - 1] * fs[i] > 0 && fs[i] * fs[i + 1] > 0 &&
-                         Math.Abs(fs[i]) <= Math.Abs(fs[i - 1]) && Math.Abs(fs[i]) <= Math.Abs(fs[i + 1]))
+                         std.abs(fs[i]) <= std.abs(fs[i - 1]) && std.abs(fs[i]) <= std.abs(fs[i + 1]))
                 {
                     // a dip of the magnitude between the samples: golden section search of the minimum of |f| in [i - 1, i + 1]
                     double sign = fs[i] > 0 ? 1 : -1;
@@ -577,8 +577,8 @@ namespace pbrt
                 bool duplicate = false;
                 for (int k = 0; k < count && !duplicate; ++k)
                 {
-                    duplicate = Math.Abs(entry[k].x - (center.x + p1x * e1x + p1y * e2x)) + Math.Abs(entry[k].y - (center.y + p1x * e1y + p1y * e2y)) +
-                                Math.Abs(entry[k].z - (center.z + p1x * e1z + p1y * e2z)) < 1e-6 * radius;
+                    duplicate = std.abs(entry[k].x - (center.x + p1x * e1x + p1y * e2x)) + std.abs(entry[k].y - (center.y + p1x * e1y + p1y * e2y)) +
+                                std.abs(entry[k].z - (center.z + p1x * e1z + p1y * e2z)) < 1e-6 * radius;
                 }
                 if (duplicate)
                 {

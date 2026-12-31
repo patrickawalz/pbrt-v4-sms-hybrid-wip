@@ -163,7 +163,7 @@ namespace pbrt
                 ErrorExit(loc, "bercon_wood: \"angleradius\" must be above 0.");
             }
             wood.randomSeed = (float)parameters.GetOneFloat("seed", 12.345f);
-            wood.samples = Math.Max(1, parameters.GetOneInt("samples", 4));
+            wood.samples = std.max(1, parameters.GetOneInt("samples", 4));
 
             float size = (float)parameters.GetOneFloat("size", 3f);
             if (size <= 0f)

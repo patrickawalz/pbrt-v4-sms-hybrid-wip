@@ -29,7 +29,7 @@ namespace pbrt
             {
                 float a = 1.3f * q.x + 0.4f * q.y + 0.2f * q.z;
                 float b = 0.7f * q.y - 0.5f * q.z + 0.1f * q.x;
-                float sa = MathF.Sin(a), ca = MathF.Cos(a), sb = MathF.Sin(b), cb = MathF.Cos(b);
+                float sa = std.sin(a), ca = std.cos(a), sb = std.sin(b), cb = std.cos(b);
                 gradient = new SimplexPoint(0.9f * (ca * 1.3f * cb - sa * sb * 0.1f), 0.9f * (ca * 0.4f * cb - sa * sb * 0.7f), 0.9f * (ca * 0.2f * cb + sa * sb * 0.5f), 0f);
                 return 0.9f * sa * cb;
             }
@@ -76,10 +76,10 @@ namespace pbrt
             for (int i = 0; i < octaves; ++i)
             {
                 float n = field.ValueGradient(ctx, (p + dsum * warp) * freq + OctavePlane(seed, i, dimensions), out SimplexPoint g);
-                sum += amp * (1f - MathF.Abs(n));
+                sum += amp * (1f - std.abs(n));
                 dsum = dsum + g * (amp * -n);
                 freq *= lacunarity;
-                amp *= gain * Math.Clamp(sum, 0f, 1f);
+                amp *= gain * std.clamp(sum, 0f, 1f);
             }
             return sum;
         }
@@ -206,13 +206,13 @@ namespace pbrt
                                     float forward = (valuePlus - value) / step;
                                     float backward = (value - valueMinus) / step;
                                     // (a kink: the |n| of the Swiss sum at n = 0, the saturate, a cell of the noise)
-                                    if (Math.Abs(forward - backward) > 0.004f * (1f + Math.Abs(forward)))
+                                    if (std.abs(forward - backward) > 0.004f * (1f + std.abs(forward)))
                                     {
                                         continue;
                                     }
                                     float central = (valuePlus - valueMinus) / (2f * step);
-                                    float tolerance = 0.02f + 0.02f * Math.Abs(central);
-                                    if (Math.Abs(central - analytic[axis]) > tolerance)
+                                    float tolerance = 0.02f + 0.02f * std.abs(central);
+                                    if (std.abs(central - analytic[axis]) > tolerance)
                                     {
                                         Console.WriteLine("turbulence gradient mismatch field " + kind + " dims " + dimensions + " " + (which == 0 ? "swiss" : "jordan") + " variant " +
                                                           variant + " axis " + axis + ": " + analytic[axis] + " vs " + central);

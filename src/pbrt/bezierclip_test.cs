@@ -32,7 +32,7 @@ namespace pbrt
             SdfVector e1 = b - a, e2 = c - a;
             SdfVector p = SdfVector.Cross(d, e2);
             double det = SdfVector.Dot(e1, p);
-            if (Math.Abs(det) < 1e-18)
+            if (std.abs(det) < 1e-18)
             {
                 return false;
             }
@@ -106,7 +106,7 @@ namespace pbrt
                         if (actual)
                         {
                             ++hits;
-                            worstT = Math.Max(worstT, Math.Abs(hit.t - tExpected));
+                            worstT = std.max(worstT, std.abs(hit.t - tExpected));
                             SdfVector point = patch.Evaluate(hit.u, hit.v);
                             SdfVector onRay = origin + direction * hit.t;
                             CHECK_LT((point - onRay).Length(), 2e-4);

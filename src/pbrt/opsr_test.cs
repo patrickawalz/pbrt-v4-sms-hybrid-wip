@@ -125,12 +125,12 @@ namespace pbrt
             }
             Func<int, int, double, bool, double> factor = (size, start, virtualValue, useVirtual) =>
             {
-                int length = Math.Min(size, 5);
+                int length = std.min(size, 5);
                 int index = 0, weight = 1;
                 for (int i = start; i < start + length; ++i)
                 {
                     double value = (i == start && useVirtual) ? virtualValue : r[i];
-                    int bin = (int)Math.Min(Math.Floor((Math.Pow(2, Math.Sqrt(value)) - 1) * 5), 3);
+                    int bin = (int)std.min(std.floor((std.pow(2, std.sqrt(value)) - 1) * 5), 3);
                     index += weight * bin;
                     weight *= 4;
                 }
@@ -296,7 +296,7 @@ namespace pbrt
             Opsr.sampleNumber = 1000000;
             Float latest = Opsr.Consistent(accumulated, own).x;
             EXPECT_TRUE(later < 0.4f && later > latest && latest > 0.03f);
-            EXPECT_NEAR(later, 0.03 + (0.4 - 0.03) * Math.Pow(1000, -0.4), 1e-5);
+            EXPECT_NEAR(later, 0.03 + (0.4 - 0.03) * std.pow(1000, -0.4), 1e-5);
             Opsr.Disable();
             Opsr.sampleNumber = 0;
         }

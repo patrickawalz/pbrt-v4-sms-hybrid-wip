@@ -18,8 +18,8 @@ namespace pbrt
             layer.axis = Normalize(axis);
             layer.g = 0.4f;
             layer.albedo = new SampledSpectrum(albedo);
-            Float r = Math.Min(f0, 0.9999f);
-            layer.flakeK = new SampledSpectrum(2 * MathF.Sqrt(r) / MathF.Sqrt(1 - r));
+            Float r = std.min(f0, 0.9999f);
+            layer.flakeK = new SampledSpectrum(2 * std.sqrt(r) / std.sqrt(1 - r));
             return layer;
         }
 
@@ -78,7 +78,7 @@ namespace pbrt
                     for (int i = 0; i < count; ++i)
                     {
                         Vector3f v = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                        area += layer.D(v) * Math.Max(0, Dot(a, v)) * 4 * Math.PI / count;
+                        area += layer.D(v) * std.max(0, Dot(a, v)) * 4 * Math.PI / count;
                         double phase = layer.Phase(a, v) * 4 * Math.PI / count;
                         one += phase;
                         first += phase * Dot(v, probe);
@@ -90,10 +90,10 @@ namespace pbrt
                     Console.WriteLine("{0} alpha {1}: projected area {2:F4} (integral {3:F4}); phase function integrates to {4:F4}; moments of the samples " +
                                       "{5:F4} {6:F4} (of the phase function {7:F4} {8:F4})", kind, alpha, layer.Sigma(a), area, one, sampledFirst, sampledSecond,
                                       first, second);
-                    EXPECT_LT(Math.Abs(area - layer.Sigma(a)), 0.02 * layer.Sigma(a));
-                    EXPECT_LT(Math.Abs(one - 1), 0.02);
-                    EXPECT_LT(Math.Abs(first - sampledFirst), 0.02);
-                    EXPECT_LT(Math.Abs(second - sampledSecond), 0.02);
+                    EXPECT_LT(std.abs(area - layer.Sigma(a)), 0.02 * layer.Sigma(a));
+                    EXPECT_LT(std.abs(one - 1), 0.02);
+                    EXPECT_LT(std.abs(first - sampledFirst), 0.02);
+                    EXPECT_LT(std.abs(second - sampledSecond), 0.02);
                 }
             }
         }
@@ -118,7 +118,7 @@ namespace pbrt
                     continue;
                 }
                 double expected = 0.7 / (4 * Math.PI * (wo.z + wi.z));
-                worst = Math.Max(worst, Math.Abs(deep.f(wo, wi, TransportMode.Radiance)[0] / expected - 1));
+                worst = std.max(worst, std.abs(deep.f(wo, wi, TransportMode.Radiance)[0] / expected - 1));
             }
             Console.WriteLine("isotropic half space against Chandrasekhar: largest relative difference {0:E2}", worst);
             EXPECT_LT(worst, 2e-3);
@@ -131,14 +131,14 @@ namespace pbrt
                 {
                     Vector3f a = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                     Vector3f b = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                    if (Math.Abs(a.z) < 0.05f || Math.Abs(b.z) < 0.05f)
+                    if (std.abs(a.z) < 0.05f || std.abs(b.z) < 0.05f)
                     {
                         continue;
                     }
                     Float there = cake.f(a, b, TransportMode.Radiance)[0], back = cake.f(b, a, TransportMode.Radiance)[0];
                     if (there + back > 1e-6f)
                     {
-                        reciprocity = Math.Max(reciprocity, Math.Abs(there - back) / (there + back));
+                        reciprocity = std.max(reciprocity, std.abs(there - back) / (there + back));
                     }
                 }
                 EXPECT_LT(reciprocity, 1e-3);
@@ -176,9 +176,9 @@ namespace pbrt
                     for (int side = 0; side < 2; ++side)
                     {
                         double x = value[side] / count, y = samples[side] / count;
-                        double error = Math.Sqrt((Math.Max(0, valueSquares[side] / count - x * x) + Math.Max(0, sampleSquares[side] / count - y * y)) / count);
+                        double error = std.sqrt((std.max(0, valueSquares[side] / count - x * x) + std.max(0, sampleSquares[side] / count - y * y)) / count);
                         line += string.Format(" {0} {1:F4} +- {2:F4} / {3:F4}", side == 0 ? "up" : "down", x, error, y);
-                        EXPECT_LT(Math.Abs(x - y), 4 * error + 0.0005);
+                        EXPECT_LT(std.abs(x - y), 4 * error + 0.0005);
                     }
                     Console.WriteLine("{0}, cosine {1}: closed form / walk with one scattering:{2}; unscattered {3:F4}; exchange of directions {4:E1}", name,
                                       cosine, line, straight, reciprocity);
@@ -223,9 +223,9 @@ namespace pbrt
                     for (int side = 0; side < 2; ++side)
                     {
                         double x = value[side] / count, y = samples[side] / count;
-                        double error = Math.Sqrt((Math.Max(0, valueSquares[side] / count - x * x) + Math.Max(0, sampleSquares[side] / count - y * y)) / count);
+                        double error = std.sqrt((std.max(0, valueSquares[side] / count - x * x) + std.max(0, sampleSquares[side] / count - y * y)) / count);
                         line += string.Format(" {0} {1:F4} +- {2:F4} / {3:F4} (once {4:F4})", side == 0 ? "up" : "down", x, error, y, once[side]);
-                        EXPECT_LT(Math.Abs(x - y), 4 * error + 0.0005);
+                        EXPECT_LT(std.abs(x - y), 4 * error + 0.0005);
                     }
                     Console.WriteLine("{0}, cosine {1}: value / samples:{2}", name, cosine, line);
                 }
@@ -259,7 +259,7 @@ namespace pbrt
                     }
                     Console.WriteLine("white cake {0}, cosine {1}: returns {2:F4}", k, cosine, all);
                     // (the flakes reflect 0.9999 of the light)
-                    EXPECT_LT(Math.Abs(all - 1), 0.01);
+                    EXPECT_LT(std.abs(all - 1), 0.01);
                 }
             }
         }
@@ -280,7 +280,7 @@ namespace pbrt
             {
                 Vector3f a = SampleUniformHemisphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 Vector3f b = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                if (a.z < 0.1f || Math.Abs(b.z) < 0.1f)
+                if (a.z < 0.1f || std.abs(b.z) < 0.1f)
                 {
                     continue;
                 }
@@ -291,12 +291,12 @@ namespace pbrt
                     continue;
                 }
                 MuellerMatrix m = A.GetMuellerMatrix();
-                double degree = Math.Sqrt(m.Get(1, 0)[0] * m.Get(1, 0)[0] + m.Get(2, 0)[0] * m.Get(2, 0)[0]) / m.Get(0, 0)[0];
+                double degree = std.sqrt(m.Get(1, 0)[0] * m.Get(1, 0)[0] + m.Get(2, 0)[0] * m.Get(2, 0)[0]) / m.Get(0, 0)[0];
                 flakes.Fresnel(Dot(a, Normalize(a + b)), out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum _, out SampledSpectrum _);
-                double expected = Math.Abs(Fs[0] - Fp[0]) / (Fs[0] + Fp[0]);
-                worst = Math.Max(worst, Math.Abs(degree - expected));
-                most = Math.Max(most, expected);
-                EXPECT_LT(Math.Abs(m.Get(0, 0)[0] - 1), 1e-3);
+                double expected = std.abs(Fs[0] - Fp[0]) / (Fs[0] + Fp[0]);
+                worst = std.max(worst, std.abs(degree - expected));
+                most = std.max(most, expected);
+                EXPECT_LT(std.abs(m.Get(0, 0)[0] - 1), 1e-3);
             }
             Console.WriteLine("one scattering: degree of polarisation against that of the flake, largest difference {0:E2} (degrees up to {1:F2})", worst, most);
             EXPECT_LT(worst, 2e-3);
@@ -341,11 +341,11 @@ namespace pbrt
                 for (int k = 0; k < 4; ++k)
                 {
                     mean[k] = sum[k] / count;
-                    error[k] = Math.Sqrt(Math.Max(0, squares[k] / count - mean[k] * mean[k]) / count);
+                    error[k] = std.sqrt(std.max(0, squares[k] / count - mean[k] * mean[k]) / count);
                 }
                 Console.WriteLine("{0}: with polarisation {1:F4} +- {2:F4} by the value, {3:F4} +- {4:F4} by the samples; without {5:F4} and {6:F4}", name,
                                   mean[0], error[0], mean[1], error[1], mean[2], mean[3]);
-                EXPECT_LT(Math.Abs(mean[0] - mean[1]), 4 * Math.Sqrt(error[0] * error[0] + error[1] * error[1]) + 0.0005);
+                EXPECT_LT(std.abs(mean[0] - mean[1]), 4 * std.sqrt(error[0] * error[0] + error[1] * error[1]) + 0.0005);
             }
         }
     }

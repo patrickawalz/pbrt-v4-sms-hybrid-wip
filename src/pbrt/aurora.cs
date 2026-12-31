@@ -56,12 +56,12 @@ namespace pbrt
                 for (int i = start; i + 1 < Count; ++i)
                 {
                     double z = FirstAltitude + i * Step;
-                    density[s][i + 1] = density[s][i] * Math.Exp(Slope(s, z + 0.5 * Step) * Step);
+                    density[s][i + 1] = density[s][i] * std.exp(Slope(s, z + 0.5 * Step) * Step);
                 }
                 for (int i = start; i > 0; --i)
                 {
                     double z = FirstAltitude + i * Step;
-                    density[s][i - 1] = density[s][i] * Math.Exp(-Slope(s, z - 0.5 * Step) * Step);
+                    density[s][i - 1] = density[s][i] * std.exp(-Slope(s, z - 0.5 * Step) * Step);
                 }
             }
             // (the atomic oxygen falls below 97 km: it recombines)
@@ -70,7 +70,7 @@ namespace pbrt
                 double z = FirstAltitude + i * Step;
                 if (z < 97e3)
                 {
-                    density[2][i] *= Math.Exp(-(97e3 - z) / 3e3);
+                    density[2][i] *= std.exp(-(97e3 - z) / 3e3);
                 }
             }
             massDensity = new double[Count];
@@ -111,12 +111,12 @@ namespace pbrt
                 return 190 + 65 * x + 100 * x * x;
             }
             double xi = (z - 120e3) * (planetRadius + 120e3) / (planetRadius + z);
-            return exosphericTemperature - (exosphericTemperature - 355) * Math.Exp(-0.02e-3 * xi);
+            return exosphericTemperature - (exosphericTemperature - 355) * std.exp(-0.02e-3 * xi);
         }
 
         private double Slope(int species, double z)
         {
-            double w = Math.Min(Math.Max((z - 100e3) / 10e3, 0), 1);
+            double w = std.min(std.max((z - 100e3) / 10e3, 0), 1);
             double mass = w * Mass[species] + (1 - w) * 4.80e-26;
             double t = Temperature(z);
             double dlnT = (Temperature(z + 50) - Temperature(z - 50)) / (100 * t);
@@ -125,7 +125,7 @@ namespace pbrt
 
         private double Position(double z)
         {
-            return Math.Min(Math.Max((z - FirstAltitude) / Step, 0), Count - 1 - 1e-9);
+            return std.min(std.max((z - FirstAltitude) / Step, 0), Count - 1 - 1e-9);
         }
 
         private double LogLookup(double[] values, double z)
@@ -136,7 +136,7 @@ namespace pbrt
             double a = values[i], b = values[i + 1];
             if (a > 0 && b > 0)
             {
-                return Math.Exp(Math.Log(a) * (1 - f) + Math.Log(b) * f);
+                return std.exp(std.log(a) * (1 - f) + std.log(b) * f);
             }
             return a * (1 - f) + b * f;
         }
@@ -186,13 +186,13 @@ namespace pbrt
             {
                 return 0;
             }
-            int ix = (int)Math.Floor(x), iy = (int)Math.Floor(y), iz = (int)Math.Floor(z);
+            int ix = (int)std.floor(x), iy = (int)std.floor(y), iz = (int)std.floor(z);
             double fx = x - ix, fy = y - iy, fz = z - iz;
             double sum = 0;
             for (int c = 0; c < 8; ++c)
             {
                 int dx = c & 1, dy = (c >> 1) & 1, dz = (c >> 2) & 1;
-                int jx = Math.Min(Math.Max(ix + dx, 0), nx - 1), jy = Math.Min(Math.Max(iy + dy, 0), ny - 1), jz = Math.Min(Math.Max(iz + dz, 0), nz - 1);
+                int jx = std.min(std.max(ix + dx, 0), nx - 1), jy = std.min(std.max(iy + dy, 0), ny - 1), jz = std.min(std.max(iz + dz, 0), nz - 1);
                 double w = (dx == 1 ? fx : 1 - fx) * (dy == 1 ? fy : 1 - fy) * (dz == 1 ? fz : 1 - fz);
                 sum += w * values[jx + nx * (jy + ny * jz)];
             }
@@ -225,17 +225,17 @@ namespace pbrt
                 for (int i = 0; i < Steps; ++i)
                 {
                     double t = (i + 0.5) / Steps;
-                    sum += Math.Pow(t, Alpha) * Math.Pow(1 - t, Beta) / Steps;
+                    sum += std.pow(t, Alpha) * std.pow(1 - t, Beta) / Steps;
                 }
                 betaNormalisation = sum;
             }
-            return Math.Pow(s, Alpha) * Math.Pow(1 - s, Beta) / betaNormalisation;
+            return std.pow(s, Alpha) * std.pow(1 - s, Beta) / betaNormalisation;
         }
 
         // The range (kg/m^2) of electrons of an energy (keV): Rees, 4.3e-6 + 5.36e-6 E^1.67 g/cm^2
         public static double Range(double energyKeV)
         {
-            return 10 * (4.3e-6 + 5.36e-6 * Math.Pow(energyKeV, 1.67));
+            return 10 * (4.3e-6 + 5.36e-6 * std.pow(energyKeV, 1.67));
         }
 
         // Ion pairs per cubic metre and second per W/m^2 of mono-energetic electrons, at an altitude (m)
@@ -252,7 +252,7 @@ namespace pbrt
 
         public static double Energy(int node)
         {
-            return LowestEnergy * Math.Pow(HighestEnergy / LowestEnergy, node / (double)(EnergyNodes - 1));
+            return LowestEnergy * std.pow(HighestEnergy / LowestEnergy, node / (double)(EnergyNodes - 1));
         }
 
         // The profile of a feature, EnergyNodes by AuroraAtmosphere.Count, photons m^-3 s^-1 per mW/m^2
@@ -299,7 +299,7 @@ namespace pbrt
             public static V operator *(double s, V a) { return new V(s * a.x, s * a.y, s * a.z); }
             public double Dot(V b) { return x * b.x + y * b.y + z * b.z; }
             public V Cross(V b) { return new V(y * b.z - z * b.y, z * b.x - x * b.z, x * b.y - y * b.x); }
-            public double Length() { return Math.Sqrt(x * x + y * y + z * z); }
+            public double Length() { return std.sqrt(x * x + y * y + z * z); }
             public V Unit() { double l = Length(); return new V(x / l, y / l, z / l); }
         }
 
@@ -358,7 +358,7 @@ namespace pbrt
                     V n = new V(north.x, north.y, north.z);
                     n = (n - n.Dot(upHere) * upHere).Unit();
                     double lambda = magneticLatitude * Math.PI / 180;
-                    poleAxis = (Math.Sin(lambda) * upHere + Math.Cos(lambda) * n).Unit();
+                    poleAxis = (std.sin(lambda) * upHere + std.cos(lambda) * n).Unit();
                 }
                 // (the frame of the magnetic longitude: the meridian of the centre of the map)
                 V centreFoot = Footpoint(new V(mapCentre.x * mpu, mapCentre.y * mpu, mapCentre.z * mpu));
@@ -369,7 +369,7 @@ namespace pbrt
                 }
                 meridianX = xm.Unit();
                 meridianY = meridianX.Cross(poleAxis);
-                centreLatitude = Math.Asin(Math.Min(Math.Max(centreFoot.Dot(poleAxis), -1), 1));
+                centreLatitude = std.asin(std.min(std.max(centreFoot.Dot(poleAxis), -1), 1));
             }
             if (kind == FieldKind.Uniform)
             {
@@ -402,8 +402,8 @@ namespace pbrt
                         if (feature.profile[e * AuroraAtmosphere.Count + i] > 0)
                         {
                             double z = AuroraAtmosphere.FirstAltitude + i * AuroraAtmosphere.Step;
-                            lowest = Math.Min(lowest, z);
-                            highest = Math.Max(highest, z);
+                            lowest = std.min(lowest, z);
+                            highest = std.max(highest, z);
                             break;
                         }
                     }
@@ -424,8 +424,8 @@ namespace pbrt
             // The grid of majorants, one where anything may emit, zero elsewhere
             Vector3f extent = bounds.Diagonal();
             double cellScene = voxelSize / mpu;
-            Point3i res = new Point3i(Math.Clamp((int)Math.Ceiling(extent.x / cellScene), 4, 96), Math.Clamp((int)Math.Ceiling(extent.y / cellScene), 4, 96),
-                                      Math.Clamp((int)Math.Ceiling(extent.z / cellScene), 4, 96));
+            Point3i res = new Point3i(std.clamp((int)std.ceil(extent.x / cellScene), 4, 96), std.clamp((int)std.ceil(extent.y / cellScene), 4, 96),
+                                      std.clamp((int)std.ceil(extent.z / cellScene), 4, 96));
             majorantGrid = new MajorantGrid(bounds, res);
             double[] power = new double[features.Length];
             for (int z = 0; z < res.z; ++z)
@@ -464,12 +464,12 @@ namespace pbrt
             // (a dipole: r = L cos^2(latitude) on a field line, at the same longitude)
             double sinLat = u.Dot(poleAxis);
             double cos2 = 1 - sinLat * sinLat;
-            double cos2Foot = Math.Min(referenceRadius / radius * cos2, 1);
-            double sinFoot = Math.Sqrt(1 - cos2Foot) * (sinLat < 0 ? -1 : 1);
+            double cos2Foot = std.min(referenceRadius / radius * cos2, 1);
+            double sinFoot = std.sqrt(1 - cos2Foot) * (sinLat < 0 ? -1 : 1);
             V horizontal = u - sinLat * poleAxis;
             double horizontalLength = horizontal.Length();
             V h = horizontalLength > 1e-12 ? (1 / horizontalLength) * horizontal : new V(0, 0, 0);
-            return Math.Sqrt(cos2Foot) * h + sinFoot * poleAxis;
+            return std.sqrt(cos2Foot) * h + sinFoot * poleAxis;
         }
 
         private void FootUniform(V p, out V foot, out double t)
@@ -496,9 +496,9 @@ namespace pbrt
             }
             altitude = (p - centre).Length() - planetRadius;
             V f = Footpoint(p);
-            double longitude = Math.Atan2(f.Dot(meridianY), f.Dot(meridianX));
-            double latitude = Math.Asin(Math.Min(Math.Max(f.Dot(poleAxis), -1), 1));
-            double east = referenceRadius * Math.Cos(centreLatitude) * longitude;
+            double longitude = std.atan2(f.Dot(meridianY), f.Dot(meridianX));
+            double latitude = std.asin(std.min(std.max(f.Dot(poleAxis), -1), 1));
+            double east = referenceRadius * std.cos(centreLatitude) * longitude;
             double north = referenceRadius * (latitude - centreLatitude);
             u = 0.5 + east / mapWidth;
             v = 0.5 + north / mapHeight;
@@ -507,16 +507,16 @@ namespace pbrt
 
         private bool MapAny(double u0, double v0, double u1, double v1)
         {
-            int i0 = (int)Math.Floor(u0 * mapNx), i1 = (int)Math.Floor(u1 * mapNx);
-            int j0 = (int)Math.Floor(v0 * mapNy), j1 = (int)Math.Floor(v1 * mapNy);
+            int i0 = (int)std.floor(u0 * mapNx), i1 = (int)std.floor(u1 * mapNx);
+            int j0 = (int)std.floor(v0 * mapNy), j1 = (int)std.floor(v1 * mapNy);
             if (i1 < 0 || j1 < 0 || i0 >= mapNx || j0 >= mapNy)
             {
                 return false;
             }
-            i0 = Math.Max(i0, 0);
-            j0 = Math.Max(j0, 0);
-            i1 = Math.Min(i1, mapNx - 1);
-            j1 = Math.Min(j1, mapNy - 1);
+            i0 = std.max(i0, 0);
+            j0 = std.max(j0, 0);
+            i1 = std.min(i1, mapNx - 1);
+            j1 = std.min(j1, mapNy - 1);
             int stride = mapNx + 1;
             return sums[(i1 + 1) + stride * (j1 + 1)] - sums[i0 + stride * (j1 + 1)] - sums[(i1 + 1) + stride * j0] + sums[i0 + stride * j0] > 0;
         }
@@ -525,7 +525,7 @@ namespace pbrt
         // margin of its size
         private bool VoxelMayEmit(Point3f low, Point3f high)
         {
-            double diagonal = Math.Sqrt((double)((high.x - low.x) * (high.x - low.x) + (high.y - low.y) * (high.y - low.y) + (high.z - low.z) * (high.z - low.z))) * mpu;
+            double diagonal = std.sqrt((double)((high.x - low.x) * (high.x - low.x) + (high.y - low.y) * (high.y - low.y) + (high.z - low.z) * (high.z - low.z))) * mpu;
             double uLow = double.MaxValue, vLow = double.MaxValue, uHigh = -double.MaxValue, vHigh = -double.MaxValue;
             double zLow = double.MaxValue, zHigh = -double.MaxValue;
             const int N = 5;
@@ -538,12 +538,12 @@ namespace pbrt
                         Point3f p = new Point3f(low.x + (high.x - low.x) * i / (N - 1), low.y + (high.y - low.y) * j / (N - 1), low.z + (high.z - low.z) * k / (N - 1));
                         double u, v, altitude;
                         MapPosition(new V(p.x * mpu, p.y * mpu, p.z * mpu), out u, out v, out altitude);
-                        uLow = Math.Min(uLow, u);
-                        uHigh = Math.Max(uHigh, u);
-                        vLow = Math.Min(vLow, v);
-                        vHigh = Math.Max(vHigh, v);
-                        zLow = Math.Min(zLow, altitude);
-                        zHigh = Math.Max(zHigh, altitude);
+                        uLow = std.min(uLow, u);
+                        uHigh = std.max(uHigh, u);
+                        vLow = std.min(vLow, v);
+                        vHigh = std.max(vHigh, v);
+                        zLow = std.min(zLow, altitude);
+                        zHigh = std.max(zHigh, altitude);
                     }
                 }
             }
@@ -571,12 +571,12 @@ namespace pbrt
             {
                 return false;
             }
-            int x0 = Math.Max((int)Math.Floor((low.x - grid.p0.x) / (grid.p1.x - grid.p0.x) * grid.nx) - 1, 0);
-            int x1 = Math.Min((int)Math.Ceiling((high.x - grid.p0.x) / (grid.p1.x - grid.p0.x) * grid.nx) + 1, grid.nx - 1);
-            int y0 = Math.Max((int)Math.Floor((low.y - grid.p0.y) / (grid.p1.y - grid.p0.y) * grid.ny) - 1, 0);
-            int y1 = Math.Min((int)Math.Ceiling((high.y - grid.p0.y) / (grid.p1.y - grid.p0.y) * grid.ny) + 1, grid.ny - 1);
-            int z0 = Math.Max((int)Math.Floor((low.z - grid.p0.z) / (grid.p1.z - grid.p0.z) * grid.nz) - 1, 0);
-            int z1 = Math.Min((int)Math.Ceiling((high.z - grid.p0.z) / (grid.p1.z - grid.p0.z) * grid.nz) + 1, grid.nz - 1);
+            int x0 = std.max((int)std.floor((low.x - grid.p0.x) / (grid.p1.x - grid.p0.x) * grid.nx) - 1, 0);
+            int x1 = std.min((int)std.ceil((high.x - grid.p0.x) / (grid.p1.x - grid.p0.x) * grid.nx) + 1, grid.nx - 1);
+            int y0 = std.max((int)std.floor((low.y - grid.p0.y) / (grid.p1.y - grid.p0.y) * grid.ny) - 1, 0);
+            int y1 = std.min((int)std.ceil((high.y - grid.p0.y) / (grid.p1.y - grid.p0.y) * grid.ny) + 1, grid.ny - 1);
+            int z0 = std.max((int)std.floor((low.z - grid.p0.z) / (grid.p1.z - grid.p0.z) * grid.nz) - 1, 0);
+            int z1 = std.min((int)std.ceil((high.z - grid.p0.z) / (grid.p1.z - grid.p0.z) * grid.nz) + 1, grid.nz - 1);
             for (int z = z0; z <= z1; ++z)
             {
                 for (int y = y0; y <= y1; ++y)
@@ -603,13 +603,13 @@ namespace pbrt
             {
                 return;
             }
-            int ix = (int)Math.Floor(x), iy = (int)Math.Floor(y);
+            int ix = (int)std.floor(x), iy = (int)std.floor(y);
             double fx = x - ix, fy = y - iy;
             double weighted = 0;
             for (int c = 0; c < 4; ++c)
             {
                 int dx = c & 1, dy = c >> 1;
-                int jx = Math.Min(Math.Max(ix + dx, 0), mapNx - 1), jy = Math.Min(Math.Max(iy + dy, 0), mapNy - 1);
+                int jx = std.min(std.max(ix + dx, 0), mapNx - 1), jy = std.min(std.max(iy + dy, 0), mapNy - 1);
                 double w = (dx == 1 ? fx : 1 - fx) * (dy == 1 ? fy : 1 - fy);
                 double f = flux[jx + mapNx * jy];
                 q += w * f;
@@ -631,12 +631,12 @@ namespace pbrt
                 Map(u, v, out q, out e0);
                 if (q > 0)
                 {
-                    double node = Math.Log(Math.Min(Math.Max(e0, AuroraKinetics.LowestEnergy), AuroraKinetics.HighestEnergy) / AuroraKinetics.LowestEnergy) /
-                                  Math.Log(AuroraKinetics.HighestEnergy / AuroraKinetics.LowestEnergy) * (AuroraKinetics.EnergyNodes - 1);
-                    int e = Math.Min((int)node, AuroraKinetics.EnergyNodes - 2);
+                    double node = std.log(std.min(std.max(e0, AuroraKinetics.LowestEnergy), AuroraKinetics.HighestEnergy) / AuroraKinetics.LowestEnergy) /
+                                  std.log(AuroraKinetics.HighestEnergy / AuroraKinetics.LowestEnergy) * (AuroraKinetics.EnergyNodes - 1);
+                    int e = std.min((int)node, AuroraKinetics.EnergyNodes - 2);
                     double fe = node - e;
                     double position = (altitude - AuroraAtmosphere.FirstAltitude) / AuroraAtmosphere.Step;
-                    int i = Math.Min((int)position, AuroraAtmosphere.Count - 2);
+                    int i = std.min((int)position, AuroraAtmosphere.Count - 2);
                     double fi = position - i;
                     double p00 = feature.profile[e * AuroraAtmosphere.Count + i], p01 = feature.profile[e * AuroraAtmosphere.Count + i + 1];
                     double p10 = feature.profile[(e + 1) * AuroraAtmosphere.Count + i], p11 = feature.profile[(e + 1) * AuroraAtmosphere.Count + i + 1];
@@ -727,12 +727,12 @@ namespace pbrt
                     for (int i = 0; i < 3; ++i)
                     {
                         Point3f p = new Point3f(low.x + (high.x - low.x) * i / 2, low.y + (high.y - low.y) * j / 2, low.z + (high.z - low.z) * k / 2);
-                        most = Math.Max(most, Equivalent(p));
+                        most = std.max(most, Equivalent(p));
                     }
                 }
             }
             double floor = 1e-6 * LargestEquivalent();
-            return (Float)Math.Max(most, floor);
+            return (Float)std.max(most, floor);
         }
 
         private double LargestEquivalent()
@@ -747,7 +747,7 @@ namespace pbrt
                 }
                 Vector3f d = bounds.Diagonal();
                 double volume = (double)d.x * d.y * d.z * mpu * mpu * mpu;
-                largestEquivalent = Math.Max(total / volume * mpu / (4 * Math.PI * CIE_Y_integral) * 100, 1e-30);
+                largestEquivalent = std.max(total / volume * mpu / (4 * Math.PI * CIE_Y_integral) * 100, 1e-30);
             }
             return largestEquivalent;
         }
@@ -834,8 +834,8 @@ namespace pbrt
                 Float constantEnergy = parameters.GetOneFloat("energy", 5f);
                 for (int i = 0; i < flux.Length; ++i)
                 {
-                    flux[i] = Math.Max(fluxMap[i], 0f);
-                    energy[i] = energyMap.Count == flux.Length ? Math.Max(energyMap[i], 0.1f) : constantEnergy;
+                    flux[i] = std.max(fluxMap[i], 0f);
+                    energy[i] = energyMap.Count == flux.Length ? std.max(energyMap[i], 0.1f) : constantEnergy;
                 }
             }
             else
@@ -900,10 +900,10 @@ namespace pbrt
                     double t = i / (double)Pieces, m = 1 - t;
                     px[i] = (m * m * arcs[a] + 2 * m * t * arcs[a + 2] + t * t * arcs[a + 4]) * 1000.0;
                     py[i] = (m * m * arcs[a + 1] + 2 * m * t * arcs[a + 3] + t * t * arcs[a + 5]) * 1000.0;
-                    along[i] = i == 0 ? 0 : along[i - 1] + Math.Sqrt((px[i] - px[i - 1]) * (px[i] - px[i - 1]) + (py[i] - py[i - 1]) * (py[i] - py[i - 1]));
+                    along[i] = i == 0 ? 0 : along[i - 1] + std.sqrt((px[i] - px[i - 1]) * (px[i] - px[i - 1]) + (py[i] - py[i - 1]) * (py[i] - py[i - 1]));
                 }
                 double fwhm = arcs[a + 6] * 1000.0, q = arcs[a + 7], e0 = arcs[a + 8];
-                double sigma2 = fwhm * fwhm / (8 * Math.Log(2));
+                double sigma2 = fwhm * fwhm / (8 * std.log(2));
                 // (the rays: smooth random noise along the length of the arc at three scales, of a table made for this arc: no period, so no bands)
                 double[] ray = new double[4096];
                 for (int i = 0; i < ray.Length; ++i)
@@ -920,16 +920,16 @@ namespace pbrt
                         {
                             double dx = px[s + 1] - px[s], dy = py[s + 1] - py[s];
                             double length2 = dx * dx + dy * dy;
-                            double t = length2 > 0 ? Math.Min(Math.Max(((x - px[s]) * dx + (y - py[s]) * dy) / length2, 0), 1) : 0;
+                            double t = length2 > 0 ? std.min(std.max(((x - px[s]) * dx + (y - py[s]) * dy) / length2, 0), 1) : 0;
                             double ex = px[s] + t * dx - x, ey = py[s] + t * dy - y;
                             double d2 = ex * ex + ey * ey;
                             if (d2 < best)
                             {
                                 best = d2;
-                                bestAlong = along[s] + t * Math.Sqrt(length2);
+                                bestAlong = along[s] + t * std.sqrt(length2);
                             }
                         }
-                        double profile = Math.Exp(-0.5 * best / sigma2);
+                        double profile = std.exp(-0.5 * best / sigma2);
                         if (profile < 1e-6)
                         {
                             continue;
@@ -942,7 +942,7 @@ namespace pbrt
                             for (int o = 0; o < 3; ++o)
                             {
                                 double u = bestAlong / (rayPeriod * scales[o]) + 37.0 * o;
-                                int i0 = (int)Math.Floor(u);
+                                int i0 = (int)std.floor(u);
                                 double fu = u - i0;
                                 fu = fu * fu * (3 - 2 * fu);
                                 double value = ray[((i0 % ray.Length) + ray.Length) % ray.Length] * (1 - fu) + ray[(((i0 + 1) % ray.Length) + ray.Length) % ray.Length] * fu;
@@ -950,7 +950,7 @@ namespace pbrt
                                 weight += weights[o];
                             }
                             // (from 1 - depth to 1 + depth at the extremes, of mean one)
-                            modulation = Math.Max(1 + rayDepth * sum / weight * 1.6, 0);
+                            modulation = std.max(1 + rayDepth * sum / weight * 1.6, 0);
                         }
                         double f = q * profile * modulation;
                         flux[i + nx * j] += (float)f;
@@ -1082,7 +1082,7 @@ namespace pbrt
                 feature.profile = new float[profile.Count];
                 for (int i = 0; i < profile.Count; ++i)
                 {
-                    feature.profile[i] = Math.Max(profile[i], 0f);
+                    feature.profile[i] = std.max(profile[i], 0f);
                 }
                 feature.profileGiven = true;
             }
@@ -1111,7 +1111,7 @@ namespace pbrt
                 grid.values = new float[gridValues.Count];
                 for (int i = 0; i < gridValues.Count; ++i)
                 {
-                    grid.values[i] = Math.Max(gridValues[i], 0f) * (float)scale;
+                    grid.values[i] = std.max(gridValues[i], 0f) * (float)scale;
                 }
                 feature.grid = grid;
             }
@@ -1131,9 +1131,9 @@ namespace pbrt
         {
             Vector3f o = bounds.Offset(local);
             Point3i res = majorantGrid.res;
-            int x = Math.Min(Math.Max((int)(o.x * res.x), 0), res.x - 1);
-            int y = Math.Min(Math.Max((int)(o.y * res.y), 0), res.y - 1);
-            int z = Math.Min(Math.Max((int)(o.z * res.z), 0), res.z - 1);
+            int x = std.min(std.max((int)(o.x * res.x), 0), res.x - 1);
+            int y = std.min(std.max((int)(o.y * res.y), 0), res.y - 1);
+            int z = std.min(std.max((int)(o.z * res.z), 0), res.z - 1);
             return majorantGrid.Lookup(x, y, z) > 0;
         }
 

@@ -30,8 +30,8 @@ namespace pbrt
             Dictionary<string, SdfNode> loaded = new Dictionary<string, SdfNode>();
             SdfParseContext context = new SdfParseContext();
             context.legacyPhases = parameters.GetOneBool("legacyphases", false);
-            context.domainRadius = Math.Sqrt(Math.Max(lower.x * lower.x, upper.x * upper.x) + Math.Max(lower.y * lower.y, upper.y * upper.y) +
-                                             Math.Max(lower.z * lower.z, upper.z * upper.z));
+            context.domainRadius = std.sqrt(std.max(lower.x * lower.x, upper.x * upper.x) + std.max(lower.y * lower.y, upper.y * upper.y) +
+                                             std.max(lower.z * lower.z, upper.z * upper.z));
             context.meshLoader = (string file, int resolution, double padding, string sign) =>
             {
                 string key = "mesh|" + file + "|" + resolution + "|" + padding + "|" + sign;
@@ -55,7 +55,7 @@ namespace pbrt
             SdfNode field = SdfParser.Parse(expression, context);
             if (!boxGiven && field.Bounds(out SdfVector fieldLower, out SdfVector fieldUpper, out bool grows))
             {
-                double margin = 0.02 * Math.Max(fieldUpper.x - fieldLower.x, Math.Max(fieldUpper.y - fieldLower.y, fieldUpper.z - fieldLower.z)) + 1e-6;
+                double margin = 0.02 * std.max(fieldUpper.x - fieldLower.x, std.max(fieldUpper.y - fieldLower.y, fieldUpper.z - fieldLower.z)) + 1e-6;
                 lower = new SdfVector(fieldLower.x - margin, fieldLower.y - margin, fieldLower.z - margin);
                 upper = new SdfVector(fieldUpper.x + margin, fieldUpper.y + margin, fieldUpper.z + margin);
             }

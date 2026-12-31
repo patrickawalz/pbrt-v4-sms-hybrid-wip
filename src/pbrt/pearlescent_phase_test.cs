@@ -69,8 +69,8 @@ namespace pbrt
                             // The sample carries the value and the density of its direction
                             SampledSpectrum value = phase.pSpectral(wo, s.wi);
                             Float pdf = phase.PDF(wo, s.wi);
-                            worstDensity = Math.Max(worstDensity, Math.Abs(pdf - s.pdf) / s.pdf);
-                            worstDensity = Math.Max(worstDensity, Math.Abs(value[0] - s.spec[0]) / (s.spec[0] + 1e-6));
+                            worstDensity = std.max(worstDensity, std.abs(pdf - s.pdf) / s.pdf);
+                            worstDensity = std.max(worstDensity, std.abs(value[0] - s.spec[0]) / (s.spec[0] + 1e-6));
                         }
                         for (int k = 0; k < NSpectrumSamples; ++k)
                         {
@@ -96,15 +96,15 @@ namespace pbrt
                         for (int j = 0; j < grid; ++j)
                         {
                             double u1 = (i + 0.5) / grid, phi = 2 * Math.PI * (j + 0.5) / grid;
-                            double r = Math.Sqrt(u1 / (1 - u1));
-                            Vector3f m = Normalize(new Vector3f((Float)(alpha * r * Math.Cos(phi)), (Float)(alphaY * r * Math.Sin(phi)), 1));
+                            double r = std.sqrt(u1 / (1 - u1));
+                            Vector3f m = Normalize(new Vector3f((Float)(alpha * r * std.cos(phi)), (Float)(alphaY * r * std.sin(phi)), 1));
                             double d = m.x * m.x / (alpha * alpha) + m.y * m.y / (alphaY * alphaY) + m.z * m.z;
                             double D = 1 / (Math.PI * alpha * alphaY * d * d);
                             Float cosine = Dot(local, m);
                             Vector3f reflected_ = m * (2 * cosine) - local;
                             Vector3f wi = t * reflected_.x + b * reflected_.y + n * reflected_.z;
                             SampledSpectrum value = phase.pSpectral(wo, wi);
-                            double weight = 4 * Math.Abs(cosine) / (D * m.z) / ((double)grid * grid);
+                            double weight = 4 * std.abs(cosine) / (D * m.z) / ((double)grid * grid);
                             for (int k = 0; k < NSpectrumSamples; ++k)
                             {
                                 integral[k] += value[k] * weight;
@@ -117,12 +117,12 @@ namespace pbrt
                         Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                         SampledSpectrum value = phase.pSpectral(wo, wi);
                         SampledSpectrum swapped = phase.pSpectral(wi, wo);
-                        worstSymmetry = Math.Max(worstSymmetry, Math.Abs(swapped[0] - value[0]) / (value[0] + 1e-4));
+                        worstSymmetry = std.max(worstSymmetry, std.abs(swapped[0] - value[0]) / (value[0] + 1e-4));
                     }
                     for (int k = 0; k < NSpectrumSamples; ++k)
                     {
-                        worstEnergy = Math.Max(worstEnergy, Math.Abs(total[k] - 1));
-                        worstReflected = Math.Max(worstReflected, Math.Abs(reflected[k] - integral[k]) / (integral[k] + 1e-3));
+                        worstEnergy = std.max(worstEnergy, std.abs(total[k] - 1));
+                        worstReflected = std.max(worstReflected, std.abs(reflected[k] - integral[k]) / (integral[k] + 1e-3));
                     }
                 }
             }

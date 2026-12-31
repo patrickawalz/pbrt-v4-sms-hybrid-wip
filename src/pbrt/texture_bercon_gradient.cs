@@ -170,7 +170,7 @@ namespace pbrt
                     {
                         scale = 0f;
                     }
-                    d = Math.Clamp(d, 0f, 1f);
+                    d = std.clamp(d, 0f, 1f);
                     break;
                 case Loop.Tile:
                     d = d - (float)(int)d;
@@ -246,7 +246,7 @@ namespace pbrt
                     {
                         x -= 0.5f;
                         y -= 0.5f;
-                        float length = MathF.Sqrt(x * x + y * y);
+                        float length = std.sqrt(x * x + y * y);
                         if (length > 0f)
                         {
                             gradientX = -2f * x / length;
@@ -258,7 +258,7 @@ namespace pbrt
                     {
                         x -= 0.5f;
                         y -= 0.5f;
-                        if (MathF.Abs(x) > MathF.Abs(y))
+                        if (std.abs(x) > std.abs(y))
                         {
                             gradientX = -2f * MathF.Sign(x);
                         }
@@ -283,14 +283,14 @@ namespace pbrt
                             break;
                         }
                         // The angle from the y axis, acos(y / length), has the gradient (y sign(x), -|x|) / length^2
-                        float angle = MathF.Acos(y / MathF.Sqrt(lengthSquared));
+                        float angle = std.acos(y / std.sqrt(lengthSquared));
                         float scale = 4f / MathF.PI;
                         if (angle > MathF.PI / 4f)
                         {
                             scale = -scale;
                         }
                         gradientX = y * MathF.Sign(x) / lengthSquared * scale;
-                        gradientY = -MathF.Abs(x) / lengthSquared * scale;
+                        gradientY = -std.abs(x) / lengthSquared * scale;
                         break;
                     }
                 case Shape.Spiral:
@@ -317,14 +317,14 @@ namespace pbrt
                         }
                         float scale = 2f / MathF.PI;
                         gradientX = y * MathF.Sign(x) / lengthSquared * scale;
-                        gradientY = -MathF.Abs(x) / lengthSquared * scale;
+                        gradientY = -std.abs(x) / lengthSquared * scale;
                         break;
                     }
                 case Shape.Tartan:
                     {
                         x -= 0.5f;
                         y -= 0.5f;
-                        if (MathF.Abs(x) < MathF.Abs(y))
+                        if (std.abs(x) < std.abs(y))
                         {
                             gradientX = -2f * MathF.Sign(x);
                         }
@@ -339,7 +339,7 @@ namespace pbrt
                         x -= 0.5f;
                         y -= 0.5f;
                         z -= 0.5f;
-                        float length = MathF.Sqrt(x * x + y * y + z * z);
+                        float length = std.sqrt(x * x + y * y + z * z);
                         if (length > 0f)
                         {
                             gradientX = -2f * x / length;
@@ -353,9 +353,9 @@ namespace pbrt
                         x -= 0.5f;
                         y -= 0.5f;
                         z -= 0.5f;
-                        float absoluteX = MathF.Abs(x);
-                        float absoluteY = MathF.Abs(y);
-                        float absoluteZ = MathF.Abs(z);
+                        float absoluteX = std.abs(x);
+                        float absoluteY = std.abs(y);
+                        float absoluteZ = std.abs(z);
                         if (absoluteX >= absoluteY && absoluteX >= absoluteZ)
                         {
                             gradientX = -2f * MathF.Sign(x);
@@ -383,21 +383,21 @@ namespace pbrt
                 case Shape.Radial:
                     x -= 0.5f;
                     y -= 0.5f;
-                    return 1f - MathF.Sqrt(x * x + y * y) * 2f;
+                    return 1f - std.sqrt(x * x + y * y) * 2f;
                 case Shape.Rectangle:
-                    x = MathF.Abs(x - 0.5f);
-                    y = MathF.Abs(y - 0.5f);
+                    x = std.abs(x - 0.5f);
+                    y = std.abs(y - 0.5f);
                     return 1f - (x > y ? x : y) * 2f;
                 case Shape.Diagonal:
-                    return 1f - MathF.Abs(x - y);
+                    return 1f - std.abs(x - y);
                 case Shape.Pong:
                     {
-                        float length = MathF.Sqrt(x * x + y * y);
+                        float length = std.sqrt(x * x + y * y);
                         if (length == 0f)
                         {
                             return 0f;
                         }
-                        float angle = MathF.Acos(y / length);
+                        float angle = std.acos(y / length);
                         if (angle > MathF.PI / 4f)
                         {
                             angle = MathF.PI / 2f - angle;
@@ -408,38 +408,38 @@ namespace pbrt
                     {
                         x -= 0.5f;
                         y -= 0.5f;
-                        float length = MathF.Sqrt(x * x + y * y);
+                        float length = std.sqrt(x * x + y * y);
                         if (length == 0f)
                         {
                             return 0f;
                         }
-                        float angle = MathF.Acos(y / length) / MathF.PI / 2f;
+                        float angle = std.acos(y / length) / MathF.PI / 2f;
                         return x / length > 0f ? angle : 1f - angle;
                     }
                 case Shape.Sweep:
                     {
-                        float length = MathF.Sqrt(x * x + y * y);
+                        float length = std.sqrt(x * x + y * y);
                         if (length == 0f)
                         {
                             return 0f;
                         }
-                        return MathF.Acos(y / length) / MathF.PI * 2f;
+                        return std.acos(y / length) / MathF.PI * 2f;
                     }
                 case Shape.Tartan:
-                    x = MathF.Abs(x - 0.5f);
-                    y = MathF.Abs(y - 0.5f);
+                    x = std.abs(x - 0.5f);
+                    y = std.abs(y - 0.5f);
                     return 1f - (x < y ? x : y) * 2f;
                 case Shape.Spherical:
                     x -= 0.5f;
                     y -= 0.5f;
                     z -= 0.5f;
-                    return 1f - MathF.Sqrt(x * x + y * y + z * z) * 2f;
+                    return 1f - std.sqrt(x * x + y * y + z * z) * 2f;
                 default:
                     {
-                        x = MathF.Abs(x - 0.5f);
-                        y = MathF.Abs(y - 0.5f);
-                        z = MathF.Abs(z - 0.5f);
-                        float largest = Math.Max(x, Math.Max(y, z));
+                        x = std.abs(x - 0.5f);
+                        y = std.abs(y - 0.5f);
+                        z = std.abs(z - 0.5f);
+                        float largest = std.max(x, std.max(y, z));
                         return 1f - largest * 2f;
                     }
             }
@@ -588,15 +588,15 @@ namespace pbrt
             switch (normalFunction)
             {
                 case NormalFunction.Perpendicular:
-                    return MathF.Abs(component);
+                    return std.abs(component);
                 case NormalFunction.Towards:
                     return (component + 1f) / 2f;
                 default:
                     {
                         // Fresnel reflectance of unpolarised light, from air to a medium of this index, at the cosine
-                        float cosineIncident = MathF.Abs(component);
-                        float sineTransmitted = (1f / indexOfRefraction) * MathF.Sqrt(Math.Max(0f, 1f - cosineIncident * cosineIncident));
-                        float cosineTransmitted = MathF.Sqrt(Math.Max(0f, 1f - sineTransmitted * sineTransmitted));
+                        float cosineIncident = std.abs(component);
+                        float sineTransmitted = (1f / indexOfRefraction) * std.sqrt(std.max(0f, 1f - cosineIncident * cosineIncident));
+                        float cosineTransmitted = std.sqrt(std.max(0f, 1f - sineTransmitted * sineTransmitted));
                         float perpendicular = (indexOfRefraction * cosineTransmitted - cosineIncident) / (indexOfRefraction * cosineTransmitted + cosineIncident);
                         float parallel = (cosineTransmitted - indexOfRefraction * cosineIncident) / (cosineTransmitted + indexOfRefraction * cosineIncident);
                         return 1f - 0.5f * (perpendicular * perpendicular + parallel * parallel);

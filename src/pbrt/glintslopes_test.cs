@@ -20,8 +20,8 @@ namespace pbrt
                 for (int x = 0; x < size; ++x)
                 {
                     double u = 2 * Math.PI * x / size, v = 2 * Math.PI * y / size;
-                    double sx = slope * (Math.Sin(3 * u + 0.7) * Math.Cos(2 * v) + 0.6 * Math.Cos(7 * u - 5 * v + 0.2) + 0.35 * Math.Sin(11 * v + 4 * u));
-                    double sy = slope * (Math.Cos(2 * u - 0.4) * Math.Sin(5 * v + 1.1) + 0.6 * Math.Sin(6 * u + 8 * v) + 0.35 * Math.Cos(13 * u - 3 * v));
+                    double sx = slope * (std.sin(3 * u + 0.7) * std.cos(2 * v) + 0.6 * std.cos(7 * u - 5 * v + 0.2) + 0.35 * std.sin(11 * v + 4 * u));
+                    double sy = slope * (std.cos(2 * u - 0.4) * std.sin(5 * v + 1.1) + 0.6 * std.sin(6 * u + 8 * v) + 0.35 * std.cos(13 * u - 3 * v));
                     Set(image, x, y, -sx, -sy, 1);
                 }
             }
@@ -43,7 +43,7 @@ namespace pbrt
 
         private static void Set(Image image, int x, int y, double nx, double ny, double nz)
         {
-            double length = Math.Sqrt(nx * nx + ny * ny + nz * nz);
+            double length = std.sqrt(nx * nx + ny * ny + nz * nz);
             image.SetChannel(new Point2i(x, y), 0, (Float)(0.5 * (nx / length + 1)));
             image.SetChannel(new Point2i(x, y), 1, (Float)(0.5 * (ny / length + 1)));
             image.SetChannel(new Point2i(x, y), 2, (Float)(0.5 * (nz / length + 1)));
@@ -103,7 +103,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    int bx = Math.Min((int)((sx[i] - minX) / (maxX - minX) * bins), bins - 1), by = Math.Min((int)((sy[i] - minY) / (maxY - minY) * bins), bins - 1);
+                    int bx = std.min((int)((sx[i] - minX) / (maxX - minX) * bins), bins - 1), by = std.min((int)((sy[i] - minY) / (maxY - minY) * bins), bins - 1);
                     sampled[by * bins + bx] += 1.0 / count;
                     within += 1.0 / count;
                 }
@@ -134,12 +134,12 @@ namespace pbrt
                         }
                     }
                     total += integral;
-                    double error = Math.Sqrt(Math.Max(0.0, squares - integral * integral) / perBin + sampled[bin] / count);
-                    worst = Math.Max(worst, Math.Abs(sampled[bin] - integral) / (error + 2e-4));
+                    double error = std.sqrt(std.max(0.0, squares - integral * integral) / perBin + sampled[bin] / count);
+                    worst = std.max(worst, std.abs(sampled[bin] - integral) / (error + 2e-4));
                     if (alpha > 0)
                     {
-                        double tailError = Math.Sqrt(Math.Max(0.0, estimateSquares - estimate * estimate) / perBin);
-                        worstTail = Math.Max(worstTail, Math.Abs(estimate) / (tailError + 1e-5));
+                        double tailError = std.sqrt(std.max(0.0, estimateSquares - estimate * estimate) / perBin);
+                        worstTail = std.max(worstTail, std.abs(estimate) / (tailError + 1e-5));
                     }
                 }
                 Console.WriteLine("footprint at " + footprint.cx + ", " + footprint.cy + ", kind " + kind + ": the density integrates to " + total + " over the bins, which hold " +
@@ -174,12 +174,12 @@ namespace pbrt
                 // The slope of a point of the map near the footprint
                 double x = footprint.cx + 4 * (2 * rng.Uniform<Float>() - 1), y = footprint.cy + 3 * (2 * rng.Uniform<Float>() - 1);
                 double hx = c00 * (x - ox) + c01 * (y - oy), hy = c10 * (x - ox) + c11 * (y - oy);
-                double expected = footprint.Kernel(x, y) / Math.Abs(determinant);
+                double expected = footprint.Kernel(x, y) / std.abs(determinant);
                 double value = manifold.EvaluateSlopes(smooth, hx, hy, true);
                 // (not at the edge of the footprint, where a rounding decides)
                 double s = footprint.i00 * (x - footprint.cx) + footprint.i01 * (y - footprint.cy);
                 double t = footprint.i10 * (x - footprint.cx) + footprint.i11 * (y - footprint.cy);
-                if (Math.Abs(Math.Abs(s) - 1) < 1e-3 || Math.Abs(Math.Abs(t) - 1) < 1e-3)
+                if (std.abs(std.abs(s) - 1) < 1e-3 || std.abs(std.abs(t) - 1) < 1e-3)
                 {
                     continue;
                 }
@@ -241,7 +241,7 @@ namespace pbrt
                 squares += value * value;
             }
             albedo = sum / count;
-            error = Math.Sqrt(Math.Max(0.0, squares / count - albedo * albedo) / count);
+            error = std.sqrt(std.max(0.0, squares / count - albedo * albedo) / count);
             lost = (double)lostCount / count;
         }
 
@@ -258,7 +258,7 @@ namespace pbrt
                 squares += value * value;
             }
             integral = sum / count;
-            error = Math.Sqrt(Math.Max(0.0, squares / count - integral * integral) / count);
+            error = std.sqrt(std.max(0.0, squares / count - integral * integral) / count);
         }
 
         // The scattering function with the slope-space distribution: one facet alone is a BxDF in closed form whose Sample_f, PDF and f agree
@@ -305,10 +305,10 @@ namespace pbrt
                 Console.WriteLine("cos " + cosine + ": one rough facet, by the samples " + whole + " +- " + wholeError + ", with the clamp " + clamped + " +- " +
                                   clampedError + "; by the integral of f " + wholeIntegral + " +- " + wholeIntegralError + ", with the clamp " +
                                   clampedIntegral + " +- " + clampedIntegralError);
-                EXPECT_LT(Math.Abs(whole - clamped), 5 * Math.Sqrt(wholeError * wholeError + clampedError * clampedError) + 1e-4);
-                EXPECT_LT(Math.Abs(wholeIntegral - clampedIntegral),
-                          5 * Math.Sqrt(wholeIntegralError * wholeIntegralError + clampedIntegralError * clampedIntegralError) + 1e-4);
-                EXPECT_LT(Math.Abs(whole - wholeIntegral), 5 * Math.Sqrt(wholeError * wholeError + wholeIntegralError * wholeIntegralError) + 1e-4);
+                EXPECT_LT(std.abs(whole - clamped), 5 * std.sqrt(wholeError * wholeError + clampedError * clampedError) + 1e-4);
+                EXPECT_LT(std.abs(wholeIntegral - clampedIntegral),
+                          5 * std.sqrt(wholeIntegralError * wholeIntegralError + clampedIntegralError * clampedIntegralError) + 1e-4);
+                EXPECT_LT(std.abs(whole - wholeIntegral), 5 * std.sqrt(wholeError * wholeError + wholeIntegralError * wholeIntegralError) + 1e-4);
             }
         }
     }

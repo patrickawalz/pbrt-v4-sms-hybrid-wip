@@ -146,7 +146,7 @@ namespace pbrt
                 candidates[i] = candidates[j];
                 candidates[j] = swap;
             }
-            Float radius = diagonal / (Float)Math.Sqrt(Math.Max(pointTarget, 1)) * 0.5f;
+            Float radius = diagonal / (Float)std.sqrt(std.max(pointTarget, 1)) * 0.5f;
             List<(Point3f p, Normal3f n)> kept = new List<(Point3f, Normal3f)>();
             for (int attempt = 0; attempt < 12; ++attempt)
             {
@@ -257,9 +257,9 @@ namespace pbrt
             Float r2 = radius * radius;
             foreach ((Point3f p, Normal3f n) candidate in candidates)
             {
-                int cx = (int)Math.Floor(candidate.p.x / radius);
-                int cy = (int)Math.Floor(candidate.p.y / radius);
-                int cz = (int)Math.Floor(candidate.p.z / radius);
+                int cx = (int)std.floor(candidate.p.x / radius);
+                int cy = (int)std.floor(candidate.p.y / radius);
+                int cz = (int)std.floor(candidate.p.z / radius);
                 bool near = false;
                 for (int dx = -1; dx <= 1 && !near; ++dx)
                 {
@@ -364,7 +364,7 @@ namespace pbrt
             int list = NoNormal;
             if (n != new Normal3f(0, 0, 0))
             {
-                Float ax = Math.Abs(n.x), ay = Math.Abs(n.y), az = Math.Abs(n.z);
+                Float ax = std.abs(n.x), ay = std.abs(n.y), az = std.abs(n.z);
                 if (ax >= ay && ax >= az)
                 {
                     list = n.x >= 0 ? 0 : 1;
@@ -424,15 +424,15 @@ namespace pbrt
             }
             else
             {
-                Float v = Math.Min((u - 0.5f) * 2, (Float)pbrt.OneMinusEpsilon);
+                Float v = std.min((u - 0.5f) * 2, (Float)pbrt.OneMinusEpsilon);
                 if (v < pInfinite)
                 {
                     v /= pInfinite;
-                    light = infiniteLights[Math.Min((int)(v * infiniteLights.Count), infiniteLights.Count - 1)];
+                    light = infiniteLights[std.min((int)(v * infiniteLights.Count), infiniteLights.Count - 1)];
                 }
                 else
                 {
-                    v = Math.Min((v - pInfinite) / (1 - pInfinite), (Float)pbrt.OneMinusEpsilon);
+                    v = std.min((v - pInfinite) / (1 - pInfinite), (Float)pbrt.OneMinusEpsilon);
                     int[] indices;
                     float[] cumulative;
                     if (!FindList(ctx, out indices, out cumulative))
@@ -452,7 +452,7 @@ namespace pbrt
                         {
                             position = ~position;
                         }
-                        position = Math.Min(position, indices.Length - 1);
+                        position = std.min(position, indices.Length - 1);
                         light = boundedLights[indices[position]];
                     }
                 }

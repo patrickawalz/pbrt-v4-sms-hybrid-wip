@@ -52,8 +52,8 @@ namespace pbrt
             // the blue shell has a compact support of 0.08 of the radius, which the voxels (a tenth of the radius) and the dilation cover.
             Vector3f extent = bounds.Diagonal();
             double cell = radius / 10;
-            Point3i res = new Point3i(Math.Clamp((int)Math.Ceiling(extent.x / cell), 1, 96), Math.Clamp((int)Math.Ceiling(extent.y / cell), 1, 96),
-                                      Math.Clamp((int)Math.Ceiling(extent.z / cell), 1, 96));
+            Point3i res = new Point3i(std.clamp((int)std.ceil(extent.x / cell), 1, 96), std.clamp((int)std.ceil(extent.y / cell), 1, 96),
+                                      std.clamp((int)std.ceil(extent.z / cell), 1, 96));
             majorantGrid = new MajorantGrid(bounds, res);
             float[] raw = new float[res.x * res.y * res.z];
             double blueFloor = controlSamples / (0.12 * radius);
@@ -78,13 +78,13 @@ namespace pbrt
                                     Point3f p = new Point3f(low.x + (high.x - low.x) * i / (N - 1), low.y + (high.y - low.y) * j / (N - 1), low.z + (high.z - low.z) * k / (N - 1));
                                     double fv, t, blue;
                                     Field(p, out fv, out t, out blue);
-                                    double m = Math.Max(1.6 * fv * sootK, blue > 0 ? blueFloor : 0);
-                                    most = Math.Max(most, m);
+                                    double m = std.max(1.6 * fv * sootK, blue > 0 ? blueFloor : 0);
+                                    most = std.max(most, m);
                                 }
                             }
                         }
                         raw[x + res.x * (y + res.y * z)] = (float)most;
-                        largest = Math.Max(largest, most);
+                        largest = std.max(largest, most);
                     }
                 }
             }
@@ -105,7 +105,7 @@ namespace pbrt
                                     int ix = x + dx, iy = y + dy, iz = z + dz;
                                     if (ix >= 0 && iy >= 0 && iz >= 0 && ix < res.x && iy < res.y && iz < res.z)
                                     {
-                                        most = Math.Max(most, raw[ix + res.x * (iy + res.y * iz)]);
+                                        most = std.max(most, raw[ix + res.x * (iy + res.y * iz)]);
                                     }
                                 }
                             }
@@ -116,7 +116,7 @@ namespace pbrt
             }
             majorantLargest = (Float)(largest * 1.0000001);
             // (the equivalent luminance at the hottest soot: what the floor of the light density is a fraction of)
-            peakEquivalent = Math.Max(sootK * Table(temperature) * 0.5, blueJ * blueEfficacy / CIE_Y_integral * 0.5);
+            peakEquivalent = std.max(sootK * Table(temperature) * 0.5, blueJ * blueEfficacy / CIE_Y_integral * 0.5);
         }
 
         // G(T) = 683.002 integral of (550 nm / lambda) B(lambda, T) y(lambda) dlambda / CIE_Y_integral, B per nanometre
@@ -140,8 +140,8 @@ namespace pbrt
 
         private double Table(double t)
         {
-            double x = (Math.Min(Math.Max(t, TableLow), TableHigh) - TableLow) / (TableHigh - TableLow) * (TableCount - 1);
-            int i = Math.Min((int)x, TableCount - 2);
+            double x = (std.min(std.max(t, TableLow), TableHigh) - TableLow) / (TableHigh - TableLow) * (TableCount - 1);
+            int i = std.min((int)x, TableCount - 2);
             return table[i] * (1 - (x - i)) + table[i + 1] * (x - i);
         }
 
@@ -156,7 +156,7 @@ namespace pbrt
         // Smooth noise of 0 to 1
         private double Noise(double x, double y, double z, int offset)
         {
-            int ix = (int)Math.Floor(x), iy = (int)Math.Floor(y), iz = (int)Math.Floor(z);
+            int ix = (int)std.floor(x), iy = (int)std.floor(y), iz = (int)std.floor(z);
             double fx = x - ix, fy = y - iy, fz = z - iz;
             fx = fx * fx * (3 - 2 * fx);
             fy = fy * fy * (3 - 2 * fy);
@@ -172,7 +172,7 @@ namespace pbrt
 
         private static double Smooth(double a, double b, double x)
         {
-            double t = Math.Min(Math.Max((x - a) / (b - a), 0), 1);
+            double t = std.min(std.max((x - a) / (b - a), 0), 1);
             return t * t * (3 - 2 * t);
         }
 
@@ -189,15 +189,15 @@ namespace pbrt
             double ox = turbulence * radius * 2.0 * s * (Noise(s * frequency, 3.1, 0.5, 1) - 0.5) * 2;
             double oz = turbulence * radius * 2.0 * s * (Noise(s * frequency, 7.7, 1.5, 2) - 0.5) * 2;
             double dx = p.x - ox, dz = p.z - oz;
-            double rho = Math.Sqrt(dx * dx + dz * dz);
+            double rho = std.sqrt(dx * dx + dz * dz);
             double r;
             if (torch)
             {
-                r = radius * Math.Pow(1 - Math.Pow(s, 1.3), 0.9);
+                r = radius * std.pow(1 - std.pow(s, 1.3), 0.9);
             }
             else
             {
-                r = radius * Math.Pow(Math.Sin(Math.PI * Math.Pow(s, 0.7)), 0.8) * (1 - 0.15 * s);
+                r = radius * std.pow(std.sin(Math.PI * std.pow(s, 0.7)), 0.8) * (1 - 0.15 * s);
             }
             double rough = 1 + turbulence * 0.5 * (Noise(p.x / radius * frequency, p.y / radius * frequency * 0.5, p.z / radius * frequency, 3) - 0.5);
             r *= rough;
@@ -212,12 +212,12 @@ namespace pbrt
             }
             // (soot forms in the middle of the flame and burns out at the tip)
             double vertical = Smooth(0.08, 0.35, s) * (1 - Smooth(0.65, 1.0, s));
-            double radial = Math.Exp(-((q - 0.55) / 0.3) * ((q - 0.55) / 0.3)) * (1 - Math.Pow(q, 8));
+            double radial = std.exp(-((q - 0.55) / 0.3) * ((q - 0.55) / 0.3)) * (1 - std.pow(q, 8));
             fv = vertical * radial;
             t = temperature * (0.88 + 0.12 * (1 - q * q)) * (1 - 0.3 * s * s);
             // (the reaction zone: a shell at the edge of the base with a compact support)
             double w = (q - 0.93) / 0.08;
-            if (Math.Abs(w) < 1)
+            if (std.abs(w) < 1)
             {
                 blue = (1 - w * w) * (1 - w * w) * (1 - Smooth(0.1, 0.6, s)) * Smooth(0.0, 0.08, s);
             }
@@ -314,9 +314,9 @@ namespace pbrt
         {
             Point3f low = bounds.Lerp(unitBox.pMin), high = bounds.Lerp(unitBox.pMax);
             Point3i res = majorantGrid.res;
-            int x0 = Math.Max((int)Math.Floor(unitBox.pMin.x * res.x), 0), x1 = Math.Min((int)Math.Ceiling(unitBox.pMax.x * res.x) - 1, res.x - 1);
-            int y0 = Math.Max((int)Math.Floor(unitBox.pMin.y * res.y), 0), y1 = Math.Min((int)Math.Ceiling(unitBox.pMax.y * res.y) - 1, res.y - 1);
-            int z0 = Math.Max((int)Math.Floor(unitBox.pMin.z * res.z), 0), z1 = Math.Min((int)Math.Ceiling(unitBox.pMax.z * res.z) - 1, res.z - 1);
+            int x0 = std.max((int)std.floor(unitBox.pMin.x * res.x), 0), x1 = std.min((int)std.ceil(unitBox.pMax.x * res.x) - 1, res.x - 1);
+            int y0 = std.max((int)std.floor(unitBox.pMin.y * res.y), 0), y1 = std.min((int)std.ceil(unitBox.pMax.y * res.y) - 1, res.y - 1);
+            int z0 = std.max((int)std.floor(unitBox.pMin.z * res.z), 0), z1 = std.min((int)std.ceil(unitBox.pMax.z * res.z) - 1, res.z - 1);
             bool any = false;
             for (int z = z0; z <= z1 && !any; ++z)
             {
@@ -344,20 +344,20 @@ namespace pbrt
                     for (int i = 0; i < 3; ++i)
                     {
                         Point3f p = new Point3f(low.x + (high.x - low.x) * i / 2, low.y + (high.y - low.y) * j / 2, low.z + (high.z - low.z) * k / 2);
-                        most = Math.Max(most, Equivalent(p));
+                        most = std.max(most, Equivalent(p));
                     }
                 }
             }
-            return (Float)Math.Max(most, 1e-3 * peakEquivalent);
+            return (Float)std.max(most, 1e-3 * peakEquivalent);
         }
 
         public Float Majorant(Point3f local)
         {
             Vector3f o = bounds.Offset(local);
             Point3i res = majorantGrid.res;
-            int x = Math.Min(Math.Max((int)(o.x * res.x), 0), res.x - 1);
-            int y = Math.Min(Math.Max((int)(o.y * res.y), 0), res.y - 1);
-            int z = Math.Min(Math.Max((int)(o.z * res.z), 0), res.z - 1);
+            int x = std.min(std.max((int)(o.x * res.x), 0), res.x - 1);
+            int y = std.min(std.max((int)(o.y * res.y), 0), res.y - 1);
+            int z = std.min(std.max((int)(o.z * res.z), 0), res.z - 1);
             return majorantGrid.Lookup(x, y, z);
         }
 
@@ -366,7 +366,7 @@ namespace pbrt
         {
             double fv, t, blue;
             Field(local, out fv, out t, out blue);
-            return Math.Max(fv * sootK * 550.0 / 380.0, 0) + (blue > 0 ? 1e-5 * blueMajorant : 0);
+            return std.max(fv * sootK * 550.0 / 380.0, 0) + (blue > 0 ? 1e-5 * blueMajorant : 0);
         }
 
         public double SootK { get { return sootK; } }

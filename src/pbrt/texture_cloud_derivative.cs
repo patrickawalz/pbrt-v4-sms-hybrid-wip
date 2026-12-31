@@ -48,13 +48,13 @@ namespace pbrt
             Vector3f rowZ = new Vector3f(0, 0, 1) + turbulenceAmount * gradientZ;
 
             Float amount = CloudShape(q);
-            value = std.min((Float)Math.Pow(amount * Math.Pow(10, .7), sharpness), 1);
+            value = std.min((Float)std.pow(amount * std.pow(10, .7), sharpness), 1);
             if (value >= 1 || amount <= 0)
             {
                 return new Vector3f(0, 0, 0);
             }
             Vector3f shapeGradient = CloudShapeGradient(q);
-            Float slope = (Float)(sharpness * Math.Pow(amount * Math.Pow(10, .7), sharpness - 1) * Math.Pow(10, .7));
+            Float slope = (Float)(sharpness * std.pow(amount * std.pow(10, .7), sharpness - 1) * std.pow(10, .7));
             return slope * (shapeGradient.x * rowX + shapeGradient.y * rowY + shapeGradient.z * rowZ);
         }
 
@@ -144,8 +144,8 @@ namespace pbrt
                     return zero;
                 }
                 Float angle = (fromCentre.z + baseFadeDistance) / baseFadeDistance * MathF.PI * 0.5f;
-                Float fade = 1 - MathF.Cos(angle);
-                Float fadeSlope = MathF.Sin(angle) * MathF.PI * 0.5f / baseFadeDistance;
+                Float fade = 1 - std.cos(angle);
+                Float fadeSlope = std.sin(angle) * MathF.PI * 0.5f / baseFadeDistance;
                 gradient = gradient * fade + new Vector3f(0, 0, amount * fadeSlope);
             }
             return gradient;

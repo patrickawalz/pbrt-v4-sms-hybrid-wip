@@ -90,7 +90,7 @@ namespace pbrt
             // has to be the scalar value
             private static void DielectricPolarised(double cosine, double eta, out Float Fs, out Float Fp, out Float Ds, out Float Dp)
             {
-                double c = Math.Clamp(cosine, 0.0, 1.0);
+                double c = std.clamp(cosine, 0.0, 1.0);
                 System.Numerics.Complex cosT = System.Numerics.Complex.Sqrt(new System.Numerics.Complex(1 - (1 - c * c) / (eta * eta), 0));
                 if (cosT.Imaginary > 0)
                 {
@@ -99,8 +99,8 @@ namespace pbrt
                 System.Numerics.Complex parallel = (eta * c - cosT) / (eta * c + cosT), perpendicular = (c - eta * cosT) / (c + eta * cosT);
                 Fs = (Float)(perpendicular.Real * perpendicular.Real + perpendicular.Imaginary * perpendicular.Imaginary);
                 Fp = (Float)(parallel.Real * parallel.Real + parallel.Imaginary * parallel.Imaginary);
-                Ds = (Float)Math.Atan2(perpendicular.Imaginary, perpendicular.Real);
-                Dp = (Float)Math.Atan2(parallel.Imaginary, parallel.Real);
+                Ds = (Float)std.atan2(perpendicular.Imaginary, perpendicular.Real);
+                Dp = (Float)std.atan2(parallel.Imaginary, parallel.Real);
             }
 
             // The matrix of a specular facet, with the unpolarised reflectance (or transmittance) as its first element. a is the
@@ -108,7 +108,7 @@ namespace pbrt
             // the side of a, cosine that of a with n; iorT / iorI is the index across the facet over that of the side of a.
             public Attenuation Matrix(Facet f, Vector3f a, Vector3f b, Vector3f n, double cosine, double iorI, double iorT, bool reflect)
             {
-                Float cos = (Float)Math.Clamp(cosine, 0.0, 1.0);
+                Float cos = (Float)std.clamp(cosine, 0.0, 1.0);
                 SampledSpectrum Fs = new SampledSpectrum(0f), Fp = new SampledSpectrum(0f), Ds = new SampledSpectrum(0f), Dp = new SampledSpectrum(0f);
                 Attenuation plain, film = default;
                 bool hasFilm = f.film.Enabled() && (f.kind == FacetKind.Conductor || f.kind == FacetKind.Dielectric);
@@ -121,8 +121,8 @@ namespace pbrt
                 if (f.hasStack && f.kind == FacetKind.Dielectric)
                 {
                     double index = (double)f.eta[0], ratio = iorT / iorI;
-                    bool outer = Math.Abs(ratio - index) <= Math.Abs(ratio - 1.0 / index);
-                    f.stack.Dielectric(Math.Max(cos, 1e-6f) * (outer ? 1 : -1), (Float)index, out Fs, out Fp, out Ds, out Dp, out SampledSpectrum DsThrough,
+                    bool outer = std.abs(ratio - index) <= std.abs(ratio - 1.0 / index);
+                    f.stack.Dielectric(std.max(cos, 1e-6f) * (outer ? 1 : -1), (Float)index, out Fs, out Fp, out Ds, out Dp, out SampledSpectrum DsThrough,
                                        out SampledSpectrum DpThrough, out SampledSpectrum TsThrough, out SampledSpectrum TpThrough);
                     return (reflect ? Attenuation.Fresnel(S(1), Fs, Fp, Ds, Dp) : Attenuation.Fresnel(S(1), TsThrough, TpThrough, DsThrough, DpThrough))
                         .Scattered(a, b, n, fromCamera);
@@ -168,7 +168,7 @@ namespace pbrt
                     {
                         // (as FacetFrDielectric: the absolute indices of the two sides, from the ratio)
                         double ior = (double)f.eta[0], r = iorT / iorI;
-                        bool fromOuter = Math.Abs(r - ior) <= Math.Abs(r - 1.0 / ior);
+                        bool fromOuter = std.abs(r - ior) <= std.abs(r - 1.0 / ior);
                         Float n1 = fromOuter ? 1 : (Float)ior, n3 = fromOuter ? (Float)ior : 1;
                         SampledSpectrum DsT = new SampledSpectrum(0f), DpT = new SampledSpectrum(0f);
                         for (int i = 0; i < pbrt.NSpectrumSamples; ++i)

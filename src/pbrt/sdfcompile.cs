@@ -299,12 +299,12 @@ namespace pbrt
 
         public Expression Sqrt(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(Math.Sqrt(va)) : Built("sqrt", a, null, () => Expression.Call(sqrtMethod, a));
+            return IsConstant(a, out double va) ? Constant(std.sqrt(va)) : Built("sqrt", a, null, () => Expression.Call(sqrtMethod, a));
         }
 
         public Expression Abs(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(Math.Abs(va)) : Built("abs", a, null, () => Expression.Call(absMethod, a));
+            return IsConstant(a, out double va) ? Constant(std.abs(va)) : Built("abs", a, null, () => Expression.Call(absMethod, a));
         }
 
         // (A comparison in the place of Math.Min and Math.Max was tried: it was slower in every field that was timed, by a
@@ -314,7 +314,7 @@ namespace pbrt
             bool ca = IsConstant(a, out double va), cb = IsConstant(b, out double vb);
             if (ca && cb)
             {
-                return Constant(Math.Min(va, vb));
+                return Constant(std.min(va, vb));
             }
             if (a == b || (cb && double.IsPositiveInfinity(vb)))
             {
@@ -332,7 +332,7 @@ namespace pbrt
             bool ca = IsConstant(a, out double va), cb = IsConstant(b, out double vb);
             if (ca && cb)
             {
-                return Constant(Math.Max(va, vb));
+                return Constant(std.max(va, vb));
             }
             if (a == b || (cb && double.IsNegativeInfinity(vb)))
             {
@@ -353,19 +353,19 @@ namespace pbrt
 
         public Expression Sin(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(Math.Sin(va)) : Built("sin", a, null, () => Expression.Call(sinMethod, a));
+            return IsConstant(a, out double va) ? Constant(std.sin(va)) : Built("sin", a, null, () => Expression.Call(sinMethod, a));
         }
 
         public Expression Cos(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(Math.Cos(va)) : Built("cos", a, null, () => Expression.Call(cosMethod, a));
+            return IsConstant(a, out double va) ? Constant(std.cos(va)) : Built("cos", a, null, () => Expression.Call(cosMethod, a));
         }
 
         public Expression Pow(Expression a, Expression b)
         {
             if (IsConstant(a, out double va) && IsConstant(b, out double vb))
             {
-                return Constant(Math.Pow(va, vb));
+                return Constant(std.pow(va, vb));
             }
             // (the exponents that are worked out without the general power)
             if (IsConstant(b, out double exponent))
@@ -393,27 +393,27 @@ namespace pbrt
 
         public Expression Atan2(Expression y, Expression x)
         {
-            return IsConstant(y, out double vy) && IsConstant(x, out double vx) ? Constant(Math.Atan2(vy, vx)) : Built("atan2", y, x, () => Expression.Call(atan2Method, y, x));
+            return IsConstant(y, out double vy) && IsConstant(x, out double vx) ? Constant(std.atan2(vy, vx)) : Built("atan2", y, x, () => Expression.Call(atan2Method, y, x));
         }
 
         public Expression Log(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(Math.Log(va)) : Built("log", a, null, () => Expression.Call(logMethod, a));
+            return IsConstant(a, out double va) ? Constant(std.log(va)) : Built("log", a, null, () => Expression.Call(logMethod, a));
         }
 
         public Expression Acos(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(Math.Acos(va)) : Built("acos", a, null, () => Expression.Call(acosMethod, a));
+            return IsConstant(a, out double va) ? Constant(std.acos(va)) : Built("acos", a, null, () => Expression.Call(acosMethod, a));
         }
 
         public Expression Cbrt(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(Math.Cbrt(va)) : Built("cbrt", a, null, () => Expression.Call(cbrtMethod, a));
+            return IsConstant(a, out double va) ? Constant(std.cbrt(va)) : Built("cbrt", a, null, () => Expression.Call(cbrtMethod, a));
         }
 
         public Expression Floor(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(Math.Floor(va)) : Built("floor", a, null, () => Expression.Call(floorMethod, a));
+            return IsConstant(a, out double va) ? Constant(std.floor(va)) : Built("floor", a, null, () => Expression.Call(floorMethod, a));
         }
 
         public Expression Round(Expression a)
@@ -480,8 +480,8 @@ namespace pbrt
             foreach (SdfNode operand in operands)
             {
                 operand.Bounds(out SdfVector l, out SdfVector u, out bool grows);
-                lx = Math.Min(lx, l.x); ly = Math.Min(ly, l.y); lz = Math.Min(lz, l.z);
-                ux = Math.Max(ux, u.x); uy = Math.Max(uy, u.y); uz = Math.Max(uz, u.z);
+                lx = std.min(lx, l.x); ly = std.min(ly, l.y); lz = std.min(lz, l.z);
+                ux = std.max(ux, u.x); uy = std.max(uy, u.y); uz = std.max(uz, u.z);
             }
             lower = new SdfVector(lx, ly, lz);
             upper = new SdfVector(ux, uy, uz);
@@ -549,8 +549,8 @@ namespace pbrt
             {
                 operands[i].Bounds(out SdfVector l, out SdfVector u, out bool grows);
                 cx[i] = 0.5 * (l.x + u.x); cy[i] = 0.5 * (l.y + u.y); cz[i] = 0.5 * (l.z + u.z);
-                lx = Math.Min(lx, cx[i]); ly = Math.Min(ly, cy[i]); lz = Math.Min(lz, cz[i]);
-                ux = Math.Max(ux, cx[i]); uy = Math.Max(uy, cy[i]); uz = Math.Max(uz, cz[i]);
+                lx = std.min(lx, cx[i]); ly = std.min(ly, cy[i]); lz = std.min(lz, cz[i]);
+                ux = std.max(ux, cx[i]); uy = std.max(uy, cy[i]); uz = std.max(uz, cz[i]);
             }
             double[] keys = ux - lx >= uy - ly && ux - lx >= uz - lz ? cx : (uy - ly >= uz - lz ? cy : cz);
             SdfNode[] sorted = operands.ToArray();

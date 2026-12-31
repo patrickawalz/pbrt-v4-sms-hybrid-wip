@@ -27,14 +27,14 @@ namespace pbrt
             }
             double b = 2 * (rc * (1 - w) + w * p);
             double u;
-            if (Math.Abs(2 * (b - 1)) < 0.000001)
+            if (std.abs(2 * (b - 1)) < 0.000001)
             {
                 u = (2 * w * p - 1 - (4 * w * w * p * p - 4 * w * w * p + 1) * (rc - (0.5 - w * p) / (1 - w))) / (2 * (w - 1));
             }
             else
             {
                 double D = b * b - 4 * (b - 1) * rc;
-                u = (b - Math.Sqrt(D)) / (2 * (b - 1));
+                u = (b - std.sqrt(D)) / (2 * (b - 1));
             }
             return (2 * (1 - u) * u * w * betaH) / ((1 - u) * (1 - u) + 2 * (1 - u) * u * w + u * u);
         }
@@ -52,26 +52,26 @@ namespace pbrt
                 // The wide roughness and the peak ratio of the shader: alpha_w = alpha_n (1 + alpha_h), p = 1 / (1 + alpha_h)^2
                 Float awx, awy;
                 HazeMapping.WideRoughness(alphaN, alphaN, alphaH, alphaH, out awx, out awy);
-                EXPECT_LT(Math.Abs(awx - alphaN * (1 + alphaH)) / awx, 1e-5);
+                EXPECT_LT(std.abs(awx - alphaN * (1 + alphaH)) / awx, 1e-5);
                 double pShader = 1.0 / ((1 + (double)alphaH) * (1 + alphaH));
                 Float pGGX = HazeMapping.PeakRatio(new TrowbridgeReitzDistribution(alphaN, alphaN), new TrowbridgeReitzDistribution(awx, awy));
                 Float pBeckmann = HazeMapping.PeakRatio(new BeckmannDistribution(alphaN, alphaN), new BeckmannDistribution(awx, awy));
-                worstPeak = Math.Max(worstPeak, Math.Max(Math.Abs(pGGX - pShader), Math.Abs(pBeckmann - pShader)) / pShader);
+                worstPeak = std.max(worstPeak, std.max(std.abs(pGGX - pShader), std.abs(pBeckmann - pShader)) / pShader);
 
                 Float p = (Float)pShader;
                 double linear = HazeMapping.HazeIntensity(rc, p, betaH);
-                worstLinear = Math.Max(worstLinear, Math.Abs(linear - ShaderHazeIntensity(rc, alphaH, betaH, false, w)));
+                worstLinear = std.max(worstLinear, std.abs(linear - ShaderHazeIntensity(rc, alphaH, betaH, false, w)));
                 double bezier = HazeMapping.HazeIntensityBezier(rc, p, betaH, w);
                 // (the shader divides by 2 (b - 1): where that is small its square root loses its digits, and the port has the
                 // stable roots for that reason)
                 double b = 2 * (rc * (1 - (double)w) + w * pShader);
-                if (Math.Abs(b - 1) < 1e-3)
+                if (std.abs(b - 1) < 1e-3)
                 {
                     ++nearSingular;
                 }
                 else
                 {
-                    worstBezier = Math.Max(worstBezier, Math.Abs(bezier - ShaderHazeIntensity(rc, alphaH, betaH, true, w)));
+                    worstBezier = std.max(worstBezier, std.abs(bezier - ShaderHazeIntensity(rc, alphaH, betaH, true, w)));
                 }
                 foreach (double kh in new double[] { linear, bezier })
                 {
@@ -86,14 +86,14 @@ namespace pbrt
                 // ColorMapping(): Gulbrandsen, n = mix(nmax, nmin, g), and the reflectance at normal incidence is r again
                 Float g = rng.Uniform<Float>(), eta, k;
                 HazeMapping.GulbrandsenEtaK(rc, g, out eta, out k);
-                double sr = Math.Sqrt(rc);
+                double sr = std.sqrt(rc);
                 double nShader = (1 + sr) / (1 - sr) * (1 - g) + (1 - (double)rc) / (1 + rc) * g;
-                double kShader = Math.Sqrt((rc * (nShader + 1) * (nShader + 1) - (nShader - 1) * (nShader - 1)) / (1 - rc));
-                worstColor = Math.Max(worstColor, Math.Max(Math.Abs(eta - nShader) / nShader, Math.Abs(k - kShader) / (1 + kShader)));
-                EXPECT_LT(Math.Abs(FrComplex(1, new pstd.complex(eta, k)) - rc), 2e-4);
+                double kShader = std.sqrt((rc * (nShader + 1) * (nShader + 1) - (nShader - 1) * (nShader - 1)) / (1 - rc));
+                worstColor = std.max(worstColor, std.max(std.abs(eta - nShader) / nShader, std.abs(k - kShader) / (1 + kShader)));
+                EXPECT_LT(std.abs(FrComplex(1, new pstd.complex(eta, k)) - rc), 2e-4);
             }
             HazeMapping.GulbrandsenEtaK(0.3f, 0, out Float etaNoTint, out Float kNoTint);
-            EXPECT_LT(Math.Abs(kNoTint), 1e-3);
+            EXPECT_LT(std.abs(kNoTint), 1e-3);
             Console.WriteLine("MEASURE hazy gloss mapping: against the shaders, haze intensity {0:E2} (Equation 7) and {1:E2} (Bezier, {2} cases by its singular " +
                               "point left out), peak ratio {3:E2}, colour mapping {4:E2}", worstLinear, worstBezier, nearSingular, worstPeak, worstColor);
             EXPECT_LT(worstLinear, 1e-5);
@@ -176,7 +176,7 @@ namespace pbrt
                                     SampledSpectrum f = BxDFOf(material).f(n, n, TransportMode.Radiance);
                                     // The core alone: rc D_n(n) / 4, D_n(n) = 1 / (pi alpha^2) for both distributions
                                     double core = rc / (4 * Math.PI * alpha * alpha);
-                                    worst = Math.Max(worst, Math.Abs(f[0] - core) / core);
+                                    worst = std.max(worst, std.abs(f[0] - core) / core);
                                     if (haziness > 0)
                                     {
                                         EXPECT_GT(BxDFOf(material).Beta(), 0);
@@ -196,7 +196,7 @@ namespace pbrt
             SampledSpectrum hazy = BxDFOf(gold).f(n, n, TransportMode.Radiance), clear = BxDFOf(plain).f(n, n, TransportMode.Radiance);
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
-                EXPECT_LT(Math.Abs(hazy[i] - clear[i]) / clear[i], 2e-3);
+                EXPECT_LT(std.abs(hazy[i] - clear[i]) / clear[i], 2e-3);
             }
             // Away from the peak the haze is there: a half vector 22 degrees off the normal, eight times the narrow roughness
             Vector3f wo = n, wi = new Vector3f(0.69f, 0, 0.724f);
@@ -256,7 +256,7 @@ namespace pbrt
                                                   Number("hazeextent", 3));
             SampledWavelengths lambda = SampledWavelengths.SampleVisible(0.37f);
             HazyGlossParameters q = material.Parameters(new MaterialEvalContext(), ref lambda);
-            EXPECT_LT(Math.Abs(q.awx - 0.12f * 4), 1e-5);
+            EXPECT_LT(std.abs(q.awx - 0.12f * 4), 1e-5);
             DielectricBxDF narrow = new DielectricBxDF(q.dielectricEta, new TrowbridgeReitzDistribution(q.anx, q.any));
             DielectricBxDF wide = new DielectricBxDF(q.dielectricEta, new TrowbridgeReitzDistribution(q.awx, q.awy));
             RNG rng = new RNG(9);
@@ -265,7 +265,7 @@ namespace pbrt
                 Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 Float expected = (1 - q.beta) * narrow.f(wo, wi, TransportMode.Radiance)[0] + q.beta * wide.f(wo, wi, TransportMode.Radiance)[0];
-                EXPECT_LT(Math.Abs(bxdf.f(wo, wi, TransportMode.Radiance)[0] - expected), 1e-5 * (1 + expected));
+                EXPECT_LT(std.abs(bxdf.f(wo, wi, TransportMode.Radiance)[0] - expected), 1e-5 * (1 + expected));
             }
         }
 
@@ -283,19 +283,19 @@ namespace pbrt
             {
                 // (the normals by their slope, which spreads the points where the distributions are)
                 double radius = (i + 0.5) / steps;
-                double tan = Math.Tan(radius * Math.PI / 2);
-                double cos = 1 / Math.Sqrt(1 + tan * tan), sin = tan * cos;
+                double tan = std.tan(radius * Math.PI / 2);
+                double cos = 1 / std.sqrt(1 + tan * tan), sin = tan * cos;
                 double dTheta = Math.PI / 2 / steps;
                 for (int j = 0; j < 360; ++j)
                 {
                     double phi = (j + 0.5) / 360 * 2 * Math.PI;
-                    Vector3f wm = new Vector3f((Float)(sin * Math.Cos(phi)), (Float)(sin * Math.Sin(phi)), (Float)cos);
+                    Vector3f wm = new Vector3f((Float)(sin * std.cos(phi)), (Float)(sin * std.sin(phi)), (Float)cos);
                     double weight = sin * dTheta * (2 * Math.PI / 360);
                     double D = mixture.D(wm);
                     area += D * cos * weight;
                     for (int d = 0; d < 3; ++d)
                     {
-                        double towards = Math.Max(0.0, Dot(directions[d], wm));
+                        double towards = std.max(0.0, Dot(directions[d], wm));
                         visible[d] += D * towards * weight;
                         double pdf = mixture.PDF_SingleSided(directions[d], wm);
                         density[d] += pdf * weight;
@@ -303,14 +303,14 @@ namespace pbrt
                     }
                 }
             }
-            EXPECT_LT(Math.Abs(area - 1), 3e-3);
+            EXPECT_LT(std.abs(area - 1), 3e-3);
             RNG rng = new RNG(23);
             for (int d = 0; d < 3; ++d)
             {
                 double sigma = mixture.Sigma(directions[d]);
-                EXPECT_LT(Math.Abs(visible[d] - sigma) / sigma, 4e-3);
-                EXPECT_LT(Math.Abs(sigma - directions[d].z * (1 + mixture.Lambda(directions[d]))) / sigma, 1e-4);
-                EXPECT_LT(Math.Abs(density[d] - 1), 4e-3);
+                EXPECT_LT(std.abs(visible[d] - sigma) / sigma, 4e-3);
+                EXPECT_LT(std.abs(sigma - directions[d].z * (1 + mixture.Lambda(directions[d]))) / sigma, 1e-4);
+                EXPECT_LT(std.abs(density[d] - 1), 4e-3);
                 // The sampled normals have that density: their mean height against the integral
                 double sum = 0;
                 int count = 400000;
@@ -320,18 +320,18 @@ namespace pbrt
                 }
                 Console.WriteLine("MEASURE mixture distribution: direction {0}, projected area {1:F5} against {2:F5}, mean height of the sampled normals {3:F5} " +
                                   "against {4:F5}", d, visible[d], sigma, sum / count, mean[d]);
-                EXPECT_LT(Math.Abs(sum / count - mean[d]), 3e-3);
+                EXPECT_LT(std.abs(sum / count - mean[d]), 3e-3);
             }
 
             // The intertwined mixture is the separate one at the normal (no masking there) and not at grazing angles
             HazyGlossBxDF separate = BxDFOf(Material(Grey("reflectance", 0.7f), Number("roughness", 0.1f), Number("haziness", 0.6f)));
             HazyGlossBxDF intertwined = BxDFOf(Material(Grey("reflectance", 0.7f), Number("roughness", 0.1f), Number("haziness", 0.6f), Text("masking", "intertwined")));
             Vector3f n = new Vector3f(0, 0, 1);
-            EXPECT_LT(Math.Abs(separate.f(n, n, TransportMode.Radiance)[0] - intertwined.f(n, n, TransportMode.Radiance)[0]) / separate.f(n, n, TransportMode.Radiance)[0],
+            EXPECT_LT(std.abs(separate.f(n, n, TransportMode.Radiance)[0] - intertwined.f(n, n, TransportMode.Radiance)[0]) / separate.f(n, n, TransportMode.Radiance)[0],
                       1e-4);
             Vector3f wo = Normalize(new Vector3f(1, 0, 0.15f)), wi = Normalize(new Vector3f(-1, 0.05f, 0.2f));
             Float a = separate.f(wo, wi, TransportMode.Radiance)[0], b = intertwined.f(wo, wi, TransportMode.Radiance)[0];
-            EXPECT_GT(Math.Abs(a - b) / a, 0.02);
+            EXPECT_GT(std.abs(a - b) / a, 0.02);
         }
 
         [TEST("HazyGloss", "CoupledBase")]
@@ -361,7 +361,7 @@ namespace pbrt
                 EXPECT_GT(albedo, 0.985);
             }
             // The internal diffuse reflectance of an interface of index 1.5 (0.5963 by the closed form of the literature)
-            EXPECT_LT(Math.Abs(HazyGlossBxDF.InternalDiffuseReflectance(1.5f) - 0.5963), 2e-3);
+            EXPECT_LT(std.abs(HazyGlossBxDF.InternalDiffuseReflectance(1.5f) - 0.5963), 2e-3);
         }
         static HazyDielectricBxDF InterfaceOf(HazyGlossMaterial material)
         {
@@ -386,7 +386,7 @@ namespace pbrt
                 }
             }
             double mean = sum / count;
-            error = Math.Sqrt(Math.Max(0.0, squares / count - mean * mean) / count);
+            error = std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
             return mean;
         }
 
@@ -424,16 +424,16 @@ namespace pbrt
                 foreach (TransportMode mode in new TransportMode[] { TransportMode.Radiance, TransportMode.Importance })
                 {
                     Float expected = composite.f(wo, wi, mode)[0], value = own.f(wo, wi, mode)[0];
-                    double difference = Math.Abs(value - expected) / (1e-3 + expected);
+                    double difference = std.abs(value - expected) / (1e-3 + expected);
                     // (where the facet is met at a grazing angle on its outer side, the reflectance is steep in the angle, and
                     // the two ways to the same number, from inside or from outside, differ by the rounding of the directions)
                     if (OuterCosine(wo, wi, 1.5f) > 0.25f)
                     {
-                        worst = Math.Max(worst, difference);
+                        worst = std.max(worst, difference);
                     }
                     else
                     {
-                        worstGrazing = Math.Max(worstGrazing, difference);
+                        worstGrazing = std.max(worstGrazing, difference);
                     }
                     if (expected > 0)
                     {
@@ -459,8 +459,8 @@ namespace pbrt
                 HazyDielectricBxDF surface = InterfaceOf(fixedIndex);
                 Console.WriteLine("MEASURE hazy dielectric: haziness {0}: index of the paper's mapping {1:F3}; here, of the refraction {2:F3}, of the Fresnel term {3:F3}",
                                   haziness, eta, surface.EtaGeometry(), surface.EtaFresnel());
-                EXPECT_LT(Math.Abs(surface.EtaGeometry() - 1.5), 1e-5);
-                EXPECT_LT(Math.Abs(surface.EtaFresnel() - eta), 1e-5);
+                EXPECT_LT(std.abs(surface.EtaGeometry() - 1.5), 1e-5);
+                EXPECT_LT(std.abs(surface.EtaFresnel() - eta), 1e-5);
                 if (haziness > 0)
                 {
                     EXPECT_GT(eta, 1.55f);
@@ -496,14 +496,14 @@ namespace pbrt
                 if (forward > 1e-4f || back > 1e-4f)
                 {
                     ++pairs;
-                    double difference = Math.Abs(forward - back) / Math.Max(forward, back);
+                    double difference = std.abs(forward - back) / std.max(forward, back);
                     if (OuterCosine(wo, wi, bxdf.EtaGeometry()) > 0.25f)
                     {
-                        worstReverse = Math.Max(worstReverse, difference);
+                        worstReverse = std.max(worstReverse, difference);
                     }
                     else
                     {
-                        worstReverseGrazing = Math.Max(worstReverseGrazing, difference);
+                        worstReverseGrazing = std.max(worstReverseGrazing, difference);
                     }
                 }
             }
@@ -546,7 +546,7 @@ namespace pbrt
         [TEST("HazyGloss", "TransmissionHaze")]
         public static void TransmissionHaze()
         {
-            EXPECT_LT(Math.Abs(Math.Exp(-HazyTransmissionBxDF.OpticalThickness(0.3f)) - 0.7), 1e-5);
+            EXPECT_LT(std.abs(std.exp(-HazyTransmissionBxDF.OpticalThickness(0.3f)) - 0.7), 1e-5);
             EXPECT_EQ(0f, HazyTransmissionBxDF.OpticalThickness(0));
             RNG rng = new RNG(43);
             foreach (Float haziness in new Float[] { 0.3f, 0.8f })
@@ -585,7 +585,7 @@ namespace pbrt
                     double error;
                     double albedo = Albedo(lossless, wo, 150000, ref rng, out error);
                     Console.WriteLine("MEASURE hazy transmission: haziness {0}, cosine {1}, smooth interface: albedo {2:F4} +- {3:F4}", haziness, cosine, albedo, error);
-                    EXPECT_LT(Math.Abs(albedo - 1), 4 * error + 5e-3);
+                    EXPECT_LT(std.abs(albedo - 1), 4 * error + 5e-3);
                 }
             }
         }
@@ -596,9 +596,9 @@ namespace pbrt
         {
             HazyGlossMaterial material = Material(Text("kind", "dielectric"), Grey("reflectance", 0.04f), Number("roughness", 0.01f), Number("transmissionhaziness", 0.8f));
             HazyDielectricBxDF surface = InterfaceOf(material);
-            EXPECT_LT(Math.Abs(surface.EtaGeometry() - 1.5), 1e-3);
+            EXPECT_LT(std.abs(surface.EtaGeometry() - 1.5), 1e-3);
             Float tau = material.TransmissionLayer(new MaterialEvalContext());
-            EXPECT_LT(Math.Abs(Math.Exp(-tau) - 0.2), 1e-4);
+            EXPECT_LT(std.abs(std.exp(-tau) - 0.2), 1e-4);
             HazyTransmissionBxDF bxdf = new HazyTransmissionBxDF(surface, tau, material.transmissionHazeG, material.layerDepth, material.layerSamples);
             RNG rng = new RNG(77);
             double least = 2, most = 0;
@@ -607,9 +607,9 @@ namespace pbrt
                 Vector3f wo = new Vector3f(SafeSqrt(1 - cosine * cosine), 0, cosine);
                 double error;
                 double albedo = Albedo(bxdf, wo, 80000, ref rng, out error);
-                least = Math.Min(least, albedo);
-                most = Math.Max(most, albedo);
-                EXPECT_LT(Math.Abs(albedo - 1), 4 * error + 6e-3, "cosine " + cosine);
+                least = std.min(least, albedo);
+                most = std.max(most, albedo);
+                EXPECT_LT(std.abs(albedo - 1), 4 * error + 6e-3, "cosine " + cosine);
             }
             Console.WriteLine("MEASURE hazy transmission: the material with its defaults, albedo {0:F4} to {1:F4} over the angles from both sides", least, most);
         }

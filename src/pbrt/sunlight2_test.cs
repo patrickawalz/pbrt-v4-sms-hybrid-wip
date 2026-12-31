@@ -64,7 +64,7 @@ namespace pbrt
             for (double lambda = 300; lambda <= 1100; lambda += 7)
             {
                 double centre = SunLight2.NeckelLimb(lambda, 1, out double mean);
-                worstCentre = Math.Max(worstCentre, Math.Abs(centre - 1));
+                worstCentre = std.max(worstCentre, std.abs(centre - 1));
                 // (the mean over the disc: the radius squared q uniform, mu = sqrt(1 - q))
                 double sum = 0;
                 int n = 20000;
@@ -72,12 +72,12 @@ namespace pbrt
                 for (int i = 0; i < n; ++i)
                 {
                     double q = (i + 0.5) / n;
-                    double value = SunLight2.NeckelLimb(lambda, Math.Sqrt(1 - q), out double _);
+                    double value = SunLight2.NeckelLimb(lambda, std.sqrt(1 - q), out double _);
                     sum += value;
                     CHECK_LE(value, last + 1e-12);
                     last = value;
                 }
-                worstMean = Math.Max(worstMean, Math.Abs(sum / n - mean));
+                worstMean = std.max(worstMean, std.abs(sum / n - mean));
             }
             double blue = SunLight2.NeckelLimb(450, 0.2, out double _), green = SunLight2.NeckelLimb(550, 0.2, out double _);
             double red = SunLight2.NeckelLimb(700, 0.2, out double _);
@@ -165,7 +165,7 @@ namespace pbrt
         {
             // (pure air, no ozone, the sun at the zenith: the Rayleigh optical depth; Hansen and Travis's formula for it,
             // 0.008569 l^-4 (1 + 0.0113 l^-2 + 0.00013 l^-4), gives 0.0973 at 550 nm and 0.3643 at 400 nm)
-            double rayleigh550 = -Math.Log(SunLight2.AtmosphericTransmittance(550, 1, 1, 0)), rayleigh400 = -Math.Log(SunLight2.AtmosphericTransmittance(400, 1, 1, 0));
+            double rayleigh550 = -std.log(SunLight2.AtmosphericTransmittance(550, 1, 1, 0)), rayleigh400 = -std.log(SunLight2.AtmosphericTransmittance(400, 1, 1, 0));
             EXPECT_NEAR(0.0973, rayleigh550, 2e-3);
             EXPECT_NEAR(0.3643, rayleigh400, 6e-3);
             // (ozone: the Chappuis band, about 0.04 at its peak near 600 nm for 300 Dobson units; in proportion to the amount)
@@ -183,10 +183,10 @@ namespace pbrt
                               peak.ToString("F4") + " at its peak, " + peakAt + " nm; " + SunLight2.OzoneOpticalDepth(500, 300).ToString("F4") + " at 500 nm, " +
                               SunLight2.OzoneOpticalDepth(700, 300).ToString("F4") + " at 700 nm");
             CHECK(peak > 0.035 && peak < 0.047 && peakAt > 560 && peakAt < 615);
-            EXPECT_NEAR(SunLight2.OzoneOpticalDepth(592, 300), Math.Log(SunLight2.AtmosphericTransmittance(592, 1, 1, 0) / SunLight2.AtmosphericTransmittance(592, 1, 1, 300)), 1e-6);
+            EXPECT_NEAR(SunLight2.OzoneOpticalDepth(592, 300), std.log(SunLight2.AtmosphericTransmittance(592, 1, 1, 0) / SunLight2.AtmosphericTransmittance(592, 1, 1, 300)), 1e-6);
             EXPECT_NEAR(1.5 * SunLight2.OzoneOpticalDepth(592, 300), SunLight2.OzoneOpticalDepth(592, 450), 1e-12);
             // (the air mass at the horizon: 38 of Kasten and Young)
-            EXPECT_NEAR(37.92, Math.Log(SunLight2.AtmosphericTransmittance(700, 0, 1, 0)) / Math.Log(SunLight2.AtmosphericTransmittance(700, 1, 1, 0)), 0.05);
+            EXPECT_NEAR(37.92, std.log(SunLight2.AtmosphericTransmittance(700, 0, 1, 0)) / std.log(SunLight2.AtmosphericTransmittance(700, 1, 1, 0)), 0.05);
 
             foreach (double turbidity in new double[] { 1, 2, 3, 6 })
             {
@@ -194,7 +194,7 @@ namespace pbrt
                 double lastLux = double.MaxValue, lastRatio = double.MaxValue;
                 foreach (double elevation in new double[] { 90, 60, 30, 10, 5, 2, 0 })
                 {
-                    double cosZenith = Math.Sin(elevation * Math.PI / 180);
+                    double cosZenith = std.sin(elevation * Math.PI / 180);
                     double lux = 0;
                     for (int lambda = 360; lambda <= 830; ++lambda)
                     {
@@ -218,11 +218,11 @@ namespace pbrt
 
             // The disc of a sun whose centre is 1 degree over the horizon: its lower edge is darker than its upper edge
             double elevationRadians = Math.PI / 180;
-            Vector3f toSun = new Vector3f((Float)Math.Cos(elevationRadians), 0, (Float)Math.Sin(elevationRadians));
+            Vector3f toSun = new Vector3f((Float)std.cos(elevationRadians), 0, (Float)std.sin(elevationRadians));
             SunLight2 low = new SunLight2(Toward(toSun), null, 683.002f, 0.5334f, 0, true, 3, 300, new Vector3f(0, 0, 1));
             double edge = 0.24 * Math.PI / 180;
-            Vector3f upper = new Vector3f((Float)Math.Cos(elevationRadians + edge), 0, (Float)Math.Sin(elevationRadians + edge));
-            Vector3f lower = new Vector3f((Float)Math.Cos(elevationRadians - edge), 0, (Float)Math.Sin(elevationRadians - edge));
+            Vector3f upper = new Vector3f((Float)std.cos(elevationRadians + edge), 0, (Float)std.sin(elevationRadians + edge));
+            Vector3f lower = new Vector3f((Float)std.cos(elevationRadians - edge), 0, (Float)std.sin(elevationRadians - edge));
             SampledWavelengths wavelengths = SampledWavelengths.SampleUniform(0.5f);
             SampledSpectrum top = low.Le(new Ray(new Point3f(0, 0, 0), upper), wavelengths), bottom = low.Le(new Ray(new Point3f(0, 0, 0), lower), wavelengths);
             Console.WriteLine("sun at 1 degree, turbidity 3, " + wavelengths[0].ToString("F0") + " nm: lower edge over upper edge " + (bottom[0] / top[0]).ToString("F3"));

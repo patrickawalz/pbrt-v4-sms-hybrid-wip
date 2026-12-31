@@ -112,7 +112,7 @@ namespace pbrt
                 {
                     double h = 1e-5;
                     double slope = -(kernel.Ff(tau + h) - kernel.Ff(tau - h)) / (2 * h);
-                    if (Math.Abs(kernel.Fp(tau + h) - kernel.Fp(tau - h)) > 1e-3)
+                    if (std.abs(kernel.Fp(tau + h) - kernel.Fp(tau - h)) > 1e-3)
                     {
                         continue;
                     }
@@ -133,7 +133,7 @@ namespace pbrt
                 {
                     integral += kernel.Pf((i + 0.5) * upper / steps) * upper / steps;
                 }
-                EXPECT_NEAR(integral, kernel.mean, 2e-4 * Math.Max(1, kernel.mean));
+                EXPECT_NEAR(integral, kernel.mean, 2e-4 * std.max(1, kernel.mean));
                 Console.WriteLine("[FreePathKernel] " + design.Key + ": mean " + kernel.mean.ToString("F4") + ", ff(1) " + kernel.Ff(1).ToString("F4") + ", pf(1) " + kernel.Pf(1).ToString("F4"));
             }
         }
@@ -239,7 +239,7 @@ namespace pbrt
             {
                 OslRender exponential = OslRenderTools.Render("freepath_glow_exp_" + integrator, Slab(integrator, Medium("", "\"float scale\" 0.6", "\"spectrum Le\" [300 1 800 1]"), false), 512, 3);
                 ASSERT_TRUE(exponential != null);
-                double expected0 = 1 - Math.Exp(-1.2);
+                double expected0 = 1 - std.exp(-1.2);
                 for (int d = 0; d < designs.Count; ++d)
                 {
                     FreePathKernel kernel = designs[d].Value;
@@ -337,7 +337,7 @@ namespace pbrt
             OslRender graded = OslRenderTools.Render("freepath_graded", scene, 8192, 4);
             ASSERT_TRUE(reference != null && graded != null && byExponential != null);
             // the optical depth of the grid, from the exponential medium: T = exp(-tau)
-            double tau = -Math.Log(byExponential.ChannelMeans()[1] / reference.ChannelMeans()[1]);
+            double tau = -std.log(byExponential.ChannelMeans()[1] / reference.ChannelMeans()[1]);
             FreePathKernel kernel = Make(Text("freeflight", "erlang"), FloatList("freeflightrate", 3));
             double measured = graded.ChannelMeans()[1] / reference.ChannelMeans()[1];
             Console.WriteLine("[FreePathKernel] graded slab: " + measured.ToString("F5") + ", ff(" + tau.ToString("F4") + ") " + kernel.Ff(tau).ToString("F5"));

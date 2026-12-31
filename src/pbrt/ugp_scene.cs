@@ -66,8 +66,8 @@ namespace pbrt
         public static UgpBounds Join(UgpBounds a, UgpBounds b)
         {
             UgpBounds r = new UgpBounds();
-            r.min = new UgpVector(Math.Min(a.min.x, b.min.x), Math.Min(a.min.y, b.min.y), Math.Min(a.min.z, b.min.z));
-            r.max = new UgpVector(Math.Max(a.max.x, b.max.x), Math.Max(a.max.y, b.max.y), Math.Max(a.max.z, b.max.z));
+            r.min = new UgpVector(std.min(a.min.x, b.min.x), std.min(a.min.y, b.min.y), std.min(a.min.z, b.min.z));
+            r.max = new UgpVector(std.max(a.max.x, b.max.x), std.max(a.max.y, b.max.y), std.max(a.max.z, b.max.z));
             return r;
         }
 
@@ -126,8 +126,8 @@ namespace pbrt
             }
             if (tmin < ray.tmax && tmax > ray.tmin)
             {
-                t0 = Math.Max(tmin, ray.tmin);
-                t1 = Math.Min(tmax, ray.tmax);
+                t0 = std.max(tmin, ray.tmin);
+                t1 = std.min(tmax, ray.tmax);
                 return true;
             }
             return false;
@@ -139,7 +139,7 @@ namespace pbrt
     {
         // The Gaussian is cut off where its density is 0.01 of its peak: the bounding ellipsoid
         public const double Cutoff = 0.01;
-        public static readonly double BoundingEllipsoidScale = Math.Sqrt(1.0 / (-2.0 * Math.Log(Cutoff)));
+        public static readonly double BoundingEllipsoidScale = std.sqrt(1.0 / (-2.0 * std.log(Cutoff)));
         private const double InverseTwoPiToThreeHalves = 0.06349363593424097;
 
         public UgpGaussian(UgpVector mu, UgpQuaternion quaternion, UgpVector scale, double intensityScale, UgpAlpha alpha)
@@ -151,14 +151,14 @@ namespace pbrt
             this.intensityScale = intensityScale;
             alphaType = alpha;
             // the normal is the direction of the shortest axis of the ellipsoid
-            double shortest = Math.Abs(scale.x);
+            double shortest = std.abs(scale.x);
             UgpVector axis = new UgpVector(1, 0, 0);
-            if (shortest > Math.Abs(scale.y))
+            if (shortest > std.abs(scale.y))
             {
-                shortest = Math.Abs(scale.y);
+                shortest = std.abs(scale.y);
                 axis = new UgpVector(0, 1, 0);
             }
-            if (shortest > Math.Abs(scale.z))
+            if (shortest > std.abs(scale.z))
             {
                 axis = new UgpVector(0, 0, 1);
             }
@@ -166,7 +166,7 @@ namespace pbrt
             UgpMatrix s = UgpMatrix.Diagonal(scale.x, scale.y, scale.z);
             rs = rotation * s;
             rsInverse = UgpMatrix.Diagonal(1.0 / scale.x, 1.0 / scale.y, 1.0 / scale.z) * rotation.Transposed();
-            normalization = InverseTwoPiToThreeHalves * Math.Abs(rsInverse.Determinant());
+            normalization = InverseTwoPiToThreeHalves * std.abs(rsInverse.Determinant());
             UgpVector extent = new UgpVector(rs.Row(0).Norm(), rs.Row(1).Norm(), rs.Row(2).Norm()) / BoundingEllipsoidScale;
             bounds.min = mu - extent;
             bounds.max = mu + extent;
@@ -185,7 +185,7 @@ namespace pbrt
         public double Eval(UgpVector x, bool applyIntensityScale)
         {
             UgpVector local = rsInverse * (x - mu);
-            double g = Math.Exp(-0.5 * local.Dot(local)) * normalization;
+            double g = std.exp(-0.5 * local.Dot(local)) * normalization;
             return applyIntensityScale ? g * intensityScale : g;
         }
 
@@ -214,7 +214,7 @@ namespace pbrt
             {
                 return false;
             }
-            double sqrtAd = Math.Sqrt(a * discriminant);
+            double sqrtAd = std.sqrt(a * discriminant);
             double q = b < 0.0 ? b - sqrtAd : b + sqrtAd;
             double s0 = q / a, s1 = c / q;
             if (s0 > s1)
@@ -227,8 +227,8 @@ namespace pbrt
             {
                 return false;
             }
-            t0 = Math.Max(s0, ray.tmin);
-            t1 = Math.Min(s1, ray.tmax);
+            t0 = std.max(s0, ray.tmin);
+            t1 = std.min(s1, ray.tmax);
             return true;
         }
 
@@ -239,16 +239,16 @@ namespace pbrt
             UgpVector w = rsInverse * ray.direction;
             double a = w.Dot(w);
             double b = 2.0 * w.Dot(p);
-            double sqrtA = Math.Sqrt(a);
-            double l0 = Math.Sqrt(0.5) * sqrtA;
-            double l1 = b / (2.0 * Math.Sqrt(2.0) * sqrtA);
+            double sqrtA = std.sqrt(a);
+            double l0 = std.sqrt(0.5) * sqrtA;
+            double l1 = b / (2.0 * std.sqrt(2.0) * sqrtA);
             // The released code evaluates l1^2 - c / 2, which is zero for a ray through the centre up to rounding, and returns zero if rounding makes it
             // positive. It is minus half the squared distance of the ray from the centre, and is computed so, which cannot round to a positive value.
             UgpVector perpendicular = p - w * (w.Dot(p) / a);
             double exponent = -0.5 * perpendicular.Dot(perpendicular);
             double tau0 = l0 * ray.tmin + l1;
             double tau1 = l0 * ray.tmax + l1;
-            double integral = Math.Exp(exponent) * (Math.Sqrt(0.5 * Math.PI) / sqrtA) * (Erf(tau1) - Erf(tau0));
+            double integral = std.exp(exponent) * (std.sqrt(0.5 * Math.PI) / sqrtA) * (Erf(tau1) - Erf(tau0));
             integral *= normalization;
             return applyIntensityScale ? integral * intensityScale : integral;
         }
@@ -260,21 +260,21 @@ namespace pbrt
             UgpVector w = rsInverse * ray.direction;
             double a = w.Dot(w);
             double b = 2.0 * w.Dot(p);
-            double sqrtA = Math.Sqrt(a);
-            double l0 = Math.Sqrt(0.5) * sqrtA;
-            double l1 = b / (2.0 * Math.Sqrt(2.0) * sqrtA);
+            double sqrtA = std.sqrt(a);
+            double l0 = std.sqrt(0.5) * sqrtA;
+            double l1 = b / (2.0 * std.sqrt(2.0) * sqrtA);
             UgpVector perpendicular = p - w * (w.Dot(p) / a);
             double exponent = -0.5 * perpendicular.Dot(perpendicular);
             double tau0 = l0 * ray.tmin + l1;
-            target /= Math.Exp(exponent) * (Math.Sqrt(0.5 * Math.PI) / sqrtA) * normalization;
+            target /= std.exp(exponent) * (std.sqrt(0.5 * Math.PI) / sqrtA) * normalization;
             if (applyIntensityScale)
             {
                 target /= intensityScale;
             }
             target += Erf(tau0);
-            double tau1 = ErfInverse(Math.Min(Math.Max(target, -1.0 + 1e-15), 1.0 - 1e-15));
+            double tau1 = ErfInverse(std.min(std.max(target, -1.0 + 1e-15), 1.0 - 1e-15));
             double t = (tau1 - l1) / l0;
-            return Math.Min(Math.Max(t, ray.tmin), ray.tmax);
+            return std.min(std.max(t, ray.tmin), ray.tmax);
         }
 
         // The area of the projection of the Gaussian along dir, for the view dependent scale of 3DGS (2 pi sqrt(det of the 2x2 covariance))
@@ -287,14 +287,14 @@ namespace pbrt
             UgpMatrix current = rt * rs;
             UgpVector row1 = current.Row(0), row2 = current.Row(1);
             double c00 = row1.Dot(row1), c01 = row1.Dot(row2), c11 = row2.Dot(row2);
-            return TwoPi * Math.Sqrt(Math.Abs(c00 * c11 - c01 * c01));
+            return TwoPi * std.sqrt(std.abs(c00 * c11 - c01 * c01));
         }
 
         public double RayIntegralScaled(UgpRay ray)
         {
             double raw = RayIntegral(ray, true);
             // 3DGS clamps this to 0.99
-            return Math.Min(0.99, raw * ViewScaleFactor(ray.direction));
+            return std.min(0.99, raw * ViewScaleFactor(ray.direction));
         }
 
         public double EvalScaled(UgpVector x, UgpVector direction)
@@ -396,7 +396,7 @@ namespace pbrt
             }
             if (maxDepth <= 0)
             {
-                maxDepth = (int)Math.Round(8 + 1.3 * Math.Floor(Math.Log(count, 2)));
+                maxDepth = (int)Math.Round(8 + 1.3 * std.floor(Math.Log(count, 2)));
             }
             BoundEdge[][] edges = new BoundEdge[3][];
             for (int i = 0; i < 3; ++i)
@@ -417,7 +417,7 @@ namespace pbrt
         {
             if (node >= flags.Length)
             {
-                int size = Math.Max(2 * flags.Length, 512);
+                int size = std.max(2 * flags.Length, 512);
                 Array.Resize(ref flags, size);
                 Array.Resize(ref payload, size);
                 Array.Resize(ref splitValues, size);
@@ -564,7 +564,7 @@ namespace pbrt
                 return false;
             }
             UgpVector centreConnection = (ray.previousCentre - p.mu).Normalized();
-            return Math.Abs(centreConnection.Dot(ray.previousNormal)) < Math.Abs(threshold) && Math.Abs(centreConnection.Dot(p.normal)) < Math.Abs(threshold);
+            return std.abs(centreConnection.Dot(ray.previousNormal)) < std.abs(threshold) && std.abs(centreConnection.Dot(p.normal)) < std.abs(threshold);
         }
 
         private struct NodeToVisit
@@ -639,7 +639,7 @@ namespace pbrt
                         double t0, t1;
                         if (p.IntersectEllipsoid(ray, out t0, out t1) && !(t0 > ray.tmax || t1 < ray.tmin))
                         {
-                            if (!visit(index, Math.Max(t0, ray.tmin), Math.Min(t1, ray.tmax), p))
+                            if (!visit(index, std.max(t0, ray.tmin), std.min(t1, ray.tmax), p))
                             {
                                 return;
                             }
@@ -748,9 +748,9 @@ namespace pbrt
                                 double t0, t1;
                                 if (p.IntersectEllipsoid(ray, out t0, out t1) && !(t0 > ray.tmax || t1 < ray.tmin))
                                 {
-                                    UgpRay segment = new UgpRay(ray.origin, ray.direction, Math.Max(t0, ray.tmin), Math.Min(t1, ray.tmax));
+                                    UgpRay segment = new UgpRay(ray.origin, ray.direction, std.max(t0, ray.tmin), std.min(t1, ray.tmax));
                                     double unsaturated = p.StopProbability(segment);
-                                    double probability = Math.Min(cdf + unsaturated, 1.0) - cdf;
+                                    double probability = std.min(cdf + unsaturated, 1.0) - cdf;
                                     if (uCdf < cdf + probability)
                                     {
                                         sample.hit = true;
@@ -786,7 +786,7 @@ namespace pbrt
                             double t0, t1;
                             if (p.IntersectEllipsoid(ray, out t0, out t1) && !(t0 > ray.tmax || t1 < ray.tmin))
                             {
-                                UgpRay segment = new UgpRay(ray.origin, ray.direction, Math.Max(t0, ray.tmin), Math.Min(t1, ray.tmax));
+                                UgpRay segment = new UgpRay(ray.origin, ray.direction, std.max(t0, ray.tmin), std.min(t1, ray.tmax));
                                 double unsaturated = p.StopProbability(segment);
                                 probabilitySum += unsaturated;
                                 candidates.Add(new Candidate { t0 = segment.tmin, t1 = segment.tmax, primitive = index, probability = unsaturated, gaussian = p });
@@ -944,11 +944,11 @@ namespace pbrt
         private static double NewtonBisection(double x0, double x1, Func<double, double[]> f, int maxIterations, double xEps, double fEps)
         {
             double fx0 = f(x0)[0], fx1 = f(x1)[0];
-            if (Math.Abs(fx0) < fEps)
+            if (std.abs(fx0) < fEps)
             {
                 return x0;
             }
-            if (Math.Abs(fx1) < fEps)
+            if (std.abs(fx1) < fEps)
             {
                 return x1;
             }
@@ -971,7 +971,7 @@ namespace pbrt
                 {
                     x1 = xMid;
                 }
-                double absolute = Math.Abs(value[0]);
+                double absolute = std.abs(value[0]);
                 if ((x1 - x0) < xEps || absolute < fEps)
                 {
                     return xMid;
@@ -1066,7 +1066,7 @@ namespace pbrt
                 }
                 return tr > 0.0;
             }, null);
-            return Math.Max(tr, 0.0);
+            return std.max(tr, 0.0);
         }
 
         // GaussianScene::sample_free_flight_exp_decomp: every Gaussian is an independent exponential primitive, the first of them that stops the ray wins
@@ -1082,10 +1082,10 @@ namespace pbrt
                 }
                 UgpRay segment = new UgpRay(ray.origin, ray.direction, t0, t1);
                 double uCdf = rng.Next();
-                double cdfSegment = p.alphaType == UgpAlpha.Raw ? 1.0 - Math.Exp(-p.RayIntegral(segment, true)) : p.RayIntegralScaled(segment);
+                double cdfSegment = p.alphaType == UgpAlpha.Raw ? 1.0 - std.exp(-p.RayIntegral(segment, true)) : p.RayIntegralScaled(segment);
                 if (uCdf < cdfSegment)
                 {
-                    double tCurrent = p.alphaType == UgpAlpha.Raw ? p.InvertRayIntegral(segment, -Math.Log(uCdf), true) : p.InvertRayIntegralScaled(segment, uCdf);
+                    double tCurrent = p.alphaType == UgpAlpha.Raw ? p.InvertRayIntegral(segment, -std.log(uCdf), true) : p.InvertRayIntegralScaled(segment, uCdf);
                     if (tCurrent < tHit)
                     {
                         tHit = tCurrent;
@@ -1106,7 +1106,7 @@ namespace pbrt
             IntersectAll(ray, delegate (int index, double t0, double t1, UgpGaussian p)
             {
                 UgpRay segment = new UgpRay(ray.origin, ray.direction, t0, t1);
-                double current = p.alphaType == UgpAlpha.Raw ? Math.Exp(-p.RayIntegral(segment, true)) : 1.0 - p.RayIntegralScaled(segment);
+                double current = p.alphaType == UgpAlpha.Raw ? std.exp(-p.RayIntegral(segment, true)) : 1.0 - p.RayIntegralScaled(segment);
                 tr *= current;
                 if (tr <= 0.0)
                 {
@@ -1130,7 +1130,7 @@ namespace pbrt
                 }
                 return tr > 0.0;
             }, null);
-            return Math.Max(tr, 0.0);
+            return std.max(tr, 0.0);
         }
     }
 }

@@ -106,7 +106,7 @@ namespace pbrt
                 Vector3f mine = (Vector3f)Resolve(stack, ctx);
                 if (rightHanded)
                 {
-                    worst = Math.Max(worst, Length(stock - mine));
+                    worst = std.max(worst, Length(stock - mine));
                 }
                 else
                 {
@@ -117,7 +117,7 @@ namespace pbrt
                     Vector3f m = SampleNormalMap(image, ctx.uv);
                     Vector2f d = TangentSpaceNormalToDerivative(new Vector3f(m.x, -m.y, m.z), false);
                     Vector3f mirrored = (Vector3f)ResolveNormalFromSurfaceGradient(SurfgradFromTBN(d, frame.t, frame.b), frame);
-                    worstMirrored = Math.Max(worstMirrored, Length(stock - mirrored));
+                    worstMirrored = std.max(worstMirrored, Length(stock - mirrored));
                     EXPECT_GT(Length(stock - mine), -1);
                 }
                 // The rebuilt shading geometry gives the resolved normal and keeps the lengths
@@ -164,17 +164,17 @@ namespace pbrt
                 {
                     stock = -stock;
                 }
-                worst = Math.Max(worst, Length(stock - (Vector3f)Resolve(stack, ctx)));
+                worst = std.max(worst, Length(stock - (Vector3f)Resolve(stack, ctx)));
 
                 // A function of the point: as a height on the surface and as a volume, the same gradient, in the tangent plane
                 SurfgradFrame frame;
                 Vector3f asVolume = SurfgradEvaluate(volume, ctx, &frame), asHeight = SurfgradEvaluate(surface, ctx, null);
-                worstVolume = Math.Max(worstVolume, Length(asVolume - asHeight) / (Length(asHeight) + 1e-3));
+                worstVolume = std.max(worstVolume, Length(asVolume - asHeight) / (Length(asHeight) + 1e-3));
                 EXPECT_LT(std.abs(Dot(asVolume, (Vector3f)frame.n)), 1e-5f * (1 + Length(asVolume)));
 
                 // Linear: a layer scaled is its gradient scaled
                 surfaceLayer.scale = -2.5f;
-                worstScale = Math.Max(worstScale, Length(SurfgradEvaluate(surface, ctx, null) + 2.5f * asHeight) / (Length(asHeight) + 1e-3));
+                worstScale = std.max(worstScale, Length(SurfgradEvaluate(surface, ctx, null) + 2.5f * asHeight) / (Length(asHeight) + 1e-3));
                 surfaceLayer.scale = 1;
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE surfgrad height against BumpMap() on a flat surface: %.2e; volume against height of the " +
@@ -195,7 +195,7 @@ namespace pbrt
                 SurfgradFrame frame = MakeSurfgradFrame(ctx.p, ctx.shading.n, ctx.shading.dpdu, ctx.shading.dpdv, ctx.dpdx, ctx.dpdy);
                 Vector3f v = Normalize((Vector3f)frame.n + 0.8f * new Vector3f(rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>() - 0.5f));
                 Vector3f back = (Vector3f)ResolveNormalFromSurfaceGradient(SurfgradFromPerturbedNormal(v, frame), frame);
-                worst = Math.Max(worst, Length(back - v));
+                worst = std.max(worst, Length(back - v));
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE surfgrad perturbed normal to a gradient and back: %.2e", worst));
             EXPECT_LT(worst, 1e-5);
@@ -241,7 +241,7 @@ namespace pbrt
                             break;
                         }
                     }
-                    worstBlend = Math.Max(worstBlend, Length(Normalize(expected) - (Vector3f)Resolve(stack, flat)));
+                    worstBlend = std.max(worstBlend, Length(Normalize(expected) - (Vector3f)Resolve(stack, flat)));
                 }
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE surfgrad blends of two normal maps against their formulas: %.2e", worstBlend));

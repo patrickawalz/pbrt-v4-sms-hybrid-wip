@@ -11,19 +11,19 @@ namespace pbrt
         // The turn of (x, z) about the y axis as a fraction of a whole turn, from 0 to 1
         public static double Turn(double x, double z)
         {
-            return Wrap(Math.Atan2(z, x) / (2 * Math.PI));
+            return Wrap(std.atan2(z, x) / (2 * Math.PI));
         }
 
         // The fraction into [0, 1)
         public static double Wrap(double value)
         {
-            return value - Math.Floor(value);
+            return value - std.floor(value);
         }
 
         // The angle about the core of a tube, at the offset from the core along the ring and the height above it, as a fraction of a turn
         public static double Tube(double ringOffset, double height)
         {
-            return Wrap(Math.Atan2(height, ringOffset) / (2 * Math.PI));
+            return Wrap(std.atan2(height, ringOffset) / (2 * Math.PI));
         }
 
         // The longitude about the y axis (u) and the angle from the +y pole over pi (v) of the direction of p
@@ -31,15 +31,15 @@ namespace pbrt
         {
             u = Turn(p.x, p.z);
             double length = p.Length();
-            v = length > 0 ? Math.Acos(Math.Min(Math.Max(p.y / length, -1), 1)) / Math.PI : 0;
+            v = length > 0 ? std.acos(std.min(std.max(p.y / length, -1), 1)) / Math.PI : 0;
         }
 
         // The fraction of the length of the profile (q0, y0) to (q1, y1) to (q2, y2) to (q3, y3) at its point nearest to (q, y): the
         // profile of a solid of revolution from the center of one cap, over the side, to the center of the other
         public static double Profile(double q, double y, double q0, double y0, double q1, double y1, double q2, double y2, double q3, double y3)
         {
-            double l0 = Math.Sqrt((q1 - q0) * (q1 - q0) + (y1 - y0) * (y1 - y0)), l1 = Math.Sqrt((q2 - q1) * (q2 - q1) + (y2 - y1) * (y2 - y1));
-            double l2 = Math.Sqrt((q3 - q2) * (q3 - q2) + (y3 - y2) * (y3 - y2));
+            double l0 = std.sqrt((q1 - q0) * (q1 - q0) + (y1 - y0) * (y1 - y0)), l1 = std.sqrt((q2 - q1) * (q2 - q1) + (y2 - y1) * (y2 - y1));
+            double l2 = std.sqrt((q3 - q2) * (q3 - q2) + (y3 - y2) * (y3 - y2));
             double total = l0 + l1 + l2;
             if (!(total > 0))
             {
@@ -59,12 +59,12 @@ namespace pbrt
             {
                 return;
             }
-            double t = Math.Min(Math.Max(((q - qa) * ex + (y - ya) * ey) / length2, 0), 1);
+            double t = std.min(std.max(((q - qa) * ex + (y - ya) * ey) / length2, 0), 1);
             double dx = q - (qa + ex * t), dy = y - (ya + ey * t), distance = dx * dx + dy * dy;
             if (distance < best)
             {
                 best = distance;
-                along = start + t * Math.Sqrt(length2);
+                along = start + t * std.sqrt(length2);
             }
         }
 
@@ -75,12 +75,12 @@ namespace pbrt
             SdfVector axis = b - a;
             double length = axis.Length();
             SdfVector direction = length > 0 ? axis / length : new SdfVector(0, 1, 0);
-            SdfVector helper = Math.Abs(direction.x) <= Math.Abs(direction.y) && Math.Abs(direction.x) <= Math.Abs(direction.z) ? new SdfVector(1, 0, 0)
-                             : (Math.Abs(direction.y) <= Math.Abs(direction.z) ? new SdfVector(0, 1, 0) : new SdfVector(0, 0, 1));
+            SdfVector helper = std.abs(direction.x) <= std.abs(direction.y) && std.abs(direction.x) <= std.abs(direction.z) ? new SdfVector(1, 0, 0)
+                             : (std.abs(direction.y) <= std.abs(direction.z) ? new SdfVector(0, 1, 0) : new SdfVector(0, 0, 1));
             SdfVector across = SdfVector.Cross(direction, helper).Normalized(), around = SdfVector.Cross(direction, across);
             SdfVector r = p - a;
-            u = Wrap(Math.Atan2(SdfVector.Dot(r, around), SdfVector.Dot(r, across)) / (2 * Math.PI));
-            v = Math.Min(Math.Max((SdfVector.Dot(r, direction) + radius) / (length + 2 * radius), 0), 1);
+            u = Wrap(std.atan2(SdfVector.Dot(r, around), SdfVector.Dot(r, across)) / (2 * Math.PI));
+            v = std.min(std.max((SdfVector.Dot(r, direction) + radius) / (length + 2 * radius), 0), 1);
         }
     }
 }

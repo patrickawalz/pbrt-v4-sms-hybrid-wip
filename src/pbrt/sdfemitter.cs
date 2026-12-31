@@ -81,7 +81,7 @@ namespace pbrt
             this.lipschitzFactor = lipschitzFactor;
             this.rejection = rejection;
             this.extraMajorant = extraMajorant;
-            tolerance = 1e-8 * Math.Max(upper.x - lower.x, Math.Max(upper.y - lower.y, upper.z - lower.z));
+            tolerance = 1e-8 * std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
         }
 
         public override string ToString()
@@ -113,7 +113,7 @@ namespace pbrt
             {
                 return new MediumProperties { sigma_a = new SampledSpectrum(0f), sigma_s = new SampledSpectrum(0f), phase = phase, Le = new SampledSpectrum(0f) };
             }
-            Float profile = depthProfile ? (Float)Math.Min(1.0, -f / depthScale) : 1f;
+            Float profile = depthProfile ? (Float)std.min(1.0, -f / depthScale) : 1f;
             return new MediumProperties { sigma_a = sigma_a_spec.Sample(lambda), sigma_s = sigma_s_spec.Sample(lambda), phase = phase,
                                           Le = profile * Le_spec.Sample(lambda) };
         }
@@ -141,7 +141,7 @@ namespace pbrt
         {
             Point3f a = bounds.Lerp(unitBox.pMin), b = bounds.Lerp(unitBox.pMax);
             SdfVector center = new SdfVector(0.5 * ((double)a.x + b.x), 0.5 * ((double)a.y + b.y), 0.5 * ((double)a.z + b.z));
-            double radius = 0.5 * Math.Sqrt(Math.Pow((double)b.x - a.x, 2) + Math.Pow((double)b.y - a.y, 2) + Math.Pow((double)b.z - a.z, 2));
+            double radius = 0.5 * std.sqrt(std.pow((double)b.x - a.x, 2) + std.pow((double)b.y - a.y, 2) + std.pow((double)b.z - a.z, 2));
             double lip = lipschitzFactor * field.Lipschitz(center, radius);
             if (field.Evaluate(center) - lip * radius > 0)
             {
@@ -167,7 +167,7 @@ namespace pbrt
             pairs.Clear();
             Point3f om = renderFromMedium.ApplyInverse(x);
             Vector3f dm = renderFromMedium.ApplyInverse(w);
-            double scale = Math.Sqrt((double)dm.x * dm.x + (double)dm.y * dm.y + (double)dm.z * dm.z);
+            double scale = std.sqrt((double)dm.x * dm.x + (double)dm.y * dm.y + (double)dm.z * dm.z);
             if (!(scale > 0))
             {
                 return 0;
@@ -178,7 +178,7 @@ namespace pbrt
             for (int axis = 0; axis < 3; ++axis)
             {
                 double d = direction[axis], o = origin[axis], lo = lower[axis], hi = upper[axis];
-                if (Math.Abs(d) < 1e-300)
+                if (std.abs(d) < 1e-300)
                 {
                     if (o < lo || o > hi)
                     {
@@ -193,8 +193,8 @@ namespace pbrt
                     t0 = t1;
                     t1 = swap;
                 }
-                a = Math.Max(a, t0);
-                b = Math.Min(b, t1);
+                a = std.max(a, t0);
+                b = std.min(b, t1);
                 if (!(a < b))
                 {
                     return 0;
@@ -211,7 +211,7 @@ namespace pbrt
             double enter = a;
             for (int iteration = 0; iteration < 200000 && t < b; ++iteration)
             {
-                double distance = Math.Abs(f) / lip;
+                double distance = std.abs(f) / lip;
                 if (distance > tolerance)
                 {
                     t += distance;
@@ -248,7 +248,7 @@ namespace pbrt
             if (inside)
             {
                 pairs.Add(enter / scale);
-                pairs.Add(Math.Min(b, t) / scale);
+                pairs.Add(std.min(b, t) / scale);
             }
             return pairs.Count / 2;
         }
@@ -300,7 +300,7 @@ namespace pbrt
             // meets a collision once in a thousand units and then takes all of the emission of a thousand units at once, which is noise for every
             // path that is not sampled from the emitter. Each collision of a majorant m takes sigma_a Le / m instead. The default is eight over the
             // diagonal of the box, so that a ray through the emitter meets several.
-            double diagonal = Math.Sqrt((upper.x - lower.x) * (upper.x - lower.x) + (upper.y - lower.y) * (upper.y - lower.y) + (upper.z - lower.z) * (upper.z - lower.z));
+            double diagonal = std.sqrt((upper.x - lower.x) * (upper.x - lower.x) + (upper.y - lower.y) * (upper.y - lower.y) + (upper.z - lower.z) * (upper.z - lower.z));
             Float majorant = parameters.GetOneFloat("majorant", (Float)(8 / diagonal));
             return new SdfEmitterMedium(field, lower, upper, renderFromMedium, sigma_a, sigma_s, parameters.GetOneFloat("g", 0f), Le, LeScale,
                                         profile == "depth", depthScale, parameters.GetOneFloat("lipschitz", 1f), sampling == "rejection", majorant);

@@ -626,7 +626,7 @@ namespace pbrt
             {
                 for (int x = bounds.pMin.x; x < bounds.pMax.x; x += tileSize)
                 {
-                    tiles.Add(new Bounds2i(new Point2i(x, y), new Point2i(Math.Min(x + tileSize, bounds.pMax.x), Math.Min(y + tileSize, bounds.pMax.y))));
+                    tiles.Add(new Bounds2i(new Point2i(x, y), new Point2i(std.min(x + tileSize, bounds.pMax.x), std.min(y + tileSize, bounds.pMax.y))));
                 }
             }
             Random random = new Random(pass * 7919 + 13);
@@ -2114,7 +2114,7 @@ namespace pbrt
                 forceFullMis = false;
             }
             long checkedNow = System.Threading.Interlocked.Increment(ref misChecked);
-            if (Math.Abs(full - online) > 1e-3f * Math.Max(Math.Abs(full), 1e-6f))
+            if (std.abs(full - online) > 1e-3f * std.max(std.abs(full), 1e-6f))
             {
                 long bad = System.Threading.Interlocked.Increment(ref misMismatched);
                 if (bad <= 20)
@@ -3568,7 +3568,7 @@ namespace pbrt
             BDPTIntegrator created = new BDPTIntegrator(camera, sampler, aggregate, lights, maxDepth, visualizeStrategies,
                                       visualizeWeights, volumes, regularize, sensor, russianRoulette,
                                       strategies == "unidirectional",
-                                      Math.Max(1, parameters.GetOneInt("maxeyevertices", defaultEyeVertices)),
+                                      std.max(1, parameters.GetOneInt("maxeyevertices", defaultEyeVertices)),
                                       parameters.GetOneFloat("eyeprobability", defaultEyeProbability));
             return created;
         }
@@ -3631,12 +3631,12 @@ namespace pbrt
             this.noiseEpsilon = noiseEpsilon; this.noiseBlurRadius = noiseBlurRadius; this.importanceRange = importanceRange;
             this.writeImportance = writeImportance;
             this.noiseVariant = noiseVariant; this.fireflyShare = fireflyShare; this.noiseSigma = noiseSigma;
-            this.noiseGroups = Math.Max(2, noiseGroups); this.noiseRobust = noiseRobust; this.stageGrowth = stageGrowth;
-            this.algorithm = algorithm; this.chainLength = Math.Max(1, chainLength); this.mutationsPerBase = Math.Max(1, mutationsPerBase);
+            this.noiseGroups = std.max(2, noiseGroups); this.noiseRobust = noiseRobust; this.stageGrowth = stageGrowth;
+            this.algorithm = algorithm; this.chainLength = std.max(1, chainLength); this.mutationsPerBase = std.max(1, mutationsPerBase);
             this.perDepthEnergy = perDepthEnergy; this.depthExponent = depthExponent;
             this.outlierFloor = outlierFloor; this.outlierNoise = outlierNoise;
-            this.restoreRate = Math.Max(1e-3f, restoreRate); this.mltRatio = Math.Max(0, mltRatio);
-            this.population = Math.Max(1, population); this.mutationsPerIteration = Math.Max(1, mutationsPerIteration);
+            this.restoreRate = std.max(1e-3f, restoreRate); this.mltRatio = std.max(0, mltRatio);
+            this.population = std.max(1, population); this.mutationsPerIteration = std.max(1, mutationsPerIteration);
             this.schedule = schedule; this.tailExponent = tailExponent; this.tailStepProbability = tailStepProbability;
             this.lightSampler = new PowerLightSampler(this.lights.ToArray());
             this.camera = camera;
@@ -3663,7 +3663,7 @@ namespace pbrt
                 importanceModel = new LuminanceImportance(fireflyBoost, fireflyGrow, importanceMask, importanceMaskBlend);
             }
             importanceModel.TailExponent = tailExponent;
-            this.progressiveFirstEpoch = Math.Max(1, progressiveFirstEpoch);
+            this.progressiveFirstEpoch = std.max(1, progressiveFirstEpoch);
             if (updateInterval > 0)
             {
                 // (not in pbrt-v4: the maps of the noise are updated every updateInterval passes, instead of at the end of epochs that grow)
@@ -3688,13 +3688,13 @@ namespace pbrt
         {
             double total = 0;
             for (int i = 0; i < stageCount; ++i)
-                total += Math.Pow(stageGrowth, i);
+                total += std.pow(stageGrowth, i);
             int before = 0;
             for (int i = 0; i < stage; ++i)
-                before += Math.Max(1, (int)Math.Round(mutationsPerPixel * Math.Pow(stageGrowth, i) / total));
+                before += std.max(1, (int)Math.Round(mutationsPerPixel * std.pow(stageGrowth, i) / total));
             if (stage == stageCount - 1)
                 return mutationsPerPixel - before;
-            return Math.Max(1, (int)Math.Round(mutationsPerPixel * Math.Pow(stageGrowth, stage) / total));
+            return std.max(1, (int)Math.Round(mutationsPerPixel * std.pow(stageGrowth, stage) / total));
         }
 
         // (not in pbrt-v4) L weight / importance, what a state adds to the film. pbrt-v4 writes L * (weight / importance); for a
@@ -4452,7 +4452,7 @@ namespace pbrt
                     epochStart = pass;
                     if (!endedEarly)
                     {
-                        plannedPasses = Math.Max(1, (int)Math.Round(plannedPasses * stageGrowth));
+                        plannedPasses = std.max(1, (int)Math.Round(plannedPasses * stageGrowth));
                     }
                     epochPasses = plannedPasses;
                 }
@@ -4486,7 +4486,7 @@ namespace pbrt
         {
             bool jumpRestore = algorithm == "jrlt" || algorithm == "jrsmmc";
             bool hardSplit = algorithm == "smmc" || algorithm == "jrsmmc";
-            Float floorWeight = hardSplit ? 0 : Math.Clamp(outlierFloor, 0, 1);
+            Float floorWeight = hardSplit ? 0 : std.clamp(outlierFloor, 0, 1);
             bool detectorInImportance = floorWeight < 1;
             bool detectorInNoise = importanceModel.LearnsNoise && (hardSplit || outlierNoise);
             bool useDetector = detectorInImportance || detectorInNoise || importanceModel.FlagsPathOutliers;
@@ -4501,7 +4501,7 @@ namespace pbrt
             for (int d = 0; d < depthCount; ++d)
             {
                 meanEnergy[d] /= nBootstrap;
-                share[d] = meanEnergy[d] > 0 ? Math.Pow(meanEnergy[d], depthExponent) : 0;
+                share[d] = meanEnergy[d] > 0 ? std.pow(meanEnergy[d], depthExponent) : 0;
                 shareSum += share[d];
             }
             if (!(shareSum > 0))
@@ -4512,7 +4512,7 @@ namespace pbrt
             MLTImportanceMap importance = importanceModel.CreateMap(film, importanceRange);
             // (the detector of the paths of the noise model is the one of the split: the candidates are recorded once)
             MLTOutlierDetector detector = importanceModel.PathDetector ?? (useDetector ? new MLTOutlierDetector(film.PixelBounds()) : null);
-            int stageCount = Math.Max(1, Math.Min(stages, mutationsPerPixel));
+            int stageCount = std.max(1, std.min(stages, mutationsPerPixel));
             // The evaluations a candidate takes besides its own: the steps of its tour, or of the chains of the outliers per candidate
             double extraPerCandidate = jumpRestore ? 1.0 / restoreRate : mltRatio;
             long nextIndex = (long)nBootstrap * nDepths;
@@ -4537,7 +4537,7 @@ namespace pbrt
             // when there is one (after two passes of it, as in the passes of mlt)
             for (int stage = 0; session.NextPass(pass); ++stage)
             {
-                int planStage = Math.Min(stage, stageCount - 1);
+                int planStage = std.min(stage, stageCount - 1);
                 int stageMutationsPerPixel = StageMutations(planStage, stageCount);
                 if (stageMutationsPerPixel <= 0)
                 {
@@ -4585,7 +4585,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    long candidates = Math.Max(1, (long)Math.Round(stageCandidates * share[depth] / shareSum));
+                    long candidates = std.max(1, (long)Math.Round(stageCandidates * share[depth] / shareSum));
                     stageCandidateCount += candidates;
                     depthCandidates[depth] = candidates;
                     int depthIndex = depth;
@@ -4601,7 +4601,7 @@ namespace pbrt
                             normaliser += importanceOf(luminance, bootstrapRaster[index], detectorWeight(luminance, bootstrapRaster[index]));
                         }
                     }
-                    depthNormaliser[depth] = Math.Max(Math.Max(normaliser / nBootstrap, meanEnergy[depthIndex] / nBootstrap * (detectorInImportance ? floorWeight : 1)),
+                    depthNormaliser[depth] = std.max(std.max(normaliser / nBootstrap, meanEnergy[depthIndex] / nBootstrap * (detectorInImportance ? floorWeight : 1)),
                                                       previousMean[depthIndex]);
                     depthFirst[depth] = nextIndex;
                     nextIndex += candidates;
@@ -4768,7 +4768,7 @@ namespace pbrt
                         ParallelFor(0, tourSeeds.Length, (long k) =>
                         {
                             int seedIndex = tourSeeds[k].index;
-                            double tourNormaliser = Math.Max(normaliser, halfSum[1 - (seedIndex & 1)] / halfCandidates);
+                            double tourNormaliser = std.max(normaliser, halfSum[1 - (seedIndex & 1)] / halfCandidates);
                             MLTSampler sampler = new MLTSampler(mutationsPerPixel, seedIndex, sigma, 0, TrackingStream.SampleStreams);
                             Point2f pSeed;
                             SampledWavelengths lambdaSeed;
@@ -4793,7 +4793,7 @@ namespace pbrt
                             seedTotal += seedList[i].importanceValue;
                         }
                         AliasTable seedTable = new AliasTable(new pstd.span<Float>(seedWeights));
-                        long chains = Math.Max(1, (long)Math.Round(mltRatio * sliceCount / chainLength));
+                        long chains = std.max(1, (long)Math.Round(mltRatio * sliceCount / chainLength));
                         double stepScale = scale * seedTotal / ((double)chains * chainLength);
                         double stepScaleNoise = scaleNoise * seedTotal / ((double)chains * chainLength);
                         long chainOffset = nextIndex;
@@ -4896,7 +4896,7 @@ namespace pbrt
                 if (jumpRestore && tourEvaluations[0] > 0 && stageCandidatesDone > 0)
                 {
                     // The evaluations per candidate of this stage plan the next one
-                    extraPerCandidate = Math.Max(0.05, (double)tourEvaluations[0] / stageCandidatesDone);
+                    extraPerCandidate = std.max(0.05, (double)tourEvaluations[0] / stageCandidatesDone);
                 }
                 if (noise != null && partsDone > 0)
                 {
@@ -4909,7 +4909,7 @@ namespace pbrt
                 {
                     Console.WriteLine(StringPrintf("%s stage %d (%s): %d candidates, %d outliers (%f%%), %f tour evaluations per candidate",
                                                    algorithm, stage + 1, kind.ToString(), stageCandidateCount, stageOutliers[0],
-                                                   100.0 * stageOutliers[0] / Math.Max(1, stageCandidateCount), extraPerCandidate));
+                                                   100.0 * stageOutliers[0] / std.max(1, stageCandidateCount), extraPerCandidate));
                 }
             }
             if (writeImportance)
@@ -5018,7 +5018,7 @@ namespace pbrt
             if (intervalPasses > 0 && !parameters.GetOneBool("progressivenoise", false))
             {
                 // (not in pbrt-v4: a stage every updateinterval passes, of equal size, so that the maps of the noise are updated at the end of each)
-                stageTotal = Math.Max(1, (mutationsPerPixel + intervalPasses - 1) / intervalPasses);
+                stageTotal = std.max(1, (mutationsPerPixel + intervalPasses - 1) / intervalPasses);
             }
             if (scheduleText.Length == 0)
             {
@@ -5088,12 +5088,12 @@ namespace pbrt
                                      importanceMask, parameters.GetOneFloat("importancemaskblend", 0.5f),
                                      parameters.GetOneFloat("fireflyboost", 0), parameters.GetOneInt("fireflygrow", 2), volumes, importanceName,
                                      parameters.GetOneBool("pathoutliers", true), parameters.GetOneInt("updateinterval", 0));
-            chains.importanceModel.SetLuminanceScale(Math.Clamp(parameters.GetOneFloat("luminancescale", 1), 0, 1));
+            chains.importanceModel.SetLuminanceScale(std.clamp(parameters.GetOneFloat("luminancescale", 1), 0, 1));
             // (not in pbrt-v4) "integralbdpt": the weights of the strategies are the running sums of the subpaths, from "minpathlength" on
             if (pathEstimator == "integralbdpt")
             {
                 chains.onlineMis = true;
-                chains.minPathDepth = Math.Max(0, parameters.GetOneInt("minpathlength", 0));
+                chains.minPathDepth = std.max(0, parameters.GetOneInt("minpathlength", 0));
             }
             return chains;
         }
@@ -5106,8 +5106,8 @@ namespace pbrt
         static uint64_t HilbertKey(Float x, Float y)
         {
             int side = 1024;
-            int cellX = Math.Min(side - 1, Math.Max(0, (int)(x * side)));
-            int cellY = Math.Min(side - 1, Math.Max(0, (int)(y * side)));
+            int cellX = std.min(side - 1, std.max(0, (int)(x * side)));
+            int cellY = std.min(side - 1, std.max(0, (int)(y * side)));
             uint64_t key = 0;
             for (int step = side / 2; step > 0; step /= 2)
             {

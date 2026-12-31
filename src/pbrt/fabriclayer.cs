@@ -98,7 +98,7 @@ namespace pbrt
             {
                 int firstIndex = result.Count;
                 double across = point.offset - neighbour * point.spacing;
-                if (Math.Abs(across) >= yarnRadius + beamCut)
+                if (std.abs(across) >= yarnRadius + beamCut)
                 {
                     continue;
                 }
@@ -107,33 +107,33 @@ namespace pbrt
                 for (int a = 0; a < plyCount; ++a)
                 {
                     double beta = phase + 2 * Math.PI * a / plyCount;
-                    cx[a] = ring * Math.Cos(beta);
-                    cy[a] = ring * Math.Sin(beta);
+                    cx[a] = ring * std.cos(beta);
+                    cy[a] = ring * std.sin(beta);
                 }
                 for (int a = 0; a < plyCount; ++a)
                 {
                     double d = across - cx[a];
-                    if (Math.Abs(d) >= radius + beamCut)
+                    if (std.abs(d) >= radius + beamCut)
                     {
                         continue;
                     }
                     // The top of the ply at the point of the beam that is nearest to it
-                    double x = Math.Max(cx[a] - radius * 0.999, Math.Min(cx[a] + radius * 0.999, across));
-                    double top = cy[a] + Math.Sqrt(radius * radius - (x - cx[a]) * (x - cx[a]));
+                    double x = std.max(cx[a] - radius * 0.999, std.min(cx[a] + radius * 0.999, across));
+                    double top = cy[a] + std.sqrt(radius * radius - (x - cx[a]) * (x - cx[a]));
                     // The axis of the ply: that of the yarn turned by the twist of the plies
                     double beta2 = phase + 2 * Math.PI * a / plyCount;
-                    double ca = Math.Cos(yarn.alpha), sa = Math.Sin(yarn.alpha) * point.twistDirection;
-                    double tangentL = -Math.Sin(beta2), tangentU = Math.Cos(beta2);
+                    double ca = std.cos(yarn.alpha), sa = std.sin(yarn.alpha) * point.twistDirection;
+                    double tangentL = -std.sin(beta2), tangentU = std.cos(beta2);
                     double zx = ca * tx + sa * tangentL * lx;
                     double zy = ca * ty + sa * tangentL * ly;
                     double zz = sa * tangentU;
-                    double zl = Math.Sqrt(zx * zx + zy * zy + zz * zz);
+                    double zl = std.sqrt(zx * zx + zy * zy + zz * zz);
                     zx /= zl;
                     zy /= zl;
                     zz /= zl;
                     double sinTheta = wx * zx + wy * zy + wz * zz;
                     double yx = wx - sinTheta * zx, yy = wy - sinTheta * zy, yz = wz - sinTheta * zz;
-                    double yl = Math.Sqrt(yx * yx + yy * yy + yz * yz);
+                    double yl = std.sqrt(yx * yx + yy * yy + yz * yz);
                     if (yl < 1e-3)
                     {
                         continue;
@@ -142,10 +142,10 @@ namespace pbrt
                     yy /= yl;
                     yz /= yl;
                     double xx = yy * zz - yz * zy, xy = yz * zx - yx * zz, xz = yx * zy - yy * zx;
-                    double thetaI = Math.Asin(Math.Max(-1, Math.Min(1, sinTheta)));
+                    double thetaI = std.asin(std.max(-1, std.min(1, sinTheta)));
                     // The position of the beam across the ply: the lateral distance, along the x axis of the ply
                     double h = d * (lx * xx + ly * xy);
-                    if (Math.Abs(h) >= radius + beamCut)
+                    if (std.abs(h) >= radius + beamCut)
                     {
                         continue;
                     }
@@ -154,7 +154,7 @@ namespace pbrt
                     contribution.neighbour = neighbour;
                     contribution.noise = point.noise;
                     contribution.wavelengths = wavelengths;
-                    contribution.noiseKey = FabricNoise.Hash(FabricNoise.Hash(point.seed, (uint)(neighbour + 5)), FabricNoise.Hash((uint)a + 1, (uint)(long)Math.Floor(point.along / (2 * radius)) + 1000000u));
+                    contribution.noiseKey = FabricNoise.Hash(FabricNoise.Hash(point.seed, (uint)(neighbour + 5)), FabricNoise.Hash((uint)a + 1, (uint)(long)std.floor(point.along / (2 * radius)) + 1000000u));
                     contribution.frame = new double[] { xx, xy, xz, yx, yy, yz, zx, zy, zz };
                     contribution.height = top;
                     contribution.thetaI = thetaI;
@@ -166,12 +166,12 @@ namespace pbrt
                         contribution.high[w] = PlyModelEvaluator.HighOrder(model, thetaI, h, point.sigma[w]);
                     }
                     contribution.missFraction = PlyModelEvaluator.MissFraction(model, thetaI, h);
-                    if (diffraction && contribution.missFraction > 1e-4 && Math.Abs(h) > radius - beamCut)
+                    if (diffraction && contribution.missFraction > 1e-4 && std.abs(h) > radius - beamCut)
                     {
                         contribution.edge = new double[Wavelengths][];
                         for (int w = 0; w < Wavelengths; ++w)
                         {
-                            yarn.edge.Evaluate(wavelengths[w], thetaI, Math.Abs(h), out double mu1, out double mu2);
+                            yarn.edge.Evaluate(wavelengths[w], thetaI, std.abs(h), out double mu1, out double mu2);
                             contribution.edge[w] = EdgeDiffraction.Lobe(thetaI, mu1, mu2);
                         }
                     }
@@ -217,7 +217,7 @@ namespace pbrt
             }
             if (exitSum > 0)
             {
-                double scale = (1 - Math.Min(1, covered)) / exitSum;
+                double scale = (1 - std.min(1, covered)) / exitSum;
                 foreach (PlyContribution ply in result)
                 {
                     ply.exit *= scale;
@@ -248,7 +248,7 @@ namespace pbrt
             {
                 // The noise of the reflection is queried at the direction of the memory effect and that of the higher order at the outgoing one
                 double nanometers = 1000 * ply.wavelengths[w];
-                double thetaOut = Math.Asin(Math.Max(-1, Math.Min(1, pz))), phiOut = Math.Atan2(py, px);
+                double thetaOut = std.asin(std.max(-1, std.min(1, pz))), phiOut = std.atan2(py, px);
                 if (reflection > 0)
                 {
                     FabricNoise.MemoryEffect(ply.thetaI, px, py, pz, out double thetaMemory, out double phiMemory);

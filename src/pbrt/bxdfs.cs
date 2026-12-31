@@ -181,18 +181,18 @@ namespace pbrt
         {
             Float mi = wi.z, mo = wo.z;
             Float s = Dot(wi, wo) - mi * mo;
-            Float st = s > 0 ? s / Math.Max(mi, mo) : s;
+            Float st = s > 0 ? s / std.max(mi, mo) : s;
             Float af = AF(), avg = Avg();
             SampledSpectrum fss = R * (InvPi * af * (1 + roughness * st));
             SampledSpectrum rhoMs = R * R * avg / (new SampledSpectrum(1f) - R * (1 - avg));
             const Float eps = 1e-7f;
-            Float ms = Math.Max(eps, 1 - FonAlbedo(mo)) * Math.Max(eps, 1 - FonAlbedo(mi)) / Math.Max(eps, 1 - avg);
+            Float ms = std.max(eps, 1 - FonAlbedo(mo)) * std.max(eps, 1 - FonAlbedo(mi)) / std.max(eps, 1 - avg);
             return fss + rhoMs * (InvPi * ms);
         }
 
         private static Float Pu(Float mu, Float r)
         {
-            return MathF.Pow(r, 0.1f) * (0.162925f + (-0.372058f + (0.538233f - 0.290822f * mu) * mu) * mu);
+            return std.pow(r, 0.1f) * (0.162925f + (-0.372058f + (0.538233f - 0.290822f * mu) * mu) * mu);
         }
 
         private static void Ltc(Float mu, Float r, out Float a, out Float b, out Float c, out Float d)
@@ -207,7 +207,7 @@ namespace pbrt
         private static void Basis(Vector3f wo, out Vector3f x, out Vector3f y)
         {
             Float l2 = Sqr(wo.x) + Sqr(wo.y);
-            x = l2 > 0 ? new Vector3f(wo.x, wo.y, 0) / MathF.Sqrt(l2) : new Vector3f(1, 0, 0);
+            x = l2 > 0 ? new Vector3f(wo.x, wo.y, 0) / std.sqrt(l2) : new Vector3f(1, 0, 0);
             y = new Vector3f(-x.y, x.x, 0);
         }
 
@@ -221,8 +221,8 @@ namespace pbrt
             Float detM = c * (a - b * d);
             Vector3f wh = new Vector3f(c * (wi.x - b * wi.z), (a - b * d) * wi.y, -c * (d * wi.x - a * wi.z));
             Float lensq = LengthSquared(wh);
-            Float s = 0.5f * (1 + 1 / MathF.Sqrt(d * d + 1));
-            return Sqr(detM) / Sqr(lensq) * Math.Max(wh.z, 0) / (Pi * s);
+            Float s = 0.5f * (1 + 1 / std.sqrt(d * d + 1));
+            return Sqr(detM) / Sqr(lensq) * std.max(wh.z, 0) / (Pi * s);
         }
 
         private Float Pdf(Vector3f wo, Vector3f wi)
@@ -237,15 +237,15 @@ namespace pbrt
             if (uc < pu)
             {
                 Float sn = SafeSqrt(1 - Sqr(u[0])), phiU = 2 * Pi * u[1];
-                wi = new Vector3f(sn * MathF.Cos(phiU), sn * MathF.Sin(phiU), u[0]);
+                wi = new Vector3f(sn * std.cos(phiU), sn * std.sin(phiU), u[0]);
                 pdf = Pdf(wo, wi);
                 return true;
             }
             Float a, b, c, d;
             Ltc(wo.z, roughness, out a, out b, out c, out d);
-            Float rr = MathF.Sqrt(u[0]), phi = 2 * Pi * u[1];
-            Float x = rr * MathF.Cos(phi), y = rr * MathF.Sin(phi);
-            Float s = 0.5f * (1 + 1 / MathF.Sqrt(d * d + 1));
+            Float rr = std.sqrt(u[0]), phi = 2 * Pi * u[1];
+            Float x = rr * std.cos(phi), y = rr * std.sin(phi);
+            Float s = 0.5f * (1 + 1 / std.sqrt(d * d + 1));
             x = -((1 - s) * SafeSqrt(1 - Sqr(y)) + s * x);
             Float whz = SafeSqrt(1 - Sqr(x) - Sqr(y));
             Vector3f t = new Vector3f(a * x + b * whz, c * y, d * x + whz);
@@ -348,22 +348,22 @@ namespace pbrt
             {
                 if (m == 0)
                 {
-                    return (u + Math.Abs(u)) * 0.5;
+                    return (u + std.abs(u)) * 0.5;
                 }
                 if (u == 1)
                 {
                     return 1 - 0.5 * m2;
                 }
-                return ((Math.Exp(u2 / (m2 * (-1 + u2))) * m * Math.Sqrt(1 - u2)) / Math.Sqrt(Math.PI) +
-                        u * (1 + pbrt.Erf(u / (m * Math.Sqrt(1 - u2))))) * 0.5 -
-                       0.25 * m2 * (u + Math.Abs(u));
+                return ((std.exp(u2 / (m2 * (-1 + u2))) * m * std.sqrt(1 - u2)) / std.sqrt(Math.PI) +
+                        u * (1 + pbrt.Erf(u / (m * std.sqrt(1 - u2))))) * 0.5 -
+                       0.25 * m2 * (u + std.abs(u));
             }
             double m4 = m2 * m2, m8 = m4 * m4;
             double u4 = u2 * u2, u6 = u2 * u4, u8 = u4 * u4, u10 = u6 * u4,
                    u12 = u6 * u6;
-            double c = 1 / Math.Tanh(2 / m2);
-            double sh = Math.Sinh(2 / m2);
-            double e2 = Math.Exp(-2 / m2);
+            double c = 1 / std.tanh(2 / m2);
+            double sh = std.sinh(2 / m2);
+            double e2 = std.exp(-2 / m2);
             double s = 0.25 - 0.25 * u * (m2 - 2 * c) +
                        0.0390625 * (-1 + 3 * u2) * (4 + 3 * m4 - 6 * m2 * c);
             if (m > 0.9)
@@ -396,14 +396,14 @@ namespace pbrt
         }
         private static double VmfFm(double ui, double uo, double r, double c)
         {
-            double C = Math.Sqrt(Math.Max(0.0, 1 - c));
+            double C = std.sqrt(std.max(0.0, 1 - c));
             double Ck = (1 - 0.5441615108674713 * C - 0.45302863761693374 * (1 - c)) /
                         (1 + 1.4293127703064865 * C);
-            double Ca = c / Math.Pow(1.0075 + 1.16942 * C,
-                                     Math.Atan((0.0225272 + (-0.264641 + r) * r) * pbrt.Erf(C)));
+            double Ca = c / std.pow(1.0075 + 1.16942 * C,
+                                     std.atan((0.0225272 + (-0.264641 + r) * r) * pbrt.Erf(C)));
             double v = 0.384016 * (-0.341969 + Ca) * Ca * Ck *
-                       (-0.0578978 / (0.287663 + ui * uo) + Math.Abs(-0.0898863 + Math.Tanh(r)));
-            return Math.Max(0.0, v);
+                       (-0.0578978 / (0.287663 + ui * uo) + std.abs(-0.0898863 + std.tanh(r)));
+            return std.max(0.0, v);
         }
         private static double VmfAlbedoMap(double kd, double r)
         {
@@ -412,21 +412,21 @@ namespace pbrt
                 return 0;
             }
             double s = 0.64985 + 0.631112 * r + 1.38922 * r * r;
-            double sr = Math.Sqrt(r);
-            return (-1 + kd + Math.Sqrt(1 - 2 * kd + kd * kd + 4 * s * s * kd * kd)) / (2 * s * kd) * sr +
+            double sr = std.sqrt(r);
+            return (-1 + kd + std.sqrt(1 - 2 * kd + kd * kd + 4 * s * s * kd * kd)) / (2 * s * kd) * sr +
                    (1 - sr) * kd;
         }
         // ui, uo > 0; cphi = cos of the azimuth difference (1 = backscatter side). Returns f (no cosine).
         private static double VmfBrdf(double ui, double uo, double cphi, double r, double c)
         {
-            double m = -Math.Log(1 - Math.Sqrt(r));
+            double m = -std.log(1 - std.sqrt(r));
             double sigmai = VmfSigma(ui, m), sigmao = VmfSigma(uo, m), sigmano = VmfSigma(-uo, m);
             double sigio = sigmai * sigmao;
             double sigdenom = uo * sigmai + ui * sigmano;
-            double r2 = r * r, r25 = r2 * Math.Sqrt(r), r3 = r * r2, r4 = r2 * r2,
-                   r45 = r4 * Math.Sqrt(r), r5 = r3 * r2;
+            double r2 = r * r, r25 = r2 * std.sqrt(r), r3 = r * r2, r4 = r2 * r2,
+                   r45 = r4 * std.sqrt(r), r5 = r3 * r2;
             double ui2 = ui * ui, uo2 = uo * uo;
-            double sq = Math.Sqrt(Math.Max(0.0, (1 - ui2) * (1 - uo2)));
+            double sq = std.sqrt(std.max(0.0, (1 - ui2) * (1 - uo2)));
             double s = ui + uo;
             double C100 = 1 + (-0.1 * r + 0.84 * r4) / (1 + 9 * r3);
             double C101 = (0.0173 * r + 20.4 * r2 - 9.47 * r3) / (1 + 7.46 * r);
@@ -436,7 +436,7 @@ namespace pbrt
             double C110 = (0.54 * r - 0.182 * r3) / (1 + 1.32 * r2);
             double C111 = (-0.097 * r + 0.62 * r2 - 0.375 * r3) / (1 + 0.4 * r3);
             double C112 = 0.283 + 0.862 * r - 0.681 * r2;
-            double f11 = (sq * (C110 + C111 * ui * uo)) * Math.Pow(sigio, C112) / sigdenom;
+            double f11 = (sq * (C110 + C111 * ui * uo)) * std.pow(sigio, C112) / sigdenom;
             double C120 = (2.25 * r + 5.1 * r2) / (1 + 9.8 * r + 32.4 * r2);
             double C121 = (-4.32 * r + 6 * r3) / (1 + 9.7 * r + 287 * r3);
             double f12 = ((1 - ui2) * (1 - uo2) * (C120 + C121 * uo) * (C120 + C121 * ui)) / s;
@@ -461,16 +461,16 @@ namespace pbrt
             double C312 = (-0.119 * r2 + 0.5 * r25 - 0.207 * r3) / (1 + 18.7 * r3);
             double f31 = (sq * (C310 + C311 * ui * uo + C312 * s)) / s;
             double c2phi = 2 * cphi * cphi - 1;
-            return (1 / Math.PI) * (c * Math.Max(0.0, f10 + 2 * f11 * cphi + 2 * f12 * c2phi) +
-                               c * c * Math.Max(0.0, f20 + 2 * f21 * cphi) +
-                               c * c * c * Math.Max(0.0, f30 + 2 * f31 * cphi)) +
+            return (1 / Math.PI) * (c * std.max(0.0, f10 + 2 * f11 * cphi + 2 * f12 * c2phi) +
+                               c * c * std.max(0.0, f20 + 2 * f21 * cphi) +
+                               c * c * c * std.max(0.0, f30 + 2 * f31 * cphi)) +
                    VmfFm(ui, uo, r, c);
         }
 
         private SampledSpectrum Eval(Vector3f wo, Vector3f wi)
         {
             double ui = AbsCosTheta(wo), uo = AbsCosTheta(wi);
-            double sti = Math.Sqrt(Math.Max(0.0, 1.0 - ui * ui)), sto = Math.Sqrt(Math.Max(0.0, 1.0 - uo * uo));
+            double sti = std.sqrt(std.max(0.0, 1.0 - ui * ui)), sto = std.sqrt(std.max(0.0, 1.0 - uo * uo));
             double cphi = 0;
             if (sti > 0 && sto > 0)
             {

@@ -20,16 +20,16 @@ namespace pbrt
         // 1 / E of a dielectric interface seen from the cosine mu, with the relative index of the side it is entered from
         public static Float GlassEnergyScale(Float alphaX, Float alphaY, Float mu, Float relativeEta)
         {
-            if (!(relativeEta > 0f) || MathF.Abs(relativeEta - 1f) < 1e-4f)
+            if (!(relativeEta > 0f) || std.abs(relativeEta - 1f) < 1e-4f)
             {
                 return 1f;
             }
             bool exiting = relativeEta < 1f;
             Float ior = exiting ? 1f / relativeEta : relativeEta;
-            Float z = MathF.Sqrt((ior - 1f) / (ior + 1f));
-            Float rough = MathF.Sqrt(MathF.Sqrt(alphaX * alphaY));
+            Float z = std.sqrt((ior - 1f) / (ior + 1f));
+            Float rough = std.sqrt(std.sqrt(alphaX * alphaY));
             Float energy = GlassEnergyLookup(exiting ? 1 : 0, rough, mu, z);
-            return 1f / MathF.Max(energy, 0.05f);
+            return 1f / std.max(energy, 0.05f);
         }
 
         private static Float GlassEnergyLookup(int side, Float rough, Float mu, Float z)
@@ -38,9 +38,9 @@ namespace pbrt
             Float fr = pbrt.Clamp(rough, 0f, 1f) * (size - 1);
             Float fm = pbrt.Clamp(mu, 0f, 1f) * (size - 1);
             Float fz = pbrt.Clamp(z, 0f, 1f) * (size - 1);
-            int r0 = Math.Min((int)fr, size - 2);
-            int m0 = Math.Min((int)fm, size - 2);
-            int z0 = Math.Min((int)fz, size - 2);
+            int r0 = std.min((int)fr, size - 2);
+            int m0 = std.min((int)fm, size - 2);
+            int z0 = std.min((int)fz, size - 2);
             Float tr = fr - r0;
             Float tm = fm - m0;
             Float tz = fz - z0;
@@ -92,7 +92,7 @@ namespace pbrt
         // The scale of the lobe for the direction of the eye
         private SampledSpectrum Scale(Vector3f eye)
         {
-            Float mu = MathF.Abs(eye.z);
+            Float mu = std.abs(eye.z);
             if (isDielectric)
             {
                 return new SampledSpectrum(LuxMsCompensation.GlassEnergyScale(alphaX, alphaY, mu, eye.z > 0f ? dielectricEta : 1f / dielectricEta));

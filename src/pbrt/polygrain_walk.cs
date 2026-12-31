@@ -72,8 +72,8 @@ namespace pbrt
             for (int i = 0; i < dist.n; ++i)
             {
                 double a = dist.Minv[i, 0], b = dist.Minv[i, 1], d = dist.Minv[i, 3];
-                double largest = 0.5 * (a + d) + Math.Sqrt(0.25 * (a - d) * (a - d) + b * b);
-                lenMax[i] = Math.Max(1.0, largest);
+                double largest = 0.5 * (a + d) + std.sqrt(0.25 * (a - d) * (a - d) + b * b);
+                lenMax[i] = std.max(1.0, largest);
             }
             int count = dist.n * (dist.n + 1) / 2;
             double[] mass = new double[count];
@@ -86,7 +86,7 @@ namespace pbrt
                 for (int q = k; q < dist.n; ++q)
                 {
                     int i = dist.order[q];
-                    double w = 2 * dist.a[i] * dist.r[i] * lenMax[i] * Math.Exp(-dist.sliceA[k] + dist.sliceB[k] * dist.rHi[k] * dist.rHi[k]) *
+                    double w = 2 * dist.a[i] * dist.r[i] * lenMax[i] * std.exp(-dist.sliceA[k] + dist.sliceB[k] * dist.rHi[k] * dist.rHi[k]) *
                                (dist.rHi[k] - dist.rLo[k]);
                     mass[next] = w;
                     proposalSlice[next] = k;
@@ -170,12 +170,12 @@ namespace pbrt
                 double height = dist.rLo[k] + (dist.rHi[k] - dist.rLo[k]) * rng.Uniform<double>();
                 double phi = 2 * Math.PI * rng.Uniform<double>();
                 double accept = rng.Uniform<double>();
-                double c0 = Math.Min(1.0, height / dist.r[i]), s0 = Math.Sqrt(Math.Max(0.0, 1 - c0 * c0));
-                double mx = s0 * Math.Cos(phi), my = s0 * Math.Sin(phi);
+                double c0 = std.min(1.0, height / dist.r[i]), s0 = std.sqrt(std.max(0.0, 1 - c0 * c0));
+                double mx = s0 * std.cos(phi), my = s0 * std.sin(phi);
                 double x = dist.Minv[i, 0] * mx + dist.Minv[i, 2] * my, y = dist.Minv[i, 1] * mx + dist.Minv[i, 3] * my;
-                double len = Math.Sqrt(x * x + y * y + c0 * c0);
+                double len = std.sqrt(x * x + y * y + c0 * c0);
                 mg.Vec3d normal = new mg.Vec3d(x / len, y / len, c0 / len);
-                double probability = Math.Exp(dist.sliceB[k] * (height * height - dist.rHi[k] * dist.rHi[k])) * (len / lenMax[i]) *
+                double probability = std.exp(dist.sliceB[k] * (height * height - dist.rHi[k] * dist.rHi[k])) * (len / lenMax[i]) *
                                      TargetWeight(heights, limit, wIn, normal, height, wo);
                 if (accept < probability)
                 {
@@ -250,7 +250,7 @@ namespace pbrt
                         {
                             if (fromAbove)
                             {
-                                leaves = (firstEvent && wo.z > 0) ? dist.BulkVisBi(wod, wid) / Math.Max(dist.BulkVisUni(wod), 1e-300) : dist.BulkVisUni(wid);
+                                leaves = (firstEvent && wo.z > 0) ? dist.BulkVisBi(wod, wid) / std.max(dist.BulkVisUni(wod), 1e-300) : dist.BulkVisUni(wid);
                             }
                             else
                             {
@@ -308,7 +308,7 @@ namespace pbrt
                     double free;
                     if (fromAbove)
                     {
-                        free = (firstEvent && wo.z > 0) ? dist.BulkVisBi(wod, V3(w)) / Math.Max(dist.BulkVisUni(wod), 1e-300) : dist.BulkVisUni(V3(w));
+                        free = (firstEvent && wo.z > 0) ? dist.BulkVisBi(wod, V3(w)) / std.max(dist.BulkVisUni(wod), 1e-300) : dist.BulkVisUni(V3(w));
                     }
                     else
                     {
@@ -363,7 +363,7 @@ namespace pbrt
                                     {
                                         continue;
                                     }
-                                    double leaves = entry ? LeavesBoth(wod, wid, hh) / Math.Max(Leaves(wod, hh), 1e-300) : Leaves(wid, hh);
+                                    double leaves = entry ? LeavesBoth(wod, wid, hh) / std.max(Leaves(wod, hh), 1e-300) : Leaves(wid, hh);
                                     double density = dist.tauBar0 * dist.PTypeNormal(i, hd) / hd.z * g * inverse / (4 * cosine) * leaves;
                                     SampledSpectrum fresnel;
                                     Float pSpecular = SpecularProbability(i, cosine, out fresnel);
@@ -379,7 +379,7 @@ namespace pbrt
                         Float cosIn = Dot(wIn, m), cosOut = Dot(wi, m);
                         if (cosOut > 0 && (bool)Kd[type])
                         {
-                            double leaves = entry ? LeavesBoth(wod, wid, height) / Math.Max(Leaves(wod, height), 1e-300) : Leaves(wid, height);
+                            double leaves = entry ? LeavesBoth(wod, wid, height) / std.max(Leaves(wod, height), 1e-300) : Leaves(wid, height);
                             SampledSpectrum fresnel;
                             Float pSpecular = SpecularProbability(type, cosIn, out fresnel);
                             if (unit)
@@ -445,7 +445,7 @@ namespace pbrt
                     if (w.z > 0)
                     {
                         mg.Vec3d wd = V3(w);
-                        double free = entry ? LeavesBoth(wod, wd, height) / Math.Max(Leaves(wod, height), 1e-300) : Leaves(wd, height);
+                        double free = entry ? LeavesBoth(wod, wd, height) / std.max(Leaves(wod, height), 1e-300) : Leaves(wd, height);
                         if (rng.Uniform<double>() < free)
                         {
                             direction = w;
@@ -465,15 +465,15 @@ namespace pbrt
                 else
                 {
                     mg.Vec3d back = V3(-w);
-                    double reaches = dist.BulkVisUni(back) / Math.Max(Leaves(back, height), 1e-300);
+                    double reaches = dist.BulkVisUni(back) / std.max(Leaves(back, height), 1e-300);
                     // The grains that cut the ray between the height of the point and the base, exactly: their centres lie within
                     // a radius of the segment, an area that is the shadow of the whole ray from the base less that of the ray from
                     // the point, both counted with the disc that the point itself keeps free. The ratio above leaves the two discs
                     // out, pi r^2 at the base and pi (r^2 - h^2) at the point: the difference, pi h^2 for each type, is restored.
                     for (int j = 0; j < dist.n; ++j)
                     {
-                        double hn = Math.Min(1.0, height / dist.r[j]);
-                        reaches *= Math.Exp(ff.Log1p(-dist.tau[j]) * hn * hn);
+                        double hn = std.min(1.0, height / dist.r[j]);
+                        reaches *= std.exp(ff.Log1p(-dist.tau[j]) * hn * hn);
                     }
                     onBulk = rng.Uniform<double>() < reaches;
                     heights = Heights.Below;

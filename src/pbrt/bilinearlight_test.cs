@@ -43,9 +43,9 @@ namespace pbrt
         private static Vector3f RandomDirection(Random random)
         {
             double z = 1 - 2 * random.NextDouble();
-            double r = Math.Sqrt(Math.Max(0, 1 - z * z));
+            double r = std.sqrt(std.max(0, 1 - z * z));
             double phi = 2 * Math.PI * random.NextDouble();
-            return new Vector3f((Float)(r * Math.Cos(phi)), (Float)(r * Math.Sin(phi)), (Float)z);
+            return new Vector3f((Float)(r * std.cos(phi)), (Float)(r * std.sin(phi)), (Float)z);
         }
 
         public struct Measurement
@@ -78,7 +78,7 @@ namespace pbrt
                 Vector3f wi = pbrt.Normalize(ss.value().intr.p() - p);
                 estimate += pbrt.AbsDot(n, wi) / ss.value().pdf;
                 double other = shape.PDF(ctx, wi);
-                if (Math.Abs(other - ss.value().pdf) > 1e-2 * Math.Abs(ss.value().pdf))
+                if (std.abs(other - ss.value().pdf) > 1e-2 * std.abs(ss.value().pdf))
                 {
                     ++mismatches;
                 }
@@ -131,7 +131,7 @@ namespace pbrt
                 EXPECT_NEAR(1.0, m.pdfIntegral, 0.02);
             }
             EXPECT_LT(m.mismatchFraction, 0.05);
-            if (Math.Abs(m.sampledOverQuadrature - 1) > 0.015 || m.mismatchFraction >= 0.05 || (m.pdfIntegral > 0 && Math.Abs(m.pdfIntegral - 1) > 0.02))
+            if (std.abs(m.sampledOverQuadrature - 1) > 0.015 || m.mismatchFraction >= 0.05 || (m.pdfIntegral > 0 && std.abs(m.pdfIntegral - 1) > 0.02))
             {
                 Console.WriteLine("[BilinearLight] failing receiver " + what + " p=" + p + " n=" + n + " warp=" + warp + " s/q=" + m.sampledOverQuadrature.ToString("F4", CultureInfo.InvariantCulture) +
                                   " pdfInt=" + m.pdfIntegral.ToString("F4", CultureInfo.InvariantCulture) + " mismatch=" + m.mismatchFraction.ToString("E2", CultureInfo.InvariantCulture));
@@ -260,13 +260,13 @@ namespace pbrt
                     pstd.optional<ShapeSample> ss = shape.Sample(contexts[i & 1023], us[(i * 7) & 1023]);
                     sink += ss.has_value() ? ss.value().pdf : 0;
                 }
-                bestSample = Math.Min(bestSample, watch.Elapsed.TotalMilliseconds * 1e6 / calls);
+                bestSample = std.min(bestSample, watch.Elapsed.TotalMilliseconds * 1e6 / calls);
                 watch.Restart();
                 for (int i = 0; i < calls; ++i)
                 {
                     sink += shape.PDF(contexts[i & 1023], directions[i & 1023]);
                 }
-                bestPdf = Math.Min(bestPdf, watch.Elapsed.TotalMilliseconds * 1e6 / calls);
+                bestPdf = std.min(bestPdf, watch.Elapsed.TotalMilliseconds * 1e6 / calls);
             }
             Console.WriteLine("[BilinearLight] Sample(ctx, u) " + bestSample.ToString("F1", CultureInfo.InvariantCulture) + " ns, PDF(ctx, wi) " + bestPdf.ToString("F1", CultureInfo.InvariantCulture) +
                               " ns (best of " + runs + " runs of " + calls + " calls; checksum " + sink.ToString("E3", CultureInfo.InvariantCulture) + ")");

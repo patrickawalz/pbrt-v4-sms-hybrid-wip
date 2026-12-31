@@ -35,7 +35,7 @@ namespace pbrt
             EXPECT_GT((float)Flake("mica-violet", 450), 3f * (float)Flake("mica-violet", 540));
             double low = Flake("mica-silver", 450), high = Flake("mica-silver", 650);
             Console.WriteLine("mica-silver 450 nm " + low + ", 650 nm " + high);
-            EXPECT_LT((float)(Math.Max(low, high) / Math.Min(low, high)), 1.6f);
+            EXPECT_LT((float)(std.max(low, high) / std.min(low, high)), 1.6f);
         }
 
         private static double Contrast(string name, double deviation)
@@ -54,7 +54,7 @@ namespace pbrt
                 stack.substrateThickness = preset.substrateThickness;
                 stack.substrateDeviation = deviation;
                 double r = Pearlescent.Reflectance(1, wavelength, stack);
-                best = Math.Max(best, r);
+                best = std.max(best, r);
             }
             double least = 1;
             for (double wavelength = 420; wavelength < 680; wavelength += 5)
@@ -68,7 +68,7 @@ namespace pbrt
                 stack.substrateAbbe = 63;
                 stack.substrateThickness = preset.substrateThickness;
                 stack.substrateDeviation = deviation;
-                least = Math.Min(least, Pearlescent.Reflectance(1, wavelength, stack));
+                least = std.min(least, Pearlescent.Reflectance(1, wavelength, stack));
             }
             return (best - least) / (best + least);
         }

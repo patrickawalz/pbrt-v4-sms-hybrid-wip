@@ -353,7 +353,7 @@ namespace pbrt
             integrator.ParseManifold(parameters, aggregate, loc);
             integrator.UseBidirectionalPdfs();
             integrator.russianRoulette = parameters.GetOneBool("russianroulette", false);
-            integrator.minPathDepth = Math.Max(0, parameters.GetOneInt("minpathlength", 0));
+            integrator.minPathDepth = std.max(0, parameters.GetOneInt("minpathlength", 0));
             if (parameters.GetOneBool("proxytracing", false))
             {
                 if (integrator.ManifoldEnabled)
@@ -361,15 +361,15 @@ namespace pbrt
                     ErrorExit(loc, "\"proxytracing\" and \"mnee\" are options of \"integralbdpt\" that are not used together (each is a strategy for the paths of specular and glossy surfaces; use one).");
                 }
                 ProxyTracer proxy = new ProxyTracer(integrator, camera, integrator.lightSampler, sensor != null);
-                proxy.lightPaths = Math.Max(1, parameters.GetOneInt("proxylightpaths", proxy.lightPaths));
-                proxy.poolSize = Math.Max(1, parameters.GetOneInt("proxypoolsize", proxy.poolSize));
-                proxy.repeats = Math.Max(1, parameters.GetOneInt("proxyrepeats", proxy.repeats));
-                proxy.specularSubspaces = Math.Max(1, parameters.GetOneInt("proxyspecularsubspaces", proxy.specularSubspaces));
-                proxy.eyeSubspaces = Math.Max(1, parameters.GetOneInt("proxyeyesubspaces", proxy.eyeSubspaces));
+                proxy.lightPaths = std.max(1, parameters.GetOneInt("proxylightpaths", proxy.lightPaths));
+                proxy.poolSize = std.max(1, parameters.GetOneInt("proxypoolsize", proxy.poolSize));
+                proxy.repeats = std.max(1, parameters.GetOneInt("proxyrepeats", proxy.repeats));
+                proxy.specularSubspaces = std.max(1, parameters.GetOneInt("proxyspecularsubspaces", proxy.specularSubspaces));
+                proxy.eyeSubspaces = std.max(1, parameters.GetOneInt("proxyeyesubspaces", proxy.eyeSubspaces));
                 proxy.retainedPerSubspace = parameters.GetOneInt("proxyretained", proxy.retainedPerSubspace);
-                proxy.pretraceLightPaths = Math.Max(1, parameters.GetOneInt("proxypretrace", proxy.pretraceLightPaths));
-                proxy.pairsPerPointPerRound = Math.Max(1, parameters.GetOneInt("proxypairs", proxy.pairsPerPointPerRound));
-                proxy.samplesPerPath = Math.Max(1, parameters.GetOneInt("proxysamples", proxy.samplesPerPath));
+                proxy.pretraceLightPaths = std.max(1, parameters.GetOneInt("proxypretrace", proxy.pretraceLightPaths));
+                proxy.pairsPerPointPerRound = std.max(1, parameters.GetOneInt("proxypairs", proxy.pairsPerPointPerRound));
+                proxy.samplesPerPath = std.max(1, parameters.GetOneInt("proxysamples", proxy.samplesPerPath));
                 proxy.useGrid = parameters.GetOneBool("proxygrid", proxy.useGrid);
                 integrator.proxy = proxy;
                 if (parameters.GetOneBool("proxydiffuse", false))
@@ -396,8 +396,8 @@ namespace pbrt
                     chain.chain = 2;
                     chain.lightPaths = proxy.lightPaths;
                     // (the estimate of 1 / P(S) of S after two glossy vertices needs thousands of draws: a smaller pool, and one estimate for each vertex)
-                    chain.poolSize = Math.Max(1, parameters.GetOneInt("proxychainpool", 100));
-                    chain.repeats = Math.Max(1, parameters.GetOneInt("proxychainrepeats", 1));
+                    chain.poolSize = std.max(1, parameters.GetOneInt("proxychainpool", 100));
+                    chain.repeats = std.max(1, parameters.GetOneInt("proxychainrepeats", 1));
                     chain.specularSubspaces = proxy.specularSubspaces;
                     chain.eyeSubspaces = proxy.eyeSubspaces;
                     chain.retainedPerSubspace = proxy.retainedPerSubspace;
@@ -433,7 +433,7 @@ namespace pbrt
                     ErrorExit(loc, "\"footprint\" is not used with \"sms\", \"mnee\", \"specularnee\", \"proxytracing\", \"nnee\" or \"snee\" (each has weights of its own for the strategies it adds to the connections).");
                 }
                 integrator.footprint = true;
-                integrator.footprintScale = Math.Max((Float)1e-3, parameters.GetOneFloat("footprintscale", 2));
+                integrator.footprintScale = std.max((Float)1e-3, parameters.GetOneFloat("footprintscale", 2));
             }
             return integrator;
         }

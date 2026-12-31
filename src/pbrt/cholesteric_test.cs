@@ -20,7 +20,7 @@ namespace pbrt
             {
                 foreach (double wavelength in new double[] { 450, 530, 620 })
                 {
-                    double xi = Math.Sqrt(1 - cosTheta * cosTheta);
+                    double xi = std.sqrt(1 - cosTheta * cosTheta);
                     Complex[] P = BerremanStack.Identity();
                     for (int i = 0; i < eta.Length; ++i)
                     {
@@ -31,11 +31,11 @@ namespace pbrt
                     BerremanStack.Reflection(P, 1.0, cosTheta, 1.5, out rss, out rsp, out rps, out rpp);
                     Float Fs, Fp, Ds, Dp;
                     FrThinFilmPolarised((Float)cosTheta, 1f, eta, thickness, (Float)wavelength, new pstd.complex(1.5f, 0f), out Fs, out Fp, out Ds, out Dp);
-                    Check(Math.Abs(rss.Magnitude * rss.Magnitude - Fs) < 2e-4, "Fs " + Fs + " " + rss.Magnitude * rss.Magnitude + " at " + cosTheta + " " + wavelength);
-                    Check(Math.Abs(rpp.Magnitude * rpp.Magnitude - Fp) < 2e-4, "Fp " + Fp + " " + rpp.Magnitude * rpp.Magnitude);
+                    Check(std.abs(rss.Magnitude * rss.Magnitude - Fs) < 2e-4, "Fs " + Fs + " " + rss.Magnitude * rss.Magnitude + " at " + cosTheta + " " + wavelength);
+                    Check(std.abs(rpp.Magnitude * rpp.Magnitude - Fp) < 2e-4, "Fp " + Fp + " " + rpp.Magnitude * rpp.Magnitude);
                     Check(rsp.Magnitude < 1e-9 && rps.Magnitude < 1e-9, "no coupling of the polarisations");
-                    Check(Math.Abs(Math.Cos(rss.Phase) - Math.Cos(Ds)) < 2e-3 && Math.Abs(Math.Sin(rss.Phase) - Math.Sin(Ds)) < 2e-3, "Ds " + Ds + " " + rss.Phase);
-                    Check(Math.Abs(Math.Cos(rpp.Phase) - Math.Cos(Dp)) < 2e-3 && Math.Abs(Math.Sin(rpp.Phase) - Math.Sin(Dp)) < 2e-3, "Dp " + Dp + " " + rpp.Phase);
+                    Check(std.abs(std.cos(rss.Phase) - std.cos(Ds)) < 2e-3 && std.abs(std.sin(rss.Phase) - std.sin(Ds)) < 2e-3, "Ds " + Ds + " " + rss.Phase);
+                    Check(std.abs(std.cos(rpp.Phase) - std.cos(Dp)) < 2e-3 && std.abs(std.sin(rpp.Phase) - std.sin(Dp)) < 2e-3, "Dp " + Dp + " " + rpp.Phase);
                 }
             }
         }
@@ -79,23 +79,23 @@ namespace pbrt
             for (double wavelength = 450; wavelength <= 700; wavelength += 1)
             {
                 Reflectances(right, 1.0, wavelength, out double plus, out double minus, out double u);
-                double reflected = Math.Max(plus, minus);
+                double reflected = std.max(plus, minus);
                 if (reflected > best)
                 {
                     best = reflected;
                     bestWavelength = wavelength;
-                    other = Math.Min(plus, minus);
+                    other = std.min(plus, minus);
                 }
             }
             double centre = 0.5 * (1.5 + 1.6) * 355;
             Console.WriteLine("peak " + best + " at " + bestWavelength + " nm (mean index times pitch: " + centre + "), the other handedness: " + other);
             Check(best > 0.9, "the band reflects nearly all of one circular polarisation: " + best);
-            Check(Math.Abs(bestWavelength - centre) < 25, "the band is where n p is");
+            Check(std.abs(bestWavelength - centre) < 25, "the band is where n p is");
             Check(other < 0.1, "the other handedness is not reflected: " + other);
             Reflectances(right, 1.0, bestWavelength, out double rp, out double rm, out double ru);
             Reflectances(left, 1.0, bestWavelength, out double lp, out double lm, out double lu);
             Console.WriteLine("right helix: V=+1 " + rp + " V=-1 " + rm + "; left helix: V=+1 " + lp + " V=-1 " + lm);
-            Check(Math.Abs(rp - lm) < 1e-6 && Math.Abs(rm - lp) < 1e-6, "the mirror image helix reflects the other handedness");
+            Check(std.abs(rp - lm) < 1e-6 && std.abs(rm - lp) < 1e-6, "the mirror image helix reflects the other handedness");
             // (a right-handed helix reflects the right circular light, whose Stokes V of the renderer is negative: the light that turns clockwise as seen by the observer who faces the source)
             Check(rm > rp, "right helix reflects the V = -1 light");
         }
@@ -109,7 +109,7 @@ namespace pbrt
             for (double wavelength = 450; wavelength <= 700; wavelength += 0.5)
             {
                 Reflectances(stack, 1.0, wavelength, out double plus, out double minus, out double u);
-                if (Math.Max(plus, minus) > 0.5)
+                if (std.max(plus, minus) > 0.5)
                 {
                     if (first == 0)
                     {
@@ -120,7 +120,7 @@ namespace pbrt
             }
             double width = last - first, expected = 0.1 * 355;
             Console.WriteLine("band " + first + " to " + last + " (" + width + " nm; (ne - no) p = " + expected + ")");
-            Check(Math.Abs(width - expected) < 10, "the width of the band is the birefringence times the pitch");
+            Check(std.abs(width - expected) < 10, "the width of the band is the birefringence times the pitch");
         }
 
         // Seen at an angle the band moves to the blue, by about the cosine of the angle in the layers
@@ -129,14 +129,14 @@ namespace pbrt
         {
             CholestericStack stack = Beetle(1);
             double[] peaks = new double[3];
-            double[] cosines = { 1.0, Math.Cos(30 * Math.PI / 180), Math.Cos(55 * Math.PI / 180) };
+            double[] cosines = { 1.0, std.cos(30 * Math.PI / 180), std.cos(55 * Math.PI / 180) };
             for (int a = 0; a < 3; ++a)
             {
                 double best = 0;
                 for (double wavelength = 380; wavelength <= 700; wavelength += 1)
                 {
                     Reflectances(stack, cosines[a], wavelength, out double plus, out double minus, out double u);
-                    double v = Math.Max(plus, minus);
+                    double v = std.max(plus, minus);
                     if (v > best)
                     {
                         best = v;
@@ -148,9 +148,9 @@ namespace pbrt
             double n = 1.55;
             for (int a = 1; a < 3; ++a)
             {
-                double inside = Math.Sqrt(1 - (1 - cosines[a] * cosines[a]) / (n * n));
+                double inside = std.sqrt(1 - (1 - cosines[a] * cosines[a]) / (n * n));
                 Check(peaks[a] < peaks[a - 1], "the band goes to the blue");
-                Check(Math.Abs(peaks[a] - peaks[0] * inside) < 18, "the band follows the cosine of the angle in the layers: " + peaks[a] + " against " + peaks[0] * inside);
+                Check(std.abs(peaks[a] - peaks[0] * inside) < 18, "the band follows the cosine of the angle in the layers: " + peaks[a] + " against " + peaks[0] * inside);
             }
         }
 
@@ -167,7 +167,7 @@ namespace pbrt
                 {
                     stack.Mueller(cosTheta, wavelength, m);
                     Check(m[0] >= -1e-9 && m[0] <= 1 + 1e-6, "reflectance " + m[0]);
-                    double v = Math.Sqrt(m[1] * m[1] + m[2] * m[2] + m[3] * m[3]);
+                    double v = std.sqrt(m[1] * m[1] + m[2] * m[2] + m[3] * m[3]);
                     Check(v <= m[0] + 1e-6, "the polarised part of the matrix is within the reflectance");
                 }
             }

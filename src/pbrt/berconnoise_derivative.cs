@@ -657,7 +657,7 @@ namespace pbrt
             // -1/2 of it over the root is the slope of the distance that is returned
             for (int i = 0; i < order; ++i)
             {
-                double root = Math.Sqrt(distances[i]);
+                double root = std.sqrt(distances[i]);
                 double scale = root > 0.0 ? -0.5 / root : 0.0;
                 slopes[3 * i] *= scale;
                 slopes[3 * i + 1] *= scale;
@@ -698,7 +698,7 @@ namespace pbrt
                     switch (function)
                     {
                         case NoiseParameters.WorleyDistance.Linear:
-                            distance = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+                            distance = std.sqrt(dx * dx + dy * dy + dz * dz);
                             slopeX = distance > 0.0 ? dx / distance : 0.0;
                             slopeY = distance > 0.0 ? dy / distance : 0.0;
                             slopeZ = distance > 0.0 ? dz / distance : 0.0;
@@ -710,23 +710,23 @@ namespace pbrt
                             slopeZ = 2.0 * dz;
                             break;
                         case NoiseParameters.WorleyDistance.Manhattan:
-                            distance = Math.Abs(dx) + Math.Abs(dy) + Math.Abs(dz);
+                            distance = std.abs(dx) + std.abs(dy) + std.abs(dz);
                             slopeX = Math.Sign(dx);
                             slopeY = Math.Sign(dy);
                             slopeZ = Math.Sign(dz);
                             break;
                         case NoiseParameters.WorleyDistance.Chebychev:
                             {
-                                double largestXY = Math.Max(Math.Abs(dx), Math.Abs(dy));
-                                distance = Math.Max(Math.Abs(dz), largestXY);
+                                double largestXY = std.max(std.abs(dx), std.abs(dy));
+                                distance = std.max(std.abs(dz), largestXY);
                                 slopeX = 0.0;
                                 slopeY = 0.0;
                                 slopeZ = 0.0;
-                                if (Math.Abs(dz) > largestXY)
+                                if (std.abs(dz) > largestXY)
                                 {
                                     slopeZ = Math.Sign(dz);
                                 }
-                                else if (Math.Abs(dy) > Math.Abs(dx))
+                                else if (std.abs(dy) > std.abs(dx))
                                 {
                                     slopeY = Math.Sign(dy);
                                 }
@@ -738,11 +738,11 @@ namespace pbrt
                             }
                         case NoiseParameters.WorleyDistance.MinkowskiHalf:
                             {
-                                double sum = Math.Sqrt(Math.Abs(dx)) + Math.Sqrt(Math.Abs(dy)) + Math.Sqrt(Math.Abs(dz));
+                                double sum = std.sqrt(std.abs(dx)) + std.sqrt(std.abs(dy)) + std.sqrt(std.abs(dz));
                                 distance = sum * sum;
-                                slopeX = dx != 0.0 ? sum * Math.Sign(dx) / Math.Sqrt(Math.Abs(dx)) : 0.0;
-                                slopeY = dy != 0.0 ? sum * Math.Sign(dy) / Math.Sqrt(Math.Abs(dy)) : 0.0;
-                                slopeZ = dz != 0.0 ? sum * Math.Sign(dz) / Math.Sqrt(Math.Abs(dz)) : 0.0;
+                                slopeX = dx != 0.0 ? sum * Math.Sign(dx) / std.sqrt(std.abs(dx)) : 0.0;
+                                slopeY = dy != 0.0 ? sum * Math.Sign(dy) / std.sqrt(std.abs(dy)) : 0.0;
+                                slopeZ = dz != 0.0 ? sum * Math.Sign(dz) / std.sqrt(std.abs(dz)) : 0.0;
                                 break;
                             }
                         default:
@@ -750,7 +750,7 @@ namespace pbrt
                                 double x4 = dx * dx;
                                 double y4 = dy * dy;
                                 double z4 = dz * dz;
-                                distance = Math.Sqrt(Math.Sqrt(x4 * x4 + y4 * y4 + z4 * z4));
+                                distance = std.sqrt(std.sqrt(x4 * x4 + y4 * y4 + z4 * z4));
                                 double cube = distance * distance * distance;
                                 slopeX = cube > 0.0 ? dx * dx * dx / cube : 0.0;
                                 slopeY = cube > 0.0 ? dy * dy * dy / cube : 0.0;
@@ -821,7 +821,7 @@ namespace pbrt
             NoisePoint sum = default;
             float power = 1f;
             float scale = 1f;
-            float powerStep = MathF.Pow(parameters.lacunarity, -parameters.hurst);
+            float powerStep = std.pow(parameters.lacunarity, -parameters.hurst);
             for (int i = 0; i < (int)parameters.levels; ++i)
             {
                 sum = sum + (absolute ? AbsoluteNoiseDerivative(p, filtered, footprint, parameters) : NoiseDerivative(p, filtered, footprint, parameters)) *
@@ -843,7 +843,7 @@ namespace pbrt
         // sum = sum + (n + offset) power sum, so its slope is that of sum times (1 + (n + offset) power), and the one of the noise times power sum
         private static NoisePoint HeteroTerrainDerivative(NoisePoint p, bool filtered, float footprint, NoiseParameters parameters)
         {
-            float powerStep = MathF.Pow(parameters.lacunarity, -parameters.hurst);
+            float powerStep = std.pow(parameters.lacunarity, -parameters.hurst);
             float power = powerStep;
             float sum = NoiseOf(p, filtered, footprint, parameters) + parameters.offset;
             NoisePoint sumDerivative = NoiseDerivative(p, filtered, footprint, parameters);
@@ -874,7 +874,7 @@ namespace pbrt
         // The weight is the product of the signals before it, clamped to 1 (a slope of 0 where it is), and each signal adds weight * signal
         private static NoisePoint HybridMultiFractalDerivative(NoisePoint p, bool filtered, float footprint, NoiseParameters parameters)
         {
-            float powerStep = MathF.Pow(parameters.lacunarity, -parameters.hurst);
+            float powerStep = std.pow(parameters.lacunarity, -parameters.hurst);
             float power = powerStep;
             float sum = NoiseOf(p, filtered, footprint, parameters) + parameters.offset;
             NoisePoint sumDerivative = NoiseDerivative(p, filtered, footprint, parameters);
@@ -913,10 +913,10 @@ namespace pbrt
         // signal = weight (offset - |n|)^2, whose slope has the sign of the noise, and the weight the clamp of the signal before it
         private static NoisePoint RidgedMultiFractalDerivative(NoisePoint p, bool filtered, float footprint, NoiseParameters parameters)
         {
-            float powerStep = MathF.Pow(parameters.lacunarity, -parameters.hurst);
+            float powerStep = std.pow(parameters.lacunarity, -parameters.hurst);
             float power = powerStep;
             float noise = NoiseOf(p, filtered, footprint, parameters);
-            float ridge = parameters.offset - MathF.Abs(noise);
+            float ridge = parameters.offset - std.abs(noise);
             NoisePoint signalDerivative = NoiseDerivative(p, filtered, footprint, parameters) * (-2f * ridge * MathF.Sign(noise));
             float signal = ridge * ridge;
             NoisePoint sumDerivative = signalDerivative;
@@ -927,10 +927,10 @@ namespace pbrt
                 footprint *= parameters.lacunarity;
                 scale *= parameters.lacunarity;
                 float unclamped = signal * parameters.gain;
-                float weight = Math.Clamp(unclamped, 0f, 1f);
+                float weight = std.clamp(unclamped, 0f, 1f);
                 NoisePoint weightDerivative = (unclamped > 0f && unclamped < 1f) ? signalDerivative * parameters.gain : default;
                 noise = NoiseOf(p, filtered, footprint, parameters);
-                ridge = parameters.offset - MathF.Abs(noise);
+                ridge = parameters.offset - std.abs(noise);
                 NoisePoint ridgeDerivative = NoiseDerivative(p, filtered, footprint, parameters) * (-2f * ridge * MathF.Sign(noise) * scale);
                 float squared = ridge * ridge;
                 signalDerivative = ridgeDerivative * weight + weightDerivative * squared;

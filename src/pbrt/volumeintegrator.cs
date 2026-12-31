@@ -516,11 +516,11 @@ namespace pbrt
         // Algorithm 4: the number of lookups of one estimate, for the optical depth of the majorant
         public static int TupleSize(double tauMajorant)
         {
-            double cmf = Math.Ceiling(Math.Cbrt((0.015 + tauMajorant) * (0.65 + tauMajorant) * (60.3 + tauMajorant)));
+            double cmf = std.ceil(std.cbrt((0.015 + tauMajorant) * (0.65 + tauMajorant) * (60.3 + tauMajorant)));
             // Algorithm 3 for c = K = 2: (1 - pZ) (K + (exp(c) - sum_{k <= K} c^k / k!) / (c^K / K!))
-            double expectedOrder = (1 - StopAtZero) * (2 + (Math.Exp(2.0) - 5) / 2);
-            double size = Math.Floor(cmf / (expectedOrder + 1) + 0.5);
-            return (int)Math.Max(1, Math.Min(size, MaxTupleSize));
+            double expectedOrder = (1 - StopAtZero) * (2 + (std.exp(2.0) - 5) / 2);
+            double size = std.floor(cmf / (expectedOrder + 1) + 0.5);
+            return (int)std.max(1, std.min(size, MaxTupleSize));
         }
 
         // Algorithm 2: the highest order evaluated, and for each order the inverse of the probability of reaching it
@@ -536,7 +536,7 @@ namespace pbrt
             weights[2] = 1 / P;
             for (int i = 3; i <= MaxOrder; ++i)
             {
-                P *= Math.Min(2.0 / i, 1);
+                P *= std.min(2.0 / i, 1);
                 if (P <= u)
                 {
                     return i - 1;
@@ -667,7 +667,7 @@ namespace pbrt
                         }
                         series += m[k] * weights[k] / factorial;
                     }
-                    T += Math.Exp(p) * series / (N + 1);
+                    T += std.exp(p) * series / (N + 1);
                 }
                 T_ray[c] *= (Float)T;
             }
@@ -768,7 +768,7 @@ namespace pbrt
             // whose flight to the end is E, the flight scores E with the weight 1 / (1 + E) (it is always there), and the
             // walk, if its next step passes the end (which it does with the probability E), scores 1 with the weight E / (1 + E).
             bool weighed = kind == NextFlightKind.Unidirectional;
-            Float flight = (Float)Math.Exp(-total);
+            Float flight = (Float)std.exp(-total);
             SampledSpectrum sum = new SampledSpectrum(weighed ? flight / (1 + flight) : flight), weight = new SampledSpectrum(1f);
             double before = 0;
             bool walking = true;
@@ -804,7 +804,7 @@ namespace pbrt
                     }
                     // (the depth of the majorant from the collision to the end of the ray)
                     double ahead = total - before - (double)majorant * (t - sg.tMin);
-                    flight = (Float)Math.Exp(-ahead);
+                    flight = (Float)std.exp(-ahead);
                     sum += weight * (weighed ? flight / (1 + flight) : flight);
                     if (kind == NextFlightKind.Delta)
                     {
@@ -1072,7 +1072,7 @@ namespace pbrt
             if (cmf)
             {
                 // Every term until the terms that are left are a hundredth of the mass
-                double runningCDF = 0, lastPDF = Math.Exp(-tau);
+                double runningCDF = 0, lastPDF = std.exp(-tau);
                 while (runningCDF < MassTaken)
                 {
                     SampledSpectrum null_ = profile.Null(rng.Uniform<Float>() * tau);
@@ -1114,9 +1114,9 @@ namespace pbrt
                     double accept = 0;
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
-                        accept = Math.Max(accept, Math.Abs(W[c] * tau / i * null_[c]));
+                        accept = std.max(accept, std.abs(W[c] * tau / i * null_[c]));
                     }
-                    accept = Math.Min(accept, 1);
+                    accept = std.min(accept, 1);
                     if (accept <= rr || i > MaxTerms)
                     {
                         for (int c = 0; c < NSpectrumSamples; ++c)
@@ -1134,7 +1134,7 @@ namespace pbrt
                     i += 1;
                 }
             }
-            double through = Math.Exp(-tau);
+            double through = std.exp(-tau);
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
                 T_ray[c] *= (Float)(sum[c] * through);
@@ -1180,7 +1180,7 @@ namespace pbrt
             // The two walks: the depths of their collisions from their own end, then what is there
             int m = 0, n = 0;
             double[] fromStart = new double[16], fromEnd = new double[16];
-            double u = -Math.Log(1 - rng.Uniform<Float>());
+            double u = -std.log(1 - rng.Uniform<Float>());
             while (u < tau)
             {
                 if (m == fromStart.Length)
@@ -1188,9 +1188,9 @@ namespace pbrt
                     Array.Resize(ref fromStart, 2 * m);
                 }
                 fromStart[m++] = u;
-                u += -Math.Log(1 - rng.Uniform<Float>());
+                u += -std.log(1 - rng.Uniform<Float>());
             }
-            u = -Math.Log(1 - rng.Uniform<Float>());
+            u = -std.log(1 - rng.Uniform<Float>());
             while (u < tau)
             {
                 if (n == fromEnd.Length)
@@ -1198,7 +1198,7 @@ namespace pbrt
                     Array.Resize(ref fromEnd, 2 * n);
                 }
                 fromEnd[n++] = u;
-                u += -Math.Log(1 - rng.Uniform<Float>());
+                u += -std.log(1 - rng.Uniform<Float>());
             }
             // The products of the null collisions of the first i points of each walk, and the sums of p(gap) over the gaps
             // before the i-th point (gapsA[m + 1], gapsB[n + 1]: with the last gap, to the far end)
@@ -1208,16 +1208,16 @@ namespace pbrt
             for (int i = 1; i <= m; ++i)
             {
                 productA[i] = productA[i - 1] * profile.Null(fromStart[i - 1]);
-                gapsA[i] = gapsA[i - 1] + Math.Exp(fromStart[i - 1] - (i > 1 ? fromStart[i - 2] : 0));
+                gapsA[i] = gapsA[i - 1] + std.exp(fromStart[i - 1] - (i > 1 ? fromStart[i - 2] : 0));
             }
-            gapsA[m + 1] = gapsA[m] + Math.Exp(tau - (m > 0 ? fromStart[m - 1] : 0));
+            gapsA[m + 1] = gapsA[m] + std.exp(tau - (m > 0 ? fromStart[m - 1] : 0));
             productB[0] = new SampledSpectrum(1f);
             for (int j = 1; j <= n; ++j)
             {
                 productB[j] = productB[j - 1] * profile.Null(tau - fromEnd[j - 1]);
-                gapsB[j] = gapsB[j - 1] + Math.Exp(fromEnd[j - 1] - (j > 1 ? fromEnd[j - 2] : 0));
+                gapsB[j] = gapsB[j - 1] + std.exp(fromEnd[j - 1] - (j > 1 ? fromEnd[j - 2] : 0));
             }
-            gapsB[n + 1] = gapsB[n] + Math.Exp(tau - (n > 0 ? fromEnd[n - 1] : 0));
+            gapsB[n + 1] = gapsB[n] + std.exp(tau - (n > 0 ? fromEnd[n - 1] : 0));
             // Every connection, and the two walks alone
             SampledSpectrum sum = productA[m] * (Float)(1 / (2 + gapsA[m + 1])) + productB[n] * (Float)(1 / (2 + gapsB[n + 1]));
             for (int i = 0; i <= m; ++i)
@@ -1230,7 +1230,7 @@ namespace pbrt
                     {
                         break;
                     }
-                    sum += productA[i] * productB[j] * (Float)(1 / (Math.Exp(b - a) + gapsA[i] + gapsB[j] + 2));
+                    sum += productA[i] * productB[j] * (Float)(1 / (std.exp(b - a) + gapsA[i] + gapsB[j] + 2));
                 }
             }
             T_ray *= sum;

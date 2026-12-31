@@ -76,7 +76,7 @@ namespace pbrt
         public void Modes(Vector3f d, SampledWavelengths lambda, out SampledSpectrum larger, out SampledSpectrum smaller)
         {
             // an orthonormal basis (u, v) across d
-            Vector3f u = Math.Abs(d.x) > 0.9f ? new Vector3f(0, 1, 0) : new Vector3f(1, 0, 0);
+            Vector3f u = std.abs(d.x) > 0.9f ? new Vector3f(0, 1, 0) : new Vector3f(1, 0, 0);
             u = Normalize(u - Dot(u, d) * d);
             Vector3f v = Cross(d, u);
             larger = new SampledSpectrum(0f);
@@ -97,9 +97,9 @@ namespace pbrt
                     q += a[i][k] * uu[i] * vv[i];
                     r += a[i][k] * vv[i] * vv[i];
                 }
-                double mean = 0.5 * (p + r), spread = Math.Sqrt(0.25 * (p - r) * (p - r) + q * q);
+                double mean = 0.5 * (p + r), spread = std.sqrt(0.25 * (p - r) * (p - r) + q * q);
                 larger[k] = (Float)(mean + spread);
-                smaller[k] = (Float)Math.Max(0.0, mean - spread);
+                smaller[k] = (Float)std.max(0.0, mean - spread);
             }
         }
 

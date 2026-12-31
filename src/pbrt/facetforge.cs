@@ -128,7 +128,7 @@ namespace pbrt
                 {
                     polarised = PolarisedFacet.Normalise(pol.sum, fv, new SampledSpectrum(1f), out matrix);
                 }
-                fv = fv / (Float)Math.Abs(s.z);
+                fv = fv / (Float)std.abs(s.z);
             }
             else
             {
@@ -138,7 +138,7 @@ namespace pbrt
                 {
                     polarised = PolarisedFacet.Normalise(pol.sum, fv, new SampledSpectrum(1f), out matrix);
                 }
-                fv = fv / (Float)Math.Abs(q.z);
+                fv = fv / (Float)std.abs(q.z);
             }
             if (trans && mode == TransportMode.Radiance)
             {
@@ -228,7 +228,7 @@ namespace pbrt
                 }
                 double etapGiven = wo.z < 0 ? 1.0 / ior : ior;
                 Float other = PDF0Given(wi, wo, mode, BxDFReflTransFlags.Transmission);
-                return std.max<Float>((Float)(other * etapGiven * etapGiven * Math.Abs(wi.z) / Math.Abs(wo.z)), 1e-6f);
+                return std.max<Float>((Float)(other * etapGiven * etapGiven * std.abs(wi.z) / std.abs(wo.z)), 1e-6f);
             }
             return PDF0Given(wo, wi, mode, sampleFlags);
         }
@@ -254,7 +254,7 @@ namespace pbrt
             if (!trans && q.z < s.z)
             {
                 // same reciprocal start-direction choice as f(); a = f * |cos q|
-                a = ff.EvalLevel(st, 0, 1.0, etap, q, s, true, rnd) * (Float)(Math.Abs(q.z) / Math.Abs(s.z));
+                a = ff.EvalLevel(st, 0, 1.0, etap, q, s, true, rnd) * (Float)(std.abs(q.z) / std.abs(s.z));
             }
             else
             {

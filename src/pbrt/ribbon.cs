@@ -107,9 +107,9 @@ namespace pbrt
         // The bounds of the ribbon: those of the control points of the centerline, grown by the largest half width
         public void Bounds(out SdfVector low, out SdfVector high)
         {
-            low = new SdfVector(Math.Min(b0.x, Math.Min(b1.x, b2.x)), Math.Min(b0.y, Math.Min(b1.y, b2.y)), Math.Min(b0.z, Math.Min(b1.z, b2.z)));
-            high = new SdfVector(Math.Max(b0.x, Math.Max(b1.x, b2.x)), Math.Max(b0.y, Math.Max(b1.y, b2.y)), Math.Max(b0.z, Math.Max(b1.z, b2.z)));
-            double widest = Math.Max(Math.Abs(width0), Math.Max(Math.Abs(width1), Math.Abs(width2)));
+            low = new SdfVector(std.min(b0.x, std.min(b1.x, b2.x)), std.min(b0.y, std.min(b1.y, b2.y)), std.min(b0.z, std.min(b1.z, b2.z)));
+            high = new SdfVector(std.max(b0.x, std.max(b1.x, b2.x)), std.max(b0.y, std.max(b1.y, b2.y)), std.max(b0.z, std.max(b1.z, b2.z)));
+            double widest = std.max(std.abs(width0), std.max(std.abs(width1), std.abs(width2)));
             low = low - new SdfVector(widest, widest, widest);
             high = high + new SdfVector(widest, widest, widest);
         }
@@ -145,7 +145,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                u = Math.Max(0, Math.Min(1, u));
+                u = std.max(0, std.min(1, u));
                 double w = Width(u);
                 SdfVector generator = Generator(u);
                 double generatorLength = generator.Length();
@@ -316,7 +316,7 @@ namespace pbrt
                 }
                 else
                 {
-                    SdfVector tangent = j == 0 ? points[1] - points[0] : points[Math.Min(j + 1, points.Length - 1)] - points[j];
+                    SdfVector tangent = j == 0 ? points[1] - points[0] : points[std.min(j + 1, points.Length - 1)] - points[j];
                     result[j] = OrthogonalTo(tangent);
                 }
             }
@@ -325,8 +325,8 @@ namespace pbrt
 
         public static SdfVector OrthogonalTo(SdfVector direction)
         {
-            SdfVector axis = Math.Abs(direction.x) < Math.Abs(direction.y) && Math.Abs(direction.x) < Math.Abs(direction.z) ? new SdfVector(1, 0, 0) :
-                             Math.Abs(direction.y) < Math.Abs(direction.z) ? new SdfVector(0, 1, 0) : new SdfVector(0, 0, 1);
+            SdfVector axis = std.abs(direction.x) < std.abs(direction.y) && std.abs(direction.x) < std.abs(direction.z) ? new SdfVector(1, 0, 0) :
+                             std.abs(direction.y) < std.abs(direction.z) ? new SdfVector(0, 1, 0) : new SdfVector(0, 0, 1);
             SdfVector result = SdfVector.Cross(direction, axis);
             return result.LengthSquared() > 0 ? result.Normalized() : new SdfVector(1, 0, 0);
         }
@@ -351,7 +351,7 @@ namespace pbrt
             double m11 = SdfVector.Dot(e1, nc2), m12 = SdfVector.Dot(e1, nc1);
             double m21 = SdfVector.Dot(e2, nc2), m22 = SdfVector.Dot(e2, nc1);
             double determinant = m11 * m22 - m12 * m21;
-            if (!(previousAlpha > 0) || Math.Abs(determinant) < 1e-12 * Math.Max(1e-300, Math.Abs(m11 * m22) + Math.Abs(m12 * m21)))
+            if (!(previousAlpha > 0) || std.abs(determinant) < 1e-12 * std.max(1e-300, std.abs(m11 * m22) + std.abs(m12 * m21)))
             {
                 next.bitangent1 = unitEnd;
                 return;

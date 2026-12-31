@@ -89,7 +89,7 @@ namespace pbrt
             At(700, 1f, false, 0f, true, out Float r0, out Float t0);
             At(700, 1f, false, 0.1f, true, out Float r1, out Float t1);
             // (3 mm of 0.1 per mm: the glass keeps exp(-0.3) of what goes through)
-            EXPECT_NEAR(t1 / t0, (Float)Math.Exp(-0.3), 0.01f);
+            EXPECT_NEAR(t1 / t0, (Float)std.exp(-0.3), 0.01f);
             EXPECT_LT(r1 + t1, r0 + t0);
         }
     }

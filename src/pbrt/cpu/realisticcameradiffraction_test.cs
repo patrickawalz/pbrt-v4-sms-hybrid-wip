@@ -16,7 +16,7 @@ namespace pbrt
             for (int i = 0; i < steps; ++i)
             {
                 double t = Math.PI * (i + 0.5) / steps;
-                sum += Math.Cos(order * t - x * Math.Sin(t));
+                sum += std.cos(order * t - x * std.sin(t));
             }
 
             return sum / steps;
@@ -33,7 +33,7 @@ namespace pbrt
         // The width of a pixel on the film of the test cameras (a square film of 35 mm diagonal) in metres
         static double PixelPitch(int resolution)
         {
-            return 0.035 / Math.Sqrt(2) / resolution;
+            return 0.035 / std.sqrt(2) / resolution;
         }
 
         // The samples of the point spread function at the centre of the film as displacements in metres
@@ -64,7 +64,7 @@ namespace pbrt
                 "realisticcameradiffraction_test.exr", null, null, null, null, null, true);
             EXPECT_TRUE(camera.HasDiffraction());
             EXPECT_TRUE(camera.DiffractionTableInfo(3, 3, out double area, out double cellSize));
-            double sine = Math.Sqrt(area / Math.PI);
+            double sine = std.sqrt(area / Math.PI);
             double[] xs = { 1.5, 3.8317, 5.1356, 7.0156 };
             Float[] wavelengths = { 450, 550, 650 };
             foreach (Float wavelength in wavelengths)
@@ -76,7 +76,7 @@ namespace pbrt
                     int inside = 0;
                     foreach (double[] d in displacements)
                     {
-                        if (Math.Sqrt(d[0] * d[0] + d[1] * d[1]) < radius)
+                        if (std.sqrt(d[0] * d[0] + d[1] * d[1]) < radius)
                         {
                             ++inside;
                         }
@@ -123,25 +123,25 @@ namespace pbrt
             RealisticCamera camera = RealisticCameraPolarisedTests.MakeCamera(new Point2i(resolution, resolution),
                 "realisticcameradiffraction_test.exr", null, null, null, null, null, true, square, 8);
             EXPECT_TRUE(camera.DiffractionTableInfo(3, 3, out double area, out double cellSize));
-            double side = Math.Sqrt(area);
+            double side = std.sqrt(area);
             double unit = 550e-9 / side;
             int axis = 0;
             int diagonal = 0;
             foreach (double[] d in Displacements(camera, resolution, 550, 200000))
             {
-                double radius = Math.Sqrt(d[0] * d[0] + d[1] * d[1]) / unit;
+                double radius = std.sqrt(d[0] * d[0] + d[1] * d[1]) / unit;
                 if (radius < 3 || radius > 12)
                 {
                     continue;
                 }
 
-                double angle = Math.Abs(Math.Atan2(d[1], d[0]));
-                angle = Math.Abs(angle % (Math.PI / 2));
+                double angle = std.abs(std.atan2(d[1], d[0]));
+                angle = std.abs(angle % (Math.PI / 2));
                 if (angle < 0.2 || angle > Math.PI / 2 - 0.2)
                 {
                     ++axis;
                 }
-                else if (Math.Abs(angle - Math.PI / 4) < 0.2)
+                else if (std.abs(angle - Math.PI / 4) < 0.2)
                 {
                     ++diagonal;
                 }

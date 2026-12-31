@@ -949,19 +949,19 @@ namespace pbrt
         // for an asymmetry (the fit of the paper, its equation 15)
         private static double Asymmetry(double alpha)
         {
-            return -0.085 + 1.085 / (1 + Math.Pow(alpha / 0.5, 1.3));
+            return -0.085 + 1.085 / (1 + std.pow(alpha / 0.5, 1.3));
         }
 
         private static double Roughness(double g)
         {
-            return 0.5 * Math.Pow(Math.Max(0.0, 1.085 / (g + 0.085) - 1), 1 / 1.3);
+            return 0.5 * std.pow(std.max(0.0, 1.085 / (g + 0.085) - 1), 1 / 1.3);
         }
 
         // A lobe that goes into a medium of `ratio` times the index: its width goes with the angles, which Snell's law
         // divides by the ratio
         private static double Refracted(double g, double ratio)
         {
-            return 1 - Math.Clamp((1 - g) / (ratio * ratio), 0.0, 1.0);
+            return 1 - std.clamp((1 - g) / (ratio * ratio), 0.0, 1.0);
         }
 
         // m = m * [a b; c d]
@@ -986,7 +986,7 @@ namespace pbrt
             double* G = stackalloc double[4];
             E[0] = 1; E[1] = 0; E[2] = 0; E[3] = 1;
             G[0] = 1; G[1] = 0; G[2] = 0; G[3] = 1;
-            double mu = Math.Min(1.0, Math.Abs((double)cosine)), first = 1, before = 0, beforeG = 0;
+            double mu = std.min(1.0, std.abs((double)cosine)), first = 1, before = 0, beforeG = 0;
             diffuse = 0;
             transmitted = 0;
             transmittedAsymmetry = 0;
@@ -1013,7 +1013,7 @@ namespace pbrt
                     Float relative = dielectric != null ? dielectric.Eta() : walked.Eta();
                     MicrofacetDistribution facets = dielectric != null ? dielectric.Distribution() : walked.Distribution();
                     double eta = fromTop ? relative : 1 / (double)relative;
-                    double alpha = Math.Sqrt((double)facets.AlphaX() * facets.AlphaY());
+                    double alpha = std.sqrt((double)facets.AlphaX() * facets.AlphaY());
                     double sine2 = (1 - mu * mu) / (eta * eta);
                     if (sine2 >= 1)
                     {
@@ -1025,15 +1025,15 @@ namespace pbrt
                     else
                     {
                         opaque = false;
-                        double muBelow = Math.Sqrt(1 - sine2);
-                        double reflectance = Math.Clamp((double)FrDielectric((Float)mu, (Float)eta), 1e-6, 1 - 1e-6), transmittance = 1 - reflectance;
+                        double muBelow = std.sqrt(1 - sine2);
+                        double reflectance = std.clamp((double)FrDielectric((Float)mu, (Float)eta), 1e-6, 1 - 1e-6), transmittance = 1 - reflectance;
                         double gReflected = Asymmetry(alpha);
                         // (the roughness that a refraction shows: a facet tilted by an angle turns the refracted direction by this
                         // much of what it turns the reflected one)
-                        double down = 0.5 * Math.Abs(1 - mu / (eta * muBelow)), back = 0.5 * Math.Abs(1 - muBelow * eta / mu);
-                        double below = Math.Max(1e-6, Refracted(first, eta) * Asymmetry(down * alpha));
+                        double down = 0.5 * std.abs(1 - mu / (eta * muBelow)), back = 0.5 * std.abs(1 - muBelow * eta / mu);
+                        double below = std.max(1e-6, Refracted(first, eta) * Asymmetry(down * alpha));
                         double gDown = below / first;
-                        double gBack = Math.Max(1e-6, Refracted(below, 1 / eta) * Asymmetry(back * alpha)) / below;
+                        double gBack = std.max(1e-6, Refracted(below, 1 / eta) * Asymmetry(back * alpha)) / below;
                         Multiply(E, 1 / transmittance, -reflectance / transmittance, reflectance / transmittance,
                                  (transmittance * transmittance - reflectance * reflectance) / transmittance);
                         double tg = transmittance * gDown, rg = reflectance * gReflected;
@@ -1050,7 +1050,7 @@ namespace pbrt
                     // A Bragg mirror: it reflects as a rough mirror, and what it lets through goes straight on
                     opaque = false;
                     mirror.Means((Float)mu, fromTop, out Float up, out Float through);
-                    double reflectance = Math.Clamp((double)up, 1e-6, 1 - 1e-6), transmittance = Math.Clamp((double)through, 1e-6, 1.0);
+                    double reflectance = std.clamp((double)up, 1e-6, 1 - 1e-6), transmittance = std.clamp((double)through, 1e-6, 1.0);
                     double gReflected = Asymmetry(mirror.Alpha());
                     Multiply(E, 1 / transmittance, -reflectance / transmittance, reflectance / transmittance,
                              (transmittance * transmittance - reflectance * reflectance) / transmittance);
@@ -1078,13 +1078,13 @@ namespace pbrt
                     if (iface is ConductorBxDF conductor)
                     {
                         reflectance = FrComplex((Float)mu, conductor.Eta(), conductor.K()).Average();
-                        gReflected = Asymmetry(Math.Sqrt((double)conductor.Distribution().AlphaX() * conductor.Distribution().AlphaY()));
+                        gReflected = Asymmetry(std.sqrt((double)conductor.Distribution().AlphaX() * conductor.Distribution().AlphaY()));
                         lambertian = false;
                     }
                     else if (iface is MultiScatterConductorBxDF metal)
                     {
                         reflectance = FrComplex((Float)mu, metal.Eta(), metal.K()).Average();
-                        gReflected = Asymmetry(Math.Sqrt((double)metal.Distribution().AlphaX() * metal.Distribution().AlphaY()));
+                        gReflected = Asymmetry(std.sqrt((double)metal.Distribution().AlphaX() * metal.Distribution().AlphaY()));
                         lambertian = false;
                     }
                     else if (iface is DiffuseBxDF base_)
@@ -1095,14 +1095,14 @@ namespace pbrt
                     after = (E[2] + E[3] * reflectance) / (E[0] + E[1] * reflectance);
                     afterG = (G[2] + G[3] * reflectance * gReflected) / (G[0] + G[1] * reflectance * gReflected);
                 }
-                double share = Math.Max(0.0, after - before);
+                double share = std.max(0.0, after - before);
                 if (lambertian)
                 {
                     diffuse += share;
                 }
                 else if (share > 0)
                 {
-                    double g = Math.Clamp((afterG - beforeG) / share, 0.0, 1.0);
+                    double g = std.clamp((afterG - beforeG) / share, 0.0, 1.0);
                     if (g <= Asymmetry(1))
                     {
                         diffuse += share;
@@ -1110,7 +1110,7 @@ namespace pbrt
                     else
                     {
                         energy[j] = share;
-                        roughness[j] = Math.Min(1.0, Roughness(g));
+                        roughness[j] = std.min(1.0, Roughness(g));
                     }
                 }
                 before = after;
@@ -1125,18 +1125,18 @@ namespace pbrt
                     // given to the diffuse lobe
                     LayerMedium medium = media[fromTop ? j : j - 1];
                     double length = medium.thickness / mu;
-                    double kept = Math.Exp(-(medium.sigmaA.Average() + medium.sigmaS) * length);
+                    double kept = std.exp(-(medium.sigmaA.Average() + medium.sigmaS) * length);
                     if (medium.sigmaS > 0)
                     {
-                        diffuse += (1 - Math.Exp(-medium.sigmaS * length)) * medium.albedo.Average() / E[0];
+                        diffuse += (1 - std.exp(-medium.sigmaS * length)) * medium.albedo.Average() / E[0];
                     }
-                    kept = Math.Max(kept, 1e-6);
+                    kept = std.max(kept, 1e-6);
                     Multiply(E, 1 / kept, 0, 0, kept);
                     Multiply(G, 1 / kept, 0, 0, kept);
                 }
             }
             transmitted = 1 / E[0];
-            transmittedAsymmetry = Math.Clamp(E[0] / G[0], 0.0, 0.999);
+            transmittedAsymmetry = std.clamp(E[0] / G[0], 0.0, 0.999);
         }
 
         public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)

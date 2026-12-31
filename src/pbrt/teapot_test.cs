@@ -41,8 +41,8 @@ namespace pbrt
             bool[] used = new bool[290];
             foreach (int index in Teapot.Table)
             {
-                minIndex = Math.Min(minIndex, index);
-                maxIndex = Math.Max(maxIndex, index);
+                minIndex = std.min(minIndex, index);
+                maxIndex = std.max(maxIndex, index);
                 used[index] = true;
             }
             EXPECT_EQ(0, minIndex);
@@ -57,8 +57,8 @@ namespace pbrt
             {
                 for (int a = 0; a < 3; ++a)
                 {
-                    lo[a] = Math.Min(lo[a], Teapot.Vertices[3 * i + a]);
-                    hi[a] = Math.Max(hi[a], Teapot.Vertices[3 * i + a]);
+                    lo[a] = std.min(lo[a], Teapot.Vertices[3 * i + a]);
+                    hi[a] = std.max(hi[a], Teapot.Vertices[3 * i + a]);
                 }
             }
             EXPECT_NEAR(-3.0, lo[0], 1e-6);
@@ -167,19 +167,19 @@ namespace pbrt
                     SurfaceInteraction intr;
                     if (CastAny(pot, new Ray(new Point3f(10, (Float)a, (Float)b), new Vector3f(-1, 0, 0)), out t, out intr))
                     {
-                        xMax = Math.Max(xMax, 10 - t);
+                        xMax = std.max(xMax, 10 - t);
                     }
                     if (CastAny(pot, new Ray(new Point3f(-10, (Float)a, (Float)b), new Vector3f(1, 0, 0)), out t, out intr))
                     {
-                        xMin = Math.Min(xMin, -10 + t);
+                        xMin = std.min(xMin, -10 + t);
                     }
                     if (CastAny(pot, new Ray(new Point3f((Float)(a * 1.5), (Float)(b - 1.65), 10), new Vector3f(0, 0, -1)), out t, out intr))
                     {
-                        zMax = Math.Max(zMax, 10 - t);
+                        zMax = std.max(zMax, 10 - t);
                     }
                     if (CastAny(pot, new Ray(new Point3f(0.3f, 10, (Float)b), new Vector3f(0, -1, 0)), out t, out intr))
                     {
-                        yMax = Math.Max(yMax, 10 - t);
+                        yMax = std.max(yMax, 10 - t);
                     }
                 }
             }
@@ -194,8 +194,8 @@ namespace pbrt
                 double angle = k * Math.PI / 180;
                 foreach (double z in new double[] { 0.4, 0.9 })
                 {
-                    Vector3f d = new Vector3f((Float)(-Math.Cos(angle)), (Float)(-Math.Sin(angle)), 0);
-                    Ray ray = new Ray(new Point3f((Float)(10 * Math.Cos(angle)), (Float)(10 * Math.Sin(angle)), (Float)z), d);
+                    Vector3f d = new Vector3f((Float)(-std.cos(angle)), (Float)(-std.sin(angle)), 0);
+                    Ray ray = new Ray(new Point3f((Float)(10 * std.cos(angle)), (Float)(10 * std.sin(angle)), (Float)z), d);
                     if (CastAny(pot, ray, out double t, out SurfaceInteraction intr))
                     {
                         ++total;
@@ -239,7 +239,7 @@ namespace pbrt
             for (int i = 0; i < 20000; ++i)
             {
                 double angle = 2 * Math.PI * (i * 0.6180339887 % 1.0), z = 0.05 + 2.2 * ((i * 0.7548776662) % 1.0);
-                Ray ray = new Ray(new Point3f((Float)(10 * Math.Cos(angle)), (Float)(10 * Math.Sin(angle)), (Float)z), new Vector3f((Float)(-Math.Cos(angle)), (Float)(-Math.Sin(angle)), 0));
+                Ray ray = new Ray(new Point3f((Float)(10 * std.cos(angle)), (Float)(10 * std.sin(angle)), (Float)z), new Vector3f((Float)(-std.cos(angle)), (Float)(-std.sin(angle)), 0));
                 if (!CastAny(pot, ray, out double t, out SurfaceInteraction intr))
                 {
                     ++bodyMisses;

@@ -42,7 +42,7 @@ namespace pbrt
 
         private static bool Near(Float a, Float b, double tolerance)
         {
-            return Math.Abs((double)a - b) <= tolerance * (1 + Math.Max(Math.Abs((double)a), Math.Abs((double)b)));
+            return std.abs((double)a - b) <= tolerance * (1 + std.max(std.abs((double)a), std.abs((double)b)));
         }
 
         private static bool Near(Vector3f a, Vector3f b, double tolerance)
@@ -58,7 +58,7 @@ namespace pbrt
             if (trial % 5 == 0)
             {
                 Vector3f a = QuadTests.RandomDirection(random);
-                Vector3f helper = Math.Abs(a.x) < 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
+                Vector3f helper = std.abs(a.x) < 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
                 Vector3f ex = pbrt.Normalize(pbrt.Cross(helper, a));
                 Vector3f ey = pbrt.Cross(a, ex);
                 Float w = (Float)(0.2 + random.NextDouble() * 2), h = (Float)(0.2 + random.NextDouble() * 2);
@@ -280,7 +280,7 @@ namespace pbrt
                         }
                     }
                     watch.Stop();
-                    timeP[which] = round == 0 ? watch.Elapsed.TotalMilliseconds : Math.Min(timeP[which], watch.Elapsed.TotalMilliseconds);
+                    timeP[which] = round == 0 ? watch.Elapsed.TotalMilliseconds : std.min(timeP[which], watch.Elapsed.TotalMilliseconds);
                     if (which == 0) { hitsA = hits; } else { hitsB = hits; }
                     watch = Stopwatch.StartNew();
                     for (int pass = 0; pass < 2; ++pass)
@@ -295,7 +295,7 @@ namespace pbrt
                         }
                     }
                     watch.Stop();
-                    timeI[which] = round == 0 ? watch.Elapsed.TotalMilliseconds : Math.Min(timeI[which], watch.Elapsed.TotalMilliseconds);
+                    timeI[which] = round == 0 ? watch.Elapsed.TotalMilliseconds : std.min(timeI[which], watch.Elapsed.TotalMilliseconds);
                 }
             }
             double tests = (double)passes * rays * quads;

@@ -227,7 +227,7 @@ namespace pbrt
                     double o = focusDistance * 1000.0;
                     if (!(o > 4 * focalLength))
                         pbrt.ErrorExit(loc, "\"focusdistance\" must be more than four focal lengths: a lens cannot focus closer.");
-                    double a = (o - Math.Sqrt(o * o - 4.0 * focalLength * o)) / 2.0;
+                    double a = (o - std.sqrt(o * o - 4.0 * focalLength * o)) / 2.0;
                     pupilOverFocalLength = (Float)(a / focalLength);
                 }
                 return (Float)(Math.PI * exposureTime * ISO / (calibration * fNumber * fNumber * pupilOverFocalLength * pupilOverFocalLength));
@@ -240,7 +240,7 @@ namespace pbrt
                 Float gamma = parameters.GetOneFloat("gamma", 2.2f);
                 if (!(exposure > 0) || !(fStop > 0) || !(sensitivity > 0) || !(gamma > 0))
                     pbrt.ErrorExit(loc, "\"exposure\", \"fstop\", \"sensitivity\" and \"gamma\" of \"luxlinear\" are positive numbers.");
-                return exposure / (fStop * fStop) * sensitivity * 0.65f / 10.0f * (Float)Math.Pow(118.0 / 255.0, gamma);
+                return exposure / (fStop * fStop) * sensitivity * 0.65f / 10.0f * (Float)std.pow(118.0 / 255.0, gamma);
             }
             pbrt.ErrorExit(loc, pbrt.StringPrintf("%s: unknown exposuremodel (\"pbrt\", \"physlight\" or \"luxlinear\")", model));
             return 1;
@@ -976,7 +976,7 @@ namespace pbrt
             {
                 buffer = new TileBuffer();
                 buffer.film = this;
-                buffer.capacity = Math.Max(area, 32 * 32);
+                buffer.capacity = std.max(area, 32 * 32);
                 buffer.sums = new double*[layers];
                 for (int layer = 0; layer < layers; ++layer)
                     buffer.sums[layer] = (double*)System.Runtime.InteropServices.NativeMemory.AllocZeroed((nuint)(3 * buffer.capacity), sizeof(double));
@@ -1175,7 +1175,7 @@ namespace pbrt
                             double mean = meanRGB[c];
                             double value = (variancePixel.squares[c] - 2 * mean * variancePixel.linear[c] + mean * mean * variancePixel.weightSquares) /
                                            (weightSum * weightSum);
-                            varianceRGB[c] = (Float)Math.Max(value, 0.0);
+                            varianceRGB[c] = (Float)std.max(value, 0.0);
                         }
                     }
                     for (int c = 0; c < 3; ++c)
@@ -1294,7 +1294,7 @@ namespace pbrt
                     Float sumSizes = 0;
                     foreach (Point2i candidate in footprint)
                     {
-                        sumSizes += Math.Abs(filter.Evaluate((Point2f)(p - (Point2f)candidate - new Vector2f(0.5f, 0.5f))));
+                        sumSizes += std.abs(filter.Evaluate((Point2f)(p - (Point2f)candidate - new Vector2f(0.5f, 0.5f))));
                     }
                     pixelJittered = new Point2i(0, 0);
                     jitterWeight = 0;
@@ -1313,7 +1313,7 @@ namespace pbrt
                             }
                             last = candidate;
                             lastWeight = weight;
-                            running += Math.Abs(weight);
+                            running += std.abs(weight);
                             if (running >= target)
                             {
                                 break;

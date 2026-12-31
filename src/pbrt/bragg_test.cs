@@ -11,8 +11,8 @@ namespace pbrt
     {
         static double PhaseDifference(double a, double b)
         {
-            double d = Math.Abs(a - b) % (2 * Math.PI);
-            return Math.Min(d, 2 * Math.PI - d);
+            double d = std.abs(a - b) % (2 * Math.PI);
+            return std.min(d, 2 * Math.PI - d);
         }
 
         // The closed form is the stack with its cell written out `repeat` times: reflectances and phases, in reflection and in
@@ -47,15 +47,15 @@ namespace pbrt
                 Float fs, fp, ds, dp, dsT, dpT, gs, gp, es, ep, esT, epT;
                 FrThinFilmPolarised(cosine, ambient, etaAll, thicknessAll, reversed, wavelength, substrate, out fs, out fp, out ds, out dp, out dsT, out dpT);
                 FrBraggPolarised(cosine, ambient, eta, thickness, repeat, reversed, wavelength, substrate, out gs, out gp, out es, out ep, out esT, out epT);
-                worstReflectance = Math.Max(worstReflectance, Math.Max(Math.Abs(fs - gs), Math.Abs(fp - gp)));
+                worstReflectance = std.max(worstReflectance, std.max(std.abs(fs - gs), std.abs(fp - gp)));
                 // (the phase of a reflection or a transmission that is next to nothing is not defined)
                 if (fs > 1e-4 && fp > 1e-4)
                 {
-                    worstPhase = Math.Max(worstPhase, Math.Max(PhaseDifference(ds, es), PhaseDifference(dp, ep)));
+                    worstPhase = std.max(worstPhase, std.max(PhaseDifference(ds, es), PhaseDifference(dp, ep)));
                 }
                 if (fs < 1 - 1e-4 && fp < 1 - 1e-4 && substrate.im == 0)
                 {
-                    worstPhase = Math.Max(worstPhase, Math.Max(PhaseDifference(dsT, esT), PhaseDifference(dpT, epT)));
+                    worstPhase = std.max(worstPhase, std.max(PhaseDifference(dsT, esT), PhaseDifference(dpT, epT)));
                 }
                 if (fs > 0.99f && repeat > 8)
                 {
@@ -73,12 +73,12 @@ namespace pbrt
         // first film: written here from the paper, with real arithmetic outside of the band gaps and its equation 9 inside
         static double Yeh(double n1, double n2, double d1, double d2, int N, double cosine1, double wavelength, bool perpendicular)
         {
-            double sine1 = Math.Sqrt(1 - cosine1 * cosine1);
+            double sine1 = std.sqrt(1 - cosine1 * cosine1);
             double sine2 = n1 * sine1 / n2;
-            double cosine2 = Math.Sqrt(1 - sine2 * sine2);
+            double cosine2 = std.sqrt(1 - sine2 * sine2);
             double k1 = 2 * Math.PI * n1 * cosine1 / wavelength, k2 = 2 * Math.PI * n2 * cosine2 / wavelength;
             double omega = perpendicular ? k2 / k1 + k1 / k2 : n1 * n1 * k2 / (n2 * n2 * k1) + n2 * n2 * k1 / (n1 * n1 * k2);
-            double dispersion = Math.Cos(k1 * d1) * Math.Cos(k2 * d2) - 0.5 * omega * Math.Sin(k1 * d1) * Math.Sin(k2 * d2);
+            double dispersion = std.cos(k1 * d1) * std.cos(k2 * d2) - 0.5 * omega * std.sin(k1 * d1) * std.sin(k2 * d2);
             // (|C|^2 from the reflectance of one slab of the second medium in the first: Airy's sum)
             double r12 = perpendicular ? (n1 * cosine1 - n2 * cosine2) / (n1 * cosine1 + n2 * cosine2) : (n2 * cosine1 - n1 * cosine2) / (n2 * cosine1 + n1 * cosine2);
             double phi = k2 * d2;
@@ -87,15 +87,15 @@ namespace pbrt
             double slabReflectance = slab.Real * slab.Real + slab.Imaginary * slab.Imaginary;
             double c2 = slabReflectance / (1 - slabReflectance);
             double ratio;
-            if (Math.Abs(dispersion) <= 1)
+            if (std.abs(dispersion) <= 1)
             {
-                double K = Math.Acos(dispersion);
-                ratio = Math.Abs(Math.Sin(N * K)) < 1e-12 ? double.PositiveInfinity : Math.Sin(K) / Math.Sin(N * K);
+                double K = std.acos(dispersion);
+                ratio = std.abs(std.sin(N * K)) < 1e-12 ? double.PositiveInfinity : std.sin(K) / std.sin(N * K);
             }
             else
             {
-                double K = Math.Log(Math.Abs(dispersion) + Math.Sqrt(dispersion * dispersion - 1));
-                ratio = Math.Sinh(K) / Math.Sinh(N * K);
+                double K = std.log(std.abs(dispersion) + std.sqrt(dispersion * dispersion - 1));
+                ratio = std.sinh(K) / std.sinh(N * K);
             }
             return double.IsInfinity(ratio) ? 0 : c2 / (c2 + ratio * ratio);
         }
@@ -127,8 +127,8 @@ namespace pbrt
                         // steep that the eighth digit of an index shows in the fifth of the reflectance)
                         double ys = Yeh(eta[0], eta[1], thickness[0], thickness[1], N[c], cosine, wavelength, true);
                         double yp = Yeh(eta[0], eta[1], thickness[0], thickness[1], N[c], cosine, wavelength, false);
-                        worst = Math.Max(worst, Math.Max(Math.Abs(fs - ys), Math.Abs(fp - yp)));
-                        highest = Math.Max(highest, ys);
+                        worst = std.max(worst, std.max(std.abs(fs - ys), std.abs(fp - yp)));
+                        highest = std.max(highest, ys);
                     }
                 }
             }
@@ -165,7 +165,7 @@ namespace pbrt
                                    bool perpendicular, out double R, out double T)
         {
             System.Numerics.Complex i = new System.Numerics.Complex(0, 1);
-            double snell = ambient * Math.Sqrt(1 - cosine * cosine);
+            double snell = ambient * std.sqrt(1 - cosine * cosine);
             System.Numerics.Complex b = 1, c = perpendicular ? ambient * cosine : ambient / cosine;
             double admittance = c.Real;
             for (int cell = repeat - 1; cell >= 0; --cell)
@@ -210,7 +210,7 @@ namespace pbrt
                 for (int j = 0; j < cell; ++j)
                 {
                     eta[j] = Lerp(rng.Uniform<Float>(), 1.2f, 2.4f);
-                    k[j] = trial % 5 == 0 ? 0 : (Float)Math.Pow(10, Lerp(rng.Uniform<Float>(), -4f, -0.5f));
+                    k[j] = trial % 5 == 0 ? 0 : (Float)std.pow(10, Lerp(rng.Uniform<Float>(), -4f, -0.5f));
                     thickness[j] = Lerp(rng.Uniform<Float>(), 40f, 400f);
                 }
                 Float cosine = Lerp(rng.Uniform<Float>(), 0.05f, 1f);
@@ -221,21 +221,21 @@ namespace pbrt
                                  out dsT, out dpT, out ts, out tp);
                 double R, T;
                 Characteristic(cosine, ambient, eta, k, thickness, repeat, wavelength, true, out R, out T);
-                worst = Math.Max(worst, Math.Max(Math.Abs(R - fs), Math.Abs(T - ts)));
-                most = Math.Max(most, 1 - R - T);
+                worst = std.max(worst, std.max(std.abs(R - fs), std.abs(T - ts)));
+                most = std.max(most, 1 - R - T);
                 EXPECT_GT(1 - fs - ts, -1e-4);
                 Characteristic(cosine, ambient, eta, k, thickness, repeat, wavelength, false, out R, out T);
-                worst = Math.Max(worst, Math.Max(Math.Abs(R - fp), Math.Abs(T - tp)));
+                worst = std.max(worst, std.max(std.abs(R - fp), std.abs(T - tp)));
                 EXPECT_GT(1 - fp - tp, -1e-4);
                 if (trial % 5 == 0)
                 {
-                    EXPECT_LT(Math.Abs(1 - fs - ts), 1e-4);
-                    EXPECT_LT(Math.Abs(1 - fp - tp), 1e-4);
+                    EXPECT_LT(std.abs(1 - fs - ts), 1e-4);
+                    EXPECT_LT(std.abs(1 - fp - tp), 1e-4);
                 }
                 FrBraggPolarised(cosine, ambient, eta, k, thickness, repeat, true, wavelength, new pstd.complex(ambient), out gs, out gp, out ds, out dp,
                                  out dsT, out dpT, out us, out up);
-                worstReciprocity = Math.Max(worstReciprocity, Math.Max(Math.Abs(us - ts), Math.Abs(up - tp)));
-                asymmetry = Math.Max(asymmetry, Math.Abs(gs - fs));
+                worstReciprocity = std.max(worstReciprocity, std.max(std.abs(us - ts), std.abs(up - tp)));
+                asymmetry = std.max(asymmetry, std.abs(gs - fs));
             }
             Console.WriteLine("closed form against the films written out {0:E2}, most absorbed {1:F3}, transmittance from the two sides {2:E2}, reflectance {3:F3}",
                               worst, most, worstReciprocity, asymmetry);
@@ -250,13 +250,13 @@ namespace pbrt
                 Float fs, fp, ds, dp, dsT, dpT, ts, tp;
                 FrBraggPolarised(cosine, 1.5f, new Float[] { 1.5f }, new Float[] { 1e-3f }, new Float[] { 500f }, 40, false, 550f, new pstd.complex(1.5f),
                                  out fs, out fp, out ds, out dp, out dsT, out dpT, out ts, out tp);
-                double beer = Math.Exp(-4 * Math.PI * 1e-3 * 500 * 40 / (550 * cosine));
+                double beer = std.exp(-4 * Math.PI * 1e-3 * 500 * 40 / (550 * cosine));
                 Console.WriteLine("cosine {0}: transmittance {1:F5} {2:F5}, Beer's law {3:F5}, reflectance {4:E1}", cosine, ts, tp, beer, fs);
-                EXPECT_LT(Math.Abs(ts - beer), 2e-4);
-                EXPECT_LT(Math.Abs(tp - beer), 2e-4);
+                EXPECT_LT(std.abs(ts - beer), 2e-4);
+                EXPECT_LT(std.abs(tp - beer), 2e-4);
                 // (the film reflects a little: its index, with its imaginary part, is not that of its surroundings. About
                 // (k / (2 n cos^2))^2, with fringes.)
-                EXPECT_LT(fs, 4 * Math.Pow(1e-3 / (2 * 1.5 * cosine * cosine), 2) + 1e-7);
+                EXPECT_LT(fs, 4 * std.pow(1e-3 / (2 * 1.5 * cosine * cosine), 2) + 1e-7);
             }
 
             // The layer: what the samples carry is what the facets return. A smooth layer returns R + T of the films; a
@@ -311,21 +311,21 @@ namespace pbrt
                     EXPECT_LT(all[c], 1.0);
                     if (alpha == 0)
                     {
-                        EXPECT_LT(Math.Abs(all[c] - smooth), 0.01);
+                        EXPECT_LT(std.abs(all[c] - smooth), 0.01);
                     }
                     else
                     {
-                        EXPECT_LT(Math.Abs(all[c] - smooth), 0.2);
+                        EXPECT_LT(std.abs(all[c] - smooth), 0.2);
                     }
                 }
                 if (alpha > 0)
                 {
                     double bySamples = glossy / count, byValue = value / count;
-                    double errorSamples = Math.Sqrt(Math.Max(0, glossySquares / count - bySamples * bySamples) / count);
-                    double errorValue = Math.Sqrt(Math.Max(0, valueSquares / count - byValue * byValue) / count);
+                    double errorSamples = std.sqrt(std.max(0, glossySquares / count - bySamples * bySamples) / count);
+                    double errorValue = std.sqrt(std.max(0, valueSquares / count - byValue * byValue) / count);
                     Console.WriteLine("reflected at least once: {0:F4} +- {1:F4} by the samples, {2:F4} +- {3:F4} by the value", bySamples, errorSamples,
                                       byValue, errorValue);
-                    EXPECT_LT(Math.Abs(bySamples - byValue), 4 * Math.Sqrt(errorSamples * errorSamples + errorValue * errorValue));
+                    EXPECT_LT(std.abs(bySamples - byValue), 4 * std.sqrt(errorSamples * errorSamples + errorValue * errorValue));
                 }
             }
         }
@@ -396,8 +396,8 @@ namespace pbrt
                             Float pdf = layer.PDF(wo, s.wi, TransportMode.Radiance, BxDFReflTransFlags.Reflection);
                             // (in units of what the sample adds: the reflectance of a Bragg mirror is so steep in the angle that
                             // the half vector recomputed in single precision moves a small reflectance by a percent of itself)
-                            worstValue = Math.Max(worstValue, Math.Abs(value[0] - s.f[0]) * AbsCosTheta(s.wi) / s.pdf);
-                            worstDensity = Math.Max(worstDensity, Math.Abs(pdf - s.pdf) / s.pdf);
+                            worstValue = std.max(worstValue, std.abs(value[0] - s.f[0]) * AbsCosTheta(s.wi) / s.pdf);
+                            worstDensity = std.max(worstDensity, std.abs(pdf - s.pdf) / s.pdf);
                         }
                         Vector3f wi = SampleUniformHemisphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                         if (cosine < 0)
@@ -433,7 +433,7 @@ namespace pbrt
                             film.Embedded(cosine < 0 ? -facing : facing, 1f, out Fs, out Fp, out SampledSpectrum _, out SampledSpectrum _, out SampledSpectrum _, out SampledSpectrum _,
                                           out SampledSpectrum _, out SampledSpectrum _);
                             double g1 = distribution.G1(up);
-                            double v = facing / Math.Abs(cosine) * (1 - 0.5 * (Fs[0] + Fp[0])) * g1 * g1 * distribution.D(wm) * 2 * Math.PI;
+                            double v = facing / std.abs(cosine) * (1 - 0.5 * (Fs[0] + Fp[0])) * g1 * g1 * distribution.D(wm) * 2 * Math.PI;
                             expectedThrough += v;
                             expectedSquares += v * v;
                         }
@@ -442,19 +442,19 @@ namespace pbrt
                     for (int c = 0; c < 2; ++c)
                     {
                         double a1 = sampled[c] / count, a2 = uniform[c] / count;
-                        double e1 = Math.Sqrt(Math.Max(0, sampledSquares[c] / count - a1 * a1) / count), e2 = Math.Sqrt(Math.Max(0, uniformSquares[c] / count - a2 * a2) / count);
+                        double e1 = std.sqrt(std.max(0, sampledSquares[c] / count - a1 * a1) / count), e2 = std.sqrt(std.max(0, uniformSquares[c] / count - a2 * a2) / count);
                         if (c == 0)
                         {
                             Console.WriteLine(name + ": reflection " + a1.ToString("F5") + " +- " + e1.ToString("F5") + " by samples, " + a2.ToString("F5") + " +- " + e2.ToString("F5") +
                                               " by uniform directions; integral of the density " + (density / count).ToString("F4"));
                         }
-                        EXPECT_LT(Math.Abs(a1 - a2), 4 * Math.Sqrt(e1 * e1 + e2 * e2) + 1e-4, name + " wavelength " + c + ": " + a1 + " vs. " + a2);
+                        EXPECT_LT(std.abs(a1 - a2), 4 * std.sqrt(e1 * e1 + e2 * e2) + 1e-4, name + " wavelength " + c + ": " + a1 + " vs. " + a2);
                     }
                     double t1 = through / count, t2 = expectedThrough / count;
-                    double f1 = Math.Sqrt(Math.Max(0, throughSquares / count - t1 * t1) / count), f2 = Math.Sqrt(Math.Max(0, expectedSquares / count - t2 * t2) / count);
+                    double f1 = std.sqrt(std.max(0, throughSquares / count - t1 * t1) / count), f2 = std.sqrt(std.max(0, expectedSquares / count - t2 * t2) / count);
                     Console.WriteLine(name + ": transmission " + t1.ToString("F5") + " +- " + f1.ToString("F5") + " by samples, " + t2.ToString("F5") + " +- " + f2.ToString("F5") +
                                       " by the integral; reflection and transmission together " + (sampled[0] / count + t1).ToString("F4"));
-                    EXPECT_LT(Math.Abs(t1 - t2), 4 * Math.Sqrt(f1 * f1 + f2 * f2) + 1e-4, name + ": " + t1 + " vs. " + t2);
+                    EXPECT_LT(std.abs(t1 - t2), 4 * std.sqrt(f1 * f1 + f2 * f2) + 1e-4, name + ": " + t1 + " vs. " + t2);
                     EXPECT_LT(worstValue, 1e-3, name);
                     EXPECT_LT(worstDensity, 1e-3, name);
                     EXPECT_LT(density / count, 1.01, name);
@@ -466,7 +466,7 @@ namespace pbrt
                     Vector3f a1 = SampleUniformHemisphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                     Vector3f b1 = SampleUniformHemisphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                     Float forward = layer.f(a1, b1, TransportMode.Radiance)[0], backward = layer.f(b1, a1, TransportMode.Radiance)[0];
-                    EXPECT_LT(Math.Abs(forward - backward), 1e-4f * Math.Max(1, Math.Max(forward, backward)));
+                    EXPECT_LT(std.abs(forward - backward), 1e-4f * std.max(1, std.max(forward, backward)));
                 }
             }
 
@@ -479,7 +479,7 @@ namespace pbrt
                                                                TransportMode.Radiance, BxDFReflTransFlags.All);
                 total += bs.value().f[0] * AbsCosTheta(bs.value().wi) / bs.value().pdf;
             }
-            EXPECT_LT(Math.Abs(total / 100000 - 1), 0.02);
+            EXPECT_LT(std.abs(total / 100000 - 1), 0.02);
         }
 
         // The rough Bragg layer with all the facets (the default): it returns all the light, at every wavelength; the part that
@@ -537,18 +537,18 @@ namespace pbrt
                     string name = "alpha " + alpha + " cosine " + cosine;
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
-                        double mean = all[c] / count, error = Math.Sqrt(Math.Max(0, allSquares[c] / count - mean * mean) / count);
-                        EXPECT_LT(Math.Abs(mean - 1), 4 * error + 2e-3, name + " wavelength " + c + ": all the light " + mean + " +- " + error);
+                        double mean = all[c] / count, error = std.sqrt(std.max(0, allSquares[c] / count - mean * mean) / count);
+                        EXPECT_LT(std.abs(mean - 1), 4 * error + 2e-3, name + " wavelength " + c + ": all the light " + mean + " +- " + error);
                     }
-                    double g = glossy / count, gError = Math.Sqrt(Math.Max(0, glossySquares / count - g * g) / count);
-                    double u = uniform / count, uError = Math.Sqrt(Math.Max(0, uniformSquares / count - u * u) / count);
-                    double d = density / count, dError = Math.Sqrt(Math.Max(0, densitySquares / count - d * d) / count);
-                    double fraction = glossyCount / count, fractionError = Math.Sqrt(fraction * (1 - fraction) / count);
+                    double g = glossy / count, gError = std.sqrt(std.max(0, glossySquares / count - g * g) / count);
+                    double u = uniform / count, uError = std.sqrt(std.max(0, uniformSquares / count - u * u) / count);
+                    double d = density / count, dError = std.sqrt(std.max(0, densitySquares / count - d * d) / count);
+                    double fraction = glossyCount / count, fractionError = std.sqrt(fraction * (1 - fraction) / count);
                     Console.WriteLine(name + ": all " + (all[0] / count).ToString("F4") + "; straight through " + (ballistic / count).ToString("F4") + "; reflected at least once " +
                                       g.ToString("F4") + " +- " + gError.ToString("F4") + " by samples, " + u.ToString("F4") + " +- " + uError.ToString("F4") +
                                       " by the value; density " + d.ToString("F4") + " +- " + dError.ToString("F4") + " for " + fraction.ToString("F4") + " of the samples");
-                    EXPECT_LT(Math.Abs(g - u), 4 * Math.Sqrt(gError * gError + uError * uError) + 1e-3, name + ": " + g + " vs. " + u);
-                    EXPECT_LT(Math.Abs(d - fraction), 4 * Math.Sqrt(dError * dError + fractionError * fractionError) + 2e-3, name + ": " + d + " vs. " + fraction);
+                    EXPECT_LT(std.abs(g - u), 4 * std.sqrt(gError * gError + uError * uError) + 1e-3, name + ": " + g + " vs. " + u);
+                    EXPECT_LT(std.abs(d - fraction), 4 * std.sqrt(dError * dError + fractionError * fractionError) + 2e-3, name + ": " + d + " vs. " + fraction);
                 }
 
                 // Reciprocal: the value is an estimate, so pairs of directions near a pair are averaged, each from both ends
@@ -569,9 +569,9 @@ namespace pbrt
                     }
                     forward /= count;
                     backward /= count;
-                    double error = Math.Sqrt(squares / count / count);
+                    double error = std.sqrt(squares / count / count);
                     Console.WriteLine("alpha " + alpha + " pair " + pair + ": " + forward.ToString("F5") + " one way, " + backward.ToString("F5") + " the other, +- " + error.ToString("F5"));
-                    EXPECT_LT(Math.Abs(forward - backward), 4 * error + 1e-4 * forward);
+                    EXPECT_LT(std.abs(forward - backward), 4 * error + 1e-4 * forward);
                 }
             }
         }
@@ -621,18 +621,18 @@ namespace pbrt
                                 double w = bs.value().f[c] * AbsCosTheta(bs.value().wi) / bs.value().pdf;
                                 samples[c] += w;
                                 sampleSquares[c] += w * w;
-                                largest = Math.Max(largest, w);
+                                largest = std.max(largest, w);
                             }
                         }
                     }
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
                         double byValue = value[c] / count, bySamples = samples[c] / count;
-                        double errorValue = Math.Sqrt(Math.Max(0, valueSquares[c] / count - byValue * byValue) / count);
-                        double errorSamples = Math.Sqrt(Math.Max(0, sampleSquares[c] / count - bySamples * bySamples) / count);
+                        double errorValue = std.sqrt(std.max(0, valueSquares[c] / count - byValue * byValue) / count);
+                        double errorSamples = std.sqrt(std.max(0, sampleSquares[c] / count - bySamples * bySamples) / count);
                         Console.WriteLine("{0}, sine {1}, {2:F0} nm: {3:F4} +- {4:F4} by the value, {5:F4} +- {6:F4} by the samples (largest weight {7:F2})",
                                           names[kind], sine, lambda[c], byValue, errorValue, bySamples, errorSamples, largest);
-                        EXPECT_LT(Math.Abs(byValue - bySamples), 4 * Math.Sqrt(errorValue * errorValue + errorSamples * errorSamples) + 0.002);
+                        EXPECT_LT(std.abs(byValue - bySamples), 4 * std.sqrt(errorValue * errorValue + errorSamples * errorSamples) + 0.002);
                     }
                 }
             }
@@ -686,10 +686,10 @@ namespace pbrt
                     double unpolarised = r1 + (1 - r1) * (1 - r1) * r2 / (1 - r1 * r2);
                     Console.WriteLine("alpha {0}, {1:F0} nm: reflected {2:F4} (flat mirrors: {3:F4} without polarisation, {4:F4} with), all {5:F4}", alpha,
                                       lambda[c], reflected[c], unpolarised, expected, all[c]);
-                    EXPECT_LT(Math.Abs(all[c] - 1), 0.01);
+                    EXPECT_LT(std.abs(all[c] - 1), 0.01);
                     if (alpha == 0)
                     {
-                        EXPECT_LT(Math.Abs(reflected[c] - unpolarised), 0.01);
+                        EXPECT_LT(std.abs(reflected[c] - unpolarised), 0.01);
                     }
                 }
             }
@@ -737,7 +737,7 @@ namespace pbrt
                 double means = r1 + (1 - r1) * (1 - r1) * r2 / (1 - r1 * r2);
                 Console.WriteLine("{0:F0} nm: two flat mirrors reflect {1:F4} with polarisation; each polarisation apart {2:F4}, by the means {3:F4}", lambda[c],
                                   reflected[c], apart, means);
-                EXPECT_LT(Math.Abs(reflected[c] - apart), 0.01);
+                EXPECT_LT(std.abs(reflected[c] - apart), 0.01);
             }
 
             // A layer that is nearly flat
@@ -758,20 +758,20 @@ namespace pbrt
                 Vector3f b = Reflect(a, wm);
                 SampledSpectrum with = layer.f(layerFrame, a, b, TransportMode.Radiance, out bool polarised, out Attenuation A);
                 SampledSpectrum without = layer.f(a, b, TransportMode.Radiance);
-                worstScalar = Math.Max(worstScalar, Math.Abs(with[0] - without[0]));
+                worstScalar = std.max(worstScalar, std.abs(with[0] - without[0]));
                 cell.Embedded(Dot(a, wm), 1f, out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum _, out SampledSpectrum _, out SampledSpectrum _,
                               out SampledSpectrum _, out SampledSpectrum _, out SampledSpectrum _);
                 if (polarised && with[0] > 1f && Fs[0] + Fp[0] > 0.2f)
                 {
                     MuellerMatrix m = A.GetMuellerMatrix();
-                    double linear = Math.Sqrt(m.Get(1, 0)[0] * m.Get(1, 0)[0] + m.Get(2, 0)[0] * m.Get(2, 0)[0]) / m.Get(0, 0)[0];
-                    double expected = Math.Abs(Fs[0] - Fp[0]) / (Fs[0] + Fp[0]);
+                    double linear = std.sqrt(m.Get(1, 0)[0] * m.Get(1, 0)[0] + m.Get(2, 0)[0] * m.Get(2, 0)[0]) / m.Get(0, 0)[0];
+                    double expected = std.abs(Fs[0] - Fp[0]) / (Fs[0] + Fp[0]);
                     // (now and then the estimate of the value is that of a walk that met two facets: another matrix, rightly)
-                    if (Math.Abs(linear - expected) > 0.03)
+                    if (std.abs(linear - expected) > 0.03)
                     {
                         ++twice;
                     }
-                    most = Math.Max(most, expected);
+                    most = std.max(most, expected);
                     ++compared;
                 }
             }
@@ -814,7 +814,7 @@ namespace pbrt
                         {
                             double w = bs.value().f[c] * AbsCosTheta(bs.value().wi) / bs.value().pdf;
                             double m = polarised ? A.GetMuellerMatrix().Get(0, 0)[c] : 1;
-                            most = Math.Max(most, w);
+                            most = std.max(most, w);
                             if (w * m > mostWith) { mostWith = w * m; m00 = m; }
                         }
                         plain.Add(most); withMatrix.Add(mostWith); first.Add(m00);
@@ -825,8 +825,8 @@ namespace pbrt
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
                         double m = polarised ? A.GetMuellerMatrix().Get(0, 0)[c] : 1;
-                        v = Math.Max(v, f[c] * wi.z);
-                        vWith = Math.Max(vWith, f[c] * wi.z * m);
+                        v = std.max(v, f[c] * wi.z);
+                        vWith = std.max(vWith, f[c] * wi.z * m);
                     }
                     values.Add(v); valuesWith.Add(vWith);
                 }
@@ -910,13 +910,13 @@ namespace pbrt
                 for (int k = 0; k < 4; ++k)
                 {
                     mean[k] = sum[k] / count;
-                    error[k] = Math.Sqrt(Math.Max(0, squares[k] / count - mean[k] * mean[k]) / count);
+                    error[k] = std.sqrt(std.max(0, squares[k] / count - mean[k] * mean[k]) / count);
                 }
                 Console.WriteLine("{0}: value {1:F4} +- {2:F4}, samples {3:F4} +- {4:F4}; with polarisation {5:F4} +- {6:F4} and {7:F4} +- {8:F4}; " +
                                   "microseconds per call {9:F0} {10:F0} {11:F0} {12:F0}", names[kind], mean[0], error[0], mean[1], error[1], mean[2], error[2],
                                   mean[3], error[3], seconds[0] / count * 1e6, seconds[1] / count * 1e6, seconds[2] / count * 1e6, seconds[3] / count * 1e6);
-                EXPECT_LT(Math.Abs(mean[0] - mean[1]), 4 * Math.Sqrt(error[0] * error[0] + error[1] * error[1]) + 0.0005);
-                EXPECT_LT(Math.Abs(mean[2] - mean[3]), 4 * Math.Sqrt(error[2] * error[2] + error[3] * error[3]) + 0.0005);
+                EXPECT_LT(std.abs(mean[0] - mean[1]), 4 * std.sqrt(error[0] * error[0] + error[1] * error[1]) + 0.0005);
+                EXPECT_LT(std.abs(mean[2] - mean[3]), 4 * std.sqrt(error[2] * error[2] + error[3] * error[3]) + 0.0005);
             }
         }
 
@@ -945,7 +945,7 @@ namespace pbrt
                     }
                     albedo /= count;
                     Console.WriteLine("alpha " + alpha + " cosine " + cosine + ": albedo over a white base " + albedo.ToString("F4"));
-                    EXPECT_LT(Math.Abs(albedo - 1), 0.01);
+                    EXPECT_LT(std.abs(albedo - 1), 0.01);
                 }
             }
         }

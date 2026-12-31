@@ -32,7 +32,7 @@ namespace pbrt
                 squares += v * v;
             }
             mean = sum / count;
-            error = Math.Sqrt(Math.Max(0.0, squares / count - mean * mean) / count);
+            error = std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
         }
 
         [TEST("ExactPolyGrain", "FirstScatteringIsThePaper")]
@@ -57,11 +57,11 @@ namespace pbrt
                     // (the diffuse term of the paper is itself an estimate, of a few samples for each evaluation)
                     double closed, closedError;
                     Mean(papers[c], a[p], b[p], 30000, ref rng, out closed, out closedError);
-                    error = Math.Sqrt(error * error + closedError * closedError);
+                    error = std.sqrt(error * error + closedError * closedError);
                     Console.WriteLine("MEASURE exact polygrain, first scattering, {0}, pair {1}: traced {2:F5}, the paper {3:F5} (+- {4:F5})", names[c], p, mean, closed, error);
-                    worst = Math.Max(worst, Math.Abs(mean - closed) / Math.Max(error, 1e-9));
-                    largest = Math.Max(largest, Math.Abs(mean - closed) / closed);
-                    EXPECT_LT(Math.Abs(mean - closed), 4 * error + 1e-5, names[c]);
+                    worst = std.max(worst, std.abs(mean - closed) / std.max(error, 1e-9));
+                    largest = std.max(largest, std.abs(mean - closed) / closed);
+                    EXPECT_LT(std.abs(mean - closed), 4 * error + 1e-5, names[c]);
                 }
                 Console.WriteLine("MEASURE exact polygrain, first scattering, {0}: worst {1:F1} sigma, {2:P2} of f", names[c], worst, largest);
             }
@@ -111,14 +111,14 @@ namespace pbrt
                     double x, ex, y, ey;
                     Mean(traced, a[p], b[p], 20000, ref rng, out x, out ex);
                     Mean(traced, b[p], a[p], 20000, ref rng, out y, out ey);
-                    double error = Math.Sqrt(ex * ex + ey * ey);
+                    double error = std.sqrt(ex * ex + ey * ey);
                     double once = first.f(a[p], b[p], TransportMode.Radiance)[0];
                     Console.WriteLine("MEASURE exact polygrain, {0}, pair {1}: f {2:F5} one way, {3:F5} the other (+- {4:F5}); one scattering {5:F5}", names[c], p, x, y, error,
                                       once);
-                    worstSigma = Math.Max(worstSigma, Math.Abs(x - y) / error);
-                    worst = Math.Max(worst, Math.Abs(x - y) / Math.Max(x, y));
-                    mean += Math.Abs(x - y) / Math.Max(x, y) / a.Length;
-                    EXPECT_LT(Math.Abs(x - y), 4 * error, names[c]);
+                    worstSigma = std.max(worstSigma, std.abs(x - y) / error);
+                    worst = std.max(worst, std.abs(x - y) / std.max(x, y));
+                    mean += std.abs(x - y) / std.max(x, y) / a.Length;
+                    EXPECT_LT(std.abs(x - y), 4 * error, names[c]);
                 }
                 Console.WriteLine("MEASURE exact polygrain, {0}: f(wo, wi) against f(wi, wo), worst {1:F1} sigma, {2:P1} of f (mean {3:P1})", names[c], worstSigma, worst, mean);
             }
@@ -147,7 +147,7 @@ namespace pbrt
                     }
                     else
                     {
-                        EXPECT_LT(Math.Abs(formula - counted), 0.05 * formula + 3e-4);
+                        EXPECT_LT(std.abs(formula - counted), 0.05 * formula + 3e-4);
                     }
                 }
             }
@@ -187,12 +187,12 @@ namespace pbrt
                     // (PDF() mixes its estimate with a uniform density, 0.9 to 0.1: taken out again here)
                     density += (traced.PDF(wo, wi, TransportMode.Radiance, BxDFReflTransFlags.All) - 0.1 / (4 * Math.PI)) / 0.9 * Math.PI / wi.z / count;
                 }
-                double evaluated = sum / count, ee = Math.Sqrt(Math.Max(0.0, squares / count - evaluated * evaluated) / count);
+                double evaluated = sum / count, ee = std.sqrt(std.max(0.0, squares / count - evaluated * evaluated) / count);
                 Console.WriteLine("MEASURE exact polygrain, gold grains on a grey bulk, cosine {0}: albedo by samples {1:F4} +- {2:F4}, by evaluation {3:F4} +- {4:F4}; the " +
                                   "density integrates to {5:F4}", cosine, sampled, es, evaluated, ee, density);
                 // (what the evaluation has no connection for is the third share)
-                EXPECT_LT(Math.Abs(sampled - evaluated), 4 * Math.Sqrt(es * es + ee * ee));
-                EXPECT_LT(Math.Abs(density - 1), 0.03);
+                EXPECT_LT(std.abs(sampled - evaluated), 4 * std.sqrt(es * es + ee * ee));
+                EXPECT_LT(std.abs(density - 1), 0.03);
             }
         }
 
@@ -241,17 +241,17 @@ namespace pbrt
                     sum += v;
                     squares += v * v;
                 }
-                double evaluated = sum / count, ee = Math.Sqrt(Math.Max(0.0, squares / count - evaluated * evaluated) / count);
+                double evaluated = sum / count, ee = std.sqrt(std.max(0.0, squares / count - evaluated * evaluated) / count);
                 double wide = traced.captured[0] * Math.PI / count / papers[c].Samples(), fresh = traced.captured[1] * Math.PI / count / papers[c].Samples();
                 double chained = traced.captured[2] * Math.PI / count / papers[c].Samples();
                 Console.WriteLine("MEASURE gap, {0}: sampled {1:F4} +- {2:F4}, evaluated {3:F4} +- {4:F4}; revisits {5:F4} {6:F4} {7:F4}", names[c], sampled, es, evaluated, ee,
                                   shares[1], shares[2], shares[3]);
                 Console.WriteLine("MEASURE   connections found: after wide scattering {0:F4} (sampled {1:F4}), after a drawn mirror {2:F4} (sampled {3:F4}), chains of known mirrors {4:F4} (sampled {5:F4})", wide, shares[1], fresh, shares[2], chained, shares[3]);
                 // evaluation lacks nothing
-                CHECK_LT(Math.Abs(sampled - evaluated), 4 * Math.Sqrt(es * es + ee * ee));
-                CHECK_LT(Math.Abs(chained - shares[3]), 0.3 * shares[3] + 5e-4);
-                CHECK_LT(Math.Abs(wide - shares[1]), 0.2 * shares[1] + 1e-3);
-                CHECK_LT(Math.Abs(fresh - shares[2]), 0.2 * shares[2] + 1e-3);
+                CHECK_LT(std.abs(sampled - evaluated), 4 * std.sqrt(es * es + ee * ee));
+                CHECK_LT(std.abs(chained - shares[3]), 0.3 * shares[3] + 5e-4);
+                CHECK_LT(std.abs(wide - shares[1]), 0.2 * shares[1] + 1e-3);
+                CHECK_LT(std.abs(fresh - shares[2]), 0.2 * shares[2] + 1e-3);
             }
         }
 
@@ -277,7 +277,7 @@ namespace pbrt
                 }
             }
             share /= count;
-            double shareError = Math.Sqrt(Math.Max(0.0, shareSquares / count - share * share) / count);
+            double shareError = std.sqrt(std.max(0.0, shareSquares / count - share * share) / count);
             double sum = 0, squares = 0;
             for (int i = 0; i < count; ++i)
             {
@@ -288,9 +288,9 @@ namespace pbrt
                 sum += v;
                 squares += v * v;
             }
-            double found = sum / count, foundError = Math.Sqrt(Math.Max(0.0, squares / count - found * found) / count);
+            double found = sum / count, foundError = std.sqrt(std.max(0.0, squares / count - found * found) / count);
             Console.WriteLine("MEASURE chains of known mirrors, dense mirror grains: share by samples {0:F5} +- {1:F5}, found by evaluation {2:F5} +- {3:F5}", share, shareError, found, foundError);
-            CHECK_LT(Math.Abs(share - found), 4 * Math.Sqrt(shareError * shareError + foundError * foundError));
+            CHECK_LT(std.abs(share - found), 4 * std.sqrt(shareError * shareError + foundError * foundError));
         }
 
         [TEST("ExactPolyGrain", "AgainstGrainsLaidOut")]
@@ -327,10 +327,10 @@ namespace pbrt
                             CombineTests.Albedo(traced, wo, 80000, ref rng, out a2, out e2);
                             Console.WriteLine("MEASURE grains laid out, tau0 {0}, {1} grains, base {2}, cosine {3}: laid out {4:F4}; exact {5:F4} +- {6:F4}; position-free " +
                                               "walk {7:F4}; the paper (one scattering) {8:F4}", tau, mirror ? "mirror" : "white", baseAlbedo, cosine, all, a2, e2, a1, a0);
-                            worstExact = Math.Max(worstExact, Math.Abs(all - a2));
-                            worstWalk = Math.Max(worstWalk, Math.Abs(all - a1));
-                            worstPaper = Math.Max(worstPaper, Math.Abs(all - a0));
-                            EXPECT_LT(Math.Abs(all - a2), 0.012 + 4 * e2);
+                            worstExact = std.max(worstExact, std.abs(all - a2));
+                            worstWalk = std.max(worstWalk, std.abs(all - a1));
+                            worstPaper = std.max(worstPaper, std.abs(all - a0));
+                            EXPECT_LT(std.abs(all - a2), 0.012 + 4 * e2);
                         }
                     }
                 }

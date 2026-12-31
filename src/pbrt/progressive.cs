@@ -200,7 +200,7 @@ namespace pbrt
             get { return RunningThreads(); }
             set
             {
-                int wanted = Math.Max(1, value);
+                int wanted = std.max(1, value);
                 while (RunningThreads() < wanted)
                 {
                     ParallelJob.threadPool.AddThread();

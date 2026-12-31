@@ -99,11 +99,11 @@ namespace pbrt
             int hits = 0, inside = 0;
             for (int i = 0; i < 20000; ++i)
             {
-                double z = 1 - 2 * rng.NextDouble(), r = Math.Sqrt(1 - z * z), phi = 2 * Math.PI * rng.NextDouble();
+                double z = 1 - 2 * rng.NextDouble(), r = std.sqrt(1 - z * z), phi = 2 * Math.PI * rng.NextDouble();
                 double far = rng.NextDouble() < 0.2 ? 0.8 * rng.NextDouble() : 8;
-                Point3f o = new Point3f((Float)(center.x + far * r * Math.Cos(phi)), (Float)(center.y + far * r * Math.Sin(phi)), (Float)(center.z + far * z));
-                double z2 = 1 - 2 * rng.NextDouble(), r2 = Math.Sqrt(1 - z2 * z2), phi2 = 2 * Math.PI * rng.NextDouble();
-                Vector3f d = new Vector3f((Float)(r2 * Math.Cos(phi2)), (Float)(r2 * Math.Sin(phi2)), (Float)z2);
+                Point3f o = new Point3f((Float)(center.x + far * r * std.cos(phi)), (Float)(center.y + far * r * std.sin(phi)), (Float)(center.z + far * z));
+                double z2 = 1 - 2 * rng.NextDouble(), r2 = std.sqrt(1 - z2 * z2), phi2 = 2 * Math.PI * rng.NextDouble();
+                Vector3f d = new Vector3f((Float)(r2 * std.cos(phi2)), (Float)(r2 * std.sin(phi2)), (Float)z2);
                 if (i % 4 == 0)
                 {
                     d = pbrt.Normalize(new Vector3f((Float)(center.x - o.x + rng.NextDouble() - 0.5), (Float)(center.y - o.y + rng.NextDouble() - 0.5), (Float)(center.z - o.z + rng.NextDouble() - 0.5)));
@@ -121,11 +121,11 @@ namespace pbrt
                 if (expected)
                 {
                     ++hits;
-                    EXPECT_NEAR(tHit, si.value().tHit, 1e-4 * Math.Max(1, tHit), "t, ray " + i);
+                    EXPECT_NEAR(tHit, si.value().tHit, 1e-4 * std.max(1, tHit), "t, ray " + i);
                     Normal3f n = si.value().intr.n;
                     double[] dn = { n.x, n.y, n.z };
                     double[] expectedN = Cross(Facesa(t, face), Facesb(t, face));
-                    double l = Math.Sqrt(Dot(expectedN, expectedN)) * ((face & 1) == 1 ? 1 : -1);
+                    double l = std.sqrt(Dot(expectedN, expectedN)) * ((face & 1) == 1 ? 1 : -1);
                     EXPECT_NEAR(1.0, Dot(dn, expectedN) / l, 1e-4, "normal, ray " + i);
                     // outward: the origin is outside of the hit face's half space when it enters, inside when it exits
                     Vector3f toHit = si.value().intr.p() - center;
@@ -169,7 +169,7 @@ namespace pbrt
             for (int f = 0; f < 6; ++f)
             {
                 double[] n = Cross(a[f], b[f]);
-                expectedArea += Math.Sqrt(Dot(n, n));
+                expectedArea += std.sqrt(Dot(n, n));
             }
             Shape shape = Make(t, false);
             EXPECT_NEAR(expectedArea, shape.Area(), 1e-4 * expectedArea, "area");
@@ -178,8 +178,8 @@ namespace pbrt
             Point3f center = t.Apply(new Point3f(0.5f, 0.5f, 0));
             for (int i = 0; i < 500; ++i)
             {
-                double z = 1 - 2 * rng.NextDouble(), r = Math.Sqrt(1 - z * z), phi = 2 * Math.PI * rng.NextDouble();
-                Point3f o = new Point3f((Float)(center.x + 9 * r * Math.Cos(phi)), (Float)(center.y + 9 * r * Math.Sin(phi)), (Float)(center.z + 9 * z));
+                double z = 1 - 2 * rng.NextDouble(), r = std.sqrt(1 - z * z), phi = 2 * Math.PI * rng.NextDouble();
+                Point3f o = new Point3f((Float)(center.x + 9 * r * std.cos(phi)), (Float)(center.y + 9 * r * std.sin(phi)), (Float)(center.z + 9 * z));
                 Ray ray = new Ray(o, pbrt.Normalize(new Vector3f((Float)(center.x - o.x + rng.NextDouble() - 0.5), (Float)(center.y - o.y + rng.NextDouble() - 0.5),
                                                                 (Float)(center.z - o.z + rng.NextDouble() - 0.5))));
                 pstd.optional<ShapeIntersection> si = shape.Intersect(ray);
@@ -199,7 +199,7 @@ namespace pbrt
                 {
                     q[k] += intr.uv.x * pu[k] + intr.uv.y * pv[k];
                 }
-                EXPECT_NEAR(0.0, Math.Abs(q[0] - p.x) + Math.Abs(q[1] - p.y) + Math.Abs(q[2] - p.z), 2e-4, "position from (u, v)");
+                EXPECT_NEAR(0.0, std.abs(q[0] - p.x) + std.abs(q[1] - p.y) + std.abs(q[2] - p.z), 2e-4, "position from (u, v)");
             }
             // a mirror and reverse orientation: outward normal flips with reverseOrientation only
             Transform mirror = Translate(new Vector3f(1, 1, 1)) * Scale(-1, 1, 1);
@@ -243,8 +243,8 @@ namespace pbrt
                 for (int f = 0; f < 6; ++f)
                 {
                     double[] n = Cross(a[f], b[f]);
-                    double l = Math.Sqrt(Dot(n, n));
-                    double distance = Math.Abs(Dot(n, new double[] { p.x - c[f][0], p.y - c[f][1], p.z - c[f][2] })) / l;
+                    double l = std.sqrt(Dot(n, n));
+                    double distance = std.abs(Dot(n, new double[] { p.x - c[f][0], p.y - c[f][1], p.z - c[f][2] })) / l;
                     if (distance < best)
                     {
                         best = distance;
@@ -257,8 +257,8 @@ namespace pbrt
             for (int f = 0; f < 6; ++f)
             {
                 double[] n = Cross(a[f], b[f]);
-                double share = Math.Sqrt(Dot(n, n)) / area, sigma = Math.Sqrt(share * (1 - share) / count);
-                EXPECT_LT(Math.Abs(perFace[f] / (double)count - share) / sigma, 4.5, "share of face " + f);
+                double share = std.sqrt(Dot(n, n)) / area, sigma = std.sqrt(share * (1 - share) / count);
+                EXPECT_LT(std.abs(perFace[f] / (double)count - share) / sigma, 4.5, "share of face " + f);
             }
             // the solid angle of the box from a point outside: by random directions, and by the samples of Sample(ctx), which are weighted by 1 / pdf where the sample
             // is the first hit
@@ -267,14 +267,14 @@ namespace pbrt
             int directions = 600000, hit = 0;
             for (int i = 0; i < directions; ++i)
             {
-                double z = 1 - 2 * rng.NextDouble(), r = Math.Sqrt(1 - z * z), phi = 2 * Math.PI * rng.NextDouble();
-                if (shape.IntersectP(new Ray(from, new Vector3f((Float)(r * Math.Cos(phi)), (Float)(r * Math.Sin(phi)), (Float)z))))
+                double z = 1 - 2 * rng.NextDouble(), r = std.sqrt(1 - z * z), phi = 2 * Math.PI * rng.NextDouble();
+                if (shape.IntersectP(new Ray(from, new Vector3f((Float)(r * std.cos(phi)), (Float)(r * std.sin(phi)), (Float)z))))
                 {
                     ++hit;
                 }
             }
             double p0 = hit / (double)directions;
-            double byDirections = 4 * Math.PI * p0, errorDirections = 4 * Math.PI * Math.Sqrt(p0 * (1 - p0) / directions);
+            double byDirections = 4 * Math.PI * p0, errorDirections = 4 * Math.PI * std.sqrt(p0 * (1 - p0) / directions);
             double sum = 0, sum2 = 0;
             int samples = 300000, mismatch = 0;
             for (int i = 0; i < samples; ++i)
@@ -289,7 +289,7 @@ namespace pbrt
                     {
                         // front face: the first hit; pdf of the direction agrees
                         double pdf = shape.PDF(ctx, wi);
-                        if (Math.Abs(pdf / ss.value().pdf - 1) > 1e-3)
+                        if (std.abs(pdf / ss.value().pdf - 1) > 1e-3)
                         {
                             ++mismatch;
                         }
@@ -299,9 +299,9 @@ namespace pbrt
                 sum += w;
                 sum2 += w * w;
             }
-            double mean = sum / samples, error = Math.Sqrt(Math.Max(0, sum2 / samples - mean * mean) / samples);
+            double mean = sum / samples, error = std.sqrt(std.max(0, sum2 / samples - mean * mean) / samples);
             EXPECT_EQ(0, mismatch, "PDF(ctx, wi) against the pdf of the sample");
-            double zscore = Math.Abs(mean - byDirections) / Math.Sqrt(error * error + errorDirections * errorDirections);
+            double zscore = std.abs(mean - byDirections) / std.sqrt(error * error + errorDirections * errorDirections);
             EXPECT_LT(zscore, 4.0, "solid angle by samples " + mean + " +- " + error + " vs by directions " + byDirections + " +- " + errorDirections);
         }
 

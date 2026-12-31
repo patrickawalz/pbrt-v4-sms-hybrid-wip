@@ -100,7 +100,7 @@ namespace pbrt
         {
             double l2 = pbrt.Sqr((double)lambda * 1e-3);
             double n2 = 1 + (double)B1 * l2 / (l2 - (double)C1) + (double)B2 * l2 / (l2 - (double)C2) + (double)B3 * l2 / (l2 - (double)C3);
-            return n2 > 0 ? (Float)Math.Sqrt(n2) : 0;
+            return n2 > 0 ? (Float)std.sqrt(n2) : 0;
         }
 
         public override Float Evaluate(Float lambda)
@@ -169,8 +169,8 @@ namespace pbrt
         public override double Integral(Float lambdaMin, Float lambdaMax)
         {
             double a = lambdaMin, b = lambdaMax;
-            double root = width * Math.Sqrt(2);
-            return baseline * (b - a) + scale * width * Math.Sqrt(Math.PI / 2) * (pbrt.Erf((b - mean) / root) - pbrt.Erf((a - mean) / root));
+            double root = width * std.sqrt(2);
+            return baseline * (b - a) + scale * width * std.sqrt(Math.PI / 2) * (pbrt.Erf((b - mean) / root) - pbrt.Erf((a - mean) / root));
         }
 
         public override string ToString()
@@ -226,9 +226,9 @@ namespace pbrt
             double f = frequency;
             if (f == 0)
             {
-                return scale * 0.5 * (Math.Sin(phase) + 1) * (b - a);
+                return scale * 0.5 * (std.sin(phase) + 1) * (b - a);
             }
-            return scale * 0.5 * ((b - a) - (Math.Cos(f * b + phase) - Math.Cos(f * a + phase)) / f);
+            return scale * 0.5 * ((b - a) - (std.cos(f * b + phase) - std.cos(f * a + phase)) / f);
         }
 
         public override string ToString()
@@ -284,7 +284,7 @@ namespace pbrt
             {
                 double z = rate * (lambda - edge);
                 // ln(1 + e^z) without the overflow
-                return (z > 30 ? z : Math.Log(1 + Math.Exp(z))) / rate;
+                return (z > 30 ? z : std.log(1 + std.exp(z))) / rate;
             };
             return low * (b - a) + (high - low) * (softplus(b) - softplus(a));
         }

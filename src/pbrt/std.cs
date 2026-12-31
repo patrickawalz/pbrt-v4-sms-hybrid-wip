@@ -78,6 +78,29 @@ public static partial class std
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float  fma(float a, float b, float c)    => MathF.FusedMultiplyAdd(a, b, c);
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double fma(double a, double b, double c) => Math.FusedMultiplyAdd(a, b, c);
 
+    // ---- integer arguments ----------------------------------------------------
+    // <cmath> takes an integer argument as a double (and a float with an integer as doubles), which C#'s overload resolution would
+    // not: of sqrt(float) and sqrt(double) it prefers the float for an int.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double sqrt(int x)   => Math.Sqrt(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double sqrt(long x)  => Math.Sqrt(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double cbrt(int x)   => Math.Cbrt(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double exp(int x)    => Math.Exp(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double log(int x)    => Math.Log(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double log(long x)   => Math.Log(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double log2(int x)   => Math.Log2(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double log2(long x)  => Math.Log2(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double log10(int x)  => Math.Log10(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double sin(int x)    => Math.Sin(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double cos(int x)    => Math.Cos(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double tan(int x)    => Math.Tan(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double atan(int x)   => Math.Atan(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double atan2(int y, int x) => Math.Atan2(y, x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double pow(int x, int y)     => Math.Pow(x, y);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double pow(float x, int y)   => Math.Pow(x, y);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double pow(int x, float y)   => Math.Pow(x, y);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double floor(int x)  => x;
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double ceil(int x)   => x;
+
     // ---- exp / log ------------------------------------------------------------
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float  exp(float x)    => MathF.Exp(x);
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double exp(double x)   => Math.Exp(x);

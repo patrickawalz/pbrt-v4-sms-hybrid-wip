@@ -267,9 +267,9 @@ namespace pbrt
             {
                 remaining += rows[i].numbers.Count;
             }
-            bool sopra = first.Count == 4 && first[0] == Math.Floor(first[0]) && first[0] >= 1 && first[0] <= 4 && first[3] == Math.Floor(first[3]) && first[3] >= 1 &&
+            bool sopra = first.Count == 4 && first[0] == std.floor(first[0]) && first[0] >= 1 && first[0] <= 4 && first[3] == std.floor(first[3]) && first[3] >= 1 &&
                          (remaining == 2 * ((int)first[3] + 1) || remaining == 2 * (int)first[3]);
-            if (!sopra && first.Count == 4 && first[0] == Math.Floor(first[0]) && first[0] >= 1 && first[0] <= 4 && first[3] == Math.Floor(first[3]) && first[3] >= 1 &&
+            if (!sopra && first.Count == 4 && first[0] == std.floor(first[0]) && first[0] >= 1 && first[0] <= 4 && first[3] == std.floor(first[3]) && first[3] >= 1 &&
                 rows.Count > 1 && rows[1].numbers.Count == 2)
             {
                 throw new FormatException(pbrt.StringPrintf("the first line announces %d intervals (%d pairs of n and k) but %d values follow", (int)first[3],
@@ -368,7 +368,7 @@ namespace pbrt
                 wavelengths.Add((Float)lambda[i]);
                 ns.Add((Float)n[i]);
                 // (k is written with either sign, for the two conventions of the complex index)
-                ks.Add((Float)Math.Abs(k[i]));
+                ks.Add((Float)std.abs(k[i]));
             }
             if (repeated != 0)
             {

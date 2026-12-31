@@ -52,10 +52,10 @@ namespace pbrt
                 for (int i = 0; i < k.Length; ++i)
                 {
                     k[i] = Lorentz(firsts[c] + i * h, background, centre, width, strength).Imaginary;
-                    peak = Math.Max(peak, k[i]);
+                    peak = std.max(peak, k[i]);
                 }
                 // (a band as strong as the strongest solution of the paper)
-                EXPECT_LT(Math.Abs(peak - 0.04), 0.002);
+                EXPECT_LT(std.abs(peak - 0.04), 0.002);
                 double[] correction = AnomalousDispersionSpectrum.Maclaurin(k, firsts[c], lasts[c]);
                 double worst = 0, lowest = 10, highest = 0;
                 for (int i = 0; i < k.Length; ++i)
@@ -66,9 +66,9 @@ namespace pbrt
                         continue;
                     }
                     double expected = Lorentz(lambda, background, centre, width, strength).Real;
-                    worst = Math.Max(worst, Math.Abs(background + correction[i] - expected));
-                    lowest = Math.Min(lowest, expected);
-                    highest = Math.Max(highest, expected);
+                    worst = std.max(worst, std.abs(background + correction[i] - expected));
+                    lowest = std.min(lowest, expected);
+                    highest = std.max(highest, expected);
                 }
                 Console.WriteLine("range " + firsts[c] + " to " + lasts[c] + " nm, " + counts[c] + " samples: index " + lowest + " to " + highest + ", largest error " + worst);
                 EXPECT_LT(worst, limits[c]);
@@ -88,7 +88,7 @@ namespace pbrt
                                                                          Parameter("float", "metersperunit", 1e-6f)), "eta");
             EXPECT_TRUE(fromAbsorption is AnomalousDispersionSpectrum);
             AnomalousDispersionSpectrum index = (AnomalousDispersionSpectrum)fromAbsorption;
-            EXPECT_LT(Math.Abs(index.Extinction(550) - 0.04), 1e-6);
+            EXPECT_LT(std.abs(index.Extinction(550) - 0.04), 1e-6);
             // (anomalous: the index rises with the wavelength through the band)
             EXPECT_LT(index.Evaluate(530), 1.333f - 0.01f);
             EXPECT_GT(index.Evaluate(570), 1.333f + 0.01f);
@@ -98,7 +98,7 @@ namespace pbrt
             EXPECT_GT(index.Evaluate(420), index.Evaluate(480));
             EXPECT_GT(index.Evaluate(620), index.Evaluate(700));
             // (antisymmetric about a narrow band, nearly)
-            EXPECT_LT(Math.Abs(index.Correction(550)), 2e-3);
+            EXPECT_LT(std.abs(index.Correction(550)), 2e-3);
 
             // The same band as an extinction coefficient: a Gaussian in k is not the same curve as a Gaussian in the absorption
             // (k has the factor of the wavelength), so the table of k is made from the first spectrum
@@ -112,14 +112,14 @@ namespace pbrt
             Spectrum fromExtinction = ParametricSpectra.Index(Dictionary(Parameter("float", "eta", 1.333f), Parameter("spectrum", "extinction", pairs.ToArray())), "eta");
             for (Float lambda = 400; lambda <= 700; lambda += 7)
             {
-                EXPECT_LT(Math.Abs(fromExtinction.Evaluate(lambda) - fromAbsorption.Evaluate(lambda)), 1e-6);
+                EXPECT_LT(std.abs(fromExtinction.Evaluate(lambda) - fromAbsorption.Evaluate(lambda)), 1e-6);
             }
 
             // The concentration scales the correction; a Cauchy background stays under it; no absorption, no change
             Spectrum third = ParametricSpectra.Index(Dictionary(Parameter("float", "cauchy", 1.32f, 0.004f), Parameter("gaussian", "absorption", 550, 20, peak),
                                                                 Parameter("float", "metersperunit", 1e-6f), Parameter("float", "absorptionscale", 1f / 3)), "eta");
             Float cauchy = CauchySpectrum.Value(1.32f, 0.004f, 0, 570);
-            EXPECT_LT(Math.Abs((third.Evaluate(570) - cauchy) - index.Correction(570) / 3), 1e-6);
+            EXPECT_LT(std.abs((third.Evaluate(570) - cauchy) - index.Correction(570) / 3), 1e-6);
             EXPECT_TRUE(ParametricSpectra.Index(Dictionary(Parameter("float", "eta", 1.333f)), "eta") is ConstantSpectrum);
             EXPECT_TRUE(ParametricSpectra.Index(Dictionary(Parameter("float", "cauchy", 1.32f, 0.004f)), "eta") is CauchySpectrum);
         }

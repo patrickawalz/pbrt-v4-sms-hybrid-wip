@@ -59,7 +59,7 @@ namespace pbrt
 
             public double Length()
             {
-                return Math.Sqrt(x * x + y * y + z * z);
+                return std.sqrt(x * x + y * y + z * z);
             }
         }
 
@@ -124,8 +124,8 @@ namespace pbrt
                 for (int k = 0; k < 4; ++k)
                 {
                     Vector v = curves[4 * i + k];
-                    low = new Vector(Math.Min(low.x, v.x), Math.Min(low.y, v.y), Math.Min(low.z, v.z));
-                    high = new Vector(Math.Max(high.x, v.x), Math.Max(high.y, v.y), Math.Max(high.z, v.z));
+                    low = new Vector(std.min(low.x, v.x), std.min(low.y, v.y), std.min(low.z, v.z));
+                    high = new Vector(std.max(high.x, v.x), std.max(high.y, v.y), std.max(high.z, v.z));
                 }
                 // (the length of the curve: its polyline of 64 segments)
                 Vector previous = curves[4 * i];
@@ -189,11 +189,11 @@ namespace pbrt
                 Vector offset = Evaluate(curve, bestT) - x;
                 Vector tangent = Derivative(curve, bestT);
                 double slope = Vector.Dot(tangent, tangent) + Vector.Dot(offset, SecondDerivative(curve, bestT));
-                if (!(Math.Abs(slope) > 1e-300))
+                if (!(std.abs(slope) > 1e-300))
                 {
                     break;
                 }
-                double next = Math.Min(1.0, Math.Max(0.0, bestT - Vector.Dot(offset, tangent) / slope));
+                double next = std.min(1.0, std.max(0.0, bestT - Vector.Dot(offset, tangent) / slope));
                 Vector d = Evaluate(curve, next) - x;
                 double squared = Vector.Dot(d, d);
                 if (squared > best)
@@ -204,14 +204,14 @@ namespace pbrt
                 bestT = next;
             }
             t = bestT;
-            distance = Math.Sqrt(best);
+            distance = std.sqrt(best);
         }
 
         private int[] Candidates(Vector x)
         {
-            int cx = Math.Min(locateResolution[0] - 1, Math.Max(0, (int)((x.x - locateLow.x) / locateCell)));
-            int cy = Math.Min(locateResolution[1] - 1, Math.Max(0, (int)((x.y - locateLow.y) / locateCell)));
-            int cz = Math.Min(locateResolution[2] - 1, Math.Max(0, (int)((x.z - locateLow.z) / locateCell)));
+            int cx = std.min(locateResolution[0] - 1, std.max(0, (int)((x.x - locateLow.x) / locateCell)));
+            int cy = std.min(locateResolution[1] - 1, std.max(0, (int)((x.y - locateLow.y) / locateCell)));
+            int cz = std.min(locateResolution[2] - 1, std.max(0, (int)((x.z - locateLow.z) / locateCell)));
             return locateCandidates[cx + locateResolution[0] * (cy + locateResolution[1] * cz)];
         }
 
@@ -251,16 +251,16 @@ namespace pbrt
             tangent = (1 / tangentLength) * tangent;
             Vector offset = x - location.point;
             // (the angle around the curve, from a frame that is fixed by the tangent)
-            Vector reference = Math.Abs(tangent.y) < 0.9 ? new Vector(0, 1, 0) : new Vector(1, 0, 0);
+            Vector reference = std.abs(tangent.y) < 0.9 ? new Vector(0, 1, 0) : new Vector(1, 0, 0);
             Vector u = Vector.Cross(tangent, reference);
             u = (1 / u.Length()) * u;
             Vector v = Vector.Cross(tangent, u);
-            double theta = Math.Atan2(Vector.Dot(offset, v), Vector.Dot(offset, u));
-            double f = speed * Math.Exp(-decay * location.t * arc[location.curve]) * (1 + modulation * Math.Cos(lobes * theta + phase));
+            double theta = std.atan2(Vector.Dot(offset, v), Vector.Dot(offset, u));
+            double f = speed * std.exp(-decay * location.t * arc[location.curve]) * (1 + modulation * std.cos(lobes * theta + phase));
             if (laminar)
             {
                 double ratio = location.distance / radius;
-                double across = falloff == 0 ? 1 : Math.Pow(Math.Max(0.0, 1 - ratio * ratio), falloff);
+                double across = falloff == 0 ? 1 : std.pow(std.max(0.0, 1 - ratio * ratio), falloff);
                 return (f * across) * tangent;
             }
             return (-f / radius) * offset;
@@ -285,7 +285,7 @@ namespace pbrt
                 found[i].curve = near[i];
                 Nearest(near[i], x, out found[i].t, out found[i].distance);
                 found[i].point = Evaluate(near[i], found[i].t);
-                nearest = Math.Min(nearest, found[i].distance);
+                nearest = std.min(nearest, found[i].distance);
             }
             if (nearest >= radius + extension)
             {
@@ -296,7 +296,7 @@ namespace pbrt
             Vector sum = new Vector(0, 0, 0);
             for (int i = 0; i < near.Length; ++i)
             {
-                double weight = Math.Exp(-(found[i].distance - nearest) / width) - Math.Exp(-4.6);
+                double weight = std.exp(-(found[i].distance - nearest) / width) - std.exp(-4.6);
                 if (weight <= 0 || found[i].distance >= radius + extension)
                 {
                     continue;
@@ -316,18 +316,18 @@ namespace pbrt
         public void Build()
         {
             Vector extent = boundsHigh - boundsLow;
-            double longest = Math.Max(extent.x, Math.Max(extent.y, extent.z));
+            double longest = std.max(extent.x, std.max(extent.y, extent.z));
             // (`maxResolution` 0: automatic, a cell of a quarter of the radius, but no more than 256 nodes on the longest side)
-            cell = Math.Max(radius / 4, longest / ((maxResolution > 0 ? maxResolution : 256) - 8));
+            cell = std.max(radius / 4, longest / ((maxResolution > 0 ? maxResolution : 256) - 8));
             // (the cells in which curves may be near: a curve is a candidate of a cell if it comes within the wall of its middle
             // plus the size of the cell)
-            locateCell = Math.Max(2 * radius, longest / 64);
+            locateCell = std.max(2 * radius, longest / 64);
             locateLow = boundsLow;
             locateResolution = new int[3];
-            locateResolution[0] = Math.Clamp((int)Math.Ceiling(extent.x / locateCell), 1, 64);
-            locateResolution[1] = Math.Clamp((int)Math.Ceiling(extent.y / locateCell), 1, 64);
-            locateResolution[2] = Math.Clamp((int)Math.Ceiling(extent.z / locateCell), 1, 64);
-            locateCell = Math.Max(locateCell, Math.Max(extent.x / locateResolution[0], Math.Max(extent.y / locateResolution[1], extent.z / locateResolution[2])));
+            locateResolution[0] = std.clamp((int)std.ceil(extent.x / locateCell), 1, 64);
+            locateResolution[1] = std.clamp((int)std.ceil(extent.y / locateCell), 1, 64);
+            locateResolution[2] = std.clamp((int)std.ceil(extent.z / locateCell), 1, 64);
+            locateCell = std.max(locateCell, std.max(extent.x / locateResolution[0], std.max(extent.y / locateResolution[1], extent.z / locateResolution[2])));
             locateCandidates = new int[locateResolution[0] * locateResolution[1] * locateResolution[2]][];
             List<int> near = new List<int>();
             for (int k = 0; k < locateResolution[2]; ++k)
@@ -337,7 +337,7 @@ namespace pbrt
                     for (int i = 0; i < locateResolution[0]; ++i)
                     {
                         Vector middle = locateLow + new Vector((i + 0.5) * locateCell, (j + 0.5) * locateCell, (k + 0.5) * locateCell);
-                        double reach = 0.5 * Math.Sqrt(3.0) * locateCell;
+                        double reach = 0.5 * std.sqrt(3.0) * locateCell;
                         near.Clear();
                         for (int c = 0; c < arc.Length; ++c)
                         {
@@ -356,9 +356,9 @@ namespace pbrt
             double margin = 3 * cell;
             origin = boundsLow - new Vector(margin, margin, margin);
             res = new int[3];
-            res[0] = (int)Math.Ceiling((extent.x + 2 * margin) / cell) + 1;
-            res[1] = (int)Math.Ceiling((extent.y + 2 * margin) / cell) + 1;
-            res[2] = (int)Math.Ceiling((extent.z + 2 * margin) / cell) + 1;
+            res[0] = (int)std.ceil((extent.x + 2 * margin) / cell) + 1;
+            res[1] = (int)std.ceil((extent.y + 2 * margin) / cell) + 1;
+            res[2] = (int)std.ceil((extent.z + 2 * margin) / cell) + 1;
             int nodes = res[0] * res[1] * res[2];
             flowX = new float[nodes];
             flowY = new float[nodes];
@@ -382,7 +382,7 @@ namespace pbrt
                             wallDistance[index] = (float)(4 * cell);
                             continue;
                         }
-                        wallDistance[index] = (float)Math.Min(location.distance - radius, 4 * cell);
+                        wallDistance[index] = (float)std.min(location.distance - radius, 4 * cell);
                         Vector v = Velocity(x, 2 * cell);
                         flowX[index] = (float)v.x;
                         flowY[index] = (float)v.y;
@@ -422,9 +422,9 @@ namespace pbrt
                         Vector x = origin + new Vector(i * cell, j * cell, k * cell);
                         double value = Source(x);
                         sourceGrid[index] = (float)value;
-                        partialLargest[k] = Math.Max(partialLargest[k], value);
+                        partialLargest[k] = std.max(partialLargest[k], value);
                         // (the share of the cell of the node that is inside the wall, from its distance to it)
-                        double inside = Math.Min(1.0, Math.Max(0.0, 0.5 - wallDistance[index] / cell));
+                        double inside = std.min(1.0, std.max(0.0, 0.5 - wallDistance[index] / cell));
                         partialVolume[k] += value * inside * cell * cell * cell;
                         partialUnion[k] += inside * cell * cell * cell;
                     }
@@ -436,7 +436,7 @@ namespace pbrt
             for (int k = 0; k < res[2]; ++k)
             {
                 unionVolume += partialUnion[k];
-                largest = Math.Max(largest, partialLargest[k]);
+                largest = std.max(largest, partialLargest[k]);
                 volume += partialVolume[k];
             }
         }
@@ -447,12 +447,12 @@ namespace pbrt
             double div, signedDistance;
             Interpolate(x, out velocity, out div, out signedDistance);
             double size = velocity.Length();
-            e = Math.Min(e, 700.0);
-            p = Math.Min(p, 700.0);
-            n = Math.Min(n, 700.0);
-            de = (ionization - attachment) * size - recombination * Math.Exp(p) - div;
-            dp = ionization / ionScale * size * Math.Exp(Math.Min(e - p, 700.0)) - recombination / ionScale * (Math.Exp(e) + Math.Exp(n)) - div;
-            dn = attachment / ionScale * size * Math.Exp(Math.Min(e - n, 700.0)) - recombination / ionScale * Math.Exp(p) - div;
+            e = std.min(e, 700.0);
+            p = std.min(p, 700.0);
+            n = std.min(n, 700.0);
+            de = (ionization - attachment) * size - recombination * std.exp(p) - div;
+            dp = ionization / ionScale * size * std.exp(std.min(e - p, 700.0)) - recombination / ionScale * (std.exp(e) + std.exp(n)) - div;
+            dn = attachment / ionScale * size * std.exp(std.min(e - n, 700.0)) - recombination / ionScale * std.exp(p) - div;
         }
 
         // The source ||mu|| E at a point: the backward trace to where the integral curve enters the active region (algorithm 1,
@@ -468,7 +468,7 @@ namespace pbrt
                     Vector away = x - axis.point;
                     double awayLength = away.Length();
                     Vector tangent = Derivative(axis.curve, axis.t);
-                    Vector reference = Math.Abs(tangent.y) < 0.9 * tangent.Length() ? new Vector(0, 1, 0) : new Vector(1, 0, 0);
+                    Vector reference = std.abs(tangent.y) < 0.9 * tangent.Length() ? new Vector(0, 1, 0) : new Vector(1, 0, 0);
                     Vector direction = awayLength > 1e-9 * radius ? (1 / awayLength) * away : Vector.Cross(tangent, reference);
                     direction = (1 / direction.Length()) * direction;
                     x = axis.point + (axisCore * radius) * direction;
@@ -524,9 +524,9 @@ namespace pbrt
                 Rates(p, e, pp, n, out v1, out e1, out p1, out n1);
                 // (half a cell of the path, and no more than a tenth of change of a log density in a step: the densities
                 // can be stiff where the drift is slow, and a step of the path alone would be unstable there)
-                double size = Math.Max(v1.Length(), 1e-12 * speed);
-                double change = Math.Max(Math.Abs(e1), Math.Max(Math.Abs(p1), Math.Abs(n1)));
-                double h = Math.Min(Math.Min(tau - time, 0.5 * cell / size), 0.1 / Math.Max(change, 1e-300));
+                double size = std.max(v1.Length(), 1e-12 * speed);
+                double change = std.max(std.abs(e1), std.max(std.abs(p1), std.abs(n1)));
+                double h = std.min(std.min(tau - time, 0.5 * cell / size), 0.1 / std.max(change, 1e-300));
                 Rates(p + (0.5 * h) * v1, e + 0.5 * h * e1, pp + 0.5 * h * p1, n + 0.5 * h * n1, out v2, out e2, out p2, out n2);
                 Rates(p + (0.5 * h) * v2, e + 0.5 * h * e2, pp + 0.5 * h * p2, n + 0.5 * h * n2, out v3, out e3, out p3, out n3);
                 Rates(p + h * v3, e + h * e3, pp + h * p3, n + h * n3, out v4, out e4, out p4, out n4);
@@ -536,7 +536,7 @@ namespace pbrt
                 n += h / 6 * (n1 + 2 * n2 + 2 * n3 + n4);
                 time += h;
             }
-            return here * Math.Exp(Math.Min(e, 700.0));
+            return here * std.exp(std.min(e, 700.0));
         }
 
         private Vector BackwardStep(Vector p, double h)
@@ -554,10 +554,10 @@ namespace pbrt
         private void Interpolate(Vector x, out Vector velocity, out double div, out double signedDistance)
         {
             double fx = (x.x - origin.x) / cell, fy = (x.y - origin.y) / cell, fz = (x.z - origin.z) / cell;
-            int i = Math.Min(res[0] - 2, Math.Max(0, (int)Math.Floor(fx)));
-            int j = Math.Min(res[1] - 2, Math.Max(0, (int)Math.Floor(fy)));
-            int k = Math.Min(res[2] - 2, Math.Max(0, (int)Math.Floor(fz)));
-            double tx = Math.Min(1.0, Math.Max(0.0, fx - i)), ty = Math.Min(1.0, Math.Max(0.0, fy - j)), tz = Math.Min(1.0, Math.Max(0.0, fz - k));
+            int i = std.min(res[0] - 2, std.max(0, (int)std.floor(fx)));
+            int j = std.min(res[1] - 2, std.max(0, (int)std.floor(fy)));
+            int k = std.min(res[2] - 2, std.max(0, (int)std.floor(fz)));
+            double tx = std.min(1.0, std.max(0.0, fx - i)), ty = std.min(1.0, std.max(0.0, fy - j)), tz = std.min(1.0, std.max(0.0, fz - k));
             double vx = 0, vy = 0, vz = 0, d = 0, s = 0;
             for (int c = 0; c < 8; ++c)
             {
@@ -591,7 +591,7 @@ namespace pbrt
             {
                 return 0;
             }
-            int i = Math.Min(res[0] - 2, (int)Math.Floor(fx)), j = Math.Min(res[1] - 2, (int)Math.Floor(fy)), k = Math.Min(res[2] - 2, (int)Math.Floor(fz));
+            int i = std.min(res[0] - 2, (int)std.floor(fx)), j = std.min(res[1] - 2, (int)std.floor(fy)), k = std.min(res[2] - 2, (int)std.floor(fz));
             double tx = fx - i, ty = fy - j, tz = fz - k;
             double value = 0;
             for (int c = 0; c < 8; ++c)
@@ -616,9 +616,9 @@ namespace pbrt
         public bool Reaches(Point3f low, Point3f high, out double most)
         {
             most = 0;
-            int i0 = Math.Max(0, (int)Math.Floor((low.x - origin.x) / cell)), i1 = Math.Min(res[0] - 1, (int)Math.Ceiling((high.x - origin.x) / cell));
-            int j0 = Math.Max(0, (int)Math.Floor((low.y - origin.y) / cell)), j1 = Math.Min(res[1] - 1, (int)Math.Ceiling((high.y - origin.y) / cell));
-            int k0 = Math.Max(0, (int)Math.Floor((low.z - origin.z) / cell)), k1 = Math.Min(res[2] - 1, (int)Math.Ceiling((high.z - origin.z) / cell));
+            int i0 = std.max(0, (int)std.floor((low.x - origin.x) / cell)), i1 = std.min(res[0] - 1, (int)std.ceil((high.x - origin.x) / cell));
+            int j0 = std.max(0, (int)std.floor((low.y - origin.y) / cell)), j1 = std.min(res[1] - 1, (int)std.ceil((high.y - origin.y) / cell));
+            int k0 = std.max(0, (int)std.floor((low.z - origin.z) / cell)), k1 = std.min(res[2] - 1, (int)std.ceil((high.z - origin.z) / cell));
             bool reaches = false;
             for (int k = k0; k <= k1; ++k)
             {
@@ -630,7 +630,7 @@ namespace pbrt
                         if (wallDistance[index] < cell)
                         {
                             reaches = true;
-                            most = Math.Max(most, sourceGrid[index]);
+                            most = std.max(most, sourceGrid[index]);
                         }
                     }
                 }

@@ -172,7 +172,7 @@ namespace pbrt
             }
             Float s = max > 0 ? delta / max : 0;
             h += hueDegrees / 60;
-            h -= 6 * (Float)Math.Floor(h / 6);
+            h -= 6 * (Float)std.floor(h / 6);
             s = std.max(0f, std.min(1f, s * saturationScale));
             return new Vector3f(h, s, max * valueScale);
         }
@@ -180,7 +180,7 @@ namespace pbrt
         public static RGB HSVToRGB(Vector3f hsv)
         {
             Float h = hsv.x, s = hsv.y, v = hsv.z;
-            int sector = (int)Math.Floor(h);
+            int sector = (int)std.floor(h);
             Float f = h - sector;
             Float p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
             switch (((sector % 6) + 6) % 6)

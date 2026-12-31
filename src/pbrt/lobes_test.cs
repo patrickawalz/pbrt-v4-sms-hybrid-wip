@@ -32,10 +32,10 @@ namespace pbrt
             for (int i = 0; i < 2000; ++i)
             {
                 Vector3f wo = FacetForgePolarisedTests.Upper(ref rng), wi = FacetForgePolarisedTests.Upper(ref rng);
-                worstWhite = Math.Max(worstWhite, Math.Abs(white.f(wo, wi, TransportMode.Radiance)[0] - mirror.f(wo, wi, TransportMode.Radiance)[0]) /
-                                                  Math.Max(1e-3, mirror.f(wo, wi, TransportMode.Radiance)[0]));
-                worstCurve = Math.Max(worstCurve, Math.Abs(curve.f(wo, wi, TransportMode.Radiance)[0] - glass.f(wo, wi, TransportMode.Radiance)[0]) /
-                                                  Math.Max(1e-3, glass.f(wo, wi, TransportMode.Radiance)[0]));
+                worstWhite = std.max(worstWhite, std.abs(white.f(wo, wi, TransportMode.Radiance)[0] - mirror.f(wo, wi, TransportMode.Radiance)[0]) /
+                                                  std.max(1e-3, mirror.f(wo, wi, TransportMode.Radiance)[0]));
+                worstCurve = std.max(worstCurve, std.abs(curve.f(wo, wi, TransportMode.Radiance)[0] - glass.f(wo, wi, TransportMode.Radiance)[0]) /
+                                                  std.max(1e-3, glass.f(wo, wi, TransportMode.Radiance)[0]));
             }
             Console.WriteLine("MEASURE generalized Schlick: white against a perfect conductor {0:E1}, the curve of an index against the dielectric of pbrt {1:E1} (relative)",
                               worstWhite, worstCurve);
@@ -63,7 +63,7 @@ namespace pbrt
                 {
                     double a, e;
                     CombineTests.Albedo(new VelvetBxDF(S(1f), alpha), CombineTests.Direction(cosine, 0.3f), 40000, ref rng, out a, out e);
-                    largest = Math.Max(largest, a);
+                    largest = std.max(largest, a);
                 }
             }
             Console.WriteLine("MEASURE velvet: largest albedo over roughnesses 0.05 to 1 and cosines 0.05 to 0.99: {0:F4}", largest);
@@ -87,37 +87,37 @@ namespace pbrt
             BxDF lambert = Maxwell(OpenPBRTests.N("layer0.bsdf0.roughness", 100), OpenPBRTests.C("layer0.bsdf0.reflectance0", 0.6f, 0.6f, 0.6f));
             double a, e;
             CombineTests.Albedo(lambert, wo, 20000, ref rng, out a, out e);
-            EXPECT_LT(Math.Abs(a - 0.6), 1e-3);
+            EXPECT_LT(std.abs(a - 0.6), 1e-3);
             // a conductor by its index
             BxDF metal = Maxwell(OpenPBRTests.N("layer0.bsdf0.roughness", 40), OpenPBRTests.C("layer0.bsdf0.eta", 0.2f, 0.2f, 0.2f), OpenPBRTests.C("layer0.bsdf0.k", 3.5f, 3.5f, 3.5f));
             BxDF reference = new ConductorBxDF(new TrowbridgeReitzDistribution(0.16f, 0.16f), S(0.2f), S(3.5f));
             Vector3f wi = CombineTests.Direction(0.7f, 2.9f);
-            EXPECT_LT(Math.Abs(metal.f(wo, wi, TransportMode.Radiance)[0] - reference.f(wo, wi, TransportMode.Radiance)[0]), 1e-3 * reference.f(wo, wi, TransportMode.Radiance)[0]);
+            EXPECT_LT(std.abs(metal.f(wo, wi, TransportMode.Radiance)[0] - reference.f(wo, wi, TransportMode.Radiance)[0]), 1e-3 * reference.f(wo, wi, TransportMode.Radiance)[0]);
             // a layer that covers 30 % of the one below
             BxDF two = Maxwell(OpenPBRTests.N("layer0.bsdf0.roughness", 100), OpenPBRTests.C("layer0.bsdf0.reflectance0", 0.6f, 0.6f, 0.6f),
                                OpenPBRTests.N("layer1.bsdf0.roughness", 40), OpenPBRTests.C("layer1.bsdf0.eta", 0.2f, 0.2f, 0.2f), OpenPBRTests.C("layer1.bsdf0.k", 3.5f, 3.5f, 3.5f),
                                OpenPBRTests.N("layer1.opacity", 0.3f));
             double expected = 0.7 * lambert.f(wo, wi, TransportMode.Radiance)[0] + 0.3 * reference.f(wo, wi, TransportMode.Radiance)[0];
-            EXPECT_LT(Math.Abs(two.f(wo, wi, TransportMode.Radiance)[0] - expected), 1e-5);
+            EXPECT_LT(std.abs(two.f(wo, wi, TransportMode.Radiance)[0] - expected), 1e-5);
             // the same, added
             BxDF added = Maxwell(OpenPBRTests.N("layer0.bsdf0.roughness", 100), OpenPBRTests.C("layer0.bsdf0.reflectance0", 0.6f, 0.6f, 0.6f),
                                  OpenPBRTests.N("layer1.bsdf0.roughness", 40), OpenPBRTests.C("layer1.bsdf0.eta", 0.2f, 0.2f, 0.2f), OpenPBRTests.C("layer1.bsdf0.k", 3.5f, 3.5f, 3.5f),
                                  OpenPBRTests.N("layer1.opacity", 0.3f), OpenPBRTests.T("layer1.blend", "additive"));
             expected = lambert.f(wo, wi, TransportMode.Radiance)[0] + 0.3 * reference.f(wo, wi, TransportMode.Radiance)[0];
-            EXPECT_LT(Math.Abs(added.f(wo, wi, TransportMode.Radiance)[0] - expected), 1e-5);
+            EXPECT_LT(std.abs(added.f(wo, wi, TransportMode.Radiance)[0] - expected), 1e-5);
             // a clear layer stacked on a white Lambertian with an absorbing medium between: Beer's law
             BxDF stacked = Maxwell(OpenPBRTests.N("layer0.bsdf0.roughness", 100), OpenPBRTests.C("layer0.bsdf0.reflectance0", 1, 1, 1),
                                    OpenPBRTests.T("layer1.bsdf0.type", "dielectric"), OpenPBRTests.N("layer1.bsdf0.nd", 1), OpenPBRTests.T("layer1.blend", "stack"),
                                    OpenPBRTests.C("layer1.medium.absorption", 0.5f, 0.5f, 0.5f));
-            double depth = -Math.Log(0.5), e3 = 0;
+            double depth = -std.log(0.5), e3 = 0;
             for (int i = 0; i < 200000; ++i)
             {
                 double mu = (i + 0.5) / 200000;
-                e3 += 2 * Math.Exp(-depth / mu) * mu / 200000;
+                e3 += 2 * std.exp(-depth / mu) * mu / 200000;
             }
             CombineTests.Albedo(stacked, wo, 200000, ref rng, out a, out e);
-            Console.WriteLine("MEASURE maxwell, absorbing medium under a clear stacked layer: albedo {0:F4} +- {1:F4}, Beer's law {2:F4}", a, e, Math.Exp(-depth / 0.6) * e3);
-            EXPECT_LT(Math.Abs(a - Math.Exp(-depth / 0.6) * e3), 4 * e + 2e-3);
+            Console.WriteLine("MEASURE maxwell, absorbing medium under a clear stacked layer: albedo {0:F4} +- {1:F4}, Beer's law {2:F4}", a, e, std.exp(-depth / 0.6) * e3);
+            EXPECT_LT(std.abs(a - std.exp(-depth / 0.6) * e3), 4 * e + 2e-3);
             // a scattering medium between a clear layer and a black base, with one scattering and with all
             ParsedParameter[] slab = new ParsedParameter[] {
                 OpenPBRTests.N("layer0.bsdf0.roughness", 100), OpenPBRTests.C("layer0.bsdf0.reflectance0", 0, 0, 0), OpenPBRTests.T("layer1.bsdf0.type", "dielectric"),
@@ -134,12 +134,12 @@ namespace pbrt
             for (int i = 0; i < 200000; ++i)
             {
                 double mu = (i + 0.5) / 200000;
-                single += 0.45 * mu / (0.6 + mu) * (1 - Math.Exp(-(1 / 0.6 + 1 / mu))) / 200000;
+                single += 0.45 * mu / (0.6 + mu) * (1 - std.exp(-(1 / 0.6 + 1 / mu))) / 200000;
             }
             Console.WriteLine("MEASURE maxwell, scattering medium between layers: one scattering {0:F4} +- {1:F4} (Chandrasekhar {2:F4}), every scattering {3:F4}", a, e,
                               single, b);
             // (the albedo 0.9 as a colour is 0.9 to the precision of the RGB to spectrum conversion)
-            EXPECT_LT(Math.Abs(a - single), 4 * e + 3e-3);
+            EXPECT_LT(std.abs(a - single), 4 * e + 3e-3);
             EXPECT_GT(b, a + 0.02);
             // three layers of several BSDFs: valid, and samples and evaluation agree
             BxDF full = Maxwell(OpenPBRTests.N("layer0.bsdf0.roughness", 100), OpenPBRTests.C("layer0.bsdf0.reflectance0", 0.7f, 0.2f, 0.1f),
@@ -217,8 +217,8 @@ namespace pbrt
             double a, e, b, eb;
             CombineTests.Albedo(fromDocument, wo, 100000, ref rng, out a, out e);
             CombineTests.Albedo(direct, wo, 100000, ref rng, out b, out eb);
-            Console.WriteLine("MEASURE materialx standard_surface against the same OpenPBR material: albedo {0:F4} / {1:F4} (+- {2:F4})", a, b, Math.Sqrt(e * e + eb * eb));
-            EXPECT_LT(Math.Abs(a - b), 4 * Math.Sqrt(e * e + eb * eb));
+            Console.WriteLine("MEASURE materialx standard_surface against the same OpenPBR material: albedo {0:F4} / {1:F4} (+- {2:F4})", a, b, std.sqrt(e * e + eb * eb));
+            EXPECT_LT(std.abs(a - b), 4 * std.sqrt(e * e + eb * eb));
             // glTF and USD preview surfaces
             Material gltf = MaterialX(@"<materialx version=""1.39""><gltf_pbr name=""G"" type=""surfaceshader"">
   <input name=""base_color"" type=""color3"" value=""0.2, 0.5, 0.8""/><input name=""roughness"" type=""float"" value=""0.5""/>
@@ -227,8 +227,8 @@ namespace pbrt
             CombineTests.Albedo(Lobe(gltf), wo, 100000, ref rng, out a, out e);
             CombineTests.Albedo(OpenPBRTests.Build(OpenPBRTests.C("base_color", 0.2f, 0.5f, 0.8f), OpenPBRTests.N("specular_roughness", 0.5f), OpenPBRTests.N("coat_weight", 1),
                                                    OpenPBRTests.N("coat_ior", 1.5f)), wo, 100000, ref rng, out b, out eb);
-            Console.WriteLine("MEASURE materialx gltf_pbr against the same OpenPBR material: albedo {0:F4} / {1:F4} (+- {2:F4})", a, b, Math.Sqrt(e * e + eb * eb));
-            EXPECT_LT(Math.Abs(a - b), 4 * Math.Sqrt(e * e + eb * eb));
+            Console.WriteLine("MEASURE materialx gltf_pbr against the same OpenPBR material: albedo {0:F4} / {1:F4} (+- {2:F4})", a, b, std.sqrt(e * e + eb * eb));
+            EXPECT_LT(std.abs(a - b), 4 * std.sqrt(e * e + eb * eb));
             // a graph of BSDF nodes: half a conductor, half a dielectric layered on a diffuse base
             Material graph = MaterialX(@"<materialx version=""1.39"">
   <oren_nayar_diffuse_bsdf name=""diffuse"" type=""BSDF""><input name=""color"" type=""color3"" value=""0.7, 0.7, 0.7""/></oren_nayar_diffuse_bsdf>
@@ -253,8 +253,8 @@ namespace pbrt
             CombineTests.Albedo(nodes, wo, 200000, ref rng, out a, out e);
             CombineTests.Albedo(reference, wo, 200000, ref rng, out b, out eb);
             Console.WriteLine("MEASURE materialx graph (mix of a conductor and a dielectric layered on a diffuse) against the lobes: albedo {0:F4} / {1:F4} (+- {2:F4})", a, b,
-                              Math.Sqrt(e * e + eb * eb));
-            EXPECT_LT(Math.Abs(a - b), 4 * Math.Sqrt(e * e + eb * eb));
+                              std.sqrt(e * e + eb * eb));
+            EXPECT_LT(std.abs(a - b), 4 * std.sqrt(e * e + eb * eb));
             BxDFCheckOptions options = new BxDFCheckOptions();
             options.cosines = new Float[] { 0.9f, 0.5f, 0.2f };
             options.samples = 30000;
@@ -330,7 +330,7 @@ namespace pbrt
                 SampledSpectrum expected = new RGBAlbedoSpectrum(RGBColorSpace.sRGB, new RGB(0.5f * pixels[i][0], 0.5f * pixels[i][1], 0.5f * pixels[i][2])).Sample(lambda);
                 for (int c = 0; c < NSpectrumSamples; ++c)
                 {
-                    worst = Math.Max(worst, Math.Abs(got[c] - expected[c]));
+                    worst = std.max(worst, std.abs(got[c] - expected[c]));
                 }
             }
             // sRGB 0.5 is 0.2140 linear; plus 0.1: a constant, folded when the document was read
@@ -340,11 +340,11 @@ namespace pbrt
             Console.WriteLine("MEASURE materialx patterns: image through a node of the document, worst {0:E1}; sRGB 0.5 + 0.1 = {1:F4}; noise at two points {2:F3}, {3:F3}", worst,
                               rough, n1, n2);
             EXPECT_LT(worst, 1e-4);
-            EXPECT_LT(Math.Abs(rough - 0.31404), 1e-4);
+            EXPECT_LT(std.abs(rough - 0.31404), 1e-4);
             EXPECT_TRUE(material.specularRoughness is FloatConstantTexture, "a constant graph is folded");
             EXPECT_TRUE(material.baseMetalness is MtlxFloatTexture);
             EXPECT_NE(n1, n2);
-            EXPECT_LT(Math.Abs(n1 - 0.5f), 0.5f);
+            EXPECT_LT(std.abs(n1 - 0.5f), 0.5f);
         }
     }
 }

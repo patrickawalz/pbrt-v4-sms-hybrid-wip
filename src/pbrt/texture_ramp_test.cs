@@ -57,12 +57,12 @@ namespace pbrt
         {
             Float[] positions = { 0f, .5f, 1f };
             Float[] values = { 1f, 3f, 2f };
-            EXPECT_LT(Math.Abs(pbrt.RampEvaluate(positions, values, false, -1f) - 1f), 1e-6f);
-            EXPECT_LT(Math.Abs(pbrt.RampEvaluate(positions, values, false, .25f) - 2f), 1e-6f);
-            EXPECT_LT(Math.Abs(pbrt.RampEvaluate(positions, values, false, .75f) - 2.5f), 1e-6f);
-            EXPECT_LT(Math.Abs(pbrt.RampEvaluate(positions, values, false, 4f) - 2f), 1e-6f);
-            EXPECT_LT(Math.Abs(pbrt.RampEvaluate(positions, values, true, .75f) - 3f), 1e-6f);
-            EXPECT_LT(Math.Abs(pbrt.RampEvaluate(positions, values, true, 1f) - 2f), 1e-6f);
+            EXPECT_LT(std.abs(pbrt.RampEvaluate(positions, values, false, -1f) - 1f), 1e-6f);
+            EXPECT_LT(std.abs(pbrt.RampEvaluate(positions, values, false, .25f) - 2f), 1e-6f);
+            EXPECT_LT(std.abs(pbrt.RampEvaluate(positions, values, false, .75f) - 2.5f), 1e-6f);
+            EXPECT_LT(std.abs(pbrt.RampEvaluate(positions, values, false, 4f) - 2f), 1e-6f);
+            EXPECT_LT(std.abs(pbrt.RampEvaluate(positions, values, true, .75f) - 3f), 1e-6f);
+            EXPECT_LT(std.abs(pbrt.RampEvaluate(positions, values, true, 1f) - 2f), 1e-6f);
         }
 
         // The ramp of a grid texture has valid region bounds, in both the float and the spectrum versions
@@ -146,8 +146,8 @@ namespace pbrt
             Float peakReference = SpectrumBlackbodyTexture.PeakRadiance(1000f);
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
-                EXPECT_LT(Math.Abs(n[i] - expectedN[i]), 1e-5f);
-                EXPECT_LT(Math.Abs(ph[i] - pbrt.Blackbody(lambda[i], T) / peakReference), 1e-4f * (1 + ph[i]));
+                EXPECT_LT(std.abs(n[i] - expectedN[i]), 1e-5f);
+                EXPECT_LT(std.abs(ph[i] - pbrt.Blackbody(lambda[i], T) / peakReference), 1e-4f * (1 + ph[i]));
             }
             // The brightness grows with the temperature in physical mode, not in normalized mode
             ctx.p = new Point3f(1f, 0, 0);

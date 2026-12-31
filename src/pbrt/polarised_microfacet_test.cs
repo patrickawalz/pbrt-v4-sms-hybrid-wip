@@ -37,7 +37,7 @@ namespace pbrt
             {
                 for (int column = 0; column < 4; ++column)
                 {
-                    worst = Math.Max(worst, Math.Abs(a.Get(row, column)[0] - b.Get(row, column)[0]));
+                    worst = std.max(worst, std.abs(a.Get(row, column)[0] - b.Get(row, column)[0]));
                 }
             }
             return worst;
@@ -46,7 +46,7 @@ namespace pbrt
         static Vector3f Upper(ref RNG rng)
         {
             Vector3f w = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-            w.z = 0.15f + 0.8f * Math.Abs(w.z);
+            w.z = 0.15f + 0.8f * std.abs(w.z);
             return Normalize(w);
         }
 
@@ -64,7 +64,7 @@ namespace pbrt
                 {
                     return 1e9;
                 }
-                worst = Math.Max(worst, Math.Sqrt(q * q + u * u + v * v) - i);
+                worst = std.max(worst, std.sqrt(q * q + u * u + v * v) - i);
             }
             return worst;
         }
@@ -90,7 +90,7 @@ namespace pbrt
                     {
                         if (Matrix(walk, wo, wi, mode, out a))
                         {
-                            worstWalk = Math.Max(worstWalk, Difference(reference, a));
+                            worstWalk = std.max(worstWalk, Difference(reference, a));
                             ++compared;
                         }
                     }
@@ -100,7 +100,7 @@ namespace pbrt
                         Vector3f go = (c & 1) != 0 ? -wo : wo, gi = (c & 2) != 0 ? -wi : wi;
                         if (Matrix(glass, go, gi, mode, out reference) && Matrix(glassWalk, go, gi, mode, out a))
                         {
-                            worstGlass = Math.Max(worstGlass, Difference(reference, a));
+                            worstGlass = std.max(worstGlass, Difference(reference, a));
                             ++comparedGlass;
                         }
                     }
@@ -140,8 +140,8 @@ namespace pbrt
                     MuellerMatrix m;
                     if (Matrix(bxdf, wo, wi, mode, out m))
                     {
-                        worstWeight = Math.Max(worstWeight, Math.Abs(m.Get(0, 0)[0] - 1));
-                        worstUnphysical = Math.Max(worstUnphysical, Unphysical(m));
+                        worstWeight = std.max(worstWeight, std.abs(m.Get(0, 0)[0] - 1));
+                        worstUnphysical = std.max(worstUnphysical, Unphysical(m));
                     }
                 }
                 foreach (BxDF bxdf in real)
@@ -153,7 +153,7 @@ namespace pbrt
                     {
                         ++answered;
                         double value = Unphysical(m);
-                        worstUnphysical = Math.Max(worstUnphysical, value);
+                        worstUnphysical = std.max(worstUnphysical, value);
                     }
                 }
             }
@@ -195,8 +195,8 @@ namespace pbrt
             for (int c = 0; c < 16; ++c)
             {
                 double difference = (camera[c] - light[c]) / used;
-                double error = Math.Sqrt(square[c]) / used + 1e-5;
-                worst = Math.Max(worst, Math.Abs(difference) / error);
+                double error = std.sqrt(square[c]) / used + 1e-5;
+                worst = std.max(worst, std.abs(difference) / error);
             }
             return worst;
         }
@@ -228,7 +228,7 @@ namespace pbrt
                         ++again;
                         z = WalkDifference(walk, wo, wi, 320000, ref rng);
                     }
-                    worst = Math.Max(worst, z);
+                    worst = std.max(worst, z);
                 }
                 Console.Error.WriteLine(pbrt.StringPrintf("MEASURE polarised walk %s: camera path against light path, worst element %.1f sigma over 8 pairs of 20000 estimates " +
                                                           "(%d pairs estimated again)", walk is MultiScatterConductorBxDF ? "conductor" : "dielectric", worst, again));
@@ -288,15 +288,15 @@ namespace pbrt
                     {
                         for (int column = 0; column < 4; ++column)
                         {
-                            worst = Math.Max(worst, Math.Abs(m.Get(row, column)[0] * scalar - expected.Get(row, column)[0]));
+                            worst = std.max(worst, std.abs(m.Get(row, column)[0] * scalar - expected.Get(row, column)[0]));
                         }
                     }
-                    worstUnphysical = Math.Max(worstUnphysical, Unphysical(m));
+                    worstUnphysical = std.max(worstUnphysical, Unphysical(m));
                     // How far the slab is from an interface that keeps the polarisation
-                    double pure = Math.Sqrt(Math.Max(0.0, Sqr(m.Get(0, 0)[0]) - Sqr(m.Get(0, 1)[0])));
-                    depolarised = Math.Max(depolarised, (pure - Math.Abs(m.Get(2, 2)[0])) / m.Get(0, 0)[0]);
+                    double pure = std.sqrt(std.max(0.0, Sqr(m.Get(0, 0)[0]) - Sqr(m.Get(0, 1)[0])));
+                    depolarised = std.max(depolarised, (pure - std.abs(m.Get(2, 2)[0])) / m.Get(0, 0)[0]);
                 }
-                worstEnergy = Math.Max(worstEnergy, Math.Abs(reflected.Get(0, 0)[0] + transmitted.Get(0, 0)[0] - 1));
+                worstEnergy = std.max(worstEnergy, std.abs(reflected.Get(0, 0)[0] + transmitted.Get(0, 0)[0] - 1));
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE polarised thin dielectric: closed form against 200 orders added one by one, worst element %.1e; the orders " +
                                                       "reflect and transmit 1 within %.1e; degree of polarisation above 1 by at most %.1e; depolarisation up to %.3f",
@@ -330,14 +330,14 @@ namespace pbrt
                 MuellerMatrix a, b;
                 if (Matrix(metal, wo, wi, mode, out a) && Matrix(metalNone, wo, wi, mode, out b))
                 {
-                    worstBare = Math.Max(worstBare, Difference(a, b));
+                    worstBare = std.max(worstBare, Difference(a, b));
                     ++comparedBare;
                 }
                 // The dielectric: reflection on either side, and transmission both ways
                 Vector3f go = (i & 2) != 0 ? -wo : wo, gi = (i & 4) != 0 ? -wi : wi;
                 if (Matrix(glass, go, gi, mode, out a) && Matrix(glassNone, go, gi, mode, out b))
                 {
-                    worstBare = Math.Max(worstBare, Difference(a, b));
+                    worstBare = std.max(worstBare, Difference(a, b));
                     ++comparedBare;
                 }
                 foreach (BxDF film in new BxDF[] { glassFilm, metalFilm })
@@ -346,12 +346,12 @@ namespace pbrt
                     MuellerMatrix camera, light;
                     if (Matrix(film, fo, fi, TransportMode.Radiance, out camera) && Matrix(film, fi, fo, TransportMode.Importance, out light))
                     {
-                        worstPath = Math.Max(worstPath, Difference(camera, light));
-                        worstUnphysical = Math.Max(worstUnphysical, Unphysical(camera));
+                        worstPath = std.max(worstPath, Difference(camera, light));
+                        worstUnphysical = std.max(worstUnphysical, Unphysical(camera));
                         ++comparedPath;
                         if (film == glassFilm && Matrix(glass, fo, fi, TransportMode.Radiance, out a))
                         {
-                            effect = Math.Max(effect, Difference(camera, a));
+                            effect = std.max(effect, Difference(camera, a));
                         }
                     }
                 }
@@ -399,23 +399,23 @@ namespace pbrt
                 MuellerMatrix a, b;
                 if (Matrix(metal, wo, wi, mode, out a) && Matrix(noCoat, lo, li, mode, out b))
                 {
-                    worstNoCoat = Math.Max(worstNoCoat, Difference(a, b));
+                    worstNoCoat = std.max(worstNoCoat, Difference(a, b));
                     ++comparedNoCoat;
                 }
                 if (Matrix(coat, wo, wi, mode, out a))
                 {
                     if (Matrix(blackBase, lo, li, mode, out b))
                     {
-                        worstBlack = Math.Max(worstBlack, Difference(a, b));
+                        worstBlack = std.max(worstBlack, Difference(a, b));
                         ++comparedBlack;
                     }
                     if (Matrix(whiteBase, lo, li, mode, out b))
                     {
-                        worstWeight = Math.Max(worstWeight, Math.Abs(b.m00[0] - 1));
-                        worstUnphysical = Math.Max(worstUnphysical, Unphysical(b));
+                        worstWeight = std.max(worstWeight, std.abs(b.m00[0] - 1));
+                        worstUnphysical = std.max(worstUnphysical, Unphysical(b));
                         // The polarisation that the surface gives to unpolarised light
-                        double white = Math.Sqrt(Sqr((double)b.m10[0]) + Sqr((double)b.m20[0]) + Sqr((double)b.m30[0]));
-                        double bare = Math.Sqrt(Sqr((double)a.m10[0]) + Sqr((double)a.m20[0]) + Sqr((double)a.m30[0]));
+                        double white = std.sqrt(Sqr((double)b.m10[0]) + Sqr((double)b.m20[0]) + Sqr((double)b.m30[0]));
+                        double bare = std.sqrt(Sqr((double)a.m10[0]) + Sqr((double)a.m20[0]) + Sqr((double)a.m30[0]));
                         diluted += white;
                         alone += bare;
                         ++comparedWhite;
@@ -425,7 +425,7 @@ namespace pbrt
                 {
                     if (Matrix(bxdf, lo, li, mode, out b))
                     {
-                        worstUnphysical = Math.Max(worstUnphysical, Unphysical(b));
+                        worstUnphysical = std.max(worstUnphysical, Unphysical(b));
                         ++answered;
                     }
                 }
@@ -500,30 +500,30 @@ namespace pbrt
                 MuellerMatrix a, b;
                 if (SampledMatrix(metalOne, wo, ref rng, mode, out wi, out a) && Matrix(metal, wo, wi, mode, out b))
                 {
-                    worstMetal = Math.Max(worstMetal, Difference(a, b));
+                    worstMetal = std.max(worstMetal, Difference(a, b));
                     ++comparedMetal;
                 }
                 Vector3f go = (i & 2) != 0 ? -wo : wo;
                 if (SampledMatrix(glassOne, go, ref rng, mode, out wi, out a) && Matrix(glass, go, wi, mode, out b))
                 {
-                    worstGlass = Math.Max(worstGlass, Difference(a, b));
+                    worstGlass = std.max(worstGlass, Difference(a, b));
                     ++comparedGlass;
                 }
                 if (SampledMatrix(noCoat, wo, ref rng, mode, out wi, out a) && Matrix(mirror, wo, wi, mode, out b))
                 {
-                    worstNoCoat = Math.Max(worstNoCoat, Difference(a, b));
+                    worstNoCoat = std.max(worstNoCoat, Difference(a, b));
                     ++comparedNoCoat;
                 }
                 if (SampledMatrix(blackBase, wo, ref rng, mode, out wi, out a) && wi.z > 0 && Matrix(glass, wo, wi, mode, out b))
                 {
-                    worstBlack = Math.Max(worstBlack, Difference(a, b));
+                    worstBlack = std.max(worstBlack, Difference(a, b));
                     ++comparedBlack;
                 }
                 foreach (BxDF bxdf in others)
                 {
                     if (SampledMatrix(bxdf, bxdf is MultiScatterDielectricBxDF ? go : wo, ref rng, mode, out wi, out a))
                     {
-                        worstUnphysical = Math.Max(worstUnphysical, Unphysical(a));
+                        worstUnphysical = std.max(worstUnphysical, Unphysical(a));
                         ++sampled;
                     }
                 }
@@ -582,14 +582,14 @@ namespace pbrt
             }
             double sampledIntensity = sumSampled[0] / samples, evaluatedIntensity = sumEvaluated[0] / samples;
             double sampledS1 = sumSampled[1] / samples, evaluatedS1 = sumEvaluated[1] / samples;
-            double error = Math.Sqrt((squareSampled / samples - sampledS1 * sampledS1 + squareEvaluated / samples - evaluatedS1 * evaluatedS1) / samples);
-            double sigmas = Math.Abs(sampledS1 - evaluatedS1) / error;
+            double error = std.sqrt((squareSampled / samples - sampledS1 * sampledS1 + squareEvaluated / samples - evaluatedS1 * evaluatedS1) / samples);
+            double sigmas = std.abs(sampledS1 - evaluatedS1) / error;
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE polarised %s: light from an even unpolarised surround, sampled against evaluated: intensity %.4f " +
                                                       "/ %.4f, s1 %+.5f / %+.5f (%.1f sigma, error %.5f), s2 %+.5f / %+.5f, s3 %+.5f / %+.5f", name,
                                                       sampledIntensity, evaluatedIntensity, sampledS1, evaluatedS1, sigmas, error, sumSampled[2] / samples,
                                                       sumEvaluated[2] / samples, sumSampled[3] / samples, sumEvaluated[3] / samples));
             EXPECT_LT(sigmas, 4.0, name);
-            EXPECT_LT(Math.Abs(sampledIntensity - evaluatedIntensity), 0.02 * evaluatedIntensity, name);
+            EXPECT_LT(std.abs(sampledIntensity - evaluatedIntensity), 0.02 * evaluatedIntensity, name);
         }
 
         [TEST("PolarisedMicrofacet", "SampledAgainstEvaluated")]
@@ -633,22 +633,22 @@ namespace pbrt
                 MuellerMatrix a, b;
                 if (Matrix(metal, wo, wi, mode, out a) && Matrix(metalOne, wo, wi, mode, out b))
                 {
-                    worstMetal = Math.Max(worstMetal, Difference(a, b));
+                    worstMetal = std.max(worstMetal, Difference(a, b));
                     ++comparedMetal;
                 }
                 Vector3f go = (i & 2) != 0 ? -wo : wo, gi = (i & 4) != 0 ? -wi : wi;
                 if (Matrix(glass, go, gi, mode, out a) && Matrix(glassOne, go, gi, mode, out b))
                 {
-                    worstGlass = Math.Max(worstGlass, Difference(a, b));
+                    worstGlass = std.max(worstGlass, Difference(a, b));
                     ++comparedGlass;
                 }
                 if (Matrix(metalAll, wo, wi, mode, out a))
                 {
-                    worstUnphysical = Math.Max(worstUnphysical, Unphysical(a));
+                    worstUnphysical = std.max(worstUnphysical, Unphysical(a));
                 }
                 if (Matrix(glassAll, go, gi, mode, out a))
                 {
-                    worstUnphysical = Math.Max(worstUnphysical, Unphysical(a));
+                    worstUnphysical = std.max(worstUnphysical, Unphysical(a));
                 }
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE polarised walks with thin films: one reflection against the rough thin film BxDF, conductor %.1e " +

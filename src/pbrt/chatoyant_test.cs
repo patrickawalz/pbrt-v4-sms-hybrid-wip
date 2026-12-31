@@ -75,8 +75,8 @@ namespace pbrt
             ChatoyantBottomBxDF single = Bottom(0.2f, axis, 0.05f);
             ChatoyantBottomBxDF mixture = new ChatoyantBottomBxDF(new Vector3f[] { axis }, new Float[] { 3f }, 0.2f, new SampledSpectrum(0.6f), new SampledSpectrum(0.05f));
             Vector3f wo = Normalize(new Vector3f(0.3f, 0.4f, 0.8f)), wi = Normalize(new Vector3f(-0.2f, 0.3f, 0.9f));
-            EXPECT_LT(Math.Abs(single.f(wo, wi, TransportMode.Radiance)[0] - mixture.f(wo, wi, TransportMode.Radiance)[0]), 1e-6f);
-            EXPECT_LT(Math.Abs(single.PDF(wo, wi, TransportMode.Radiance, BxDFReflTransFlags.All) - mixture.PDF(wo, wi, TransportMode.Radiance, BxDFReflTransFlags.All)), 1e-6f);
+            EXPECT_LT(std.abs(single.f(wo, wi, TransportMode.Radiance)[0] - mixture.f(wo, wi, TransportMode.Radiance)[0]), 1e-6f);
+            EXPECT_LT(std.abs(single.PDF(wo, wi, TransportMode.Radiance, BxDFReflTransFlags.All) - mixture.PDF(wo, wi, TransportMode.Radiance, BxDFReflTransFlags.All)), 1e-6f);
         }
 
         // The star: the light goes back along the cone of each family, and a direction on none of the three cones gets far less
@@ -94,7 +94,7 @@ namespace pbrt
                 Vector3f along = Dot(wo, a) * a, across = wo - along;
                 Vector3f onCone = Normalize(across - along);
                 Float on = star.f(wo, onCone, TransportMode.Radiance)[0];
-                EXPECT_GT(on, 20 * Math.Max(off, 1e-6f), "the ray of the family " + i);
+                EXPECT_GT(on, 20 * std.max(off, 1e-6f), "the ray of the family " + i);
             }
         }
 

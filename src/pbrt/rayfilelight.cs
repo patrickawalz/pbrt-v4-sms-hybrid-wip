@@ -154,17 +154,17 @@ namespace pbrt
                     if (!float.IsFinite(ray.x) || !float.IsFinite(ray.y) || !float.IsFinite(ray.z) || !float.IsFinite(ray.kx) ||
                         !float.IsFinite(ray.ky) || !float.IsFinite(ray.kz))
                         throw new Tm25FormatException("Ray " + raysRead + " has a position or a direction that is not a number.");
-                    double length = Math.Sqrt((double)ray.kx * ray.kx + (double)ray.ky * ray.ky + (double)ray.kz * ray.kz);
+                    double length = std.sqrt((double)ray.kx * ray.kx + (double)ray.ky * ray.ky + (double)ray.kz * ray.kz);
                     if (!(length > 0.5 && length < 2))
                         throw new Tm25FormatException("The direction of ray " + raysRead + " has the length " + length + ", it is a unit vector.");
                     fluxSum += flux;
                     heightSum += flux * ray.z;
-                    minX = Math.Min(minX, ray.x);
-                    maxX = Math.Max(maxX, ray.x);
-                    minY = Math.Min(minY, ray.y);
-                    maxY = Math.Max(maxY, ray.y);
-                    minZ = Math.Min(minZ, ray.z);
-                    maxZ = Math.Max(maxZ, ray.z);
+                    minX = std.min(minX, ray.x);
+                    maxX = std.max(maxX, ray.x);
+                    minY = std.min(minY, ray.y);
+                    maxY = std.max(maxY, ray.y);
+                    minZ = std.min(minZ, ray.z);
+                    maxZ = std.max(maxZ, ray.z);
                     if (header.hasRadiantFlux && !float.IsNaN(ray.radiantFlux))
                         radiantSum += ray.radiantFlux;
                     if (header.hasLuminousFlux && !float.IsNaN(ray.luminousFlux))
@@ -186,7 +186,7 @@ namespace pbrt
                         if (ray.spectrumIndex < 0 || ray.spectrumIndex > header.tables.Count)
                             throw new Tm25FormatException("Ray " + raysRead + " has the spectrum index " + ray.spectrumIndex + ", the file has " +
                                                           header.tables.Count + " tables.");
-                        smallestIndex = Math.Min(smallestIndex, ray.spectrumIndex);
+                        smallestIndex = std.min(smallestIndex, ray.spectrumIndex);
                         tableWeights[ray.spectrumIndex] += ray.radiantFlux;
                     }
                 }
@@ -196,7 +196,7 @@ namespace pbrt
             double planeZ = heightSum / fluxSum;
             // The rays are moved along their own lines to the plane. A ray that is nearly parallel to it, or that would have to move very far,
             // is left out and counted (a source that is a dome has rays like that at its edge)
-            double extent = Math.Sqrt((maxX - minX) * (maxX - minX) + (maxY - minY) * (maxY - minY) + (maxZ - minZ) * (maxZ - minZ));
+            double extent = std.sqrt((maxX - minX) * (maxX - minX) + (maxY - minY) * (maxY - minY) + (maxZ - minZ) * (maxZ - minZ));
             double maximumMove = 20 * (extent + 1e-3);
 
             // Pass 2: the extent of the rays on the plane
@@ -211,20 +211,20 @@ namespace pbrt
                     double flux = photometric ? ray.luminousFlux : ray.radiantFlux;
                     if (double.IsNaN(flux) || flux == 0)
                         continue;
-                    double length = Math.Sqrt((double)ray.kx * ray.kx + (double)ray.ky * ray.ky + (double)ray.kz * ray.kz);
+                    double length = std.sqrt((double)ray.kx * ray.kx + (double)ray.ky * ray.ky + (double)ray.kz * ray.kz);
                     double kz = ray.kz / length;
-                    double move = Math.Abs(kz) > 1e-6 ? (planeZ - ray.z) / kz : double.MaxValue;
-                    if (Math.Abs(move) > maximumMove)
+                    double move = std.abs(kz) > 1e-6 ? (planeZ - ray.z) / kz : double.MaxValue;
+                    if (std.abs(move) > maximumMove)
                     {
                         dropped += flux;
                         continue;
                     }
                     double x = ray.x + move * ray.kx / length;
                     double y = ray.y + move * ray.ky / length;
-                    px0 = Math.Min(px0, x);
-                    px1 = Math.Max(px1, x);
-                    py0 = Math.Min(py0, y);
-                    py1 = Math.Max(py1, y);
+                    px0 = std.min(px0, x);
+                    px1 = std.max(px1, x);
+                    py0 = std.min(py0, y);
+                    py1 = std.max(py1, y);
                     ++used;
                 }
             }
@@ -235,7 +235,7 @@ namespace pbrt
                                               "% of the flux are nearly parallel to the plane of the source or start too far from it to be moved to it " +
                                               "(more than 20 times the size of the source), which is too much to leave out.");
             // (a source that is a point, or a line, has a patch of some width all the same)
-            double minimumWidth = 1e-4 * Math.Max(1e-3, extent);
+            double minimumWidth = 1e-4 * std.max(1e-3, extent);
             if (px1 - px0 < minimumWidth)
             {
                 double c = 0.5 * (px0 + px1);
@@ -270,20 +270,20 @@ namespace pbrt
                     double flux = photometric ? ray.luminousFlux : ray.radiantFlux;
                     if (double.IsNaN(flux) || flux == 0)
                         continue;
-                    double length = Math.Sqrt((double)ray.kx * ray.kx + (double)ray.ky * ray.ky + (double)ray.kz * ray.kz);
+                    double length = std.sqrt((double)ray.kx * ray.kx + (double)ray.ky * ray.ky + (double)ray.kz * ray.kz);
                     double kx = ray.kx / length;
                     double ky = ray.ky / length;
                     double kz = ray.kz / length;
-                    double move = Math.Abs(kz) > 1e-6 ? (planeZ - ray.z) / kz : double.MaxValue;
-                    if (Math.Abs(move) > maximumMove)
+                    double move = std.abs(kz) > 1e-6 ? (planeZ - ray.z) / kz : double.MaxValue;
+                    if (std.abs(move) > maximumMove)
                         continue;
                     double x = ray.x + move * kx;
                     double y = ray.y + move * ky;
-                    int ix = Math.Min(nx - 1, Math.Max(0, (int)Math.Floor((x - px0) / (px1 - px0) * nx)));
-                    int iy = Math.Min(nx - 1, Math.Max(0, (int)Math.Floor((y - py0) / (py1 - py0) * nx)));
+                    int ix = std.min(nx - 1, std.max(0, (int)std.floor((x - px0) / (px1 - px0) * nx)));
+                    int iy = std.min(nx - 1, std.max(0, (int)std.floor((y - py0) / (py1 - py0) * nx)));
                     Point2f uv = pbrt.EqualAreaSphereToSquare(new Vector3f((Float)kx, (Float)ky, (Float)kz));
-                    int jx = Math.Min(nd - 1, Math.Max(0, (int)Math.Floor(uv.x * nd)));
-                    int jy = Math.Min(nd - 1, Math.Max(0, (int)Math.Floor(uv.y * nd)));
+                    int jx = std.min(nd - 1, std.max(0, (int)std.floor(uv.x * nd)));
+                    int jy = std.min(nd - 1, std.max(0, (int)std.floor(uv.y * nd)));
                     long cell = (long)(ix + nx * iy) * directionCells + (jx + nd * jy);
                     cells[cell] += flux;
                     ++counts[cell];
@@ -323,7 +323,7 @@ namespace pbrt
                     double share = cells[start + d] / total;
                     running += share;
                     e.directionShare[start + d] = (float)share;
-                    e.directionCumulative[start + d] = (float)Math.Min(1.0, running);
+                    e.directionCumulative[start + d] = (float)std.min(1.0, running);
                     if (counts[start + d] > 0)
                         ++occupied;
                 }
@@ -394,10 +394,10 @@ namespace pbrt
                     float hi = float.MinValue;
                     foreach (Tm25SpectralTable table in header.tables)
                     {
-                        lo = Math.Min(lo, table.wavelengths[0]);
-                        hi = Math.Max(hi, table.wavelengths[table.wavelengths.Length - 1]);
+                        lo = std.min(lo, table.wavelengths[0]);
+                        hi = std.max(hi, table.wavelengths[table.wavelengths.Length - 1]);
                     }
-                    int points = (int)Math.Ceiling(hi - lo) + 1;
+                    int points = (int)std.ceil(hi - lo) + 1;
                     if (points < 2 || points > 100000)
                         throw new Tm25FormatException("The spectral tables cover " + lo + " to " + hi + " nm.");
                     double[] mixture = new double[points];
@@ -433,7 +433,7 @@ namespace pbrt
             if (photometric)
             {
                 e.luminousFlux = luminousSum;
-                if (header.luminousFluxLumens > 0 && Math.Abs(header.luminousFluxLumens - luminousSum) > 0.02 * header.luminousFluxLumens)
+                if (header.luminousFluxLumens > 0 && std.abs(header.luminousFluxLumens - luminousSum) > 0.02 * header.luminousFluxLumens)
                     pbrt.Warning("TM-25 file " + filename + ": the header has " + header.luminousFluxLumens + " lm and the rays carry " + luminousSum + " lm.");
                 if (header.hasRadiantFlux && radiantSum > 0)
                     e.radiantFlux = radiantSum;
@@ -493,8 +493,8 @@ namespace pbrt
             inside = u >= 0 && u < 1 && v >= 0 && v < 1;
             if (!inside)
                 return 0;
-            int ix = Math.Min(data.positionCountX - 1, (int)(u * data.positionCountX));
-            int iy = Math.Min(data.positionCountY - 1, (int)(v * data.positionCountY));
+            int ix = std.min(data.positionCountX - 1, (int)(u * data.positionCountX));
+            int iy = std.min(data.positionCountY - 1, (int)(v * data.positionCountY));
             return ix + data.positionCountX * iy;
         }
 
@@ -502,8 +502,8 @@ namespace pbrt
         {
             Point2f uv = pbrt.EqualAreaSphereToSquare(wLocal);
             int nd = data.directionCount;
-            int jx = Math.Min(nd - 1, Math.Max(0, (int)(uv.x * nd)));
-            int jy = Math.Min(nd - 1, Math.Max(0, (int)(uv.y * nd)));
+            int jx = std.min(nd - 1, std.max(0, (int)(uv.x * nd)));
+            int jy = std.min(nd - 1, std.max(0, (int)(uv.y * nd)));
             return jx + nd * jy;
         }
 
@@ -532,13 +532,13 @@ namespace pbrt
                 return default;
             wi = pbrt.Normalize(wi);
             Vector3f wLocal = pbrt.Normalize(renderFromLight.ApplyInverse(-wi));
-            Float cosine = Math.Abs(wLocal.z);
+            Float cosine = std.abs(wLocal.z);
             if (!(cosine > 1e-7f))
                 return default;
             bool inside;
             int positionCell = PositionCell(pLocal.x, pLocal.y, out inside);
             if (!inside)
-                positionCell = Math.Min(data.positionCountX * data.positionCountY - 1, Math.Max(0, positionCell));
+                positionCell = std.min(data.positionCountX * data.positionCountY - 1, std.max(0, positionCell));
             SampledSpectrum L = Radiance(positionCell, DirectionCell(wLocal), cosine, lambda);
             if (!(bool)L)
                 return default;
@@ -562,10 +562,10 @@ namespace pbrt
             Point3f b = renderFromLight.Apply(new Point3f(x0 + width, y0, planeZ));
             Point3f c = renderFromLight.Apply(new Point3f(x0, y0 + height, planeZ));
             Point3f d = renderFromLight.Apply(new Point3f(x0 + width, y0 + height, planeZ));
-            Bounds3f bounds = new Bounds3f(new Point3f(Math.Min(Math.Min(a.x, b.x), Math.Min(c.x, d.x)), Math.Min(Math.Min(a.y, b.y), Math.Min(c.y, d.y)),
-                                                       Math.Min(Math.Min(a.z, b.z), Math.Min(c.z, d.z))),
-                                           new Point3f(Math.Max(Math.Max(a.x, b.x), Math.Max(c.x, d.x)), Math.Max(Math.Max(a.y, b.y), Math.Max(c.y, d.y)),
-                                                       Math.Max(Math.Max(a.z, b.z), Math.Max(c.z, d.z))));
+            Bounds3f bounds = new Bounds3f(new Point3f(std.min(std.min(a.x, b.x), std.min(c.x, d.x)), std.min(std.min(a.y, b.y), std.min(c.y, d.y)),
+                                                       std.min(std.min(a.z, b.z), std.min(c.z, d.z))),
+                                           new Point3f(std.max(std.max(a.x, b.x), std.max(c.x, d.x)), std.max(std.max(a.y, b.y), std.max(c.y, d.y)),
+                                                       std.max(std.max(a.z, b.z), std.max(c.z, d.z))));
             Float phi = flux * scale * Iemit.MaxValue();
             return new LightBounds(bounds, new Vector3f(0, 0, 1), phi, std.cos(Pi), std.cos(Pi / 2), false);
         }
@@ -578,8 +578,8 @@ namespace pbrt
                 return default;
             int nx = data.positionCountX;
             int ny = data.positionCountY;
-            int ix = Math.Min(nx - 1, Math.Max(0, (int)(uv.x * nx)));
-            int iy = Math.Min(ny - 1, Math.Max(0, (int)(uv.y * ny)));
+            int ix = std.min(nx - 1, std.max(0, (int)(uv.x * nx)));
+            int iy = std.min(ny - 1, std.max(0, (int)(uv.y * ny)));
             int positionCell = ix + nx * iy;
             int directionCells = data.directionCount * data.directionCount;
             long start = (long)positionCell * directionCells;
@@ -601,12 +601,12 @@ namespace pbrt
             if (!(share > 0))
                 return default;
             Float before = cell > 0 ? data.directionCumulative[start + cell - 1] : 0;
-            Float remapped = Math.Min((Float)OneMinusEpsilon, Math.Max(0, (uc - before) / share));
+            Float remapped = std.min((Float)OneMinusEpsilon, std.max(0, (uc - before) / share));
             int jx = cell % data.directionCount;
             int jy = cell / data.directionCount;
             Point2f uvDirection = new Point2f((jx + remapped) / data.directionCount, (jy + u2.y) / data.directionCount);
             Vector3f wLocal = pbrt.EqualAreaSquareToSphere(uvDirection);
-            Float cosine = Math.Abs(wLocal.z);
+            Float cosine = std.abs(wLocal.z);
             if (!(cosine > 1e-7f))
                 return default;
 

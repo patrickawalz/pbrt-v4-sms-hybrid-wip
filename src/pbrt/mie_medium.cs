@@ -55,7 +55,7 @@ namespace pbrt
                 if (orientation != "random")
                 {
                     Vector3f sun = parameters.GetOneVector3f("sun", new Vector3f(0, 0, 0));
-                    if (sun.x == 0 && sun.y == 0 && Math.Abs(sun.z) > 0)
+                    if (sun.x == 0 && sun.y == 0 && std.abs(sun.z) > 0)
                     {
                         ErrorExit(loc, "\"ice\": the sun straight above the crystals has no azimuth: give \"sun\" a horizontal part.");
                     }
@@ -113,15 +113,15 @@ namespace pbrt
             double radiusMinimum, radiusMaximum;
             if (distribution == "gamma")
             {
-                double deviation = Math.Sqrt(veff);
-                radiusMinimum = reff * Math.Max(0.15, 1 - 5 * deviation);
-                radiusMaximum = reff * Math.Min(6.0, 1 + 7 * deviation);
+                double deviation = std.sqrt(veff);
+                radiusMinimum = reff * std.max(0.15, 1 - 5 * deviation);
+                radiusMaximum = reff * std.min(6.0, 1 + 7 * deviation);
             }
             else
             {
-                double spread = Math.Log(sigma);
-                radiusMinimum = rmode * Math.Exp(-4 * spread);
-                radiusMaximum = rmode * Math.Exp(4 * spread);
+                double spread = std.log(sigma);
+                radiusMinimum = rmode * std.exp(-4 * spread);
+                radiusMaximum = rmode * std.exp(4 * spread);
             }
             int wavelengthCount = (int)Math.Round((830.0 - 360.0) / wavelengthStep) + 1;
             double[] angles = angleMode == "fine" ? MieSpecies.FineAngles() : null;
@@ -203,11 +203,11 @@ namespace pbrt
                 ErrorExit(loc, "\"mie\": the colloid needs a positive index and host index, a radius above 0.005 micrometres, a sigma above 1, 8 or more \"radii\", a \"wavelengthstep\" of 2 nm or more and a non-negative \"extinction\".");
             }
             bool second = fraction2 > 0;
-            double radiusMinimum = rmode * Math.Exp(-4 * Math.Log(sigma)), radiusMaximum = rmode * Math.Exp(4 * Math.Log(sigma));
+            double radiusMinimum = rmode * std.exp(-4 * std.log(sigma)), radiusMaximum = rmode * std.exp(4 * std.log(sigma));
             if (second)
             {
-                radiusMinimum = Math.Min(radiusMinimum, rmode2 * Math.Exp(-4 * Math.Log(sigma2)));
-                radiusMaximum = Math.Max(radiusMaximum, rmode2 * Math.Exp(4 * Math.Log(sigma2)));
+                radiusMinimum = std.min(radiusMinimum, rmode2 * std.exp(-4 * std.log(sigma2)));
+                radiusMaximum = std.max(radiusMaximum, rmode2 * std.exp(4 * std.log(sigma2)));
             }
             int wavelengthCount = (int)Math.Round((830.0 - 360.0) / wavelengthStep) + 1;
             string angleMode = radiusMaximum > 3 ? "fine" : "default";
@@ -219,12 +219,12 @@ namespace pbrt
                 double[] weights = new double[radiusCount];
                 for (int i = 0; i < radiusCount; ++i)
                 {
-                    double z = (Math.Log(radii[i]) - Math.Log(rmode)) / Math.Log(sigma);
-                    weights[i] = Math.Exp(-0.5 * z * z) / Math.Log(sigma);
+                    double z = (std.log(radii[i]) - std.log(rmode)) / std.log(sigma);
+                    weights[i] = std.exp(-0.5 * z * z) / std.log(sigma);
                     if (second)
                     {
-                        double z2 = (Math.Log(radii[i]) - Math.Log(rmode2)) / Math.Log(sigma2);
-                        weights[i] += fraction2 * Math.Exp(-0.5 * z2 * z2) / Math.Log(sigma2);
+                        double z2 = (std.log(radii[i]) - std.log(rmode2)) / std.log(sigma2);
+                        weights[i] += fraction2 * std.exp(-0.5 * z2 * z2) / std.log(sigma2);
                     }
                     // (the size parameter in the host: the radius times the host index; the extinction is normalised below)
                     radii[i] *= host;
@@ -270,7 +270,7 @@ namespace pbrt
                 for (int i = 0; i < radiusCount; ++i)
                 {
                     // the number per unit of the logarithm of the radius of a Junge distribution, r^-junge per unit radius
-                    weights[i] = Math.Pow(radii[i], 1.0 - junge);
+                    weights[i] = std.pow(radii[i], 1.0 - junge);
                     radii[i] *= host;
                 }
                 double[] wavelengths = { 300.0, 900.0 };

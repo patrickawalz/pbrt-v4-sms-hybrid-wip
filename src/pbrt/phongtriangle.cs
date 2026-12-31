@@ -84,8 +84,8 @@ namespace pbrt
             SdfVector low = control[0], high = control[0];
             for (int i = 1; i < control.Length; ++i)
             {
-                low = new SdfVector(Math.Min(low.x, control[i].x), Math.Min(low.y, control[i].y), Math.Min(low.z, control[i].z));
-                high = new SdfVector(Math.Max(high.x, control[i].x), Math.Max(high.y, control[i].y), Math.Max(high.z, control[i].z));
+                low = new SdfVector(std.min(low.x, control[i].x), std.min(low.y, control[i].y), std.min(low.z, control[i].z));
+                high = new SdfVector(std.max(high.x, control[i].x), std.max(high.y, control[i].y), std.max(high.z, control[i].z));
             }
             low += origin;
             high += origin;
@@ -208,7 +208,7 @@ namespace pbrt
             distance = 0;
             Point3f o = mesh.settings.objectFromRender.Apply(ray.o);
             Vector3f dv = mesh.settings.objectFromRender.Apply(ray.d);
-            length = Math.Sqrt((double)dv.x * dv.x + (double)dv.y * dv.y + (double)dv.z * dv.z);
+            length = std.sqrt((double)dv.x * dv.x + (double)dv.y * dv.y + (double)dv.z * dv.z);
             if (length == 0 || double.IsNaN(length))
             {
                 return false;
@@ -218,7 +218,7 @@ namespace pbrt
             double tMaxObject = float.IsPositiveInfinity(tMax) ? 1e30 : tMax * length;
 
             // The two planes through the ray
-            SdfVector axis = Math.Abs(d.x) < 0.6 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
+            SdfVector axis = std.abs(d.x) < 0.6 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
             SdfVector d1 = SdfVector.Cross(d, axis).Normalized();
             SdfVector d2 = SdfVector.Cross(d, d1);
             double[] f = new double[6];
@@ -271,8 +271,8 @@ namespace pbrt
                     {
                         continue;
                     }
-                    s = Math.Min(Math.Max(s, 0), 1);
-                    t = Math.Min(Math.Max(t, 0), 1);
+                    s = std.min(std.max(s, 0), 1);
+                    t = std.min(std.max(t, 0), 1);
                     double along = SdfVector.Dot(Position(s, t) - rayOrigin, d);
                     if (along > 0 && along < bestDistance)
                     {
@@ -298,7 +298,7 @@ namespace pbrt
             double scale = 0;
             for (int k = 0; k < 6; ++k)
             {
-                scale = Math.Max(scale, Math.Abs(c[k]));
+                scale = std.max(scale, std.abs(c[k]));
             }
             if (scale > 0)
             {
@@ -358,16 +358,16 @@ namespace pbrt
         // The real roots of c3 x^3 + c2 x^2 + c1 x + c0, the dominant ones first
         private static int SolveCubic(double c3, double c2, double c1, double c0, double[] roots)
         {
-            double scale = Math.Max(Math.Max(Math.Abs(c3), Math.Abs(c2)), Math.Max(Math.Abs(c1), Math.Abs(c0)));
+            double scale = std.max(std.max(std.abs(c3), std.abs(c2)), std.max(std.abs(c1), std.abs(c0)));
             if (scale == 0)
             {
                 return 0;
             }
-            if (Math.Abs(c3) <= 1e-12 * scale)
+            if (std.abs(c3) <= 1e-12 * scale)
             {
-                if (Math.Abs(c2) <= 1e-12 * scale)
+                if (std.abs(c2) <= 1e-12 * scale)
                 {
-                    if (Math.Abs(c1) <= 1e-12 * scale)
+                    if (std.abs(c1) <= 1e-12 * scale)
                     {
                         return 0;
                     }
@@ -379,7 +379,7 @@ namespace pbrt
                 {
                     return 0;
                 }
-                double root = Math.Sqrt(discriminant);
+                double root = std.sqrt(discriminant);
                 double q = -0.5 * (c1 + (c1 >= 0 ? root : -root));
                 roots[0] = q / c2;
                 roots[1] = q != 0 ? c0 / q : roots[0];
@@ -392,8 +392,8 @@ namespace pbrt
             double h = qq * qq / 4 + p * p * p / 27;
             if (h > 0)
             {
-                double sq = Math.Sqrt(h);
-                roots[0] = Math.Cbrt(-qq / 2 + sq) + Math.Cbrt(-qq / 2 - sq) + shift;
+                double sq = std.sqrt(h);
+                roots[0] = std.cbrt(-qq / 2 + sq) + std.cbrt(-qq / 2 - sq) + shift;
                 return 1;
             }
             if (p == 0)
@@ -401,12 +401,12 @@ namespace pbrt
                 roots[0] = shift;
                 return 1;
             }
-            double m = 2 * Math.Sqrt(-p / 3);
-            double argument = Math.Min(Math.Max(3 * qq / (p * m), -1), 1);
-            double angle = Math.Acos(argument) / 3;
-            roots[0] = m * Math.Cos(angle) + shift;
-            roots[1] = m * Math.Cos(angle - 2 * Math.PI / 3) + shift;
-            roots[2] = m * Math.Cos(angle - 4 * Math.PI / 3) + shift;
+            double m = 2 * std.sqrt(-p / 3);
+            double argument = std.min(std.max(3 * qq / (p * m), -1), 1);
+            double angle = std.acos(argument) / 3;
+            roots[0] = m * std.cos(angle) + shift;
+            roots[1] = m * std.cos(angle - 2 * Math.PI / 3) + shift;
+            roots[2] = m * std.cos(angle - 4 * Math.PI / 3) + shift;
             return 3;
         }
 
@@ -438,7 +438,7 @@ namespace pbrt
                 // complex lines: the pencil member is a point, only possible for a tangent configuration
                 return false;
             }
-            double norm = Math.Sqrt(-diagonal);
+            double norm = std.sqrt(-diagonal);
             double[] point = { adjugate[0, best] / norm, adjugate[1, best] / norm, adjugate[2, best] / norm };
             double[,] skew =
             {
@@ -476,8 +476,8 @@ namespace pbrt
         {
             double a = line[0], b = line[1], c = line[2];
             double[] quadratic = new double[3];
-            bool solveForT = Math.Abs(a) >= Math.Abs(b);
-            if (Math.Abs(a) == 0 && Math.Abs(b) == 0)
+            bool solveForT = std.abs(a) >= std.abs(b);
+            if (std.abs(a) == 0 && std.abs(b) == 0)
             {
                 return 0;
             }
@@ -535,14 +535,14 @@ namespace pbrt
         {
             r0 = 0;
             r1 = 0;
-            double scale = Math.Max(Math.Abs(q[0]), Math.Max(Math.Abs(q[1]), Math.Abs(q[2])));
+            double scale = std.max(std.abs(q[0]), std.max(std.abs(q[1]), std.abs(q[2])));
             if (scale == 0)
             {
                 return 0;
             }
-            if (Math.Abs(q[2]) <= 1e-14 * scale)
+            if (std.abs(q[2]) <= 1e-14 * scale)
             {
-                if (Math.Abs(q[1]) <= 1e-14 * scale)
+                if (std.abs(q[1]) <= 1e-14 * scale)
                 {
                     return 0;
                 }
@@ -560,7 +560,7 @@ namespace pbrt
                 }
                 return 0;
             }
-            double root = Math.Sqrt(discriminant);
+            double root = std.sqrt(discriminant);
             double k = -0.5 * (q[1] + (q[1] >= 0 ? root : -root));
             r0 = k / q[2];
             r1 = k != 0 ? q[0] / k : r0;
@@ -577,13 +577,13 @@ namespace pbrt
                 double fs = f[1] + 2 * f[3] * s + f[5] * t, ft = f[2] + 2 * f[4] * t + f[5] * s;
                 double gs = g[1] + 2 * g[3] * s + g[5] * t, gt = g[2] + 2 * g[4] * t + g[5] * s;
                 double determinant = fs * gt - ft * gs;
-                if (Math.Abs(determinant) < 1e-12)
+                if (std.abs(determinant) < 1e-12)
                 {
                     return;
                 }
                 double ds = (fv * gt - ft * gv) / determinant;
                 double dt = (fs * gv - fv * gs) / determinant;
-                if (Math.Abs(ds) > 0.1 || Math.Abs(dt) > 0.1)
+                if (std.abs(ds) > 0.1 || std.abs(dt) > 0.1)
                 {
                     return;
                 }

@@ -98,8 +98,8 @@ namespace pbrt
                 double sigma = mp.sigma_a[0];
                 if (sigma > 0)
                 {
-                    radiance += transmittance * (1 - Math.Exp(-sigma * step)) * mp.Le[0];
-                    transmittance *= Math.Exp(-sigma * step);
+                    radiance += transmittance * (1 - std.exp(-sigma * step)) * mp.Le[0];
+                    transmittance *= std.exp(-sigma * step);
                 }
             }
             double hottest = 683.002e-9 * pbrt.Blackbody(600f, 1500f), coolest = 683.002e-9 * pbrt.Blackbody(600f, 1500f * 0.7f * 0.88f);

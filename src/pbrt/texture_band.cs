@@ -89,8 +89,8 @@ namespace pbrt
                 case BandInterpolation.Linear:
                     return (1 - factor) * values[upper - 1] + factor * values[upper];
                 default:
-                    return CatmullRom(factor, values[Math.Max(upper - 2, 0)], values[upper - 1], values[upper],
-                                      values[Math.Min(upper + 1, values.Length - 1)]);
+                    return CatmullRom(factor, values[std.max(upper - 2, 0)], values[upper - 1], values[upper],
+                                      values[std.min(upper + 1, values.Length - 1)]);
             }
         }
 
@@ -119,8 +119,8 @@ namespace pbrt
                 case BandInterpolation.Linear:
                     return (values[upper] - values[upper - 1]) / width;
                 default:
-                    return CatmullRomSlope((amount - offsets[upper - 1]) / width, values[Math.Max(upper - 2, 0)], values[upper - 1], values[upper],
-                                           values[Math.Min(upper + 1, values.Length - 1)]) / width;
+                    return CatmullRomSlope((amount - offsets[upper - 1]) / width, values[std.max(upper - 2, 0)], values[upper - 1], values[upper],
+                                           values[std.min(upper + 1, values.Length - 1)]) / width;
             }
         }
 
@@ -142,10 +142,10 @@ namespace pbrt
             // Between the stops i and i + 1 the curve is the cubic of t in 0 to 1 below, which may turn once or twice inside
             for (int i = 0; i + 1 < values.Length; ++i)
             {
-                Float before = values[Math.Max(i - 1, 0)];
+                Float before = values[std.max(i - 1, 0)];
                 Float start = values[i];
                 Float end = values[i + 1];
-                Float after = values[Math.Min(i + 2, values.Length - 1)];
+                Float after = values[std.min(i + 2, values.Length - 1)];
                 // f(t) = start + 0.5 (a t + b t^2 + c t^3), and its derivative 0.5 (a + 2 b t + 3 c t^2)
                 Float a = end - before;
                 Float b = 2 * before - 5 * start + 4 * end - after;
@@ -153,9 +153,9 @@ namespace pbrt
                 Float[] roots = new Float[2];
                 int rootCount = 0;
                 Float quadratic = 3 * c;
-                if (MathF.Abs(quadratic) < 1e-12f)
+                if (std.abs(quadratic) < 1e-12f)
                 {
-                    if (MathF.Abs(b) > 1e-12f)
+                    if (std.abs(b) > 1e-12f)
                     {
                         roots[rootCount++] = -a / (2 * b);
                     }
@@ -165,7 +165,7 @@ namespace pbrt
                     Float discriminant = 4 * b * b - 4 * quadratic * a;
                     if (discriminant >= 0)
                     {
-                        Float root = MathF.Sqrt(discriminant);
+                        Float root = std.sqrt(discriminant);
                         roots[rootCount++] = (-2 * b + root) / (2 * quadratic);
                         roots[rootCount++] = (-2 * b - root) / (2 * quadratic);
                     }

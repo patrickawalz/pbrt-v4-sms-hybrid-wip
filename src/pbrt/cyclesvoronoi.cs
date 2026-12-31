@@ -123,12 +123,12 @@ namespace pbrt
             Feature = feature;
             Metric = metric;
             Scale = scale;
-            Detail = Math.Clamp(detail, 0f, 15f);
-            Roughness = Math.Clamp(roughness, 0f, 1f);
+            Detail = std.clamp(detail, 0f, 15f);
+            Roughness = std.clamp(roughness, 0f, 1f);
             Lacunarity = lacunarity;
-            Smoothness = Math.Clamp(smoothness / 2f, 0f, 0.5f);
+            Smoothness = std.clamp(smoothness / 2f, 0f, 0.5f);
             Exponent = exponent;
-            Randomness = Math.Clamp(randomness, 0f, 1f);
+            Randomness = std.clamp(randomness, 0f, 1f);
             Normalize = normalize;
             float a = 0.5f + 0.5f * Randomness;
             if (feature == CyclesVoronoiFeature.DistanceToEdge)
@@ -358,7 +358,7 @@ namespace pbrt
                 {
                     gradient.x = difference > 0f ? 1f : (difference < 0f ? -1f : 0f);
                 }
-                return MathF.Abs(difference);
+                return std.abs(difference);
             }
             switch (parameters.Metric)
             {
@@ -370,7 +370,7 @@ namespace pbrt
                             float difference = b[axis] - a[axis];
                             sum += difference * difference;
                         }
-                        float distance = MathF.Sqrt(sum);
+                        float distance = std.sqrt(sum);
                         if (wantGradient && distance > 0f)
                         {
                             for (int axis = 0; axis < dimensions; ++axis)
@@ -386,7 +386,7 @@ namespace pbrt
                         for (int axis = 0; axis < dimensions; ++axis)
                         {
                             float difference = b[axis] - a[axis];
-                            sum += MathF.Abs(difference);
+                            sum += std.abs(difference);
                             gradient[axis] = difference > 0f ? 1f : (difference < 0f ? -1f : 0f);
                         }
                         return sum;
@@ -397,7 +397,7 @@ namespace pbrt
                         int largestAxis = 0;
                         for (int axis = 0; axis < dimensions; ++axis)
                         {
-                            float magnitude = MathF.Abs(b[axis] - a[axis]);
+                            float magnitude = std.abs(b[axis] - a[axis]);
                             if (axis == 0 || magnitude > largest)
                             {
                                 largest = magnitude;
@@ -414,19 +414,19 @@ namespace pbrt
                         float sum = 0f;
                         for (int axis = 0; axis < dimensions; ++axis)
                         {
-                            sum += MathF.Pow(MathF.Abs(b[axis] - a[axis]), exponent);
+                            sum += std.pow(std.abs(b[axis] - a[axis]), exponent);
                         }
-                        float distance = MathF.Pow(sum, 1f / exponent);
+                        float distance = std.pow(sum, 1f / exponent);
                         if (wantGradient && sum > 0f)
                         {
-                            float common = MathF.Pow(sum, 1f / exponent - 1f);
+                            float common = std.pow(sum, 1f / exponent - 1f);
                             for (int axis = 0; axis < dimensions; ++axis)
                             {
                                 float difference = b[axis] - a[axis];
-                                float magnitude = MathF.Abs(difference);
+                                float magnitude = std.abs(difference);
                                 if (magnitude > 0f)
                                 {
-                                    gradient[axis] = (difference > 0f ? 1f : -1f) * MathF.Pow(magnitude, exponent - 1f) * common;
+                                    gradient[axis] = (difference > 0f ? 1f : -1f) * std.pow(magnitude, exponent - 1f) * common;
                                 }
                             }
                         }
@@ -440,7 +440,7 @@ namespace pbrt
         {
             if (dimensions == 1)
             {
-                return MathF.Abs(b.x - a.x);
+                return std.abs(b.x - a.x);
             }
             switch (parameters.Metric)
             {
@@ -459,7 +459,7 @@ namespace pbrt
                         float sum = 0f;
                         for (int axis = 0; axis < dimensions; ++axis)
                         {
-                            sum += MathF.Abs(b[axis] - a[axis]);
+                            sum += std.abs(b[axis] - a[axis]);
                         }
                         return sum;
                     }
@@ -468,7 +468,7 @@ namespace pbrt
                         float largest = 0f;
                         for (int axis = 0; axis < dimensions; ++axis)
                         {
-                            largest = Math.Max(largest, MathF.Abs(b[axis] - a[axis]));
+                            largest = std.max(largest, std.abs(b[axis] - a[axis]));
                         }
                         return largest;
                     }
@@ -477,7 +477,7 @@ namespace pbrt
                         float sum = 0f;
                         for (int axis = 0; axis < dimensions; ++axis)
                         {
-                            sum += MathF.Pow(MathF.Abs(b[axis] - a[axis]), parameters.Exponent);
+                            sum += std.pow(std.abs(b[axis] - a[axis]), parameters.Exponent);
                         }
                         return sum;
                     }
@@ -524,7 +524,7 @@ namespace pbrt
             local = default;
             for (int axis = 0; axis < dimensions; ++axis)
             {
-                cell[axis] = MathF.Floor(coordinate[axis]);
+                cell[axis] = std.floor(coordinate[axis]);
                 local[axis] = coordinate[axis] - cell[axis];
             }
         }
@@ -741,8 +741,8 @@ namespace pbrt
                 float right = 1f + CellJitter(1, cell, offset).x * parameters.Randomness;
                 float toLeft = (middle + left) / 2f - local.x;
                 float toRight = (middle + right) / 2f - local.x;
-                float distanceLeft = MathF.Abs(toLeft);
-                float distanceRight = MathF.Abs(toRight);
+                float distanceLeft = std.abs(toLeft);
+                float distanceRight = std.abs(toRight);
                 // (d | m - x | / dx = -sign( m - x ))
                 float slopeLeft = toLeft > 0f ? -1f : (toLeft < 0f ? 1f : 0f);
                 float slopeRight = toRight > 0f ? -1f : (toRight < 0f ? 1f : 0f);
@@ -777,7 +777,7 @@ namespace pbrt
                 float length = perpendicular.Dot(perpendicular);
                 if (length > 0.0001f)
                 {
-                    SimplexPoint direction = perpendicular * (1f / MathF.Sqrt(length));
+                    SimplexPoint direction = perpendicular * (1f / std.sqrt(length));
                     float distance = ((vectorToClosest + vector) * 0.5f).Dot(direction);
                     if (distance < minimum)
                     {
@@ -806,7 +806,7 @@ namespace pbrt
                 WindowOffset(dimensions, 3, 1, index, offset);
                 SimplexPoint point = CellPoint(dimensions, cell, offset, parameters);
                 SimplexPoint difference = point - local;
-                float distance = dimensions == 1 ? MathF.Abs(difference.x) : difference.Dot(difference);
+                float distance = dimensions == 1 ? std.abs(difference.x) : difference.Dot(difference);
                 if (distance < minimum)
                 {
                     minimum = distance;
@@ -837,7 +837,7 @@ namespace pbrt
                 }
                 SimplexPoint point = CellPoint(dimensions, cell, shifted, parameters);
                 SimplexPoint difference = closestPoint - point;
-                float distance = dimensions == 1 ? MathF.Abs(difference.x) : difference.Dot(difference);
+                float distance = dimensions == 1 ? std.abs(difference.x) : difference.Dot(difference);
                 if (distance < minimum)
                 {
                     minimum = distance;
@@ -845,7 +845,7 @@ namespace pbrt
                 }
             }
             SimplexPoint between = closestToClosest - closestPoint;
-            return MathF.Sqrt(between.Dot(between)) / 2f;
+            return std.sqrt(between.Dot(between)) / 2f;
         }
 
         // The octave of the feature of the parameters
@@ -872,7 +872,7 @@ namespace pbrt
             float scale = 1f;
             CyclesVoronoiOutput output = default;
             bool zeroInput = parameters.Detail == 0f || parameters.Roughness == 0f;
-            int octaves = (int)MathF.Ceiling(parameters.Detail);
+            int octaves = (int)std.ceil(parameters.Detail);
             for (int i = 0; i <= octaves; ++i)
             {
                 CyclesVoronoiOutput octave = Octave(parameters, scaled * scale, wantGradient);
@@ -903,7 +903,7 @@ namespace pbrt
                 }
                 else
                 {
-                    float remainder = parameters.Detail - MathF.Floor(parameters.Detail);
+                    float remainder = parameters.Detail - std.floor(parameters.Detail);
                     if (remainder != 0f)
                     {
                         maxAmplitude = maxAmplitude + remainder * amplitude;
@@ -974,7 +974,7 @@ namespace pbrt
             float distance = 8f;
             gradient = default;
             bool zeroInput = parameters.Detail == 0f || parameters.Roughness == 0f;
-            int octaves = (int)MathF.Ceiling(parameters.Detail);
+            int octaves = (int)std.ceil(parameters.Detail);
             for (int i = 0; i <= octaves; ++i)
             {
                 float octaveDistance = DistanceToEdge(parameters, scaled * scale, wantGradient, out SimplexPoint octaveGradient);
@@ -999,7 +999,7 @@ namespace pbrt
                 }
                 else
                 {
-                    float remainder = parameters.Detail - MathF.Floor(parameters.Detail);
+                    float remainder = parameters.Detail - std.floor(parameters.Detail);
                     if (remainder != 0f)
                     {
                         float lerpAmplitude = maxAmplitude + amplitude * (parameters.MaxDistance / scale - maxAmplitude);
@@ -1032,7 +1032,7 @@ namespace pbrt
             float amplitude = 1f;
             float scale = 1f;
             bool zeroInput = parameters.Detail == 0f || parameters.Roughness == 0f;
-            int octaves = (int)MathF.Ceiling(parameters.Detail);
+            int octaves = (int)std.ceil(parameters.Detail);
             float maxAmplitude = parameters.Feature == CyclesVoronoiFeature.DistanceToEdge ? parameters.MaxDistance : 0f;
             bool edge = parameters.Feature == CyclesVoronoiFeature.DistanceToEdge;
             for (int i = 0; i <= octaves; ++i)
@@ -1049,7 +1049,7 @@ namespace pbrt
                 }
                 else
                 {
-                    float remainder = parameters.Detail - MathF.Floor(parameters.Detail);
+                    float remainder = parameters.Detail - std.floor(parameters.Detail);
                     if (remainder != 0f)
                     {
                         if (edge)

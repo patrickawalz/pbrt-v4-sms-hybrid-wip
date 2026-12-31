@@ -191,7 +191,7 @@ namespace pbrt
             }
             double start = low == 0 ? 0 : cumulativeArea[low - 1];
             double share = cumulativeArea[low] - start;
-            u = share > 0 ? (Float)Math.Min((target - start) / share, 1 - 1e-7) : 0.5f;
+            u = share > 0 ? (Float)std.min((target - start) / share, 1 - 1e-7) : 0.5f;
             return low;
         }
 

@@ -22,7 +22,7 @@ namespace pbrt
         public static double WindowPeakFactor(double temperature)
         {
             double peak = WienDisplacement / temperature;
-            double windowed = Math.Min(Math.Max(peak, WindowStart), WindowEnd);
+            double windowed = std.min(std.max(peak, WindowStart), WindowEnd);
             return pbrt.Blackbody((Float)peak, (Float)temperature) / pbrt.Blackbody((Float)windowed, (Float)temperature);
         }
     }

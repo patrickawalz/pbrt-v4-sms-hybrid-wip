@@ -21,7 +21,7 @@ namespace pbrt
                 {
                     double t = cuts[i] + (cuts[i + 1] - cuts[i]) * k / 40;
                     double distance = SdfVector.Cross(chord, HairTessellator.Point(p, t) - start).Length() / chord.Length();
-                    worst = Math.Max(worst, distance / HairTessellator.Value(r, t));
+                    worst = std.max(worst, distance / HairTessellator.Value(r, t));
                 }
             }
             return worst;
@@ -37,7 +37,7 @@ namespace pbrt
             // A curve that bends one way and then the other, with its middle on the chord and its end tangents alike, is cut
             SdfVector[] wave = { new SdfVector(0, 0, 0), new SdfVector(1, 1, 0), new SdfVector(2, -1, 0), new SdfVector(3, 0, 0) };
             SdfVector middle = HairTessellator.Point(wave, 0.5);
-            CHECK_LT(Math.Abs(middle.y), 1e-12);
+            CHECK_LT(std.abs(middle.y), 1e-12);
             List<double> cuts = HairTessellator.Adaptive(wave, r, 10, 0.1, 8);
             Console.WriteLine("hair tessellator: the wave in " + (cuts.Count - 1) + " parts, at most " + Worst(wave, r, cuts) + " radii from the curve");
             CHECK_GT(cuts.Count, 8);
@@ -88,10 +88,10 @@ namespace pbrt
                         SdfVector offset = new SdfVector(positions[at], positions[at + 1], positions[at + 2]) - centers[ring];
                         SdfVector normal = new SdfVector(normals[at], normals[at + 1], normals[at + 2]);
                         // At the radius from the centerline, across it, with a normal of unit length across it too
-                        CHECK_LT(Math.Abs(offset.Length() - radii[ring]), 1e-6);
-                        CHECK_LT(Math.Abs(SdfVector.Dot(offset, tangent)), 1e-6);
-                        CHECK_LT(Math.Abs(normal.Length() - 1), 1e-5);
-                        CHECK_LT(Math.Abs(SdfVector.Dot(normal, tangent)), 1e-5);
+                        CHECK_LT(std.abs(offset.Length() - radii[ring]), 1e-6);
+                        CHECK_LT(std.abs(SdfVector.Dot(offset, tangent)), 1e-6);
+                        CHECK_LT(std.abs(normal.Length() - 1), 1e-5);
+                        CHECK_LT(std.abs(SdfVector.Dot(normal, tangent)), 1e-5);
                     }
                 }
                 foreach (int index in indices)

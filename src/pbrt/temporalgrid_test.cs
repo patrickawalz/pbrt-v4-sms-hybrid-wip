@@ -78,14 +78,14 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 originalTimes[i] = smoothTimes[i] = (Float)i / (count - 1);
-                original[i] = smooth[i] = 1 + MathF.Sin(5 * smoothTimes[i]) * MathF.Exp(-smoothTimes[i]);
+                original[i] = smooth[i] = 1 + std.sin(5 * smoothTimes[i]) * std.exp(-smoothTimes[i]);
             }
             const float tolerance = 0.01f;
             kept = Compressed(smoothTimes, smooth, tolerance);
             double worst = 0;
             for (int i = 0; i < count; ++i)
             {
-                worst = Math.Max(worst, Math.Abs(Evaluate(smoothTimes, smooth, kept, originalTimes[i]) - original[i]));
+                worst = std.max(worst, std.abs(Evaluate(smoothTimes, smooth, kept, originalTimes[i]) - original[i]));
             }
             Console.WriteLine("temporal grid compression: a smooth function of " + count + " samples in " + kept + " pairs, off by " + worst.ToString("e2") + " at most");
             CHECK_LT(kept, count / 3);
@@ -95,7 +95,7 @@ namespace pbrt
         // A density of a blob in the unit cube
         private static Float Blob(Float x, Float y, Float z, Float cx, Float cy, Float cz, Float radius)
         {
-            Float d = MathF.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy) + (z - cz) * (z - cz)) / radius;
+            Float d = std.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy) + (z - cz) * (z - cz)) / radius;
             return d < 1 ? (1 - d * d) * (1 - d * d) : 0;
         }
 
@@ -120,7 +120,7 @@ namespace pbrt
                         for (int x = 0; x < n; ++x)
                         {
                             // (a blob that goes along a curve, and grows)
-                            Float value = Blob((x + 0.5f) / n, (y + 0.5f) / n, (z + 0.5f) / n, 0.3f + 0.4f * times[t], 0.5f + 0.2f * MathF.Sin(3 * times[t]), 0.5f,
+                            Float value = Blob((x + 0.5f) / n, (y + 0.5f) / n, (z + 0.5f) / n, 0.3f + 0.4f * times[t], 0.5f + 0.2f * std.sin(3 * times[t]), 0.5f,
                                                0.15f + 0.1f * times[t]);
                             state[x + n * (y + n * z)] = value;
                             density[x + n * (y + n * (z + n * t))] = value;
@@ -137,7 +137,7 @@ namespace pbrt
             {
                 Point3f p = new Point3f(rng.Uniform<Float>(), rng.Uniform<Float>(), rng.Uniform<Float>());
                 Float time = -0.1f + 1.2f * rng.Uniform<Float>();
-                Float clamped = Math.Max(0, Math.Min(1, time));
+                Float clamped = std.max(0, std.min(1, time));
                 int t = 0;
                 while (t < nt - 2 && times[t + 1] <= clamped)
                 {
@@ -145,8 +145,8 @@ namespace pbrt
                 }
                 Float w = (clamped - times[t]) / (times[t + 1] - times[t]);
                 Float expected = states[t].Lookup(p) + w * (states[t + 1].Lookup(p) - states[t].Lookup(p));
-                worstExact = Math.Max(worstExact, Math.Abs(exact.Lookup(p, time) - expected));
-                worstCompressed = Math.Max(worstCompressed, Math.Abs(compressed.Lookup(p, time) - expected));
+                worstExact = std.max(worstExact, std.abs(exact.Lookup(p, time) - expected));
+                worstCompressed = std.max(worstCompressed, std.abs(compressed.Lookup(p, time) - expected));
             }
             Console.WriteLine("temporal grid from " + nt + " states of " + n + "^3: " + exact.SampleCount() + " pairs in " + exact.BlockCount() + " blocks (of " +
                               (long)n * n * n * nt + " values), off by " + worstExact.ToString("e2") + "; with a tolerance of 0.02 " + compressed.SampleCount() +
@@ -190,7 +190,7 @@ namespace pbrt
                 vx[i] = velocity[3 * i];
                 vy[i] = velocity[3 * i + 1];
                 vz[i] = velocity[3 * i + 2];
-                maxSpeed = Math.Max(maxSpeed, Math.Max(Math.Abs(vx[i]), Math.Abs(vy[i])));
+                maxSpeed = std.max(maxSpeed, std.max(std.abs(vx[i]), std.abs(vy[i])));
             }
             SampledGrid<Float> densityGrid = new SampledGrid<Float>(density, n, n, n);
             SampledGrid<Float> velocityX = new SampledGrid<Float>(vx, n, n, n), velocityY = new SampledGrid<Float>(vy, n, n, n);
@@ -228,7 +228,7 @@ namespace pbrt
                     points[i] = new Point3f(rng.Uniform<Float>(), rng.Uniform<Float>(), rng.Uniform<Float>());
                     times[i] = rng.Uniform<Float>();
                     Float expected = reference.Density(points[i], times[i]);
-                    difference += Math.Abs(medium.Density(points[i], times[i]) - expected);
+                    difference += std.abs(medium.Density(points[i], times[i]) - expected);
                     total += expected;
                 }
                 // (the time of a lookup, once the code is compiled in full)
@@ -241,13 +241,13 @@ namespace pbrt
                     {
                         sink += medium.Density(points[i], times[i]);
                     }
-                    volumeTime = Math.Min(volumeTime, watch.Elapsed.TotalMilliseconds * 1e6 / count);
+                    volumeTime = std.min(volumeTime, watch.Elapsed.TotalMilliseconds * 1e6 / count);
                     watch.Restart();
                     for (int i = 0; i < count; ++i)
                     {
                         sink += reference.Density(points[i], times[i]);
                     }
-                    followedTime = Math.Min(followedTime, watch.Elapsed.TotalMilliseconds * 1e6 / count);
+                    followedTime = std.min(followedTime, watch.Elapsed.TotalMilliseconds * 1e6 / count);
                 }
                 double relative = difference / total;
                 Console.WriteLine("temporal grid of " + n + "^3 from velocities, " + timeSamples + " samples of time a voxel: " + medium.Grid.SampleCount() + " pairs (" +
@@ -280,7 +280,7 @@ namespace pbrt
                     MediumProperties mp = medium.SamplePoint(Lerp((Float)((i + 0.5) / quadrature), from, to), lambda, time);
                     depth += (mp.sigma_a[0] + mp.sigma_s[0]) * Distance(from, to) / quadrature;
                 }
-                expected[k] = Math.Exp(-depth);
+                expected[k] = std.exp(-depth);
                 Ray ray = new Ray(from, to - from, time);
                 RNG rng = new RNG(13);
                 const int walks = 400000;
@@ -304,10 +304,10 @@ namespace pbrt
                 double estimate = (double)through / walks;
                 Console.WriteLine("temporal grid medium at the time " + time + ": transmittance " + estimate.ToString("f4") + " by delta tracking, " +
                                   expected[k].ToString("f4") + " by the integral of the density");
-                CHECK_LT(Math.Abs(estimate - expected[k]), 4 * Math.Sqrt(expected[k] * (1 - expected[k]) / walks) + 1e-4);
+                CHECK_LT(std.abs(estimate - expected[k]), 4 * std.sqrt(expected[k] * (1 - expected[k]) / walks) + 1e-4);
             }
             // (the blob has turned out of the ray, or into it)
-            CHECK_GT(Math.Abs(expected[0] - expected[1]), 0.05);
+            CHECK_GT(std.abs(expected[0] - expected[1]), 0.05);
         }
     }
 }

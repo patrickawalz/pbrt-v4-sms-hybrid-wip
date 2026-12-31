@@ -29,7 +29,7 @@ namespace pbrt
         public static void LuxLinearScale()
         {
             // exposure / fstop^2 * sensitivity * 0.65 / 10 * (118 / 255)^gamma, at the defaults and gamma 2.2
-            double expected = 0.001 / (2.8 * 2.8) * 100 * 0.65 / 10 * Math.Pow(118.0 / 255.0, 2.2);
+            double expected = 0.001 / (2.8 * 2.8) * 100 * 0.65 / 10 * std.pow(118.0 / 255.0, 2.2);
             EXPECT_NEAR(expected, LuxLinearToneMapEffect.GetScale(100, 0.001f, 2.8f, 2.2f), 1e-9);
             PipelineImage result = Run(new LuxLinearToneMapEffect(), Constant(4, 4, 1, 2, 3));
             EXPECT_NEAR(expected * 2, result.Pixels[1], 1e-8);
@@ -46,7 +46,7 @@ namespace pbrt
             PipelineImage image = Constant(8, 8, 0.4f, 0.4f, 0.4f);
             PipelineImage autolinear = Run(new AutoLinearToneMapEffect(), image);
             // the mean luminance maps to 1.25 (118 / 255)^gamma
-            EXPECT_NEAR(1.25 * Math.Pow(118.0 / 255.0, 2.2), autolinear.Pixels[0], 1e-5);
+            EXPECT_NEAR(1.25 * std.pow(118.0 / 255.0, 2.2), autolinear.Pixels[0], 1e-5);
             PipelineImage reinhard = Run(new Reinhard02ToneMapEffect(), image);
             // with a uniform image Ywa is the luminance v: ys = 0.1, and the factor is postS (1 + ys / burn^2) / (1 + ys) with postS = 0.12 / v
             double v = 0.4;
@@ -59,7 +59,7 @@ namespace pbrt
         {
             PipelineImage image = Constant(32, 24, 0.25f, 0.5f, 0.75f);
             PipelineImage gamma = Run(new GammaCorrectionEffect(), image);
-            EXPECT_NEAR(Math.Pow(0.5, 1 / 2.2), gamma.Pixels[1], 2e-4);
+            EXPECT_NEAR(std.pow(0.5, 1 / 2.2), gamma.Pixels[1], 2e-4);
             // the middle of the image is not darkened, the corner is by the scale
             PipelineImage vignette = Run(new VignettingEffect(), image);
             EXPECT_NEAR(0.5, vignette.Pixels[(16 + 12 * 32) * 3 + 1], 1e-6);
@@ -119,8 +119,8 @@ namespace pbrt
             mistValues["amount"] = 0.5;
             PipelineImage fogged = mist.Apply(misty, mistValues, new PipelineContext());
             EXPECT_NEAR(0.0, fogged.Pixels[0], 1e-7);
-            EXPECT_NEAR(0.5 * (1 - Math.Exp(-1.5)), fogged.Pixels[3], 1e-6);
-            EXPECT_NEAR(0.5 * (1 - Math.Exp(-3.0)), fogged.Pixels[6], 1e-6);
+            EXPECT_NEAR(0.5 * (1 - std.exp(-1.5)), fogged.Pixels[3], 1e-6);
+            EXPECT_NEAR(0.5 * (1 - std.exp(-3.0)), fogged.Pixels[6], 1e-6);
             EXPECT_NEAR(0.5, fogged.Pixels[9], 1e-7);
             // premultiply alpha
             PipelineImage withAlpha = Constant(2, 1, 1, 1, 1);
@@ -222,7 +222,7 @@ namespace pbrt
             EXPECT_NEAR(1.0, white.Pixels[0], 1e-5);
             // autolinear maps the mean luminance to 1.25 (118 / 255)^2.2
             PipelineImage auto = Run(new LuxRenderAutoLinearEffect(), grey);
-            EXPECT_NEAR(1.25 * Math.Pow(118.0 / 255.0, 2.2), auto.Pixels[0], 1e-5);
+            EXPECT_NEAR(1.25 * std.pow(118.0 / 255.0, 2.2), auto.Pixels[0], 1e-5);
             // reinhard of a uniform image: Ywa = Y, ys = 0.1 / pre, factor = 0.1 post (1 + ys / burn^2) / (1 + ys) / Y
             PipelineImage reinhard = Run(new LuxRenderReinhardEffect(), grey);
             double ys = 0.1;
@@ -232,7 +232,7 @@ namespace pbrt
             EXPECT_NEAR(0.5 * (1 + 0.5 / 0.25) / (1 + 0.5), nonlinear.Pixels[0], 1e-5);
             // contrast
             PipelineImage contrast = Run(new LuxRenderContrastEffect(), grey);
-            double s = Math.Pow((1.219 + Math.Pow(50, 0.4)) / (1.219 + Math.Pow(0.5, 0.4)), 2.5) / 100.0;
+            double s = std.pow((1.219 + std.pow(50, 0.4)) / (1.219 + std.pow(0.5, 0.4)), 2.5) / 100.0;
             EXPECT_NEAR(0.5 * s, contrast.Pixels[0], 1e-4);
             // false colours: the value 0 is dark blue (0, 0, 128 / 255) whatever the colour space; the maximum is dark red, in the space of the pixels
             PipelineImage values = Constant(2, 1, 0, 0, 0);
@@ -304,7 +304,7 @@ namespace pbrt
             {
                 double x = i / 100.0;
                 inputs.Append(x.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + " ");
-                outputs.Append(Math.Pow(x, 2.2).ToString("R", System.Globalization.CultureInfo.InvariantCulture) + " ");
+                outputs.Append(std.pow(x, 2.2).ToString("R", System.Globalization.CultureInfo.InvariantCulture) + " ");
             }
             text.Append("testcurve graph of a test\nI = " + inputs.ToString() + "\nB = " + outputs.ToString() + "\n");
             System.IO.File.WriteAllText(path, text.ToString());
@@ -342,7 +342,7 @@ namespace pbrt
             double[] x = new double[] { 0.25, 0.25, 0.25 };
             BlenderFilmResponseEffect.Look(x, portra);
             // sRGB encode of the decoded value is the table value
-            double encoded = x[0] <= 0.0031308 ? 12.92 * x[0] : 1.055 * Math.Pow(x[0], 1 / 2.4) - 0.055;
+            double encoded = x[0] <= 0.0031308 ? 12.92 * x[0] : 1.055 * std.pow(x[0], 1 / 2.4) - 0.055;
             CHECK(encoded > 0.2 && encoded < 0.6);
             PipelineImage image = Constant(2, 2, 0.25f, 0.25f, 0.25f);
             BlenderFilmResponseEffect filmEffect = new BlenderFilmResponseEffect();

@@ -150,12 +150,12 @@ namespace pbrt
             {
                 double u = random.NextDouble();
                 double v = random.NextDouble();
-                double sinG = Math.Sqrt(u);
-                double cosG = Math.Sqrt(1 - u);
+                double sinG = std.sqrt(u);
+                double cosG = std.sqrt(1 - u);
                 double phi = 2 * Math.PI * v;
                 double x = (random.NextDouble() - 0.5) * side;
                 double y = (random.NextDouble() - 0.5) * side;
-                b.rays.Add(new double[] { x, y, -0.5, sinG * Math.Cos(phi), sinG * Math.Sin(phi), cosG, lumens / count });
+                b.rays.Add(new double[] { x, y, -0.5, sinG * std.cos(phi), sinG * std.sin(phi), cosG, lumens / count });
             }
             return b;
         }
@@ -348,7 +348,7 @@ namespace pbrt
                         continue;
                     LightLeSample sample = s.value();
                     double weight = Luminous(sample.L) * sample.AbsCosTheta(sample.ray.d) / (sample.pdfPos * sample.pdfDir);
-                    worst = Math.Max(worst, Math.Abs(weight / flux - 1));
+                    worst = std.max(worst, std.abs(weight / flux - 1));
                     // the densities that the integrators ask for are the ones of the sample
                     Float pdfPos, pdfDir;
                     light.PDF_Le(sample.ray, &pdfPos, &pdfDir);
@@ -374,9 +374,9 @@ namespace pbrt
                     if (!s)
                         continue;
                     ++taken;
-                    double c = Math.Abs(s.value().ray.d.z);
+                    double c = std.abs(s.value().ray.d.z);
                     cosineSum += c;
-                    if (c > Math.Cos(30 * Math.PI / 180))
+                    if (c > std.cos(30 * Math.PI / 180))
                         ++within;
                 }
                 EXPECT_NEAR((double)within / taken, 0.25, 0.01);
@@ -397,7 +397,7 @@ namespace pbrt
                         double x = -side / 2 + side * (i + 0.5) / steps;
                         double y = -side / 2 + side * (j + 0.5) / steps;
                         double d2 = x * x + y * y + h * h;
-                        exact += radiance * (h / Math.Sqrt(d2)) * (h / Math.Sqrt(d2)) / d2 * (side * side / (steps * steps));
+                        exact += radiance * (h / std.sqrt(d2)) * (h / std.sqrt(d2)) / d2 * (side * side / (steps * steps));
                     }
                 }
                 Point3f receiver = new Point3f(0, 0, -0.5f);
@@ -410,7 +410,7 @@ namespace pbrt
                     if (!s)
                         continue;
                     LightLiSample sample = s.value();
-                    sum += Luminous(sample.L) * Math.Abs(sample.wi.z) / sample.pdf;
+                    sum += Luminous(sample.L) * std.abs(sample.wi.z) / sample.pdf;
                 }
                 // (the sample is for one wavelength: the flux of the light for that wavelength over its 1000 lm is the factor of the spectrum)
                 EXPECT_NEAR(sum / count / (exact * flux / 1000.0), 1.0, 0.02);

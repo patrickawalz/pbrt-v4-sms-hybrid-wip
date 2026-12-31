@@ -34,7 +34,7 @@ namespace pbrt
             reflected = r / count;
             transmitted = t / count;
             // (the larger of the errors of the two parts)
-            error = Math.Sqrt(Math.Max(Math.Max(0.0, rr / count - reflected * reflected), Math.Max(0.0, tt / count - transmitted * transmitted)) / count);
+            error = std.sqrt(std.max(std.max(0.0, rr / count - reflected * reflected), std.max(0.0, tt / count - transmitted * transmitted)) / count);
         }
 
         // The ladder against light followed between the two faces one bounce at a time
@@ -53,7 +53,7 @@ namespace pbrt
                     // (the two polarisations keep to themselves between the faces: a path is of one or of the other)
                     Float Fs, Fp, Ds, Dp;
                     FrDielectricPolarised(cosine, eta, out Fs, out Fp, out Ds, out Dp);
-                    double cosInside = Math.Sqrt(1 - (1 - cosine * cosine) / (eta * eta)), a = Math.Pow(colour, 1 / cosInside);
+                    double cosInside = std.sqrt(1 - (1 - cosine * cosine) / (eta * eta)), a = std.pow(colour, 1 / cosInside);
                     int count = 400000;
                     double r = 0, t = 0;
                     for (int i = 0; i < count; ++i)
@@ -90,18 +90,18 @@ namespace pbrt
                     }
                     r /= count;
                     t /= count;
-                    double sigma = 0.5 / Math.Sqrt(count);
+                    double sigma = 0.5 / std.sqrt(count);
                     Console.WriteLine("MEASURE sheet colour {0}, cosine {1}: reflected {2:F4} (followed {3:F4}), transmitted {4:F4} (followed {5:F4})", colour, cosine, R[0],
                                       r, T[0], t);
-                    EXPECT_LT(Math.Abs(R[0] - r), 4 * sigma);
-                    EXPECT_LT(Math.Abs(T[0] - t), 4 * sigma);
+                    EXPECT_LT(std.abs(R[0] - r), 4 * sigma);
+                    EXPECT_LT(std.abs(T[0] - t), 4 * sigma);
                     // the samples of the smooth sheet give the same
                     double sr, st, se;
                     Split(sheet, CombineTests.Direction(cosine == 1 ? 0.9999f : cosine, 0.7f), 100000, ref rng, out sr, out st, out se);
                     if (cosine != 1)
                     {
-                        EXPECT_LT(Math.Abs(sr - R[0]), 4 * se + 1e-4);
-                        EXPECT_LT(Math.Abs(st - T[0]), 4 * se + 1e-4);
+                        EXPECT_LT(std.abs(sr - R[0]), 4 * se + 1e-4);
+                        EXPECT_LT(std.abs(st - T[0]), 4 * se + 1e-4);
                     }
                 }
             }
@@ -140,13 +140,13 @@ namespace pbrt
                     }
                     fr /= count;
                     ft /= count;
-                    double fe = Math.Sqrt(Math.Max(0.0, squares / count - (fr + ft) * (fr + ft)) / count);
+                    double fe = std.sqrt(std.max(0.0, squares / count - (fr + ft) * (fr + ft)) / count);
                     SampledSpectrum R, T;
                     sheet.Sheet(cosine, out R, out T);
                     Console.WriteLine("MEASURE rough sheet alpha {0}, cosine {1}: reflected {2:F4} by samples, {3:F4} by f; transmitted {4:F4}, {5:F4} (+- {6:F4}); " +
-                                      "smooth sheet {7:F4} + {8:F4}; density {9:F4}", alpha, cosine, sr, fr, st, ft, Math.Sqrt(se * se + fe * fe), R[0], T[0], density);
-                    EXPECT_LT(Math.Abs(sr - fr), 4 * Math.Sqrt(se * se + fe * fe));
-                    EXPECT_LT(Math.Abs(st - ft), 4 * Math.Sqrt(se * se + fe * fe));
+                                      "smooth sheet {7:F4} + {8:F4}; density {9:F4}", alpha, cosine, sr, fr, st, ft, std.sqrt(se * se + fe * fe), R[0], T[0], density);
+                    EXPECT_LT(std.abs(sr - fr), 4 * std.sqrt(se * se + fe * fe));
+                    EXPECT_LT(std.abs(st - ft), 4 * std.sqrt(se * se + fe * fe));
                     EXPECT_LT(sr + st, R[0] + T[0] + 6 * se);
                     EXPECT_LT(density, 1.02);
                 }
@@ -160,7 +160,7 @@ namespace pbrt
                         continue;
                     }
                     double f1 = sheet.f(a, b, TransportMode.Radiance)[0], f2 = sheet.f(b, a, TransportMode.Radiance)[0];
-                    worst = Math.Max(worst, Math.Abs(f1 - f2) / Math.Max(1e-6, Math.Max(f1, f2)));
+                    worst = std.max(worst, std.abs(f1 - f2) / std.max(1e-6, std.max(f1, f2)));
                 }
                 Console.WriteLine("MEASURE rough sheet alpha {0}: f(a, b) against f(b, a), worst relative difference {1:E2}", alpha, worst);
                 EXPECT_LT(worst, 1e-4);
@@ -183,15 +183,15 @@ namespace pbrt
                 CombineTests.Albedo(lobe, wo, 200000, ref rng, out whole, out we);
                 Console.WriteLine("MEASURE scattering sheet g {0}: reflected {1:F4} (expected {2:F4}), transmitted {3:F4} (expected {4:F4}); the EON lobe {5:F4}", g, sr,
                                   0.5 * (1 - g) * whole, st, 0.5 * (1 + g) * whole, whole);
-                EXPECT_LT(Math.Abs(sr - 0.5 * (1 - g) * whole), 4 * Math.Sqrt(se * se + we * we));
-                EXPECT_LT(Math.Abs(st - 0.5 * (1 + g) * whole), 4 * Math.Sqrt(se * se + we * we));
+                EXPECT_LT(std.abs(sr - 0.5 * (1 - g) * whole), 4 * std.sqrt(se * se + we * we));
+                EXPECT_LT(std.abs(st - 0.5 * (1 + g) * whole), 4 * std.sqrt(se * se + we * we));
                 EXPECT_LT(sr + st, S + 6 * se);
                 // from below it is the same sheet
                 Vector3f below = new Vector3f(wo.x, wo.y, -wo.z);
                 double br, bt, be;
                 Split(sheet, below, 200000, ref rng, out br, out bt, out be);
-                EXPECT_LT(Math.Abs(br - sr), 4 * Math.Sqrt(se * se + be * be));
-                EXPECT_LT(Math.Abs(bt - st), 4 * Math.Sqrt(se * se + be * be));
+                EXPECT_LT(std.abs(br - sr), 4 * std.sqrt(se * se + be * be));
+                EXPECT_LT(std.abs(bt - st), 4 * std.sqrt(se * se + be * be));
             }
         }
 
@@ -217,9 +217,9 @@ namespace pbrt
                 Split(walls[c], above, 150000, ref rng, out ar, out at, out ae);
                 Split(walls[c], below, 150000, ref rng, out br, out bt, out be);
                 Console.WriteLine("MEASURE thin wall, {0}: from above reflected {1:F4} transmitted {2:F4}; from below {3:F4} {4:F4} (+- {5:F4})", names[c], ar, at, br, bt,
-                                  Math.Sqrt(ae * ae + be * be));
-                EXPECT_LT(Math.Abs(ar - br), 4 * Math.Sqrt(ae * ae + be * be));
-                EXPECT_LT(Math.Abs(at - bt), 4 * Math.Sqrt(ae * ae + be * be));
+                                  std.sqrt(ae * ae + be * be));
+                EXPECT_LT(std.abs(ar - br), 4 * std.sqrt(ae * ae + be * be));
+                EXPECT_LT(std.abs(at - bt), 4 * std.sqrt(ae * ae + be * be));
                 EXPECT_LT(ar + at, 1 + 6 * ae);
                 if (c == 0 || c == 4)
                 {
@@ -270,15 +270,15 @@ namespace pbrt
                 }
                 fr /= count;
                 ft /= count;
-                double er = Math.Sqrt(Math.Max(0.0, rr / count - fr * fr) / count), et = Math.Sqrt(Math.Max(0.0, tt / count - ft * ft) / count);
+                double er = std.sqrt(std.max(0.0, rr / count - fr * fr) / count), et = std.sqrt(std.max(0.0, tt / count - ft * ft) / count);
                 Console.WriteLine("MEASURE thin wall, {0}: reflected {1:F4} by samples, {2:F4} +- {3:F4} by values; transmitted {4:F4}, {5:F4} +- {6:F4}", names[c], sr, fr, er,
                                   st, ft, et);
                 if (c != 6)
                 {
                     // (the smooth coat reflects as a mirror: not in the values)
-                    EXPECT_LT(Math.Abs(sr - fr), 4 * Math.Sqrt(se * se + er * er));
+                    EXPECT_LT(std.abs(sr - fr), 4 * std.sqrt(se * se + er * er));
                 }
-                EXPECT_LT(Math.Abs(st - ft), 4 * Math.Sqrt(se * se + et * et));
+                EXPECT_LT(std.abs(st - ft), 4 * std.sqrt(se * se + et * et));
             }
         }
 
@@ -318,7 +318,7 @@ namespace pbrt
                 }
                 Float first = reference.GetMuellerMatrix().m00[0];
                 reference = reference * new SampledSpectrum(1 / first);
-                worst = Math.Max(worst, FacetForgePolarisedTests.Difference(reference.GetMuellerMatrix(), A.GetMuellerMatrix()));
+                worst = std.max(worst, FacetForgePolarisedTests.Difference(reference.GetMuellerMatrix(), A.GetMuellerMatrix()));
                 ++compared;
             }
             Console.WriteLine("MEASURE polarised smooth clear sheet against the thin dielectric of the integrator: worst element {0:E1} ({1} samples)", worst, compared);
@@ -357,9 +357,9 @@ namespace pbrt
             Split(even, below, 150000, ref rng, out br, out bt, out be);
             Console.WriteLine("MEASURE legacy thin subsurface: transmitted {0:F4}, with anisotropy 0.6 {1:F4} (the paper's lobes: {2:F4}); from below reflected {3:F4} " +
                               "transmitted {5:F4}, against {4:F4} reflected from above", et, ft, pt, br, er, bt);
-            EXPECT_LT(Math.Abs(et - ft), 4 * Math.Sqrt(ee * ee + fe * fe));
+            EXPECT_LT(std.abs(et - ft), 4 * std.sqrt(ee * ee + fe * fe));
             EXPECT_GT(pt, ft + 0.05);
-            EXPECT_GT(Math.Abs(br - er), 0.02);
+            EXPECT_GT(std.abs(br - er), 0.02);
             EXPECT_LT(br + bt, 1 + 6 * be);
             EXPECT_LT(er + et, 1 + 6 * ee);
             // the glass sheet: smooth whatever the roughness
@@ -400,8 +400,8 @@ namespace pbrt
                             f1 += walls[c].f(aa, bb, TransportMode.Radiance)[0] / repeats;
                             f2 += walls[c].f(bb, aa, TransportMode.Radiance)[0] / repeats;
                         }
-                        double difference = Math.Abs(f1 - f2) / Math.Max(1e-6, 0.5 * (f1 + f2));
-                        worst = Math.Max(worst, difference);
+                        double difference = std.abs(f1 - f2) / std.max(1e-6, 0.5 * (f1 + f2));
+                        worst = std.max(worst, difference);
                         mean += difference;
                         ++pairs;
                     }

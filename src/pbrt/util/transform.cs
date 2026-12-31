@@ -789,7 +789,7 @@ namespace pbrt
             }
 
             // Scale M to |M| = 1, so that the powers of the entries below stay in range for single precision
-            double inverseNorm = 1 / Math.Sqrt(sumSquares);
+            double inverseNorm = 1 / std.sqrt(sumSquares);
             m00 *= inverseNorm;
             m01 *= inverseNorm;
             m02 *= inverseNorm;
@@ -823,7 +823,7 @@ namespace pbrt
                 c0 = n00 * r0 + n01 * r1 + n02 * r2 + n03 * r3;
             }
 
-            double lambda = Math.Sqrt(3 * sumSquares);
+            double lambda = std.sqrt(3 * sumSquares);
             for (int i = 0; i < 50; ++i)
             {
                 double l2 = lambda * lambda;
@@ -833,7 +833,7 @@ namespace pbrt
                     break;
                 double delta = f / df;
                 lambda -= delta;
-                if (Math.Abs(delta) < 1e-12 * lambda)
+                if (std.abs(delta) < 1e-12 * lambda)
                     break;
             }
 
@@ -856,7 +856,7 @@ namespace pbrt
                     b3 = c03;
                 }
             }
-            double length = Math.Sqrt(best);
+            double length = std.sqrt(best);
             if (!(length > 0))
             {
                 w = 1;

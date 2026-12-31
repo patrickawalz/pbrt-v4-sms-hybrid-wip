@@ -44,8 +44,8 @@ namespace pbrt
             this.coatingFrame = coatingFrame;
             this.face = face;
             this.useGgx = useGgx;
-            alphaT = Math.Max(face.u * face.u, 1e-4f);
-            alphaB = Math.Max(face.v * face.v, 1e-4f);
+            alphaT = std.max(face.u * face.u, 1e-4f);
+            alphaB = std.max(face.v * face.v, 1e-4f);
         }
 
         public override BxDFFlags Flags()
@@ -76,18 +76,18 @@ namespace pbrt
                 return LuxSchlick.CoatingF(face, wo, wi);
             }
             Vector3f eye = mode == TransportMode.Radiance ? wo : wi;
-            if (MathF.Abs(eye.z) < 1e-6f || wi.z == 0f || wo.z == 0f)
+            if (std.abs(eye.z) < 1e-6f || wi.z == 0f || wo.z == 0f)
             {
                 return default;
             }
             Vector3f wh = pbrt.Normalize(wo + wi);
             SampledSpectrum S = LuxSchlick.Fresnel(face.ks, pbrt.Clamp(pbrt.AbsDot(wi, wh), 0f, 1f));
-            Float factor = LuxGgx.D(wh, alphaT, alphaB) * LuxGgx.G2(wi, wo, alphaT, alphaB) / (4f * MathF.Abs(eye.z) * MathF.Abs(wo.z + wi.z - eye.z));
+            Float factor = LuxGgx.D(wh, alphaT, alphaB) * LuxGgx.G2(wi, wo, alphaT, alphaB) / (4f * std.abs(eye.z) * std.abs(wo.z + wi.z - eye.z));
             if (face.multibounce)
             {
                 // (Turquin's compensation of the multiple scattering)
                 Float alpha = 0.5f * (alphaT + alphaB);
-                factor *= LuxGgx.MSCompensation(MathF.Abs(eye.z), alpha, LuxGgx.FresnelAverage(face.ks, new SampledSpectrum(1f)).Average());
+                factor *= LuxGgx.MSCompensation(std.abs(eye.z), alpha, LuxGgx.FresnelAverage(face.ks, new SampledSpectrum(1f)).Average());
             }
             return S * factor;
         }
@@ -132,11 +132,11 @@ namespace pbrt
                     // The back face: no coating
                     return baseF;
                 }
-                SampledSpectrum absorption = LuxSchlick.Absorption(MathF.Abs(wo.z), MathF.Abs(wi.z), face.alpha, face.depth);
+                SampledSpectrum absorption = LuxSchlick.Absorption(std.abs(wo.z), std.abs(wi.z), face.alpha, face.depth);
                 SampledSpectrum S = CoatingFresnel(wo, wi, mode, true);
                 return coatingF + absorption * (new SampledSpectrum(1f) - S) * baseF;
             }
-            SampledSpectrum absorptionT = LuxSchlick.Absorption(MathF.Abs(wo.z), MathF.Abs(wi.z), face.alpha, face.depth);
+            SampledSpectrum absorptionT = LuxSchlick.Absorption(std.abs(wo.z), std.abs(wi.z), face.alpha, face.depth);
             SampledSpectrum ST = CoatingFresnel(wo, wi, mode, false);
             // (the square root is a heuristic, so that a sheet coated on both faces filters by 1 - S as a reflection does)
             return absorptionT * pbrt.Sqrt(new SampledSpectrum(1f) - ST) * baseF;
@@ -144,7 +144,7 @@ namespace pbrt
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
         {
-            if (MathF.Abs(wo.z) < 1e-4f || MathF.Abs(wi.z) < 1e-4f)
+            if (std.abs(wo.z) < 1e-4f || std.abs(wi.z) < 1e-4f)
             {
                 return default;
             }
@@ -160,7 +160,7 @@ namespace pbrt
 
         public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)
         {
-            if (MathF.Abs(wo.z) < 1e-4f || MathF.Abs(wi.z) < 1e-4f)
+            if (std.abs(wo.z) < 1e-4f || std.abs(wi.z) < 1e-4f)
             {
                 return 0;
             }
@@ -181,7 +181,7 @@ namespace pbrt
 
         public override pstd.optional<BSDFSample> Sample_f(Vector3f wo, Float uc, Point2f u, TransportMode mode, BxDFReflTransFlags sampleFlags)
         {
-            if (MathF.Abs(wo.z) < 1e-4f)
+            if (std.abs(wo.z) < 1e-4f)
             {
                 return default;
             }
@@ -211,7 +211,7 @@ namespace pbrt
                 flags = bs.flags;
                 eta = bs.eta;
                 proportional = bs.pdfIsProportional;
-                if (MathF.Abs(wi.z) < 1e-4f)
+                if (std.abs(wi.z) < 1e-4f)
                 {
                     return default;
                 }
@@ -230,7 +230,7 @@ namespace pbrt
                     Vector3f wh = LuxGgx.SampleVNDF(wo, alphaT, alphaB, u.x, u.y);
                     Float cosWH = pbrt.Dot(wo, wh);
                     wi = new Vector3f(2f * cosWH * wh.x - wo.x, 2f * cosWH * wh.y - wo.y, 2f * cosWH * wh.z - wo.z);
-                    if (MathF.Abs(wi.z) < 1e-4f || wo.z * wi.z < 0f)
+                    if (std.abs(wi.z) < 1e-4f || wo.z * wi.z < 0f)
                     {
                         return default;
                     }
@@ -276,8 +276,8 @@ namespace pbrt
         public override void Regularize()
         {
             face.Regularize();
-            alphaT = Math.Max(face.u * face.u, 1e-4f);
-            alphaB = Math.Max(face.v * face.v, 1e-4f);
+            alphaT = std.max(face.u * face.u, 1e-4f);
+            alphaB = std.max(face.v * face.v, 1e-4f);
             baseBxDF.Regularize();
         }
 

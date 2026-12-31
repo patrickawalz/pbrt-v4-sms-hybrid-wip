@@ -81,7 +81,7 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 // (the flakes cannot reflect more than the body leaves)
-                S[i] = SGGXMatrix.Uniaxial(Normalize(axes[i]), 1, Math.Max(fibreRoughness * fibreRoughness, 1e-4f));
+                S[i] = SGGXMatrix.Uniaxial(Normalize(axes[i]), 1, std.max(fibreRoughness * fibreRoughness, 1e-4f));
                 inverse[i] = S[i].Inverse();
                 rootDeterminant[i] = pbrt.SafeSqrt(S[i].Determinant());
                 familyWeight[i] = weights[i] / total;
@@ -92,7 +92,7 @@ namespace pbrt
             SampledSpectrum room = Clamp(new SampledSpectrum(1f) - body, 0, 1);
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
-                this.fibres[i] = Math.Min(this.fibres[i], room[i]);
+                this.fibres[i] = std.min(this.fibres[i], room[i]);
             }
         }
 
@@ -333,7 +333,7 @@ namespace pbrt
             }
             SampledSpectrum fibres = reflectance.Evaluate(ctx, lambda);
             SampledSpectrum bodyColour = Clamp(body.Evaluate(ctx, lambda), 0, 1);
-            Float needleRoughness = Math.Max(fibreRoughness.Evaluate(ctx), 0f);
+            Float needleRoughness = std.max(fibreRoughness.Evaluate(ctx), 0f);
             ChatoyantBottomBxDF bottom;
             if (families == 1)
             {

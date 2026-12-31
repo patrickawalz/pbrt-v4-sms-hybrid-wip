@@ -133,10 +133,10 @@ namespace pbrt
             this.index = index;
             this.count = count;
             // The turn that takes n0 to n1: about the direction across both, by the angle between them
-            double cosine = Math.Max(-1, Math.Min(1, SdfVector.Dot(this.n0, this.n1)));
+            double cosine = std.max(-1, std.min(1, SdfVector.Dot(this.n0, this.n1)));
             SdfVector across = SdfVector.Cross(this.n0, this.n1);
             double sine = across.Length();
-            angle = sine > 1e-9 || cosine < 0 ? Math.Atan2(sine, cosine) : 0;
+            angle = sine > 1e-9 || cosine < 0 ? std.atan2(sine, cosine) : 0;
             axis = sine > 1e-9 ? across / sine : RibbonBuilder.OrthogonalTo(this.n0);
         }
 
@@ -183,12 +183,12 @@ namespace pbrt
         // lines in u, the largest at an end)
         public double LargestAcceleration()
         {
-            return Math.Max(Acceleration(0).Length(), Acceleration(1).Length());
+            return std.max(Acceleration(0).Length(), Acceleration(1).Length());
         }
 
         public double LargestWidthAcceleration()
         {
-            return 6 * Math.Max(Math.Abs(w2 - 2 * w1 + w0), Math.Abs(w3 - 2 * w2 + w1));
+            return 6 * std.max(std.abs(w2 - 2 * w1 + w0), std.abs(w3 - 2 * w2 + w1));
         }
 
         // The normal at u, round from that of the start to that of the end at one rate (the normal of the start turned about
@@ -226,7 +226,7 @@ namespace pbrt
                 derivative = new SdfVector(0, 0, 0);
                 return n0;
             }
-            double turn = u * angle, cosine = Math.Cos(turn), sine = Math.Sin(turn);
+            double turn = u * angle, cosine = std.cos(turn), sine = std.sin(turn);
             SdfVector normal = n0 * cosine + SdfVector.Cross(axis, n0) * sine + axis * (SdfVector.Dot(axis, n0) * (1 - cosine));
             derivative = SdfVector.Cross(axis, normal) * angle;
             return normal;
@@ -243,7 +243,7 @@ namespace pbrt
             widthDerivative = WidthDerivative(u);
             if (like != null)
             {
-                int part = Math.Max(0, Math.Min(like.Length - 1, (int)(u * like.Length)));
+                int part = std.max(0, std.min(like.Length - 1, (int)(u * like.Length)));
                 double local = u * like.Length - part;
                 SdfVector generator = like[part].Generator(local);
                 double generatorLength = generator.Length();
@@ -320,7 +320,7 @@ namespace pbrt
         {
             sine = 0;
             double extent = b - a;
-            double u = a + Math.Max(0, Math.Min(1, along)) * extent, v = 0;
+            double u = a + std.max(0, std.min(1, along)) * extent, v = 0;
             for (int iteration = 0; iteration < 16; ++iteration)
             {
                 Frame(u, out SdfVector center, out SdfVector velocity, out double width, out double widthDerivative, out SdfVector bitangent,
@@ -332,16 +332,16 @@ namespace pbrt
                 {
                     // The v of the point of the generator of u that is the nearest to the ray
                     double square = bx * bx + by * by;
-                    v = square > 0 ? Math.Max(-1.5, Math.Min(1.5, -(qx * bx + qy * by) / square)) : 0;
+                    v = square > 0 ? std.max(-1.5, std.min(1.5, -(qx * bx + qy * by) / square)) : 0;
                 }
                 double gx = qx + v * bx, gy = qy + v * by;
-                double distance = Math.Sqrt(q.LengthSquared());
-                if (gx * gx + gy * gy <= Square(1e-10 * Math.Abs(width) + 1e-14 * distance))
+                double distance = std.sqrt(q.LengthSquared());
+                if (gx * gx + gy * gy <= Square(1e-10 * std.abs(width) + 1e-14 * distance))
                 {
                     SdfVector normal = SdfVector.Cross(velocity + (bitangent * widthDerivative + bitangentDerivative * width) * v, bitangent);
                     double normalLength = normal.Length();
-                    sine = normalLength > 0 ? Math.Abs(SdfVector.Dot(normal, d)) / normalLength : 0;
-                    if (u < a - 1e-9 * extent || u > b + 1e-9 * extent || Math.Abs(v) > 1)
+                    sine = normalLength > 0 ? std.abs(SdfVector.Dot(normal, d)) / normalLength : 0;
+                    if (u < a - 1e-9 * extent || u > b + 1e-9 * extent || std.abs(v) > 1)
                     {
                         return 1;
                     }
@@ -351,7 +351,7 @@ namespace pbrt
                         return 1;
                     }
                     t = hit;
-                    hitU = Math.Max(0, Math.Min(1, u));
+                    hitU = std.max(0, std.min(1, u));
                     hitV = v;
                     return 2;
                 }
@@ -359,17 +359,17 @@ namespace pbrt
                 double ux = SdfVector.Dot(e1, du), uy = SdfVector.Dot(e2, du);
                 double determinant = ux * by - bx * uy;
                 // (the ray along the surface: the two derivatives are one line across it)
-                if (Math.Abs(determinant) <= 1e-6 * Math.Sqrt((ux * ux + uy * uy) * (bx * bx + by * by)))
+                if (std.abs(determinant) <= 1e-6 * std.sqrt((ux * ux + uy * uy) * (bx * bx + by * by)))
                 {
                     return 0;
                 }
                 double stepU = (-gx * by + bx * gy) / determinant, stepV = (-ux * gy + uy * gx) / determinant;
                 // (no step longer than the leaf, or than the ribbon is wide)
-                stepU = Math.Max(-extent, Math.Min(extent, stepU));
-                stepV = Math.Max(-2, Math.Min(2, stepV));
+                stepU = std.max(-extent, std.min(extent, stepU));
+                stepV = std.max(-2, std.min(2, stepV));
                 u += stepU;
                 v += stepV;
-                if (u < a - extent || u > b + extent || Math.Abs(v) > 4)
+                if (u < a - extent || u > b + extent || std.abs(v) > 4)
                 {
                     return 0;
                 }
@@ -429,7 +429,7 @@ namespace pbrt
                 {
                     next = 0.5 * (l + r);
                 }
-                if (Math.Abs(next - u) <= 1e-13 || r - l <= 1e-14)
+                if (std.abs(next - u) <= 1e-13 || r - l <= 1e-14)
                 {
                     return next;
                 }
@@ -536,7 +536,7 @@ namespace pbrt
                 return false;
             }
             double v = -(qx * bx + qy * by) / square;
-            if (Math.Abs(v) > 1)
+            if (std.abs(v) > 1)
             {
                 return false;
             }
@@ -593,8 +593,8 @@ namespace pbrt
                 return false;
             }
             double offset = SdfVector.Dot(q, facing) / length;
-            double seen = narrowed ? Width(u) * Math.Abs(SdfVector.Dot(FacingNormal(u), d)) : Width(u);
-            if (!(seen > 0) || Math.Abs(offset) > seen)
+            double seen = narrowed ? Width(u) * std.abs(SdfVector.Dot(FacingNormal(u), d)) : Width(u);
+            if (!(seen > 0) || std.abs(offset) > seen)
             {
                 return false;
             }
@@ -683,15 +683,15 @@ namespace pbrt
                 // The centerline is within its second derivative times the square of the step over 8 of the chord, and the
                 // half width within as much of the larger of those of the ends
                 double step = b - a;
-                double reach = Math.Max(Math.Abs(curve.Width(a)), Math.Abs(curve.Width(b))) + (curve.LargestWidthAcceleration() + curve.LargestAcceleration()) * step * step / 8;
+                double reach = std.max(std.abs(curve.Width(a)), std.abs(curve.Width(b))) + (curve.LargestWidthAcceleration() + curve.LargestAcceleration()) * step * step / 8;
                 // The largest speed of the centerline and rate of the bitangent over the leaf (at 9 places, and half as much again)
                 double speed = 0, rate = 0;
                 for (int k = 0; k <= 8; ++k)
                 {
                     curve.Frame(from + (to - from) * (i + k / 8.0) / leaves, out SdfVector center, out SdfVector velocity, out double width, out double widthDerivative,
                                 out SdfVector bitangent, out SdfVector bitangentDerivative);
-                    speed = Math.Max(speed, 1.5 * velocity.Length());
-                    rate = Math.Max(rate, 1.5 * bitangentDerivative.Length());
+                    speed = std.max(speed, 1.5 * velocity.Length());
+                    rate = std.max(rate, 1.5 * bitangentDerivative.Length());
                 }
                 int at = (leaves + 1) * stride + 3 * i;
                 data[at] = reach;
@@ -777,8 +777,8 @@ namespace pbrt
         public override Float PDF(Interaction intr)
         {
             double u = (double)intr.uv.x * curve.Count - curve.Index;
-            double along = Math.Max(0, Math.Min(1, (u - from) / (to - from)));
-            double v = Math.Max(0, Math.Min(1, (double)intr.uv.y));
+            double along = std.max(0, std.min(1, (u - from) / (to - from)));
+            double v = std.max(0, std.min(1, (double)intr.uv.y));
             double pdf = Sampler().AreaDensity(along, v);
             return double.IsNaN(pdf) || double.IsInfinity(pdf) ? 0 : (Float)pdf;
         }
@@ -802,12 +802,12 @@ namespace pbrt
             double pu, pv;
             if (u.x < Defence)
             {
-                areaSampler.Sample(new Point2f((Float)Math.Min(u.x / Defence, 1 - 1e-7), u.y), out pu, out pv, out double areaDensity);
+                areaSampler.Sample(new Point2f((Float)std.min(u.x / Defence, 1 - 1e-7), u.y), out pu, out pv, out double areaDensity);
             }
             else
             {
-                pu = AlongByWeights(weights, total, Math.Min((u.x - Defence) / (1 - Defence), 1 - 1e-12));
-                pv = Math.Min((double)u.y, 1 - 1e-12);
+                pu = AlongByWeights(weights, total, std.min((u.x - Defence) / (1 - Defence), 1 - 1e-12));
+                pv = std.min((double)u.y, 1 - 1e-12);
             }
             double jacobian = areaSampler.Jacobian(pu, pv);
             if (!(jacobian > 0))
@@ -832,7 +832,7 @@ namespace pbrt
             }
             PatchAreaSampler areaSampler = Sampler();
             Interaction at = PointAt(u, v).intr;
-            double along = Math.Max(0, Math.Min(1, (u - from) / (to - from))), across = 0.5 * (v + 1);
+            double along = std.max(0, std.min(1, (u - from) / (to - from))), across = 0.5 * (v + 1);
             Span<double> weights = stackalloc double[Nodes + 1];
             double total = solidAngleSampling ? Weights(ctx.p(), weights) : 0;
             double areaPdf;
@@ -877,7 +877,7 @@ namespace pbrt
                 SdfVector toLit = x - center;
                 double distance = toLit.Length();
                 // J |n . D| / |D|^3 with the unit normal n: the cross product of the derivatives is J n
-                weights[i] = jacobian > 0 && distance > 0 ? Math.Abs(SdfVector.Dot(normal, toLit)) / (distance * distance * distance) : 0;
+                weights[i] = jacobian > 0 && distance > 0 ? std.abs(SdfVector.Dot(normal, toLit)) / (distance * distance * distance) : 0;
             }
             double total = 0;
             for (int i = 0; i < Nodes; ++i)
@@ -897,9 +897,9 @@ namespace pbrt
                 if (target < mass || i == Nodes - 1)
                 {
                     double a = weights[i], b = weights[i + 1];
-                    double x = mass > 0 ? Math.Max(0, Math.Min(1, target / mass)) : 0.5;
-                    double within = Math.Abs(b - a) <= 1e-12 * (a + b) ? x : (Math.Sqrt(Math.Max(0, a * a + (b * b - a * a) * x)) - a) / (b - a);
-                    return Math.Min((i + Math.Max(0, Math.Min(1, within))) / Nodes, 1 - 1e-12);
+                    double x = mass > 0 ? std.max(0, std.min(1, target / mass)) : 0.5;
+                    double within = std.abs(b - a) <= 1e-12 * (a + b) ? x : (std.sqrt(std.max(0, a * a + (b * b - a * a) * x)) - a) / (b - a);
+                    return std.min((i + std.max(0, std.min(1, within))) / Nodes, 1 - 1e-12);
                 }
                 target -= mass;
             }
@@ -909,8 +909,8 @@ namespace pbrt
         // The density of the parameters in [0, 1]^2 of the samples for a lit point
         private static double ParameterDensity(PatchAreaSampler areaSampler, Span<double> weights, double total, double u, double v)
         {
-            double position = Math.Max(0, Math.Min(1, u)) * Nodes;
-            int bin = Math.Min(Nodes - 1, (int)position);
+            double position = std.max(0, std.min(1, u)) * Nodes;
+            int bin = std.min(Nodes - 1, (int)position);
             double within = position - bin;
             return (1 - Defence) * ((1 - within) * weights[bin] + within * weights[bin + 1]) / total + Defence * areaSampler.Density(u, v);
         }
@@ -924,7 +924,7 @@ namespace pbrt
             t = 0;
             Point3f o = settings.objectFromRender.Apply(ray.o);
             Vector3f d = settings.objectFromRender.Apply(ray.d);
-            length = Math.Sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
+            length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
             if (length == 0 || double.IsNaN(length))
             {
                 return false;
@@ -946,7 +946,7 @@ namespace pbrt
                 double ax = SdfVector.Dot(e1, start), ay = SdfVector.Dot(e2, start);
                 double cx = SdfVector.Dot(e1, end) - ax, cy = SdfVector.Dot(e2, end) - ay;
                 double square = cx * cx + cy * cy;
-                double along = square > 0 ? Math.Max(0, Math.Min(1, -(ax * cx + ay * cy) / square)) : 0.5;
+                double along = square > 0 ? std.max(0, std.min(1, -(ax * cx + ay * cy) / square)) : 0.5;
                 double nx = ax + along * cx, ny = ay + along * cy;
                 if (nx * nx + ny * ny > Leaf(i, 0) * Leaf(i, 0))
                 {
@@ -1012,7 +1012,7 @@ namespace pbrt
                 double ax = SdfVector.Dot(e1, start), ay = SdfVector.Dot(e2, start);
                 double cx = SdfVector.Dot(e1, end) - ax, cy = SdfVector.Dot(e2, end) - ay;
                 double square = cx * cx + cy * cy;
-                double along = square > 0 ? Math.Max(0, Math.Min(1, -(ax * cx + ay * cy) / square)) : 0.5;
+                double along = square > 0 ? std.max(0, std.min(1, -(ax * cx + ay * cy) / square)) : 0.5;
                 double nx = ax + along * cx, ny = ay + along * cy;
                 if (nx * nx + ny * ny > Leaf(i, 0) * Leaf(i, 0))
                 {
@@ -1048,7 +1048,7 @@ namespace pbrt
                         curve.Crossing(origin, direction, root, out f, out derivative);
                     }
                     double next = derivative != 0 ? root - f / derivative : root;
-                    if (!(Math.Abs(next - crossings[i]) <= 1e-6) || next < from || next > to)
+                    if (!(std.abs(next - crossings[i]) <= 1e-6) || next < from || next > to)
                     {
                         break;
                     }
@@ -1091,7 +1091,7 @@ namespace pbrt
         private bool Search(SdfVector origin, SdfVector direction, SdfVector e1, SdfVector e2, double a, double fa, double da, double b, double fb, double db,
                             double steepest, int depth, ref double t, ref double u, ref double v)
         {
-            if (Math.Abs(fa) + Math.Abs(fb) > steepest * (b - a))
+            if (std.abs(fa) + std.abs(fb) > steepest * (b - a))
             {
                 return false;
             }
@@ -1110,25 +1110,25 @@ namespace pbrt
                 // The cubic through the values and derivatives at the two ends says where f goes in between; how far it is off at
                 // the middle says how far it can be trusted. No crossing when the cubic stays clear of 0 by eight times that.
                 double m0 = (b - a) * da, m1 = (b - a) * db;
-                double off = Math.Abs(fm - (0.5 * (fa + fb) + 0.125 * (m0 - m1)));
+                double off = std.abs(fm - (0.5 * (fa + fb) + 0.125 * (m0 - m1)));
                 double side = fa > 0 ? 1 : -1;
-                double nearest = Math.Min(side * fa, side * fb);
+                double nearest = std.min(side * fa, side * fb);
                 double c2 = 6 * fa + 3 * m0 - 6 * fb + 3 * m1, c1 = -6 * fa - 4 * m0 + 6 * fb - 2 * m1, c0 = m0;
                 double discriminant = c1 * c1 - 4 * c2 * c0;
                 if (discriminant >= 0)
                 {
-                    double root = Math.Sqrt(discriminant);
+                    double root = std.sqrt(discriminant);
                     for (int which = 0; which < 2; ++which)
                     {
                         double s = c2 != 0 ? (-c1 + (which == 0 ? root : -root)) / (2 * c2) : (c1 != 0 ? -c0 / c1 : -1);
                         if (s > 0 && s < 1)
                         {
                             double value = (2 * s * s * s - 3 * s * s + 1) * fa + (s * s * s - 2 * s * s + s) * m0 + (-2 * s * s * s + 3 * s * s) * fb + (s * s * s - s * s) * m1;
-                            nearest = Math.Min(nearest, side * value);
+                            nearest = std.min(nearest, side * value);
                         }
                     }
                 }
-                if (nearest > 8 * off + 1e-12 * (Math.Abs(fa) + Math.Abs(fb)))
+                if (nearest > 8 * off + 1e-12 * (std.abs(fa) + std.abs(fb)))
                 {
                     return false;
                 }
@@ -1191,7 +1191,7 @@ namespace pbrt
         {
             Point3f o = settings.objectFromRender.Apply(ray.o);
             Vector3f d = settings.objectFromRender.Apply(ray.d);
-            double length = Math.Sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
+            double length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
             SdfVector direction = new SdfVector(d.x / length, d.y / length, d.z / length);
             SdfVector position = new SdfVector(o.x, o.y, o.z) + direction * t;
             SdfVector velocity = curve.Velocity(u);
@@ -1205,12 +1205,12 @@ namespace pbrt
                 SdfVector axis = velocity.Normalized();
                 double turn = -0.5 * Math.PI * v;
                 SdfVector flat = across.Normalized();
-                across = flat * Math.Cos(turn) + SdfVector.Cross(axis, flat) * Math.Sin(turn);
+                across = flat * std.cos(turn) + SdfVector.Cross(axis, flat) * std.sin(turn);
             }
             if (narrowed)
             {
                 SdfVector normal = curve.FacingNormal(u);
-                seen *= Math.Abs(SdfVector.Dot(normal, direction));
+                seen *= std.abs(SdfVector.Dot(normal, direction));
                 SdfVector acrossNormal = SdfVector.Cross(normal, velocity);
                 if (acrossNormal.LengthSquared() > 0)
                 {
@@ -1386,7 +1386,7 @@ namespace pbrt
             double size = 0;
             for (int i = 0; i < x.Length; ++i)
             {
-                size = Math.Max(size, Math.Max(Math.Abs(x[i] - x[0]), Math.Max(Math.Abs(y[i] - y[0]), Math.Abs(z[i] - z[0]))));
+                size = std.max(size, std.max(std.abs(x[i] - x[0]), std.max(std.abs(y[i] - y[0]), std.abs(z[i] - z[0]))));
             }
             for (int s = 0; s < count; ++s)
             {
@@ -1395,7 +1395,7 @@ namespace pbrt
                 for (int k = 0; k < 4; ++k)
                 {
                     points[k] = new SdfVector(x[4 * s + k], y[4 * s + k], z[4 * s + k]);
-                    widths[k] = Math.Max(0, w[4 * s + k]);
+                    widths[k] = std.max(0, w[4 * s + k]);
                 }
                 SdfVector n0, n1;
                 SdfVector[] values = null;
@@ -1497,7 +1497,7 @@ namespace pbrt
                 {
                     normal = SdfVector.Cross(a + b, c);
                 }
-                if (normal.LengthSquared() > 1e-24 * (a + b).LengthSquared() * Math.Max(b.LengthSquared(), c.LengthSquared()))
+                if (normal.LengthSquared() > 1e-24 * (a + b).LengthSquared() * std.max(b.LengthSquared(), c.LengthSquared()))
                 {
                     normal = normal.Normalized();
                     return SdfVector.Dot(normal, side) < 0 ? -normal : normal;
@@ -1556,8 +1556,8 @@ namespace pbrt
                 x[i] = pointList[i].x;
                 y[i] = pointList[i].y;
                 z[i] = pointList[i].z;
-                minimum = new SdfVector(Math.Min(minimum.x, x[i]), Math.Min(minimum.y, y[i]), Math.Min(minimum.z, z[i]));
-                maximum = new SdfVector(Math.Max(maximum.x, x[i]), Math.Max(maximum.y, y[i]), Math.Max(maximum.z, z[i]));
+                minimum = new SdfVector(std.min(minimum.x, x[i]), std.min(minimum.y, y[i]), std.min(minimum.z, z[i]));
+                maximum = new SdfVector(std.max(maximum.x, x[i]), std.max(maximum.y, y[i]), std.max(maximum.z, z[i]));
             }
             double diagonal = (maximum - minimum).Length();
             double[] givenX = x, givenY = y, givenZ = z;
@@ -1616,7 +1616,7 @@ namespace pbrt
                 colors = new RGB[red.Length];
                 for (int i = 0; i < colors.Length; ++i)
                 {
-                    colors[i] = new RGB((Float)Math.Max(0, red[i]), (Float)Math.Max(0, green[i]), (Float)Math.Max(0, blue[i]));
+                    colors[i] = new RGB((Float)std.max(0, red[i]), (Float)std.max(0, green[i]), (Float)std.max(0, blue[i]));
                 }
             }
 
@@ -1631,7 +1631,7 @@ namespace pbrt
             // "flipturns": the segments of "ribbon2" with "flipturns" for the strand
             List<RibbonSegment> like = null;
             int pieces = parameters.GetOneInt("flippieces", parameters.GetOneInt("pieces", 4));
-            int parts = basis.Degree == 3 ? Math.Max(1, pieces) : 1;
+            int parts = basis.Degree == 3 ? std.max(1, pieces) : 1;
             bool flip = parameters.GetOneBool("flipturns", false);
             string flipStretch = parameters.GetOneString("flipstretch", "curve");
             if (flipStretch != "curve" && flipStretch != "bend")
@@ -1715,7 +1715,7 @@ namespace pbrt
                 matrix = matrix ?? Ribbon3Shape.Matrix(settings);
                 if (split > 0)
                 {
-                    int each = Math.Max(1, leaves / split);
+                    int each = std.max(1, leaves / split);
                     for (int i = 0; i < split; ++i)
                     {
                         shapes.Add(new Ribbon3Shape(settings, curve, (double)i / split, (double)(i + 1) / split, each, strandColors, solidAngleSampling, roots, facing, narrowed,
@@ -1725,7 +1725,7 @@ namespace pbrt
                 }
                 for (int first = 0; first < leaves; first += LeavesPerShape)
                 {
-                    int number = Math.Min(LeavesPerShape, leaves - first);
+                    int number = std.min(LeavesPerShape, leaves - first);
                     shapes.Add(new Ribbon3Shape(settings, curve, (double)first / leaves, (double)(first + number) / leaves, number, strandColors, solidAngleSampling, roots,
                                                 facing, narrowed, rounded, matrix));
                 }

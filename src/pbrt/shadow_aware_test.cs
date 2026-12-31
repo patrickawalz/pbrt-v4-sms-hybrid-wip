@@ -50,7 +50,7 @@ namespace pbrt
                 Point3f o = new Point3f(3000f * (rng.Uniform<Float>() - 0.5f), height, 3000f * (rng.Uniform<Float>() - 0.5f));
                 Vector3f d = Normalize(SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>())));
                 Float elevation = (-12f + 20f * rng.Uniform<Float>()) * Pi / 180;
-                Vector3f toLight = new Vector3f(0, MathF.Sin(elevation), MathF.Cos(elevation));
+                Vector3f toLight = new Vector3f(0, std.sin(elevation), std.cos(elevation));
                 double tMax = 400000.0 * rng.Uniform<Float>() + 1000.0;
                 ++rays;
                 bool any = ShadowAwareDistance.ShadowInterval(0, -PlanetRadius, 0, PlanetRadius, o, d, tMax, toLight, out double s0, out double s1);
@@ -65,7 +65,7 @@ namespace pbrt
                     double t = tMax * (k + 0.5) / 64;
                     double px = o.x + t * d.x, py = o.y + t * d.y, pz = o.z + t * d.z;
                     // Points inside the planet are neither lit nor part of the atmosphere
-                    double altitude = Math.Sqrt(px * px + (py + PlanetRadius) * (py + PlanetRadius) + pz * pz) - PlanetRadius;
+                    double altitude = std.sqrt(px * px + (py + PlanetRadius) * (py + PlanetRadius) + pz * pz) - PlanetRadius;
                     if (altitude < 0)
                     {
                         continue;
@@ -88,7 +88,7 @@ namespace pbrt
                     // Points within a few metres of the boundary are not decided in float arithmetic of the test
                     if (shadowed != inInterval)
                     {
-                        double edge = Math.Min(Math.Abs(t - s0), Math.Abs(t - s1));
+                        double edge = std.min(std.abs(t - s0), std.abs(t - s1));
                         if (edge > 30.0)
                         {
                             ++mismatches;
@@ -121,9 +121,9 @@ namespace pbrt
                 Point3f o = new Point3f(0, 1.7f + 30000f * (trial % 3 == 2 ? rng.Uniform<Float>() : 0f), 0);
                 Float elevation = (2f + 40f * rng.Uniform<Float>()) * Pi / 180;
                 Float azimuth = 2 * Pi * rng.Uniform<Float>();
-                Vector3f d = new Vector3f(MathF.Cos(elevation) * MathF.Sin(azimuth), MathF.Sin(elevation), MathF.Cos(elevation) * MathF.Cos(azimuth));
+                Vector3f d = new Vector3f(std.cos(elevation) * std.sin(azimuth), std.sin(elevation), std.cos(elevation) * std.cos(azimuth));
                 Float sunElevation = (-8f + 4f * rng.Uniform<Float>()) * Pi / 180;
-                Vector3f toLight = new Vector3f(0, MathF.Sin(sunElevation), MathF.Cos(sunElevation));
+                Vector3f toLight = new Vector3f(0, std.sin(sunElevation), std.cos(sunElevation));
                 SampledWavelengths lambda = SampledWavelengths.SampleVisible(rng.Uniform<Float>());
                 if (!distance.Build(atmosphere, o, d, Infinity, toLight, lambda))
                 {
@@ -145,7 +145,7 @@ namespace pbrt
                 }
                 for (int c = 0; c < NSpectrumSamples; ++c)
                 {
-                    worstIntegral = Math.Max(worstIntegral, Math.Abs(integral[c] - 1));
+                    worstIntegral = std.max(worstIntegral, std.abs(integral[c] - 1));
                 }
                 // The sampled distances against the cumulative of the density (a Kolmogorov distance)
                 const int samples = 4000;
@@ -170,11 +170,11 @@ namespace pbrt
                 double kolmogorov = 0;
                 for (int k = 0; k < ts.Count; ++k)
                 {
-                    int cell = Math.Min((int)(ts[k] / tEnd * n), n - 1);
+                    int cell = std.min((int)(ts[k] / tEnd * n), n - 1);
                     double f = cdf[cell] + (ts[k] / tEnd * n - cell) * (cdf[cell + 1] - cdf[cell]);
-                    kolmogorov = Math.Max(kolmogorov, Math.Max(Math.Abs(f - (double)k / ts.Count), Math.Abs(f - (double)(k + 1) / ts.Count)));
+                    kolmogorov = std.max(kolmogorov, std.max(std.abs(f - (double)k / ts.Count), std.abs(f - (double)(k + 1) / ts.Count)));
                 }
-                worstSpread = Math.Max(worstSpread, kolmogorov);
+                worstSpread = std.max(worstSpread, kolmogorov);
             }
             Console.WriteLine("shadow aware distances: " + configurations + " rays, worst |integral - 1| " + worstIntegral + ", worst Kolmogorov distance " + worstSpread);
             EXPECT_GT(configurations, 8);
@@ -191,7 +191,7 @@ namespace pbrt
             ShadowAwareDistance distance = new ShadowAwareDistance();
             SampledWavelengths lambda = SampledWavelengths.SampleVisible(0.3f);
             // The sun high in the sky: nothing is in the shadow
-            Vector3f noon = new Vector3f(0, MathF.Sin(1.2f), MathF.Cos(1.2f));
+            Vector3f noon = new Vector3f(0, std.sin(1.2f), std.cos(1.2f));
             EXPECT_FALSE(distance.Build(atmosphere, new Point3f(0, 1.7f, 0), Normalize(new Vector3f(0, 0.5f, 1)), Infinity, noon, lambda));
             // A ray that starts in the shadow of the planet and stays in it (the sun is far below the horizon)
             Vector3f midnight = new Vector3f(0, -0.9f, 0.43f);

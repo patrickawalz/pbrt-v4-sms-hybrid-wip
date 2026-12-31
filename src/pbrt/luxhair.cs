@@ -58,8 +58,8 @@ namespace pbrt
     public static class LuxHuang
     {
         public static Float SinThetaT(Vector3f w) { return w.y; }
-        public static Float CosThetaT(Vector3f w) { return MathF.Sqrt(Math.Max(0f, w.x * w.x + w.z * w.z)); }
-        public static Float DirPhi(Vector3f w) { return MathF.Atan2(w.x, w.z); }
+        public static Float CosThetaT(Vector3f w) { return std.sqrt(std.max(0f, w.x * w.x + w.z * w.z)); }
+        public static Float DirPhi(Vector3f w) { return std.atan2(w.x, w.z); }
         public static bool IsCircular(Float b) { return b == 1f; }
 
         public static Float ToPhi(Float gamma, Float b)
@@ -68,7 +68,7 @@ namespace pbrt
             {
                 return gamma;
             }
-            return MathF.Atan2(b * MathF.Sin(gamma), MathF.Cos(gamma));
+            return std.atan2(b * std.sin(gamma), std.cos(gamma));
         }
 
         public static Float ToGamma(Float phi, Float b)
@@ -77,27 +77,27 @@ namespace pbrt
             {
                 return phi;
             }
-            return MathF.Atan2(MathF.Sin(phi), b * MathF.Cos(phi));
+            return std.atan2(std.sin(phi), b * std.cos(phi));
         }
 
         public static Float HToGamma(Float hDivR, Float b, Vector3f wi)
         {
-            return IsCircular(b) ? -pbrt.SafeASin(hDivR) : MathF.Atan2(wi.z, -b * wi.x) - MathF.Acos(-hDivR);
+            return IsCircular(b) ? -pbrt.SafeASin(hDivR) : std.atan2(wi.z, -b * wi.x) - std.acos(-hDivR);
         }
 
         public static Vector3f ToPoint(Float gamma, Float b)
         {
-            return new Vector3f(MathF.Sin(gamma), b * MathF.Cos(gamma), 0f);
+            return new Vector3f(std.sin(gamma), b * std.cos(gamma), 0f);
         }
 
         public static Vector3f SphgDir(Float theta, Float gamma, Float b)
         {
-            Float st = MathF.Sin(theta);
-            Float ct = MathF.Cos(theta);
-            Float sg = MathF.Sin(gamma);
-            Float cg = MathF.Cos(gamma);
+            Float st = std.sin(theta);
+            Float ct = std.cos(theta);
+            Float sg = std.sin(gamma);
+            Float cg = std.cos(gamma);
             Float sp, cp;
-            if (IsCircular(b) || MathF.Abs(cg) < 1e-6f)
+            if (IsCircular(b) || std.abs(cg) < 1e-6f)
             {
                 sp = sg;
                 cp = cg;
@@ -105,7 +105,7 @@ namespace pbrt
             else
             {
                 Float tanP = b * sg / cg;
-                cp = (cg < 0f ? -1f : 1f) / MathF.Sqrt(tanP * tanP + 1f);
+                cp = (cg < 0f ? -1f : 1f) / std.sqrt(tanP * tanP + 1f);
                 sp = cp * tanP;
             }
             return new Vector3f(sp * ct, st, cp * ct);
@@ -113,7 +113,7 @@ namespace pbrt
 
         public static Float ArcLength(Float e2, Float gamma)
         {
-            return e2 == 0f ? 1f : MathF.Sqrt(1f - e2 * MathF.Sin(gamma) * MathF.Sin(gamma));
+            return e2 == 0f ? 1f : std.sqrt(1f - e2 * std.sin(gamma) * std.sin(gamma));
         }
 
         public static Vector3f RefractAngle(Vector3f i, Vector3f n, Float cosThetaT, Float invEta)
@@ -138,12 +138,12 @@ namespace pbrt
 
         public static Float Lambda(Float alpha2, Float cosN)
         {
-            Float c = MathF.Abs(cosN);
+            Float c = std.abs(cosN);
             if (c < 1e-7f)
             {
                 return 1e30f;
             }
-            return 0.5f * (MathF.Sqrt(1f + alpha2 * (1f / (c * c) - 1f)) - 1f);
+            return 0.5f * (std.sqrt(1f + alpha2 * (1f / (c * c) - 1f)) - 1f);
         }
 
         public static Float G(Float alpha2, Float cosI, Float cosO)
@@ -158,7 +158,7 @@ namespace pbrt
 
         public static Float D(Float alpha2, Float cosNH)
         {
-            Float c2 = Math.Min(cosNH * cosNH, 1f);
+            Float c2 = std.min(cosNH * cosNH, 1f);
             Float d = 1f - c2 + alpha2 * c2;
             return alpha2 / (MathF.PI * d * d);
         }
@@ -166,14 +166,14 @@ namespace pbrt
         // The dielectric Fresnel term, also the transmitted cosine
         public static Float FresnelT(Float cosI, Float eta, out Float cosT)
         {
-            Float c = MathF.Abs(cosI);
+            Float c = std.abs(cosI);
             Float sin2T = (1f - c * c) / (eta * eta);
             if (sin2T >= 1f)
             {
                 cosT = 0f;
                 return 1f;
             }
-            Float t = MathF.Sqrt(1f - sin2T);
+            Float t = std.sqrt(1f - sin2T);
             cosT = t;
             Float rp = (eta * c - t) / (eta * c + t);
             Float rs = (c - eta * t) / (c + eta * t);
@@ -183,13 +183,13 @@ namespace pbrt
         // The dielectric Fresnel term of the form of Cycles (the conductor one with the index of refraction as the real part)
         public static Float FresnelC(Float cosI, Float eta)
         {
-            Float c = MathF.Abs(cosI);
+            Float c = std.abs(cosI);
             Float g = eta * eta - 1f + c * c;
             if (g <= 0f)
             {
                 return 1f;
             }
-            Float gs = MathF.Sqrt(g);
+            Float gs = std.sqrt(g);
             Float a = (gs - c) / (gs + c);
             Float b = ((gs + c) * c - 1f) / ((gs - c) * c + 1f);
             return 0.5f * a * a * (1f + b * b);
@@ -198,7 +198,7 @@ namespace pbrt
         // The correction of the energy of a rough interface
         public static Float EnergyScale(Float mu, Float sqrtAlpha, Float eta)
         {
-            return 1f / Math.Max(LuxHairHuangLut.GlassE(mu, sqrtAlpha, eta), 1e-4f);
+            return 1f / std.max(LuxHairHuangLut.GlassE(mu, sqrtAlpha, eta), 1e-4f);
         }
 
         // A visible normal about a tilted mesonormal
@@ -214,7 +214,7 @@ namespace pbrt
         // The remaining orders of the geometric series (Chiang 2016)
         public static SampledSpectrum EvalTRRT(Float T, Float R, SampledSpectrum A)
         {
-            Float tAvg = Math.Max(1f - R, 1e-5f);
+            Float tAvg = std.max(1f - R, 1e-5f);
             SampledSpectrum trrt = A * A * A * (T * R * R * tAvg);
             return trrt / (new SampledSpectrum(1f) - A * (1f - tAvg));
         }
@@ -238,7 +238,7 @@ namespace pbrt
 
         public static Float Wrap(Float x)
         {
-            return x - MathF.Floor(x);
+            return x - std.floor(x);
         }
     }
 
@@ -269,14 +269,14 @@ namespace pbrt
             this.scaleTRT = scaleTRT;
             // The longitudinal variances and the azimuthal scale of Chiang's model
             v = new Float[pMax + 1];
-            v[0] = Sqr(0.726f * betaM + 0.812f * Sqr(betaM) + 3.7f * MathF.Pow(betaM, 20f));
+            v[0] = Sqr(0.726f * betaM + 0.812f * Sqr(betaM) + 3.7f * std.pow(betaM, 20f));
             v[1] = 0.25f * v[0];
             v[2] = 4f * v[0];
             v[3] = v[2];
-            s = SqrtPiOver8 * (0.265f * betaN + 1.194f * Sqr(betaN) + 5.372f * MathF.Pow(betaN, 22f));
+            s = SqrtPiOver8 * (0.265f * betaN + 1.194f * Sqr(betaN) + 5.372f * std.pow(betaN, 22f));
             sin2kAlpha = new Float[3];
             cos2kAlpha = new Float[3];
-            sin2kAlpha[0] = MathF.Sin(pbrt.Radians(alphaDegrees));
+            sin2kAlpha[0] = std.sin(pbrt.Radians(alphaDegrees));
             cos2kAlpha[0] = pbrt.SafeSqrt(1f - Sqr(sin2kAlpha[0]));
             for (int i = 1; i < 3; ++i)
             {
@@ -314,17 +314,17 @@ namespace pbrt
         {
             if (x > 12f)
             {
-                return x + 0.5f * (-MathF.Log(2f * MathF.PI) + MathF.Log(1f / x) + 1f / (8f * x));
+                return x + 0.5f * (-std.log(2f * MathF.PI) + std.log(1f / x) + 1f / (8f * x));
             }
-            return MathF.Log(I0(x));
+            return std.log(I0(x));
         }
 
         private static Float Mp(Float cosThetaI, Float cosThetaO, Float sinThetaI, Float sinThetaO, Float variance)
         {
             Float a = cosThetaI * cosThetaO / variance;
             Float b = sinThetaI * sinThetaO / variance;
-            return variance <= 0.1f ? MathF.Exp(LogI0(a) - b - 1f / variance + 0.6931f + MathF.Log(1f / (2f * variance)))
-                                    : (MathF.Exp(-b) * I0(a)) / (MathF.Sinh(1f / variance) * 2f * variance);
+            return variance <= 0.1f ? std.exp(LogI0(a) - b - 1f / variance + 0.6931f + std.log(1f / (2f * variance)))
+                                    : (std.exp(-b) * I0(a)) / (std.sinh(1f / variance) * 2f * variance);
         }
 
         private static Float Phi(int p, Float gammaO, Float gammaT)
@@ -334,14 +334,14 @@ namespace pbrt
 
         private static Float Logistic(Float x, Float scale)
         {
-            x = MathF.Abs(x);
-            Float e = MathF.Exp(-x / scale);
+            x = std.abs(x);
+            Float e = std.exp(-x / scale);
             return e / (scale * Sqr(1f + e));
         }
 
         private static Float LogisticCDF(Float x, Float scale)
         {
-            return 1f / (1f + MathF.Exp(-x / scale));
+            return 1f / (1f + std.exp(-x / scale));
         }
 
         private static Float TrimmedLogistic(Float x, Float scale, Float a, Float b)
@@ -366,7 +366,7 @@ namespace pbrt
         private static Float SampleTrimmedLogistic(Float u, Float scale, Float a, Float b)
         {
             Float k = LogisticCDF(b, scale) - LogisticCDF(a, scale);
-            Float x = -scale * MathF.Log(1f / (u * k + LogisticCDF(a, scale)) - 1f);
+            Float x = -scale * std.log(1f / (u * k + LogisticCDF(a, scale)) - 1f);
             return pbrt.Clamp(x, a, b);
         }
 
@@ -406,7 +406,7 @@ namespace pbrt
                 sinThetaOp = sinThetaO;
                 cosThetaOp = cosThetaO;
             }
-            cosThetaOp = MathF.Abs(cosThetaOp);
+            cosThetaOp = std.abs(cosThetaOp);
         }
 
         // The radial direction e1 of the hair (the shading normal without its part along the strand) and e2
@@ -449,15 +449,15 @@ namespace pbrt
             Float gammaO = GammaO(eye);
             Float sinThetaO = pbrt.Dot(eye, T);
             Float cosThetaO = pbrt.SafeSqrt(1f - Sqr(sinThetaO));
-            Float phiO = MathF.Atan2(pbrt.Dot(eye, e2), pbrt.Dot(eye, e1));
+            Float phiO = std.atan2(pbrt.Dot(eye, e2), pbrt.Dot(eye, e1));
             Float sinThetaI = pbrt.Dot(light, T);
             Float cosThetaI = pbrt.SafeSqrt(1f - Sqr(sinThetaI));
-            Float phiI = MathF.Atan2(pbrt.Dot(light, e2), pbrt.Dot(light, e1));
+            Float phiI = std.atan2(pbrt.Dot(light, e2), pbrt.Dot(light, e1));
 
             Float sinThetaT = sinThetaO / eta;
             Float cosThetaT = pbrt.SafeSqrt(1f - Sqr(sinThetaT));
-            Float h = MathF.Sin(gammaO);
-            Float etap = MathF.Sqrt(eta * eta - Sqr(sinThetaO)) / cosThetaO;
+            Float h = std.sin(gammaO);
+            Float etap = std.sqrt(eta * eta - Sqr(sinThetaO)) / cosThetaO;
             Float sinGammaT = h / etap;
             Float cosGammaT = pbrt.SafeSqrt(1f - Sqr(sinGammaT));
             Float gammaT = pbrt.SafeASin(sinGammaT);
@@ -484,8 +484,8 @@ namespace pbrt
             Float sinThetaO = pbrt.SafeSqrt(1f - cosThetaO * cosThetaO);
             Float sinThetaT = sinThetaO / eta;
             Float cosThetaT = pbrt.SafeSqrt(1f - Sqr(sinThetaT));
-            Float h = MathF.Sin(gammaO);
-            Float etap = MathF.Sqrt(eta * eta - Sqr(sinThetaO)) / cosThetaO;
+            Float h = std.sin(gammaO);
+            Float etap = std.sqrt(eta * eta - Sqr(sinThetaO)) / cosThetaO;
             Float sinGammaT = h / etap;
             Float cosGammaT = pbrt.SafeSqrt(1f - Sqr(sinGammaT));
             SampledSpectrum T = pbrt.Exp(-sigmaA * (2f * cosGammaT / cosThetaT));
@@ -511,12 +511,12 @@ namespace pbrt
             Float gammaO = GammaO(eye);
             Float sinThetaO = pbrt.Dot(eye, T);
             Float cosThetaO = pbrt.SafeSqrt(1f - Sqr(sinThetaO));
-            Float phiO = MathF.Atan2(pbrt.Dot(eye, e2), pbrt.Dot(eye, e1));
+            Float phiO = std.atan2(pbrt.Dot(eye, e2), pbrt.Dot(eye, e1));
             Float sinThetaI = pbrt.Dot(light, T);
             Float cosThetaI = pbrt.SafeSqrt(1f - Sqr(sinThetaI));
-            Float phiI = MathF.Atan2(pbrt.Dot(light, e2), pbrt.Dot(light, e1));
-            Float h = MathF.Sin(gammaO);
-            Float etap = MathF.Sqrt(eta * eta - Sqr(sinThetaO)) / cosThetaO;
+            Float phiI = std.atan2(pbrt.Dot(light, e2), pbrt.Dot(light, e1));
+            Float h = std.sin(gammaO);
+            Float etap = std.sqrt(eta * eta - Sqr(sinThetaO)) / cosThetaO;
             Float gammaT = pbrt.SafeASin(h / etap);
             Float[] apPdf = new Float[pMax + 1];
             ApPdf(eye, cosThetaO, apPdf);
@@ -540,7 +540,7 @@ namespace pbrt
             Float gammaO = GammaO(eye);
             Float sinThetaO = pbrt.Dot(eye, T);
             Float cosThetaO = pbrt.SafeSqrt(1f - Sqr(sinThetaO));
-            Float phiO = MathF.Atan2(pbrt.Dot(eye, e2), pbrt.Dot(eye, e1));
+            Float phiO = std.atan2(pbrt.Dot(eye, e2), pbrt.Dot(eye, e1));
             // The four dimensions of the sample: the lobe, the azimuth, the longitudinal angle and its azimuth
             RNG rng = new RNG(pbrt.MixBits(((ulong)pbrt.FloatToBits(u0) << 32) | pbrt.FloatToBits(u.x)), pbrt.MixBits(pbrt.FloatToBits(u.y) + 0x9e37u));
             Float[,] us = new Float[2, 2];
@@ -562,14 +562,14 @@ namespace pbrt
             }
             Float sinThetaOp, cosThetaOp;
             TiltThetaO(pLobe, sinThetaO, cosThetaO, out sinThetaOp, out cosThetaOp);
-            Float u10 = Math.Max(us[1, 0], 1e-5f);
-            Float cosTheta = 1f + v[pLobe] * MathF.Log(u10 + (1f - u10) * MathF.Exp(-2f / v[pLobe]));
+            Float u10 = std.max(us[1, 0], 1e-5f);
+            Float cosTheta = 1f + v[pLobe] * std.log(u10 + (1f - u10) * std.exp(-2f / v[pLobe]));
             Float sinTheta = pbrt.SafeSqrt(1f - Sqr(cosTheta));
-            Float cosPhi = MathF.Cos(2f * MathF.PI * us[1, 1]);
+            Float cosPhi = std.cos(2f * MathF.PI * us[1, 1]);
             Float sinThetaI = -cosTheta * sinThetaOp + sinTheta * cosPhi * cosThetaOp;
             Float cosThetaI = pbrt.SafeSqrt(1f - Sqr(sinThetaI));
-            Float h = MathF.Sin(gammaO);
-            Float etap = MathF.Sqrt(eta * eta - Sqr(sinThetaO)) / cosThetaO;
+            Float h = std.sin(gammaO);
+            Float etap = std.sqrt(eta * eta - Sqr(sinThetaO)) / cosThetaO;
             Float gammaT = pbrt.SafeASin(h / etap);
             Float dphi;
             if (pLobe < pMax)
@@ -581,13 +581,13 @@ namespace pbrt
                 dphi = 2f * MathF.PI * us[0, 1];
             }
             Float phiI = phiO + dphi;
-            Vector3f wi = T * sinThetaI + e1 * (cosThetaI * MathF.Cos(phiI)) + e2 * (cosThetaI * MathF.Sin(phiI));
+            Vector3f wi = T * sinThetaI + e1 * (cosThetaI * std.cos(phiI)) + e2 * (cosThetaI * std.sin(phiI));
             Float pdf = ChiangPdf(wi, eye);
             if (!(pdf > 0f) || wi.z == 0f)
             {
                 return default;
             }
-            SampledSpectrum f = ChiangF(wi, eye) / MathF.Abs(wi.z);
+            SampledSpectrum f = ChiangF(wi, eye) / std.abs(wi.z);
             return new BSDFSample(f, wi, pdf, BxDFFlags.GlossyReflection);
         }
 
@@ -626,10 +626,10 @@ namespace pbrt
                 Float e2 = 1f - Sqr(b);
                 Float wiX = pbrt.Dot(eye, X);
                 Float wiZ = pbrt.Dot(eye, pbrt.Cross(X, tangent));
-                ctx.radius = e2 == 0f ? 1f : MathF.Sqrt(1f - e2 * Sqr(wiX) / (Sqr(wiX) + Sqr(wiZ)));
+                ctx.radius = e2 == 0f ? 1f : std.sqrt(1f - e2 * Sqr(wiX) / (Sqr(wiX) + Sqr(wiZ)));
                 ctx.hDivR = h / ctx.radius;
             }
-            valid = MathF.Abs(ctx.hDivR) < 1f;
+            valid = std.abs(ctx.hDivR) < 1f;
             ctx.frameX = X;
             ctx.frameY = tangent;
             ctx.frameZ = pbrt.Cross(ctx.frameX, ctx.frameY);
@@ -644,7 +644,7 @@ namespace pbrt
             Float e2 = 1f - Sqr(b);
             Float alpha = ctx.rough;
             Float alpha2 = Sqr(alpha);
-            Float sqrtAlpha = MathF.Sqrt(alpha);
+            Float sqrtAlpha = std.sqrt(alpha);
             Float etaH = ctx.eta;
             Float invEta = 1f / etaH;
             Vector3f wi = ctx.wi;
@@ -661,7 +661,7 @@ namespace pbrt
                 return new SampledSpectrum(0f);
             }
             Float arcI = LuxHuang.ArcLength(e2, gammaMi);
-            Float kSurf = 1f / Math.Max(arcI * cosMi, 1e-4f);
+            Float kSurf = 1f / std.max(arcI * cosMi, 1e-4f);
             SampledSpectrum result = new SampledSpectrum(0f);
 
             // The R lobe: the GGX BRDF about the tilted mesonormal
@@ -718,7 +718,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    Float chord = LuxHuang.IsCircular(b) ? 2f * MathF.Cos(gammaMi - phiT)
+                    Float chord = LuxHuang.IsCircular(b) ? 2f * std.cos(gammaMi - phiT)
                                                          : -pbrt.Length(LuxHuang.ToPoint(gammaMi, b) - LuxHuang.ToPoint(gammaMt + MathF.PI, b));
                     SampledSpectrum At = pbrt.Exp(muA * (chord / LuxHuang.CosThetaT(wt)));
                     Float scale2 = LuxHuang.EnergyScale(cosMi2, sqrtAlpha, invEta);
@@ -788,7 +788,7 @@ namespace pbrt
                             Float cosMi3 = pbrt.Dot(wmtr, wtr);
                             Float T3 = (1f - LuxHuang.FresnelC(cosHi3, invEta)) * LuxHuang.EnergyScale(cosMi3, sqrtAlpha, invEta);
                             Float D3 = LuxHuang.D(alpha2, cosMh3);
-                            SampledSpectrum Atr = pbrt.Exp(muA * ((LuxHuang.IsCircular(b) ? -2f * MathF.Abs(MathF.Cos(phiTr - gammaMt))
+                            SampledSpectrum Atr = pbrt.Exp(muA * ((LuxHuang.IsCircular(b) ? -2f * std.abs(std.cos(phiTr - gammaMt))
                                                                                           : -pbrt.Length(LuxHuang.ToPoint(gammaMtr, b) - LuxHuang.ToPoint(gammaMt, b))) /
                                                                   LuxHuang.CosThetaT(wtr)));
                             Float cosMo2 = pbrt.Dot(wmt, -wtr);
@@ -850,7 +850,7 @@ namespace pbrt
             {
                 return new SampledSpectrum(0f);
             }
-            return value / MathF.Abs(wi.z);
+            return value / std.abs(wi.z);
         }
 
         public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)
@@ -883,7 +883,7 @@ namespace pbrt
             {
                 return default;
             }
-            return new BSDFSample(value / MathF.Abs(chosen.wi.z), chosen.wi, chosen.pdf, chosen.flags, 1f, false);
+            return new BSDFSample(value / std.abs(chosen.wi.z), chosen.wi, chosen.pdf, chosen.flags, 1f, false);
         }
 
         public static string Name() { return "LuxHairBxDF"; }
@@ -948,8 +948,8 @@ namespace pbrt
             else
             {
                 // (the brown default of LuxCore: eumelanin 1.3, pheomelanin 0)
-                Float ce = eumelanin != null ? Math.Max(0f, eumelanin.Evaluate(ctx)) : 1.3f;
-                Float cp = pheomelanin != null ? Math.Max(0f, pheomelanin.Evaluate(ctx)) : 0f;
+                Float ce = eumelanin != null ? std.max(0f, eumelanin.Evaluate(ctx)) : 1.3f;
+                Float cp = pheomelanin != null ? std.max(0f, pheomelanin.Evaluate(ctx)) : 0f;
                 sig = HairBxDF.SigmaAFromConcentration(ce, cp).Sample(lambda);
             }
             // The strand direction in the shading frame

@@ -834,7 +834,7 @@ namespace pbrt
             unstarted = chunks;
             // The chunks are divided among the threads that are at work now; a thread that comes later steals
             int[] expected = threadPool.ExpectedSlots();
-            ranges = new ulong[Math.Max(threadPool.SlotCapacity() + 16, 64)];
+            ranges = new ulong[std.max(threadPool.SlotCapacity() + 16, 64)];
             long each = chunks / expected.Length, extra = chunks % expected.Length, begin = 0;
             for (int i = 0; i < expected.Length; ++i)
             {

@@ -80,7 +80,7 @@ namespace pbrt
             yarn.plyPitch = specification.plyPitch;
             yarn.rotationCount = specification.rotationCount;
             ring = yarn.RingRadius(specification.plyRadius);
-            alpha = specification.plies == 1 ? 0 : Math.Atan(2 * Math.PI * ring / specification.plyPitch);
+            alpha = specification.plies == 1 ? 0 : std.atan(2 * Math.PI * ring / specification.plyPitch);
         }
 
         // The radius of the yarn: that of the circle around its plies
@@ -98,8 +98,8 @@ namespace pbrt
         // taken as the fraction of that albedo, c = 1 is the non-absorbing fiber and sigma = log (c) / a
         public double Absorption(double albedo)
         {
-            double c = Math.Max(1e-4, Math.Min(1.0, albedo));
-            return Math.Max(0, Math.Log(c) / absorptionA);
+            double c = std.max(1e-4, std.min(1.0, albedo));
+            return std.max(0, std.log(c) / absorptionA);
         }
 
         // Bake: the whole of the model of a yarn from its description; the file of the cache directory is used when it has one
@@ -212,7 +212,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                double x = table.sigma[k], y = Math.Log(value);
+                double x = table.sigma[k], y = std.log(value);
                 sx += x;
                 sy += y;
                 sxx += x * x;
@@ -227,9 +227,9 @@ namespace pbrt
             }
             double slope = (used * sxy - sx * sy) / (used * sxx - sx * sx);
             double intercept = (sy - slope * sx) / used;
-            a = Math.Min(-0.05, slope);
+            a = std.min(-0.05, slope);
             // E(sigma) = (c / A) with c the albedo: the scale A is that of the energy at sigma = 0 (the albedo of a ply that does not absorb)
-            b = Math.Exp(intercept / a);
+            b = std.exp(intercept / a);
         }
 
         public void Save(string path)

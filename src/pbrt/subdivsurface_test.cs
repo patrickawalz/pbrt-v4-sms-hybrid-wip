@@ -65,18 +65,18 @@ namespace pbrt
                         {
                             double u = i / 4.0, v = j / 4.0;
                             surface.Evaluate(u, v, out SdfVector exact, out SdfVector du, out SdfVector dv, out Point2f uv, out SdfVector ns);
-                            worst = Math.Max(worst, (bezier.Evaluate(u, v) - exact).Length());
+                            worst = std.max(worst, (bezier.Evaluate(u, v) - exact).Length());
                         }
                     }
                     if (table.GetPatchArrayDescriptor(a).GetType() == PatchDescriptor.Type.REGULAR)
                     {
                         ++regular;
-                        worstRegular = Math.Max(worstRegular, worst);
+                        worstRegular = std.max(worstRegular, worst);
                     }
                     else
                     {
                         ++gregory;
-                        worstGregory = Math.Max(worstGregory, worst);
+                        worstGregory = std.max(worstGregory, worst);
                     }
                 }
             }
@@ -131,7 +131,7 @@ namespace pbrt
             SdfVector e1 = tri[1] - tri[0], e2 = tri[2] - tri[0];
             SdfVector pv = SdfVector.Cross(d, e2);
             double det = SdfVector.Dot(e1, pv);
-            if (Math.Abs(det) < 1e-18)
+            if (std.abs(det) < 1e-18)
             {
                 return false;
             }
@@ -194,7 +194,7 @@ namespace pbrt
                     }
                     else
                     {
-                        worstT = Math.Max(worstT, Math.Abs(actual - expected));
+                        worstT = std.max(worstT, std.abs(actual - expected));
                     }
                 }
                 else if (actualHit)
@@ -264,10 +264,10 @@ namespace pbrt
                     }
                 }
                 mean /= count;
-                worstMean = Math.Max(worstMean, Math.Abs(mean - area) / area);
+                worstMean = std.max(worstMean, std.abs(mean - area) / area);
             }
             Console.WriteLine("area sum " + areaSum + " tessellated " + reference + " worst |E[1/pdf] - area| / area " + worstMean + " outward normals " + onSurface + " / " + samples);
-            CHECK_LT(Math.Abs(areaSum - reference) / reference, 0.01);
+            CHECK_LT(std.abs(areaSum - reference) / reference, 0.01);
             CHECK_LT(worstMean, 0.05);
             CHECK_EQ(onSurface, samples);
         }
@@ -301,7 +301,7 @@ namespace pbrt
                     }
                     ++compared;
                     Float pdf = shapes[k].PDF(ctx, wi);
-                    if (Math.Abs(pdf - ss.value().pdf) > 0.1 * ss.value().pdf)
+                    if (std.abs(pdf - ss.value().pdf) > 0.1 * ss.value().pdf)
                     {
                         ++mismatched;
                         if (mismatched < 6)
@@ -366,7 +366,7 @@ namespace pbrt
                         }
                         SdfVector qa = (SdfVector)displaced.Invoke(shapes[(int)list[i][0]], new object[] { list[i][1], list[i][2] });
                         SdfVector qb = (SdfVector)displaced.Invoke(shapes[(int)list[j][0]], new object[] { list[j][1], list[j][2] });
-                        worst = Math.Max(worst, (qa - qb).Length());
+                        worst = std.max(worst, (qa - qb).Length());
                         ++pairs;
                     }
                 }
@@ -404,7 +404,7 @@ namespace pbrt
             SdfVector forward = (focus - eye).Normalized();
             SdfVector right = SdfVector.Cross(new SdfVector(0, 1, 0), forward).Normalized();
             SdfVector up = SdfVector.Cross(forward, right);
-            double scale = Math.Tan(1.5 * Math.PI / 180);
+            double scale = std.tan(1.5 * Math.PI / 180);
             int bad = 0, total = 0;
             for (int py = 0; py < 60; ++py)
             {
@@ -428,7 +428,7 @@ namespace pbrt
                     }
                     ++total;
                     Normal3f n = best.value().intr.n;
-                    double length = Math.Sqrt((double)n.x * n.x + (double)n.y * n.y + (double)n.z * n.z);
+                    double length = std.sqrt((double)n.x * n.x + (double)n.y * n.y + (double)n.z * n.z);
                     Vector3f wo = best.value().intr.wo;
                     double facing = n.x * wo.x + n.y * wo.y + n.z * wo.z;
                     if (double.IsNaN(length) || length < 0.5 || facing <= 0)
@@ -436,7 +436,7 @@ namespace pbrt
                         ++bad;
                         if (bad < 12)
                         {
-                            Console.WriteLine("bad hit px " + px + " py " + py + " t " + best.value().tHit + " n " + n.x + " " + n.y + " " + n.z + " facing " + facing + " uv " + best.value().intr.uv.x + " " + best.value().intr.uv.y + " face " + best.value().intr.faceIndex + " |hit - ray point| " + Math.Sqrt(Math.Pow(best.value().intr.p().x - (eye.x + dir.x * best.value().tHit), 2) + Math.Pow(best.value().intr.p().y - (eye.y + dir.y * best.value().tHit), 2) + Math.Pow(best.value().intr.p().z - (eye.z + dir.z * best.value().tHit), 2)) + " p " + best.value().intr.p().x + " " + best.value().intr.p().y + " " + best.value().intr.p().z);
+                            Console.WriteLine("bad hit px " + px + " py " + py + " t " + best.value().tHit + " n " + n.x + " " + n.y + " " + n.z + " facing " + facing + " uv " + best.value().intr.uv.x + " " + best.value().intr.uv.y + " face " + best.value().intr.faceIndex + " |hit - ray point| " + std.sqrt(std.pow(best.value().intr.p().x - (eye.x + dir.x * best.value().tHit), 2) + std.pow(best.value().intr.p().y - (eye.y + dir.y * best.value().tHit), 2) + std.pow(best.value().intr.p().z - (eye.z + dir.z * best.value().tHit), 2)) + " p " + best.value().intr.p().x + " " + best.value().intr.p().y + " " + best.value().intr.p().z);
                         }
                     }
                 }

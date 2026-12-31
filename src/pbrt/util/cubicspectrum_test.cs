@@ -21,7 +21,7 @@ namespace pbrt
             {
                 knots[i] = (Float)position;
                 // Spacings from 1 nm to hundreds of nm, in the worst order for an elimination without a pivot
-                position += geometric ? Math.Pow(1.6, i % 12) : 5 + 20 * random.NextDouble();
+                position += geometric ? std.pow(1.6, i % 12) : 5 + 20 * random.NextDouble();
             }
             return knots;
         }
@@ -102,7 +102,7 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 l[i] = 380 + 5 * i;
-                v[i] = (Float)(0.5 + 0.4 * Math.Sin(i * 0.37) * Math.Exp(-i * 0.01));
+                v[i] = (Float)(0.5 + 0.4 * std.sin(i * 0.37) * std.exp(-i * 0.01));
             }
             PiecewiseCubicSpectrum irregular = new PiecewiseCubicSpectrum(l, v, true);
             RegularCubicSpectrum regular = new RegularCubicSpectrum(380, 5, v, true);
@@ -136,9 +136,9 @@ namespace pbrt
                 for (int nm = 360; nm <= 360 + step * (count - 1); ++nm)
                 {
                     double reference = y.Evaluate(nm);
-                    linearError = Math.Max(linearError, Math.Abs(linear.Evaluate(nm) - reference));
-                    cubicError = Math.Max(cubicError, Math.Abs(cubic.Evaluate(nm) - reference));
-                    regularError = Math.Max(regularError, Math.Abs(regular.Evaluate(nm) - reference));
+                    linearError = std.max(linearError, std.abs(linear.Evaluate(nm) - reference));
+                    cubicError = std.max(cubicError, std.abs(cubic.Evaluate(nm) - reference));
+                    regularError = std.max(regularError, std.abs(regular.Evaluate(nm) - reference));
                 }
                 Console.WriteLine($"CIE Y from every {step} nm: max error linear {linearError:E3}, not-a-knot cubic {cubicError:E3}, regular cubic {regularError:E3}");
                 EXPECT_LT(cubicError, linearError);
@@ -155,7 +155,7 @@ namespace pbrt
             double dense = 0;
             for (double lambda = 400; lambda <= 470; lambda += 0.01)
             {
-                dense = Math.Max(dense, regular.Evaluate((Float)lambda));
+                dense = std.max(dense, regular.Evaluate((Float)lambda));
             }
             EXPECT_GT(dense, 1.0);
             EXPECT_GE(regular.MaxValue(), dense - 1e-6);
@@ -166,7 +166,7 @@ namespace pbrt
             dense = 0;
             for (double lambda = 400; lambda <= 530; lambda += 0.01)
             {
-                dense = Math.Max(dense, irregular.Evaluate((Float)lambda));
+                dense = std.max(dense, irregular.Evaluate((Float)lambda));
             }
             EXPECT_GE(irregular.MaxValue(), dense - 1e-6);
             EXPECT_NEAR(dense, irregular.MaxValue(), 2e-3);
@@ -202,9 +202,9 @@ namespace pbrt
             double lowestPlain = 0;
             for (Float lambda = 400; lambda <= l[v.Length - 1]; lambda += 0.25f)
             {
-                lowestPlain = Math.Min(lowestPlain, plain.Evaluate(lambda));
-                int i = Math.Min((int)((lambda - 400) / 20), v.Length - 2);
-                Float low = Math.Min(v[i], v[i + 1]), high = Math.Max(v[i], v[i + 1]);
+                lowestPlain = std.min(lowestPlain, plain.Evaluate(lambda));
+                int i = std.min((int)((lambda - 400) / 20), v.Length - 2);
+                Float low = std.min(v[i], v[i + 1]), high = std.max(v[i], v[i + 1]);
                 EXPECT_TRUE(limited.Evaluate(lambda) >= low - 1e-5f);
                 EXPECT_TRUE(limited.Evaluate(lambda) <= high + 1e-5f);
                 EXPECT_NEAR(limited.Evaluate(lambda), regularLimited.Evaluate(lambda), 1e-5);
@@ -227,7 +227,7 @@ namespace pbrt
             for (int i = 0; i < 12; ++i)
             {
                 l[i] = 400 + 25 * i;
-                v[i] = (Float)(0.1 + 0.8 * (1 - Math.Exp(-i * 0.25)));
+                v[i] = (Float)(0.1 + 0.8 * (1 - std.exp(-i * 0.25)));
             }
             PiecewiseCubicSpectrum plain = new PiecewiseCubicSpectrum(l, v, false);
             PiecewiseCubicSpectrum limited = new PiecewiseCubicSpectrum(l, v, false, true);

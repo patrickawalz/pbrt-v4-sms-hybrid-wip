@@ -27,8 +27,8 @@ namespace pbrt
             this.renderFromObject = renderFromObject;
             this.gradientStep = gradientStep;
             this.analyticGradient = analyticGradient;
-            this.subdivisions = Math.Max(1, subdivisions);
-            Tessellate(Math.Max(4, resolution));
+            this.subdivisions = std.max(1, subdivisions);
+            Tessellate(std.max(4, resolution));
             MeasureAreas();
             BuildLightTree();
         }
@@ -63,7 +63,7 @@ namespace pbrt
             for (int i = 0; i < 6; ++i)
             {
                 double f = field.Evaluate(p);
-                if (Math.Abs(f) < tolerance)
+                if (std.abs(f) < tolerance)
                 {
                     break;
                 }
@@ -91,7 +91,7 @@ namespace pbrt
                 t = (fl * tb - fr * ta) / (fl - fr);
                 SdfVector p = a + (b - a) * t;
                 double f = field.Evaluate(p);
-                if (Math.Abs(f) < tolerance)
+                if (std.abs(f) < tolerance)
                 {
                     return p;
                 }
@@ -132,12 +132,12 @@ namespace pbrt
 
         private void Tessellate(int resolution)
         {
-            double longest = Math.Max(upper.x - lower.x, Math.Max(upper.y - lower.y, upper.z - lower.z));
+            double longest = std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
             domainScale = longest;
             double h = longest / resolution;
-            int nx = Math.Max(1, (int)Math.Round((upper.x - lower.x) / h));
-            int ny = Math.Max(1, (int)Math.Round((upper.y - lower.y) / h));
-            int nz = Math.Max(1, (int)Math.Round((upper.z - lower.z) / h));
+            int nx = std.max(1, (int)Math.Round((upper.x - lower.x) / h));
+            int ny = std.max(1, (int)Math.Round((upper.y - lower.y) / h));
+            int nz = std.max(1, (int)Math.Round((upper.z - lower.z) / h));
             double hx = (upper.x - lower.x) / nx, hy = (upper.y - lower.y) / ny, hz = (upper.z - lower.z) / nz;
 
             // Collect the cells the surface can reach by an octree descent over index ranges, culled by the Lipschitz bound
@@ -150,8 +150,8 @@ namespace pbrt
                 double wx = (r[1] - r[0]) * hx, wy = (r[3] - r[2]) * hy, wz = (r[5] - r[4]) * hz;
                 SdfVector center = new SdfVector(lower.x + r[0] * hx + 0.5 * wx, lower.y + r[2] * hy + 0.5 * wy,
                                                  lower.z + r[4] * hz + 0.5 * wz);
-                double radius = 0.5 * Math.Sqrt(wx * wx + wy * wy + wz * wz);
-                if (Math.Abs(field.Evaluate(center)) > lipschitz * radius * 1.0000001)
+                double radius = 0.5 * std.sqrt(wx * wx + wy * wy + wz * wz);
+                if (std.abs(field.Evaluate(center)) > lipschitz * radius * 1.0000001)
                 {
                     continue;
                 }
@@ -186,7 +186,7 @@ namespace pbrt
             pbrt.ParallelFor(0, chunks, (int c) =>
             {
                 List<double> output = new List<double>();
-                for (int i = c * chunk; i < Math.Min(cells.Count, (c + 1) * chunk); ++i)
+                for (int i = c * chunk; i < std.min(cells.Count, (c + 1) * chunk); ++i)
                 {
                     Cell cell = cells[i];
                     ProcessCell(new SdfVector(lower.x + cell.x * cellSize.x, lower.y + cell.y * cellSize.y, lower.z + cell.z * cellSize.z),
@@ -241,7 +241,7 @@ namespace pbrt
             }
             SdfVector center = origin + size * 0.5;
             double centerValue = field.Evaluate(center);
-            if (Math.Abs(centerValue) > lipschitz * 0.5 * size.Length() * 1.0000001)
+            if (std.abs(centerValue) > lipschitz * 0.5 * size.Length() * 1.0000001)
             {
                 return;
             }
@@ -438,9 +438,9 @@ namespace pbrt
                 }
             }
             double begin = low > 0 ? cumulativeAreas[low - 1] : 0;
-            double remapped = triangleAreas[low] > 0 ? Math.Min((target - begin) / triangleAreas[low], 1 - 1e-12) : 0;
+            double remapped = triangleAreas[low] > 0 ? std.min((target - begin) / triangleAreas[low], 1 - 1e-12) : 0;
             // Uniform in the triangle
-            double root = Math.Sqrt(remapped);
+            double root = std.sqrt(remapped);
             double b0 = 1 - root, b1 = u1 * root;
             SdfVector p = Vertex(low, 0) * b0 + Vertex(low, 1) * b1 + Vertex(low, 2) * (1 - b0 - b1);
             return Project(p);
@@ -485,7 +485,7 @@ namespace pbrt
         public SdfVector SampleFrom(SdfVector receiver, double u0, double u1, out double areaDensity)
         {
             int t = lightTree.Sample(receiver, u0, out double probability, out double remainder);
-            double root = Math.Sqrt(remainder);
+            double root = std.sqrt(remainder);
             double b0 = 1 - root, b1 = u1 * root;
             SdfVector p = Vertex(t, 0) * b0 + Vertex(t, 1) * b1 + Vertex(t, 2) * (1 - b0 - b1);
             areaDensity = triangleAreas[t] > 0 ? probability / triangleAreas[t] : 0;

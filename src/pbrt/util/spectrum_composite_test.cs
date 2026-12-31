@@ -109,13 +109,13 @@ namespace pbrt
                                                       Names("lerp", "mix", "a", "b"), Numbers("float", "mixt", 0.25f));
             Spectrum led = d.GetOneSpectrum("led", null, SpectrumType.Illuminant);
             EXPECT_TRUE(led is SumSpectrum);
-            EXPECT_NEAR(0.7 * 1 + 1.5 * 0.6 * Math.Exp(-0.5 * Math.Pow((450 - 570) / 55.0, 2)), led.Evaluate(450), 1e-4);
+            EXPECT_NEAR(0.7 * 1 + 1.5 * 0.6 * std.exp(-0.5 * std.pow((450 - 570) / 55.0, 2)), led.Evaluate(450), 1e-4);
             Spectrum dim = d.GetOneSpectrum("dim", null, SpectrumType.Illuminant);
             EXPECT_NEAR(0.5, dim.Evaluate(450), 1e-5);
             Spectrum filtered = d.GetOneSpectrum("filtered", null, SpectrumType.Illuminant);
             EXPECT_NEAR(1 * 0.0, filtered.Evaluate(450), 0.003);
             Spectrum mix = d.GetOneSpectrum("mix", null, SpectrumType.Illuminant);
-            EXPECT_NEAR(0.75 * 1 + 0.25 * 0.6 * Math.Exp(-0.5 * Math.Pow((450 - 570) / 55.0, 2)), mix.Evaluate(450), 1e-4);
+            EXPECT_NEAR(0.75 * 1 + 0.25 * 0.6 * std.exp(-0.5 * std.pow((450 - 570) / 55.0, 2)), mix.Evaluate(450), 1e-4);
         }
     }
 }

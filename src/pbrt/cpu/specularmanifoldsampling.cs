@@ -213,7 +213,7 @@ namespace pbrt
                 {
                     // (one plane for all the shapes of the object: the same normal up to the sign, and the point in the plane of the first)
                     Float scale = 1 + Length(new Vector3f(known.point.x, known.point.y, known.point.z));
-                    if (Length(Cross(known.normal, flat.normal)) > 1e-5f || Math.Abs(Dot(known.normal, flat.point - known.point)) > 1e-5f * scale)
+                    if (Length(Cross(known.normal, flat.normal)) > 1e-5f || std.abs(Dot(known.normal, flat.point - known.point)) > 1e-5f * scale)
                     {
                         Spoil(key);
                     }
@@ -244,9 +244,9 @@ namespace pbrt
                 Vector3f ey = transforms[i].Apply(new Vector3f(0, 1, 0));
                 Vector3f ez = transforms[i].Apply(new Vector3f(0, 0, 1));
                 Float scale = Length(ex);
-                ok = scale > 0 && Math.Abs(Length(ey) - scale) <= 1e-4f * scale && Math.Abs(Length(ez) - scale) <= 1e-4f * scale &&
-                     Math.Abs(Dot(ex, ey)) <= 1e-4f * scale * scale && Math.Abs(Dot(ex, ez)) <= 1e-4f * scale * scale &&
-                     Math.Abs(Dot(ey, ez)) <= 1e-4f * scale * scale;
+                ok = scale > 0 && std.abs(Length(ey) - scale) <= 1e-4f * scale && std.abs(Length(ez) - scale) <= 1e-4f * scale &&
+                     std.abs(Dot(ex, ey)) <= 1e-4f * scale * scale && std.abs(Dot(ex, ez)) <= 1e-4f * scale * scale &&
+                     std.abs(Dot(ey, ez)) <= 1e-4f * scale * scale;
                 if (ok)
                 {
                     placed.center = transforms[i].Apply(placed.center);
@@ -408,16 +408,16 @@ namespace pbrt
             if (distance <= 1.0001f * sphere.Value)
             {
                 Float z = 1 - 2 * u0;
-                Float r = std.sqrt(Math.Max((Float)0, 1 - z * z));
+                Float r = std.sqrt(std.max((Float)0, 1 - z * z));
                 Float phi = 2 * Pi * u1;
                 direction = new Vector3f(r * std.cos(phi), r * std.sin(phi), z);
             }
             else
             {
                 Float sin2Max = sphere.Value * sphere.Value / (distance * distance);
-                Float cosMax = std.sqrt(Math.Max((Float)0, 1 - sin2Max));
+                Float cosMax = std.sqrt(std.max((Float)0, 1 - sin2Max));
                 Float cosTheta = 1 - u0 * (1 - cosMax);
-                Float sinTheta = std.sqrt(Math.Max((Float)0, 1 - cosTheta * cosTheta));
+                Float sinTheta = std.sqrt(std.max((Float)0, 1 - cosTheta * cosTheta));
                 Float phi = 2 * Pi * u1;
                 Vector3f axis = toCenter / distance;
                 ManifoldSolver.CoordinateSystem(axis, out Vector3f s, out Vector3f t);
@@ -717,7 +717,7 @@ namespace pbrt
             {
                 return false;
             }
-            Float limit = Math.Max(tolerance * Distance(from, found), 1e-3f * shape.radius);
+            Float limit = std.max(tolerance * Distance(from, found), 1e-3f * shape.radius);
             for (int i = 0; i < count; ++i)
             {
                 if (Distance(points[i], found) <= limit)
@@ -827,7 +827,7 @@ namespace pbrt
         // Whether the two points are the same solution of the connection of x0 (`slack`: the error of position of the first)
         public bool SameSolution(Interaction x0, Point3f first, Float slack, Point3f other)
         {
-            return Distance(first, other) <= Math.Max(tolerance * Distance(x0.p(), first), 4 * slack);
+            return Distance(first, other) <= std.max(tolerance * Distance(x0.p(), first), 4 * slack);
         }
 
         bool IsFirstSolution(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, ManifoldSurface caster, Point3f found, int maxIterations)
@@ -896,7 +896,7 @@ namespace pbrt
                 if (found.Length == 1)
                 {
                     same = Walk(tracer, x0, ep, caster, maxIterations, rs, trialX, trialY, trialMass, out ManifoldVertex vtx, out SurfaceInteraction finalIntr,
-                                out BSDF finalBsdf, out Float g, out Float det1, out Float det2) && Distance(vtx.p, found[0]) <= Math.Max(limit, 4 * Math.Max(foundSlack, ManifoldSolver.LastSolveSlack));
+                                out BSDF finalBsdf, out Float g, out Float det1, out Float det2) && Distance(vtx.p, found[0]) <= std.max(limit, 4 * std.max(foundSlack, ManifoldSolver.LastSolveSlack));
                 }
                 else if (WalkChain(tracer, x0, ep, maxVertices, maxIterations, rs, chainWork, out int walkLength, out Float chainG) && walkLength == found.Length)
                 {
@@ -929,8 +929,8 @@ namespace pbrt
             {
                 return false;
             }
-            int n = 2 + Math.Min((int)(rs.GenerateRandomNumber() * (maxVertices - 1)), maxVertices - 2);
-            CasterKey key = keys[Math.Min((int)(rs.GenerateRandomNumber() * keys.Count), keys.Count - 1)];
+            int n = 2 + std.min((int)(rs.GenerateRandomNumber() * (maxVertices - 1)), maxVertices - 2);
+            CasterKey key = keys[std.min((int)(rs.GenerateRandomNumber() * keys.Count), keys.Count - 1)];
             if (!SampleSeed(tracer, x0, key, rs, out SurfaceInteraction seedIntr, out BSDF seedBsdf, out Vector3f direction) || !key.Matches(seedIntr))
             {
                 ManifoldStats.Count("sms-chain-seed-missed");
@@ -987,7 +987,7 @@ namespace pbrt
         {
             for (int i = 0; i < solutions.Count; ++i)
             {
-                if (Distance(solutions[i], p) <= Math.Max(tolerance * Distance(x0.p(), solutions[i]), 4 * ManifoldSolver.LastSolveSlack))
+                if (Distance(solutions[i], p) <= std.max(tolerance * Distance(x0.p(), solutions[i]), 4 * ManifoldSolver.LastSolveSlack))
                 {
                     return i;
                 }
@@ -1000,7 +1000,7 @@ namespace pbrt
         {
             for (int i = 0; i < solutions.Count; ++i)
             {
-                if (Distance(solutions[i], p) <= Math.Max(tolerance * Distance(x0.p(), solutions[i]), 4 * Math.Max(slacks[i], ManifoldSolver.LastSolveSlack)))
+                if (Distance(solutions[i], p) <= std.max(tolerance * Distance(x0.p(), solutions[i]), 4 * std.max(slacks[i], ManifoldSolver.LastSolveSlack)))
                 {
                     return i;
                 }

@@ -60,7 +60,7 @@ namespace pbrt
 
         public float Length()
         {
-            return MathF.Sqrt(x * x + y * y + z * z);
+            return std.sqrt(x * x + y * y + z * z);
         }
 
         // NoisePoint Public Members
@@ -497,7 +497,7 @@ namespace pbrt
 
             for (int i = 0; i < order; ++i)
             {
-                distances[i] = Math.Sqrt(distances[i]) * (1.0 / densityAdjustment);
+                distances[i] = std.sqrt(distances[i]) * (1.0 / densityAdjustment);
             }
         }
 
@@ -621,7 +621,7 @@ namespace pbrt
 
             // The trunk, which leans one way and the next along its length
             float angle = Simplex(p.z * wood.trunkFrequency, wood.randomSeed + 3f) * MathF.PI;
-            p = p + new NoisePoint(MathF.Cos(angle), MathF.Sin(angle), 0f) * (Simplex(p.z * wood.trunkFrequency, wood.randomSeed - 5.5f) * wood.trunkStrength);
+            p = p + new NoisePoint(std.cos(angle), std.sin(angle), 0f) * (Simplex(p.z * wood.trunkFrequency, wood.randomSeed - 5.5f) * wood.trunkStrength);
             gradientPoint = gradientPoint * 0.5f + p * 0.5f;
 
             float distance = RingDistance(ref p, wood);
@@ -643,7 +643,7 @@ namespace pbrt
         // The same, with the footprint of a pixel (two vectors of the point) and "samples" squared samples of it in the rings
         public static float Wood(NoisePoint p, NoisePoint dpdx, NoisePoint dpdy, WoodParameters wood, out NoisePoint gradientPoint)
         {
-            float filter = Math.Max(dpdx.Length(), dpdy.Length());
+            float filter = std.max(dpdx.Length(), dpdy.Length());
 
             p.x += FilteredSimplex(p.x * wood.radialFrequency, p.y * wood.radialFrequency, p.z * wood.radialZ, wood.randomSeed - 1.125f,
                                    filter * wood.radialFrequency) * wood.radialStrength;
@@ -652,7 +652,7 @@ namespace pbrt
             gradientPoint = p;
 
             float angle = FilteredSimplex(p.z * wood.trunkFrequency, wood.randomSeed + 3f, filter * wood.trunkFrequency) * MathF.PI;
-            p = p + new NoisePoint(MathF.Cos(angle), MathF.Sin(angle), 0f) *
+            p = p + new NoisePoint(std.cos(angle), std.sin(angle), 0f) *
                     (FilteredSimplex(p.z * wood.trunkFrequency, wood.randomSeed - 5.5f, filter * wood.trunkFrequency) * wood.trunkStrength);
             gradientPoint = gradientPoint * 0.5f + p * 0.5f;
 
@@ -836,19 +836,19 @@ namespace pbrt
                     switch (function)
                     {
                         case NoiseParameters.WorleyDistance.Linear:
-                            distance = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+                            distance = std.sqrt(dx * dx + dy * dy + dz * dz);
                             break;
                         case NoiseParameters.WorleyDistance.Square:
                             distance = dx * dx + dy * dy + dz * dz;
                             break;
                         case NoiseParameters.WorleyDistance.Manhattan:
-                            distance = Math.Abs(dx) + Math.Abs(dy) + Math.Abs(dz);
+                            distance = std.abs(dx) + std.abs(dy) + std.abs(dz);
                             break;
                         case NoiseParameters.WorleyDistance.Chebychev:
-                            distance = Math.Max(Math.Abs(dz), Math.Max(Math.Abs(dx), Math.Abs(dy)));
+                            distance = std.max(std.abs(dz), std.max(std.abs(dx), std.abs(dy)));
                             break;
                         case NoiseParameters.WorleyDistance.MinkowskiHalf:
-                            distance = Math.Sqrt(Math.Abs(dx)) + Math.Sqrt(Math.Abs(dy)) + Math.Sqrt(Math.Abs(dz));
+                            distance = std.sqrt(std.abs(dx)) + std.sqrt(std.abs(dy)) + std.sqrt(std.abs(dz));
                             distance *= distance;
                             break;
                         default:
@@ -856,7 +856,7 @@ namespace pbrt
                                 double x4 = dx * dx;
                                 double y4 = dy * dy;
                                 double z4 = dz * dz;
-                                distance = Math.Sqrt(Math.Sqrt(x4 * x4 + y4 * y4 + z4 * z4));
+                                distance = std.sqrt(std.sqrt(x4 * x4 + y4 * y4 + z4 * z4));
                                 break;
                             }
                     }
@@ -922,9 +922,9 @@ namespace pbrt
         {
             if (parameters.low < parameters.high)
             {
-                value = Math.Clamp((value - parameters.low) / (parameters.high - parameters.low), 0f, 1f);
+                value = std.clamp((value - parameters.low) / (parameters.high - parameters.low), 0f, 1f);
             }
-            return Math.Clamp(value, 0f, 1f);
+            return std.clamp(value, 0f, 1f);
         }
 
         // The fractal that doubles the frequency and halves the amplitude: with "absolute" it is the turbulence, the sum of |noise|
@@ -936,13 +936,13 @@ namespace pbrt
             for (remaining = parameters.levels; remaining >= 1f; remaining -= 1f)
             {
                 float n = Noise(p * frequency, parameters);
-                sum += (absolute ? MathF.Abs(n) : n) / frequency;
+                sum += (absolute ? std.abs(n) : n) / frequency;
                 frequency *= 2f;
             }
             if (remaining > 0f)
             {
                 float n = Noise(p * frequency, parameters);
-                sum += remaining * (absolute ? MathF.Abs(n) : n) / frequency;
+                sum += remaining * (absolute ? std.abs(n) : n) / frequency;
             }
             return absolute ? sum : 0.5f * (sum + 1f);
         }
@@ -955,13 +955,13 @@ namespace pbrt
             for (remaining = parameters.levels; remaining >= 1f; remaining -= 1f)
             {
                 float n = Noise(p * frequency, footprint * frequency, parameters);
-                sum += (absolute ? MathF.Abs(n) : n) / frequency;
+                sum += (absolute ? std.abs(n) : n) / frequency;
                 frequency *= 2f;
             }
             if (remaining > 0f)
             {
                 float n = Noise(p * frequency, footprint * frequency, parameters);
-                sum += remaining * (absolute ? MathF.Abs(n) : n) / frequency;
+                sum += remaining * (absolute ? std.abs(n) : n) / frequency;
             }
             return absolute ? sum : 0.5f * (sum + 1f);
         }
@@ -970,11 +970,11 @@ namespace pbrt
         {
             float sum = 0f;
             float power = 1f;
-            float powerStep = MathF.Pow(parameters.lacunarity, -parameters.hurst);
+            float powerStep = std.pow(parameters.lacunarity, -parameters.hurst);
             for (int i = 0; i < (int)parameters.levels; ++i)
             {
                 float n = Noise(p, parameters);
-                sum += (absolute ? MathF.Abs(n) : n) * power;
+                sum += (absolute ? std.abs(n) : n) * power;
                 power *= powerStep;
                 p = p * parameters.lacunarity;
             }
@@ -982,7 +982,7 @@ namespace pbrt
             if (remainder != 0f)
             {
                 float n = Noise(p, parameters);
-                sum += remainder * (absolute ? MathF.Abs(n) : n) * power;
+                sum += remainder * (absolute ? std.abs(n) : n) * power;
             }
             return absolute ? sum : (sum + 1f) * 0.5f;
         }
@@ -991,11 +991,11 @@ namespace pbrt
         {
             float sum = 0f;
             float power = 1f;
-            float powerStep = MathF.Pow(parameters.lacunarity, -parameters.hurst);
+            float powerStep = std.pow(parameters.lacunarity, -parameters.hurst);
             for (int i = 0; i < (int)parameters.levels; ++i)
             {
                 float n = Noise(p, footprint, parameters);
-                sum += (absolute ? MathF.Abs(n) : n) * power;
+                sum += (absolute ? std.abs(n) : n) * power;
                 power *= powerStep;
                 p = p * parameters.lacunarity;
                 footprint *= parameters.lacunarity;
@@ -1004,14 +1004,14 @@ namespace pbrt
             if (remainder != 0f)
             {
                 float n = Noise(p, footprint, parameters);
-                sum += remainder * (absolute ? MathF.Abs(n) : n) * power;
+                sum += remainder * (absolute ? std.abs(n) : n) * power;
             }
             return absolute ? sum : (sum + 1f) * 0.5f;
         }
 
         private static float HeteroTerrain(NoisePoint p, NoiseParameters parameters)
         {
-            float powerStep = MathF.Pow(parameters.lacunarity, -parameters.hurst);
+            float powerStep = std.pow(parameters.lacunarity, -parameters.hurst);
             float power = powerStep;
             float sum = Noise(p, parameters) + parameters.offset;
             p = p * parameters.lacunarity;
@@ -1031,7 +1031,7 @@ namespace pbrt
 
         private static float HeteroTerrain(NoisePoint p, float footprint, NoiseParameters parameters)
         {
-            float powerStep = MathF.Pow(parameters.lacunarity, -parameters.hurst);
+            float powerStep = std.pow(parameters.lacunarity, -parameters.hurst);
             float power = powerStep;
             float sum = Noise(p, footprint, parameters) + parameters.offset;
             p = p * parameters.lacunarity;
@@ -1053,7 +1053,7 @@ namespace pbrt
 
         private static float HybridMultiFractal(NoisePoint p, NoiseParameters parameters)
         {
-            float powerStep = MathF.Pow(parameters.lacunarity, -parameters.hurst);
+            float powerStep = std.pow(parameters.lacunarity, -parameters.hurst);
             float power = powerStep;
             float sum = Noise(p, parameters) + parameters.offset;
             float weight = parameters.gain * sum;
@@ -1080,7 +1080,7 @@ namespace pbrt
 
         private static float HybridMultiFractal(NoisePoint p, float footprint, NoiseParameters parameters)
         {
-            float powerStep = MathF.Pow(parameters.lacunarity, -parameters.hurst);
+            float powerStep = std.pow(parameters.lacunarity, -parameters.hurst);
             float power = powerStep;
             float sum = Noise(p, footprint, parameters) + parameters.offset;
             float weight = parameters.gain * sum;
@@ -1109,16 +1109,16 @@ namespace pbrt
 
         private static float RidgedMultiFractal(NoisePoint p, NoiseParameters parameters)
         {
-            float powerStep = MathF.Pow(parameters.lacunarity, -parameters.hurst);
+            float powerStep = std.pow(parameters.lacunarity, -parameters.hurst);
             float power = powerStep;
-            float signal = parameters.offset - MathF.Abs(Noise(p, parameters));
+            float signal = parameters.offset - std.abs(Noise(p, parameters));
             signal *= signal;
             float sum = signal;
             for (int i = 1; i < (int)parameters.levels; ++i)
             {
                 p = p * parameters.lacunarity;
-                float weight = Math.Clamp(signal * parameters.gain, 0f, 1f);
-                signal = parameters.offset - MathF.Abs(Noise(p, parameters));
+                float weight = std.clamp(signal * parameters.gain, 0f, 1f);
+                signal = parameters.offset - std.abs(Noise(p, parameters));
                 signal *= signal;
                 signal *= weight;
                 sum += signal * power;
@@ -1129,17 +1129,17 @@ namespace pbrt
 
         private static float RidgedMultiFractal(NoisePoint p, float footprint, NoiseParameters parameters)
         {
-            float powerStep = MathF.Pow(parameters.lacunarity, -parameters.hurst);
+            float powerStep = std.pow(parameters.lacunarity, -parameters.hurst);
             float power = powerStep;
-            float signal = parameters.offset - MathF.Abs(Noise(p, footprint, parameters));
+            float signal = parameters.offset - std.abs(Noise(p, footprint, parameters));
             signal *= signal;
             float sum = signal;
             for (int i = 1; i < (int)parameters.levels; ++i)
             {
                 p = p * parameters.lacunarity;
                 footprint *= parameters.lacunarity;
-                float weight = Math.Clamp(signal * parameters.gain, 0f, 1f);
-                signal = parameters.offset - MathF.Abs(Noise(p, footprint, parameters));
+                float weight = std.clamp(signal * parameters.gain, 0f, 1f);
+                signal = parameters.offset - std.abs(Noise(p, footprint, parameters));
                 signal *= signal;
                 signal *= weight;
                 sum += signal * power;
@@ -1153,7 +1153,7 @@ namespace pbrt
         {
             float sum = 0f;
             float power = 1f;
-            float powerStep = MathF.Pow(lacunarity, -hurst);
+            float powerStep = std.pow(lacunarity, -hurst);
             for (int i = 0; i < (int)levels; ++i)
             {
                 sum += Perlin(p.x, p.y, p.z) * power;
@@ -1174,7 +1174,7 @@ namespace pbrt
             switch (wood.woodType)
             {
                 case WoodParameters.WoodType.Radial:
-                    return MathF.Sqrt(p.x * p.x + p.y * p.y);
+                    return std.sqrt(p.x * p.x + p.y * p.y);
                 case WoodParameters.WoodType.Perlin:
                     p = p * 0.05f;
                     return (Perlin(p.x, p.y, p.z, wood.randomSeed - 7.1f) + 1f) / 0.5f * 15f;

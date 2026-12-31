@@ -43,9 +43,9 @@ namespace pbrt
                 squares += v * v;
             }
             mean /= count;
-            double error = Math.Sqrt((squares / count - mean * mean) / count);
+            double error = std.sqrt((squares / count - mean * mean) / count);
             double expected = GlowDischargeMedium.ProfileIntegral * radius * radius;
-            EXPECT_LT(Math.Abs(mean - expected), 4 * error, mean + " vs. " + expected);
+            EXPECT_LT(std.abs(mean - expected), 4 * error, mean + " vs. " + expected);
             EXPECT_LT(error / expected, 2e-3);
 
             // (no gas beyond the ends, none outside the wall)
@@ -97,13 +97,13 @@ namespace pbrt
                 {
                     double expected = straight.Emission(s, r);
                     double value = field.SourceAt(new Point3f((Float)s, (Float)r, 0));
-                    EXPECT_LT(Math.Abs(value - expected) / expected, 0.05, "s " + s + " r " + r + ": " + value + " vs. " + expected);
+                    EXPECT_LT(std.abs(value - expected) / expected, 0.05, "s " + s + " r " + r + ": " + value + " vs. " + expected);
                 }
             }
             // (the integral over the volume: the tube, and the two caps of the capsule)
             double largest;
             double tube = straight.VolumeIntegral(out largest);
-            EXPECT_LT(Math.Abs(field.volume - tube) / tube, 0.08, "volume " + field.volume + " vs. " + tube);
+            EXPECT_LT(std.abs(field.volume - tube) / tube, 0.08, "volume " + field.volume + " vs. " + tube);
         }
 
         // Krypton has its green and yellow lines (Dzierzega et al.), and with them lumens that the infrared lines alone did not give
@@ -117,8 +117,8 @@ namespace pbrt
             bool green = false, yellow = false;
             foreach (double centre in spectrum.centre)
             {
-                green |= Math.Abs(centre - 557.03) < 0.01;
-                yellow |= Math.Abs(centre - 587.09) < 0.01;
+                green |= std.abs(centre - 557.03) < 0.01;
+                yellow |= std.abs(centre - 587.09) < 0.01;
             }
             EXPECT_TRUE(green && yellow);
             EXPECT_GT(spectrum.LuminousEfficacy(), 3.0);
@@ -138,7 +138,7 @@ namespace pbrt
             double ratioPower = power.share[0] / power.share[power.Count - 1];
             double ratioPhotons = photons.share[0] / photons.share[photons.Count - 1];
             double expected = ratioPhotons * power.centre[power.Count - 1] / power.centre[0];
-            EXPECT_LT(Math.Abs(ratioPower - expected) / expected, 1e-9);
+            EXPECT_LT(std.abs(ratioPower - expected) / expected, 1e-9);
         }
 
         // A mixture, the ions of argon, the bands of nitrogen and the broadening: the shares sum to one, with the radiant shares given
@@ -161,8 +161,8 @@ namespace pbrt
                     fromArgon += mix.share[i];
                 }
             }
-            EXPECT_LT(Math.Abs(total - 1), 1e-12);
-            EXPECT_LT(Math.Abs(fromArgon - 0.1), 1e-12);
+            EXPECT_LT(std.abs(total - 1), 1e-12);
+            EXPECT_LT(std.abs(fromArgon - 0.1), 1e-12);
             LineSpectrum ions = new LineSpectrum(SpectralLineData.ArgonIon, massArgon, 300, 23209);
             EXPECT_GT(ions.Count, 10);
             EXPECT_GT(ions.LuminousEfficacy(), 20.0);
@@ -173,11 +173,11 @@ namespace pbrt
             {
                 sum += nitrogen.share[i];
             }
-            EXPECT_LT(Math.Abs(sum - 1), 1e-12);
+            EXPECT_LT(std.abs(sum - 1), 1e-12);
             EXPECT_GT(nitrogen.LuminousEfficacy(), 1.0);
             double before = a.width[0];
             a.Broaden(0.5);
-            EXPECT_LT(Math.Abs(a.width[0] - Math.Sqrt(before * before + 0.25)), 1e-12);
+            EXPECT_LT(std.abs(a.width[0] - std.sqrt(before * before + 0.25)), 1e-12);
         }
 
         // The regions at the electrodes: a mean of one, a dark space and a bright glow at the cathode, the dark space of the anode
@@ -191,14 +191,14 @@ namespace pbrt
             EXPECT_GT(profile.Factor(0.03, 2), 2.0);
             EXPECT_GT(largest, profile.Factor(0.03, 2));
             EXPECT_LT(profile.Factor(0.07, 2), 0.7 * profile.Factor(1, 2));
-            EXPECT_LT(Math.Abs(profile.Factor(1, 2) - 1), 1e-3);
+            EXPECT_LT(std.abs(profile.Factor(1, 2) - 1), 1e-3);
             EXPECT_LT(profile.Factor(1.999, 2), 0.4);
             double total = 0;
             for (int i = 0; i < 4000; ++i)
             {
                 total += profile.Factor((i + 0.5) * 2 / 4000, 2);
             }
-            EXPECT_LT(Math.Abs(total / 4000 - mean) / mean, 1e-3);
+            EXPECT_LT(std.abs(total / 4000 - mean) / mean, 1e-3);
         }
 
         // A quadratic curve and the same curve as a cubic give the same source; the core of the axis holds the source of the
@@ -222,10 +222,10 @@ namespace pbrt
                 field.maxResolution = 200;
                 field.Build();
             }
-            EXPECT_LT(Math.Abs(a.volume - b.volume) / a.volume, 1e-4);
-            EXPECT_LT(Math.Abs(a.totalLength - b.totalLength) / a.totalLength, 1e-6);
+            EXPECT_LT(std.abs(a.volume - b.volume) / a.volume, 1e-4);
+            EXPECT_LT(std.abs(a.totalLength - b.totalLength) / a.totalLength, 1e-6);
             Point3f probe = new Point3f(0.5f, 0.2f, 0.02f);
-            EXPECT_LT(Math.Abs(a.SourceAt(probe) - b.SourceAt(probe)) / a.SourceAt(probe), 1e-3);
+            EXPECT_LT(std.abs(a.SourceAt(probe) - b.SourceAt(probe)) / a.SourceAt(probe), 1e-3);
 
             BezierDriftField bare = new BezierDriftField(quadratic, 0.05, false);
             BezierDriftField cored = new BezierDriftField(quadratic, 0.05, false);
@@ -259,7 +259,7 @@ namespace pbrt
                 {
                     double expected = e.Source(s, r);
                     double value = t.Source(s, r);
-                    EXPECT_LT(Math.Abs(value - expected) / expected, 0.03, "s " + s + " r " + r + ": " + value + " vs. " + expected);
+                    EXPECT_LT(std.abs(value - expected) / expected, 0.03, "s " + s + " r " + r + ": " + value + " vs. " + expected);
                 }
             }
         }
@@ -380,9 +380,9 @@ namespace pbrt
                 for (int c = 0; c < 4; ++c)
                 {
                     mean[c] /= count;
-                    double error = Math.Sqrt(Math.Max(0.0, squares[c] / count - mean[c] * mean[c]) / count);
+                    double error = std.sqrt(std.max(0.0, squares[c] / count - mean[c] * mean[c]) / count);
                     Console.WriteLine(gas + " component " + c + ": " + mean[c] + " +- " + error + " expected " + expected[c]);
-                    EXPECT_LT(Math.Abs(mean[c] - expected[c]), 4 * error + 1e-6 * expected[c], gas + " " + c + ": " + mean[c] + " vs. " + expected[c]);
+                    EXPECT_LT(std.abs(mean[c] - expected[c]), 4 * error + 1e-6 * expected[c], gas + " " + c + ": " + mean[c] + " vs. " + expected[c]);
                     EXPECT_LT(error, 0.01 * expected[c] + 1e-12);
                 }
             }
@@ -434,7 +434,7 @@ namespace pbrt
                 transmitted += T[0];
             }
             mean /= count;
-            double error = Math.Sqrt((squares / count - mean * mean) / count);
+            double error = std.sqrt((squares / count - mean * mean) / count);
             // (the integral of the profile along the ray, by the midpoint rule)
             double along = 0;
             int steps = 200000;
@@ -444,7 +444,7 @@ namespace pbrt
             }
             double expected = tube.DiameterEmission() * lines[0] * along / (2 * 0.05 * 0.6113957158676298);
             Console.WriteLine("tracked " + mean + " +- " + error + " expected " + expected);
-            EXPECT_LT(Math.Abs(mean - expected), 4 * error, mean + " vs. " + expected);
+            EXPECT_LT(std.abs(mean - expected), 4 * error, mean + " vs. " + expected);
             EXPECT_LT(error / expected, 2e-3);
         }
 
@@ -453,7 +453,7 @@ namespace pbrt
         private static double DriftReference(DriftModel m, double s, double r)
         {
             int steps = 400000;
-            double end = m.laminar ? s : Math.Log(m.radius / r);
+            double end = m.laminar ? s : std.log(m.radius / r);
             double h = end / steps;
             double[] y = new double[3];
             Func<double, double[], double[]> f = (double x, double[] v) =>
@@ -461,23 +461,23 @@ namespace pbrt
                 double local, divergence, rate;
                 if (m.laminar)
                 {
-                    local = m.speed * Math.Exp(-m.decay * x) * Math.Pow(1 - (r / m.radius) * (r / m.radius), m.falloff);
+                    local = m.speed * std.exp(-m.decay * x) * std.pow(1 - (r / m.radius) * (r / m.radius), m.falloff);
                     divergence = -m.decay * local;
                     rate = 1 / local;
                 }
                 else
                 {
-                    double along = m.speed * Math.Exp(-m.decay * s);
-                    local = along * Math.Exp(-x);
+                    double along = m.speed * std.exp(-m.decay * s);
+                    local = along * std.exp(-x);
                     divergence = -2 * along / m.radius;
                     rate = m.radius / along;
                 }
                 return new double[]
                 {
-                    rate * ((m.ionization - m.attachment) * local - m.recombination * Math.Exp(v[1]) - divergence),
-                    rate * (m.ionization / m.ionScale * local * Math.Exp(v[0] - v[1]) - m.recombination / m.ionScale * Math.Exp(v[0]) -
-                            m.recombination / m.ionScale * Math.Exp(v[2]) - divergence),
-                    rate * (m.attachment / m.ionScale * local * Math.Exp(v[0] - v[2]) - m.recombination / m.ionScale * Math.Exp(v[1]) - divergence)
+                    rate * ((m.ionization - m.attachment) * local - m.recombination * std.exp(v[1]) - divergence),
+                    rate * (m.ionization / m.ionScale * local * std.exp(v[0] - v[1]) - m.recombination / m.ionScale * std.exp(v[0]) -
+                            m.recombination / m.ionScale * std.exp(v[2]) - divergence),
+                    rate * (m.attachment / m.ionScale * local * std.exp(v[0] - v[2]) - m.recombination / m.ionScale * std.exp(v[1]) - divergence)
                 };
             };
             for (int i = 0; i < steps; ++i)
@@ -492,7 +492,7 @@ namespace pbrt
                     y[c] += h / 6 * (k1[c] + 2 * k2[c] + 2 * k3[c] + k4[c]);
                 }
             }
-            return m.Speed(s, r) * Math.Exp(y[0]);
+            return m.Speed(s, r) * std.exp(y[0]);
         }
 
         // The drift model: its closed form without recombination, and a reference integration with it
@@ -503,8 +503,8 @@ namespace pbrt
             DriftModel free = new DriftModel { laminar = true, ionization = 7, recombination = 0, attachment = 0.5, ionScale = 10, speed = 2, decay = 1.5, falloff = 0, radius = 0.05, length = 1 };
             foreach (double s in new double[] { 0.1, 0.4, 0.9 })
             {
-                double expected = 2 * Math.Exp(6.5 * s);
-                EXPECT_LT(Math.Abs(free.Emission(s, 0.02) - expected) / expected, 1e-7, "s " + s);
+                double expected = 2 * std.exp(6.5 * s);
+                EXPECT_LT(std.abs(free.Emission(s, 0.02) - expected) / expected, 1e-7, "s " + s);
             }
 
             DriftModel laminar = new DriftModel { laminar = true, ionization = 40, recombination = 1e-3, attachment = 0.25, ionScale = 10, speed = 1, decay = 0, falloff = 1, radius = 0.05, length = 2 };
@@ -518,7 +518,7 @@ namespace pbrt
                     {
                         double reference = DriftReference(m, s, r);
                         double value = m.Emission(s, r);
-                        EXPECT_LT(Math.Abs(value - reference) / reference, 2e-6, (m.laminar ? "laminar" : "extruding") + " decay " + m.decay + " s " + s + " r " + r + ": " + value + " vs. " + reference);
+                        EXPECT_LT(std.abs(value - reference) / reference, 2e-6, (m.laminar ? "laminar" : "extruding") + " decay " + m.decay + " s " + s + " r " + r + ": " + value + " vs. " + reference);
                     }
                 }
             }
@@ -549,9 +549,9 @@ namespace pbrt
                     squares += v * v;
                 }
                 mean /= count;
-                double error = Math.Sqrt((squares / count - mean * mean) / count);
+                double error = std.sqrt((squares / count - mean * mean) / count);
                 Console.WriteLine((laminar ? "laminar" : "extruding") + " volume " + mean + " +- " + error + " expected 10");
-                EXPECT_LT(Math.Abs(mean - 10), 4 * error, mean + " vs. 10");
+                EXPECT_LT(std.abs(mean - 10), 4 * error, mean + " vs. 10");
                 EXPECT_LT(error, 0.05);
 
                 // (a ray across the tube)
@@ -582,9 +582,9 @@ namespace pbrt
                     squares += gathered * gathered;
                 }
                 mean /= count;
-                error = Math.Sqrt((squares / count - mean * mean) / count);
+                error = std.sqrt((squares / count - mean * mean) / count);
                 Console.WriteLine((laminar ? "laminar" : "extruding") + " tracked " + mean + " +- " + error + " expected " + expected);
-                EXPECT_LT(Math.Abs(mean - expected), 4 * error + 2e-3 * expected, mean + " vs. " + expected);
+                EXPECT_LT(std.abs(mean - expected), 4 * error + 2e-3 * expected, mean + " vs. " + expected);
             }
         }
     }

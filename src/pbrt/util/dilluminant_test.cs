@@ -18,12 +18,12 @@ namespace pbrt
                 // Spectra.D is densely sampled from 360 nm
                 for (int lambda = 360; lambda <= 830; lambda += 5)
                 {
-                    EXPECT_NEAR(reference.Evaluate(lambda), spec.Evaluate(lambda), 1e-4 * Math.Max(1.0, reference.Evaluate(lambda)));
+                    EXPECT_NEAR(reference.Evaluate(lambda), spec.Evaluate(lambda), 1e-4 * std.max(1.0, reference.Evaluate(lambda)));
                 }
                 // Between them, where Spectra.D is sampled at the nearest nanometre: bounded by the slope of the table
                 for (int lambda = 365; lambda <= 825; lambda += 5)
                 {
-                    EXPECT_NEAR(reference.Evaluate(lambda), spec.Evaluate(lambda), 0.05 * Math.Max(1.0, reference.Evaluate(lambda)));
+                    EXPECT_NEAR(reference.Evaluate(lambda), spec.Evaluate(lambda), 0.05 * std.max(1.0, reference.Evaluate(lambda)));
                 }
             }
         }
@@ -64,12 +64,12 @@ namespace pbrt
                         double expected = sum * (b - a) / n;
                         // The blackbody below 4000 K is evaluated with the single precision FastExp, which is good to a few 1e-4 of the exact integral
                         double tolerance = temperature < 4000 ? 1e-3 : 1e-5;
-                        EXPECT_NEAR(expected, spec.Integral((Float)a, (Float)b), tolerance * Math.Max(1.0, Math.Abs(expected)));
+                        EXPECT_NEAR(expected, spec.Integral((Float)a, (Float)b), tolerance * std.max(1.0, std.abs(expected)));
                     }
                     double maximum = 0;
                     for (double lambda = 290; lambda <= 840; lambda += 0.05)
                     {
-                        maximum = Math.Max(maximum, spec.Evaluate((Float)lambda));
+                        maximum = std.max(maximum, spec.Evaluate((Float)lambda));
                     }
                     if (temperature < 4000)
                     {

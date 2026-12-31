@@ -32,10 +32,10 @@ namespace pbrt
                     EXPECT_NEAR(1.0, les.L[k] / ((double)les.pdfPos * les.pdfDir) / scale, 2e-5);
                 }
 
-                double z = Math.Pow(10, Lerp(rng.Uniform<Float>(), -2f, 1f));
-                double beam = Math.Sqrt(Waist * Waist + (z - 0.5) * (z - 0.5) * Divergence * Divergence);
+                double z = std.pow(10, Lerp(rng.Uniform<Float>(), -2f, 1f));
+                double beam = std.sqrt(Waist * Waist + (z - 0.5) * (z - 0.5) * Divergence * Divergence);
                 Point3f p = new Point3f((Float)(0.8 * beam * rng.Uniform<Float>()), (Float)(-0.9 * beam * rng.Uniform<Float>()), (Float)z);
-                double expected = 2 / (Math.PI * beam * beam) * Math.Exp(-2 * ((double)p.x * p.x + (double)p.y * p.y) / (beam * beam)) * scale;
+                double expected = 2 / (Math.PI * beam * beam) * std.exp(-2 * ((double)p.x * p.x + (double)p.y * p.y) / (beam * beam)) * scale;
                 LightSampleContext ctx = new LightSampleContext(new Point3fi(p), new Normal3f(0, 0, 0), new Normal3f(0, 0, 0));
                 pstd.optional<LightLiSample> toward = light.SampleLi(ctx, new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), lambda);
                 ASSERT_TRUE((bool)toward);
@@ -95,7 +95,7 @@ namespace pbrt
                 }
             }
             Console.WriteLine("part of the power through the slide: " + through);
-            EXPECT_NEAR(0.5, through, 4 * Math.Sqrt(0.25 / count) + 0.01);
+            EXPECT_NEAR(0.5, through, 4 * std.sqrt(0.25 / count) + 0.01);
             EXPECT_NEAR(0.5 * power / CIE_Y_integral, light.Phi(lambda)[0], 0.02 * power / CIE_Y_integral);
 
             // (close to the light the slide is sharp)

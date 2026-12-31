@@ -101,7 +101,7 @@ namespace pbrt
             {
                 above += shares[Stratum(k, fromAbove)];
             }
-            return position >= parts.Length ? 0 : Math.Max(0.0, 1 - above);
+            return position >= parts.Length ? 0 : std.max(0.0, 1 - above);
         }
 
         // The probabilities that a ray along -w is stopped in each stratum, in the order it meets them
@@ -116,7 +116,7 @@ namespace pbrt
                     break;
                 }
                 double rate = 1 + parts[Stratum(j, fromAbove)].Lambda(up);
-                double through = Math.Pow(Boundary(j + 1, fromAbove) / Boundary(j, fromAbove), rate);
+                double through = std.pow(Boundary(j + 1, fromAbove) / Boundary(j, fromAbove), rate);
                 probability[j] = left * (1 - through);
                 left *= through;
             }
@@ -179,7 +179,7 @@ namespace pbrt
                 {
                     MicrofacetDistribution part = parts[Stratum(j, fromAbove)];
                     double rate = 1 + part.Lambda(wo) + part.Lambda(wi);
-                    double through = j == n - 1 ? 0 : Math.Pow(Boundary(j + 1, fromAbove) / Boundary(j, fromAbove), rate);
+                    double through = j == n - 1 ? 0 : std.pow(Boundary(j + 1, fromAbove) / Boundary(j, fromAbove), rate);
                     sum += part.D(wm) * left * (1 - through) / rate;
                     left *= through;
                 }
@@ -194,7 +194,7 @@ namespace pbrt
                 double a = 1 + part.Lambda(wo), kappa = part.Lambda(wi);
                 double low = Boundary(j + 1, fromAbove), high = Boundary(j, fromAbove);
                 double beta = ff.IncBetaFull(a, kappa + 1, high) - ff.IncBetaFull(a, kappa + 1, low);
-                double logc = logAbove - a * Math.Log(high);
+                double logc = logAbove - a * std.log(high);
                 if (j < n - 1)
                 {
                     logc -= kappa * ff.Log1p(-low);
@@ -203,14 +203,14 @@ namespace pbrt
                 {
                     logc += parts[Stratum(k, fromAbove)].Lambda(wi) * (ff.Log1p(-Boundary(k, fromAbove)) - ff.Log1p(-Boundary(k + 1, fromAbove)));
                 }
-                double value = part.D(wm) * Math.Exp(logc) * beta;
+                double value = part.D(wm) * std.exp(logc) * beta;
                 if (Double.IsFinite(value))
                 {
                     total += value;
                 }
                 if (j < n - 1)
                 {
-                    logAbove += a * (Math.Log(low) - Math.Log(high));
+                    logAbove += a * (std.log(low) - std.log(high));
                 }
             }
             return (Float)total;
@@ -243,7 +243,7 @@ namespace pbrt
             {
                 sum += shares[i] * Sqr(parts[i].AlphaX());
             }
-            return (Float)Math.Sqrt(sum);
+            return (Float)std.sqrt(sum);
         }
 
         public override Float AlphaY()
@@ -253,7 +253,7 @@ namespace pbrt
             {
                 sum += shares[i] * Sqr(parts[i].AlphaY());
             }
-            return (Float)Math.Sqrt(sum);
+            return (Float)std.sqrt(sum);
         }
 
         // (the V-cavity masking is written for the slopes of one distribution)

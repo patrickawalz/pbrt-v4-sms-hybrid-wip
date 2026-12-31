@@ -258,8 +258,8 @@ namespace pbrt
                 squares += value * value;
             }
             mean = sum / count;
-            deviation = Math.Sqrt(Math.Max(0, squares / count - mean * mean));
-            error = deviation / Math.Sqrt(count);
+            deviation = std.sqrt(std.max(0, squares / count - mean * mean));
+            error = deviation / std.sqrt(count);
         }
 
         [TEST("ProductionSampling", "EquiangularDensity")]
@@ -294,18 +294,18 @@ namespace pbrt
                         inside += 1;
                     }
                     Float pdf = density.PDF(t);
-                    double value = pdf > 0 ? Math.Exp(-t) / pdf : 0;
+                    double value = pdf > 0 ? std.exp(-t) / pdf : 0;
                     estimate += value;
                     squares += value * value;
                 }
                 estimate /= count;
-                double error = Math.Sqrt(Math.Max(0, squares / count - estimate * estimate) / count);
-                double exact = Math.Exp(-tMins[c]) - (Float.IsInfinity(tMaxs[c]) ? 0 : Math.Exp(-tMaxs[c]));
+                double error = std.sqrt(std.max(0, squares / count - estimate * estimate) / count);
+                double exact = std.exp(-tMins[c]) - (Float.IsInfinity(tMaxs[c]) ? 0 : std.exp(-tMaxs[c]));
                 Console.WriteLine("MEASURE equiangular density, case {0}: integral {1:F5}, samples inside {2:F5}, int exp(-t) {3:F5} +- {4:F5} (exact {5:F5})", c,
                                   integral, inside / count, estimate, error, exact);
-                EXPECT_LT(Math.Abs(integral - 1), Float.IsInfinity(tMaxs[c]) ? 2e-3 : 2e-4);
+                EXPECT_LT(std.abs(integral - 1), Float.IsInfinity(tMaxs[c]) ? 2e-3 : 2e-4);
                 EXPECT_GT(inside / count, 0.9999);
-                EXPECT_LT(Math.Abs(estimate - exact), 4 * error + 1e-5);
+                EXPECT_LT(std.abs(estimate - exact), 4 * error + 1e-5);
             }
             // a light inside the segment, on the ray: no density
             EXPECT_FALSE(EquiangularDensity.Create(ray, 0, 6, ray.Apply(3)).valid);
@@ -329,10 +329,10 @@ namespace pbrt
             int steps = 2000000;
             for (int i = 0; i < steps; ++i)
             {
-                double t = (i + 0.5) * rs.distance / steps, rho = Math.Sqrt(0.09 + (t - 2) * (t - 2));
+                double t = (i + 0.5) * rs.distance / steps, rho = std.sqrt(0.09 + (t - 2) * (t - 2));
                 for (int c = 0; c < NSpectrumSamples; ++c)
                 {
-                    exact += mp.sigma_s[c] * Math.Exp(-sigma_t[c] * (t + rho)) / (4 * Math.PI * rho * rho) * rs.distance / steps / NSpectrumSamples;
+                    exact += mp.sigma_s[c] * std.exp(-sigma_t[c] * (t + rho)) / (4 * Math.PI * rho * rho) * rs.distance / steps / NSpectrumSamples;
                 }
             }
             string[] kinds = { "homogeneous", "marched", "tracked" };
@@ -358,7 +358,7 @@ namespace pbrt
                     Console.WriteLine("MEASURE point light in fog, {0}, {1}: {2:F6} +- {3:F6} (quadrature {4:F6}), deviation of one sample {5:F4}", kinds[kind], modes[mode],
                                       mean, error, exact, deviations[mode]);
                     // (the march lights the middle of a step for its density and is exact for the transmittance here)
-                    EXPECT_LT(Math.Abs(mean - exact), 4 * error + 1e-5);
+                    EXPECT_LT(std.abs(mean - exact), 4 * error + 1e-5);
                 }
                 if (kind == 0)
                 {
@@ -385,7 +385,7 @@ namespace pbrt
                 Measure(medium, rs, template, ray, 100000, out many, out manyError, out manyDeviation);
                 Console.WriteLine("MEASURE point light in fog, {0}, 8 points lit: {1:F6} +- {2:F6} (quadrature {3:F6}), deviation {4:F4} against {5:F4} with one", kinds[kind],
                                   many, manyError, exact, manyDeviation, oneDeviation);
-                EXPECT_LT(Math.Abs(many - exact), 4 * manyError + 1e-5);
+                EXPECT_LT(std.abs(many - exact), 4 * manyError + 1e-5);
                 EXPECT_LT(manyDeviation, 0.5 * oneDeviation);
             }
 
@@ -395,10 +395,10 @@ namespace pbrt
                 double unbounded = 0;
                 for (int i = 0; i < 4 * steps; ++i)
                 {
-                    double t = (i + 0.5) * 200.0 / (4 * steps), rho = Math.Sqrt(0.09 + (t - 2) * (t - 2));
+                    double t = (i + 0.5) * 200.0 / (4 * steps), rho = std.sqrt(0.09 + (t - 2) * (t - 2));
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
-                        unbounded += mp.sigma_s[c] * Math.Exp(-sigma_t[c] * (t + rho)) / (4 * Math.PI * rho * rho) * 200.0 / (4 * steps) / NSpectrumSamples;
+                        unbounded += mp.sigma_s[c] * std.exp(-sigma_t[c] * (t + rho)) / (4 * Math.PI * rho * rho) * 200.0 / (4 * steps) / NSpectrumSamples;
                     }
                 }
                 for (int mode = 0; mode < 3; ++mode)
@@ -409,7 +409,7 @@ namespace pbrt
                     Measure(medium, rs, template, ray, 300000, out mean, out error, out deviation);
                     Console.WriteLine("MEASURE point light in fog, ray without end, {0}: {1:F6} +- {2:F6} (quadrature {3:F6}), deviation {4:F4}", modes[mode], mean, error,
                                       unbounded, deviation);
-                    EXPECT_LT(Math.Abs(mean - unbounded), 4 * error + 1e-5);
+                    EXPECT_LT(std.abs(mean - unbounded), 4 * error + 1e-5);
                 }
             }
         }
@@ -439,13 +439,13 @@ namespace pbrt
                     for (int i = 0; i < NSpectrumSamples; ++i)
                     {
                         double st = sigma_t[i], k = st * (1 + mu / mu0);
-                        exact += mp.sigma_s[i] / (4 * Math.PI) * (1 - Math.Exp(-k / mu)) / k / NSpectrumSamples;
+                        exact += mp.sigma_s[i] / (4 * Math.PI) * (1 - std.exp(-k / mu)) / k / NSpectrumSamples;
                     }
                     double mean, error;
                     Measure(medium, rs, template, ray, 400000, out mean, out error, out deviations[mode]);
                     Console.WriteLine("MEASURE slab under a light at infinity, tracked, extinction x {0}, {1}: {2:F6} +- {3:F6} (closed form {4:F6}), deviation {5:F5}", scale,
                                       mode == 0 ? "tracking alone" : "tracking and uniform", mean, error, exact, deviations[mode]);
-                    EXPECT_LT(Math.Abs(mean - exact), 4 * error + 1e-6);
+                    EXPECT_LT(std.abs(mean - exact), 4 * error + 1e-6);
                 }
                 if (scale < 1)
                 {
@@ -477,18 +477,18 @@ namespace pbrt
             Vector3f wo = -ray.d;
             for (int ic = 0; ic < nc; ++ic)
             {
-                double cos = (ic + 0.5) / nc, sin = Math.Sqrt(1 - cos * cos);
+                double cos = (ic + 0.5) / nc, sin = std.sqrt(1 - cos * cos);
                 for (int ip = 0; ip < np; ++ip)
                 {
                     double phi = 2 * Math.PI * (ip + 0.5) / np;
-                    Vector3f wi = new Vector3f((Float)(sin * Math.Cos(phi)), (Float)(sin * Math.Sin(phi)), (Float)cos);
+                    Vector3f wi = new Vector3f((Float)(sin * std.cos(phi)), (Float)(sin * std.sin(phi)), (Float)cos);
                     double p = mp.phase.p(wo, wi) * 2 * Math.PI / (nc * np);
                     for (int it = 0; it < nt; ++it)
                     {
                         double t = (it + 0.5) * length / nt, depth = 1 - t * mu;
                         for (int c = 0; c < NSpectrumSamples; ++c)
                         {
-                            exact += mp.sigma_s[c] * Math.Exp(-sigma_t[c] * (t + depth / cos)) * p * length / nt / NSpectrumSamples;
+                            exact += mp.sigma_s[c] * std.exp(-sigma_t[c] * (t + depth / cos)) * p * length / nt / NSpectrumSamples;
                         }
                     }
                 }
@@ -503,7 +503,7 @@ namespace pbrt
                 Measure(medium, rs, template, ray, 400000, out mean, out error, out deviations[mode]);
                 Console.WriteLine("MEASURE slab under a sky, phase function of g {0}, {1}: {2:F5} +- {3:F5} (quadrature {4:F5}), deviation {5:F4}", gHG,
                                   mode == 0 ? "lights sampled" : "lights and phase function sampled", mean, error, exact, deviations[mode]);
-                EXPECT_LT(Math.Abs(mean - exact), 4 * error + 2e-4 * exact);
+                EXPECT_LT(std.abs(mean - exact), 4 * error + 2e-4 * exact);
             }
             EXPECT_LT(deviations[1], deviations[0]);
         }
@@ -585,8 +585,8 @@ namespace pbrt
                         {
                             mean[k] += T[k];
                             squares[k] += (double)T[k] * T[k];
-                            lowest = Math.Min(lowest, T[k]);
-                            highest = Math.Max(highest, T[k]);
+                            lowest = std.min(lowest, T[k]);
+                            highest = std.max(highest, T[k]);
                             // (the densities of the path are left alone)
                             EXPECT_EQ(1, ctx.r[k]);
                         }
@@ -599,25 +599,25 @@ namespace pbrt
                         ratioSquares += ratio * ratio;
                     }
                     ratioMean /= count;
-                    double ratioDeviation = Math.Sqrt(Math.Max(0, ratioSquares / count - ratioMean * ratioMean));
+                    double ratioDeviation = std.sqrt(std.max(0, ratioSquares / count - ratioMean * ratioMean));
                     int M = RayMarchingEstimator.TupleSize(tauMajorant);
                     double deviation0 = 0;
                     for (int k = 0; k < NSpectrumSamples; ++k)
                     {
                         mean[k] /= count;
-                        double deviation = Math.Sqrt(Math.Max(0, squares[k] / count - mean[k] * mean[k])), exact = Math.Exp(-tau[k]);
+                        double deviation = std.sqrt(std.max(0, squares[k] / count - mean[k] * mean[k])), exact = std.exp(-tau[k]);
                         if (k == 0)
                         {
                             deviation0 = deviation;
                         }
-                        EXPECT_LT(Math.Abs(mean[k] - exact), 4 * deviation / Math.Sqrt(count) + 1e-6);
+                        EXPECT_LT(std.abs(mean[k] - exact), 4 * deviation / std.sqrt(count) + 1e-6);
                     }
                     Console.WriteLine("MEASURE ray-marching transmittance, extinction x {0}, ray {1}: tau {2:F3} (majorant {3:F2}), exp(-tau) {4:F6}; marched {5:F6}, deviation {6:F6}, " +
                                       "{7} lookups a comb, {8:F1} lookups expected, range [{9:F4}, {10:F4}]; ratio tracking {11:F6}, deviation {12:F6}, about {13:F1} lookups",
-                                      scale, c, tau[0], tauMajorant, Math.Exp(-tau[0]), mean[0], deviation0, M, 1.31945 * M + (M >= 6 ? 2 : 0), lowest, highest, ratioMean,
+                                      scale, c, tau[0], tauMajorant, std.exp(-tau[0]), mean[0], deviation0, M, 1.31945 * M + (M >= 6 ? 2 : 0), lowest, highest, ratioMean,
                                       ratioDeviation, tauMajorant);
-                    EXPECT_LT(Math.Abs(ratioMean - Math.Exp(-tau[0])), 4 * ratioDeviation / Math.Sqrt(count) + 1e-6);
-                    if (Math.Exp(-tau[0]) > 1e-3)
+                    EXPECT_LT(std.abs(ratioMean - std.exp(-tau[0])), 4 * ratioDeviation / std.sqrt(count) + 1e-6);
+                    if (std.exp(-tau[0]) > 1e-3)
                     {
                         EXPECT_LT(deviation0, 0.1 * ratioDeviation);
                     }
@@ -643,7 +643,7 @@ namespace pbrt
                     Measure(medium, fog, orders, ray, 300000, out mean, out error, out deviation);
                     Console.WriteLine("MEASURE point light in fog, tracked, equiangular, transmittance by {0}: {1:F6} +- {2:F6} (quadrature 0.078532), deviation of one sample {3:F4}",
                                       marching ? "ray marching" : "ratio tracking", mean, error, deviation);
-                    EXPECT_LT(Math.Abs(mean - 0.078532), 4 * error + 2e-5);
+                    EXPECT_LT(std.abs(mean - 0.078532), 4 * error + 2e-5);
                     if (marching)
                     {
                         EXPECT_LT(deviation, 0.03);
@@ -729,7 +729,7 @@ namespace pbrt
             public override Float Evaluate(TextureEvalContext ctx)
             {
                 ++evaluations;
-                return .5f * (Float)Math.Sin(4 * ctx.p.x - 2 * ctx.p.z + 3 * ctx.p.y);
+                return .5f * (Float)std.sin(4 * ctx.p.x - 2 * ctx.p.z + 3 * ctx.p.y);
             }
 
             // The number of evaluations, for the comparisons (the tests run on one thread)
@@ -782,8 +782,8 @@ namespace pbrt
                 squares += value * value;
             }
             mean = sum / count;
-            deviation = Math.Sqrt(Math.Max(0, squares / count - mean * mean));
-            error = deviation / Math.Sqrt(count);
+            deviation = std.sqrt(std.max(0, squares / count - mean * mean));
+            error = deviation / std.sqrt(count);
             lookups = (double)(GridMedium.lookups - before) / count;
         }
 
@@ -809,14 +809,14 @@ namespace pbrt
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
                         double st = mp.sigma_a[c] + mp.sigma_s[c];
-                        exact += mp.sigma_a[c] * mp.Le[c] * (1 - Math.Exp(-st * d)) / st / NSpectrumSamples / orders.Length;
+                        exact += mp.sigma_a[c] * mp.Le[c] * (1 - std.exp(-st * d)) / st / NSpectrumSamples / orders.Length;
                     }
                 }
                 double mean, error, deviation, lookups;
                 MeasureEmission(medium, rs, orders, P0, P1, 200000, out mean, out error, out deviation, out lookups);
                 Console.WriteLine("MEASURE emission between two points, grid of one density, residual: {0:F5} +- {1:F5} (closed form {2:F5}), deviation {3:F4}", mean, error,
                                   exact, deviation);
-                EXPECT_LT(Math.Abs(mean - exact), 4 * error + 2e-4 * exact);
+                EXPECT_LT(std.abs(mean - exact), 4 * error + 2e-4 * exact);
             }
             // A thin medium whose emission is where it is thinnest: the collisions of the majorant of the density pass it by
             {
@@ -839,7 +839,7 @@ namespace pbrt
                 EXPECT_GT(means[0], 1e-5);
                 for (int mode = 1; mode < 3; ++mode)
                 {
-                    EXPECT_LT(Math.Abs(means[mode] - means[0]), 4 * Math.Sqrt(errors[mode] * errors[mode] + errors[0] * errors[0]));
+                    EXPECT_LT(std.abs(means[mode] - means[0]), 4 * std.sqrt(errors[mode] * errors[mode] + errors[0] * errors[0]));
                     EXPECT_LT(deviations[mode], deviations[0]);
                 }
             }
@@ -866,7 +866,7 @@ namespace pbrt
                 EXPECT_GT(means[0], 1e-4);
                 for (int mode = 1; mode < 4; ++mode)
                 {
-                    EXPECT_LT(Math.Abs(means[mode] - means[0]), 4 * Math.Sqrt(errors[mode] * errors[mode] + errors[0] * errors[0]));
+                    EXPECT_LT(std.abs(means[mode] - means[0]), 4 * std.sqrt(errors[mode] * errors[mode] + errors[0] * errors[0]));
                 }
             }
         }
@@ -935,16 +935,16 @@ namespace pbrt
                         integralSquares += ratio * ratio;
                     }
                     integral /= directions;
-                    double integralError = Math.Sqrt(Math.Max(0, integralSquares / directions - integral * integral) / directions);
+                    double integralError = std.sqrt(std.max(0, integralSquares / directions - integral * integral) / directions);
                     double uniformMean = uniformSum / count, lightMean = lightSum / count;
-                    double uniformDeviation = Math.Sqrt(Math.Max(0, uniformSquares / count - uniformMean * uniformMean));
-                    double lightDeviation = Math.Sqrt(Math.Max(0, lightSquares / count - lightMean * lightMean));
+                    double uniformDeviation = std.sqrt(std.max(0, uniformSquares / count - uniformMean * uniformMean));
+                    double lightDeviation = std.sqrt(std.max(0, lightSquares / count - lightMean * lightMean));
                     Console.WriteLine("MEASURE emission light, {0}, from {1}: density of directions integrates to {2:F4} +- {9:F4}; emission by uniform directions {3:F5} +- {4:F5} " +
                                       "(deviation {5:F4}), by directions towards the emission {6:F5} +- {7:F5} (deviation {8:F4})", names[shape], origin, integral, uniformMean,
-                                      uniformDeviation / Math.Sqrt(count), uniformDeviation, lightMean, lightDeviation / Math.Sqrt(count), lightDeviation, integralError);
-                    EXPECT_LT(Math.Abs(integral - 1), 4 * integralError + 1e-3);
+                                      uniformDeviation / std.sqrt(count), uniformDeviation, lightMean, lightDeviation / std.sqrt(count), lightDeviation, integralError);
+                    EXPECT_LT(std.abs(integral - 1), 4 * integralError + 1e-3);
                     EXPECT_GT(uniformMean, 1e-5);
-                    EXPECT_LT(Math.Abs(lightMean - uniformMean), 4 * Math.Sqrt(uniformDeviation * uniformDeviation + lightDeviation * lightDeviation) / Math.Sqrt(count));
+                    EXPECT_LT(std.abs(lightMean - uniformMean), 4 * std.sqrt(uniformDeviation * uniformDeviation + lightDeviation * lightDeviation) / std.sqrt(count));
                     EXPECT_LT(lightDeviation, uniformDeviation);
                 }
             }
@@ -1121,7 +1121,7 @@ namespace pbrt
                         MediumProperties mp = data.SamplePoint(from[r] + (Float)((i + 0.5) / steps) * (to[r] - from[r]), lambda);
                         tau += ((double)mp.sigma_a[0] + mp.sigma_s[0]) * 5.0 / steps;
                     }
-                    exact[r] = Math.Exp(-tau);
+                    exact[r] = std.exp(-tau);
                 }
                 string[] kinds = { "grid", "grid", "adaptive", "adaptive", "adaptive" };
                 string[] estimators = { "ratio", "residuallocal", "ratio", "residuallocal", "residualtracking" };
@@ -1173,19 +1173,19 @@ namespace pbrt
                             squares += T * T;
                         }
                         double mean = sum / perRay;
-                        variance += Math.Max(0, squares / perRay - mean * mean) / rays;
+                        variance += std.max(0, squares / perRay - mean * mean) / rays;
                         bias += (mean - exact[r]) * (mean - exact[r]) / rays;
                         sumEstimates += mean;
                         sumExact += exact[r];
                     }
                     double nanoseconds = watch.Elapsed.TotalMilliseconds * 1e6 / (rays * perRay);
                     double lookups = (double)(GridMedium.lookups - before) / (rays * perRay);
-                    double deviation = Math.Sqrt(variance), error = Math.Sqrt(bias);
+                    double deviation = std.sqrt(variance), error = std.sqrt(bias);
                     Console.WriteLine("MEASURE grids, cloud {0}^3 x {1}, {2,-19} {3,-16} ({4}; built in {5:F2} s): mean {6:F5} (data {7:F5}), deviation {8:F5}, " +
                                       "rms of the mean of a ray from the data {9:F5}, lookups {10:F2}, {11:F0} ns, deviation^2 x ns {12:F3}", n, scale, kinds[e], estimators[e],
                                       built, buildSeconds, sumEstimates / rays, sumExact / rays, deviation, error, lookups, nanoseconds, variance * nanoseconds);
                     // (without bias: the mean over the rays within its error)
-                    EXPECT_LT(Math.Abs(sumEstimates - sumExact) / rays, 4 * deviation / Math.Sqrt((double)rays * perRay) + 2e-4);
+                    EXPECT_LT(std.abs(sumEstimates - sumExact) / rays, 4 * deviation / std.sqrt((double)rays * perRay) + 2e-4);
                 }
             }
         }
@@ -1227,7 +1227,7 @@ namespace pbrt
             nanovdb.TreeData* td = (nanovdb.TreeData*)tree;
             byte* root = tree + td->mNodeOffset[3];
             float background = *(float*)(root + nanovdb.Layout<float>.rootBackground);
-            Func<float, float> map = (float v) => Math.Min(Math.Max(-v / (0.5f * background), 0f), 1f);
+            Func<float, float> map = (float v) => std.min(std.max(-v / (0.5f * background), 0f), 1f);
             for (uint i = 0; i < td->mNodeCount[0]; ++i)
             {
                 byte* leaf = tree + td->mNodeOffset[0] + (long)i * nanovdb.Layout<float>.leafSize;
@@ -1236,8 +1236,8 @@ namespace pbrt
                 for (int k = 0; k < 512; ++k)
                 {
                     values[k] = map(values[k]);
-                    low = Math.Min(low, values[k]);
-                    high = Math.Max(high, values[k]);
+                    low = std.min(low, values[k]);
+                    high = std.max(high, values[k]);
                 }
                 *(float*)(leaf + nanovdb.Layout<float>.leafMinimum) = low;
                 *(float*)(leaf + nanovdb.Layout<float>.leafMaximum) = high;
@@ -1352,7 +1352,7 @@ namespace pbrt
                     MediumProperties mp = data.SamplePoint(from[r] + (Float)((i + 0.5) / steps) * (to[r] - from[r]), lambda);
                     tau += ((double)mp.sigma_a[0] + mp.sigma_s[0]) * 4.0 / steps;
                 }
-                exact[r] = Math.Exp(-tau);
+                exact[r] = std.exp(-tau);
             }
             for (int pass = 0; pass < 6; ++pass)
             {
@@ -1380,7 +1380,7 @@ namespace pbrt
                         squares += T * T;
                     }
                     double mean = sum / perRay;
-                    variance += Math.Max(0, squares / perRay - mean * mean) / rays;
+                    variance += std.max(0, squares / perRay - mean * mean) / rays;
                     sumEstimates += mean;
                     sumExact += exact[r];
                 }
@@ -1391,8 +1391,8 @@ namespace pbrt
                 double nanoseconds = watch.Elapsed.TotalMilliseconds * 1e6 / (rays * perRay);
                 if (pass >= 3)
                     Console.WriteLine("MEASURE nanovdb {0,-9} : mean {1:F5} (data {2:F5}), deviation {3:F5}, {4:F0} ns ({5} voxels, {6} levels)", kind == 0 ? "grid 8^3" : kind == 1 ? "adaptive 8^3" : "grid 64^3",
-                                  sumEstimates / rays, sumExact / rays, Math.Sqrt(variance), nanoseconds, medium.adaptiveVoxels, medium.adaptiveLevels);
-                EXPECT_LT(Math.Abs(sumEstimates - sumExact) / rays, 4 * Math.Sqrt(variance) / Math.Sqrt((double)rays * perRay) + 2e-4);
+                                  sumEstimates / rays, sumExact / rays, std.sqrt(variance), nanoseconds, medium.adaptiveVoxels, medium.adaptiveLevels);
+                EXPECT_LT(std.abs(sumEstimates - sumExact) / rays, 4 * std.sqrt(variance) / std.sqrt((double)rays * perRay) + 2e-4);
             }
         }
 
@@ -1425,7 +1425,7 @@ namespace pbrt
                         MediumProperties mp = data.SamplePoint(from[r] + (Float)((i + 0.5) / steps) * (to[r] - from[r]), lambda);
                         tau += ((double)mp.sigma_a[0] + mp.sigma_s[0]) * 5.0 / steps;
                     }
-                    exact[r] = Math.Exp(-tau);
+                    exact[r] = std.exp(-tau);
                 }
                 for (int kind = 0; kind < 2; ++kind)
                 {
@@ -1457,14 +1457,14 @@ namespace pbrt
                             squares += T * T;
                         }
                         double mean = sum / perRay;
-                        variance += Math.Max(0, squares / perRay - mean * mean) / rays;
+                        variance += std.max(0, squares / perRay - mean * mean) / rays;
                         sumEstimates += mean;
                         sumExact += exact[r];
                     }
                     double nanoseconds = watch.Elapsed.TotalMilliseconds * 1e6 / (rays * perRay);
                     Console.WriteLine("MEASURE rgb grids, wavelengths {0}, {1,-9} ({2}): mean {3:F5} (data {4:F5}), deviation {5:F5}, {6:F0} ns",
-                                      w, kind == 0 ? "grid 8^3" : kind == 1 ? "adaptive 8^3" : "grid 64^3", built, sumEstimates / rays, sumExact / rays, Math.Sqrt(variance), nanoseconds);
-                    EXPECT_LT(Math.Abs(sumEstimates - sumExact) / rays, 4 * Math.Sqrt(variance) / Math.Sqrt((double)rays * perRay) + 2e-4);
+                                      w, kind == 0 ? "grid 8^3" : kind == 1 ? "adaptive 8^3" : "grid 64^3", built, sumEstimates / rays, sumExact / rays, std.sqrt(variance), nanoseconds);
+                    EXPECT_LT(std.abs(sumEstimates - sumExact) / rays, 4 * std.sqrt(variance) / std.sqrt((double)rays * perRay) + 2e-4);
                 }
             }
         }
@@ -1526,7 +1526,7 @@ namespace pbrt
                 }
                 sum += value;
                 squares += value * value;
-                largest = Math.Max(largest, value);
+                largest = std.max(largest, value);
                 collisions += scattered;
                 if (scattered == 0)
                 {
@@ -1535,10 +1535,10 @@ namespace pbrt
                 }
             }
             every = sum / count;
-            deviation = Math.Sqrt(Math.Max(0, squares / count - every * every));
-            everyError = deviation / Math.Sqrt(count);
+            deviation = std.sqrt(std.max(0, squares / count - every * every));
+            everyError = deviation / std.sqrt(count);
             unscattered /= count;
-            unscatteredError = Math.Sqrt(Math.Max(0, unscatteredSquares / count - unscattered * unscattered) / count);
+            unscatteredError = std.sqrt(std.max(0, unscatteredSquares / count - unscattered * unscattered) / count);
             collisions /= count;
         }
 
@@ -1562,7 +1562,7 @@ namespace pbrt
             double result = 0;
             for (int k = 0; k < NSpectrumSamples; ++k)
             {
-                result += Math.Exp(-tau[k]) / NSpectrumSamples;
+                result += std.exp(-tau[k]) / NSpectrumSamples;
             }
             return result;
         }
@@ -1605,7 +1605,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                EXPECT_LT(Math.Abs(unscattered - exact), 4 * unscatteredError + 1e-5);
+                EXPECT_LT(std.abs(unscattered - exact), 4 * unscatteredError + 1e-5);
                 if (i == 0)
                 {
                     first = every;
@@ -1613,7 +1613,7 @@ namespace pbrt
                 }
                 else
                 {
-                    EXPECT_LT(Math.Abs(every - first), 4 * Math.Sqrt(everyError * everyError + firstError * firstError));
+                    EXPECT_LT(std.abs(every - first), 4 * std.sqrt(everyError * everyError + firstError * firstError));
                 }
             }
         }
@@ -1687,7 +1687,7 @@ namespace pbrt
                     Measure(medium, fog, orders, ray, 300000, out mean, out error, out deviation);
                     Console.WriteLine("MEASURE point light in fog, single scattering, {0}, {1}: {2:F6} +- {3:F6} (quadrature 0.078532), deviation {4:F4}, {5:F2} grid lookups",
                                       TrackerNames[mode], sampling, mean, error, deviation, (double)(GridMedium.lookups - before) / 300000);
-                    EXPECT_LT(Math.Abs(mean - 0.078532), 4 * error + 2e-5);
+                    EXPECT_LT(std.abs(mean - 0.078532), 4 * error + 2e-5);
                 }
             }
         }
@@ -1743,8 +1743,8 @@ namespace pbrt
                             squares[k] += (double)T[k] * T[k];
                             if (alone)
                             {
-                                lowest = Math.Min(lowest, T[k]);
-                                highest = Math.Max(highest, T[k]);
+                                lowest = std.min(lowest, T[k]);
+                                highest = std.max(highest, T[k]);
                                 EXPECT_EQ(1, ctx.r[k]);
                             }
                         }
@@ -1753,12 +1753,12 @@ namespace pbrt
                     for (int k = 0; k < (alone ? NSpectrumSamples : 1); ++k)
                     {
                         mean[k] /= count;
-                        double deviation = Math.Sqrt(Math.Max(0, squares[k] / count - mean[k] * mean[k]));
+                        double deviation = std.sqrt(std.max(0, squares[k] / count - mean[k] * mean[k]));
                         if (k == 0)
                         {
                             deviations[e] = deviation;
                         }
-                        EXPECT_LT(Math.Abs(mean[k] - Math.Exp(-tau[k])), 4 * deviation / Math.Sqrt(count) + 1e-6);
+                        EXPECT_LT(std.abs(mean[k] - std.exp(-tau[k])), 4 * deviation / std.sqrt(count) + 1e-6);
                     }
                     if (names[e].StartsWith("nextflight") || names[e].EndsWith("directional") || names[e] == "residualtracking")
                     {
@@ -1766,7 +1766,7 @@ namespace pbrt
                         EXPECT_GE(lowest, 0.0);
                     }
                     Console.WriteLine("MEASURE transmittance, {0}, {1}: tau {2:F3}, exp(-tau) {3:F6}, estimate {4:F6}, deviation {5:F6}, {6:F2} lookups, " +
-                                      "deviation^2 x lookups {7:E2}, largest {8:F2}", scale > 0 ? "ball x " + scale : "one density", names[e], tau[0], Math.Exp(-tau[0]), mean[0],
+                                      "deviation^2 x lookups {7:E2}, largest {8:F2}", scale > 0 ? "ball x " + scale : "one density", names[e], tau[0], std.exp(-tau[0]), mean[0],
                                       deviations[e], costs[e], deviations[e] * deviations[e] * costs[e], alone ? highest : 1);
                     if (alone)
                     {
@@ -1812,12 +1812,12 @@ namespace pbrt
                 {
                     Float t = density.Sample(rng.Uniform<Float>());
                     inside += t >= 0.5f && t <= 6 ? 1 : 0;
-                    estimate += Math.Exp(-t) / density.PDF(t) / 400000;
+                    estimate += std.exp(-t) / density.PDF(t) / 400000;
                 }
                 Console.WriteLine("MEASURE inverse distance density: integral {0:F5}, samples inside {1:F5}, int exp(-t) {2:F5} (exact {3:F5})", integral, inside / 400000,
-                                  estimate, Math.Exp(-0.5) - Math.Exp(-6.0));
-                EXPECT_LT(Math.Abs(integral - 1), 2e-4);
-                EXPECT_LT(Math.Abs(estimate - (Math.Exp(-0.5) - Math.Exp(-6.0))), 5e-3);
+                                  estimate, std.exp(-0.5) - std.exp(-6.0));
+                EXPECT_LT(std.abs(integral - 1), 2e-4);
+                EXPECT_LT(std.abs(estimate - (std.exp(-0.5) - std.exp(-6.0))), 5e-3);
                 EXPECT_FALSE(InverseDistanceDensity.Create(ray, 0, 6, ray.Apply(3)).valid);
             }
             RGB absorption = new RGB(0.05f, 0.1f, 0.2f), scattering = new RGB(0.2f, 0.3f, 0.5f);
@@ -1850,16 +1850,16 @@ namespace pbrt
                         Measure(medium, fog, orders, ray, kind == 1 ? 20000 : (mode == 1 ? 1600000 : 400000), out means[mode], out errors[mode], out deviations[mode]);
                     }
                     double plain = means[1] - means[0], joint = means[2] - means[0];
-                    double plainError = Math.Sqrt(errors[1] * errors[1] + errors[0] * errors[0]), jointError = Math.Sqrt(errors[2] * errors[2] + errors[0] * errors[0]);
+                    double plainError = std.sqrt(errors[1] * errors[1] + errors[0] * errors[0]), jointError = std.sqrt(errors[2] * errors[2] + errors[0] * errors[0]);
                     Console.WriteLine("MEASURE double scattering, ray of {0}, {1}: once {2:F6} +- {3:F6}; twice as a path samples it {4:F6} +- {5:F6} (deviation of once and twice " +
                                       "{6:F4}), jointly {7:F6} +- {8:F6} (deviation {9:F4})", distance, kinds[kind], means[0], errors[0], plain, plainError, deviations[1], joint,
                                       jointError, deviations[2]);
-                    double both = means[3] - means[0], bothError = Math.Sqrt(errors[3] * errors[3] + errors[0] * errors[0]);
+                    double both = means[3] - means[0], bothError = std.sqrt(errors[3] * errors[3] + errors[0] * errors[0]);
                     Console.WriteLine("MEASURE double scattering, ray of {0}, {1}: by one of the two, weighed {2:F6} +- {3:F6} (deviation {4:F4})", distance, kinds[kind], both,
                                       bothError, deviations[3]);
                     EXPECT_GT(joint, 10 * jointError);
-                    EXPECT_LT(Math.Abs(joint - plain), 4 * Math.Sqrt(plainError * plainError + jointError * jointError));
-                    EXPECT_LT(Math.Abs(both - joint), 4 * Math.Sqrt(bothError * bothError + jointError * jointError));
+                    EXPECT_LT(std.abs(joint - plain), 4 * std.sqrt(plainError * plainError + jointError * jointError));
+                    EXPECT_LT(std.abs(both - joint), 4 * std.sqrt(bothError * bothError + jointError * jointError));
                     EXPECT_LT(deviations[2], deviations[1]);
                     EXPECT_LT(deviations[3], deviations[1]);
                 }
@@ -1889,7 +1889,7 @@ namespace pbrt
                 for (int i = 0; i < 20000; ++i)
                 {
                     Point3f p = new Point3f(rng.Uniform<Float>(), rng.Uniform<Float>(), rng.Uniform<Float>());
-                    worst = Math.Max(worst, Math.Abs(cloud.SamplePoint(p, lambda).sigma_s[0] - medium.SamplePoint(p, lambda).sigma_s[0]));
+                    worst = std.max(worst, std.abs(cloud.SamplePoint(p, lambda).sigma_s[0] - medium.SamplePoint(p, lambda).sigma_s[0]));
                 }
                 EXPECT_EQ(0, worst);
                 // The bounds over boxes of several sizes
@@ -1998,12 +1998,12 @@ namespace pbrt
                             squares += value * value;
                         }
                         means[control] = sum / count;
-                        deviations[control] = Math.Sqrt(Math.Max(0, squares / count - means[control] * means[control]));
+                        deviations[control] = std.sqrt(std.max(0, squares / count - means[control] * means[control]));
                     }
                     Console.WriteLine("MEASURE cloud as a texture, case {0}, residual ratio tracking: control the mean of the voxel: {1:F5}, deviation {2:F5}, {3:F2} lookups, " +
                                       "deviation^2 x lookups {4:E2}; the middle of its bounds: {5:F5}, deviation {6:F5}, {7:F2} lookups, {8:E2}", c, means[0], deviations[0],
                                       depths[0], deviations[0] * deviations[0] * depths[0], means[1], deviations[1], depths[1], deviations[1] * deviations[1] * depths[1]);
-                    EXPECT_LT(Math.Abs(means[0] - means[1]), 4 * Math.Sqrt(deviations[0] * deviations[0] + deviations[1] * deviations[1]) / Math.Sqrt(100000.0) + 1e-6);
+                    EXPECT_LT(std.abs(means[0] - means[1]), 4 * std.sqrt(deviations[0] * deviations[0] + deviations[1] * deviations[1]) / std.sqrt(100000.0) + 1e-6);
                 }
             }
         }
@@ -2035,7 +2035,7 @@ namespace pbrt
                     Measure(medium, fog, orders, ray, 200000, out mean, out error, out deviation);
                     Console.WriteLine("MEASURE point light in fog, tracked, {0}, transmittance {1}: {2:F6} +- {3:F6} (quadrature 0.078532), deviation {4:F4}, {5:F2} lookups",
                                       sampling, name, mean, error, deviation, (double)(GridMedium.lookups - before) / 200000);
-                    EXPECT_LT(Math.Abs(mean - 0.078532), 4 * error + 2e-5);
+                    EXPECT_LT(std.abs(mean - 0.078532), 4 * error + 2e-5);
                 }
             }
         }
@@ -2094,11 +2094,11 @@ namespace pbrt
                         squares += value * value;
                     }
                     double mean = sum / count;
-                    deviations[mode] = Math.Sqrt(Math.Max(0, squares / count - mean * mean));
-                    double error = deviations[mode] / Math.Sqrt(count);
+                    deviations[mode] = std.sqrt(std.max(0, squares / count - mean * mean));
+                    double error = deviations[mode] / std.sqrt(count);
                     Console.WriteLine("MEASURE scattered once in a multiple scattering volume, {0}, {1}: {2:F6} +- {3:F6} (quadrature 0.078532), deviation {4:F4}", kinds[kind],
                                       modes[mode], mean, error, deviations[mode]);
-                    EXPECT_LT(Math.Abs(mean - 0.078532), 4 * error + 2e-5);
+                    EXPECT_LT(std.abs(mean - 0.078532), 4 * error + 2e-5);
                 }
                 EXPECT_LT(deviations[2], 0.6 * deviations[0]);
             }
@@ -2192,7 +2192,7 @@ namespace pbrt
                         squares += value * value;
                     }
                     double mean = sum / count;
-                    double deviation = Math.Sqrt(Math.Max(0, squares / count - mean * mean)), error = deviation / Math.Sqrt(count);
+                    double deviation = std.sqrt(std.max(0, squares / count - mean * mean)), error = deviation / std.sqrt(count);
                     Console.WriteLine("MEASURE scattered once or twice in a multiple scattering volume, {0}, distances {1}, {2}: {3:F6} +- {4:F6}, deviation {5:F4}", kinds[kind],
                                       distances[mode % 3], jointly ? "two drawn jointly" : "the path alone", mean, error, deviation);
                     if (mode == 0)
@@ -2203,7 +2203,7 @@ namespace pbrt
                     }
                     else
                     {
-                        EXPECT_LT(Math.Abs(mean - reference), 4 * Math.Sqrt(error * error + referenceError * referenceError));
+                        EXPECT_LT(std.abs(mean - reference), 4 * std.sqrt(error * error + referenceError * referenceError));
                     }
                     if (mode == 3)
                     {
@@ -2312,7 +2312,7 @@ namespace pbrt
                         squares += value * value;
                     }
                     double mean = sum / count;
-                    double deviation = Math.Sqrt(Math.Max(0, squares / count - mean * mean)), error = deviation / Math.Sqrt(count);
+                    double deviation = std.sqrt(std.max(0, squares / count - mean * mean)), error = deviation / std.sqrt(count);
                     Console.WriteLine("MEASURE scattered once or twice, {0}: {1,-9} {2,-12} {3,-8}: {4:F6} +- {5:F6}, deviation {6:F4}", kinds[kind], way,
                                       equiangular ? "equiangular" : "", jointly ? "jointly" : "", mean, error, deviation);
                     if (mode == 0)
@@ -2323,7 +2323,7 @@ namespace pbrt
                     }
                     else
                     {
-                        EXPECT_LT(Math.Abs(mean - reference), 4 * Math.Sqrt(error * error + referenceError * referenceError));
+                        EXPECT_LT(std.abs(mean - reference), 4 * std.sqrt(error * error + referenceError * referenceError));
                     }
                     if (mode < 3)
                     {
@@ -2363,7 +2363,7 @@ namespace pbrt
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
                         double st = kind == VolumeScattering.Absorption ? mp.sigma_a[c] : mp.sigma_a[c] + mp.sigma_s[c];
-                        exact += mp.sigma_a[c] * mp.Le[c] * (1 - Math.Exp(-st * d)) / st / NSpectrumSamples;
+                        exact += mp.sigma_a[c] * mp.Le[c] * (1 - std.exp(-st * d)) / st / NSpectrumSamples;
                     }
                     double sum = 0, squares = 0;
                     int count = shape == 0 || kind == VolumeScattering.SinglePDF ? 200 : 200000;
@@ -2377,11 +2377,11 @@ namespace pbrt
                         sum += value;
                         squares += value * value;
                     }
-                    double mean = sum / count, error = Math.Sqrt(Math.Max(0, squares / count - mean * mean) / count);
+                    double mean = sum / count, error = std.sqrt(std.max(0, squares / count - mean * mean) / count);
                     Console.WriteLine("MEASURE emission between two points, {0}, {1}: {2:F5} +- {3:F5} (closed form {4:F5})", shape == 0 ? "homogeneous" : "grid", kind, mean,
                                       error, exact);
                     EXPECT_GT(exact, 0.1);
-                    EXPECT_LT(Math.Abs(mean - exact), 4 * error + 2e-4 * exact);
+                    EXPECT_LT(std.abs(mean - exact), 4 * error + 2e-4 * exact);
                 }
             }
             for (int shape = 0; shape < 2; ++shape)
@@ -2392,7 +2392,7 @@ namespace pbrt
                     medium.volumeIntegrator = Settings(VolumeScattering.Multiple, VolumeDistanceSampling.Density);
                     medium.volumeIntegrator.contrast = 0.5f;
                     MediumProperties mp = medium.SamplePoint(P0, lambda);
-                    double scale = Math.Pow(0.5, depth), exact = Math.Exp(-(mp.sigma_a[0] + scale * mp.sigma_s[0]) * d);
+                    double scale = std.pow(0.5, depth), exact = std.exp(-(mp.sigma_a[0] + scale * mp.sigma_s[0]) * d);
                     double sum = 0, squares = 0;
                     int count = shape == 0 ? 10 : 200000;
                     for (int s = 0; s < count; ++s)
@@ -2407,10 +2407,10 @@ namespace pbrt
                         sum += value;
                         squares += value * value;
                     }
-                    double mean = sum / count, error = Math.Sqrt(Math.Max(0, squares / count - mean * mean) / count);
+                    double mean = sum / count, error = std.sqrt(std.max(0, squares / count - mean * mean) / count);
                     Console.WriteLine("MEASURE contrast control 0.5, {0}, depth {1}: transmittance {2:F5} +- {3:F5} (closed form {4:F5})", shape == 0 ? "homogeneous" : "grid",
                                       depth, mean, error, exact);
-                    EXPECT_LT(Math.Abs(mean - exact), 4 * error + 1e-5);
+                    EXPECT_LT(std.abs(mean - exact), 4 * error + 1e-5);
                 }
             }
         }

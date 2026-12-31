@@ -44,7 +44,7 @@ namespace pbrt
             double worst = 0;
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
-                worst = Math.Max(worst, Math.Abs(a[i] - b[i]));
+                worst = std.max(worst, std.abs(a[i] - b[i]));
             }
             return worst;
         }
@@ -65,18 +65,18 @@ namespace pbrt
                                                                    Parameter("float", "layerthickness", 95, 240)), new FileLoc());
             EXPECT_TRUE(abbe.spectra != null);
             EXPECT_TRUE(abbe.spectra[0] is ConstantSpectrum);
-            EXPECT_LT(Math.Abs(abbe.eta[1] - 2.3), 1e-4);
+            EXPECT_LT(std.abs(abbe.eta[1] - 2.3), 1e-4);
             ThinFilmLayers cauchy = ThinFilmLayers.Create(Dictionary(textures, Parameter("float", "layereta", 1.38f, 2.1f), Parameter("float", "layercauchyb", 0, 0.03f),
                                                                      Parameter("float", "layerthickness", 95, 240)), new FileLoc());
             EXPECT_TRUE(cauchy.spectra[1] is CauchySpectrum);
             ThinFilmLayers sellmeier = ThinFilmLayers.Create(Dictionary(textures, Parameter("float", "layersellmeier", 1.03961212f, 0.231792344f, 1.01046945f,
                                                                                             0.00600069867f, 0.0200179144f, 103.560653f),
                                                                         Parameter("float", "layerthickness", 400)), new FileLoc());
-            EXPECT_LT(Math.Abs(sellmeier.eta[0] - 1.5167), 1e-3);
+            EXPECT_LT(std.abs(sellmeier.eta[0] - 1.5167), 1e-3);
             ThinFilmLayers named = ThinFilmLayers.Create(Dictionary(textures, Named("spectrum", "layereta", "glass-BK7"), Parameter("float", "layerthickness", 400)),
                                                          new FileLoc());
             EXPECT_TRUE(named.spectra != null);
-            EXPECT_LT(Math.Abs(named.eta[0] - 1.5167), 2e-3);
+            EXPECT_LT(std.abs(named.eta[0] - 1.5167), 2e-3);
             ThinFilmLayers scaled = ThinFilmLayers.Create(Dictionary(textures, Parameter("float", "layereta", 1.38f, 2.3f), Parameter("float", "layerthickness", 190, 480),
                                                                      Named("texture", "layerthicknessscale", "half")), new FileLoc());
             EXPECT_TRUE(scaled.thicknessScale != null);
@@ -90,18 +90,18 @@ namespace pbrt
                 // Without dispersion: the stack as before
                 new ThinFilmStack(lambda, new Float[] { 1.38f, 2.3f }, new Float[] { 95, 240 }).Conductor(cosine, eta, k, out Rs, out Rp, out Ds, out Dp);
                 plain.Stack(ctx, lambda).Conductor(cosine, eta, k, out Fs, out Fp, out Ds, out Dp);
-                worstPlain = Math.Max(worstPlain, Math.Max(Difference(Fs, Rs), Difference(Fp, Rp)));
+                worstPlain = std.max(worstPlain, std.max(Difference(Fs, Rs), Difference(Fp, Rp)));
                 // The texture: half of twice the thicknesses
                 scaled.Stack(ctx, lambda).Conductor(cosine, eta, k, out Fs, out Fp, out Ds, out Dp);
-                worstScaled = Math.Max(worstScaled, Math.Max(Difference(Fs, Rs), Difference(Fp, Rp)));
+                worstScaled = std.max(worstScaled, std.max(Difference(Fs, Rs), Difference(Fp, Rp)));
                 // With dispersion: at each wavelength, a film with the index of the spectrum there
                 abbe.Stack(ctx, lambda).Conductor(cosine, eta, k, out Fs, out Fp, out Ds, out Dp);
-                effect = Math.Max(effect, Difference(Fs, Rs));
+                effect = std.max(effect, Difference(Fs, Rs));
                 for (int i = 0; i < NSpectrumSamples; ++i)
                 {
                     Float index = abbe.spectra[1].Evaluate(lambda[i]);
                     new ThinFilmStack(lambda, new Float[] { 1.38f, index }, new Float[] { 95, 240 }).Conductor(cosine, eta, k, out Es, out Ep, out Ds, out Dp);
-                    worstDispersive = Math.Max(worstDispersive, Math.Max(Math.Abs(Es[i] - Fs[i]), Math.Abs(Ep[i] - Fp[i])));
+                    worstDispersive = std.max(worstDispersive, std.max(std.abs(Es[i] - Fs[i]), std.abs(Ep[i] - Fp[i])));
                     EXPECT_GE(Fs[i], 0);
                     EXPECT_LE(Fs[i], 1 + 1e-5f);
                     EXPECT_LE(Fp[i], 1 + 1e-5f);

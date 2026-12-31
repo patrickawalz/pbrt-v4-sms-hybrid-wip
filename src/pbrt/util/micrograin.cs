@@ -102,7 +102,7 @@ namespace pbrt
             }
             Ell el = E[f.e];
             double dx = x - el.cx;
-            double s = Math.Sqrt(Math.Max(0.0, EllDisc(el, x))) / el.qyy;
+            double s = std.sqrt(std.max(0.0, EllDisc(el, x))) / el.qyy;
             double b = el.cy - (el.qxy / el.qyy) * dx;
             return f.kind == 1 ? b + s : b - s;
         }
@@ -110,9 +110,9 @@ namespace pbrt
         // integral of sqrt(a - b u^2) du = u/2 sqrt(a-bu^2) + a/(2 sqrt b) asin(u sqrt(b/a))
         private static double RootIntegral(double a, double bq, double u)
         {
-            double disc = Math.Max(0.0, a - bq * u * u);
-            double arg = Math.Max(-1.0, Math.Min(1.0, u * Math.Sqrt(bq / a)));
-            return 0.5 * u * Math.Sqrt(disc) + a / (2 * Math.Sqrt(bq)) * Math.Asin(arg);
+            double disc = std.max(0.0, a - bq * u * u);
+            double arg = std.max(-1.0, std.min(1.0, u * std.sqrt(bq / a)));
+            return 0.5 * u * std.sqrt(disc) + a / (2 * std.sqrt(bq)) * std.asin(arg);
         }
 
         private static double IntegrateFn(Fn f, Ell* E, double xa, double xb)
@@ -131,9 +131,9 @@ namespace pbrt
         // Roots of A t^2 + 2 B t + C = 0; returns count and writes roots.
         private static int SolveQuadratic(double A, double B, double C, double* r)
         {
-            if (Math.Abs(A) < 1e-300)
+            if (std.abs(A) < 1e-300)
             {
-                if (Math.Abs(B) < 1e-300)
+                if (std.abs(B) < 1e-300)
                 {
                     return 0;
                 }
@@ -145,7 +145,7 @@ namespace pbrt
             {
                 return 0;
             }
-            double s = Math.Sqrt(disc);
+            double s = std.sqrt(disc);
             // numerically stable
             double q = -(B + (B >= 0 ? s : -s));
             double t0 = q / A;
@@ -166,7 +166,7 @@ namespace pbrt
             for (int e = 0; e < nE; ++e)
             {
                 double detQ = E[e].qxx * E[e].qyy - E[e].qxy * E[e].qxy;
-                double w = Math.Sqrt(E[e].qyy / detQ);
+                double w = std.sqrt(E[e].qyy / detQ);
                 if (nx < kMaxX && Double.IsFinite(E[e].cx - w))
                 {
                     xs[nx++] = E[e].cx - w;
@@ -175,23 +175,23 @@ namespace pbrt
                 {
                     xs[nx++] = E[e].cx + w;
                 }
-                xlo = Math.Max(xlo, E[e].cx - w);
-                xhi = Math.Min(xhi, E[e].cx + w);
+                xlo = std.max(xlo, E[e].cx - w);
+                xhi = std.min(xhi, E[e].cx + w);
             }
             const double kVert = 1e-13;
             for (int k = 0; k < nH; ++k)
             {
-                if (Math.Abs(H[k].ny) < kVert)
+                if (std.abs(H[k].ny) < kVert)
                 {
                     // vertical boundary: x bound
                     double xb = H[k].d / H[k].nx;
                     if (H[k].nx > 0)
                     {
-                        xhi = Math.Min(xhi, xb);
+                        xhi = std.min(xhi, xb);
                     }
                     else
                     {
-                        xlo = Math.Max(xlo, xb);
+                        xlo = std.max(xlo, xb);
                     }
                     if (nx < kMaxX && Double.IsFinite(xb))
                     {
@@ -203,7 +203,7 @@ namespace pbrt
             double* r = stackalloc double[2];
             for (int k = 0; k < nH; ++k)
             {
-                if (Math.Abs(H[k].ny) < kVert)
+                if (std.abs(H[k].ny) < kVert)
                 {
                     continue;
                 }
@@ -227,7 +227,7 @@ namespace pbrt
                 for (int l = k + 1; l < nH; ++l)
                 {
                     double det = H[k].nx * H[l].ny - H[k].ny * H[l].nx;
-                    if (Math.Abs(det) < 1e-300)
+                    if (std.abs(det) < 1e-300)
                     {
                         continue;
                     }
@@ -301,7 +301,7 @@ namespace pbrt
                 }
                 for (int q = 0; q < nH; ++q)
                 {
-                    if (Math.Abs(H[q].ny) < kVert)
+                    if (std.abs(H[q].ny) < kVert)
                     {
                         continue;
                     }
@@ -339,25 +339,25 @@ namespace pbrt
         // sigma_s(d, h): area of the shadow cast from direction d (LRPB24 Appendix A).
         public static double ShadowArea(Vec3d d, double h)
         {
-            double sinT = Math.Sqrt(d.x * d.x + d.y * d.y);
+            double sinT = std.sqrt(d.x * d.x + d.y * d.y);
             if (!(h < 1.0) || !(sinT > h))
             {
                 return 0;
             }
             double cosT = d.z;
             double w = h / sinT;
-            double segE = (Math.Acos(w) - w * Math.Sqrt(Math.Max(0.0, 1 - w * w))) / cosT;
+            double segE = (std.acos(w) - w * std.sqrt(std.max(0.0, 1 - w * w))) / cosT;
             double rho2 = 1 - h * h;
-            double rho = Math.Sqrt(rho2);
-            double wc = Math.Min(1.0, h * cosT / (sinT * rho));
-            double segC = rho2 * (Math.Acos(wc) - wc * Math.Sqrt(Math.Max(0.0, 1 - wc * wc)));
-            return Math.Max(0.0, segE - segC);
+            double rho = std.sqrt(rho2);
+            double wc = std.min(1.0, h * cosT / (sinT * rho));
+            double segC = rho2 * (std.acos(wc) - wc * std.sqrt(std.max(0.0, 1 - wc * wc)));
+            return std.max(0.0, segE - segC);
         }
 
         // Shadow constraint set of direction d at height h: ellipse and half plane in plane coords.
         private static void ShadowConstraints(Vec3d d, double h, Ell* E, HalfPlane* H)
         {
-            double sinT = Math.Sqrt(d.x * d.x + d.y * d.y), cosT = d.z;
+            double sinT = std.sqrt(d.x * d.x + d.y * d.y), cosT = d.z;
             double ux = d.x / sinT, uy = d.y / sinT;
             double tanT = sinT / cosT;
             // Q = cos^2 u u^T + u_perp u_perp^T,  u_perp = (-uy, ux)
@@ -397,7 +397,7 @@ namespace pbrt
             for (int sgn = -1; sgn <= 1; sgn += 2)
             {
                 double nxv = i.x + sgn * o.x, nyv = i.y + sgn * o.y, nzv = i.z + sgn * o.z;
-                double len = Math.Sqrt(nxv * nxv + nyv * nyv);
+                double len = std.sqrt(nxv * nxv + nyv * nyv);
                 if (len < 1e-12)
                 {
                     continue;
@@ -405,7 +405,7 @@ namespace pbrt
                 nxv /= len;
                 nyv /= len;
                 double dd = -h * nzv / len;  // line n.p = dd
-                if (Math.Abs(nyv) < 1e-13)
+                if (std.abs(nyv) < 1e-13)
                 {
                     // vertical line x = dd/nxv: it is the breakpoint itself
                     if (nExtra < 8)
@@ -431,7 +431,7 @@ namespace pbrt
             Ell C0 = new Ell(0, 0, 1.0 / rho2, 0, 1.0 / rho2);
             double a2 = (rho2 > 0) ? ConvexArea(&C0, 1, H, 2, null, 0) : 0.0;
             double a = a1 - a2;
-            return Math.Max(0.0, Math.Min(a, Math.Min(si, so)));
+            return std.max(0.0, std.min(a, std.min(si, so)));
         }
 
         // Total shadowed area  sigma_s(i,h)+sigma_s(o,h)-sigma_cap(i,o,h)  (union of shadows).
@@ -474,7 +474,7 @@ namespace pbrt
             {
                 tau[j] = tau_;
                 r[j] = r_;
-                double c = Math.Cos(psi), s = Math.Sin(psi);
+                double c = std.cos(psi), s = std.sin(psi);
                 double sx = 1 / bx, sy = 1 / by;
                 // M = R diag(sx,sy) R^T
                 M[j, 0] = c * c * sx + s * s * sy;
@@ -527,8 +527,8 @@ namespace pbrt
                     rHi[k] = r[order[k]];
                     prev = rHi[k];
                     // p(S_k) = (e^{-A+B rHi^2} - e^{-A+B rLo^2}) / tauBar0
-                    double e1 = Math.Exp(-A + B * rHi[k] * rHi[k]);
-                    double e0 = Math.Exp(-A + B * rLo[k] * rLo[k]);
+                    double e1 = std.exp(-A + B * rHi[k] * rHi[k]);
+                    double e0 = std.exp(-A + B * rLo[k] * rLo[k]);
                     pSlice[k] = (e1 - e0) / tauBar0;
                     cdf += pSlice[k];
                     pSliceCdf[k] = cdf;
@@ -566,7 +566,7 @@ namespace pbrt
             {
                 double x = M[j, 0] * m.x + M[j, 2] * m.y;
                 double y = M[j, 1] * m.x + M[j, 3] * m.y;
-                double len = Math.Sqrt(x * x + y * y + m.z * m.z);
+                double len = std.sqrt(x * x + y * y + m.z * m.z);
                 mp = new Vec3d(x / len, y / len, m.z / len);
                 return len;
             }
@@ -587,7 +587,7 @@ namespace pbrt
                 double len = MapNormal(i, m, out Vec3d _);
                 double h = r[i] * m.z / len;
                 double len2 = len * len;
-                return m.z * Math.Abs(detM[i]) * a[i] * r[i] * r[i] * Math.Exp(-Lambda(h)) / (tauBar0 * Math.PI * len2 * len2);
+                return m.z * std.abs(detM[i]) * a[i] * r[i] * r[i] * std.exp(-Lambda(h)) / (tauBar0 * Math.PI * len2 * len2);
             }
 
             // polydisperse NDF D(m) (Eq. 11): D(m) = sum_i p(i,m)/cos(theta_m)
@@ -640,16 +640,16 @@ namespace pbrt
                 double lo2 = rLo[k] * rLo[k], hi2 = rHi[k] * rHi[k];
                 // u = h^2 = lo2 + log1p(uh * expm1(B (hi2-lo2))) / B
                 double u = lo2 + ff.Log1p(uh * ff.Expm1(B * (hi2 - lo2))) / B;
-                u = Math.Max(lo2, Math.Min(hi2, u));
-                double h = Math.Sqrt(u);
-                double cosp = Math.Min(1.0, h / r[i]);
-                double sinp = Math.Sqrt(Math.Max(0.0, 1 - cosp * cosp));
+                u = std.max(lo2, std.min(hi2, u));
+                double h = std.sqrt(u);
+                double cosp = std.min(1.0, h / r[i]);
+                double sinp = std.sqrt(std.max(0.0, 1 - cosp * cosp));
                 double phi = 2 * Math.PI * uphi;
-                Vec3d mp = new Vec3d(sinp * Math.Cos(phi), sinp * Math.Sin(phi), cosp);
+                Vec3d mp = new Vec3d(sinp * std.cos(phi), sinp * std.sin(phi), cosp);
                 // m proportional to M^{-T} m'
                 double x = Minv[i, 0] * mp.x + Minv[i, 2] * mp.y;
                 double y = Minv[i, 1] * mp.x + Minv[i, 3] * mp.y;
-                double len = Math.Sqrt(x * x + y * y + mp.z * mp.z);
+                double len = std.sqrt(x * x + y * y + mp.z * mp.z);
                 m = new Vec3d(x / len, y / len, mp.z / len);
                 pdf = PNormalGivenSliceType(k, i, m);
                 return pdf > 0;
@@ -674,8 +674,8 @@ namespace pbrt
                 // |det M| r_i^2 cos' B e^{B h^2} / (pi |M^T m|^3 (e^{B hi2} - e^{B lo2})) computed in a numerically stable form:
                 //   e^{B h^2}/(e^{B hi2}-e^{B lo2}) = e^{B(h^2-hi2)} / (1 - e^{-B(hi2-lo2)})
                 double den = -ff.Expm1(-B * (hi2 - lo2));
-                double num = Math.Exp(B * (h * h - hi2));
-                return Math.Abs(detM[i]) * r[i] * r[i] * cosp * B * num / (Math.PI * len * len * len * den);
+                double num = std.exp(B * (h * h - hi2));
+                return std.abs(detM[i]) * r[i] * r[i] * cosp * B * num / (Math.PI * len * len * len * den);
             }
 
             // -------------------------------------------------------------------------
@@ -685,7 +685,7 @@ namespace pbrt
             {
                 double x = Minv[j, 0] * d.x + Minv[j, 1] * d.y;
                 double y = Minv[j, 2] * d.x + Minv[j, 3] * d.y;
-                double len = Math.Sqrt(x * x + y * y + d.z * d.z);
+                double len = std.sqrt(x * x + y * y + d.z * d.z);
                 return new Vec3d(x / len, y / len, d.z / len);
             }
 
@@ -697,7 +697,7 @@ namespace pbrt
                     return 1;
                 }
                 double sigma = ShadowArea(ToSphereSpace(j, d), hn);
-                return Math.Exp(ff.Log1p(-tau[j]) / Math.PI * sigma);
+                return std.exp(ff.Log1p(-tau[j]) / Math.PI * sigma);
             }
 
             // monodisperse bidirectional distant GAF (shadow union) of type j
@@ -708,7 +708,7 @@ namespace pbrt
                     return 1;
                 }
                 double sigma = ShadowUnionArea(ToSphereSpace(j, di), ToSphereSpace(j, dout), hn);
-                return Math.Exp(ff.Log1p(-tau[j]) / Math.PI * sigma);
+                return std.exp(ff.Log1p(-tau[j]) / Math.PI * sigma);
             }
 
             // effective distant GAF of a point on a grain of type i at height h (Eq. 12)

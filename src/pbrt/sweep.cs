@@ -56,14 +56,14 @@ namespace pbrt
             SdfVector lower = net[0], upper = net[0];
             for (int i = 1; i < net.Length; ++i)
             {
-                lower = new SdfVector(Math.Min(lower.x, net[i].x), Math.Min(lower.y, net[i].y), Math.Min(lower.z, net[i].z));
-                upper = new SdfVector(Math.Max(upper.x, net[i].x), Math.Max(upper.y, net[i].y), Math.Max(upper.z, net[i].z));
+                lower = new SdfVector(std.min(lower.x, net[i].x), std.min(lower.y, net[i].y), std.min(lower.z, net[i].z));
+                upper = new SdfVector(std.max(upper.x, net[i].x), std.max(upper.y, net[i].y), std.max(upper.z, net[i].z));
             }
             center = (lower + upper) * 0.5;
             radius = 0;
             for (int i = 0; i < net.Length; ++i)
             {
-                radius = Math.Max(radius, (net[i] - center).Length());
+                radius = std.max(radius, (net[i] - center).Length());
             }
             // W (S - center) in powers of u and v: the rails in powers of u with their weights, then across
             SdfVector[] rails = new SdfVector[4 * (degree + 1)];
@@ -157,7 +157,7 @@ namespace pbrt
                 {
                     for (int k = j + 1; k <= degree; ++k)
                     {
-                        width = Math.Max(width, (net[4 * j + i] - net[4 * k + i]).Length());
+                        width = std.max(width, (net[4 * j + i] - net[4 * k + i]).Length());
                     }
                 }
             }
@@ -184,7 +184,7 @@ namespace pbrt
             double size = 0;
             for (int i = 1; i < net.Length; ++i)
             {
-                size = Math.Max(size, (net[i] - net[0]).Length());
+                size = std.max(size, (net[i] - net[0]).Length());
             }
             double limit = 1e-9 * size;
             if (degree == 3)
@@ -293,8 +293,8 @@ namespace pbrt
                 for (int i = 0; i < 4; ++i)
                 {
                     SdfVector point = Blossom(j, i < 3 ? from : to, i < 2 ? from : to, i < 1 ? from : to);
-                    lower = new SdfVector(Math.Min(lower.x, point.x), Math.Min(lower.y, point.y), Math.Min(lower.z, point.z));
-                    upper = new SdfVector(Math.Max(upper.x, point.x), Math.Max(upper.y, point.y), Math.Max(upper.z, point.z));
+                    lower = new SdfVector(std.min(lower.x, point.x), std.min(lower.y, point.y), std.min(lower.z, point.z));
+                    upper = new SdfVector(std.max(upper.x, point.x), std.max(upper.y, point.y), std.max(upper.z, point.z));
                 }
             }
         }
@@ -341,8 +341,8 @@ namespace pbrt
                 {
                     f[k] = PolynomialRoots.Evaluate(a + 4 * k, 3, u);
                     g[k] = PolynomialRoots.Evaluate(b + 4 * k, 3, u);
-                    sizeF += Math.Abs(f[k]);
-                    sizeG += Math.Abs(g[k]);
+                    sizeF += std.abs(f[k]);
+                    sizeG += std.abs(g[k]);
                 }
                 // v: the roots of the larger of the two polynomials; the one that the other shares is the one from which
                 // Newton's steps come to the ray (where a ray all but touches the surface two roots u are near each other
@@ -504,8 +504,8 @@ namespace pbrt
                 return false;
             }
             t = distance;
-            hitU = Math.Max(from, Math.Min(to, u));
-            hitV = Math.Max(0, Math.Min(1, v));
+            hitU = std.max(from, std.min(to, u));
+            hitV = std.max(0, std.min(1, v));
             return true;
         }
 
@@ -615,7 +615,7 @@ namespace pbrt
         public override Float PDF(Interaction intr)
         {
             double u = (double)intr.uv.x * surface.Count - surface.Index, v = (double)intr.uv.y * surface.Pieces - surface.Piece;
-            return AreaDensity(Math.Max(from, Math.Min(to, u)), Math.Max(0, Math.Min(1, v)));
+            return AreaDensity(std.max(from, std.min(to, u)), std.max(0, std.min(1, v)));
         }
 
         public override pstd.optional<ShapeSample> Sample(ShapeSampleContext ctx, Point2f u)
@@ -693,7 +693,7 @@ namespace pbrt
             t = 0;
             Point3f o = settings.objectFromRender.Apply(ray.o);
             Vector3f d = settings.objectFromRender.Apply(ray.d);
-            length = Math.Sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
+            length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
             if (length == 0 || double.IsNaN(length))
             {
                 return false;
@@ -744,7 +744,7 @@ namespace pbrt
             SdfVector carried = default;
             for (int i = 0; i < count; ++i)
             {
-                int curve = Math.Min(i / 3, curves - 1), local = i - 3 * curve;
+                int curve = std.min(i / 3, curves - 1), local = i - 3 * curve;
                 SdfVector p0 = points[3 * curve], p1 = points[3 * curve + 1], p2 = points[3 * curve + 2], p3 = points[3 * curve + 3];
                 double u = local / 3.0, a = 1 - u;
                 SdfVector tangent = (p1 - p0) * (a * a) + (p2 - p1) * (2 * a * u) + (p3 - p2) * (u * u);

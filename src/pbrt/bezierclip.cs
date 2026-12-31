@@ -109,12 +109,12 @@ namespace pbrt
             for (int i = 1; i < ControlPointCount; ++i)
             {
                 double x = c[3 * i], y = c[3 * i + 1], z = c[3 * i + 2];
-                x0 = Math.Min(x0, x);
-                y0 = Math.Min(y0, y);
-                z0 = Math.Min(z0, z);
-                x1 = Math.Max(x1, x);
-                y1 = Math.Max(y1, y);
-                z1 = Math.Max(z1, z);
+                x0 = std.min(x0, x);
+                y0 = std.min(y0, y);
+                z0 = std.min(z0, z);
+                x1 = std.max(x1, x);
+                y1 = std.max(y1, y);
+                z1 = std.max(z1, z);
             }
             min = new SdfVector(x0 - eps, y0 - eps, z0 - eps);
             max = new SdfVector(x1 + eps, y1 + eps, z1 + eps);
@@ -216,7 +216,7 @@ namespace pbrt
         private static double Bernstein(double t, int i)
         {
             int binomial = i == 0 || i == 3 ? 1 : 3;
-            return binomial * Math.Pow(1 - t, 3 - i) * Math.Pow(t, i);
+            return binomial * std.pow(1 - t, 3 - i) * std.pow(t, i);
         }
 
         // A curve of four elements that are `stride` doubles apart, each with three components
@@ -344,7 +344,7 @@ namespace pbrt
             options = BezierClipOptions.Default();
             patch.GetMinMax(out boundsMin, out boundsMax, 0);
             SdfVector extent = boundsMax - boundsMin;
-            double pad = Math.Max(1e-12, 1e-6 * extent.Length());
+            double pad = std.max(1e-12, 1e-6 * extent.Length());
             boundsMin = boundsMin - new SdfVector(pad, pad, pad);
             boundsMax = boundsMax + new SdfVector(pad, pad, pad);
         }
@@ -371,7 +371,7 @@ namespace pbrt
         {
             if (pixelSpread > 0 && distance > 0)
             {
-                return Math.Max(1e-12, distance * pixelSpread * 0.25);
+                return std.max(1e-12, distance * pixelSpread * 0.25);
             }
             return fallback;
         }
@@ -456,11 +456,11 @@ namespace pbrt
         private static void ZAlign(SdfVector org, SdfVector z, double* m)
         {
             int plane = 0;
-            if (Math.Abs(z.y) < Math.Abs(z[plane]))
+            if (std.abs(z.y) < std.abs(z[plane]))
             {
                 plane = 1;
             }
-            if (Math.Abs(z.z) < Math.Abs(z[plane]))
+            if (std.abs(z.z) < std.abs(z[plane]))
             {
                 plane = 2;
             }
@@ -495,8 +495,8 @@ namespace pbrt
                     near = far;
                     far = swap;
                 }
-                tmin = Math.Max(tmin, near);
-                tmax = Math.Min(tmax, far);
+                tmin = std.max(tmin, near);
+                tmax = std.min(tmax, far);
             }
             return tmin <= tmax;
         }
@@ -533,7 +533,7 @@ namespace pbrt
 
         private static void Rotate(ref BezierPatch4 p, SdfVector dx)
         {
-            double inverseLength = 1.0 / Math.Sqrt(dx.x * dx.x + dx.y * dx.y);
+            double inverseLength = 1.0 / std.sqrt(dx.x * dx.x + dx.y * dx.y);
             double x0 = dx.x * inverseLength;
             double x1 = dx.y * inverseLength;
             double x2 = 0;
@@ -600,13 +600,13 @@ namespace pbrt
         {
             double d0 = bx - ax;
             double d1 = by - ay;
-            return Math.Abs(d0 / d1);
+            return std.abs(d0 / d1);
         }
 
         private static double Dist(double p0x, double p0y, double p1x, double p1y)
         {
-            double a = Math.Abs(p0y);
-            double b = Math.Abs(p1y);
+            double a = std.abs(p0y);
+            double b = std.abs(p1y);
             double h = a + b;
             return p0x + a * (p1x - p0x) / h;
         }
@@ -711,8 +711,8 @@ namespace pbrt
                 double t1 = t[0];
                 for (int i = 1; i < nn; i++)
                 {
-                    t0 = Math.Min(t0, t[i]);
-                    t1 = Math.Max(t1, t[i]);
+                    t0 = std.min(t0, t[i]);
+                    t1 = std.max(t1, t[i]);
                 }
                 rng[0] = t0;
                 rng[1] = t1;
@@ -741,8 +741,8 @@ namespace pbrt
                 }
                 if (XCheck(rng, px, py))
                 {
-                    t0 = Math.Min(t0, rng[0]);
-                    t1 = Math.Max(t1, rng[1]);
+                    t0 = std.min(t0, rng[0]);
+                    t1 = std.max(t1, rng[1]);
                 }
                 else
                 {
@@ -774,8 +774,8 @@ namespace pbrt
                 }
                 if (XCheck(rng, px, py))
                 {
-                    t0 = Math.Min(t0, rng[0]);
-                    t1 = Math.Max(t1, rng[1]);
+                    t0 = std.min(t0, rng[0]);
+                    t1 = std.max(t1, rng[1]);
                 }
                 else
                 {
@@ -842,8 +842,8 @@ namespace pbrt
                 }
                 return result;
             }
-            tt0 = Math.Max(0.0, tt0 - UvEps);
-            tt1 = Math.Min(tt1 + UvEps, 1.0);
+            tt0 = std.max(0.0, tt0 - UvEps);
+            tt1 = std.min(tt1 + UvEps, 1.0);
             return TestBezierClipRangeV(ref info, in patch, Lerp(u0, u1, tt0), Lerp(u0, u1, tt1), v0, v1, zmin, zmax, level + 1, maxLevel, eps);
         }
 
@@ -897,8 +897,8 @@ namespace pbrt
                 }
                 return result;
             }
-            tt0 = Math.Max(0.0, tt0 - UvEps);
-            tt1 = Math.Min(tt1 + UvEps, 1.0);
+            tt0 = std.max(0.0, tt0 - UvEps);
+            tt1 = std.min(tt1 + UvEps, 1.0);
             return TestBezierClipRangeU(ref info, in patch, u0, u1, Lerp(v0, v1, tt0), Lerp(v0, v1, tt1), zmin, zmax, level + 1, maxLevel, eps);
         }
 
@@ -992,11 +992,11 @@ namespace pbrt
                 double vv = root[i];
                 if (0 - uvMargin <= vv && vv <= 1 + uvMargin)
                 {
-                    vv = Math.Max(0.0, Math.Min(vv, 1.0));
+                    vv = std.max(0.0, std.min(vv, 1.0));
                     double uu = ComputeU(A1, A2, B1, B2, C1, C2, D1, D2, vv);
                     if (0 - uvMargin <= uu && uu <= 1 + uvMargin)
                     {
-                        uu = Math.Max(0.0, Math.Min(uu, 1.0));
+                        uu = std.max(0.0, std.min(uu, 1.0));
                         double tt = ((uu * vv) * a.z + uu * b.z + vv * c.z + d.z) * 1.0;
                         if (tmin <= tt && tt <= tmax)
                         {
@@ -1014,9 +1014,9 @@ namespace pbrt
 
         private static int Solve2(double* root, double A, double B, double C)
         {
-            if (Math.Abs(A) <= 2.2250738585072014e-308)
+            if (std.abs(A) <= 2.2250738585072014e-308)
             {
-                if (Math.Abs(B) <= 2.2250738585072014e-308)
+                if (std.abs(B) <= 2.2250738585072014e-308)
                 {
                     return 0;
                 }
@@ -1033,7 +1033,7 @@ namespace pbrt
                 root[0] = -0.5 * B / A;
                 return 1;
             }
-            double x1 = (Math.Abs(B) + Math.Sqrt(D)) / (2.0 * A);
+            double x1 = (std.abs(B) + std.sqrt(D)) / (2.0 * A);
             if (B >= 0)
             {
                 x1 = -x1;
@@ -1054,7 +1054,7 @@ namespace pbrt
         {
             double a = v * A2 + B2;
             double b = v * (A2 - A1) + B2 - B1;
-            if (Math.Abs(b) >= Math.Abs(a))
+            if (std.abs(b) >= std.abs(a))
             {
                 return (v * (C1 - C2) + D1 - D2) / b;
             }

@@ -53,7 +53,7 @@ namespace pbrt
             Float chlorophyllB = Band(lambda, 453, 16, 1) + Band(lambda, 642, 12, 0.7f);
             Float floor = Band(lambda, 560, 110, 1);
             // (the tail of the red band fades to nothing past 720 nm)
-            Float cut = lambda > 720 ? (Float)Math.Exp(-0.5 * (lambda - 720) * (lambda - 720) / 150.0) : 1;
+            Float cut = lambda > 720 ? (Float)std.exp(-0.5 * (lambda - 720) * (lambda - 720) / 150.0) : 1;
             Float chlorophyllTerm = chlorophyll / 40 * (7.5f * chlorophyllA + 3 * chlorophyllB + 1.2f * floor) * cut;
             Float carotenoidTerm = carotenoid / 8 * 5 * (Band(lambda, 450, 20, 1) + Band(lambda, 480, 18, 0.9f) + Band(lambda, 425, 15, 0.6f));
             Float anthocyaninTerm = anthocyanin / 20 * 4.5f * Band(lambda, 535, 35, 1);
@@ -63,7 +63,7 @@ namespace pbrt
         private static Float Band(Float lambda, Float centre, Float width, Float height)
         {
             Float x = (lambda - centre) / width;
-            return height * (Float)Math.Exp(-0.5 * x * x);
+            return height * (Float)std.exp(-0.5 * x * x);
         }
 
         public override BSDF GetBSDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)

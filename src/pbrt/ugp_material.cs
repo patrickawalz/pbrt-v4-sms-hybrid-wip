@@ -83,7 +83,7 @@ namespace pbrt
             {
                 return 0.0;
             }
-            return Math.Pow(Math.Abs(detS), 1.5) / (Math.PI * den * den);
+            return std.pow(std.abs(detS), 1.5) / (Math.PI * den * den);
         }
 
         public double EvalDvis(UgpVector wi, UgpVector wm)
@@ -94,7 +94,7 @@ namespace pbrt
         public double Sigma(UgpVector wi)
         {
             double sigmaSquared = wi.x * wi.x * xx + wi.y * wi.y * yy + wi.z * wi.z * zz + 2.0 * (wi.x * wi.y * xy + wi.x * wi.z * xz + wi.y * wi.z * yz);
-            return Math.Sqrt(Math.Max(sigmaSquared, 1e-12));
+            return std.sqrt(std.max(sigmaSquared, 1e-12));
         }
 
         private double Quadratic(UgpVector a, UgpVector b)
@@ -105,19 +105,19 @@ namespace pbrt
         // A normal of the distribution of the visible normals (Heitz et al. 2015)
         public UgpVector SampleDvis(UgpVector wi, double u1, double u2)
         {
-            double r = Math.Sqrt(u1);
+            double r = std.sqrt(u1);
             double phi = TwoPi * u2;
-            double u = r * Math.Cos(phi);
-            double v = r * Math.Sin(phi);
-            double w = Math.Sqrt(Math.Max(0.0, 1.0 - u * u - v * v));
+            double u = r * std.cos(phi);
+            double v = r * std.sin(phi);
+            double w = std.sqrt(std.max(0.0, 1.0 - u * u - v * v));
             UgpVector wk, wj;
             OrthonormalBasis(wi, out wk, out wj);
             double skk = Quadratic(wk, wk), sjj = Quadratic(wj, wj), sii = Quadratic(wi, wi);
             double skj = Quadratic(wk, wj), ski = Quadratic(wk, wi), sji = Quadratic(wj, wi);
-            double sqrtDet = Math.Sqrt(Math.Abs(skk * sjj * sii - skj * skj * sii - ski * ski * sjj - sji * sji * skk + 2.0 * skj * ski * sji));
+            double sqrtDet = std.sqrt(std.abs(skk * sjj * sii - skj * skj * sii - ski * ski * sjj - sji * sji * skk + 2.0 * skj * ski * sji));
             const double eps = 1e-5;
-            double inverseSqrtSii = 1.0 / Math.Sqrt(Math.Max(sii, eps));
-            double tmp = Math.Sqrt(Math.Max(sjj * sii - sji * sji, eps));
+            double inverseSqrtSii = 1.0 / std.sqrt(std.max(sii, eps));
+            double tmp = std.sqrt(std.max(sjj * sii - sji * sji, eps));
             UgpVector mk = new UgpVector(sqrtDet / tmp, 0.0, 0.0);
             UgpVector mj = new UgpVector(-inverseSqrtSii * (ski * sji - skj * sii) / tmp, inverseSqrtSii * tmp, 0.0);
             UgpVector mi = new UgpVector(inverseSqrtSii * ski, inverseSqrtSii * sji, inverseSqrtSii * sii);
@@ -133,7 +133,7 @@ namespace pbrt
 
         private static double Clamp(double alpha)
         {
-            return Math.Min(Math.Max(alpha, MinAlpha), 1.0);
+            return std.min(std.max(alpha, MinAlpha), 1.0);
         }
 
         public static double D(double ax, double ay, UgpVector wm)
@@ -171,12 +171,12 @@ namespace pbrt
                 double inverseSineSquared = 1.0 / (1.0 - w.z * w.z);
                 double cosPhiSquared = w.x * w.x * inverseSineSquared;
                 double sinPhiSquared = w.y * w.y * inverseSineSquared;
-                alpha = Math.Sqrt(cosPhiSquared * ax * ax + sinPhiSquared * ay * ay);
+                alpha = std.sqrt(cosPhiSquared * ax * ax + sinPhiSquared * ay * ay);
             }
             double alphaSquared = alpha * alpha;
             double cosineSquared = w.z * w.z;
             double tt = (1.0 - cosineSquared) * alphaSquared / cosineSquared;
-            return 0.5 * (-1.0 + Math.Sqrt(1.0 + tt));
+            return 0.5 * (-1.0 + std.sqrt(1.0 + tt));
         }
 
         public static double G1(double ax, double ay, UgpVector w)
@@ -200,7 +200,7 @@ namespace pbrt
         // The density of the normals of the distribution (not the visible ones)
         public static double Pdf(double ax, double ay, UgpVector wm)
         {
-            return D(ax, ay, wm) * Math.Abs(wm.z);
+            return D(ax, ay, wm) * std.abs(wm.z);
         }
 
         // A visible normal
@@ -210,16 +210,16 @@ namespace pbrt
             ay = Clamp(ay);
             UgpVector vh = new UgpVector(ax * wo.x, ay * wo.y, wo.z).Normalized();
             double lengthSquared = vh.x * vh.x + vh.y * vh.y;
-            UgpVector t1 = lengthSquared > 0 ? new UgpVector(-vh.y, vh.x, 0.0) * (1.0 / Math.Sqrt(lengthSquared)) : new UgpVector(1.0, 0.0, 0.0);
+            UgpVector t1 = lengthSquared > 0 ? new UgpVector(-vh.y, vh.x, 0.0) * (1.0 / std.sqrt(lengthSquared)) : new UgpVector(1.0, 0.0, 0.0);
             UgpVector t2 = vh.Cross(t1);
-            double r = Math.Sqrt(u0);
+            double r = std.sqrt(u0);
             double phi = TwoPi * u1;
-            double p1 = r * Math.Cos(phi);
-            double p2 = r * Math.Sin(phi);
+            double p1 = r * std.cos(phi);
+            double p2 = r * std.sin(phi);
             double s = 0.5 * (1.0 + vh.z);
-            p2 = (1.0 - s) * Math.Sqrt(1.0 - p1 * p1) + s * p2;
-            UgpVector nh = p1 * t1 + p2 * t2 + Math.Sqrt(Math.Max(0.0, 1.0 - p1 * p1 - p2 * p2)) * vh;
-            return new UgpVector(ax * nh.x, ay * nh.y, Math.Max(0.0, nh.z)).Normalized();
+            p2 = (1.0 - s) * std.sqrt(1.0 - p1 * p1) + s * p2;
+            UgpVector nh = p1 * t1 + p2 * t2 + std.sqrt(std.max(0.0, 1.0 - p1 * p1 - p2 * p2)) * vh;
+            return new UgpVector(ax * nh.x, ay * nh.y, std.max(0.0, nh.z)).Normalized();
         }
 
         // A normal of the distribution of the normals
@@ -231,22 +231,22 @@ namespace pbrt
             if (ax == ay)
             {
                 double tanSquared = ax * ax * u0 / (1.0 - u0);
-                cosine = 1.0 / Math.Sqrt(1.0 + tanSquared);
+                cosine = 1.0 / std.sqrt(1.0 + tanSquared);
             }
             else
             {
-                phi = Math.Atan(ay / ax * Math.Tan(TwoPi * u1 + 0.5 * Math.PI));
+                phi = std.atan(ay / ax * std.tan(TwoPi * u1 + 0.5 * Math.PI));
                 if (u1 > 0.5)
                 {
                     phi += Math.PI;
                 }
-                double sinPhi = Math.Sin(phi), cosPhi = Math.Cos(phi);
+                double sinPhi = std.sin(phi), cosPhi = std.cos(phi);
                 double alphaSquared = 1.0 / (cosPhi * cosPhi / (ax * ax) + sinPhi * sinPhi / (ay * ay));
                 double tanSquared = alphaSquared * u0 / (1.0 - u0);
-                cosine = 1.0 / Math.Sqrt(1.0 + tanSquared);
+                cosine = 1.0 / std.sqrt(1.0 + tanSquared);
             }
-            double sine = Math.Sqrt(Math.Max(0.0, 1.0 - cosine * cosine));
-            return new UgpVector(sine * Math.Cos(phi), sine * Math.Sin(phi), cosine);
+            double sine = std.sqrt(std.max(0.0, 1.0 - cosine * cosine));
+            return new UgpVector(sine * std.cos(phi), sine * std.sin(phi), cosine);
         }
     }
 
@@ -425,12 +425,12 @@ namespace pbrt
             }
             double d = UgpGgx.D(c.ax, c.ay, wh);
             double g = UgpGgx.G2(c.ax, c.ay, wo, wi);
-            double absWoDotWh = Math.Abs(wo.Dot(wh));
+            double absWoDotWh = std.abs(wo.Dot(wh));
             double fr = FresnelDielectric(absWoDotWh, 1.0 / eta);
             if (reflect)
             {
                 double adjust = DielectricSpecularAdjust(absWoDotWh, c);
-                reflection = lobeWeight * d * g * (fr * adjust) / (4.0 * Math.Abs(wo.z));
+                reflection = lobeWeight * d * g * (fr * adjust) / (4.0 * std.abs(wo.z));
             }
             else
             {
@@ -443,7 +443,7 @@ namespace pbrt
                 double denominator = Square(wo.Dot(wh) + eta * wi.Dot(wh));
                 double specular = d * g * (1.0 - fr) * wo.Dot(wh) * wi.Dot(wh) / (denominator * wo.z);
                 // (not applied, as in the released code: the eta^2 scaling of the radiance at a refraction)
-                refraction = lobeWeight * Math.Abs(specular);
+                refraction = lobeWeight * std.abs(specular);
             }
         }
 
@@ -478,7 +478,7 @@ namespace pbrt
             double weightDiffuseTransmission = wd * c.diffuseTransmission;
             double weightMetallic = wo.z > 0.0 ? c.metallic * Lerp(luminance, 1.0, FresnelSchlick(wo.z)) : 0.0;
             double eta = wo.z >= 0.0 ? c.ior : 1.0 / c.ior;
-            double weightDielectric = (1.0 - c.metallic) * FresnelDielectric(Math.Abs(wo.z), 1.0 / eta);
+            double weightDielectric = (1.0 - c.metallic) * FresnelDielectric(std.abs(wo.z), 1.0 / eta);
             double sum = weightDiffuse + weightDiffuseTransmission + weightMetallic + weightDielectric;
             if (sum == 0.0)
             {
@@ -593,7 +593,7 @@ namespace pbrt
             }
             if (wo.z > 0.0)
             {
-                pdf += weights[1] * Math.Max(0.0, PdfDiffuseTransmission(wo, wi, c));
+                pdf += weights[1] * std.max(0.0, PdfDiffuseTransmission(wo, wi, c));
             }
             return pdf + weights[3] * PdfDielectricSpecular(wo, wi, c);
         }
@@ -649,7 +649,7 @@ namespace pbrt
             {
                 return UgpVector.Zero;
             }
-            pdf = UgpGgx.D(c.ax, c.ay, wh) * UgpGgx.G1(c.ax, c.ay, wo) / (4.0 * Math.Abs(wo.z));
+            pdf = UgpGgx.D(c.ax, c.ay, wh) * UgpGgx.G1(c.ax, c.ay, wo) / (4.0 * std.abs(wo.z));
             return wi;
         }
 
@@ -665,7 +665,7 @@ namespace pbrt
             double d = UgpGgx.D(c.ax, c.ay, wh);
             double g1 = UgpGgx.G1(c.ax, c.ay, wo);
             double eta = wo.z >= 0.0 ? c.ior : 1.0 / c.ior;
-            double absWoDotWh = Math.Abs(wo.Dot(wh));
+            double absWoDotWh = std.abs(wo.Dot(wh));
             double fr = FresnelDielectric(absWoDotWh, 1.0 / eta);
             double adjust = DielectricSpecularAdjust(absWoDotWh, c);
             double reflected = fr * adjust;
@@ -682,7 +682,7 @@ namespace pbrt
                 {
                     return UgpVector.Zero;
                 }
-                pdf = d * g1 / (4.0 * Math.Abs(wo.z));
+                pdf = d * g1 / (4.0 * std.abs(wo.z));
                 pdf *= reflected / (reflected + refracted);
             }
             else
@@ -696,8 +696,8 @@ namespace pbrt
                     return UgpVector.Zero;
                 }
                 double denominator = Square(wo.Dot(wh) + eta * wi.Dot(wh));
-                double jacobian = eta * eta * Math.Abs(wi.Dot(wh)) / denominator;
-                pdf = d * g1 * Math.Abs(wo.Dot(wh)) / Math.Abs(wo.z) * jacobian;
+                double jacobian = eta * eta * std.abs(wi.Dot(wh)) / denominator;
+                pdf = d * g1 * std.abs(wo.Dot(wh)) / std.abs(wo.z) * jacobian;
                 pdf *= refracted / (reflected + refracted);
             }
             return wi;
@@ -715,7 +715,7 @@ namespace pbrt
         private static double PdfMetallicSpecular(UgpVector wo, UgpVector wi, UgpClosure c)
         {
             UgpVector wh = (wo + wi).Normalized();
-            return UgpGgx.D(c.ax, c.ay, wh) * UgpGgx.G1(c.ax, c.ay, wo) / (4.0 * Math.Abs(wo.z));
+            return UgpGgx.D(c.ax, c.ay, wh) * UgpGgx.G1(c.ax, c.ay, wo) / (4.0 * std.abs(wo.z));
         }
 
         private static double PdfDielectricSpecular(UgpVector wo, UgpVector wi, UgpClosure c)
@@ -729,7 +729,7 @@ namespace pbrt
             }
             double d = UgpGgx.D(c.ax, c.ay, wh);
             double g1 = UgpGgx.G1(c.ax, c.ay, wo);
-            double absWoDotWh = Math.Abs(wo.Dot(wh));
+            double absWoDotWh = std.abs(wo.Dot(wh));
             double fr = FresnelDielectric(absWoDotWh, 1.0 / eta);
             double adjust = DielectricSpecularAdjust(absWoDotWh, c);
             double reflected = fr * adjust;
@@ -740,11 +740,11 @@ namespace pbrt
             }
             if (reflect)
             {
-                return d * g1 / (4.0 * Math.Abs(wo.z)) * (reflected / (reflected + refracted));
+                return d * g1 / (4.0 * std.abs(wo.z)) * (reflected / (reflected + refracted));
             }
             double denominator = Square(wo.Dot(wh) + eta * wi.Dot(wh));
-            double jacobian = eta * eta * Math.Abs(wi.Dot(wh)) / denominator;
-            return d * g1 * Math.Abs(wo.Dot(wh)) / Math.Abs(wo.z) * jacobian * (refracted / (reflected + refracted));
+            double jacobian = eta * eta * std.abs(wi.Dot(wh)) / denominator;
+            return d * g1 * std.abs(wo.Dot(wh)) / std.abs(wo.z) * jacobian * (refracted / (reflected + refracted));
         }
     }
 
@@ -1033,7 +1033,7 @@ namespace pbrt
             roughened[maxIndex] = maxSigmaSquared;
             for (int i = 1; i < 3; ++i)
             {
-                roughened[(maxIndex + i) % 3] = Math.Min(maxSigmaSquared, sigmaSquared[(maxIndex + i) % 3] + maxSigmaSquared * closure.ax * closure.ay);
+                roughened[(maxIndex + i) % 3] = std.min(maxSigmaSquared, sigmaSquared[(maxIndex + i) % 3] + maxSigmaSquared * closure.ax * closure.ay);
             }
             UgpMatrix roughenedMatrix = eigenVectors * UgpMatrix.Diagonal(roughened.x, roughened.y, roughened.z) * eigenVectors.Transposed();
             UgpSggx roughenedSggx = UgpSggx.FromMatrix(roughenedMatrix);
@@ -1062,7 +1062,7 @@ namespace pbrt
             UgpMatrix covariance = rs * rs.Transposed();
             l = Cholesky(covariance);
             const double p = 1.6075;
-            surfaceArea = 4.0 * Math.PI * Math.Pow((Math.Pow(scale.x * scale.y, p) + Math.Pow(scale.x * scale.z, p) + Math.Pow(scale.y * scale.z, p)) / 3.0, 1.0 / p);
+            surfaceArea = 4.0 * Math.PI * std.pow((std.pow(scale.x * scale.y, p) + std.pow(scale.x * scale.z, p) + std.pow(scale.y * scale.z, p)) / 3.0, 1.0 / p);
         }
 
         public UgpVector mu, Le;
@@ -1072,12 +1072,12 @@ namespace pbrt
 
         private static UgpMatrix Cholesky(UgpMatrix a)
         {
-            double l11 = Math.Sqrt(a.m00);
+            double l11 = std.sqrt(a.m00);
             double l21 = a.m10 / l11;
-            double l22 = Math.Sqrt(a.m11 - l21 * l21);
+            double l22 = std.sqrt(a.m11 - l21 * l21);
             double l31 = a.m20 / l11;
             double l32 = (a.m21 - l31 * l21) / l22;
-            double l33 = Math.Sqrt(a.m22 - (l31 * l31 + l32 * l32));
+            double l33 = std.sqrt(a.m22 - (l31 * l31 + l32 * l32));
             return UgpMatrix.FromRows(new UgpVector(l11, 0, 0), new UgpVector(l21, l22, 0), new UgpVector(l31, l32, l33));
         }
 
@@ -1087,15 +1087,15 @@ namespace pbrt
             pd = d1 = d2 = UgpVector.Zero;
             h1 = h2 = 0.0;
             UgpVector pb = mInverse * mu;
-            double theta = Math.Asin(Math.Min(Math.Max(1.0 / pb.Norm(), -1.0), 1.0));
-            theta = Math.Min(Math.Max(theta, -HalfPi), HalfPi);
-            UgpVector pc = Square(Math.Cos(theta)) * pb;
+            double theta = std.asin(std.min(std.max(1.0 / pb.Norm(), -1.0), 1.0));
+            theta = std.min(std.max(theta, -HalfPi), HalfPi);
+            UgpVector pc = Square(std.cos(theta)) * pb;
             double pcNorm = pc.Norm();
             if (pcNorm == 0.0)
             {
                 return false;
             }
-            double radius = Math.Tan(theta) * pcNorm;
+            double radius = std.tan(theta) * pcNorm;
             UgpVector c1, c2;
             OrthonormalBasis(pc / pcNorm, out c1, out c2);
             pd = m * pc;
@@ -1104,7 +1104,7 @@ namespace pbrt
             // the principal axes of the ellipse: the eigen decomposition of the 2x2 matrix of the products
             double q00 = e1.Dot(e1), q01 = e1.Dot(e2), q11 = e2.Dot(e2);
             double mean = 0.5 * (q00 + q11);
-            double radiusOfEigen = Math.Sqrt(0.25 * (q00 - q11) * (q00 - q11) + q01 * q01);
+            double radiusOfEigen = std.sqrt(0.25 * (q00 - q11) * (q00 - q11) + q01 * q01);
             double lambda0 = mean - radiusOfEigen, lambda1 = mean + radiusOfEigen;
             double v00, v10, v01, v11;
             if (radiusOfEigen == 0.0)
@@ -1115,12 +1115,12 @@ namespace pbrt
             {
                 // the eigenvector of lambda0: (q01, lambda0 - q00) up to its length, the other is orthogonal
                 double a = q01, b = lambda0 - q00;
-                if (Math.Abs(a) + Math.Abs(b) == 0.0)
+                if (std.abs(a) + std.abs(b) == 0.0)
                 {
                     a = 1;
                     b = 0;
                 }
-                double norm = Math.Sqrt(a * a + b * b);
+                double norm = std.sqrt(a * a + b * b);
                 v00 = a / norm;
                 v10 = b / norm;
                 v01 = -v10;
@@ -1128,8 +1128,8 @@ namespace pbrt
             }
             d1 = (e1 * v00 + e2 * v10).Normalized();
             d2 = (e1 * v01 + e2 * v11).Normalized();
-            h1 = Math.Sqrt(Math.Max(lambda0, 0.0));
-            h2 = Math.Sqrt(Math.Max(lambda1, 0.0));
+            h1 = std.sqrt(std.max(lambda0, 0.0));
+            h2 = std.sqrt(std.max(lambda1, 0.0));
             return double.IsFinite(h1) && h1 > 0.0 && double.IsFinite(h2) && h2 > 0.0 && d1.AllFinite() && d2.AllFinite();
         }
 
@@ -1169,9 +1169,9 @@ namespace pbrt
                 pdf = 0.0;
                 return UgpVector.Zero;
             }
-            distance = Math.Sqrt(distanceSquared);
+            distance = std.sqrt(distanceSquared);
             wi /= distance;
-            double absDot = Math.Abs(n.Dot(wi));
+            double absDot = std.abs(n.Dot(wi));
             if (absDot == 0.0)
             {
                 distance = 0.0;
@@ -1190,14 +1190,14 @@ namespace pbrt
             {
                 if (a == 0.0)
                 {
-                    distance = Math.Max(0.5 * c / b - shadowEpsilon, 0.0);
+                    distance = std.max(0.5 * c / b - shadowEpsilon, 0.0);
                 }
                 else
                 {
                     double discriminant = 1.0 - (qf + qd * (b / a)).SquaredNorm();
                     if (discriminant >= 0.0)
                     {
-                        double sqrtAd = Math.Sqrt(a * discriminant);
+                        double sqrtAd = std.sqrt(a * discriminant);
                         double q = b < 0.0 ? b - sqrtAd : b + sqrtAd;
                         double t0 = q / a, t1 = c / q;
                         if (t0 > t1)
@@ -1208,11 +1208,11 @@ namespace pbrt
                         }
                         if (t0 > 0.0)
                         {
-                            distance = Math.Max(t0 - shadowEpsilon, 0.0);
+                            distance = std.max(t0 - shadowEpsilon, 0.0);
                         }
                         else if (t1 > 0.0)
                         {
-                            distance = Math.Max(t1 - shadowEpsilon, 0.0);
+                            distance = std.max(t1 - shadowEpsilon, 0.0);
                         }
                     }
                 }
@@ -1245,7 +1245,7 @@ namespace pbrt
                 n = d1.Cross(d2);
                 distance = pd.Dot(n) / wi.Dot(n);
             }
-            double absDot = Math.Abs(n.Dot(wi));
+            double absDot = std.abs(n.Dot(wi));
             if (absDot == 0.0)
             {
                 return 0.0;

@@ -91,7 +91,7 @@ namespace pbrt
             double smallest = values[0];
             for (int i = 1; i < MaxPhases; ++i)
             {
-                smallest = Math.Min(smallest, values[i]);
+                smallest = std.min(smallest, values[i]);
             }
             return smallest;
         }
@@ -218,12 +218,12 @@ namespace pbrt
             {
                 if (i != least)
                 {
-                    second = Math.Min(second, va[i]);
+                    second = std.min(second, va[i]);
                 }
             }
             for (int i = 0; i < MaxPhases; ++i)
             {
-                values[i] = Math.Max(Math.Min(va[i], values[i]), -(i == least ? second : va[least]));
+                values[i] = std.max(std.min(va[i], values[i]), -(i == least ? second : va[least]));
             }
         }
 
@@ -234,7 +234,7 @@ namespace pbrt
 
         public override double Lipschitz()
         {
-            return Math.Max(a.Lipschitz(), b.Lipschitz());
+            return std.max(a.Lipschitz(), b.Lipschitz());
         }
 
         public override bool IsRigorous()
@@ -289,13 +289,13 @@ namespace pbrt
             {
                 // The smooth union of the authors' code: the cubic blend over six times the radius, which dips by the radius at most
                 double union = SdfBlend.SmoothMin(da, db, 6 * radius, SdfBlendKind.Cubic);
-                values[phaseA] = Math.Max(union, separation);
-                values[phaseB] = Math.Max(union, -separation);
+                values[phaseA] = std.max(union, separation);
+                values[phaseB] = std.max(union, -separation);
             }
             else
             {
-                values[phaseA] = Math.Max(da, separation);
-                values[phaseB] = Math.Max(db, -separation);
+                values[phaseA] = std.max(da, separation);
+                values[phaseB] = std.max(db, -separation);
             }
         }
 
@@ -319,7 +319,7 @@ namespace pbrt
 
         public override double Lipschitz()
         {
-            return Math.Max(a.Lipschitz(), b.Lipschitz());
+            return std.max(a.Lipschitz(), b.Lipschitz());
         }
 
         public override bool IsRigorous()
@@ -365,11 +365,11 @@ namespace pbrt
             {
                 if (i != phase)
                 {
-                    union = Math.Min(union, values[i]);
+                    union = std.min(union, values[i]);
                 }
             }
             // A phase of the child with the number of the coat joins it
-            values[phase] = Math.Min(values[phase], Math.Max(union - thickness, -union));
+            values[phase] = std.min(values[phase], std.max(union - thickness, -union));
         }
 
         public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
@@ -378,7 +378,7 @@ namespace pbrt
             {
                 return SdfExtent.None(out lower, out upper, out grows);
             }
-            SdfExtent.Expand(ref lower, ref upper, Math.Max(thickness, 0));
+            SdfExtent.Expand(ref lower, ref upper, std.max(thickness, 0));
             return true;
         }
 
@@ -432,7 +432,7 @@ namespace pbrt
             double cut = subtract ? -cutter.Evaluate(p) : cutter.Evaluate(p);
             for (int i = 0; i < MaxPhases; ++i)
             {
-                values[i] = Math.Max(values[i], cut);
+                values[i] = std.max(values[i], cut);
             }
         }
 
@@ -447,7 +447,7 @@ namespace pbrt
 
         public override double Lipschitz()
         {
-            return Math.Max(child.Lipschitz(), cutter.Lipschitz());
+            return std.max(child.Lipschitz(), cutter.Lipschitz());
         }
 
         public override bool IsRigorous()
@@ -495,8 +495,8 @@ namespace pbrt
             {
                 return;
             }
-            values[from] = Math.Max(before, -inside);
-            values[to] = Math.Min(values[to], Math.Max(before, inside));
+            values[from] = std.max(before, -inside);
+            values[to] = std.min(values[to], std.max(before, inside));
         }
 
         public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
@@ -506,7 +506,7 @@ namespace pbrt
 
         public override double Lipschitz()
         {
-            return Math.Max(child.Lipschitz(), region.Lipschitz());
+            return std.max(child.Lipschitz(), region.Lipschitz());
         }
 
         public override bool IsRigorous()
@@ -630,9 +630,9 @@ namespace pbrt
         public override void Phases(SdfVector p, Span<double> values)
         {
             double x = p.x / size, y = p.y / size, z = p.z / size;
-            double fx = Math.Floor(x), fy = Math.Floor(y), fz = Math.Floor(z);
+            double fx = std.floor(x), fy = std.floor(y), fz = std.floor(z);
             double qx = x - fx, qy = y - fy, qz = z - fz;
-            double distance = Math.Min(Math.Min(Math.Min(qx, 1 - qx), Math.Min(qy, 1 - qy)), Math.Min(qz, 1 - qz)) * size;
+            double distance = std.min(std.min(std.min(qx, 1 - qx), std.min(qy, 1 - qy)), std.min(qz, 1 - qz)) * size;
             bool even = (((long)fx + (long)fy + (long)fz) & 1) == 0;
             Clear(values);
             values[phaseA] = even ? -distance : distance;
@@ -676,7 +676,7 @@ namespace pbrt
             {
                 if (chosen[i])
                 {
-                    smallest = Math.Min(smallest, values[i]);
+                    smallest = std.min(smallest, values[i]);
                 }
             }
             return smallest;
@@ -718,7 +718,7 @@ namespace pbrt
         public override Float Evaluate(TextureEvalContext ctx)
         {
             Point3f p = renderFromTexture.ApplyInverse(ctx.p);
-            return Math.Abs(field.Evaluate(new SdfVector(p.x, p.y, p.z))) <= tolerance ? 1 : 0;
+            return std.abs(field.Evaluate(new SdfVector(p.x, p.y, p.z))) <= tolerance ? 1 : 0;
         }
 
         public override Float MinValue()

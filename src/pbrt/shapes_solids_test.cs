@@ -50,8 +50,8 @@ namespace pbrt
             for (int i = 0; i < 80; ++i)
             {
                 double m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3;
-                double f1 = Math.Sqrt(x * x + y * y + Sq(z - m1 * length)) - (r0 + m1 * (r1 - r0));
-                double f2 = Math.Sqrt(x * x + y * y + Sq(z - m2 * length)) - (r0 + m2 * (r1 - r0));
+                double f1 = std.sqrt(x * x + y * y + Sq(z - m1 * length)) - (r0 + m1 * (r1 - r0));
+                double f2 = std.sqrt(x * x + y * y + Sq(z - m2 * length)) - (r0 + m2 * (r1 - r0));
                 if (f1 < f2)
                 {
                     hi = m2;
@@ -62,7 +62,7 @@ namespace pbrt
                 }
             }
             double t = 0.5 * (lo + hi);
-            return Math.Sqrt(x * x + y * y + Sq(z - t * length)) - (r0 + t * (r1 - r0));
+            return std.sqrt(x * x + y * y + Sq(z - t * length)) - (r0 + t * (r1 - r0));
         }
 
         private static List<Solid> Solids()
@@ -71,7 +71,7 @@ namespace pbrt
             list.Add(new Solid
             {
                 name = "box", shape = "box", parameters = new List<ParsedParameter> { Param("float", "hx", 1), Param("float", "hy", 0.7f), Param("float", "hz", 0.5f) },
-                inside = (double x, double y, double z) => Math.Abs(x) < 1 && Math.Abs(y) < 0.7 && Math.Abs(z) < 0.5, area = 8 * (0.7 + 0.5 + 0.35)
+                inside = (double x, double y, double z) => std.abs(x) < 1 && std.abs(y) < 0.7 && std.abs(z) < 0.5, area = 8 * (0.7 + 0.5 + 0.35)
             });
             list.Add(new Solid
             {
@@ -96,37 +96,37 @@ namespace pbrt
             list.Add(new Solid
             {
                 name = "frustum", shape = "frustum", parameters = new List<ParsedParameter> { Param("float", "radius0", 0.8f), Param("float", "radius1", 0.4f), Param("float", "halfheight", 0.7f) },
-                inside = (double x, double y, double z) => Math.Abs(z) < 0.7 && Math.Sqrt(x * x + y * y) < 0.8 + (z + 0.7) / 1.4 * (0.4 - 0.8),
-                area = Math.PI * (0.64 + 0.16) + Math.PI * (0.8 + 0.4) * Math.Sqrt(1.4 * 1.4 + 0.16)
+                inside = (double x, double y, double z) => std.abs(z) < 0.7 && std.sqrt(x * x + y * y) < 0.8 + (z + 0.7) / 1.4 * (0.4 - 0.8),
+                area = Math.PI * (0.64 + 0.16) + Math.PI * (0.8 + 0.4) * std.sqrt(1.4 * 1.4 + 0.16)
             });
             list.Add(new Solid
             {
                 name = "tube", shape = "tube", parameters = new List<ParsedParameter> { Param("float", "outerradius", 1), Param("float", "innerradius", 0.6f), Param("float", "halfheight", 0.7f) },
-                inside = (double x, double y, double z) => Math.Abs(z) < 0.7 && x * x + y * y < 1 && x * x + y * y > 0.36,
+                inside = (double x, double y, double z) => std.abs(z) < 0.7 && x * x + y * y < 1 && x * x + y * y > 0.36,
                 area = 2 * Math.PI * (1 + 0.6) * 1.4 + 2 * Math.PI * (1 - 0.36)
             });
             list.Add(new Solid
             {
                 name = "capsule", shape = "capsule", parameters = new List<ParsedParameter> { Param("float", "radius", 0.5f), Param("float", "halfheight", 0.7f) },
-                inside = (double x, double y, double z) => Math.Abs(z) < 0.7 ? x * x + y * y < 0.25 : x * x + y * y + Sq(Math.Abs(z) - 0.7) < 0.25,
+                inside = (double x, double y, double z) => std.abs(z) < 0.7 ? x * x + y * y < 0.25 : x * x + y * y + Sq(std.abs(z) - 0.7) < 0.25,
                 area = 2 * Math.PI * 0.5 * 1.4 + 4 * Math.PI * 0.25
             });
             list.Add(new Solid
             {
                 name = "elliptic cylinder", shape = "ellipticcylinder", parameters = new List<ParsedParameter> { Param("float", "rx", 1), Param("float", "ry", 0.6f), Param("float", "halfheight", 0.7f) },
-                inside = (double x, double y, double z) => Math.Abs(z) < 0.7 && x * x + Sq(y / 0.6) < 1, area = -1
+                inside = (double x, double y, double z) => std.abs(z) < 0.7 && x * x + Sq(y / 0.6) < 1, area = -1
             });
             list.Add(new Solid
             {
                 name = "cylinder wedge", shape = "wedge", parameters = new List<ParsedParameter> { StringParam("base", "cylinder"), Param("float", "radius", 1), Param("float", "halfheight", 0.7f), Param("float", "phimax", 120) },
                 inside = (double x, double y, double z) =>
                 {
-                    double phi = Math.Atan2(y, x);
+                    double phi = std.atan2(y, x);
                     if (phi < 0)
                     {
                         phi += 2 * Math.PI;
                     }
-                    return Math.Abs(z) < 0.7 && x * x + y * y < 1 && phi < 120 * Math.PI / 180;
+                    return std.abs(z) < 0.7 && x * x + y * y < 1 && phi < 120 * Math.PI / 180;
                 },
                 area = (120.0 / 360) * (2 * Math.PI * 1.4 + 2 * Math.PI) + 2 * 1.4
             });
@@ -135,7 +135,7 @@ namespace pbrt
                 name = "sphere wedge", shape = "wedge", parameters = new List<ParsedParameter> { StringParam("base", "sphere"), Param("float", "radius", 1), Param("float", "phimax", 200) },
                 inside = (double x, double y, double z) =>
                 {
-                    double phi = Math.Atan2(y, x);
+                    double phi = std.atan2(y, x);
                     if (phi < 0)
                     {
                         phi += 2 * Math.PI;
@@ -276,7 +276,7 @@ namespace pbrt
                             continue;
                         }
                         SurfaceInteraction intr = si.value().intr;
-                        if (std.abs(si.value().tHit - tRef) > 2e-3 * Math.Max(1.0, tRef))
+                        if (std.abs(si.value().tHit - tRef) > 2e-3 * std.max(1.0, tRef))
                         {
                             ++mismatches;
                             continue;
@@ -454,11 +454,11 @@ namespace pbrt
                     for (int i = 0; i < n; ++i)
                     {
                         double phi = 2 * Math.PI * rng.NextDouble();
-                        Point3f target = new Point3f((Float)(seam.Item3 * Math.Cos(phi)), (Float)(seam.Item3 * Math.Sin(phi)), (Float)(seam.Item2 + (i % 2 == 0 ? 1e-4 : -1e-4)));
+                        Point3f target = new Point3f((Float)(seam.Item3 * std.cos(phi)), (Float)(seam.Item3 * std.sin(phi)), (Float)(seam.Item2 + (i % 2 == 0 ? 1e-4 : -1e-4)));
                         Point3f origin = new Point3f(0, 0, 0);
                         if (seam.Item1 == "tube")
                         {
-                            origin = new Point3f((Float)(0.8 * Math.Cos(phi + 0.3)), (Float)(0.8 * Math.Sin(phi + 0.3)), 0);
+                            origin = new Point3f((Float)(0.8 * std.cos(phi + 0.3)), (Float)(0.8 * std.sin(phi + 0.3)), 0);
                         }
                         Point3f o = t.Apply(origin);
                         Vector3f d = t.Apply(target) - o;

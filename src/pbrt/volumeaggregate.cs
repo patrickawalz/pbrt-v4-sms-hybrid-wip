@@ -290,7 +290,7 @@ namespace pbrt
             node.meanDensity = means.ToArray();
             node.maxExtinction = largest;
             node.minExtinction = smallest;
-            deepest = Math.Max(deepest, depth);
+            deepest = std.max(deepest, depth);
             Float diagonal = Length(node.box.Diagonal());
             // The heuristic of section 6.8, and the forced division of a node larger than a volume it holds (section 6.11).
             // A node smaller than the cells that the volumes know their densities by is not divided: its children would be

@@ -17,7 +17,7 @@ namespace pbrt
             {
                 SdfVector p = center + new SdfVector(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
                                                      extent * (2 * rng.Uniform<double>() - 1));
-                for (int step = 0; step < 60 && Math.Abs(field.Evaluate(p)) > 1e-9; ++step)
+                for (int step = 0; step < 60 && std.abs(field.Evaluate(p)) > 1e-9; ++step)
                 {
                     SdfVector gradient = field.Gradient(p, 1e-6);
                     double squared = gradient.LengthSquared();
@@ -27,7 +27,7 @@ namespace pbrt
                     }
                     p = p - gradient * (field.Evaluate(p) / squared);
                 }
-                if (Math.Abs(field.Evaluate(p)) <= 1e-9 && (p - center).Length() < 3 * extent)
+                if (std.abs(field.Evaluate(p)) <= 1e-9 && (p - center).Length() < 3 * extent)
                 {
                     cloud.Add(p);
                 }
@@ -41,7 +41,7 @@ namespace pbrt
         private static int Check(string expression, SdfVector lower, SdfVector upper, double slackAllowed, int maxSpheres = 600)
         {
             SdfParseContext context = new SdfParseContext();
-            context.domainRadius = Math.Max(lower.Length(), upper.Length());
+            context.domainRadius = std.max(lower.Length(), upper.Length());
             SdfNode field = SdfParser.Parse(expression, context);
             SdfVector center = (lower + upper) * 0.5;
             double reach = 0.5 * (upper - lower).Length();
@@ -62,14 +62,14 @@ namespace pbrt
                 {
                     double beyond = planes[i] * p.x + planes[i + 1] * p.y + planes[i + 2] * p.z - planes[i + 3];
                     outside += beyond > 1e-7 ? 1 : 0;
-                    nearest[i / 4] = Math.Min(nearest[i / 4], -beyond);
+                    nearest[i / 4] = std.min(nearest[i / 4], -beyond);
                 }
             }
             // How far the planes stand off the surface, as a share of the size of the object
             double slack = 0;
             for (int i = 0; i < nearest.Length; ++i)
             {
-                slack = Math.Max(slack, nearest[i] / reach);
+                slack = std.max(slack, nearest[i] / reach);
             }
 
             SdfCarvedField proxy = new SdfCarvedField(field, new double[][] { planes }, 0.01 * reach);
@@ -93,7 +93,7 @@ namespace pbrt
                 double closest = double.PositiveInfinity;
                 foreach (SdfVector q in cloud)
                 {
-                    closest = Math.Min(closest, (p - q).Length());
+                    closest = std.min(closest, (p - q).Length());
                 }
                 tooFar += value / lipschitz > closest + 1e-9 ? 1 : 0;
             }
@@ -170,7 +170,7 @@ namespace pbrt
                     if (beyond > 0)
                     {
                         ++uncovered;
-                        deepest = Math.Max(deepest, beyond);
+                        deepest = std.max(deepest, beyond);
                     }
                 }
             }
@@ -213,8 +213,8 @@ namespace pbrt
             {
                 for (int j = 0; j < across; ++j)
                 {
-                    double u = 2 * Math.PI * i / around, v = 2 * Math.PI * j / across, ring = major + minor * Math.Cos(v);
-                    vertices[i * across + j] = new SdfVector(ring * Math.Cos(u), minor * Math.Sin(v), ring * Math.Sin(u));
+                    double u = 2 * Math.PI * i / around, v = 2 * Math.PI * j / across, ring = major + minor * std.cos(v);
+                    vertices[i * across + j] = new SdfVector(ring * std.cos(u), minor * std.sin(v), ring * std.sin(u));
                     int a = i * across + j, b = ((i + 1) % around) * across + j, c = ((i + 1) % around) * across + (j + 1) % across,
                         d = i * across + (j + 1) % across;
                     int at = 6 * a;
@@ -246,7 +246,7 @@ namespace pbrt
                 ++tested;
                 // The grid is off by a share of a cell at the border of its box
                 double over = grid.Evaluate(p) / grid.Lipschitz() - exact.Evaluate(p);
-                worst = Math.Max(worst, over);
+                worst = std.max(worst, over);
                 above += over > 0.01 ? 1 : 0;
             }
             Console.WriteLine("grid outside its box: {0} of {1} points above the distance to the mesh, by up to {2:F4}", above, tested, worst);

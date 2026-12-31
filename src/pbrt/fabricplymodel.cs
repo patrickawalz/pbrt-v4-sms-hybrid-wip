@@ -149,7 +149,7 @@ namespace pbrt
                     double total = directions.Integral(slice);
                     if (total < 1e-6)
                     {
-                        q = new double[] { 0, 0, 0, 0, 0, Math.Log(1e-12) };
+                        q = new double[] { 0, 0, 0, 0, 0, std.log(1e-12) };
                     }
                     else
                     {
@@ -172,10 +172,10 @@ namespace pbrt
                         }
                         q = best != null ? best : InitLobes(directions, slice, 1);
                         // The amplitude is set so that the lobe has exactly the energy of the slice
-                        double lobeEnergy = FabricAsg.Integral(Math.Exp(q[3]), Math.Exp(q[4]), Math.Exp(q[5]));
+                        double lobeEnergy = FabricAsg.Integral(std.exp(q[3]), std.exp(q[4]), std.exp(q[5]));
                         if (lobeEnergy > 0 && !double.IsInfinity(lobeEnergy))
                         {
-                            q[5] += Math.Log(total / lobeEnergy);
+                            q[5] += std.log(total / lobeEnergy);
                         }
                         previous = (double[])q.Clone();
                     }
@@ -184,7 +184,7 @@ namespace pbrt
                     {
                         double[] g0 = new double[FabricAsg.Parameters];
                         double error = SliceObjective(directions, slice, q, g0, 1);
-                        worstRefl = Math.Max(worstRefl, Math.Sqrt(error / Math.Max(1e-30, directions.SquareIntegral(slice))));
+                        worstRefl = std.max(worstRefl, std.sqrt(error / std.max(1e-30, directions.SquareIntegral(slice))));
                     }
                 }
                 previous = null;
@@ -211,7 +211,7 @@ namespace pbrt
             double[] q = InitLobes(directions, slice, 2);
             for (int i = 0; i < q.Length; ++i)
             {
-                q[i] += 0.01 * Math.Sin(7 * i + 1);
+                q[i] += 0.01 * std.sin(7 * i + 1);
             }
             double[] g = new double[q.Length], dummy = new double[q.Length];
             SliceObjective(directions, slice, q, g, 2);
@@ -223,7 +223,7 @@ namespace pbrt
                 qp[i] += h;
                 qm[i] -= h;
                 double numeric = (SliceObjective(directions, slice, qp, dummy, 2) - SliceObjective(directions, slice, qm, dummy, 2)) / (2 * h);
-                worst = Math.Max(worst, Math.Abs(numeric - g[i]) / Math.Max(1e-9, Math.Abs(numeric) + Math.Abs(g[i])));
+                worst = std.max(worst, std.abs(numeric - g[i]) / std.max(1e-9, std.abs(numeric) + std.abs(g[i])));
             }
             return worst;
         }
@@ -295,7 +295,7 @@ namespace pbrt
                     double factor = dataEnergy / fittedEnergy;
                     for (int l = 0; l < lobes * 4; ++l)
                     {
-                        q[l * FabricAsg.Parameters + 5] += Math.Log(factor);
+                        q[l * FabricAsg.Parameters + 5] += std.log(factor);
                     }
                     error = selfData - 2 * factor * dot + factor * factor * self;
                 }
@@ -380,7 +380,7 @@ namespace pbrt
             }
             if (log != null)
             {
-                log(string.Format("block ({0}, {1}) fitted: relative error {2:F3}", mb, nb, Math.Sqrt(error / Math.Max(1e-30, reference))));
+                log(string.Format("block ({0}, {1}) fitted: relative error {2:F3}", mb, nb, std.sqrt(error / std.max(1e-30, reference))));
             }
         }
 
@@ -429,7 +429,7 @@ namespace pbrt
                         fitted += directions.solid[d] * (residual[d] + data[d]);
                     }
                     // (the energy of the fit is that of the data: a term that the plain least squares of noisy data does not hold)
-                    double lambda = EnergyWeight * power / Math.Max(target * target, 1e-30);
+                    double lambda = EnergyWeight * power / std.max(target * target, 1e-30);
                     double excess = fitted - target;
                     error += lambda * excess * excess;
                     for (int l = 0; l < lobes; ++l)
@@ -467,7 +467,7 @@ namespace pbrt
                 error += directions.solid[d] * residual[d] * residual[d];
                 fitted += directions.solid[d] * (residual[d] + data[d]);
             }
-            double lambda = energyWeight * power / Math.Max(target * target, 1e-30);
+            double lambda = energyWeight * power / std.max(target * target, 1e-30);
             double excess = fitted - target;
             error += lambda * excess * excess;
             double[] lobeGradient = new double[FabricAsg.Parameters], energyGradient = new double[FabricAsg.Parameters];
@@ -506,9 +506,9 @@ namespace pbrt
                         peak = d;
                     }
                 }
-                double value = Math.Max(residual[peak], 1e-9);
+                double value = std.max(residual[peak], 1e-9);
                 double theta = directions.theta[peak], phi = directions.phi[peak];
-                double ct = Math.Cos(theta), st = Math.Sin(theta), cp = Math.Cos(phi), sp = Math.Sin(phi);
+                double ct = std.cos(theta), st = std.sin(theta), cp = std.cos(phi), sp = std.sin(phi);
                 double[] z = new double[] { ct * cp, ct * sp, st };
                 double[] east = new double[] { -sp, cp, 0 };
                 double[] north = new double[] { -st * cp, -st * sp, ct };
@@ -528,14 +528,14 @@ namespace pbrt
                     sumB += w * b * b;
                 }
                 double minimum = 0.6 * binSize;
-                double sigmaA = Math.Max(minimum, Math.Sqrt(sumA / Math.Max(sumWeight, 1e-30)));
-                double sigmaB = Math.Max(minimum, Math.Sqrt(sumB / Math.Max(sumWeight, 1e-30)));
+                double sigmaA = std.max(minimum, std.sqrt(sumA / std.max(sumWeight, 1e-30)));
+                double sigmaB = std.max(minimum, std.sqrt(sumB / std.max(sumWeight, 1e-30)));
                 q[l * FabricAsg.Parameters] = theta;
                 q[l * FabricAsg.Parameters + 1] = phi;
                 q[l * FabricAsg.Parameters + 2] = 0;
-                q[l * FabricAsg.Parameters + 3] = Math.Log(1 / (2 * sigmaA * sigmaA));
-                q[l * FabricAsg.Parameters + 4] = Math.Log(1 / (2 * sigmaB * sigmaB));
-                q[l * FabricAsg.Parameters + 5] = Math.Log(value);
+                q[l * FabricAsg.Parameters + 3] = std.log(1 / (2 * sigmaA * sigmaA));
+                q[l * FabricAsg.Parameters + 4] = std.log(1 / (2 * sigmaB * sigmaB));
+                q[l * FabricAsg.Parameters + 5] = std.log(value);
                 directions.AddLobe(q, l * FabricAsg.Parameters, residual, -1);
             }
             return q;
@@ -553,7 +553,7 @@ namespace pbrt
                 {
                     double[] zi = FabricAsgZ(reference, i), zj = FabricAsgZ(other, j);
                     double dot = zi[0] * zj[0] + zi[1] * zj[1] + zi[2] * zj[2];
-                    distance[i, j] = Math.Acos(Math.Max(-1, Math.Min(1, dot)));
+                    distance[i, j] = std.acos(std.max(-1, std.min(1, dot)));
                 }
             }
             for (int round = 0; round < lobes; ++round)
@@ -591,7 +591,7 @@ namespace pbrt
             double[] s = new double[n];
             for (int i = 0; i < n; ++i)
             {
-                s[i] = normal[i, i] > 0 ? Math.Max(0, rhs[i] / normal[i, i]) : 0;
+                s[i] = normal[i, i] > 0 ? std.max(0, rhs[i] / normal[i, i]) : 0;
             }
             for (int sweep = 0; sweep < 400; ++sweep)
             {
@@ -610,8 +610,8 @@ namespace pbrt
                             sum -= normal[i, j] * s[j];
                         }
                     }
-                    double value = Math.Max(0, sum / normal[i, i]);
-                    change = Math.Max(change, Math.Abs(value - s[i]));
+                    double value = std.max(0, sum / normal[i, i]);
+                    change = std.max(change, std.abs(value - s[i]));
                     s[i] = value;
                 }
                 if (change < 1e-10)
@@ -643,9 +643,9 @@ namespace pbrt
                         int i = a * table.phiBins + b;
                         theta[i] = table.ThetaOut(a);
                         phi[i] = table.PhiOut(b);
-                        vx[i] = Math.Cos(theta[i]) * Math.Cos(phi[i]);
-                        vy[i] = Math.Cos(theta[i]) * Math.Sin(phi[i]);
-                        vz[i] = Math.Sin(theta[i]);
+                        vx[i] = std.cos(theta[i]) * std.cos(phi[i]);
+                        vy[i] = std.cos(theta[i]) * std.sin(phi[i]);
+                        vz[i] = std.sin(theta[i]);
                         solid[i] = table.BinSolidAngle(a);
                         half[i] = 0.5;
                     }
@@ -676,7 +676,7 @@ namespace pbrt
             public void AddLobe(double[] q, int offset, double[] target, double sign)
             {
                 FabricAsg.Frame(q, offset, out double[] x, out double[] y, out double[] z);
-                double mu1 = Math.Exp(q[offset + 3]), mu2 = Math.Exp(q[offset + 4]), c = sign * Math.Exp(q[offset + 5]);
+                double mu1 = std.exp(q[offset + 3]), mu2 = std.exp(q[offset + 4]), c = sign * std.exp(q[offset + 5]);
                 for (int d = 0; d < count; ++d)
                 {
                     double s = vx[d] * z[0] + vy[d] * z[1] + vz[d] * z[2];
@@ -686,7 +686,7 @@ namespace pbrt
                     }
                     double a = vx[d] * x[0] + vy[d] * x[1] + vz[d] * x[2];
                     double b = vx[d] * y[0] + vy[d] * y[1] + vz[d] * y[2];
-                    target[d] += c * s * Math.Exp(-mu1 * a * a - mu2 * b * b);
+                    target[d] += c * s * std.exp(-mu1 * a * a - mu2 * b * b);
                 }
             }
 
@@ -695,7 +695,7 @@ namespace pbrt
             {
                 Array.Clear(gradient, 0, FabricAsg.Parameters);
                 double t = q[0], p = q[1], psi = q[2];
-                double ct = Math.Cos(t), st = Math.Sin(t), cp = Math.Cos(p), sp = Math.Sin(p), cs = Math.Cos(psi), sn = Math.Sin(psi);
+                double ct = std.cos(t), st = std.sin(t), cp = std.cos(p), sp = std.sin(p), cs = std.cos(psi), sn = std.sin(psi);
                 double[] z = new double[] { ct * cp, ct * sp, st };
                 double[] x0 = new double[] { -sp, cp, 0 };
                 double[] y0 = new double[] { -st * cp, -st * sp, ct };
@@ -721,7 +721,7 @@ namespace pbrt
                     dxdpsi[i] = -y[i];
                     dydpsi[i] = x[i];
                 }
-                double mu1 = Math.Exp(q[3]), mu2 = Math.Exp(q[4]), c = Math.Exp(q[5]);
+                double mu1 = std.exp(q[3]), mu2 = std.exp(q[4]), c = std.exp(q[5]);
                 double gt = 0, gp = 0, gpsi = 0, gmu1 = 0, gmu2 = 0, gc = 0;
                 for (int d = 0; d < count; ++d)
                 {
@@ -732,7 +732,7 @@ namespace pbrt
                     }
                     double a = vx[d] * x[0] + vy[d] * x[1] + vz[d] * x[2];
                     double b = vx[d] * y[0] + vy[d] * y[1] + vz[d] * y[2];
-                    double value = c * s * Math.Exp(-mu1 * a * a - mu2 * b * b);
+                    double value = c * s * std.exp(-mu1 * a * a - mu2 * b * b);
                     double w = 2 * solid[d] * residual[d];
                     double dotDzdt = vx[d] * dzdt[0] + vy[d] * dzdt[1] + vz[d] * dzdt[2];
                     double dotDzdp = vx[d] * dzdp[0] + vy[d] * dzdp[1] + vz[d] * dzdp[2];

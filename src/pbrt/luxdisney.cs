@@ -41,7 +41,7 @@ namespace pbrt
                 n2 += b0 * l2 / Denominator(l2 - c0);
                 n2 += b1 * l2 / Denominator(l2 - c1);
                 n2 += b2 * l2 / Denominator(l2 - c2);
-                return MathF.Sqrt(Math.Max(n2, 1f));
+                return std.sqrt(std.max(n2, 1f));
             }
             Float um = wavelength / 1000f;
             return baseIOR + cauchyB / (um * um);
@@ -50,7 +50,7 @@ namespace pbrt
         // (the sign of l2 - C is kept: the infrared resonance terms are negative at visible wavelengths)
         private static Float Denominator(Float d)
         {
-            if (MathF.Abs(d) > 1e-9f)
+            if (std.abs(d) > 1e-9f)
             {
                 return d;
             }
@@ -240,15 +240,15 @@ namespace pbrt
             {
                 return new RGB(.5f, .5f, .5f);
             }
-            Float sin2Theta = Math.Max(0f, 1f - localFixedDir.z * localFixedDir.z);
-            Float s = MathF.Sqrt(Math.Max(0f, filmIOR * filmIOR - sin2Theta));
+            Float sin2Theta = std.max(0f, 1f - localFixedDir.z * localFixedDir.z);
+            Float s = std.sqrt(std.max(0f, filmIOR * filmIOR - sin2Theta));
             Float x = 0f, y = 0f, z = 0f;
             int step = (MaxWavelength - MinWavelength) / (WavelengthCount - 1);
             for (int i = 0; i < WavelengthCount; ++i)
             {
                 int wavelength = step * i + MinWavelength;
                 Float pd = (4f * MathF.PI * filmThickness / (Float)wavelength) * s + MathF.PI;
-                Float cosPd = MathF.Cos(pd);
+                Float cosPd = std.cos(pd);
                 Float intensity = cosPd * cosPd;
                 x += intensity * CieX[i];
                 y += intensity * CieY[i];
@@ -312,7 +312,7 @@ namespace pbrt
         private static Float Schlick_Weight(Float cosi)
         {
             Float m = 1f - cosi;
-            return MathF.Pow(m, 5f);
+            return std.pow(m, 5f);
         }
 
         private static Float Lerp(Float t, Float a, Float b)
@@ -356,7 +356,7 @@ namespace pbrt
             }
             Float a2 = a * a;
             Float t = 1f + (a2 - 1f) * (NdotH * NdotH);
-            return (a2 - 1f) / (MathF.PI * MathF.Log(a2) * t);
+            return (a2 - 1f) / (MathF.PI * std.log(a2) * t);
         }
 
         private static Float GTR2_Aniso(Float NdotH, Float HdotX, Float HdotY, Float ax, Float ay)
@@ -371,21 +371,21 @@ namespace pbrt
         {
             Float a = VdotX * ax;
             Float b = VdotY * ay;
-            return 1f / (NdotV + MathF.Sqrt(a * a + b * b + NdotV * NdotV));
+            return 1f / (NdotV + std.sqrt(a * a + b * b + NdotV * NdotV));
         }
 
         private static Float SmithG_GGX(Float NdotV, Float alphaG)
         {
             Float a = alphaG * alphaG;
             Float b = NdotV * NdotV;
-            return 1f / (MathF.Abs(NdotV) + Math.Max(MathF.Sqrt(a + b - a * b), 0.0001f));
+            return 1f / (std.abs(NdotV) + std.max(std.sqrt(a + b - a * b), 0.0001f));
         }
 
         private static void Anisotropic_Params(Float anisotropic, Float roughness, out Float ax, out Float ay)
         {
-            Float aspect = MathF.Sqrt(1f - 0.9f * anisotropic);
-            ax = Math.Max(0.001f, roughness * roughness / aspect);
-            ay = Math.Max(0.001f, roughness * roughness * aspect);
+            Float aspect = std.sqrt(1f - 0.9f * anisotropic);
+            ax = std.max(0.001f, roughness * roughness / aspect);
+            ay = std.max(0.001f, roughness * roughness * aspect);
         }
 
         // The Schlick distribution of LuxCore without its anisotropy (the transmission lobe has none): D, the masking, the density of
@@ -403,7 +403,7 @@ namespace pbrt
 
         private static Float SchlickD(Float alpha, Vector3f wh)
         {
-            return SchlickZ(alpha, MathF.Abs(wh.z)) * pbrt.InvPi;
+            return SchlickZ(alpha, std.abs(wh.z)) * pbrt.InvPi;
         }
 
         private static Float SchlickG1(Float alpha, Float cosTheta)
@@ -413,21 +413,21 @@ namespace pbrt
 
         private static Float SchlickG(Float alpha, Vector3f wi, Vector3f wo)
         {
-            return SchlickG1(alpha, MathF.Abs(wo.z)) * SchlickG1(alpha, MathF.Abs(wi.z));
+            return SchlickG1(alpha, std.abs(wo.z)) * SchlickG1(alpha, std.abs(wi.z));
         }
 
         private static Float SchlickPdf(Float alpha, Vector3f wh)
         {
-            return SchlickD(alpha, wh) * MathF.Abs(wh.z);
+            return SchlickD(alpha, wh) * std.abs(wh.z);
         }
 
         private static Vector3f SchlickSampleH(Float alpha, Float u0, Float u1)
         {
             Float cos2Theta = u0 / (alpha * (1f - u0) + u0);
-            Float cosTheta = MathF.Sqrt(cos2Theta);
-            Float sinTheta = MathF.Sqrt(Math.Max(0f, 1f - cos2Theta));
+            Float cosTheta = std.sqrt(cos2Theta);
+            Float sinTheta = std.sqrt(std.max(0f, 1f - cos2Theta));
             Float phi = 2f * MathF.PI * u1;
-            return new Vector3f(sinTheta * MathF.Cos(phi), sinTheta * MathF.Sin(phi), cosTheta);
+            return new Vector3f(sinTheta * std.cos(phi), sinTheta * std.sin(phi), cosTheta);
         }
 
         // The refractive index of the lobe at the wavelength of the path (the hero one)
@@ -452,13 +452,13 @@ namespace pbrt
         {
             bool entering = cosi > 0f;
             Float eta2 = eta * eta;
-            Float sint2 = (entering ? 1f / eta2 : eta2) * Math.Max(0f, 1f - cosi * cosi);
+            Float sint2 = (entering ? 1f / eta2 : eta2) * std.max(0f, 1f - cosi * cosi);
             if (sint2 >= 1f)
             {
                 return 1f;
             }
-            Float cosAbs = MathF.Abs(cosi);
-            Float cost = MathF.Sqrt(Math.Max(0f, 1f - sint2));
+            Float cosAbs = std.abs(cosi);
+            Float cost = std.sqrt(std.max(0f, 1f - sint2));
             Float e = entering ? eta : (1f / eta);
             Float rParl = e * cosAbs;
             rParl = (cost - rParl) / (cost + rParl);
@@ -510,7 +510,7 @@ namespace pbrt
         private static Float DisneyClearCoat(Float clearcoatAmount, Float gloss, Float NdotL, Float NdotV, Float NdotH, Float LdotH)
         {
             Float g = Lerp(gloss, 0.1f, 0.001f);
-            Float Dr = GTR1(MathF.Abs(NdotH), g);
+            Float Dr = GTR1(std.abs(NdotH), g);
             Float FH = Schlick_Weight(LdotH);
             Float Fr = Lerp(FH, 0.04f, 1f);
             Float Gr = SmithG_GGX(NdotL, 0.25f) * SmithG_GGX(NdotV, 0.25f);
@@ -536,8 +536,8 @@ namespace pbrt
         {
             Vector3f wo = pbrt.Normalize(eyeDir);
             Vector3f wi = pbrt.Normalize(lightDir);
-            Float NdotL = MathF.Abs(wi.z);
-            Float NdotV = MathF.Abs(wo.z);
+            Float NdotL = std.abs(wi.z);
+            Float NdotV = std.abs(wo.z);
             if (NdotL < CosineEpsilon || NdotV < CosineEpsilon)
             {
                 return new SampledSpectrum(0f);
@@ -556,20 +556,20 @@ namespace pbrt
                 {
                     return new SampledSpectrum(0f);
                 }
-                Float alpha = Math.Max(transmissionRoughness * transmissionRoughness, 1e-6f);
-                Float cosThetaI = MathF.Abs(wo.z);
-                Float cosThetaIH = MathF.Abs(pbrt.Dot(wo, wh));
+                Float alpha = std.max(transmissionRoughness * transmissionRoughness, 1e-6f);
+                Float cosThetaI = std.abs(wo.z);
+                Float cosThetaIH = std.abs(pbrt.Dot(wo, wh));
                 Float cosThetaOH = pbrt.Dot(wi, wh);
                 Float D = SchlickD(alpha, wh);
                 Float G = SchlickG(alpha, wi, wo);
                 SampledSpectrum F = DispersiveFresnelR(cosThetaOH);
-                SampledSpectrum f = (MathF.Abs(cosThetaOH) * cosThetaIH * D * G / (cosThetaI * lengthSquared)) * color *
+                SampledSpectrum f = (std.abs(cosThetaOH) * cosThetaIH * D * G / (cosThetaI * lengthSquared)) * color *
                                     (new SampledSpectrum(1f) - F) * transmitWeight;
                 return f * NdotL;
             }
 
             Vector3f H = pbrt.Normalize(wo + wi);
-            Float NdotH = MathF.Abs(H.z);
+            Float NdotH = std.abs(H.z);
             Float LdotH = pbrt.Dot(wi, H);
             SampledSpectrum diffuseEval = DisneyDiffuse(NdotL, NdotV, LdotH);
             SampledSpectrum subsurfaceEval = DisneySubsurface(NdotL, NdotV, LdotH);
@@ -578,7 +578,7 @@ namespace pbrt
             {
                 // GTR2 is the GGX distribution, so the compensation of Turquin applies; the Fresnel has the endpoints Cspec0 and 1
                 SampledSpectrum Cspec0 = SpecularColor();
-                Float alphaGgx = Math.Max(roughness * roughness, 1e-4f);
+                Float alphaGgx = std.max(roughness * roughness, 1e-4f);
                 Float ess = LuxGgx.Ess(NdotV, alphaGgx);
                 if (ess > 1e-4f)
                 {
@@ -615,7 +615,7 @@ namespace pbrt
             Vector3f fixedDir = fromLight ? lightDir : eyeDir;
             Vector3f sampledDir = fromLight ? eyeDir : lightDir;
 
-            Float diffusePdf = MathF.Abs(sampledDir.z) * pbrt.InvPi;
+            Float diffusePdf = std.abs(sampledDir.z) * pbrt.InvPi;
 
             Vector3f wh = pbrt.Normalize(eyeDir + lightDir);
             Float metallicPdf = 0f;
@@ -625,7 +625,7 @@ namespace pbrt
                 Float denom = wh.x * wh.x / (ax * ax) + wh.y * wh.y / (ay * ay) + wh.z * wh.z;
                 if (denom != 0f)
                 {
-                    Float NdotH = MathF.Abs(wh.z);
+                    Float NdotH = std.abs(wh.z);
                     Float pdfDistribution = NdotH / (MathF.PI * ax * ay * denom * denom);
                     metallicPdf = pdfDistribution / (4f * pbrt.Dot(fixedDir, wh));
                 }
@@ -633,7 +633,7 @@ namespace pbrt
 
             Float clearcoatPdf;
             {
-                Float NdotH = MathF.Abs(wh.z);
+                Float NdotH = std.abs(wh.z);
                 Float Dr = GTR1(NdotH, Lerp(clearcoatGloss, 0.1f, 0.001f));
                 clearcoatPdf = Dr * NdotH / (4f * pbrt.Dot(fixedDir, wh));
             }
@@ -657,7 +657,7 @@ namespace pbrt
             {
                 return false;
             }
-            wh /= MathF.Sqrt(lengthSquared);
+            wh /= std.sqrt(lengthSquared);
             if (wh.z < 0f)
             {
                 wh = -wh;
@@ -677,11 +677,11 @@ namespace pbrt
             {
                 return 0f;
             }
-            Float alpha = Math.Max(transmissionRoughness * transmissionRoughness, 1e-6f);
-            Float cosThetaIH = MathF.Abs(pbrt.Dot(eyeDir, wh));
+            Float alpha = std.max(transmissionRoughness * transmissionRoughness, 1e-6f);
+            Float cosThetaIH = std.abs(pbrt.Dot(eyeDir, wh));
             Float cosThetaOH = pbrt.Dot(lightDir, wh);
             Float specPdf = SchlickPdf(alpha, wh);
-            return specPdf * (fromLight ? cosThetaIH : (MathF.Abs(cosThetaOH) * eta * eta)) / lengthSquared;
+            return specPdf * (fromLight ? cosThetaIH : (std.abs(cosThetaOH) * eta * eta)) / lengthSquared;
         }
 
         // ---- BxDF ----
@@ -691,11 +691,11 @@ namespace pbrt
             bool fromLight = mode == TransportMode.Importance;
             Vector3f lightDir = fromLight ? wo : wi;
             Vector3f eyeDir = fromLight ? wi : wo;
-            if (MathF.Abs(lightDir.z) < CosineEpsilon)
+            if (std.abs(lightDir.z) < CosineEpsilon)
             {
                 return new SampledSpectrum(0f);
             }
-            return Evaluate(lightDir, eyeDir) / MathF.Abs(lightDir.z);
+            return Evaluate(lightDir, eyeDir) / std.abs(lightDir.z);
         }
 
         public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)
@@ -729,7 +729,7 @@ namespace pbrt
                 // The transmission lobe: the microfacet normal of the transmission roughness and the refraction of wo about it
                 Float ntEff = HeroIOR();
                 Float ntc = ntEff / Exterior;
-                Float alpha = Math.Max(transmissionRoughness * transmissionRoughness, 1e-6f);
+                Float alpha = std.max(transmissionRoughness * transmissionRoughness, 1e-6f);
                 Vector3f wh = SchlickSampleH(alpha, u.x, u.y);
                 if (wh.z < 0f)
                 {
@@ -738,12 +738,12 @@ namespace pbrt
                 Float cosThetaOH = pbrt.Dot(wo, wh);
                 bool entering = wo.z > 0f;
                 Float eta = entering ? (Exterior / ntEff) : ntc;
-                Float sinThetaIH2 = eta * eta * Math.Max(0f, 1f - cosThetaOH * cosThetaOH);
+                Float sinThetaIH2 = eta * eta * std.max(0f, 1f - cosThetaOH * cosThetaOH);
                 if (sinThetaIH2 >= 1f)
                 {
                     return default;
                 }
-                Float cosThetaIH = MathF.Sqrt(1f - sinThetaIH2);
+                Float cosThetaIH = std.sqrt(1f - sinThetaIH2);
                 if (entering)
                 {
                     cosThetaIH = -cosThetaIH;
@@ -766,7 +766,7 @@ namespace pbrt
             {
                 return default;
             }
-            if (MathF.Abs(lightDir.z) < CosineEpsilon || MathF.Abs(eyeDir.z) < CosineEpsilon)
+            if (std.abs(lightDir.z) < CosineEpsilon || std.abs(eyeDir.z) < CosineEpsilon)
             {
                 return default;
             }
@@ -775,7 +775,7 @@ namespace pbrt
             {
                 return default;
             }
-            SampledSpectrum value = Evaluate(lightDir, eyeDir) / MathF.Abs(lightDir.z);
+            SampledSpectrum value = Evaluate(lightDir, eyeDir) / std.abs(lightDir.z);
             BxDFFlags flags = wo.z * wi.z < 0f ? BxDFFlags.GlossyTransmission : BxDFFlags.GlossyReflection;
             return new BSDFSample(value, wi, pdf, flags);
         }
@@ -784,17 +784,17 @@ namespace pbrt
         {
             Float ax, ay;
             Anisotropic_Params(anisotropic, roughness, out ax, out ay);
-            Float phi = MathF.Atan(ay / ax * MathF.Tan(2f * MathF.PI * u1 + 0.5f * MathF.PI));
+            Float phi = std.atan(ay / ax * std.tan(2f * MathF.PI * u1 + 0.5f * MathF.PI));
             if (u1 > 0.5f)
             {
                 phi += MathF.PI;
             }
-            Float sinPhi = MathF.Sin(phi), cosPhi = MathF.Cos(phi);
+            Float sinPhi = std.sin(phi), cosPhi = std.cos(phi);
             Float ax2 = ax * ax, ay2 = ay * ay;
             Float alpha2 = 1f / (cosPhi * cosPhi / ax2 + sinPhi * sinPhi / ay2);
             Float tanTheta2 = alpha2 * u0 / (1f - u0);
-            Float cosTheta = 1f / MathF.Sqrt(1f + tanTheta2);
-            Float sinTheta = MathF.Sqrt(Math.Max(0f, 1f - cosTheta * cosTheta));
+            Float cosTheta = 1f / std.sqrt(1f + tanTheta2);
+            Float sinTheta = std.sqrt(std.max(0f, 1f - cosTheta * cosTheta));
             Vector3f wh = new Vector3f(sinTheta * cosPhi, sinTheta * sinPhi, cosTheta);
             // (on a back face wh goes into the hemisphere of wo, as the sampling of the clearcoat does)
             if (wo.z * wh.z <= 0f)
@@ -808,10 +808,10 @@ namespace pbrt
         {
             Float gloss = Lerp(clearcoatGloss, 0.1f, 0.001f);
             Float alpha2 = gloss * gloss;
-            Float cosTheta = MathF.Sqrt(Math.Max(0.0001f, (1f - MathF.Pow(alpha2, 1f - u0)) / (1f - alpha2)));
-            Float sinTheta = MathF.Sqrt(Math.Max(0.0001f, 1f - cosTheta * cosTheta));
+            Float cosTheta = std.sqrt(std.max(0.0001f, (1f - std.pow(alpha2, 1f - u0)) / (1f - alpha2)));
+            Float sinTheta = std.sqrt(std.max(0.0001f, 1f - cosTheta * cosTheta));
             Float phi = 2f * MathF.PI * u1;
-            Vector3f wh = new Vector3f(sinTheta * MathF.Cos(phi), sinTheta * MathF.Sin(phi), cosTheta);
+            Vector3f wh = new Vector3f(sinTheta * std.cos(phi), sinTheta * std.sin(phi), cosTheta);
             if (wo.z * wh.z <= 0f)
             {
                 wh = -wh;

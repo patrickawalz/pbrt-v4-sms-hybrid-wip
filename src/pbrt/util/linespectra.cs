@@ -10,7 +10,7 @@ namespace pbrt
     public static class Faddeeva
     {
         private const int Terms = 32;
-        private static readonly double length = Math.Sqrt(Terms / Math.Sqrt(2.0));
+        private static readonly double length = std.sqrt(Terms / std.sqrt(2.0));
         private static readonly double[] coefficients = ComputeCoefficients();
 
         // The coefficients of the polynomial (highest degree first), from the DFT of the samples of exp(-t^2) (L^2 + t^2) at the
@@ -24,8 +24,8 @@ namespace pbrt
             {
                 int k = j - m;
                 double theta = k * Math.PI / m;
-                double t = length * Math.Tan(theta / 2);
-                f[j] = Math.Exp(-t * t) * (length * length + t * t);
+                double t = length * std.tan(theta / 2);
+                f[j] = std.exp(-t * t) * (length * length + t * t);
             }
             // fftshift of the samples, and the real part of the DFT of them
             double[] raw = new double[Terms + 1];
@@ -35,7 +35,7 @@ namespace pbrt
                 for (int s = 0; s < m2; ++s)
                 {
                     double g = f[(s + m) % m2];
-                    sum += g * Math.Cos(2 * Math.PI * q * s / m2);
+                    sum += g * std.cos(2 * Math.PI * q * s / m2);
                 }
                 raw[q] = sum / m2;
             }
@@ -69,8 +69,8 @@ namespace pbrt
             double inv2Re = (denominatorRe * denominatorRe - denominatorIm * denominatorIm) / (d2 * d2);
             double inv2Im = (-2 * denominatorRe * denominatorIm) / (d2 * d2);
             double invRe = denominatorRe / d2, invIm = -denominatorIm / d2;
-            re = 2 * (pRe * inv2Re - pIm * inv2Im) + invRe / Math.Sqrt(Math.PI);
-            im = 2 * (pRe * inv2Im + pIm * inv2Re) + invIm / Math.Sqrt(Math.PI);
+            re = 2 * (pRe * inv2Re - pIm * inv2Im) + invRe / std.sqrt(Math.PI);
+            im = 2 * (pRe * inv2Im + pIm * inv2Re) + invIm / std.sqrt(Math.PI);
         }
     }
 
@@ -115,7 +115,7 @@ namespace pbrt
                 return 0;
             }
             double g = halfWidth;
-            return scale * g * (Math.Atan((lambdaMax - center) / g) - Math.Atan((lambdaMin - center) / g));
+            return scale * g * (std.atan((lambdaMax - center) / g) - std.atan((lambdaMin - center) / g));
         }
 
         public override string ToString()
@@ -178,10 +178,10 @@ namespace pbrt
             {
                 return gamma / (Math.PI * (x * x + (double)gamma * gamma));
             }
-            double s = sigma * Math.Sqrt(2);
+            double s = sigma * std.sqrt(2);
             double re, im;
             Faddeeva.Evaluate(x / s, gamma / s, out re, out im);
-            return re / (sigma * Math.Sqrt(2 * Math.PI));
+            return re / (sigma * std.sqrt(2 * Math.PI));
         }
 
         private readonly Float center, sigma, gamma, scale;

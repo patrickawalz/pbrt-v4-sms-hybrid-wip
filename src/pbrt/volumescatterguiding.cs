@@ -202,7 +202,7 @@ namespace pbrt
                 weight = new SampledSpectrum(1f);
                 return false;
             }
-            Float none = (Float)Math.Exp(-majorantLength);
+            Float none = (Float)std.exp(-majorantLength);
             Float raised = none < 1 ? std.min(target / (1 - none), MaxTarget) : target;
             SampledSpectrum volume = new SampledSpectrum(0f);
             for (int i = 0; i < NSpectrumSamples; ++i)

@@ -16,9 +16,9 @@ namespace pbrt
         // The vector field of a curling wave: the lateral displacement folds the surface over itself (dVx/du < -dP/du)
         private static void Curl(double u, double v, out double x, out double y, out double z)
         {
-            x = -0.45 * Math.Sin(TwoPi * u);
-            y = 0.1 * Math.Sin(TwoPi * v);
-            z = 0.25 * Math.Cos(TwoPi * u) + 0.1 * Math.Sin(2 * TwoPi * v);
+            x = -0.45 * std.sin(TwoPi * u);
+            y = 0.1 * std.sin(TwoPi * v);
+            z = 0.25 * std.cos(TwoPi * u) + 0.1 * std.sin(2 * TwoPi * v);
         }
 
         private static VectorMapImage MapOf(int cells, Func<double, double, double[]> field)
@@ -80,7 +80,7 @@ namespace pbrt
             SdfVector e1 = b - a, e2 = c - a;
             SdfVector pvec = SdfVector.Cross(w, e2);
             double determinant = SdfVector.Dot(e1, pvec);
-            if (Math.Abs(determinant) < 1e-300)
+            if (std.abs(determinant) < 1e-300)
             {
                 return -1;
             }
@@ -135,7 +135,7 @@ namespace pbrt
                 if (d > 0)
                 {
                     ++layers;
-                    best = Math.Min(best, d);
+                    best = std.min(best, d);
                 }
             }
             return best == double.MaxValue ? -1 : best;
@@ -152,8 +152,8 @@ namespace pbrt
                 double angle = i % 3 == 0 ? 1.2 : (i % 3 == 1 ? 0.6 : 0.1);
                 double azimuth = TwoPi * rng.Uniform<Float>();
                 Point3f target = new Point3f((Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1), 0.1f);
-                Vector3f d = pbrt.Normalize(new Vector3f((Float)(Math.Sin(angle) * Math.Cos(azimuth)), (Float)(Math.Sin(angle) * Math.Sin(azimuth)),
-                                                          (Float)(-side * Math.Cos(angle))));
+                Vector3f d = pbrt.Normalize(new Vector3f((Float)(std.sin(angle) * std.cos(azimuth)), (Float)(std.sin(angle) * std.sin(azimuth)),
+                                                          (Float)(-side * std.cos(angle))));
                 Point3f o = target - d * 2.5f;
                 rays[i] = new Ray(o, d);
             }
@@ -188,13 +188,13 @@ namespace pbrt
                 {
                     ++hits;
                 }
-                if ((expected < 0) != (actual < 0) || (expected >= 0 && Math.Abs(expected - actual) > 2e-5))
+                if ((expected < 0) != (actual < 0) || (expected >= 0 && std.abs(expected - actual) > 2e-5))
                 {
                     ++mismatches;
                 }
                 else if (expected >= 0)
                 {
-                    worst = Math.Max(worst, Math.Abs(expected - actual));
+                    worst = std.max(worst, std.abs(expected - actual));
                 }
                 bool any = false;
                 foreach (VectorDisplacedTriangle triangle in triangles)
@@ -218,7 +218,7 @@ namespace pbrt
         public static void Vector_ZeroLateralVectorsEqualTheScalarShell()
         {
             int cells = 64;
-            Func<double, double, double> height = (double u, double v) => 0.5 * (0.5 + 0.4 * Math.Sin(7 * u + 1) * Math.Cos(5 * v) + 0.08 * Math.Sin(31 * u) * Math.Cos(29 * v));
+            Func<double, double, double> height = (double u, double v) => 0.5 * (0.5 + 0.4 * std.sin(7 * u + 1) * std.cos(5 * v) + 0.08 * std.sin(31 * u) * std.cos(29 * v));
             DisplacedMeshTests.Square(out Point3f[] p, out int[] indices, out Point2f[] uv, out Normal3f[] n);
             DisplacedMesh scalar = DisplacedMeshTests.MakeMesh(p, indices, uv, n, (double u, double v) => height(u, v) / 0.5, cells + 1, 0, 0.5);
             List<DisplacedTriangle> scalarTriangles = DisplacedMeshTests.Triangles(scalar);
@@ -231,7 +231,7 @@ namespace pbrt
                 bool a = DisplacedMeshTests.Closest(scalarTriangles, ray, out ShapeIntersection scalarHit);
                 double b = Closest(vectorTriangles, ray, out SurfaceInteraction unused);
                 hits += a ? 1 : 0;
-                if (a != (b >= 0) || (a && Math.Abs(scalarHit.tHit - b) > 3e-5))
+                if (a != (b >= 0) || (a && std.abs(scalarHit.tHit - b) > 3e-5))
                 {
                     ++mismatches;
                 }
@@ -262,18 +262,18 @@ namespace pbrt
             double t = Closest(Triangles(tangent), ray, out SurfaceInteraction hit);
             // The displacement is 0.1 T + 0.2 B + 0.3 N = 0.1 y + 0.2 x + 0.3 z: the point (0.5, 0.5) is the image of (0.3, 0.4)
             Console.WriteLine("tangent: t " + t + ", uv " + hit.uv.x + " " + hit.uv.y);
-            CHECK_LT(Math.Abs(t - 0.7), 1e-6);
-            CHECK_LT(Math.Abs(hit.uv.x - 0.7), 1e-5);
-            CHECK_LT(Math.Abs(hit.uv.y - 0.65), 1e-5);
+            CHECK_LT(std.abs(t - 0.7), 1e-6);
+            CHECK_LT(std.abs(hit.uv.x - 0.7), 1e-5);
+            CHECK_LT(std.abs(hit.uv.y - 0.65), 1e-5);
             CHECK_GT(hit.n.z, 0.999);
 
             VectorDisplacedMesh objectSpace = new VectorDisplacedMesh(new Transform(), false, indices, p, n, uv, new ShellVectorGrid(image), false, false);
             t = Closest(Triangles(objectSpace), ray, out hit);
             // The displacement is (0.1, 0.2, 0.3): the image of (0.4, 0.3)
             Console.WriteLine("object: t " + t + ", uv " + hit.uv.x + " " + hit.uv.y);
-            CHECK_LT(Math.Abs(t - 0.7), 1e-6);
-            CHECK_LT(Math.Abs(hit.uv.x - 0.65), 1e-5);
-            CHECK_LT(Math.Abs(hit.uv.y - 0.7), 1e-5);
+            CHECK_LT(std.abs(t - 0.7), 1e-6);
+            CHECK_LT(std.abs(hit.uv.x - 0.65), 1e-5);
+            CHECK_LT(std.abs(hit.uv.y - 0.7), 1e-5);
         }
 
         [TEST("Vector", "BoundsContainTheDisplacedSurface")]
@@ -319,9 +319,9 @@ namespace pbrt
                         {
                             field.NodeBox(level, i, j, box);
                             int size = 1 << level;
-                            for (int y = j * size; y <= Math.Min((j + 1) * size, field.cellsY); ++y)
+                            for (int y = j * size; y <= std.min((j + 1) * size, field.cellsY); ++y)
                             {
-                                for (int x = i * size; x <= Math.Min((i + 1) * size, field.cellsX); ++x)
+                                for (int x = i * size; x <= std.min((i + 1) * size, field.cellsX); ++x)
                                 {
                                     field.Sample(x, y, out double vx, out double vy, out double vz);
                                     if (vx < box[0] - 1e-6 || vy < box[1] - 1e-6 || vz < box[2] - 1e-6 || vx > box[3] + 1e-6 ||
@@ -358,7 +358,7 @@ namespace pbrt
                 double ta = Closest(a, ray, out SurfaceInteraction unused);
                 double tb = Closest(b, ray, out unused);
                 hits += ta >= 0 ? 1 : 0;
-                if ((ta < 0) != (tb < 0) || (ta >= 0 && Math.Abs(ta - tb) > 2e-5))
+                if ((ta < 0) != (tb < 0) || (ta >= 0 && std.abs(ta - tb) > 2e-5))
                 {
                     ++mismatches;
                 }
@@ -411,7 +411,7 @@ namespace pbrt
                     if (expected >= 0)
                     {
                         ++hitsBoth;
-                        errors.Add(Math.Abs(expected - actual));
+                        errors.Add(std.abs(expected - actual));
                     }
                 }
                 else
@@ -434,8 +434,8 @@ namespace pbrt
         {
             DisplacedMeshTests.Cap(6, out Point3f[] p, out int[] indices, out Point2f[] uv, out Normal3f[] n);
             int cells = 96;
-            VectorMapImage image = MapOf(cells, (double u, double v) => new double[] { 0.06 * Math.Sin(TwoPi * 3 * v), 0.06 * Math.Cos(TwoPi * 3 * u),
-                                                                                       0.08 + 0.05 * Math.Sin(TwoPi * 2 * u) * Math.Cos(TwoPi * 2 * v) });
+            VectorMapImage image = MapOf(cells, (double u, double v) => new double[] { 0.06 * std.sin(TwoPi * 3 * v), 0.06 * std.cos(TwoPi * 3 * u),
+                                                                                       0.08 + 0.05 * std.sin(TwoPi * 2 * u) * std.cos(TwoPi * 2 * v) });
             VectorDisplacedMesh shell = new VectorDisplacedMesh(new Transform(), false, indices, p, n, uv, new ShellVectorGrid(image), true, false);
             List<VectorDisplacedTriangle> triangles = Triangles(shell);
             Bounds3f box = triangles[0].Bounds();
@@ -490,8 +490,8 @@ namespace pbrt
         {
             DisplacedMeshTests.Cap(6, out Point3f[] p, out int[] indices, out Point2f[] uv, out Normal3f[] n);
             int cells = 96;
-            VectorMapImage image = MapOf(cells, (double u, double v) => new double[] { 0.06 * Math.Sin(TwoPi * 3 * v), 0.06 * Math.Cos(TwoPi * 3 * u),
-                                                                                       0.08 + 0.05 * Math.Sin(TwoPi * 2 * u) * Math.Cos(TwoPi * 2 * v) });
+            VectorMapImage image = MapOf(cells, (double u, double v) => new double[] { 0.06 * std.sin(TwoPi * 3 * v), 0.06 * std.cos(TwoPi * 3 * u),
+                                                                                       0.08 + 0.05 * std.sin(TwoPi * 2 * u) * std.cos(TwoPi * 2 * v) });
             VectorDisplacedMesh shell = new VectorDisplacedMesh(new Transform(), false, indices, p, n, uv, new ShellVectorGrid(image), true, false);
             List<VectorDisplacedTriangle> shellTriangles = Triangles(shell);
             TriQuadMesh mesh = new TriQuadMesh();
@@ -536,7 +536,7 @@ namespace pbrt
                 else if (expected >= 0)
                 {
                     ++common;
-                    errors.Add(Math.Abs(expected - actual));
+                    errors.Add(std.abs(expected - actual));
                 }
             }
             errors.Sort();
@@ -557,22 +557,22 @@ namespace pbrt
         private static SdfVector Mushroom(SdfVector q)
         {
             SdfVector d = q.Normalized();
-            double s = Math.Acos(Math.Max(-1, Math.Min(1, d.z))) / Math.PI;
+            double s = std.acos(std.max(-1, std.min(1, d.z))) / Math.PI;
             int count = ProfileR.Length - 1;
-            double x = Math.Max(0, Math.Min(1, s)) * count;
-            int k = Math.Min((int)Math.Floor(x), count - 1);
+            double x = std.max(0, std.min(1, s)) * count;
+            int k = std.min((int)std.floor(x), count - 1);
             double t = x - k;
             double[] r = new double[4], z = new double[4];
             for (int m = 0; m < 4; ++m)
             {
-                int index = Math.Max(0, Math.Min(count, k - 1 + m));
+                int index = std.max(0, std.min(count, k - 1 + m));
                 r[m] = ProfileR[index];
                 z[m] = ProfileZ[index];
             }
             Func<double[], double> curve = (double[] c) => 0.5 * ((2 * c[1]) + (-c[0] + c[2]) * t + (2 * c[0] - 5 * c[1] + 4 * c[2] - c[3]) * t * t +
                                                                   (-c[0] + 3 * c[1] - 3 * c[2] + c[3]) * t * t * t);
-            double radius = curve(r), height = curve(z), phi = Math.Atan2(d.y, d.x);
-            return new SdfVector(radius * Math.Cos(phi), radius * Math.Sin(phi), height);
+            double radius = curve(r), height = curve(z), phi = std.atan2(d.y, d.x);
+            return new SdfVector(radius * std.cos(phi), radius * std.sin(phi), height);
         }
 
         private static readonly SdfVector[][] BoxFaces = new SdfVector[][]
@@ -667,19 +667,19 @@ namespace pbrt
                 {
                     target = new SdfVector(2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1) * 0.9;
                 }
-                double theta = Math.Acos(1 - 2 * rng.Uniform<Float>()), azimuth = TwoPi * rng.Uniform<Float>();
-                Vector3f d = new Vector3f((Float)(Math.Sin(theta) * Math.Cos(azimuth)), (Float)(Math.Sin(theta) * Math.Sin(azimuth)), (Float)Math.Cos(theta));
+                double theta = std.acos(1 - 2 * rng.Uniform<Float>()), azimuth = TwoPi * rng.Uniform<Float>();
+                Vector3f d = new Vector3f((Float)(std.sin(theta) * std.cos(azimuth)), (Float)(std.sin(theta) * std.sin(azimuth)), (Float)std.cos(theta));
                 Point3f o = new Point3f((Float)(target.x - 3 * d.x), (Float)(target.y - 3 * d.y), (Float)(target.z - 3 * d.z));
                 Ray ray = new Ray(o, d);
                 double expected = BruteForce(micro, ray, out int layers);
                 double actual = Closest(triangles, ray, out SurfaceInteraction unused);
                 layered += layers >= 2 ? 1 : 0;
                 hits += expected >= 0 ? 1 : 0;
-                bool bad = (expected < 0) != (actual < 0) || (expected >= 0 && Math.Abs(expected - actual) > 3e-5);
+                bool bad = (expected < 0) != (actual < 0) || (expected >= 0 && std.abs(expected - actual) > 3e-5);
                 mismatches += bad ? 1 : 0;
                 if (!bad && expected >= 0)
                 {
-                    worst = Math.Max(worst, Math.Abs(expected - actual));
+                    worst = std.max(worst, std.abs(expected - actual));
                 }
                 if (onEdge)
                 {
@@ -717,9 +717,9 @@ namespace pbrt
             Func<double, double, double[]> rough = (double u, double v) =>
             {
                 Curl(u, v, out double x, out double y, out double z);
-                return new double[] { x + 0.01 * Math.Sin(190 * u + 3) * Math.Cos(170 * v), y + 0.01 * Math.Cos(230 * u) * Math.Sin(210 * v + 1), z + 0.02 * Math.Sin(150 * u) * Math.Sin(160 * v) };
+                return new double[] { x + 0.01 * std.sin(190 * u + 3) * std.cos(170 * v), y + 0.01 * std.cos(230 * u) * std.sin(210 * v + 1), z + 0.02 * std.sin(150 * u) * std.sin(160 * v) };
             };
-            Func<double, double, double[]> waves = (double u, double v) => new double[] { 0.05 * Math.Sin(40 * v), 0.05 * Math.Sin(36 * u), 0.2 * Math.Sin(25 * u + 8 * v) * Math.Cos(19 * v) };
+            Func<double, double, double[]> waves = (double u, double v) => new double[] { 0.05 * std.sin(40 * v), 0.05 * std.sin(36 * u), 0.2 * std.sin(25 * u + 8 * v) * std.cos(19 * v) };
             Func<double, double, double[]>[] maps = { CurlField, rough, waves };
             string[] names = { "curl", "rough curl", "waves" };
             int minimumLevel = int.TryParse(Environment.GetEnvironmentVariable("MAGI_AFFINE_LEVEL"), out int levelAsked) ? levelAsked : 2;
@@ -764,7 +764,7 @@ namespace pbrt
                                 {
                                     hits[c][r] = Closest(triangles, rays[r], out SurfaceInteraction unused);
                                 }
-                                best[c] = Math.Min(best[c], watch.Elapsed.TotalMilliseconds);
+                                best[c] = std.min(best[c], watch.Elapsed.TotalMilliseconds);
                                 ShellStatistics now = VectorDisplacedTriangle.ThreadStatistics();
                                 statistics[c] = new ShellStatistics();
                                 statistics[c].nodes = now.nodes;
@@ -775,7 +775,7 @@ namespace pbrt
                         for (int r = 0; r < rays.Length; ++r)
                         {
                             found += hits[0][r] >= 0 ? 1 : 0;
-                            if ((hits[0][r] >= 0) != (hits[1][r] >= 0) || (hits[0][r] >= 0 && Math.Abs(hits[0][r] - hits[1][r]) > 1e-6))
+                            if ((hits[0][r] >= 0) != (hits[1][r] >= 0) || (hits[0][r] >= 0 && std.abs(hits[0][r] - hits[1][r]) > 1e-6))
                             {
                                 ++mismatches;
                             }

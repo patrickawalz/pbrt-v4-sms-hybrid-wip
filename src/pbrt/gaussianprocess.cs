@@ -50,11 +50,11 @@ namespace pbrt
             }
             double u1 = Uniform();
             double u2 = Uniform();
-            double radius = Math.Sqrt(-2 * Math.Log(1 - u1));
+            double radius = std.sqrt(-2 * std.log(1 - u1));
             double angle = 2 * Math.PI * u2;
-            spare = radius * Math.Sin(angle);
+            spare = radius * std.sin(angle);
             hasSpare = true;
-            return radius * Math.Cos(angle);
+            return radius * std.cos(angle);
         }
     }
 
@@ -84,7 +84,7 @@ namespace pbrt
 
         public override double Uniform()
         {
-            return Math.Min(0.9999999999, (double)sampler.Get1D());
+            return std.min(0.9999999999, (double)sampler.Get1D());
         }
 
         private readonly Sampler sampler;
@@ -197,10 +197,10 @@ namespace pbrt
         // (the Hessian of the distance to a point has the eigenvalues 1 / distance and 0: the distance to the nearest point of the box)
         public override double HessianBound(SdfVector lower, SdfVector upper)
         {
-            double dx = Math.Max(0, Math.Max(lower.x - center.x, center.x - upper.x));
-            double dy = Math.Max(0, Math.Max(lower.y - center.y, center.y - upper.y));
-            double dz = Math.Max(0, Math.Max(lower.z - center.z, center.z - upper.z));
-            double distance = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            double dx = std.max(0, std.max(lower.x - center.x, center.x - upper.x));
+            double dy = std.max(0, std.max(lower.y - center.y, center.y - upper.y));
+            double dz = std.max(0, std.max(lower.z - center.z, center.z - upper.z));
+            double distance = std.sqrt(dx * dx + dy * dy + dz * dz);
             return distance > 0 ? 1 / distance : double.PositiveInfinity;
         }
 
@@ -249,7 +249,7 @@ namespace pbrt
         {
             this.node = node;
             this.scale = scale;
-            lipschitz = Math.Abs(scale) * lipschitzFactor * node.Lipschitz();
+            lipschitz = std.abs(scale) * lipschitzFactor * node.Lipschitz();
         }
 
         public override double Value(SdfVector p)
@@ -331,19 +331,19 @@ namespace pbrt
         private double AlongUnit()
         {
             // (the largest over the directions: the largest weight)
-            return Math.Max(aniso.x, Math.Max(aniso.y, aniso.z));
+            return std.max(aniso.x, std.max(aniso.y, aniso.z));
         }
 
         public override double ValueStdDev()
         {
             Kappa(0, out double k0, out double k1, out double k2);
-            return Math.Sqrt(k0);
+            return std.sqrt(k0);
         }
 
         public override double DerivativeStdDev()
         {
             Kappa(0, out double k0, out double k1, out double k2);
-            return Math.Sqrt(Math.Max(0, -2 * AlongUnit() * k1));
+            return std.sqrt(std.max(0, -2 * AlongUnit() * k1));
         }
 
         public override double SecondDerivativeStdDev()
@@ -353,7 +353,7 @@ namespace pbrt
             {
                 return double.PositiveInfinity;
             }
-            return Math.Sqrt(Math.Max(0, 12 * AlongUnit() * AlongUnit() * k2));
+            return std.sqrt(std.max(0, 12 * AlongUnit() * AlongUnit() * k2));
         }
 
         protected readonly SdfVector aniso;
@@ -370,7 +370,7 @@ namespace pbrt
 
         protected override void Kappa(double s, out double k0, out double k1, out double k2)
         {
-            k0 = variance * Math.Exp(-s / (2 * l2));
+            k0 = variance * std.exp(-s / (2 * l2));
             k1 = -k0 / (2 * l2);
             k2 = k0 / (4 * l2 * l2);
         }
@@ -391,9 +391,9 @@ namespace pbrt
         protected override void Kappa(double s, out double k0, out double k1, out double k2)
         {
             double u = 1 + s / (2 * a * l2);
-            k0 = variance * Math.Pow(u, -a);
-            k1 = -variance / (2 * l2) * Math.Pow(u, -a - 1);
-            k2 = variance * (a + 1) / (4 * a * l2 * l2) * Math.Pow(u, -a - 2);
+            k0 = variance * std.pow(u, -a);
+            k1 = -variance / (2 * l2) * std.pow(u, -a - 1);
+            k2 = variance * (a + 1) / (4 * a * l2 * l2) * std.pow(u, -a - 2);
         }
 
         private readonly double variance, l2, a;
@@ -415,20 +415,20 @@ namespace pbrt
 
         protected override void Kappa(double s, out double k0, out double k1, out double k2)
         {
-            double r = Math.Sqrt(Math.Max(0, s)) / l;
+            double r = std.sqrt(std.max(0, s)) / l;
             double l2 = l * l;
             if (twiceOrder == 5)
             {
-                double a = Math.Sqrt(5.0);
-                double e = Math.Exp(-a * r);
+                double a = std.sqrt(5.0);
+                double e = std.exp(-a * r);
                 k0 = variance * (1 + a * r + 5 * r * r / 3) * e;
                 k1 = -5 * variance * (1 + a * r) * e / (6 * l2);
                 k2 = 25 * variance * e / (12 * l2 * l2);
             }
             else
             {
-                double a = Math.Sqrt(7.0);
-                double e = Math.Exp(-a * r);
+                double a = std.sqrt(7.0);
+                double e = std.exp(-a * r);
                 k0 = variance * (1 + a * r + 14 * r * r / 5 + 7 * a * r * r * r / 15) * e;
                 k1 = -7 * variance * (3 + 3 * a * r + 7 * r * r) * e / (30 * l2);
                 k2 = 49 * variance * (1 + a * r) * e / (60 * l2 * l2);
@@ -457,18 +457,18 @@ namespace pbrt
                 // (the series of exp(-A s + B s^2): the derivatives by r are not defined at 0)
                 double A = 2 * pw * pw / l2;
                 double B = 2 * pw * pw * pw * pw / (3 * l2);
-                k0 = variance * Math.Exp(-A * s + B * s * s);
+                k0 = variance * std.exp(-A * s + B * s * s);
                 double g = -A + 2 * B * s;
                 k1 = k0 * g;
                 k2 = k0 * (g * g + 2 * B);
                 return;
             }
-            double r = Math.Sqrt(s);
-            double sin = Math.Sin(pw * r), cos = Math.Cos(pw * r);
-            k0 = variance * Math.Exp(-2 * sin * sin / l2);
+            double r = std.sqrt(s);
+            double sin = std.sin(pw * r), cos = std.cos(pw * r);
+            k0 = variance * std.exp(-2 * sin * sin / l2);
             // g(r) = -2 sin^2(pw r) / l^2; g_r = -2 pw sin(2 pw r) / l^2; g_rr = -4 pw^2 cos(2 pw r) / l^2
-            double gr = -2 * pw * Math.Sin(2 * pw * r) / l2;
-            double grr = -4 * pw * pw * Math.Cos(2 * pw * r) / l2;
+            double gr = -2 * pw * std.sin(2 * pw * r) / l2;
+            double grr = -4 * pw * pw * std.cos(2 * pw * r) / l2;
             double kr = k0 * gr;
             double krr = k0 * (gr * gr + grr);
             k1 = kr / (2 * r);
@@ -490,7 +490,7 @@ namespace pbrt
 
         protected override void Kappa(double s, out double k0, out double k1, out double k2)
         {
-            double root = Math.Sqrt(Math.Max(s, 1e-24));
+            double root = std.sqrt(std.max(s, 1e-24));
             k0 = variance * (2 * s * root - 3 * R * s + R * R * R);
             k1 = variance * (3 * root - 3 * R);
             k2 = double.PositiveInfinity;
@@ -557,7 +557,7 @@ namespace pbrt
                 bz += beta[i] * whitened[i];
             }
             predictedMean = m + bz;
-            predictedVariance = Math.Max(0, kk - bb);
+            predictedVariance = std.max(0, kk - bb);
             lastVariance = kk;
             lastBetaSquared = bb;
         }
@@ -577,8 +577,8 @@ namespace pbrt
             int n = observations.Count;
             // (the diagonal of the factor: the variance given the others, with the jitter that keeps the factor definite where the point
             // is determined by the others: a point added twice, or a point that the others fix)
-            double diagonal2 = Math.Max(predictedVariance, 0) + jitter;
-            double diagonal = Math.Sqrt(diagonal2);
+            double diagonal2 = std.max(predictedVariance, 0) + jitter;
+            double diagonal = std.sqrt(diagonal2);
             double[] row = new double[n + 1];
             for (int j = 0; j < n; ++j)
             {
@@ -595,7 +595,7 @@ namespace pbrt
         {
             double[] beta = new double[observations.Count + 1];
             Predict(o, beta, out double predictedMean, out double predictedVariance);
-            double value = predictedMean + Math.Sqrt(predictedVariance) * random.Normal();
+            double value = predictedMean + std.sqrt(predictedVariance) * random.Normal();
             Commit(o, beta, predictedMean, predictedVariance, value);
             return value;
         }
@@ -606,19 +606,19 @@ namespace pbrt
         {
             double[] beta = new double[observations.Count + 1];
             Predict(o, beta, out double predictedMean, out double predictedVariance);
-            double sigma = Math.Sqrt(predictedVariance);
+            double sigma = std.sqrt(predictedVariance);
             double value;
             if (sigma < 1e-12)
             {
-                value = Math.Max(predictedMean, floor);
+                value = std.max(predictedMean, floor);
             }
             else
             {
                 double a = (floor - predictedMean) / sigma;
                 double lower = GpMath.NormalCdf(a);
                 double u = lower + (1 - lower) * random.Uniform();
-                value = predictedMean + sigma * GpMath.NormalQuantile(Math.Min(u, 1 - 1e-15));
-                value = Math.Max(value, floor);
+                value = predictedMean + sigma * GpMath.NormalQuantile(std.min(u, 1 - 1e-15));
+                value = std.max(value, floor);
             }
             Commit(o, beta, predictedMean, predictedVariance, value);
             return value;
@@ -644,12 +644,12 @@ namespace pbrt
     {
         public static double NormalCdf(double x)
         {
-            return 0.5 * (1 + Erf(x / Math.Sqrt(2)));
+            return 0.5 * (1 + Erf(x / std.sqrt(2)));
         }
 
         public static double NormalTail(double x)
         {
-            return 0.5 * Erfc(x / Math.Sqrt(2));
+            return 0.5 * Erfc(x / std.sqrt(2));
         }
 
         // The inverse of the standard normal distribution (Acklam's rational approximation, refined by one step of Newton)
@@ -671,7 +671,7 @@ namespace pbrt
             double x;
             if (p < low)
             {
-                double q = Math.Sqrt(-2 * Math.Log(p));
+                double q = std.sqrt(-2 * std.log(p));
                 x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
             }
             else if (p <= high)
@@ -681,11 +681,11 @@ namespace pbrt
             }
             else
             {
-                double q = Math.Sqrt(-2 * Math.Log(1 - p));
+                double q = std.sqrt(-2 * std.log(1 - p));
                 x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
             }
             double e = NormalCdf(x) - p;
-            double u = e * Math.Sqrt(2 * Math.PI) * Math.Exp(x * x / 2);
+            double u = e * std.sqrt(2 * Math.PI) * std.exp(x * x / 2);
             return x - u / (1 + x * u / 2);
         }
 

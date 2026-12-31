@@ -256,7 +256,7 @@ namespace pbrt
 
         public double Length()
         {
-            return Math.Sqrt(x * x + y * y + z * z);
+            return std.sqrt(x * x + y * y + z * z);
         }
 
         public LineVector Normalized()
@@ -331,7 +331,7 @@ namespace pbrt
         {
             triangleCount = vertices.Count / 9;
             triangles = new float[vertices.Count];
-            nodes = new Node[Math.Max(1, 2 * triangleCount)];
+            nodes = new Node[std.max(1, 2 * triangleCount)];
             if (triangleCount == 0)
             {
                 return;
@@ -372,19 +372,19 @@ namespace pbrt
                 for (int v = 0; v < 3; ++v)
                 {
                     float px = vertices[9 * t + 3 * v], py = vertices[9 * t + 3 * v + 1], pz = vertices[9 * t + 3 * v + 2];
-                    minX = Math.Min(minX, px);
-                    minY = Math.Min(minY, py);
-                    minZ = Math.Min(minZ, pz);
-                    maxX = Math.Max(maxX, px);
-                    maxY = Math.Max(maxY, py);
-                    maxZ = Math.Max(maxZ, pz);
+                    minX = std.min(minX, px);
+                    minY = std.min(minY, py);
+                    minZ = std.min(minZ, pz);
+                    maxX = std.max(maxX, px);
+                    maxY = std.max(maxY, py);
+                    maxZ = std.max(maxZ, pz);
                 }
-                centroidMin0 = Math.Min(centroidMin0, centroid[3 * t]);
-                centroidMax0 = Math.Max(centroidMax0, centroid[3 * t]);
-                centroidMin1 = Math.Min(centroidMin1, centroid[3 * t + 1]);
-                centroidMax1 = Math.Max(centroidMax1, centroid[3 * t + 1]);
-                centroidMin2 = Math.Min(centroidMin2, centroid[3 * t + 2]);
-                centroidMax2 = Math.Max(centroidMax2, centroid[3 * t + 2]);
+                centroidMin0 = std.min(centroidMin0, centroid[3 * t]);
+                centroidMax0 = std.max(centroidMax0, centroid[3 * t]);
+                centroidMin1 = std.min(centroidMin1, centroid[3 * t + 1]);
+                centroidMax1 = std.max(centroidMax1, centroid[3 * t + 1]);
+                centroidMin2 = std.min(centroidMin2, centroid[3 * t + 2]);
+                centroidMax2 = std.max(centroidMax2, centroid[3 * t + 2]);
             }
             nodes[index].minX = minX;
             nodes[index].minY = minY;
@@ -394,7 +394,7 @@ namespace pbrt
             nodes[index].maxZ = maxZ;
             int count = end - begin;
             float extent0 = centroidMax0 - centroidMin0, extent1 = centroidMax1 - centroidMin1, extent2 = centroidMax2 - centroidMin2;
-            float widest = Math.Max(extent0, Math.Max(extent1, extent2));
+            float widest = std.max(extent0, std.max(extent1, extent2));
             if (count <= LeafSize || !(widest > 0))
             {
                 nodes[index].secondChildOrFirst = placed;
@@ -520,21 +520,21 @@ namespace pbrt
             LineVector v0 = shadow.apex - center;
             LineVector v1 = shadow.start - center;
             LineVector v2 = shadow.end - center;
-            if (Math.Min(v0.x, Math.Min(v1.x, v2.x)) > halfX || Math.Max(v0.x, Math.Max(v1.x, v2.x)) < -halfX)
+            if (std.min(v0.x, std.min(v1.x, v2.x)) > halfX || std.max(v0.x, std.max(v1.x, v2.x)) < -halfX)
             {
                 return false;
             }
-            if (Math.Min(v0.y, Math.Min(v1.y, v2.y)) > halfY || Math.Max(v0.y, Math.Max(v1.y, v2.y)) < -halfY)
+            if (std.min(v0.y, std.min(v1.y, v2.y)) > halfY || std.max(v0.y, std.max(v1.y, v2.y)) < -halfY)
             {
                 return false;
             }
-            if (Math.Min(v0.z, Math.Min(v1.z, v2.z)) > halfZ || Math.Max(v0.z, Math.Max(v1.z, v2.z)) < -halfZ)
+            if (std.min(v0.z, std.min(v1.z, v2.z)) > halfZ || std.max(v0.z, std.max(v1.z, v2.z)) < -halfZ)
             {
                 return false;
             }
             double planeDistance = LineVector.Dot(shadow.normal, v0);
-            double planeRadius = halfX * Math.Abs(shadow.normal.x) + halfY * Math.Abs(shadow.normal.y) + halfZ * Math.Abs(shadow.normal.z);
-            if (Math.Abs(planeDistance) > planeRadius)
+            double planeRadius = halfX * std.abs(shadow.normal.x) + halfY * std.abs(shadow.normal.y) + halfZ * std.abs(shadow.normal.z);
+            if (std.abs(planeDistance) > planeRadius)
             {
                 return false;
             }
@@ -565,8 +565,8 @@ namespace pbrt
             double p0 = ax * v0.x + ay * v0.y + az * v0.z;
             double p1 = ax * v1.x + ay * v1.y + az * v1.z;
             double p2 = ax * v2.x + ay * v2.y + az * v2.z;
-            double radius = halfX * Math.Abs(ax) + halfY * Math.Abs(ay) + halfZ * Math.Abs(az);
-            return Math.Min(p0, Math.Min(p1, p2)) > radius || Math.Max(p0, Math.Max(p1, p2)) < -radius;
+            double radius = halfX * std.abs(ax) + halfY * std.abs(ay) + halfZ * std.abs(az);
+            return std.min(p0, std.min(p1, p2)) > radius || std.max(p0, std.max(p1, p2)) < -radius;
         }
 
         // The interval of the line that the triangle t hides from the apex: the part of the triangle inside the shadow triangle, seen from the apex
@@ -607,7 +607,7 @@ namespace pbrt
             double aEnter = alpha0 + enter * (alpha1 - alpha0), bEnter = beta0 + enter * (beta1 - beta0);
             double aLeave = alpha0 + leave * (alpha1 - alpha0), bLeave = beta0 + leave * (beta1 - beta0);
             double sEnter = bEnter / (aEnter + bEnter), sLeave = bLeave / (aLeave + bLeave);
-            double low = Math.Max(0, Math.Min(sEnter, sLeave)), high = Math.Min(1, Math.Max(sEnter, sLeave));
+            double low = std.max(0, std.min(sEnter, sLeave)), high = std.min(1, std.max(sEnter, sLeave));
             if (!(high > low))
             {
                 return;
@@ -659,11 +659,11 @@ namespace pbrt
             double tau = -c0 / c1;
             if (c1 > 0)
             {
-                enter = Math.Max(enter, tau);
+                enter = std.max(enter, tau);
             }
             else
             {
-                leave = Math.Min(leave, tau);
+                leave = std.min(leave, tau);
             }
             return enter < leave;
         }
@@ -682,7 +682,7 @@ namespace pbrt
             {
                 if (merged > 0 && local.lower[i] <= local.upper[merged - 1] + MergeTolerance)
                 {
-                    local.upper[merged - 1] = Math.Max(local.upper[merged - 1], local.upper[i]);
+                    local.upper[merged - 1] = std.max(local.upper[merged - 1], local.upper[i]);
                 }
                 else
                 {
@@ -821,11 +821,11 @@ namespace pbrt
             double smallestAltitude;
             if (rectangle)
             {
-                smallestAltitude = Math.Min((corner[1] - corner[0]).Length(), (corner[3] - corner[0]).Length());
+                smallestAltitude = std.min((corner[1] - corner[0]).Length(), (corner[3] - corner[0]).Length());
             }
             else
             {
-                double longest = Math.Max((corner[1] - corner[0]).Length(), Math.Max((corner[2] - corner[1]).Length(), (corner[0] - corner[2]).Length()));
+                double longest = std.max((corner[1] - corner[0]).Length(), std.max((corner[2] - corner[1]).Length(), (corner[0] - corner[2]).Length()));
                 smallestAltitude = 2 * area / longest;
             }
             this.smoothingDistance = smoothingDistance > 0 ? smoothingDistance : 0.5 * smallestAltitude;
@@ -863,7 +863,7 @@ namespace pbrt
                 // (inside: to the left of every edge)
                 double side = edgeU * (v0 - cornerV[i]) - edgeV * (u0 - cornerU[i]);
                 double change = edgeU * dv - edgeV * du;
-                if (Math.Abs(change) < 1e-300)
+                if (std.abs(change) < 1e-300)
                 {
                     if (side < 0)
                     {
@@ -874,11 +874,11 @@ namespace pbrt
                 double t = -side / change;
                 if (change > 0)
                 {
-                    tStart = Math.Max(tStart, t);
+                    tStart = std.max(tStart, t);
                 }
                 else
                 {
-                    tEnd = Math.Min(tEnd, t);
+                    tEnd = std.min(tEnd, t);
                 }
             }
             return tEnd > tStart;
@@ -887,8 +887,8 @@ namespace pbrt
         // The chord of the light on the line of the angle through the point (u0, v0) of its plane; false if the line misses the light
         private bool Chord(double angle, double u0, double v0, ref Line line)
         {
-            double du = Math.Cos(angle);
-            double dv = Math.Sin(angle);
+            double du = std.cos(angle);
+            double dv = std.sin(angle);
             if (!ClipToLight(u0, v0, du, dv, out double tStart, out double tEnd))
             {
                 return false;
@@ -901,8 +901,8 @@ namespace pbrt
         // The length of the chord of the angle at the offset w across the lines (zero where the line misses the light)
         private double ChordLength(double angle, double w)
         {
-            double du = Math.Cos(angle);
-            double dv = Math.Sin(angle);
+            double du = std.cos(angle);
+            double dv = std.sin(angle);
             if (!ClipToLight(-dv * w, du * w, du, dv, out double tStart, out double tEnd))
             {
                 return 0;
@@ -914,8 +914,8 @@ namespace pbrt
         // the area. The length is linear between the offsets of the corners, so the offset is found by inverting a quadratic there.
         private bool ChooseChord(double angle, double u0, ref Line line)
         {
-            double du = Math.Cos(angle);
-            double dv = Math.Sin(angle);
+            double du = std.cos(angle);
+            double dv = std.sin(angle);
             Span<double> offset = stackalloc double[4];
             for (int i = 0; i < cornerCount; ++i)
             {
@@ -947,8 +947,8 @@ namespace pbrt
                 // (the length at the two ends of the piece, from two offsets inside it: at a corner an edge along the lines makes it jump)
                 double quarter = ChordLength(angle, offset[i] + 0.25 * width);
                 double threeQuarters = ChordLength(angle, offset[i] + 0.75 * width);
-                lengthStart[i] = Math.Max(0, 1.5 * quarter - 0.5 * threeQuarters);
-                lengthEnd[i] = Math.Max(0, 1.5 * threeQuarters - 0.5 * quarter);
+                lengthStart[i] = std.max(0, 1.5 * quarter - 0.5 * threeQuarters);
+                lengthEnd[i] = std.max(0, 1.5 * threeQuarters - 0.5 * quarter);
                 share[i] = 0.5 * (lengthStart[i] + lengthEnd[i]) * width;
                 total += share[i];
             }
@@ -975,21 +975,21 @@ namespace pbrt
             {
                 return false;
             }
-            target = Math.Min(target, share[piece]);
+            target = std.min(target, share[piece]);
             double pieceWidth = offset[piece + 1] - offset[piece];
             double slope = lengthEnd[piece] - lengthStart[piece];
             double scaled = target / pieceWidth;
             double fraction;
-            if (Math.Abs(slope) < 1e-12 * (lengthStart[piece] + lengthEnd[piece]))
+            if (std.abs(slope) < 1e-12 * (lengthStart[piece] + lengthEnd[piece]))
             {
                 fraction = scaled / lengthStart[piece];
             }
             else
             {
-                double root = Math.Sqrt(Math.Max(0, lengthStart[piece] * lengthStart[piece] + 2 * slope * scaled));
+                double root = std.sqrt(std.max(0, lengthStart[piece] * lengthStart[piece] + 2 * slope * scaled));
                 fraction = (root - lengthStart[piece]) / slope;
             }
-            fraction = Math.Min(1 - 1e-12, Math.Max(1e-12, fraction));
+            fraction = std.min(1 - 1e-12, std.max(1e-12, fraction));
             double w = offset[piece] + fraction * pieceWidth;
             return Chord(angle, -dv * w, du * w, ref line);
         }
@@ -1132,7 +1132,7 @@ namespace pbrt
                 double densityByArea = 1 / (area * visibleFraction);
                 LineVector toLight = x - q;
                 double distanceSquared = toLight.LengthSquared();
-                double cosine = Math.Abs(LineVector.Dot(normal, toLight)) / Math.Sqrt(distanceSquared);
+                double cosine = std.abs(LineVector.Dot(normal, toLight)) / std.sqrt(distanceSquared);
                 return cosine > 0 ? densityByArea * distanceSquared / cosine : 0;
             }
             LineVector pivot = Pivot(x, line);
@@ -1143,18 +1143,18 @@ namespace pbrt
             {
                 LineVector a = line.start + (line.end - line.start) * line.visible.lower[i];
                 LineVector b = line.start + (line.end - line.start) * line.visible.upper[i];
-                visibleHeight += Math.Abs(HOf(x, pivot, b) - HOf(x, pivot, a));
+                visibleHeight += std.abs(HOf(x, pivot, b) - HOf(x, pivot, a));
             }
             if (!(visibleHeight > 0))
             {
                 return 0;
             }
-            return Math.Abs(hEnd - hStart) / (omega * visibleHeight);
+            return std.abs(hEnd - hStart) / (omega * visibleHeight);
         }
 
         private static double Ease(double t)
         {
-            double clamped = Math.Min(1, Math.Max(0, t));
+            double clamped = std.min(1, std.max(0, t));
             return -clamped * clamped + 2 * clamped;
         }
 
@@ -1231,7 +1231,7 @@ namespace pbrt
                     smooth *= LineSmoothing(line, s);
                 }
             }
-            smoothingFactor = smoothing ? Math.Max(SmoothingFloor, smooth) : 1;
+            smoothingFactor = smoothing ? std.max(SmoothingFloor, smooth) : 1;
             return 0.5 * sum;
         }
 
@@ -1245,7 +1245,7 @@ namespace pbrt
             LineVector x = LineVector.FromPoint(reference);
             bool solid = UsesSolidAngle(x, out double omega);
             int orientation = u[0] < 0.5f ? 0 : 1;
-            double u0 = Math.Min(0.999999, orientation == 0 ? 2.0 * u[0] : 2.0 * u[0] - 1);
+            double u0 = std.min(0.999999, orientation == 0 ? 2.0 * u[0] : 2.0 * u[0] - 1);
             double u1 = u[1];
             Line line = default;
             if (rotation && !solid)
@@ -1279,7 +1279,7 @@ namespace pbrt
                     double length = line.visible.upper[i] - line.visible.lower[i];
                     if (target <= length || i == line.visible.count - 1)
                     {
-                        s = line.visible.lower[i] + Math.Min(target, length);
+                        s = line.visible.lower[i] + std.min(target, length);
                         break;
                     }
                     target -= length;
@@ -1317,7 +1317,7 @@ namespace pbrt
                     return true;
                 }
                 // (the length of the lines falls linearly to the vertex that they are parallel to the opposite edge of: the offset is drawn by it)
-                double t = 1 - Math.Sqrt(1 - u0);
+                double t = 1 - std.sqrt(1 - u0);
                 if (orientation == 0)
                 {
                     line.start = corner[0] + (corner[2] - corner[0]) * t;
@@ -1393,7 +1393,7 @@ namespace pbrt
                 LineVector b = line.start + (line.end - line.start) * line.visible.upper[i];
                 lowers[i] = HOf(x, pivot, a);
                 uppers[i] = HOf(x, pivot, b);
-                heights[i] = Math.Abs(uppers[i] - lowers[i]);
+                heights[i] = std.abs(uppers[i] - lowers[i]);
                 total += heights[i];
             }
             if (!(total > 0))
@@ -1411,9 +1411,9 @@ namespace pbrt
                 }
                 target -= heights[i];
             }
-            double fraction = heights[chosen] > 0 ? Math.Min(1, target / heights[chosen]) : 0;
+            double fraction = heights[chosen] > 0 ? std.min(1, target / heights[chosen]) : 0;
             double h = lowers[chosen] + fraction * (uppers[chosen] - lowers[chosen]);
-            h = Math.Max(-1 + 1e-12, Math.Min(1 - 1e-12, h));
+            h = std.max(-1 + 1e-12, std.min(1 - 1e-12, h));
             // The direction in the plane of the reference point and the line, whose cosine to the pivot is h; where it meets the line
             LineVector towardsEnd = (line.end - x).Normalized();
             LineVector perpendicular = towardsEnd - pivot * LineVector.Dot(towardsEnd, pivot);
@@ -1422,7 +1422,7 @@ namespace pbrt
                 return false;
             }
             perpendicular = perpendicular.Normalized();
-            LineVector w = pivot * h + perpendicular * Math.Sqrt(1 - h * h);
+            LineVector w = pivot * h + perpendicular * std.sqrt(1 - h * h);
             LineVector f = line.end - line.start;
             LineVector fw = LineVector.Cross(f, w);
             double denominator = LineVector.Dot(fw, fw);
@@ -1432,7 +1432,7 @@ namespace pbrt
             }
             s = LineVector.Dot(LineVector.Cross(x - line.start, w), fw) / denominator;
             double lowest = line.visible.lower[chosen], highest = line.visible.upper[chosen];
-            s = Math.Min(highest, Math.Max(lowest, s));
+            s = std.min(highest, std.max(lowest, s));
             return true;
         }
     }

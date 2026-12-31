@@ -57,8 +57,8 @@ namespace pbrt
                         Vector3f uniform = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                         cosineReference += phase.p(wo, uniform) * uniform.z * uniform.z * 4 * Math.PI / count;
                     }
-                    worstIntegral = Math.Max(worstIntegral, Math.Abs(integral - 1));
-                    worstMean = Math.Max(worstMean, Math.Abs(cosine - cosineReference) / cosineReference);
+                    worstIntegral = std.max(worstIntegral, std.abs(integral - 1));
+                    worstMean = std.max(worstMean, std.abs(cosine - cosineReference) / cosineReference);
                 }
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE SGGX fibre phase function: the samples cover the sphere with the density p: %.2e; a moment by " +
@@ -139,11 +139,11 @@ namespace pbrt
                                 sampledOnce += os.value().f[0] * AbsCosTheta(os.value().wi) / os.value().pdf / count;
                             }
                         }
-                        worstOnce = Math.Max(worstOnce, Math.Abs(evaluatedOnce - sampledOnce) / sampledOnce);
-                        worstEnergy = Math.Max(worstEnergy, Math.Abs(total - 1));
-                        worstUnscattered = Math.Max(worstUnscattered, Math.Abs(unscattered - white.Unscattered(wo)));
-                        worstReflected = Math.Max(worstReflected, Math.Abs(evaluatedR - sampledR) / sampledR);
-                        worstTransmitted = Math.Max(worstTransmitted, Math.Abs(evaluatedT - sampledT) / sampledT);
+                        worstOnce = std.max(worstOnce, std.abs(evaluatedOnce - sampledOnce) / sampledOnce);
+                        worstEnergy = std.max(worstEnergy, std.abs(total - 1));
+                        worstUnscattered = std.max(worstUnscattered, std.abs(unscattered - white.Unscattered(wo)));
+                        worstReflected = std.max(worstReflected, std.abs(evaluatedR - sampledR) / sampledR);
+                        worstTransmitted = std.max(worstTransmitted, std.abs(evaluatedT - sampledT) / sampledT);
                     }
                 }
             }
@@ -173,7 +173,7 @@ namespace pbrt
                     continue;
                 }
                 double forward = once.f(wo, wi, TransportMode.Radiance)[0], backward = once.f(wi, wo, TransportMode.Radiance)[0];
-                worst = Math.Max(worst, Math.Abs(forward - backward) / (forward + backward + 1e-4));
+                worst = std.max(worst, std.abs(forward - backward) / (forward + backward + 1e-4));
             }
             // All orders: equal in the mean over pairs of directions of two patches of the sphere
             SGGXSheenBxDF all = new SGGXSheenBxDF(new SampledSpectrum(0.95f), 0.4f, 1.2f, 200);
@@ -194,7 +194,7 @@ namespace pbrt
                     forward += all.f(a, b, TransportMode.Radiance)[0] / count;
                     backward += all.f(b, a, TransportMode.Radiance)[0] / count;
                 }
-                worstMean = Math.Max(worstMean, Math.Abs(forward - backward) / (forward + backward));
+                worstMean = std.max(worstMean, std.abs(forward - backward) / (forward + backward));
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE SGGX sheen reciprocity: single scattering %.2e; all orders, in the mean over two patches: %.2e",
                                                       worst, worstMean));
@@ -216,11 +216,11 @@ namespace pbrt
                 Vector3f mirrored = new Vector3f(-wo.x, -wo.y, wo.z);
                 double blend = 0.4 * lobe.f(wo, wi, TransportMode.Radiance)[0] + 0.6 * lobe.f(mirrored, wi, TransportMode.Radiance)[0];
                 double value = half.f(wo, wi, TransportMode.Radiance)[0];
-                worstBlend = Math.Max(worstBlend, Math.Abs(value - blend) / (blend + 1e-3));
-                worstReciprocity = Math.Max(worstReciprocity, Math.Abs(value - half.f(wi, wo, TransportMode.Radiance)[0]) / (value + 1e-3));
+                worstBlend = std.max(worstBlend, std.abs(value - blend) / (blend + 1e-3));
+                worstReciprocity = std.max(worstReciprocity, std.abs(value - half.f(wi, wo, TransportMode.Radiance)[0]) / (value + 1e-3));
                 double density = 0.4 * lobe.PDF(wo, wi, TransportMode.Radiance, BxDFReflTransFlags.All) +
                                  0.6 * lobe.PDF(mirrored, wi, TransportMode.Radiance, BxDFReflTransFlags.All);
-                worstDensity = Math.Max(worstDensity, Math.Abs(half.PDF(wo, wi, TransportMode.Radiance, BxDFReflTransFlags.All) - density) / (density + 1e-3));
+                worstDensity = std.max(worstDensity, std.abs(half.PDF(wo, wi, TransportMode.Radiance, BxDFReflTransFlags.All) - density) / (density + 1e-3));
             }
             // The light comes back: with rho = 1 the lobe is centred on the view direction, not on its mirror image
             Vector3f view = Normalize(new Vector3f(0.5f, 0.2f, 0.8f));
@@ -260,8 +260,8 @@ namespace pbrt
                         turned += ls.value().f[0] * AbsCosTheta(ls.value().wi) / ls.value().pdf / count;
                     }
                 }
-                worstSampled = Math.Max(worstSampled, Math.Abs(sampled - evaluated) / sampled);
-                worstAlbedo = Math.Max(worstAlbedo, Math.Abs(sampled - (0.4 * own + 0.6 * turned)) / sampled);
+                worstSampled = std.max(worstSampled, std.abs(sampled - evaluated) / sampled);
+                worstAlbedo = std.max(worstAlbedo, std.abs(sampled - (0.4 * own + 0.6 * turned)) / sampled);
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE retroreflective conductor: f against the blend %.2e, PDF against the mixture %.2e, reciprocity " +
                                                       "%.2e; integral of f against the samples %.2e; albedo against the blend of the lobe's %.2e", worstBlend,
@@ -291,13 +291,13 @@ namespace pbrt
                 double value = retro.f(wo, wi, TransportMode.Radiance)[0];
                 if (wi.z < 0)
                 {
-                    worstTransmission = Math.Max(worstTransmission, Math.Abs(value - lobe.f(wo, wi, TransportMode.Radiance)[0]));
+                    worstTransmission = std.max(worstTransmission, std.abs(value - lobe.f(wo, wi, TransportMode.Radiance)[0]));
                 }
                 else
                 {
                     Vector3f mirrored = new Vector3f(-wo.x, -wo.y, wo.z);
                     double blend = 0.5 * lobe.f(wo, wi, TransportMode.Radiance)[0] + 0.5 * lobe.f(mirrored, wi, TransportMode.Radiance)[0];
-                    worstBlend = Math.Max(worstBlend, Math.Abs(value - blend) / (blend + 1e-3));
+                    worstBlend = std.max(worstBlend, std.abs(value - blend) / (blend + 1e-3));
                 }
             }
             double worstReflected = 0, worstTransmitted = 0, worstDensity = 0;
@@ -328,7 +328,7 @@ namespace pbrt
                             EXPECT_GT(mixture, 0);
                             if (bs.value().IsTransmission())
                             {
-                                density = Math.Max(density, Math.Abs(mixture - bs.value().pdf) / bs.value().pdf);
+                                density = std.max(density, std.abs(mixture - bs.value().pdf) / bs.value().pdf);
                             }
                         }
                     }
@@ -348,9 +348,9 @@ namespace pbrt
                     }
                 }
                 // (the lobe is isotropic: its reflectance is the same at the mirrored direction)
-                worstReflected = Math.Max(worstReflected, Math.Abs(sampledR - lobeR) / lobeR);
-                worstTransmitted = Math.Max(worstTransmitted, Math.Abs(sampledT - lobeT) / lobeT);
-                worstDensity = Math.Max(worstDensity, density);
+                worstReflected = std.max(worstReflected, std.abs(sampledR - lobeR) / lobeR);
+                worstTransmitted = std.max(worstTransmitted, std.abs(sampledT - lobeT) / lobeT);
+                worstDensity = std.max(worstDensity, density);
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE retroreflective dielectric: transmission against the lobe %.2e, reflection against the blend " +
                                                       "%.2e; samples against those of the lobe: reflected %.2e, transmitted %.2e; density of the transmitted " +

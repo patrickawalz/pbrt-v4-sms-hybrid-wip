@@ -19,8 +19,8 @@ namespace pbrt
                 {
                     double u = 2 * Math.PI * x / size, v = 2 * Math.PI * y / size;
                     // (periodic over the map, as the map repeats)
-                    double sx = slope * (Math.Sin(3 * u + 0.7) * Math.Cos(2 * v) + 0.6 * Math.Cos(7 * u - 5 * v + 0.2) + 0.35 * Math.Sin(11 * v + 4 * u));
-                    double sy = slope * (Math.Cos(2 * u - 0.4) * Math.Sin(5 * v + 1.1) + 0.6 * Math.Sin(6 * u + 8 * v) + 0.35 * Math.Cos(13 * u - 3 * v));
+                    double sx = slope * (std.sin(3 * u + 0.7) * std.cos(2 * v) + 0.6 * std.cos(7 * u - 5 * v + 0.2) + 0.35 * std.sin(11 * v + 4 * u));
+                    double sy = slope * (std.cos(2 * u - 0.4) * std.sin(5 * v + 1.1) + 0.6 * std.sin(6 * u + 8 * v) + 0.35 * std.cos(13 * u - 3 * v));
                     Set(image, x, y, -sx, -sy, 1);
                 }
             }
@@ -52,7 +52,7 @@ namespace pbrt
 
         private static void Set(Image image, int x, int y, double nx, double ny, double nz)
         {
-            double length = Math.Sqrt(nx * nx + ny * ny + nz * nz);
+            double length = std.sqrt(nx * nx + ny * ny + nz * nz);
             image.SetChannel(new Point2i(x, y), 0, (Float)(0.5 * (nx / length + 1)));
             image.SetChannel(new Point2i(x, y), 1, (Float)(0.5 * (ny / length + 1)));
             image.SetChannel(new Point2i(x, y), 2, (Float)(0.5 * (nz / length + 1)));
@@ -87,10 +87,10 @@ namespace pbrt
                 for (int i = 0; i < count; ++i)
                 {
                     manifold.Sample(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), footprint, roughness, new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), out sx[i], out sy[i]);
-                    minX = Math.Min(minX, sx[i]);
-                    maxX = Math.Max(maxX, sx[i]);
-                    minY = Math.Min(minY, sy[i]);
-                    maxY = Math.Max(maxY, sy[i]);
+                    minX = std.min(minX, sx[i]);
+                    maxX = std.max(maxX, sx[i]);
+                    minY = std.min(minY, sy[i]);
+                    maxY = std.max(maxY, sy[i]);
                     if (i < 20000)
                     {
                         double density = manifold.Evaluate(sx[i], sy[i], footprint, roughness);
@@ -106,7 +106,7 @@ namespace pbrt
                 double[] sampled = new double[bins * bins], integral = new double[bins * bins], squares = new double[bins * bins];
                 for (int i = 0; i < count; ++i)
                 {
-                    int bx = Math.Min((int)((sx[i] - minX) / (maxX - minX) * bins), bins - 1), by = Math.Min((int)((sy[i] - minY) / (maxY - minY) * bins), bins - 1);
+                    int bx = std.min((int)((sx[i] - minX) / (maxX - minX) * bins), bins - 1), by = std.min((int)((sy[i] - minY) / (maxY - minY) * bins), bins - 1);
                     sampled[by * bins + bx] += 1.0 / count;
                 }
                 const int perBin = 1500;
@@ -128,8 +128,8 @@ namespace pbrt
                 double worst = 0;
                 for (int bin = 0; bin < bins * bins; ++bin)
                 {
-                    double error = Math.Sqrt(Math.Max(0.0, squares[bin] - integral[bin] * integral[bin]) / perBin + sampled[bin] / count);
-                    worst = Math.Max(worst, Math.Abs(sampled[bin] - integral[bin]) / (error + 2e-4));
+                    double error = std.sqrt(std.max(0.0, squares[bin] - integral[bin] * integral[bin]) / perBin + sampled[bin] / count);
+                    worst = std.max(worst, std.abs(sampled[bin] - integral[bin]) / (error + 2e-4));
                 }
                 Console.WriteLine("footprint at " + footprint.cx + ", " + footprint.cy + ", roughness " + roughness + ": the density integrates to " + total + "; the worst bin is off by " +
                                   worst + " sigma; the area of its normals " + support + " by the density, " + inverse + " by the samples");
@@ -159,8 +159,8 @@ namespace pbrt
             {
                 manifold.Sample(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), inside, 0, new Point2f(0, 0), out double mx, out double my);
                 double density = manifold.Evaluate(mx, my, inside, 0);
-                smallest = Math.Min(smallest, density);
-                largest = Math.Max(largest, density);
+                smallest = std.min(smallest, density);
+                largest = std.max(largest, density);
             }
             // Each of the 8 triangles of the footprint has an eighth of it and the area MinimumJacobian / 2 of normals, all
             // around the one normal of the flake: where n of them hold a normal the density is n / 8 / (MinimumJacobian / 2)
@@ -195,7 +195,7 @@ namespace pbrt
             ctx.dudy = -0.05f;
             ctx.dvdy = 0.21f;
             GlintFootprint full = whole.Footprint(ctx, new Point2f(0.5f, 0.5f));
-            EXPECT_GT(Math.Sqrt(full.ax * full.ax + full.ay * full.ay), 9.0);
+            EXPECT_GT(std.sqrt(full.ax * full.ax + full.ay * full.ay), 9.0);
             RNG rng = new RNG(3);
             foreach (double roughness in new double[] { 0, 0.04 })
             {
@@ -214,15 +214,15 @@ namespace pbrt
                         for (int b = 0; b < 3; ++b)
                         {
                             GlintFootprint tile = tiled.Footprint(ctx, new Point2f((a + 0.5f) / 4, (b + 0.5f) / 3));
-                            EXPECT_LT(Math.Sqrt(tile.ax * tile.ax + tile.ay * tile.ay), 3.0 + 1e-9);
-                            EXPECT_LT(Math.Sqrt(tile.bx * tile.bx + tile.by * tile.by), 3.0 + 1e-9);
+                            EXPECT_LT(std.sqrt(tile.ax * tile.ax + tile.ay * tile.ay), 3.0 + 1e-9);
+                            EXPECT_LT(std.sqrt(tile.bx * tile.bx + tile.by * tile.by), 3.0 + 1e-9);
                             mean += manifold.Evaluate(mx, my, tile, roughness) / 12;
                             ++tiles;
                         }
                     }
                     EXPECT_GT(expected, 0);
-                    worst = Math.Max(worst, Math.Abs(mean - expected) / expected);
-                    largest = Math.Max(largest, expected);
+                    worst = std.max(worst, std.abs(mean - expected) / expected);
+                    largest = std.max(largest, expected);
                 }
                 Console.WriteLine("roughness " + roughness + ": the mean of " + tiles + " tiles against the whole footprint, off by at most " + worst);
                 EXPECT_LT(worst, 1e-9);
@@ -283,7 +283,7 @@ namespace pbrt
                 glossyCount += s.IsSpecular() ? 0 : 1;
             }
             albedo = sum / count;
-            error = Math.Sqrt(Math.Max(0.0, squares / count - albedo * albedo) / count);
+            error = std.sqrt(std.max(0.0, squares / count - albedo * albedo) / count);
             glossy = (double)glossyCount / count;
             lost = (double)lostCount / count;
         }
@@ -370,15 +370,15 @@ namespace pbrt
                             sumPdf += pdf;
                             squaresPdf += pdf * pdf;
                         }
-                        double integral = sum / count, error = Math.Sqrt(Math.Max(0.0, squares / count - integral * integral) / count);
-                        double integralPdf = sumPdf / count, errorPdf = Math.Sqrt(Math.Max(0.0, squaresPdf / count - integralPdf * integralPdf) / count);
-                        double walked = shareTwo - shareOne, walkedError = Math.Sqrt((shareOne * (1 - shareOne) + shareTwo * (1 - shareTwo)) / 200000);
+                        double integral = sum / count, error = std.sqrt(std.max(0.0, squares / count - integral * integral) / count);
+                        double integralPdf = sumPdf / count, errorPdf = std.sqrt(std.max(0.0, squaresPdf / count - integralPdf * integralPdf) / count);
+                        double walked = shareTwo - shareOne, walkedError = std.sqrt((shareOne * (1 - shareOne) + shareTwo * (1 - shareTwo)) / 200000);
                         Console.WriteLine("slope " + slope + ", roughness " + roughness + ", cos " + cosine + ": two facets by the walk " + walked + " +- " +
                                           walkedError + ", by the closed form " + integral + " +- " + error + ", by its density " + integralPdf + " +- " +
                                           errorPdf + " (one facet: " + shareOne + ")");
-                        double sigma = Math.Sqrt(walkedError * walkedError + error * error);
-                        EXPECT_LT(Math.Abs(walked - integral), 5 * sigma + 0.01 * walked + 2e-4);
-                        EXPECT_LT(Math.Abs(walked - integralPdf), 5 * Math.Sqrt(walkedError * walkedError + errorPdf * errorPdf) + 0.01 * walked + 2e-4);
+                        double sigma = std.sqrt(walkedError * walkedError + error * error);
+                        EXPECT_LT(std.abs(walked - integral), 5 * sigma + 0.01 * walked + 2e-4);
+                        EXPECT_LT(std.abs(walked - integralPdf), 5 * std.sqrt(walkedError * walkedError + errorPdf * errorPdf) + 0.01 * walked + 2e-4);
                     }
                     // Reciprocity, with both facets
                     double worst = 0;
@@ -395,10 +395,10 @@ namespace pbrt
                         }
                         double ab = metal.f(a, b, TransportMode.Radiance)[0] - metalOne.f(a, b, TransportMode.Radiance)[0];
                         double ba = metal.f(b, a, TransportMode.Importance)[0] - metalOne.f(b, a, TransportMode.Importance)[0];
-                        if (Math.Max(ab, ba) > 1e-4)
+                        if (std.max(ab, ba) > 1e-4)
                         {
                             ++pairs;
-                            worst = Math.Max(worst, Math.Abs(ab - ba) / Math.Max(ab, ba));
+                            worst = std.max(worst, std.abs(ab - ba) / std.max(ab, ba));
                         }
                     }
                     Console.WriteLine("slope " + slope + ", roughness " + roughness + ": the two facets are reciprocal to " + worst + " over " + pairs + " pairs");
@@ -431,7 +431,7 @@ namespace pbrt
                 for (int i = 0; i < 20000; ++i)
                 {
                     Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                    if (Math.Abs(wo.z) < 0.05f || (!dielectric && wo.z < 0))
+                    if (std.abs(wo.z) < 0.05f || (!dielectric && wo.z < 0))
                     {
                         continue;
                     }
@@ -461,7 +461,7 @@ namespace pbrt
                         StokesVector stokes = (matrix * light).RepresentInDirection(toward, Normalize(Cross(toward, new Vector3f(0.3f, 0.5f, 0.8f)))).ToStokesVector();
                         // (with two facets in it the first element is not 1: the second facet reflects the light that the
                         // first one polarised, not unpolarised light)
-                        largestChain = Math.Max(largestChain, Math.Abs(stokes.s0[0] - 1));
+                        largestChain = std.max(largestChain, std.abs(stokes.s0[0] - 1));
                     }
                 }
                 // One facet is polarised as the rough BxDF of pbrt of the same interface is for the same pair of directions (the
@@ -476,7 +476,7 @@ namespace pbrt
                 {
                     Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                     Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                    if (Math.Abs(wo.z) < 0.05f || Math.Abs(wi.z) < 0.05f)
+                    if (std.abs(wo.z) < 0.05f || std.abs(wi.z) < 0.05f)
                     {
                         continue;
                     }
@@ -494,7 +494,7 @@ namespace pbrt
                         PolarisedLightSystem.Light unpolarised = new PolarisedLightSystem.Light(new SampledSpectrum(1f));
                         Vector3f toward = mode == TransportMode.Radiance ? bsdf.LocalToRender(wo) : bsdf.LocalToRender(wi);
                         StokesVector stokes = (matrix * unpolarised).RepresentInDirection(toward, Normalize(Cross(toward, new Vector3f(0.3f, 0.5f, 0.8f)))).ToStokesVector();
-                        worstFirst = Math.Max(worstFirst, Math.Abs(stokes.s0[0] - 1));
+                        worstFirst = std.max(worstFirst, std.abs(stokes.s0[0] - 1));
                     }
                     Vector3f woRender = bsdf.LocalToRender(wo), wiRender = bsdf.LocalToRender(wi);
                     if (!polarised || !PolarisedPathIntegrator.RoughAttenuation(stockBsdf, null, woRender, wiRender, new SampledSpectrum(1f), mode, out expected))
@@ -507,9 +507,9 @@ namespace pbrt
                     PolarisedLightSystem.Light light = new PolarisedLightSystem.Light(new SampledSpectrum(1f));
                     StokesVector a = (matrix * light).RepresentInDirection(leaving, reference).ToStokesVector();
                     StokesVector b = (expected * light).RepresentInDirection(leaving, reference).ToStokesVector();
-                    worstStokes = Math.Max(worstStokes, Math.Max(Math.Max(Math.Abs(a.s0[0] - b.s0[0]), Math.Abs(a.s1[0] - b.s1[0])),
-                                                                 Math.Max(Math.Abs(a.s2[0] - b.s2[0]), Math.Abs(a.s3[0] - b.s3[0]))));
-                    largestPolarisation = Math.Max(largestPolarisation, Math.Sqrt(a.s1[0] * a.s1[0] + a.s2[0] * a.s2[0] + a.s3[0] * a.s3[0]));
+                    worstStokes = std.max(worstStokes, std.max(std.max(std.abs(a.s0[0] - b.s0[0]), std.abs(a.s1[0] - b.s1[0])),
+                                                                 std.max(std.abs(a.s2[0] - b.s2[0]), std.abs(a.s3[0] - b.s3[0]))));
+                    largestPolarisation = std.max(largestPolarisation, std.sqrt(a.s1[0] * a.s1[0] + a.s2[0] * a.s2[0] + a.s3[0] * a.s3[0]));
                     ++compared;
                 }
                 Console.WriteLine((dielectric ? "dielectric" : "conductor") + ": " + compared + " pairs against pbrt's rough BxDF: Stokes vectors differ by at most " +

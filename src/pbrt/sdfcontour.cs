@@ -92,7 +92,7 @@ namespace pbrt
         // An arc to (x, y) that turns through 4 atan(bulge), to the left for a positive bulge
         public void ArcTo(double x, double y, double bulge)
         {
-            double dx = x - currentX, dy = y - currentY, chord = Math.Sqrt(dx * dx + dy * dy);
+            double dx = x - currentX, dy = y - currentY, chord = std.sqrt(dx * dx + dy * dy);
             if (bulge == 0 || chord == 0)
             {
                 LineTo(x, y);
@@ -108,9 +108,9 @@ namespace pbrt
             piece.by = y;
             piece.cx = 0.5 * (currentX + x) - dy / chord * off;
             piece.cy = 0.5 * (currentY + y) + dx / chord * off;
-            piece.radius = chord * (1 + bulge * bulge) / (4 * Math.Abs(bulge));
-            piece.start = Math.Atan2(currentY - piece.cy, currentX - piece.cx);
-            piece.sweep = 4 * Math.Atan(bulge);
+            piece.radius = chord * (1 + bulge * bulge) / (4 * std.abs(bulge));
+            piece.start = std.atan2(currentY - piece.cy, currentX - piece.cx);
+            piece.sweep = 4 * std.atan(bulge);
             Add(piece);
             currentX = x;
             currentY = y;
@@ -121,7 +121,7 @@ namespace pbrt
         {
             // A control point on the chord makes a segment
             double bx = currentX - 2 * controlX + x, by = currentY - 2 * controlY + y;
-            double size = Math.Abs(x - currentX) + Math.Abs(y - currentY) + Math.Abs(controlX - currentX) + Math.Abs(controlY - currentY);
+            double size = std.abs(x - currentX) + std.abs(y - currentY) + std.abs(controlX - currentX) + std.abs(controlY - currentY);
             if (bx * bx + by * by <= 1e-24 * size * size)
             {
                 LineTo(x, y);
@@ -167,7 +167,7 @@ namespace pbrt
         // path from the axis to the axis. null if it is not.
         public SdfContour Mirrored()
         {
-            if (paths != 1 || pieces.Count == 0 || Math.Abs(firstX) > 1e-9 || Math.Abs(currentX) > 1e-9)
+            if (paths != 1 || pieces.Count == 0 || std.abs(firstX) > 1e-9 || std.abs(currentX) > 1e-9)
             {
                 return null;
             }
@@ -190,7 +190,7 @@ namespace pbrt
         // Draws a piece from the current point; mirrored draws its image in the y axis, backward
         private void Append(Piece piece, bool mirrored)
         {
-            double bulge = piece.kind == PieceKind.Arc ? Math.Tan(0.25 * piece.sweep) : 0;
+            double bulge = piece.kind == PieceKind.Arc ? std.tan(0.25 * piece.sweep) : 0;
             if (!mirrored)
             {
                 if (piece.kind == PieceKind.Line) LineTo(piece.bx, piece.by);
@@ -208,7 +208,7 @@ namespace pbrt
         // The outline turned by the angle (radians) about the origin and then moved by (tx, ty)
         public SdfContour Transformed(double angle, double tx, double ty)
         {
-            double c = Math.Cos(angle), s = Math.Sin(angle);
+            double c = std.cos(angle), s = std.sin(angle);
             SdfContour result = new SdfContour();
             double lastX = double.NaN, lastY = double.NaN;
             foreach (Piece piece in pieces)
@@ -221,7 +221,7 @@ namespace pbrt
                     result.MoveTo(ax, ay);
                 }
                 if (piece.kind == PieceKind.Line) result.LineTo(bx, by);
-                else if (piece.kind == PieceKind.Arc) result.ArcTo(bx, by, Math.Tan(0.25 * piece.sweep));
+                else if (piece.kind == PieceKind.Arc) result.ArcTo(bx, by, std.tan(0.25 * piece.sweep));
                 else result.CurveTo(c * piece.cx - s * piece.cy + tx, s * piece.cx + c * piece.cy + ty, bx, by);
                 lastX = piece.bx;
                 lastY = piece.by;
@@ -254,10 +254,10 @@ namespace pbrt
         // The box of the outline
         public void Bounds(out double lowerX, out double lowerY, out double upperX, out double upperY)
         {
-            lowerX = minX - Math.Max(offset, 0);
-            lowerY = minY - Math.Max(offset, 0);
-            upperX = maxX + Math.Max(offset, 0);
-            upperY = maxY + Math.Max(offset, 0);
+            lowerX = minX - std.max(offset, 0);
+            lowerY = minY - std.max(offset, 0);
+            upperX = maxX + std.max(offset, 0);
+            upperY = maxY + std.max(offset, 0);
         }
 
         // The signed distance of (px, py) to the outline, negative inside, and its gradient
@@ -277,7 +277,7 @@ namespace pbrt
                     inside = !inside;
                 }
             }
-            double distance = Math.Sqrt(best);
+            double distance = std.sqrt(best);
             if (distance > 0)
             {
                 double sign = inside ? -1 : 1;
@@ -323,17 +323,17 @@ namespace pbrt
             double along;
             if (piece.kind == PieceKind.Line)
             {
-                along = Math.Sqrt((cx - piece.ax) * (cx - piece.ax) + (cy - piece.ay) * (cy - piece.ay));
+                along = std.sqrt((cx - piece.ax) * (cx - piece.ax) + (cy - piece.ay) * (cy - piece.ay));
             }
             else if (piece.kind == PieceKind.Arc)
             {
-                double turn = Math.Atan2(cy - piece.cy, cx - piece.cx) - piece.start;
-                turn -= 2 * Math.PI * Math.Floor(turn / (2 * Math.PI));
+                double turn = std.atan2(cy - piece.cy, cx - piece.cx) - piece.start;
+                turn -= 2 * Math.PI * std.floor(turn / (2 * Math.PI));
                 if (piece.sweep < 0 && turn > 0)
                 {
                     turn -= 2 * Math.PI;
                 }
-                along = Math.Min(Math.Abs(turn), Math.Abs(piece.sweep)) * Math.Abs(piece.radius);
+                along = std.min(std.abs(turn), std.abs(piece.sweep)) * std.abs(piece.radius);
             }
             else
             {
@@ -345,7 +345,7 @@ namespace pbrt
                     double t = (double)i / Steps;
                     double x = (1 - t) * (1 - t) * piece.ax + 2 * t * (1 - t) * piece.cx + t * t * piece.bx;
                     double y = (1 - t) * (1 - t) * piece.ay + 2 * t * (1 - t) * piece.cy + t * t * piece.by;
-                    run += Math.Sqrt((x - previousX) * (x - previousX) + (y - previousY) * (y - previousY));
+                    run += std.sqrt((x - previousX) * (x - previousX) + (y - previousY) * (y - previousY));
                     double gap = (x - cx) * (x - cx) + (y - cy) * (y - cy);
                     if (gap < nearestGap)
                     {
@@ -357,18 +357,18 @@ namespace pbrt
                 }
                 along = nearestRun;
             }
-            return Math.Min(Math.Max((lengths[nearest] + along) / total, 0), 1);
+            return std.min(std.max((lengths[nearest] + along) / total, 0), 1);
         }
 
         private static double PieceLength(Piece piece)
         {
             if (piece.kind == PieceKind.Line)
             {
-                return Math.Sqrt((piece.bx - piece.ax) * (piece.bx - piece.ax) + (piece.by - piece.ay) * (piece.by - piece.ay));
+                return std.sqrt((piece.bx - piece.ax) * (piece.bx - piece.ax) + (piece.by - piece.ay) * (piece.by - piece.ay));
             }
             if (piece.kind == PieceKind.Arc)
             {
-                return Math.Abs(piece.radius * piece.sweep);
+                return std.abs(piece.radius * piece.sweep);
             }
             double length = 0, previousX = piece.ax, previousY = piece.ay;
             for (int i = 1; i <= 64; ++i)
@@ -376,7 +376,7 @@ namespace pbrt
                 double t = i / 64.0;
                 double x = (1 - t) * (1 - t) * piece.ax + 2 * t * (1 - t) * piece.cx + t * t * piece.bx;
                 double y = (1 - t) * (1 - t) * piece.ay + 2 * t * (1 - t) * piece.cy + t * t * piece.by;
-                length += Math.Sqrt((x - previousX) * (x - previousX) + (y - previousY) * (y - previousY));
+                length += std.sqrt((x - previousX) * (x - previousX) + (y - previousY) * (y - previousY));
                 previousX = x;
                 previousY = y;
             }
@@ -428,7 +428,7 @@ namespace pbrt
             {
                 SdfScalar dy = py - piece.cy;
                 SdfScalar across = (piece.radius * piece.radius - dy * dy).Max(0).Sqrt();
-                return Math.Cos(0.5 * (span.t0 + span.t1)) > 0 ? piece.cx + across : piece.cx - across;
+                return std.cos(0.5 * (span.t0 + span.t1)) > 0 ? piece.cx + across : piece.cx - across;
             }
             double qa = piece.ay - 2 * piece.cy + piece.by, qb = 2 * (piece.cy - piece.ay);
             SdfScalar qc = piece.ay - py;
@@ -439,7 +439,7 @@ namespace pbrt
             SdfScalar second = SdfScalar.Select(q.Gt(0) | q.Lt(0), qc / q, first);
             double middle = 0.5 * (span.t0 + span.t1);
             SdfScalar quadratic = SdfScalar.Select((first - middle).Abs().Le((second - middle).Abs()), first, second);
-            SdfScalar t = SdfScalar.Select(((qc.Abs() + Math.Abs(qb)) * 1e-14).Gt(Math.Abs(qa)), linear, quadratic);
+            SdfScalar t = SdfScalar.Select(((qc.Abs() + std.abs(qb)) * 1e-14).Gt(std.abs(qa)), linear, quadratic);
             t = t.Max(span.t0).Min(span.t1);
             SdfScalar u = 1 - t;
             return u * u * piece.ax + 2 * t * u * piece.cx + t * t * piece.bx;
@@ -471,7 +471,7 @@ namespace pbrt
                 }
                 SdfScalar qx = piece.cx + piece.radius * dx / length, qy = piece.cy + piece.radius * dy / length;
                 SdfScalar onArc = SquaredFrom(0, 0, px - qx, py - qy);
-                return SdfScalar.Select(length.Gt(0) & turn.Abs().Le(Math.Abs(piece.sweep)), best.Min(onArc), best);
+                return SdfScalar.Select(length.Gt(0) & turn.Abs().Le(std.abs(piece.sweep)), best.Min(onArc), best);
             }
             double Ax = piece.cx - piece.ax, Ay = piece.cy - piece.ay;
             double Bx = piece.ax - 2 * piece.cx + piece.bx, By = piece.ay - 2 * piece.cy + piece.by;
@@ -526,7 +526,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    Include(piece.cx + piece.radius * Math.Cos(angle), piece.cy + piece.radius * Math.Sin(angle));
+                    Include(piece.cx + piece.radius * std.cos(angle), piece.cy + piece.radius * std.sin(angle));
                 }
                 // The level points in the order that the arc meets them
                 for (int step = -4; step <= 4; ++step)
@@ -536,7 +536,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    double level = piece.cy + piece.radius * Math.Sin(angle);
+                    double level = piece.cy + piece.radius * std.sin(angle);
                     AddSpan(index, from, angle, fromY, level);
                     from = angle;
                     fromY = level;
@@ -575,10 +575,10 @@ namespace pbrt
 
         private void Include(double x, double y)
         {
-            minX = Math.Min(minX, x);
-            minY = Math.Min(minY, y);
-            maxX = Math.Max(maxX, x);
-            maxY = Math.Max(maxY, y);
+            minX = std.min(minX, x);
+            minY = std.min(minY, y);
+            maxX = std.max(maxX, x);
+            maxY = std.max(maxY, y);
         }
 
         // The x at which a span is at the height y
@@ -591,26 +591,26 @@ namespace pbrt
             if (piece.kind == PieceKind.Arc)
             {
                 // The span is on the right or on the left half of its circle
-                double dy = y - piece.cy, across = Math.Sqrt(Math.Max(piece.radius * piece.radius - dy * dy, 0));
-                return piece.cx + (Math.Cos(0.5 * (span.t0 + span.t1)) > 0 ? across : -across);
+                double dy = y - piece.cy, across = std.sqrt(std.max(piece.radius * piece.radius - dy * dy, 0));
+                return piece.cx + (std.cos(0.5 * (span.t0 + span.t1)) > 0 ? across : -across);
             }
             // y(t) = (a - 2 c + b) t^2 + 2 (c - a) t + a, with one root in the span
             double qa = piece.ay - 2 * piece.cy + piece.by, qb = 2 * (piece.cy - piece.ay), qc = piece.ay - y;
             double t;
-            if (Math.Abs(qa) < 1e-14 * (Math.Abs(qb) + Math.Abs(qc)))
+            if (std.abs(qa) < 1e-14 * (std.abs(qb) + std.abs(qc)))
             {
                 t = -qc / qb;
             }
             else
             {
-                double root = Math.Sqrt(Math.Max(qb * qb - 4 * qa * qc, 0));
+                double root = std.sqrt(std.max(qb * qb - 4 * qa * qc, 0));
                 // The stable pair of roots
                 double q = -0.5 * (qb + (qb < 0 ? -root : root));
                 double first = q / qa, second = q != 0 ? qc / q : first;
                 double middle = 0.5 * (span.t0 + span.t1);
-                t = Math.Abs(first - middle) <= Math.Abs(second - middle) ? first : second;
+                t = std.abs(first - middle) <= std.abs(second - middle) ? first : second;
             }
-            t = Math.Min(Math.Max(t, span.t0), span.t1);
+            t = std.min(std.max(t, span.t0), span.t1);
             return (1 - t) * (1 - t) * piece.ax + 2 * t * (1 - t) * piece.cx + t * t * piece.bx;
         }
 
@@ -620,7 +620,7 @@ namespace pbrt
             if (piece.kind == PieceKind.Line)
             {
                 double ex = piece.bx - piece.ax, ey = piece.by - piece.ay;
-                double t = Math.Min(Math.Max(((px - piece.ax) * ex + (py - piece.ay) * ey) / (ex * ex + ey * ey), 0), 1);
+                double t = std.min(std.max(((px - piece.ax) * ex + (py - piece.ay) * ey) / (ex * ex + ey * ey), 0), 1);
                 Keep(piece.ax + ex * t, piece.ay + ey * t, px, py, ref best, ref cx, ref cy);
                 return;
             }
@@ -629,17 +629,17 @@ namespace pbrt
                 // The point of the circle toward (px, py) if the arc passes it, and the two ends
                 Keep(piece.ax, piece.ay, px, py, ref best, ref cx, ref cy);
                 Keep(piece.bx, piece.by, px, py, ref best, ref cx, ref cy);
-                double dx = px - piece.cx, dy = py - piece.cy, length = Math.Sqrt(dx * dx + dy * dy);
+                double dx = px - piece.cx, dy = py - piece.cy, length = std.sqrt(dx * dx + dy * dy);
                 if (length > 0)
                 {
-                    double turn = Math.Atan2(dy, dx) - piece.start;
+                    double turn = std.atan2(dy, dx) - piece.start;
                     // Into the range of the sweep: [0, 2 pi) for a positive one, (-2 pi, 0] for a negative one
-                    turn -= 2 * Math.PI * Math.Floor(turn / (2 * Math.PI));
+                    turn -= 2 * Math.PI * std.floor(turn / (2 * Math.PI));
                     if (piece.sweep < 0 && turn > 0)
                     {
                         turn -= 2 * Math.PI;
                     }
-                    if (Math.Abs(turn) <= Math.Abs(piece.sweep))
+                    if (std.abs(turn) <= std.abs(piece.sweep))
                     {
                         Keep(piece.cx + piece.radius * dx / length, piece.cy + piece.radius * dy / length, px, py, ref best, ref cx, ref cy);
                     }
@@ -658,17 +658,17 @@ namespace pbrt
             double discriminant = q * q + 4 * p * p * p;
             if (discriminant >= 0)
             {
-                double root = Math.Sqrt(discriminant);
-                double s = Math.Cbrt(0.5 * (root - q)) + Math.Cbrt(0.5 * (-root - q));
+                double root = std.sqrt(discriminant);
+                double s = std.cbrt(0.5 * (root - q)) + std.cbrt(0.5 * (-root - q));
                 KeepCurve(piece, s - kx, px, py, ref best, ref cx, ref cy);
             }
             else
             {
-                double z = Math.Sqrt(-p);
-                double angle = Math.Acos(Math.Min(Math.Max(-q / (2 * z * z * z), -1), 1));
-                KeepCurve(piece, 2 * z * Math.Cos(angle / 3) - kx, px, py, ref best, ref cx, ref cy);
-                KeepCurve(piece, 2 * z * Math.Cos((angle - 2 * Math.PI) / 3) - kx, px, py, ref best, ref cx, ref cy);
-                KeepCurve(piece, 2 * z * Math.Cos((angle - 4 * Math.PI) / 3) - kx, px, py, ref best, ref cx, ref cy);
+                double z = std.sqrt(-p);
+                double angle = std.acos(std.min(std.max(-q / (2 * z * z * z), -1), 1));
+                KeepCurve(piece, 2 * z * std.cos(angle / 3) - kx, px, py, ref best, ref cx, ref cy);
+                KeepCurve(piece, 2 * z * std.cos((angle - 2 * Math.PI) / 3) - kx, px, py, ref best, ref cx, ref cy);
+                KeepCurve(piece, 2 * z * std.cos((angle - 4 * Math.PI) / 3) - kx, px, py, ref best, ref cx, ref cy);
             }
             Keep(piece.ax, piece.ay, px, py, ref best, ref cx, ref cy);
             Keep(piece.bx, piece.by, px, py, ref best, ref cx, ref cy);
@@ -676,7 +676,7 @@ namespace pbrt
 
         private static void KeepCurve(Piece piece, double t, double px, double py, ref double best, ref double cx, ref double cy)
         {
-            t = Math.Min(Math.Max(t, 0), 1);
+            t = std.min(std.max(t, 0), 1);
             Keep((1 - t) * (1 - t) * piece.ax + 2 * t * (1 - t) * piece.cx + t * t * piece.bx,
                  (1 - t) * (1 - t) * piece.ay + 2 * t * (1 - t) * piece.cy + t * t * piece.by, px, py, ref best, ref cx, ref cy);
         }
@@ -789,7 +789,7 @@ namespace pbrt
             else
             {
                 // A quarter circle at each corner
-                double quarter = Math.Tan(Math.PI / 8), r = Math.Min(rounding, Math.Min(hx, hy));
+                double quarter = std.tan(Math.PI / 8), r = std.min(rounding, std.min(hx, hy));
                 contour.MoveTo(hx, -hy + r);
                 contour.LineTo(hx, hy - r);
                 contour.ArcTo(hx - r, hy, quarter);
@@ -821,13 +821,13 @@ namespace pbrt
         // The regular polygon whose sides are at the distance apothem from the origin, with a side at the bottom
         public static SdfContour RegularPolygon(int sides, double apothem)
         {
-            double radius = apothem / Math.Cos(Math.PI / sides);
+            double radius = apothem / std.cos(Math.PI / sides);
             double[] coordinates = new double[2 * sides];
             for (int i = 0; i < sides; ++i)
             {
                 double angle = -0.5 * Math.PI + Math.PI / sides + 2 * Math.PI * i / sides;
-                coordinates[2 * i] = radius * Math.Cos(angle);
-                coordinates[2 * i + 1] = radius * Math.Sin(angle);
+                coordinates[2 * i] = radius * std.cos(angle);
+                coordinates[2 * i + 1] = radius * std.sin(angle);
             }
             return Polygon(coordinates);
         }
@@ -844,8 +844,8 @@ namespace pbrt
         {
             SdfContour contour = new SdfContour();
             contour.MoveTo(0, 0);
-            contour.LineTo(radius * Math.Sin(halfAngle), radius * Math.Cos(halfAngle));
-            contour.ArcTo(-radius * Math.Sin(halfAngle), radius * Math.Cos(halfAngle), Math.Tan(0.5 * halfAngle));
+            contour.LineTo(radius * std.sin(halfAngle), radius * std.cos(halfAngle));
+            contour.ArcTo(-radius * std.sin(halfAngle), radius * std.cos(halfAngle), std.tan(0.5 * halfAngle));
             contour.Close();
             contour.Finish();
             return contour;
@@ -854,8 +854,8 @@ namespace pbrt
         // The part of a ring of the given radius and half width within the half angle (radians) of the +y axis, with round ends
         public static SdfContour Arc(double halfAngle, double radius, double halfWidth)
         {
-            double s = Math.Sin(halfAngle), c = Math.Cos(halfAngle), outer = radius + halfWidth, inner = radius - halfWidth;
-            double bulge = Math.Tan(0.5 * halfAngle);
+            double s = std.sin(halfAngle), c = std.cos(halfAngle), outer = radius + halfWidth, inner = radius - halfWidth;
+            double bulge = std.tan(0.5 * halfAngle);
             SdfContour contour = new SdfContour();
             contour.MoveTo(outer * s, outer * c);
             contour.ArcTo(-outer * s, outer * c, bulge);
@@ -869,8 +869,8 @@ namespace pbrt
         // The same part of a ring with flat ends, and a straight leg of the given length at each end
         public static SdfContour Horseshoe(double halfAngle, double radius, double length, double halfWidth)
         {
-            double s = Math.Sin(halfAngle), c = Math.Cos(halfAngle), outer = radius + halfWidth, inner = radius - halfWidth;
-            double bulge = Math.Tan(0.5 * halfAngle);
+            double s = std.sin(halfAngle), c = std.cos(halfAngle), outer = radius + halfWidth, inner = radius - halfWidth;
+            double bulge = std.tan(0.5 * halfAngle);
             SdfContour contour = new SdfContour();
             contour.MoveTo(outer * s, outer * c);
             contour.ArcTo(-outer * s, outer * c, bulge);
@@ -889,9 +889,9 @@ namespace pbrt
         // The lens that two discs of the radius r share, their centers at the distance d to either side of the origin on x
         public static SdfContour Vesica(double radius, double d)
         {
-            double tip = Math.Sqrt(Math.Max(radius * radius - d * d, 0));
+            double tip = std.sqrt(std.max(radius * radius - d * d, 0));
             // Each side turns through twice the angle of a tip as seen from the center of its disc
-            double bulge = Math.Tan(0.5 * Math.Atan2(tip, d));
+            double bulge = std.tan(0.5 * std.atan2(tip, d));
             SdfContour contour = new SdfContour();
             contour.MoveTo(0, -tip);
             contour.ArcTo(0, tip, bulge);
@@ -958,7 +958,7 @@ namespace pbrt
         public override bool NativeUv(SdfVector p, out double u, out double v)
         {
             u = contour.ArcFraction(p.x, p.y);
-            v = Math.Min(Math.Max((p.z + halfHeight) / (2 * halfHeight), 0), 1);
+            v = std.min(std.max((p.z + halfHeight) / (2 * halfHeight), 0), 1);
             return true;
         }
 
@@ -989,13 +989,13 @@ namespace pbrt
 
         public override SdfVector AnalyticGradient(SdfVector p, double h)
         {
-            double wx = contour.Distance(p.x, p.y, out double gx, out double gy), wy = Math.Abs(p.z) - halfHeight;
+            double wx = contour.Distance(p.x, p.y, out double gx, out double gy), wy = std.abs(p.z) - halfHeight;
             double sign = p.z < 0 ? -1 : 1;
-            if (Math.Max(wx, wy) <= 0)
+            if (std.max(wx, wy) <= 0)
             {
                 return wx > wy ? new SdfVector(gx, gy, 0) : new SdfVector(0, 0, sign);
             }
-            double ox = Math.Max(wx, 0), oy = Math.Max(wy, 0), length = Math.Sqrt(ox * ox + oy * oy);
+            double ox = std.max(wx, 0), oy = std.max(wy, 0), length = std.sqrt(ox * ox + oy * oy);
             return new SdfVector(ox * gx / length, ox * gy / length, oy * sign / length);
         }
 
@@ -1014,9 +1014,9 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            double wx = contour.Distance(p.x, p.y), wy = Math.Abs(p.z) - halfHeight;
-            double ox = Math.Max(wx, 0), oy = Math.Max(wy, 0);
-            return Math.Min(Math.Max(wx, wy), 0) + Math.Sqrt(ox * ox + oy * oy);
+            double wx = contour.Distance(p.x, p.y), wy = std.abs(p.z) - halfHeight;
+            double ox = std.max(wx, 0), oy = std.max(wy, 0);
+            return std.min(std.max(wx, wy), 0) + std.sqrt(ox * ox + oy * oy);
         }
 
         private readonly SdfContour contour;
@@ -1030,7 +1030,7 @@ namespace pbrt
         public override bool NativeUv(SdfVector p, out double u, out double v)
         {
             u = SdfNativeUv.Turn(p.x, p.z);
-            v = contour.ArcFraction(Math.Sqrt(p.x * p.x + p.z * p.z) - offset, p.y);
+            v = contour.ArcFraction(std.sqrt(p.x * p.x + p.z * p.z) - offset, p.y);
             return true;
         }
 
@@ -1039,7 +1039,7 @@ namespace pbrt
             this.contour = contour;
             this.offset = offset;
             contour.Bounds(out double lowerX, out lowerY, out double upperX, out upperY);
-            reach = Math.Max(upperX + offset, 0);
+            reach = std.max(upperX + offset, 0);
             // An outline that crosses the axis shows only its part on the side x >= 0, and the distance to the hidden part is wrong
             oneSided = whole || lowerX + offset >= 0;
         }
@@ -1064,7 +1064,7 @@ namespace pbrt
 
         public override SdfVector AnalyticGradient(SdfVector p, double h)
         {
-            double length = Math.Sqrt(p.x * p.x + p.z * p.z);
+            double length = std.sqrt(p.x * p.x + p.z * p.z);
             contour.Distance(length - offset, p.y, out double gx, out double gy);
             return length > 0 ? new SdfVector(gx * p.x / length, gy, gx * p.z / length) : new SdfVector(gx, gy, 0);
         }
@@ -1078,7 +1078,7 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            return contour.Distance(Math.Sqrt(p.x * p.x + p.z * p.z) - offset, p.y);
+            return contour.Distance(std.sqrt(p.x * p.x + p.z * p.z) - offset, p.y);
         }
 
         private readonly SdfContour contour;

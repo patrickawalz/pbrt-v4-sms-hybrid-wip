@@ -22,7 +22,7 @@ namespace pbrt
                 bool found = false;
                 for (int i = 0; i < count; ++i)
                 {
-                    if (Math.Abs(roots[i] - root) <= tolerance)
+                    if (std.abs(roots[i] - root) <= tolerance)
                     {
                         found = true;
                         break;
@@ -50,7 +50,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                double a = (random.NextDouble() + 0.05) * Math.Pow(10, random.Next(-3, 4)) * (random.Next(2) == 0 ? 1 : -1);
+                double a = (random.NextDouble() + 0.05) * std.pow(10, random.Next(-3, 4)) * (random.Next(2) == 0 ? 1 : -1);
                 ++total;
                 missed += Missed(a, expected, 1e-7) > 0 ? 1 : 0;
             }
@@ -67,9 +67,9 @@ namespace pbrt
             int total = 0, missed = 0;
             for (int k = 0; k < 20000; ++k)
             {
-                double big = Math.Pow(10, random.NextDouble() * 4 + 1) * (random.Next(2) == 0 ? 1 : -1);
+                double big = std.pow(10, random.NextDouble() * 4 + 1) * (random.Next(2) == 0 ? 1 : -1);
                 double[] expected = { random.NextDouble(), random.NextDouble() * 0.5 + 1, big };
-                if (Math.Abs(expected[0] - expected[1]) < 0.01)
+                if (std.abs(expected[0] - expected[1]) < 0.01)
                 {
                     continue;
                 }
@@ -86,18 +86,18 @@ namespace pbrt
             double* roots = stackalloc double[3];
             // linear: 2u - 1 = 0
             CHECK_EQ(RobustCubic.Solve(0, 0, 2, -1, roots), 1);
-            CHECK_LT(Math.Abs(roots[0] - 0.5), 1e-12);
+            CHECK_LT(std.abs(roots[0] - 0.5), 1e-12);
             // quadratic: (u - 0.25)(u - 0.75)
             CHECK_EQ(RobustCubic.Solve(0, 1, -1, 0.1875, roots), 2);
-            CHECK_LT(Math.Abs(roots[0] - 0.25), 1e-12);
-            CHECK_LT(Math.Abs(roots[1] - 0.75), 1e-12);
+            CHECK_LT(std.abs(roots[0] - 0.25), 1e-12);
+            CHECK_LT(std.abs(roots[1] - 0.75), 1e-12);
             // a root at zero: u (u - 0.5) (u - 2)
             int count = RobustCubic.Solve(1, -2.5, 1, 0, roots);
             CHECK_EQ(count, 3);
-            CHECK_LT(Math.Abs(roots[0]), 1e-12);
+            CHECK_LT(std.abs(roots[0]), 1e-12);
             // one real root: u^3 + u + 1
             CHECK_EQ(RobustCubic.Solve(1, 0, 1, 1, roots), 1);
-            CHECK_LT(Math.Abs(roots[0] + 0.6823278038280193), 1e-12);
+            CHECK_LT(std.abs(roots[0] + 0.6823278038280193), 1e-12);
             // nothing
             CHECK_EQ(RobustCubic.Solve(0, 0, 0, 1, roots), 0);
         }

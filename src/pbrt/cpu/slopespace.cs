@@ -25,7 +25,7 @@ namespace pbrt
         // The direction of the slope (x, y) of the distribution of roughness 1
         static BoundVector Direction(double x, double y)
         {
-            double scale = 1 / Math.Sqrt(1 + x * x + y * y);
+            double scale = 1 / std.sqrt(1 + x * x + y * y);
             return new BoundVector(-x * scale, -y * scale, scale);
         }
 
@@ -49,7 +49,7 @@ namespace pbrt
             BoundVector b = Direction(x1 / alpha, y1 / alpha);
             BoundVector c = Direction(x2 / alpha, y2 / alpha);
             double sum = Edge(a, b) + Edge(b, c) + Edge(c, a);
-            return Math.Abs(sum) / (2 * Math.PI);
+            return std.abs(sum) / (2 * Math.PI);
         }
 
         // acos(a . b) (a x b) / |a x b| . z
@@ -63,16 +63,16 @@ namespace pbrt
             }
             // (the angle from the sine where the two are close: the arc cosine loses it)
             double cosine = a.Dot(b);
-            double angle = Math.Atan2(sine, cosine);
+            double angle = std.atan2(sine, cosine);
             return angle * cross.z / sine;
         }
 
         // The solid angle of the spherical triangle of three unit directions (Van Oosterom and Strackee)
         static double SolidAngle(BoundVector a, BoundVector b, BoundVector c)
         {
-            double numerator = Math.Abs(a.Dot(b.Cross(c)));
+            double numerator = std.abs(a.Dot(b.Cross(c)));
             double denominator = 1 + a.Dot(b) + b.Dot(c) + c.Dot(a);
-            return 2 * Math.Atan2(numerator, denominator);
+            return 2 * std.atan2(numerator, denominator);
         }
 
         // The solid angle of the triangle of slopes in the distribution of roughness 1 below which a point is taken uniformly in the triangle of
@@ -86,7 +86,7 @@ namespace pbrt
         {
             b0 = b1 = b2 = 1.0 / 3;
             density = 0;
-            double area = Math.Abs(SignedArea(x0, y0, x1, y1, x2, y2));
+            double area = std.abs(SignedArea(x0, y0, x1, y1, x2, y2));
             if (!(area > 1e-300))
             {
                 return false;
@@ -97,7 +97,7 @@ namespace pbrt
             double solidAngle = SolidAngle(a, b, c);
             if (solidAngle < SmallSolidAngle)
             {
-                double root = Math.Sqrt(u0);
+                double root = std.sqrt(u0);
                 b0 = 1 - root;
                 b1 = u1 * root;
                 b2 = 1 - b0 - b1;
@@ -106,26 +106,26 @@ namespace pbrt
             }
             // Arvo's sampling of the spherical triangle (Stratified Sampling of Spherical Triangles, 1995)
             BoundVector normalAB = a.Cross(b).Normalized(), normalBC = b.Cross(c).Normalized(), normalCA = c.Cross(a).Normalized();
-            double alphaAngle = Math.Acos(Math.Max(-1, Math.Min(1, -normalAB.Dot(normalCA))));
-            double betaAngle = Math.Acos(Math.Max(-1, Math.Min(1, -normalBC.Dot(normalAB))));
-            double gammaAngle = Math.Acos(Math.Max(-1, Math.Min(1, -normalCA.Dot(normalBC))));
+            double alphaAngle = std.acos(std.max(-1, std.min(1, -normalAB.Dot(normalCA))));
+            double betaAngle = std.acos(std.max(-1, std.min(1, -normalBC.Dot(normalAB))));
+            double gammaAngle = std.acos(std.max(-1, std.min(1, -normalCA.Dot(normalBC))));
             double excess = alphaAngle + betaAngle + gammaAngle - Math.PI;
             if (!(excess > 0))
             {
                 return false;
             }
             double areaPart = u0 * excess;
-            double s = Math.Sin(areaPart - alphaAngle), t = Math.Cos(areaPart - alphaAngle);
-            double uu = t - Math.Cos(alphaAngle);
-            double vv = s + Math.Sin(alphaAngle) * a.Dot(b);
-            double q = ((vv * t - uu * s) * Math.Cos(alphaAngle) - vv) / ((vv * s + uu * t) * Math.Sin(alphaAngle));
-            q = Math.Max(-1, Math.Min(1, q));
+            double s = std.sin(areaPart - alphaAngle), t = std.cos(areaPart - alphaAngle);
+            double uu = t - std.cos(alphaAngle);
+            double vv = s + std.sin(alphaAngle) * a.Dot(b);
+            double q = ((vv * t - uu * s) * std.cos(alphaAngle) - vv) / ((vv * s + uu * t) * std.sin(alphaAngle));
+            q = std.max(-1, std.min(1, q));
             // (the point of the arc from a to c)
             BoundVector cOrthogonal = (c - a * c.Dot(a)).Normalized();
-            BoundVector cHat = a * q + cOrthogonal * Math.Sqrt(Math.Max(0, 1 - q * q));
+            BoundVector cHat = a * q + cOrthogonal * std.sqrt(std.max(0, 1 - q * q));
             double z = 1 - u1 * (1 - cHat.Dot(b));
             BoundVector cHatOrthogonal = (cHat - b * cHat.Dot(b)).Normalized();
-            BoundVector direction = b * z + cHatOrthogonal * Math.Sqrt(Math.Max(0, 1 - z * z));
+            BoundVector direction = b * z + cHatOrthogonal * std.sqrt(std.max(0, 1 - z * z));
             if (!(direction.z > 1e-12))
             {
                 return false;
@@ -136,9 +136,9 @@ namespace pbrt
                 return false;
             }
             // (the rounding puts a point of an edge a little outside)
-            b0 = Math.Max(0, b0);
-            b1 = Math.Max(0, b1);
-            b2 = Math.Max(0, b2);
+            b0 = std.max(0, b0);
+            b1 = std.max(0, b1);
+            b2 = std.max(0, b2);
             double total = b0 + b1 + b2;
             b0 /= total;
             b1 /= total;
@@ -165,7 +165,7 @@ namespace pbrt
         // The density of Sample at the point of the barycentric coordinates (b0, b1, b2), over the area of the triangle of slopes
         static double DensityUniform(double x0, double y0, double x1, double y1, double x2, double y2, double alpha, double b0, double b1, double b2)
         {
-            double area = Math.Abs(SignedArea(x0, y0, x1, y1, x2, y2));
+            double area = std.abs(SignedArea(x0, y0, x1, y1, x2, y2));
             if (!(area > 1e-300))
             {
                 return 0;
@@ -180,7 +180,7 @@ namespace pbrt
             }
             double x = (b0 * x0 + b1 * x1 + b2 * x2) / alpha, y = (b0 * y0 + b1 * y1 + b2 * y2) / alpha;
             // (the solid angle of an area of slopes of the roughness 1: cos^3; the slopes of the roughness alpha are alpha times those)
-            double cosine = 1 / Math.Sqrt(1 + x * x + y * y);
+            double cosine = 1 / std.sqrt(1 + x * x + y * y);
             return cosine * cosine * cosine / (solidAngle * alpha * alpha);
         }
 
@@ -203,7 +203,7 @@ namespace pbrt
             }
             b0 = b1 = b2 = 1.0 / 3;
             density = 0;
-            double area = Math.Abs(SignedArea(x0, y0, x1, y1, x2, y2));
+            double area = std.abs(SignedArea(x0, y0, x1, y1, x2, y2));
             if (!(area > 1e-300))
             {
                 return false;
@@ -211,7 +211,7 @@ namespace pbrt
             double whole = Integral(x0, y0, x1, y1, x2, y2, alpha);
             if (!(whole > SmallIntegral))
             {
-                double root = Math.Sqrt(u0);
+                double root = std.sqrt(u0);
                 b0 = 1 - root;
                 b1 = root * (1 - u1);
                 b2 = root * u1;
@@ -240,7 +240,7 @@ namespace pbrt
                 int edge = target < i0 ? 0 : target < i0 + i1 ? 1 : 2;
                 double before = edge == 0 ? 0 : edge == 1 ? i0 : i0 + i1;
                 double own = edge == 0 ? i0 : edge == 1 ? i1 : i2;
-                u = own > 0 ? Math.Min(1.0, Math.Max(0.0, (target - before) / own)) : 0.5;
+                u = own > 0 ? std.min(1.0, std.max(0.0, (target - before) / own)) : 0.5;
                 tx[0] = 0;
                 ty[0] = 0;
                 tx[1] = px[edge];
@@ -258,7 +258,7 @@ namespace pbrt
             }
             // The azimuth, by its distribution in the triangle (equations 13 to 15): the integral of the triangle up to the azimuth is found by
             // cutting the triangle with the line of the azimuth, and inverted by bisection with Newton steps
-            double middle = Math.Atan2(ty[0] + ty[1] + ty[2], tx[0] + tx[1] + tx[2]);
+            double middle = std.atan2(ty[0] + ty[1] + ty[2], tx[0] + tx[1] + tx[2]);
             double low = double.PositiveInfinity, high = double.NegativeInfinity;
             for (int i = 0; i < 3; ++i)
             {
@@ -266,10 +266,10 @@ namespace pbrt
                 {
                     continue;
                 }
-                double turn = Math.Atan2(ty[i], tx[i]) - middle;
+                double turn = std.atan2(ty[i], tx[i]) - middle;
                 turn -= 2 * Math.PI * Math.Round(turn / (2 * Math.PI));
-                low = Math.Min(low, turn);
-                high = Math.Max(high, turn);
+                low = std.min(low, turn);
+                high = std.max(high, turn);
             }
             if (!(high > low))
             {
@@ -315,16 +315,16 @@ namespace pbrt
             // The radius on the line of the azimuth (equations 16 to 19)
             double inverseNear = 1 / (1 + near * near), inverseFar = 1 / (1 + far * far);
             double inverse = inverseNear - u1 * (inverseNear - inverseFar);
-            double radius = Math.Sqrt(Math.Max(0.0, 1 / inverse - 1));
-            double x = alpha * radius * Math.Cos(angle), y = alpha * radius * Math.Sin(angle);
+            double radius = std.sqrt(std.max(0.0, 1 / inverse - 1));
+            double x = alpha * radius * std.cos(angle), y = alpha * radius * std.sin(angle);
             if (!Barycentric(x0, y0, x1, y1, x2, y2, x, y, out b0, out b1, out b2))
             {
                 return false;
             }
             // (the rounding of the cut may leave the point a hair outside)
-            b0 = Math.Max(0.0, b0);
-            b1 = Math.Max(0.0, b1);
-            b2 = Math.Max(0.0, b2);
+            b0 = std.max(0.0, b0);
+            b1 = std.max(0.0, b1);
+            b2 = std.max(0.0, b2);
             double total = b0 + b1 + b2;
             b0 /= total;
             b1 /= total;
@@ -340,7 +340,7 @@ namespace pbrt
             {
                 return DensityUniform(x0, y0, x1, y1, x2, y2, alpha, b0, b1, b2);
             }
-            double area = Math.Abs(SignedArea(x0, y0, x1, y1, x2, y2));
+            double area = std.abs(SignedArea(x0, y0, x1, y1, x2, y2));
             if (!(area > 1e-300))
             {
                 return 0;
@@ -366,13 +366,13 @@ namespace pbrt
                 last = next;
             }
             sum += Edge(last, first);
-            return Math.Abs(sum) / (2 * Math.PI);
+            return std.abs(sum) / (2 * Math.PI);
         }
 
         // The part of a triangle of slopes below the azimuth `angle` (the side to the right of the direction of the azimuth), as a polygon
         static int ClipBelow(double[] x, double[] y, double angle, double[] cx, double[] cy)
         {
-            double dx = Math.Cos(angle), dy = Math.Sin(angle);
+            double dx = std.cos(angle), dy = std.sin(angle);
             int count = 0;
             for (int i = 0; i < 3; ++i)
             {
@@ -398,7 +398,7 @@ namespace pbrt
         // The nearest and the farthest point of a triangle of slopes on the line from the origin at the azimuth `angle`
         static bool Radii(double[] x, double[] y, double angle, out double near, out double far)
         {
-            double dx = Math.Cos(angle), dy = Math.Sin(angle);
+            double dx = std.cos(angle), dy = std.sin(angle);
             near = double.PositiveInfinity;
             far = double.NegativeInfinity;
             for (int i = 0; i < 3; ++i)
@@ -406,7 +406,7 @@ namespace pbrt
                 int j = (i + 1) % 3;
                 double ex = x[j] - x[i], ey = y[j] - y[i];
                 double determinant = dx * ey - dy * ex;
-                if (Math.Abs(determinant) < 1e-300)
+                if (std.abs(determinant) < 1e-300)
                 {
                     continue;
                 }
@@ -415,9 +415,9 @@ namespace pbrt
                 double t = (x[i] * dy - y[i] * dx) / determinant;
                 if (t >= -1e-12 && t <= 1 + 1e-12 && r >= -1e-12)
                 {
-                    r = Math.Max(0.0, r);
-                    near = Math.Min(near, r);
-                    far = Math.Max(far, r);
+                    r = std.max(0.0, r);
+                    near = std.min(near, r);
+                    far = std.max(far, r);
                 }
             }
             return far > near || (far == near && far >= 0);

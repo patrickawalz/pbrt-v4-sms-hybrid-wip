@@ -84,7 +84,7 @@ namespace pbrt
         {
             if (bernsteinPairResolution > 0)
             {
-                return Math.Min(1024, bernsteinPairResolution);
+                return std.min(1024, bernsteinPairResolution);
             }
             return bernsteinPairBounds == 1 ? 256 : bernsteinOptions.resolution;
         }
@@ -104,8 +104,8 @@ namespace pbrt
                 return;
             }
             receiverNormal = normal.Normalized();
-            receiverScale = Math.Max(receiverU.Norm(), receiverV.Norm());
-            bernsteinOptions.resolution = Math.Max(1, Math.Min(1024, resolution));
+            receiverScale = std.max(receiverU.Norm(), receiverV.Norm());
+            bernsteinOptions.resolution = std.max(1, std.min(1024, resolution));
             bernstein = true;
         }
 
@@ -115,7 +115,7 @@ namespace pbrt
             BoundVector offset = new BoundVector(point) - receiverOrigin;
             u = offset.Dot(receiverU) / receiverU.Dot(receiverU);
             v = offset.Dot(receiverV) / receiverV.Dot(receiverV);
-            if (Math.Abs(offset.Dot(receiverNormal)) > 1e-4 * receiverScale)
+            if (std.abs(offset.Dot(receiverNormal)) > 1e-4 * receiverScale)
             {
                 return false;
             }
@@ -127,7 +127,7 @@ namespace pbrt
         public bool BernsteinCovers(CasterKey key, ManifoldEndpoint ep, Interaction x0)
         {
             return bernstein && !ep.isDir && bernsteinLights.Contains(ep.pos) && trianglePositions.ContainsKey(key) && OnReceiver(x0.p(), out double u, out double v) &&
-                   Math.Abs(receiverU.Dot(receiverV)) <= 1e-6 * receiverU.Norm() * receiverV.Norm();
+                   std.abs(receiverU.Dot(receiverV)) <= 1e-6 * receiverU.Norm() * receiverV.Norm();
         }
 
         BernsteinEntry MakeEntry(ManifoldTracer tracer, BernsteinKey key)
@@ -276,7 +276,7 @@ namespace pbrt
                     normals.Add(new Vector3f((float)n.x, (float)n.y, (float)n.z));
                     pointFactors.Add(1 / sampled[i].Value);
                     pointTriangles.Add(k);
-                    size = Math.Max(size, (Float)Math.Max(e1.Norm(), e2.Norm()));
+                    size = std.max(size, (Float)std.max(e1.Norm(), e2.Norm()));
                 }
             }
             ManifoldStats.Count("bernstein-roots", points.Count);
@@ -402,8 +402,8 @@ namespace pbrt
                 double[] box = new double[6];
                 for (int axis = 0; axis < 3; ++axis)
                 {
-                    double low = Math.Min(positions[3 * k][axis], Math.Min(positions[3 * k + 1][axis], positions[3 * k + 2][axis]));
-                    double high = Math.Max(positions[3 * k][axis], Math.Max(positions[3 * k + 1][axis], positions[3 * k + 2][axis]));
+                    double low = std.min(positions[3 * k][axis], std.min(positions[3 * k + 1][axis], positions[3 * k + 2][axis]));
+                    double high = std.max(positions[3 * k][axis], std.max(positions[3 * k + 1][axis], positions[3 * k + 2][axis]));
                     box[2 * axis] = low;
                     box[2 * axis + 1] = high;
                 }
@@ -554,8 +554,8 @@ namespace pbrt
                     BoundVector p = positions[k + c];
                     for (int axis = 0; axis < 3; ++axis)
                     {
-                        mesh.box[2 * axis] = Math.Min(mesh.box[2 * axis], p[axis]);
-                        mesh.box[2 * axis + 1] = Math.Max(mesh.box[2 * axis + 1], p[axis]);
+                        mesh.box[2 * axis] = std.min(mesh.box[2 * axis], p[axis]);
+                        mesh.box[2 * axis + 1] = std.max(mesh.box[2 * axis + 1], p[axis]);
                     }
                     (double, double, double) corner = (p.x, p.y, p.z);
                     if (!corners.TryGetValue(corner, out index[c]))
@@ -699,8 +699,8 @@ namespace pbrt
                 BernsteinPairEntry entry = PairEntry(tracer, key, ep.pos);
                 OnReceiver(x0.p(), out double u, out double v);
                 int resolution = PairResolution();
-                int row = Math.Min(resolution - 1, (int)(v * resolution));
-                int column = Math.Min(resolution - 1, (int)(u * resolution));
+                int row = std.min(resolution - 1, (int)(v * resolution));
+                int column = std.min(resolution - 1, (int)(u * resolution));
                 List<int> pairs = entry.cells[row * resolution + column];
                 ManifoldStats.Count("bernstein-pair-connections");
                 if (pairs == null)

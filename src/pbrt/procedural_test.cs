@@ -84,8 +84,8 @@ namespace pbrt
             {
                 expected += 4 * Math.PI * place.Apply(new Point3f(3 * i, 0, 0)).x;
             }
-            double mean = sum / n, error = Math.Sqrt(Math.Max(0, squares / n - mean * mean) / n);
-            EXPECT_LT(Math.Abs(mean - expected) / error, 4.0, "E[f / pdf] " + mean + " +- " + error + " against " + expected);
+            double mean = sum / n, error = std.sqrt(std.max(0, squares / n - mean * mean) / n);
+            EXPECT_LT(std.abs(mean - expected) / error, 4.0, "E[f / pdf] " + mean + " +- " + error + " against " + expected);
             // the solid angle density integrates to the visible share: from far away the three spheres cover little; the sample pdf equals PDF(ctx, wi)
             ShapeSampleContext ctx = new ShapeSampleContext(new Point3fi(place.Apply(new Point3f(3, 0, 8))), new Normal3f(0, 0, 0), new Normal3f(0, 0, 0), 0);
             int compared = 0, mismatched = 0;
@@ -98,7 +98,7 @@ namespace pbrt
                 }
                 Vector3f wi = Normalize(ss.value().intr.p() - ctx.p());
                 ++compared;
-                if (Math.Abs(shape.PDF(ctx, wi) / ss.value().pdf - 1) > 2e-3)
+                if (std.abs(shape.PDF(ctx, wi) / ss.value().pdf - 1) > 2e-3)
                 {
                     ++mismatched;
                 }

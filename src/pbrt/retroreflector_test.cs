@@ -46,8 +46,8 @@ namespace pbrt
             int checks = 0;
             for (int i = 0; i < 200; ++i)
             {
-                double z = 0.5 + 0.5 * rng.Uniform<Float>(), phi = 2 * Math.PI * rng.Uniform<Float>(), s = Math.Sqrt(1 - z * z);
-                RetroVector d = new RetroVector(s * Math.Cos(phi), s * Math.Sin(phi), -z);
+                double z = 0.5 + 0.5 * rng.Uniform<Float>(), phi = 2 * Math.PI * rng.Uniform<Float>(), s = std.sqrt(1 - z * z);
+                RetroVector d = new RetroVector(s * std.cos(phi), s * std.sin(phi), -z);
                 foreach (int[] order in CubeCornerGeometry.Orders)
                 {
                     if (corner.Region(order, d, out double share, out RetroVector exit))
@@ -70,7 +70,7 @@ namespace pbrt
             foreach (double degrees in new double[] { 0, 20, 40, 55 })
             {
                 double a = degrees * Math.PI / 180;
-                RetroVector d = new RetroVector(Math.Sin(a), 0, -Math.Cos(a));
+                RetroVector d = new RetroVector(std.sin(a), 0, -std.cos(a));
                 double total = 0;
                 foreach (int[] order in CubeCornerGeometry.Orders)
                 {
@@ -112,7 +112,7 @@ namespace pbrt
                 RetroPrismBxDF sheet = Prism(0.03f, metal, 0);
                 foreach (Float cosine in new Float[] { 0.98f, 0.8f, 0.55f, 0.3f })
                 {
-                    Float sin = (Float)Math.Sqrt(1 - cosine * cosine);
+                    Float sin = (Float)std.sqrt(1 - cosine * cosine);
                     Vector3f wo = new Vector3f(sin, 0, cosine);
                     double sum = 0;
                     int n = 40000;
@@ -122,7 +122,7 @@ namespace pbrt
                         pstd.optional<BSDFSample> s = sheet.Sample_f(wo, rng.Uniform<Float>(), new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), TransportMode.Radiance, BxDFReflTransFlags.All);
                         if ((bool)s && s.value().pdf > 0)
                         {
-                            sum += s.value().f[0] * Math.Abs(s.value().wi.z) / s.value().pdf;
+                            sum += s.value().f[0] * std.abs(s.value().wi.z) / s.value().pdf;
                         }
                     }
                     double albedo = sum / n;
@@ -174,7 +174,7 @@ namespace pbrt
                 EXPECT_FALSE(matrix.HasNaNs());
                 // The degree of polarisation that the matrix gives to unpolarised light is at most one
                 Float intensity = m.m00[0];
-                Float degree = (Float)Math.Sqrt(m.m10[0] * m.m10[0] + m.m20[0] * m.m20[0] + m.m30[0] * m.m30[0]);
+                Float degree = (Float)std.sqrt(m.m10[0] * m.m10[0] + m.m20[0] * m.m20[0] + m.m30[0] * m.m30[0]);
                 EXPECT_LE(degree, intensity * 1.001f + 1e-5f);
             }
             EXPECT_GT(polarised, 20);
@@ -212,7 +212,7 @@ namespace pbrt
             RetroBeadBxDF sheet = Bead(1.93f, 0.65f);
             foreach (Float cosine in new Float[] { 0.98f, 0.8f, 0.5f, 0.2f })
             {
-                Float sin = (Float)Math.Sqrt(1 - cosine * cosine);
+                Float sin = (Float)std.sqrt(1 - cosine * cosine);
                 Vector3f wo = new Vector3f(sin, 0, cosine);
                 double sum = 0;
                 int n = 60000;
@@ -222,7 +222,7 @@ namespace pbrt
                     pstd.optional<BSDFSample> s = sheet.Sample_f(wo, rng.Uniform<Float>(), new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), TransportMode.Radiance, BxDFReflTransFlags.All);
                     if ((bool)s && s.value().pdf > 0)
                     {
-                        sum += s.value().f[0] * Math.Abs(s.value().wi.z) / s.value().pdf;
+                        sum += s.value().f[0] * std.abs(s.value().wi.z) / s.value().pdf;
                     }
                 }
                 double albedo = sum / n;
@@ -272,7 +272,7 @@ namespace pbrt
                 foreach (double azimuth in new double[] { 0, 60, 135 })
                 {
                     double a = degrees * Math.PI / 180, b = azimuth * Math.PI / 180;
-                    RetroVector d = new RetroVector(Math.Sin(a) * Math.Cos(b), Math.Sin(a) * Math.Sin(b), -Math.Cos(a));
+                    RetroVector d = new RetroVector(std.sin(a) * std.cos(b), std.sin(a) * std.sin(b), -std.cos(a));
                     double[] byLength = new double[4];
                     foreach (int[] path in CubeCornerGeometry.Paths)
                     {
@@ -337,7 +337,7 @@ namespace pbrt
                 mean[k++] = sum / weight;
             }
             Console.WriteLine("mean angle of the return: n 1.90 " + mean[0] + " rad, n 1.96 " + mean[1] + " rad");
-            EXPECT_GT(Math.Abs(mean[0] - mean[1]), 0.005f);
+            EXPECT_GT(std.abs(mean[0] - mean[1]), 0.005f);
         }
     }
 }

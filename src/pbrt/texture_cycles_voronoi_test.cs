@@ -1833,8 +1833,8 @@ namespace pbrt
 
         private static void Near(float got, float expected, string what)
         {
-            float tolerance = 2e-4f + 2e-4f * Math.Abs(expected);
-            if (Math.Abs(got - expected) > tolerance)
+            float tolerance = 2e-4f + 2e-4f * std.abs(expected);
+            if (std.abs(got - expected) > tolerance)
             {
                 Console.WriteLine("cycles voronoi mismatch " + what + ": " + got + " vs " + expected);
             }
@@ -1981,13 +1981,13 @@ namespace pbrt
                                         float forward = (valuePlus[i] - value0(parameters, feature, q, i, value)) / step;
                                         float backward = (value0(parameters, feature, q, i, value) - valueMinus[i]) / step;
                                         // (a different cell or point on one side: a kink or a jump)
-                                        if (Math.Abs(forward - backward) > 0.004f * (1f + Math.Abs(forward)))
+                                        if (std.abs(forward - backward) > 0.004f * (1f + std.abs(forward)))
                                         {
                                             continue;
                                         }
                                         float central = (valuePlus[i] - valueMinus[i]) / (2f * step);
-                                        float tolerance = 0.01f + 0.01f * Math.Abs(central);
-                                        if (Math.Abs(central - analytic[i]) > tolerance)
+                                        float tolerance = 0.01f + 0.01f * std.abs(central);
+                                        if (std.abs(central - analytic[i]) > tolerance)
                                         {
                                             Console.WriteLine("cycles voronoi gradient mismatch dims " + dimensions + " feature " + feature + " metric " + metric +
                                                               " variant " + variant + " output " + i + " axis " + axis + ": " + analytic[i] + " vs " + central + " (forward " + forward + ", backward " + backward +

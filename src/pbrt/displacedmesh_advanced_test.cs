@@ -82,8 +82,8 @@ namespace pbrt
                 double elevation = (i % 4 == 0 ? 3 : (i % 4 == 1 ? 10 : (i % 4 == 2 ? 30 : 70))) * Math.PI / 180;
                 double azimuth = 2 * Math.PI * rng.Uniform<Float>();
                 double tx = 1.9 * rng.Uniform<Float>() - 0.95, ty = 1.9 * rng.Uniform<Float>() - 0.95, tz = top * rng.Uniform<Float>();
-                Vector3f d = new Vector3f((Float)(Math.Cos(elevation) * Math.Cos(azimuth)), (Float)(Math.Cos(elevation) * Math.Sin(azimuth)), -(Float)Math.Sin(elevation));
-                double back = (1.0 - tz) / Math.Sin(elevation);
+                Vector3f d = new Vector3f((Float)(std.cos(elevation) * std.cos(azimuth)), (Float)(std.cos(elevation) * std.sin(azimuth)), -(Float)std.sin(elevation));
+                double back = (1.0 - tz) / std.sin(elevation);
                 rays[i] = new Ray(new Point3f((Float)(tx - back * d.x), (Float)(ty - back * d.y), (Float)(tz - back * d.z)), d);
             }
             return rays;
@@ -106,7 +106,7 @@ namespace pbrt
             int mismatches = 0;
             for (int i = 0; i < expected.Length; ++i)
             {
-                if ((expected[i] < 0) != (actual[i] < 0) || (expected[i] >= 0 && Math.Abs(expected[i] - actual[i]) > tolerance))
+                if ((expected[i] < 0) != (actual[i] < 0) || (expected[i] >= 0 && std.abs(expected[i] - actual[i]) > tolerance))
                 {
                     ++mismatches;
                 }
@@ -116,7 +116,7 @@ namespace pbrt
 
         private static double Hills(double u, double v)
         {
-            return 0.5 + 0.4 * Math.Sin(7 * u + 1) * Math.Cos(5 * v) + 0.08 * Math.Sin(61 * u) * Math.Cos(53 * v + 2 * u);
+            return 0.5 + 0.4 * std.sin(7 * u + 1) * std.cos(5 * v) + 0.08 * std.sin(61 * u) * std.cos(53 * v + 2 * u);
         }
 
         [TEST("Displaced", "RangesAndRectanglesGiveTheSameSurface")]
@@ -170,8 +170,8 @@ namespace pbrt
 
         private static bool SegmentsIntersect(double ax, double ay, double bx, double by, double cx, double cy, double dx, double dy)
         {
-            if (Math.Max(Math.Min(ax, bx), Math.Min(cx, dx)) > Math.Min(Math.Max(ax, bx), Math.Max(cx, dx)) ||
-                Math.Max(Math.Min(ay, by), Math.Min(cy, dy)) > Math.Min(Math.Max(ay, by), Math.Max(cy, dy)))
+            if (std.max(std.min(ax, bx), std.min(cx, dx)) > std.min(std.max(ax, bx), std.max(cx, dx)) ||
+                std.max(std.min(ay, by), std.min(cy, dy)) > std.min(std.max(ay, by), std.max(cy, dy)))
             {
                 return false;
             }
@@ -225,27 +225,27 @@ namespace pbrt
                 double[] t = new double[6];
                 for (int k = 0; k < 3; ++k)
                 {
-                    t[2 * k] = Math.Min(Math.Max(ox + scale * (rng.Uniform<Float>() - 0.5), 0), 300);
-                    t[2 * k + 1] = Math.Min(Math.Max(oy + scale * (rng.Uniform<Float>() - 0.5), 0), 300);
+                    t[2 * k] = std.min(std.max(ox + scale * (rng.Uniform<Float>() - 0.5), 0), 300);
+                    t[2 * k + 1] = std.min(std.max(oy + scale * (rng.Uniform<Float>() - 0.5), 0), 300);
                 }
                 double area = (t[2] - t[0]) * (t[5] - t[1]) - (t[3] - t[1]) * (t[4] - t[0]);
-                if (Math.Abs(area) < 1e-3)
+                if (std.abs(area) < 1e-3)
                 {
                     continue;
                 }
                 bool any = field.TriangleRange(t[0], t[1], t[2], t[3], t[4], t[5], out double low, out double high);
                 double expectedLow = double.MaxValue, expectedHigh = double.MinValue;
-                int minI = (int)Math.Floor(Math.Min(t[0], Math.Min(t[2], t[4]))), maxI = (int)Math.Floor(Math.Max(t[0], Math.Max(t[2], t[4])));
-                int minJ = (int)Math.Floor(Math.Min(t[1], Math.Min(t[3], t[5]))), maxJ = (int)Math.Floor(Math.Max(t[1], Math.Max(t[3], t[5])));
-                for (int j = Math.Max(minJ, 0); j <= Math.Min(maxJ, 299); ++j)
+                int minI = (int)std.floor(std.min(t[0], std.min(t[2], t[4]))), maxI = (int)std.floor(std.max(t[0], std.max(t[2], t[4])));
+                int minJ = (int)std.floor(std.min(t[1], std.min(t[3], t[5]))), maxJ = (int)std.floor(std.max(t[1], std.max(t[3], t[5])));
+                for (int j = std.max(minJ, 0); j <= std.min(maxJ, 299); ++j)
                 {
-                    for (int i = Math.Max(minI, 0); i <= Math.Min(maxI, 299); ++i)
+                    for (int i = std.max(minI, 0); i <= std.min(maxI, 299); ++i)
                     {
                         if (CellTouchesTriangle(i, j, t))
                         {
                             field.NodeRange(0, i, j, out double cellLow, out double cellHigh);
-                            expectedLow = Math.Min(expectedLow, cellLow);
-                            expectedHigh = Math.Max(expectedHigh, cellHigh);
+                            expectedLow = std.min(expectedLow, cellLow);
+                            expectedHigh = std.max(expectedHigh, cellHigh);
                         }
                     }
                 }
@@ -255,7 +255,7 @@ namespace pbrt
                 {
                     ++covered;
                 }
-                if (any && Math.Abs(low - expectedLow) < 1e-6 && Math.Abs(high - expectedHigh) < 1e-6)
+                if (any && std.abs(low - expectedLow) < 1e-6 && std.abs(high - expectedHigh) < 1e-6)
                 {
                     ++equal;
                 }
@@ -296,20 +296,20 @@ namespace pbrt
             {
                 double size = trial % 4 == 0 ? 2 : (trial % 4 == 1 ? 9 : (trial % 4 == 2 ? 50 : 200));
                 double x0 = (field.cellsX - 1) * rng.Uniform<Float>(), y0 = (field.cellsY - 1) * rng.Uniform<Float>();
-                double x1 = Math.Min(x0 + size * rng.Uniform<Float>(), field.cellsX), y1 = Math.Min(y0 + size * rng.Uniform<Float>(), field.cellsY);
+                double x1 = std.min(x0 + size * rng.Uniform<Float>(), field.cellsX), y1 = std.min(y0 + size * rng.Uniform<Float>(), field.cellsY);
                 bool any = field.RectangleRange(x0, y0, x1, y1, out double low, out double high);
                 EXPECT_TRUE(any);
-                int i0 = (int)Math.Floor(x0), i1 = Math.Min((int)Math.Floor(x1), field.cellsX - 1);
-                int j0 = (int)Math.Floor(y0), j1 = Math.Min((int)Math.Floor(y1), field.cellsY - 1);
+                int i0 = (int)std.floor(x0), i1 = std.min((int)std.floor(x1), field.cellsX - 1);
+                int j0 = (int)std.floor(y0), j1 = std.min((int)std.floor(y1), field.cellsY - 1);
                 double expectedLow = double.MaxValue, expectedHigh = double.MinValue;
                 for (int j = j0; j <= j1; ++j)
                 {
                     for (int i = i0; i <= i1; ++i)
                     {
-                        double a = Math.Min(Math.Min(field.Sample(i, j), field.Sample(i + 1, j)), Math.Min(field.Sample(i, j + 1), field.Sample(i + 1, j + 1)));
-                        double b = Math.Max(Math.Max(field.Sample(i, j), field.Sample(i + 1, j)), Math.Max(field.Sample(i, j + 1), field.Sample(i + 1, j + 1)));
-                        expectedLow = Math.Min(expectedLow, a);
-                        expectedHigh = Math.Max(expectedHigh, b);
+                        double a = std.min(std.min(field.Sample(i, j), field.Sample(i + 1, j)), std.min(field.Sample(i, j + 1), field.Sample(i + 1, j + 1)));
+                        double b = std.max(std.max(field.Sample(i, j), field.Sample(i + 1, j)), std.max(field.Sample(i, j + 1), field.Sample(i + 1, j + 1)));
+                        expectedLow = std.min(expectedLow, a);
+                        expectedHigh = std.max(expectedHigh, b);
                     }
                 }
                 ++total;
@@ -375,7 +375,7 @@ namespace pbrt
                     {
                         ++packedDifferent;
                     }
-                    if (Math.Abs(fixed16.Sample(x, y) - samples[y * resolution + x]) > 0.5 / 65535 + 1e-9)
+                    if (std.abs(fixed16.Sample(x, y) - samples[y * resolution + x]) > 0.5 / 65535 + 1e-9)
                     {
                         ++quantizationTooLarge;
                     }
@@ -464,7 +464,7 @@ namespace pbrt
                 {
                     return 0.3 + 0.5 * (u - 0.4) / 0.3;
                 }
-                return 0.8 + 0.1 * Math.Max(0, Math.Sin(30 * v) * Math.Sin(30 * u));
+                return 0.8 + 0.1 * std.max(0, std.sin(30 * v) * std.sin(30 * u));
             };
             float[] samples = Samples(resolution, height);
             ShellHeightField off = new ShellHeightField(resolution, resolution, samples);
@@ -494,7 +494,7 @@ namespace pbrt
         // A roof: two faces with hard normals meeting in the ridge x = 0, z = 1 (the vertices of the ridge are duplicated)
         private static void Roof(out Point3f[] p, out int[] indices, out Point2f[] uv, out Normal3f[] n)
         {
-            float s = (float)Math.Sqrt(0.5);
+            float s = (float)std.sqrt(0.5);
             p = new Point3f[8]
             {
                 new Point3f(-1, -1, 0), new Point3f(0, -1, 1), new Point3f(0, 1, 1), new Point3f(-1, 1, 0),
@@ -521,7 +521,7 @@ namespace pbrt
             Roof(out Point3f[] p, out int[] indices, out Point2f[] uv, out Normal3f[] n);
             // The height depends on v only, so that the two faces displace the ridge identically
             int resolution = 129;
-            Func<double, double, double> height = (double u, double v) => 0.6 + 0.4 * Math.Sin(12 * v);
+            Func<double, double, double> height = (double u, double v) => 0.6 + 0.4 * std.sin(12 * v);
             ShellHeightField field = new ShellHeightField(resolution, resolution, Samples(resolution, height));
             int[] misses = new int[3];
             double ridgeError = 0;
@@ -561,12 +561,12 @@ namespace pbrt
                     {
                         double y = 0.8 * (2 * local.Uniform<Float>() - 1);
                         double v = (y + 1) / 2;
-                        double d = 0.5 * (0.6 + 0.4 * Math.Sin(12 * v));
+                        double d = 0.5 * (0.6 + 0.4 * std.sin(12 * v));
                         Ray ray = new Ray(new Point3f(0.0f, (Float)y, 5), new Vector3f(0, 0, -1));
                         if (DisplacedMeshTests.Closest(triangles, ray, out ShapeIntersection hit))
                         {
                             double z = 5 - hit.tHit;
-                            ridgeError = Math.Max(ridgeError, Math.Abs(z - (1 + Math.Sqrt(2) * d)));
+                            ridgeError = std.max(ridgeError, std.abs(z - (1 + std.sqrt(2) * d)));
                         }
                     }
                 }
@@ -617,8 +617,8 @@ namespace pbrt
                     for (int k = 0; k < 20; ++k)
                     {
                         double value = expression.Evaluate(u0 + size * rng.Uniform<Float>(), v0 + size * rng.Uniform<Float>());
-                        sampledLow = Math.Min(sampledLow, value);
-                        sampledHigh = Math.Max(sampledHigh, value);
+                        sampledLow = std.min(sampledLow, value);
+                        sampledHigh = std.max(sampledHigh, value);
                         ++evaluated;
                         if (value < low || value > high)
                         {
@@ -712,7 +712,7 @@ namespace pbrt
                 {
                     ++hugeFound;
                 }
-                if ((hugeHits[i] >= 0) != (gridHits[i] >= 0) || (hugeHits[i] >= 0 && Math.Abs(hugeHits[i] - gridHits[i]) > 0.02))
+                if ((hugeHits[i] >= 0) != (gridHits[i] >= 0) || (hugeHits[i] >= 0 && std.abs(hugeHits[i] - gridHits[i]) > 0.02))
                 {
                     ++hugeMismatches;
                 }
@@ -729,13 +729,13 @@ namespace pbrt
             Grid(2, out Point3f[] p, out int[] indices, out Point2f[] uv, out Normal3f[] n);
             Func<double, double, double> bricks = (double u, double v) =>
             {
-                double row = Math.Floor(v * 12), x = u * 6 + (((int)row) % 2 == 0 ? 0 : 0.5);
-                double fx = x - Math.Floor(x), fy = v * 12 - row;
-                double mortar = Math.Min(Math.Min(fx, 1 - fx) * 6, Math.Min(fy, 1 - fy) * 2.2);
-                return (Math.Min(1, mortar) * 0.9 + 0.03 * Math.Sin(300 * u) * Math.Cos(280 * v) + 0.03) / 0.96;
+                double row = std.floor(v * 12), x = u * 6 + (((int)row) % 2 == 0 ? 0 : 0.5);
+                double fx = x - std.floor(x), fy = v * 12 - row;
+                double mortar = std.min(std.min(fx, 1 - fx) * 6, std.min(fy, 1 - fy) * 2.2);
+                return (std.min(1, mortar) * 0.9 + 0.03 * std.sin(300 * u) * std.cos(280 * v) + 0.03) / 0.96;
             };
-            Func<double, double, double> dunes = (double u, double v) => 0.5 + 0.45 * Math.Sin(9 * u + 3 * v) * Math.Cos(4 * v - u) + 0.004 * Math.Sin(900 * u) * Math.Sin(870 * v);
-            Func<double, double, double> ramps = (double u, double v) => { double x = u * 8 + v * 3; return 0.05 + 0.9 * (x - Math.Floor(x)); };
+            Func<double, double, double> dunes = (double u, double v) => 0.5 + 0.45 * std.sin(9 * u + 3 * v) * std.cos(4 * v - u) + 0.004 * std.sin(900 * u) * std.sin(870 * v);
+            Func<double, double, double> ramps = (double u, double v) => { double x = u * 8 + v * 3; return 0.05 + 0.9 * (x - std.floor(x)); };
             Func<double, double, double>[] maps = { Hills, bricks, dunes, ramps };
             string[] names = { "hills", "bricks", "dunes", "ramps" };
             int minimumLevel = int.TryParse(Environment.GetEnvironmentVariable("MAGI_AFFINE_LEVEL"), out int levelAsked) ? levelAsked : 2;
@@ -773,7 +773,7 @@ namespace pbrt
                         {
                             System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
                             statistics[c] = Trace(meshes[c], rays, hits[c]);
-                            best[c] = Math.Min(best[c], watch.ElapsedMilliseconds);
+                            best[c] = std.min(best[c], watch.ElapsedMilliseconds);
                         }
                     }
                     for (int c = 0; c < configurations; ++c)
@@ -811,10 +811,10 @@ namespace pbrt
             // Bricks: flat tops, steep mortar, plus fine grain
             Func<double, double, double> bricks = (double u, double v) =>
             {
-                double row = Math.Floor(v * 12), x = u * 6 + (((int)row) % 2 == 0 ? 0 : 0.5);
-                double fx = x - Math.Floor(x), fy = v * 12 - row;
-                double mortar = Math.Min(Math.Min(fx, 1 - fx) * 6, Math.Min(fy, 1 - fy) * 2.2);
-                return (Math.Min(1, mortar) * 0.9 + 0.03 * Math.Sin(300 * u) * Math.Cos(280 * v) + 0.03) / 0.96;
+                double row = std.floor(v * 12), x = u * 6 + (((int)row) % 2 == 0 ? 0 : 0.5);
+                double fx = x - std.floor(x), fy = v * 12 - row;
+                double mortar = std.min(std.min(fx, 1 - fx) * 6, std.min(fy, 1 - fy) * 2.2);
+                return (std.min(1, mortar) * 0.9 + 0.03 * std.sin(300 * u) * std.cos(280 * v) + 0.03) / 0.96;
             };
             ShellHeightField field = new ShellHeightField(resolution, resolution, Samples(resolution, bricks));
             Ray[] rays = Rays(20000, 41);

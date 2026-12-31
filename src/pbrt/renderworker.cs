@@ -70,7 +70,7 @@ namespace pbrt
                 RenderSession session = new RenderSession();
                 session.HaltSpp = shared.HaltSpp;
                 session.HaltTime = shared.HaltTime;
-                session.DevelopInterval = Math.Max(0.05, shared.DevelopInterval);
+                session.DevelopInterval = std.max(0.05, shared.DevelopInterval);
                 Worker worker = new Worker(shared, session);
                 session.Developed += worker.OnDeveloped;
                 session.NoiseAwareDeclared += (RenderSession declared) =>

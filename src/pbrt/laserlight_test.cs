@@ -18,7 +18,7 @@ namespace pbrt
 
         private static double BeamRadius(double z, double waistDistance)
         {
-            return Math.Sqrt(Waist * Waist + (z - waistDistance) * (z - waistDistance) * Divergence * Divergence);
+            return std.sqrt(Waist * Waist + (z - waistDistance) * (z - waistDistance) * Divergence * Divergence);
         }
 
         // The wavelengths of the tests: one at the centre of the line
@@ -71,7 +71,7 @@ namespace pbrt
                     {
                         double t = planes[k] / les.ray.d.z;
                         double x = les.ray.o.x + t * les.ray.d.x, y = les.ray.o.y + t * les.ray.d.y;
-                        double radius = Math.Sqrt(x * x + y * y) / BeamRadius(planes[k], waistDistance);
+                        double radius = std.sqrt(x * x + y * y) / BeamRadius(planes[k], waistDistance);
                         for (int f = 0; f < fractions.Length; ++f)
                         {
                             if (radius < fractions[f])
@@ -85,11 +85,11 @@ namespace pbrt
                 {
                     for (int f = 0; f < fractions.Length; ++f)
                     {
-                        double expected = 1 - Math.Exp(-2 * fractions[f] * fractions[f]);
-                        double error = Math.Sqrt(expected * (1 - expected) / count);
+                        double expected = 1 - std.exp(-2 * fractions[f] * fractions[f]);
+                        double error = std.sqrt(expected * (1 - expected) / count);
                         Console.WriteLine("waist at " + waistDistance + ", plane " + planes[k] + ", within " + fractions[f] + " w: " +
                                           inside[k, f] + " expected " + expected + " +- " + error);
-                        EXPECT_LT(Math.Abs(inside[k, f] - expected), 4 * error + 2e-4);
+                        EXPECT_LT(std.abs(inside[k, f] - expected), 4 * error + 2e-4);
                     }
                 }
             }
@@ -113,7 +113,7 @@ namespace pbrt
                     {
                         Point3f p = new Point3f((Float)(0.6 * offset * beam), (Float)(-0.8 * offset * beam), (Float)z);
                         double rho2 = (double)p.x * p.x + (double)p.y * p.y;
-                        double expected = 2 * Power / (Math.PI * beam * beam) * Math.Exp(-2 * rho2 / (beam * beam));
+                        double expected = 2 * Power / (Math.PI * beam * beam) * std.exp(-2 * rho2 / (beam * beam));
                         EXPECT_NEAR(1.0, laser.Irradiance(p) / expected, 1e-4);
 
                         LightSampleContext ctx = new LightSampleContext(new Point3fi(p), new Normal3f(0, 0, 0), new Normal3f(0, 0, 0));
@@ -156,8 +156,8 @@ namespace pbrt
                                 double originX = p.x - z * slopeX, originY = p.y - z * slopeY;
                                 double waistX = originX + waistDistance * slopeX, waistY = originY + waistDistance * slopeY;
                                 double radianceCos4 = 4 * Power / (Math.PI * Math.PI * Waist * Waist * Divergence * Divergence) *
-                                                      Math.Exp(-2 * (waistX * waistX + waistY * waistY) / (Waist * Waist)) *
-                                                      Math.Exp(-2 * (slopeX * slopeX + slopeY * slopeY) / (Divergence * Divergence));
+                                                      std.exp(-2 * (waistX * waistX + waistY * waistY) / (Waist * Waist)) *
+                                                      std.exp(-2 * (slopeX * slopeX + slopeY * slopeY) / (Divergence * Divergence));
                                 sum += radianceCos4 * cell * cell;
                             }
                         }
@@ -209,10 +209,10 @@ namespace pbrt
                     for (int c = 0; c < 2; ++c)
                     {
                         mean[c] /= count;
-                        double error = Math.Sqrt(Math.Max(0.0, squares[c] / count - mean[c] * mean[c]) / count);
+                        double error = std.sqrt(std.max(0.0, squares[c] / count - mean[c] * mean[c]) / count);
                         Console.WriteLine("width " + width + (visible ? " visible" : " uniform") + " component " + c + ": " + mean[c] +
                                           " +- " + error + " expected " + expected[c]);
-                        EXPECT_LT(Math.Abs(mean[c] - expected[c]), 4 * error + 1e-6 * expected[c]);
+                        EXPECT_LT(std.abs(mean[c] - expected[c]), 4 * error + 1e-6 * expected[c]);
                         EXPECT_LT(error, 0.01 * expected[c]);
                     }
                 }
@@ -242,7 +242,7 @@ namespace pbrt
             EXPECT_NEAR(0.0, across.s2[0], 1e-5);
             StokesVector diagonal = linear.RepresentInDirection(w, Normalize(new Vector3f(1, 1, 0))).ToStokesVector();
             EXPECT_NEAR(0.0, diagonal.s1[0], 1e-5);
-            EXPECT_NEAR(2.5, Math.Abs(diagonal.s2[0]), 1e-5);
+            EXPECT_NEAR(2.5, std.abs(diagonal.s2[0]), 1e-5);
 
             PLight circular = PolarisedEmission.AtPoint(Laser(0, 0, 0.5), point, w, lambda, scalar);
             StokesVector turned = circular.RepresentInDirection(w, new Vector3f(0, 1, 0)).ToStokesVector();
@@ -275,13 +275,13 @@ namespace pbrt
                 for (int i = 0; i < 200000; ++i)
                 {
                     // (the rays of the light, the outermost among them: the points along them are those that it reaches)
-                    Float far = 1 - (Float)Math.Pow(10, -7 * rng.Uniform<Float>());
+                    Float far = 1 - (Float)std.pow(10, -7 * rng.Uniform<Float>());
                     Point2f u1 = new Point2f(i % 2 == 0 ? far : rng.Uniform<Float>(), rng.Uniform<Float>());
                     Point2f u2 = new Point2f(i % 3 == 0 ? far : rng.Uniform<Float>(), rng.Uniform<Float>());
                     pstd.optional<LightLeSample> sample = laser.SampleLe(u1, u2, ref lambda, 0);
                     ASSERT_TRUE((bool)sample);
                     Ray ray = sample.value().ray;
-                    Point3f p = ray.Apply((Float)Math.Pow(10, Lerp(rng.Uniform<Float>(), -4f, 2f)));
+                    Point3f p = ray.Apply((Float)std.pow(10, Lerp(rng.Uniform<Float>(), -4f, 2f)));
                     LightSampleContext ctx = new LightSampleContext(new Point3fi(p), new Normal3f(0, 0, 0), new Normal3f(0, 0, 0));
                     EXPECT_GT(sampler.PMF(ctx, laser), 0);
                     // (and the light does come from there)
@@ -319,7 +319,7 @@ namespace pbrt
                 // (the part of the segment within a millimetre of the nearest point to the axis, if it is on the segment)
                 double across = (double)direction.x * direction.x + (double)direction.y * direction.y;
                 double nearest = across > 0 ? -((double)origins[k].x * direction.x + (double)origins[k].y * direction.y) / across : -1;
-                double low = Math.Max(nearest - 0.001, 0.0), high = Math.Min(nearest + 0.001, (double)tMax);
+                double low = std.max(nearest - 0.001, 0.0), high = std.min(nearest + 0.001, (double)tMax);
                 int count = 400000;
                 double mean = 0, squares = 0, near = 0, nearSquares = 0;
                 for (int i = 0; i < count; ++i)
@@ -339,12 +339,12 @@ namespace pbrt
                 }
                 mean /= count;
                 near /= count;
-                double error = Math.Sqrt(Math.Max(0.0, squares / count - mean * mean) / count);
-                double nearError = Math.Sqrt(Math.Max(0.0, nearSquares / count - near * near) / count);
+                double error = std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
+                double nearError = std.sqrt(std.max(0.0, nearSquares / count - near * near) / count);
                 Console.WriteLine("ray " + k + ": length " + mean + " +- " + error + " of " + tMax + "; near the beam " + near + " +- " + nearError +
-                                  " of " + Math.Max(high - low, 0.0));
-                EXPECT_LT(Math.Abs(mean - tMax), 4 * error + 1e-4 * tMax);
-                EXPECT_LT(Math.Abs(near - Math.Max(high - low, 0.0)), 4 * nearError + 2e-6);
+                                  " of " + std.max(high - low, 0.0));
+                EXPECT_LT(std.abs(mean - tMax), 4 * error + 1e-4 * tMax);
+                EXPECT_LT(std.abs(near - std.max(high - low, 0.0)), 4 * nearError + 2e-6);
             }
             // (a ray without an end: all of it by the Gaussian)
             Vector3f crossing = Normalize(new Vector3f(1, -0.07f, 0.2f));

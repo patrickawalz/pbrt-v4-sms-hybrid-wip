@@ -102,7 +102,7 @@ namespace pbrt
                 nx += cx;
                 ny += cy;
                 nz += cz;
-                total += 0.5 * Math.Sqrt(cx * cx + cy * cy + cz * cz);
+                total += 0.5 * std.sqrt(cx * cx + cy * cy + cz * cz);
                 cumulative[j] = total;
             }
             for (int j = 0; j < cornerCount - 2; ++j)
@@ -111,7 +111,7 @@ namespace pbrt
             }
             fanAreaCdf[cornerCount - 3] = 1;
             area = (Float)total;
-            double length = Math.Sqrt(nx * nx + ny * ny + nz * nz);
+            double length = std.sqrt(nx * nx + ny * ny + nz * nz);
             planeNormal = length > 0 ? new Vector3f((Float)(nx / length), (Float)(ny / length), (Float)(nz / length)) : new Vector3f(0, 0, 1);
         }
 
@@ -158,7 +158,7 @@ namespace pbrt
             {
                 for (int j = i + 1; j < n; ++j)
                 {
-                    diagonal = Math.Max(diagonal, Length(Sub(c[i], c[j])));
+                    diagonal = std.max(diagonal, Length(Sub(c[i], c[j])));
                 }
             }
             if (diagonal == 0)
@@ -204,7 +204,7 @@ namespace pbrt
             // Planar: every corner within a tolerance of the plane through the center
             for (int i = 0; i < n; ++i)
             {
-                if (Math.Abs(Dot(normal, Sub(c[i], center))) > PlanarTolerance * diagonal)
+                if (std.abs(Dot(normal, Sub(c[i], center))) > PlanarTolerance * diagonal)
                 {
                     return false;
                 }
@@ -223,13 +223,13 @@ namespace pbrt
                 {
                     return false;
                 }
-                totalTurn += Math.Atan2(sine, cosine);
-                if (Math.Abs(sine) > CollinearSine || cosine < 0)
+                totalTurn += std.atan2(sine, cosine);
+                if (std.abs(sine) > CollinearSine || cosine < 0)
                 {
                     kept.Add(i);
                 }
             }
-            if (Math.Abs(totalTurn - 2 * Math.PI) > 1e-6)
+            if (std.abs(totalTurn - 2 * Math.PI) > 1e-6)
             {
                 return false;
             }
@@ -261,7 +261,7 @@ namespace pbrt
 
         private static double Length(double[] a)
         {
-            return Math.Sqrt(Dot(a, a));
+            return std.sqrt(Dot(a, a));
         }
 
         // The triangle of the fan that the ray hits, if any: the first whose edge functions (all in double precision) pass the test
@@ -392,7 +392,7 @@ namespace pbrt
                 double wb = ((dy * e2z - dz * e2y) * nx + (dz * e2x - dx * e2z) * ny + (dx * e2y - dy * e2x) * nz) / nn;
                 double wc = ((e1y * dz - e1z * dy) * nx + (e1z * dx - e1x * dz) * ny + (e1x * dy - e1y * dx) * nz) / nn;
                 double wa = 1 - wb - wc;
-                double score = Math.Min(wa, Math.Min(wb, wc));
+                double score = std.min(wa, std.min(wb, wc));
                 if (score > bestScore)
                 {
                     bestScore = score;
@@ -403,9 +403,9 @@ namespace pbrt
                 }
             }
             // A point a rounding error outside of the triangle is moved onto it
-            b0 = Math.Max(b0, 0.0);
-            b1 = Math.Max(b1, 0.0);
-            b2 = Math.Max(b2, 0.0);
+            b0 = std.max(b0, 0.0);
+            b1 = std.max(b1, 0.0);
+            b2 = std.max(b2, 0.0);
             double sum = b0 + b1 + b2;
             b0 /= sum;
             b1 /= sum;
@@ -562,7 +562,7 @@ namespace pbrt
             }
             const double belowOne = 1 - 1.1102230246251565e-16;
             double lx, ly, lz;
-            chosen.Sample(Math.Min(u0, belowOne), Math.Min((double)u[1], belowOne), out lx, out ly, out lz);
+            chosen.Sample(std.min(u0, belowOne), std.min((double)u[1], belowOne), out lx, out ly, out lz);
             lz *= sign;
             double wx = lx * basis.xx + ly * basis.yx + lz * basis.zx;
             double wy = lx * basis.xy + ly * basis.yy + lz * basis.zy;
@@ -586,7 +586,7 @@ namespace pbrt
             int fan;
             double b0, b1, b2;
             FanWeights(reference.x + t * wx, reference.y + t * wy, reference.z + t * wz, out fan, out b0, out b1, out b2);
-            return SampleAtFan(fan, b0, b1, b2, ctx.time, true, (Float)(Math.Abs(lz) / total));
+            return SampleAtFan(fan, b0, b1, b2, ctx.time, true, (Float)(std.abs(lz) / total));
         }
 
         public override pstd.optional<ShapeSample> Sample(ShapeSampleContext ctx, Point2f u)
@@ -654,7 +654,7 @@ namespace pbrt
             double upperArea, lowerArea;
             if (PrepareProjected(ctx, out basis, out upperPart, out lowerPart, out upperArea, out lowerArea))
             {
-                double cosine = Math.Abs((double)wi.x * basis.zx + (double)wi.y * basis.zy + (double)wi.z * basis.zz);
+                double cosine = std.abs((double)wi.x * basis.zx + (double)wi.y * basis.zy + (double)wi.z * basis.zz);
                 return (Float)(cosine / (upperArea + lowerArea));
             }
             Float omega;
@@ -690,7 +690,7 @@ namespace pbrt
                 ny += ((double)a.z - b.z) * ((double)a.x + b.x);
                 nz += ((double)a.x - b.x) * ((double)a.y + b.y);
             }
-            int drop = Math.Abs(nx) >= Math.Abs(ny) && Math.Abs(nx) >= Math.Abs(nz) ? 0 : (Math.Abs(ny) >= Math.Abs(nz) ? 1 : 2);
+            int drop = std.abs(nx) >= std.abs(ny) && std.abs(nx) >= std.abs(nz) ? 0 : (std.abs(ny) >= std.abs(nz) ? 1 : 2);
             double[] u = new double[n];
             double[] v = new double[n];
             for (int i = 0; i < n; ++i)
@@ -924,15 +924,15 @@ namespace pbrt
                 double[] d = Sub(c[i], c[0]);
                 pu[i] = Dot(d, unitU);
                 pv[i] = Dot(d, unitV);
-                minU = Math.Min(minU, pu[i]);
-                maxU = Math.Max(maxU, pu[i]);
-                minV = Math.Min(minV, pv[i]);
-                maxV = Math.Max(maxV, pv[i]);
+                minU = std.min(minU, pu[i]);
+                maxU = std.max(maxU, pu[i]);
+                minV = std.min(minV, pv[i]);
+                maxV = std.max(maxV, pv[i]);
             }
             Point2f[] result = new Point2f[n];
             for (int i = 0; i < n; ++i)
             {
-                result[i] = new Point2f((Float)((pu[i] - minU) / Math.Max(maxU - minU, 1e-30)), (Float)((pv[i] - minV) / Math.Max(maxV - minV, 1e-30)));
+                result[i] = new Point2f((Float)((pu[i] - minU) / std.max(maxU - minU, 1e-30)), (Float)((pv[i] - minV) / std.max(maxV - minV, 1e-30)));
             }
             return result;
         }

@@ -39,7 +39,7 @@ namespace pbrt
         public void Bounds(double u0, double u1, double v0, double v1, out double low, out double high)
         {
             root.Bounds(u0, u1, v0, v1, out low, out high);
-            double widen = 1e-9 * (1 + Math.Max(Math.Abs(low), Math.Abs(high)));
+            double widen = 1e-9 * (1 + std.max(std.abs(low), std.abs(high)));
             low -= widen;
             high += widen;
         }
@@ -162,28 +162,28 @@ namespace pbrt
                 case ShellOperation.Divide:
                     return arguments[0].Evaluate(u, v) / arguments[1].Evaluate(u, v);
                 case ShellOperation.Sine:
-                    return Math.Sin(arguments[0].Evaluate(u, v));
+                    return std.sin(arguments[0].Evaluate(u, v));
                 case ShellOperation.Cosine:
-                    return Math.Cos(arguments[0].Evaluate(u, v));
+                    return std.cos(arguments[0].Evaluate(u, v));
                 case ShellOperation.Absolute:
-                    return Math.Abs(arguments[0].Evaluate(u, v));
+                    return std.abs(arguments[0].Evaluate(u, v));
                 case ShellOperation.SquareRoot:
-                    return Math.Sqrt(Math.Max(arguments[0].Evaluate(u, v), 0));
+                    return std.sqrt(std.max(arguments[0].Evaluate(u, v), 0));
                 case ShellOperation.Exponential:
-                    return Math.Exp(arguments[0].Evaluate(u, v));
+                    return std.exp(arguments[0].Evaluate(u, v));
                 case ShellOperation.Floor:
-                    return Math.Floor(arguments[0].Evaluate(u, v));
+                    return std.floor(arguments[0].Evaluate(u, v));
                 case ShellOperation.Fract:
                 {
                     double x = arguments[0].Evaluate(u, v);
-                    return x - Math.Floor(x);
+                    return x - std.floor(x);
                 }
                 case ShellOperation.Minimum:
-                    return Math.Min(arguments[0].Evaluate(u, v), arguments[1].Evaluate(u, v));
+                    return std.min(arguments[0].Evaluate(u, v), arguments[1].Evaluate(u, v));
                 case ShellOperation.Maximum:
-                    return Math.Max(arguments[0].Evaluate(u, v), arguments[1].Evaluate(u, v));
+                    return std.max(arguments[0].Evaluate(u, v), arguments[1].Evaluate(u, v));
                 case ShellOperation.Clamp:
-                    return Math.Min(Math.Max(arguments[0].Evaluate(u, v), arguments[1].Evaluate(u, v)), arguments[2].Evaluate(u, v));
+                    return std.min(std.max(arguments[0].Evaluate(u, v), arguments[1].Evaluate(u, v)), arguments[2].Evaluate(u, v));
                 case ShellOperation.Mix:
                 {
                     double t = arguments[2].Evaluate(u, v);
@@ -192,7 +192,7 @@ namespace pbrt
                 case ShellOperation.SmoothStep:
                 {
                     double edge0 = arguments[0].Evaluate(u, v), edge1 = arguments[1].Evaluate(u, v);
-                    double t = Math.Min(Math.Max((arguments[2].Evaluate(u, v) - edge0) / (edge1 - edge0), 0), 1);
+                    double t = std.min(std.max((arguments[2].Evaluate(u, v) - edge0) / (edge1 - edge0), 0), 1);
                     return t * t * (3 - 2 * t);
                 }
                 case ShellOperation.Power:
@@ -206,7 +206,7 @@ namespace pbrt
                     for (int octave = 0; octave < octaves; ++octave)
                     {
                         double n = pbrt.Noise(frequency * x, frequency * y, 0.5);
-                        sum += weight * (operation == ShellOperation.Turbulence ? Math.Abs(n) : n);
+                        sum += weight * (operation == ShellOperation.Turbulence ? std.abs(n) : n);
                         frequency *= 1.99;
                         weight *= omega;
                     }
@@ -257,22 +257,22 @@ namespace pbrt
                     ShellInterval.Absolute(a0, a1, out low, out high);
                     return;
                 case ShellOperation.SquareRoot:
-                    low = Math.Sqrt(Math.Max(a0, 0));
-                    high = Math.Sqrt(Math.Max(a1, 0));
+                    low = std.sqrt(std.max(a0, 0));
+                    high = std.sqrt(std.max(a1, 0));
                     return;
                 case ShellOperation.Exponential:
-                    low = Math.Exp(a0);
-                    high = Math.Exp(a1);
+                    low = std.exp(a0);
+                    high = std.exp(a1);
                     return;
                 case ShellOperation.Floor:
-                    low = Math.Floor(a0);
-                    high = Math.Floor(a1);
+                    low = std.floor(a0);
+                    high = std.floor(a1);
                     return;
                 case ShellOperation.Fract:
-                    if (Math.Floor(a0) == Math.Floor(a1))
+                    if (std.floor(a0) == std.floor(a1))
                     {
-                        low = a0 - Math.Floor(a0);
-                        high = a1 - Math.Floor(a1);
+                        low = a0 - std.floor(a0);
+                        high = a1 - std.floor(a1);
                     }
                     else
                     {
@@ -281,19 +281,19 @@ namespace pbrt
                     }
                     return;
                 case ShellOperation.Minimum:
-                    low = Math.Min(a0, b0);
-                    high = Math.Min(a1, b1);
+                    low = std.min(a0, b0);
+                    high = std.min(a1, b1);
                     return;
                 case ShellOperation.Maximum:
-                    low = Math.Max(a0, b0);
-                    high = Math.Max(a1, b1);
+                    low = std.max(a0, b0);
+                    high = std.max(a1, b1);
                     return;
                 case ShellOperation.Clamp:
                 {
                     // min(max(x, a), b)
-                    double maximumLow = Math.Max(a0, b0), maximumHigh = Math.Max(a1, b1);
-                    low = Math.Min(maximumLow, c0);
-                    high = Math.Min(maximumHigh, c1);
+                    double maximumLow = std.max(a0, b0), maximumHigh = std.max(a1, b1);
+                    low = std.min(maximumLow, c0);
+                    high = std.min(maximumHigh, c1);
                     return;
                 }
                 case ShellOperation.Mix:
@@ -310,8 +310,8 @@ namespace pbrt
                 {
                     // t = clamp((x - edge0) / (edge1 - edge0), 0, 1), then the increasing function t^2 (3 - 2t)
                     ShellInterval.Divide(c0 - a1, c1 - a0, b0 - a1, b1 - a0, out double t0, out double t1);
-                    t0 = Math.Min(Math.Max(t0, 0), 1);
-                    t1 = Math.Min(Math.Max(t1, 0), 1);
+                    t0 = std.min(std.max(t0, 0), 1);
+                    t1 = std.min(std.max(t1, 0), 1);
                     low = t0 * t0 * (3 - 2 * t0);
                     high = t1 * t1 * (3 - 2 * t1);
                     return;
@@ -355,11 +355,11 @@ namespace pbrt
 
         private static double Power(double x, double exponent)
         {
-            if (exponent == Math.Round(exponent) && Math.Abs(exponent) < 64)
+            if (exponent == Math.Round(exponent) && std.abs(exponent) < 64)
             {
-                return Math.Pow(x, exponent);
+                return std.pow(x, exponent);
             }
-            return Math.Pow(Math.Max(x, 0), exponent);
+            return std.pow(std.max(x, 0), exponent);
         }
 
         // The bounds of Noise() over the rectangle [x0, x1] x [y0, y1] scaled by the frequency, on the plane z = 0.5. The box is widened a
@@ -367,8 +367,8 @@ namespace pbrt
         private static void NoiseBounds(double frequency, double x0, double x1, double y0, double y1, out double low, out double high)
         {
             double sx0 = frequency * x0, sx1 = frequency * x1, sy0 = frequency * y0, sy1 = frequency * y1;
-            double padX = 1e-6 * (1 + Math.Max(Math.Abs(sx0), Math.Abs(sx1)));
-            double padY = 1e-6 * (1 + Math.Max(Math.Abs(sy0), Math.Abs(sy1)));
+            double padX = 1e-6 * (1 + std.max(std.abs(sx0), std.abs(sx1)));
+            double padY = 1e-6 * (1 + std.max(std.abs(sy0), std.abs(sy1)));
             Bounds3f box = new Bounds3f(new Point3f((Float)(sx0 - padX), (Float)(sy0 - padY), 0.5f),
                                         new Point3f((Float)(sx1 + padX), (Float)(sy1 + padY), 0.5f));
             pbrt.NoiseBounds(box, out Float noiseLow, out Float noiseHigh);
@@ -388,8 +388,8 @@ namespace pbrt
         public static void Multiply(double a0, double a1, double b0, double b1, out double low, out double high)
         {
             double p0 = Product(a0, b0), p1 = Product(a0, b1), p2 = Product(a1, b0), p3 = Product(a1, b1);
-            low = Math.Min(Math.Min(p0, p1), Math.Min(p2, p3));
-            high = Math.Max(Math.Max(p0, p1), Math.Max(p2, p3));
+            low = std.min(std.min(p0, p1), std.min(p2, p3));
+            high = std.max(std.max(p0, p1), std.max(p2, p3));
         }
 
         public static void Divide(double a0, double a1, double b0, double b1, out double low, out double high)
@@ -418,7 +418,7 @@ namespace pbrt
             else
             {
                 low = 0;
-                high = Math.Max(-a0, a1);
+                high = std.max(-a0, a1);
             }
         }
 
@@ -430,15 +430,15 @@ namespace pbrt
                 high = 1;
                 return;
             }
-            double sa = Math.Sin(a), sb = Math.Sin(b);
-            low = Math.Min(sa, sb);
-            high = Math.Max(sa, sb);
-            double peak = Math.Ceiling((a - 0.5 * Math.PI) / (2 * Math.PI));
+            double sa = std.sin(a), sb = std.sin(b);
+            low = std.min(sa, sb);
+            high = std.max(sa, sb);
+            double peak = std.ceil((a - 0.5 * Math.PI) / (2 * Math.PI));
             if (0.5 * Math.PI + 2 * Math.PI * peak <= b)
             {
                 high = 1;
             }
-            double valley = Math.Ceiling((a + 0.5 * Math.PI) / (2 * Math.PI));
+            double valley = std.ceil((a + 0.5 * Math.PI) / (2 * Math.PI));
             if (-0.5 * Math.PI + 2 * Math.PI * valley <= b)
             {
                 low = -1;
@@ -448,7 +448,7 @@ namespace pbrt
         // x^exponent over [a0, a1]: an integer exponent is exact in the sign cases, any other exponent is of max(x, 0)
         public static void Power(double a0, double a1, double exponent, out double low, out double high)
         {
-            if (exponent == Math.Round(exponent) && Math.Abs(exponent) < 64)
+            if (exponent == Math.Round(exponent) && std.abs(exponent) < 64)
             {
                 int n = (int)exponent;
                 if (n == 0)
@@ -457,8 +457,8 @@ namespace pbrt
                     high = 1;
                     return;
                 }
-                int count = Math.Abs(n);
-                double p0 = Math.Pow(a0, count), p1 = Math.Pow(a1, count);
+                int count = std.abs(n);
+                double p0 = std.pow(a0, count), p1 = std.pow(a1, count);
                 double l, h;
                 if ((count & 1) == 1)
                 {
@@ -478,7 +478,7 @@ namespace pbrt
                 else
                 {
                     l = 0;
-                    h = Math.Max(p0, p1);
+                    h = std.max(p0, p1);
                 }
                 if (n > 0)
                 {
@@ -491,20 +491,20 @@ namespace pbrt
                 }
                 return;
             }
-            double c0 = Math.Max(a0, 0), c1 = Math.Max(a1, 0);
+            double c0 = std.max(a0, 0), c1 = std.max(a1, 0);
             if (exponent > 0)
             {
-                low = Math.Pow(c0, exponent);
-                high = Math.Pow(c1, exponent);
+                low = std.pow(c0, exponent);
+                high = std.pow(c1, exponent);
             }
             else if (c0 > 0)
             {
-                low = Math.Pow(c1, exponent);
-                high = Math.Pow(c0, exponent);
+                low = std.pow(c1, exponent);
+                high = std.pow(c0, exponent);
             }
             else
             {
-                low = Math.Pow(c1, exponent);
+                low = std.pow(c1, exponent);
                 high = double.PositiveInfinity;
             }
         }

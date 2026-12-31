@@ -46,7 +46,7 @@ namespace pbrt
         private static double Column(AirglowMedium medium, int layer, double zenithDegrees)
         {
             double z = zenithDegrees * Math.PI / 180;
-            Vector3f d = new Vector3f((Float)Math.Sin(z), (Float)Math.Cos(z), 0);
+            Vector3f d = new Vector3f((Float)std.sin(z), (Float)std.cos(z), 0);
             double sum = 0;
             double step = 0.05;
             for (double t = 0; t < 1500; t += step)
@@ -82,8 +82,8 @@ namespace pbrt
             double vertical = Column(medium, k, 0);
             foreach (double degrees in new double[] { 30, 60, 75, 85 })
             {
-                double s = Math.Sin(degrees * Math.PI / 180);
-                double expected = vertical / Math.Sqrt(1 - (radius / (radius + h)) * (radius / (radius + h)) * s * s);
+                double s = std.sin(degrees * Math.PI / 180);
+                double expected = vertical / std.sqrt(1 - (radius / (radius + h)) * (radius / (radius + h)) * s * s);
                 double column = Column(medium, k, degrees);
                 Console.WriteLine($"airglow zenith {degrees}: {column / vertical:F4} against {expected / vertical:F4}");
                 EXPECT_NEAR(expected, column, 0.03 * expected);
@@ -132,7 +132,7 @@ namespace pbrt
                 Point3f p = new Point3f(Lerp(rng.Uniform<Float>(), -1000f, 1000f), 96f - 6371f + 6371f - 0f, Lerp(rng.Uniform<Float>(), -1000f, 1000f));
                 // (a point of the shell at 96 km above the sphere: lift y so that the altitude is that of the layer)
                 double dx = p.x, dz = p.z;
-                double yShell = Math.Sqrt((6371.0 + 96) * (6371.0 + 96) - dx * dx - dz * dz) - 6371.0;
+                double yShell = std.sqrt((6371.0 + 96) * (6371.0 + 96) - dx * dx - dz * dz) - 6371.0;
                 p = new Point3f(p.x, (Float)yShell, p.z);
                 sumPlain += plain.Emissivity(0, p);
                 sumWaves += waves.Emissivity(0, p);
@@ -153,7 +153,7 @@ namespace pbrt
                     AirglowMedium.Layer layer = waves.GetLayer(k);
                     sum += waves.Emissivity(k, p) * layer.photonEnergy * layer.spectrum.LuminousEfficacy() * 1000.0 / (4 * Math.PI * 106.856895);
                 }
-                most = Math.Max(most, sum);
+                most = std.max(most, sum);
             }
             Console.WriteLine($"airglow bound {bound:E4} against the greatest emission {most:E4}");
             EXPECT_TRUE(bound >= (Float)(most * 0.999));

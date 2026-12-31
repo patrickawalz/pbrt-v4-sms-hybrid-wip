@@ -47,7 +47,7 @@ namespace pbrt
         // The features of a point (result has featureCount elements); wi is the unit vector of the incident direction and is not used if there are 6 features
         public static void Features(int featureCount, float sigma, float directionWeight, Point3f p, Normal3f n, Vector3f wi, float[] result)
         {
-            float normalScale = sigma / (float)Math.Sqrt(2.0);
+            float normalScale = sigma / (float)std.sqrt(2.0);
             result[0] = p.x;
             result[1] = p.y;
             result[2] = p.z;
@@ -56,7 +56,7 @@ namespace pbrt
             result[5] = n.z * normalScale;
             if (featureCount > 6)
             {
-                float directionScale = sigma * (float)Math.Sqrt(directionWeight / 2.0);
+                float directionScale = sigma * (float)std.sqrt(directionWeight / 2.0);
                 result[6] = wi.x * directionScale;
                 result[7] = wi.y * directionScale;
                 result[8] = wi.z * directionScale;
@@ -122,7 +122,7 @@ namespace pbrt
                 vy += (p.y - meanY) * (p.y - meanY);
                 vz += (p.z - meanZ) * (p.z - meanZ);
             }
-            return Math.Max(1e-3f, (float)Math.Sqrt(Math.Max(vx, Math.Max(vy, vz)) / positions.Count));
+            return std.max(1e-3f, (float)std.sqrt(std.max(vx, std.max(vy, vz)) / positions.Count));
         }
 
         // The tree for the points (their features are in samples[i], made by Features with the same scales) that the centroids label
@@ -198,8 +198,8 @@ namespace pbrt
                         for (int i = 0; i < members.Count; ++i)
                         {
                             float v = samples[members[i]][d];
-                            lo = Math.Min(lo, v);
-                            hi = Math.Max(hi, v);
+                            lo = std.min(lo, v);
+                            hi = std.max(hi, v);
                         }
                         float middle = 0.5f * (lo + hi);
                         if (hi > lo && middle > lo)

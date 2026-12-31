@@ -117,16 +117,16 @@ namespace pbrt
                         int sampledSide = bs.value().wi.z > 0 ? 2 : 3;
                         sum[sampledSide] += w;
                         squares[sampledSide] += w * w;
-                        largest = Math.Max(largest, w);
+                        largest = std.max(largest, w);
                     }
                 }
             }
             for (int side = 0; side < 2; ++side)
             {
                 value[side] = sum[side] / count;
-                valueError[side] = Math.Sqrt(Math.Max(0, squares[side] / count - value[side] * value[side]) / count);
+                valueError[side] = std.sqrt(std.max(0, squares[side] / count - value[side] * value[side]) / count);
                 samples[side] = sum[side + 2] / count;
-                sampleError[side] = Math.Sqrt(Math.Max(0, squares[side + 2] / count - samples[side] * samples[side]) / count);
+                sampleError[side] = std.sqrt(std.max(0, squares[side + 2] / count - samples[side] * samples[side]) / count);
             }
         }
 
@@ -148,8 +148,8 @@ namespace pbrt
                         Console.WriteLine("{0}, cosine {1}, {2}: {3:F4} +- {4:F4} by the value, {5:F4} +- {6:F4} by the samples (largest weight {7:F2})", name,
                                           cosine, side == 0 ? "reflected" : "transmitted", value[side], valueError[side], samples[side], sampleError[side],
                                           largest);
-                        EXPECT_LT(Math.Abs(value[side] - samples[side]),
-                                  4 * Math.Sqrt(valueError[side] * valueError[side] + sampleError[side] * sampleError[side]) + 0.002);
+                        EXPECT_LT(std.abs(value[side] - samples[side]),
+                                  4 * std.sqrt(valueError[side] * valueError[side] + sampleError[side] * sampleError[side]) + 0.002);
                     }
                 }
             }
@@ -195,15 +195,15 @@ namespace pbrt
                     for (int bin = 0; bin < bins; ++bin)
                     {
                         double x = a[bin] / count, y = b[bin] / count;
-                        double error = Math.Sqrt((Math.Max(0, squares[bin] / count - x * x) + Math.Max(0, referenceSquares[bin] / count - y * y)) / count);
+                        double error = std.sqrt((std.max(0, squares[bin] / count - x * x) + std.max(0, referenceSquares[bin] / count - y * y)) / count);
                         line += string.Format(" {0:F4}/{1:F4}", x, y);
-                        EXPECT_LT(Math.Abs(x - y), 4 * error + 0.0005);
+                        EXPECT_LT(std.abs(x - y), 4 * error + 0.0005);
                     }
                     double all = sampledA / count, allReference = sampledB / count;
-                    double allError = Math.Sqrt(Math.Max(0, sampledSquares / count - all * all - allReference * allReference) / count);
+                    double allError = std.sqrt(std.max(0, sampledSquares / count - all * all - allReference * allReference) / count);
                     Console.WriteLine("{0}, cosine {1}: value in four parts, flat/pbrt{2}; all the samples {3:F4}/{4:F4} +- {5:F4}", name, cosine, line, all,
                                       allReference, allError);
-                    EXPECT_LT(Math.Abs(all - allReference), 4 * allError + 0.002);
+                    EXPECT_LT(std.abs(all - allReference), 4 * allError + 0.002);
                 }
             }
         }
@@ -239,7 +239,7 @@ namespace pbrt
                         }
                     }
                     Console.WriteLine("stack {0}, cosine {1}: returns {2:F4}", k, cosine, all);
-                    EXPECT_LT(Math.Abs(all - 1), 0.01);
+                    EXPECT_LT(std.abs(all - 1), 0.01);
                 }
             }
         }
@@ -328,15 +328,15 @@ namespace pbrt
                 for (int k = 0; k < 10; ++k)
                 {
                     double x = a[k] / count, y = b[k] / count;
-                    double error = Math.Sqrt((Math.Max(0, squaresA[k] / count - x * x) + Math.Max(0, squaresB[k] / count - y * y)) / count);
+                    double error = std.sqrt((std.max(0, squaresA[k] / count - x * x) + std.max(0, squaresB[k] / count - y * y)) / count);
                     line += string.Format("{0}{1:F4}/{2:F4}", k == 5 ? "; samples " : " ", x, y);
-                    EXPECT_LT(Math.Abs(x - y), 4 * error + 0.0005);
+                    EXPECT_LT(std.abs(x - y), 4 * error + 0.0005);
                 }
                 double meanWith = scalarWith / count, meanWithout = scalarWithout / count;
-                double scalarError = Math.Sqrt(Math.Max(0, scalarSquares / count - meanWith * meanWith - meanWithout * meanWithout) / count);
+                double scalarError = std.sqrt(std.max(0, scalarSquares / count - meanWith * meanWith - meanWithout * meanWithout) / count);
                 Console.WriteLine("{0}: flat/pbrt, first element, then the polarising elements in each half: value{1}; scalar value with the matrix {2:F4}, " +
                                   "without {3:F4}", name, line, meanWith, meanWithout);
-                EXPECT_LT(Math.Abs(meanWith - meanWithout), 4 * scalarError + 0.0005);
+                EXPECT_LT(std.abs(meanWith - meanWithout), 4 * scalarError + 0.0005);
             }
 
             // A smooth coat on a mirror
@@ -358,7 +358,7 @@ namespace pbrt
                         Elements(A, wo, bs.value().wi, out double m00, out double m10, out double m20);
                         first += weight * m00;
                         // (every sample is in the mirror direction: with the same frames, the element itself)
-                        part += weight * Math.Sqrt(m10 * m10 + m20 * m20) * Math.Sign(Math.Abs(m10) > Math.Abs(m20) ? m10 : m20);
+                        part += weight * std.sqrt(m10 * m10 + m20 * m20) * Math.Sign(std.abs(m10) > std.abs(m20) ? m10 : m20);
                     }
                 }
                 FrDielectricPolarised(cosine, 1.5f, out Float fs, out Float fp, out Float _, out Float _);
@@ -368,10 +368,10 @@ namespace pbrt
                 double mean = 0.5 * (fs + fp), meanMirror = 0.5 * (ms + mp);
                 double scalar = mean + (1 - mean) * (1 - mean) * meanMirror / (1 - mean * meanMirror);
                 Console.WriteLine("smooth coat on a mirror, cosine {0}: reflects {1:F4} (each polarisation summed apart: {2:F4}; by the means: {3:F4}), " +
-                                  "polarising part {4:F4} ({5:F4})", cosine, first, 0.5 * (rs + rp), scalar, Math.Abs(part), 0.5 * Math.Abs(rs - rp));
+                                  "polarising part {4:F4} ({5:F4})", cosine, first, 0.5 * (rs + rp), scalar, std.abs(part), 0.5 * std.abs(rs - rp));
                 // (the polarising part is a small difference of large terms: its error is 0.0008 with these samples)
-                EXPECT_LT(Math.Abs(first - 0.5 * (rs + rp)), 0.004);
-                EXPECT_LT(Math.Abs(Math.Abs(part) - 0.5 * Math.Abs(rs - rp)), 0.004);
+                EXPECT_LT(std.abs(first - 0.5 * (rs + rp)), 0.004);
+                EXPECT_LT(std.abs(std.abs(part) - 0.5 * std.abs(rs - rp)), 0.004);
             }
         }
 
@@ -424,8 +424,8 @@ namespace pbrt
                         }
                     }
                 }
-                double mean = ratio / count, spread = Math.Sqrt(Math.Max(0, ratioSquares / count - mean * mean));
-                double referenceMean = referenceRatio / count, referenceSpread = Math.Sqrt(Math.Max(0, referenceSquares / count - referenceMean * referenceMean));
+                double mean = ratio / count, spread = std.sqrt(std.max(0, ratioSquares / count - mean * mean));
+                double referenceMean = referenceRatio / count, referenceSpread = std.sqrt(std.max(0, referenceSquares / count - referenceMean * referenceMean));
                 Console.WriteLine("{0}: density over the sphere {1:F3}; value over density at the samples {2:F3} with spread {3:F3}{4}", name, integral, mean,
                                   spread, reference != null ? string.Format(" (pbrt, with its own density: {0:F3}, spread {1:F3})", referenceMean, referenceSpread)
                                                             : "");

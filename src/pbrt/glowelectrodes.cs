@@ -35,7 +35,7 @@ namespace pbrt
             }
             if (striationPeriod > 0 && striationDepth > 0)
             {
-                factor *= 1 + striationDepth * Math.Cos(2 * Math.PI * along / striationPeriod + striationPhase);
+                factor *= 1 + striationDepth * std.cos(2 * Math.PI * along / striationPeriod + striationPhase);
             }
             return factor;
         }
@@ -48,19 +48,19 @@ namespace pbrt
             {
                 return darkLevel;
             }
-            double edge = Math.Max(0.25 * dark, 1e-12);
+            double edge = std.max(0.25 * dark, 1e-12);
             double rise = darkLevel + (1 - darkLevel) * SmoothStep((x - dark + edge) / (2 * edge));
             double bright = 1;
             double dip = 1;
             if (glow > 0)
             {
                 // (the glow from the end of the dark space)
-                bright += (gain - 1) * Math.Exp(-Math.Max(0, x - dark) / glow);
+                bright += (gain - 1) * std.exp(-std.max(0, x - dark) / glow);
                 if (faraday > 0)
                 {
                     // (the Faraday space from the end of the glow, set in smoothly and recovering over its length)
-                    double set = SmoothStep((x - dark - glow) / Math.Max(0.5 * glow, 1e-12) + 0.5);
-                    dip = 1 - (1 - faradayLevel) * set * Math.Exp(-Math.Max(0, x - dark - glow) / faraday);
+                    double set = SmoothStep((x - dark - glow) / std.max(0.5 * glow, 1e-12) + 0.5);
+                    dip = 1 - (1 - faradayLevel) * set * std.exp(-std.max(0, x - dark - glow) / faraday);
                 }
             }
             return rise * bright * dip;
@@ -68,7 +68,7 @@ namespace pbrt
 
         private static double SmoothStep(double t)
         {
-            t = Math.Min(Math.Max(t, 0), 1);
+            t = std.min(std.max(t, 0), 1);
             return t * t * (3 - 2 * t);
         }
 
@@ -82,7 +82,7 @@ namespace pbrt
             {
                 double f = Factor((i + 0.5) * length / Steps, length);
                 sum += f;
-                largest = Math.Max(largest, f);
+                largest = std.max(largest, f);
             }
             mean = sum / Steps;
             // (the bound is that of the tabulation, with a margin for the cusps between its points)

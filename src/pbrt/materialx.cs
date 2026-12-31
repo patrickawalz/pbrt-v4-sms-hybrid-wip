@@ -230,11 +230,11 @@ namespace pbrt
                 }
                 else if (colourSpace == "g22_rec709")
                 {
-                    r[i] = (Float)Math.Pow(Math.Max(v[i], 0), 2.2);
+                    r[i] = (Float)std.pow(std.max(v[i], 0), 2.2);
                 }
                 else
                 {
-                    r[i] = v[i] <= 0.04045f ? v[i] / 12.92f : (Float)Math.Pow((v[i] + 0.055f) / 1.055f, 2.4);
+                    r[i] = v[i] <= 0.04045f ? v[i] / 12.92f : (Float)std.pow((v[i] + 0.055f) / 1.055f, 2.4);
                 }
             }
             return r;
@@ -381,7 +381,7 @@ namespace pbrt
             if (category.StartsWith("separate") && output != null && output.Length > 0)
             {
                 char last = output[output.Length - 1];
-                expr.index = Math.Max(Math.Max("xyzw".IndexOf(last), "rgba".IndexOf(last)), 0);
+                expr.index = std.max(std.max("xyzw".IndexOf(last), "rgba".IndexOf(last)), 0);
             }
             foreach (XElement input in node.Elements("input"))
             {
@@ -586,9 +586,9 @@ namespace pbrt
                     p = Parameter("rgb", row[1]);
                     for (int c = 0; c < 3; ++c)
                     {
-                        p.AddFloat(std.max<Float>(v.value[Math.Min(c, v.value.Length - 1)], 0));
+                        p.AddFloat(std.max<Float>(v.value[std.min(c, v.value.Length - 1)], 0));
                     }
-                    sheenGiven |= row[1] == "fuzz_color" && v.value[0] + v.value[Math.Min(1, v.value.Length - 1)] + v.value[Math.Min(2, v.value.Length - 1)] > 0;
+                    sheenGiven |= row[1] == "fuzz_color" && v.value[0] + v.value[std.min(1, v.value.Length - 1)] + v.value[std.min(2, v.value.Length - 1)] > 0;
                     break;
                 case "b":
                     p = Parameter("bool", row[1]);
@@ -817,7 +817,7 @@ namespace pbrt
                 else if (i.value != null && i.value.Length > 0)
                 {
                     ax = i.value[0];
-                    ay = i.value[Math.Min(1, i.value.Length - 1)];
+                    ay = i.value[std.min(1, i.value.Length - 1)];
                 }
             }
             return new TrowbridgeReitzDistribution(Clamp(ax, 0, 1), Clamp(ay, 0, 1));
@@ -903,7 +903,7 @@ namespace pbrt
                     if (node.inputs.TryGetValue("roughness_R", out roughness) && roughness.value != null && roughness.value.Length > 0)
                     {
                         along = roughness.value[0];
-                        around = roughness.value[Math.Min(1, roughness.value.Length - 1)];
+                        around = roughness.value[std.min(1, roughness.value.Length - 1)];
                     }
                     Float h = -1 + 2 * p.ctx.uv[1];
                     return new HairBxDF(h, std.max<Float>(F(p, node, "ior", 1.55f), 1.0001f), C(p, node, "absorption_coefficient", 0.25f, true), Clamp(along, 0.01f, 1),

@@ -63,7 +63,7 @@ namespace pbrt
             this.ordinary = ordinary;
             this.extraordinary = extraordinary;
             this.axis = new double[] { axis[0], axis[1], axis[2] };
-            double length = Math.Sqrt(axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]);
+            double length = std.sqrt(axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]);
             for (int k = 0; k < 3; ++k)
             {
                 this.axis[k] /= length;
@@ -109,7 +109,7 @@ namespace pbrt
         // The tangent direction at right angles to the plane of incidence (the s field of an isotropic wave)
         private static double[] SideAxis(double[] kt)
         {
-            double length = Math.Sqrt(kt[0] * kt[0] + kt[1] * kt[1]);
+            double length = std.sqrt(kt[0] * kt[0] + kt[1] * kt[1]);
             if (length < 1e-12)
             {
                 return new double[] { 1, 0, 0 };
@@ -120,7 +120,7 @@ namespace pbrt
         private static Complex NormalWave(double index, double[] kt, int sigma)
         {
             double kz2 = index * index - (kt[0] * kt[0] + kt[1] * kt[1]);
-            return kz2 >= 0 ? new Complex(sigma * Math.Sqrt(kz2), 0) : new Complex(0, sigma * Math.Sqrt(-kz2));
+            return kz2 >= 0 ? new Complex(sigma * std.sqrt(kz2), 0) : new Complex(0, sigma * std.sqrt(-kz2));
         }
 
         // Normalises the field of a wave: a propagating wave to a unit flux through the surface, an evanescent one to E . E = 1
@@ -140,10 +140,10 @@ namespace pbrt
                 double[] e = { w.E[0].Real, w.E[1].Real, w.E[2].Real };
                 double[] h = { w.H[0].Real, w.H[1].Real, w.H[2].Real };
                 double[] s = { e[1] * h[2] - e[2] * h[1], e[2] * h[0] - e[0] * h[2], e[0] * h[1] - e[1] * h[0] };
-                double length = Math.Sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]);
-                if (Math.Abs(s[2]) > 1e-12 * length && length > 0)
+                double length = std.sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]);
+                if (std.abs(s[2]) > 1e-12 * length && length > 0)
                 {
-                    double scale = 1 / Math.Sqrt(Math.Abs(s[2]));
+                    double scale = 1 / std.sqrt(std.abs(s[2]));
                     w.E = Scale(w.E, scale);
                     w.H = Scale(w.H, scale);
                     for (int k = 0; k < 3; ++k)
@@ -231,7 +231,7 @@ namespace pbrt
             double discriminant = c1 * c1 - 4 * c2 * c0;
             if (discriminant >= 0)
             {
-                double root = Math.Sqrt(discriminant);
+                double root = std.sqrt(discriminant);
                 UniaxialWave first = ExtraordinaryAt(kt, new Complex((-c1 + root) / (2 * c2), 0));
                 UniaxialWave second = ExtraordinaryAt(kt, new Complex((-c1 - root) / (2 * c2), 0));
                 if (first.Propagating && second.Propagating)
@@ -241,7 +241,7 @@ namespace pbrt
                 // (a root at the edge, the wave goes along the surface: the one that is propagating, else the first)
                 return first.Propagating ? first : second;
             }
-            double imaginary = Math.Sqrt(-discriminant) / (2 * c2);
+            double imaginary = std.sqrt(-discriminant) / (2 * c2);
             return ExtraordinaryAt(kt, new Complex(-c1 / (2 * c2), sigma * imaginary));
         }
 
@@ -343,15 +343,15 @@ namespace pbrt
             }
             double cosPsi = s[0] * axis[0] + s[1] * axis[1] + s[2] * axis[2];
             double[] side = { s[0] - cosPsi * axis[0], s[1] - cosPsi * axis[1], s[2] - cosPsi * axis[2] };
-            double sinPsi = Math.Sqrt(side[0] * side[0] + side[1] * side[1] + side[2] * side[2]);
+            double sinPsi = std.sqrt(side[0] * side[0] + side[1] * side[1] + side[2] * side[2]);
             double[] k = new double[3];
             for (int c = 0; c < 3; ++c)
             {
                 k[c] = ordinary * ordinary * cosPsi * axis[c] + (sinPsi > 1e-12 ? extraordinary * extraordinary * side[c] : 0);
             }
-            double length = Math.Sqrt(k[0] * k[0] + k[1] * k[1] + k[2] * k[2]);
+            double length = std.sqrt(k[0] * k[0] + k[1] * k[1] + k[2] * k[2]);
             double cosTheta = (k[0] * axis[0] + k[1] * axis[1] + k[2] * axis[2]) / length;
-            double index = 1 / Math.Sqrt(cosTheta * cosTheta / (ordinary * ordinary) + (1 - cosTheta * cosTheta) / (extraordinary * extraordinary));
+            double index = 1 / std.sqrt(cosTheta * cosTheta / (ordinary * ordinary) + (1 - cosTheta * cosTheta) / (extraordinary * extraordinary));
             for (int c = 0; c < 3; ++c)
             {
                 k[c] *= index / length;
@@ -385,24 +385,24 @@ namespace pbrt
             switch (name)
             {
                 case "calcite":
-                    no = Math.Sqrt(Law(l2, 1, new double[] { 0.8559, 0.8391, 0.0009, 0.6845 }, new double[] { 0.0588 * 0.0588, 0.141 * 0.141, 0.197 * 0.197, 7.005 * 7.005 }));
-                    ne = Math.Sqrt(Law(l2, 1, new double[] { 1.0856, 0.0988, 0.317 }, new double[] { 0.07897 * 0.07897, 0.142 * 0.142, 11.468 * 11.468 }));
+                    no = std.sqrt(Law(l2, 1, new double[] { 0.8559, 0.8391, 0.0009, 0.6845 }, new double[] { 0.0588 * 0.0588, 0.141 * 0.141, 0.197 * 0.197, 7.005 * 7.005 }));
+                    ne = std.sqrt(Law(l2, 1, new double[] { 1.0856, 0.0988, 0.317 }, new double[] { 0.07897 * 0.07897, 0.142 * 0.142, 11.468 * 11.468 }));
                     return true;
                 case "quartz":
-                    no = Math.Sqrt(Law(l2, 1.28604141, new double[] { 1.07044083, 1.10202242 }, new double[] { 1.00585997e-2, 100 }));
-                    ne = Math.Sqrt(Law(l2, 1.28851804, new double[] { 1.09509924, 1.15662475 }, new double[] { 1.02101864e-2, 100 }));
+                    no = std.sqrt(Law(l2, 1.28604141, new double[] { 1.07044083, 1.10202242 }, new double[] { 1.00585997e-2, 100 }));
+                    ne = std.sqrt(Law(l2, 1.28851804, new double[] { 1.09509924, 1.15662475 }, new double[] { 1.02101864e-2, 100 }));
                     return true;
                 case "sapphire":
-                    no = Math.Sqrt(Law(l2, 1, new double[] { 1.4313493, 0.65054713, 5.3414021 }, new double[] { 0.0726631 * 0.0726631, 0.1193242 * 0.1193242, 18.028251 * 18.028251 }));
-                    ne = Math.Sqrt(Law(l2, 1, new double[] { 1.5039759, 0.55069141, 6.5927379 }, new double[] { 0.0740288 * 0.0740288, 0.1216529 * 0.1216529, 20.072248 * 20.072248 }));
+                    no = std.sqrt(Law(l2, 1, new double[] { 1.4313493, 0.65054713, 5.3414021 }, new double[] { 0.0726631 * 0.0726631, 0.1193242 * 0.1193242, 18.028251 * 18.028251 }));
+                    ne = std.sqrt(Law(l2, 1, new double[] { 1.5039759, 0.55069141, 6.5927379 }, new double[] { 0.0740288 * 0.0740288, 0.1216529 * 0.1216529, 20.072248 * 20.072248 }));
                     return true;
                 case "mgf2":
-                    no = Math.Sqrt(Law(l2, 1, new double[] { 0.48755108, 0.39875031, 2.3120353 }, new double[] { 0.04338408 * 0.04338408, 0.09461442 * 0.09461442, 23.793604 * 23.793604 }));
-                    ne = Math.Sqrt(Law(l2, 1, new double[] { 0.41344023, 0.50497499, 2.4904862 }, new double[] { 0.03684262 * 0.03684262, 0.09076162 * 0.09076162, 23.771995 * 23.771995 }));
+                    no = std.sqrt(Law(l2, 1, new double[] { 0.48755108, 0.39875031, 2.3120353 }, new double[] { 0.04338408 * 0.04338408, 0.09461442 * 0.09461442, 23.793604 * 23.793604 }));
+                    ne = std.sqrt(Law(l2, 1, new double[] { 0.41344023, 0.50497499, 2.4904862 }, new double[] { 0.03684262 * 0.03684262, 0.09076162 * 0.09076162, 23.771995 * 23.771995 }));
                     return true;
                 case "rutile":
-                    no = Math.Sqrt(5.913 + 0.2441 / (l2 - 0.0803));
-                    ne = Math.Sqrt(7.197 + 0.3322 / (l2 - 0.0843));
+                    no = std.sqrt(5.913 + 0.2441 / (l2 - 0.0803));
+                    ne = std.sqrt(7.197 + 0.3322 / (l2 - 0.0843));
                     return true;
             }
             no = ne = 0;

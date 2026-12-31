@@ -60,7 +60,7 @@ namespace pbrt
                 lambdaMax = spectralFilm.LambdaMax;
             }
             PixelSensor sensor = spectralFilm != null ? null : film.GetPixelSensor();
-            int binCount = Math.Max(1, (int)Math.Ceiling((lambdaMax - lambdaMin) / BinWidth));
+            int binCount = std.max(1, (int)std.ceil((lambdaMax - lambdaMin) / BinWidth));
             double width = (lambdaMax - lambdaMin) / binCount;
             double[] power = new double[binCount];
             Span<Float> lambda = stackalloc Float[NSpectrumSamples];
@@ -71,7 +71,7 @@ namespace pbrt
                 {
                     for (int i = 0; i < NSpectrumSamples; ++i)
                     {
-                        int bin = Math.Min(first + i, binCount - 1);
+                        int bin = std.min(first + i, binCount - 1);
                         lambda[i] = (Float)(lambdaMin + (bin + 0.5) * width);
                         pdf[i] = 1;
                     }
@@ -92,7 +92,7 @@ namespace pbrt
             {
                 Float centre = (Float)(lambdaMin + (bin + 0.5) * width);
                 double response = sensor != null ? sensor.ResponseSum(centre) : 1;
-                density[bin] = Math.Max(0, response) * power[bin];
+                density[bin] = std.max(0, response) * power[bin];
                 total += density[bin] * width;
             }
             if (!(total > 0) || double.IsInfinity(total))
@@ -144,7 +144,7 @@ namespace pbrt
             {
                 return 0;
             }
-            int bin = Math.Min(current.density.Length - 1, (int)((lambda - current.lambdaMin) / current.width));
+            int bin = std.min(current.density.Length - 1, (int)((lambda - current.lambdaMin) / current.width));
             return current.density[bin];
         }
 
@@ -167,7 +167,7 @@ namespace pbrt
             }
             double share = current.cumulative[low + 1] - current.cumulative[low];
             double inside = share > 0 ? (u - current.cumulative[low]) / share : 0.5;
-            inside = Math.Min(Math.Max(inside, 0), 0.99999994);
+            inside = std.min(std.max(inside, 0), 0.99999994);
             return current.lambdaMin + (low + inside) * current.width;
         }
 
@@ -177,7 +177,7 @@ namespace pbrt
             State current = state;
             if (current == null)
             {
-                return SampleVisibleWavelengths((Float)Math.Min(u, 0.99999994));
+                return SampleVisibleWavelengths((Float)std.min(u, 0.99999994));
             }
             return (Float)SampleMixture(current, u);
         }

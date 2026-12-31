@@ -50,7 +50,7 @@ namespace pbrt
             if (!frame.inside)
             {
                 Float sin2Max = radius * radius / (distance * distance);
-                frame.cosMax = std.sqrt(Math.Max((Float)0, 1 - sin2Max));
+                frame.cosMax = std.sqrt(std.max((Float)0, 1 - sin2Max));
                 frame.axis = toCenter / distance;
                 ManifoldSolver.CoordinateSystem(frame.axis, out frame.s, out frame.t);
             }
@@ -63,12 +63,12 @@ namespace pbrt
             if (inside)
             {
                 Float z = 1 - 2 * u0;
-                Float r = std.sqrt(Math.Max((Float)0, 1 - z * z));
+                Float r = std.sqrt(std.max((Float)0, 1 - z * z));
                 Float phi = 2 * Pi * u1;
                 return new Vector3f(r * std.cos(phi), r * std.sin(phi), z);
             }
             Float cosTheta = 1 - u0 * (1 - cosMax);
-            Float sinTheta = std.sqrt(Math.Max((Float)0, 1 - cosTheta * cosTheta));
+            Float sinTheta = std.sqrt(std.max((Float)0, 1 - cosTheta * cosTheta));
             Float angle = 2 * Pi * u1;
             return s * (sinTheta * std.cos(angle)) + t * (sinTheta * std.sin(angle)) + axis * cosTheta;
         }
@@ -129,7 +129,7 @@ namespace pbrt
 
         public static int TileCoordinate(Float u, int tiles)
         {
-            return Math.Min(Math.Max((int)(u * tiles), 0), tiles - 1);
+            return std.min(std.max((int)(u * tiles), 0), tiles - 1);
         }
 
         // Whether the tile (x, y) is one of the 3 x 3 around the centre (periodic; with fewer than three tiles all of them)
@@ -221,7 +221,7 @@ namespace pbrt
         public static int Tiles(int tiles, int cx, int cy, int[] xs, int[] ys)
         {
             int n = 0;
-            int span = Math.Min(3, tiles);
+            int span = std.min(3, tiles);
             for (int i = 0; i < span; ++i)
             {
                 for (int j = 0; j < span; ++j)

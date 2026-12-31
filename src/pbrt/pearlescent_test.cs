@@ -62,16 +62,16 @@ namespace pbrt
             for (int i = 0; i < steps; ++i)
             {
                 double x = steps > 1 ? -6 + 12.0 * i / (steps - 1) : 0;
-                double weight = Math.Exp(-0.5 * x * x);
+                double weight = std.exp(-0.5 * x * x);
                 Float[] layerThickness = new Float[] { (Float)stack.coatingThickness, (Float)(stack.substrateThickness + x * stack.substrateDeviation),
                                                        (Float)stack.coatingThickness };
                 pbrt.FrThinFilmPolarised((Float)cosContainer, (Float)stack.containerEta, layerEta, layerThickness, (Float)wavelength,
                                          new pstd.complex((Float)stack.containerEta), out Float fs, out Float fp, out Float ds, out Float dp);
-                double root = Math.Sqrt((double)fs * fp);
+                double root = std.sqrt((double)fs * fp);
                 Fs += weight * fs;
                 Fp += weight * fp;
-                C += weight * root * Math.Cos(ds - dp);
-                S += weight * root * Math.Sin(ds - dp);
+                C += weight * root * std.cos(ds - dp);
+                S += weight * root * std.sin(ds - dp);
                 total += weight;
             }
             Fs /= total;
@@ -96,7 +96,7 @@ namespace pbrt
                     double cosine = 0.02 + 0.98 * ic / 60;
                     for (double wavelength = 380; wavelength <= 780; wavelength += 20)
                     {
-                        double critical = stacks[index].containerEta * Math.Sqrt(1 - cosine * cosine) / Pearlescent.Cauchy(stacks[index].substrateEta, stacks[index].substrateAbbe, wavelength);
+                        double critical = stacks[index].containerEta * std.sqrt(1 - cosine * cosine) / Pearlescent.Cauchy(stacks[index].substrateEta, stacks[index].substrateAbbe, wavelength);
                         if (stacks[index].substrateDeviation > 0 && critical > 0.98)
                         {
                             // Beyond the critical angle the closed form takes the mean thickness: compared in the stack of one thickness
@@ -104,12 +104,12 @@ namespace pbrt
                         }
                         Pearlescent.Reflectance(cosine, wavelength, stacks[index], out double Fs, out double Fp, out double C, out double S);
                         Reference(cosine, wavelength, stacks[index], out double refFs, out double refFp, out double refC, out double refS);
-                        worst = Math.Max(worst, Math.Max(Math.Abs(Fs - refFs), Math.Abs(Fp - refFp)));
-                        worstPhase = Math.Max(worstPhase, Math.Max(Math.Abs(C - refC), Math.Abs(S - refS)));
-                        worstUnpolarised = Math.Max(worstUnpolarised, Math.Abs(Pearlescent.Reflectance(cosine, wavelength, stacks[index]) - 0.5 * (refFs + refFp)));
+                        worst = std.max(worst, std.max(std.abs(Fs - refFs), std.abs(Fp - refFp)));
+                        worstPhase = std.max(worstPhase, std.max(std.abs(C - refC), std.abs(S - refS)));
+                        worstUnpolarised = std.max(worstUnpolarised, std.abs(Pearlescent.Reflectance(cosine, wavelength, stacks[index]) - 0.5 * (refFs + refFp)));
                         if (Fs * Fp > 1e-4)
                         {
-                            leastCoherence = Math.Min(leastCoherence, Math.Sqrt((C * C + S * S) / (Fs * Fp)));
+                            leastCoherence = std.min(leastCoherence, std.sqrt((C * C + S * S) / (Fs * Fp)));
                         }
                     }
                 }
@@ -151,7 +151,7 @@ namespace pbrt
             }
             mirror = sumMirror / samples;
             slab = sum / samples;
-            error = Math.Sqrt(Math.Max(0, sum2 / samples - slab * slab) / samples);
+            error = std.sqrt(std.max(0, sum2 / samples - slab * slab) / samples);
         }
 
         // The albedo of f (the slab) over uniform directions
@@ -166,7 +166,7 @@ namespace pbrt
                 sum2 += value * value;
             }
             slab = sum / samples;
-            error = Math.Sqrt(Math.Max(0, sum2 / samples - slab * slab) / samples);
+            error = std.sqrt(std.max(0, sum2 / samples - slab * slab) / samples);
         }
 
         [TEST("Pearlescent", "Energy")]
@@ -184,8 +184,8 @@ namespace pbrt
                     Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent white base, kappa %.1f, cos %.2f: mirror %.4f (Fresnel %.4f), slab %.4f +- %.4f, " +
                                                               "total %.4f; with 64 events %.4f", kappa, cosine, mirror, FrDielectric(cosine, 1.57f), slab, error,
                                                               mirror + slab, mirror64 + slab64));
-                    EXPECT_LT(Math.Abs(mirror + slab - 1), Math.Max(5 * error, 5e-3), "energy is not conserved");
-                    EXPECT_LT(mirror64 + slab64, 1 + Math.Max(5 * error64, 5e-3), "energy is made");
+                    EXPECT_LT(std.abs(mirror + slab - 1), std.max(5 * error, 5e-3), "energy is not conserved");
+                    EXPECT_LT(mirror64 + slab64, 1 + std.max(5 * error64, 5e-3), "energy is made");
                 }
             }
         }
@@ -219,8 +219,8 @@ namespace pbrt
                                 EvaluatedAlbedo(Slab(stack, kappa, alpha, 0.5f, maxEvents, 64), wo, 200000, ref rng, out double fine, out double fineError);
                                 Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent   with 64 quadrature samples: by f %.4f +- %.4f", fine, fineError));
                             }
-                            double error = Math.Sqrt(sampledError * sampledError + evaluatedError * evaluatedError);
-                            double sigmas = Math.Abs(sampled - evaluated) / error, relative = Math.Abs(sampled - evaluated) / sampled;
+                            double error = std.sqrt(sampledError * sampledError + evaluatedError * evaluatedError);
+                            double sigmas = std.abs(sampled - evaluated) / error, relative = std.abs(sampled - evaluated) / sampled;
                             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent events %d alpha %.1f kappa %.1f cos %.1f: albedo of the slab by Sample_f %.4f, " +
                                                                       "by f %.4f (%.1f sigma, %.2e)", maxEvents, alpha, kappa, cosine, sampled, evaluated, sigmas, relative));
                             EXPECT_TRUE(sigmas < 5 || relative < 1e-2, "Sample_f and f disagree about the albedo");
@@ -258,12 +258,12 @@ namespace pbrt
                         sumB2 += y * y;
                     }
                     double meanA = sumA / repeats, meanB = sumB / repeats;
-                    double error = Math.Sqrt((sumA2 / repeats - meanA * meanA + sumB2 / repeats - meanB * meanB) / repeats);
+                    double error = std.sqrt((sumA2 / repeats - meanA * meanA + sumB2 / repeats - meanB * meanB) / repeats);
                     if (repeats > 1)
                     {
-                        worstZ = Math.Max(worstZ, Math.Abs(meanA - meanB) / error);
+                        worstZ = std.max(worstZ, std.abs(meanA - meanB) / error);
                     }
-                    worstRelative = Math.Max(worstRelative, Math.Abs(meanA - meanB) / Math.Max(meanA, meanB));
+                    worstRelative = std.max(worstRelative, std.abs(meanA - meanB) / std.max(meanA, meanB));
                 }
                 Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent events %d: reciprocity of 12 pairs, %d estimates each: worst %.1f sigma, worst relative " +
                                                           "difference %.2e", maxEvents, repeats, worstZ, worstRelative));
@@ -307,7 +307,7 @@ namespace pbrt
                     SampledSpectrum a = written.f(wo, wi, TransportMode.Radiance), b = general.f(wo, wi, TransportMode.Radiance);
                     for (int j = 0; j < NSpectrumSamples; ++j)
                     {
-                        worst = Math.Max(worst, Math.Abs(a[j] - b[j]) / Math.Max(a[j], 1e-3f));
+                        worst = std.max(worst, std.abs(a[j] - b[j]) / std.max(a[j], 1e-3f));
                     }
                     ++compared;
                 }
@@ -324,7 +324,7 @@ namespace pbrt
                     {
                         if (a[j] > 1e-8f)
                         {
-                            worstThin = Math.Max(worstThin, Math.Abs(a[j] - b[j]) / a[j]);
+                            worstThin = std.max(worstThin, std.abs(a[j] - b[j]) / a[j]);
                         }
                     }
                 }
@@ -334,7 +334,7 @@ namespace pbrt
                 SampledAlbedo(Slab(stack, 3f, alpha, 0.5f, 64), view, 200000, ref rng, out double mirrorA, out double slabA, out double errorA);
                 SampledAlbedo(new PearlescentBxDF(stack, Wavelengths(), 3f, new TrowbridgeReitzDistribution(alpha, alpha), S(0.5f), 16, 64), view, 200000,
                               ref rng, out double mirrorB, out double slabB, out double errorB);
-                double sigmas = Math.Abs(slabA - slabB) / Math.Sqrt(errorA * errorA + errorB * errorB);
+                double sigmas = std.abs(slabA - slabB) / std.sqrt(errorA * errorA + errorB * errorB);
                 Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent Trowbridge-Reitz %.2f through MicrofacetDistribution against written out: closed form, " +
                                                           "%d pairs, worst relative difference %.2e; albedo of the slab with 64 events %.4f against %.4f (%.1f sigma)",
                                                           alpha, compared, worst, slabB, slabA, sigmas));
@@ -361,11 +361,11 @@ namespace pbrt
                     BxDF bxdf = new PearlescentBxDF(stack, Wavelengths(), 3f, distribution, S(0.5f), quadrature, 64);
                     SampledAlbedo(bxdf, wo, 100000, ref rng, out double mirrorGrey, out double sampled, out double sampledError);
                     EvaluatedAlbedo(bxdf, wo, quadrature > 16 ? 40000 : 150000, ref rng, out double evaluated, out double evaluatedError);
-                    double error = Math.Sqrt(sampledError * sampledError + evaluatedError * evaluatedError);
-                    double sigmas = Math.Abs(sampled - evaluated) / error, relative = Math.Abs(sampled - evaluated) / sampled;
+                    double error = std.sqrt(sampledError * sampledError + evaluatedError * evaluatedError);
+                    double sigmas = std.abs(sampled - evaluated) / error, relative = std.abs(sampled - evaluated) / sampled;
                     Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent %s cos %.1f: white base total %.4f; albedo of the slab by Sample_f %.4f, by f %.4f " +
                                                               "(%.1f sigma, %.2e)", names[index], cosine, mirror + white, sampled, evaluated, sigmas, relative));
-                    EXPECT_LT(Math.Abs(mirror + white - 1), Math.Max(5 * whiteError, 5e-3), names[index] + ": energy is not conserved");
+                    EXPECT_LT(std.abs(mirror + white - 1), std.max(5 * whiteError, 5e-3), names[index] + ": energy is not conserved");
                     EXPECT_TRUE(sigmas < 5 || relative < 1e-2, names[index] + ": Sample_f and f disagree about the albedo");
                 }
                 BxDF pair = new PearlescentBxDF(stack, Wavelengths(), 3f, distribution, S(0.5f), quadrature, 64);
@@ -388,9 +388,9 @@ namespace pbrt
                         sumB2 += y * y;
                     }
                     double meanA = sumA / repeats, meanB = sumB / repeats;
-                    double error = Math.Sqrt((sumA2 / repeats - meanA * meanA + sumB2 / repeats - meanB * meanB) / repeats);
-                    worstZ = Math.Max(worstZ, Math.Abs(meanA - meanB) / error);
-                    worstRelative = Math.Max(worstRelative, Math.Abs(meanA - meanB) / Math.Max(meanA, meanB));
+                    double error = std.sqrt((sumA2 / repeats - meanA * meanA + sumB2 / repeats - meanB * meanB) / repeats);
+                    worstZ = std.max(worstZ, std.abs(meanA - meanB) / error);
+                    worstRelative = std.max(worstRelative, std.abs(meanA - meanB) / std.max(meanA, meanB));
                 }
                 Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent %s: reciprocity of 6 pairs: worst %.1f sigma, worst relative difference %.2e",
                                                           names[index], worstZ, worstRelative));
@@ -451,7 +451,7 @@ namespace pbrt
                 {
                     for (int j = 0; j < NSpectrumSamples; ++j)
                     {
-                        worst = Math.Max(worst, Math.Abs(a.Get(row, column)[j] - b.Get(row, column)[j]));
+                        worst = std.max(worst, std.abs(a.Get(row, column)[j] - b.Get(row, column)[j]));
                     }
                 }
             }
@@ -474,7 +474,7 @@ namespace pbrt
                     {
                         return 1e9;
                     }
-                    worst = Math.Max(worst, Math.Sqrt(q * q + u * u + v * v) - i);
+                    worst = std.max(worst, std.sqrt(q * q + u * u + v * v) - i);
                 }
             }
             return worst;
@@ -495,7 +495,7 @@ namespace pbrt
             for (int i = 0; i < 4000; ++i)
             {
                 Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                wo.z = 0.1f + 0.85f * Math.Abs(wo.z);
+                wo.z = 0.1f + 0.85f * std.abs(wo.z);
                 wo = Normalize(wo);
                 TransportMode mode = (i & 1) == 0 ? TransportMode.Radiance : TransportMode.Importance;
                 Float uc = rng.Uniform<Float>();
@@ -508,10 +508,10 @@ namespace pbrt
                         // The Fresnel matrix of the interface: the reflectances and the phase between the two polarisations
                         pbrt.FrDielectricPolarised(wo.z, 1.57f, out Float fs, out Float fp, out Float ds, out Float dp);
                         MuellerMatrix m = sampled.GetMuellerMatrix();
-                        double mean = 0.5 * (fs + fp), root = Math.Sqrt(fs * fp);
-                        worstMirror = Math.Max(worstMirror, Math.Abs(m.Get(0, 0)[0] - 1) + Math.Abs(m.Get(0, 1)[0] - 0.5 * (fs - fp) / mean) +
-                                                            Math.Abs(m.Get(2, 2)[0] - root * Math.Cos(ds - dp) / mean) +
-                                                            Math.Abs(m.Get(2, 3)[0] - root * Math.Sin(ds - dp) / mean));
+                        double mean = 0.5 * (fs + fp), root = std.sqrt(fs * fp);
+                        worstMirror = std.max(worstMirror, std.abs(m.Get(0, 0)[0] - 1) + std.abs(m.Get(0, 1)[0] - 0.5 * (fs - fp) / mean) +
+                                                            std.abs(m.Get(2, 2)[0] - root * std.cos(ds - dp) / mean) +
+                                                            std.abs(m.Get(2, 3)[0] - root * std.sin(ds - dp) / mean));
                         ++mirrors;
                     }
                     else
@@ -519,26 +519,26 @@ namespace pbrt
                         SampledSpectrum value = single.f(wo, bs.value().wi, mode, out bool evaluatedPolarised, out Attenuation matrix);
                         if (evaluatedPolarised && value.MinComponentValue() > 1e-4f)
                         {
-                            worstSingle = Math.Max(worstSingle, Difference(sampled.GetMuellerMatrix(), matrix.GetMuellerMatrix()));
-                            worstPhysical = Math.Max(worstPhysical, Unphysical(sampled.GetMuellerMatrix()));
+                            worstSingle = std.max(worstSingle, Difference(sampled.GetMuellerMatrix(), matrix.GetMuellerMatrix()));
+                            worstPhysical = std.max(worstPhysical, Unphysical(sampled.GetMuellerMatrix()));
                             ++compared;
                         }
                     }
                 }
 
                 Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                wi.z = 0.1f + 0.85f * Math.Abs(wi.z);
+                wi.z = 0.1f + 0.85f * std.abs(wi.z);
                 wi = Normalize(wi);
                 SampledSpectrum fullValue = full.f(wo, wi, mode, out bool fullPolarised, out Attenuation fullMatrix);
                 if (fullPolarised)
                 {
                     MuellerMatrix m = fullMatrix.GetMuellerMatrix();
-                    worstPhysical = Math.Max(worstPhysical, Unphysical(m));
+                    worstPhysical = std.max(worstPhysical, Unphysical(m));
                     for (int j = 0; j < NSpectrumSamples; ++j)
                     {
-                        worstWeight = Math.Max(worstWeight, Math.Abs(m.Get(0, 0)[j] - 1));
+                        worstWeight = std.max(worstWeight, std.abs(m.Get(0, 0)[j] - 1));
                         EXPECT_GT(m.Get(0, 0)[j], 0);
-                        mostPolarised = Math.Max(mostPolarised, Math.Sqrt(m.Get(1, 0)[j] * m.Get(1, 0)[j] + m.Get(2, 0)[j] * m.Get(2, 0)[j] +
+                        mostPolarised = std.max(mostPolarised, std.sqrt(m.Get(1, 0)[j] * m.Get(1, 0)[j] + m.Get(2, 0)[j] * m.Get(2, 0)[j] +
                                                                           m.Get(3, 0)[j] * m.Get(3, 0)[j]));
                     }
                     ++evaluated;
@@ -547,7 +547,7 @@ namespace pbrt
                 if (basePolarised)
                 {
                     StokesVector output = baseMatrix.GetMuellerMatrix() * new StokesVector(S(1), S(1), S(0), S(0));
-                    worstBase = Math.Max(worstBase, Math.Abs(output.s1[0]) + Math.Abs(output.s2[0]) + Math.Abs(output.s3[0]) + Math.Abs(output.s0[0] - 1));
+                    worstBase = std.max(worstBase, std.abs(output.s1[0]) + std.abs(output.s2[0]) + std.abs(output.s3[0]) + std.abs(output.s0[0] - 1));
                 }
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent matrices: sampled single reflection against f, %d samples: worst difference %.2e; mirror " +

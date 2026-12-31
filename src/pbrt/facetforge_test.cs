@@ -90,14 +90,14 @@ namespace pbrt
                 }
             }
             double mean = sum / count;
-            error = Math.Sqrt(Math.Max(0.0, squares / count - mean * mean) / count);
+            error = std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
             return mean;
         }
 
         static Vector3f Direction(Float cosine, Float phi)
         {
             Float sine = SafeSqrt(1 - cosine * cosine);
-            return new Vector3f(sine * (Float)Math.Cos(phi), sine * (Float)Math.Sin(phi), cosine);
+            return new Vector3f(sine * (Float)std.cos(phi), sine * (Float)std.sin(phi), cosine);
         }
 
         [TEST("FacetForge", "DistributionsAreThoseOfMagi")]
@@ -120,17 +120,17 @@ namespace pbrt
                             continue;
                         }
                         double mine = c.D(new ff.V3(wm.x, wm.y, wm.z)), theirs = d.D(wm);
-                        if (Math.Max(mine, theirs) > 1e-4)
+                        if (std.max(mine, theirs) > 1e-4)
                         {
-                            worstD = Math.Max(worstD, Math.Abs(mine - theirs) / Math.Max(mine, theirs));
+                            worstD = std.max(worstD, std.abs(mine - theirs) / std.max(mine, theirs));
                         }
                         Vector3f w = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                        if (Math.Abs(w.z) > 0.999f)
+                        if (std.abs(w.z) > 0.999f)
                         {
                             continue;
                         }
                         double sigma = c.Sigma(new ff.V3(w.x, w.y, w.z)), sigmaTheirs = d.Sigma(w);
-                        worstSigma = Math.Max(worstSigma, Math.Abs(sigma - sigmaTheirs) / Math.Max(1e-2, Math.Max(sigma, sigmaTheirs)));
+                        worstSigma = std.max(worstSigma, std.abs(sigma - sigmaTheirs) / std.max(1e-2, std.max(sigma, sigmaTheirs)));
                     }
                 }
                 Console.WriteLine("MEASURE facet forge {0} against Magi: D {1:E2}, projected area {2:E2}", kind, worstD, worstSigma);
@@ -150,8 +150,8 @@ namespace pbrt
             double worst = 0;
             for (int i = 0; i <= 200; ++i)
             {
-                double u = -0.995 + 1.99 * i / 200.0, s = Math.Sqrt(1 - u * u);
-                worst = Math.Max(worst, Math.Abs(student.Sigma(u) - closed.Sigma(new ff.V3(s, 0, u))));
+                double u = -0.995 + 1.99 * i / 200.0, s = std.sqrt(1 - u * u);
+                worst = std.max(worst, std.abs(student.Sigma(u) - closed.Sigma(new ff.V3(s, 0, u))));
             }
             Console.WriteLine("MEASURE facet forge null Student-T: projected area against the closed form {0:E2}", worst);
             EXPECT_LT(worst, 2e-3);
@@ -161,20 +161,20 @@ namespace pbrt
             double worstVmf = 0;
             foreach (double u in new double[] { -0.9, -0.3, 0.0, 0.4, 0.95 })
             {
-                double s = Math.Sqrt(1 - u * u), sum = 0;
+                double s = std.sqrt(1 - u * u), sum = 0;
                 int nt = 400, np = 400;
                 for (int a = 0; a < nt; ++a)
                 {
-                    double mu = -1 + 2 * (a + 0.5) / nt, sm = Math.Sqrt(1 - mu * mu);
+                    double mu = -1 + 2 * (a + 0.5) / nt, sm = std.sqrt(1 - mu * mu);
                     for (int b = 0; b < np; ++b)
                     {
                         double phi = 2 * Math.PI * (b + 0.5) / np;
-                        double dot = s * sm * Math.Cos(phi) + u * mu;
-                        sum += vmf.Dphys(mu) * Math.Max(0.0, dot);
+                        double dot = s * sm * std.cos(phi) + u * mu;
+                        sum += vmf.Dphys(mu) * std.max(0.0, dot);
                     }
                 }
                 sum *= 2.0 / nt * 2 * Math.PI / np;
-                worstVmf = Math.Max(worstVmf, Math.Abs(sum - vmf.Sigma(u)) / sum);
+                worstVmf = std.max(worstVmf, std.abs(sum - vmf.Sigma(u)) / sum);
             }
             Console.WriteLine("MEASURE facet forge vMF: projected area against a quadrature {0:E2}", worstVmf);
             EXPECT_LT(worstVmf, 2e-3);
@@ -191,8 +191,8 @@ namespace pbrt
                 ff.Comp c = surface.ndf.c[0];
                 foreach (double cosine in new double[] { 0.95, 0.5, 0.15 })
                 {
-                    double sine = Math.Sqrt(1 - cosine * cosine);
-                    ff.V3 wi = new ff.V3(sine * Math.Cos(0.7), sine * Math.Sin(0.7), cosine);
+                    double sine = std.sqrt(1 - cosine * cosine);
+                    ff.V3 wi = new ff.V3(sine * std.cos(0.7), sine * std.sin(0.7), cosine);
                     // The quadrature, in the slopes
                     double norm = 0, mx = 0, my = 0, mz = 0;
                     int n = 1200;
@@ -202,18 +202,18 @@ namespace pbrt
                         {
                             // (slopes by the tangent of a uniform angle: the tails of the Student-T are long)
                             double ta = Math.PI * ((a + 0.5) / n - 0.5), tb = Math.PI * ((b + 0.5) / n - 0.5);
-                            double px = Math.Tan(ta), py = Math.Tan(tb);
+                            double px = std.tan(ta), py = std.tan(tb);
                             double jac = (1 + px * px) * (1 + py * py) * (Math.PI / n) * (Math.PI / n);
                             ff.V3 m = ff.Normalize(new ff.V3(-px, -py, 1));
                             // dw = dp dq cos^3
-                            double density = Math.Max(0.0, ff.Dot(wi, m)) * c.D(m) / c.Sigma(wi) * m.z * m.z * m.z * jac;
+                            double density = std.max(0.0, ff.Dot(wi, m)) * c.D(m) / c.Sigma(wi) * m.z * m.z * m.z * jac;
                             norm += density;
                             mx += density * m.x;
                             my += density * m.y;
                             mz += density * m.z;
                         }
                     }
-                    EXPECT_LT(Math.Abs(norm - 1), 5e-3, kind + ": the visible normals are not normalised");
+                    EXPECT_LT(std.abs(norm - 1), 5e-3, kind + ": the visible normals are not normalised");
                     for (int sampler = 0; sampler < 2; ++sampler)
                     {
                         int count = 200000;
@@ -225,14 +225,14 @@ namespace pbrt
                             sy += m.y;
                             sz += m.z;
                         }
-                        double error = Math.Abs(sx / count - mx) + Math.Abs(sy / count - my) + Math.Abs(sz / count - mz);
+                        double error = std.abs(sx / count - mx) + std.abs(sy / count - my) + std.abs(sz / count - mz);
                         if (cosine == 0.5)
                         {
                             Console.WriteLine("MEASURE facet forge visible normals: {0}, sampler {1}, cosine {2}: mean normal off by {3:E2}", kind, sampler, cosine,
                                               error);
                         }
                         // (the spread of a component of a unit vector is below 1: 5 standard errors of the three, and the quadrature)
-                        EXPECT_LT(error, 15 / Math.Sqrt(count) + 5e-3, kind + ": visible normals, sampler " + sampler + ", cosine " + cosine);
+                        EXPECT_LT(error, 15 / std.sqrt(count) + 5e-3, kind + ": visible normals, sampler " + sampler + ", cosine " + cosine);
                     }
                 }
             }
@@ -262,14 +262,14 @@ namespace pbrt
                         continue;
                     }
                     double a = mine.f(wo, wi, TransportMode.Radiance)[0], b = theirs.f(wo, wi, TransportMode.Radiance)[0];
-                    if (Math.Max(a, b) > 1e-3)
+                    if (std.max(a, b) > 1e-3)
                     {
-                        worst = Math.Max(worst, Math.Abs(a - b) / Math.Max(a, b));
+                        worst = std.max(worst, std.abs(a - b) / std.max(a, b));
                     }
                     double c = mineGlass.f(wo, wi, TransportMode.Radiance)[0], d = theirGlass.f(wo, wi, TransportMode.Radiance)[0];
-                    if (Math.Max(c, d) > 1e-3)
+                    if (std.max(c, d) > 1e-3)
                     {
-                        worstGlass = Math.Max(worstGlass, Math.Abs(c - d) / Math.Max(c, d));
+                        worstGlass = std.max(worstGlass, std.abs(c - d) / std.max(c, d));
                     }
                     transmission += mineGlass.f(wo, -wi, TransportMode.Radiance)[0] * wi.z;
                     transmissionTheirs += theirGlass.f(wo, -wi, TransportMode.Radiance)[0] * wi.z;
@@ -302,10 +302,10 @@ namespace pbrt
                     double c = Albedo(mineGlass, wo, 100000, ref rng, out e2), d = Albedo(theirGlass, wo, 100000, ref rng, out e3);
                     double white = Albedo(mirror, wo, 100000, ref rng, out e4);
                     Console.WriteLine("MEASURE facet forge all reflections, {0}, cosine {1}: conductor {2:F4} against {3:F4} (+- {4:F4}), dielectric {5:F4} against " +
-                                      "{6:F4}, mirror facets {7:F5}", kind, cosine, a, b, Math.Sqrt(e0 * e0 + e1 * e1), c, d, white);
-                    EXPECT_LT(Math.Abs(a - b), 5 * Math.Sqrt(e0 * e0 + e1 * e1) + 2e-3, kind + ": conductor, cosine " + cosine);
+                                      "{6:F4}, mirror facets {7:F5}", kind, cosine, a, b, std.sqrt(e0 * e0 + e1 * e1), c, d, white);
+                    EXPECT_LT(std.abs(a - b), 5 * std.sqrt(e0 * e0 + e1 * e1) + 2e-3, kind + ": conductor, cosine " + cosine);
                     // (a dielectric absorbs nothing: both walks return weights of one, and lose only the walks they cut)
-                    EXPECT_LT(Math.Abs(c - d), 5e-3, kind + ": dielectric, cosine " + cosine);
+                    EXPECT_LT(std.abs(c - d), 5e-3, kind + ": dielectric, cosine " + cosine);
                     EXPECT_GT(c, 0.995, kind + ": the dielectric loses energy");
                     EXPECT_LT(c, 1 + 1e-6);
                     EXPECT_GT(white, 0.995, kind + ": mirror facets lose energy");
@@ -345,15 +345,15 @@ namespace pbrt
                 {
                     Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                     Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                    if (Math.Abs(wo.z) < 0.05f || Math.Abs(wi.z) < 0.05f)
+                    if (std.abs(wo.z) < 0.05f || std.abs(wi.z) < 0.05f)
                     {
                         continue;
                     }
                     double x = a.f(wo, wi, TransportMode.Radiance)[0], y = b.f(wo, wi, TransportMode.Radiance)[0], z = c.f(wo, wi, TransportMode.Radiance)[0];
                     if (x > 1e-3)
                     {
-                        worstStrata = Math.Max(worstStrata, Math.Abs(x - y) / x);
-                        worstMixture = Math.Max(worstMixture, Math.Abs(x - z) / x);
+                        worstStrata = std.max(worstStrata, std.abs(x - y) / x);
+                        worstMixture = std.max(worstMixture, std.abs(x - z) / x);
                     }
                 }
                 Console.WriteLine("MEASURE facet forge equal components, {0}: strata against one distribution {1:E2}, mixture {2:E2}", glass ? "dielectric" : "conductor",
@@ -407,10 +407,10 @@ namespace pbrt
                             sum += value;
                             squares += value * value;
                         }
-                        double mean = sum / count, error = Math.Sqrt(Math.Max(0, squares / count - mean * mean) / count);
+                        double mean = sum / count, error = std.sqrt(std.max(0, squares / count - mean * mean) / count);
                         Console.WriteLine("MEASURE facet forge first order, {0}, cosines {1:F2} {2:F2}: closed form {3:F5}, walk {4:F5} +- {5:F5}",
                                           glass ? "dielectric" : "conductor", wo.z, wi.z, exact, mean, error);
-                        worst = Math.Max(worst, Math.Abs(exact - mean) / (error + 1e-3 * exact));
+                        worst = std.max(worst, std.abs(exact - mean) / (error + 1e-3 * exact));
                     }
                 }
                 EXPECT_LT(worst, 5, glass ? "dielectric" : "conductor");
@@ -492,7 +492,7 @@ namespace pbrt
             }
             double solidAngle = 2 * Math.PI * (1 - cosFrom);
             double mean = sum / count;
-            error = solidAngle * Math.Sqrt(Math.Max(0.0, squares / count - mean * mean) / count);
+            error = solidAngle * std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
             return solidAngle * mean;
         }
 
@@ -510,8 +510,8 @@ namespace pbrt
             {
                 Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                wi.z = wo.z > 0 ? Math.Abs(wi.z) : -Math.Abs(wi.z);
-                if (Math.Abs(wo.z) < 0.05f || Math.Abs(wi.z) < 0.05f)
+                wi.z = wo.z > 0 ? std.abs(wi.z) : -std.abs(wi.z);
+                if (std.abs(wo.z) < 0.05f || std.abs(wi.z) < 0.05f)
                 {
                     continue;
                 }
@@ -528,8 +528,8 @@ namespace pbrt
                     squaresB += b * b;
                 }
                 double meanA = sumA / repeats, meanB = sumB / repeats;
-                double variance = (Math.Max(0, squaresA / repeats - meanA * meanA) + Math.Max(0, squaresB / repeats - meanB * meanB)) / repeats;
-                if (Math.Max(meanA, meanB) < 1e-4 || variance == 0)
+                double variance = (std.max(0, squaresA / repeats - meanA * meanA) + std.max(0, squaresB / repeats - meanB * meanB)) / repeats;
+                if (std.max(meanA, meanB) < 1e-4 || variance == 0)
                 {
                     continue;
                 }
@@ -542,19 +542,19 @@ namespace pbrt
             Vector3f outside = Direction(0.767f, 0);
             Vector3f lobe = new Vector3f(-outside.x / 1.5f, 0, -SafeSqrt(1 - Sqr(outside.x / 1.5f)));
             Vector3f away = Normalize(new Vector3f(0.8f, 0.4f, -0.447f));
-            Float cosCone = (Float)Math.Cos(0.3);
+            Float cosCone = (Float)std.cos(0.3);
             double e0, e1, e2, e3;
             double toLobe = Exchange(bxdf, outside, cosCone, lobe, cosCone, TransportMode.Radiance, 400000, ref rng, out e0);
             double fromLobe = Exchange(bxdf, lobe, cosCone, outside, cosCone, TransportMode.Importance, 400000, ref rng, out e1);
             double toAway = Exchange(bxdf, outside, cosCone, away, cosCone, TransportMode.Radiance, 3000000, ref rng, out e2);
             double fromAway = Exchange(bxdf, away, cosCone, outside, cosCone, TransportMode.Importance, 3000000, ref rng, out e3);
             Console.WriteLine("MEASURE {0}: reflection pairs chi2 {1:F2} ({2} pairs); exchange with the refracted cone {3:E4} against {4:E4} (+- {5:E1}), with a cone " +
-                              "away from it {6:E3} against {7:E3} (+- {8:E1})", name, chi2, pairs, toLobe, fromLobe, Math.Sqrt(e0 * e0 + e1 * e1), toAway, fromAway,
-                              Math.Sqrt(e2 * e2 + e3 * e3));
+                              "away from it {6:E3} against {7:E3} (+- {8:E1})", name, chi2, pairs, toLobe, fromLobe, std.sqrt(e0 * e0 + e1 * e1), toAway, fromAway,
+                              std.sqrt(e2 * e2 + e3 * e3));
             EXPECT_GT(pairs, 50);
             EXPECT_LT(chi2, 1.6, name + ": the reflection is not reciprocal");
-            EXPECT_LT(Math.Abs(toLobe - fromLobe), 5 * Math.Sqrt(e0 * e0 + e1 * e1), name + ": the transmission is not reciprocal");
-            EXPECT_LT(Math.Abs(toAway - fromAway), 5 * Math.Sqrt(e2 * e2 + e3 * e3), name + ": the transmission away from the lobe is not reciprocal");
+            EXPECT_LT(std.abs(toLobe - fromLobe), 5 * std.sqrt(e0 * e0 + e1 * e1), name + ": the transmission is not reciprocal");
+            EXPECT_LT(std.abs(toAway - fromAway), 5 * std.sqrt(e2 * e2 + e3 * e3), name + ": the transmission away from the lobe is not reciprocal");
             EXPECT_GT(toAway, 0);
         }
 
@@ -582,7 +582,7 @@ namespace pbrt
                 Vector3f d = 1e-5f * new Vector3f(rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>() - 0.5f);
                 double value = bxdf.f(Normalize(wo + d), Normalize(wi - d), TransportMode.Radiance)[0];
                 outside += value;
-                largest = Math.Max(largest, value);
+                largest = std.max(largest, value);
                 if (value > 1e-3 * inside)
                 {
                     ++above;
@@ -596,7 +596,7 @@ namespace pbrt
             Console.WriteLine("MEASURE facet forge transmission away from the lobe: f from inside {0:E3}; from outside {1:E3} over {2} evaluations ({3:E3} over the " +
                               "first 3000), the largest {4:F2}, {5:P2} of them above a thousandth of the value", inside, outside, countOutside, first, largest,
                               (double)above / countOutside);
-            EXPECT_LT(Math.Abs(outside - inside) / inside, 0.15);
+            EXPECT_LT(std.abs(outside - inside) / inside, 0.15);
 
             // With the start in the denser medium the same value comes with the spread of the estimate from inside: the mean of
             // 3000 evaluations, which was wrong by the whole value above
@@ -608,7 +608,7 @@ namespace pbrt
                 sum += dense.f(Normalize(wo + d), Normalize(wi - d), TransportMode.Radiance)[0];
             }
             Console.WriteLine("MEASURE facet forge transmission away from the lobe, start in the denser medium: {0:E3} over 3000 evaluations", sum / 3000);
-            EXPECT_LT(Math.Abs(sum / 3000 - inside) / inside, 0.15);
+            EXPECT_LT(std.abs(sum / 3000 - inside) / inside, 0.15);
         }
 
         [TEST("FacetForge", "ChecksOfTheDielectrics")]

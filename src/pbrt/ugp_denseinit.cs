@@ -78,12 +78,12 @@ namespace pbrt
         private static double Sample(float[] image, int width, int height, double x, double y)
         {
             double fx = x - 0.5, fy = y - 0.5;
-            int ix = (int)Math.Floor(fx), iy = (int)Math.Floor(fy);
+            int ix = (int)std.floor(fx), iy = (int)std.floor(fy);
             double ax = fx - ix, ay = fy - iy;
-            double v00 = image[Math.Min(Math.Max(iy, 0), height - 1) * width + Math.Min(Math.Max(ix, 0), width - 1)];
-            double v10 = image[Math.Min(Math.Max(iy, 0), height - 1) * width + Math.Min(Math.Max(ix + 1, 0), width - 1)];
-            double v01 = image[Math.Min(Math.Max(iy + 1, 0), height - 1) * width + Math.Min(Math.Max(ix, 0), width - 1)];
-            double v11 = image[Math.Min(Math.Max(iy + 1, 0), height - 1) * width + Math.Min(Math.Max(ix + 1, 0), width - 1)];
+            double v00 = image[std.min(std.max(iy, 0), height - 1) * width + std.min(std.max(ix, 0), width - 1)];
+            double v10 = image[std.min(std.max(iy, 0), height - 1) * width + std.min(std.max(ix + 1, 0), width - 1)];
+            double v01 = image[std.min(std.max(iy + 1, 0), height - 1) * width + std.min(std.max(ix, 0), width - 1)];
+            double v11 = image[std.min(std.max(iy + 1, 0), height - 1) * width + std.min(std.max(ix + 1, 0), width - 1)];
             return (v00 * (1 - ax) + v10 * ax) * (1 - ay) + (v01 * (1 - ax) + v11 * ax) * ay;
         }
 
@@ -167,7 +167,7 @@ namespace pbrt
                     }
                 }
                 distances.Sort((p, q) => p.Key.CompareTo(q.Key));
-                int neighbourCount = Math.Min(settings.neighbours, distances.Count);
+                int neighbourCount = std.min(settings.neighbours, distances.Count);
                 UgpRandom rng = new UgpRandom(settings.seed, (ulong)(2 * reference + 1));
                 int radius = settings.patchRadius;
                 int patch = (2 * radius + 1) * (2 * radius + 1);
@@ -244,7 +244,7 @@ namespace pbrt
                             {
                                 continue;
                             }
-                            scores[step] = covariance / Math.Sqrt(cvariance * variance);
+                            scores[step] = covariance / std.sqrt(cvariance * variance);
                         }
                         for (int step = 0; step < settings.depthSteps; ++step)
                         {
@@ -256,7 +256,7 @@ namespace pbrt
                         }
                         for (int step = 0; step < settings.depthSteps; ++step)
                         {
-                            if (Math.Abs(step - bestStep) > 3 && scores[step] > second)
+                            if (std.abs(step - bestStep) > 3 && scores[step] > second)
                             {
                                 second = scores[step];
                             }
@@ -293,8 +293,8 @@ namespace pbrt
                         {
                             continue;
                         }
-                        double errorReference = Math.Max(Math.Abs(rx - (px + 0.5)) / (0.5 * camera.width), Math.Abs(ry - (py + 0.5)) / (0.5 * camera.height));
-                        double errorOther = Math.Max(Math.Abs(qx - mx) / (0.5 * oc.width), Math.Abs(qy - my) / (0.5 * oc.height));
+                        double errorReference = std.max(std.abs(rx - (px + 0.5)) / (0.5 * camera.width), std.abs(ry - (py + 0.5)) / (0.5 * camera.height));
+                        double errorOther = std.max(std.abs(qx - mx) / (0.5 * oc.width), std.abs(qy - my) / (0.5 * oc.height));
                         if (errorReference > settings.reprojectionError || errorOther > settings.reprojectionError)
                         {
                             continue;

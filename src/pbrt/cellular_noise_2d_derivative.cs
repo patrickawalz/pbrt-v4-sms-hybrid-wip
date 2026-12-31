@@ -34,11 +34,11 @@ namespace pbrt
             Vec2f cellPosition = new Vec2f(square.x + square_offset.x, square.y + square_offset.y);
 
             // Infinite distance test to avoid computation of a square root if possible.
-            float d1 = MathF.Abs(query_point.x - cellPosition.x);
-            float d2 = MathF.Abs(query_point.y - cellPosition.y);
-            if (MathF.Max(d1, d2) < min_distance)
+            float d1 = std.abs(query_point.x - cellPosition.x);
+            float d2 = std.abs(query_point.y - cellPosition.y);
+            if (std.max(d1, d2) < min_distance)
             {
-                float candidate = MathF.Sqrt(d1 * d1 + d2 * d2);
+                float candidate = std.sqrt(d1 * d1 + d2 * d2);
                 if (candidate < min_distance)
                 {
                     min_distance = candidate;
@@ -64,11 +64,11 @@ namespace pbrt
             cellPosition.y *= square_size;
 
             // Infinite distance test to avoid computation of a square root if possible.
-            d1 = MathF.Abs(query_point.x - cellPosition.x);
-            d2 = MathF.Abs(query_point.y - cellPosition.y);
-            if (MathF.Max(d1, d2) < min_distance)
+            d1 = std.abs(query_point.x - cellPosition.x);
+            d2 = std.abs(query_point.y - cellPosition.y);
+            if (std.max(d1, d2) < min_distance)
             {
-                float candidate = MathF.Sqrt(d1 * d1 + d2 * d2);
+                float candidate = std.sqrt(d1 * d1 + d2 * d2);
                 if (candidate < min_distance)
                 {
                     min_distance = candidate;
@@ -97,7 +97,7 @@ namespace pbrt
                     d1 = (d1 < 0) ? (query_point.x - ((float)(offsetX + 1) * sub_square_size)) : d1;
                     d2 = (d2 < 0) ? (query_point.y - ((float)(offsetY + 1) * sub_square_size)) : d2;
 
-                    float temp_threshold = MathF.Max(d1, d2);
+                    float temp_threshold = std.max(d1, d2);
 
                     // updated threshold for sub square traversal
                     if (distance > temp_threshold)

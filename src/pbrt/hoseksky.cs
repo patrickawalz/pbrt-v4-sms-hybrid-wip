@@ -100,7 +100,7 @@ namespace pbrt
                         ratio += emissionSun[band] / 9.0;
                     }
                 }
-                discRadius = Math.Sqrt(starIntensity) * SolarRadius / Math.Sqrt(ratio);
+                discRadius = std.sqrt(starIntensity) * SolarRadius / std.sqrt(ratio);
                 for (int band = 0; band < Bands; ++band)
                 {
                     emissionSky[band] = starIntensity * emissionSun[band] / ratio;
@@ -119,7 +119,7 @@ namespace pbrt
         private static double Blackbody(double temperature, double wavelength)
         {
             const double c1 = 3.74177e-16, c2 = 0.0143878;
-            return c1 / Math.Pow(wavelength, 5.0) / (Math.Exp(c2 / (wavelength * temperature)) - 1.0);
+            return c1 / std.pow(wavelength, 5.0) / (std.exp(c2 / (wavelength * temperature)) - 1.0);
         }
 
         private const double BlackbodyScale = 3.19992e-10;
@@ -140,7 +140,7 @@ namespace pbrt
         {
             int intTurbidity = (int)turbidity;
             double turbidityRem = turbidity - intTurbidity;
-            double x = Math.Pow(solarElevation / (Math.PI / 2), 1.0 / 3.0);
+            double x = std.pow(solarElevation / (Math.PI / 2), 1.0 / 3.0);
             for (int i = 0; i < 9; ++i)
             {
                 // (albedo 0 and 1, at the turbidity below)
@@ -160,7 +160,7 @@ namespace pbrt
         {
             int intTurbidity = (int)turbidity;
             double turbidityRem = turbidity - intTurbidity;
-            double x = Math.Pow(solarElevation / (Math.PI / 2), 1.0 / 3.0);
+            double x = std.pow(solarElevation / (Math.PI / 2), 1.0 / 3.0);
             double result = (1 - albedo) * (1 - turbidityRem) * Bezier(dataset, 6 * (intTurbidity - 1), 1, x) +
                             albedo * (1 - turbidityRem) * Bezier(dataset, 6 * 10 + 6 * (intTurbidity - 1), 1, x);
             if (intTurbidity == 10)
@@ -175,12 +175,12 @@ namespace pbrt
         public double BandRadiance(int band, double theta, double gamma)
         {
             double[] c = configs[band];
-            double cosGamma = Math.Cos(gamma), cosTheta = Math.Cos(theta);
-            double expM = Math.Exp(c[4] * gamma);
+            double cosGamma = std.cos(gamma), cosTheta = std.cos(theta);
+            double expM = std.exp(c[4] * gamma);
             double rayM = cosGamma * cosGamma;
-            double mieM = (1 + cosGamma * cosGamma) / Math.Pow(1 + c[8] * c[8] - 2 * c[8] * cosGamma, 1.5);
-            double zenith = Math.Sqrt(cosTheta);
-            return (1 + c[0] * Math.Exp(c[1] / (cosTheta + 0.01))) * (c[2] + c[3] * expM + c[5] * rayM + c[6] * mieM + c[7] * zenith) *
+            double mieM = (1 + cosGamma * cosGamma) / std.pow(1 + c[8] * c[8] - 2 * c[8] * cosGamma, 1.5);
+            double zenith = std.sqrt(cosTheta);
+            return (1 + c[0] * std.exp(c[1] / (cosTheta + 0.01))) * (c[2] + c[3] * expM + c[5] * rayM + c[6] * mieM + c[7] * zenith) *
                    radiances[band] * emissionSky[band];
         }
 
@@ -211,12 +211,12 @@ namespace pbrt
         private static double SolarBand(int turbidityIndex, int band, double elevation)
         {
             const int pieces = 45, order = 4;
-            int pos = (int)(Math.Pow(2.0 * elevation / Math.PI, 1.0 / 3.0) * pieces);
+            int pos = (int)(std.pow(2.0 * elevation / Math.PI, 1.0 / 3.0) * pieces);
             if (pos > 44)
             {
                 pos = 44;
             }
-            double breakX = Math.Pow((double)pos / pieces, 3.0) * (Math.PI * 0.5);
+            double breakX = std.pow((double)pos / pieces, 3.0) * (Math.PI * 0.5);
             double[] data = HosekSkyData.solarDatasets[band];
             int index = order * pieces * turbidityIndex + order * (pos + 1) - 1;
             double result = 0, x = elevation - breakX, power = 1;
@@ -236,13 +236,13 @@ namespace pbrt
             {
                 return 0;
             }
-            double sinRadius = Math.Sin(discRadius), sinGamma = Math.Sin(gamma);
+            double sinRadius = std.sin(discRadius), sinGamma = std.sin(gamma);
             double sc2 = 1.0 - sinGamma * sinGamma / (sinRadius * sinRadius);
             if (!(sc2 > 0))
             {
                 return 0;
             }
-            double sampleCosine = Math.Sqrt(sc2);
+            double sampleCosine = std.sqrt(sc2);
 
             int turbidityLow = (int)turbidity - 1;
             double turbidityFraction = turbidity - (turbidityLow + 1);
@@ -297,14 +297,14 @@ namespace pbrt
             this.horizonContinued = horizonContinued;
             this.polarised = polarised;
             this.turbidity = turbidity;
-            double elevation = Math.Max(solarElevation, 0.0);
+            double elevation = std.max(solarElevation, 0.0);
             solarZenith = 0.5 * Math.PI - elevation;
             model = new HosekSkyModel(elevation, turbidity, albedo, starTemperature, starIntensity);
             if (mixture)
             {
                 // The nearest of the fitted skies, and the part of each Gaussian that is within its range
-                int turbidityIndex = Math.Min(Math.Max((int)Math.Round(turbidity) - HosekSamplingData.FirstTurbidity, 0), HosekSamplingData.Turbidities - 1);
-                int elevationIndex = Math.Min(Math.Max((int)Math.Round((elevation * 180 / Math.PI - HosekSamplingData.FirstElevation) /
+                int turbidityIndex = std.min(std.max((int)Math.Round(turbidity) - HosekSamplingData.FirstTurbidity, 0), HosekSamplingData.Turbidities - 1);
+                int elevationIndex = std.min(std.max((int)Math.Round((elevation * 180 / Math.PI - HosekSamplingData.FirstElevation) /
                                                                         HosekSamplingData.ElevationStep), 0), HosekSamplingData.Elevations - 1);
                 components = new double[HosekSamplingData.Components * 5];
                 Array.Copy(HosekSamplingData.mixtures, (turbidityIndex * HosekSamplingData.Elevations + elevationIndex) * components.Length,
@@ -352,7 +352,7 @@ namespace pbrt
 
         protected override void Evaluate(Vector3f local, double theta, double gamma, double wavelength, out double sky, out double solar)
         {
-            sky = model.Radiance(horizonContinued ? Math.Min(theta, 0.5 * Math.PI) : theta, gamma, wavelength);
+            sky = model.Radiance(horizonContinued ? std.min(theta, 0.5 * Math.PI) : theta, gamma, wavelength);
             solar = gamma < model.DiscRadius ? model.SolarRadiance(0.5 * Math.PI - theta, gamma, wavelength) : 0;
         }
 
@@ -396,10 +396,10 @@ namespace pbrt
         {
             double a = 0.1787 * turbidity - 1.4630, b = -0.3554 * turbidity + 0.4275, c = -0.0227 * turbidity + 5.3251;
             double d = 0.1206 * turbidity - 2.5771, e = -0.0670 * turbidity + 0.3703;
-            double cosTheta = Math.Cos(theta), cosGamma = Math.Cos(gamma);
+            double cosTheta = std.cos(theta), cosGamma = std.cos(gamma);
             // (at the horizon the first exponential is that of minus infinity, for the turbidities above 1.2 that make b negative)
-            double horizon = cosTheta > 1e-9 ? Math.Exp(b / cosTheta) : (b < 0 ? 0 : double.PositiveInfinity);
-            return (1 + a * horizon) * (1 + c * Math.Exp(d * gamma) + e * cosGamma * cosGamma);
+            double horizon = cosTheta > 1e-9 ? std.exp(b / cosTheta) : (b < 0 ? 0 : double.PositiveInfinity);
+            return (1 + a * horizon) * (1 + c * std.exp(d * gamma) + e * cosGamma * cosGamma);
         }
 
         // The degree of linear polarisation of the sky at the angle theta from the zenith and gamma from the sun, by the
@@ -412,10 +412,10 @@ namespace pbrt
                 return 0;
             }
             double intensity = (1 / here - 1 / atSun) * at90 * atSun / (atSun - at90);
-            double sinGamma = Math.Sin(gamma), cosGamma = Math.Cos(gamma);
-            double pattern = sinGamma * sinGamma / (1 + cosGamma * cosGamma) * (theta * Math.Cos(theta) + (0.5 * Math.PI - theta) * intensity) / 1.2;
-            double degree = Math.Exp(-(turbidity - 0.6) / 4) * pattern;
-            return Math.Min(Math.Max(degree, 0.0), 1.0);
+            double sinGamma = std.sin(gamma), cosGamma = std.cos(gamma);
+            double pattern = sinGamma * sinGamma / (1 + cosGamma * cosGamma) * (theta * std.cos(theta) + (0.5 * Math.PI - theta) * intensity) / 1.2;
+            double degree = std.exp(-(turbidity - 0.6) / 4) * pattern;
+            return std.min(std.max(degree, 0.0), 1.0);
         }
 
         // The part of the samples of the sky that are uniform over it, beside the mixture: the fits are close where the sky is
@@ -433,20 +433,20 @@ namespace pbrt
         // at `end`
         private static double SampleTruncated(double u, double mean, double deviation, double end, double low, double high)
         {
-            double probability = Math.Min(Math.Max(low + u * (high - low), 1e-300), 1 - 1e-16);
+            double probability = std.min(std.max(low + u * (high - low), 1e-300), 1 - 1e-16);
             // (the inverse of the error function: the single precision one, then Newton's steps to double precision)
             double target = 2 * probability - 1;
-            double y = pbrt.ErfInv((Float)Math.Min(Math.Max(target, -0.99999), 0.99999));
+            double y = pbrt.ErfInv((Float)std.min(std.max(target, -0.99999), 0.99999));
             for (int i = 0; i < 8; ++i)
             {
-                double step = (std.erf(y) - target) / (1.1283791670955126 * Math.Exp(-y * y));
+                double step = (std.erf(y) - target) / (1.1283791670955126 * std.exp(-y * y));
                 y -= step;
-                if (Math.Abs(step) < 1e-12)
+                if (std.abs(step) < 1e-12)
                 {
                     break;
                 }
             }
-            return Math.Min(Math.Max(mean + deviation * 1.4142135623730951 * y, 0.0), end);
+            return std.min(std.max(mean + deviation * 1.4142135623730951 * y, 0.0), end);
         }
 
         // The density of a direction of the frame of the sky (z to the zenith, x toward the sun) by the mixture of the sky and
@@ -458,9 +458,9 @@ namespace pbrt
                 return groundShare / (2 * Math.PI);
             }
             // (the elevation by its cosine, which near the zenith is held far better than by the height of the direction)
-            double cosElevation = Math.Sqrt((double)local.x * local.x + (double)local.y * local.y);
-            double elevation = Math.Atan2(local.z, cosElevation);
-            double azimuth = Math.Atan2(local.y, local.x) + 0.5 * Math.PI;
+            double cosElevation = std.sqrt((double)local.x * local.x + (double)local.y * local.y);
+            double elevation = std.atan2(local.z, cosElevation);
+            double azimuth = std.atan2(local.y, local.x) + 0.5 * Math.PI;
             if (azimuth < 0)
             {
                 azimuth += 2 * Math.PI;
@@ -474,20 +474,20 @@ namespace pbrt
                            ((cumulative[4 * k + 1] - cumulative[4 * k]) * (cumulative[4 * k + 3] - cumulative[4 * k + 2]));
             }
             // (per solid angle: over the cosine of the elevation, which is kept from zero at the zenith; and the uniform part)
-            return (1 - groundShare) * ((1 - UniformShare) * density / Math.Max(cosElevation, 1e-7) + UniformShare / (2 * Math.PI));
+            return (1 - groundShare) * ((1 - UniformShare) * density / std.max(cosElevation, 1e-7) + UniformShare / (2 * Math.PI));
         }
 
         private Vector3f SampleMixture(Point2f u)
         {
             if (u[0] < groundShare)
             {
-                Vector3f down = pbrt.SampleUniformHemisphere(new Point2f((Float)Math.Min(u[0] / groundShare, (double)FloatOneMinusEpsilon), u[1]));
+                Vector3f down = pbrt.SampleUniformHemisphere(new Point2f((Float)std.min(u[0] / groundShare, (double)FloatOneMinusEpsilon), u[1]));
                 return new Vector3f(down.x, down.y, -down.z);
             }
             double rest = (u[0] - groundShare) / (1 - groundShare);
             if (rest < UniformShare)
             {
-                return pbrt.SampleUniformHemisphere(new Point2f((Float)Math.Min(rest / UniformShare, (double)FloatOneMinusEpsilon), u[1]));
+                return pbrt.SampleUniformHemisphere(new Point2f((Float)std.min(rest / UniformShare, (double)FloatOneMinusEpsilon), u[1]));
             }
             // (the component by its weight, with what is left of the first number for the azimuth)
             rest = (rest - UniformShare) / (1 - UniformShare);
@@ -498,7 +498,7 @@ namespace pbrt
                 if (rest < weight || k == HosekSamplingData.Components - 1)
                 {
                     chosen = k;
-                    rest = Math.Min(rest / weight, 1.0);
+                    rest = std.min(rest / weight, 1.0);
                     break;
                 }
                 rest -= weight;
@@ -507,8 +507,8 @@ namespace pbrt
                                              cumulative[4 * chosen + 1]) - 0.5 * Math.PI;
             double elevation = SampleTruncated(u[1], components[5 * chosen + 1], components[5 * chosen + 3], 0.5 * Math.PI,
                                                cumulative[4 * chosen + 2], cumulative[4 * chosen + 3]);
-            double cosElevation = Math.Cos(elevation);
-            return new Vector3f((Float)(cosElevation * Math.Cos(azimuth)), (Float)(cosElevation * Math.Sin(azimuth)), (Float)Math.Sin(elevation));
+            double cosElevation = std.cos(elevation);
+            return new Vector3f((Float)(cosElevation * std.cos(azimuth)), (Float)(cosElevation * std.sin(azimuth)), (Float)std.sin(elevation));
         }
 
         public override string ToString()
@@ -551,7 +551,7 @@ namespace pbrt
             double[] bandAlbedo = new double[HosekSkyModel.Bands];
             for (int band = 0; band < HosekSkyModel.Bands; ++band)
             {
-                bandAlbedo[band] = Math.Min(Math.Max((double)albedo.Evaluate(320 + 40 * band), 0.0), 1.0);
+                bandAlbedo[band] = std.min(std.max((double)albedo.Evaluate(320 + 40 * band), 0.0), 1.0);
             }
             HosekSkyLight light = new HosekSkyLight(zenith, toSun, turbidity, bandAlbedo, (Float)pbrt.EmitterEfficacy(683.002) * scale, sun, ground, sampling == "tgmm",
                                                     polarisation == "wilkie2004", starTemperature, starIntensity, luxrender);

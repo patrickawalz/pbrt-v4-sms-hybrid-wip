@@ -78,7 +78,7 @@ namespace pbrt
             plainMap.UpdateFromStage(plainNoise, 1, 1, 0.05f, 0, false, 0.75f);
             plainMap.Select(MLTStageKind.Noise);
             Point2f inside = new Point2f(5.5f, 9.5f), outside = new Point2f(12.5f, 2.5f);
-            EXPECT_LT(Math.Abs(robustMap.Weight(inside) / robustMap.Weight(outside) - 1), 0.01f);
+            EXPECT_LT(std.abs(robustMap.Weight(inside) / robustMap.Weight(outside) - 1), 0.01f);
             EXPECT_GT(plainMap.Weight(inside), 10 * plainMap.Weight(outside));
         }
 
@@ -111,7 +111,7 @@ namespace pbrt
                 {
                     int proposed = (int)(rng.Uniform<Float>() * pixels) % pixels;
                     Float iCurrent = f[current] * w[current], iProposed = f[proposed] * w[proposed];
-                    Float accept = Math.Min(1, iProposed / iCurrent);
+                    Float accept = std.min(1, iProposed / iCurrent);
                     if (accept > 0)
                     {
                         image[proposed] += accept * b / w[proposed];
@@ -126,7 +126,7 @@ namespace pbrt
                 {
                     // splats hold b f / I = b / w per visit; pixels * (visits) / n estimates f
                     double estimate = image[j] * pixels / n;
-                    EXPECT_LT(Math.Abs(estimate - f[j]), 0.03 * f[j] + 1e-9);
+                    EXPECT_LT(std.abs(estimate - f[j]), 0.03 * f[j] + 1e-9);
                 }
             }
         }
@@ -140,7 +140,7 @@ namespace pbrt
             MLTNoiseEstimate noise = new MLTNoiseEstimate(map, 4);
             FillNoise(noise, new Float[] { 1, 1, 1, 50 }, new Float[] { 1, 1, 1, 1.0f });
             map.UpdateFromStage(noise, 1, 1, 0.05f, 0, true, 0.75f);
-            EXPECT_LT(Math.Abs(map.NoiseWeight(5, 9) / map.NoiseWeight(12, 2) - 1), 0.01f);
+            EXPECT_LT(std.abs(map.NoiseWeight(5, 9) / map.NoiseWeight(12, 2) - 1), 0.01f);
             EXPECT_NE(map.TailWeight(12, 2), 1.0f);
             EXPECT_GT(map.TailWeight(5, 9), 10 * map.TailWeight(12, 2));
             map.Select(MLTStageKind.Pilot);
@@ -161,7 +161,7 @@ namespace pbrt
                 double b = 0;
                 for (int j = 0; j < pixels; ++j)
                 {
-                    b += Math.Pow(f[j], beta) * w[j];
+                    b += std.pow(f[j], beta) * w[j];
                 }
                 b /= pixels;
                 double[] image = new double[pixels];
@@ -171,9 +171,9 @@ namespace pbrt
                 for (int i = 0; i < n; ++i)
                 {
                     int proposed = (int)(rng.Uniform<Float>() * pixels) % pixels;
-                    Float iCurrent = MathF.Pow(f[current], beta) * w[current];
-                    Float iProposed = MathF.Pow(f[proposed], beta) * w[proposed];
-                    Float accept = Math.Min(1, iProposed / iCurrent);
+                    Float iCurrent = std.pow(f[current], beta) * w[current];
+                    Float iProposed = std.pow(f[proposed], beta) * w[proposed];
+                    Float accept = std.min(1, iProposed / iCurrent);
                     if (accept > 0)
                     {
                         image[proposed] += f[proposed] * accept * b / iProposed;
@@ -187,7 +187,7 @@ namespace pbrt
                 for (int j = 0; j < pixels; ++j)
                 {
                     double estimate = image[j] * pixels / n;
-                    EXPECT_LT(Math.Abs(estimate - f[j]), 0.05 * f[j] + 1e-9);
+                    EXPECT_LT(std.abs(estimate - f[j]), 0.05 * f[j] + 1e-9);
                 }
             }
         }
@@ -207,7 +207,7 @@ namespace pbrt
             {
                 integralPilot += f[j] / pixels;
                 integralNoise += f[j] * wNoise[j] / pixels;
-                integralTail += Math.Pow(f[j], tailExponent) * wTail[j] / pixels;
+                integralTail += std.pow(f[j], tailExponent) * wTail[j] / pixels;
             }
             Float[][] alphaSets = { new Float[] { 0.2f, 0.5f, 0.3f }, new Float[] { 0.0f, 0.5f, 0.5f }, new Float[] { 1.0f, 0.0f, 0.0f } };
             foreach (Float[] alpha in alphaSets)
@@ -217,7 +217,7 @@ namespace pbrt
                 for (int j = 0; j < pixels; ++j)
                 {
                     importance[j] = (Float)(alpha[0] * f[j] / integralPilot + alpha[1] * f[j] * wNoise[j] / integralNoise +
-                                            alpha[2] * Math.Pow(f[j], tailExponent) * wTail[j] / integralTail);
+                                            alpha[2] * std.pow(f[j], tailExponent) * wTail[j] / integralTail);
                     b += importance[j] / pixels;
                 }
                 double[] image = new double[pixels];
@@ -227,7 +227,7 @@ namespace pbrt
                 for (int i = 0; i < n; ++i)
                 {
                     int proposed = (int)(rng.Uniform<Float>() * pixels) % pixels;
-                    Float accept = Math.Min(1, importance[proposed] / importance[current]);
+                    Float accept = std.min(1, importance[proposed] / importance[current]);
                     if (accept > 0)
                     {
                         image[proposed] += f[proposed] * accept * b / importance[proposed];
@@ -241,7 +241,7 @@ namespace pbrt
                 for (int j = 0; j < pixels; ++j)
                 {
                     double estimate = image[j] * pixels / n;
-                    EXPECT_LT(Math.Abs(estimate - f[j]), 0.05 * f[j] + 1e-9);
+                    EXPECT_LT(std.abs(estimate - f[j]), 0.05 * f[j] + 1e-9);
                 }
             }
         }
@@ -272,14 +272,14 @@ namespace pbrt
                     {
                         continue;
                     }
-                    int chains = (int)Math.Floor(rng.Uniform<Float>() + f[start] / (chainLength * depositEnergy));
+                    int chains = (int)std.floor(rng.Uniform<Float>() + f[start] / (chainLength * depositEnergy));
                     for (int chain = 0; chain < chains; ++chain)
                     {
                         int current = start;
                         for (int step = 0; step < chainLength; ++step)
                         {
                             int proposed = (int)(rng.Uniform<Float>() * pixels) % pixels;
-                            Float accept = Math.Min(1, f[proposed] / f[current]);
+                            Float accept = std.min(1, f[proposed] / f[current]);
                             image[proposed] += depositEnergy * accept;
                             image[current] += depositEnergy * (1 - accept);
                             if (rng.Uniform<Float>() < accept)
@@ -292,7 +292,7 @@ namespace pbrt
                 for (int j = 0; j < pixels; ++j)
                 {
                     double estimate = image[j] * pixels / bases;
-                    EXPECT_LT(Math.Abs(estimate - f[j]), 0.04 * f[j] + 1e-9);
+                    EXPECT_LT(std.abs(estimate - f[j]), 0.04 * f[j] + 1e-9);
                 }
             }
         }
@@ -355,7 +355,7 @@ namespace pbrt
                                 }
                                 int proposed = (int)(rng.Uniform<Float>() * pixels) % pixels;
                                 double iProposed = (!selective || ToyIsOutlier(proposed)) ? toyValues[proposed] : 0;
-                                if (rng.Uniform<Float>() < Math.Min(1.0, iProposed / iCurrent))
+                                if (rng.Uniform<Float>() < std.min(1.0, iProposed / iCurrent))
                                 {
                                     current = proposed;
                                 }
@@ -364,7 +364,7 @@ namespace pbrt
                         for (int j = 0; j < pixels; ++j)
                         {
                             double estimate = image[j] * pixels / candidates;
-                            EXPECT_LT(Math.Abs(estimate - toyValues[j]), 0.05 * toyValues[j] + 1e-9);
+                            EXPECT_LT(std.abs(estimate - toyValues[j]), 0.05 * toyValues[j] + 1e-9);
                         }
                     }
                 }
@@ -421,7 +421,7 @@ namespace pbrt
                 {
                     int proposed = (int)(rng.Uniform<Float>() * pixels) % pixels;
                     double iProposed = ToyIsOutlier(proposed) ? toyValues[proposed] : 0;
-                    double accept = Math.Min(1.0, iProposed / toyValues[current]);
+                    double accept = std.min(1.0, iProposed / toyValues[current]);
                     if (accept > 0)
                     {
                         image[proposed] += accept * stepScale;
@@ -436,7 +436,7 @@ namespace pbrt
             for (int j = 0; j < pixels; ++j)
             {
                 double estimate = image[j] * pixels / candidates;
-                EXPECT_LT(Math.Abs(estimate - toyValues[j]), 0.05 * toyValues[j] + 1e-9);
+                EXPECT_LT(std.abs(estimate - toyValues[j]), 0.05 * toyValues[j] + 1e-9);
             }
         }
     }

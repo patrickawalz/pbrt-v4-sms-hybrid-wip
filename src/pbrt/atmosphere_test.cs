@@ -28,7 +28,7 @@ namespace pbrt
             double f = (x - xs[i]) / (xs[i + 1] - xs[i]);
             if (logarithmic && ys[i] > 0 && ys[i + 1] > 0)
             {
-                return Math.Exp((1 - f) * Math.Log(ys[i]) + f * Math.Log(ys[i + 1]));
+                return std.exp((1 - f) * std.log(ys[i]) + f * std.log(ys[i + 1]));
             }
             return (1 - f) * ys[i] + f * ys[i + 1];
         }
@@ -61,7 +61,7 @@ namespace pbrt
             {
                 aerosolAt550 += mass[s][0] * Table(aerosolLambdas, extinction[s], 550.0, false);
             }
-            double scale = Math.Max(3.912 / (visibilityKm * 1000.0) - rayleigh0, 0.0) / aerosolAt550;
+            double scale = std.max(3.912 / (visibilityKm * 1000.0) - rayleigh0, 0.0) / aerosolAt550;
 
             rayleigh = profile.SeaLevelNumberDensity() * AtmosphereProfile.RayleighCrossSection(lambda) * profile.RelativeDensity(h);
             aerosolExtinction = 0;
@@ -79,14 +79,14 @@ namespace pbrt
             // Gases
             double temperature = Table(AtmosphereData.AirProfileAltitude, AtmosphereData.AirProfileTemperature, h, false);
             double[] gasLambdas = Lambdas(AtmosphereData.OzoneLambdaStart, AtmosphereData.OzoneLambdaStep, AtmosphereData.OzoneCrossSection.Length);
-            double tableIndex = Math.Clamp((temperature - AtmosphereData.OzoneTemperatures[0]) / 10.0, 0.0, AtmosphereData.OzoneTemperatures.Length - 1.0);
-            int lower = Math.Min((int)tableIndex, AtmosphereData.OzoneTemperatures.Length - 2);
+            double tableIndex = std.clamp((temperature - AtmosphereData.OzoneTemperatures[0]) / 10.0, 0.0, AtmosphereData.OzoneTemperatures.Length - 1.0);
+            int lower = std.min((int)tableIndex, AtmosphereData.OzoneTemperatures.Length - 2);
             double f = tableIndex - lower;
             double ozoneCross = (1 - f) * Table(gasLambdas, AtmosphereData.OzoneCrossSectionByTemperature[lower], lambda, false) +
                                 f * Table(gasLambdas, AtmosphereData.OzoneCrossSectionByTemperature[lower + 1], lambda, false);
             double ozone = ozoneScale * Table(AtmosphereData.OzoneProfileAltitude, AtmosphereData.OzoneProfileDensity, h, true) * ozoneCross;
-            double dT = Math.Clamp(temperature, 220.0, 294.0) - 273.15;
-            double no2Cross = Math.Max(Table(gasLambdas, AtmosphereData.No2C0, lambda, false) + Table(gasLambdas, AtmosphereData.No2C1, lambda, false) * dT +
+            double dT = std.clamp(temperature, 220.0, 294.0) - 273.15;
+            double no2Cross = std.max(Table(gasLambdas, AtmosphereData.No2C0, lambda, false) + Table(gasLambdas, AtmosphereData.No2C1, lambda, false) * dT +
                                        Table(gasLambdas, AtmosphereData.No2C2, lambda, false) * dT * dT, 0.0);
             double no2 = Table(AtmosphereData.AirProfileAltitude, AtmosphereData.AirProfileNO2Density, h, true) * no2Cross;
             double oxygen = Table(AtmosphereData.AirProfileAltitude, AtmosphereData.AirProfileO2Density, h, true);
@@ -98,10 +98,10 @@ namespace pbrt
         // depolarised share and the species with the P11 tables interpolated bilinearly in the wavelength node and the angle (searched linearly)
         public static double Phase(MieSpecies[] species, double[] speciesScattering, double rayleighScattering, double lambda, double cosineScatter)
         {
-            double theta = Math.Acos(Math.Clamp(cosineScatter, -1.0, 1.0));
+            double theta = std.acos(std.clamp(cosineScatter, -1.0, 1.0));
             double nodePosition = (lambda - species[0].WavelengthStart) / species[0].WavelengthStep;
-            int node = Math.Clamp((int)Math.Floor(nodePosition), 0, species[0].WavelengthCount - 2);
-            double nodeFraction = Math.Clamp(nodePosition - node, 0.0, 1.0);
+            int node = std.clamp((int)std.floor(nodePosition), 0, species[0].WavelengthCount - 2);
+            double nodeFraction = std.clamp(nodePosition - node, 0.0, 1.0);
             int cell = 0;
             while (cell < species[0].Angles.Length - 2 && species[0].Angles[cell + 1] <= theta)
             {
@@ -205,7 +205,7 @@ namespace pbrt
             double king = AtmosphereProfile.KingFactor(550.0);
             EXPECT_NEAR(6.0 * (king - 1.0) / (3.0 + 7.0 * king), 0.028, 0.002);
             double ratio = AtmosphereProfile.RayleighCrossSection(450.0) / AtmosphereProfile.RayleighCrossSection(650.0);
-            EXPECT_NEAR(ratio, Math.Pow(650.0 / 450.0, 4.08), 0.25);
+            EXPECT_NEAR(ratio, std.pow(650.0 / 450.0, 4.08), 0.25);
         }
 
         [TEST("Atmosphere", "VerticalRayleighOpticalDepth")]
@@ -248,7 +248,7 @@ namespace pbrt
                 for (pstd.optional<RayMajorantSegment> seg = it.Next(); seg.has_value(); seg = it.Next())
                 {
                     RayMajorantSegment s = seg.value();
-                    EXPECT_GE(s.tMin, previousEnd - 1e-3f * Math.Max(1f, previousEnd));
+                    EXPECT_GE(s.tMin, previousEnd - 1e-3f * std.max(1f, previousEnd));
                     EXPECT_GT(s.tMax, s.tMin);
                     previousEnd = s.tMax;
                     // The majorant bounds sigma_t at points of the segment
@@ -310,7 +310,7 @@ namespace pbrt
             };
             Func<double, double, double, double> altitude = (double x, double y, double z) =>
             {
-                return Math.Sqrt(x * x + (y + radius) * (y + radius) + z * z) - radius;
+                return std.sqrt(x * x + (y + radius) * (y + radius) + z * z) - radius;
             };
 
             // The distance from a point along a direction to the top of the atmosphere
@@ -319,7 +319,7 @@ namespace pbrt
                 double ox = x, oy = y + radius, oz = z;
                 double b = ox * d.x + oy * d.y + oz * d.z;
                 double c = ox * ox + oy * oy + oz * oz - (radius + top) * (radius + top);
-                return -b + Math.Sqrt(b * b - c);
+                return -b + std.sqrt(b * b - c);
             };
 
             double total = 0;
@@ -334,7 +334,7 @@ namespace pbrt
                 double h = altitude(x, y, z);
                 double b = beta(h);
                 tauCamera += b * dt * 0.5;
-                double transmittanceCamera = Math.Exp(-tauCamera);
+                double transmittanceCamera = std.exp(-tauCamera);
                 tauCamera += b * dt * 0.5;
 
                 // The optical depth from the point to the sun
@@ -353,7 +353,7 @@ namespace pbrt
                 double scattering = rayleighScattering + aerosolScattering;
                 // pbrt's cosine of the phase function is that of wo and wi: the negative of the cosine of the scattering angle
                 double phaseValue = AtmosphereReference.Phase(species, speciesScattering, rayleighScattering, lambda, -Dot(wo, toSun));
-                total += transmittanceCamera * scattering * phaseValue * Math.Exp(-tauSun) * dt;
+                total += transmittanceCamera * scattering * phaseValue * std.exp(-tauSun) * dt;
             }
             return total;
         }
@@ -396,7 +396,7 @@ namespace pbrt
                                 SampleT_maj(shadow, m, Infinity, rng.Uniform<Float>(), ref rng,
                                     lambda, (Point3f ps, MediumProperties mps, SampledSpectrum sigmaMajS, SampledSpectrum tMajS) =>
                                     {
-                                        Float sigmaNull = Math.Max(0f, sigmaMajS[0] - mps.sigma_a[0] - mps.sigma_s[0]);
+                                        Float sigmaNull = std.max(0f, sigmaMajS[0] - mps.sigma_a[0] - mps.sigma_s[0]);
                                         transmittance *= sigmaNull / sigmaMajS[0];
                                         return transmittance > 0;
                                     });
@@ -409,11 +409,11 @@ namespace pbrt
                     sumSquared += contribution * contribution;
                 }
                 double mean = sum / samples;
-                double standardError = Math.Sqrt(Math.Max(sumSquared / samples - mean * mean, 0) / samples);
+                double standardError = std.sqrt(std.max(sumSquared / samples - mean * mean, 0) / samples);
                 double relative = (mean - expected) / expected;
                 Console.WriteLine("single scattering, direction " + d + ": quadrature " + expected + ", estimate " + mean + " +- " + standardError +
                                   ", relative difference " + relative);
-                EXPECT_LT(Math.Abs(mean - expected), 4 * standardError + 0.004 * expected,
+                EXPECT_LT(std.abs(mean - expected), 4 * standardError + 0.004 * expected,
                           "direction " + d + " quadrature " + expected + " estimate " + mean + " +- " + standardError +
                           " relative difference " + relative);
             }
@@ -569,13 +569,13 @@ namespace pbrt
             double[] cosines = new double[thetas.Length];
             for (int i = 0; i < thetas.Length; ++i)
             {
-                cosines[i] = Math.Cos(thetas[i]);
+                cosines[i] = std.cos(thetas[i]);
             }
             double[] s1r = new double[4], s1i = new double[4], s2r = new double[4], s2i = new double[4];
             double qext, qsca, g;
             solver.Sphere(x, m, 0.0, cosines, s1r, s1i, s2r, s2i, out qext, out qsca, out g);
             double polarisability = (m * m - 1.0) / (m * m + 2.0);
-            EXPECT_NEAR(qsca / (8.0 / 3.0 * Math.Pow(x, 4) * polarisability * polarisability), 1.0, 1e-3);
+            EXPECT_NEAR(qsca / (8.0 / 3.0 * std.pow(x, 4) * polarisability * polarisability), 1.0, 1e-3);
             EXPECT_NEAR(qext / qsca, 1.0, 1e-6);
             EXPECT_NEAR(g, 0.0, 1e-4);
             for (int i = 0; i < thetas.Length; ++i)
@@ -602,7 +602,7 @@ namespace pbrt
                 for (int i = 0; i < count; ++i)
                 {
                     angles[i] = Math.PI * i / (count - 1);
-                    cosines[i] = Math.Cos(angles[i]);
+                    cosines[i] = std.cos(angles[i]);
                 }
                 double[] s1r = new double[count], s1i = new double[count], s2r = new double[count], s2i = new double[count];
                 double qext, qsca, g;
@@ -614,8 +614,8 @@ namespace pbrt
                 {
                     double weight = (i == 0 || i == count - 1) ? 0.5 : 1.0;
                     double s11 = 0.5 * (s1r[i] * s1r[i] + s1i[i] * s1i[i] + s2r[i] * s2r[i] + s2i[i] * s2i[i]);
-                    integralScattering += weight * s11 * Math.Sin(angles[i]) * step;
-                    integralAsymmetry += weight * s11 * Math.Sin(angles[i]) * cosines[i] * step;
+                    integralScattering += weight * s11 * std.sin(angles[i]) * step;
+                    integralAsymmetry += weight * s11 * std.sin(angles[i]) * cosines[i] * step;
                 }
                 // Qsca = (2 / x^2) integral of S11 sin(theta) dtheta
                 EXPECT_NEAR(2.0 / (x * x) * integralScattering / qsca, 1.0, 2e-4);
@@ -640,9 +640,9 @@ namespace pbrt
                 double worstExtinction = 0, worstAlbedo = 0, worstAsymmetry = 0;
                 for (int w = 0; w < extinction[s].Length; ++w)
                 {
-                    worstExtinction = Math.Max(worstExtinction, Math.Abs(species[s].MassExtinction[w] / extinction[s][w] - 1.0));
-                    worstAlbedo = Math.Max(worstAlbedo, Math.Abs(species[s].Albedo[w] - albedo[s][w]));
-                    worstAsymmetry = Math.Max(worstAsymmetry, Math.Abs(species[s].Asymmetry[w] - asymmetry[s][w]));
+                    worstExtinction = std.max(worstExtinction, std.abs(species[s].MassExtinction[w] / extinction[s][w] - 1.0));
+                    worstAlbedo = std.max(worstAlbedo, std.abs(species[s].Albedo[w] - albedo[s][w]));
+                    worstAsymmetry = std.max(worstAsymmetry, std.abs(species[s].Asymmetry[w] - asymmetry[s][w]));
                 }
                 Console.WriteLine(names[s] + ": worst relative difference of the extinction " + worstExtinction + ", of the albedo " + worstAlbedo +
                                   " (absolute), of the asymmetry " + worstAsymmetry + " (absolute)");
@@ -674,8 +674,8 @@ namespace pbrt
                             double f = (k + 0.5) / pieces;
                             double theta = species[s].Angles[j] + f * width;
                             double value = p[j] * (1 - f) + p[j + 1] * f;
-                            integral += 2.0 * Math.PI * value * Math.Sin(theta) * width / pieces;
-                            mean += 2.0 * Math.PI * value * Math.Sin(theta) * Math.Cos(theta) * width / pieces;
+                            integral += 2.0 * Math.PI * value * std.sin(theta) * width / pieces;
+                            mean += 2.0 * Math.PI * value * std.sin(theta) * std.cos(theta) * width / pieces;
                         }
                     }
                     double expectedAsymmetry = species[s].Asymmetry[node];
@@ -689,7 +689,7 @@ namespace pbrt
                     {
                         double pdf;
                         double theta = species[s].SampleAngle(node, rng.Uniform<Float>(), out pdf);
-                        sampleMean += Math.Cos(theta);
+                        sampleMean += std.cos(theta);
                     }
                     sampleMean /= samples;
                     Console.WriteLine("species " + s + " node " + node + ": table mean cosine " + mean + ", series " + expectedAsymmetry + ", samples " +
@@ -705,7 +705,7 @@ namespace pbrt
             List<ParsedParameter> list = new List<ParsedParameter>();
             ParsedParameter from = new ParsedParameter(new FileLoc());
             from.type = "point3"; from.name = "from";
-            from.AddFloat(0f); from.AddFloat((float)Math.Sin(e)); from.AddFloat((float)Math.Cos(e));
+            from.AddFloat(0f); from.AddFloat((float)std.sin(e)); from.AddFloat((float)std.cos(e));
             list.Add(from);
             ParsedParameter to = new ParsedParameter(new FileLoc());
             to.type = "point3"; to.name = "to";
@@ -724,7 +724,7 @@ namespace pbrt
             sun.Preprocess(bounds); distant.Preprocess(bounds);
             LightSampleContext ctx = new LightSampleContext(new Point3fi(new Point3f(0f, 0f, 0f)), new Normal3f(0f, 0f, 0f), new Normal3f(0f, 0f, 0f));
             double alpha = 0.5 * 0.5334 * Math.PI / 180.0;
-            double omega = 2.0 * Math.PI * (1.0 - Math.Cos(alpha));
+            double omega = 2.0 * Math.PI * (1.0 - std.cos(alpha));
             foreach (Float lambdaNm in new Float[] { 450f, 550f, 650f })
             {
                 SampledWavelengths lambda = NearlyMonochromatic(lambdaNm);
@@ -748,16 +748,16 @@ namespace pbrt
                     }
                 }
                 double mean = sum / n;
-                double error = Math.Sqrt((sumSquares / n - mean * mean) / n);
+                double error = std.sqrt((sumSquares / n - mean * mean) / n);
                 Console.WriteLine("sun irradiance at " + lambdaNm + " nm: " + mean + " +- " + error + ", distant light " + reference[0]);
                 EXPECT_NEAR(mean / reference[0], 1.0, 4 * error / reference[0] + 2e-3);
             }
             // Outside the disk there is no radiance and no density; limb darkening makes the edge darker, more so in the blue
             double e0 = 3.0 * Math.PI / 180.0;
-            Vector3f toSun = new Vector3f(0f, (Float)Math.Sin(e0), (Float)Math.Cos(e0));
+            Vector3f toSun = new Vector3f(0f, (Float)std.sin(e0), (Float)std.cos(e0));
             Vector3f side = new Vector3f(1f, 0f, 0f);
             Func<double, Vector3f> direction = (double angle) =>
-                pbrt.Normalize(toSun * (Float)Math.Cos(angle) + side * (Float)Math.Sin(angle));
+                pbrt.Normalize(toSun * (Float)std.cos(angle) + side * (Float)std.sin(angle));
             SampledWavelengths blue = NearlyMonochromatic(450f), red = NearlyMonochromatic(700f);
             Ray outside = new Ray(new Point3f(0f, 0f, 0f), direction(1.1 * alpha));
             EXPECT_EQ(sun.Le(outside, blue)[0], 0f);
@@ -766,7 +766,7 @@ namespace pbrt
             double ratioBlue = sun.Le(edge, blue)[0] / sun.Le(centre, blue)[0];
             double ratioRed = sun.Le(edge, red)[0] / sun.Le(centre, red)[0];
             Console.WriteLine("edge/centre radiance: blue " + ratioBlue + ", red " + ratioRed);
-            double mu = Math.Sqrt(1 - 0.995 * 0.995);
+            double mu = std.sqrt(1 - 0.995 * 0.995);
             EXPECT_NEAR(ratioBlue, 1 - 0.80 * (1 - mu), 0.02);
             EXPECT_NEAR(ratioRed, 1 - 0.53 * (1 - mu), 0.02);
             EXPECT_TRUE(ratioBlue < ratioRed);
@@ -785,11 +785,11 @@ namespace pbrt
             EXPECT_FALSE(planet.Intersect(new Ray(new Point3f(0f, 1.7f, 0f), new Vector3f(0f, 1f, 0f))).has_value());
             // A ray that dips by twice the horizon angle: the distance to the sphere from the quadratic, in double precision
             double h = 1.7, radius = 6360000.0;
-            double dip = 2.0 * Math.Sqrt(2.0 * h / radius);
+            double dip = 2.0 * std.sqrt(2.0 * h / radius);
             double rh = radius + h;
-            double expected = rh * Math.Sin(dip) - Math.Sqrt(rh * rh * Math.Sin(dip) * Math.Sin(dip) - (rh * rh - radius * radius));
+            double expected = rh * std.sin(dip) - std.sqrt(rh * rh * std.sin(dip) * std.sin(dip) - (rh * rh - radius * radius));
             pstd.optional<ShapeIntersection> slanted =
-                planet.Intersect(new Ray(new Point3f(0f, 1.7f, 0f), new Vector3f((Float)Math.Cos(dip), (Float)(-Math.Sin(dip)), 0f)));
+                planet.Intersect(new Ray(new Point3f(0f, 1.7f, 0f), new Vector3f((Float)std.cos(dip), (Float)(-std.sin(dip)), 0f)));
             EXPECT_TRUE(slanted.has_value());
             if (slanted.has_value())
             {

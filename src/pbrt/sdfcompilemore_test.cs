@@ -50,7 +50,7 @@ namespace pbrt
                 for (int i = 0; i < 20000; ++i)
                 {
                     double expected = walked.Evaluate(points[i]), value = compiled.Evaluate(points[i]);
-                    different += Math.Abs(expected - value) > 1e-9 * Math.Max(1.0, Math.Abs(expected)) ? 1 : 0;
+                    different += std.abs(expected - value) > 1e-9 * std.max(1.0, std.abs(expected)) ? 1 : 0;
                 }
                 double sum = 0;
                 System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();

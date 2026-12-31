@@ -314,7 +314,7 @@ namespace pbrt
                 return 0;
             }
             double a = lambdaMin, b = lambdaMax;
-            int steps = Math.Max(1, (int)Math.Ceiling((b - a) / 50));
+            int steps = std.max(1, (int)std.ceil((b - a) / 50));
             double stepSize = (b - a) / steps;
             double position = a;
             double integral = 0;
@@ -348,8 +348,8 @@ namespace pbrt
         private const double RelativeError = 1e-4;
         // The epsilon of the single precision, which is the Float of Mitsuba's builds
         private const double MachineEpsilon = 1.1920928955078125e-7;
-        private static readonly double alpha = Math.Sqrt(2.0 / 3.0);
-        private static readonly double beta = 1.0 / Math.Sqrt(5.0);
+        private static readonly double alpha = std.sqrt(2.0 / 3.0);
+        private static readonly double beta = 1.0 / std.sqrt(5.0);
         private const double x1 = 0.94288241569547971906;
         private const double x2 = 0.64185334234578130578;
         private const double x3 = 0.23638319966214988028;
@@ -399,9 +399,9 @@ namespace pbrt
             double result = double.PositiveInfinity;
             if (accumulated != 0)
             {
-                result = accumulated * Math.Max(RelativeError, MachineEpsilon) / MachineEpsilon;
+                result = accumulated * std.max(RelativeError, MachineEpsilon) / MachineEpsilon;
             }
-            result = Math.Min(result, AbsoluteError / MachineEpsilon);
+            result = std.min(result, AbsoluteError / MachineEpsilon);
             return result;
         }
 
@@ -964,16 +964,16 @@ namespace pbrt
         // The spectrum is a step function: the value of a sample is the value of the wavelengths that round to it, [k - 1/2, k + 1/2)
         public override double Integral(Float lambdaMin, Float lambdaMax)
         {
-            double a = Math.Max((double)lambdaMin, lambda_min - 0.5), b = Math.Min((double)lambdaMax, lambda_max + 0.5);
+            double a = std.max((double)lambdaMin, lambda_min - 0.5), b = std.min((double)lambdaMax, lambda_max + 0.5);
             if (!(b > a))
             {
                 return 0;
             }
-            int first = (int)Math.Floor(a + 0.5), last = (int)Math.Ceiling(b - 0.5);
+            int first = (int)std.floor(a + 0.5), last = (int)std.ceil(b - 0.5);
             double total = 0;
             for (int k = first; k <= last; ++k)
             {
-                double overlap = Math.Min(b, k + 0.5) - Math.Max(a, k - 0.5);
+                double overlap = std.min(b, k + 0.5) - std.max(a, k - 0.5);
                 if (overlap > 0)
                 {
                     total += overlap * values[k - lambda_min];
@@ -1060,7 +1060,7 @@ namespace pbrt
         public override double Integral(Float lambdaMin, Float lambdaMax)
         {
             int n = lambdas.Count;
-            double a = Math.Max((double)lambdaMin, n > 0 ? lambdas[0] : 0), b = Math.Min((double)lambdaMax, n > 0 ? lambdas[n - 1] : 0);
+            double a = std.max((double)lambdaMin, n > 0 ? lambdas[0] : 0), b = std.min((double)lambdaMax, n > 0 ? lambdas[n - 1] : 0);
             if (n < 2 || !(b > a))
             {
                 return 0;
@@ -1068,7 +1068,7 @@ namespace pbrt
             double total = 0;
             for (int i = 0; i + 1 < n && lambdas[i] < b; ++i)
             {
-                double x0 = Math.Max(a, lambdas[i]), x1 = Math.Min(b, lambdas[i + 1]);
+                double x0 = std.max(a, lambdas[i]), x1 = std.min(b, lambdas[i + 1]);
                 if (x1 <= x0)
                 {
                     continue;
@@ -1215,7 +1215,7 @@ namespace pbrt
             // The wavelengths are in nm, the radiance per metre: the factor 1e9 is of the measure
             double xLow = lambdaMax > 0 ? c2 / (lambdaMax * 1e-9 * T) : double.PositiveInfinity;
             double xHigh = lambdaMin > 0 ? c2 / (lambdaMin * 1e-9 * T) : double.PositiveInfinity;
-            double scale = 2 * Math.Pow(kb * T, 4) / (h * h * h * c * c) * 1e9 * normalizationFactor;
+            double scale = 2 * std.pow(kb * T, 4) / (h * h * h * c * c) * 1e9 * normalizationFactor;
             return scale * PlanckBand(xLow, xHigh);
         }
 
@@ -1241,7 +1241,7 @@ namespace pbrt
             double sum = 0;
             for (int n = 1; n < 200; ++n)
             {
-                double term = Math.Exp(-n * x) * (x * x * x / n + 3 * x * x / ((double)n * n) + 6 * x / ((double)n * n * n) + 6 / ((double)n * n * n * n));
+                double term = std.exp(-n * x) * (x * x * x / n + 3 * x * x / ((double)n * n) + 6 * x / ((double)n * n * n) + 6 / ((double)n * n * n * n));
                 sum += term;
                 if (term < 1e-17 * sum)
                 {

@@ -10,7 +10,7 @@ namespace pbrt
         private static double WrapDifference(double a, double b)
         {
             double d = a - b;
-            return Math.Abs(d - Math.Round(d));
+            return std.abs(d - Math.Round(d));
         }
 
         [TEST("SdfUv", "Sheets")]
@@ -29,18 +29,18 @@ namespace pbrt
             {
                 double u = 0.03 + 0.94 * rng.Uniform<double>(), v = 0.1 + 0.8 * rng.Uniform<double>();
                 double angle = 2 * Math.PI * u, s = (2 * v - 1);
-                double ring = radius + halfWidth * s * Math.Cos(angle / 2);
-                SdfVector onMoebius = new SdfVector(ring * Math.Cos(angle), halfWidth * s * Math.Sin(angle / 2), ring * Math.Sin(angle));
+                double ring = radius + halfWidth * s * std.cos(angle / 2);
+                SdfVector onMoebius = new SdfVector(ring * std.cos(angle), halfWidth * s * std.sin(angle / 2), ring * std.sin(angle));
                 CHECK(moebius.NativeUv(onMoebius, out double mu, out double mv));
-                worst = Math.Max(worst, Math.Max(WrapDifference(mu, u), Math.Abs(mv - v)));
-                double y = -halfHeight + 2 * halfHeight * v, rho = neck * Math.Cosh(y / neck);
-                SdfVector onCatenoid = new SdfVector(rho * Math.Cos(angle), y, rho * Math.Sin(angle));
+                worst = std.max(worst, std.max(WrapDifference(mu, u), std.abs(mv - v)));
+                double y = -halfHeight + 2 * halfHeight * v, rho = neck * std.cosh(y / neck);
+                SdfVector onCatenoid = new SdfVector(rho * std.cos(angle), y, rho * std.sin(angle));
                 CHECK(catenoid.NativeUv(onCatenoid, out double cu, out double cv));
-                worst = Math.Max(worst, Math.Max(WrapDifference(cu, u), Math.Abs(cv - v)));
+                worst = std.max(worst, std.max(WrapDifference(cu, u), std.abs(cv - v)));
                 double hu = (u * 2 - 1) * Math.PI * 1.5, hv = 0.9 * s;
-                SdfVector onHelicoid = new SdfVector(hv * Math.Cos(hu), 0.2 * hu, hv * Math.Sin(hu));
+                SdfVector onHelicoid = new SdfVector(hv * std.cos(hu), 0.2 * hu, hv * std.sin(hu));
                 CHECK(helicoid.NativeUv(onHelicoid, out double hU, out double hV));
-                worst = Math.Max(worst, Math.Max(WrapDifference(hU, u), Math.Abs(hV - v)));
+                worst = std.max(worst, std.max(WrapDifference(hU, u), std.abs(hV - v)));
             }
             foreach (string diniMode in new string[] { "search", "exact" })
             {
@@ -50,13 +50,13 @@ namespace pbrt
                 {
                     double u = 0.05 + 0.9 * rng.Uniform<double>(), v = 0.1 + 0.8 * rng.Uniform<double>();
                     double angle = 2 * Math.PI * 2 * u, profile = 0.08 + (2.0 - 0.08) * v;
-                    SdfVector onDini = new SdfVector(0.7 * Math.Cos(angle) * Math.Sin(profile), 0.7 * (Math.Cos(profile) + Math.Log(Math.Tan(profile / 2))) + 0.2 * angle, 0.7 * Math.Sin(angle) * Math.Sin(profile));
+                    SdfVector onDini = new SdfVector(0.7 * std.cos(angle) * std.sin(profile), 0.7 * (std.cos(profile) + std.log(std.tan(profile / 2))) + 0.2 * angle, 0.7 * std.sin(angle) * std.sin(profile));
                     CHECK(dini.NativeUv(onDini, out double du, out double dv));
                     // (the surface crosses itself, so a point can be reached by two (u, v): the check is that the (u, v) given is a point of
                     // the surface that is the point)
                     double gotAngle = 2 * Math.PI * 2 * du, gotProfile = 0.08 + (2.0 - 0.08) * dv;
-                    SdfVector got = new SdfVector(0.7 * Math.Cos(gotAngle) * Math.Sin(gotProfile), 0.7 * (Math.Cos(gotProfile) + Math.Log(Math.Tan(gotProfile / 2))) + 0.2 * gotAngle, 0.7 * Math.Sin(gotAngle) * Math.Sin(gotProfile));
-                    diniWorst = Math.Max(diniWorst, (got - onDini).Length());
+                    SdfVector got = new SdfVector(0.7 * std.cos(gotAngle) * std.sin(gotProfile), 0.7 * (std.cos(gotProfile) + std.log(std.tan(gotProfile / 2))) + 0.2 * gotAngle, 0.7 * std.sin(gotAngle) * std.sin(gotProfile));
+                    diniWorst = std.max(diniWorst, (got - onDini).Length());
                 }
                 Console.WriteLine("worst distance of the native (u, v) point of dini ({0}) from the point: {1}", diniMode, diniWorst);
                 // (the exact mode keeps the mesh's parameters where its descent does not improve on them, at the cusp: the chords of the mesh)
@@ -70,15 +70,15 @@ namespace pbrt
             {
                 double u = 0.05 + 0.9 * rng.Uniform<double>(), v = 0.05 + 0.9 * rng.Uniform<double>();
                 double a = 2 * Math.PI * u, b = 2 * Math.PI * v;
-                double ring = 0.9 + Math.Cos(a / 2) * Math.Sin(b) - Math.Sin(a / 2) * Math.Sin(2 * b);
-                SdfVector point = new SdfVector(ring * Math.Cos(a), Math.Sin(a / 2) * Math.Sin(b) + Math.Cos(a / 2) * Math.Sin(2 * b), ring * Math.Sin(a));
+                double ring = 0.9 + std.cos(a / 2) * std.sin(b) - std.sin(a / 2) * std.sin(2 * b);
+                SdfVector point = new SdfVector(ring * std.cos(a), std.sin(a / 2) * std.sin(b) + std.cos(a / 2) * std.sin(2 * b), ring * std.sin(a));
                 CHECK(klein.NativeUv(point, out double ku, out double kv));
                 // (the bottle crosses itself, so the nearest point may be on the other pass: count only where it is the same point)
                 SdfVector found = new SdfVector(0, 0, 0);
                 double fa = 2 * Math.PI * ku, fb = 2 * Math.PI * kv;
-                double fring = 0.9 + Math.Cos(fa / 2) * Math.Sin(fb) - Math.Sin(fa / 2) * Math.Sin(2 * fb);
-                found = new SdfVector(fring * Math.Cos(fa), Math.Sin(fa / 2) * Math.Sin(fb) + Math.Cos(fa / 2) * Math.Sin(2 * fb), fring * Math.Sin(fa));
-                kleinWorst = Math.Max(kleinWorst, (found - point).Length());
+                double fring = 0.9 + std.cos(fa / 2) * std.sin(fb) - std.sin(fa / 2) * std.sin(2 * fb);
+                found = new SdfVector(fring * std.cos(fa), std.sin(fa / 2) * std.sin(fb) + std.cos(fa / 2) * std.sin(2 * fb), fring * std.sin(fa));
+                kleinWorst = std.max(kleinWorst, (found - point).Length());
             }
             Console.WriteLine("worst distance of the native (u, v) point of klein from the point: {0}", kleinWorst);
             CHECK_LE(kleinWorst, 0.02);
@@ -93,10 +93,10 @@ namespace pbrt
             for (int i = 0; i < 300; ++i)
             {
                 double t = 2 * Math.PI * rng.Uniform<double>();
-                double ring = 0.62 + 0.3 * Math.Cos(3 * t);
-                SdfVector onCurve = new SdfVector(ring * Math.Cos(2 * t), -0.3 * Math.Sin(3 * t), ring * Math.Sin(2 * t));
+                double ring = 0.62 + 0.3 * std.cos(3 * t);
+                SdfVector onCurve = new SdfVector(ring * std.cos(2 * t), -0.3 * std.sin(3 * t), ring * std.sin(2 * t));
                 CHECK(knot.NativeUv(onCurve + new SdfVector(0.01, 0.005, -0.004), out double u, out double v));
-                worst = Math.Max(worst, WrapDifference(u, t / (2 * Math.PI)));
+                worst = std.max(worst, WrapDifference(u, t / (2 * Math.PI)));
                 CHECK(v >= 0 && v <= 1);
             }
             Console.WriteLine("worst native u error of the torus knot: {0}", worst);
@@ -133,8 +133,8 @@ namespace pbrt
             int far = 0;
             for (int i = 0; i < points.Length; ++i)
             {
-                worstAbove = Math.Max(worstAbove, bounded[i] - exact[i]);
-                worstBelow = Math.Max(worstBelow, exact[i] - bounded[i]);
+                worstAbove = std.max(worstAbove, bounded[i] - exact[i]);
+                worstBelow = std.max(worstBelow, exact[i] - bounded[i]);
                 far += exact[i] - bounded[i] > 1e-12 ? 1 : 0;
             }
             Console.WriteLine("dini far bound: {0} of 4000 points in the box use it, above the exact value by {1}, below it by {2}; {3} microseconds per value against {4} exact",
@@ -165,12 +165,12 @@ namespace pbrt
                     SdfParametricSurface.UseDistanceGrid = false;
                     double without = field.Evaluate(p);
                     SdfParametricSurface.UseDistanceGrid = true;
-                    worstAbove = Math.Max(worstAbove, with - without);
-                    worstBelow = Math.Max(worstBelow, without - with);
+                    worstAbove = std.max(worstAbove, with - without);
+                    worstBelow = std.max(worstBelow, without - with);
                     if (without < 4 * halfDiagonal)
                     {
                         ++near;
-                        CHECK_LE(Math.Abs(with - without), 1e-12);
+                        CHECK_LE(std.abs(with - without), 1e-12);
                     }
                 }
                 Console.WriteLine("{0}: grid above by {1}, below by {2} (two half diagonals {3}), {4} near points exact", sheet, worstAbove, worstBelow, 2 * halfDiagonal, near);
@@ -215,22 +215,22 @@ namespace pbrt
             for (int i = 0; i < 300; ++i)
             {
                 double u = rng.Uniform<double>(), v = rng.Uniform<double>();
-                double a = 2 * Math.PI * u, b = 2 * Math.PI * v, ring = 0.6 + 0.2 * Math.Cos(b);
-                CHECK(torus.NativeUv(new SdfVector(ring * Math.Cos(a), 0.2 * Math.Sin(b), ring * Math.Sin(a)), out double gu, out double gv));
-                worst = Math.Max(worst, Math.Max(WrapDifference(gu, u), WrapDifference(gv, v)));
+                double a = 2 * Math.PI * u, b = 2 * Math.PI * v, ring = 0.6 + 0.2 * std.cos(b);
+                CHECK(torus.NativeUv(new SdfVector(ring * std.cos(a), 0.2 * std.sin(b), ring * std.sin(a)), out double gu, out double gv));
+                worst = std.max(worst, std.max(WrapDifference(gu, u), WrapDifference(gv, v)));
             }
             Console.WriteLine("worst error of the native (u, v) of the torus: {0}", worst);
             CHECK_LE(worst, 1e-9);
             // The supershape (u is the longitude about z, v the latitude) and the cylinder (v runs from one cap's center to the other's)
             SdfNode supershape = SdfWarpsTests.Parse("supershape(6, 1, 1, 1, 3, 1, 1, 1, 0.6)");
             CHECK(supershape.NativeUv(new SdfVector(0.1, 0, 0), out double su, out double sv));
-            CHECK_LE(Math.Abs(su - 0.5), 1e-12);
-            CHECK_LE(Math.Abs(sv - 0.5), 1e-12);
+            CHECK_LE(std.abs(su - 0.5), 1e-12);
+            CHECK_LE(std.abs(sv - 0.5), 1e-12);
             SdfNode cylinder = SdfWarpsTests.Parse("cylinder(0.5, 0.4)");
             CHECK(cylinder.NativeUv(new SdfVector(0.5, -0.4, 0), out double cu, out double cv));
-            CHECK_LE(Math.Abs(cv - 0.5 / 1.8), 1e-12);
+            CHECK_LE(std.abs(cv - 0.5 / 1.8), 1e-12);
             CHECK(cylinder.NativeUv(new SdfVector(0.5, 0.4, 0), out cu, out cv));
-            CHECK_LE(Math.Abs(cv - 1.3 / 1.8), 1e-12);
+            CHECK_LE(std.abs(cv - 1.3 / 1.8), 1e-12);
         }
     }
 }

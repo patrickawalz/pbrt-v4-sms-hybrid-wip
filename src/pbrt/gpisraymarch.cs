@@ -67,14 +67,14 @@ namespace pbrt
                 return 1;
             }
             double z = u / s0;
-            double bound = 2 * (GpMath.NormalTail(z) + h / (2 * Math.PI) * (s1 / s0) * Math.Exp(-0.5 * z * z));
-            return Math.Min(1, bound);
+            double bound = 2 * (GpMath.NormalTail(z) + h / (2 * Math.PI) * (s1 / s0) * std.exp(-0.5 * z * z));
+            return std.min(1, bound);
         }
 
         // The largest step from a point where the mean is `mean`
         public double FarStep(double mean, double maxStep)
         {
-            double absMean = Math.Abs(mean);
+            double absMean = std.abs(mean);
             if (Exceedance(absMean, 0, s0, s1) > eta)
             {
                 return 0;
@@ -106,7 +106,7 @@ namespace pbrt
             {
                 return 0;
             }
-            double absValue = Math.Abs(value);
+            double absValue = std.abs(value);
             if (absValue <= 0)
             {
                 return 0;
@@ -172,14 +172,14 @@ namespace pbrt
             {
                 double remaining = tEnd - t;
                 SdfVector p = origin + t * direction;
-                double far = bounds.FarStep(conditioner.Mean.Value(p), Math.Min(maxStep, remaining));
-                double near = bounds.NearStep(value, Math.Min(maxStep, remaining));
-                double step = Math.Max(Math.Max(far, near), minStep);
+                double far = bounds.FarStep(conditioner.Mean.Value(p), std.min(maxStep, remaining));
+                double near = bounds.NearStep(value, std.min(maxStep, remaining));
+                double step = std.max(std.max(far, near), minStep);
                 if (settings.fixedStepLengths > 0)
                 {
                     step = settings.fixedStepLengths * lengthScale;
                 }
-                step = Math.Min(step, remaining);
+                step = std.min(step, remaining);
                 double tNext = t + step;
                 GpObservation next = GpObservation.Value(origin + tNext * direction);
                 double nextValue = conditioner.Sample(next, random);
@@ -250,7 +250,7 @@ namespace pbrt
                 }
             }
             double root = a + fa / (fa - fb) * (b - a);
-            root = Math.Min(b, Math.Max(a, root));
+            root = std.min(b, std.max(a, root));
             return root;
         }
     }

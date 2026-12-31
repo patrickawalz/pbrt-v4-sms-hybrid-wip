@@ -43,7 +43,7 @@ namespace pbrt
                     {
                         double u = rng.NextDouble(), v = rng.NextDouble();
                         SdfVector a = bezier.Evaluate(u, v), b = PatchBases.Evaluate(g, um, vm, u, v);
-                        worst = Math.Max(worst, (a - b).Length());
+                        worst = std.max(worst, (a - b).Length());
                     }
                 }
             }
@@ -153,7 +153,7 @@ namespace pbrt
         private static SdfVector Surface(SdfVector[,] points, int nu, int nv, int nuPatches, int nvPatches, int uStep, int vStep, bool uPeriodic, bool vPeriodic,
                                          double[,] um, double[,] vm, double U, double V)
         {
-            int pu = Math.Min(nuPatches - 1, (int)Math.Floor(U * nuPatches)), pv = Math.Min(nvPatches - 1, (int)Math.Floor(V * nvPatches));
+            int pu = std.min(nuPatches - 1, (int)std.floor(U * nuPatches)), pv = std.min(nvPatches - 1, (int)std.floor(V * nvPatches));
             return PatchBases.Evaluate(PatchNet(points, nu, nv, pu, pv, uStep, vStep, uPeriodic, vPeriodic), um, vm, U * nuPatches - pu, V * nvPatches - pv);
         }
 
@@ -168,7 +168,7 @@ namespace pbrt
         private static void CheckRays(string label, SdfVector[,] points, int nu, int nv, int nuPatches, int nvPatches, int uStep, int vStep, bool uPeriodic,
                                       bool vPeriodic, double[,] um, double[,] vm, pstd.vector<Shape> shapes, Random rng, bool hitsAtSeams)
         {
-            int resolution = 60 * Math.Max(nuPatches, nvPatches);
+            int resolution = 60 * std.max(nuPatches, nvPatches);
             List<SdfVector> dense = new List<SdfVector>();
             SdfVector low = new SdfVector(1e30, 1e30, 1e30), high = new SdfVector(-1e30, -1e30, -1e30);
             for (int i = 0; i <= resolution; ++i)
@@ -176,10 +176,10 @@ namespace pbrt
                 for (int j = 0; j <= resolution; ++j)
                 {
                     SdfVector s = Surface(points, nu, nv, nuPatches, nvPatches, uStep, vStep, uPeriodic, vPeriodic, um, vm,
-                                          Math.Min(i / (double)resolution, 1 - 1e-12), Math.Min(j / (double)resolution, 1 - 1e-12));
+                                          std.min(i / (double)resolution, 1 - 1e-12), std.min(j / (double)resolution, 1 - 1e-12));
                     dense.Add(s);
-                    low = new SdfVector(Math.Min(low.x, s.x), Math.Min(low.y, s.y), Math.Min(low.z, s.z));
-                    high = new SdfVector(Math.Max(high.x, s.x), Math.Max(high.y, s.y), Math.Max(high.z, s.z));
+                    low = new SdfVector(std.min(low.x, s.x), std.min(low.y, s.y), std.min(low.z, s.z));
+                    high = new SdfVector(std.max(high.x, s.x), std.max(high.y, s.y), std.max(high.z, s.z));
                 }
             }
             double size = (high - low).Length();
@@ -189,7 +189,7 @@ namespace pbrt
             int aimedMisses = 0, wrongPoint = 0, wrongUv = 0, aimed = 0;
             for (int k = 0; k < 400; ++k)
             {
-                double U = hitsAtSeams ? Math.Min(0.999, ((int)(rng.NextDouble() * nuPatches) + (rng.Next(2) == 0 ? 1e-4 : 1 - 1e-4)) / nuPatches) : rng.NextDouble();
+                double U = hitsAtSeams ? std.min(0.999, ((int)(rng.NextDouble() * nuPatches) + (rng.Next(2) == 0 ? 1e-4 : 1 - 1e-4)) / nuPatches) : rng.NextDouble();
                 double V = rng.NextDouble();
                 SdfVector target = Surface(points, nu, nv, nuPatches, nvPatches, uStep, vStep, uPeriodic, vPeriodic, um, vm, U, V);
                 SdfVector direction = new SdfVector(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5);
@@ -215,7 +215,7 @@ namespace pbrt
                 // the hit point is on the ray, and it is the surface at its uv
                 double hu = best.value().intr.uv.x, hv = best.value().intr.uv.y;
                 SdfVector atUv = Surface(points, nu, nv, nuPatches, nvPatches, uStep, vStep, uPeriodic, vPeriodic, um, vm,
-                                         Math.Min(Math.Max(hu, 0), 1 - 1e-12), Math.Min(Math.Max(hv, 0), 1 - 1e-12));
+                                         std.min(std.max(hu, 0), 1 - 1e-12), std.min(std.max(hv, 0), 1 - 1e-12));
                 if ((atUv - new SdfVector(hit.x, hit.y, hit.z)).Length() > 2e-4 * size)
                 {
                     ++wrongUv;
@@ -238,7 +238,7 @@ namespace pbrt
                 double nearest = double.PositiveInfinity;
                 foreach (SdfVector s in dense)
                 {
-                    nearest = Math.Min(nearest, DistanceToRay(origin, direction, s));
+                    nearest = std.min(nearest, DistanceToRay(origin, direction, s));
                 }
                 Ray ray = new Ray(new Point3f((Float)origin.x, (Float)origin.y, (Float)origin.z), new Vector3f((Float)direction.x, (Float)direction.y, (Float)direction.z));
                 bool hit = false;
@@ -307,7 +307,7 @@ namespace pbrt
                     continue;
                 }
                 // (an earlier hit than the aimed point is possible on a fold): the hit is on the ray and is the surface at its uv, in render space
-                SdfVector atUv = PatchBases.Evaluate(net2, bs, bs, Math.Min(Math.Max(si.value().intr.uv.x, 0), 1), Math.Min(Math.Max(si.value().intr.uv.y, 0), 1));
+                SdfVector atUv = PatchBases.Evaluate(net2, bs, bs, std.min(std.max(si.value().intr.uv.x, 0), 1), std.min(std.max(si.value().intr.uv.y, 0), 1));
                 Point3f expected = rigid.Apply(new Point3f((Float)atUv.x, (Float)atUv.y, (Float)atUv.z));
                 if (Distance(si.value().intr.p(), expected) > 1e-3f || si.value().tHit > 3.0001f)
                 {
@@ -347,7 +347,7 @@ namespace pbrt
                         // a bumpy sheet, rolled up into a ring along u if periodic along u
                         double angle = 2 * Math.PI * i / nu;
                         double radius = 3 + 0.3 * (rng.NextDouble() - 0.5);
-                        points[i, j] = uPeriodic ? new SdfVector(radius * Math.Cos(angle), radius * Math.Sin(angle), j + 0.3 * (rng.NextDouble() - 0.5))
+                        points[i, j] = uPeriodic ? new SdfVector(radius * std.cos(angle), radius * std.sin(angle), j + 0.3 * (rng.NextDouble() - 0.5))
                                                  : new SdfVector(i + 0.3 * (rng.NextDouble() - 0.5), j + 0.3 * (rng.NextDouble() - 0.5), 0.5 * (rng.NextDouble() - 0.5));
                     }
                 }
@@ -394,7 +394,7 @@ namespace pbrt
                     if (si.has_value())
                     {
                         found = true;
-                        if (Math.Abs(si.value().intr.uv.x - U) > 2e-3 || Math.Abs(si.value().intr.uv.y - V) > 2e-3)
+                        if (std.abs(si.value().intr.uv.x - U) > 2e-3 || std.abs(si.value().intr.uv.y - V) > 2e-3)
                         {
                             ++wrong;
                         }
@@ -466,8 +466,8 @@ namespace pbrt
                     sum += f;
                     sumSquares += f * f;
                 }
-                double mean = sum / nSamples, error = Math.Sqrt((sumSquares / nSamples - mean * mean) / nSamples);
-                EXPECT_LT(Math.Abs(mean - integral) / error, 4.0, basis + " E[f / pdf] " + mean + " +- " + error + " against " + integral);
+                double mean = sum / nSamples, error = std.sqrt((sumSquares / nSamples - mean * mean) / nSamples);
+                EXPECT_LT(std.abs(mean - integral) / error, 4.0, basis + " E[f / pdf] " + mean + " +- " + error + " against " + integral);
                 // the solid angle pdf of Sample(ctx, u) is PDF(ctx, wi) for the samples that are the first hit (PDF(Interaction) of the Bezier clip
                 // patches is 1 / Area(), which is not the pdf of its table sampler: not used here)
                 ShapeSampleContext ctx = new ShapeSampleContext(new Point3fi(new Point3f(1.5f, 1.5f, 6)), new Normal3f(0, 0, 0), new Normal3f(0, 0, 0), 0);
@@ -481,13 +481,13 @@ namespace pbrt
                     }
                     Vector3f wi = Normalize(ss.value().intr.p() - ctx.p());
                     pstd.optional<ShapeIntersection> first = shape.Intersect(new Ray(ctx.p(), wi));
-                    if (!first.has_value() || Math.Abs(first.value().tHit - Distance(ss.value().intr.p(), ctx.p())) > 1e-3f ||
+                    if (!first.has_value() || std.abs(first.value().tHit - Distance(ss.value().intr.p(), ctx.p())) > 1e-3f ||
                         AbsDot(first.value().intr.n, -wi) < 0.1f)
                     {
                         continue;
                     }
                     ++compared;
-                    if (Math.Abs(shape.PDF(ctx, wi) / ss.value().pdf - 1) > 1e-2)
+                    if (std.abs(shape.PDF(ctx, wi) / ss.value().pdf - 1) > 1e-2)
                     {
                         ++inconsistent;
                     }

@@ -51,7 +51,7 @@ namespace pbrt
                     Float ny = 2 * normalMap.GetChannel(new Point2i(x, y), 1) - 1;
                     Float nz = 2 * normalMap.GetChannel(new Point2i(x, y), 2) - 1;
                     // A normal at the horizon has no finite slope
-                    nz = Math.Max(nz, MinimumNormalZ);
+                    nz = std.max(nz, MinimumNormalZ);
                     Float bx = nx / nz;
                     Float by = ny / nz;
                     int offset = (y * width + x) * ChannelCount;
@@ -106,8 +106,8 @@ namespace pbrt
             levelHeights.Add(height);
             while (width > 1 || height > 1)
             {
-                int nextWidth = Math.Max(1, (width + 1) / 2);
-                int nextHeight = Math.Max(1, (height + 1) / 2);
+                int nextWidth = std.max(1, (width + 1) / 2);
+                int nextHeight = std.max(1, (height + 1) / 2);
                 Float[] source = levels[levels.Count - 1];
                 Float[] next = new Float[nextWidth * nextHeight * ChannelCount];
                 for (int y = 0; y < nextHeight; ++y)
@@ -115,10 +115,10 @@ namespace pbrt
                     for (int x = 0; x < nextWidth; ++x)
                     {
                         // The 2 x 2 block, with the last row and column repeated when the size is odd
-                        int x0 = Math.Min(2 * x, width - 1);
-                        int x1 = Math.Min(2 * x + 1, width - 1);
-                        int y0 = Math.Min(2 * y, height - 1);
-                        int y1 = Math.Min(2 * y + 1, height - 1);
+                        int x0 = std.min(2 * x, width - 1);
+                        int x1 = std.min(2 * x + 1, width - 1);
+                        int y0 = std.min(2 * y, height - 1);
+                        int y1 = std.min(2 * y + 1, height - 1);
                         for (int c = 0; c < ChannelCount; ++c)
                         {
                             Float sum = source[(y0 * width + x0) * ChannelCount + c] + source[(y0 * width + x1) * ChannelCount + c] +
@@ -177,13 +177,13 @@ namespace pbrt
         // reads them (u, 1 - v is done here); the derivatives are those of the surface interaction.
         public LeanSample Lookup(Point2f uv, Float dudx, Float dudy, Float dvdx, Float dvdy)
         {
-            Float widthU = Math.Max(Math.Abs(dudx), Math.Abs(dudy)) * levelWidths[0];
-            Float widthV = Math.Max(Math.Abs(dvdx), Math.Abs(dvdy)) * levelHeights[0];
-            Float width = Math.Max(widthU, widthV);
-            Float level = width > 1 ? (Float)Math.Log2(width) : 0;
-            level = Math.Min(level, levels.Count - 1);
-            int low = (int)Math.Floor(level);
-            int high = Math.Min(low + 1, levels.Count - 1);
+            Float widthU = std.max(std.abs(dudx), std.abs(dudy)) * levelWidths[0];
+            Float widthV = std.max(std.abs(dvdx), std.abs(dvdy)) * levelHeights[0];
+            Float width = std.max(widthU, widthV);
+            Float level = width > 1 ? (Float)std.log2(width) : 0;
+            level = std.min(level, levels.Count - 1);
+            int low = (int)std.floor(level);
+            int high = std.min(low + 1, levels.Count - 1);
             Float t = level - low;
 
             Point2f flipped = new Point2f(uv[0], 1 - uv[1]);
@@ -202,8 +202,8 @@ namespace pbrt
             sample.bx = m[0];
             sample.by = m[1];
             // The covariance of a mean cannot be negative; the rounding of the filter can make it so
-            sample.sxx = Math.Max(0, m[2] - m[0] * m[0]);
-            sample.syy = Math.Max(0, m[4] - m[1] * m[1]);
+            sample.sxx = std.max(0, m[2] - m[0] * m[0]);
+            sample.syy = std.max(0, m[4] - m[1] * m[1]);
             sample.sxy = m[3] - m[0] * m[1];
             return sample;
         }
@@ -212,7 +212,7 @@ namespace pbrt
         // twice the covariance of the slopes (SurfaceInteraction.leanAlphaX2)
         public static Float Widen(Float alpha, Float addedAlpha2)
         {
-            return (Float)Math.Sqrt(alpha * alpha + addedAlpha2);
+            return (Float)std.sqrt(alpha * alpha + addedAlpha2);
         }
 
         // LeanMap Private Methods
@@ -224,8 +224,8 @@ namespace pbrt
             Float[] data = levels[level];
             Float x = p[0] * width - 0.5f;
             Float y = p[1] * height - 0.5f;
-            int xi = (int)Math.Floor(x);
-            int yi = (int)Math.Floor(y);
+            int xi = (int)std.floor(x);
+            int yi = (int)std.floor(y);
             Float dx = x - xi;
             Float dy = y - yi;
             int x0 = Wrap(xi, width);

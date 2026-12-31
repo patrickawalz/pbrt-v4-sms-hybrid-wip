@@ -31,7 +31,7 @@ namespace pbrt
             {
                 return 0f;
             }
-            return (-1f + MathF.Sqrt(1f + a2 / cos2)) * 0.5f;
+            return (-1f + std.sqrt(1f + a2 / cos2)) * 0.5f;
         }
 
         public static Float G1(Vector3f w, Float alphaX, Float alphaY)
@@ -54,19 +54,19 @@ namespace pbrt
                                                      belowHorizon ? -wo.z : wo.z));
             Float phi = 2f * MathF.PI * u0;
             Float z = (1f - u1) * (1f + v.z) - v.z;
-            Float sinTheta = MathF.Sqrt(pbrt.Clamp(1f - z * z, 0f, 1f));
-            Float x = sinTheta * MathF.Cos(phi);
-            Float y = sinTheta * MathF.Sin(phi);
+            Float sinTheta = std.sqrt(pbrt.Clamp(1f - z * z, 0f, 1f));
+            Float x = sinTheta * std.cos(phi);
+            Float y = sinTheta * std.sin(phi);
             Vector3f c = new Vector3f(x, y, z);
             Vector3f h = c + v;
-            h = pbrt.Normalize(new Vector3f(h.x * alphaX, h.y * alphaY, Math.Max(h.z, 0f)));
+            h = pbrt.Normalize(new Vector3f(h.x * alphaX, h.y * alphaY, std.max(h.z, 0f)));
             return belowHorizon ? -h : h;
         }
 
         // The density of the reflection direction wi sampled by the visible normals: D(wh) G1(wo) / (4 |wo.z|)
         public static Float VNDFReflectionPdf(Vector3f wo, Vector3f wh, Float alphaX, Float alphaY)
         {
-            Float nDotV = MathF.Abs(wo.z);
+            Float nDotV = std.abs(wo.z);
             if (nDotV < 1e-6f)
             {
                 return 0f;

@@ -106,7 +106,7 @@ namespace pbrt
 
         private float BlendOf(int pixel)
         {
-            return BlendMax / (1 + MathF.Exp(-blendParameter[pixel]));
+            return BlendMax / (1 + std.exp(-blendParameter[pixel]));
         }
 
         // The light that the ray of the last sample of this thread brought (without the weight of the lens point): one step of Adam on
@@ -142,9 +142,9 @@ namespace pbrt
             int step = ++blendSteps[i];
             blendFirst[i] = beta1 * blendFirst[i] + (1 - beta1) * (float)gradient;
             blendSecond[i] = beta2 * blendSecond[i] + (1 - beta2) * (float)(gradient * gradient);
-            float mHat = blendFirst[i] / (1 - MathF.Pow(beta1, step));
-            float vHat = blendSecond[i] / (1 - MathF.Pow(beta2, step));
-            blendParameter[i] = Math.Clamp(blendParameter[i] - BlendRate * mHat / (MathF.Sqrt(vHat) + epsilon), -8, 8);
+            float mHat = blendFirst[i] / (1 - (float)std.pow(beta1, step));
+            float vHat = blendSecond[i] / (1 - (float)std.pow(beta2, step));
+            blendParameter[i] = std.clamp(blendParameter[i] - BlendRate * mHat / (std.sqrt(vHat) + epsilon), -8, 8);
         }
 
         public static LensGuide Create(ParameterDictionary parameters, PerspectiveCamera camera, Float lensRadius, FileLoc loc)
@@ -194,7 +194,7 @@ namespace pbrt
             blendSecond = new float[width * height];
             blendSteps = new int[width * height];
             // (every pixel starts at "lensguidingfraction")
-            float start = MathF.Log(fraction / (BlendMax - fraction + 1e-6f) + 1e-6f);
+            float start = std.log(fraction / (BlendMax - fraction + 1e-6f) + 1e-6f);
             Array.Fill(blendParameter, start);
             blocksX = (width + BlockSize - 1) / BlockSize;
             blocksY = (height + BlockSize - 1) / BlockSize;
@@ -226,7 +226,7 @@ namespace pbrt
             }
             // (the pixel that a pinhole would show the point in)
             Point3f raster = camera.RasterFromCamera(p);
-            int x = (int)MathF.Floor(raster.x) - pixelBounds.pMin.x, y = (int)MathF.Floor(raster.y) - pixelBounds.pMin.y;
+            int x = (int)std.floor(raster.x) - pixelBounds.pMin.x, y = (int)std.floor(raster.y) - pixelBounds.pMin.y;
             if (x < 0 || y < 0 || x >= width || y >= height)
             {
                 return;
@@ -285,7 +285,7 @@ namespace pbrt
                 double total = 0;
                 for (int c = 0; c < cellCount; ++c)
                 {
-                    total += Math.Sqrt(cellMoment[block * cellCount + c]);
+                    total += std.sqrt(cellMoment[block * cellCount + c]);
                 }
                 if (!(total > 0) || double.IsInfinity(total))
                 {
@@ -294,7 +294,7 @@ namespace pbrt
                 double running = 0;
                 for (int c = 0; c < cellCount; ++c)
                 {
-                    running += Math.Sqrt(cellMoment[block * cellCount + c]) / total;
+                    running += std.sqrt(cellMoment[block * cellCount + c]) / total;
                     built[block * cellCount + c] = (float)running;
                 }
                 built[block * cellCount + cellCount - 1] = 1;
@@ -309,7 +309,7 @@ namespace pbrt
             // (the width of a pixel at depth 1, from the points of two neighbouring pixels on the plane z = 1)
             Point3f centre = camera.CameraFromRaster(new Point3f(pixelBounds.pMin.x + width * 0.5f, pixelBounds.pMin.y + height * 0.5f, 0));
             Point3f beside = camera.CameraFromRaster(new Point3f(pixelBounds.pMin.x + width * 0.5f + 1, pixelBounds.pMin.y + height * 0.5f, 0));
-            double pixelWidth = Math.Abs(beside.x / beside.z - centre.x / centre.z);
+            double pixelWidth = std.abs(beside.x / beside.z - centre.x / centre.z);
             double total = 0;
             long covered = 0;
             for (int i = 0; i < width * height; ++i)
@@ -334,7 +334,7 @@ namespace pbrt
                     continue;
                 }
                 double depth = sumZ[i] / count[i];
-                double coc = 2 * lensRadius * Math.Abs(depth - focalDistance) / (depth * focalDistance * pixelWidth);
+                double coc = 2 * lensRadius * std.abs(depth - focalDistance) / (depth * focalDistance * pixelWidth);
                 selected[i] = sumL[i] / count[i] > brightness * mean && coc > cocThreshold;
             }
             // The connected patches of the selected pixels (four neighbours), each with the box around its points
@@ -359,12 +359,12 @@ namespace pbrt
                     double px = sumX[i] / count[i], py = sumY[i] / count[i], pz = sumZ[i] / count[i];
                     // (the box of the pixel: its point, as wide as a pixel is at its depth, equation 24)
                     double half = 0.5 * pixelWidth * pz;
-                    patch[0] = Math.Min(patch[0], px - half);
-                    patch[1] = Math.Min(patch[1], py - half);
-                    patch[2] = Math.Min(patch[2], pz - half);
-                    patch[3] = Math.Max(patch[3], px + half);
-                    patch[4] = Math.Max(patch[4], py + half);
-                    patch[5] = Math.Max(patch[5], pz + half);
+                    patch[0] = std.min(patch[0], px - half);
+                    patch[1] = std.min(patch[1], py - half);
+                    patch[2] = std.min(patch[2], pz - half);
+                    patch[3] = std.max(patch[3], px + half);
+                    patch[4] = std.max(patch[4], py + half);
+                    patch[5] = std.max(patch[5], pz + half);
                     patch[6] += sumL[i] / count[i];
                     patch[7] += 1;
                     int x = i % width, y = i / width;
@@ -398,7 +398,7 @@ namespace pbrt
             }
             // (the brightest patches)
             patches.Sort((double[] a, double[] b) => b[6].CompareTo(a[6]));
-            int n = Math.Min(patches.Count, Math.Max(maxGaussians, 1));
+            int n = std.min(patches.Count, std.max(maxGaussians, 1));
             Field built = new Field();
             built.n = n;
             built.mx = new double[n];
@@ -414,9 +414,9 @@ namespace pbrt
                 built.my[k] = 0.5 * (patch[1] + patch[4]);
                 built.mz[k] = 0.5 * (patch[2] + patch[5]);
                 double dx = patch[3] - patch[0], dy = patch[4] - patch[1], dz = patch[5] - patch[2];
-                double radius = 0.5 * Math.Sqrt(dx * dx + dy * dy + dz * dz);
+                double radius = 0.5 * std.sqrt(dx * dx + dy * dy + dz * dz);
                 // (the deviation is alpha times the radius of the sphere around the box, alpha = 0.5)
-                built.sigma[k] = Math.Max(0.5 * radius, 1e-6);
+                built.sigma[k] = std.max(0.5 * radius, 1e-6);
                 // (the light that the Gaussian stands for: the mean light of the patch times the volume of the Gaussian)
                 built.weight[k] = patch[6] / patch[7] * built.sigma[k] * built.sigma[k] * built.sigma[k];
                 weightSum += built.weight[k];
@@ -442,7 +442,7 @@ namespace pbrt
                 return true;
             }
             // (the pixel of the sample, the probability of its guided lens point and its block)
-            int pixelX = (int)MathF.Floor(cameraSample.pFilm.x) - pixelBounds.pMin.x, pixelY = (int)MathF.Floor(cameraSample.pFilm.y) - pixelBounds.pMin.y;
+            int pixelX = (int)std.floor(cameraSample.pFilm.x) - pixelBounds.pMin.x, pixelY = (int)std.floor(cameraSample.pFilm.y) - pixelBounds.pMin.y;
             int pixel = pixelX >= 0 && pixelY >= 0 && pixelX < width && pixelY < height ? pixelY * width + pixelX : -1;
             const int cellCount = Cells * Cells;
             int block = pixel >= 0 ? (pixelY / BlockSize) * blocksX + pixelX / BlockSize : -1;
@@ -455,19 +455,19 @@ namespace pbrt
             double fx = direction.x * scale, fy = direction.y * scale, fz = direction.z * scale;
             // The Gaussians whose centre, seen through the point of focus, is on the lens or within a deviation of it (equation 22)
             int fieldCount = f != null && fraction > 0 && direction.z > 0 ? f.n : 0;
-            Span<int> kept = stackalloc int[Math.Max(fieldCount, 1)];
+            Span<int> kept = stackalloc int[std.max(fieldCount, 1)];
             int nKept = 0;
             double keptWeight = 0;
             for (int i = 0; i < fieldCount; ++i)
             {
                 double dz = f.mz[i] - fz;
-                if (Math.Abs(dz) < 1e-9)
+                if (std.abs(dz) < 1e-9)
                 {
                     continue;
                 }
                 double t = -fz / dz;
                 double lx = fx + (f.mx[i] - fx) * t, ly = fy + (f.my[i] - fy) * t;
-                if (Math.Sqrt(lx * lx + ly * ly) < lensRadius + f.sigma[i])
+                if (std.sqrt(lx * lx + ly * ly) < lensRadius + f.sigma[i])
                 {
                     kept[nKept++] = i;
                     keptWeight += f.weight[i];
@@ -503,11 +503,11 @@ namespace pbrt
                     }
                 }
                 Point2f u0 = sampler.Get2D(), u1 = sampler.Get2D();
-                double r0 = Math.Sqrt(-2 * Math.Log(Math.Max(1 - u0.x, 1e-30))), r1 = Math.Sqrt(-2 * Math.Log(Math.Max(1 - u1.x, 1e-30)));
-                double px = f.mx[chosen] + f.sigma[chosen] * r0 * Math.Cos(2 * Math.PI * u0.y), py = f.my[chosen] + f.sigma[chosen] * r0 * Math.Sin(2 * Math.PI * u0.y);
-                double pz = f.mz[chosen] + f.sigma[chosen] * r1 * Math.Cos(2 * Math.PI * u1.y);
+                double r0 = std.sqrt(-2 * std.log(std.max(1 - u0.x, 1e-30))), r1 = std.sqrt(-2 * std.log(std.max(1 - u1.x, 1e-30)));
+                double px = f.mx[chosen] + f.sigma[chosen] * r0 * std.cos(2 * Math.PI * u0.y), py = f.my[chosen] + f.sigma[chosen] * r0 * std.sin(2 * Math.PI * u0.y);
+                double pz = f.mz[chosen] + f.sigma[chosen] * r1 * std.cos(2 * Math.PI * u1.y);
                 double dz = pz - fz;
-                double t = Math.Abs(dz) > 1e-12 ? -fz / dz : double.NaN;
+                double t = std.abs(dz) > 1e-12 ? -fz / dz : double.NaN;
                 xl = fx + (px - fx) * t;
                 yl = fy + (py - fy) * t;
                 if (double.IsNaN(xl + yl) || double.IsInfinity(xl + yl) || !(xl * xl + yl * yl < lensRadius * lensRadius))
@@ -532,7 +532,7 @@ namespace pbrt
                     {
                         ++cell;
                     }
-                    unit = new Point2f(Math.Min((cell % Cells + unit.x) / Cells, OneMinusEpsilon), Math.Min((cell / Cells + unit.y) / Cells, OneMinusEpsilon));
+                    unit = new Point2f(std.min((cell % Cells + unit.x) / Cells, OneMinusEpsilon), std.min((cell / Cells + unit.y) / Cells, OneMinusEpsilon));
                     System.Threading.Interlocked.Increment(ref histogramSamples);
                 }
                 Point2f pLens = SampleUniformDiskConcentric(unit);
@@ -555,7 +555,7 @@ namespace pbrt
             {
                 double wx = fx - xl, wy = fy - yl, wz = fz;
                 double distance2 = wx * wx + wy * wy + wz * wz;
-                double distance = Math.Sqrt(distance2);
+                double distance = std.sqrt(distance2);
                 wx /= distance;
                 wy /= distance;
                 wz /= distance;
@@ -563,11 +563,11 @@ namespace pbrt
                 {
                     int i = kept[k];
                     double mx = f.mx[i] - fx, my = f.my[i] - fy, mz = f.mz[i] - fz;
-                    double d = Math.Sqrt(mx * mx + my * my + mz * mz);
-                    double cosine = d > 0 ? Math.Clamp((mx * wx + my * wy + mz * wz) / d, -1, 1) : 0;
+                    double d = std.sqrt(mx * mx + my * my + mz * mz);
+                    double cosine = d > 0 ? std.clamp((mx * wx + my * wy + mz * wz) / d, -1, 1) : 0;
                     guided += f.weight[i] / keptWeight * (GaussianEmissionMixture.DirectionalPdf(d, cosine, f.sigma[i]) + GaussianEmissionMixture.DirectionalPdf(d, -cosine, f.sigma[i]));
                 }
-                guided *= Math.Abs(wz) / distance2;
+                guided *= std.abs(wz) / distance2;
             }
             double mixture = beta * guided + (1 - beta) * h / area;
             weight = (Float)((1 / area) / mixture);
@@ -589,7 +589,7 @@ namespace pbrt
         // The cell of the lens histogram that a point of the unit square is in
         private static int CellOf(Point2f unit)
         {
-            int x = Math.Clamp((int)(unit.x * Cells), 0, Cells - 1), y = Math.Clamp((int)(unit.y * Cells), 0, Cells - 1);
+            int x = std.clamp((int)(unit.x * Cells), 0, Cells - 1), y = std.clamp((int)(unit.y * Cells), 0, Cells - 1);
             return y * Cells + x;
         }
 

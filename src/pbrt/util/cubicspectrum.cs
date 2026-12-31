@@ -87,7 +87,7 @@ namespace pbrt
         // The coefficients of the pieces: p(t) = y[i] + s[i] t + c[i] t^2 + d[i] t^3 for t = x - x[i] in [0, x[i + 1] - x[i]]
         public static void Pieces(double[] x, double[] y, double[] slopes, out double[] quadratic, out double[] cubic)
         {
-            int pieces = Math.Max(x.Length - 1, 0);
+            int pieces = std.max(x.Length - 1, 0);
             quadratic = new double[pieces];
             cubic = new double[pieces];
             for (int i = 0; i < pieces; ++i)
@@ -124,12 +124,12 @@ namespace pbrt
         // The maximum of the piece over [0, h]: at the ends and at the zeros of the derivative inside
         public static double PieceMaximum(double y0, double y1, double slope, double quadratic, double cubic, double h)
         {
-            double maximum = Math.Max(y0, y1);
+            double maximum = std.max(y0, y1);
             double a = 3 * cubic, b = 2 * quadratic, c = slope;
             double first = double.NaN, second = double.NaN;
-            if (Math.Abs(a) < 1e-300)
+            if (std.abs(a) < 1e-300)
             {
-                if (Math.Abs(b) > 1e-300)
+                if (std.abs(b) > 1e-300)
                 {
                     first = -c / b;
                 }
@@ -139,18 +139,18 @@ namespace pbrt
                 double discriminant = b * b - 4 * a * c;
                 if (discriminant >= 0)
                 {
-                    double root = Math.Sqrt(discriminant);
+                    double root = std.sqrt(discriminant);
                     first = (-b + root) / (2 * a);
                     second = (-b - root) / (2 * a);
                 }
             }
             if (first > 0 && first < h)
             {
-                maximum = Math.Max(maximum, Piece(y0, slope, quadratic, cubic, first));
+                maximum = std.max(maximum, Piece(y0, slope, quadratic, cubic, first));
             }
             if (second > 0 && second < h)
             {
-                maximum = Math.Max(maximum, Piece(y0, slope, quadratic, cubic, second));
+                maximum = std.max(maximum, Piece(y0, slope, quadratic, cubic, second));
             }
             return maximum;
         }
@@ -199,7 +199,7 @@ namespace pbrt
                 double radius = alpha * alpha + beta * beta;
                 if (radius > 9)
                 {
-                    double tau = 3 / Math.Sqrt(radius);
+                    double tau = 3 / std.sqrt(radius);
                     slopes[i] = tau * alpha * secant[i];
                     slopes[i + 1] = tau * beta * secant[i];
                 }
@@ -210,7 +210,7 @@ namespace pbrt
         {
             for (int i = 0; i < n - 1; ++i)
             {
-                if (Math.Abs(diagonal[i]) >= Math.Abs(lower[i]))
+                if (std.abs(diagonal[i]) >= std.abs(lower[i]))
                 {
                     if (diagonal[i] != 0)
                     {
@@ -386,7 +386,7 @@ namespace pbrt
             double maximum = values[0];
             for (int i = 0; i + 1 < n; ++i)
             {
-                maximum = Math.Max(maximum, NotAKnotCubic.PieceMaximum(values[i], values[i + 1], slopes[i], quadratics[i], cubics[i], lambdas[i + 1] - lambdas[i]));
+                maximum = std.max(maximum, NotAKnotCubic.PieceMaximum(values[i], values[i + 1], slopes[i], quadratics[i], cubics[i], lambdas[i + 1] - lambdas[i]));
             }
             return (Float)maximum;
         }
@@ -494,7 +494,7 @@ namespace pbrt
             {
                 return cumulative[n - 1] + (extendEdges ? (position - (n - 1)) * step * values[n - 1] : 0);
             }
-            int piece = Math.Min((int)position, n - 2);
+            int piece = std.min((int)position, n - 2);
             return cumulative[piece] + NotAKnotCubic.PieceIntegral(values[piece], slopes[piece], quadratics[piece], cubics[piece], (position - piece) * step);
         }
 
@@ -519,7 +519,7 @@ namespace pbrt
                 return (Float)values[0];
             }
             // The piece is a division: there is no search
-            int piece = Math.Min((int)position, n - 2);
+            int piece = std.min((int)position, n - 2);
             return (Float)NotAKnotCubic.Piece(values[piece], slopes[piece], quadratics[piece], cubics[piece], (position - piece) * step);
         }
 
@@ -544,7 +544,7 @@ namespace pbrt
             double maximum = values[0];
             for (int i = 0; i + 1 < n; ++i)
             {
-                maximum = Math.Max(maximum, NotAKnotCubic.PieceMaximum(values[i], values[i + 1], slopes[i], quadratics[i], cubics[i], step));
+                maximum = std.max(maximum, NotAKnotCubic.PieceMaximum(values[i], values[i + 1], slopes[i], quadratics[i], cubics[i], step));
             }
             return (Float)maximum;
         }

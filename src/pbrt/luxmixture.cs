@@ -53,7 +53,7 @@ namespace pbrt
             else
             {
                 chosen = second;
-                remapped = Math.Min((uc - weightFirst) / weightSecond, 0.99999994f);
+                remapped = std.min((uc - weightFirst) / weightSecond, 0.99999994f);
             }
             pstd.optional<BSDFSample> sample = chosen.Sample_f(wo, remapped, u, mode, sampleFlags);
             if (!sample.has_value() || !(bool)sample.value().f || sample.value().pdf == 0 || sample.value().wi.z == 0)

@@ -14,7 +14,7 @@ namespace pbrt
     {
         private static bool Near(Float a, Float b, double tolerance)
         {
-            return Math.Abs((double)a - b) <= tolerance * (1 + Math.Max(Math.Abs((double)a), Math.Abs((double)b)));
+            return std.abs((double)a - b) <= tolerance * (1 + std.max(std.abs((double)a), std.abs((double)b)));
         }
 
         private static bool Near(Vector3f a, Vector3f b, double tolerance)
@@ -309,7 +309,7 @@ namespace pbrt
                         }
                         watch.Stop();
                         hitCount[version] = hits;
-                        timeP[version] = round == 0 ? watch.Elapsed.TotalMilliseconds : Math.Min(timeP[version], watch.Elapsed.TotalMilliseconds);
+                        timeP[version] = round == 0 ? watch.Elapsed.TotalMilliseconds : std.min(timeP[version], watch.Elapsed.TotalMilliseconds);
                         watch = Stopwatch.StartNew();
                         for (int pass = 0; pass < 2; ++pass)
                         {
@@ -323,7 +323,7 @@ namespace pbrt
                             }
                         }
                         watch.Stop();
-                        timeI[version] = round == 0 ? watch.Elapsed.TotalMilliseconds : Math.Min(timeI[version], watch.Elapsed.TotalMilliseconds);
+                        timeI[version] = round == 0 ? watch.Elapsed.TotalMilliseconds : std.min(timeI[version], watch.Elapsed.TotalMilliseconds);
                     }
                 }
                 double tests = (double)passes * rays * count, fullTests = 2.0 * rays * count;

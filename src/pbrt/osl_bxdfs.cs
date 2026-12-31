@@ -1141,7 +1141,7 @@ namespace pbrt
                     }
                     x = Normalize(x);
                     c.frame = Frame.FromXZ(x, n);
-                    c.framed = tilted || Dot(n, new Vector3f(0, 0, 1)) < 0 || Math.Abs(Dot(x, new Vector3f(1, 0, 0)) - 1) > 1e-4f;
+                    c.framed = tilted || Dot(n, new Vector3f(0, 0, 1)) < 0 || std.abs(Dot(x, new Vector3f(1, 0, 0)) - 1) > 1e-4f;
                     if (n.z < 0)
                     {
                         // the lobe is on the other side of the BSDF: its z axis points away

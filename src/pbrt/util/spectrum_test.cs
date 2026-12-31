@@ -174,7 +174,7 @@ namespace pbrt
     
         private sealed class SineSpectrum : Spectrum
         {
-            public override Float Evaluate(Float lambda) { return (Float)(1.5 + Math.Sin(lambda * 0.05)); }
+            public override Float Evaluate(Float lambda) { return (Float)(1.5 + std.sin(lambda * 0.05)); }
             public override Float MaxValue() { return 2.5f; }
             public override SampledSpectrum Sample(SampledWavelengths lambda) { return new SampledSpectrum(0); }
             public override string ToString() { return "sine"; }
@@ -199,7 +199,7 @@ namespace pbrt
                 double a = low + random.NextDouble() * (high - low);
                 double b = a + random.NextDouble() * (high - a);
                 double expected = Reference(spec, a, b);
-                EXPECT_NEAR(expected, spec.Integral((Float)a, (Float)b), tolerance * Math.Max(1, Math.Abs(expected)));
+                EXPECT_NEAR(expected, spec.Integral((Float)a, (Float)b), tolerance * std.max(1, std.abs(expected)));
                 if (b - a > 1e-3)
                 {
                     EXPECT_NEAR(expected / (b - a), spec.Average((Float)a, (Float)b), tolerance);
@@ -281,8 +281,8 @@ namespace pbrt
             double T = 5000;
             double h = 6.62606957e-34, kb = 1.3806488e-23, c = 299792458, sigma = 5.670373e-8;
             double lambdaPeak = 2.8977721e-3 / T;
-            double peak = 2 * h * c * c / Math.Pow(lambdaPeak, 5) / (Math.Exp(h * c / (lambdaPeak * kb * T)) - 1);
-            double expectedTotal = sigma * Math.Pow(T, 4) / Math.PI / peak * 1e9;
+            double peak = 2 * h * c * c / std.pow(lambdaPeak, 5) / (std.exp(h * c / (lambdaPeak * kb * T)) - 1);
+            double expectedTotal = sigma * std.pow(T, 4) / Math.PI / peak * 1e9;
             EXPECT_NEAR(1.0, new BlackbodySpectrum((Float)T).Integral(1, 1e7f) / expectedTotal, 2e-3);
         }
     }

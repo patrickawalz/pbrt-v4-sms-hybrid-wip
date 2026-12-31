@@ -28,7 +28,7 @@ namespace pbrt
         {
             List<double> cuts = new List<double>();
             cuts.Add(0);
-            Cut(p, r, Math.Cos(angle * Math.PI / 180), error, maxDepth, 0, 1, cuts);
+            Cut(p, r, std.cos(angle * Math.PI / 180), error, maxDepth, 0, 1, cuts);
             cuts.Add(1);
             return cuts;
         }
@@ -92,7 +92,7 @@ namespace pbrt
                     else
                     {
                         double turn = 2 * Math.PI * k / sides;
-                        normal = across * Math.Cos(turn) + other * Math.Sin(turn);
+                        normal = across * std.cos(turn) + other * std.sin(turn);
                         offset = normal * radii[ring];
                         u = (double)k / sides;
                     }
@@ -131,8 +131,8 @@ namespace pbrt
             }
             SdfVector start = Point(p, t0), end = Point(p, t1), chord = end - start;
             double length = chord.Length();
-            double r0 = Math.Max(0, Value(r, t0)), r1 = Math.Max(0, Value(r, t1));
-            double allowed = error * Math.Max(0.5 * (r0 + r1), 1e-12);
+            double r0 = std.max(0, Value(r, t0)), r1 = std.max(0, Value(r, t1));
+            double allowed = error * std.max(0.5 * (r0 + r1), 1e-12);
             SdfVector d0 = Tangent(p, t0), d1 = Tangent(p, t1);
             bool cut = d0.LengthSquared() > 0 && d1.LengthSquared() > 0 && SdfVector.Dot(d0.Normalized(), d1.Normalized()) < cosine;
             for (int quarter = 1; quarter <= 3 && !cut; ++quarter)
@@ -140,7 +140,7 @@ namespace pbrt
                 double fraction = 0.25 * quarter, t = t0 + (t1 - t0) * fraction;
                 SdfVector from = Point(p, t) - start;
                 double distance = length > 0 ? SdfVector.Cross(chord, from).Length() / length : from.Length();
-                cut = distance > allowed || Math.Abs(Value(r, t) - (r0 + (r1 - r0) * fraction)) > allowed;
+                cut = distance > allowed || std.abs(Value(r, t) - (r0 + (r1 - r0) * fraction)) > allowed;
             }
             if (!cut)
             {

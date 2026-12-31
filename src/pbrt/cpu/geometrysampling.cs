@@ -357,17 +357,17 @@ namespace pbrt
             double alphaSquared = 1;
             if (weights > 0)
             {
-                double mean = Math.Min(Math.Sqrt(hx * hx + hy * hy + hz * hz) / weights, 1 - 1e-9);
+                double mean = std.min(std.sqrt(hx * hx + hy * hy + hz * hz) / weights, 1 - 1e-9);
                 double kappa = Concentration(mean);
-                alphaSquared = Math.Min(1.0, Math.Max(1e-8, 2 / Math.Max(kappa, 1e-9)));
+                alphaSquared = std.min(1.0, std.max(1e-8, 2 / std.max(kappa, 1e-9)));
             }
-            return new double[] { Math.Min(diffuse, 1.0), Math.Min(reflectance, 1.0), alphaSquared };
+            return new double[] { std.min(diffuse, 1.0), std.min(reflectance, 1.0), alphaSquared };
         }
 
         // The concentration of the von Mises-Fisher distribution whose mean has the length r (Banerjee et al.)
         static double Concentration(double r)
         {
-            r = Math.Max(0.0, Math.Min(1 - 1e-6, r));
+            r = std.max(0.0, std.min(1 - 1e-6, r));
             return r * (3 - r * r) / (1 - r * r);
         }
 
@@ -385,8 +385,8 @@ namespace pbrt
             {
                 bounds = Union(bounds, boxes[order[i]]);
                 Point3f c = centres[order[i]];
-                low = new Point3f(Math.Min(low.x, c.x), Math.Min(low.y, c.y), Math.Min(low.z, c.z));
-                high = new Point3f(Math.Max(high.x, c.x), Math.Max(high.y, c.y), Math.Max(high.z, c.z));
+                low = new Point3f(std.min(low.x, c.x), std.min(low.y, c.y), std.min(low.z, c.z));
+                high = new Point3f(std.max(high.x, c.x), std.max(high.y, c.y), std.max(high.z, c.z));
             }
             int bestAxis = -1, bestBin = -1;
             double least = double.PositiveInfinity;
@@ -406,7 +406,7 @@ namespace pbrt
                     Array.Clear(binCount, 0, bins);
                     for (int i = start; i < end; ++i)
                     {
-                        int b = Math.Min(bins - 1, (int)(bins * ((centres[order[i]][axis] - low[axis]) / extent)));
+                        int b = std.min(bins - 1, (int)(bins * ((centres[order[i]][axis] - low[axis]) / extent)));
                         binBounds[b] = binCount[b] == 0 ? boxes[order[i]] : Union(binBounds[b], boxes[order[i]]);
                         ++binCount[b];
                     }
@@ -435,7 +435,7 @@ namespace pbrt
                             continue;
                         }
                         double cost = traversalCost + (box.SurfaceArea() * running + right[b + 1].SurfaceArea() * (double)rightCount[b + 1]) /
-                                                      Math.Max(bounds.SurfaceArea(), 1e-30f);
+                                                      std.max(bounds.SurfaceArea(), 1e-30f);
                         if (cost < least)
                         {
                             least = cost;
@@ -452,7 +452,7 @@ namespace pbrt
                 int i = start, j = end - 1;
                 while (i <= j)
                 {
-                    int b = Math.Min(bins - 1, (int)(bins * ((centres[order[i]][bestAxis] - low[bestAxis]) / extent)));
+                    int b = std.min(bins - 1, (int)(bins * ((centres[order[i]][bestAxis] - low[bestAxis]) / extent)));
                     if (b <= bestBin)
                     {
                         ++i;
@@ -505,20 +505,20 @@ namespace pbrt
             node.meanY = my;
             node.meanZ = mz;
             const double epsilon = 1e-6;
-            double c00 = Math.Max(s.m00 / s.area - mx * mx, 0.0) + epsilon, c11 = Math.Max(s.m11 / s.area - my * my, 0.0) + epsilon,
-                   c22 = Math.Max(s.m22 / s.area - mz * mz, 0.0) + epsilon;
+            double c00 = std.max(s.m00 / s.area - mx * mx, 0.0) + epsilon, c11 = std.max(s.m11 / s.area - my * my, 0.0) + epsilon,
+                   c22 = std.max(s.m22 / s.area - mz * mz, 0.0) + epsilon;
             double c10 = s.m01 / s.area - mx * my, c20 = s.m02 / s.area - mx * mz, c21 = s.m12 / s.area - my * mz;
             node.trace = c00 + c11 + c22;
             // The lower Cholesky factor of the covariance
-            double l00 = Math.Max(Math.Sqrt(Math.Max(c00 + epsilon, 0.0)), epsilon);
+            double l00 = std.max(std.sqrt(std.max(c00 + epsilon, 0.0)), epsilon);
             double l10 = c10 / l00;
-            double l11 = Math.Max(Math.Sqrt(Math.Max(c11 + epsilon - l10 * l10, 0.0)), epsilon);
+            double l11 = std.max(std.sqrt(std.max(c11 + epsilon - l10 * l10, 0.0)), epsilon);
             double l20 = c20 / l00;
             double l21 = (c21 - l20 * l10) / l11;
-            double l22 = Math.Max(Math.Sqrt(Math.Max(c22 + epsilon - l20 * l20 - l21 * l21, 0.0)), epsilon);
+            double l22 = std.max(std.sqrt(std.max(c22 + epsilon - l20 * l20 - l21 * l21, 0.0)), epsilon);
             // The points of the unscented transform: the mean, and two along each column of the factor
-            double lambda = Math.Sqrt(3.0);
-            double scale = Math.Sqrt(3 + lambda), w0 = lambda / (3 + lambda), wi = 1 / (2 * (3 + lambda));
+            double lambda = std.sqrt(3.0);
+            double scale = std.sqrt(3 + lambda), w0 = lambda / (3 + lambda), wi = 1 / (2 * (3 + lambda));
             double* columnX = stackalloc double[3], columnY = stackalloc double[3], columnZ = stackalloc double[3];
             columnX[0] = l00;
             columnY[0] = l10;
@@ -545,7 +545,7 @@ namespace pbrt
                 node.weight[2 + 2 * i] = wi;
             }
             // The distribution of the normals
-            double length = Math.Sqrt(s.nx * s.nx + s.ny * s.ny + s.nz * s.nz);
+            double length = std.sqrt(s.nx * s.nx + s.ny * s.ny + s.nz * s.nz);
             if (length > 1e-20)
             {
                 node.normalX = s.nx / length;
@@ -558,13 +558,13 @@ namespace pbrt
             }
             node.kappaNormal = Concentration(length / s.area);
             double alphaSquared = s.alphaSquared / s.area;
-            double kappaMicrofacets = alphaSquared > 1e-8 ? Math.Min(2 / alphaSquared, 1e6) : 1e6;
+            double kappaMicrofacets = alphaSquared > 1e-8 ? std.min(2 / alphaSquared, 1e6) : 1e6;
             double both = node.kappaNormal + kappaMicrofacets;
             node.kappaConvolved = both > 0 ? node.kappaNormal * kappaMicrofacets / both : 0;
-            node.expKappa = Math.Exp(-node.kappaNormal / 10);
+            node.expKappa = std.exp(-node.kappaNormal / 10);
             node.diffuse = s.diffuse / s.area;
             node.reflectance = s.reflectance / s.area;
-            node.alpha = Math.Max(Math.Sqrt(Math.Max(alphaSquared, 1e-8)), 1e-4);
+            node.alpha = std.max(std.sqrt(std.max(alphaSquared, 1e-8)), 1e-4);
         }
 
         // The weight of a node for the path vertex xs and the light (eq. 21)
@@ -583,7 +583,7 @@ namespace pbrt
             // (the light is asked once for a node, at its mean; at the other points it is that light from the same point of the light, by
             // the square of the distance)
             double meanArrives = arriving(new Point3f((Float)node.meanX, (Float)node.meanY, (Float)node.meanZ), out meanOnward, out lightPoint, out meanDistance);
-            nearest = Math.Min(nearest, meanDistance);
+            nearest = std.min(nearest, meanDistance);
             int points = node.trace < threshold * nearest ? 1 : 7;
             // (no light at the mean of a node that is not one point: the light is asked at each of its points, since a part of the node
             // may be in the cone of a spot light, say, that its mean is out of)
@@ -627,7 +627,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    onward /= (Float)Math.Sqrt(distanceE);
+                    onward /= (Float)std.sqrt(distanceE);
                     arrives = meanArrives * meanDistance / distanceE;
                 }
                 if (!(arrives > 0))
@@ -647,15 +647,15 @@ namespace pbrt
                 double cosPhi = 1;
                 if (l1 > 1e-8 && l2 > 1e-8)
                 {
-                    cosPhi = Math.Max(-1.0, Math.Min(1.0, (x1 * x2 + y1 * y2) / Math.Sqrt(l1 * l2)));
+                    cosPhi = std.max(-1.0, std.min(1.0, (x1 * x2 + y1 * y2) / std.sqrt(l1 * l2)));
                 }
-                z1 = Math.Max(-1.0, Math.Min(1.0, z1));
-                z2 = Math.Max(-1.0, Math.Min(1.0, z2));
+                z1 = std.max(-1.0, std.min(1.0, z1));
+                z2 = std.max(-1.0, std.min(1.0, z2));
                 // (a surface scatters on both of its sides: the distribution of the normals and its mirror image)
                 // (and never less than DirectionalFloor: the fitted polynomial is zero for some pairs of directions that surfaces of the node
                 // do scatter between, and a node of no weight is never entered, whatever is below it)
                 double diffuse = node.diffuse / Math.PI *
-                                 Math.Max(DirectionalFloor, Polynomial(node.expKappa, z1, z2, cosPhi) + Polynomial(node.expKappa, -z1, -z2, cosPhi));
+                                 std.max(DirectionalFloor, Polynomial(node.expKappa, z1, z2, cosPhi) + Polynomial(node.expKappa, -z1, -z2, cosPhi));
                 double specular = 0;
                 if (node.reflectance > 0)
                 {
@@ -663,13 +663,13 @@ namespace pbrt
                     double halfLength = Length(half);
                     if (halfLength > 1e-9)
                     {
-                        double cosHalf = Math.Abs(Dot(half, mu)) / halfLength;
+                        double cosHalf = std.abs(Dot(half, mu)) / halfLength;
                         double kappa = node.kappaConvolved;
-                        double lobe = kappa > 1e-6 ? kappa / (2 * Math.PI * (1 - Math.Exp(-2 * kappa))) * Math.Exp(kappa * (cosHalf - 1)) : 1 / (4 * Math.PI);
-                        double c = Math.Max(0.0, Math.Min(1.0, Math.Abs(Dot(half, onward) / halfLength)));
+                        double lobe = kappa > 1e-6 ? kappa / (2 * Math.PI * (1 - std.exp(-2 * kappa))) * std.exp(kappa * (cosHalf - 1)) : 1 / (4 * Math.PI);
+                        double c = std.max(0.0, std.min(1.0, std.abs(Dot(half, onward) / halfLength)));
                         double fc = (1 - c) * (1 - c) * (1 - c) * (1 - c) * (1 - c);
                         double fresnel = node.reflectance + fc * (1 - node.reflectance);
-                        specular = z1 * z2 > 0 ? fresnel * Masking(Math.Abs(z1), node.alpha) * Masking(Math.Abs(z2), node.alpha) * lobe : 0;
+                        specular = z1 * z2 > 0 ? fresnel * Masking(std.abs(z1), node.alpha) * Masking(std.abs(z2), node.alpha) * lobe : 0;
                     }
                 }
                 double value = here * (diffuse + specular) * arrives / (distanceS * distanceS);
@@ -688,7 +688,7 @@ namespace pbrt
                 return 0;
             }
             double tangentSquared = (1 - cosine * cosine) / (cosine * cosine);
-            return 2 / (1 + Math.Sqrt(1 + alpha * alpha * tangentSquared));
+            return 2 / (1 + std.sqrt(1 + alpha * alpha * tangentSquared));
         }
 
         // The cosine-weighted integral of the von Mises-Fisher distribution of the normals for two directions: the polynomial of degree four
@@ -710,7 +710,7 @@ namespace pbrt
                  0.042621 * y * y * y * y + 0.000005 * y * y * y * z - 0.018561 * y * y * y * w + 0.105875 * y * y * z * z - 0.008226 * y * y * z * w -
                  0.004745 * y * y * w * w + 0.000004 * y * z * z * z - 0.008217 * y * z * z * w + 0.000002 * y * z * w * w - 0.000005 * y * w * w * w -
                  0.042617 * z * z * z * z - 0.018543 * z * z * z * w - 0.004753 * z * z * w * w + 0.000001 * z * w * w * w + 0.000165 * w * w * w * w;
-            return Math.Max(0.0, o);
+            return std.max(0.0, o);
         }
 
         // A point of the surfaces for the path vertex xs and the light: the walk down the hierarchy by the weights of the
@@ -754,7 +754,7 @@ namespace pbrt
             {
                 return false;
             }
-            double target = Math.Min((double)next(), 0.999999999) * total;
+            double target = std.min((double)next(), 0.999999999) * total;
             int lo = first, hi = first + count - 1;
             while (lo < hi)
             {

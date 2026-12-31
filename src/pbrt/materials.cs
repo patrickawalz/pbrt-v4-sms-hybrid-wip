@@ -2514,7 +2514,7 @@ namespace pbrt
         {
             if (volumeScale == null)
                 return volume;
-            return new ScaledMedium(volume, Math.Max(0, volumeScale.Evaluate(new TextureEvalContext(ctx))));
+            return new ScaledMedium(volume, std.max(0, volumeScale.Evaluate(new TextureEvalContext(ctx))));
         }
 
         Medium ownVolume;

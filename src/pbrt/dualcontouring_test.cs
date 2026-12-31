@@ -79,7 +79,7 @@ namespace pbrt
             EXPECT_EQ(open, 0);
             EXPECT_EQ(inconsistent, 0);
             double volume = Volume(mesh);
-            EXPECT_TRUE(Math.Abs(volume / expectedVolume - 1) < volumeTolerance);
+            EXPECT_TRUE(std.abs(volume / expectedVolume - 1) < volumeTolerance);
         }
 
         [TEST("DualContouring", "CarreraSphere")]
@@ -90,7 +90,7 @@ namespace pbrt
             double worst = 0;
             foreach (SdfVector v in mesh.vertices)
             {
-                worst = Math.Max(worst, Math.Abs(v.Length() - 1));
+                worst = std.max(worst, std.abs(v.Length() - 1));
             }
             EXPECT_TRUE(worst < 0.01);
         }
@@ -123,9 +123,9 @@ namespace pbrt
                 double nearest = double.PositiveInfinity;
                 foreach (SdfVector v in mesh.vertices)
                 {
-                    nearest = Math.Min(nearest, (v - corner).Length());
+                    nearest = std.min(nearest, (v - corner).Length());
                 }
-                worst = Math.Max(worst, nearest);
+                worst = std.max(worst, nearest);
             }
             return worst;
         }
@@ -189,10 +189,10 @@ namespace pbrt
             SdfVector p = new SdfVector(1.1, 0.2, 0.1);
             double first = realization.Value(p);
             double second = realization.Value(p);
-            EXPECT_TRUE(Math.Abs(first - second) < 1e-4);
+            EXPECT_TRUE(std.abs(first - second) < 1e-4);
             double near = realization.Value(p + new SdfVector(1e-3, 0, 0));
-            EXPECT_TRUE(Math.Abs(near - first) < 0.02);
-            EXPECT_TRUE(Math.Abs(first - model.mean.Value(p)) < 0.4);
+            EXPECT_TRUE(std.abs(near - first) < 0.02);
+            EXPECT_TRUE(std.abs(first - model.mean.Value(p)) < 0.4);
         }
 
         // The field of a single Gaussian: its density at the centre, and the level set is where the first order distance changes sign
@@ -203,13 +203,13 @@ namespace pbrt
             asset.gaussians.Add(new UgpGaussian(new UgpVector(0, 0, 0), UgpQuaternion.Identity, new UgpVector(0.3, 0.3, 0.3), 1.0, UgpAlpha.Raw));
             UgpDensityField field = new UgpDensityField(asset);
             double peak = field.Density(new UgpVector(0, 0, 0), out UgpVector gradient);
-            EXPECT_TRUE(Math.Abs(peak - asset.gaussians[0].normalization) < 1e-12);
+            EXPECT_TRUE(std.abs(peak - asset.gaussians[0].normalization) < 1e-12);
             EXPECT_TRUE(gradient.Norm() < 1e-12);
             UgpVector p = new UgpVector(0.2, 0.1, 0);
             double value = field.Density(p, out UgpVector slope);
             double h = 1e-6;
             double numeric = (field.Density(p + new UgpVector(h, 0, 0), out UgpVector unused) - field.Density(p - new UgpVector(h, 0, 0), out unused)) / (2 * h);
-            EXPECT_TRUE(Math.Abs(numeric - slope.x) < 1e-5 * Math.Abs(value) / 0.3 + 1e-9);
+            EXPECT_TRUE(std.abs(numeric - slope.x) < 1e-5 * std.abs(value) / 0.3 + 1e-9);
         }
     }
 }

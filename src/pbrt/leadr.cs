@@ -38,17 +38,17 @@ namespace pbrt
         {
             this.meanX = meanX;
             this.meanY = meanY;
-            this.xx = Math.Max(covarianceXX, MinimumVariance);
-            this.yy = Math.Max(covarianceYY, MinimumVariance);
+            this.xx = std.max(covarianceXX, MinimumVariance);
+            this.yy = std.max(covarianceYY, MinimumVariance);
             // The covariance between the axes cannot be larger than the geometric mean of the variances
-            double limit = 0.999 * Math.Sqrt(xx * yy);
-            this.xy = Math.Max(-limit, Math.Min(limit, covarianceXY));
+            double limit = 0.999 * std.sqrt(xx * yy);
+            this.xy = std.max(-limit, std.min(limit, covarianceXY));
             this.eta = eta;
             this.k = k;
             this.determinant = xx * yy - xy * xy;
-            this.l11 = Math.Sqrt(xx);
+            this.l11 = std.sqrt(xx);
             this.l21 = xy / l11;
-            this.l22 = Math.Sqrt(Math.Max(yy - l21 * l21, MinimumVariance * 1e-3));
+            this.l22 = std.sqrt(std.max(yy - l21 * l21, MinimumVariance * 1e-3));
         }
 
         public override BxDFFlags Flags()
@@ -135,12 +135,12 @@ namespace pbrt
         public override void Regularize()
         {
             // The roughness of 0.1 is the variance 0.005 of the slope
-            xx = Math.Max(xx, RegularizedVariance);
-            yy = Math.Max(yy, RegularizedVariance);
+            xx = std.max(xx, RegularizedVariance);
+            yy = std.max(yy, RegularizedVariance);
             determinant = xx * yy - xy * xy;
-            l11 = Math.Sqrt(xx);
+            l11 = std.sqrt(xx);
             l21 = xy / l11;
-            l22 = Math.Sqrt(Math.Max(yy - l21 * l21, MinimumVariance * 1e-3));
+            l22 = std.sqrt(std.max(yy - l21 * l21, MinimumVariance * 1e-3));
         }
 
         public override string ToString()
@@ -155,7 +155,7 @@ namespace pbrt
             double dx = sx - meanX;
             double dy = sy - meanY;
             double q = (yy * dx * dx - 2 * xy * dx * dy + xx * dy * dy) / determinant;
-            return Math.Exp(-0.5 * q) / (2 * Math.PI * Math.Sqrt(determinant));
+            return std.exp(-0.5 * q) / (2 * Math.PI * std.sqrt(determinant));
         }
 
         // The density of the normals, per solid angle of the normal and per projected area of the macro surface: P(s) / cos^4
@@ -179,9 +179,9 @@ namespace pbrt
             double variance = w.x * (xx * w.x + xy * w.y) + w.y * (xy * w.x + yy * w.y);
             if (variance < 1e-18)
             {
-                return Math.Max(0, c);
+                return std.max(0, c);
             }
-            double sigma = Math.Sqrt(variance);
+            double sigma = std.sqrt(variance);
             return sigma * RampIntegral(c / sigma);
         }
 
@@ -201,7 +201,7 @@ namespace pbrt
                 return 0;
             }
             double area = VisibleArea(w);
-            return area > 0 ? Math.Min(1, c / area) : 0;
+            return area > 0 ? std.min(1, c / area) : 0;
         }
 
         // The masking and the shadowing of the pair of directions, height uncorrelated: 1 / (1 + Lambda_o + Lambda_i)
@@ -235,15 +235,15 @@ namespace pbrt
             // The Cholesky factor L of the covariance: s = mean + L z, z of the unit Gaussians
             double ax = l11 * wo.x + l21 * wo.y;
             double ay = l22 * wo.y;
-            double length = Math.Sqrt(ax * ax + ay * ay);
+            double length = std.sqrt(ax * ax + ay * ay);
             double z0, z1;
             if (length < 1e-12)
             {
                 // The direction sees no slope: the slopes are the Gaussian of the footprint
-                double radius = Math.Sqrt(-2 * Math.Log(Math.Max(1e-300, 1 - (double)u[0])));
+                double radius = std.sqrt(-2 * std.log(std.max(1e-300, 1 - (double)u[0])));
                 double angle = 2 * Math.PI * u[1];
-                z0 = radius * Math.Cos(angle);
-                z1 = radius * Math.Sin(angle);
+                z0 = radius * std.cos(angle);
+                z1 = radius * std.sin(angle);
             }
             else
             {
@@ -255,13 +255,13 @@ namespace pbrt
                     return false;
                 }
                 // The distance in the units of the length: G(X) = total * u0, with G the integral of x phi(x - chat) from 0
-                double target = total * Math.Min(Math.Max((double)u[0], 1e-9), 1 - 1e-9);
+                double target = total * std.min(std.max((double)u[0], 1e-9), 1 - 1e-9);
                 double low = 0;
-                double high = Math.Max(chat, 0) + 12;
+                double high = std.max(chat, 0) + 12;
                 for (int i = 0; i < 80; ++i)
                 {
                     double mid = 0.5 * (low + high);
-                    double value = Math.Exp(-0.5 * (mid - chat) * (mid - chat)) * -InverseSqrtTwoPi + InverseSqrtTwoPi * Math.Exp(-0.5 * chat * chat) +
+                    double value = std.exp(-0.5 * (mid - chat) * (mid - chat)) * -InverseSqrtTwoPi + InverseSqrtTwoPi * std.exp(-0.5 * chat * chat) +
                                    chat * (NormalCdf(mid - chat) - NormalCdf(-chat));
                     if (value < target)
                     {
@@ -274,7 +274,7 @@ namespace pbrt
                 }
                 double x = 0.5 * (low + high);
                 double zeta = chat - x;
-                double eta2 = Math.Sqrt(2) * ErfInv((Float)(2 * Math.Min(Math.Max((double)u[1], 1e-7), 1 - 1e-7) - 1));
+                double eta2 = std.sqrt(2) * ErfInv((Float)(2 * std.min(std.max((double)u[1], 1e-7), 1 - 1e-7) - 1));
                 // z along the direction a / |a| and across it
                 z0 = (ax * zeta - ay * eta2) / length;
                 z1 = (ay * zeta + ax * eta2) / length;
@@ -293,14 +293,14 @@ namespace pbrt
             {
                 // The tail: the series of phi(x) (1/x^2 - 3/x^4 + 15/x^6), without the cancellation
                 double x2 = x * x;
-                return InverseSqrtTwoPi * Math.Exp(-0.5 * x2) * (1 / x2) * (1 - 3 / x2 + 15 / (x2 * x2));
+                return InverseSqrtTwoPi * std.exp(-0.5 * x2) * (1 / x2) * (1 - 3 / x2 + 15 / (x2 * x2));
             }
-            return InverseSqrtTwoPi * Math.Exp(-0.5 * x * x) + x * NormalCdf(x);
+            return InverseSqrtTwoPi * std.exp(-0.5 * x * x) + x * NormalCdf(x);
         }
 
         private static double NormalCdf(double x)
         {
-            return 0.5 * (1 + Erf(x / Math.Sqrt(2)));
+            return 0.5 * (1 + Erf(x / std.sqrt(2)));
         }
 
         // LeadrBxDF Private Members
@@ -372,12 +372,12 @@ namespace pbrt
             if (heights != null)
             {
                 LeanSample sample = heights.Lookup(ctx.uv, ctx.dudx, ctx.dudy, ctx.dvdx, ctx.dvdy);
-                double lengthU = Math.Max(1e-12, pbrt.Length(ctx.dpdus));
+                double lengthU = std.max(1e-12, pbrt.Length(ctx.dpdus));
                 double lengthV = 1;
                 double flipV = 1;
                 if (ctx.si != null)
                 {
-                    lengthV = Math.Max(1e-12, pbrt.Length(ctx.si.shading.dpdv));
+                    lengthV = std.max(1e-12, pbrt.Length(ctx.si.shading.dpdv));
                     // The local frame has +y at the normal crossed with the tangent: dpdv may point the other way
                     Vector3f y = pbrt.Cross((Vector3f)ctx.ns, pbrt.Normalize(ctx.dpdus));
                     flipV = pbrt.Dot(y, ctx.si.shading.dpdv) < 0 ? -1 : 1;

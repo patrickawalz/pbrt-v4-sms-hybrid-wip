@@ -162,9 +162,9 @@ namespace pbrt
             for (int c = 0; c < 3; ++c)
             {
                 double normalised = (rgb[c] - domainMinimum[c]) / (domainMaximum[c] - domainMinimum[c]);
-                normalised = Math.Min(Math.Max(normalised, 0.0), 1.0);
+                normalised = std.min(std.max(normalised, 0.0), 1.0);
                 position[c] = normalised * (size - 1);
-                baseIndex[c] = Math.Min((int)position[c], size - 2);
+                baseIndex[c] = std.min((int)position[c], size - 2);
                 fraction[c] = position[c] - baseIndex[c];
             }
             int r0 = baseIndex[0];
@@ -298,10 +298,10 @@ namespace pbrt
 
         public double Evaluate(int channel, double input)
         {
-            double[] v = values[Math.Min(channel, components - 1)];
+            double[] v = values[std.min(channel, components - 1)];
             double t = (input - domainMinimum) / (domainMaximum - domainMinimum);
-            t = Math.Min(Math.Max(t, 0.0), 1.0) * (length - 1);
-            int i = Math.Min((int)t, length - 2);
+            t = std.min(std.max(t, 0.0), 1.0) * (length - 1);
+            int i = std.min((int)t, length - 2);
             double f = t - i;
             return v[i] + f * (v[i + 1] - v[i]);
         }
@@ -309,7 +309,7 @@ namespace pbrt
         // The input that gives the output, for a table that does not decrease; outputs beyond the table's give the ends of the domain
         public double Invert(int channel, double output)
         {
-            double[] v = values[Math.Min(channel, components - 1)];
+            double[] v = values[std.min(channel, components - 1)];
             if (output <= v[0])
             {
                 return domainMinimum;

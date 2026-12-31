@@ -109,7 +109,7 @@ if (smoothness > 0f)
         public override void ValueBounds(out float low, out float high)
         {
             low = 0f;
-            high = MathF.Sqrt((float)dimensions);
+            high = std.sqrt((float)dimensions);
             if (hasMetric)
             {
                 // the largest distance of the metric inside a cell: its distance from a corner to the opposite one
@@ -122,7 +122,7 @@ if (smoothness > 0f)
         {
             if (hasMetric && metric.Kind == CellularNoise.CellularMetricKind.SquaredEuclidean)
             {
-                return 2f * MathF.Sqrt((float)dimensions);
+                return 2f * std.sqrt((float)dimensions);
             }
             if (hasMetric && metric.Kind == CellularNoise.CellularMetricKind.Minkowski && metric.Exponent < 1f)
             {
@@ -130,7 +130,7 @@ if (smoothness > 0f)
             }
             if (hasMetric && metric.Kind == CellularNoise.CellularMetricKind.Minkowski && metric.Exponent > 1f)
             {
-                return MathF.Pow((float)dimensions, 1f - 1f / metric.Exponent);
+                return std.pow((float)dimensions, 1f - 1f / metric.Exponent);
             }
             return smoothness > 0f ? 2f : 1f;
         }

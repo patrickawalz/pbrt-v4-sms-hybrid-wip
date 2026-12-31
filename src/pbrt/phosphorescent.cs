@@ -56,12 +56,12 @@ namespace pbrt
         {
             if (powerLaw)
             {
-                return (Float)Math.Pow(1 + t / tau, -alpha);
+                return (Float)std.pow(1 + t / tau, -alpha);
             }
-            Float d = (1 - weight2) * (Float)Math.Exp(-t / tau);
+            Float d = (1 - weight2) * (Float)std.exp(-t / tau);
             if (tau2 > 0)
             {
-                d += weight2 * (Float)Math.Exp(-t / tau2);
+                d += weight2 * (Float)std.exp(-t / tau2);
             }
             return d;
         }

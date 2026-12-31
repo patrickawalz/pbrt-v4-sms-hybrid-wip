@@ -94,7 +94,7 @@ namespace pbrt
             SampledSpectrum value = new SampledSpectrum(0f);
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
-                value[i] = (Float)Math.Max(0.0, lobes.Total(albedo[i]));
+                value[i] = (Float)std.max(0.0, lobes.Total(albedo[i]));
             }
             return value;
         }
@@ -169,10 +169,10 @@ namespace pbrt
             SampledSpectrum total = new SampledSpectrum(0f);
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
-                diffuse[i] = (Float)Math.Max(0.0, lobes.Depolarising(albedo[i]));
-                metal[i] = (Float)Math.Max(0.0, lobes.Metallic(albedo[i]));
-                reflection[i] = (Float)Math.Max(0.0, lobes.dielectricReflection);
-                refraction[i] = (Float)Math.Max(0.0, lobes.dielectricRefraction);
+                diffuse[i] = (Float)std.max(0.0, lobes.Depolarising(albedo[i]));
+                metal[i] = (Float)std.max(0.0, lobes.Metallic(albedo[i]));
+                reflection[i] = (Float)std.max(0.0, lobes.dielectricReflection);
+                refraction[i] = (Float)std.max(0.0, lobes.dielectricRefraction);
                 total[i] = diffuse[i] + metal[i] + reflection[i] + refraction[i];
             }
             if (!(total.MaxComponentValue() > 0))
@@ -301,7 +301,7 @@ namespace pbrt
             for (int i = 0; i < asset.lights.Count; ++i)
             {
                 UgpVector power = asset.lights[i].Power();
-                total += Math.Max(0.299 * power.x + 0.587 * power.y + 0.114 * power.z, 0.0);
+                total += std.max(0.299 * power.x + 0.587 * power.y + 0.114 * power.z, 0.0);
                 lightCdf[i] = total;
             }
             lightTotal = total;
@@ -363,7 +363,7 @@ namespace pbrt
         private bool emissive;
 
         // The release: a positive offset is the start of the rays that leave a Gaussian, a negative one the threshold of the filter of the normals
-        public double RayStart() { return Math.Max(bounceOffset, 0.0); }
+        public double RayStart() { return std.max(bounceOffset, 0.0); }
         public double NormalThreshold() { return bounceOffset; }
 
         public override bool IsEmissive() { return emissive; }
@@ -386,7 +386,7 @@ namespace pbrt
         public SampledSpectrum Albedo(UgpMaterial material, SampledWavelengths lambda)
         {
             UgpVector c = material.closure.basecolor;
-            RGB rgb = new RGB((Float)Math.Min(Math.Max(c.x, 0.0), 1.0), (Float)Math.Min(Math.Max(c.y, 0.0), 1.0), (Float)Math.Min(Math.Max(c.z, 0.0), 1.0));
+            RGB rgb = new RGB((Float)std.min(std.max(c.x, 0.0), 1.0), (Float)std.min(std.max(c.y, 0.0), 1.0), (Float)std.min(std.max(c.z, 0.0), 1.0));
             return new RGBAlbedoSpectrum(colorSpace, rgb).Sample(lambda);
         }
 
@@ -406,7 +406,7 @@ namespace pbrt
             SquareMatrix4 m = renderFromMedium.GetMatrix();
             UgpMatrix linear = UgpMatrix.FromRows(new UgpVector(m[0][0], m[0][1], m[0][2]), new UgpVector(m[1][0], m[1][1], m[1][2]), new UgpVector(m[2][0], m[2][1], m[2][2]));
             double a = new UgpVector(m[0][0], m[1][0], m[2][0]).Norm(), b = new UgpVector(m[0][1], m[1][1], m[2][1]).Norm(), c = new UgpVector(m[0][2], m[1][2], m[2][2]).Norm();
-            if (Math.Abs(a - b) > 1e-3 * a || Math.Abs(a - c) > 1e-3 * a || !(linear.Determinant() > 0))
+            if (std.abs(a - b) > 1e-3 * a || std.abs(a - c) > 1e-3 * a || !(linear.Determinant() > 0))
             {
                 ErrorExit(loc, "\"gaussians\": the transform of the medium must be a rotation, a translation and a uniform scale (no mirroring).");
             }
@@ -801,7 +801,7 @@ namespace pbrt
                 }
                 primitive = flight.primitive;
                 // the collision is where the ray enters the bounding ellipsoid of the Gaussian
-                t0 = Math.Max(flight.t0, ray.tmin);
+                t0 = std.max(flight.t0, ray.tmin);
                 if (t0 > ray.tmax)
                 {
                     t0 = ray.tmax;

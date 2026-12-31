@@ -60,7 +60,7 @@ namespace pbrt
 
         public static V3 Normalize(V3 a)
         {
-            double l = Math.Sqrt(Dot(a, a));
+            double l = std.sqrt(Dot(a, a));
             return l > 0 ? (1.0 / l) * a : new V3(0, 0, 1);
         }
 
@@ -69,7 +69,7 @@ namespace pbrt
         // Duff et al. orthonormal basis
         public static void Basis(V3 n, out V3 a, out V3 b)
         {
-            double s = Math.CopySign(1.0, n.z);
+            double s = std.copysign(1.0, n.z);
             double aa = -1.0 / (s + n.z);
             double bb = n.x * n.y * aa;
             a = new V3(1 + s * n.x * n.x * aa, s * bb, -s * n.x);
@@ -89,7 +89,7 @@ namespace pbrt
                 Basis(n, out a, out b);
                 return;
             }
-            a = (1.0 / Math.Sqrt(l2)) * t;
+            a = (1.0 / std.sqrt(l2)) * t;
             b = new V3(n.y * a.z - n.z * a.y, n.z * a.x - n.x * a.z, n.x * a.y - n.y * a.x);
         }
 
@@ -110,7 +110,7 @@ namespace pbrt
             public double Normal()
             {
                 double u1 = U(), u2 = U();
-                return Math.Sqrt(-2 * Log1p(-u1)) * Math.Cos(2 * ffPi * u2);
+                return std.sqrt(-2 * Log1p(-u1)) * std.cos(2 * ffPi * u2);
             }
 
             // Marsaglia-Tsang gamma variate, shape a > 0, scale 1
@@ -119,9 +119,9 @@ namespace pbrt
                 if (a < 1)
                 {
                     double u = U();
-                    return Gamma(a + 1) * Math.Pow(1 - u, 1.0 / a);
+                    return Gamma(a + 1) * std.pow(1 - u, 1.0 / a);
                 }
-                double d = a - 1.0 / 3, c = 1.0 / Math.Sqrt(9 * d);
+                double d = a - 1.0 / 3, c = 1.0 / std.sqrt(9 * d);
                 for (;;)
                 {
                     double x = Normal(), v = 1 + c * x;
@@ -131,7 +131,7 @@ namespace pbrt
                     }
                     v = v * v * v;
                     double u = U();
-                    if (Log1p(-u) < 0.5 * x * x + d - d * v + d * Math.Log(v))
+                    if (Log1p(-u) < 0.5 * x * x + d - d * v + d * std.log(v))
                     {
                         return d * v;
                     }
@@ -145,20 +145,20 @@ namespace pbrt
         // (std::log1p and std::expm1)
         public static double Log1p(double x)
         {
-            if (Math.Abs(x) > 1e-4)
+            if (std.abs(x) > 1e-4)
             {
-                return Math.Log(1.0 + x);
+                return std.log(1.0 + x);
             }
             return (-0.5 * x + 1.0) * x;
         }
 
         public static double Expm1(double x)
         {
-            if (Math.Abs(x) < 1e-5)
+            if (std.abs(x) < 1e-5)
             {
                 return x + 0.5 * x * x;
             }
-            return Math.Exp(x) - 1.0;
+            return std.exp(x) - 1.0;
         }
 
         // (std::tgamma, by the logarithm and the reflection formula)
@@ -166,9 +166,9 @@ namespace pbrt
         {
             if (x > 0)
             {
-                return Math.Exp(pbrt.LogGamma(x));
+                return std.exp(pbrt.LogGamma(x));
             }
-            return ffPi / (Math.Sin(ffPi * x) * Math.Exp(pbrt.LogGamma(1 - x)));
+            return ffPi / (std.sin(ffPi * x) * std.exp(pbrt.LogGamma(1 - x)));
         }
 
         public static double BetaCF(double a, double b, double x)
@@ -176,7 +176,7 @@ namespace pbrt
             const int MAXIT = 600;
             const double EPS = 1e-15, FPMIN = 1e-300;
             double qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
-            if (Math.Abs(d) < FPMIN)
+            if (std.abs(d) < FPMIN)
             {
                 d = FPMIN;
             }
@@ -187,12 +187,12 @@ namespace pbrt
                 int m2 = 2 * m;
                 double aa = m * (b - m) * x / ((qam + m2) * (a + m2));
                 d = 1 + aa * d;
-                if (Math.Abs(d) < FPMIN)
+                if (std.abs(d) < FPMIN)
                 {
                     d = FPMIN;
                 }
                 c = 1 + aa / c;
-                if (Math.Abs(c) < FPMIN)
+                if (std.abs(c) < FPMIN)
                 {
                     c = FPMIN;
                 }
@@ -200,19 +200,19 @@ namespace pbrt
                 h *= d * c;
                 aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
                 d = 1 + aa * d;
-                if (Math.Abs(d) < FPMIN)
+                if (std.abs(d) < FPMIN)
                 {
                     d = FPMIN;
                 }
                 c = 1 + aa / c;
-                if (Math.Abs(c) < FPMIN)
+                if (std.abs(c) < FPMIN)
                 {
                     c = FPMIN;
                 }
                 d = 1 / d;
                 double del = d * c;
                 h *= del;
-                if (Math.Abs(del - 1) < EPS)
+                if (std.abs(del - 1) < EPS)
                 {
                     break;
                 }
@@ -231,7 +231,7 @@ namespace pbrt
             {
                 return 1;
             }
-            double bt = Math.Exp(pbrt.LogGamma(a + b) - pbrt.LogGamma(a) - pbrt.LogGamma(b) + a * Math.Log(x) + b * Log1p(-x));
+            double bt = std.exp(pbrt.LogGamma(a + b) - pbrt.LogGamma(a) - pbrt.LogGamma(b) + a * std.log(x) + b * Log1p(-x));
             if (x < (a + 1) / (a + b + 2))
             {
                 return bt * BetaCF(a, b, x) / a;
@@ -274,7 +274,7 @@ namespace pbrt
                 logC = 0;
                 if (!beckmann)
                 {
-                    logC = gamma * Math.Log(gamma - 1) + pbrt.LogGamma(gamma - 0.5) - pbrt.LogGamma(gamma) - 0.5 * Math.Log(ffPi);
+                    logC = gamma * std.log(gamma - 1) + pbrt.LogGamma(gamma - 0.5) - pbrt.LogGamma(gamma) - 0.5 * std.log(ffPi);
                 }
             }
 
@@ -282,9 +282,9 @@ namespace pbrt
             {
                 if (beckmann)
                 {
-                    return Math.Exp(-p * p) / Math.Sqrt(ffPi);
+                    return std.exp(-p * p) / std.sqrt(ffPi);
                 }
-                return Math.Exp(logC + (0.5 - gamma) * Math.Log(gamma - 1 + p * p));
+                return std.exp(logC + (0.5 - gamma) * std.log(gamma - 1 + p * p));
             }
 
             public double F(double p)
@@ -302,9 +302,9 @@ namespace pbrt
             {
                 if (beckmann)
                 {
-                    return -Math.Exp(-p * p) / (2 * Math.Sqrt(ffPi));
+                    return -std.exp(-p * p) / (2 * std.sqrt(ffPi));
                 }
-                return -Math.Exp(logC + (1.5 - gamma) * Math.Log(gamma - 1 + p * p)) / (2 * gamma - 3);
+                return -std.exp(logC + (1.5 - gamma) * std.log(gamma - 1 + p * p)) / (2 * gamma - 3);
             }
 
             // sigma for (u, s) with s > 0; u may be negative
@@ -373,7 +373,7 @@ namespace pbrt
                     {
                         pn = 0.5 * (lo + hi);
                     }
-                    if (Math.Abs(pn - p) < 1e-14 * (1 + Math.Abs(p)) || hi - lo < 1e-15 * (1 + Math.Abs(p)))
+                    if (std.abs(pn - p) < 1e-14 * (1 + std.abs(p)) || hi - lo < 1e-15 * (1 + std.abs(p)))
                     {
                         p = pn;
                         break;
@@ -391,7 +391,7 @@ namespace pbrt
                     return InvNormCdf(u) * 0.7071067811865476;
                 }
                 double nu = 2 * gamma - 1;
-                return StudentQuantile(nu, u) * Math.Sqrt((gamma - 1 + p * p) / nu);
+                return StudentQuantile(nu, u) * std.sqrt((gamma - 1 + p * p) / nu);
             }
 
             // sample q | p
@@ -403,7 +403,7 @@ namespace pbrt
                     return z * 0.7071067811865476;
                 }
                 double chi2 = 2 * rnd.Gamma(gamma - 0.5);
-                return z * Math.Sqrt((gamma - 1 + p * p) / chi2);
+                return z * std.sqrt((gamma - 1 + p * p) / chi2);
             }
         }
 
@@ -420,16 +420,16 @@ namespace pbrt
         public static double InvNormCdf(double u)
         {
             double[] a = invNormA, b = invNormB, c = invNormC, d = invNormD;
-            u = Math.Min(Math.Max(u, 1e-300), 1.0 - 1e-16);
+            u = std.min(std.max(u, 1e-300), 1.0 - 1e-16);
             double x;
             if (u < 0.02425)
             {
-                double q = Math.Sqrt(-2 * Math.Log(u));
+                double q = std.sqrt(-2 * std.log(u));
                 x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
             }
             else if (u > 1 - 0.02425)
             {
-                double q = Math.Sqrt(-2 * Log1p(-u));
+                double q = std.sqrt(-2 * Log1p(-u));
                 x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
             }
             else
@@ -439,7 +439,7 @@ namespace pbrt
                     (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
             }
             double e = 0.5 * pbrt.Erfc(-x / 1.4142135623730951) - u;
-            double dd = e * 2.5066282746310002 * Math.Exp(0.5 * x * x);
+            double dd = e * 2.5066282746310002 * std.exp(0.5 * x * x);
             return x - dd / (1 + 0.5 * x * dd);
         }
 
@@ -466,33 +466,33 @@ namespace pbrt
                 {
                     lo = x;
                 }
-                double dens = Math.Exp((a - 1) * Math.Log(x) + (b - 1) * Log1p(-x) - lbeta);
+                double dens = std.exp((a - 1) * std.log(x) + (b - 1) * Log1p(-x) - lbeta);
                 double xn = dens > 0 ? x - v / dens : 0.5 * (lo + hi);
                 if (!(xn > lo && xn < hi))
                 {
                     xn = 0.5 * (lo + hi);
                 }
-                if (Math.Abs(xn - x) < 1e-15 * x || hi - lo < 1e-300)
+                if (std.abs(xn - x) < 1e-15 * x || hi - lo < 1e-300)
                 {
                     x = xn;
                     break;
                 }
                 x = xn;
             }
-            double t = Math.Sqrt(nu * (1 - x) / x);
+            double t = std.sqrt(nu * (1 - x) / x);
             return u < 0.5 ? -t : t;
         }
 
         // reference code's fitted sigma/u for Student-T (for comparison tests only)
         public static double RefAuxF(double u, double g)
         {
-            return Math.Atan(2.00141 - 1.6253863790572571 * g) *
-                   Math.Sin(0.993127 * (-1.00658 + u - (0.0209307 * (-2.63062 + g) * u) / (2.19417 + g)) * Math.Tan(u));
+            return std.atan(2.00141 - 1.6253863790572571 * g) *
+                   std.sin(0.993127 * (-1.00658 + u - (0.0209307 * (-2.63062 + g) * u) / (2.19417 + g)) * std.tan(u));
         }
 
         public static double RefAuxF2(double x, double g)
         {
-            return 1 + 1 / pbrt.Erf(RefAuxF(x / Math.Sqrt(1 + x * x), g) / (1 - x / Math.Sqrt(1 + x * x)));
+            return 1 + 1 / pbrt.Erf(RefAuxF(x / std.sqrt(1 + x * x), g) / (1 - x / std.sqrt(1 + x * x)));
         }
 
         public static double StudentTSigmaReferenceFit(double u, double alphaI, double gamma)
@@ -505,11 +505,11 @@ namespace pbrt
             {
                 return 0;
             }
-            double th = Math.Acos(u);
-            double x = 1.0 / Math.Tan(th) / alphaI;
-            if (Math.Abs(u) < 1e-12)
+            double th = std.acos(u);
+            double x = 1.0 / std.tan(th) / alphaI;
+            if (std.abs(u) < 1e-12)
             {
-                return alphaI * Math.Sqrt(gamma - 1) * TGamma(gamma - 1.5) / (2 * Math.Sqrt(ffPi) * TGamma(gamma - 1));
+                return alphaI * std.sqrt(gamma - 1) * TGamma(gamma - 1.5) / (2 * std.sqrt(ffPi) * TGamma(gamma - 1));
             }
             return u > 0 ? 0.5 * u * RefAuxF2(x, gamma) : -0.5 * u * RefAuxF2(-x, gamma) + u;
         }
@@ -520,19 +520,19 @@ namespace pbrt
         // probability mass of the first term in the 3-term m' Beckmann superposition
         public static double PaperPTerm1(double u, double gamma)
         {
-            return (3 * Math.Sqrt(3 - 3 * Math.Pow(u, 2))) /
-                   (Math.Pow(1 + Math.Pow(u, 2) / (3 - 3 * Math.Pow(u, 2)), 2.5) *
-                    (8 * u - (81 * Math.Pow(-1 + Math.Pow(u, 2), 3)) / Math.Pow(3 - 2 * Math.Pow(u, 2), 2.5) -
-                     (Math.Pow(u, 2) * Math.Sqrt(3 - 2 * Math.Pow(u, 2)) * Math.Sqrt((-1 + Math.Pow(u, 2)) / (-3 + 2 * Math.Pow(u, 2))) *
-                      (135 - 210 * Math.Pow(u, 2) + 83 * Math.Pow(u, 4))) /
-                         (Math.Pow(-1 + Math.Pow(u, 2), 3) * Math.Pow((-3 + 2 * Math.Pow(u, 2)) / (-1 + Math.Pow(u, 2)), 2.5))));
+            return (3 * std.sqrt(3 - 3 * std.pow(u, 2))) /
+                   (std.pow(1 + std.pow(u, 2) / (3 - 3 * std.pow(u, 2)), 2.5) *
+                    (8 * u - (81 * std.pow(-1 + std.pow(u, 2), 3)) / std.pow(3 - 2 * std.pow(u, 2), 2.5) -
+                     (std.pow(u, 2) * std.sqrt(3 - 2 * std.pow(u, 2)) * std.sqrt((-1 + std.pow(u, 2)) / (-3 + 2 * std.pow(u, 2))) *
+                      (135 - 210 * std.pow(u, 2) + 83 * std.pow(u, 4))) /
+                         (std.pow(-1 + std.pow(u, 2), 3) * std.pow((-3 + 2 * std.pow(u, 2)) / (-1 + std.pow(u, 2)), 2.5))));
         }
 
         // probability mass of the second term in the 3-term m' Beckmann superposition
         public static double PaperPTerm2(double u, double x)
         {
-            return Math.Pow(u, 0.809494 + 0.170783 / (-1.1224 + x)) /
-                   (1 + Math.Pow(u, 0.145598 + 0.000805627 * x + Math.Atan(1.05504 * (-2.91109 + Math.Pow(x, 2)))));
+            return std.pow(u, 0.809494 + 0.170783 / (-1.1224 + x)) /
+                   (1 + std.pow(u, 0.145598 + 0.000805627 * x + std.atan(1.05504 * (-2.91109 + std.pow(x, 2)))));
         }
 
         // Beckmann superposition sampling of Student-T: sample angle-dependent Beckmann roughness
@@ -542,27 +542,27 @@ namespace pbrt
             {
                 // approximate method using fitted gen gamma distribution
                 double y = gamma;
-                double a = -1.49293 + y - (0.0655156 * (0.0442664 + u)) / (1.20697 + Math.Cos(0.633638 + y));
-                double c = 1.00448 + (0.0138041 + u) / (-0.850096 - u + 0.516877 * Math.Pow(y, 2) - Math.Asinh(u));
+                double a = -1.49293 + y - (0.0655156 * (0.0442664 + u)) / (1.20697 + std.cos(0.633638 + y));
+                double c = 1.00448 + (0.0138041 + u) / (-0.850096 - u + 0.516877 * std.pow(y, 2) - std.asinh(u));
 
                 // {2,2}-Pade approximant of full m1 at u = 0
-                double m1 = (Math.Sqrt(-1 + y) * (-3 + 2 * y) * (-6 * Math.Pow(ffPi, 1.5) * u * Math.Pow(-1 + y, 3.5) * (-4 + 3 * y) * Math.Pow(TGamma(-1 + y), 3) + 4 * (4 * Math.Pow(-1 + y, 2) * (-3 + Math.Pow(u, 2) + (3 + Math.Pow(u, 2)) * y) * Math.Pow(TGamma(-0.5 + y), 3) + Math.Pow(2, 3 - 2 * y) * ffPi * u * Math.Pow(-1 + y, 2.5) * (-14 + 13 * y) * TGamma(-0.5 + y) * TGamma(-2 + 2 * y) + (Math.Pow(ffPi, 1.5) * (-6 * (-1 + y) * (-4 + 3 * y) + Math.Pow(u, 2) * (8 - 5 * Math.Pow(y, 2))) * TGamma(y) * TGamma(-1 + 2 * y)) / Math.Pow(4, y)))) /
-                            (2.0 * (16 * (Math.Pow(u, 2) * (-2 + y) + 3 * (-1 + y)) * Math.Pow(-1 + y, 2.5) *
-                                        Math.Pow(TGamma(-0.5 + y), 3) +
-                                    Math.Pow(2, 5 - 2 * y) * ffPi * u * Math.Pow(-1 + y, 3) * (-20 + 13 * y) *
+                double m1 = (std.sqrt(-1 + y) * (-3 + 2 * y) * (-6 * std.pow(ffPi, 1.5) * u * std.pow(-1 + y, 3.5) * (-4 + 3 * y) * std.pow(TGamma(-1 + y), 3) + 4 * (4 * std.pow(-1 + y, 2) * (-3 + std.pow(u, 2) + (3 + std.pow(u, 2)) * y) * std.pow(TGamma(-0.5 + y), 3) + std.pow(2, 3 - 2 * y) * ffPi * u * std.pow(-1 + y, 2.5) * (-14 + 13 * y) * TGamma(-0.5 + y) * TGamma(-2 + 2 * y) + (std.pow(ffPi, 1.5) * (-6 * (-1 + y) * (-4 + 3 * y) + std.pow(u, 2) * (8 - 5 * std.pow(y, 2))) * TGamma(y) * TGamma(-1 + 2 * y)) / std.pow(4, y)))) /
+                            (2.0 * (16 * (std.pow(u, 2) * (-2 + y) + 3 * (-1 + y)) * std.pow(-1 + y, 2.5) *
+                                        std.pow(TGamma(-0.5 + y), 3) +
+                                    std.pow(2, 5 - 2 * y) * ffPi * u * std.pow(-1 + y, 3) * (-20 + 13 * y) *
                                         TGamma(-0.5 + y) * TGamma(-2 + 2 * y) +
-                                    Math.Pow(ffPi, 1.5) * TGamma(y) * (-3 * u * (-3 + 2 * y) * (-4 + 3 * y) * Math.Pow(TGamma(y), 2) - Math.Pow(2, 3 - 2 * y) * Math.Pow(-1 + y, 1.5) * (6 * (-1 + y) * (-4 + 3 * y) + Math.Pow(u, 2) * (-2 + y) * (-6 + 5 * y)) * TGamma(-2 + 2 * y))));
+                                    std.pow(ffPi, 1.5) * TGamma(y) * (-3 * u * (-3 + 2 * y) * (-4 + 3 * y) * std.pow(TGamma(y), 2) - std.pow(2, 3 - 2 * y) * std.pow(-1 + y, 1.5) * (6 * (-1 + y) * (-4 + 3 * y) + std.pow(u, 2) * (-2 + y) * (-6 + 5 * y)) * TGamma(-2 + 2 * y))));
 
                 double b = m1 * TGamma(a) / TGamma(a + 1 / c);
 
-                return Math.Pow(rnd.Gamma(a), 1.0 / c) * b;
+                return std.pow(rnd.Gamma(a), 1.0 / c) * b;
             }
 
             double xi1 = rnd.U();
             double p1 = PaperPTerm1(u, gamma);
             double p2 = PaperPTerm2(u, gamma);
 
-            double gamma_width = 1 / (1 - Math.Pow(u, 2) / ((-1 + gamma) * (-1 + Math.Pow(u, 2))));
+            double gamma_width = 1 / (1 - std.pow(u, 2) / ((-1 + gamma) * (-1 + std.pow(u, 2))));
 
             if (xi1 < p1)
             {
@@ -580,7 +580,7 @@ namespace pbrt
                 {
                     // term 3
                     double m = rnd.Gamma(gamma - 1.0);
-                    while (rnd.U() > pbrt.Erf(u * Math.Sqrt(-(m / ((-1 + gamma) * (-1 + Math.Pow(u, 2)))))))
+                    while (rnd.U() > pbrt.Erf(u * std.sqrt(-(m / ((-1 + gamma) * (-1 + std.pow(u, 2)))))))
                     {
                         m = rnd.Gamma(gamma - 1.0);
                     }
@@ -599,12 +599,12 @@ namespace pbrt
             {
                 result += 2 * ffPi * u * un;
             }
-            if (Math.Abs(u) < Math.Sqrt(Math.Max(0.0, 1.0 - un * un)))
+            if (std.abs(u) < std.sqrt(std.max(0.0, 1.0 - un * un)))
             {
-                result += 2.0 * Math.Sqrt(Math.Max(0.0, -un * un - u * u + 1));
-                double den = Math.Sqrt((1 - u * u) * (1 - un * un));
-                double arg = den > 0 ? Math.Min(1.0, Math.Max(-1.0, -u * un / den)) : 0;
-                result += 2 * u * un * Math.Acos(arg);
+                result += 2.0 * std.sqrt(std.max(0.0, -un * un - u * u + 1));
+                double den = std.sqrt((1 - u * u) * (1 - un * un));
+                double arg = den > 0 ? std.min(1.0, std.max(-1.0, -u * un / den)) : 0;
+                result += 2 * u * un * std.acos(arg);
                 if (u * un > 0.0)
                 {
                     result -= 2 * ffPi * u * un;
@@ -618,7 +618,7 @@ namespace pbrt
             const int n = 16;
             for (int i = 0; i < n; ++i)
             {
-                double z = Math.Cos(ffPi * (i + 0.75) / (n + 0.5)), pp = 1;
+                double z = std.cos(ffPi * (i + 0.75) / (n + 0.5)), pp = 1;
                 for (int it = 0; it < 100; ++it)
                 {
                     double p1 = 1, p2 = 0;
@@ -631,7 +631,7 @@ namespace pbrt
                     pp = n * (z * p1 - p2) / (z * z - 1);
                     double z1 = z;
                     z = z1 - p1 / pp;
-                    if (Math.Abs(z - z1) < 1e-15)
+                    if (std.abs(z - z1) < 1e-15)
                     {
                         break;
                     }
@@ -664,9 +664,9 @@ namespace pbrt
             {
                 double kappa = 2.0 / (alpha * alpha);
                 double r = Log1p(u0 * Expm1(-2.0 * kappa)) / kappa;
-                double sine = Math.Sqrt(Math.Max(0.0, -Math.FusedMultiplyAdd(r, r, 2.0 * r)));
+                double sine = std.sqrt(std.max(0.0, -std.fma(r, r, 2.0 * r)));
                 double phi = 2 * ffPi * u1;
-                return new V3(sine * Math.Cos(phi), sine * Math.Sin(phi), 1.0 + r);
+                return new V3(sine * std.cos(phi), sine * std.sin(phi), 1.0 + r);
             }
 
             // physical density
@@ -678,13 +678,13 @@ namespace pbrt
                 }
                 if (kind == Kind.VMF)
                 {
-                    return Math.Exp(2.0 * (u - 1.0) / (alpha * alpha)) / ffPi;
+                    return std.exp(2.0 * (u - 1.0) / (alpha * alpha)) / ffPi;
                 }
                 if (u <= 0 || u > 1)
                 {
                     return 0;
                 }
-                double s = 1.0 / (Math.Pow(u, 4) * Math.Pow(1 + (1 - u * u) / (u * u * alpha * alpha * (gamma - 1)), gamma));
+                double s = 1.0 / (std.pow(u, 4) * std.pow(1 + (1 - u * u) / (u * u * alpha * alpha * (gamma - 1)), gamma));
                 return s / (ffPi * alpha * alpha);
             }
 
@@ -693,27 +693,27 @@ namespace pbrt
             // horizon (u < 0). Written so that no term overflows or cancels: exp(-C + B^2 / A) is exp(-C sx / A).
             private double GaussianProcessDensity(double u)
             {
-                double sx = Math.Max(0.0, 1 - u * u) / (alpha * alpha);
+                double sx = std.max(0.0, 1 - u * u) / (alpha * alpha);
                 double C = 1.0 / (alphaZ * alphaZ);
                 double A = sx + u * u * C;
                 double B = u * C;
-                double sqrtPi = Math.Sqrt(ffPi);
-                double sqrtA = Math.Sqrt(A);
+                double sqrtPi = std.sqrt(ffPi);
+                double sqrtA = std.sqrt(A);
                 double ratio = B * B / A;
-                double first = (ratio + 1.0) / (2.0 * A * A) * Math.Exp(-C);
-                double second = Math.Exp(-C * sx / A) * B * sqrtPi / (2.0 * A * A * sqrtA) * (1.5 + ratio) * pbrt.Erfc(-B / sqrtA);
+                double first = (ratio + 1.0) / (2.0 * A * A) * std.exp(-C);
+                double second = std.exp(-C * sx / A) * B * sqrtPi / (2.0 * A * A * sqrtA) * (1.5 + ratio) * pbrt.Erfc(-B / sqrtA);
                 return 1.0 / (ffPi * sqrtPi * alpha * alpha * alphaZ) * (first + second);
             }
 
             // acceptance probability D/Dbar of the null-collision process
-            public double Drel(double u) { return Math.Min(1.0, ffPi * Dphys(u) / M); }
+            public double Drel(double u) { return std.min(1.0, ffPi * Dphys(u) / M); }
 
             public void Init(Kind k, double a, double g, double heightAlpha = 1e-4)
             {
                 kind = k;
                 alpha = a;
                 gamma = g;
-                alphaZ = Math.Max(heightAlpha, 1e-4);
+                alphaZ = std.max(heightAlpha, 1e-4);
                 M = 1;
                 if (k == Kind.NullGP)
                 {
@@ -723,8 +723,8 @@ namespace pbrt
                     for (int i = 0; i <= 40000; ++i)
                     {
                         double t = i / 40000.0;
-                        largest = Math.Max(largest, Dphys(1 - 2 * t * t * t));
-                        largest = Math.Max(largest, Dphys(-1 + 2 * t));
+                        largest = std.max(largest, Dphys(1 - 2 * t * t * t));
+                        largest = std.max(largest, Dphys(-1 + 2 * t));
                     }
                     M = ffPi * largest * 1.0005;
                 }
@@ -734,7 +734,7 @@ namespace pbrt
                     for (int i = 1; i <= 40000; ++i)
                     {
                         double u = i / 40000.0;
-                        mx = Math.Max(mx, Dphys(u));
+                        mx = std.max(mx, Dphys(u));
                     }
                     M = ffPi * mx * 1.0005;
                 }
@@ -748,14 +748,14 @@ namespace pbrt
             {
                 double[] gx = new double[16], gw = new double[16];
                 GaussLegendre16(gx, gw);
-                double s = Math.Sqrt(Math.Max(0.0, 1 - u * u));
+                double s = std.sqrt(std.max(0.0, 1 - u * u));
                 double[] e = { -1, -s, 0, s, 1, 0.995, 0.98, 0.94, 0.85, 0.65, 0.25 };
                 List<double> sorted = new List<double>(e);
                 sorted.Sort();
                 List<double> edges = new List<double>();
                 foreach (double value in sorted)
                 {
-                    if (edges.Count == 0 || !(Math.Abs(edges[edges.Count - 1] - value) < 1e-14))
+                    if (edges.Count == 0 || !(std.abs(edges[edges.Count - 1] - value) < 1e-14))
                     {
                         edges.Add(value);
                     }
@@ -780,11 +780,11 @@ namespace pbrt
             // Catmull-Rom interpolation of the table
             public double Sigma(double u)
             {
-                u = Math.Min(1.0, Math.Max(-1.0, u));
+                u = std.min(1.0, std.max(-1.0, u));
                 double t = (u + 1) * 0.5 * (N - 1);
-                int i = Math.Min(N - 2, (int)t);
+                int i = std.min(N - 2, (int)t);
                 double f = t - i;
-                double p0 = sig[Math.Max(0, i - 1)], p1 = sig[i], p2 = sig[i + 1], p3 = sig[Math.Min(N - 1, i + 2)];
+                double p0 = sig[std.max(0, i - 1)], p1 = sig[i], p2 = sig[i + 1], p3 = sig[std.min(N - 1, i + 2)];
                 return 0.5 * ((2 * p1) + (-p0 + p2) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (-p0 + 3 * p1 - 3 * p2 + p3) * f * f * f);
             }
         }
@@ -819,7 +819,7 @@ namespace pbrt
                 i01 = -t01 / d;
                 i10 = -t10 / d;
                 i11 = t00 / d;
-                determinant = Math.Abs(d);
+                determinant = std.abs(d);
             }
 
             public void ClearTransform()
@@ -837,17 +837,17 @@ namespace pbrt
             public void InitHeightfield(Kind k, double rx, double ry, double g)
             {
                 kind = k;
-                ax = Math.Max(rx, 1e-4);
-                ay = Math.Max(ry, 1e-4);
+                ax = std.max(rx, 1e-4);
+                ay = std.max(ry, 1e-4);
                 gamma = (k == Kind.GGX) ? 2.0 : g;
                 sd.Init(k, gamma);
             }
 
             public double AlphaI(V3 wi)
             {
-                double s2 = Math.Max(1e-30, 1 - wi.z * wi.z);
+                double s2 = std.max(1e-30, 1 - wi.z * wi.z);
                 double c2 = wi.x * wi.x / s2, sn2 = wi.y * wi.y / s2;
-                return Math.Sqrt(c2 * ax * ax + sn2 * ay * ay);
+                return std.sqrt(c2 * ax * ax + sn2 * ay * ay);
             }
 
             // normal distribution, normalised so that int cos D dw = 1 (heightfield);
@@ -861,7 +861,7 @@ namespace pbrt
                 // D(h) = |det M| D0(M^T h / |M^T h|) / |M^T h|^4
                 V3 u = new V3(m00 * m.x + m10 * m.y, m01 * m.x + m11 * m.y, m.z);
                 double squared = Dot(u, u);
-                return determinant * OriginalD((1 / Math.Sqrt(squared)) * u) / (squared * squared);
+                return determinant * OriginalD((1 / std.sqrt(squared)) * u) / (squared * squared);
             }
 
             private double OriginalD(V3 m)
@@ -879,11 +879,11 @@ namespace pbrt
                 double P22;
                 if (kind == Kind.Beckmann)
                 {
-                    P22 = Math.Exp(-r2) / (ffPi * ax * ay);
+                    P22 = std.exp(-r2) / (ffPi * ax * ay);
                 }
                 else
                 {
-                    P22 = Math.Pow((gamma - 1) / (gamma - 1 + r2), gamma) / (ffPi * ax * ay);
+                    P22 = std.pow((gamma - 1) / (gamma - 1 + r2), gamma) / (ffPi * ax * ay);
                 }
                 double u2 = m.z * m.z;
                 return P22 / (u2 * u2);
@@ -898,7 +898,7 @@ namespace pbrt
                 }
                 // sigma(v) = |M^-1 v| sigma0(M^-1 v / |M^-1 v|)
                 V3 w = new V3(i00 * wi.x + i01 * wi.y, i10 * wi.x + i11 * wi.y, wi.z);
-                double length = Math.Sqrt(Dot(w, w));
+                double length = std.sqrt(Dot(w, w));
                 return length * OriginalSigma((1 / length) * w);
             }
 
@@ -916,7 +916,7 @@ namespace pbrt
                 {
                     return 0.0;
                 }
-                double s = Math.Sqrt(1 - wi.z * wi.z);
+                double s = std.sqrt(1 - wi.z * wi.z);
                 return sd.Sigma(wi.z, s * AlphaI(wi));  // sigma = u F(x) - s a M(x) with x = u/(s a)
             }
 
@@ -945,11 +945,11 @@ namespace pbrt
             private V3 OriginalSampleVisibleU(V3 wi, double u0, double u1)
             {
                 V3 ws = ff.Normalize(new V3(ax * wi.x, ay * wi.y, wi.z));
-                double u = ws.z, s = Math.Sqrt(Math.Max(0.0, 1 - u * u));
-                double phi = Math.Atan2(ws.y, ws.x);
+                double u = ws.z, s = std.sqrt(std.max(0.0, 1 - u * u));
+                double phi = std.atan2(ws.y, ws.x);
                 double p = sd.SampleP(u, s, u0);
                 double q = sd.SampleQInv(p, u1);
-                double c = Math.Cos(phi), sn = Math.Sin(phi);
+                double c = std.cos(phi), sn = std.sin(phi);
                 double sx = (c * p - sn * q) * ax, sy = (sn * p + c * q) * ay;
                 V3 m = ff.Normalize(new V3(-sx, -sy, 1));
                 if (!Double.IsFinite(m.x + m.y + m.z))
@@ -992,9 +992,9 @@ namespace pbrt
                         // uniform disk perpendicular to wi -> normals facing wi
                         V3 a, b;
                         Basis(wi, out a, out b);
-                        double r = Math.Sqrt(rnd.U()), ph = 2 * ffPi * rnd.U();
-                        double dx = r * Math.Cos(ph), dy = r * Math.Sin(ph);
-                        V3 mn = dx * a + dy * b + Math.Sqrt(Math.Max(0.0, 1 - r * r)) * wi;
+                        double r = std.sqrt(rnd.U()), ph = 2 * ffPi * rnd.U();
+                        double dx = r * std.cos(ph), dy = r * std.sin(ph);
+                        V3 mn = dx * a + dy * b + std.sqrt(std.max(0.0, 1 - r * r)) * wi;
                         if (rnd.U() < tab.Drel(mn.z))
                         {
                             return mn;
@@ -1008,18 +1008,18 @@ namespace pbrt
                 {
                     // paper's sampler: pick Beckmann roughness m' from fitted superposition, then Beckmann vNDF
                     double mp = PaperSampleMPrime(wi.z, gamma, rnd);
-                    double br = 1.0 / Math.Sqrt(mp / (gamma - 1.0));
+                    double br = 1.0 / std.sqrt(mp / (gamma - 1.0));
                     rx *= br;
                     ry *= br;
                     sdl.Init(Kind.Beckmann, 0);
                 }
                 // stretch
                 V3 ws = ff.Normalize(new V3(rx * wi.x, ry * wi.y, wi.z));
-                double u = ws.z, s = Math.Sqrt(Math.Max(0.0, 1 - u * u));
-                double phi = Math.Atan2(ws.y, ws.x);
+                double u = ws.z, s = std.sqrt(std.max(0.0, 1 - u * u));
+                double phi = std.atan2(ws.y, ws.x);
                 double p = sdl.SampleP(u, s, rnd.U());
                 double q = sdl.SampleQ(p, rnd);
-                double c = Math.Cos(phi), sn = Math.Sin(phi);
+                double c = std.cos(phi), sn = std.sin(phi);
                 double sx = (c * p - sn * q) * rx, sy = (sn * p + c * q) * ry;
                 V3 m = ff.Normalize(new V3(-sx, -sy, 1));
                 if (!Double.IsFinite(m.x + m.y + m.z))
@@ -1067,7 +1067,7 @@ namespace pbrt
                 {
                     cum += c[LayerIdx(k, flip)].w;
                 }
-                return Math.Log(Math.Max(1e-300, 1.0 - cum));
+                return std.log(std.max(1e-300, 1.0 - cum));
             }
 
             // vNDF of the layer that produced a collision (layer < 0: the blended NDF)
@@ -1082,7 +1082,7 @@ namespace pbrt
                 {
                     return 0;
                 }
-                return Math.Max(0.0, Dot(wi, wm)) * c[layer].D(wm) / sg;
+                return std.max(0.0, Dot(wi, wm)) * c[layer].D(wm) / sg;
             }
 
             // transmittance from depth h0 <= 0 (in the oriented frame) along upward direction wi
@@ -1100,7 +1100,7 @@ namespace pbrt
                 for (int j = 0; j < n; ++j)
                 {
                     double bottom = (j == n - 1) ? -1e300 : LayerBoundary(j, flip);
-                    double lo = Math.Max(h0, bottom);
+                    double lo = std.max(h0, bottom);
                     if (lo < top)
                     {
                         od += (top - lo) * c[LayerIdx(j, flip)].Sigma(-wi);
@@ -1111,7 +1111,7 @@ namespace pbrt
                     }
                     top = bottom;
                 }
-                return Math.Exp(-od / wi.z);
+                return std.exp(-od / wi.z);
             }
 
             // free flight through the layered volume; optical depth is consumed layer by layer (extinction sigma_j(-wr)/|wr.z|
@@ -1119,10 +1119,10 @@ namespace pbrt
             // the stratum) and layer.
             public double SampleHeightLayered(V3 wr, double hr, bool flip, Rnd rnd, ref V3 wm, ref int layer)
             {
-                double z = Math.Min(0.0, hr);
+                double z = std.min(0.0, hr);
                 double xi = -Log1p(-rnd.U());
                 bool up = wr.z > 0;
-                double az = Math.Abs(wr.z);
+                double az = std.abs(wr.z);
                 int j = 0;
                 for (; j < n - 1; ++j)
                 {
@@ -1153,7 +1153,7 @@ namespace pbrt
                             layer = LayerIdx(j, flip);
                             return zc;
                         }
-                        xi -= Math.Abs(target - z) * st / az;
+                        xi -= std.abs(target - z) * st / az;
                     }
                     else if (!up && j == n - 1)
                     {
@@ -1218,7 +1218,7 @@ namespace pbrt
                 {
                     return 0;
                 }
-                return Math.Max(0.0, Dot(wi, wm)) * D(wm) / sg;
+                return std.max(0.0, Dot(wi, wm)) * D(wm) / sg;
             }
 
             public V3 SampleVisible(V3 wi, Rnd rnd)
@@ -1261,7 +1261,7 @@ namespace pbrt
                 {
                     return 1;
                 }
-                return Math.Exp(h0 / wi.z * Sigma(-wi));
+                return std.exp(h0 / wi.z * Sigma(-wi));
             }
 
             // free path: returns new height; on collision (h<0) sets wm
@@ -1275,13 +1275,13 @@ namespace pbrt
                 if (literalNull && n == 1 && c[0].IsNull() && !c[0].transformed)
                 {
                     // literal null-collision walk of the reference code (constant majorant, sigma_t = 1)
-                    double hn = Math.Min(0.0, hr) - Log1p(-rnd.U()) * wr.z / c[0].tab.M;
+                    double hn = std.min(0.0, hr) - Log1p(-rnd.U()) * wr.z / c[0].tab.M;
                     while (hn <= 0.0)
                     {
                         V3 wi = -wr, a, b;
                         Basis(wi, out a, out b);
-                        double r = Math.Sqrt(rnd.U()), ph = 2 * ffPi * rnd.U();
-                        V3 m = r * Math.Cos(ph) * a + r * Math.Sin(ph) * b + Math.Sqrt(Math.Max(0.0, 1 - r * r)) * wi;
+                        double r = std.sqrt(rnd.U()), ph = 2 * ffPi * rnd.U();
+                        V3 m = r * std.cos(ph) * a + r * std.sin(ph) * b + std.sqrt(std.max(0.0, 1 - r * r)) * wi;
                         if (rnd.U() < c[0].tab.Drel(m.z))
                         {
                             wm = m;
@@ -1297,7 +1297,7 @@ namespace pbrt
                     return (wr.z < 0.0) ? hr : 0.0;
                 }
                 double dh = -Log1p(-rnd.U()) * wr.z / st;
-                double h = Math.Min(0.0, hr) + dh;
+                double h = std.min(0.0, hr) + dh;
                 if (h < 0.0)
                 {
                     wm = SampleVisible(-wr, rnd);
@@ -1321,7 +1321,7 @@ namespace pbrt
             {
                 return 1;  // total internal reflection at the first interface
             }
-            double cosTheta2 = Math.Sqrt(Math.Max(0.0, 1 - sin2Theta2));
+            double cosTheta2 = std.sqrt(std.max(0.0, 1 - sin2Theta2));
             // Complex cos(theta3) in the base
             Complex n3 = new Complex(eta3, k3);
             Complex sin2Theta3 = ((double)eta2 * eta2 * sin2Theta2) / (n3 * n3);
@@ -1333,7 +1333,7 @@ namespace pbrt
             Complex r23p = (n3 * cosTheta2 - eta2 * cosTheta3) / (n3 * cosTheta2 + eta2 * cosTheta3);
             // Phase accumulated by a round trip through the film
             double delta = 4 * Math.PI * eta2 * d * cosTheta2 / lambdaNm;
-            Complex e = new Complex(Math.Cos(delta), Math.Sin(delta));
+            Complex e = new Complex(std.cos(delta), std.sin(delta));
             Complex rs = (r12s + r23s * e) / (Complex.One + r12s * r23s * e);
             Complex rp = (r12p + r23p * e) / (Complex.One + r12p * r23p * e);
             return (Float)((rs.Real * rs.Real + rs.Imaginary * rs.Imaginary + rp.Real * rp.Real + rp.Imaginary * rp.Imaginary) / 2);
@@ -1387,8 +1387,8 @@ namespace pbrt
             {
                 return 1.0;
             }
-            double g = Math.Sqrt(st), c = cosI;
-            return (Math.Pow(-c + g, 2) * (1 + Math.Pow(-1 + c * (c + g), 2) / Math.Pow(1 + c * (-c + g), 2))) / (2.0 * Math.Pow(c + g, 2));
+            double g = std.sqrt(st), c = cosI;
+            return (std.pow(-c + g, 2) * (1 + std.pow(-1 + c * (c + g), 2) / std.pow(1 + c * (-c + g), 2))) / (2.0 * std.pow(c + g, 2));
         }
 
         public sealed class Facet
@@ -1417,14 +1417,14 @@ namespace pbrt
         {
             if (f.hasStack)
             {
-                f.stack.Conductor((Float)Math.Max(0.0, cosI), f.eta, f.k, out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum _, out SampledSpectrum _);
+                f.stack.Conductor((Float)std.max(0.0, cosI), f.eta, f.k, out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum _, out SampledSpectrum _);
                 SampledSpectrum filmed = (Fs + Fp) * 0.5f;
                 return f.weight == 1 ? filmed : filmed * f.weight;
             }
-            SampledSpectrum R0 = pbrt.FrComplex((Float)Math.Max(0.0, cosI), f.eta / (Float)iorI, f.k / (Float)iorI);
+            SampledSpectrum R0 = pbrt.FrComplex((Float)std.max(0.0, cosI), f.eta / (Float)iorI, f.k / (Float)iorI);
             if (f.film.Enabled())
             {
-                R0 = f.film.Reflectance((Float)Math.Max(0.0, cosI), (Float)iorI, f.eta, f.k, R0);
+                R0 = f.film.Reflectance((Float)std.max(0.0, cosI), (Float)iorI, f.eta, f.k, R0);
             }
             return f.weight == 1 ? R0 : R0 * f.weight;
         }
@@ -1454,8 +1454,8 @@ namespace pbrt
             {
                 // (the side as below; the stack takes the cosine with its sign, negative from the substrate)
                 double index = (double)f.eta[0], ratio = iorT / iorI;
-                bool outer = Math.Abs(ratio - index) <= Math.Abs(ratio - 1.0 / index);
-                Float signed = (Float)Math.Max(1e-6, cosI) * (outer ? 1 : -1);
+                bool outer = std.abs(ratio - index) <= std.abs(ratio - 1.0 / index);
+                Float signed = (Float)std.max(1e-6, cosI) * (outer ? 1 : -1);
                 f.stack.Dielectric(signed, (Float)index, out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum _, out SampledSpectrum _,
                                    out SampledSpectrum _, out SampledSpectrum _, out SampledSpectrum Ts, out SampledSpectrum Tp);
                 T = (Ts + Tp) * 0.5f;
@@ -1470,9 +1470,9 @@ namespace pbrt
             // dielectric ior (outer medium = 1): ratio ~ ior means the incident side is the outer medium, ratio ~ 1/ior means it
             // is the dense one.
             double ior = (double)f.eta[0], r = iorT / iorI;
-            bool fromOuter = Math.Abs(r - ior) <= Math.Abs(r - 1.0 / ior);
+            bool fromOuter = std.abs(r - ior) <= std.abs(r - 1.0 / ior);
             double n1 = fromOuter ? 1.0 : ior, n3 = fromOuter ? ior : 1.0;
-            return f.film.Reflectance((Float)Math.Max(0.0, cosI), (Float)n1, new SampledSpectrum((Float)n3), new SampledSpectrum(0f),
+            return f.film.Reflectance((Float)std.max(0.0, cosI), (Float)n1, new SampledSpectrum((Float)n3), new SampledSpectrum(0f),
                                       new SampledSpectrum((Float)R0));
         }
 
@@ -1580,8 +1580,8 @@ namespace pbrt
                 else
                 {
                     // refract: wi points away from surface; transmitted direction points into -z
-                    double sin2 = Math.Max(0.0, 1 - wi.z * wi.z) / (eta * eta);
-                    double cosT = Math.Sqrt(Math.Max(0.0, 1 - sin2));
+                    double sin2 = std.max(0.0, 1 - wi.z * wi.z) / (eta * eta);
+                    double cosT = std.sqrt(std.max(0.0, 1 - sin2));
                     wo = new V3(-wi.x / eta, -wi.y / eta, -cosT);
                 }
                 return true;
@@ -1592,8 +1592,8 @@ namespace pbrt
                 {
                     w *= f.R;
                 }
-                double r = Math.Sqrt(rnd.U()), ph = 2 * ffPi * rnd.U();
-                wo = new V3(r * Math.Cos(ph), r * Math.Sin(ph), Math.Sqrt(Math.Max(0.0, 1 - r * r)));
+                double r = std.sqrt(rnd.U()), ph = 2 * ffPi * rnd.U();
+                wo = new V3(r * std.cos(ph), r * std.sin(ph), std.sqrt(std.max(0.0, 1 - r * r)));
                 return true;
             }
             case FacetKind.Mirror:
@@ -1717,7 +1717,7 @@ namespace pbrt
             }
             // transmission
             V3 wh = -Normalize(wi + eta * wo);
-            wh = (wiOutside ? Math.CopySign(1.0, wh.z) : -Math.CopySign(1.0, wh.z)) * wh;
+            wh = (wiOutside ? std.copysign(1.0, wh.z) : -std.copysign(1.0, wh.z)) * wh;
             if (Dot(wh, wi) < 0)
             {
                 return new SampledSpectrum(0f);
@@ -1728,7 +1728,7 @@ namespace pbrt
             {
                 return new SampledSpectrum(0f);
             }
-            double dd = ndf.DwiLayer(layer, a, h) * Math.Max(0.0, -Dot(b, h)) / (den * den);
+            double dd = ndf.DwiLayer(layer, a, h) * std.max(0.0, -Dot(b, h)) / (den * den);
             V3 la, lb;
             Local(a, b, h, out la, out lb);
             if (pol != null && d + 1 >= s.n)
@@ -1754,7 +1754,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return IncBeta(a, b, Math.Min(1.0, x)) * Math.Exp(pbrt.LogGamma(a) + pbrt.LogGamma(b) - pbrt.LogGamma(a + b));
+            return IncBeta(a, b, std.min(1.0, x)) * std.exp(pbrt.LogGamma(a) + pbrt.LogGamma(b) - pbrt.LogGamma(a + b));
         }
 
         public static bool SingleScatterSupported(Stack s)
@@ -1789,7 +1789,7 @@ namespace pbrt
                 for (int j = 0; j < nl; ++j)
                 {
                     cum += layered ? nd.c[j].w : 1.0;
-                    h[j + 1] = (j == nl - 1) ? 0.0 : Math.Max(0.0, 1.0 - cum);
+                    h[j + 1] = (j == nl - 1) ? 0.0 : std.max(0.0, 1.0 - cum);
                 }
             }
             double ci = wi.z;
@@ -1800,7 +1800,7 @@ namespace pbrt
                 for (int j = 0; j < nl; ++j)
                 {
                     double kj = 1.0 + Lam(j, wi) + Lam(j, wo);
-                    double len = (j == nl - 1) ? 1e300 : Math.Log(h[j] / h[j + 1]);
+                    double len = (j == nl - 1) ? 1e300 : std.log(h[j] / h[j + 1]);
                     double frac = (j == nl - 1) ? 1.0 : -Expm1(-kj * len);
                     SampledSpectrum ps = PhaseSingular(s, 0, iorI, iorT, wi, wo, true, true, unit, layered ? j : -1, pol);
                     double wgt = T * frac * (Sig(j, wi) / ci) / kj;
@@ -1811,7 +1811,7 @@ namespace pbrt
                     }
                     if (j < nl - 1)
                     {
-                        T *= Math.Exp(-kj * len);
+                        T *= std.exp(-kj * len);
                     }
                 }
                 return res;
@@ -1828,7 +1828,7 @@ namespace pbrt
                 double a = 1.0 + Lam(j, wi), kap = Lam(j, wup);
                 double lo = h[j + 1], hi = h[j];
                 double Bd = IncBetaFull(a, kap + 1.0, hi) - IncBetaFull(a, kap + 1.0, lo);
-                double logc = logAbove - a * Math.Log(hi);
+                double logc = logAbove - a * std.log(hi);
                 if (j < nl - 1)
                 {
                     logc -= kap * Log1p(-lo);
@@ -1838,7 +1838,7 @@ namespace pbrt
                     double kk = Lam(k, wup);
                     logc += kk * (Log1p(-h[k]) - Log1p(-h[k + 1]));
                 }
-                double P = Math.Exp(logc) * Bd;
+                double P = std.exp(logc) * Bd;
                 SampledSpectrum ps = PhaseSingular(s, 0, iorI, iorT, wi, wo, true, false, unit, layered ? j : -1, pol);
                 res += ps * (Float)((Sig(j, wi) / ci) * P);
                 if (pol != null)
@@ -1847,7 +1847,7 @@ namespace pbrt
                 }
                 if (j < nl - 1)
                 {
-                    logAbove += (1.0 + Lam(j, wi)) * (Math.Log(lo) - Math.Log(hi));
+                    logAbove += (1.0 + Lam(j, wi)) * (std.log(lo) - std.log(hi));
                 }
             }
             return res;
@@ -1895,14 +1895,14 @@ namespace pbrt
                         w = new SampledSpectrum(0f);
                         return false;
                     }
-                    nr = (1.0 / Math.Sqrt(l2)) * nr;  // stop round-off drift accumulating over the walk
+                    nr = (1.0 / std.sqrt(l2)) * nr;  // stop round-off drift accumulating over the walk
                 }
                 wr = nr;
                 if (Dot(wr, wm) < 0.0)
                 {
                     outside = !outside;
                     wr = -wr;
-                    hr = Math.Log(-Expm1(hr));
+                    hr = std.log(-Expm1(hr));
                 }
                 if (Double.IsNaN(hr) || Double.IsNaN(wr.z) || Double.IsInfinity(hr))
                 {
@@ -1969,8 +1969,8 @@ namespace pbrt
                 V3 ol = new V3(Dot(woPhase, a), Dot(woPhase, b), Dot(woPhase, wm));
                 Polar inner = (pol != null && d + 1 < s.n) ? pol.Inner(a, b, wm, outside) : null;
                 SampledSpectrum ph = FacetEval(s, d, ii, it, wl, ol, unit, rnd, layer, inner);
-                double hIn = outside ? Math.Log(-Expm1(hr)) : hr;
-                double hOut = outside ? hr : Math.Log(-Expm1(hr));
+                double hIn = outside ? std.log(-Expm1(hr)) : hr;
+                double hOut = outside ? hr : std.log(-Expm1(hr));
                 // hOut lives in the original frame, hIn in the flipped (refracted) frame
                 double shSing = (wo.z > 0) ? sf.ndf.G1(wo, hOut, false) : sf.ndf.G1(-wo, hIn, true);
                 bool facetReflected = Dot(woPhase, wm) >= 0.0;
@@ -2002,7 +2002,7 @@ namespace pbrt
                 {
                     outside = !outside;
                     wr = -wr;
-                    hr = Math.Log(-Expm1(hr));
+                    hr = std.log(-Expm1(hr));
                 }
                 if (Double.IsNaN(hr) || Double.IsNaN(wr.z))
                 {

@@ -204,7 +204,7 @@ namespace pbrt
                 float x = random.Next(-8192, 8192) / 1024f, y = random.Next(-8192, 8192) / 1024f, z = random.Next(-8192, 8192) / 1024f;
                 NoisePoint gradient = BlenderNoise.BasisDerivative(BlenderNoiseBasis.OriginalPerlin, BlenderNoiseForm.Signed, x, y, z);
                 // The cell of the point and of both of its ends must be the same: the noise is smooth in a cell and has a kink between them
-                if (MathF.Floor(x - step) != MathF.Floor(x + step) || MathF.Floor(y - step) != MathF.Floor(y + step) || MathF.Floor(z - step) != MathF.Floor(z + step))
+                if (std.floor(x - step) != std.floor(x + step) || std.floor(y - step) != std.floor(y + step) || std.floor(z - step) != std.floor(z + step))
                 {
                     continue;
                 }
@@ -212,8 +212,8 @@ namespace pbrt
                 float differenceY = (BlenderNoise.Basis(BlenderNoiseBasis.OriginalPerlin, BlenderNoiseForm.Signed, x, y + step, z) - BlenderNoise.Basis(BlenderNoiseBasis.OriginalPerlin, BlenderNoiseForm.Signed, x, y - step, z)) / (2f * step);
                 float differenceZ = (BlenderNoise.Basis(BlenderNoiseBasis.OriginalPerlin, BlenderNoiseForm.Signed, x, y, z + step) - BlenderNoise.Basis(BlenderNoiseBasis.OriginalPerlin, BlenderNoiseForm.Signed, x, y, z - step)) / (2f * step);
                 ++compared;
-                float scale = 0.01f * (1f + Math.Abs(differenceX) + Math.Abs(differenceY) + Math.Abs(differenceZ));
-                if (Math.Abs(gradient.x - differenceX) > scale || Math.Abs(gradient.y - differenceY) > scale || Math.Abs(gradient.z - differenceZ) > scale)
+                float scale = 0.01f * (1f + std.abs(differenceX) + std.abs(differenceY) + std.abs(differenceZ));
+                if (std.abs(gradient.x - differenceX) > scale || std.abs(gradient.y - differenceY) > scale || std.abs(gradient.z - differenceZ) > scale)
                 {
                     ++off;
                 }

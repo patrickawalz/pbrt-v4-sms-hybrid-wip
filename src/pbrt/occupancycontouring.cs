@@ -32,7 +32,7 @@ namespace pbrt
         public double firstRange = 0.8;
         public int firstLinear = 4;
         public int firstBinary = 11;
-        public double secondRange = Math.Sqrt(2.0) / 2;
+        public double secondRange = std.sqrt(2.0) / 2;
         public int secondLinear = 3;
         public int secondBinary = 12;
         public double regularization = 1e-3;
@@ -456,7 +456,7 @@ namespace pbrt
                 SdfVector toCorner = grid.NodePosition(ci, cj, ck) - m;
                 double distance = toCorner.Length();
                 double along = SdfVector.Dot(toCorner, perpendicular);
-                if (distance < bestDistance && Math.Abs(along) > 1e-12 * h)
+                if (distance < bestDistance && std.abs(along) > 1e-12 * h)
                 {
                     bestDistance = distance;
                     sign = along > 0 ? 1 : -1;
@@ -465,7 +465,7 @@ namespace pbrt
             SdfVector direction = sign * perpendicular;
             double firstRange = options.firstRange * h;
             SdfVector q = LineBinarySearch(inside, m, direction, labelOfM, firstRange, options.firstLinear, options.firstBinary);
-            double resolution = firstRange / options.firstLinear / Math.Pow(2.0, options.firstBinary);
+            double resolution = firstRange / options.firstLinear / std.pow(2.0, options.firstBinary);
             if ((q - m).Length() <= 2 * resolution)
             {
                 return m;
@@ -493,7 +493,7 @@ namespace pbrt
             double s = (b * e - c * d) / denominator;
             double t = (a * e - b * d) / denominator;
             SdfVector meet = 0.5 * ((p1 + s * d1) + (p2 + t * d2));
-            if ((meet - m).Length() > Math.Sqrt(2.0) * h)
+            if ((meet - m).Length() > std.sqrt(2.0) * h)
             {
                 return m;
             }

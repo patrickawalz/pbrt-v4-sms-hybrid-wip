@@ -180,8 +180,8 @@ namespace pbrt
                     {
                         const Float epsilon = 1e-10f;
                         Float invDepth = 1 / std.max(depth, 1e-8f);
-                        Color3 sigma_t = new Color3(-MathF.Log(std.max(color.x, epsilon)), -MathF.Log(std.max(color.y, epsilon)),
-                                                    -MathF.Log(std.max(color.z, epsilon))) * weight * invDepth;
+                        Color3 sigma_t = new Color3(-std.log(std.max(color.x, epsilon)), -std.log(std.max(color.y, epsilon)),
+                                                    -std.log(std.max(color.z, epsilon))) * weight * invDepth;
                         AddExtinction(ref v, sigma_t, albedo, anisotropy);
                     }
                     break;
@@ -595,8 +595,8 @@ namespace pbrt
             }
             Point3i res = options.resolution;
             MajorantGrid grid = new MajorantGrid(bounds, res);
-            int k = Math.Max(1, options.samplesPerAxis);
-            Float margin = Math.Max(1f, options.margin);
+            int k = std.max(1, options.samplesPerAxis);
+            Float margin = std.max(1f, options.margin);
             // The extinction bound at the lattice nodes (the corners of the cells), shared by the 8 cells around a node
             Float[] nodeBound = new Float[(res.x + 1) * (res.y + 1) * (res.z + 1)];
             Parallel.For(0, res.z + 1, (int z) =>

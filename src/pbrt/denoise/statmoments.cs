@@ -102,7 +102,7 @@ namespace pbrt
             int best = 0;
             for (int i = 1; i < Lambdas.Length; ++i)
             {
-                if (Math.Abs(Lambdas[i] - lambda) < Math.Abs(Lambdas[best] - lambda))
+                if (std.abs(Lambdas[i] - lambda) < std.abs(Lambdas[best] - lambda))
                 {
                     best = i;
                 }
@@ -198,7 +198,7 @@ namespace pbrt
             {
                 value = 0.0f;
             }
-            return (MathF.Pow(value, lambda) - 1.0f) / lambda;
+            return (std.pow(value, lambda) - 1.0f) / lambda;
         }
 
         // Adds one sample (the radiance as RGB) of the pixel (x, y). offsetX and offsetY are the place of the sample inside the pixel relative to the pixel centre
@@ -237,7 +237,7 @@ namespace pbrt
                     M4[transform][index] = (float)m4;
                     C2X[transform][index] += (float)((sample - mean) * offsetX);
                     C2Y[transform][index] += (float)((sample - mean) * offsetY);
-                    M1[transform][index] += (float)Math.Sqrt(Math.Max(d * (d - dN), 0.0));
+                    M1[transform][index] += (float)std.sqrt(std.max(d * (d - dN), 0.0));
                 }
             }
         }

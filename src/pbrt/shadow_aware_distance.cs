@@ -79,7 +79,7 @@ namespace pbrt
             shadowStart = 0;
             shadowEnd = 0;
             double lx = toLight.x, ly = toLight.y, lz = toLight.z;
-            double ll = Math.Sqrt(lx * lx + ly * ly + lz * lz);
+            double ll = std.sqrt(lx * lx + ly * ly + lz * lz);
             lx /= ll;
             ly /= ll;
             lz /= ll;
@@ -102,12 +102,12 @@ namespace pbrt
                     return false;
                 }
                 // The stable form of the two roots
-                double root = Math.Sqrt(discriminant);
+                double root = std.sqrt(discriminant);
                 double q = -(b + (b >= 0 ? root : -root));
                 double t1 = q / a;
                 double t2 = q != 0 ? c / q : t1;
-                lo = Math.Min(t1, t2);
-                hi = Math.Max(t1, t2);
+                lo = std.min(t1, t2);
+                hi = std.max(t1, t2);
             }
             else
             {
@@ -122,11 +122,11 @@ namespace pbrt
             // Only the half of the cylinder behind the planet shadows (s < 0)
             if (ds > 0)
             {
-                hi = Math.Min(hi, -s0 / ds);
+                hi = std.min(hi, -s0 / ds);
             }
             else if (ds < 0)
             {
-                lo = Math.Max(lo, -s0 / ds);
+                lo = std.max(lo, -s0 / ds);
             }
             else if (s0 >= 0)
             {
@@ -136,8 +136,8 @@ namespace pbrt
             {
                 return false;
             }
-            shadowStart = Math.Max(lo, 0.0);
-            shadowEnd = Math.Min(hi, tMax);
+            shadowStart = std.max(lo, 0.0);
+            shadowEnd = std.min(hi, tMax);
             // No lit interval at all: shadowed all along
             if (shadowStart <= 0 && shadowEnd >= tMax)
             {
@@ -180,8 +180,8 @@ namespace pbrt
                 // The lit part before the shadow and the one after it
                 for (int k = 0; k < 2 && count < Capacity; ++k)
                 {
-                    double a = Math.Max(m0, k == 0 ? 0.0 : shadowEnd);
-                    double b = Math.Min(m1, k == 0 ? shadowStart : extent);
+                    double a = std.max(m0, k == 0 ? 0.0 : shadowEnd);
+                    double b = std.min(m1, k == 0 ? shadowStart : extent);
                     if (!(b > a))
                     {
                         continue;
@@ -193,7 +193,7 @@ namespace pbrt
                         int index = count * NSpectrumSamples + c;
                         sigma[index] = piece.sigma_maj[c];
                         tauStart[index] = tau[c] + piece.sigma_maj[c] * (a - m0);
-                        mass[index] = Math.Exp(-tauStart[index]) * -ExpM1(-sigma[index] * (b - a));
+                        mass[index] = std.exp(-tauStart[index]) * -ExpM1(-sigma[index] * (b - a));
                         total[c] += mass[index];
                     }
                     ++count;
@@ -227,8 +227,8 @@ namespace pbrt
                 return false;
             }
             // The opacity of the piece covered up to the point, as a fraction of the piece's own
-            double y = Math.Min(Math.Max(target - accumulated, 0.0) * Math.Exp(tauStart[i * NSpectrumSamples]), -ExpM1(-s * length));
-            double distance = Math.Min(-double.LogP1(-y) / s, length);
+            double y = std.min(std.max(target - accumulated, 0.0) * std.exp(tauStart[i * NSpectrumSamples]), -ExpM1(-s * length));
+            double distance = std.min(-double.LogP1(-y) / s, length);
             double point = start[i] + distance;
             t = (Float)point;
             density = Density(i, point);
@@ -256,7 +256,7 @@ namespace pbrt
                 int index = i * NSpectrumSamples + c;
                 if (total[c] > 0)
                 {
-                    density[c] = (Float)(sigma[index] * Math.Exp(-(tauStart[index] + sigma[index] * (t - start[i]))) / total[c]);
+                    density[c] = (Float)(sigma[index] * std.exp(-(tauStart[index] + sigma[index] * (t - start[i]))) / total[c]);
                 }
             }
             return density;
@@ -265,11 +265,11 @@ namespace pbrt
         // exp(x) - 1 without the cancellation of small x
         static double ExpM1(double x)
         {
-            if (Math.Abs(x) < 1e-5)
+            if (std.abs(x) < 1e-5)
             {
                 return x + 0.5 * x * x + x * x * x / 6;
             }
-            return Math.Exp(x) - 1;
+            return std.exp(x) - 1;
         }
     }
 

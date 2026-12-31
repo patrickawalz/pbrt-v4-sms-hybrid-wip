@@ -63,7 +63,7 @@ namespace pbrt
         {
             // The texture coordinates in yarns, and the cell of the weave
             double x = ctx.uv[0] * yarnCount, y = ctx.uv[1] * yarnCount;
-            double cellX = Math.Floor(x), cellY = Math.Floor(y);
+            double cellX = std.floor(x), cellY = std.floor(y);
             int i = (int)cellX, j = (int)cellY;
             double fractionX = x - cellX, fractionY = y - cellY;
             // The directions of u and v in the shading frame (x along dpdu, z the normal)
@@ -72,7 +72,7 @@ namespace pbrt
             Vector3f yAxis = pbrt.Cross(zAxis, xAxis);
             Vector3f dpdv = ctx.si.shading.dpdv;
             double vx = pbrt.Dot(dpdv, xAxis), vy = pbrt.Dot(dpdv, yAxis);
-            double vl = Math.Sqrt(vx * vx + vy * vy);
+            double vl = std.sqrt(vx * vx + vy * vy);
             if (!(vl > 0))
             {
                 vx = 0;
@@ -163,7 +163,7 @@ namespace pbrt
         {
             left = 1e9;
             right = 1e9;
-            if (Math.Abs(position) < radius)
+            if (std.abs(position) < radius)
             {
                 return;
             }
@@ -177,8 +177,8 @@ namespace pbrt
                 right = -position - radius;
                 left = position + spacing - radius;
             }
-            left = Math.Max(0, left);
-            right = Math.Max(0, right);
+            left = std.max(0, left);
+            right = std.max(0, right);
         }
 
         public override FloatTexture GetDisplacement()
@@ -253,8 +253,8 @@ namespace pbrt
                 warpNoise = FabricNoise.Get(warpSpec.fiberRadius, warpSpec.eta, log);
                 weftNoise = FabricNoise.Get(weftSpec.fiberRadius, weftSpec.eta, log);
             }
-            return new FabricMaterial(warp, weft, albedo, weave, Math.Max(1, parameters.GetOneInt("over", 2)), Math.Max(1, parameters.GetOneInt("under", 1)),
-                                      Math.Max(2, parameters.GetOneInt("harness", 5)), Math.Max(1, parameters.GetOneInt("step", 2)), Math.Max(1f, parameters.GetOneFloat("yarncount", 40f)),
+            return new FabricMaterial(warp, weft, albedo, weave, std.max(1, parameters.GetOneInt("over", 2)), std.max(1, parameters.GetOneInt("under", 1)),
+                                      std.max(2, parameters.GetOneInt("harness", 5)), std.max(1, parameters.GetOneInt("step", 2)), std.max(1f, parameters.GetOneFloat("yarncount", 40f)),
                                       warpSpacing, weftSpacing, parameters.GetOneInt("warp_twist", parameters.GetOneInt("twist", 1)) < 0 ? -1 : 1,
                                       parameters.GetOneInt("weft_twist", parameters.GetOneInt("twist", 1)) < 0 ? -1 : 1, parameters.GetOneBool("diffraction", true), doubleLayer, gapTable,
                                       warpNoise, weftNoise);
@@ -263,9 +263,9 @@ namespace pbrt
         private static YarnSpecification Specification(TextureParameterDictionary parameters, string prefix, string quality, FileLoc loc)
         {
             YarnSpecification s = new YarnSpecification();
-            s.plies = Math.Max(1, parameters.GetOneInt(prefix + "plies", parameters.GetOneInt("plies", 1)));
+            s.plies = std.max(1, parameters.GetOneInt(prefix + "plies", parameters.GetOneInt("plies", 1)));
             s.plyRadius = parameters.GetOneFloat(prefix + "plyradius", parameters.GetOneFloat("plyradius", 22f));
-            s.fibers = Math.Max(1, parameters.GetOneInt(prefix + "fibers", parameters.GetOneInt("fibers", 30)));
+            s.fibers = std.max(1, parameters.GetOneInt(prefix + "fibers", parameters.GetOneInt("fibers", 30)));
             s.fiberRadius = parameters.GetOneFloat(prefix + "fiberradius", parameters.GetOneFloat("fiberradius", 5f));
             s.fiberPitch = parameters.GetOneFloat(prefix + "fiberpitch", parameters.GetOneFloat("fiberpitch", 1000f));
             s.plyPitch = parameters.GetOneFloat(prefix + "plypitch", parameters.GetOneFloat("plypitch", 3000f));

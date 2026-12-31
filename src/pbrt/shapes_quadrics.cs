@@ -33,14 +33,14 @@ namespace pbrt
             double g02 = (double)m[0][0] * m[0][2] + (double)m[1][0] * m[1][2] + (double)m[2][0] * m[2][2];
             double g12 = (double)m[0][1] * m[0][2] + (double)m[1][1] * m[1][2] + (double)m[2][1] * m[2][2];
             const double tolerance = 1e-4;
-            isUniform = g00 > 0 && Math.Abs(g11 - g00) <= tolerance * g00 && Math.Abs(g22 - g00) <= tolerance * g00 &&
-                        Math.Abs(g01) <= tolerance * g00 && Math.Abs(g02) <= tolerance * g00 && Math.Abs(g12) <= tolerance * g00;
-            scale = (Float)Math.Sqrt(g00);
+            isUniform = g00 > 0 && std.abs(g11 - g00) <= tolerance * g00 && std.abs(g22 - g00) <= tolerance * g00 &&
+                        std.abs(g01) <= tolerance * g00 && std.abs(g02) <= tolerance * g00 && std.abs(g12) <= tolerance * g00;
+            scale = (Float)std.sqrt(g00);
             jacobian = (Float)g00;
             double determinant = (double)m[0][0] * ((double)m[1][1] * m[2][2] - (double)m[1][2] * m[2][1]) -
                                  (double)m[0][1] * ((double)m[1][0] * m[2][2] - (double)m[1][2] * m[2][0]) +
                                  (double)m[0][2] * ((double)m[1][0] * m[2][1] - (double)m[1][1] * m[2][0]);
-            det = (Float)Math.Abs(determinant);
+            det = (Float)std.abs(determinant);
             i00 = mi[0][0];
             i01 = mi[0][1];
             i02 = mi[0][2];
@@ -171,10 +171,10 @@ namespace pbrt
                                        out double sinMax)
         {
             double a = phiStart, b = phiStart + sweep;
-            cosMin = Math.Min(Math.Cos(a), Math.Cos(b));
-            cosMax = Math.Max(Math.Cos(a), Math.Cos(b));
-            sinMin = Math.Min(Math.Sin(a), Math.Sin(b));
-            sinMax = Math.Max(Math.Sin(a), Math.Sin(b));
+            cosMin = std.min(std.cos(a), std.cos(b));
+            cosMax = std.max(std.cos(a), std.cos(b));
+            sinMin = std.min(std.sin(a), std.sin(b));
+            sinMax = std.max(std.sin(a), std.sin(b));
             if (ArcContains(phiStart, sweep, 0))
             {
                 cosMax = 1;
@@ -197,7 +197,7 @@ namespace pbrt
         {
             double twoPi = 2 * Math.PI;
             double relative = angle - phiStart;
-            relative -= twoPi * Math.Floor(relative / twoPi);
+            relative -= twoPi * std.floor(relative / twoPi);
             return relative <= sweep;
         }
     }
@@ -210,12 +210,12 @@ namespace pbrt
     {
         public static int Solve(double c4, double c3, double c2, double c1, double c0, double* roots)
         {
-            double scale = Math.Max(Math.Max(Math.Abs(c4), Math.Abs(c3)), Math.Max(Math.Max(Math.Abs(c2), Math.Abs(c1)), Math.Abs(c0)));
+            double scale = std.max(std.max(std.abs(c4), std.abs(c3)), std.max(std.max(std.abs(c2), std.abs(c1)), std.abs(c0)));
             if (!(scale > 0) || double.IsNaN(scale) || double.IsInfinity(scale))
             {
                 return 0;
             }
-            if (Math.Abs(c4) < 1e-12 * scale)
+            if (std.abs(c4) < 1e-12 * scale)
             {
                 return RobustCubic.Solve(c3, c2, c1, c0, roots);
             }
@@ -226,7 +226,7 @@ namespace pbrt
             int criticalCount = CriticalPoints(a3, a2, a1, critical);
 
             // Every real root lies within the Cauchy bound
-            double bound = 1 + Math.Max(Math.Max(Math.Abs(a3), Math.Abs(a2)), Math.Max(Math.Abs(a1), Math.Abs(a0)));
+            double bound = 1 + std.max(std.max(std.abs(a3), std.abs(a2)), std.max(std.abs(a1), std.abs(a0)));
             double* knots = stackalloc double[5];
             double* values = stackalloc double[5];
             bool* vanishes = stackalloc bool[5];
@@ -242,8 +242,8 @@ namespace pbrt
                 double x = knots[i];
                 values[i] = Evaluate(a3, a2, a1, a0, x);
                 // A critical point at which the quartic is zero to within its rounding error is a multiple root
-                double magnitude = Math.Abs(x * x * x * x) + Math.Abs(a3 * x * x * x) + Math.Abs(a2 * x * x) + Math.Abs(a1 * x) + Math.Abs(a0);
-                vanishes[i] = i > 0 && i < knotCount - 1 && Math.Abs(values[i]) <= 1e-13 * magnitude;
+                double magnitude = std.abs(x * x * x * x) + std.abs(a3 * x * x * x) + std.abs(a2 * x * x) + std.abs(a1 * x) + std.abs(a0);
+                vanishes[i] = i > 0 && i < knotCount - 1 && std.abs(values[i]) <= 1e-13 * magnitude;
             }
 
             int count = 0;
@@ -279,8 +279,8 @@ namespace pbrt
             if (discriminant > 0)
             {
                 // One real root; use the larger cube root so that the two terms do not cancel
-                double sqrt = Math.Sqrt(discriminant);
-                double u = Math.Cbrt(-0.5 * q - (q >= 0 ? sqrt : -sqrt));
+                double sqrt = std.sqrt(discriminant);
+                double u = std.cbrt(-0.5 * q - (q >= 0 ? sqrt : -sqrt));
                 double y = u != 0 ? u - p / (3 * u) : 0;
                 roots[0] = y + shift;
                 count = 1;
@@ -293,12 +293,12 @@ namespace pbrt
                     roots[0] = shift;
                     return 1;
                 }
-                double m = 2 * Math.Sqrt(-p / 3);
-                double argument = Math.Max(-1, Math.Min(1, 3 * q / (p * m)));
-                double angle = Math.Acos(argument) / 3;
-                roots[0] = m * Math.Cos(angle - 2 * Math.PI / 3) + shift;
-                roots[1] = m * Math.Cos(angle) + shift;
-                roots[2] = m * Math.Cos(angle + 2 * Math.PI / 3) + shift;
+                double m = 2 * std.sqrt(-p / 3);
+                double argument = std.max(-1, std.min(1, 3 * q / (p * m)));
+                double angle = std.acos(argument) / 3;
+                roots[0] = m * std.cos(angle - 2 * Math.PI / 3) + shift;
+                roots[1] = m * std.cos(angle) + shift;
+                roots[2] = m * std.cos(angle + 2 * Math.PI / 3) + shift;
                 count = 3;
             }
             for (int i = 0; i < count; ++i)
@@ -315,7 +315,7 @@ namespace pbrt
                     }
                     double next = x - value / slope;
                     double nextValue = ((next + b) * next + c) * next + d;
-                    if (!(Math.Abs(nextValue) < Math.Abs(value)))
+                    if (!(std.abs(nextValue) < std.abs(value)))
                     {
                         break;
                     }
@@ -375,7 +375,7 @@ namespace pbrt
                 {
                     next = 0.5 * (lo + hi);
                 }
-                if (Math.Abs(next - x) <= 4e-16 * Math.Max(1.0, Math.Abs(x)))
+                if (std.abs(next - x) <= 4e-16 * std.max(1.0, std.abs(x)))
                 {
                     return next;
                 }
@@ -598,7 +598,7 @@ namespace pbrt
             Float z = (Float)(zStart + v * ((double)zEnd - zStart));
             Vector3f q, dq, ddq;
             Profile(z, out q, out dq, out ddq);
-            double phi = u * phiMax, c = Math.Cos(phi), s = Math.Sin(phi);
+            double phi = u * phiMax, c = std.cos(phi), s = std.sin(phi);
             p = new SdfVector(c * q.x - s * q.y, s * q.x + c * q.y, z);
             Vector3f normal = NormalFromRotation(q, dq, (Float)c, (Float)s);
             n = new SdfVector(normal.x, normal.y, normal.z).Normalized();
@@ -872,7 +872,7 @@ namespace pbrt
         {
             double rho2 = (qA * z + qB) * z + qC;
             double half = qA * z + 0.5 * qB;
-            return Math.Sqrt(Math.Max(0, rho2 + half * half));
+            return std.sqrt(std.max(0, rho2 + half * half));
         }
     }
 
@@ -908,8 +908,8 @@ namespace pbrt
         protected override double ProfileArea()
         {
             double w0 = height - (double)zMin, w1 = height - (double)zMax;
-            double kk = Math.Abs((double)radius / height);
-            return kk * Math.Sqrt(1 + kk * kk) * 0.5 * Math.Abs(w0 * w0 - w1 * w1);
+            double kk = std.abs((double)radius / height);
+            return kk * std.sqrt(1 + kk * kk) * 0.5 * std.abs(w0 * w0 - w1 * w1);
         }
 
         // The area up to z grows as (h - zMin)^2 - (h - z)^2, which inverts in closed form
@@ -917,7 +917,7 @@ namespace pbrt
         {
             double w0 = height - (double)zMin, w1 = height - (double)zMax;
             double w2 = w0 * w0 + u * (w1 * w1 - w0 * w0);
-            double w = Math.Sqrt(Math.Max(0, w2)) * (height > 0 ? 1 : -1);
+            double w = std.sqrt(std.max(0, w2)) * (height > 0 ? 1 : -1);
             return (Float)(height - w);
         }
 
@@ -1015,10 +1015,10 @@ namespace pbrt
             double remaining = target - cumulative[lo];
             double s0 = AreaElement(z0), s1 = AreaElement(z0 + cellWidth);
             double slope = (s1 - s0) / cellWidth;
-            double discriminant = Math.Max(0, s0 * s0 + 2 * slope * remaining);
-            double denominator = s0 + Math.Sqrt(discriminant);
-            double d = denominator > 0 ? 2 * remaining / denominator : cellWidth * (remaining / Math.Max(1e-300, cumulative[lo + 1] - cumulative[lo]));
-            d = Math.Min(Math.Max(d, 0), cellWidth);
+            double discriminant = std.max(0, s0 * s0 + 2 * slope * remaining);
+            double denominator = s0 + std.sqrt(discriminant);
+            double d = denominator > 0 ? 2 * remaining / denominator : cellWidth * (remaining / std.max(1e-300, cumulative[lo + 1] - cumulative[lo]));
+            d = std.min(std.max(d, 0), cellWidth);
             return (Float)(z0 + d);
         }
 
@@ -1091,15 +1091,15 @@ namespace pbrt
         protected override double ProfileArea()
         {
             double m = (double)c * c / 4;
-            return 2.0 * c / 3 * (Math.Pow(zMax + m, 1.5) - Math.Pow(zMin + m, 1.5));
+            return 2.0 * c / 3 * (std.pow(zMax + m, 1.5) - std.pow(zMin + m, 1.5));
         }
 
         protected override Float SampleZ(Float u)
         {
             double m = (double)c * c / 4;
-            double w0 = Math.Pow(zMin + m, 1.5), w1 = Math.Pow(zMax + m, 1.5);
+            double w0 = std.pow(zMin + m, 1.5), w1 = std.pow(zMax + m, 1.5);
             double w = w0 + u * (w1 - w0);
-            return (Float)(Math.Pow(w, 2.0 / 3) - m);
+            return (Float)(std.pow(w, 2.0 / 3) - m);
         }
 
         protected override Float RadiusMin()
@@ -1167,7 +1167,7 @@ namespace pbrt
         protected override void EvaluateDiced(double u, double v, out SdfVector p, out SdfVector n)
         {
             double theta = u * thetaMax, phi = phiMin + v * phiSweep;
-            double ct = Math.Cos(theta), st = Math.Sin(theta), cp = Math.Cos(phi), sp = Math.Sin(phi);
+            double ct = std.cos(theta), st = std.sin(theta), cp = std.cos(phi), sp = std.sin(phi);
             double rho = majorRadius + minorRadius * cp;
             p = new SdfVector(rho * ct, rho * st, minorRadius * sp);
             n = new SdfVector(cp * ct, cp * st, sp);
@@ -1176,7 +1176,7 @@ namespace pbrt
         protected override Float ComputeObjectArea()
         {
             double phiEnd = (double)phiMin + phiSweep;
-            return (Float)(thetaMax * minorRadius * (majorRadius * (double)phiSweep + minorRadius * (Math.Sin(phiEnd) - Math.Sin(phiMin))));
+            return (Float)(thetaMax * minorRadius * (majorRadius * (double)phiSweep + minorRadius * (std.sin(phiEnd) - std.sin(phiMin))));
         }
 
         // The minor angle of an object-space point, relative to phiMin, in [0, 2 pi)
@@ -1202,8 +1202,8 @@ namespace pbrt
         protected override void SampleObject(Point2f u, out Point3f pObj, out Vector3f nObj, out Point2f uv)
         {
             double theta = u[1] * thetaMax;
-            double sinStart = Math.Sin(phiMin);
-            double total = (double)majorRadius * phiSweep + (double)minorRadius * (Math.Sin((double)phiMin + phiSweep) - sinStart);
+            double sinStart = std.sin(phiMin);
+            double total = (double)majorRadius * phiSweep + (double)minorRadius * (std.sin((double)phiMin + phiSweep) - sinStart);
             double target = u[0] * total;
 
             // The area density in the minor angle is proportional to R + r cos(phi): invert its integral
@@ -1212,7 +1212,7 @@ namespace pbrt
             double x = total > 0 ? phiSweep * target / total : 0;
             for (int iteration = 0; iteration < 40; ++iteration)
             {
-                double f = majorRadius * x + minorRadius * (Math.Sin(phiMin + x) - sinStart) - target;
+                double f = majorRadius * x + minorRadius * (std.sin(phiMin + x) - sinStart) - target;
                 if (f > 0)
                 {
                     hi = x;
@@ -1221,13 +1221,13 @@ namespace pbrt
                 {
                     lo = x;
                 }
-                double derivative = majorRadius + minorRadius * Math.Cos(phiMin + x);
+                double derivative = majorRadius + minorRadius * std.cos(phiMin + x);
                 double next = derivative > 0 ? x - f / derivative : 0.5 * (lo + hi);
                 if (!(next > lo && next < hi))
                 {
                     next = 0.5 * (lo + hi);
                 }
-                if (Math.Abs(next - x) <= 1e-14)
+                if (std.abs(next - x) <= 1e-14)
                 {
                     x = next;
                     break;
@@ -1236,8 +1236,8 @@ namespace pbrt
             }
 
             double phi = phiMin + x;
-            double cosPhi = Math.Cos(phi), sinPhi = Math.Sin(phi);
-            double cosTheta = Math.Cos(theta), sinTheta = Math.Sin(theta);
+            double cosPhi = std.cos(phi), sinPhi = std.sin(phi);
+            double cosTheta = std.cos(theta), sinTheta = std.sin(theta);
             double rho = majorRadius + minorRadius * cosPhi;
             pObj = new Point3f((Float)(rho * cosTheta), (Float)(rho * sinTheta), (Float)(minorRadius * sinPhi));
             nObj = new Vector3f((Float)(cosPhi * cosTheta), (Float)(cosPhi * sinTheta), (Float)sinPhi);
@@ -1263,7 +1263,7 @@ namespace pbrt
             Vector3fi di = objectFromRender.Apply(new Vector3fi(r.d));
             double ox = (Float)oi.x, oy = (Float)oi.y, oz = (Float)oi.z;
             double dx = (Float)di.x, dy = (Float)di.y, dz = (Float)di.z;
-            double length = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            double length = std.sqrt(dx * dx + dy * dy + dz * dz);
             if (!(length > 0))
             {
                 return default;
@@ -1293,10 +1293,10 @@ namespace pbrt
             int count = RobustQuartic.Solve(1, 0, c2, c1, c0, roots);
 
             // A root must lie beyond the uncertainty of the object-space ray origin
-            double originError = 0, maxOrigin = Math.Max(Math.Abs(ox), Math.Max(Math.Abs(oy), Math.Abs(oz)));
-            originError = Math.Max(originError, 0.5 * oi.x.Width());
-            originError = Math.Max(originError, 0.5 * oi.y.Width());
-            originError = Math.Max(originError, 0.5 * oi.z.Width());
+            double originError = 0, maxOrigin = std.max(std.abs(ox), std.max(std.abs(oy), std.abs(oz)));
+            originError = std.max(originError, 0.5 * oi.x.Width());
+            originError = std.max(originError, 0.5 * oi.y.Width());
+            originError = std.max(originError, 0.5 * oi.z.Width());
             double tSafe = (originError + gamma(6) * maxOrigin) / length;
 
             double twoPi = 2 * Math.PI;
@@ -1314,9 +1314,9 @@ namespace pbrt
 
                 // Refine the hit point: reproject it onto the tube
                 double hx = ox + t * dx, hy = oy + t * dy, hz = oz + t * dz;
-                double rho = Math.Sqrt(hx * hx + hy * hy);
+                double rho = std.sqrt(hx * hx + hy * hy);
                 double radial = rho - majorRadius;
-                double tube = Math.Sqrt(radial * radial + hz * hz);
+                double tube = std.sqrt(radial * radial + hz * hz);
                 if (tube == 0)
                 {
                     continue;
@@ -1337,7 +1337,7 @@ namespace pbrt
                 }
 
                 // Test against the clipping parameters
-                double theta = Math.Atan2(yRefined, xRefined);
+                double theta = std.atan2(yRefined, xRefined);
                 if (theta < 0)
                 {
                     theta += twoPi;
@@ -1348,8 +1348,8 @@ namespace pbrt
                 }
                 if (!fullMinor)
                 {
-                    double phiRelative = Math.Atan2(hz, radial) - phiMin;
-                    phiRelative -= twoPi * Math.Floor(phiRelative / twoPi);
+                    double phiRelative = std.atan2(hz, radial) - phiMin;
+                    phiRelative -= twoPi * std.floor(phiRelative / twoPi);
                     if (phiRelative > phiSweep)
                     {
                         continue;

@@ -232,14 +232,14 @@ namespace pbrt
             int line = 26;
             for (int i = 0; i < setCount; ++i)
             {
-                double lamps = Math.Abs(EulumdatNumber(lines, line, "the number of lamps of a set", 1, true));
+                double lamps = std.abs(EulumdatNumber(lines, line, "the number of lamps of a set", 1, true));
                 double flux = EulumdatNumber(lines, line + 2, "the flux of the lamps of a set", 0, true);
                 double watts = EulumdatNumber(lines, line + 5, "the power of the lamps of a set", 0, false);
                 // (a negative flux marks a set of lamps that the luminaire does not count in its output)
                 if (flux > 0)
                     totalFlux += flux;
-                totalWatts += Math.Max(0, watts);
-                totalLamps += (int)Math.Round(Math.Max(1, lamps));
+                totalWatts += std.max(0, watts);
+                totalLamps += (int)Math.Round(std.max(1, lamps));
                 line += 6;
             }
             // The ten direct ratios
@@ -337,7 +337,7 @@ namespace pbrt
             {
                 planes[k] = new double[gammaCount];
                 for (int g = 0; g < gammaCount; ++g)
-                    planes[k][g] = Math.Max(0, numbers[cursor++]);
+                    planes[k][g] = std.max(0, numbers[cursor++]);
             }
 
             // The symmetry about C90 to C270 is expanded to the whole circle (the IES tables have no such symmetry); the others are the
@@ -376,7 +376,7 @@ namespace pbrt
                 Fail("the planes of a luminaire with the quadrant symmetry are not the planes from 0 to 90 degrees");
 
             photometricType = IesPhotometricType.TypeC;
-            lampCount = Math.Max(1, totalLamps);
+            lampCount = std.max(1, totalLamps);
             lumensPerLamp = totalFlux > 0 ? totalFlux / lampCount : -1;
             // The candela of the file are per 1000 lm of the lamps: the luminaire of the lamps that it says it has. Without a flux of the lamps
             // the intensities are those of a luminaire of 1000 lm.
@@ -536,7 +536,7 @@ namespace pbrt
                     if (double.IsNaN(candela) || double.IsInfinity(candela))
                         Fail("a candela value is not a finite number");
                     // (a negative candela is a typing error of the file, the light of a luminaire is not negative)
-                    values[h][v] = Math.Max(0, candela);
+                    values[h][v] = std.max(0, candela);
                 }
             }
 
@@ -641,7 +641,7 @@ namespace pbrt
 
         private static bool Near(double a, double b)
         {
-            return Math.Abs(a - b) <= AngleTolerance;
+            return std.abs(a - b) <= AngleTolerance;
         }
 
         private void IntegrateFlux()
@@ -654,13 +654,13 @@ namespace pbrt
             for (int i = 0; i < thetaSteps; ++i)
             {
                 double theta = Math.PI * (i + 0.5) / thetaSteps;
-                double cosTheta = Math.Cos(theta);
-                double sinTheta = Math.Sin(theta);
+                double cosTheta = std.cos(theta);
+                double sinTheta = std.sin(theta);
                 double row = 0;
                 for (int j = 0; j < phiSteps; ++j)
                 {
                     double phi = 2 * Math.PI * (j + 0.5) / phiSteps;
-                    double candela = Candela(sinTheta * Math.Cos(phi), sinTheta * Math.Sin(phi), cosTheta);
+                    double candela = Candela(sinTheta * std.cos(phi), sinTheta * std.sin(phi), cosTheta);
                     row += candela;
                     if (candela > max)
                         max = candela;
@@ -678,7 +678,7 @@ namespace pbrt
                 for (int v = 0; v < values[h].Length; ++v)
                     if (values[h][v] > tableMax)
                         tableMax = values[h][v];
-            maxCandela = Math.Max(max, tableMax * ValueScale);
+            maxCandela = std.max(max, tableMax * ValueScale);
             // (the integral of the cosine over the hemisphere is pi)
             cosineMean = cosineSum / Math.PI;
         }
@@ -695,8 +695,8 @@ namespace pbrt
             {
                 case IesPhotometricType.TypeC:
                 {
-                    vertical = Math.Acos(Math.Max(-1, Math.Min(1, z))) * (180 / Math.PI);
-                    horizontal = Math.Atan2(y, x) * (180 / Math.PI);
+                    vertical = std.acos(std.max(-1, std.min(1, z))) * (180 / Math.PI);
+                    horizontal = std.atan2(y, x) * (180 / Math.PI);
                     if (horizontal < 0)
                         horizontal += 360;
                     return Lookup(horizontal, vertical);
@@ -705,16 +705,16 @@ namespace pbrt
                 {
                     if (z <= 0)
                         return 0;
-                    vertical = Math.Asin(Math.Max(-1, Math.Min(1, y))) * (180 / Math.PI);
-                    horizontal = Math.Atan2(x, z) * (180 / Math.PI);
+                    vertical = std.asin(std.max(-1, std.min(1, y))) * (180 / Math.PI);
+                    horizontal = std.atan2(x, z) * (180 / Math.PI);
                     return Lookup(horizontal, vertical);
                 }
                 default:
                 {
                     if (z <= 0)
                         return 0;
-                    horizontal = Math.Asin(Math.Max(-1, Math.Min(1, x))) * (180 / Math.PI);
-                    vertical = Math.Atan2(y, z) * (180 / Math.PI);
+                    horizontal = std.asin(std.max(-1, std.min(1, x))) * (180 / Math.PI);
+                    vertical = std.atan2(y, z) * (180 / Math.PI);
                     return Lookup(horizontal, vertical);
                 }
             }
@@ -761,7 +761,7 @@ namespace pbrt
         // The table at the angles of the table (the angle in degrees, the horizontal one already folded into the range of the planes)
         private double Table(int h0, int h1, double th, int v, double tv)
         {
-            int v1 = Math.Min(v + 1, verticalAngles.Length - 1);
+            int v1 = std.min(v + 1, verticalAngles.Length - 1);
             double a = values[h0][v] * (1 - tv) + values[h0][v1] * tv;
             if (h1 == h0 || th == 0)
                 return a;
@@ -797,7 +797,7 @@ namespace pbrt
                         phi = 180 - phi;
                     if (!Bracket(horizontalAngles, phi, out h0, out th))
                         return 0;
-                    h1 = Math.Min(h0 + 1, horizontalCount - 1);
+                    h1 = std.min(h0 + 1, horizontalCount - 1);
                     break;
                 }
 
@@ -806,7 +806,7 @@ namespace pbrt
                     double phi = horizontal > 180 ? 360 - horizontal : horizontal;
                     if (!Bracket(horizontalAngles, phi, out h0, out th))
                         return 0;
-                    h1 = Math.Min(h0 + 1, horizontalCount - 1);
+                    h1 = std.min(h0 + 1, horizontalCount - 1);
                     break;
                 }
 
@@ -821,23 +821,23 @@ namespace pbrt
                     }
                     if (!Bracket(horizontalAngles, phi, out h0, out th))
                         return 0;
-                    h1 = Math.Min(h0 + 1, horizontalCount - 1);
+                    h1 = std.min(h0 + 1, horizontalCount - 1);
                     break;
                 }
 
                 case HorizontalSymmetry.MirroredPositive:
                 {
-                    if (!Bracket(horizontalAngles, Math.Abs(horizontal), out h0, out th))
+                    if (!Bracket(horizontalAngles, std.abs(horizontal), out h0, out th))
                         return 0;
-                    h1 = Math.Min(h0 + 1, horizontalCount - 1);
+                    h1 = std.min(h0 + 1, horizontalCount - 1);
                     break;
                 }
 
                 case HorizontalSymmetry.MirroredNegative:
                 {
-                    if (!Bracket(horizontalAngles, -Math.Abs(horizontal), out h0, out th))
+                    if (!Bracket(horizontalAngles, -std.abs(horizontal), out h0, out th))
                         return 0;
-                    h1 = Math.Min(h0 + 1, horizontalCount - 1);
+                    h1 = std.min(h0 + 1, horizontalCount - 1);
                     break;
                 }
 
@@ -845,7 +845,7 @@ namespace pbrt
                 {
                     if (!Bracket(horizontalAngles, horizontal, out h0, out th))
                         return 0;
-                    h1 = Math.Min(h0 + 1, horizontalCount - 1);
+                    h1 = std.min(h0 + 1, horizontalCount - 1);
                     break;
                 }
 
@@ -862,7 +862,7 @@ namespace pbrt
                     if (phi <= last)
                     {
                         Bracket(horizontalAngles, phi, out h0, out th);
-                        h1 = Math.Min(h0 + 1, horizontalCount - 1);
+                        h1 = std.min(h0 + 1, horizontalCount - 1);
                     }
                     else
                     {

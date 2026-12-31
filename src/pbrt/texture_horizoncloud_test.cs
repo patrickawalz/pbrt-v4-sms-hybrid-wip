@@ -45,7 +45,7 @@ namespace pbrt
             FloatPerlinWorleyTexture noise = new FloatPerlinWorleyTexture(new Transform(), new FloatConstantTexture(0.8f), new FloatConstantTexture(0.2f), 4, frequencies, 4f);
             TextureEvalContext ctx = new TextureEvalContext();
             ctx.p = new Point3f(0.3f, 0.4f, 0.5f);
-            EXPECT_LT(Math.Abs(noise.Evaluate(ctx) - (0.8f - 0.2f) / (1f - 0.2f)), 1e-6f);
+            EXPECT_LT(std.abs(noise.Evaluate(ctx) - (0.8f - 0.2f) / (1f - 0.2f)), 1e-6f);
             FloatPerlinWorleyTexture below = new FloatPerlinWorleyTexture(new Transform(), new FloatConstantTexture(0.1f), new FloatConstantTexture(0.4f), 4, frequencies, 4f);
             EXPECT_EQ(below.Evaluate(ctx), 0f);
         }
@@ -77,18 +77,18 @@ namespace pbrt
             Float lowFrequency = 0.3f;
             Float baseCloud = (r + 1 - lowFrequency) / (2 - lowFrequency);
             Float h = 0.5f;
-            Float gradient = Math.Max(0, Smoothstep(0, 0.08f, h) - Smoothstep(0.75f, 0.98f, h));   // type 1: cumulus only
+            Float gradient = std.max(0, Smoothstep(0, 0.08f, h) - Smoothstep(0.75f, 0.98f, h));   // type 1: cumulus only
             baseCloud *= gradient;
             Float withCoverage = (baseCloud - coverage) / (1 - coverage) * coverage;
             Float detail = 0.3f;
             Float modifier = 1 - detail;    // h * 10 saturates
-            Float expected = Math.Min(1, Math.Max(0, (withCoverage - modifier * 0.2f) / (1 - modifier * 0.2f)));
-            EXPECT_LT(Math.Abs(cloud.Evaluate(ctx) - expected), 1e-5f);
+            Float expected = std.min(1, std.max(0, (withCoverage - modifier * 0.2f) / (1 - modifier * 0.2f)));
+            EXPECT_LT(std.abs(cloud.Evaluate(ctx) - expected), 1e-5f);
         }
 
         private static Float Smoothstep(Float low, Float high, Float x)
         {
-            Float t = Math.Min(1, Math.Max(0, (x - low) / (high - low)));
+            Float t = std.min(1, std.max(0, (x - low) / (high - low)));
             return t * t * (3 - 2 * t);
         }
 

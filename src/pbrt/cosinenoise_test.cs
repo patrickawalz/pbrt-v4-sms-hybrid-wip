@@ -40,7 +40,7 @@ namespace pbrt
                 double t0 = rng.Uniform<Float>(), t1 = t0 + (i % 7 == 0 ? 1e-3 : 0.2 + 3 * rng.Uniform<Float>());
                 double exact = noise.FieldIntegral(ox, oy, oz, dx, dy, dz, t0, t1);
                 double numeric = Quadrature((double t) => noise.Field(ox + t * dx, oy + t * dy, oz + t * dz), t0, t1, 20000);
-                EXPECT_NEAR(exact, numeric, 1e-7 * Math.Max(1.0, Math.Abs(numeric)));
+                EXPECT_NEAR(exact, numeric, 1e-7 * std.max(1.0, std.abs(numeric)));
             }
             // A ray along the crests of a wave: a direction at right angles to nothing in particular is found by making the
             // direction tiny, so that b (t1 - t0) is far below the threshold of the series of the sinc
@@ -66,8 +66,8 @@ namespace pbrt
                 {
                     Point3f p = box.Lerp(new Point3f(rng.Uniform<Float>(), rng.Uniform<Float>(), rng.Uniform<Float>()));
                     double v = noise.Field(p.x, p.y, p.z);
-                    least = Math.Min(least, v);
-                    most = Math.Max(most, v);
+                    least = std.min(least, v);
+                    most = std.max(most, v);
                 }
                 EXPECT_LE(lo, least + 1e-9);
                 EXPECT_GE(hi, most - 1e-9);
@@ -99,7 +99,7 @@ namespace pbrt
                     Float d = noise.Density(p);
                     EXPECT_GE(d, 0);
                     EXPECT_LE(d, noise.MaxDensity());
-                    EXPECT_LE(Math.Max(0.0, -noise.Field(p.x, p.y, p.z)) / noise.Norm(), noise.ResidualBound() + 1e-12);
+                    EXPECT_LE(std.max(0.0, -noise.Field(p.x, p.y, p.z)) / noise.Norm(), noise.ResidualBound() + 1e-12);
                     if (noise.Field(p.x, p.y, p.z) < 0)
                     {
                         ++empty;
@@ -141,7 +141,7 @@ namespace pbrt
             }
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
-                T[c] = Math.Exp(-tau[c]);
+                T[c] = std.exp(-tau[c]);
             }
         }
 
@@ -167,7 +167,7 @@ namespace pbrt
                     ASSERT_TRUE(medium.ClosedFormTransmittance(ray, 2f, ref rng, lambda, out T));
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
-                        EXPECT_NEAR(T[c], reference[c], 2e-5 * Math.Max(reference[c], 1e-3));
+                        EXPECT_NEAR(T[c], reference[c], 2e-5 * std.max(reference[c], 1e-3));
                         EXPECT_TRUE(reference[c] > 1e-6 && reference[c] < 0.95);
                     }
                     // and it is the same number again: nothing is random
@@ -221,7 +221,7 @@ namespace pbrt
                             {
                                 collided = true;
                                 collisionDistance = Distance(from, p);
-                                if (Math.Abs(sigma_maj[0] - (mp.sigma_a[0] + mp.sigma_s[0])) > 1e-6f * sigma_maj[0])
+                                if (std.abs(sigma_maj[0] - (mp.sigma_a[0] + mp.sigma_s[0])) > 1e-6f * sigma_maj[0])
                                 {
                                     ++nullCollisions;
                                 }
@@ -241,12 +241,12 @@ namespace pbrt
                         }
                     }
                     EXPECT_EQ(nullCollisions, 0);
-                    EXPECT_NEAR((double)beyondMiddle / count, toMiddle[0], 4 * Math.Sqrt(toMiddle[0] * (1 - toMiddle[0]) / count));
-                    EXPECT_NEAR((double)beyondEnd / count, toEnd[0], 4 * Math.Sqrt(toEnd[0] * (1 - toEnd[0]) / count));
+                    EXPECT_NEAR((double)beyondMiddle / count, toMiddle[0], 4 * std.sqrt(toMiddle[0] * (1 - toMiddle[0]) / count));
+                    EXPECT_NEAR((double)beyondEnd / count, toEnd[0], 4 * std.sqrt(toEnd[0] * (1 - toEnd[0]) / count));
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
                         // (the estimate of the other wavelengths: the walk that gets through, weighted by T / T[0])
-                        EXPECT_NEAR(sum[c] / count, toEnd[c], 0.01 * toEnd[c] + 4 * toEnd[c] / toEnd[0] * Math.Sqrt(toEnd[0] / count));
+                        EXPECT_NEAR(sum[c] / count, toEnd[c], 0.01 * toEnd[c] + 4 * toEnd[c] / toEnd[0] * std.sqrt(toEnd[0] / count));
                     }
                     Console.WriteLine("MEASURE cosine noise, closed form distances: beyond the middle {0:F5} (transmittance {1:F5}), beyond the end {2:F5} ({3:F5})",
                                       (double)beyondMiddle / count, toMiddle[0], (double)beyondEnd / count, toEnd[0]);
@@ -274,7 +274,7 @@ namespace pbrt
                     double t0 = rng.Uniform<Float>(), t1 = t0 + 0.2 + 3 * rng.Uniform<Float>();
                     double exact = noise.FieldIntegral(ox, oy, oz, dx, dy, dz, t0, t1);
                     double numeric = Quadrature((double t) => noise.Field(ox + t * dx, oy + t * dy, oz + t * dz), t0, t1, 20000);
-                    EXPECT_NEAR(exact, numeric, 1e-7 * Math.Max(1.0, Math.Abs(numeric)));
+                    EXPECT_NEAR(exact, numeric, 1e-7 * std.max(1.0, std.abs(numeric)));
                 }
                 double sum = 0, largest = 0;
                 int count = 200000, thin = 0;
@@ -284,7 +284,7 @@ namespace pbrt
                     double d = noise.Density(p);
                     EXPECT_GE(d, 0.0);
                     sum += d;
-                    largest = Math.Max(largest, d);
+                    largest = std.max(largest, d);
                     if (d < 0.05)
                     {
                         ++thin;
@@ -320,7 +320,7 @@ namespace pbrt
                 ASSERT_TRUE(medium.ClosedFormTransmittance(ray, 2f, ref rng, lambda, out T));
                 for (int c = 0; c < NSpectrumSamples; ++c)
                 {
-                    EXPECT_NEAR(T[c], reference[c], 2e-5 * Math.Max(reference[c], 1e-3));
+                    EXPECT_NEAR(T[c], reference[c], 2e-5 * std.max(reference[c], 1e-3));
                 }
                 int walks = 200000, through = 0;
                 for (int i = 0; i < walks; ++i)
@@ -338,7 +338,7 @@ namespace pbrt
                         ++through;
                     }
                 }
-                EXPECT_NEAR((double)through / walks, reference[0], 4 * Math.Sqrt(reference[0] * (1 - reference[0]) / walks));
+                EXPECT_NEAR((double)through / walks, reference[0], 4 * std.sqrt(reference[0] * (1 - reference[0]) / walks));
                 Console.WriteLine("MEASURE squared cosine noise, offset {0}: mean density {1:F4}, largest {2:F2} (bound {3:F2}), {4:F1}% of the points under 0.05; "
                                   + "transmittance {5:F6} (closed form {6:F6}), walks through {7:F5}", offset, sum / count, largest, noise.MaxDensity(),
                                   100.0 * thin / count, reference[0], T[0], (double)through / walks);
@@ -381,7 +381,7 @@ namespace pbrt
                     double weight = 1, t = 0;
                     while (true)
                     {
-                        t -= Math.Log(1.0 - rng.Uniform<Float>()) / majorant;
+                        t -= std.log(1.0 - rng.Uniform<Float>()) / majorant;
                         if (!(t < length))
                         {
                             break;
@@ -393,12 +393,12 @@ namespace pbrt
                     ratioSquare += weight * weight;
                 }
                 ratioMean /= count;
-                double ratioDeviation = Math.Sqrt(Math.Max(0.0, ratioSquare / count - ratioMean * ratioMean));
+                double ratioDeviation = std.sqrt(std.max(0.0, ratioSquare / count - ratioMean * ratioMean));
                 for (int c = 0; c < NSpectrumSamples; ++c)
                 {
                     mean[c] /= count;
-                    double deviation = Math.Sqrt(Math.Max(0.0, square[c] / count - mean[c] * mean[c]));
-                    EXPECT_NEAR(mean[c], reference[c], 5 * deviation / Math.Sqrt(count) + 1e-6);
+                    double deviation = std.sqrt(std.max(0.0, square[c] / count - mean[c] * mean[c]));
+                    EXPECT_NEAR(mean[c], reference[c], 5 * deviation / std.sqrt(count) + 1e-6);
                     if (c == 0)
                     {
                         Console.WriteLine("MEASURE cosine noise medium, offset {0}: transmittance {1:F5}, closed form with residual {2:F5} (deviation of one estimate {3:F4}), " +

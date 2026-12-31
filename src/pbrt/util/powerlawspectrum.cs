@@ -25,7 +25,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return (Float)(scale * Math.Pow(lambda / reference, -(double)exponent));
+            return (Float)(scale * std.pow(lambda / reference, -(double)exponent));
         }
 
         // The maximum over the wavelengths of pbrt: at the short end for a falling curve, at the long end for a rising one
@@ -53,18 +53,18 @@ namespace pbrt
                 return 0;
             }
             // The curve is not defined at 0 and below: the integral is of the positive wavelengths
-            double a = Math.Max(lambdaMin, 0), b = lambdaMax;
+            double a = std.max(lambdaMin, 0), b = lambdaMax;
             double e = exponent;
-            if (Math.Abs(e - 1) < 1e-9)
+            if (std.abs(e - 1) < 1e-9)
             {
-                return a > 0 ? scale * reference * (Math.Log(b) - Math.Log(a)) : double.PositiveInfinity;
+                return a > 0 ? scale * reference * (std.log(b) - std.log(a)) : double.PositiveInfinity;
             }
-            double k = scale * Math.Pow(reference, e) / (1 - e);
+            double k = scale * std.pow(reference, e) / (1 - e);
             if (e > 1 && a == 0)
             {
                 return double.PositiveInfinity;
             }
-            return k * (Math.Pow(b, 1 - e) - Math.Pow(a, 1 - e));
+            return k * (std.pow(b, 1 - e) - std.pow(a, 1 - e));
         }
 
         public override string ToString()

@@ -48,9 +48,9 @@ namespace pbrt
             majorant = (Float)(controlSamples * mpu / voxelSize);
             absorption = 1e-6f * majorant;
             Vector3f extent = bounds.Diagonal();
-            double cell = Math.Max(voxelSize / mpu, Math.Max(extent.x, Math.Max(extent.y, extent.z)) / 96);
-            Point3i res = new Point3i(Math.Clamp((int)Math.Ceiling(extent.x / cell), 1, 96), Math.Clamp((int)Math.Ceiling(extent.y / cell), 1, 96),
-                                      Math.Clamp((int)Math.Ceiling(extent.z / cell), 1, 96));
+            double cell = std.max(voxelSize / mpu, std.max(extent.x, std.max(extent.y, extent.z)) / 96);
+            Point3i res = new Point3i(std.clamp((int)std.ceil(extent.x / cell), 1, 96), std.clamp((int)std.ceil(extent.y / cell), 1, 96),
+                                      std.clamp((int)std.ceil(extent.z / cell), 1, 96));
             majorantGrid = new MajorantGrid(bounds, res);
             for (int z = 0; z < res.z; ++z)
             {
@@ -76,14 +76,14 @@ namespace pbrt
         // nearest point and to the farthest corner
         private void AltitudeRange(Point3f low, Point3f high, out double least, out double greatest)
         {
-            double dx = Math.Max(Math.Max(low.x - centre.x, centre.x - high.x), 0);
-            double dy = Math.Max(Math.Max(low.y - centre.y, centre.y - high.y), 0);
-            double dz = Math.Max(Math.Max(low.z - centre.z, centre.z - high.z), 0);
-            least = Math.Sqrt(dx * dx + dy * dy + dz * dz) * mpu - planetRadius;
-            double fx = Math.Max(Math.Abs(low.x - centre.x), Math.Abs(high.x - centre.x));
-            double fy = Math.Max(Math.Abs(low.y - centre.y), Math.Abs(high.y - centre.y));
-            double fz = Math.Max(Math.Abs(low.z - centre.z), Math.Abs(high.z - centre.z));
-            greatest = Math.Sqrt(fx * fx + fy * fy + fz * fz) * mpu - planetRadius;
+            double dx = std.max(std.max(low.x - centre.x, centre.x - high.x), 0);
+            double dy = std.max(std.max(low.y - centre.y, centre.y - high.y), 0);
+            double dz = std.max(std.max(low.z - centre.z, centre.z - high.z), 0);
+            least = std.sqrt(dx * dx + dy * dy + dz * dz) * mpu - planetRadius;
+            double fx = std.max(std.abs(low.x - centre.x), std.abs(high.x - centre.x));
+            double fy = std.max(std.abs(low.y - centre.y), std.abs(high.y - centre.y));
+            double fz = std.max(std.abs(low.z - centre.z), std.abs(high.z - centre.z));
+            greatest = std.sqrt(fx * fx + fy * fy + fz * fz) * mpu - planetRadius;
         }
 
         // The waves and the patches: a plane wave across the sky (wavelength in metres, depth 0 to 1, phase, direction in x and z) and smooth
@@ -93,7 +93,7 @@ namespace pbrt
             waveLength = waveLengthMetres;
             waveDepth = depth;
             wavePhase = phaseRadians;
-            double l = Math.Sqrt(dx * dx + dz * dz);
+            double l = std.sqrt(dx * dx + dz * dz);
             waveX = l > 0 ? dx / l : 1;
             waveZ = l > 0 ? dz / l : 0;
             patchSize = patchSizeMetres;
@@ -116,12 +116,12 @@ namespace pbrt
             double x = p.x * mpu, z = p.z * mpu;
             if (waveDepth > 0 && waveLength > 0)
             {
-                factor += waveDepth * Math.Sin(2 * Math.PI * (x * waveX + z * waveZ) / waveLength + wavePhase);
+                factor += waveDepth * std.sin(2 * Math.PI * (x * waveX + z * waveZ) / waveLength + wavePhase);
             }
             if (patchDepth > 0 && patchSize > 0)
             {
                 double u = x / patchSize, v = z / patchSize;
-                int iu = (int)Math.Floor(u), iv = (int)Math.Floor(v);
+                int iu = (int)std.floor(u), iv = (int)std.floor(v);
                 double fu = u - iu, fv = v - iv;
                 fu = fu * fu * (3 - 2 * fu);
                 fv = fv * fv * (3 - 2 * fv);
@@ -129,13 +129,13 @@ namespace pbrt
                 double noise = (a * (1 - fu) + b * fu) * (1 - fv) + (c * (1 - fu) + d * fu) * fv;
                 factor *= 1 + patchDepth * (2 * noise - 1);
             }
-            return Math.Max(factor, 0);
+            return std.max(factor, 0);
         }
 
         public double Altitude(Point3f p)
         {
             double dx = p.x - centre.x, dy = p.y - centre.y, dz = p.z - centre.z;
-            return Math.Sqrt(dx * dx + dy * dy + dz * dz) * mpu - planetRadius;
+            return std.sqrt(dx * dx + dy * dy + dz * dz) * mpu - planetRadius;
         }
 
         // The emission rate (photons m^-3 s^-1) of a layer at a point of the space of the medium
@@ -143,11 +143,11 @@ namespace pbrt
         {
             Layer layer = layers[k];
             double z = (Altitude(p) - layer.altitude) / layer.sigma;
-            if (Math.Abs(z) >= 6)
+            if (std.abs(z) >= 6)
             {
                 return 0;
             }
-            return layer.rayleighs * 1e10 / (layer.sigma * 2.5066282746310002) * Math.Exp(-0.5 * z * z) * Modulation(p);
+            return layer.rayleighs * 1e10 / (layer.sigma * 2.5066282746310002) * std.exp(-0.5 * z * z) * Modulation(p);
         }
 
         // Medium Interface
@@ -225,11 +225,11 @@ namespace pbrt
                 Layer layer = layers[k];
                 double nearest = layer.altitude < low ? low : layer.altitude > high ? high : layer.altitude;
                 double z = (nearest - layer.altitude) / layer.sigma;
-                if (Math.Abs(z) >= 6)
+                if (std.abs(z) >= 6)
                 {
                     continue;
                 }
-                double rate = layer.rayleighs * 1e10 / (layer.sigma * 2.5066282746310002) * Math.Exp(-0.5 * z * z) * most * patches;
+                double rate = layer.rayleighs * 1e10 / (layer.sigma * 2.5066282746310002) * std.exp(-0.5 * z * z) * most * patches;
                 sum += EquivalentOf(k, rate);
             }
             return (Float)sum;
@@ -244,9 +244,9 @@ namespace pbrt
         {
             Vector3f o = bounds.Offset(local);
             Point3i res = majorantGrid.res;
-            int x = Math.Min(Math.Max((int)(o.x * res.x), 0), res.x - 1);
-            int y = Math.Min(Math.Max((int)(o.y * res.y), 0), res.y - 1);
-            int z = Math.Min(Math.Max((int)(o.z * res.z), 0), res.z - 1);
+            int x = std.min(std.max((int)(o.x * res.x), 0), res.x - 1);
+            int y = std.min(std.max((int)(o.y * res.y), 0), res.y - 1);
+            int z = std.min(std.max((int)(o.z * res.z), 0), res.z - 1);
             return majorantGrid.Lookup(x, y, z) > 0;
         }
 

@@ -400,12 +400,12 @@ namespace pbrt
             Float found = growth * density;
             Vector3f o = bounds.Offset(renderFromMedium.ApplyInverse(pFirstPose));
             Float fx = o.x * majorantGrid.res.x, fy = o.y * majorantGrid.res.y, fz = o.z * majorantGrid.res.z;
-            int x0 = std.min(std.max((int)System.Math.Floor(fx - 1e-3f), 0), majorantGrid.res.x - 1);
-            int x1 = std.min(std.max((int)System.Math.Floor(fx + 1e-3f), 0), majorantGrid.res.x - 1);
-            int y0 = std.min(std.max((int)System.Math.Floor(fy - 1e-3f), 0), majorantGrid.res.y - 1);
-            int y1 = std.min(std.max((int)System.Math.Floor(fy + 1e-3f), 0), majorantGrid.res.y - 1);
-            int z0 = std.min(std.max((int)System.Math.Floor(fz - 1e-3f), 0), majorantGrid.res.z - 1);
-            int z1 = std.min(std.max((int)System.Math.Floor(fz + 1e-3f), 0), majorantGrid.res.z - 1);
+            int x0 = std.min(std.max((int)std.floor(fx - 1e-3f), 0), majorantGrid.res.x - 1);
+            int x1 = std.min(std.max((int)std.floor(fx + 1e-3f), 0), majorantGrid.res.x - 1);
+            int y0 = std.min(std.max((int)std.floor(fy - 1e-3f), 0), majorantGrid.res.y - 1);
+            int y1 = std.min(std.max((int)std.floor(fy + 1e-3f), 0), majorantGrid.res.y - 1);
+            int z0 = std.min(std.max((int)std.floor(fz - 1e-3f), 0), majorantGrid.res.z - 1);
+            int z1 = std.min(std.max((int)std.floor(fz + 1e-3f), 0), majorantGrid.res.z - 1);
             for (int vz = z0; vz <= z1; ++vz)
             {
                 for (int vy = y0; vy <= y1; ++vy)

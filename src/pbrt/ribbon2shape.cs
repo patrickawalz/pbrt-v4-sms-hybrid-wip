@@ -128,8 +128,8 @@ namespace pbrt
         // The density of Sample(u) at a point of the ribbon, by area: from the parameters of the point
         public override Float PDF(Interaction intr)
         {
-            double u = Math.Max(0, Math.Min(1, ((double)intr.uv.x - start) / extent));
-            double v = Math.Max(0, Math.Min(1, (double)intr.uv.y));
+            double u = std.max(0, std.min(1, ((double)intr.uv.x - start) / extent));
+            double v = std.max(0, std.min(1, (double)intr.uv.y));
             double pdf = Sampler().AreaDensity(u, v);
             return double.IsNaN(pdf) || double.IsInfinity(pdf) ? 0 : (Float)pdf;
         }
@@ -146,12 +146,12 @@ namespace pbrt
             double pu, pv;
             if (u.x < Defence)
             {
-                areaSampler.Sample(new Point2f((Float)Math.Min(u.x / Defence, 1 - 1e-7), u.y), out pu, out pv, out double areaDensity);
+                areaSampler.Sample(new Point2f((Float)std.min(u.x / Defence, 1 - 1e-7), u.y), out pu, out pv, out double areaDensity);
             }
             else
             {
-                pu = AlongByWeights(weights, total, Math.Min((u.x - Defence) / (1 - Defence), 1 - 1e-12));
-                pv = Math.Min((double)u.y, 1 - 1e-12);
+                pu = AlongByWeights(weights, total, std.min((u.x - Defence) / (1 - Defence), 1 - 1e-12));
+                pv = std.min((double)u.y, 1 - 1e-12);
             }
             double jacobian = areaSampler.Jacobian(pu, pv);
             if (!(jacobian > 0))
@@ -223,7 +223,7 @@ namespace pbrt
                 SdfVector toLit = x - Position(u, 0.5);
                 double distance = toLit.Length();
                 // J |n . D| / |D|^3 with the unit normal n: the cross product of the derivatives is J n
-                weights[i] = jacobian > 0 && distance > 0 ? Math.Abs(SdfVector.Dot(normal, toLit)) / (distance * distance * distance) : 0;
+                weights[i] = jacobian > 0 && distance > 0 ? std.abs(SdfVector.Dot(normal, toLit)) / (distance * distance * distance) : 0;
             }
             double total = 0;
             for (int i = 0; i < Nodes; ++i)
@@ -243,9 +243,9 @@ namespace pbrt
                 if (target < mass || i == Nodes - 1)
                 {
                     double a = weights[i], b = weights[i + 1];
-                    double x = mass > 0 ? Math.Max(0, Math.Min(1, target / mass)) : 0.5;
-                    double within = Math.Abs(b - a) <= 1e-12 * (a + b) ? x : (Math.Sqrt(Math.Max(0, a * a + (b * b - a * a) * x)) - a) / (b - a);
-                    return Math.Min((i + Math.Max(0, Math.Min(1, within))) / Nodes, 1 - 1e-12);
+                    double x = mass > 0 ? std.max(0, std.min(1, target / mass)) : 0.5;
+                    double within = std.abs(b - a) <= 1e-12 * (a + b) ? x : (std.sqrt(std.max(0, a * a + (b * b - a * a) * x)) - a) / (b - a);
+                    return std.min((i + std.max(0, std.min(1, within))) / Nodes, 1 - 1e-12);
                 }
                 target -= mass;
             }
@@ -255,8 +255,8 @@ namespace pbrt
         // The density of the parameters (u, v) in [0, 1]^2 of the samples for a lit point
         private static double ParameterDensity(PatchAreaSampler areaSampler, Span<double> weights, double total, double u, double v)
         {
-            double position = Math.Max(0, Math.Min(1, u)) * Nodes;
-            int bin = Math.Min(Nodes - 1, (int)position);
+            double position = std.max(0, std.min(1, u)) * Nodes;
+            int bin = std.min(Nodes - 1, (int)position);
             double within = position - bin;
             return (1 - Defence) * ((1 - within) * weights[bin] + within * weights[bin + 1]) / total + Defence * areaSampler.Density(u, v);
         }
@@ -269,7 +269,7 @@ namespace pbrt
             t = 0;
             Point3f o = settings.objectFromRender.Apply(ray.o);
             Vector3f d = settings.objectFromRender.Apply(ray.d);
-            length = Math.Sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
+            length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
             if (length == 0 || double.IsNaN(length))
             {
                 return false;
@@ -546,13 +546,13 @@ namespace pbrt
         private static double Lean(RibbonSegment segment, Piece piece)
         {
             SdfVector n0 = piece.n0.Normalized(), n1 = piece.n1.Normalized();
-            double cosine = Math.Max(-1, Math.Min(1, SdfVector.Dot(n0, n1))), angle = Math.Acos(cosine), sine = Math.Sin(angle);
+            double cosine = std.max(-1, std.min(1, SdfVector.Dot(n0, n1))), angle = std.acos(cosine), sine = std.sin(angle);
             double least = double.MaxValue;
             for (int i = 1; i <= 3; ++i)
             {
                 double u = 0.25 * i;
                 // (the normal round from one end to the other; in a line where the two are the same or opposite)
-                SdfVector normal = sine > 1e-6 ? n0 * (Math.Sin((1 - u) * angle) / sine) + n1 * (Math.Sin(u * angle) / sine) : n0 * (1 - u) + n1 * u;
+                SdfVector normal = sine > 1e-6 ? n0 * (std.sin((1 - u) * angle) / sine) + n1 * (std.sin(u * angle) / sine) : n0 * (1 - u) + n1 * u;
                 SdfVector tangent = segment.Velocity(u);
                 SdfVector across = SdfVector.Cross(tangent, normal);
                 SdfVector bitangent = segment.Position(u, 1) - segment.Position(u, -1);
@@ -565,7 +565,7 @@ namespace pbrt
                 SdfVector upright = bitangent - tangent * (SdfVector.Dot(bitangent, tangent) / tangentSquared);
                 double uprightLength = upright.Length();
                 double round = uprightLength > 0 ? SdfVector.Dot(upright, across) / (uprightLength * across.Length()) : -1;
-                least = Math.Min(least, Math.Min(round / Tolerance, uprightLength / length / ToleranceAlong));
+                least = std.min(least, std.min(round / Tolerance, uprightLength / length / ToleranceAlong));
             }
             return least;
         }
@@ -641,7 +641,7 @@ namespace pbrt
                             start = previous.bitangent1.Normalized();
                             smooth = true;
                             // (1 where the derivatives are the same, as those of a uniform B-spline)
-                            ratio = (before - leaving).Length() <= 1e-6 * Math.Sqrt(scale) ? 1 : leaving.Length() / before.Length();
+                            ratio = (before - leaving).Length() <= 1e-6 * std.sqrt(scale) ? 1 : leaving.Length() / before.Length();
                         }
                     }
                     // Without normals the bitangent of the end is turned to the side of that of the start (as "ribbon" does).
@@ -689,7 +689,7 @@ namespace pbrt
             double m11 = SdfVector.Dot(e1, nc2), m12 = SdfVector.Dot(e1, nc1);
             double m21 = SdfVector.Dot(e2, nc2), m22 = SdfVector.Dot(e2, nc1);
             double determinant = m11 * m22 - m12 * m21;
-            if (!(previousAlpha > 0) || Math.Abs(determinant) < 1e-12 * Math.Max(1e-300, Math.Abs(m11 * m22) + Math.Abs(m12 * m21)))
+            if (!(previousAlpha > 0) || std.abs(determinant) < 1e-12 * std.max(1e-300, std.abs(m11 * m22) + std.abs(m12 * m21)))
             {
                 next.bitangent1 = unitEnd;
                 return;
@@ -806,7 +806,7 @@ namespace pbrt
                 }
                 else
                 {
-                    int at = Math.Min(2 * j, points.Length - 2);
+                    int at = std.min(2 * j, points.Length - 2);
                     result[j] = RibbonBuilder.OrthogonalTo(points[at + 1] - points[at]);
                 }
             }
@@ -838,7 +838,7 @@ namespace pbrt
                     for (int k = 0; k < 3; ++k)
                     {
                         run.points[2 * i + k] = new SdfVector(x[at + k], y[at + k], z[at + k]);
-                        run.widths[2 * i + k] = Math.Max(0, w[at + k]);
+                        run.widths[2 * i + k] = std.max(0, w[at + k]);
                     }
                     if (nx != null)
                     {
@@ -883,7 +883,7 @@ namespace pbrt
                 for (int i = 0; i < sx.Length; ++i)
                 {
                     splinePoints[i] = new SdfVector(sx[i], sy[i], sz[i]);
-                    sw[i] = Math.Max(0, sw[i]);
+                    sw[i] = std.max(0, sw[i]);
                 }
                 SdfVector[] splineNormals = null;
                 if (nx != null)
@@ -915,7 +915,7 @@ namespace pbrt
             double size = 0;
             for (int i = 0; i < x.Length; ++i)
             {
-                size = Math.Max(size, Math.Max(Math.Abs(x[i] - x[0]), Math.Max(Math.Abs(y[i] - y[0]), Math.Abs(z[i] - z[0]))));
+                size = std.max(size, std.max(std.abs(x[i] - x[0]), std.max(std.abs(y[i] - y[0]), std.abs(z[i] - z[0]))));
             }
             return size;
         }
@@ -951,7 +951,7 @@ namespace pbrt
                 int curve = i / pieces;
                 // The part of the parameter of the curve of the segment, and the coarse segment over its middle
                 double from = (double)(i % pieces) / pieces, to = (double)(i % pieces + 1) / pieces;
-                int part = Math.Min(coarsePieces - 1, (int)(0.5 * (from + to) * coarsePieces));
+                int part = std.min(coarsePieces - 1, (int)(0.5 * (from + to) * coarsePieces));
                 RibbonSegment source = coarse[curve * coarsePieces + part];
                 segments[i].bitangent0 = source.Generator(from * coarsePieces - part);
                 segments[i].bitangent1 = source.Generator(to * coarsePieces - part);
@@ -1102,8 +1102,8 @@ namespace pbrt
                 x[i] = pointList[i].x;
                 y[i] = pointList[i].y;
                 z[i] = pointList[i].z;
-                minimum = new SdfVector(Math.Min(minimum.x, x[i]), Math.Min(minimum.y, y[i]), Math.Min(minimum.z, z[i]));
-                maximum = new SdfVector(Math.Max(maximum.x, x[i]), Math.Max(maximum.y, y[i]), Math.Max(maximum.z, z[i]));
+                minimum = new SdfVector(std.min(minimum.x, x[i]), std.min(minimum.y, y[i]), std.min(minimum.z, z[i]));
+                maximum = new SdfVector(std.max(maximum.x, x[i]), std.max(maximum.y, y[i]), std.max(maximum.z, z[i]));
             }
             double diagonal = (maximum - minimum).Length();
             basis = basis.Parameterized(x, y, z);
@@ -1148,7 +1148,7 @@ namespace pbrt
                 colors = new RGB[red.Length];
                 for (int i = 0; i < colors.Length; ++i)
                 {
-                    colors[i] = new RGB((Float)Math.Max(0, red[i]), (Float)Math.Max(0, green[i]), (Float)Math.Max(0, blue[i]));
+                    colors[i] = new RGB((Float)std.max(0, red[i]), (Float)std.max(0, green[i]), (Float)std.max(0, blue[i]));
                 }
             }
 

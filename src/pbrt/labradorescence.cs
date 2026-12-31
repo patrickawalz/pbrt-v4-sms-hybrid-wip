@@ -70,14 +70,14 @@ namespace pbrt
                                        double sigmaB, bool printed, out double r2)
         {
             r2 = 0;
-            double sine2 = Math.Max(0, 1 - cosine * cosine) * hostEta * hostEta;
+            double sine2 = std.max(0, 1 - cosine * cosine) * hostEta * hostEta;
             double ca2 = na * na - sine2, cb2 = nb * nb - sine2;
             if (!(ca2 > 0) || !(cb2 > 0))
             {
                 // (totally reflected by the layers: nothing is left of the coloured reflection)
                 return 0;
             }
-            double ca = Math.Sqrt(ca2), cb = Math.Sqrt(cb2);
+            double ca = std.sqrt(ca2), cb = std.sqrt(cb2);
             // The amplitude coefficients of the interface of the two kinds of layer, for the two polarisations; the light is
             // not polarised, so the mean of the intensities
             double rs = (ca - cb) / (ca + cb);
@@ -86,22 +86,22 @@ namespace pbrt
             double pa = 2 * Math.PI / lambda * 2 * ca, pb = 2 * Math.PI / lambda * 2 * cb;
             double alphaA = 0.5 * pa * sigmaA * pa * sigmaA, alphaB = 0.5 * pb * sigmaB * pb * sigmaB;
             double M = 0.5 * (pa * da + pb * db), N = 0.5 * (pa * da - pb * db);
-            double ea = Math.Exp(-alphaA), eb = Math.Exp(-alphaB), q = ea * eb, q2 = q * q;
-            double denominator = 1 + q2 - 2 * Math.Cos(2 * M) * q;
+            double ea = std.exp(-alphaA), eb = std.exp(-alphaB), q = ea * eb, q2 = q * q;
+            double denominator = 1 + q2 - 2 * std.cos(2 * M) * q;
             double numerator;
             if (printed)
             {
-                numerator = (1 - q2) * (1 - Math.Cos(M) * Math.Cos(N) * (ea - eb) / (1 - q2) + Math.Sin(M) * Math.Sin(N) * (ea + eb) / (1 + q2));
+                numerator = (1 - q2) * (1 - std.cos(M) * std.cos(N) * (ea - eb) / (1 - q2) + std.sin(M) * std.sin(N) * (ea + eb) / (1 + q2));
             }
             else
             {
-                numerator = 1 - q2 - (ea + eb) * (1 - q) * Math.Cos(M) * Math.Cos(N) + (ea - eb) * (1 + q) * Math.Sin(M) * Math.Sin(N);
+                numerator = 1 - q2 - (ea + eb) * (1 - q) * std.cos(M) * std.cos(N) + (ea - eb) * (1 + q) * std.sin(M) * std.sin(N);
             }
             if (!(denominator > 1e-12))
             {
                 denominator = 1e-12;
             }
-            return Math.Max(0, numerator / denominator);
+            return std.max(0, numerator / denominator);
         }
 
         // The fraction of the light that the lamellae reflect: 2 N r^2 I (the paper's I is the intensity over 2 N r^2), at most 1
@@ -109,7 +109,7 @@ namespace pbrt
                                          double sigmaB, double lamellae, bool printed)
         {
             double intensity = Intensity(lambda, cosine, hostEta, na, nb, da, db, sigmaA, sigmaB, printed, out double r2);
-            return Math.Min(1.0, 2 * lamellae * r2 * intensity);
+            return std.min(1.0, 2 * lamellae * r2 * intensity);
         }
     }
 
@@ -141,7 +141,7 @@ namespace pbrt
             {
                 // The lamella planes as the plate-like flakes of the SGGX distribution: S = diag(alpha^2, alpha^2, 1), their normals
                 // about the normal of the lamellae (z of their frame)
-                Float alpha2 = Math.Max(sggxAlpha * sggxAlpha, 1e-6f);
+                Float alpha2 = std.max(sggxAlpha * sggxAlpha, 1e-6f);
                 this.S = new SGGXMatrix(alpha2, alpha2, 1, 0, 0, 0);
                 this.sggxInverse = S.Inverse();
                 this.rootDeterminant = pbrt.SafeSqrt(S.Determinant());
@@ -175,7 +175,7 @@ namespace pbrt
                 double R = LabradorescenceModel.Reflectance(wavelengths[i], cosine, parameters.hostEta, parameters.na, parameters.nb, parameters.da,
                                                             parameters.db, parameters.sigmaA, parameters.sigmaB, parameters.lamellae, parameters.printed);
                 // (the body is not weakened by the reflection, so the two stay within 1)
-                reflectance[i] = (Float)Math.Min(R, Math.Max(0.0, 1 - (double)body[i]));
+                reflectance[i] = (Float)std.min(R, std.max(0.0, 1 - (double)body[i]));
             }
             return reflectance;
         }
@@ -460,10 +460,10 @@ namespace pbrt
             parameters.hostEta = eta;
             parameters.na = na;
             parameters.nb = nb;
-            parameters.da = Math.Max(0.0, da.Evaluate(ctx));
-            parameters.db = Math.Max(0.0, db.Evaluate(ctx));
-            parameters.sigmaA = Math.Max(0.0, sigmaA.Evaluate(ctx));
-            parameters.sigmaB = Math.Max(0.0, sigmaB.Evaluate(ctx));
+            parameters.da = std.max(0.0, da.Evaluate(ctx));
+            parameters.db = std.max(0.0, db.Evaluate(ctx));
+            parameters.sigmaA = std.max(0.0, sigmaA.Evaluate(ctx));
+            parameters.sigmaB = std.max(0.0, sigmaB.Evaluate(ctx));
             parameters.lamellae = lamellae;
             parameters.printed = printed;
             SampledSpectrum wavelengths = new SampledSpectrum(0f);
@@ -582,8 +582,8 @@ namespace pbrt
             highest = values[0];
             for (int i = 1; i < values.Length; ++i)
             {
-                lowest = Math.Min(lowest, values[i]);
-                highest = Math.Max(highest, values[i]);
+                lowest = std.min(lowest, values[i]);
+                highest = std.max(highest, values[i]);
             }
         }
 

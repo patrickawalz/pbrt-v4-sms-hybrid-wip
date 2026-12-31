@@ -297,24 +297,24 @@ namespace pbrt
                 // The clouds are the turbulence, then 0 to 1 by the brightness and the contrast
                 BlenderCloudsTexture clouds = new BlenderCloudsTexture(mapping, BlenderNoiseBasis.ImprovedPerlin, 0.4f, 3, false, 1f, 1f);
                 float turbulence = BlenderNoise.Turbulence(0.4f, x, y, z, 3, false, BlenderNoiseBasis.ImprovedPerlin);
-                EXPECT_NEAR(clouds.Evaluate(ctx), Math.Clamp(turbulence, 0f, 1f), 1e-6);
+                EXPECT_NEAR(clouds.Evaluate(ctx), std.clamp(turbulence, 0f, 1f), 1e-6);
                 BlenderCloudsTexture contrasted = new BlenderCloudsTexture(mapping, BlenderNoiseBasis.ImprovedPerlin, 0.4f, 3, false, 0.8f, 2f);
-                EXPECT_NEAR(contrasted.Evaluate(ctx), Math.Clamp((turbulence - 0.5f) * 2f + 0.8f - 0.5f, 0f, 1f), 1e-6);
+                EXPECT_NEAR(contrasted.Evaluate(ctx), std.clamp((turbulence - 0.5f) * 2f + 0.8f - 0.5f, 0f, 1f), 1e-6);
 
                 // The default Voronoi is the distance to the nearest point
                 BlenderVoronoiTexture voronoi = new BlenderVoronoiTexture(mapping, 1f, 2f, 1f, 0f, 0f, 0f, VoronoiDistanceMetric.ActualDistance, 0.25f, 1f, 1f);
                 VoronoiDistances distances = BlenderNoise.Voronoi(4f * x, 4f * y, 4f * z, VoronoiDistanceMetric.ActualDistance, 2f);
-                EXPECT_NEAR(voronoi.Evaluate(ctx), Math.Clamp(distances.f1, 0f, 1f), 1e-6);
+                EXPECT_NEAR(voronoi.Evaluate(ctx), std.clamp(distances.f1, 0f, 1f), 1e-6);
 
                 // The wood with bands is the wave of 10 (x + y + z), the linear blend is (1 + x) / 2
                 BlenderWoodTexture bands = new BlenderWoodTexture(mapping, BlenderWoodTexture.WoodType.Bands, BlenderNoiseBasis.BlenderOriginal, BlenderWave.Sine, 0.25f, 5f, false, 1f, 1f);
-                EXPECT_NEAR(bands.Evaluate(ctx), 0.5f + 0.5f * MathF.Sin((x + y + z) * 10f), 1e-5);
+                EXPECT_NEAR(bands.Evaluate(ctx), 0.5f + 0.5f * std.sin((x + y + z) * 10f), 1e-5);
                 BlenderWoodTexture rings = new BlenderWoodTexture(mapping, BlenderWoodTexture.WoodType.Rings, BlenderNoiseBasis.BlenderOriginal, BlenderWave.Saw, 0.25f, 5f, false, 1f, 1f);
-                EXPECT_NEAR(rings.Evaluate(ctx), BlenderNoise.SawWave(MathF.Sqrt(x * x + y * y + z * z) * 20f), 1e-5);
+                EXPECT_NEAR(rings.Evaluate(ctx), BlenderNoise.SawWave(std.sqrt(x * x + y * y + z * z) * 20f), 1e-5);
                 BlenderBlendTexture blend = new BlenderBlendTexture(mapping, BlenderBlendTexture.Progression.Linear, false, 1f, 1f);
-                EXPECT_NEAR(blend.Evaluate(ctx), Math.Clamp((1f + x) / 2f, 0f, 1f), 1e-6);
+                EXPECT_NEAR(blend.Evaluate(ctx), std.clamp((1f + x) / 2f, 0f, 1f), 1e-6);
                 BlenderBlendTexture vertical = new BlenderBlendTexture(mapping, BlenderBlendTexture.Progression.Linear, true, 1f, 1f);
-                EXPECT_NEAR(vertical.Evaluate(ctx), Math.Clamp((1f + y) / 2f, 0f, 1f), 1e-6);
+                EXPECT_NEAR(vertical.Evaluate(ctx), std.clamp((1f + y) / 2f, 0f, 1f), 1e-6);
             }
         }
 
@@ -379,9 +379,9 @@ namespace pbrt
             // With no depth the colour is 0.5 less the three waves, each over the 2 turb of the scale
             float x = 0.3f, y = -0.2f, z = 0.6f;
             RGB color = magic.Color(ContextAt(x, y, z));
-            EXPECT_NEAR(color.r, 0.5 - MathF.Sin((x + y + z) * 5f) / 2f, 1e-5);
-            EXPECT_NEAR(color.g, 0.5 - MathF.Cos((-x + y - z) * 5f) / 2f, 1e-5);
-            EXPECT_NEAR(color.b, 0.5 + MathF.Cos((-x - y + z) * 5f) / 2f, 1e-5);
+            EXPECT_NEAR(color.r, 0.5 - std.sin((x + y + z) * 5f) / 2f, 1e-5);
+            EXPECT_NEAR(color.g, 0.5 - std.cos((-x + y - z) * 5f) / 2f, 1e-5);
+            EXPECT_NEAR(color.b, 0.5 + std.cos((-x - y + z) * 5f) / 2f, 1e-5);
             EXPECT_NEAR(magic.Evaluate(ContextAt(x, y, z)), 0.212671f * color.r + 0.715160f * color.g + 0.072169f * color.b, 1e-6);
         }
     }

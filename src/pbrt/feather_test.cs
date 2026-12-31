@@ -58,7 +58,7 @@ namespace pbrt
                         EXPECT_LT((float)m[0], 1.0001f);
                         for (int k = 1; k < 16; ++k)
                         {
-                            EXPECT_LT((float)Math.Abs(m[k]), (float)(m[0] + 1e-4));
+                            EXPECT_LT((float)std.abs(m[k]), (float)(m[0] + 1e-4));
                         }
                     }
                 }
@@ -99,7 +99,7 @@ namespace pbrt
             {
                 double along = Reflectance(stack, 0.7, 0, w), across = Reflectance(stack, 0.7, 0.5 * Math.PI, w);
                 sum += along + across;
-                difference += Math.Abs(along - across);
+                difference += std.abs(along - across);
             }
             Console.WriteLine("anisotropy " + difference / sum);
             EXPECT_GT((float)(difference / sum), 0.0005f);

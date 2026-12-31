@@ -464,8 +464,8 @@ public static class Cyhair2PbrtMain
             double thickness = (double)radiuss[i];
             for (int c = 0; c < 3; ++c)
             {
-                bounds[0, c] = Math.Min(bounds[0, c], (double)points[3 * i + c] - thickness);
-                bounds[1, c] = Math.Max(bounds[1, c], (double)points[3 * i + c] + thickness);
+                bounds[0, c] = std.min(bounds[0, c], (double)points[3 * i + c] - thickness);
+                bounds[1, c] = std.max(bounds[1, c], (double)points[3 * i + c] + thickness);
             }
         }
         f.Write("# Converted from \"" + argv[0] + "\" by cyhair2pbrt\n");

@@ -129,13 +129,13 @@ namespace pbrt
             if (surface.Rejected())
             {
                 surface.Clear();
-                nextSurfaceRadius = Math.Max(nextSurfaceRadius * k, (Float)(initialSurfaceRadius * 0.001 * Math.Pow(iteration, (alpha - 1) * 0.5)));
+                nextSurfaceRadius = std.max(nextSurfaceRadius * k, (Float)(initialSurfaceRadius * 0.001 * std.pow(iteration, (alpha - 1) * 0.5)));
             }
             medium.AddSamples(lightSubpaths);
             if (medium.Rejected())
             {
                 medium.Clear();
-                nextMediumRadius = Math.Max(nextMediumRadius * k, (Float)(initialMediumRadius * 0.001 * Math.Pow(iteration, (alpha - 1) / 3.0)));
+                nextMediumRadius = std.max(nextMediumRadius * k, (Float)(initialMediumRadius * 0.001 * std.pow(iteration, (alpha - 1) / 3.0)));
             }
         }
     }
@@ -147,13 +147,13 @@ namespace pbrt
         public static int Sector(Frame frame, Point3f center, Point3f lightVertex)
         {
             Vector3f local = frame.ToLocal(lightVertex - center);
-            double angle = Math.Atan2(local.y, local.x);
+            double angle = std.atan2(local.y, local.x);
             if (local.y < 0 || (local.y == 0 && local.x < 0))
             {
                 angle += 2 * Math.PI;
             }
             int sector = (int)(VcmAnova.Sectors * angle / (2 * Math.PI)) % VcmAnova.Sectors;
-            return Math.Clamp(sector, 0, VcmAnova.Sectors - 1);
+            return std.clamp(sector, 0, VcmAnova.Sectors - 1);
         }
     }
 }

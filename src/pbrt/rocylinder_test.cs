@@ -34,7 +34,7 @@ namespace pbrt
                     for (int j = 0; j < sides; ++j)
                     {
                         double angle = 2 * Math.PI * j / sides;
-                        corners[i * sides + j] = center + across * (r * Math.Cos(angle)) + other * (r * Math.Sin(angle));
+                        corners[i * sides + j] = center + across * (r * std.cos(angle)) + other * (r * std.sin(angle));
                     }
                 }
                 startCenter = segment.Position(0);
@@ -139,17 +139,17 @@ namespace pbrt
                 // (between the two meshes, at the outline)
                 return;
             }
-            worstT = Math.Max(worstT, Math.Max(outer - t, t - inner) / size);
+            worstT = std.max(worstT, std.max(outer - t, t - inner) / size);
             SdfVector radial = origin + dir * t - segment.Position(u);
             SdfVector along = segment.Velocity(u).Normalized();
             if (u > 0 && u < 1)
             {
-                worstSurface = Math.Max(worstSurface, Math.Max(Math.Abs(radial.Length() - segment.Radius(u)), Math.Abs(SdfVector.Dot(radial, along))) / size);
+                worstSurface = std.max(worstSurface, std.max(std.abs(radial.Length() - segment.Radius(u)), std.abs(SdfVector.Dot(radial, along))) / size);
                 // The tangents of the surface c(u) + r(u) (cos N + sin B): around the circle, and along the strand by differences
                 SdfVector around = SdfVector.Cross(along, radial).Normalized();
-                worstNormal = Math.Max(worstNormal, Math.Abs(SdfVector.Dot(normal, around)));
+                worstNormal = std.max(worstNormal, std.abs(SdfVector.Dot(normal, around)));
                 CHECK_GT(SdfVector.Dot(normal, radial), 0);
-                CHECK_LT(Math.Abs(normal.Length() - 1), 1e-9);
+                CHECK_LT(std.abs(normal.Length() - 1), 1e-9);
             }
         }
 
@@ -157,7 +157,7 @@ namespace pbrt
                                     out double worstNormal)
         {
             const int sides = 96;
-            double chord = Math.Cos(Math.PI / sides);
+            double chord = std.cos(Math.PI / sides);
             RocylinderMesh inside = new RocylinderMesh(segment, 1500, sides, chord * (1 - 1e-4)), outside = new RocylinderMesh(segment, 1500, sides, (1 + 1e-4) / chord);
             Random random = new Random(11);
             segment.Bounds(out SdfVector low, out SdfVector high);
@@ -184,7 +184,7 @@ namespace pbrt
         private static void Graze(RocapSegment segment, int rays, bool across, out int total, out int missed, out int extra, out double worstT, out double worstSurface)
         {
             const int sides = 96;
-            double chord = Math.Cos(Math.PI / sides);
+            double chord = std.cos(Math.PI / sides);
             RocylinderMesh inside = new RocylinderMesh(segment, 1500, sides, chord * (1 - 1e-4)), outside = new RocylinderMesh(segment, 1500, sides, (1 + 1e-4) / chord);
             Random random = new Random(23);
             segment.Bounds(out SdfVector low, out SdfVector high);
@@ -205,12 +205,12 @@ namespace pbrt
                 if (across)
                 {
                     double tilt = (2 * random.NextDouble() - 1) * Math.PI / 180;
-                    dir = (turn * Math.Cos(tilt) + along * Math.Sin(tilt)).Normalized();
+                    dir = (turn * std.cos(tilt) + along * std.sin(tilt)).Normalized();
                 }
                 else
                 {
                     double tilt = (1 + 9 * random.NextDouble()) * Math.PI / 180 * (random.Next(2) == 0 ? 1 : -1);
-                    dir = (along * Math.Cos(tilt) + turn * Math.Sin(tilt)).Normalized();
+                    dir = (along * std.cos(tilt) + turn * std.sin(tilt)).Normalized();
                 }
                 if (random.Next(2) == 0)
                 {
@@ -293,7 +293,7 @@ namespace pbrt
                 {
                     for (int sign = -1; sign <= 1; sign += 2)
                     {
-                        double t = (-b + sign * Math.Sqrt(discriminant)) / a;
+                        double t = (-b + sign * std.sqrt(discriminant)) / a;
                         double x = o.x + dir.x * t;
                         if (t > 0 && x >= 0 && x <= 3 && r0 + slope * x >= 0 && t < expected)
                         {
@@ -319,14 +319,14 @@ namespace pbrt
                 if (hit)
                 {
                     ++hits;
-                    worst = Math.Max(worst, Math.Abs(found - expected));
+                    worst = std.max(worst, std.abs(found - expected));
                     SdfVector point = o + dir * found;
                     if (point.x > 1e-6 && point.x < 3 - 1e-6)
                     {
                         // The normal of the cone: outward, and leaning to the thin end by the slope
-                        double across = Math.Sqrt(point.y * point.y + point.z * point.z);
+                        double across = std.sqrt(point.y * point.y + point.z * point.z);
                         SdfVector cone = new SdfVector(-slope, point.y / across, point.z / across).Normalized();
-                        worstNormal = Math.Max(worstNormal, (cone - normal).Length());
+                        worstNormal = std.max(worstNormal, (cone - normal).Length());
                     }
                 }
             }

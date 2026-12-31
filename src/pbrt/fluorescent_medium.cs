@@ -60,7 +60,7 @@ namespace pbrt
         // The largest extinction of the fluorophore (for the majorant of a medium that is not homogeneous)
         public Float MaxExtinction()
         {
-            return Math.Max(fluorophore.binExtinction[0], Math.Max(fluorophore.binExtinction[1], fluorophore.binExtinction[2]));
+            return std.max(fluorophore.binExtinction[0], std.max(fluorophore.binExtinction[1], fluorophore.binExtinction[2]));
         }
 
         // The matrix of a scattering at the wavelengths of a path, for the elastic scattering coefficient sigma_s

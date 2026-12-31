@@ -14,7 +14,7 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 double angle = 2 * Math.PI * i / count;
-                double x = Math.Cos(angle), y = 0.25 * Math.Sin(5 * angle), z = Math.Sin(angle);
+                double x = std.cos(angle), y = 0.25 * std.sin(5 * angle), z = std.sin(angle);
                 string part = i % 3 == 0 ? "torus(0.12, 0.04)" : (i % 3 == 1 ? "sphere(0.1)" : "box(0.08, 0.06, 0.1, 0.01)");
                 if (turned)
                 {
@@ -70,8 +70,8 @@ namespace pbrt
                 {
                     SdfVector p = new SdfVector(1.3 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1));
                     double expected = walked.Evaluate(p), value = compiled.Evaluate(p);
-                    worst = Math.Max(worst, Math.Abs(expected - value));
-                    different += Math.Abs(expected - value) > 1e-12 * Math.Max(1.0, Math.Abs(expected)) ? 1 : 0;
+                    worst = std.max(worst, std.abs(expected - value));
+                    different += std.abs(expected - value) > 1e-12 * std.max(1.0, std.abs(expected)) ? 1 : 0;
                 }
                 Console.WriteLine("{0}: largest difference between the compiled and the walked value {1:E1}", names[f], worst);
                 CHECK_EQ(different, 0);
@@ -107,14 +107,14 @@ namespace pbrt
                     double value = function(points[i].x, points[i].y, points[i].z, out double gx, out double gy, out double gz);
                     SdfVector expected = walked.Gradient(points[i], 1e-6);
                     double difference = (new SdfVector(gx, gy, gz) - expected).Length();
-                    wrongValue += Math.Abs(value - walked.Evaluate(points[i])) > 1e-12 * Math.Max(1.0, Math.Abs(value)) ? 1 : 0;
+                    wrongValue += std.abs(value - walked.Evaluate(points[i])) > 1e-12 * std.max(1.0, std.abs(value)) ? 1 : 0;
                     if (!(difference <= 1e-4))
                     {
                         ++apart;
                     }
                     else
                     {
-                        worst = Math.Max(worst, difference);
+                        worst = std.max(worst, difference);
                     }
                 }
                 double[] best = { double.MaxValue, double.MaxValue };
@@ -126,13 +126,13 @@ namespace pbrt
                     {
                         sum += compiled.Gradient(points[i], 1e-6).x;
                     }
-                    best[0] = Math.Min(best[0], watch.Elapsed.TotalSeconds * 1e9 / count);
+                    best[0] = std.min(best[0], watch.Elapsed.TotalSeconds * 1e9 / count);
                     watch.Restart();
                     for (int i = 0; i < count; ++i)
                     {
                         sum += function(points[i].x, points[i].y, points[i].z, out double gx, out double gy, out double gz) + gx;
                     }
-                    best[1] = Math.Min(best[1], watch.Elapsed.TotalSeconds * 1e9 / count);
+                    best[1] = std.min(best[1], watch.Elapsed.TotalSeconds * 1e9 / count);
                 }
                 Console.WriteLine("{0}: {1} of {2} gradients more than 1e-4 from the difference (the others within {3:E1}); {4:F0} ns by four values, {5:F0} ns by the one function [{6:F2}]",
                                   names[f], apart, count, worst, best[0], best[1], sum);
@@ -172,7 +172,7 @@ namespace pbrt
                         {
                             sum += field.Evaluate(points[i]);
                         }
-                        best[which] = Math.Min(best[which], watch.Elapsed.TotalSeconds * 1e9 / used);
+                        best[which] = std.min(best[which], watch.Elapsed.TotalSeconds * 1e9 / used);
                     }
                 }
                 Console.WriteLine("{0}: {1:F0} ns walked, {2:F0} ns compiled ({3:F2} times faster) [{4:F3}]", names[f], best[0], best[1], best[0] / best[1], sum);

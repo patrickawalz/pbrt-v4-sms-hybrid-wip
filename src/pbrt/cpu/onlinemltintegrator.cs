@@ -37,8 +37,8 @@ namespace pbrt
         {
             this.entries = initial;
             this.count = initial.Length;
-            this.scratch = new OnlinePoolEntry[Math.Max(capacity, initial.Length * 2)];
-            this.capacity = Math.Max(capacity, initial.Length * 2);
+            this.scratch = new OnlinePoolEntry[std.max(capacity, initial.Length * 2)];
+            this.capacity = std.max(capacity, initial.Length * 2);
             if (this.entries.Length < this.capacity)
             {
                 OnlinePoolEntry[] grown = new OnlinePoolEntry[this.capacity];
@@ -210,7 +210,7 @@ namespace pbrt
             this.volumes = volumes;
             this.online = online;
             this.importanceRange = importanceRange;
-            this.noiseGroups = Math.Max(2, noiseGroups);
+            this.noiseGroups = std.max(2, noiseGroups);
             this.stageGrowth = stageGrowth;
             this.tailExponent = tailExponent;
             this.tailStepProbability = tailStepProbability;
@@ -238,7 +238,7 @@ namespace pbrt
                 importanceModel = new LuminanceImportance(fireflyBoost, fireflyGrow, importanceMask, importanceMaskBlend);
             }
             importanceModel.TailExponent = tailExponent;
-            this.progressiveFirstEpoch = Math.Max(1, progressiveFirstEpoch);
+            this.progressiveFirstEpoch = std.max(1, progressiveFirstEpoch);
             if (updateInterval > 0)
             {
                 this.progressiveFirstEpoch = updateInterval;
@@ -483,7 +483,7 @@ namespace pbrt
                     string line = "DBG b per depth (all|bootstrap|n|nb):";
                     for (int d = 0; d < nDepths; ++d)
                     {
-                        line += StringPrintf(" [%d: %g | %g | %d | %d]", d, depthSums[d] / Math.Max(1, pool.DepthEntries(d)), depthBootstrapSums[d] / Math.Max(1, pool.DepthBootstrapEntries(d)), pool.DepthEntries(d), pool.DepthBootstrapEntries(d));
+                        line += StringPrintf(" [%d: %g | %g | %d | %d]", d, depthSums[d] / std.max(1, pool.DepthEntries(d)), depthBootstrapSums[d] / std.max(1, pool.DepthBootstrapEntries(d)), pool.DepthEntries(d), pool.DepthBootstrapEntries(d));
                     }
                     Console.WriteLine(line);
                 }
@@ -650,7 +650,7 @@ namespace pbrt
                         if (Environment.GetEnvironmentVariable("ONLINEDBG") != null)
                         {
                             Float cNow = c(LCurrents[i], lambdaCurrents[i]);
-                            bool same = Math.Abs(cNow - start.luminance) <= 1e-3f * Math.Max(cNow, start.luminance);
+                            bool same = std.abs(cNow - start.luminance) <= 1e-3f * std.max(cNow, start.luminance);
                             Interlocked.Increment(ref dbgStarts);
                             if (!same)
                             {
@@ -788,7 +788,7 @@ namespace pbrt
                     epochStart = pass;
                     if (!endedEarly)
                     {
-                        plannedPasses = Math.Max(1, (int)Math.Round(plannedPasses * stageGrowth));
+                        plannedPasses = std.max(1, (int)Math.Round(plannedPasses * stageGrowth));
                     }
                     epochPasses = plannedPasses;
                 }
@@ -933,21 +933,21 @@ namespace pbrt
             // (not in pbrt-v4) The options of "onlinemlt" (all off by default)
             OnlineMLTOptions online = new OnlineMLTOptions();
             online.pool = parameters.GetOneBool("onlinepool", false);
-            online.poolMax = Math.Max(1024, parameters.GetOneInt("poolmax", 1048576));
-            online.poolInterval = Math.Max(1, parameters.GetOneInt("poolinterval", 1));
-            online.reseedShare = Math.Clamp(parameters.GetOneFloat("reseedshare", online.pool ? 0.1f : 0), 0, 1);
+            online.poolMax = std.max(1024, parameters.GetOneInt("poolmax", 1048576));
+            online.poolInterval = std.max(1, parameters.GetOneInt("poolinterval", 1));
+            online.reseedShare = std.clamp(parameters.GetOneFloat("reseedshare", online.pool ? 0.1f : 0), 0, 1);
             online.poolB = parameters.GetOneBool("poolb", true);
-            online.defensive = Math.Clamp(parameters.GetOneFloat("defensive", 0), 0, 0.95f);
-            online.imageSigma = Math.Max(0, parameters.GetOneFloat("imagesigma", 0));
+            online.defensive = std.clamp(parameters.GetOneFloat("defensive", 0), 0, 0.95f);
+            online.imageSigma = std.max(0, parameters.GetOneFloat("imagesigma", 0));
             string kernelName = parameters.GetOneString("kernel", "gaussian");
             if (kernelName == "multiscale")
             {
-                int scaleCount = Math.Max(2, parameters.GetOneInt("kernelscales", 5));
-                Float scaleRange = Math.Max(1.0001f, parameters.GetOneFloat("kernelrange", 16));
+                int scaleCount = std.max(2, parameters.GetOneInt("kernelscales", 5));
+                Float scaleRange = std.max(1.0001f, parameters.GetOneFloat("kernelrange", 16));
                 online.kernelScales = new Float[scaleCount];
                 for (int k = 0; k < scaleCount; ++k)
                 {
-                    online.kernelScales[k] = (Float)Math.Pow(scaleRange, (double)k / (scaleCount - 1) - 0.5);
+                    online.kernelScales[k] = (Float)std.pow(scaleRange, (double)k / (scaleCount - 1) - 0.5);
                 }
             }
             else if (kernelName != "gaussian")
@@ -968,12 +968,12 @@ namespace pbrt
                                      importanceMask, parameters.GetOneFloat("importancemaskblend", 0.5f),
                                      parameters.GetOneFloat("fireflyboost", 0), parameters.GetOneInt("fireflygrow", 2), volumes, importanceName,
                                      parameters.GetOneBool("pathoutliers", true), parameters.GetOneInt("updateinterval", 0), online);
-            chains.importanceModel.SetLuminanceScale(Math.Clamp(parameters.GetOneFloat("luminancescale", 1), 0, 1));
+            chains.importanceModel.SetLuminanceScale(std.clamp(parameters.GetOneFloat("luminancescale", 1), 0, 1));
             // (not in pbrt-v4) "integralbdpt": the weights of the strategies are the running sums of the subpaths, from "minpathlength" on
             if (pathEstimator == "integralbdpt")
             {
                 chains.onlineMis = true;
-                chains.minPathDepth = Math.Max(0, parameters.GetOneInt("minpathlength", 0));
+                chains.minPathDepth = std.max(0, parameters.GetOneInt("minpathlength", 0));
             }
             return chains;
         }
@@ -986,8 +986,8 @@ namespace pbrt
         static uint64_t HilbertKey(Float x, Float y)
         {
             int side = 1024;
-            int cellX = Math.Min(side - 1, Math.Max(0, (int)(x * side)));
-            int cellY = Math.Min(side - 1, Math.Max(0, (int)(y * side)));
+            int cellX = std.min(side - 1, std.max(0, (int)(x * side)));
+            int cellY = std.min(side - 1, std.max(0, (int)(y * side)));
             uint64_t key = 0;
             for (int step = side / 2; step > 0; step /= 2)
             {

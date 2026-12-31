@@ -116,9 +116,9 @@ namespace pbrt
                     double p11 = table.Value(table.p11, lambdas[i], x, y, z);
                     if (p11 > 0)
                     {
-                        s12[i] = (Float)Math.Max(-1.0, Math.Min(1.0, table.Value(table.p12, lambdas[i], x, y, z) / p11));
-                        s33[i] = (Float)Math.Max(-1.0, Math.Min(1.0, table.Value(table.p33, lambdas[i], x, y, z) / p11));
-                        s34[i] = (Float)Math.Max(-1.0, Math.Min(1.0, table.Value(table.p34, lambdas[i], x, y, z) / p11));
+                        s12[i] = (Float)std.max(-1.0, std.min(1.0, table.Value(table.p12, lambdas[i], x, y, z) / p11));
+                        s33[i] = (Float)std.max(-1.0, std.min(1.0, table.Value(table.p33, lambdas[i], x, y, z) / p11));
+                        s34[i] = (Float)std.max(-1.0, std.min(1.0, table.Value(table.p34, lambdas[i], x, y, z) / p11));
                     }
                 }
             }

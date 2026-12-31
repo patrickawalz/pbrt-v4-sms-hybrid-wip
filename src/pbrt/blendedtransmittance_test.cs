@@ -25,9 +25,9 @@ namespace pbrt
                         continue;
                     }
                     double back = BlendedTransmittance.FInverse(y, gamma);
-                    EXPECT_NEAR(back, tau, 1e-7 * Math.Max(1, tau));
+                    EXPECT_NEAR(back, tau, 1e-7 * std.max(1, tau));
                     double h = 1e-6;
-                    if (Math.Abs(tau - 2) > 1e-3)
+                    if (std.abs(tau - 2) > 1e-3)
                     {
                         double slope = -(BlendedTransmittance.F(tau + h, gamma) - BlendedTransmittance.F(tau - h, gamma)) / (2 * h);
                         EXPECT_NEAR(slope, BlendedTransmittance.G(tau, gamma), 1e-5);
@@ -40,9 +40,9 @@ namespace pbrt
         private static double PinkTransmittance(double hurst, double noise, double sigmaM, double tau)
         {
             double t = tau / sigmaM;
-            double variance = noise / (Math.Exp(LogGamma(2 * hurst + 3)) * Math.Abs(Math.Sin(Math.PI * hurst))) * Math.Pow(t, 2 * hurst);
+            double variance = noise / (std.exp(LogGamma(2 * hurst + 3)) * std.abs(std.sin(Math.PI * hurst))) * std.pow(t, 2 * hurst);
             double alpha = sigmaM * sigmaM / variance;
-            return Math.Pow(1 + sigmaM * t / alpha, -alpha);
+            return std.pow(1 + sigmaM * t / alpha, -alpha);
         }
 
         private static BlendedTransmittance MakePink(double hurst, double noise, double sigmaM)
@@ -80,7 +80,7 @@ namespace pbrt
                 {
                     double y = model.Transmittance(tau, 0);
                     EXPECT_NEAR(y, PinkTransmittance(hurst, 1, 1.3, tau), 1e-5 * y + 1e-12);
-                    EXPECT_NEAR(model.TransmittanceInverse(y, 0), tau, 1e-6 * Math.Max(1, tau));
+                    EXPECT_NEAR(model.TransmittanceInverse(y, 0), tau, 1e-6 * std.max(1, tau));
                     double h = 1e-6 * tau;
                     double slope = -(model.Transmittance(tau + h, 0) - model.Transmittance(tau - h, 0)) / (2 * h);
                     EXPECT_NEAR(slope, model.Density(tau, 0), 1e-5 + 1e-4 * slope);
@@ -170,7 +170,7 @@ namespace pbrt
                     OslRender reference = OslRenderTools.Render("blend_glow_ref_" + integrator + m, Slab(integrator, Medium("", "\"spectrum Le\" [300 1 800 1]"), false), 1024, 9 + m);
                     ASSERT_TRUE(slab != null && reference != null);
                     // the exponential slab emits Le (1 - exp(-tau)) with the same Le
-                    double measured = slab.ChannelMeans()[1] / reference.ChannelMeans()[1] * (1 - Math.Exp(-1.2));
+                    double measured = slab.ChannelMeans()[1] / reference.ChannelMeans()[1] * (1 - std.exp(-1.2));
                     double expected = 1 - BlendedTransmittance.F(1.2, modes[m]);
                     Console.WriteLine("[BlendedTransmittance] emitting slab, " + integrator + ", gamma " + modes[m] + ": " + measured.ToString("F4") + ", 1 - f(1.2) " + expected.ToString("F4"));
                     EXPECT_NEAR(measured, expected, 0.03);

@@ -35,7 +35,7 @@ namespace pbrt
 
         public static double Clamped()
         {
-            return Math.Min(Math.Max(Current, 0), 1);
+            return std.min(std.max(Current, 0), 1);
         }
     }
 
@@ -58,7 +58,7 @@ namespace pbrt
 
         public static double SmoothStep(double t)
         {
-            t = Math.Min(Math.Max(t, 0), 1);
+            t = std.min(std.max(t, 0), 1);
             return t * t * (3 - 2 * t);
         }
 
@@ -230,7 +230,7 @@ namespace pbrt
             this.a = a;
             this.b = b;
             this.depth = depth;
-            this.edge = Math.Max(edge, 1e-9);
+            this.edge = std.max(edge, 1e-9);
         }
 
         public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
@@ -265,7 +265,7 @@ namespace pbrt
         public override double Lipschitz()
         {
             // The smooth step has slope at most 3/2
-            return a.Lipschitz() + Math.Abs(depth) * 1.5 * b.Lipschitz() / edge;
+            return a.Lipschitz() + std.abs(depth) * 1.5 * b.Lipschitz() / edge;
         }
 
         public override bool IsRigorous()
@@ -307,12 +307,12 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            return Math.Max(a.Evaluate(p), 0.5 * width - Math.Abs(b.Evaluate(p)));
+            return std.max(a.Evaluate(p), 0.5 * width - std.abs(b.Evaluate(p)));
         }
 
         public override double Lipschitz()
         {
-            return Math.Max(a.Lipschitz(), b.Lipschitz());
+            return std.max(a.Lipschitz(), b.Lipschitz());
         }
 
         public override bool IsRigorous()
@@ -323,7 +323,7 @@ namespace pbrt
         public override void Weights(SdfVector p, SdfWeights w, double weight)
         {
             // The walls of the groove belong to b
-            if (a.Evaluate(p) >= 0.5 * width - Math.Abs(b.Evaluate(p)))
+            if (a.Evaluate(p) >= 0.5 * width - std.abs(b.Evaluate(p)))
             {
                 a.Weights(p, w, weight);
             }
@@ -355,12 +355,12 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            return Math.Max(Math.Abs(a.Evaluate(p)) - 0.5 * thickness, b.Evaluate(p));
+            return std.max(std.abs(a.Evaluate(p)) - 0.5 * thickness, b.Evaluate(p));
         }
 
         public override double Lipschitz()
         {
-            return Math.Max(a.Lipschitz(), b.Lipschitz());
+            return std.max(a.Lipschitz(), b.Lipschitz());
         }
 
         public override bool IsRigorous()
@@ -458,13 +458,13 @@ namespace pbrt
                 qw = sw;
                 r2 = qx * qx + qy * qy + qz * qz + qw * qw;
             }
-            double r = Math.Sqrt(r2);
-            double dr = Math.Sqrt(dx * dx + dy * dy + dz * dz + dw * dw);
+            double r = std.sqrt(r2);
+            double dr = std.sqrt(dx * dx + dy * dy + dz * dz + dw * dw);
             if (dr == 0 || r == 0)
             {
                 return -1e-3;
             }
-            double distance = 0.5 * r * Math.Log(r) / dr;
+            double distance = 0.5 * r * std.log(r) / dr;
             // Inside (no escape) the iteration leaves r2 below the bailout: the point is in the set
             return r2 < bailout * bailout ? -1e-3 : safety * distance;
         }
@@ -491,10 +491,10 @@ namespace pbrt
             double sum = 0;
             for (int i = 0; i < count; ++i)
             {
-                sum += Math.Abs(balls[5 * i + 4]) * 1.7165 / balls[5 * i + 3];
+                sum += std.abs(balls[5 * i + 4]) * 1.7165 / balls[5 * i + 3];
             }
             // The kernel has slope 6 s (1 - s^2)^2 / r, at most 1.7165 / r
-            gradientBound = Math.Max(sum, 1e-12);
+            gradientBound = std.max(sum, 1e-12);
         }
 
         public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
@@ -509,9 +509,9 @@ namespace pbrt
             double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity, maxZ = double.NegativeInfinity;
             for (int i = 0; i < count; ++i)
             {
-                double r = Math.Abs(balls[5 * i + 3]);
-                minX = Math.Min(minX, balls[5 * i] - r); minY = Math.Min(minY, balls[5 * i + 1] - r); minZ = Math.Min(minZ, balls[5 * i + 2] - r);
-                maxX = Math.Max(maxX, balls[5 * i] + r); maxY = Math.Max(maxY, balls[5 * i + 1] + r); maxZ = Math.Max(maxZ, balls[5 * i + 2] + r);
+                double r = std.abs(balls[5 * i + 3]);
+                minX = std.min(minX, balls[5 * i] - r); minY = std.min(minY, balls[5 * i + 1] - r); minZ = std.min(minZ, balls[5 * i + 2] - r);
+                maxX = std.max(maxX, balls[5 * i] + r); maxY = std.max(maxY, balls[5 * i + 1] + r); maxZ = std.max(maxZ, balls[5 * i + 2] + r);
             }
             lower = new SdfVector(minX, minY, minZ);
             upper = new SdfVector(maxX, maxY, maxZ);
@@ -589,7 +589,7 @@ namespace pbrt
                 for (int x = 0; x < width; ++x)
                 {
                     float sum = 0;
-                    int channels = Math.Min(image.NChannels(), 3);
+                    int channels = std.min(image.NChannels(), 3);
                     for (int c = 0; c < channels; ++c)
                     {
                         sum += image.GetChannel(new Point2i(x, height - 1 - y), c);
@@ -609,13 +609,13 @@ namespace pbrt
         {
             if (triplanar)
             {
-                double ax = Math.Pow(Math.Abs(n.x), 4), ay = Math.Pow(Math.Abs(n.y), 4), az = Math.Pow(Math.Abs(n.z), 4);
-                double total = Math.Max(ax + ay + az, 1e-30);
+                double ax = std.pow(std.abs(n.x), 4), ay = std.pow(std.abs(n.y), 4), az = std.pow(std.abs(n.z), 4);
+                double total = std.max(ax + ay + az, 1e-30);
                 return (ax * Lookup(p, "yz") + ay * Lookup(p, "xz") + az * Lookup(p, "xy")) / total;
             }
             if (projection == "box")
             {
-                double ax = Math.Abs(p.x), ay = Math.Abs(p.y), az = Math.Abs(p.z);
+                double ax = std.abs(p.x), ay = std.abs(p.y), az = std.abs(p.z);
                 return Lookup(p, ax >= ay && ax >= az ? "yz" : (ay >= az ? "xz" : "xy"));
             }
             return Lookup(p, projection);
@@ -640,15 +640,15 @@ namespace pbrt
                     break;
                 case "spherical":
                     {
-                        double phi = Math.Atan2(p.y, p.x);
-                        double r = Math.Max(p.Length(), 1e-30);
+                        double phi = std.atan2(p.y, p.x);
+                        double r = std.max(p.Length(), 1e-30);
                         u = (phi < 0 ? phi + 2 * Math.PI : phi) / (2 * Math.PI);
-                        v = Math.Acos(Math.Min(Math.Max(p.z / r, -1), 1)) / Math.PI;
+                        v = std.acos(std.min(std.max(p.z / r, -1), 1)) / Math.PI;
                         break;
                     }
                 case "cylindrical":
                     {
-                        double phi = Math.Atan2(p.y, p.x);
+                        double phi = std.atan2(p.y, p.x);
                         u = (phi < 0 ? phi + 2 * Math.PI : phi) / (2 * Math.PI);
                         v = p.z;
                         break;
@@ -676,18 +676,18 @@ namespace pbrt
                         return 0.5 + 0.5 * sum;
                     }
                 case "checker":
-                    return (((int)Math.Floor(u) + (int)Math.Floor(v)) & 1) == 0 ? 0 : 1;
+                    return (((int)std.floor(u) + (int)std.floor(v)) & 1) == 0 ? 0 : 1;
                 case "ripple":
-                    return 0.5 + 0.5 * Math.Sin(2 * Math.PI * Math.Sqrt(u * u + v * v));
+                    return 0.5 + 0.5 * std.sin(2 * Math.PI * std.sqrt(u * u + v * v));
                 default:
-                    return Bilinear(u - Math.Floor(u), v - Math.Floor(v));
+                    return Bilinear(u - std.floor(u), v - std.floor(v));
             }
         }
 
         private double Bilinear(double u, double v)
         {
             double fx = u * width - 0.5, fy = v * height - 0.5;
-            int x0 = (int)Math.Floor(fx), y0 = (int)Math.Floor(fy);
+            int x0 = (int)std.floor(fx), y0 = (int)std.floor(fy);
             double tx = fx - x0, ty = fy - y0;
             int x1 = (x0 + 1 + width) % width, y1 = (y0 + 1 + height) % height;
             x0 = (x0 + width) % width;
@@ -725,9 +725,9 @@ namespace pbrt
                 double gx = (texture.Sample(p + new SdfVector(h, 0, 0), n) - texture.Sample(p - new SdfVector(h, 0, 0), n)) / (2 * h);
                 double gy = (texture.Sample(p + new SdfVector(0, h, 0), n) - texture.Sample(p - new SdfVector(0, h, 0), n)) / (2 * h);
                 double gz = (texture.Sample(p + new SdfVector(0, 0, h), n) - texture.Sample(p - new SdfVector(0, 0, h), n)) / (2 * h);
-                largest = Math.Max(largest, Math.Sqrt(gx * gx + gy * gy + gz * gz));
+                largest = std.max(largest, std.sqrt(gx * gx + gy * gy + gz * gz));
             }
-            lipschitz = (child.Lipschitz() + Math.Abs(height) * largest * 1.25) / Math.Max(stepScale, 1e-6);
+            lipschitz = (child.Lipschitz() + std.abs(height) * largest * 1.25) / std.max(stepScale, 1e-6);
         }
 
         public override double Evaluate(SdfVector p)
@@ -812,7 +812,7 @@ namespace pbrt
         public override double Lipschitz()
         {
             // The weight is constant along a ray
-            return Math.Max(a.Lipschitz(), b.Lipschitz());
+            return std.max(a.Lipschitz(), b.Lipschitz());
         }
 
         public override bool IsRigorous()
@@ -902,11 +902,11 @@ namespace pbrt
             double t = SdfTime.Clamped() * Math.PI / 180;
             double a = rx * t, b = ry * t, c = rz * t;
             // The inverse of Rz Ry Rx is Rx^-1 Ry^-1 Rz^-1
-            double ca = Math.Cos(c), sa = Math.Sin(-c);
+            double ca = std.cos(c), sa = std.sin(-c);
             double x1 = ca * p.x - sa * p.y, y1 = sa * p.x + ca * p.y, z1 = p.z;
-            double cb = Math.Cos(b), sb = Math.Sin(-b);
+            double cb = std.cos(b), sb = std.sin(-b);
             double x2 = cb * x1 + sb * z1, y2 = y1, z2 = -sb * x1 + cb * z1;
-            double cc = Math.Cos(a), sc = Math.Sin(-a);
+            double cc = std.cos(a), sc = std.sin(-a);
             return new SdfVector(x2, cc * y2 - sc * z2, sc * y2 + cc * z2);
         }
 
@@ -975,7 +975,7 @@ namespace pbrt
                 weight *= roughness;
                 rate *= 2;
             }
-            lipschitz = child.Lipschitz() + Math.Abs(amplitude) * frequency * SdfNoiseDisplacement.NoiseGradientBound * sum;
+            lipschitz = child.Lipschitz() + std.abs(amplitude) * frequency * SdfNoiseDisplacement.NoiseGradientBound * sum;
         }
 
         public override double Evaluate(SdfVector p)

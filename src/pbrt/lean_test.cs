@@ -43,7 +43,7 @@ namespace pbrt
             EXPECT_NEAR(0.25, coarse.sxx, 1e-4);
             EXPECT_NEAR(0, coarse.syy, 1e-4);
             // The averaged normal alone would be flat: the roughness added is that of the slopes
-            EXPECT_NEAR(Math.Sqrt(0.01 + 0.5), LeanMap.Widen(0.1f, 2 * coarse.sxx), 1e-4);
+            EXPECT_NEAR(std.sqrt(0.01 + 0.5), LeanMap.Widen(0.1f, 2 * coarse.sxx), 1e-4);
         }
 
         [TEST("Lean", "LevelsDownToOneTexel")]
@@ -73,7 +73,7 @@ namespace pbrt
 
         private static Vector3f Direction(double theta, double phi)
         {
-            return new Vector3f((Float)(Math.Sin(theta) * Math.Cos(phi)), (Float)(Math.Sin(theta) * Math.Sin(phi)), (Float)Math.Cos(theta));
+            return new Vector3f((Float)(std.sin(theta) * std.cos(phi)), (Float)(std.sin(theta) * std.sin(phi)), (Float)std.cos(theta));
         }
 
         [TEST("Leadr", "CenteredShadowingIsTheBeckmannOne")]
@@ -84,8 +84,8 @@ namespace pbrt
             for (int i = 1; i < 9; ++i)
             {
                 double theta = i * 0.17;
-                double a = 1 / (Math.Tan(theta) * alpha);
-                double lambda = 0.5 * (pbrt.Erf(a) - 1) + Math.Exp(-a * a) / (2 * a * Math.Sqrt(Math.PI));
+                double a = 1 / (std.tan(theta) * alpha);
+                double lambda = 0.5 * (pbrt.Erf(a) - 1) + std.exp(-a * a) / (2 * a * std.sqrt(Math.PI));
                 EXPECT_NEAR(1 / (1 + lambda), bxdf.Masking(Direction(theta, 0.7)), 1e-5);
             }
         }
@@ -150,7 +150,7 @@ namespace pbrt
                         sampled += s.value().f[0] * s.value().wi.z / s.value().pdf;
                         Float pdf = bxdf.PDF(wo, s.value().wi, TransportMode.Radiance, BxDFReflTransFlags.All);
                         Float fv = bxdf.f(wo, s.value().wi, TransportMode.Radiance)[0];
-                        if (Math.Abs(pdf - s.value().pdf) > 1e-3 * s.value().pdf || Math.Abs(fv - s.value().f[0]) > 1e-3 * fv)
+                        if (std.abs(pdf - s.value().pdf) > 1e-3 * s.value().pdf || std.abs(fv - s.value().f[0]) > 1e-3 * fv)
                         {
                             ++mismatches;
                         }
@@ -160,12 +160,12 @@ namespace pbrt
                 sampled /= n;
                 pdfIntegral /= n;
                 EXPECT_EQ(0, mismatches);
-                EXPECT_NEAR(uniform, sampled, 0.04 * Math.Max(uniform, 0.05));
+                EXPECT_NEAR(uniform, sampled, 0.04 * std.max(uniform, 0.05));
                 // the density of the directions that the sampling makes integrates to the share of the walks that stay above
                 EXPECT_LE(pdfIntegral, 1.03);
                 EXPECT_GT(pdfIntegral, 0.5);
                 // a tilted mean surface has more area than the macro surface, so it takes up to the 1 / cos of the tilt more light
-                EXPECT_LE(sampled, 1.03 * Math.Sqrt(1 + c[0] * c[0] + c[1] * c[1]));
+                EXPECT_LE(sampled, 1.03 * std.sqrt(1 + c[0] * c[0] + c[1] * c[1]));
             }
         }
     }

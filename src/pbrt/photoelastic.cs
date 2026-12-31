@@ -88,7 +88,7 @@ namespace pbrt
             PolarisationFrame frame = default;
             frame.SetFromZX(direction, LengthSquared(reference) == 0 ? new Vector3f(1, 0, 0) : reference);
             Vector3f firstAxis = new Vector3f(std.cos(axis), std.sin(axis), 0);
-            double psi = Math.Atan2(Dot(firstAxis, frame.y), Dot(firstAxis, frame.x));
+            double psi = std.atan2(Dot(firstAxis, frame.y), Dot(firstAxis, frame.x));
             transmitted = new SampledSpectrum(0f);
             inside = new SampledSpectrum(1f);
             double[] mm = new double[16];

@@ -38,11 +38,11 @@ namespace pbrt
             Vec2f cellPosition = new Vec2f(square.x + square_offset.x, square.y + square_offset.y);
 
             // Infinite distance test to avoid computation of a square root if possible.
-            float d1 = MathF.Abs(query_point.x - cellPosition.x);
-            float d2 = MathF.Abs(query_point.y - cellPosition.y);
-            if (MathF.Max(d1, d2) < min_distance)
+            float d1 = std.abs(query_point.x - cellPosition.x);
+            float d2 = std.abs(query_point.y - cellPosition.y);
+            if (std.max(d1, d2) < min_distance)
             {
-                min_distance = MathF.Min(min_distance, MathF.Sqrt(d1 * d1 + d2 * d2));
+                min_distance = std.min(min_distance, std.sqrt(d1 * d1 + d2 * d2));
             }
         }
 
@@ -63,11 +63,11 @@ namespace pbrt
             cellPosition.y *= square_size;
 
             // Infinite distance test to avoid computation of a square root if possible.
-            d1 = MathF.Abs(query_point.x - cellPosition.x);
-            d2 = MathF.Abs(query_point.y - cellPosition.y);
-            if (MathF.Max(d1, d2) < min_distance)
+            d1 = std.abs(query_point.x - cellPosition.x);
+            d2 = std.abs(query_point.y - cellPosition.y);
+            if (std.max(d1, d2) < min_distance)
             {
-                min_distance = MathF.Min(min_distance, MathF.Sqrt(d1 * d1 + d2 * d2));
+                min_distance = std.min(min_distance, std.sqrt(d1 * d1 + d2 * d2));
             }
         }
 
@@ -89,8 +89,8 @@ namespace pbrt
             for (square.z = 0; square.z <= MAX_DEPTH; square.z++)
             {
                 square_scale = (float)(1 << square.z);
-                square.x = (int)MathF.Floor(query_point.x * square_scale);
-                square.y = (int)MathF.Floor(query_point.y * square_scale);
+                square.x = (int)std.floor(query_point.x * square_scale);
+                square.y = (int)std.floor(query_point.y * square_scale);
 
                 if (!does_square_split(square))
                 {
@@ -144,7 +144,7 @@ namespace pbrt
                     d1 = (d1 < 0) ? (query_point.x - ((float)(offsetX + 1) * sub_square_size)) : d1;
                     d2 = (d2 < 0) ? (query_point.y - ((float)(offsetY + 1) * sub_square_size)) : d2;
 
-                    float temp_threshold = MathF.Max(d1, d2);
+                    float temp_threshold = std.max(d1, d2);
 
                     // updated threshold for sub square traversal
                     if (distance > temp_threshold)

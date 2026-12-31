@@ -390,8 +390,8 @@ namespace pbrt
             float cosine = 1f;
             if (gradients == SimplexGradients.Rotated)
             {
-                sine = MathF.Sin(angle);
-                cosine = MathF.Cos(angle);
+                sine = std.sin(angle);
+                cosine = std.cos(angle);
             }
             float radius = TileableRadius(dimensions);
             float scale = TileableScale(dimensions, gradients);
@@ -469,8 +469,8 @@ namespace pbrt
             float sine = 0f, cosine = 1f;
             if (gradients == SimplexGradients.Rotated)
             {
-                sine = MathF.Sin(angle);
-                cosine = MathF.Cos(angle);
+                sine = std.sin(angle);
+                cosine = std.cos(angle);
             }
 
             Span<float> offset = stackalloc float[4];       // the offset from the cell origin
@@ -636,22 +636,22 @@ namespace pbrt
         // 1 - |noise|
         public float RidgedNoise(float x)
         {
-            return 1f - MathF.Abs(Noise(x));
+            return 1f - std.abs(Noise(x));
         }
 
         public float RidgedNoise(float x, float y)
         {
-            return 1f - MathF.Abs(Noise(x, y));
+            return 1f - std.abs(Noise(x, y));
         }
 
         public float RidgedNoise(float x, float y, float z)
         {
-            return 1f - MathF.Abs(Noise(x, y, z));
+            return 1f - std.abs(Noise(x, y, z));
         }
 
         public float RidgedNoise(float x, float y, float z, float w)
         {
-            return 1f - MathF.Abs(Noise(x, y, z, w));
+            return 1f - std.abs(Noise(x, y, z, w));
         }
 
         // dnoise() of the library: the value of the Table family, and the derivatives that the library returns (see DerivativeScale)
@@ -680,7 +680,7 @@ namespace pbrt
             int bestIndex = 0;
             Span<float> relative = stackalloc float[27 * 3];
             WorleyOffsets(dimensions, point, relative, out int count, ref best, ref bestIndex);
-            float result = MathF.Sqrt(best);
+            float result = std.sqrt(best);
             // The distance of the point, whose gradient is the unit vector from the nearest point
             if (best > 0f)
             {
@@ -708,22 +708,22 @@ namespace pbrt
             float sum = 0f;
             for (int i = 0; i < count; ++i)
             {
-                float d = MathF.Sqrt(Square(relative, i, dimensions));
-                sum += MathF.Exp(-falloff * d);
+                float d = std.sqrt(Square(relative, i, dimensions));
+                sum += std.exp(-falloff * d);
             }
             for (int i = 0; i < count; ++i)
             {
-                float d = MathF.Sqrt(Square(relative, i, dimensions));
+                float d = std.sqrt(Square(relative, i, dimensions));
                 if (d > 0f)
                 {
-                    float weight = MathF.Exp(-falloff * d) / sum;
+                    float weight = std.exp(-falloff * d) / sum;
                     for (int axis = 0; axis < dimensions; ++axis)
                     {
                         gradient[axis] += -weight * relative[i * 3 + axis] / d;
                     }
                 }
             }
-            return -(1f / falloff) * MathF.Log(sum);
+            return -(1f / falloff) * std.log(sum);
         }
 
         public float WorleySmooth(int dimensions, SimplexPoint point, float falloff)
@@ -745,7 +745,7 @@ namespace pbrt
         // The vectors from the point to the feature points of the cells around it (r = b - f + noise), and the squared distance and index of the nearest
         private void WorleyOffsets(int dimensions, SimplexPoint point, Span<float> relative, out int count, ref float best, ref int bestIndex)
         {
-            float px = MathF.Floor(point.x), py = MathF.Floor(point.y), pz = dimensions == 3 ? MathF.Floor(point.z) : 0f;
+            float px = std.floor(point.x), py = std.floor(point.y), pz = dimensions == 3 ? std.floor(point.z) : 0f;
             float fx = point.x - px, fy = point.y - py, fz = dimensions == 3 ? point.z - pz : 0f;
             count = 0;
             int kEnd = dimensions == 3 ? 1 : 0;

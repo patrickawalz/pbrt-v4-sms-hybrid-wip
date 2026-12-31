@@ -28,31 +28,31 @@ namespace pbrt
         {
             Float r = pbrt.Clamp(rough, 0.05f, 1f);
             Float invR = 1f / r;
-            Float sin2 = Math.Max(1f - cosThetaH * cosThetaH, 1e-4f);
-            return (2f + invR) * MathF.Pow(sin2, invR * 0.5f) * (0.5f * pbrt.InvPi);
+            Float sin2 = std.max(1f - cosThetaH * cosThetaH, 1e-4f);
+            return (2f + invR) * std.pow(sin2, invR * 0.5f) * (0.5f * pbrt.InvPi);
         }
 
         // Lambda of the correlated Smith masking, the rational fit to the numerically integrated function (valid on [0, 0.5], mirrored)
         public static Float Lambda(Float cosTheta, Float rough)
         {
-            Float alphaG = Math.Max(rough * rough, 1e-3f);
+            Float alphaG = std.max(rough * rough, 1e-3f);
             Float omas = (1f - alphaG) * (1f - alphaG);
             Float a = 21.5473f * (1f - omas);
             Float b = 3.82987f * (1f - omas);
             Float c = 0.19824f * (1f - omas);
             Float d = -1.97760f * (1f - omas);
             Float e = -4.32054f * (1f - omas);
-            Float x = MathF.Abs(cosTheta);
+            Float x = std.abs(cosTheta);
             if (x < 0.5f)
             {
-                return MathF.Exp(Fit(x, a, b, c, d, e));
+                return std.exp(Fit(x, a, b, c, d, e));
             }
-            return MathF.Exp(2f * Fit(0.5f, a, b, c, d, e) - Fit(1f - x, a, b, c, d, e));
+            return std.exp(2f * Fit(0.5f, a, b, c, d, e) - Fit(1f - x, a, b, c, d, e));
         }
 
         private static Float Fit(Float x, Float a, Float b, Float c, Float d, Float e)
         {
-            return a / (1f + b * MathF.Pow(Math.Max(x, 1e-6f), c)) + d * x + e;
+            return a / (1f + b * std.pow(std.max(x, 1e-6f), c)) + d * x + e;
         }
 
         // V = G / (4 nDotL nDotV)
@@ -92,10 +92,10 @@ namespace pbrt
         public static Vector3f Sample(Vector3f wo, Float rough, Float u0, Float u1, out Float pdf)
         {
             Float r = pbrt.Clamp(rough, 0.05f, 1f);
-            Float sinThetaH = MathF.Pow(u0, r / (2f * r + 1f));
-            Float cosThetaH = MathF.Sqrt(Math.Max(0f, 1f - sinThetaH * sinThetaH));
+            Float sinThetaH = std.pow(u0, r / (2f * r + 1f));
+            Float cosThetaH = std.sqrt(std.max(0f, 1f - sinThetaH * sinThetaH));
             Float phi = 2f * MathF.PI * u1;
-            Vector3f wh = new Vector3f(sinThetaH * MathF.Cos(phi), sinThetaH * MathF.Sin(phi), cosThetaH);
+            Vector3f wh = new Vector3f(sinThetaH * std.cos(phi), sinThetaH * std.sin(phi), cosThetaH);
             Float voH = pbrt.Dot(wo, wh);
             if (voH <= 0f)
             {
@@ -142,7 +142,7 @@ namespace pbrt
             Float B = 3f * cosv;
             Float p = 1f + p1 * cosv + p2 * 0.5f * (B * cosv - 1f) + p3 * 0.5f * (5f * cosv * cosv * cosv - B);
             p = p / (4f * MathF.PI);
-            p = (p * thickness) / MathF.Abs(eye.z);
+            p = (p * thickness) / std.abs(eye.z);
             if (p > 1f)
             {
                 p = 1f;
@@ -170,12 +170,12 @@ namespace pbrt
             }
             Vector3f eye = mode == TransportMode.Radiance ? wo : wi;
             Vector3f light = mode == TransportMode.Radiance ? wi : wo;
-            return kd * (LegacyTimesCosLight(eye, light) / MathF.Abs(wi.z));
+            return kd * (LegacyTimesCosLight(eye, light) / std.abs(wi.z));
         }
 
         public override pstd.optional<BSDFSample> Sample_f(Vector3f wo, Float uc, Point2f u, TransportMode mode, BxDFReflTransFlags sampleFlags)
         {
-            if ((sampleFlags & BxDFReflTransFlags.Reflection) == 0 || MathF.Abs(wo.z) < 1e-5f)
+            if ((sampleFlags & BxDFReflTransFlags.Reflection) == 0 || std.abs(wo.z) < 1e-5f)
             {
                 return default;
             }
@@ -203,7 +203,7 @@ namespace pbrt
                 wi.z = -wi.z;
             }
             Float pdf = AbsCosTheta(wi) * InvPi;
-            if (MathF.Abs(wi.z) < 1e-5f || pdf == 0)
+            if (std.abs(wi.z) < 1e-5f || pdf == 0)
             {
                 return default;
             }

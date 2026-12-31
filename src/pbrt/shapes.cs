@@ -330,8 +330,8 @@ namespace pbrt
         protected override void EvaluateDiced(double u, double v, out SdfVector p, out SdfVector n)
         {
             double phi = u * phiMax, theta = thetaZMin + v * ((double)thetaZMax - thetaZMin);
-            double st = Math.Sin(theta);
-            n = new SdfVector(st * Math.Cos(phi), st * Math.Sin(phi), Math.Cos(theta));
+            double st = std.sin(theta);
+            n = new SdfVector(st * std.cos(phi), st * std.sin(phi), std.cos(theta));
             p = radius * n;
         }
 
@@ -616,8 +616,8 @@ namespace pbrt
                                  (double)m[0][1] * ((double)m[1][0] * m[2][2] - (double)m[1][2] * m[2][0]) +
                                  (double)m[0][2] * ((double)m[1][0] * m[2][1] - (double)m[1][1] * m[2][0]);
             Vector3f mapped = objectFromRender.Apply(wi);
-            double length = Math.Sqrt((double)mapped.x * mapped.x + (double)mapped.y * mapped.y + (double)mapped.z * mapped.z);
-            return (Float)(Math.Abs(determinant) / (length * length * length));
+            double length = std.sqrt((double)mapped.x * mapped.x + (double)mapped.y * mapped.y + (double)mapped.z * mapped.z);
+            return (Float)(std.abs(determinant) / (length * length * length));
         }
 
         // (not in pbrt-v4) Solid angle sampling of the whole sphere under an affine transform (an ellipsoid): the cone that the unit-scale sphere
@@ -797,7 +797,7 @@ namespace pbrt
         protected override void EvaluateDiced(double u, double v, out SdfVector p, out SdfVector n)
         {
             double phi = u * phiMax, r = radius - v * ((double)radius - innerRadius);
-            p = new SdfVector(r * Math.Cos(phi), r * Math.Sin(phi), height);
+            p = new SdfVector(r * std.cos(phi), r * std.sin(phi), height);
             n = new SdfVector(0, 0, 1);
         }
 
@@ -948,8 +948,8 @@ namespace pbrt
                 if (normalLength2 > 0)
                 {
                     Vector3f axis = Normalize(renderFromObject.Apply(new Vector3f(0, 0, 1)));
-                    double cosine = Math.Abs((double)ns.x * axis.x + (double)ns.y * axis.y + (double)ns.z * axis.z) / Math.Sqrt(normalLength2);
-                    tiltSine = Math.Sqrt(Math.Max(0.0, 1.0 - Math.Min(1.0, cosine) * Math.Min(1.0, cosine)));
+                    double cosine = std.abs((double)ns.x * axis.x + (double)ns.y * axis.y + (double)ns.z * axis.z) / std.sqrt(normalLength2);
+                    tiltSine = std.sqrt(std.max(0.0, 1.0 - std.min(1.0, cosine) * std.min(1.0, cosine)));
                     projected = tiltSine <= 0.05;
                 }
             }
@@ -1168,7 +1168,7 @@ namespace pbrt
 
         protected override void EvaluateDiced(double u, double v, out SdfVector p, out SdfVector n)
         {
-            double phi = u * phiMax, c = Math.Cos(phi), s = Math.Sin(phi);
+            double phi = u * phiMax, c = std.cos(phi), s = std.sin(phi);
             p = new SdfVector(radius * c, radius * s, zMin + v * ((double)zMax - zMin));
             n = new SdfVector(c, s, 0);
         }

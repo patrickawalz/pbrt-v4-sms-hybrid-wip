@@ -60,8 +60,8 @@ namespace pbrt
                     scale = 0.07482f;
                 }
                 float psi = hash * scale + alpha;
-                gx[corner] = MathF.Cos(psi);
-                gy[corner] = MathF.Sin(psi);
+                gx[corner] = std.cos(psi);
+                gy[corner] = std.sin(psi);
             }
 
             float n = 0f;
@@ -76,7 +76,7 @@ namespace pbrt
                 float cy = py[corner];
                 // Radial decay with distance from the corner
                 float w = 0.8f - (cx * cx + cy * cy);
-                w = MathF.Max(w, 0f);
+                w = std.max(w, 0f);
                 float w2 = w * w;
                 float w4 = w2 * w2;
                 float w3 = w2 * w;
@@ -133,9 +133,9 @@ namespace pbrt
                 float theta = hash * 3.883222077f;
                 float sz = hash * -0.006920415f + 0.996539792f;
                 float psi = hash * 0.108705628f;
-                float ct = MathF.Cos(theta);
-                float st = MathF.Sin(theta);
-                float szPrime = MathF.Sqrt(1f - sz * sz);
+                float ct = std.cos(theta);
+                float st = std.sin(theta);
+                float szPrime = std.sqrt(1f - sz * sz);
                 if (fastRotation)
                 {
                     float qx = st;
@@ -145,16 +145,16 @@ namespace pbrt
                     float ry = -sz * qx;
                     float rz = szPrime;
                     psi += alpha;
-                    float sa = MathF.Sin(psi);
-                    float ca = MathF.Cos(psi);
+                    float sa = std.sin(psi);
+                    float ca = std.cos(psi);
                     gx[corner] = ca * rx + sa * qx;
                     gy[corner] = ca * ry + sa * qy;
                     gz[corner] = ca * rz + sa * qz;
                 }
                 else if (alpha != 0f)
                 {
-                    float sp = MathF.Sin(psi);
-                    float cp = MathF.Cos(psi);
+                    float sp = std.sin(psi);
+                    float cp = std.cos(psi);
                     float rx = ct * szPrime;
                     float ry = st * szPrime;
                     float rz = sz;
@@ -162,8 +162,8 @@ namespace pbrt
                     float qx = ctp * st * (1f - sz) + sp * sz;
                     float qy = -ctp * ct * (1f - sz) + cp * sz;
                     float qz = -(ry * cp + rx * sp);
-                    float sa = MathF.Sin(alpha);
-                    float ca = MathF.Cos(alpha);
+                    float sa = std.sin(alpha);
+                    float ca = std.cos(alpha);
                     gx[corner] = ca * rx + sa * qx;
                     gy[corner] = ca * ry + sa * qy;
                     gz[corner] = ca * rz + sa * qz;
@@ -196,7 +196,7 @@ namespace pbrt
                 float az = gz[corner];
                 // Radial decay with distance from the corner
                 float wc = 0.5f - (cx * cx + cy * cy + cz * cz);
-                wc = MathF.Max(wc, 0f);
+                wc = std.max(wc, 0f);
                 float w2 = wc * wc;
                 float w3 = w2 * wc;
                 // The linear ramp from the corner
@@ -240,8 +240,8 @@ namespace pbrt
             float v = y;
 
             // Determine which simplex we are in, with i0 being the base
-            float i0x = MathF.Floor(u);
-            float i0y = MathF.Floor(v);
+            float i0x = std.floor(u);
+            float i0y = std.floor(v);
             float f0x = u - i0x;
             float f0y = v - i0y;
             float cmp = f0x < f0y ? 0f : 1f;
@@ -292,8 +292,8 @@ namespace pbrt
                         yw[corner] = Mod(yw[corner], periodY);
                     }
                     // Transform back to simplex space and fix rounding errors
-                    iu[corner] = MathF.Floor(xw[corner] + 0.5f * yw[corner] + 0.5f);
-                    iv[corner] = MathF.Floor(yw[corner] + 0.5f);
+                    iu[corner] = std.floor(xw[corner] + 0.5f * yw[corner] + 0.5f);
+                    iv[corner] = std.floor(yw[corner] + 0.5f);
                 }
             }
             else
@@ -332,9 +332,9 @@ namespace pbrt
             }
 
             // Determine which simplex we are in, i0 is the base corner
-            float i0x = MathF.Floor(u);
-            float i0y = MathF.Floor(v);
-            float i0z = MathF.Floor(w);
+            float i0x = std.floor(u);
+            float i0y = std.floor(v);
+            float i0z = std.floor(w);
             float f0x = u - i0x;
             float f0y = v - i0y;
             float f0z = w - i0z;
@@ -360,12 +360,12 @@ namespace pbrt
             ix[0] = i0x;
             iy[0] = i0y;
             iz[0] = i0z;
-            ix[1] = i0x + MathF.Min(gx0, lx0);
-            iy[1] = i0y + MathF.Min(gy0, ly0);
-            iz[1] = i0z + MathF.Min(gz0, lz0);
-            ix[2] = i0x + MathF.Max(gx0, lx0);
-            iy[2] = i0y + MathF.Max(gy0, ly0);
-            iz[2] = i0z + MathF.Max(gz0, lz0);
+            ix[1] = i0x + std.min(gx0, lx0);
+            iy[1] = i0y + std.min(gy0, ly0);
+            iz[1] = i0z + std.min(gz0, lz0);
+            ix[2] = i0x + std.max(gx0, lx0);
+            iy[2] = i0y + std.max(gy0, ly0);
+            iz[2] = i0z + std.max(gz0, lz0);
             ix[3] = i0x + 1f;
             iy[3] = i0y + 1f;
             iz[3] = i0z + 1f;
@@ -429,9 +429,9 @@ namespace pbrt
                         iz[corner] = vx[corner] + vy[corner];
                     }
                     // Fix rounding errors
-                    ix[corner] = MathF.Floor(ix[corner] + 0.5f);
-                    iy[corner] = MathF.Floor(iy[corner] + 0.5f);
-                    iz[corner] = MathF.Floor(iz[corner] + 0.5f);
+                    ix[corner] = std.floor(ix[corner] + 0.5f);
+                    iy[corner] = std.floor(iy[corner] + 0.5f);
+                    iz[corner] = std.floor(iz[corner] + 0.5f);
                 }
             }
         }
@@ -439,7 +439,7 @@ namespace pbrt
         // PsrdNoise Private Methods
         public static float Mod(float a, float b)
         {
-            return a - b * MathF.Floor(a / b);
+            return a - b * std.floor(a / b);
         }
 
         // The permutation polynomial of the hash value

@@ -197,7 +197,7 @@ namespace pbrt
         // The octaves of a turbulence: 0 to 25, as Blender has them
         protected static int ReadNoiseDepth(TextureParameterDictionary parameters)
         {
-            return Math.Clamp(parameters.GetOneInt("noisedepth", 2), 0, 25);
+            return std.clamp(parameters.GetOneInt("noisedepth", 2), 0, 25);
         }
 
         protected static bool ReadHard(TextureParameterDictionary parameters, FileLoc loc)
@@ -395,11 +395,11 @@ namespace pbrt
                     break;
                 case Progression.Radial:
                     // (a double: LuxCore divides by 2 pi in double precision)
-                    result = (float)(MathF.Atan2(y, x) / (2.0 * Math.PI) + 0.5f);
+                    result = (float)(std.atan2(y, x) / (2.0 * Math.PI) + 0.5f);
                     break;
                 default:
                     // Spherical and halo, the halo being the square of the sphere
-                    result = 1f - MathF.Sqrt(x * x + y * y + pointZ * pointZ);
+                    result = 1f - std.sqrt(x * x + y * y + pointZ * pointZ);
                     if (result < 0f)
                     {
                         result = 0f;
@@ -459,7 +459,7 @@ namespace pbrt
                 default:
                     {
                         // 1 - |p| has the slope -p / |p| (0 at the origin), none where it is below 0, and the halo squares it
-                        float length = MathF.Sqrt(x * x + y * y + pointZ * pointZ);
+                        float length = std.sqrt(x * x + y * y + pointZ * pointZ);
                         float result = 1f - length;
                         if (result >= 0f && length > 0f)
                         {
@@ -549,13 +549,13 @@ namespace pbrt
         protected override float Value(float x, float y, float z)
         {
             // The point is scaled by the reciprocal of the size of the noise, unless it is 0
-            float scale = (MathF.Abs(noiseSize) > 0.00001f) ? 1f / noiseSize : 1f;
+            float scale = (std.abs(noiseSize) > 0.00001f) ? 1f / noiseSize : 1f;
             return BlenderNoise.DistortedNoise(x * scale, y * scale, z * scale, distortion, distortionBasis, basis);
         }
 
         protected override NoisePoint Gradient(float x, float y, float z)
         {
-            float scale = (MathF.Abs(noiseSize) > 0.00001f) ? 1f / noiseSize : 1f;
+            float scale = (std.abs(noiseSize) > 0.00001f) ? 1f / noiseSize : 1f;
             return BlenderNoise.DistortedNoiseDerivative(x * scale, y * scale, z * scale, distortion, distortionBasis, basis) * scale;
         }
 
@@ -620,12 +620,12 @@ namespace pbrt
             float angleX = (px + py + pz) * 5f;
             float angleY = (-px + py - pz) * 5f;
             float angleZ = (-px - py + pz) * 5f;
-            float x = MathF.Sin(angleX);
-            float y = MathF.Cos(angleY);
-            float z = -MathF.Cos(angleZ);
-            NoisePoint gradientX = new NoisePoint(5f * MathF.Cos(angleX), 5f * MathF.Cos(angleX), 5f * MathF.Cos(angleX));
-            NoisePoint gradientY = new NoisePoint(5f * MathF.Sin(angleY), -5f * MathF.Sin(angleY), 5f * MathF.Sin(angleY));
-            NoisePoint gradientZ = new NoisePoint(-5f * MathF.Sin(angleZ), -5f * MathF.Sin(angleZ), 5f * MathF.Sin(angleZ));
+            float x = std.sin(angleX);
+            float y = std.cos(angleY);
+            float z = -std.cos(angleZ);
+            NoisePoint gradientX = new NoisePoint(5f * std.cos(angleX), 5f * std.cos(angleX), 5f * std.cos(angleX));
+            NoisePoint gradientY = new NoisePoint(5f * std.sin(angleY), -5f * std.sin(angleY), 5f * std.sin(angleY));
+            NoisePoint gradientZ = new NoisePoint(-5f * std.sin(angleZ), -5f * std.sin(angleZ), 5f * std.sin(angleZ));
             if (noiseDepth > 0)
             {
                 x *= turb;
@@ -635,71 +635,71 @@ namespace pbrt
                 gradientY = gradientY * turb;
                 gradientZ = gradientZ * turb;
                 float argument = x - y + z;
-                NoisePoint next = (gradientX + gradientY * -1f + gradientZ) * MathF.Sin(argument);
-                y = -MathF.Cos(argument) * turb;
+                NoisePoint next = (gradientX + gradientY * -1f + gradientZ) * std.sin(argument);
+                y = -std.cos(argument) * turb;
                 gradientY = next * turb;
             }
             if (noiseDepth > 1)
             {
                 float argument = x - y - z;
-                NoisePoint next = (gradientX + gradientY * -1f + gradientZ * -1f) * -MathF.Sin(argument);
-                x = MathF.Cos(argument) * turb;
+                NoisePoint next = (gradientX + gradientY * -1f + gradientZ * -1f) * -std.sin(argument);
+                x = std.cos(argument) * turb;
                 gradientX = next * turb;
             }
             if (noiseDepth > 2)
             {
                 float argument = -x - y - z;
-                NoisePoint next = (gradientX * -1f + gradientY * -1f + gradientZ * -1f) * MathF.Cos(argument);
-                z = MathF.Sin(argument) * turb;
+                NoisePoint next = (gradientX * -1f + gradientY * -1f + gradientZ * -1f) * std.cos(argument);
+                z = std.sin(argument) * turb;
                 gradientZ = next * turb;
             }
             if (noiseDepth > 3)
             {
                 float argument = -x + y - z;
-                NoisePoint next = (gradientX * -1f + gradientY + gradientZ * -1f) * MathF.Sin(argument);
-                x = -MathF.Cos(argument) * turb;
+                NoisePoint next = (gradientX * -1f + gradientY + gradientZ * -1f) * std.sin(argument);
+                x = -std.cos(argument) * turb;
                 gradientX = next * turb;
             }
             if (noiseDepth > 4)
             {
                 float argument = -x + y + z;
-                NoisePoint next = (gradientX * -1f + gradientY + gradientZ) * -MathF.Cos(argument);
-                y = -MathF.Sin(argument) * turb;
+                NoisePoint next = (gradientX * -1f + gradientY + gradientZ) * -std.cos(argument);
+                y = -std.sin(argument) * turb;
                 gradientY = next * turb;
             }
             if (noiseDepth > 5)
             {
                 float argument = -x + y + z;
-                NoisePoint next = (gradientX * -1f + gradientY + gradientZ) * MathF.Sin(argument);
-                y = -MathF.Cos(argument) * turb;
+                NoisePoint next = (gradientX * -1f + gradientY + gradientZ) * std.sin(argument);
+                y = -std.cos(argument) * turb;
                 gradientY = next * turb;
             }
             if (noiseDepth > 6)
             {
                 float argument = x + y + z;
-                NoisePoint next = (gradientX + gradientY + gradientZ) * -MathF.Sin(argument);
-                x = MathF.Cos(argument) * turb;
+                NoisePoint next = (gradientX + gradientY + gradientZ) * -std.sin(argument);
+                x = std.cos(argument) * turb;
                 gradientX = next * turb;
             }
             if (noiseDepth > 7)
             {
                 float argument = x + y - z;
-                NoisePoint next = (gradientX + gradientY + gradientZ * -1f) * MathF.Cos(argument);
-                z = MathF.Sin(argument) * turb;
+                NoisePoint next = (gradientX + gradientY + gradientZ * -1f) * std.cos(argument);
+                z = std.sin(argument) * turb;
                 gradientZ = next * turb;
             }
             if (noiseDepth > 8)
             {
                 float argument = -x - y + z;
-                NoisePoint next = (gradientX * -1f + gradientY * -1f + gradientZ) * MathF.Sin(argument);
-                x = -MathF.Cos(argument) * turb;
+                NoisePoint next = (gradientX * -1f + gradientY * -1f + gradientZ) * std.sin(argument);
+                x = -std.cos(argument) * turb;
                 gradientX = next * turb;
             }
             if (noiseDepth > 9)
             {
                 float argument = x - y + z;
-                NoisePoint next = (gradientX + gradientY * -1f + gradientZ) * -MathF.Cos(argument);
-                y = -MathF.Sin(argument) * turb;
+                NoisePoint next = (gradientX + gradientY * -1f + gradientZ) * -std.cos(argument);
+                y = -std.sin(argument) * turb;
                 gradientY = next * turb;
             }
             if (turb != 0f)
@@ -738,61 +738,61 @@ namespace pbrt
             float px = (float)c.p.x, py = (float)c.p.y, pz = (float)c.p.z;
 
             float turb = turbulence / 5f;
-            float x = MathF.Sin((px + py + pz) * 5f);
-            float y = MathF.Cos((-px + py - pz) * 5f);
-            float z = -MathF.Cos((-px - py + pz) * 5f);
+            float x = std.sin((px + py + pz) * 5f);
+            float y = std.cos((-px + py - pz) * 5f);
+            float z = -std.cos((-px - py + pz) * 5f);
             // Each step of the nest is in the one before it, so a depth takes the steps up to it
             if (noiseDepth > 0)
             {
                 x *= turb;
                 y *= turb;
                 z *= turb;
-                y = -MathF.Cos(x - y + z);
+                y = -std.cos(x - y + z);
                 y *= turb;
             }
             if (noiseDepth > 1)
             {
-                x = MathF.Cos(x - y - z);
+                x = std.cos(x - y - z);
                 x *= turb;
             }
             if (noiseDepth > 2)
             {
-                z = MathF.Sin(-x - y - z);
+                z = std.sin(-x - y - z);
                 z *= turb;
             }
             if (noiseDepth > 3)
             {
-                x = -MathF.Cos(-x + y - z);
+                x = -std.cos(-x + y - z);
                 x *= turb;
             }
             if (noiseDepth > 4)
             {
-                y = -MathF.Sin(-x + y + z);
+                y = -std.sin(-x + y + z);
                 y *= turb;
             }
             if (noiseDepth > 5)
             {
-                y = -MathF.Cos(-x + y + z);
+                y = -std.cos(-x + y + z);
                 y *= turb;
             }
             if (noiseDepth > 6)
             {
-                x = MathF.Cos(x + y + z);
+                x = std.cos(x + y + z);
                 x *= turb;
             }
             if (noiseDepth > 7)
             {
-                z = MathF.Sin(x + y - z);
+                z = std.sin(x + y - z);
                 z *= turb;
             }
             if (noiseDepth > 8)
             {
-                x = -MathF.Cos(-x - y + z);
+                x = -std.cos(-x - y + z);
                 x *= turb;
             }
             if (noiseDepth > 9)
             {
-                y = -MathF.Sin(x - y + z);
+                y = -std.sin(x - y + z);
                 y *= turb;
             }
             if (turb != 0f)
@@ -868,11 +868,11 @@ namespace pbrt
             float result = Wave(wave, angle);
             if (sharpness == Sharpness.Sharp)
             {
-                result = MathF.Sqrt(result);
+                result = std.sqrt(result);
             }
             else if (sharpness == Sharpness.Sharper)
             {
-                result = MathF.Sqrt(MathF.Sqrt(result));
+                result = std.sqrt(std.sqrt(result));
             }
             return result;
         }
@@ -886,12 +886,12 @@ namespace pbrt
             float slope = WaveDerivative(wave, angle);
             if (sharpness == Sharpness.Sharp)
             {
-                slope = result > 0f ? slope * 0.5f / MathF.Sqrt(result) : 0f;
+                slope = result > 0f ? slope * 0.5f / std.sqrt(result) : 0f;
             }
             else if (sharpness == Sharpness.Sharper)
             {
-                float root = MathF.Sqrt(result);
-                slope = (result > 0f && root > 0f) ? slope * 0.5f / root * 0.5f / MathF.Sqrt(root) : 0f;
+                float root = std.sqrt(result);
+                slope = (result > 0f && root > 0f) ? slope * 0.5f / root * 0.5f / std.sqrt(root) : 0f;
             }
             return new NoisePoint(5f + turbulence * turbulenceGradient.x, 5f + turbulence * turbulenceGradient.y, 5f + turbulence * turbulenceGradient.z) * slope;
         }
@@ -955,7 +955,7 @@ namespace pbrt
 
         protected override float Value(float x, float y, float z)
         {
-            float scale = (MathF.Abs(noiseSize) > 0.00001f) ? 1f / noiseSize : 1f;
+            float scale = (std.abs(noiseSize) > 0.00001f) ? 1f / noiseSize : 1f;
             x *= scale;
             y *= scale;
             z *= scale;
@@ -983,7 +983,7 @@ namespace pbrt
 
         protected override NoisePoint Gradient(float x, float y, float z)
         {
-            float scale = (MathF.Abs(noiseSize) > 0.00001f) ? 1f / noiseSize : 1f;
+            float scale = (std.abs(noiseSize) > 0.00001f) ? 1f / noiseSize : 1f;
             x *= scale;
             y *= scale;
             z *= scale;
@@ -1028,13 +1028,13 @@ namespace pbrt
         {
             // The random number is a hash of the point (LuxCore's is the one of the path)
             float random = (float)HashFloat(ctx.p.x, ctx.p.y, ctx.p.z);
-            float value = MathF.Floor(random * 4f);
+            float value = std.floor(random * 4f);
             float divisor = 3f;
             for (int draw = 0; draw < noiseDepth; ++draw)
             {
                 // The next number is made from the one before, as LuxCore does (and, as it says, with a correlation that it does not know)
-                random = MathF.Abs(random - 0.5f) * 2f;
-                value *= MathF.Floor(random * 4f);
+                random = std.abs(random - 0.5f) * 2f;
+                value *= std.floor(random * 4f);
                 divisor *= 3f;
             }
             return Adjust(value / divisor);
@@ -1186,25 +1186,25 @@ namespace pbrt
 
         protected override float Value(float x, float y, float z)
         {
-            float scale = (MathF.Abs(noiseSize) > 0.00001f) ? 1f / noiseSize : 1f;
+            float scale = (std.abs(noiseSize) > 0.00001f) ? 1f / noiseSize : 1f;
             VoronoiDistances distances = BlenderNoise.Voronoi(x * scale, y * scale, z * scale, metric, exponent);
 
             // The weights are normalized to the intensity, unless they are all 0
-            float weightSum = MathF.Abs(weight1) + MathF.Abs(weight2) + MathF.Abs(weight3) + MathF.Abs(weight4);
+            float weightSum = std.abs(weight1) + std.abs(weight2) + std.abs(weight3) + std.abs(weight4);
             if (weightSum > 0.00001f)
             {
                 weightSum = intensity / weightSum;
             }
-            return weightSum * MathF.Abs(weight1 * distances.f1 + weight2 * distances.f2 + weight3 * distances.f3 + weight4 * distances.f4);
+            return weightSum * std.abs(weight1 * distances.f1 + weight2 * distances.f2 + weight3 * distances.f3 + weight4 * distances.f4);
         }
 
         protected override NoisePoint Gradient(float x, float y, float z)
         {
-            float scale = (MathF.Abs(noiseSize) > 0.00001f) ? 1f / noiseSize : 1f;
+            float scale = (std.abs(noiseSize) > 0.00001f) ? 1f / noiseSize : 1f;
             VoronoiSlopes slopes = BlenderNoise.VoronoiDerivative(x * scale, y * scale, z * scale, metric, exponent, out VoronoiDistances distances);
 
             // The weights are normalized to the intensity, unless they are all 0
-            float weightSum = MathF.Abs(weight1) + MathF.Abs(weight2) + MathF.Abs(weight3) + MathF.Abs(weight4);
+            float weightSum = std.abs(weight1) + std.abs(weight2) + std.abs(weight3) + std.abs(weight4);
             if (weightSum > 0.00001f)
             {
                 weightSum = intensity / weightSum;
@@ -1261,7 +1261,7 @@ namespace pbrt
         protected override float Value(float x, float y, float z)
         {
             float bands = (x + y + z) * 10f;
-            float rings = MathF.Sqrt(x * x + y * y + z * z) * 20f;
+            float rings = std.sqrt(x * x + y * y + z * z) * 20f;
             if (type == WoodType.Bands)
             {
                 return Wave(wave, bands);
@@ -1275,14 +1275,14 @@ namespace pbrt
             float noise = BlenderNoise.Noise(noiseSize, x, y, z, hard, basis);
             if (hard)
             {
-                noise = MathF.Abs(2f * noise - 1f);
+                noise = std.abs(2f * noise - 1f);
             }
             return Wave(wave, ((type == WoodType.BandNoise) ? bands : rings) + turbulence * noise);
         }
 
         protected override NoisePoint Gradient(float x, float y, float z)
         {
-            float length = MathF.Sqrt(x * x + y * y + z * z);
+            float length = std.sqrt(x * x + y * y + z * z);
             float bands = (x + y + z) * 10f;
             float rings = length * 20f;
             // The rings have the slope of the length, 20 p / |p| (0 at the origin)
@@ -1303,7 +1303,7 @@ namespace pbrt
             if (hard)
             {
                 noiseGradient = noiseGradient * (2f * MathF.Sign(2f * noise - 1f));
-                noise = MathF.Abs(2f * noise - 1f);
+                noise = std.abs(2f * noise - 1f);
             }
             NoisePoint angleGradient = ((type == WoodType.BandNoise) ? bandsGradient : ringsGradient) + noiseGradient * turbulence;
             float angle = ((type == WoodType.BandNoise) ? bands : rings) + turbulence * noise;

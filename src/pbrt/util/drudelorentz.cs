@@ -40,7 +40,7 @@ namespace pbrt
             double most = 0;
             for (double lambda = pbrt.Lambda_min; lambda <= pbrt.Lambda_max; lambda += 0.25)
             {
-                most = Math.Max(most, Value(lambda));
+                most = std.max(most, Value(lambda));
             }
             maximum = (Float)(most * 1.01);
         }
@@ -100,13 +100,13 @@ namespace pbrt
             }
             double real, imaginary;
             Permittivity(lambda, out real, out imaginary);
-            double magnitude = Math.Sqrt(real * real + imaginary * imaginary);
+            double magnitude = std.sqrt(real * real + imaginary * imaginary);
             // n + i k = sqrt(eps)
             if (component == Component.N)
             {
-                return Math.Sqrt(Math.Max((magnitude + real) / 2, 0));
+                return std.sqrt(std.max((magnitude + real) / 2, 0));
             }
-            return Math.Sqrt(Math.Max((magnitude - real) / 2, 0));
+            return std.sqrt(std.max((magnitude - real) / 2, 0));
         }
 
         private readonly Component component;

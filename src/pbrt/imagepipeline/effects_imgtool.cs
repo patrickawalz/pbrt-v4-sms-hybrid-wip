@@ -43,7 +43,7 @@ namespace pbrt
             float clamp = values.Float("value");
             return PerPixel(image, delegate (float[] p, int o)
             {
-                float maxValue = Math.Max(p[o], Math.Max(p[o + 1], p[o + 2]));
+                float maxValue = std.max(p[o], std.max(p[o + 1], p[o + 2]));
                 if (maxValue > clamp)
                 {
                     float scale = clamp / maxValue;
@@ -189,7 +189,7 @@ namespace pbrt
             {
                 for (int c = 0; c < 3; ++c)
                 {
-                    p[o + c] = (float)Math.Pow(Math.Max(0.0f, p[o + c]), exponent);
+                    p[o + c] = (float)std.pow(std.max(0.0f, p[o + c]), exponent);
                 }
             });
         }
@@ -228,7 +228,7 @@ namespace pbrt
         {
             return PerPixel(image, delegate (float[] p, int o)
             {
-                float m = Math.Max(p[o], Math.Max(p[o + 1], p[o + 2]));
+                float m = std.max(p[o], std.max(p[o + 1], p[o + 2]));
                 if (m > 1)
                 {
                     p[o] /= m;
@@ -262,7 +262,7 @@ namespace pbrt
                     const float cc = 2.43f;
                     const float d = 0.59f;
                     const float e = 0.14f;
-                    p[o + c] = Math.Min(Math.Max((x * (a * x + b)) / (x * (cc * x + d) + e), 0.0f), 1.0f);
+                    p[o + c] = std.min(std.max((x * (a * x + b)) / (x * (cc * x + d) + e), 0.0f), 1.0f);
                 }
             });
         }
@@ -288,10 +288,10 @@ namespace pbrt
 
         public override PipelineImage Apply(PipelineImage image, EffectValues values, PipelineContext context)
         {
-            int x0 = Math.Min(Math.Max(values.Integer("x0"), 0), image.Width - 1);
-            int x1 = Math.Min(Math.Max(values.Integer("x1"), x0), image.Width - 1);
-            int y0 = Math.Min(Math.Max(values.Integer("y0"), 0), image.Height - 1);
-            int y1 = Math.Min(Math.Max(values.Integer("y1"), y0), image.Height - 1);
+            int x0 = std.min(std.max(values.Integer("x0"), 0), image.Width - 1);
+            int x1 = std.min(std.max(values.Integer("x1"), x0), image.Width - 1);
+            int y0 = std.min(std.max(values.Integer("y0"), 0), image.Height - 1);
+            int y1 = std.min(std.max(values.Integer("y1"), y0), image.Height - 1);
             PipelineImage result = new PipelineImage(x1 - x0 + 1, y1 - y0 + 1);
             for (int y = y0; y <= y1; ++y)
             {

@@ -41,15 +41,15 @@ namespace pbrt
             }
             Vector3f vh = pbrt.Normalize(new Vector3f(alpha * v.x, alpha * v.y, v.z));
             Float l = vh.x * vh.x + vh.y * vh.y;
-            Vector3f t1 = l > 0f ? new Vector3f(-vh.y, vh.x, 0f) / MathF.Sqrt(l) : new Vector3f(1f, 0f, 0f);
+            Vector3f t1 = l > 0f ? new Vector3f(-vh.y, vh.x, 0f) / std.sqrt(l) : new Vector3f(1f, 0f, 0f);
             Vector3f t2 = pbrt.Cross(vh, t1);
-            Float r = MathF.Sqrt(u0);
+            Float r = std.sqrt(u0);
             Float phi = (Float)(2.0 * Math.PI * u1);
-            Float x = r * MathF.Cos(phi);
+            Float x = r * std.cos(phi);
             Float mix = 0.5f * (1f + vh.z);
-            Float y = (1f - mix) * MathF.Sqrt(Math.Max(0f, 1f - x * x)) + mix * r * MathF.Sin(phi);
-            Vector3f n = t1 * x + t2 * y + vh * MathF.Sqrt(Math.Max(0f, 1f - x * x - y * y));
-            return pbrt.Normalize(new Vector3f(alpha * n.x, alpha * n.y, Math.Max(0f, n.z)));
+            Float y = (1f - mix) * std.sqrt(std.max(0f, 1f - x * x)) + mix * r * std.sin(phi);
+            Vector3f n = t1 * x + t2 * y + vh * std.sqrt(std.max(0f, 1f - x * x - y * y));
+            return pbrt.Normalize(new Vector3f(alpha * n.x, alpha * n.y, std.max(0f, n.z)));
         }
 
         // The (unnormalised) direction into the object that the refraction of the outside direction at a GGX normal gives
@@ -58,7 +58,7 @@ namespace pbrt
             Vector3f h = GGX(outside, alpha, u0, u1);
             Float eta = 1f / ior;
             Float cosHI = pbrt.Dot(h, outside);
-            Float cosHT = MathF.Sqrt(Math.Max(0f, 1f - eta * eta * (1f - cosHI * cosHI)));
+            Float cosHT = std.sqrt(std.max(0f, 1f - eta * eta * (1f - cosHI * cosHI)));
             return outside * -eta + h * (eta * cosHI - cosHT);
         }
     }
@@ -81,7 +81,7 @@ namespace pbrt
                 return default;
             }
             Vector3f wi = -wo;
-            return new BSDFSample(new SampledSpectrum(1f / MathF.Abs(wi.z)), wi, 1f, BxDFFlags.SpecularTransmission, 1f);
+            return new BSDFSample(new SampledSpectrum(1f / std.abs(wi.z)), wi, 1f, BxDFFlags.SpecularTransmission, 1f);
         }
 
         public static string Name() { return "LuxCyclesEntryBxDF"; }
@@ -117,7 +117,7 @@ namespace pbrt
         // The single scattering albedo whose walk has the multiple scattering albedo "albedo" (van de Hulst, as Cycles remaps it)
         public static Float VanDeHulstAlpha(Float albedo, Float g)
         {
-            Float s = 4.20863f * albedo + 4.09712f - MathF.Sqrt(9.59217f + 41.6808f * albedo + 17.7126f * albedo * albedo);
+            Float s = 4.20863f * albedo + 4.09712f - std.sqrt(9.59217f + 41.6808f * albedo + 17.7126f * albedo * albedo);
             Float s2 = s * s;
             return pbrt.Clamp((1f - s2) / (1f - g * s2), 0f, 0.999999f);
         }
@@ -126,7 +126,7 @@ namespace pbrt
         private static Vector3f SamplePhase(Vector3f direction, Float g, Float u0, Float u1)
         {
             Float c;
-            if (MathF.Abs(g) < 1e-6f)
+            if (std.abs(g) < 1e-6f)
             {
                 c = 1f - 2f * u0;
             }
@@ -135,11 +135,11 @@ namespace pbrt
                 Float a = (1f - g * g) / (1f - g + 2f * g * u0);
                 c = pbrt.Clamp((1f + g * g - a * a) / (2f * g), -1f, 1f);
             }
-            Float s = MathF.Sqrt(Math.Max(0f, 1f - c * c));
+            Float s = std.sqrt(std.max(0f, 1f - c * c));
             Float phi = (Float)(2.0 * Math.PI * u1);
             Vector3f x, y;
             pbrt.CoordinateSystem(direction, &x, &y);
-            return pbrt.Normalize(x * (s * MathF.Cos(phi)) + y * (s * MathF.Sin(phi)) + direction * c);
+            return pbrt.Normalize(x * (s * std.cos(phi)) + y * (s * std.sin(phi)) + direction * c);
         }
 
         // The first intersection of the segment from o of the length distance (along d) with the object, the surfaces of others are crossed
@@ -221,7 +221,7 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 bool local = radius[i] < 1e-8f;
-                sigmaT[i] = local ? 1f : 1f / Math.Max(radius[i], 1e-16f);
+                sigmaT[i] = local ? 1f : 1f / std.max(radius[i], 1e-16f);
                 alpha[i] = local ? 0f : VanDeHulstAlpha(color[i], anisotropy);
                 if (!local && alpha[i] < 0.2f)
                 {
@@ -248,14 +248,14 @@ namespace pbrt
             }
             Point3f origin;
             // (the origin goes in a little along the normal, to the side of the direction)
-            origin = p + (Vector3f)n * (side * -1e-4f * Math.Max(1f, MathF.Max(MathF.Abs(p.x), MathF.Max(MathF.Abs(p.y), MathF.Abs(p.z)))));
+            origin = p + (Vector3f)n * (side * -1e-4f * std.max(1f, std.max(std.abs(p.x), std.max(std.abs(p.y), std.abs(p.z)))));
 
             for (int bounce = 0; bounce < 256; ++bounce)
             {
                 Float sum = 0f;
                 for (int i = 0; i < count; ++i)
                 {
-                    probabilities[i] = Math.Max(throughput[i] * alpha[i], 0f);
+                    probabilities[i] = std.max(throughput[i] * alpha[i], 0f);
                     sum += probabilities[i];
                 }
                 if (!(sum > 0f))
@@ -278,7 +278,7 @@ namespace pbrt
                     }
                     selector -= probabilities[i];
                 }
-                Float distance = -MathF.Log(1f - Math.Min(rng.Uniform<Float>(), 0.99999994f)) / sigmaT[channel];
+                Float distance = -std.log(1f - std.min(rng.Uniform<Float>(), 0.99999994f)) / sigmaT[channel];
                 ShapeIntersection boundaryHit;
                 Float hitDistance;
                 bool escaped = TraceBoundary(origin, direction, distance, out boundaryHit, out hitDistance);
@@ -287,7 +287,7 @@ namespace pbrt
                 Float[] transmittance = new Float[count];
                 for (int i = 0; i < count; ++i)
                 {
-                    transmittance[i] = MathF.Exp(-sigmaT[i] * t);
+                    transmittance[i] = std.exp(-sigmaT[i] * t);
                     pdf += probabilities[i] * transmittance[i] * (escaped ? 1f : sigmaT[i]);
                 }
                 if (!(pdf > 0f) || float.IsInfinity(pdf) || float.IsNaN(pdf))
@@ -317,7 +317,7 @@ namespace pbrt
                     Float maximum = 0f;
                     for (int i = 0; i < count; ++i)
                     {
-                        maximum = Math.Max(maximum, throughput[i]);
+                        maximum = std.max(maximum, throughput[i]);
                     }
                     Float survive = pbrt.Clamp(maximum, 0.05f, 0.95f);
                     if (rng.Uniform<Float>() >= survive)
@@ -367,7 +367,7 @@ namespace pbrt
                 across = (Vector3f)exit.intr.n;
             }
             // A segment across the surface at the exit point
-            Float scale = Math.Max(1f, MathF.Max(MathF.Abs(at.x), MathF.Max(MathF.Abs(at.y), MathF.Abs(at.z))));
+            Float scale = std.max(1f, std.max(std.abs(at.x), std.max(std.abs(at.y), std.abs(at.z))));
             Float half = 2e-5f * scale;
             return new BSSRDFProbeSegment(at + across * half, at - across * half);
         }
@@ -439,7 +439,7 @@ namespace pbrt
             allLocal = true;
             for (int i = 0; i < pbrt.NSpectrumSamples; ++i)
             {
-                r[i] = Math.Max(r[i], 0f);
+                r[i] = std.max(r[i], 0f);
                 if (r[i] < 1e-8f)
                 {
                     anyLocal = true;

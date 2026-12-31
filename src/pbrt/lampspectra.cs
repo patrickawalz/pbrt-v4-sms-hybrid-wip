@@ -308,9 +308,9 @@ namespace pbrt
             foreach (LampComponent c in components)
             {
                 double z = (lambda - c.centre) / c.sigma;
-                if (Math.Abs(z) < 12)
+                if (std.abs(z) < 12)
                 {
-                    sum += c.share * Math.Exp(-0.5 * z * z) / (c.sigma * Math.Sqrt(2 * Math.PI));
+                    sum += c.share * std.exp(-0.5 * z * z) / (c.sigma * std.sqrt(2 * Math.PI));
                 }
             }
             return sum;

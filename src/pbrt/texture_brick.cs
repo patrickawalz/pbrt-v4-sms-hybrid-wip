@@ -109,7 +109,7 @@ namespace pbrt
             if (bond == Bond.Herringbone || bond == Bond.Basket)
             {
                 // The bricks are as long as a whole number of their widths, and as deep and as high as they are wide
-                proportion = MathF.Floor(brickWidth / brickHeight);
+                proportion = std.floor(brickWidth / brickHeight);
                 this.brickDepth = brickWidth;
                 this.brickHeight = brickWidth;
                 inverseProportion = 1f / proportion;
@@ -176,11 +176,11 @@ namespace pbrt
         // The running bond: each course shifted by run from the one below, in x and (opposite) in y
         private bool Running(float x, float y, float z, out float indexX, out float indexY)
         {
-            float indexZ = MathF.Floor(z);
+            float indexZ = std.floor(z);
             float brickX = x + indexZ * run;
             float brickY = y - indexZ * run;
-            indexX = MathF.Floor(brickX);
-            indexY = MathF.Floor(brickY);
+            indexX = std.floor(brickX);
+            indexY = std.floor(brickY);
             float brickZ = z - indexZ;
             brickX -= indexX;
             brickY -= indexY;
@@ -190,15 +190,15 @@ namespace pbrt
         // The English bond: the running bond with a course of bricks half the length, every other one
         private bool English(float x, float y, float z, out float indexX, out float indexY)
         {
-            float indexZ = MathF.Floor(z);
+            float indexZ = std.floor(z);
             float brickX = x + indexZ * run;
             float brickY = y - indexZ * run;
-            indexX = MathF.Floor(brickX);
-            indexY = MathF.Floor(brickY);
+            indexX = std.floor(brickX);
+            indexY = std.floor(brickY);
             float brickZ = z - indexZ;
-            float divider = MathF.Floor(MathF.Abs(indexZ) % 2f) + 1f;
-            brickX = (divider * brickX - MathF.Floor(divider * brickX)) / divider;
-            brickY = (divider * brickY - MathF.Floor(divider * brickY)) / divider;
+            float divider = std.floor(std.abs(indexZ) % 2f) + 1f;
+            brickX = (divider * brickX - std.floor(divider * brickX)) / divider;
+            brickY = (divider * brickY - std.floor(divider * brickY)) / divider;
             return brickZ > mortarHeight && brickY > mortarDepth && brickX > mortarWidth;
         }
 
@@ -206,44 +206,44 @@ namespace pbrt
         private bool RunningAlternate(float x, float y, float z, int wholeBricks, out float indexX, out float indexY)
         {
             float sub = wholeBricks + 0.5f;
-            float roundedSub = MathF.Ceiling(sub);
-            float indexZ = MathF.Floor(z);
+            float roundedSub = std.ceil(sub);
+            float indexZ = std.floor(z);
             float brickX = (x + indexZ * run) / sub;
             float brickY = (y + indexZ * run) / sub;
-            indexX = MathF.Floor(brickX);
-            indexY = MathF.Floor(brickY);
+            indexX = std.floor(brickX);
+            indexY = std.floor(brickY);
             brickX = (brickX - indexX) * sub;
             brickY = (brickY - indexY) * sub;
             float brickZ = (z - indexZ) * sub;
-            indexX += MathF.Floor(brickX) / roundedSub;
-            indexY += MathF.Floor(brickY) / roundedSub;
-            brickX -= MathF.Floor(brickX);
-            brickY -= MathF.Floor(brickY);
+            indexX += std.floor(brickX) / roundedSub;
+            indexY += std.floor(brickY) / roundedSub;
+            brickX -= std.floor(brickX);
+            brickY -= std.floor(brickY);
             return brickZ > mortarHeight && brickY > mortarDepth && brickX > mortarWidth;
         }
 
         private bool Herringbone(float x, float y, float z, out float indexX, out float indexY)
         {
-            indexY = MathF.Floor(proportion * y);
+            indexY = std.floor(proportion * y);
             float shiftedX = x + indexY * inverseProportion;
-            indexX = MathF.Floor(shiftedX);
-            float brickX = 0.5f * shiftedX - MathF.Floor(shiftedX * 0.5f);
+            indexX = std.floor(shiftedX);
+            float brickX = 0.5f * shiftedX - std.floor(shiftedX * 0.5f);
             brickX *= 2f;
-            float brickY = proportion * y - MathF.Floor(proportion * y);
+            float brickY = proportion * y - std.floor(proportion * y);
             brickY *= inverseProportion;
             if (brickX > 1f + inverseProportion)
             {
                 brickX = proportion * (brickX - 1f);
-                indexY -= MathF.Floor(brickX - 1f);
-                brickX -= MathF.Floor(brickX);
+                indexY -= std.floor(brickX - 1f);
+                brickX -= std.floor(brickX);
                 brickX *= inverseProportion;
                 brickY = 1f;
             }
             else if (brickX > 1f)
             {
                 brickX = proportion * (brickX - 1f);
-                indexY -= MathF.Floor(brickX - 1f);
-                brickX -= MathF.Floor(brickX);
+                indexY -= std.floor(brickX - 1f);
+                brickX -= std.floor(brickX);
                 brickX *= inverseProportion;
             }
             return brickY > mortarHeight && brickX > mortarWidth;
@@ -251,21 +251,21 @@ namespace pbrt
 
         private bool Basket(float x, float y, out float indexX, out float indexY)
         {
-            indexX = MathF.Floor(x);
-            indexY = MathF.Floor(y);
+            indexX = std.floor(x);
+            indexY = std.floor(y);
             float brickX = x - indexX;
             float brickY = y - indexY;
-            indexX += indexY - 2f * MathF.Floor(0.5f * indexY);
-            bool split = (indexX - 2f * MathF.Floor(0.5f * indexX)) < 1f;
+            indexX += indexY - 2f * std.floor(0.5f * indexY);
+            bool split = (indexX - 2f * std.floor(0.5f * indexX)) < 1f;
             if (split)
             {
                 brickX %= inverseProportion;
-                indexX = MathF.Floor(proportion * x) * inverseProportion;
+                indexX = std.floor(proportion * x) * inverseProportion;
             }
             else
             {
                 brickY %= inverseProportion;
-                indexY = MathF.Floor(proportion * y) * inverseProportion;
+                indexY = std.floor(proportion * y) * inverseProportion;
             }
             return brickY > mortarDepth && brickX > mortarWidth;
         }
@@ -337,7 +337,7 @@ namespace pbrt
             {
                 return brickModulation.Evaluate(ctx);
             }
-            float modulation = Math.Clamp(BrickPattern.BrickNoise(course, brickInCourse) + modulationBias, 0f, 1f);
+            float modulation = std.clamp(BrickPattern.BrickNoise(course, brickInCourse) + modulationBias, 0f, 1f);
             return (1 - modulation) * brick.Evaluate(ctx) + modulation * brickModulation.Evaluate(ctx);
         }
 
@@ -363,7 +363,7 @@ namespace pbrt
             {
                 return brickModulation.Evaluate(ctx, directions, dfdu, dfdv);
             }
-            float modulation = Math.Clamp(BrickPattern.BrickNoise(course, brickInCourse) + modulationBias, 0f, 1f);
+            float modulation = std.clamp(BrickPattern.BrickNoise(course, brickInCourse) + modulationBias, 0f, 1f);
             Slope first = default;
             Slope second = default;
             Float firstValue = brick.Evaluate(ctx, directions, dfdu != null ? &first.u : null, dfdv != null ? &first.v : null);
@@ -409,7 +409,7 @@ namespace pbrt
 
         public static Float ReadModulationBias(TextureParameterDictionary parameters)
         {
-            return Math.Clamp(parameters.GetOneFloat("brickmodbias", 0f), -1f, 1f);
+            return std.clamp(parameters.GetOneFloat("brickmodbias", 0f), -1f, 1f);
         }
 
         // With a bias of 1 no brick has the colour of "bricktex", with -1 none has the modulation
@@ -476,7 +476,7 @@ namespace pbrt
             {
                 return brickModulation.Evaluate(ctx, lambda);
             }
-            float modulation = Math.Clamp(BrickPattern.BrickNoise(course, brickInCourse) + modulationBias, 0f, 1f);
+            float modulation = std.clamp(BrickPattern.BrickNoise(course, brickInCourse) + modulationBias, 0f, 1f);
             return (1 - modulation) * brick.Evaluate(ctx, lambda) + modulation * brickModulation.Evaluate(ctx, lambda);
         }
 
@@ -502,7 +502,7 @@ namespace pbrt
             {
                 return brickModulation.Evaluate(ctx, lambda, directions, dfdu, dfdv);
             }
-            float modulation = Math.Clamp(BrickPattern.BrickNoise(course, brickInCourse) + modulationBias, 0f, 1f);
+            float modulation = std.clamp(BrickPattern.BrickNoise(course, brickInCourse) + modulationBias, 0f, 1f);
             SampledSpectrum firstU = new SampledSpectrum(0f);
             SampledSpectrum firstV = new SampledSpectrum(0f);
             SampledSpectrum secondU = new SampledSpectrum(0f);

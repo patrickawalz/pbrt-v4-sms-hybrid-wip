@@ -26,30 +26,30 @@ namespace pbrt
         public SampledSpectrum r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11;
 
         // sqrt(4 pi / 5), which makes the projection on the five harmonics (|Y|^2 summing to 5 / (4 pi) over m at every direction) the inverse of the sum
-        private static readonly double ProjectionScale = Math.Sqrt(4.0 * Math.PI / 5.0);
+        private static readonly double ProjectionScale = std.sqrt(4.0 * Math.PI / 5.0);
 
         // The five spin-2 harmonics of degree 2 (m = -2 .. 2) at the direction of the frame, in the basis of the frame
         private static void Basis(PolarisationFrame frame, out Complex minusTwo, out Complex minusOne, out Complex zero, out Complex plusOne,
                                   out Complex plusTwo)
         {
             Vector3f direction = frame.z;
-            double cosTheta = Math.Min(Math.Max((double)direction.z, -1.0), 1.0);
-            double sinTheta = Math.Sqrt(Math.Max(0.0, 1.0 - cosTheta * cosTheta));
+            double cosTheta = std.min(std.max((double)direction.z, -1.0), 1.0);
+            double sinTheta = std.sqrt(std.max(0.0, 1.0 - cosTheta * cosTheta));
             // (on the poles phi is not defined: any value gives the same harmonics once they are turned to the frame)
-            double phi = sinTheta > 0 ? Math.Atan2(direction.y, direction.x) : 0.0;
-            double cosPhi = Math.Cos(phi), sinPhi = Math.Sin(phi);
+            double phi = sinTheta > 0 ? std.atan2(direction.y, direction.x) : 0.0;
+            double cosPhi = std.cos(phi), sinPhi = std.sin(phi);
             // The angle psi of the x axis of the frame from the direction of growing theta, in the plane around the direction
             double cosPsi = frame.x.x * (cosTheta * cosPhi) + frame.x.y * (cosTheta * sinPhi) - frame.x.z * sinTheta;
             double sinPsi = -frame.x.x * sinPhi + frame.x.y * cosPhi;
             Complex turn = new Complex(cosPsi, -sinPsi) * new Complex(cosPsi, -sinPsi);
 
-            double fifthOverPi = Math.Sqrt(5.0 / Math.PI);
+            double fifthOverPi = std.sqrt(5.0 / Math.PI);
             double plus = 1.0 + cosTheta, minus = 1.0 - cosTheta;
-            minusTwo = (fifthOverPi / 8.0) * plus * plus * new Complex(Math.Cos(2 * phi), -Math.Sin(2 * phi)) * turn;
-            minusOne = (fifthOverPi / 4.0) * sinTheta * (-plus) * new Complex(Math.Cos(phi), -Math.Sin(phi)) * turn;
-            zero = (Math.Sqrt(15.0 / (2.0 * Math.PI)) / 4.0) * sinTheta * sinTheta * turn;
-            plusOne = (fifthOverPi / 4.0) * sinTheta * (-minus) * new Complex(Math.Cos(phi), Math.Sin(phi)) * turn;
-            plusTwo = (fifthOverPi / 8.0) * minus * minus * new Complex(Math.Cos(2 * phi), Math.Sin(2 * phi)) * turn;
+            minusTwo = (fifthOverPi / 8.0) * plus * plus * new Complex(std.cos(2 * phi), -std.sin(2 * phi)) * turn;
+            minusOne = (fifthOverPi / 4.0) * sinTheta * (-plus) * new Complex(std.cos(phi), -std.sin(phi)) * turn;
+            zero = (std.sqrt(15.0 / (2.0 * Math.PI)) / 4.0) * sinTheta * sinTheta * turn;
+            plusOne = (fifthOverPi / 4.0) * sinTheta * (-minus) * new Complex(std.cos(phi), std.sin(phi)) * turn;
+            plusTwo = (fifthOverPi / 8.0) * minus * minus * new Complex(std.cos(2 * phi), std.sin(2 * phi)) * turn;
         }
 
         // The parameters of the linear part (s1 + i s2) at one wavelength: the real and the imaginary part of the projection on a harmonic
@@ -141,7 +141,7 @@ namespace pbrt
             sum += Square(a.r9[wavelength] - b.r9[wavelength]);
             sum += Square(a.r10[wavelength] - b.r10[wavelength]);
             sum += Square(a.r11[wavelength] - b.r11[wavelength]);
-            return Math.Sqrt(sum);
+            return std.sqrt(sum);
         }
 
         private static double Square(double value)

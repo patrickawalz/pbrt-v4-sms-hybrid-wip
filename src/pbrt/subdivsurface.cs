@@ -88,7 +88,7 @@ namespace pbrt
                 // The derivative weights of the Gregory basis of OpenSubdiv do not differentiate the rational blend of the inner points (the
                 // true derivatives are disabled there), which is wrong near the extraordinary vertex: differentiate the positions instead
                 double h = 1e-4;
-                double ua = Math.Max(0, u - h), ub = Math.Min(1, u + h), va = Math.Max(0, v - h), vb = Math.Min(1, v + h);
+                double ua = std.max(0, u - h), ub = std.min(1, u + h), va = std.max(0, v - h), vb = std.min(1, v + h);
                 double sa = ua, ta = v, sb = ub, tb = v;
                 param.Unnormalize(ref sa, ref ta);
                 param.Unnormalize(ref sb, ref tb);
@@ -450,8 +450,8 @@ namespace pbrt
                 input.positions[3 * i + 2] = points[i].z;
                 for (int c = 0; c < 3; ++c)
                 {
-                    low[c] = Math.Min(low[c], input.positions[3 * i + c]);
-                    high[c] = Math.Max(high[c], input.positions[3 * i + c]);
+                    low[c] = std.min(low[c], input.positions[3 * i + c]);
+                    high[c] = std.max(high[c], input.positions[3 * i + c]);
                 }
             }
             double diagonal = new SdfVector(high[0] - low[0], high[1] - low[1], high[2] - low[2]).Length();
@@ -472,7 +472,7 @@ namespace pbrt
                 input.cornerWeights = cornerWeights.ToArray();
             }
             input.holes = parameters.GetIntArray("holes").ToArray();
-            input.isolationLevel = Math.Max(1, Math.Min(10, parameters.GetOneInt("levels", 3)));
+            input.isolationLevel = std.max(1, std.min(10, parameters.GetOneInt("levels", 3)));
             string boundary = parameters.GetOneString("boundary", "edgeonly");
             input.schemeOptions.SetVtxBoundaryInterpolation(boundary == "none" ? OpenSubdiv.Sdc.Options.VtxBoundaryInterpolation.VTX_BOUNDARY_NONE :
                 boundary == "edgeandcorner" ? OpenSubdiv.Sdc.Options.VtxBoundaryInterpolation.VTX_BOUNDARY_EDGE_AND_CORNER :

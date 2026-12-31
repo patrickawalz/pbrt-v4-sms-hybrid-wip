@@ -45,13 +45,13 @@ namespace pbrt
                 double smallest = double.PositiveInfinity;
                 for (int k = 0; k < SdfPhaseNode.MaxPhases; ++k)
                 {
-                    smallest = Math.Min(smallest, values[k]);
+                    smallest = std.min(smallest, values[k]);
                     if (values[k] < 0)
                     {
                         ++negative;
                         which = k;
                     }
-                    if (!double.IsInfinity(values[k]) && Math.Abs(values[k] - moved[k]) > lipschitz * (p - q).Length() * (1 + 1e-9) + 1e-12)
+                    if (!double.IsInfinity(values[k]) && std.abs(values[k] - moved[k]) > lipschitz * (p - q).Length() * (1 + 1e-9) + 1e-12)
                     {
                         ++steep;
                     }
@@ -87,7 +87,7 @@ namespace pbrt
             {
                 SdfVector p = Random(ref rng, 1.5);
                 double va = a.Evaluate(p), vb = b.Evaluate(p);
-                different += Math.Abs(va) > 1e-9 && Math.Abs(vb) > 1e-9 && (va < 0) != (vb < 0) ? 1 : 0;
+                different += std.abs(va) > 1e-9 && std.abs(vb) > 1e-9 && (va < 0) != (vb < 0) ? 1 : 0;
             }
             return different;
         }
@@ -126,7 +126,7 @@ namespace pbrt
             {
                 SdfVector p = Random(ref rng, 1.5);
                 double expected = field.Evaluate(p), value = compiled.Evaluate(p);
-                different += Math.Abs(expected - value) > 1e-12 * Math.Max(1.0, Math.Abs(expected)) ? 1 : 0;
+                different += std.abs(expected - value) > 1e-12 * std.max(1.0, std.abs(expected)) ? 1 : 0;
             }
             if (different > 0)
             {

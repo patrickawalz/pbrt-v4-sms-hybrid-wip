@@ -392,13 +392,13 @@ namespace pbrt
 
         private static Float SmoothUnion(Float d1, Float d2, Float k)
         {
-            Float h = Math.Clamp(0.5f + 0.5f * (d2 - d1) / k, 0f, 1f);
+            Float h = std.clamp(0.5f + 0.5f * (d2 - d1) / k, 0f, 1f);
             return (1 - h) * d2 + h * d1 - k * h * (1 - h);
         }
 
         private static Float SmoothSubtraction(Float d1, Float d2, Float k)
         {
-            Float h = Math.Clamp(0.5f - 0.5f * (d2 + d1) / k, 0f, 1f);
+            Float h = std.clamp(0.5f - 0.5f * (d2 + d1) / k, 0f, 1f);
             return (1 - h) * d2 + h * -d1 + k * h * (1 - h);
         }
 
@@ -518,12 +518,12 @@ namespace pbrt
                 nanovdb.Vec3<double> i1 = dgrid.worldToIndexF(new nanovdb.Vec3<double>(wb.pMax.x, wb.pMax.y, wb.pMax.z));
                 nanovdb.CoordBBox ibbox = dgrid.indexBBox();
                 Float delta = 1f;
-                int nx0 = std.max((int)(Math.Min(i0[0], i1[0]) - delta), ibbox.min()[0]);
-                int nx1 = std.min((int)(Math.Max(i0[0], i1[0]) + delta), ibbox.max()[0]);
-                int ny0 = std.max((int)(Math.Min(i0[1], i1[1]) - delta), ibbox.min()[1]);
-                int ny1 = std.min((int)(Math.Max(i0[1], i1[1]) + delta), ibbox.max()[1]);
-                int nz0 = std.max((int)(Math.Min(i0[2], i1[2]) - delta), ibbox.min()[2]);
-                int nz1 = std.min((int)(Math.Max(i0[2], i1[2]) + delta), ibbox.max()[2]);
+                int nx0 = std.max((int)(std.min(i0[0], i1[0]) - delta), ibbox.min()[0]);
+                int nx1 = std.min((int)(std.max(i0[0], i1[0]) + delta), ibbox.max()[0]);
+                int ny0 = std.max((int)(std.min(i0[1], i1[1]) - delta), ibbox.min()[1]);
+                int ny1 = std.min((int)(std.max(i0[1], i1[1]) + delta), ibbox.max()[1]);
+                int nz0 = std.max((int)(std.min(i0[2], i1[2]) - delta), ibbox.min()[2]);
+                int nz1 = std.min((int)(std.max(i0[2], i1[2]) + delta), ibbox.max()[2]);
                 float maxValue = 0;
                 nanovdb.ReadAccessor<float> accessor = dgrid.getAccessor();
                 for (int nz = nz0; nz <= nz1; ++nz)
@@ -614,7 +614,7 @@ namespace pbrt
         private static float Trilinear(nanovdb.NanoGrid<float> grid, nanovdb.Vec3<float> index, float[] gradient)
         {
             float fx = index[0], fy = index[1], fz = index[2];
-            int i = (int)MathF.Floor(fx), j = (int)MathF.Floor(fy), k = (int)MathF.Floor(fz);
+            int i = (int)std.floor(fx), j = (int)std.floor(fy), k = (int)std.floor(fz);
             float u = fx - i, v = fy - j, w = fz - k;
             nanovdb.ReadAccessor<float> accessor = grid.getAccessor();
             float v000 = accessor.getValue(new nanovdb.Coord(i, j, k)), v100 = accessor.getValue(new nanovdb.Coord(i + 1, j, k));
@@ -650,7 +650,7 @@ namespace pbrt
                     gy += indexPerWorld[i, 1] * gradient[i];
                     gz += indexPerWorld[i, 2] * gradient[i];
                 }
-                double length = Math.Sqrt(gx * gx + gy * gy + gz * gz);
+                double length = std.sqrt(gx * gx + gy * gy + gz * gz);
                 if (length > 0)
                 {
                     normal = new Vector3f((Float)(gx / length), (Float)(gy / length), (Float)(gz / length));

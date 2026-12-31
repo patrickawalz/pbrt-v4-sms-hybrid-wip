@@ -222,7 +222,7 @@ namespace pbrt
         private void Domain(Point3f p, out int cx, out int cy, out int cz)
         {
             Float x = p.x / domainSize, y = p.y / domainSize, z = p.z / domainSize;
-            int ix = (int)Math.Floor(x), iy = (int)Math.Floor(y), iz = (int)Math.Floor(z);
+            int ix = (int)std.floor(x), iy = (int)std.floor(y), iz = (int)std.floor(z);
             Float best = Float.MaxValue;
             cx = ix;
             cy = iy;
@@ -253,18 +253,18 @@ namespace pbrt
             int cx, cy, cz;
             Domain(ctx.p, out cx, out cy, out cz);
             // The axis of the lattice of the domain, in the frame of the surface (z: the normal): in a cone around it
-            Float cosTilt = (Float)Math.Cos(tiltDegrees * Math.PI / 180);
+            Float cosTilt = (Float)std.cos(tiltDegrees * Math.PI / 180);
             Float cosAlpha = 1 - Hash(cx, cy, cz, 4, seed) * (1 - cosTilt);
             Float sinAlpha = SafeSqrt(1 - cosAlpha * cosAlpha);
             Float phi = 2 * (Float)Math.PI * Hash(cx, cy, cz, 5, seed);
-            Vector3f axis = new Vector3f(sinAlpha * (Float)Math.Cos(phi), sinAlpha * (Float)Math.Sin(phi), cosAlpha);
+            Vector3f axis = new Vector3f(sinAlpha * (Float)std.cos(phi), sinAlpha * (Float)std.sin(phi), cosAlpha);
             Float weight = Hash(cx, cy, cz, 6, seed) < coverage ? 1 : 0;
             Float diameter = sphereDiameter * (1 + diameterVariation * (2 * Hash(cx, cy, cz, 7, seed) - 1));
             Float spacing = 0.8165f * diameter;
             // The films of a cell: the plane of the centres of the spheres (the denser one) and the plane between them
-            Float nA = (Float)Math.Sqrt(0.90 * sphereIndex * sphereIndex + 0.10 * voidIndex * voidIndex);
-            Float nB = (Float)Math.Sqrt(0.58 * sphereIndex * sphereIndex + 0.42 * voidIndex * voidIndex);
-            Float hostEta = (Float)Math.Sqrt(0.74 * sphereIndex * sphereIndex + 0.26 * voidIndex * voidIndex);
+            Float nA = (Float)std.sqrt(0.90 * sphereIndex * sphereIndex + 0.10 * voidIndex * voidIndex);
+            Float nB = (Float)std.sqrt(0.58 * sphereIndex * sphereIndex + 0.42 * voidIndex * voidIndex);
+            Float hostEta = (Float)std.sqrt(0.74 * sphereIndex * sphereIndex + 0.26 * voidIndex * voidIndex);
             // (five mirrors of spacings that differ by the polydispersity of the spheres, from one end of the domain to the other)
             ThinFilmStack[] film = new ThinFilmStack[5];
             for (int k = 0; k < 5; ++k)

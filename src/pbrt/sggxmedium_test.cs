@@ -45,11 +45,11 @@ namespace pbrt
                     for (int i = 0; i < nTheta; ++i)
                     {
                         double theta = Math.PI * (i + 0.5) / nTheta;
-                        double sine = Math.Sin(theta), cosine = Math.Cos(theta);
+                        double sine = std.sin(theta), cosine = std.cos(theta);
                         for (int j = 0; j < nPhi; ++j)
                         {
                             double phi = 2 * Math.PI * (j + 0.5) / nPhi;
-                            Vector3f w = (Float)(sine * Math.Cos(phi)) * t1 + (Float)(sine * Math.Sin(phi)) * t2 + (Float)cosine * wo;
+                            Vector3f w = (Float)(sine * std.cos(phi)) * t1 + (Float)(sine * std.sin(phi)) * t2 + (Float)cosine * wo;
                             double weight = sine * (Math.PI / nTheta) * (2 * Math.PI / nPhi);
                             sum += phase.p(wo, w) * weight;
                             if (cosine > 0)
@@ -58,8 +58,8 @@ namespace pbrt
                             }
                         }
                     }
-                    worstPhase = Math.Max(worstPhase, Math.Abs(sum - 1));
-                    worstArea = Math.Max(worstArea, Math.Abs(area / S.ProjectedArea(wo) - 1));
+                    worstPhase = std.max(worstPhase, std.abs(sum - 1));
+                    worstArea = std.max(worstArea, std.abs(area / S.ProjectedArea(wo) - 1));
                 }
             }
             Console.WriteLine("SGGX: the phase function integrates to 1 within " + worstPhase + "; the projected area is that of the normals within " + worstArea);
@@ -90,7 +90,7 @@ namespace pbrt
                         continue;
                     }
                     PhaseFunctionSample sample = s.value();
-                    worstWeight = Math.Max(worstWeight, Math.Abs(sample.p / sample.pdf - 1));
+                    worstWeight = std.max(worstWeight, std.abs(sample.p / sample.pdf - 1));
                     EXPECT_NEAR(1, Length(sample.wi), 1e-4f);
                     double d = Dot(sample.wi, probe);
                     sampled += d / n;
@@ -104,23 +104,23 @@ namespace pbrt
                 for (int i = 0; i < nTheta; ++i)
                 {
                     double theta = Math.PI * (i + 0.5) / nTheta;
-                    double sine = Math.Sin(theta), cosine = Math.Cos(theta);
+                    double sine = std.sin(theta), cosine = std.cos(theta);
                     for (int j = 0; j < nPhi; ++j)
                     {
                         double phi = 2 * Math.PI * (j + 0.5) / nPhi;
-                        Vector3f w = (Float)(sine * Math.Cos(phi)) * t1 + (Float)(sine * Math.Sin(phi)) * t2 + (Float)cosine * wo;
+                        Vector3f w = (Float)(sine * std.cos(phi)) * t1 + (Float)(sine * std.sin(phi)) * t2 + (Float)cosine * wo;
                         double value = phase.p(wo, w) * sine * (Math.PI / nTheta) * (2 * Math.PI / nPhi);
                         double d = Dot(w, probe);
                         uniform += value * d;
                         uniform2 += value * d * d;
                     }
                 }
-                worstMoment = Math.Max(worstMoment, Math.Max(Math.Abs(sampled - uniform), Math.Abs(sampled2 - uniform2)));
+                worstMoment = std.max(worstMoment, std.max(std.abs(sampled - uniform), std.abs(sampled2 - uniform2)));
                 for (int i = 0; i < 2000; ++i)
                 {
                     Vector3f a = OnSphere(rng), b = OnSphere(rng);
                     double forward = S.ProjectedArea(a) * phase.p(a, b), backward = S.ProjectedArea(b) * phase.p(b, a);
-                    worstReciprocity = Math.Max(worstReciprocity, Math.Abs(forward - backward) / Math.Max(forward, 1e-12));
+                    worstReciprocity = std.max(worstReciprocity, std.abs(forward - backward) / std.max(forward, 1e-12));
                 }
             }
             Console.WriteLine("SGGX: moments of the samples against the integral differ by " + worstMoment + "; reciprocity within " + worstReciprocity +
@@ -147,7 +147,7 @@ namespace pbrt
                 {
                     Vector3f w = OnSphere(rng);
                     Float area = S.ProjectedArea(w);
-                    largest = Math.Max(largest, area);
+                    largest = std.max(largest, area);
                     if (i < 200)
                     {
                         Point3f p = new Point3f(rng.Uniform<Float>(), rng.Uniform<Float>(), rng.Uniform<Float>());
@@ -208,7 +208,7 @@ namespace pbrt
                     SampledSpectrum T;
                     CHECK(analytic.TryClosedForm(new Ray(p, w), medium, distance, lambda, out T));
                     // (the closed form is taken with FastExp)
-                    EXPECT_NEAR(Math.Exp(-2.5 * area * distance), T[0], 2e-4);
+                    EXPECT_NEAR(std.exp(-2.5 * area * distance), T[0], 2e-4);
                     MediumProperties mp = emitting.SamplePoint(p, w, lambda, 0);
                     EXPECT_NEAR(0.5f * area * 3, (mp.sigma_a * mp.Le)[0], 1e-5f);
                 }
@@ -252,9 +252,9 @@ namespace pbrt
                 {
                     mean += new SGGXDiffusePhaseFunction(sphere, wo, (ulong)(trial * n + i)).p(wo, wi) / n;
                 }
-                double angle = Math.Acos(Math.Clamp((double)Dot(wo, wi), -1.0, 1.0));
-                double expected = 2 / (3 * Math.PI * Math.PI) * (Math.Sin(angle) + (Math.PI - angle) * Math.Cos(angle));
-                worstSphere = Math.Max(worstSphere, Math.Abs(mean - expected));
+                double angle = std.acos(std.clamp((double)Dot(wo, wi), -1.0, 1.0));
+                double expected = 2 / (3 * Math.PI * Math.PI) * (std.sin(angle) + (Math.PI - angle) * std.cos(angle));
+                worstSphere = std.max(worstSphere, std.abs(mean - expected));
             }
 
             double worstMean = 0, worstReciprocity = 0, worstLobe = 0;
@@ -276,17 +276,17 @@ namespace pbrt
                 for (int i = 0; i < nTheta; ++i)
                 {
                     double theta = 0.5 * Math.PI * (i + 0.5) / nTheta;
-                    double sine = Math.Sin(theta), cosine = Math.Cos(theta);
+                    double sine = std.sin(theta), cosine = std.cos(theta);
                     for (int j = 0; j < nPhi; ++j)
                     {
                         double phi = 2 * Math.PI * (j + 0.5) / nPhi;
-                        Vector3f m = (Float)(sine * Math.Cos(phi)) * t1 + (Float)(sine * Math.Sin(phi)) * t2 + (Float)cosine * a;
-                        integral += flakes.D(m) * cosine / S.ProjectedArea(a) * Math.Max(0.0, (double)Dot(b, m)) / Math.PI * sine *
+                        Vector3f m = (Float)(sine * std.cos(phi)) * t1 + (Float)(sine * std.sin(phi)) * t2 + (Float)cosine * a;
+                        integral += flakes.D(m) * cosine / S.ProjectedArea(a) * std.max(0.0, (double)Dot(b, m)) / Math.PI * sine *
                                     (0.5 * Math.PI / nTheta) * (2 * Math.PI / nPhi);
                     }
                 }
-                worstMean = Math.Max(worstMean, Math.Abs(fromA - integral));
-                worstReciprocity = Math.Max(worstReciprocity, Math.Abs(S.ProjectedArea(a) * fromA - S.ProjectedArea(b) * fromB));
+                worstMean = std.max(worstMean, std.abs(fromA - integral));
+                worstReciprocity = std.max(worstReciprocity, std.abs(S.ProjectedArea(a) * fromA - S.ProjectedArea(b) * fromB));
 
                 // One lobe: its samples have the density that they say, and the normal faces the arriving ray
                 SGGXDiffusePhaseFunction lobe = new SGGXDiffusePhaseFunction(flakes, a, 12345);
@@ -297,7 +297,7 @@ namespace pbrt
                     pstd.optional<PhaseFunctionSample> sample = lobe.Sample_p(a, new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                     if ((bool)sample)
                     {
-                        worstLobe = Math.Max(worstLobe, Math.Abs(sample.value().p / sample.value().pdf - 1));
+                        worstLobe = std.max(worstLobe, std.abs(sample.value().p / sample.value().pdf - 1));
                         EXPECT_NEAR(std.max<Float>(0, Dot(sample.value().wi, lobe.Normal())) / Pi, sample.value().pdf, 1e-5f);
                     }
                     Vector3f w = OnSphere(rng);
@@ -460,7 +460,7 @@ namespace pbrt
                 MediumProperties mp = matrices.SamplePoint(p, w, lambda, 0);
                 Float majorant = matrices.SampleRay(new Ray(p, w), 1, lambda).Next().value().sigma_maj[0];
                 CHECK_GE(majorant, mp.sigma_a[0] + mp.sigma_s[0]);
-                tightest = Math.Max(tightest, (mp.sigma_a[0] + mp.sigma_s[0]) / majorant);
+                tightest = std.max(tightest, (mp.sigma_a[0] + mp.sigma_s[0]) / majorant);
                 EXPECT_NEAR(2.5f * matrices.MatrixAt(p).ProjectedArea(w), mp.sigma_a[0] + mp.sigma_s[0], 1e-4f);
             }
             Console.WriteLine("SGGX grid of matrices: the extinction reaches " + tightest + " of the majorant");

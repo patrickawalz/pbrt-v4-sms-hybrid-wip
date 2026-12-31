@@ -44,7 +44,7 @@ namespace pbrt
         // The scattering of pure water (1/m), Morel 1974
         public static double PureWaterScattering(double lambdaNm)
         {
-            return 0.00288 * Math.Pow(lambdaNm / 500.0, -4.32);
+            return 0.00288 * std.pow(lambdaNm / 500.0, -4.32);
         }
 
         // The shape of the absorption of phytoplankton, 1 at 440 nm
@@ -55,7 +55,7 @@ namespace pbrt
             // the Soret band's blue wing and nothing in the near infrared
             if (lambdaNm > 700)
             {
-                value *= Math.Exp(-0.5 * (lambdaNm - 700) * (lambdaNm - 700) / 400.0);
+                value *= std.exp(-0.5 * (lambdaNm - 700) * (lambdaNm - 700) / 400.0);
             }
             return value;
         }
@@ -63,20 +63,20 @@ namespace pbrt
         public static double Band(double lambdaNm, double centre, double width, double height)
         {
             double x = (lambdaNm - centre) / width;
-            return height * Math.Exp(-0.5 * x * x);
+            return height * std.exp(-0.5 * x * x);
         }
 
         // The absorption of the constituents (1/m)
         public static double Absorption(double lambdaNm, double chlorophyll, double cdom, double detritus, double sediment)
         {
-            return PureWaterAbsorption(lambdaNm) + 0.04 * Math.Pow(chlorophyll, 0.65) * PhytoplanktonShape(lambdaNm) + cdom * Math.Exp(-0.014 * (lambdaNm - 440)) +
-                   detritus * Math.Exp(-0.011 * (lambdaNm - 440)) + 0.04 * sediment * Math.Exp(-0.011 * (lambdaNm - 440));
+            return PureWaterAbsorption(lambdaNm) + 0.04 * std.pow(chlorophyll, 0.65) * PhytoplanktonShape(lambdaNm) + cdom * std.exp(-0.014 * (lambdaNm - 440)) +
+                   detritus * std.exp(-0.011 * (lambdaNm - 440)) + 0.04 * sediment * std.exp(-0.011 * (lambdaNm - 440));
         }
 
         // The scattering of the particles at 550 nm (1/m)
         public static double ParticleScattering550(double chlorophyll, double sediment)
         {
-            return 0.3 * Math.Pow(chlorophyll, 0.62) + 0.5 * sediment;
+            return 0.3 * std.pow(chlorophyll, 0.62) + 0.5 * sediment;
         }
 
         static double Interpolate(double[] x, double[] y, double v)

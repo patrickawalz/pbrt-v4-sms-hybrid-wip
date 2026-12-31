@@ -145,7 +145,7 @@ namespace pbrt
         {
             if (Float.IsNaN(a) && Float.IsNaN(b))
                 return true;
-            return Math.Abs((double)a - b) <= tolerance * (1 + Math.Max(Math.Abs((double)a), Math.Abs((double)b)));
+            return std.abs((double)a - b) <= tolerance * (1 + std.max(std.abs((double)a), std.abs((double)b)));
         }
 
         private static bool NearTransform(Transform a, Transform b)
@@ -610,7 +610,7 @@ namespace pbrt
                     if (outside > 0)
                     {
                         ++stats.outside;
-                        stats.worstOutside = Math.Max(stats.worstOutside, (double)outside / diagonal);
+                        stats.worstOutside = std.max(stats.worstOutside, (double)outside / diagonal);
                         if (outside > tolerance)
                             ++stats.outsideBeyondRounding;
                     }
@@ -661,9 +661,9 @@ namespace pbrt
                 total.samples += stats.samples;
                 total.outside += stats.outside;
                 total.outsideBeyondRounding += stats.outsideBeyondRounding;
-                total.worstOutside = Math.Max(total.worstOutside, stats.worstOutside);
+                total.worstOutside = std.max(total.worstOutside, stats.worstOutside);
                 sumRatio += stats.volumeRatio;
-                worstRatio = Math.Max(worstRatio, stats.volumeRatio);
+                worstRatio = std.max(worstRatio, stats.volumeRatio);
                 ++nCases;
             }
             Report("bounds (N keys): " + nCases + " random animations of 2..8 keys, " + total.samples +
@@ -685,7 +685,7 @@ namespace pbrt
                 legacyTotal.samples += stats.samples;
                 legacyTotal.outside += stats.outside;
                 legacyTotal.outsideBeyondRounding += stats.outsideBeyondRounding;
-                legacyTotal.worstOutside = Math.Max(legacyTotal.worstOutside, stats.worstOutside);
+                legacyTotal.worstOutside = std.max(legacyTotal.worstOutside, stats.worstOutside);
             }
             Report("bounds (two key code of pbrt-v4, before the change): " + legacyTotal.samples + " sampled box corners; " +
                    legacyTotal.outside + " outside by any amount (worst " + legacyTotal.worstOutside + " of the diagonal), " +
@@ -714,7 +714,7 @@ namespace pbrt
                 total.samples += stats.samples;
                 total.outside += stats.outside;
                 total.outsideBeyondRounding += stats.outsideBeyondRounding;
-                total.worstOutside = Math.Max(total.worstOutside, stats.worstOutside);
+                total.worstOutside = std.max(total.worstOutside, stats.worstOutside);
             }
             Report("point bounds: " + total.samples + " samples; " + total.outside + " outside by any amount (worst " +
                    total.worstOutside + " of the diagonal), " + total.outsideBeyondRounding + " outside by more than 8 ulp");
@@ -1447,25 +1447,25 @@ namespace pbrt
             interpolateLegacy = interpolateCurrent = boundsLegacy = boundsCurrent = double.MaxValue;
             for (int round = 0; round < 5; ++round)
             {
-                interpolateLegacy = Math.Min(interpolateLegacy, TimeIt(() =>
+                interpolateLegacy = std.min(interpolateLegacy, TimeIt(() =>
                 {
                     Float s = 0;
                     for (int i = 0; i < nTimes; ++i)
                         s += legacy.Interpolate(times[i]).GetMatrix()[0][3];
                     sink += s;
                 }, 20) / nTimes);
-                interpolateCurrent = Math.Min(interpolateCurrent, TimeIt(() =>
+                interpolateCurrent = std.min(interpolateCurrent, TimeIt(() =>
                 {
                     Float s = 0;
                     for (int i = 0; i < nTimes; ++i)
                         s += current.Interpolate(times[i]).GetMatrix()[0][3];
                     sink += s;
                 }, 20) / nTimes);
-                boundsLegacy = Math.Min(boundsLegacy, TimeIt(() =>
+                boundsLegacy = std.min(boundsLegacy, TimeIt(() =>
                 {
                     sink += legacy.MotionBounds(box).pMax.x;
                 }, 2000));
-                boundsCurrent = Math.Min(boundsCurrent, TimeIt(() =>
+                boundsCurrent = std.min(boundsCurrent, TimeIt(() =>
                 {
                     sink += current.MotionBounds(box).pMax.x;
                 }, 2000));
@@ -1490,14 +1490,14 @@ namespace pbrt
                 double interp = double.MaxValue, bnd = double.MaxValue;
                 for (int round = 0; round < 3; ++round)
                 {
-                    interp = Math.Min(interp, TimeIt(() =>
+                    interp = std.min(interp, TimeIt(() =>
                     {
                         Float s = 0;
                         for (int i = 0; i < nTimes; ++i)
                             s += at.Interpolate(times[i] * scale).GetMatrix()[0][3];
                         sink += s;
                     }, 20) / nTimes);
-                    bnd = Math.Min(bnd, TimeIt(() =>
+                    bnd = std.min(bnd, TimeIt(() =>
                     {
                         sink += at.MotionBounds(box).pMax.x;
                     }, 500));

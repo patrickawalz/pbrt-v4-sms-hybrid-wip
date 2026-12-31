@@ -52,7 +52,7 @@ namespace pbrt
             // The top of the slide in the plane of the light, and its right: up cross the direction of the beam, as the
             // right of a camera of pbrt is (LookAt)
             Vector3f upLight = renderFromLight.ApplyInverse(up);
-            double length = Math.Sqrt((double)upLight.x * upLight.x + (double)upLight.y * upLight.y);
+            double length = std.sqrt((double)upLight.x * upLight.x + (double)upLight.y * upLight.y);
             if (length > 1e-6)
             {
                 upX = upLight.x / length;
@@ -81,12 +81,12 @@ namespace pbrt
                     double alongUp = (0.5 - (y + 0.5) / rows) * imageHeight;
                     double sourceX = alongRight * upY + alongUp * upX, sourceY = -alongRight * upX + alongUp * upY;
                     double weight = 2 / (Math.PI * sourceWidthSquared) *
-                                    Math.Exp(-2 * (sourceX * sourceX + sourceY * sourceY) / sourceWidthSquared) *
+                                    std.exp(-2 * (sourceX * sourceX + sourceY * sourceY) / sourceWidthSquared) *
                                     (imageWidth / columns) * (imageHeight / rows);
                     sum += weight * (efficiency * Slide(lambda, sourceX, sourceY)).Average() / whiteLuminance;
                 }
             }
-            luminous = (Float)(scale * pbrt.SpectrumToPhotometric(imageColorSpace.illuminant) / CIE_Y_integral * Math.Max(sum, 1e-4));
+            luminous = (Float)(scale * pbrt.SpectrumToPhotometric(imageColorSpace.illuminant) / CIE_Y_integral * std.max(sum, 1e-4));
         }
 
         protected override SampledSpectrum Emitted(SampledWavelengths lambda, double sourceX, double sourceY)
@@ -156,7 +156,7 @@ namespace pbrt
             Transform finalRenderFromLight = Placement(renderFromLight, parameters);
             Vector3f axisRender = pbrt.Normalize(renderFromLight.Apply(axis));
 
-            double beamRadius = Math.Sqrt(waist * waist + waistDistance * waistDistance * divergence * divergence);
+            double beamRadius = std.sqrt(waist * waist + waistDistance * waistDistance * divergence * divergence);
             Vector3f up = renderFromLight.Apply(parameters.GetOneVector3f("up", new Vector3f(0, 1, 0)));
             bool named = ((ParameterDictionary)parameters).GetTexture("L").Length != 0;
             if (named)

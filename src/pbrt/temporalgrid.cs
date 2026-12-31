@@ -168,7 +168,7 @@ namespace pbrt
             Float largest = 0;
             for (int i = blockOffsets[voxel]; i < blockOffsets[voxel + 1]; ++i)
             {
-                largest = Math.Max(largest, blockValues[i]);
+                largest = std.max(largest, blockValues[i]);
             }
             return largest;
         }
@@ -178,7 +178,7 @@ namespace pbrt
         public Float Lookup(Point3f p, Float time)
         {
             Float sx = p.x * nx - 0.5f, sy = p.y * ny - 0.5f, sz = p.z * nz - 0.5f;
-            int x = (int)MathF.Floor(sx), y = (int)MathF.Floor(sy), z = (int)MathF.Floor(sz);
+            int x = (int)std.floor(sx), y = (int)std.floor(sy), z = (int)std.floor(sz);
             Float dx = sx - x, dy = sy - y, dz = sz - z;
             Float d00 = Voxel(x, y, z, time) + dx * (Voxel(x + 1, y, z, time) - Voxel(x, y, z, time));
             Float d10 = Voxel(x, y + 1, z, time) + dx * (Voxel(x + 1, y + 1, z, time) - Voxel(x, y + 1, z, time));
@@ -191,9 +191,9 @@ namespace pbrt
         // The largest value over a box of the unit cube, at any time: that of the voxels a lookup in the box reads
         public Float MaxValue(Bounds3f box)
         {
-            int x0 = Math.Max(0, (int)MathF.Floor(box.pMin.x * nx - 0.5f)), x1 = Math.Min(nx - 1, (int)MathF.Floor(box.pMax.x * nx - 0.5f) + 1);
-            int y0 = Math.Max(0, (int)MathF.Floor(box.pMin.y * ny - 0.5f)), y1 = Math.Min(ny - 1, (int)MathF.Floor(box.pMax.y * ny - 0.5f) + 1);
-            int z0 = Math.Max(0, (int)MathF.Floor(box.pMin.z * nz - 0.5f)), z1 = Math.Min(nz - 1, (int)MathF.Floor(box.pMax.z * nz - 0.5f) + 1);
+            int x0 = std.max(0, (int)std.floor(box.pMin.x * nx - 0.5f)), x1 = std.min(nx - 1, (int)std.floor(box.pMax.x * nx - 0.5f) + 1);
+            int y0 = std.max(0, (int)std.floor(box.pMin.y * ny - 0.5f)), y1 = std.min(ny - 1, (int)std.floor(box.pMax.y * ny - 0.5f) + 1);
+            int z0 = std.max(0, (int)std.floor(box.pMin.z * nz - 0.5f)), z1 = std.min(nz - 1, (int)std.floor(box.pMax.z * nz - 0.5f) + 1);
             Float largest = 0;
             for (int z = z0; z <= z1; ++z)
             {
@@ -201,7 +201,7 @@ namespace pbrt
                 {
                     for (int x = x0; x <= x1; ++x)
                     {
-                        largest = Math.Max(largest, VoxelMax(x, y, z));
+                        largest = std.max(largest, VoxelMax(x, y, z));
                     }
                 }
             }
@@ -310,8 +310,8 @@ namespace pbrt
                         continue;
                     }
                     Float t = (times[i] - times[i - 1]) / (times[i + 1] - times[i - 1]);
-                    Float error = Math.Abs(values[i] - (values[i - 1] + t * (values[i + 1] - values[i - 1])));
-                    if (error <= tolerance * Math.Max(Math.Abs(values[i - 1]), Math.Abs(values[i + 1])) && error < least)
+                    Float error = std.abs(values[i] - (values[i - 1] + t * (values[i + 1] - values[i - 1])));
+                    if (error <= tolerance * std.max(std.abs(values[i - 1]), std.abs(values[i + 1])) && error < least)
                     {
                         least = error;
                         best = i;
@@ -485,7 +485,7 @@ namespace pbrt
             // The majorants: of the functions over all their times; or of the density within the reach of the motion over the
             // shutter (the padding that the functions of time do without)
             majorantGrid = new MajorantGrid(bounds, new Point3i(16, 16, 16));
-            Float reach = maxSpeed * Math.Max(Math.Abs(shutterOpen - time0), Math.Abs(shutterClose - time0));
+            Float reach = maxSpeed * std.max(std.abs(shutterOpen - time0), std.abs(shutterClose - time0));
             for (int z = 0; z < majorantGrid.res.z; ++z)
             {
                 for (int y = 0; y < majorantGrid.res.y; ++y)
@@ -645,7 +645,7 @@ namespace pbrt
                 vx[i] = velocityList[3 * i] / extent.x;
                 vy[i] = velocityList[3 * i + 1] / extent.y;
                 vz[i] = velocityList[3 * i + 2] / extent.z;
-                maxSpeed = Math.Max(maxSpeed, Math.Max(Math.Abs(vx[i]), Math.Max(Math.Abs(vy[i]), Math.Abs(vz[i]))));
+                maxSpeed = std.max(maxSpeed, std.max(std.abs(vx[i]), std.max(std.abs(vy[i]), std.abs(vz[i]))));
             }
             SampledGrid<Float> density = new SampledGrid<Float>(densityList.ToArray(), nx, ny, nz);
             SampledGrid<Float> velocityX = new SampledGrid<Float>(vx, nvx, nvy, nvz);

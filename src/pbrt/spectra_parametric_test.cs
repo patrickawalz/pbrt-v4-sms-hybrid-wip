@@ -49,26 +49,26 @@ namespace pbrt
         {
             // N-BK7: n_d = 1.5168, n_F - n_C = 0.008054 (the catalogue of the glass)
             SellmeierSpectrum bk7 = new SellmeierSpectrum(1.03961212f, 0.231792344f, 1.01046945f, 0.00600069867f, 0.0200179144f, 103.560653f);
-            EXPECT_LT(Math.Abs(bk7.Evaluate(587.5618f) - 1.5168), 2e-5);
-            EXPECT_LT(Math.Abs((bk7.Evaluate(486.1327f) - bk7.Evaluate(656.2725f)) - 0.008054), 2e-5);
+            EXPECT_LT(std.abs(bk7.Evaluate(587.5618f) - 1.5168), 2e-5);
+            EXPECT_LT(std.abs((bk7.Evaluate(486.1327f) - bk7.Evaluate(656.2725f)) - 0.008054), 2e-5);
             CauchySpectrum cauchy = new CauchySpectrum(1.5046f, 0.0042f, 0.00001f);
             double worst = 0;
             for (Float lambda = 380; lambda <= 780; lambda += 7)
             {
                 double fromCamera = RealisticCamera.SellmeierIndex(new double[] { 1.03961212, 0.231792344, 1.01046945, 0.00600069867, 0.0200179144, 103.560653 },
                                                                    lambda * 1e-3);
-                worst = Math.Max(worst, Math.Abs(fromCamera - bk7.Evaluate(lambda)));
-                worst = Math.Max(worst, Math.Abs(RealisticCamera.CauchyIndex(new double[] { 1.5046, 0.0042, 0.00001 }, lambda * 1e-3) - cauchy.Evaluate(lambda)));
+                worst = std.max(worst, std.abs(fromCamera - bk7.Evaluate(lambda)));
+                worst = std.max(worst, std.abs(RealisticCamera.CauchyIndex(new double[] { 1.5046, 0.0042, 0.00001 }, lambda * 1e-3) - cauchy.Evaluate(lambda)));
             }
             EXPECT_LT(worst, 2e-6);
 
             GaussianSpectrum gaussian = new GaussianSpectrum(550, 20, 3, 0);
-            EXPECT_LT(Math.Abs(gaussian.Evaluate(550) - 3), 1e-5);
-            EXPECT_LT(Math.Abs(gaussian.Evaluate(570) - 3 * Math.Exp(-0.5)) / 3, 2e-3);
-            EXPECT_LT(Math.Abs(gaussian.Evaluate(530) - gaussian.Evaluate(570)), 1e-5);
+            EXPECT_LT(std.abs(gaussian.Evaluate(550) - 3), 1e-5);
+            EXPECT_LT(std.abs(gaussian.Evaluate(570) - 3 * std.exp(-0.5)) / 3, 2e-3);
+            EXPECT_LT(std.abs(gaussian.Evaluate(530) - gaussian.Evaluate(570)), 1e-5);
             GaussianSpectrum stop = new GaussianSpectrum(550, 20, -0.8f, 1);
-            EXPECT_LT(Math.Abs(stop.Evaluate(550) - 0.2), 1e-5);
-            EXPECT_LT(Math.Abs(stop.Evaluate(750) - 1), 1e-5);
+            EXPECT_LT(std.abs(stop.Evaluate(550) - 0.2), 1e-5);
+            EXPECT_LT(std.abs(stop.Evaluate(750) - 1), 1e-5);
 
             FrequencySpectrum frequency = new FrequencySpectrum(0.05f, 0.3f, 0.9f);
             Float least = Infinity, most = 0;
@@ -80,20 +80,20 @@ namespace pbrt
             EXPECT_LT(least, 0.01f);
             EXPECT_GT(most, 0.89f);
             EXPECT_LE(most, 0.9f + 1e-6f);
-            EXPECT_LT(Math.Abs(frequency.Evaluate(500) - 0.45 * (Math.Sin(0.05 * 500 + 0.3) + 1)), 1e-4);
+            EXPECT_LT(std.abs(frequency.Evaluate(500) - 0.45 * (std.sin(0.05 * 500 + 0.3) + 1)), 1e-4);
 
             EdgeSpectrum edge = new EdgeSpectrum(600, 20, 0.1f, 0.9f);
-            EXPECT_LT(Math.Abs(edge.Evaluate(600) - 0.5), 1e-4);
-            EXPECT_LT(Math.Abs(edge.Evaluate(400) - 0.1), 1e-4);
-            EXPECT_LT(Math.Abs(edge.Evaluate(780) - 0.9), 1e-4);
+            EXPECT_LT(std.abs(edge.Evaluate(600) - 0.5), 1e-4);
+            EXPECT_LT(std.abs(edge.Evaluate(400) - 0.1), 1e-4);
+            EXPECT_LT(std.abs(edge.Evaluate(780) - 0.9), 1e-4);
             // (from 12% to 88% of the step over the softness)
-            EXPECT_LT(Math.Abs(edge.Evaluate(610) - (0.1 + 0.8 * 0.8808)), 2e-3);
+            EXPECT_LT(std.abs(edge.Evaluate(610) - (0.1 + 0.8 * 0.8808)), 2e-3);
 
             Spectrum regular = ParametricSpectra.Create("regulardata", "x", Parameter("regulardata", "x", 400, 700, 1, 3, 2, 6).floats, new FileLoc());
-            EXPECT_LT(Math.Abs(regular.Evaluate(400) - 1), 1e-5);
-            EXPECT_LT(Math.Abs(regular.Evaluate(500) - 3), 1e-5);
-            EXPECT_LT(Math.Abs(regular.Evaluate(550) - 2.5), 1e-5);
-            EXPECT_LT(Math.Abs(regular.Evaluate(700) - 6), 1e-5);
+            EXPECT_LT(std.abs(regular.Evaluate(400) - 1), 1e-5);
+            EXPECT_LT(std.abs(regular.Evaluate(500) - 3), 1e-5);
+            EXPECT_LT(std.abs(regular.Evaluate(550) - 2.5), 1e-5);
+            EXPECT_LT(std.abs(regular.Evaluate(700) - 6), 1e-5);
 
             ExpectBounded(bk7, "sellmeier");
             ExpectBounded(cauchy, "cauchy");
@@ -117,16 +117,16 @@ namespace pbrt
                                                       Parameter("regulardata", "table", 400, 700, 0.2f, 0.8f));
             Spectrum L = d.GetOneSpectrum("L", null, SpectrumType.Illuminant);
             EXPECT_TRUE(L is GaussianSpectrum);
-            EXPECT_LT(Math.Abs(L.Evaluate(620) - 2), 1e-5);
-            EXPECT_LT(Math.Abs(d.GetOneSpectrum("filter", null, SpectrumType.Albedo).Evaluate(500)), 1e-5);
-            EXPECT_LT(Math.Abs(d.GetOneSpectrum("f", null, SpectrumType.Albedo).Evaluate(500) - 0.5 * (Math.Sin(0.04 * 500 + 1) + 1)), 1e-4);
+            EXPECT_LT(std.abs(L.Evaluate(620) - 2), 1e-5);
+            EXPECT_LT(std.abs(d.GetOneSpectrum("filter", null, SpectrumType.Albedo).Evaluate(500)), 1e-5);
+            EXPECT_LT(std.abs(d.GetOneSpectrum("f", null, SpectrumType.Albedo).Evaluate(500) - 0.5 * (std.sin(0.04 * 500 + 1) + 1)), 1e-4);
             EXPECT_TRUE(d.GetOneSpectrum("white", null, SpectrumType.Albedo) is ConstantSpectrum);
             EXPECT_LT(d.GetOneSpectrum("red", null, SpectrumType.Albedo).Evaluate(500), 1e-3f);
             EXPECT_GT(d.GetOneSpectrum("red", null, SpectrumType.Albedo).Evaluate(700), 0.999f);
             EXPECT_GT(d.GetOneSpectrum("blue", null, SpectrumType.Albedo).Evaluate(420), 0.94f);
             EXPECT_LT(d.GetOneSpectrum("blue", null, SpectrumType.Albedo).Evaluate(600), 0.06f);
-            EXPECT_LT(Math.Abs(d.GetOneSpectrum("glass", null, SpectrumType.Unbounded).Evaluate(587.5618f) - 1.5168), 2e-5);
-            EXPECT_LT(Math.Abs(d.GetOneSpectrum("table", null, SpectrumType.Albedo).Evaluate(550) - 0.5), 1e-5);
+            EXPECT_LT(std.abs(d.GetOneSpectrum("glass", null, SpectrumType.Unbounded).Evaluate(587.5618f) - 1.5168), 2e-5);
+            EXPECT_LT(std.abs(d.GetOneSpectrum("table", null, SpectrumType.Albedo).Evaluate(550) - 0.5), 1e-5);
 
             // The same parameter where a texture is asked for: the spectrum, constant over the surface
             SpectrumTexture texture = d.GetSpectrumTextureOrNull("L", SpectrumType.Illuminant);
@@ -134,7 +134,7 @@ namespace pbrt
             SampledSpectrum value = texture.Evaluate(new TextureEvalContext(), lambda);
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
-                EXPECT_LT(Math.Abs(value[i] - L.Evaluate(lambda[i])), 1e-6);
+                EXPECT_LT(std.abs(value[i] - L.Evaluate(lambda[i])), 1e-6);
             }
 
             // The index of a material
@@ -142,11 +142,11 @@ namespace pbrt
             EXPECT_TRUE(byType is CauchySpectrum);
             Spectrum sellmeier = ParametricSpectra.Index(Dictionary(Parameter("float", "sellmeier", 1.03961212f, 0.231792344f, 1.01046945f, 0.00600069867f,
                                                                                0.0200179144f, 103.560653f), Parameter("float", "eta", 1.7f)), "eta");
-            EXPECT_LT(Math.Abs(sellmeier.Evaluate(587.5618f) - 1.5168), 2e-5);
+            EXPECT_LT(std.abs(sellmeier.Evaluate(587.5618f) - 1.5168), 2e-5);
             Spectrum cauchy = ParametricSpectra.Index(Dictionary(Parameter("float", "cauchy", 1.5f, 0.004f, 0.0001f)), "eta");
-            EXPECT_LT(Math.Abs(cauchy.Evaluate(500) - (1.5 + 0.004 / 0.25 + 0.0001 / 0.0625)), 1e-5);
+            EXPECT_LT(std.abs(cauchy.Evaluate(500) - (1.5 + 0.004 / 0.25 + 0.0001 / 0.0625)), 1e-5);
             Spectrum lux = ParametricSpectra.Index(Dictionary(Parameter("float", "eta", 1.6f), Parameter("float", "cauchyb", 0.01f)), "eta");
-            EXPECT_LT(Math.Abs(lux.Evaluate(500) - (1.6 + 0.01 / 0.25)), 1e-5);
+            EXPECT_LT(std.abs(lux.Evaluate(500) - (1.6 + 0.01 / 0.25)), 1e-5);
             EXPECT_TRUE(ParametricSpectra.Index(Dictionary(Parameter("float", "eta", 1.33f)), "eta") is ConstantSpectrum);
             EXPECT_TRUE(ParametricSpectra.Index(Dictionary(Parameter("float", "roughness", 0.1f)), "eta") == null);
             // (a coat: the prefix of its index)
@@ -181,7 +181,7 @@ namespace pbrt
                 SampledSpectrum value = textures[t].Evaluate(ctx, lambda);
                 for (int i = 0; i < NSpectrumSamples; ++i)
                 {
-                    EXPECT_LT(Math.Abs(value[i] - spectra[t].Evaluate(lambda[i])), 1e-5, textures[t].ToString());
+                    EXPECT_LT(std.abs(value[i] - spectra[t].Evaluate(lambda[i])), 1e-5, textures[t].ToString());
                 }
                 EXPECT_GE(textures[t].MaxValue() * (1 + 1e-5f), spectra[t].MaxValue() * (1 - 1e-5f), textures[t].ToString());
             }
@@ -248,13 +248,13 @@ namespace pbrt
                 Float flat = ParametricSpectra.SampleIndex(new ConstantSpectrum(1.5f), textures.unboundedSpectrumTextures["flat"], ctx, ref lambda);
                 EXPECT_FALSE(lambda.SecondaryTerminated());
                 Float expected = a.Evaluate(ctx);
-                EXPECT_LT(Math.Abs(flat - expected), 1e-6);
+                EXPECT_LT(std.abs(flat - expected), 1e-6);
                 least = std.min(least, flat);
                 most = std.max(most, flat);
                 Float first = lambda[0];
                 Float dispersive = ParametricSpectra.SampleIndex(new ConstantSpectrum(1.5f), textures.unboundedSpectrumTextures["dispersive"], ctx, ref lambda);
                 EXPECT_TRUE(lambda.SecondaryTerminated());
-                EXPECT_LT(Math.Abs(dispersive - (expected + 0.01 / Sqr(first * 1e-3))), 1e-5);
+                EXPECT_LT(std.abs(dispersive - (expected + 0.01 / Sqr(first * 1e-3))), 1e-5);
                 // (without a texture: the spectrum)
                 SampledWavelengths other = SampledWavelengths.SampleVisible(u);
                 EXPECT_EQ(1.5f, ParametricSpectra.SampleIndex(new ConstantSpectrum(1.5f), null, ctx, ref other));

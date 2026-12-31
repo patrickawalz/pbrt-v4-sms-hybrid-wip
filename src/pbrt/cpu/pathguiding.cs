@@ -848,7 +848,7 @@ namespace pbrt
             {
                 if (index >= path.focalLight.Length)
                 {
-                    Array.Resize(ref path.focalLight, Math.Max(index + 1, path.focalLight.Length * 2));
+                    Array.Resize(ref path.focalLight, std.max(index + 1, path.focalLight.Length * 2));
                 }
                 path.focalLight[index] = light;
             }

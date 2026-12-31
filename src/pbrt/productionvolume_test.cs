@@ -79,10 +79,10 @@ namespace pbrt
             MediumProperties mp = medium.SamplePoint(ctx.P, ctx.lambda);
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
-                EXPECT_LT(Math.Abs(T[i] - Math.Exp(-mp.sigma_a[i] / 0.8)), 1e-5);
+                EXPECT_LT(std.abs(T[i] - std.exp(-mp.sigma_a[i] / 0.8)), 1e-5);
                 EXPECT_EQ(1f, w[i]);
             }
-            EXPECT_LT(Math.Abs(P.z + 1), 1e-5);
+            EXPECT_LT(std.abs(P.z + 1), 1e-5);
         }
 
         [TEST("ProductionVolume", "SingleScattering")]
@@ -114,20 +114,20 @@ namespace pbrt
                 {
                     mean += L[i] / NSpectrumSamples;
                     double st = rs.sigma_t[i], k = st * (1 + mu / mu0);
-                    exact += mp.sigma_s[i] / (4 * Math.PI) * (1 - Math.Exp(-k / mu)) / k / NSpectrumSamples;
+                    exact += mp.sigma_s[i] / (4 * Math.PI) * (1 - std.exp(-k / mu)) / k / NSpectrumSamples;
                     through += T[i] / NSpectrumSamples;
-                    throughExact += Math.Exp(-st / mu) / NSpectrumSamples;
+                    throughExact += std.exp(-st / mu) / NSpectrumSamples;
                 }
                 estimate += mean;
                 squares += mean * mean;
             }
             estimate /= count;
             exact /= count;
-            double error = Math.Sqrt(Math.Max(0, squares / count - estimate * estimate) / count);
+            double error = std.sqrt(std.max(0, squares / count - estimate * estimate) / count);
             Console.WriteLine("MEASURE production volume, single scattering in a slab with coloured coefficients: {0:F5} +- {1:F5}, closed form {2:F5}; beam {3:F5} / {4:F5}",
                               estimate, error, exact, through / count, throughExact / count);
-            EXPECT_LT(Math.Abs(estimate - exact), 4 * error + 1e-5);
-            EXPECT_LT(Math.Abs(through - throughExact) / count, 1e-5);
+            EXPECT_LT(std.abs(estimate - exact), 4 * error + 1e-5);
+            EXPECT_LT(std.abs(through - throughExact) / count, 1e-5);
         }
 
         // The course's listing 13: the point of the scattering from a density built by marching, the transmittance by
@@ -165,23 +165,23 @@ namespace pbrt
                 {
                     mean += L[i] / NSpectrumSamples;
                     double st = rs.sigma_t[i], k = st * (1 + mu / mu0);
-                    exact += mp.sigma_s[i] / (4 * Math.PI) * (1 - Math.Exp(-k / mu)) / k / NSpectrumSamples;
+                    exact += mp.sigma_s[i] / (4 * Math.PI) * (1 - std.exp(-k / mu)) / k / NSpectrumSamples;
                     through += T[i] / NSpectrumSamples;
-                    throughExact += Math.Exp(-st / mu) / NSpectrumSamples;
+                    throughExact += std.exp(-st / mu) / NSpectrumSamples;
                     shadow += between[i] / NSpectrumSamples;
-                    shadowExact += Math.Exp(-st * length) / NSpectrumSamples;
+                    shadowExact += std.exp(-st * length) / NSpectrumSamples;
                 }
                 estimate += mean;
                 squares += mean * mean;
             }
             estimate /= count;
             exact /= count;
-            double error = Math.Sqrt(Math.Max(0, squares / count - estimate * estimate) / count);
+            double error = std.sqrt(std.max(0, squares / count - estimate * estimate) / count);
             Console.WriteLine("MEASURE production volume, single scattering by a marched density: {0:F5} +- {1:F5}, closed form {2:F5}; beam {3:F5} / {4:F5}; " +
                               "between two points {5:F5} / {6:F5}", estimate, error, exact, through / count, throughExact / count, shadow / count, shadowExact / count);
-            EXPECT_LT(Math.Abs(estimate - exact), 4 * error + 1e-5);
-            EXPECT_LT(Math.Abs(through - throughExact) / count, 1e-5);
-            EXPECT_LT(Math.Abs(shadow - shadowExact) / count, 1e-5);
+            EXPECT_LT(std.abs(estimate - exact), 4 * error + 1e-5);
+            EXPECT_LT(std.abs(through - throughExact) / count, 1e-5);
+            EXPECT_LT(std.abs(shadow - shadowExact) / count, 1e-5);
         }
 
         // The course's listing 2
@@ -201,7 +201,7 @@ namespace pbrt
             EXPECT_TRUE(volume is EmptyVolume);
             EXPECT_TRUE(volume.Integrate(rs, new Ray(ctx.P, new Vector3f(0, 0, -1), 0), out L, out T, out w, out P, out wo, out g));
             EXPECT_TRUE(g.isSurface);
-            EXPECT_LT(Math.Abs(P.z + 1), 1e-6);
+            EXPECT_LT(std.abs(P.z + 1), 1e-6);
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
                 EXPECT_EQ(1, T[i]);
@@ -264,20 +264,20 @@ namespace pbrt
                 }
                 every /= count;
                 once /= count;
-                double error = Math.Sqrt(Math.Max(0, squares / count - every * every) / count);
+                double error = std.sqrt(std.max(0, squares / count - every * every) / count);
                 // (the coefficients as colours are 0.1 and 0.9 to the precision of the RGB to spectrum conversion)
                 MediumProperties mp = medium.SamplePoint(new Point3f(0, 0, 0), SampledWavelengths.SampleVisible(0.5f));
                 double tau = mp.sigma_a[0] + mp.sigma_s[0], albedo = mp.sigma_s[0] / tau, single = 0;
                 for (int i = 0; i < 200000; ++i)
                 {
                     double m = (i + 0.5) / 200000;
-                    single += 0.5 * albedo * m / (mu0 + m) * (1 - Math.Exp(-tau * (1 / mu0 + 1 / m))) / 200000;
+                    single += 0.5 * albedo * m / (mu0 + m) * (1 - std.exp(-tau * (1 / mu0 + 1 / m))) / 200000;
                 }
                 double layered = mu0 == 0.9f ? 0.28695 : 0.39451;
                 Console.WriteLine("MEASURE production volume, slab of optical thickness {0:F3} and albedo {1:F3}, cosine {2}: one scattering {3:F5} (Chandrasekhar {4:F5}), " +
                                   "every scattering {5:F5} +- {6:F5} (the layered walk {7:F5})", tau, albedo, mu0, once, single, every, error, layered);
-                EXPECT_LT(Math.Abs(once - single), 4 * error + 5e-4);
-                EXPECT_LT(Math.Abs(every - layered), 4 * error + 4e-3);
+                EXPECT_LT(std.abs(once - single), 4 * error + 5e-4);
+                EXPECT_LT(std.abs(every - layered), 4 * error + 4e-3);
             }
         }
     }

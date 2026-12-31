@@ -112,11 +112,11 @@ namespace pbrt
             this.conservation = parameters.conservation;
             alphaX = baseDistribution.AlphaX();
             alphaY = baseDistribution.AlphaY();
-            double stretch = Math.Pow(2, parameters.anisotropy);
+            double stretch = std.pow(2, parameters.anisotropy);
             stretchX = stretch;
             stretchY = 1 / stretch;
             double n = parameters.density;
-            resolution = Math.Sqrt(n);
+            resolution = std.sqrt(n);
             invDensity = 1 / n;
 
             // The spatial position and the footprint, stretched by A
@@ -148,15 +148,15 @@ namespace pbrt
             spatialInvYY = s00 / det;
 
             // The level of the grid
-            double c0 = resolution * Math.Sqrt(j00 * j00 + j10 * j10);
-            double c1 = resolution * Math.Sqrt(j01 * j01 + j11 * j11);
-            double lambda = Math.Log2(Math.Max(Math.Max(c0, c1) * f, 1e-30)) + Math.Pow(2, f);
-            lambda = Math.Min(Math.Max(lambda, 0), 24);
-            int lowLevel = (int)Math.Floor(lambda);
+            double c0 = resolution * std.sqrt(j00 * j00 + j10 * j10);
+            double c1 = resolution * std.sqrt(j01 * j01 + j11 * j11);
+            double lambda = std.log2(std.max(std.max(c0, c1) * f, 1e-30)) + std.pow(2, f);
+            lambda = std.min(std.max(lambda, 0), 24);
+            int lowLevel = (int)std.floor(lambda);
             for (int m = 0; m < 2; ++m)
             {
                 int level = lowLevel + m;
-                double weight = 1 - Math.Abs(lambda - level);
+                double weight = 1 - std.abs(lambda - level);
                 if (weight <= 0)
                 {
                     continue;
@@ -164,17 +164,17 @@ namespace pbrt
                 GlintLevel entry = new GlintLevel();
                 entry.level = level;
                 entry.weight = weight;
-                entry.angularResolution = Math.Pow(2, level);
-                entry.spatialResolution = resolution * Math.Pow(2, -level);
-                entry.baseCellX = Math.Floor(spatialX * entry.spatialResolution + 0.5);
-                entry.baseCellY = Math.Floor(spatialY * entry.spatialResolution + 0.5);
+                entry.angularResolution = std.pow(2, level);
+                entry.spatialResolution = resolution * std.pow(2, -level);
+                entry.baseCellX = std.floor(spatialX * entry.spatialResolution + 0.5);
+                entry.baseCellY = std.floor(spatialY * entry.spatialResolution + 0.5);
                 if (conservation != GlintConservation.None)
                 {
                     // The mass of the filter in the 2 x 2 cells that the explicit sum visits
                     double inverseResolution = 1 / entry.spatialResolution;
                     entry.spatialCaptured = FilterMass((entry.baseCellX - 1) * inverseResolution, (entry.baseCellX + 1) * inverseResolution,
                                                        (entry.baseCellY - 1) * inverseResolution, (entry.baseCellY + 1) * inverseResolution);
-                    entry.spatialCaptured = Math.Max(entry.spatialCaptured, 1e-6);
+                    entry.spatialCaptured = std.max(entry.spatialCaptured, 1e-6);
                 }
                 levels.Add(entry);
             }
@@ -200,18 +200,18 @@ namespace pbrt
             double varianceX = d * microRoughness * microRoughness / stretchX;
             double varianceY = d * microRoughness * microRoughness / stretchY;
             double inverseX = 1 / varianceX, inverseY = 1 / varianceY;
-            double normalisation = 1 / (2 * Math.PI * Math.Sqrt(varianceX * varianceY));
+            double normalisation = 1 / (2 * Math.PI * std.sqrt(varianceX * varianceY));
 
             double filter = 0;
-            double sigmaAngularX = Math.Sqrt(varianceX), sigmaAngularY = Math.Sqrt(varianceY);
+            double sigmaAngularX = std.sqrt(varianceX), sigmaAngularY = std.sqrt(varianceY);
             for (int li = 0; li < levels.Count; ++li)
             {
                 GlintLevel level = levels[li];
                 double resA = level.angularResolution;
                 double resS = level.spatialResolution;
                 // The 2 x 2 cells of the angular grid nearest to the half vector (one cell if the grid has one)
-                double baseAX = Math.Min(Math.Max(Math.Floor(xa * resA + 0.5), 1), resA - 1);
-                double baseAY = Math.Min(Math.Max(Math.Floor(ya * resA + 0.5), 1), resA - 1);
+                double baseAX = std.min(std.max(std.floor(xa * resA + 0.5), 1), resA - 1);
+                double baseAY = std.min(std.max(std.floor(ya * resA + 0.5), 1), resA - 1);
                 int angularCells = resA >= 2 ? 2 : 1;
                 double levelSum = 0;
                 for (int jy = 0; jy < angularCells; ++jy)
@@ -228,7 +228,7 @@ namespace pbrt
                                 long csy = (long)level.baseCellY - 1 + sy;
                                 double rsx, rsy, rax, ray, r, unused;
                                 Facet(csx, csy, cax, cay, level.level, out rsx, out rsy, out rax, out ray, out r, out unused);
-                                double roulette = SmoothStep(Math.Max(0, r - 0.1), Math.Min(1, r + 0.1), level.weight);
+                                double roulette = SmoothStep(std.max(0, r - 0.1), std.min(1, r + 0.1), level.weight);
                                 if (roulette <= 0)
                                 {
                                     continue;
@@ -236,10 +236,10 @@ namespace pbrt
                                 double gsx = (csx + rsx) / resS, gsy = (csy + rsy) / resS;
                                 double gax = (cax + rax) / resA, gay = (cay + ray) / resA;
                                 double dax = xa - gax, day = ya - gay;
-                                double angular = normalisation * Math.Exp(-0.5 * (dax * dax * inverseX + day * day * inverseY));
+                                double angular = normalisation * std.exp(-0.5 * (dax * dax * inverseX + day * day * inverseY));
                                 double dsx = spatialX - gsx, dsy = spatialY - gsy;
                                 double quadratic = dsx * dsx * spatialInvXX + 2 * dsx * dsy * spatialInvXY + dsy * dsy * spatialInvYY;
-                                double spatial = Math.Exp(-0.5 * quadratic) / (Math.Sqrt(spatialDet) * 2 * Math.PI);
+                                double spatial = std.exp(-0.5 * quadratic) / (std.sqrt(spatialDet) * 2 * Math.PI);
                                 levelSum += roulette * angular * spatial * invDensity;
                             }
                         }
@@ -271,7 +271,7 @@ namespace pbrt
                     explicitMass = contain;
                 }
                 // The facets are of the unit square: what the lobe has outside of it is not a loss of the surface
-                filter += (levelSum + level.weight * Math.Max(0, contain - explicitMass)) / Math.Max(contain, 1e-6);
+                filter += (levelSum + level.weight * std.max(0, contain - explicitMass)) / std.max(contain, 1e-6);
             }
             return (Float)(filter * smooth);
         }
@@ -379,13 +379,13 @@ namespace pbrt
 
         private static double SmoothStep(double edge0, double edge1, double x)
         {
-            double t = Math.Min(Math.Max((x - edge0) / (edge1 - edge0), 0), 1);
+            double t = std.min(std.max((x - edge0) / (edge1 - edge0), 0), 1);
             return t * t * (3 - 2 * t);
         }
 
         private static double NormalCdf(double x)
         {
-            return 0.5 * (1 + Erf(x / Math.Sqrt(2)));
+            return 0.5 * (1 + Erf(x / std.sqrt(2)));
         }
 
         // The mass of a Gaussian of the centre c and the deviation sigma between two limits
@@ -398,10 +398,10 @@ namespace pbrt
         // spatial coordinates: the integral over x of the density of x times the mass of y given x, by the Gauss-Legendre rule
         private double FilterMass(double x0, double x1, double y0, double y1)
         {
-            double sigmaX = Math.Sqrt(spatialCovXX);
+            double sigmaX = std.sqrt(spatialCovXX);
             double slope = spatialCovXY / spatialCovXX;
-            double conditionalSigma = Math.Sqrt(Math.Max(spatialDet / spatialCovXX, 1e-300));
-            double zLow = Math.Max((x0 - spatialX) / sigmaX, -8), zHigh = Math.Min((x1 - spatialX) / sigmaX, 8);
+            double conditionalSigma = std.sqrt(std.max(spatialDet / spatialCovXX, 1e-300));
+            double zLow = std.max((x0 - spatialX) / sigmaX, -8), zHigh = std.min((x1 - spatialX) / sigmaX, 8);
             if (!(zHigh > zLow))
             {
                 return 0;
@@ -409,7 +409,7 @@ namespace pbrt
             // 5-point Gauss-Legendre rule on pieces of at most two standard deviations
             double[] nodes = { -0.9061798459386640, -0.5384693101056831, 0, 0.5384693101056831, 0.9061798459386640 };
             double[] weights = { 0.2369268850561891, 0.4786286704993665, 0.5688888888888889, 0.4786286704993665, 0.2369268850561891 };
-            int pieces = Math.Max(1, (int)Math.Ceiling((zHigh - zLow) / 2));
+            int pieces = std.max(1, (int)std.ceil((zHigh - zLow) / 2));
             double width = (zHigh - zLow) / pieces;
             double total = 0;
             for (int p = 0; p < pieces; ++p)
@@ -418,7 +418,7 @@ namespace pbrt
                 for (int k = 0; k < 5; ++k)
                 {
                     double z = centre + 0.5 * width * nodes[k];
-                    double density = Math.Exp(-0.5 * z * z) / Math.Sqrt(2 * Math.PI);
+                    double density = std.exp(-0.5 * z * z) / std.sqrt(2 * Math.PI);
                     double meanY = spatialY + slope * sigmaX * z;
                     double massY = NormalCdf((y1 - meanY) / conditionalSigma) - NormalCdf((y0 - meanY) / conditionalSigma);
                     total += 0.5 * width * weights[k] * density * massY;
@@ -432,9 +432,9 @@ namespace pbrt
         private static double Compensation(double xa, double ya, double sigmaX, double sigmaY, double resA)
         {
             double containing = Interval(xa, sigmaX, 0, 1) * Interval(ya, sigmaY, 0, 1);
-            double cx = Math.Floor(xa * resA + 0.5) / resA, cy = Math.Floor(ya * resA + 0.5) / resA;
-            double explicitly = Interval(xa, sigmaX, Math.Max(0, cx - 1 / resA), Math.Min(1, cx + 1 / resA)) *
-                                Interval(ya, sigmaY, Math.Max(0, cy - 1 / resA), Math.Min(1, cy + 1 / resA));
+            double cx = std.floor(xa * resA + 0.5) / resA, cy = std.floor(ya * resA + 0.5) / resA;
+            double explicitly = Interval(xa, sigmaX, std.max(0, cx - 1 / resA), std.min(1, cx + 1 / resA)) *
+                                Interval(ya, sigmaY, std.max(0, cy - 1 / resA), std.min(1, cy + 1 / resA));
             return containing - explicitly;
         }
 
@@ -444,10 +444,10 @@ namespace pbrt
         {
             double determinant = j00 * j11 - j01 * j10;
             double minimum = 1e-7;
-            if (!(Math.Abs(determinant) > 1e-30) || double.IsNaN(determinant))
+            if (!(std.abs(determinant) > 1e-30) || double.IsNaN(determinant))
             {
-                double size = Math.Max(Math.Max(Math.Abs(j00), Math.Abs(j01)), Math.Max(Math.Abs(j10), Math.Abs(j11)));
-                size = Math.Max(size, minimum);
+                double size = std.max(std.max(std.abs(j00), std.abs(j01)), std.max(std.abs(j10), std.abs(j11)));
+                size = std.max(size, minimum);
                 j00 = size;
                 j10 = 0;
                 j01 = 0;
@@ -464,12 +464,12 @@ namespace pbrt
             // Q = [[qc, qb], [qb, qa]] (columns (qc, qb) and (qb, qa))
             double q00 = qc, q01 = qb, q10 = qb, q11 = qa;
             double tr = 0.5 * (q00 + q11);
-            double disc = Math.Sqrt(Math.Max(0, tr * tr - (q00 * q11 - q01 * q10)));
+            double disc = std.sqrt(std.max(0, tr * tr - (q00 * q11 - q01 * q10)));
             double l1 = tr - disc, l2 = tr + disc;
             if (!(l1 > 1e-30) || !(l2 > 1e-30))
             {
-                double size = Math.Max(Math.Max(Math.Abs(j00), Math.Abs(j01)), Math.Max(Math.Abs(j10), Math.Abs(j11)));
-                size = Math.Max(size, minimum);
+                double size = std.max(std.max(std.abs(j00), std.abs(j01)), std.max(std.abs(j10), std.abs(j11)));
+                size = std.max(size, minimum);
                 j00 = size;
                 j10 = 0;
                 j01 = 0;
@@ -478,8 +478,8 @@ namespace pbrt
             }
             double v1x = l1 - q11, v1y = q01;
             double v2x = q10, v2y = l2 - q00;
-            double n1 = 1 / Math.Sqrt(l1), n2 = 1 / Math.Sqrt(l2);
-            double len1 = Math.Sqrt(v1x * v1x + v1y * v1y), len2 = Math.Sqrt(v2x * v2x + v2y * v2y);
+            double n1 = 1 / std.sqrt(l1), n2 = 1 / std.sqrt(l2);
+            double len1 = std.sqrt(v1x * v1x + v1y * v1y), len2 = std.sqrt(v2x * v2x + v2y * v2y);
             if (!(len1 > 0) || !(len2 > 0))
             {
                 return;
@@ -500,17 +500,17 @@ namespace pbrt
             {
                 double sx = h.x / (alphaX * h.z), sy = h.y / (alphaY * h.z);
                 double r2 = sx * sx + sy * sy;
-                double radius = Math.Sqrt(r2);
-                double disk = Math.Sqrt(Math.Max(0, 1 - Math.Exp(-r2)));
+                double radius = std.sqrt(r2);
+                double disk = std.sqrt(std.max(0, 1 - std.exp(-r2)));
                 double scale = radius > 1e-12 ? disk / radius : 0;
                 x = 0.5 * sx * scale + 0.5;
                 y = 0.5 * sy * scale + 0.5;
                 return;
             }
             double hx = h.x / alphaX, hy = h.y / alphaY, hz = h.z;
-            double length = Math.Sqrt(hx * hx + hy * hy + hz * hz);
+            double length = std.sqrt(hx * hx + hy * hy + hz * hz);
             double nz = hz / length;
-            double lambert = 1 / Math.Sqrt(1 + nz);
+            double lambert = 1 / std.sqrt(1 + nz);
             x = 0.5 * (hx / length) * lambert + 0.5;
             y = 0.5 * (hy / length) * lambert + 0.5;
         }
@@ -527,15 +527,15 @@ namespace pbrt
             }
             if (beckmann)
             {
-                double radius = Math.Sqrt(-Math.Log(Math.Max(1 - r2, 1e-300)));
-                double disk = Math.Sqrt(r2);
+                double radius = std.sqrt(-std.log(std.max(1 - r2, 1e-300)));
+                double disk = std.sqrt(r2);
                 double scale = disk > 1e-12 ? radius / disk : 0;
                 double sx = alphaX * vx * scale, sy = alphaY * vy * scale;
                 h = Normalize(new Vector3f((Float)sx, (Float)sy, 1));
                 return true;
             }
             double nz = 1 - r2;
-            double nxy = Math.Sqrt(2 - r2);
+            double nxy = std.sqrt(2 - r2);
             double hx = alphaX * vx * nxy, hy = alphaY * vy * nxy;
             h = Normalize(new Vector3f((Float)hx, (Float)hy, (Float)nz));
             return true;
@@ -547,10 +547,10 @@ namespace pbrt
             if (beckmann)
             {
                 double sx = h.x / (alphaX * h.z), sy = h.y / (alphaY * h.z);
-                return Math.Exp(-(sx * sx + sy * sy)) / (4 * alphaX * alphaY * (double)h.z * h.z * h.z);
+                return std.exp(-(sx * sx + sy * sy)) / (4 * alphaX * alphaY * (double)h.z * h.z * h.z);
             }
             double hx = h.x / alphaX, hy = h.y / alphaY, hz = h.z;
-            double length = Math.Sqrt(hx * hx + hy * hy + hz * hz);
+            double length = std.sqrt(hx * hx + hy * hy + hz * hz);
             return 1 / (alphaX * alphaY) / (8 * length * length * length);
         }
 
@@ -608,20 +608,20 @@ namespace pbrt
                                     bool inside = Corner(x0, y0) && Corner(x1, y0) && Corner(x0, y1) && Corner(x1, y1);
                                     double rsx, rsy, rax, ray, r, unused;
                                     Facet(csx, csy, cx, cy, level.level, out rsx, out rsy, out rax, out ray, out r, out unused);
-                                    double roulette = SmoothStep(Math.Max(0, r - 0.1), Math.Min(1, r + 0.1), level.weight);
+                                    double roulette = SmoothStep(std.max(0, r - 0.1), std.min(1, r + 0.1), level.weight);
                                     if (inside && roulette > 0)
                                     {
                                         double gsx = (csx + rsx) / resS, gsy = (csy + rsy) / resS;
                                         double dsx = owner.spatialX - gsx, dsy = owner.spatialY - gsy;
                                         double quadratic = dsx * dsx * owner.spatialInvXX + 2 * dsx * dsy * owner.spatialInvXY + dsy * dsy * owner.spatialInvYY;
-                                        double spatial = roulette * Math.Exp(-0.5 * quadratic) / (Math.Sqrt(owner.spatialDet) * 2 * Math.PI);
+                                        double spatial = roulette * std.exp(-0.5 * quadratic) / (std.sqrt(owner.spatialDet) * 2 * Math.PI);
                                         double gax = (cx + rax) / resA, gay = (cy + ray) / resA;
                                         Vector3f centre;
                                         if (spatial > 1e-300 && owner.FromDisk(gax, gay, out centre))
                                         {
                                             double d = Math.PI * owner.baseDistribution.D(centre);
-                                            double sigmaX = owner.microRoughness * Math.Sqrt(d / owner.stretchX);
-                                            double sigmaY = owner.microRoughness * Math.Sqrt(d / owner.stretchY);
+                                            double sigmaX = owner.microRoughness * std.sqrt(d / owner.stretchX);
+                                            double sigmaY = owner.microRoughness * std.sqrt(d / owner.stretchY);
                                             if (sigmaX > 1e-12 && sigmaY > 1e-12)
                                             {
                                                 lobe.gx = gax;
@@ -675,9 +675,9 @@ namespace pbrt
                 // The lobes of weight zero are never picked, unless the target is exactly at the end
                 double before = lo > 0 ? cumulativeWeights[lo - 1] : 0;
                 double within = lobe.weight > 0 ? (target - before) / lobe.weight : 0.5;
-                within = Math.Min(Math.Max(within, 1e-9), 1 - 1e-9);
+                within = std.min(std.max(within, 1e-9), 1 - 1e-9);
                 double x = TruncatedNormal(lobe.gx, lobe.sigmaX, lobe.x0, lobe.x1, within);
-                double y = TruncatedNormal(lobe.gy, lobe.sigmaY, lobe.y0, lobe.y1, Math.Min(Math.Max((double)v, 1e-9), 1 - 1e-9));
+                double y = TruncatedNormal(lobe.gy, lobe.sigmaY, lobe.y0, lobe.y1, std.min(std.max((double)v, 1e-9), 1 - 1e-9));
                 Vector3f h;
                 if (!owner.FromDisk(x, y, out h))
                 {
@@ -704,7 +704,7 @@ namespace pbrt
                     }
                     GlintLevel level = owner.levels[li];
                     int cells = 1 << level.level;
-                    int cx = (int)Math.Floor(xa * cells), cy = (int)Math.Floor(ya * cells);
+                    int cx = (int)std.floor(xa * cells), cy = (int)std.floor(ya * cells);
                     if (cx < 0 || cy < 0 || cx >= cells || cy >= cells)
                     {
                         continue;
@@ -717,7 +717,7 @@ namespace pbrt
                             continue;
                         }
                         double dx = (xa - lobe.gx) / lobe.sigmaX, dy = (ya - lobe.gy) / lobe.sigmaY;
-                        sum += lobe.spatial * Math.Exp(-0.5 * (dx * dx + dy * dy)) / (2 * Math.PI * lobe.sigmaX * lobe.sigmaY);
+                        sum += lobe.spatial * std.exp(-0.5 * (dx * dx + dy * dy)) / (2 * Math.PI * lobe.sigmaX * lobe.sigmaY);
                     }
                 }
                 double density = sum / total;
@@ -752,13 +752,13 @@ namespace pbrt
             double b = NormalCdf((high - centre) / sigma);
             double p = a + u * (b - a);
             double x = centre + sigma * NormalQuantile(p);
-            return Math.Min(Math.Max(x, low), high);
+            return std.min(std.max(x, low), high);
         }
 
         // The quantile function of the standard normal distribution (Acklam), with a step of Halley's method
         private static double NormalQuantile(double p)
         {
-            p = Math.Min(Math.Max(p, 1e-300), 1 - 1e-16);
+            p = std.min(std.max(p, 1e-300), 1 - 1e-16);
             double[] a = { -3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00 };
             double[] b = { -5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01 };
             double[] c = { -7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00 };
@@ -766,12 +766,12 @@ namespace pbrt
             double x;
             if (p < 0.02425)
             {
-                double q = Math.Sqrt(-2 * Math.Log(p));
+                double q = std.sqrt(-2 * std.log(p));
                 x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
             }
             else if (p > 1 - 0.02425)
             {
-                double q = Math.Sqrt(-2 * Math.Log(1 - p));
+                double q = std.sqrt(-2 * std.log(1 - p));
                 x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
             }
             else
@@ -780,7 +780,7 @@ namespace pbrt
                 x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
             }
             double e = NormalCdf(x) - p;
-            double u = e * Math.Sqrt(2 * Math.PI) * Math.Exp(x * x / 2);
+            double u = e * std.sqrt(2 * Math.PI) * std.exp(x * x / 2);
             return x - u / (1 + x * u / 2);
         }
 

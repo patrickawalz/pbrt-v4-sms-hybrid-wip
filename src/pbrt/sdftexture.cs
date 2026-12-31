@@ -41,10 +41,10 @@ namespace pbrt
             this.renderFromTexture = renderFromTexture;
             this.field = field;
             this.mode = mode;
-            this.blur = Math.Max(blur, 0);
-            this.falloff = Math.Max(falloff, 1e-30);
+            this.blur = std.max(blur, 0);
+            this.falloff = std.max(falloff, 1e-30);
             this.thickness = thickness;
-            this.depth = Math.Max(depth, 1e-30);
+            this.depth = std.max(depth, 1e-30);
             lipschitz = field.Lipschitz();
             // The bounds over a box rely on the Lipschitz bound; a fractal distance estimate does not have a proven one
             useBounds = field.IsRigorous() || trustBounds;
@@ -58,11 +58,11 @@ namespace pbrt
                 case SdfDensityMode.Solid:
                     return Transition(distance);
                 case SdfDensityMode.Exponential:
-                    return distance <= 0 ? 1 : Math.Exp(-distance / falloff);
+                    return distance <= 0 ? 1 : std.exp(-distance / falloff);
                 case SdfDensityMode.Shell:
-                    return Transition(Math.Abs(distance) - 0.5 * thickness);
+                    return Transition(std.abs(distance) - 0.5 * thickness);
                 default:
-                    return Math.Min(Math.Max(-distance / depth, 0), 1);
+                    return std.min(std.max(-distance / depth, 0), 1);
             }
         }
 
@@ -126,8 +126,8 @@ namespace pbrt
             double high, low;
             if (mode == SdfDensityMode.Shell)
             {
-                double smallestAbsolute = nearest <= 0 && farthest >= 0 ? 0 : Math.Min(Math.Abs(nearest), Math.Abs(farthest));
-                double largestAbsolute = Math.Max(Math.Abs(nearest), Math.Abs(farthest));
+                double smallestAbsolute = nearest <= 0 && farthest >= 0 ? 0 : std.min(std.abs(nearest), std.abs(farthest));
+                double largestAbsolute = std.max(std.abs(nearest), std.abs(farthest));
                 high = Value(smallestAbsolute);
                 low = Value(largestAbsolute);
             }
@@ -138,8 +138,8 @@ namespace pbrt
                 low = Value(farthest);
             }
             // Round outward by one part in a million so that float rounding cannot put a value outside its bounds
-            lo = (Float)Math.Max(low - 1e-6, 0);
-            hi = (Float)Math.Min(high + 1e-6, 1);
+            lo = (Float)std.max(low - 1e-6, 0);
+            hi = (Float)std.min(high + 1e-6, 1);
         }
 
         public override string ToString()

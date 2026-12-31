@@ -90,7 +90,7 @@ namespace pbrt
                 }
             }
             triangle = lo;
-            double root = Math.Sqrt(u1);
+            double root = std.sqrt(u1);
             u = 1.0 - root;
             v = u2 * root;
         }
@@ -145,12 +145,12 @@ namespace pbrt
                 for (int k = 0; k < 3; ++k)
                 {
                     UgpVector p = positions[indices[3 * triangle + k]];
-                    min = new UgpVector(Math.Min(min.x, p.x), Math.Min(min.y, p.y), Math.Min(min.z, p.z));
-                    max = new UgpVector(Math.Max(max.x, p.x), Math.Max(max.y, p.y), Math.Max(max.z, p.z));
+                    min = new UgpVector(std.min(min.x, p.x), std.min(min.y, p.y), std.min(min.z, p.z));
+                    max = new UgpVector(std.max(max.x, p.x), std.max(max.y, p.y), std.max(max.z, p.z));
                 }
                 UgpVector c = centroids[triangle];
-                centroidMin = new UgpVector(Math.Min(centroidMin.x, c.x), Math.Min(centroidMin.y, c.y), Math.Min(centroidMin.z, c.z));
-                centroidMax = new UgpVector(Math.Max(centroidMax.x, c.x), Math.Max(centroidMax.y, c.y), Math.Max(centroidMax.z, c.z));
+                centroidMin = new UgpVector(std.min(centroidMin.x, c.x), std.min(centroidMin.y, c.y), std.min(centroidMin.z, c.z));
+                centroidMax = new UgpVector(std.max(centroidMax.x, c.x), std.max(centroidMax.y, c.y), std.max(centroidMax.z, c.z));
             }
             Node node = new Node();
             node.min = min;
@@ -184,9 +184,9 @@ namespace pbrt
 
         private static double BoxDistanceSquared(UgpVector p, UgpVector min, UgpVector max)
         {
-            double dx = Math.Max(Math.Max(min.x - p.x, 0.0), p.x - max.x);
-            double dy = Math.Max(Math.Max(min.y - p.y, 0.0), p.y - max.y);
-            double dz = Math.Max(Math.Max(min.z - p.z, 0.0), p.z - max.z);
+            double dx = std.max(std.max(min.x - p.x, 0.0), p.x - max.x);
+            double dy = std.max(std.max(min.y - p.y, 0.0), p.y - max.y);
+            double dz = std.max(std.max(min.z - p.z, 0.0), p.z - max.z);
             return dx * dx + dy * dy + dz * dz;
         }
 
@@ -260,8 +260,8 @@ namespace pbrt
                     near = far;
                     far = swap;
                 }
-                t0 = Math.Max(t0, near);
-                t1 = Math.Min(t1, far);
+                t0 = std.max(t0, near);
+                t1 = std.min(t1, far);
                 if (t0 > t1)
                 {
                     return false;
@@ -379,7 +379,7 @@ namespace pbrt
                     }
                 }
             }
-            best.distance = Math.Sqrt(bestSquared);
+            best.distance = std.sqrt(bestSquared);
             best.normal = Normal(best.triangle, best.u, best.v);
             return best;
         }
@@ -436,7 +436,7 @@ namespace pbrt
             closure.basecolor = new UgpVector(phi[0], phi[1], phi[2]);
             closure.ax = phi[3];
             closure.ay = phi[4];
-            closure.roughness = Math.Sqrt(0.5 * (closure.ax + closure.ay));
+            closure.roughness = std.sqrt(0.5 * (closure.ax + closure.ay));
             closure.metallic = phi[5];
             closure.ior = phi[6];
             closure.specularR0Multiplier = phi[7];
@@ -448,8 +448,8 @@ namespace pbrt
 
         private static double NextGaussian(UgpRandom random)
         {
-            double u0 = Math.Max(random.Next(), 1e-300), u1 = random.Next();
-            return Math.Sqrt(-2.0 * Math.Log(u0)) * Math.Cos(2.0 * Math.PI * u1);
+            double u0 = std.max(random.Next(), 1e-300), u1 = random.Next();
+            return std.sqrt(-2.0 * std.log(u0)) * std.cos(2.0 * Math.PI * u1);
         }
 
         // The SGGX matrix of a distribution of normals (Heitz et al. 2015: S_ij is the second moment of the normals, the mean of n n^T). A single normal is the delta.
@@ -470,7 +470,7 @@ namespace pbrt
             UgpVector values;
             UgpMatrix vectors;
             SymmetricEigen(s, out values, out vectors);
-            double largest = Math.Max(values.x, Math.Max(values.y, values.z));
+            double largest = std.max(values.x, std.max(values.y, values.z));
             int largestIndex = values.x == largest ? 0 : (values.y == largest ? 1 : 2);
             double rest = values.x + values.y + values.z - largest;
             if (rest < 1e-6)
@@ -491,7 +491,7 @@ namespace pbrt
         {
             // the extent of the Gaussian (the radius of its bounding ellipsoid) is k spacings, the spacing being sqrt(A / N) (the paper writes s = epsilon k A / n,
             // which is a length only with the square root)
-            double spacing = Math.Sqrt(mesh.SurfaceArea / count);
+            double spacing = std.sqrt(mesh.SurfaceArea / count);
             double initialExtent = settings.extentInSpacings * spacing;
             double initialScale = settings.cutoff * initialExtent;
             double distanceThreshold = settings.distanceThreshold * spacing;
@@ -524,7 +524,7 @@ namespace pbrt
                     bool outlier = hit.distance > distanceThreshold || hit.normal.Dot(normal) < 1.0 - settings.normalThreshold;
                     for (int k = 0; k < ParameterCount && !outlier; ++k)
                     {
-                        outlier = Math.Abs(samplePhi[k] - centrePhi[k]) > settings.parameterThreshold;
+                        outlier = std.abs(samplePhi[k] - centrePhi[k]) > settings.parameterThreshold;
                     }
                     if (outlier)
                     {
@@ -556,7 +556,7 @@ namespace pbrt
                             closestOffset = offset;
                         }
                     }
-                    extentX = Math.Min(closest, initialExtent);
+                    extentX = std.min(closest, initialExtent);
                     rx = closestOffset.Normalized();
                     UgpVector ry = normal.Cross(rx);
                     foreach (UgpVector offset in outliers)
@@ -565,10 +565,10 @@ namespace pbrt
                         double inside = 1.0 - (x * x) / (extentX * extentX);
                         if (inside > 0.0)
                         {
-                            extentY = Math.Min(extentY, Math.Abs(y) / Math.Sqrt(inside));
+                            extentY = std.min(extentY, std.abs(y) / std.sqrt(inside));
                         }
                     }
-                    extentY = Math.Min(Math.Max(extentY, extentX), initialExtent);
+                    extentY = std.min(std.max(extentY, extentX), initialExtent);
                 }
                 UgpVector rotationY = normal.Cross(rx);
                 UgpMatrix rotation = UgpMatrix.FromColumns(rx, rotationY, normal);
@@ -601,7 +601,7 @@ namespace pbrt
         public static double MagnitudeFromOpacity(UgpGaussian gaussian, double opacity)
         {
             UgpVector direction = gaussian.normal;
-            double extent = Math.Max(gaussian.bounds.max.x - gaussian.bounds.min.x, Math.Max(gaussian.bounds.max.y - gaussian.bounds.min.y, gaussian.bounds.max.z - gaussian.bounds.min.z));
+            double extent = std.max(gaussian.bounds.max.x - gaussian.bounds.min.x, std.max(gaussian.bounds.max.y - gaussian.bounds.min.y, gaussian.bounds.max.z - gaussian.bounds.min.z));
             UgpRay ray = new UgpRay(gaussian.mu - direction * extent, direction, 0.0, 2.0 * extent);
             double t0, t1;
             if (!gaussian.IntersectEllipsoid(ray, out t0, out t1))

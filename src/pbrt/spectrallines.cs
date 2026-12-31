@@ -80,7 +80,7 @@ namespace pbrt
                 return;
             }
             State built = new State();
-            built.fraction = Math.Min(fraction, 0.95);
+            built.fraction = std.min(fraction, 0.95);
             built.centre = centres.ToArray();
             built.width = widths.ToArray();
             built.weight = new double[weights.Count];
@@ -98,11 +98,11 @@ namespace pbrt
         {
             double z = (lambda - centre) / width;
             // (beyond 39 widths the exponential is zero in double precision: nothing is cut off)
-            if (Math.Abs(z) > 39)
+            if (std.abs(z) > 39)
             {
                 return 0;
             }
-            return Math.Exp(-0.5 * z * z) / (width * 2.5066282746310002);
+            return std.exp(-0.5 * z * z) / (width * 2.5066282746310002);
         }
 
         // The density of the lines alone at a wavelength
@@ -125,7 +125,7 @@ namespace pbrt
                 ++line;
             }
             double inside = (u - current.cumulative[line]) / current.weight[line];
-            inside = Math.Min(Math.Max(inside, 1e-9), 1 - 1e-9);
+            inside = std.min(std.max(inside, 1e-9), 1 - 1e-9);
             return current.centre[line] + current.width[line] * 1.4142135623730951 * InverseErrorFunction(2 * inside - 1);
         }
 
@@ -133,12 +133,12 @@ namespace pbrt
         public static double InverseErrorFunction(double x)
         {
             // (the single precision form is not finite at one, which a number next to it rounds to)
-            double y = pbrt.ErfInv((Float)Math.Min(Math.Max(x, -0.99999), 0.99999));
+            double y = pbrt.ErfInv((Float)std.min(std.max(x, -0.99999), 0.99999));
             for (int i = 0; i < 60; ++i)
             {
-                double step = (ErrorFunction(y) - x) / (1.1283791670955126 * Math.Exp(-y * y));
+                double step = (ErrorFunction(y) - x) / (1.1283791670955126 * std.exp(-y * y));
                 y -= step;
-                if (Math.Abs(step) < 1e-13)
+                if (std.abs(step) < 1e-13)
                 {
                     break;
                 }
@@ -150,7 +150,7 @@ namespace pbrt
         // for large ones
         public static double ErrorFunction(double x)
         {
-            double a = Math.Abs(x);
+            double a = std.abs(x);
             double value;
             if (a < 2.5)
             {
@@ -160,7 +160,7 @@ namespace pbrt
                     term *= -a * a / n;
                     double add = term / (2 * n + 1);
                     sum += add;
-                    if (Math.Abs(add) < 1e-17 * Math.Abs(sum))
+                    if (std.abs(add) < 1e-17 * std.abs(sum))
                     {
                         break;
                     }
@@ -174,7 +174,7 @@ namespace pbrt
                 {
                     fraction = 0.5 * n / (a + fraction);
                 }
-                value = 1 - Math.Exp(-a * a) / ((a + fraction) * 1.7724538509055159);
+                value = 1 - std.exp(-a * a) / ((a + fraction) * 1.7724538509055159);
             }
             return x < 0 ? -value : value;
         }

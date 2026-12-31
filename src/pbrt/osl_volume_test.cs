@@ -216,8 +216,8 @@ namespace pbrt
         {
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
-                double scale = Math.Max(1e-6, Math.Max(Math.Abs(a[i]), Math.Abs(b[i])));
-                if (Math.Abs(a[i] - b[i]) > relTol * scale)
+                double scale = std.max(1e-6, std.max(std.abs(a[i]), std.abs(b[i])));
+                if (std.abs(a[i] - b[i]) > relTol * scale)
                 {
                     ADD_FAILURE(what + ": wavelength " + i + ": " + a[i].ToString("G9", CultureInfo.InvariantCulture) + " vs " +
                                 b[i].ToString("G9", CultureInfo.InvariantCulture));
@@ -256,8 +256,8 @@ namespace pbrt
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
                 s.mean[c] = sum[c] / n;
-                double var = Math.Max(0, sum2[c] / n - s.mean[c] * s.mean[c]) * n / (n - 1);
-                s.standardError[c] = Math.Sqrt(var / n);
+                double var = std.max(0, sum2[c] / n - s.mean[c] * s.mean[c]) * n / (n - 1);
+                s.standardError[c] = std.sqrt(var / n);
             }
             return s;
         }
@@ -303,9 +303,9 @@ namespace pbrt
 
         private static void ExpectColor(Color3 c, double x, double y, double z, string what)
         {
-            EXPECT_NEAR(c.x, x, 1e-5 * Math.Max(1, Math.Abs(x)), what + ".x");
-            EXPECT_NEAR(c.y, y, 1e-5 * Math.Max(1, Math.Abs(y)), what + ".y");
-            EXPECT_NEAR(c.z, z, 1e-5 * Math.Max(1, Math.Abs(z)), what + ".z");
+            EXPECT_NEAR(c.x, x, 1e-5 * std.max(1, std.abs(x)), what + ".x");
+            EXPECT_NEAR(c.y, y, 1e-5 * std.max(1, std.abs(y)), what + ".y");
+            EXPECT_NEAR(c.z, z, 1e-5 * std.max(1, std.abs(z)), what + ".z");
         }
 
         [TEST("OslVolume", "ClosureCoefficients")]
@@ -322,7 +322,7 @@ namespace pbrt
 
             // medium_vdf: sigma_t = -ln(transmission_color) / transmission_depth (testrender), sigma_s = albedo * sigma_t
             v = EvaluateClosures(1);
-            double t0 = -Math.Log(0.5) / 2, t1 = -Math.Log(0.25) / 2;
+            double t0 = -std.log(0.5) / 2, t1 = -std.log(0.25) / 2;
             ExpectColor(v.sigma_s, 0.9 * t0, 0.9 * t1, 0, "medium_vdf sigma_s");
             ExpectColor(v.sigma_a, 0.1 * t0, 0.1 * t1, 0, "medium_vdf sigma_a");
             EXPECT_NEAR(v.lobeG[0], -0.2, 1e-6);
@@ -466,7 +466,7 @@ namespace pbrt
                     SampledSpectrum sigma_t = b.sigma_a + b.sigma_s;
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
-                        EXPECT_NEAR(Ta[c], Math.Exp(-1.7 * sigma_t[c]), 1e-4);
+                        EXPECT_NEAR(Ta[c], std.exp(-1.7 * sigma_t[c]), 1e-4);
                     }
                 }
 
@@ -477,12 +477,12 @@ namespace pbrt
                 OslTransmittanceStats s = EstimateTransmittance(osl, ray2, 1.5f, lam, 40000, 77);
                 for (int c = 0; c < NSpectrumSamples; ++c)
                 {
-                    double truth = Math.Exp(-1.5 * (mp.sigma_a[c] + mp.sigma_s[c]));
+                    double truth = std.exp(-1.5 * (mp.sigma_a[c] + mp.sigma_s[c]));
                     double z = (s.mean[c] - truth) / s.standardError[c];
                     Console.WriteLine("[OslVolume] constant variant " + variant + " wavelength " + c + ": T " + s.mean[c].ToString("F5", CultureInfo.InvariantCulture) +
                                       " +- " + s.standardError[c].ToString("F5", CultureInfo.InvariantCulture) + ", exp(-sigma_t d) " +
                                       truth.ToString("F5", CultureInfo.InvariantCulture) + ", z " + z.ToString("F2", CultureInfo.InvariantCulture));
-                    EXPECT_LT(Math.Abs(z), 4.5);
+                    EXPECT_LT(std.abs(z), 4.5);
                 }
             }
         }
@@ -504,9 +504,9 @@ namespace pbrt
             // the transmittance through the box (2 long along z) by ratio tracking against Beer's law
             Ray ray = new Ray(new Point3f(2, 1, -3), new Vector3f(0, 0, 1));
             OslTransmittanceStats s = EstimateTransmittance(osl, ray, 10f, lambda, 20000, 5);
-            double truth = Math.Exp(-0.5 * 2);
+            double truth = std.exp(-0.5 * 2);
             double z = (s.mean[0] - truth) / s.standardError[0];
-            EXPECT_LT(Math.Abs(z), 4.5);
+            EXPECT_LT(std.abs(z), 4.5);
             // a ray that misses the box
             Ray miss = new Ray(new Point3f(0, 1, -3), new Vector3f(0, 0, 1));
             OslTransmittanceStats m = EstimateTransmittance(osl, miss, 10f, lambda, 100, 5);
@@ -520,7 +520,7 @@ namespace pbrt
         private static double ChiSquareCritical(int dof, double z)
         {
             double a = 2.0 / (9.0 * dof);
-            return dof * Math.Pow(1 - a + z * Math.Sqrt(a), 3);
+            return dof * std.pow(1 - a + z * std.sqrt(a), 3);
         }
 
         // The cosine of the angle to wo is binned; the expected count of each bin comes from the density of the function itself (integrated numerically)
@@ -536,10 +536,10 @@ namespace pbrt
                 ASSERT_TRUE(ps.has_value());
                 Vector3f wi = ps.value().wi;
                 double c = Dot(wo, wi);
-                count[Math.Min(bins - 1, Math.Max(0, (int)((c + 1) / 2 * bins)))]++;
+                count[std.min(bins - 1, std.max(0, (int)((c + 1) / 2 * bins)))]++;
                 Vector3f local = frame.ToLocal(wi);
-                double phi = Math.Atan2(local.y, local.x) + Math.PI;
-                azimuth[Math.Min(15, (int)(phi / (2 * Math.PI) * 16))]++;
+                double phi = std.atan2(local.y, local.x) + Math.PI;
+                azimuth[std.min(15, (int)(phi / (2 * Math.PI) * 16))]++;
             }
             double chi2 = 0;
             int steps = 400;
@@ -552,8 +552,8 @@ namespace pbrt
                 for (int k = 0; k < steps; ++k)
                 {
                     double c = lo + (hi - lo) * (k + 0.5) / steps;
-                    double s = Math.Sqrt(Math.Max(0, 1 - c * c));
-                    Vector3f perp = Normalize(Cross(wo, Math.Abs(wo.x) < 0.9 ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0)));
+                    double s = std.sqrt(std.max(0, 1 - c * c));
+                    Vector3f perp = Normalize(Cross(wo, std.abs(wo.x) < 0.9 ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0)));
                     Vector3f wi = (Float)c * wo + (Float)s * perp;
                     integral += phase.p(wo, wi) * 2 * Math.PI * (hi - lo) / steps;
                 }
@@ -643,8 +643,8 @@ namespace pbrt
                 Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 double expected = 0.25 * a.p(wo, wi) + 0.5 * b.p(wo, wi) + 0.25 * c.p(wo, wi);
-                EXPECT_NEAR(mp.phase.p(wo, wi), expected, 1e-5 * Math.Max(1, expected));
-                EXPECT_NEAR(mp.phase.PDF(wo, wi), expected, 1e-5 * Math.Max(1, expected));
+                EXPECT_NEAR(mp.phase.p(wo, wi), expected, 1e-5 * std.max(1, expected));
+                EXPECT_NEAR(mp.phase.PDF(wo, wi), expected, 1e-5 * std.max(1, expected));
                 pstd.optional<PhaseFunctionSample> s = mp.phase.Sample_p(wo, new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 EXPECT_TRUE(s.has_value());
                 EXPECT_NEAR(s.value().pdf, 0.25 * a.p(wo, s.value().wi) + 0.5 * b.p(wo, s.value().wi) + 0.25 * c.p(wo, s.value().wi), 1e-4);
@@ -672,7 +672,7 @@ namespace pbrt
                     for (int x = 0; x < n; ++x)
                     {
                         double qx = (x + 0.5) / n - 0.5, qy = (y + 0.5) / n - 0.5, qz = (z + 0.5) / n - 0.5;
-                        density[x + n * (y + n * z)] = (float)(amp * Math.Exp(-(qx * qx + qy * qy + qz * qz) / (2.0 * width * width)));
+                        density[x + n * (y + n * z)] = (float)(amp * std.exp(-(qx * qx + qy * qy + qz * qz) / (2.0 * width * width)));
                     }
                 }
             }
@@ -707,28 +707,28 @@ namespace pbrt
                 OslTransmittanceStats b = EstimateTransmittance(grid, ray, tMax, lambda, perRay, 5000 + (ulong)r);
                 // the optical depth of the OSL medium against the integral of the function itself
                 double[] tauOsl = OpticalDepth(osl, ray, tMax, lambda, 3000), tauGrid = OpticalDepth(grid, ray, tMax, lambda, 3000);
-                worstTauError = Math.Max(worstTauError, Math.Abs(tauOsl[0] - tauGrid[0]) / Math.Max(1e-3, tauGrid[0]));
+                worstTauError = std.max(worstTauError, std.abs(tauOsl[0] - tauGrid[0]) / std.max(1e-3, tauGrid[0]));
                 for (int c = 0; c < 2; ++c)
                 {
                     int ch = c == 0 ? 0 : NSpectrumSamples - 1;
-                    double se = Math.Sqrt(a.standardError[ch] * a.standardError[ch] + b.standardError[ch] * b.standardError[ch]);
+                    double se = std.sqrt(a.standardError[ch] * a.standardError[ch] + b.standardError[ch] * b.standardError[ch]);
                     if (se < 1e-12)
                     {
                         continue;
                     }
                     double z = (a.mean[ch] - b.mean[ch]) / se;
                     chi2 += z * z;
-                    maxZ = Math.Max(maxZ, Math.Abs(z));
+                    maxZ = std.max(maxZ, std.abs(z));
                     ++count;
                 }
             }
             Console.WriteLine("[OslVolume] blob vs GridMedium (" + gridRes + "^3): " + count + " z-scores, sum z^2 " + chi2.ToString("F1", CultureInfo.InvariantCulture) +
-                              " (expected " + count + " +- " + Math.Sqrt(2.0 * count).ToString("F1", CultureInfo.InvariantCulture) + "), max |z| " +
+                              " (expected " + count + " +- " + std.sqrt(2.0 * count).ToString("F1", CultureInfo.InvariantCulture) + "), max |z| " +
                               maxZ.ToString("F2", CultureInfo.InvariantCulture) + ", worst relative optical depth difference " +
                               worstTauError.ToString("E2", CultureInfo.InvariantCulture) + ", majorant violations " + osl.Violations());
             // the z-scores of independent estimates of equal expectations: sum of squares is chi-square with `count` dof (4.5 sigma), the largest |z| of 80 below 4.2
-            EXPECT_LT(chi2, count + 4.5 * Math.Sqrt(2.0 * count));
-            EXPECT_GT(chi2, count - 4.5 * Math.Sqrt(2.0 * count));
+            EXPECT_LT(chi2, count + 4.5 * std.sqrt(2.0 * count));
+            EXPECT_GT(chi2, count - 4.5 * std.sqrt(2.0 * count));
             EXPECT_LT(maxZ, 4.2);
             EXPECT_EQ(osl.Violations(), 0L);
         }
@@ -759,14 +759,14 @@ namespace pbrt
                     Ray ray = RandomRay(ref rng, out tMax);
                     SampledWavelengths lambda = SampledWavelengths.SampleVisible(rng.Uniform<Float>());
                     double[] tau = OpticalDepth(mExact, ray, tMax, lambda, 4000);
-                    double truth = Math.Exp(-tau[0]);
+                    double truth = std.exp(-tau[0]);
                     foreach (OSLMedium m in new OSLMedium[] { mEmpirical, mExact })
                     {
                         OslTransmittanceStats s = EstimateTransmittance(m, ray, tMax, lambda, 6000, 300 + (ulong)(shaderIndex * 10 + r));
                         double z = (s.mean[0] - truth) / s.standardError[0];
-                        worstZ = Math.Max(worstZ, Math.Abs(z));
+                        worstZ = std.max(worstZ, std.abs(z));
                         ++tests;
-                        if (Math.Abs(z) > 4.5)
+                        if (std.abs(z) > 4.5)
                         {
                             ADD_FAILURE("shader " + shaderIndex + " ray " + r + ": T " + s.mean[0] + " vs exp(-tau) " + truth + ", z " + z);
                         }
@@ -791,7 +791,7 @@ namespace pbrt
             Ray ray = RandomRay(ref rng, out tMax);
             SampledWavelengths lambda = SampledWavelengths.SampleVisible(0.3f);
             double[] tau = OpticalDepth(good, ray, tMax, lambda, 4000);
-            double truth = Math.Exp(-tau[0]);
+            double truth = std.exp(-tau[0]);
             OslTransmittanceStats sGood = EstimateTransmittance(good, ray, tMax, lambda, 8000, 1);
             long before = OSLMedium.TotalViolations;
             OslTransmittanceStats sBad = EstimateTransmittance(bad, ray, tMax, lambda, 8000, 1);
@@ -805,7 +805,7 @@ namespace pbrt
             EXPECT_EQ(unchecked_.Violations(), 0L);
             EXPECT_GE(OSLMedium.TotalViolations - before, bad.Violations());
             // the estimate with the right bound is unbiased; with the wrong bound the transmittance is too high (the extinction is clipped)
-            EXPECT_LT(Math.Abs(sGood.mean[0] - truth) / sGood.standardError[0], 4.5);
+            EXPECT_LT(std.abs(sGood.mean[0] - truth) / sGood.standardError[0], 4.5);
             EXPECT_GT((sBad.mean[0] - truth) / sBad.standardError[0], 4.5);
         }
 
@@ -876,7 +876,7 @@ namespace pbrt
                 {
                     MediumProperties mp = m.SamplePoint(ray.Apply((Float)((i + 0.5) * h)), lambda);
                     tau += (mp.sigma_a[0] + mp.sigma_s[0]) * 0.5 * h;
-                    reference += mp.sigma_a[0] * mp.Le[0] * Math.Exp(-tau) * h;
+                    reference += mp.sigma_a[0] * mp.Le[0] * std.exp(-tau) * h;
                     tau += (mp.sigma_a[0] + mp.sigma_s[0]) * 0.5 * h;
                 }
                 int n = 20000;
@@ -889,20 +889,20 @@ namespace pbrt
                     SampleT_maj(ray, m, tMax, u, ref rg, lambda, (Point3f p, MediumProperties mp, SampledSpectrum sigma_maj, SampledSpectrum T_maj) =>
                     {
                         L += beta * mp.sigma_a[0] * mp.Le[0] / sigma_maj[0];
-                        beta *= Math.Max(0, sigma_maj[0] - mp.sigma_a[0] - mp.sigma_s[0]) / sigma_maj[0];
+                        beta *= std.max(0, sigma_maj[0] - mp.sigma_a[0] - mp.sigma_s[0]) / sigma_maj[0];
                         return beta > 0;
                     });
                     sum += L;
                     sum2 += L * L;
                 }
-                double mean = sum / n, se = Math.Sqrt(Math.Max(0, sum2 / n - mean * mean) / (n - 1));
-                double z = (mean - reference) / Math.Max(se, 1e-12);
-                worstZ = Math.Max(worstZ, Math.Abs(z));
+                double mean = sum / n, se = std.sqrt(std.max(0, sum2 / n - mean * mean) / (n - 1));
+                double z = (mean - reference) / std.max(se, 1e-12);
+                worstZ = std.max(worstZ, std.abs(z));
                 Console.WriteLine("[OslVolume] emission ray " + r + ": delta tracking " + mean.ToString("F5", CultureInfo.InvariantCulture) + " +- " +
                                   se.ToString("F5", CultureInfo.InvariantCulture) + ", quadrature " + reference.ToString("F5", CultureInfo.InvariantCulture));
                 if (reference > 1e-4)
                 {
-                    EXPECT_LT(Math.Abs(z), 4.5);
+                    EXPECT_LT(std.abs(z), 4.5);
                 }
             }
             EXPECT_EQ(m.Violations(), 0L);
@@ -930,11 +930,11 @@ namespace pbrt
             Ray ray = new Ray(new Point3f(0.5f, 0.5f, -1f), new Vector3f(0, 0, 1));
             OslTransmittanceStats s = EstimateTransmittance(composite, ray, 3f, lambda, 20000, 4);
             double[] tauA = OpticalDepth(osl, ray, 3f, lambda, 2000), tauB = OpticalDepth(homogeneous, ray, 3f, lambda, 2000), tauC = OpticalDepth(blob, ray, 3f, lambda, 2000);
-            double truth = Math.Exp(-(tauA[0] + tauB[0] + tauC[0]));
+            double truth = std.exp(-(tauA[0] + tauB[0] + tauC[0]));
             double z = (s.mean[0] - truth) / s.standardError[0];
             Console.WriteLine("[OslVolume] overlap of OSL fog, homogeneous and OSL blob: T " + s.mean[0].ToString("F5", CultureInfo.InvariantCulture) + " +- " +
                               s.standardError[0].ToString("F5", CultureInfo.InvariantCulture) + " vs exp(-sum tau) " + truth.ToString("F5", CultureInfo.InvariantCulture));
-            EXPECT_LT(Math.Abs(z), 4.5);
+            EXPECT_LT(std.abs(z), 4.5);
         }
 
         [TEST("OslVolume", "SpectralModes")]
@@ -1103,8 +1103,8 @@ namespace pbrt
                     MediumProperties mp = m.SamplePoint(new Point3f(rng.Uniform<Float>(), rng.Uniform<Float>(), rng.Uniform<Float>()), lambda);
                     float st = mp.sigma_a[0] + mp.sigma_s[0];
                     EXPECT_TRUE(!float.IsNaN(st) && !float.IsInfinity(st) && st >= 0);
-                    lo = Math.Min(lo, st);
-                    hi = Math.Max(hi, st);
+                    lo = std.min(lo, st);
+                    hi = std.max(hi, st);
                     mean += st / n;
                 }
                 Console.WriteLine("[OslVolume] noise kind " + kind + ": extinction min " + lo.ToString("F3", CultureInfo.InvariantCulture) + " max " +
@@ -1132,11 +1132,11 @@ namespace pbrt
                 {
                     ++nonEmpty;
                 }
-                double truth = Math.Exp(-tau[0]);
+                double truth = std.exp(-tau[0]);
                 OslTransmittanceStats s = EstimateTransmittance(cloud, ray, tMax, lambda, 4000, 70 + (ulong)r);
-                double z = (s.mean[0] - truth) / Math.Max(s.standardError[0], 1e-9);
-                worstZ = Math.Max(worstZ, Math.Abs(z));
-                if (Math.Abs(z) > 4.5 && s.standardError[0] > 0)
+                double z = (s.mean[0] - truth) / std.max(s.standardError[0], 1e-9);
+                worstZ = std.max(worstZ, std.abs(z));
+                if (std.abs(z) > 4.5 && s.standardError[0] > 0)
                 {
                     ADD_FAILURE("cloud ray " + r + ": T " + s.mean[0] + " vs exp(-tau) " + truth + " z " + z);
                 }
@@ -1327,7 +1327,7 @@ namespace pbrt
             double rel = 0;
             for (int c = 0; c < 3; ++c)
             {
-                rel = Math.Max(rel, Math.Abs(mo[c] - mr[c]) / Math.Max(1e-3, mr[c]));
+                rel = std.max(rel, std.abs(mo[c] - mr[c]) / std.max(1e-3, mr[c]));
             }
             string mad = "MAD " + same.ToString("F5", CultureInfo.InvariantCulture) + "  FLOOR " + floor.ToString("F5", CultureInfo.InvariantCulture);
             string label = integratorName;
@@ -1555,8 +1555,8 @@ namespace pbrt
                 double lo = double.MaxValue, hi = 0;
                 for (int k = 0; k < img.rgb.Length; ++k)
                 {
-                    lo = Math.Min(lo, img.rgb[k]);
-                    hi = Math.Max(hi, img.rgb[k]);
+                    lo = std.min(lo, img.rgb[k]);
+                    hi = std.max(hi, img.rgb[k]);
                 }
                 Console.WriteLine("[OslVolume] furnace " + names[i] + ": mean " + OslRenderTools.F(m) + ", pixel range " + lo.ToString("F3", CultureInfo.InvariantCulture) + " .. " +
                                   hi.ToString("F3", CultureInfo.InvariantCulture));
@@ -1636,7 +1636,7 @@ namespace pbrt
             // volpath and bdpt see the same scene
             for (int c = 0; c < 3; ++c)
             {
-                EXPECT_LT(Math.Abs(means[0][c] - means[2][c]) / Math.Max(1e-3, means[0][c]), 0.06);
+                EXPECT_LT(std.abs(means[0][c] - means[2][c]) / std.max(1e-3, means[0][c]), 0.06);
             }
         }
     }

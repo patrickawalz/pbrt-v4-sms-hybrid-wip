@@ -47,7 +47,7 @@ namespace pbrt
         public static void ProxyTracing_ReciprocalEstimateNonUniformDensity()
         {
             double meanNodes;
-            double mean = MeanEstimate((double u) => Math.Sqrt(u), (double x) => 0.3 * x, (double x) => 2 * x, 0.5, 400000, out meanNodes);
+            double mean = MeanEstimate((double u) => std.sqrt(u), (double x) => 0.3 * x, (double x) => 2 * x, 0.5, 400000, out meanNodes);
             EXPECT_NEAR(1 / 0.15, mean, 0.05, "the mean of the estimates of 1 / 0.15: " + mean);
         }
 

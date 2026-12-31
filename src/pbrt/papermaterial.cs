@@ -107,7 +107,7 @@ namespace pbrt
                         {
                             continue;
                         }
-                        Float weight = sample.value().f[0] * Math.Abs(sample.value().wi.z) / sample.value().pdf / Math.Abs(wo.z) * Math.Abs(wo.z);
+                        Float weight = sample.value().f[0] * std.abs(sample.value().wi.z) / sample.value().pdf / std.abs(wo.z) * std.abs(wo.z);
                         bool reflected = sample.value().wi.z * wo.z > 0;
                         // the weights of a light with the cosine density are averaged over the samples
                         int slot = side == 0 ? (reflected ? 0 : 1) : (reflected ? 3 : 2);
@@ -134,7 +134,7 @@ namespace pbrt
             {
                 Float x = std.max<Float>(0, r[i] - coat.external);
                 Float denominator = through + x * coat.inside;
-                body[i] = denominator > 0 ? Math.Min(x / denominator, 0.97f / std.max<Float>(coat.inside, 0.01f)) : 0;
+                body[i] = denominator > 0 ? std.min(x / denominator, 0.97f / std.max<Float>(coat.inside, 0.01f)) : 0;
             }
             return body;
         }
@@ -142,7 +142,7 @@ namespace pbrt
         private BSDF GlossBSDF(MaterialEvalContext ctx, SampledSpectrum r, SampledSpectrum t)
         {
             Float alpha = TrowbridgeReitzDistribution.RoughnessToAlpha(roughness.Evaluate(ctx));
-            Float root = (Float)Math.Sqrt(anisotropy);
+            Float root = (Float)std.sqrt(anisotropy);
             BxDF[] interfaces = new BxDF[2];
             interfaces[0] = new DielectricBxDF(eta, new TrowbridgeReitzDistribution(alpha * root, alpha / root));
             CoatBalance balance = MeasureCoat(eta, alpha * root, alpha / root);

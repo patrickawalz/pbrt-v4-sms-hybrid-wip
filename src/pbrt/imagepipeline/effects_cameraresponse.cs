@@ -136,20 +136,20 @@ namespace pbrt
                     {
                         continue;
                     }
-                    double lx = Math.Log(x[i]);
-                    double xg = Math.Exp(gamma * lx);
+                    double lx = std.log(x[i]);
+                    double xg = std.exp(gamma * lx);
                     double r = y[i] - xg;
                     ssr += r * r;
                     double j = lx * xg;
                     jtr += j * r;
                     jtj += j * j;
                 }
-                if (Math.Abs(ssr - lastSsr) < 1e-6)
+                if (std.abs(ssr - lastSsr) < 1e-6)
                 {
                     break;
                 }
                 double delta = jtr / jtj;
-                if (Math.Abs(delta) < 1e-9)
+                if (std.abs(delta) < 1e-9)
                 {
                     break;
                 }
@@ -164,7 +164,7 @@ namespace pbrt
         {
             for (int i = 0; i < to.Length; i++)
             {
-                to[i] = (float)Math.Pow(to[i], gamma);
+                to[i] = (float)std.pow(to[i], gamma);
             }
         }
 

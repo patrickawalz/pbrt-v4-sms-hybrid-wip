@@ -84,8 +84,8 @@ namespace pbrt
                                                out Float Fp, out Float Ds, out Float Dp, out Float DsT, out Float DpT)
         {
             int count = layerEta.Length;
-            double cosI = Math.Clamp((double)cosTheta_i, 0.0, 1.0);
-            double snell = etaAmbient * Math.Sqrt(Math.Max(0.0, 1.0 - cosI * cosI));
+            double cosI = std.clamp((double)cosTheta_i, 0.0, 1.0);
+            double snell = etaAmbient * std.sqrt(std.max(0.0, 1.0 - cosI * cosI));
             Complex* index = stackalloc Complex[count + 2];
             Complex* cosines = stackalloc Complex[count + 2];
             index[0] = etaAmbient;
@@ -124,10 +124,10 @@ namespace pbrt
 
             Fs = (Float)(reflectionS.Real * reflectionS.Real + reflectionS.Imaginary * reflectionS.Imaginary);
             Fp = (Float)(reflectionP.Real * reflectionP.Real + reflectionP.Imaginary * reflectionP.Imaginary);
-            Ds = (Float)Math.Atan2(reflectionS.Imaginary, reflectionS.Real);
-            Dp = (Float)Math.Atan2(reflectionP.Imaginary, reflectionP.Real);
-            DsT = (Float)Math.Atan2(transmissionS.Imaginary, transmissionS.Real);
-            DpT = (Float)Math.Atan2(transmissionP.Imaginary, transmissionP.Real);
+            Ds = (Float)std.atan2(reflectionS.Imaginary, reflectionS.Real);
+            Dp = (Float)std.atan2(reflectionP.Imaginary, reflectionP.Real);
+            DsT = (Float)std.atan2(transmissionS.Imaginary, transmissionS.Real);
+            DpT = (Float)std.atan2(transmissionP.Imaginary, transmissionP.Real);
         }
 
         // (not in pbrt-v4) The reflection of a Bragg mirror: the layers of `layerEta` and `layerThickness` are one cell, and the
@@ -161,8 +161,8 @@ namespace pbrt
                                             out Float Fp, out Float Ds, out Float Dp, out Float DsT, out Float DpT, out Float Ts, out Float Tp)
         {
             int count = layerEta.Length;
-            double cosI = Math.Clamp((double)cosTheta_i, 0.0, 1.0);
-            double snell = etaAmbient * Math.Sqrt(Math.Max(0.0, 1.0 - cosI * cosI));
+            double cosI = std.clamp((double)cosTheta_i, 0.0, 1.0);
+            double snell = etaAmbient * std.sqrt(std.max(0.0, 1.0 - cosI * cosI));
             Complex* index = stackalloc Complex[count + 2];
             Complex* cosines = stackalloc Complex[count + 2];
             Complex* down = stackalloc Complex[count + 2];
@@ -171,7 +171,7 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 int layer = reversed ? count - 1 - i : i;
-                index[i + 1] = layerK != null ? new Complex(layerEta[layer], -Math.Abs(layerK[layer])) : layerEta[layer];
+                index[i + 1] = layerK != null ? new Complex(layerEta[layer], -std.abs(layerK[layer])) : layerEta[layer];
             }
             index[count + 1] = new Complex(etaSubstrate.re, etaSubstrate.im > 0 ? -etaSubstrate.im : etaSubstrate.im);
             cosines[0] = cosI;
@@ -194,10 +194,10 @@ namespace pbrt
             BraggAmplitudes(index, cosines, down, up, count, repeat, false, out reflectionP, out transmissionP);
             Fs = (Float)(reflectionS.Real * reflectionS.Real + reflectionS.Imaginary * reflectionS.Imaginary);
             Fp = (Float)(reflectionP.Real * reflectionP.Real + reflectionP.Imaginary * reflectionP.Imaginary);
-            Ds = (Float)Math.Atan2(reflectionS.Imaginary, reflectionS.Real);
-            Dp = (Float)Math.Atan2(reflectionP.Imaginary, reflectionP.Real);
-            DsT = (Float)Math.Atan2(transmissionS.Imaginary, transmissionS.Real);
-            DpT = (Float)Math.Atan2(transmissionP.Imaginary, transmissionP.Real);
+            Ds = (Float)std.atan2(reflectionS.Imaginary, reflectionS.Real);
+            Dp = (Float)std.atan2(reflectionP.Imaginary, reflectionP.Real);
+            DsT = (Float)std.atan2(transmissionS.Imaginary, transmissionS.Real);
+            DpT = (Float)std.atan2(transmissionP.Imaginary, transmissionP.Real);
             // The power that goes into the substrate, by the flux across the boundary: Re(n cos) for the perpendicular
             // polarisation and Re(n conj(cos)) for the parallel one, over those of the ambient medium
             double incident = etaAmbient * cosI;
@@ -206,8 +206,8 @@ namespace pbrt
                 Complex last = index[count + 1], lastCosine = cosines[count + 1];
                 double magnitudeS = transmissionS.Real * transmissionS.Real + transmissionS.Imaginary * transmissionS.Imaginary;
                 double magnitudeP = transmissionP.Real * transmissionP.Real + transmissionP.Imaginary * transmissionP.Imaginary;
-                Ts = (Float)Math.Clamp(magnitudeS * Math.Max(0.0, (last * lastCosine).Real) / incident, 0.0, 1.0);
-                Tp = (Float)Math.Clamp(magnitudeP * Math.Max(0.0, (last * Complex.Conjugate(lastCosine)).Real) / incident, 0.0, 1.0);
+                Ts = (Float)std.clamp(magnitudeS * std.max(0.0, (last * lastCosine).Real) / incident, 0.0, 1.0);
+                Tp = (Float)std.clamp(magnitudeP * std.max(0.0, (last * Complex.Conjugate(lastCosine)).Real) / incident, 0.0, 1.0);
             }
             else
             {
@@ -258,11 +258,11 @@ namespace pbrt
                 }
                 else
                 {
-                    logScale = repeat * Math.Abs(angle.Imaginary);
+                    logScale = repeat * std.abs(angle.Imaginary);
                     last = (Complex.Exp(i * angle * repeat - logScale) - Complex.Exp(-i * angle * repeat - logScale)) / (2.0 * i * sine);
                     beforeLast = (Complex.Exp(i * angle * (repeat - 1) - logScale) - Complex.Exp(-i * angle * (repeat - 1) - logScale)) / (2.0 * i * sine);
                 }
-                scale = Math.Exp(-logScale);
+                scale = std.exp(-logScale);
                 p11 = last * c11 - beforeLast;
                 p12 = last * c12;
                 p21 = last * c21;

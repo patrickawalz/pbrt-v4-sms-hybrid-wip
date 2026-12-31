@@ -122,7 +122,7 @@ namespace pbrt
             while (i < count - (clamped ? order : 0))
             {
                 value += 0.2 + rng.NextDouble();
-                int repeat = Math.Min(1 + rng.Next(order - 1), count - (clamped ? order : 0) - i);
+                int repeat = std.min(1 + rng.Next(order - 1), count - (clamped ? order : 0) - i);
                 for (int r = 0; r < repeat; ++r)
                 {
                     knots[i++] = value;
@@ -198,7 +198,7 @@ namespace pbrt
                     double[] reference = s.Point(u, v);
                     for (int c = 0; c < 3; ++c)
                     {
-                        worst = Math.Max(worst, Math.Abs(p[c] - reference[c]));
+                        worst = std.max(worst, std.abs(p[c] - reference[c]));
                     }
                     // derivatives against central differences of the reference (staying inside the range)
                     double h = 1e-6 * (s.uMax - s.uMin);
@@ -209,8 +209,8 @@ namespace pbrt
                         {
                             // (skip the knots where the derivative is discontinuous: a lower continuity spans the two sides)
                             double fu = (a[c] - b[c]) / (2 * h), fv = (c2[c] - d[c]) / (2 * h);
-                            worstDerivative = Math.Max(worstDerivative, Math.Min(Math.Abs(pu[c] - fu), 1e9) / (1 + Math.Abs(fu)) * 1e-3);
-                            worstDerivative = Math.Max(worstDerivative, Math.Min(Math.Abs(pv[c] - fv), 1e9) / (1 + Math.Abs(fv)) * 1e-3);
+                            worstDerivative = std.max(worstDerivative, std.min(std.abs(pu[c] - fu), 1e9) / (1 + std.abs(fu)) * 1e-3);
+                            worstDerivative = std.max(worstDerivative, std.min(std.abs(pv[c] - fv), 1e9) / (1 + std.abs(fv)) * 1e-3);
                         }
                     }
                 }
@@ -281,7 +281,7 @@ namespace pbrt
         private static double[] Direction(Random rng)
         {
             double[] d = { rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5 };
-            double l = Math.Sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+            double l = std.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
             return new double[] { d[0] / l, d[1] / l, d[2] / l };
         }
 
@@ -310,12 +310,12 @@ namespace pbrt
                         dense.Add(w);
                         for (int c = 0; c < 3; ++c)
                         {
-                            low[c] = Math.Min(low[c], w[c]);
-                            high[c] = Math.Max(high[c], w[c]);
+                            low[c] = std.min(low[c], w[c]);
+                            high[c] = std.max(high[c], w[c]);
                         }
                     }
                 }
-                double size = Math.Sqrt(Math.Pow(high[0] - low[0], 2) + Math.Pow(high[1] - low[1], 2) + Math.Pow(high[2] - low[2], 2));
+                double size = std.sqrt(std.pow(high[0] - low[0], 2) + std.pow(high[1] - low[1], 2) + std.pow(high[2] - low[2], 2));
                 double spacing = size / (resolution * 0.4);
                 double[] center = { 0.5 * (low[0] + high[0]), 0.5 * (low[1] + high[1]), 0.5 * (low[2] + high[2]) };
                 int aimedMisses = 0, violations = 0, hits = 0, misses = 0, offSurface = 0;
@@ -333,10 +333,10 @@ namespace pbrt
                     {
                         // a ray that grazes the surface (within 0.02 of its tangent plane) may miss it after the rounding of its origin to float
                         double h = 1e-6 * (s.uMax - s.uMin);
-                        double[] a = s.Point(Math.Min(u + h, s.uMax), v), b = s.Point(Math.Max(u - h, s.uMin), v), c = s.Point(u, Math.Min(v + h, s.vMax)), e = s.Point(u, Math.Max(v - h, s.vMin));
+                        double[] a = s.Point(std.min(u + h, s.uMax), v), b = s.Point(std.max(u - h, s.uMin), v), c = s.Point(u, std.min(v + h, s.vMax)), e = s.Point(u, std.max(v - h, s.vMin));
                         double[] du = { a[0] - b[0], a[1] - b[1], a[2] - b[2] }, dv = { c[0] - e[0], c[1] - e[1], c[2] - e[2] };
                         Vector3f n = Normalize(t.Apply(new Vector3f((Float)(du[1] * dv[2] - du[2] * dv[1]), (Float)(du[2] * dv[0] - du[0] * dv[2]), (Float)(du[0] * dv[1] - du[1] * dv[0]))));
-                        if (Math.Abs(n.x * dir[0] + n.y * dir[1] + n.z * dir[2]) > 0.02)
+                        if (std.abs(n.x * dir[0] + n.y * dir[1] + n.z * dir[2]) > 0.02)
                         {
                             ++aimedMisses;
                         }
@@ -357,7 +357,7 @@ namespace pbrt
                     double[] origin = { center[0] + 1.5 * size * (rng.NextDouble() - 0.5), center[1] + 1.5 * size * (rng.NextDouble() - 0.5), center[2] + 1.5 * size * (rng.NextDouble() - 0.5) };
                     double[] aim = { center[0] + 0.7 * size * (rng.NextDouble() - 0.5), center[1] + 0.7 * size * (rng.NextDouble() - 0.5), center[2] + 0.7 * size * (rng.NextDouble() - 0.5) };
                     double[] d = { aim[0] - origin[0], aim[1] - origin[1], aim[2] - origin[2] };
-                    double dl = Math.Sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+                    double dl = std.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
                     for (int c = 0; c < 3; ++c)
                     {
                         d[c] /= dl;
@@ -366,9 +366,9 @@ namespace pbrt
                     foreach (double[] w in dense)
                     {
                         double tt = (w[0] - origin[0]) * d[0] + (w[1] - origin[1]) * d[1] + (w[2] - origin[2]) * d[2];
-                        double dist = tt < 0 ? Math.Sqrt(Math.Pow(w[0] - origin[0], 2) + Math.Pow(w[1] - origin[1], 2) + Math.Pow(w[2] - origin[2], 2))
-                                             : Math.Sqrt(Math.Pow(w[0] - origin[0] - tt * d[0], 2) + Math.Pow(w[1] - origin[1] - tt * d[1], 2) + Math.Pow(w[2] - origin[2] - tt * d[2], 2));
-                        nearest = Math.Min(nearest, dist);
+                        double dist = tt < 0 ? std.sqrt(std.pow(w[0] - origin[0], 2) + std.pow(w[1] - origin[1], 2) + std.pow(w[2] - origin[2], 2))
+                                             : std.sqrt(std.pow(w[0] - origin[0] - tt * d[0], 2) + std.pow(w[1] - origin[1] - tt * d[1], 2) + std.pow(w[2] - origin[2] - tt * d[2], 2));
+                        nearest = std.min(nearest, dist);
                     }
                     Ray ray = new Ray(new Point3f((Float)origin[0], (Float)origin[1], (Float)origin[2]), new Vector3f((Float)d[0], (Float)d[1], (Float)d[2]));
                     bool hit2 = shape.IntersectP(ray);
@@ -402,7 +402,7 @@ namespace pbrt
         // ---- exact rational surfaces: a cylinder and a sphere
         private static void Circle(out double[] x, out double[] y, out double[] w, out double[] knots)
         {
-            double r = Math.Sqrt(0.5);
+            double r = std.sqrt(0.5);
             x = new double[] { 1, 1, 0, -1, -1, -1, 0, 1, 1 };
             y = new double[] { 0, 1, 1, 1, 0, -1, -1, -1, 0 };
             w = new double[] { 1, r, 1, r, 1, r, 1, r, 1 };
@@ -440,7 +440,7 @@ namespace pbrt
         private static Surface Sphere(double radius)
         {
             Circle(out double[] cx, out double[] cy, out double[] cw, out double[] ck);
-            double r = Math.Sqrt(0.5);
+            double r = std.sqrt(0.5);
             double[] rr = { 0, 1, 1, 1, 0 }, zz = { -1, -1, 0, 1, 1 }, ww = { 1, r, 1, r, 1 };
             Surface s = new Surface();
             s.nu = 9;
@@ -495,11 +495,11 @@ namespace pbrt
                     double best = double.PositiveInfinity;
                     if (disc >= 0 && a > 0)
                     {
-                        double sq = Math.Sqrt(disc);
+                        double sq = std.sqrt(disc);
                         foreach (double tt in new double[] { (-b - sq) / (2 * a), (-b + sq) / (2 * a) })
                         {
                             double z = o.z + tt * d.z;
-                            if (tt > 1e-6 && (sphere || Math.Abs(z) <= 0.5 * height) && tt < best)
+                            if (tt > 1e-6 && (sphere || std.abs(z) <= 0.5 * height) && tt < best)
                             {
                                 best = tt;
                             }
@@ -510,7 +510,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    if (!sphere && !double.IsPositiveInfinity(best) && Math.Abs(Math.Abs(o.z + best * d.z) - 0.5 * height) < 1e-3)
+                    if (!sphere && !double.IsPositiveInfinity(best) && std.abs(std.abs(o.z + best * d.z) - 0.5 * height) < 1e-3)
                     {
                         continue;
                     }
@@ -529,16 +529,16 @@ namespace pbrt
                     {
                         ++hits;
                         Point3f q = inverse.Apply(si.value().intr.p());
-                        double rho = sphere ? Math.Sqrt((double)q.x * q.x + (double)q.y * q.y + (double)q.z * q.z) : Math.Sqrt((double)q.x * q.x + (double)q.y * q.y);
-                        if (Math.Abs(rho - radius) > 2e-5 || Math.Abs(si.value().tHit - best) > 2e-4)
+                        double rho = sphere ? std.sqrt((double)q.x * q.x + (double)q.y * q.y + (double)q.z * q.z) : std.sqrt((double)q.x * q.x + (double)q.y * q.y);
+                        if (std.abs(rho - radius) > 2e-5 || std.abs(si.value().tHit - best) > 2e-4)
                         {
                             ++radial;
                         }
                         // the normal is radial (up to the sign)
                         Normal3f nn = si.value().intr.n;
                         Vector3f nObject = Normalize(inverse.Apply(new Vector3f(nn.x, nn.y, nn.z)));
-                        double nr = Math.Abs(nObject.x * q.x + nObject.y * q.y + (sphere ? nObject.z * q.z : 0)) / radius;
-                        if (nr < 0.98 && !(Math.Abs(q.z) > 0.999 * radius && sphere))
+                        double nr = std.abs(nObject.x * q.x + nObject.y * q.y + (sphere ? nObject.z * q.z : 0)) / radius;
+                        if (nr < 0.98 && !(std.abs(q.z) > 0.999 * radius && sphere))
                         {
                             ++radial;
                         }
@@ -660,9 +660,9 @@ namespace pbrt
             for (int k = 0; k < 4000; ++k)
             {
                 double u = rng.NextDouble(), v = rng.NextDouble();
-                double r = Math.Min(Math.Min(Math.Abs(u - 0.1), Math.Abs(u - 0.9)), Math.Min(Math.Abs(v - 0.1), Math.Abs(v - 0.9)));
-                double hole = Math.Abs(Math.Sqrt((u - 0.5) * (u - 0.5) + (v - 0.5) * (v - 0.5)) - 0.2);
-                if (Math.Min(r, hole) < 1e-3)
+                double r = std.min(std.min(std.abs(u - 0.1), std.abs(u - 0.9)), std.min(std.abs(v - 0.1), std.abs(v - 0.9)));
+                double hole = std.abs(std.sqrt((u - 0.5) * (u - 0.5) + (v - 0.5) * (v - 0.5)) - 0.2);
+                if (std.min(r, hole) < 1e-3)
                 {
                     continue;
                 }
@@ -677,7 +677,7 @@ namespace pbrt
                 else if (expected)
                 {
                     ++hits;
-                    if (Distance(si.value().intr.p(), target) > 1e-4f || Math.Abs(si.value().intr.uv.x - u) > 1e-4 || Math.Abs(si.value().intr.uv.y - v) > 1e-4)
+                    if (Distance(si.value().intr.p(), target) > 1e-4f || std.abs(si.value().intr.uv.x - u) > 1e-4 || std.abs(si.value().intr.uv.y - v) > 1e-4)
                     {
                         ++wrong;
                     }
@@ -748,11 +748,11 @@ namespace pbrt
                 inverseSquares += inverse * inverse;
             }
             EXPECT_EQ(0, outside, "samples in the trimmed away region");
-            double mean = sum / n, error = Math.Sqrt(Math.Max(0, sumSquares / n - mean * mean) / n);
-            EXPECT_LT(Math.Abs(mean - integral) / (error + 1e-3 * Math.Abs(integral) / 4), 4.0, "E[f / pdf] " + mean + " +- " + error + " against " + integral);
-            double areaMean = inverseSum / n, areaError = Math.Sqrt(Math.Max(0, inverseSquares / n - areaMean * areaMean) / n);
+            double mean = sum / n, error = std.sqrt(std.max(0, sumSquares / n - mean * mean) / n);
+            EXPECT_LT(std.abs(mean - integral) / (error + 1e-3 * std.abs(integral) / 4), 4.0, "E[f / pdf] " + mean + " +- " + error + " against " + integral);
+            double areaMean = inverseSum / n, areaError = std.sqrt(std.max(0, inverseSquares / n - areaMean * areaMean) / n);
             double expectedArea = 6 * (0.64 - Math.PI * 0.04);
-            EXPECT_LT(Math.Abs(areaMean - expectedArea) / (areaError + 1e-4 * expectedArea / 4), 4.0, "E[1 / pdf] " + areaMean + " +- " + areaError + " against the area " + expectedArea);
+            EXPECT_LT(std.abs(areaMean - expectedArea) / (areaError + 1e-4 * expectedArea / 4), 4.0, "E[1 / pdf] " + areaMean + " +- " + areaError + " against the area " + expectedArea);
             // the pdf of Sample(ctx) against PDF(ctx, wi), and its integral over the sphere of directions against the visible fraction
             ShapeSampleContext ctx = new ShapeSampleContext(new Point3fi(new Point3f(1.2f, 0.8f, 2.5f)), new Normal3f(0, 0, 0), new Normal3f(0, 0, 0), 0);
             int inconsistent = 0, compared = 0;
@@ -765,7 +765,7 @@ namespace pbrt
                 }
                 Vector3f wi = Normalize(ss.value().intr.p() - ctx.p());
                 ++compared;
-                if (Math.Abs(shape.PDF(ctx, wi) / ss.value().pdf - 1) > 1e-3)
+                if (std.abs(shape.PDF(ctx, wi) / ss.value().pdf - 1) > 1e-3)
                 {
                     ++inconsistent;
                 }
@@ -777,8 +777,8 @@ namespace pbrt
             for (int i = 0; i < nDirections; ++i)
             {
                 double z = -rng.NextDouble(), phi = 2 * Math.PI * rng.NextDouble();
-                double r = Math.Sqrt(Math.Max(0, 1 - z * z));
-                Vector3f w = new Vector3f((Float)(r * Math.Cos(phi)), (Float)(r * Math.Sin(phi)), (Float)z);
+                double r = std.sqrt(std.max(0, 1 - z * z));
+                Vector3f w = new Vector3f((Float)(r * std.cos(phi)), (Float)(r * std.sin(phi)), (Float)z);
                 double pdf = shape.PDF(ctx, w);
                 pdfSum += pdf;
                 pdfSquares += pdf * pdf;
@@ -789,8 +789,8 @@ namespace pbrt
             }
             // the directions below the point: half of the sphere, with the density 1 / (2 pi): the integral of the pdf over it is the sum over the
             // directions of pdf * 2 pi / n, and it must be 1 (the surface is flat and all of it is first hit)
-            double integralPdf = pdfSum / nDirections * 2 * Math.PI, integralError = Math.Sqrt((pdfSquares / nDirections - Math.Pow(pdfSum / nDirections, 2)) / nDirections) * 2 * Math.PI;
-            EXPECT_LT(Math.Abs(integralPdf - 1) / integralError, 4.0, "integral of PDF(ctx, wi) " + integralPdf + " +- " + integralError);
+            double integralPdf = pdfSum / nDirections * 2 * Math.PI, integralError = std.sqrt((pdfSquares / nDirections - std.pow(pdfSum / nDirections, 2)) / nDirections) * 2 * Math.PI;
+            EXPECT_LT(std.abs(integralPdf - 1) / integralError, 4.0, "integral of PDF(ctx, wi) " + integralPdf + " +- " + integralError);
         }
 
         [TEST("Nurbs", "ParserAndErrors")]

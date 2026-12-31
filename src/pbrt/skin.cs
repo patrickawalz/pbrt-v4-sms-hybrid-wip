@@ -86,12 +86,12 @@ namespace pbrt
 
         public static double Melanin(double wavelength)
         {
-            return 6.6e11 * Math.Pow(wavelength, -3.33);
+            return 6.6e11 * std.pow(wavelength, -3.33);
         }
 
         public static double Baseline(double wavelength)
         {
-            return 0.244 + 85.3 * Math.Exp(-(wavelength - 154) / 66.2);
+            return 0.244 + 85.3 * std.exp(-(wavelength - 154) / 66.2);
         }
 
         // 1/mm

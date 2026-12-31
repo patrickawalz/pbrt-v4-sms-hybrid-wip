@@ -56,7 +56,7 @@ namespace pbrt
             public static Interval operator *(Interval a, Interval b)
             {
                 double p0 = a.lo * b.lo, p1 = a.lo * b.hi, p2 = a.hi * b.lo, p3 = a.hi * b.hi;
-                return new Interval(Math.Min(Math.Min(p0, p1), Math.Min(p2, p3)), Math.Max(Math.Max(p0, p1), Math.Max(p2, p3)));
+                return new Interval(std.min(std.min(p0, p1), std.min(p2, p3)), std.max(std.max(p0, p1), std.max(p2, p3)));
             }
 
             public static Interval operator *(Interval a, double s)
@@ -75,15 +75,15 @@ namespace pbrt
                 double l = lo * lo, h = hi * hi;
                 if (HasZero)
                 {
-                    return new Interval(0, Math.Max(l, h));
+                    return new Interval(0, std.max(l, h));
                 }
-                return new Interval(Math.Min(l, h), Math.Max(l, h));
+                return new Interval(std.min(l, h), std.max(l, h));
             }
 
             // (the rounding of the operations before: a relative margin, and an absolute one against the scale given)
             public Interval Widen(double scale)
             {
-                double margin = 1e-12 * (Math.Abs(lo) + Math.Abs(hi)) + 1e-13 * scale;
+                double margin = 1e-12 * (std.abs(lo) + std.abs(hi)) + 1e-13 * scale;
                 return new Interval(lo - margin, hi + margin);
             }
         }
@@ -111,9 +111,9 @@ namespace pbrt
                 this.du = du;
                 this.dv = dv;
                 Interval mean = c + du * new Interval(-halfU, halfU) + dv * new Interval(-halfV, halfV);
-                double margin = 1e-13 * (Math.Abs(mean.lo) + Math.Abs(mean.hi));
-                double lo = Math.Max(natural.lo, mean.lo - margin);
-                double hi = Math.Min(natural.hi, mean.hi + margin);
+                double margin = 1e-13 * (std.abs(mean.lo) + std.abs(mean.hi));
+                double lo = std.max(natural.lo, mean.lo - margin);
+                double hi = std.min(natural.hi, mean.hi + margin);
                 v = !unbounded && lo <= hi ? new Interval(lo, hi) : natural;
             }
 
@@ -185,9 +185,9 @@ namespace pbrt
             // (the values are above 0)
             public Dual Sqrt()
             {
-                Interval root = new Interval(Math.Sqrt(v.lo), Math.Sqrt(v.hi));
+                Interval root = new Interval(std.sqrt(v.lo), std.sqrt(v.hi));
                 Interval half = new Interval(0.5, 0.5) / root;
-                return new Dual(root, new Interval(Math.Sqrt(Math.Max(c.lo, 0)), Math.Sqrt(Math.Max(c.hi, 0))), du * half, dv * half);
+                return new Dual(root, new Interval(std.sqrt(std.max(c.lo, 0)), std.sqrt(std.max(c.hi, 0))), du * half, dv * half);
             }
         }
 
@@ -281,7 +281,7 @@ namespace pbrt
             {
                 return false;
             }
-            BoundVector d1 = (d0 * nn - n1 * nd) * eta - n1 * Math.Sqrt(beta);
+            BoundVector d1 = (d0 * nn - n1 * nd) * eta - n1 * std.sqrt(beta);
             d1 = d1 * (1 / d1.Norm());
             BoundVector face = q.p21.Cross(q.p22);
             double along = face.Dot(d1);
@@ -312,7 +312,7 @@ namespace pbrt
             {
                 return false;
             }
-            d2 = (d1 * mm - n2 * nd2) * eta2 - n2 * Math.Sqrt(beta2);
+            d2 = (d1 * mm - n2 * nd2) * eta2 - n2 * std.sqrt(beta2);
             d2 = d2 * (1 / d2.Norm());
             return true;
         }
@@ -334,7 +334,7 @@ namespace pbrt
             {
                 return false;
             }
-            refracted = (d * nn - n * nd) * eta - n * Math.Sqrt(beta);
+            refracted = (d * nn - n * nd) * eta - n * std.sqrt(beta);
             refracted = refracted * (1 / refracted.Norm());
             return true;
         }
@@ -393,7 +393,7 @@ namespace pbrt
             BoundVector x1 = q.p10 + q.p11 * u1 + q.p12 * v1;
             BoundVector x2 = q.p20 + q.p21 * u2 + q.p22 * v2;
             BoundVector across = (q.pL - x1).Normalized();
-            BoundVector other = Math.Abs(across.x) < 0.6 ? new BoundVector(1, 0, 0) : new BoundVector(0, 1, 0);
+            BoundVector other = std.abs(across.x) < 0.6 ? new BoundVector(1, 0, 0) : new BoundVector(0, 1, 0);
             BoundVector axisA = across.Cross(other).Normalized();
             BoundVector axisB = across.Cross(axisA);
             double h = 1e-6;
@@ -409,8 +409,8 @@ namespace pbrt
             double distance = toPoint.Norm();
             BoundVector face = q.p21.Cross(q.p22);
             // (the solid angle at xD of the part du2 dv2 of the triangle)
-            double solidAngle = Math.Abs(face.Dot(toPoint)) / (distance * distance * distance);
-            return determinant != 0 ? solidAngle / Math.Abs(determinant) : 0;
+            double solidAngle = std.abs(face.Dot(toPoint)) / (distance * distance * distance);
+            return determinant != 0 ? solidAngle / std.abs(determinant) : 0;
         }
 
         struct Part
@@ -457,7 +457,7 @@ namespace pbrt
                 return 0;
             }
             // (where the interval of the square root's argument reaches 0 its derivative has no bound: the values go on alone)
-            Dual root = beta.v.lo > 0 ? beta.Sqrt() : Dual.ValueOnly(new Interval(0, Math.Sqrt(beta.v.hi)));
+            Dual root = beta.v.lo > 0 ? beta.Sqrt() : Dual.ValueOnly(new Interval(0, std.sqrt(beta.v.hi)));
             DualVector d1 = (d0 * nn - n1 * nd) * eta - n1 * root;
             BoundVector face = q.p21.Cross(q.p22);
             Dual along = d1.Dot(face);
@@ -493,7 +493,7 @@ namespace pbrt
             {
                 return 0;
             }
-            Dual root2 = beta2.v.lo > 0 ? beta2.Sqrt() : Dual.ValueOnly(new Interval(0, Math.Sqrt(beta2.v.hi)));
+            Dual root2 = beta2.v.lo > 0 ? beta2.Sqrt() : Dual.ValueOnly(new Interval(0, std.sqrt(beta2.v.hi)));
             d2 = (d1 * mm - n2 * nd2) * eta2 - n2 * root2;
             return 2;
         }
@@ -549,7 +549,7 @@ namespace pbrt
             {
                 return false;
             }
-            Dual root = beta.v.lo > 0 ? beta.Sqrt() : Dual.ValueOnly(new Interval(0, Math.Sqrt(beta.v.hi)));
+            Dual root = beta.v.lo > 0 ? beta.Sqrt() : Dual.ValueOnly(new Interval(0, std.sqrt(beta.v.hi)));
             DualVector d1 = (d0 * nn - n1 * nd) * eta - n1 * root;
             Interval[] values = new Interval[] { x1.x.v, x1.y.v, x1.z.v, d1.x.v.Widen(0), d1.y.v.Widen(0), d1.z.v.Widen(0) };
             for (int k = 0; k < 3; ++k)
@@ -577,11 +577,11 @@ namespace pbrt
                 {
                     if (dl > 0)
                     {
-                        tHigh = Math.Min(tHigh, b / dl);
+                        tHigh = std.min(tHigh, b / dl);
                     }
                     else if (dh < 0)
                     {
-                        tHigh = Math.Min(tHigh, a / dh);
+                        tHigh = std.min(tHigh, a / dh);
                     }
                 }
                 else if (a > 0)
@@ -590,10 +590,10 @@ namespace pbrt
                     {
                         return false;
                     }
-                    tLow = Math.Max(tLow, a / dh);
+                    tLow = std.max(tLow, a / dh);
                     if (dl > 0)
                     {
-                        tHigh = Math.Min(tHigh, b / dl);
+                        tHigh = std.min(tHigh, b / dl);
                     }
                 }
                 else
@@ -602,10 +602,10 @@ namespace pbrt
                     {
                         return false;
                     }
-                    tLow = Math.Max(tLow, b / dl);
+                    tLow = std.max(tLow, b / dl);
                     if (dh < 0)
                     {
-                        tHigh = Math.Min(tHigh, a / dh);
+                        tHigh = std.min(tHigh, a / dh);
                     }
                 }
             }
@@ -675,10 +675,10 @@ namespace pbrt
                     parts.Add(new Part(midU, part.uM, midV, part.vM));
                     continue;
                 }
-                int rowLow = Math.Max(0, Math.Min(resolution - 1, (int)Math.Floor(Math.Max(0.0, vD.lo) * resolution)));
-                int rowHigh = Math.Max(0, Math.Min(resolution - 1, (int)Math.Floor(Math.Min(1.0, vD.hi) * resolution)));
-                int columnLow = Math.Max(0, Math.Min(resolution - 1, (int)Math.Floor(Math.Max(0.0, uD.lo) * resolution)));
-                int columnHigh = Math.Max(0, Math.Min(resolution - 1, (int)Math.Floor(Math.Min(1.0, uD.hi) * resolution)));
+                int rowLow = std.max(0, std.min(resolution - 1, (int)std.floor(std.max(0.0, vD.lo) * resolution)));
+                int rowHigh = std.max(0, std.min(resolution - 1, (int)std.floor(std.min(1.0, vD.hi) * resolution)));
+                int columnLow = std.max(0, std.min(resolution - 1, (int)std.floor(std.max(0.0, uD.lo) * resolution)));
+                int columnHigh = std.max(0, std.min(resolution - 1, (int)std.floor(std.min(1.0, uD.hi) * resolution)));
                 for (int i = rowLow; i <= rowHigh; ++i)
                 {
                     for (int j = columnLow; j <= columnHigh; ++j)
@@ -752,7 +752,7 @@ namespace pbrt
             rootU = u;
             rootV = v;
             bool converged = false;
-            double width = Math.Max(uM - um, vM - vm);
+            double width = std.max(uM - um, vM - vm);
             for (int iteration = 0; iteration < 24; ++iteration)
             {
                 if (!Residual(q, eta, xD, axisA, axisB, u, v, out double a, out double b))
@@ -782,7 +782,7 @@ namespace pbrt
                 {
                     return false;
                 }
-                if (Math.Abs(du) + Math.Abs(dv) < 1e-13)
+                if (std.abs(du) + std.abs(dv) < 1e-13)
                 {
                     converged = true;
                     break;
@@ -815,7 +815,7 @@ namespace pbrt
             }
             for (int r = 0; r + 3 < roots.Count; r += 4)
             {
-                if (Math.Abs(roots[r] - u) + Math.Abs(roots[r + 1] - v) < 1e-7)
+                if (std.abs(roots[r] - u) + std.abs(roots[r + 1] - v) < 1e-7)
                 {
                     return false;
                 }
@@ -832,10 +832,10 @@ namespace pbrt
         {
             BoundVector centre = q.p20 + (q.p21 + q.p22) * (1.0 / 3);
             BoundVector toPoint = xD - centre;
-            double scale = Math.Max(Math.Max(q.p11.Norm(), q.p12.Norm()), Math.Max(q.p21.Norm(), q.p22.Norm()));
+            double scale = std.max(std.max(q.p11.Norm(), q.p12.Norm()), std.max(q.p21.Norm(), q.p22.Norm()));
             // (two axes across the line from the second triangle to the point; where the point is at the triangle, across the triangle's normal)
             BoundVector w = toPoint.Norm() > scale ? toPoint.Normalized() : q.p21.Cross(q.p22).Normalized();
-            BoundVector other = Math.Abs(w.x) < 0.6 ? new BoundVector(1, 0, 0) : new BoundVector(0, 1, 0);
+            BoundVector other = std.abs(w.x) < 0.6 ? new BoundVector(1, 0, 0) : new BoundVector(0, 1, 0);
             BoundVector axisA = w.Cross(other).Normalized();
             BoundVector axisB = w.Cross(axisA);
             List<Part> parts = new List<Part>();

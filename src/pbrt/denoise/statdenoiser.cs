@@ -57,7 +57,7 @@ namespace pbrt
             this.total = total;
             this.from = from;
             this.to = to;
-            step = Math.Max(1, total / 100);
+            step = std.max(1, total / 100);
         }
 
         public void RowDone()
@@ -106,7 +106,7 @@ namespace pbrt
                 float[] compressed = new float[colourGuide.Length];
                 for (int i = 0; i < compressed.Length; ++i)
                 {
-                    compressed[i] = MathF.Log(1.0f + MathF.Max(colourGuide[i], 0.0f));
+                    compressed[i] = std.log(1.0f + std.max(colourGuide[i], 0.0f));
                 }
                 guides.Add(compressed);
                 factors.Add(-0.5f / (settings.ColourGuideSigma * settings.ColourGuideSigma));
@@ -125,7 +125,7 @@ namespace pbrt
 
         public static int Clamp(int value, int low, int high)
         {
-            return Math.Max(Math.Min(value, high), low);
+            return std.max(std.min(value, high), low);
         }
 
         // The entry of the table of the quantiles for the degrees of freedom index + 1; the last one for the larger counts
@@ -224,7 +224,7 @@ namespace pbrt
                                 }
                                 if (notDiscriminated)
                                 {
-                                    float weight = MathF.Exp(squaredDistance * spatialFactor + StatDenoiserCommon.GuideExponent(guides, factors, centre, neighbour));
+                                    float weight = std.exp(squaredDistance * spatialFactor + StatDenoiserCommon.GuideExponent(guides, factors, centre, neighbour));
                                     numerator0 += weight * film[3 * neighbour];
                                     numerator1 += weight * film[3 * neighbour + 1];
                                     numerator2 += weight * film[3 * neighbour + 2];
@@ -270,7 +270,7 @@ namespace pbrt
         private static float LevcVariance(float n, float m2, float c2X, float c2Y, float m1)
         {
             return m2 > 0.0f
-                ? MathF.Max(m2 - 4.0f * (MathF.Abs(c2X * m1) + MathF.Abs(c2Y * m1)) / n, StatDenoiserCommon.FloatEpsilon)
+                ? std.max(m2 - 4.0f * (std.abs(c2X * m1) + std.abs(c2Y * m1)) / n, StatDenoiserCommon.FloatEpsilon)
                 : 0.0f;
         }
 
@@ -282,7 +282,7 @@ namespace pbrt
                 float centralMoment2 = m2[index + channel] / n;
                 float centralMoment3 = m3[index + channel] / n;
                 float centralMoment4 = m4[index + channel] / n;
-                float skewness = StatDenoiserCommon.SafeDivide(centralMoment3, MathF.Pow(centralMoment2, 1.5f));
+                float skewness = StatDenoiserCommon.SafeDivide(centralMoment3, std.pow(centralMoment2, 1.5f));
                 float kurtosis = StatDenoiserCommon.SafeDivide(centralMoment4, centralMoment2 * centralMoment2) - eB2;
                 sum += skewness * skewness / varB1 + kurtosis * kurtosis / varB2;
             }
@@ -292,16 +292,16 @@ namespace pbrt
         // Bonett's discriminators of the variance: the logarithm of the variance and the variance of that logarithm
         private static void BonettDiscriminators(float n, float nMinusOne, float nZ, float m2, float m4, out float logVariance, out float errorVariance)
         {
-            logVariance = MathF.Log(n * m2 / (nZ * nMinusOne));
+            logVariance = std.log(n * m2 / (nZ * nMinusOne));
             errorVariance = (n * n) / (nZ * nZ)
-                * MathF.Max((n * StatDenoiserCommon.SafeDivide(m4, m2 * m2) + 2.0f) / nMinusOne - 3.0f / n, 0.0f);
+                * std.max((n * StatDenoiserCommon.SafeDivide(m4, m2 * m2) + 2.0f) / nMinusOne - 3.0f / n, 0.0f);
         }
 
         private static bool BonettTest(float z, VarianceStatistics centre, VarianceStatistics neighbour)
         {
-            return MathF.Abs(centre.LogVariance0 - neighbour.LogVariance0) > z * MathF.Sqrt(centre.ErrorVariance0 + neighbour.ErrorVariance0)
-                || MathF.Abs(centre.LogVariance1 - neighbour.LogVariance1) > z * MathF.Sqrt(centre.ErrorVariance1 + neighbour.ErrorVariance1)
-                || MathF.Abs(centre.LogVariance2 - neighbour.LogVariance2) > z * MathF.Sqrt(centre.ErrorVariance2 + neighbour.ErrorVariance2);
+            return std.abs(centre.LogVariance0 - neighbour.LogVariance0) > z * std.sqrt(centre.ErrorVariance0 + neighbour.ErrorVariance0)
+                || std.abs(centre.LogVariance1 - neighbour.LogVariance1) > z * std.sqrt(centre.ErrorVariance1 + neighbour.ErrorVariance1)
+                || std.abs(centre.LogVariance2 - neighbour.LogVariance2) > z * std.sqrt(centre.ErrorVariance2 + neighbour.ErrorVariance2);
         }
 
         // film: the mean of the samples of every pixel (the film as it was rendered). The moments need transform 0 (the samples as they are) and transform 1
@@ -342,7 +342,7 @@ namespace pbrt
                 float nPlusOne = n + 1.0f;
                 float nPlusThree = n + 3.0f;
                 float nPlusFive = n + 5.0f;
-                float nZ = MathF.Max(n - zVariance, 0.0f);
+                float nZ = std.max(n - zVariance, 0.0f);
                 // The corrections of Urzua of the expectation and variance of the skewness and kurtosis of a normal distribution
                 float eB2 = 3.0f * nMinusOne / nPlusOne;
                 float varB1 = 6.0f * nMinusTwo / (nPlusOne * nPlusThree);
@@ -422,7 +422,7 @@ namespace pbrt
                             }
                             if (isCentre || include)
                             {
-                                float weight = MathF.Exp(squaredDistance * spatialFactor + StatDenoiserCommon.GuideExponent(guides, factors, centre, neighbour));
+                                float weight = std.exp(squaredDistance * spatialFactor + StatDenoiserCommon.GuideExponent(guides, factors, centre, neighbour));
                                 for (int transform = 0; transform < transformCount; ++transform)
                                 {
                                     for (int channel = 0; channel < 3; ++channel)
@@ -534,8 +534,8 @@ namespace pbrt
                                     continue;
                                 }
                             }
-                            float weight = (isCentre ? 1.0f : MathF.Exp(squaredDistance * spatialFactor + StatDenoiserCommon.GuideExponent(guides, factors, centre, neighbour)))
-                                * Math.Min(centreCount, neighbourCount);
+                            float weight = (isCentre ? 1.0f : std.exp(squaredDistance * spatialFactor + StatDenoiserCommon.GuideExponent(guides, factors, centre, neighbour)))
+                                * std.min(centreCount, neighbourCount);
                             numerator0 += weight * film[3 * neighbour];
                             numerator1 += weight * film[3 * neighbour + 1];
                             numerator2 += weight * film[3 * neighbour + 2];
@@ -577,7 +577,7 @@ namespace pbrt
                 float sum = 0.0f;
                 for (int channel = 0; channel < 3; ++channel)
                 {
-                    sum += MathF.Sqrt(MathF.Max(moments.M2[0][3 * pixel + channel] / (n - 1.0f), varianceOfSamples[3 * pixel + channel]));
+                    sum += std.sqrt(std.max(moments.M2[0][3 * pixel + channel] / (n - 1.0f), varianceOfSamples[3 * pixel + channel]));
                 }
                 error[pixel] = sum;
                 totalError += sum;
@@ -601,7 +601,7 @@ namespace pbrt
                 for (int pixel = 0; pixel < pixelCount; ++pixel)
                 {
                     targetFloat[pixel] = (float)(error[pixel] / totalError * available - moments.SampleCounts[pixel]);
-                    target[pixel] = float.IsFinite(targetFloat[pixel]) ? Math.Max((int)MathF.Round(targetFloat[pixel]), 4) : 4;
+                    target[pixel] = float.IsFinite(targetFloat[pixel]) ? std.max((int)MathF.Round(targetFloat[pixel]), 4) : 4;
                 }
             }
             return target;

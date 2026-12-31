@@ -11,14 +11,14 @@ namespace pbrt
     {
         private static double[] Unit(double x, double y, double z)
         {
-            double length = Math.Sqrt(x * x + y * y + z * z);
+            double length = std.sqrt(x * x + y * y + z * z);
             return new double[] { x / length, y / length, z / length };
         }
 
         public static double[] TangentOf(double angleDegrees, double azimuthDegrees)
         {
-            double s = Math.Sin(angleDegrees * Math.PI / 180);
-            return new double[] { s * Math.Cos(azimuthDegrees * Math.PI / 180), s * Math.Sin(azimuthDegrees * Math.PI / 180), 0 };
+            double s = std.sin(angleDegrees * Math.PI / 180);
+            return new double[] { s * std.cos(azimuthDegrees * Math.PI / 180), s * std.sin(azimuthDegrees * Math.PI / 180), 0 };
         }
 
         [TEST("Birefringent", "Indices")]
@@ -57,8 +57,8 @@ namespace pbrt
                 double[] kt = TangentOf(angle, 33);
                 UniaxialWave wave = crystal.CrystalWave(kt, -1, 0);
                 EXPECT_TRUE(wave.Propagating);
-                double sinInside = Math.Sqrt(kt[0] * kt[0] + kt[1] * kt[1]) / 1.6584;
-                double sinRay = Math.Sqrt(wave.Direction[0] * wave.Direction[0] + wave.Direction[1] * wave.Direction[1]);
+                double sinInside = std.sqrt(kt[0] * kt[0] + kt[1] * kt[1]) / 1.6584;
+                double sinRay = std.sqrt(wave.Direction[0] * wave.Direction[0] + wave.Direction[1] * wave.Direction[1]);
                 EXPECT_NEAR((float)sinRay, (float)sinInside, 1e-6f);
                 EXPECT_TRUE(wave.Direction[2] < 0);
             }
@@ -73,15 +73,15 @@ namespace pbrt
             {
                 foreach (double axisTilt in new double[] { 20, 45, 70 })
                 {
-                    double[] axis = Unit(Math.Cos(axisTilt * Math.PI / 180), 0, Math.Sin(axisTilt * Math.PI / 180));
+                    double[] axis = Unit(std.cos(axisTilt * Math.PI / 180), 0, std.sin(axisTilt * Math.PI / 180));
                     UniaxialInterface crystal = new UniaxialInterface(1, no, ne, axis);
                     double[] kt = TangentOf(angleDegrees, 25);
                     UniaxialWave wave = crystal.CrystalWave(kt, -1, 1);
                     EXPECT_TRUE(wave.Propagating);
-                    double kLength = Math.Sqrt(kt[0] * kt[0] + kt[1] * kt[1] + wave.K[2].Real * wave.K[2].Real);
+                    double kLength = std.sqrt(kt[0] * kt[0] + kt[1] * kt[1] + wave.K[2].Real * wave.K[2].Real);
                     double cosK = (kt[0] * axis[0] + kt[1] * axis[1] + wave.K[2].Real * axis[2]) / kLength;
                     double cosS = wave.Direction[0] * axis[0] + wave.Direction[1] * axis[1] + wave.Direction[2] * axis[2];
-                    double tanK = Math.Sqrt(1 - cosK * cosK) / cosK, tanS = Math.Sqrt(1 - cosS * cosS) / cosS;
+                    double tanK = std.sqrt(1 - cosK * cosK) / cosK, tanS = std.sqrt(1 - cosS * cosS) / cosS;
                     EXPECT_NEAR((float)(tanS / tanK), (float)(no * no / (ne * ne)), 1e-4f);
                     // the index of the wave: 1 / n^2 = cos^2 / no^2 + sin^2 / ne^2
                     double n2 = 1 / (cosK * cosK / (no * no) + (1 - cosK * cosK) / (ne * ne));
@@ -154,8 +154,8 @@ namespace pbrt
             foreach (double angle in new double[] { 0, 30, 57, 80 })
             {
                 double[] kt = TangentOf(angle, 10);
-                double cosI = Math.Cos(angle * Math.PI / 180), sinI = Math.Sin(angle * Math.PI / 180);
-                double cosT = Math.Sqrt(1 - sinI * sinI / (1.52 * 1.52));
+                double cosI = std.cos(angle * Math.PI / 180), sinI = std.sin(angle * Math.PI / 180);
+                double cosT = std.sqrt(1 - sinI * sinI / (1.52 * 1.52));
                 double rs = (cosI - 1.52 * cosT) / (cosI + 1.52 * cosT), rp = (1.52 * cosI - cosT) / (1.52 * cosI + cosT);
                 UniaxialWave incident;
                 UniaxialWave[] reflected, transmitted;
@@ -206,7 +206,7 @@ namespace pbrt
             // extraordinary mode when the axis is tilted
             UniaxialInterface crystal = new UniaxialInterface(1, 1.6584, 1.4864, Unit(0.6, 0.2, 0.5));
             double[] kt = TangentOf(80, 0);
-            double scale = 1.6584 * Math.Sin(45 * Math.PI / 180) / Math.Sin(80 * Math.PI / 180);
+            double scale = 1.6584 * std.sin(45 * Math.PI / 180) / std.sin(80 * Math.PI / 180);
             kt[0] *= scale;
             // (the tangential wave vector 1.6584 sin 45 = 1.17 > 1: no light leaves)
             UniaxialWave incident;
@@ -241,9 +241,9 @@ namespace pbrt
             SampledSpectrum waves = Waves();
             SampledSpectrum no = Per(c => { double a, b; CrystalIndices.Lookup(preset, waves[c], out a, out b); return a; });
             SampledSpectrum ne = Per(c => { double a, b; CrystalIndices.Lookup(preset, waves[c], out a, out b); return b; });
-            double ca = Math.Cos(inclinationDegrees * Math.PI / 180);
-            Vector3f axis = new Vector3f((float)(ca * Math.Cos(azimuthDegrees * Math.PI / 180)), (float)(ca * Math.Sin(azimuthDegrees * Math.PI / 180)),
-                                         (float)Math.Sin(inclinationDegrees * Math.PI / 180));
+            double ca = std.cos(inclinationDegrees * Math.PI / 180);
+            Vector3f axis = new Vector3f((float)(ca * std.cos(azimuthDegrees * Math.PI / 180)), (float)(ca * std.sin(azimuthDegrees * Math.PI / 180)),
+                                         (float)std.sin(inclinationDegrees * Math.PI / 180));
             return new BirefringentPlateBxDF(1, no, ne, waves, axis, (float)thickness, Per(c => absorption), Per(c => absorption));
         }
 
@@ -266,9 +266,9 @@ namespace pbrt
                 double[] m = mT[c];
                 // the Mueller matrix applied to (1, 0, 1, 0): the light at 45 degrees
                 double s0 = m[0] + m[2], s2 = m[8] + m[10], s3 = m[12] + m[14];
-                Console.WriteLine($"{waves[c]} nm: retardance {retardance:F3}, S2 {s2 / s0:F3} (cos {Math.Cos(retardance):F3}) S3 {s3 / s0:F3} (sin {Math.Sin(retardance):F3})");
-                EXPECT_NEAR((float)(s2 / s0), (float)Math.Cos(retardance), 0.03f);
-                EXPECT_NEAR((float)Math.Abs(s3 / s0), (float)Math.Abs(Math.Sin(retardance)), 0.03f);
+                Console.WriteLine($"{waves[c]} nm: retardance {retardance:F3}, S2 {s2 / s0:F3} (cos {std.cos(retardance):F3}) S3 {s3 / s0:F3} (sin {std.sin(retardance):F3})");
+                EXPECT_NEAR((float)(s2 / s0), (float)std.cos(retardance), 0.03f);
+                EXPECT_NEAR((float)std.abs(s3 / s0), (float)std.abs(std.sin(retardance)), 0.03f);
             }
         }
 
@@ -286,8 +286,8 @@ namespace pbrt
             EXPECT_NEAR(T[0] + R[0], 1f, 0.002f);
             // (there is no conversion of the polarisation: the Mueller matrix of the transmission is diagonal)
             EXPECT_NEAR((float)(mT[0][5] / mT[0][0]), (float)(mT[0][0] > 0 ? mT[0][5] / mT[0][0] : 0), 1e-6f);
-            EXPECT_NEAR((float)Math.Abs(mT[0][3]), 0f, 1e-6f);
-            EXPECT_NEAR((float)Math.Abs(mT[0][12]), 0f, 1e-6f);
+            EXPECT_NEAR((float)std.abs(mT[0][3]), 0f, 1e-6f);
+            EXPECT_NEAR((float)std.abs(mT[0][12]), 0f, 1e-6f);
         }
 
         // No light is made: the two together keep within 1 for the axes and the angles, from either side
@@ -300,7 +300,7 @@ namespace pbrt
                 BirefringentPlateBxDF plate = Plate(i % 2 == 0 ? "calcite" : "rutile", 0.02 + 0.5 * random.NextDouble(), 360 * random.NextDouble(), 90 * random.NextDouble() - 20, 0.5 * random.NextDouble());
                 double theta = 80 * random.NextDouble() * Math.PI / 180, phi = 2 * Math.PI * random.NextDouble();
                 double side = random.Next(2) == 0 ? 1 : -1;
-                Vector3f wo = new Vector3f((float)(Math.Sin(theta) * Math.Cos(phi)), (float)(Math.Sin(theta) * Math.Sin(phi)), (float)(side * Math.Cos(theta)));
+                Vector3f wo = new Vector3f((float)(std.sin(theta) * std.cos(phi)), (float)(std.sin(theta) * std.sin(phi)), (float)(side * std.cos(theta)));
                 double[][] mT = BirefringentPlateBxDF.Storage(), mR = BirefringentPlateBxDF.Storage();
                 SampledSpectrum T, R;
                 plate.Evaluate(wo, i % 3 == 0 ? TransportMode.Importance : TransportMode.Radiance, mT, mR, out T, out R);
@@ -325,7 +325,7 @@ namespace pbrt
             {
                 BirefringentPlateBxDF plate = Plate(i % 2 == 0 ? "calcite" : "quartz", 0.02 + 0.5 * random.NextDouble(), 360 * random.NextDouble(), 90 * random.NextDouble() - 20, 0);
                 double theta = 85 * random.NextDouble() * Math.PI / 180, phi = 2 * Math.PI * random.NextDouble();
-                Vector3f wo = new Vector3f((float)(Math.Sin(theta) * Math.Cos(phi)), (float)(Math.Sin(theta) * Math.Sin(phi)), (float)Math.Cos(theta));
+                Vector3f wo = new Vector3f((float)(std.sin(theta) * std.cos(phi)), (float)(std.sin(theta) * std.sin(phi)), (float)std.cos(theta));
                 double[][] mT = BirefringentPlateBxDF.Storage(), mR = BirefringentPlateBxDF.Storage();
                 SampledSpectrum T, R;
                 plate.Evaluate(wo, TransportMode.Radiance, mT, mR, out T, out R);
@@ -340,8 +340,8 @@ namespace pbrt
         {
             double no, ne;
             CrystalIndices.Lookup(preset, nm, out no, out ne);
-            double ca = Math.Cos(inclinationDegrees * Math.PI / 180);
-            Vector3f axis = new Vector3f((float)(ca * Math.Cos(azimuthDegrees * Math.PI / 180)), (float)(ca * Math.Sin(azimuthDegrees * Math.PI / 180)), (float)Math.Sin(inclinationDegrees * Math.PI / 180));
+            double ca = std.cos(inclinationDegrees * Math.PI / 180);
+            Vector3f axis = new Vector3f((float)(ca * std.cos(azimuthDegrees * Math.PI / 180)), (float)(ca * std.sin(azimuthDegrees * Math.PI / 180)), (float)std.sin(inclinationDegrees * Math.PI / 180));
             Frame frame = Frame.FromXZ(new Vector3f(1, 0, 0), new Vector3f(0, 0, 1));
             return new BirefringentCrystalBxDF(1, (float)no, (float)ne, axis, frame);
         }
@@ -354,7 +354,7 @@ namespace pbrt
             BirefringentCrystalBxDF.Forget();
             BirefringentCrystalBxDF crystal = Crystal("calcite", 0, 45, 589.3);
             Vector3f wo = Normalize(new Vector3f(0.3f, 0.1f, 0.9f));
-            double sinIncidence = Math.Sqrt(0.3 * 0.3 + 0.1 * 0.1) / Math.Sqrt(0.09 + 0.01 + 0.81);
+            double sinIncidence = std.sqrt(0.3 * 0.3 + 0.1 * 0.1) / std.sqrt(0.09 + 0.01 + 0.81);
             Vector3f[] wi = new Vector3f[2];
             float[] weights = new float[2];
             int seen = 0;
@@ -376,12 +376,12 @@ namespace pbrt
             // the ordinary ray follows Snell's law with its index
             double no, ne;
             CrystalIndices.Lookup("calcite", 589.3, out no, out ne);
-            double sinOrdinary = Math.Sqrt(wi[0].x * wi[0].x + wi[0].y * wi[0].y);
-            double sinOther = Math.Sqrt(wi[1].x * wi[1].x + wi[1].y * wi[1].y);
+            double sinOrdinary = std.sqrt(wi[0].x * wi[0].x + wi[0].y * wi[0].y);
+            double sinOther = std.sqrt(wi[1].x * wi[1].x + wi[1].y * wi[1].y);
             Console.WriteLine($"incidence sin {sinIncidence:F4}: ordinary sin {sinOrdinary:F4} (expected {sinIncidence / no:F4}), other {sinOther:F4}");
-            double first = Math.Abs(sinOrdinary - sinIncidence / no), second = Math.Abs(sinOther - sinIncidence / no);
-            EXPECT_TRUE(Math.Min(first, second) < 1e-3);
-            EXPECT_TRUE(Math.Abs(sinOrdinary - sinOther) > 1e-3);
+            double first = std.abs(sinOrdinary - sinIncidence / no), second = std.abs(sinOther - sinIncidence / no);
+            EXPECT_TRUE(std.min(first, second) < 1e-3);
+            EXPECT_TRUE(std.abs(sinOrdinary - sinOther) > 1e-3);
         }
 
         // From outside and the importance: the powers of every choice add up to 1 (a lossless interface), for the light that arrives from
@@ -395,7 +395,7 @@ namespace pbrt
                 BirefringentCrystalBxDF.Forget();
                 BirefringentCrystalBxDF crystal = Crystal(i % 2 == 0 ? "calcite" : "rutile", 360 * random.NextDouble(), 90 * random.NextDouble() - 20, 589.3);
                 double theta = 80 * random.NextDouble() * Math.PI / 180, phi = 2 * Math.PI * random.NextDouble();
-                Vector3f wo = new Vector3f((float)(Math.Sin(theta) * Math.Cos(phi)), (float)(Math.Sin(theta) * Math.Sin(phi)), (float)Math.Cos(theta));
+                Vector3f wo = new Vector3f((float)(std.sin(theta) * std.cos(phi)), (float)(std.sin(theta) * std.sin(phi)), (float)std.cos(theta));
                 // the sum of the weights over the choices: the weight of a sample is the total (the probability is the share)
                 pstd.optional<BSDFSample> bs = crystal.Sample_f(wo, 0.3f, new Point2f(0.5f, 0.5f), TransportMode.Importance, BxDFReflTransFlags.All);
                 EXPECT_TRUE((bool)bs);

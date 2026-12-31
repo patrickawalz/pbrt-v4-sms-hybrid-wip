@@ -155,7 +155,7 @@ namespace pbrt
             for (int i = 0; i < terms.Length; i += 3)
             {
                 Float x = (lambda - terms[i]) / terms[i + 1];
-                sum += terms[i + 2] * (Float)Math.Exp(-0.5 * x * x);
+                sum += terms[i + 2] * (Float)std.exp(-0.5 * x * x);
             }
             return sum;
         }
@@ -165,7 +165,7 @@ namespace pbrt
             Float m = 0;
             for (Float l = Lambda_min; l <= Lambda_max; l += 1)
             {
-                m = Math.Max(m, Evaluate(l));
+                m = std.max(m, Evaluate(l));
             }
             return m;
         }
@@ -214,23 +214,23 @@ namespace pbrt
                 integral += e;
                 weighted += e * l;
             }
-            emissionNorm = (Float)(1 / Math.Max(integral, 1e-30));
-            emissionMeanLambda = (Float)(weighted / Math.Max(integral, 1e-30));
+            emissionNorm = (Float)(1 / std.max(integral, 1e-30));
+            emissionMeanLambda = (Float)(weighted / std.max(integral, 1e-30));
             for (int b = 0; b < 3; ++b)
             {
                 double sum = 0, unclamped = 0, mean = 0;
                 int steps = 0;
                 for (Float l = FluorescenceBins.Edges[b] + 0.5f; l < FluorescenceBins.Edges[b + 1]; l += 1)
                 {
-                    Float raw = Math.Max(0, concentration * absorption.Evaluate(l));
-                    Float a = Math.Min(1, raw);
+                    Float raw = std.max(0, concentration * absorption.Evaluate(l));
+                    Float a = std.min(1, raw);
                     sum += a * l;
                     unclamped += raw * l;
                     mean += raw;
                     ++steps;
                 }
                 binAbsorption[b] = (Float)(quantumYield * sum / emissionMeanLambda);
-                binExtinction[b] = (Float)(mean / Math.Max(1, steps));
+                binExtinction[b] = (Float)(mean / std.max(1, steps));
                 binEnergy[b] = (Float)(quantumYield * unclamped / emissionMeanLambda);
             }
         }

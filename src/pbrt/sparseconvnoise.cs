@@ -21,10 +21,10 @@ namespace pbrt
             edge = covariance.kernel.Edge(radius);
             // (the variance of the sum of the weighted kernels, per impulse density: lambda int h^2, with the unit variance of the weights)
             density = impulses / (radius * radius * radius);
-            normalisation = 1 / Math.Sqrt(density * covariance.kernel.IntegralSquared());
+            normalisation = 1 / std.sqrt(density * covariance.kernel.IntegralSquared());
             kernelMaximum = KernelMaximum(covariance.kernel, radius, edge);
             kernelGradientMaximum = covariance.kernel.MaximumGradient();
-            logBase = Math.Log(covariance.multiResolutionBase);
+            logBase = std.log(covariance.multiResolutionBase);
         }
 
         public readonly GpMean mean;
@@ -37,7 +37,7 @@ namespace pbrt
 
         private static double KernelMaximum(ScKernel kernel, double radius, double edge)
         {
-            double best = Math.Abs(kernel.Value(new SdfVector(1e-9, 0, 0))) + Math.Abs(edge);
+            double best = std.abs(kernel.Value(new SdfVector(1e-9, 0, 0))) + std.abs(edge);
             if (double.IsInfinity(best) || double.IsNaN(best))
             {
                 return double.PositiveInfinity;
@@ -45,7 +45,7 @@ namespace pbrt
             int steps = 2000;
             for (int i = 1; i <= steps; ++i)
             {
-                best = Math.Max(best, Math.Abs(kernel.Value(new SdfVector(radius * i / steps, 0, 0))) + Math.Abs(edge));
+                best = std.max(best, std.abs(kernel.Value(new SdfVector(radius * i / steps, 0, 0))) + std.abs(edge));
             }
             return best * 1.0001;
         }
@@ -60,7 +60,7 @@ namespace pbrt
         {
             double sum = 0;
             double gx = 0, gy = 0, gz = 0;
-            double cx = Math.Floor(q.x / radius), cy = Math.Floor(q.y / radius), cz = Math.Floor(q.z / radius);
+            double cx = std.floor(q.x / radius), cy = std.floor(q.y / radius), cz = std.floor(q.z / radius);
             ScKernel kernel = covariance.kernel;
             double radiusSquared = radius * radius;
             for (int dz = -1; dz <= 1; ++dz)
@@ -71,9 +71,9 @@ namespace pbrt
                     {
                         int ix = (int)cx + dx, iy = (int)cy + dy, iz = (int)cz + dz;
                         // (a cell that the sphere of the support around q does not touch has no impulse that counts)
-                        double ex = Math.Max(0, Math.Max(ix * radius - q.x, q.x - (ix + 1) * radius));
-                        double ey = Math.Max(0, Math.Max(iy * radius - q.y, q.y - (iy + 1) * radius));
-                        double ez = Math.Max(0, Math.Max(iz * radius - q.z, q.z - (iz + 1) * radius));
+                        double ex = std.max(0, std.max(ix * radius - q.x, q.x - (ix + 1) * radius));
+                        double ey = std.max(0, std.max(iy * radius - q.y, q.y - (iy + 1) * radius));
+                        double ez = std.max(0, std.max(iz * radius - q.z, q.z - (iz + 1) * radius));
                         if (ex * ex + ey * ey + ez * ez >= radiusSquared)
                         {
                             continue;
@@ -123,13 +123,13 @@ namespace pbrt
             double local = covariance.lengthScaleField.At(p);
             int low;
             double lowWeight, highWeight;
-            double level = Math.Log(local) / logBase;
-            low = (int)Math.Floor(level);
+            double level = std.log(local) / logBase;
+            low = (int)std.floor(level);
             double f = level - low;
-            double norm = Math.Sqrt(1 - 2 * f + 2 * f * f);
+            double norm = std.sqrt(1 - 2 * f + 2 * f * f);
             lowWeight = (1 - f) / norm;
             highWeight = f / norm;
-            double scaleLow = Math.Pow(covariance.multiResolutionBase, low), scaleHigh = scaleLow * covariance.multiResolutionBase;
+            double scaleLow = std.pow(covariance.multiResolutionBase, low), scaleHigh = scaleLow * covariance.multiResolutionBase;
             SdfVector qLow = covariance.worldToKernel.Multiply(p) / scaleLow, qHigh = covariance.worldToKernel.Multiply(p) / scaleHigh;
             SdfVector gl, gh;
             double vl = Level(qLow, LevelSeed(seed, low), out gl);
@@ -198,16 +198,16 @@ namespace pbrt
                 SdfVector q = covariance.worldToKernel.Multiply(new SdfVector((c & 1) != 0 ? upperWorld.x : lowerWorld.x,
                                                                               (c & 2) != 0 ? upperWorld.y : lowerWorld.y,
                                                                               (c & 4) != 0 ? upperWorld.z : lowerWorld.z)) / levelScale;
-                lx = Math.Min(lx, q.x);
-                ly = Math.Min(ly, q.y);
-                lz = Math.Min(lz, q.z);
-                ux = Math.Max(ux, q.x);
-                uy = Math.Max(uy, q.y);
-                uz = Math.Max(uz, q.z);
+                lx = std.min(lx, q.x);
+                ly = std.min(ly, q.y);
+                lz = std.min(lz, q.z);
+                ux = std.max(ux, q.x);
+                uy = std.max(uy, q.y);
+                uz = std.max(uz, q.z);
             }
-            int x0 = (int)Math.Floor((lx - radius) / radius), x1 = (int)Math.Floor((ux + radius) / radius);
-            int y0 = (int)Math.Floor((ly - radius) / radius), y1 = (int)Math.Floor((uy + radius) / radius);
-            int z0 = (int)Math.Floor((lz - radius) / radius), z1 = (int)Math.Floor((uz + radius) / radius);
+            int x0 = (int)std.floor((lx - radius) / radius), x1 = (int)std.floor((ux + radius) / radius);
+            int y0 = (int)std.floor((ly - radius) / radius), y1 = (int)std.floor((uy + radius) / radius);
+            int z0 = (int)std.floor((lz - radius) / radius), z1 = (int)std.floor((uz + radius) / radius);
             valueSum = 0;
             gradientSum = 0;
             hessianSum = 0;
@@ -217,9 +217,9 @@ namespace pbrt
                 {
                     for (int ix = x0; ix <= x1; ++ix)
                     {
-                        double cx0 = Math.Max(0, Math.Max(ix * radius - ux, lx - (ix + 1) * radius));
-                        double cy0 = Math.Max(0, Math.Max(iy * radius - uy, ly - (iy + 1) * radius));
-                        double cz0 = Math.Max(0, Math.Max(iz * radius - uz, lz - (iz + 1) * radius));
+                        double cx0 = std.max(0, std.max(ix * radius - ux, lx - (ix + 1) * radius));
+                        double cy0 = std.max(0, std.max(iy * radius - uy, ly - (iy + 1) * radius));
+                        double cz0 = std.max(0, std.max(iz * radius - uz, lz - (iz + 1) * radius));
                         if (cx0 * cx0 + cy0 * cy0 + cz0 * cz0 >= radius * radius)
                         {
                             continue;
@@ -229,14 +229,14 @@ namespace pbrt
                         {
                             double sx = (ix + random.Next()) * radius, sy = (iy + random.Next()) * radius, sz = (iz + random.Next()) * radius;
                             double w = weights == ScWeights.Bernoulli ? ((random.NextUInt() & 1) != 0 ? 1.0 : -1.0) : random.NextNormal();
-                            double dx = Math.Max(0, Math.Max(lx - sx, sx - ux)), dy = Math.Max(0, Math.Max(ly - sy, sy - uy)), dz = Math.Max(0, Math.Max(lz - sz, sz - uz));
+                            double dx = std.max(0, std.max(lx - sx, sx - ux)), dy = std.max(0, std.max(ly - sy, sy - uy)), dz = std.max(0, std.max(lz - sz, sz - uz));
                             if (dx * dx + dy * dy + dz * dz >= radius * radius)
                             {
                                 continue;
                             }
-                            double a = Math.Abs(w);
+                            double a = std.abs(w);
                             valueSum += a;
-                            double beyond = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+                            double beyond = std.sqrt(dx * dx + dy * dy + dz * dz);
                             gradientSum += a * covariance.kernel.MaximumGradientBeyond(beyond);
                             hessianSum += a * covariance.kernel.MaximumHessianBeyond(beyond);
                         }
@@ -255,8 +255,8 @@ namespace pbrt
             {
                 return double.PositiveInfinity;
             }
-            SdfVector lower = new SdfVector(Math.Min(a.x, b.x), Math.Min(a.y, b.y), Math.Min(a.z, b.z));
-            SdfVector upper = new SdfVector(Math.Max(a.x, b.x), Math.Max(a.y, b.y), Math.Max(a.z, b.z));
+            SdfVector lower = new SdfVector(std.min(a.x, b.x), std.min(a.y, b.y), std.min(a.z, b.z));
+            SdfVector upper = new SdfVector(std.max(a.x, b.x), std.max(a.y, b.y), std.max(a.z, b.z));
             double meanHessian = mean.HessianBound(lower, upper);
             if (double.IsInfinity(meanHessian))
             {
@@ -271,8 +271,8 @@ namespace pbrt
         // gradient of the mean and the gradient of the noise (the gradient of an amplitude and of the levels that vary included)
         public double SegmentLipschitz(SdfVector a, SdfVector b, uint seed)
         {
-            SdfVector lower = new SdfVector(Math.Min(a.x, b.x), Math.Min(a.y, b.y), Math.Min(a.z, b.z));
-            SdfVector upper = new SdfVector(Math.Max(a.x, b.x), Math.Max(a.y, b.y), Math.Max(a.z, b.z));
+            SdfVector lower = new SdfVector(std.min(a.x, b.x), std.min(a.y, b.y), std.min(a.z, b.z));
+            SdfVector upper = new SdfVector(std.max(a.x, b.x), std.max(a.y, b.y), std.max(a.z, b.z));
             double meanLipschitz = mean.Lipschitz();
             if (covariance.IsStationary)
             {
@@ -287,8 +287,8 @@ namespace pbrt
                 // (the scales that the segment holds: those at its ends, and the rate of change over its length)
                 double sa = covariance.lengthScaleField.At(a), sb = covariance.lengthScaleField.At(b);
                 double slack = covariance.lengthScaleField.Lipschitz() * length;
-                scaleMin = Math.Max(scaleMin, Math.Min(sa, sb) - slack);
-                scaleMax = Math.Min(scaleMax, Math.Max(sa, sb) + slack);
+                scaleMin = std.max(scaleMin, std.min(sa, sb) - slack);
+                scaleMax = std.min(scaleMax, std.max(sa, sb) + slack);
             }
             double amplitudeMax = covariance.sigma * covariance.amplitudeField.Maximum();
             double amplitudeLipschitz = covariance.sigma * covariance.amplitudeField.Lipschitz();
@@ -303,13 +303,13 @@ namespace pbrt
                 double levelRate = 0;
                 return meanLipschitz + amplitudeMax * (noiseGradient + levelRate * noiseValue) + amplitudeLipschitz * noiseValue;
             }
-            int lowLevel = (int)Math.Floor(Math.Log(scaleMin) / logBase), highLevel = (int)Math.Floor(Math.Log(scaleMax) / logBase) + 1;
+            int lowLevel = (int)std.floor(std.log(scaleMin) / logBase), highLevel = (int)std.floor(std.log(scaleMax) / logBase) + 1;
             double[] levelGradient = new double[highLevel - lowLevel + 1];
             double[] levelValue = new double[highLevel - lowLevel + 1];
             for (int level = lowLevel; level <= highLevel; ++level)
             {
                 double v, g, hs;
-                Sums(lower, upper, LevelSeed(seed, level), Math.Pow(covariance.multiResolutionBase, level), out v, out g, out hs);
+                Sums(lower, upper, LevelSeed(seed, level), std.pow(covariance.multiResolutionBase, level), out v, out g, out hs);
                 levelValue[level - lowLevel] = v;
                 levelGradient[level - lowLevel] = g;
             }
@@ -322,10 +322,10 @@ namespace pbrt
             {
                 double g0 = levelGradient[level - lowLevel], g1 = levelGradient[level + 1 - lowLevel];
                 double v0 = levelValue[level - lowLevel], v1 = levelValue[level + 1 - lowLevel];
-                double gradientPart = Math.Sqrt(g0 * g0 + g1 * g1);
-                double valuePart = Math.Sqrt(v0 * v0 + v1 * v1);
-                double turning = Math.Min(2 * valuePart, 1.7 * (v0 + v1));
-                worst = Math.Max(worst, amplitudeMax * (gradientPart + rate * turning) + amplitudeLipschitz * valuePart);
+                double gradientPart = std.sqrt(g0 * g0 + g1 * g1);
+                double valuePart = std.sqrt(v0 * v0 + v1 * v1);
+                double turning = std.min(2 * valuePart, 1.7 * (v0 + v1));
+                worst = std.max(worst, amplitudeMax * (gradientPart + rate * turning) + amplitudeLipschitz * valuePart);
             }
             return meanLipschitz + worst;
         }

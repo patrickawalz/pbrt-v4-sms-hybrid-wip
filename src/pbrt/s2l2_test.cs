@@ -16,8 +16,8 @@ namespace pbrt
         {
             double z = 2 * NextUniform(random) - 1;
             double phi = 2 * Math.PI * NextUniform(random);
-            double radius = Math.Sqrt(Math.Max(0.0, 1 - z * z));
-            return new Vector3f((Float)(radius * Math.Cos(phi)), (Float)(radius * Math.Sin(phi)), (Float)z);
+            double radius = std.sqrt(std.max(0.0, 1 - z * z));
+            return new Vector3f((Float)(radius * std.cos(phi)), (Float)(radius * std.sin(phi)), (Float)z);
         }
 
         // A frame around a direction, turned about it by an angle (x, y, z right handed as the frames of the Stokes vectors are)
@@ -25,7 +25,7 @@ namespace pbrt
         {
             PolarisationFrame frame = default;
             frame.SetFromZX(direction, new Vector3f(0.3f, -0.5f, 0.8f));
-            Vector3f x = frame.x * (Float)Math.Cos(turn) + frame.y * (Float)Math.Sin(turn);
+            Vector3f x = frame.x * (Float)std.cos(turn) + frame.y * (Float)std.sin(turn);
             Vector3f y = pbrt.Cross(frame.z, x);
             return new PolarisationFrame(x, y, frame.z);
         }
@@ -110,7 +110,7 @@ namespace pbrt
                 S2L2 zero = default;
                 for (int i = 0; i < NSpectrumSamples; ++i)
                 {
-                    double expected = Math.Sqrt(stokes.s0[i] * stokes.s0[i] + stokes.s1[i] * stokes.s1[i] + stokes.s2[i] * stokes.s2[i] + stokes.s3[i] * stokes.s3[i]);
+                    double expected = std.sqrt(stokes.s0[i] * stokes.s0[i] + stokes.s1[i] * stokes.s1[i] + stokes.s2[i] * stokes.s2[i] + stokes.s3[i] * stokes.s3[i]);
                     EXPECT_NEAR(expected, S2L2.Distance(parameters, zero, i), 2e-5);
                 }
             }
@@ -135,8 +135,8 @@ namespace pbrt
                         for (int a = 0; a < 16; ++a)
                         {
                             double phi = 2 * Math.PI * a / 16;
-                            Vector3f direction = new Vector3f((Float)(Math.Sin(theta) * Math.Cos(phi)), (Float)(Math.Sin(theta) * Math.Sin(phi)),
-                                                              (Float)(pole * Math.Cos(theta)));
+                            Vector3f direction = new Vector3f((Float)(std.sin(theta) * std.cos(phi)), (Float)(std.sin(theta) * std.sin(phi)),
+                                                              (Float)(pole * std.cos(theta)));
                             Vector3f x = pbrt.Normalize(axis - direction * pbrt.Dot(axis, direction));
                             PolarisationFrame frame = new PolarisationFrame(x, pbrt.Cross(direction, x), direction);
                             StokesVector stokes = parameters.ToStokes(frame);
@@ -217,7 +217,7 @@ namespace pbrt
 
         private static Vector3f GridDirection(double theta, double phi)
         {
-            return new Vector3f((Float)(Math.Sin(theta) * Math.Cos(phi)), (Float)(Math.Sin(theta) * Math.Sin(phi)), (Float)Math.Cos(theta));
+            return new Vector3f((Float)(std.sin(theta) * std.cos(phi)), (Float)(std.sin(theta) * std.sin(phi)), (Float)std.cos(theta));
         }
 
         private static StokesVector Mix(StokesVector a, StokesVector b, Float t)
@@ -236,7 +236,7 @@ namespace pbrt
             int width = 128, height = 64;
             double[] albedo = new double[HosekSkyModel.Bands];
             // (the zenith 15 degrees above the pole z of the grid, the sun at 19 degrees above the horizon and 90 degrees from that pole)
-            Vector3f zenith = Normalize(new Vector3f(0, (Float)Math.Cos(15 * Math.PI / 180), (Float)Math.Sin(15 * Math.PI / 180)));
+            Vector3f zenith = Normalize(new Vector3f(0, (Float)std.cos(15 * Math.PI / 180), (Float)std.sin(15 * Math.PI / 180)));
             Vector3f toSun = Normalize(new Vector3f(0.94f, 0.342f, 0));
             HosekSkyLight sky = new HosekSkyLight(zenith, toSun, 3, albedo, 1, false, false, false, true);
             sky.Preprocess(new Bounds3f(new Point3f(-1, -1, -1), new Point3f(1, 1, 1)));
@@ -261,7 +261,7 @@ namespace pbrt
             Random random = new Random(21);
             for (int k = 0; k < 40000; ++k)
             {
-                double theta = Math.Acos(1 - 2 * NextUniform(random));
+                double theta = std.acos(1 - 2 * NextUniform(random));
                 double phi = 2 * Math.PI * NextUniform(random);
                 Vector3f travel = GridDirection(theta, phi);
                 // (only light from above the horizon by a few degrees, where the model has polarisation to resample, and from the side of the pole z: travel toward -z)
@@ -270,7 +270,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                double fromPole = Math.Acos(Math.Min(1.0, (double)toSky.z)) * 180 / Math.PI;
+                double fromPole = std.acos(std.min(1.0, (double)toSky.z)) * 180 / Math.PI;
                 int band = 0;
                 while (band < 3 && fromPole >= bandEdges[band + 1])
                 {
@@ -279,30 +279,30 @@ namespace pbrt
 
                 // Bilinear: texel centres, wrapped around phi and clamped at the poles
                 double u = phi / (2 * Math.PI) * width - 0.5, v = theta / Math.PI * height - 0.5;
-                int i0 = (int)Math.Floor(u), j0 = (int)Math.Floor(v);
+                int i0 = (int)std.floor(u), j0 = (int)std.floor(v);
                 Float tu = (Float)(u - i0), tv = (Float)(v - j0);
                 int i1 = ((i0 + 1) % width + width) % width;
                 i0 = (i0 % width + width) % width;
-                int j1 = Math.Min(Math.Max(j0 + 1, 0), height - 1);
-                j0 = Math.Min(Math.Max(j0, 0), height - 1);
+                int j1 = std.min(std.max(j0 + 1, 0), height - 1);
+                j0 = std.min(std.max(j0, 0), height - 1);
                 StokesVector naive = Mix(Mix(stored[i0, j0], stored[i1, j0], tu), Mix(stored[i0, j1], stored[i1, j1], tu), tv);
                 S2L2 mixed = S2L2.Interpolate(S2L2.Interpolate(parameters[i0, j0], parameters[i1, j0], tu), S2L2.Interpolate(parameters[i0, j1], parameters[i1, j1], tu), tv);
                 StokesVector frameFree = mixed.ToStokes(GridFrame(travel));
 
                 StokesVector truth = SkyStokes(sky, travel, lambda);
-                double naiveError = Math.Sqrt(Square(naive.s1[0] - truth.s1[0]) + Square(naive.s2[0] - truth.s2[0]) + Square(naive.s3[0] - truth.s3[0]));
-                double s2l2Error = Math.Sqrt(Square(frameFree.s1[0] - truth.s1[0]) + Square(frameFree.s2[0] - truth.s2[0]) + Square(frameFree.s3[0] - truth.s3[0]));
+                double naiveError = std.sqrt(Square(naive.s1[0] - truth.s1[0]) + Square(naive.s2[0] - truth.s2[0]) + Square(naive.s3[0] - truth.s3[0]));
+                double s2l2Error = std.sqrt(Square(frameFree.s1[0] - truth.s1[0]) + Square(frameFree.s2[0] - truth.s2[0]) + Square(frameFree.s3[0] - truth.s3[0]));
                 naiveSum[band] += naiveError;
                 s2l2Sum[band] += s2l2Error;
-                naiveWorst[band] = Math.Max(naiveWorst[band], naiveError);
-                s2l2Worst[band] = Math.Max(s2l2Worst[band], s2l2Error);
+                naiveWorst[band] = std.max(naiveWorst[band], naiveError);
+                s2l2Worst[band] = std.max(s2l2Worst[band], s2l2Error);
                 ++count[band];
             }
             for (int band = 0; band < 4; ++band)
             {
                 Console.WriteLine("from the pole " + bandEdges[band] + " .. " + bandEdges[band + 1] + " degrees, " + count[band] + " reads: error of the Stokes vector, mean and worst: Stokes " +
-                                  (naiveSum[band] / Math.Max(1, count[band])).ToString("F4") + " " + naiveWorst[band].ToString("F4") + ", S2L2 " +
-                                  (s2l2Sum[band] / Math.Max(1, count[band])).ToString("F4") + " " + s2l2Worst[band].ToString("F4"));
+                                  (naiveSum[band] / std.max(1, count[band])).ToString("F4") + " " + naiveWorst[band].ToString("F4") + ", S2L2 " +
+                                  (s2l2Sum[band] / std.max(1, count[band])).ToString("F4") + " " + s2l2Worst[band].ToString("F4"));
                 EXPECT_GT(count[band], 100);
             }
             // (near the pole the Stokes vectors turn by twice the angle around it: their interpolation is far off, the one of the parameters is not)

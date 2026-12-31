@@ -60,9 +60,9 @@ namespace pbrt
             DrudeLorentzSpectrum k = new DrudeLorentzSpectrum(DrudeLorentzSpectrum.Component.K, 1, 9, 1, 0.05f, new Float[0]);
             double e = 1239.8419843320026 / 600, wp = 9, g = 0.05;
             double re = 1 - wp * wp / (e * e + g * g), im = wp * wp * g / (e * (e * e + g * g));
-            double magnitude = Math.Sqrt(re * re + im * im);
-            EXPECT_NEAR(Math.Sqrt((magnitude + re) / 2), n.Evaluate(600), 1e-4);
-            EXPECT_NEAR(Math.Sqrt((magnitude - re) / 2), k.Evaluate(600), 1e-4);
+            double magnitude = std.sqrt(re * re + im * im);
+            EXPECT_NEAR(std.sqrt((magnitude + re) / 2), n.Evaluate(600), 1e-4);
+            EXPECT_NEAR(std.sqrt((magnitude - re) / 2), k.Evaluate(600), 1e-4);
             // n and k are real and never negative, and below the bound
             foreach (DrudeLorentzSpectrum spec in new DrudeLorentzSpectrum[] { Silver(DrudeLorentzSpectrum.Component.N), Silver(DrudeLorentzSpectrum.Component.K), n, k })
             {

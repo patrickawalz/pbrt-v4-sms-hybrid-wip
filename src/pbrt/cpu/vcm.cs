@@ -186,7 +186,7 @@ namespace pbrt
                 MediumProperties mp = medium.SamplePoint(p, direction, lambda, time);
                 sum += mp.sigma_a[0] + mp.sigma_s[0];
             }
-            return MathF.Exp(-Math.Max(sum, 0) * distance / MergeMarchSteps);
+            return std.exp(-std.max(sum, 0) * distance / MergeMarchSteps);
         }
 
         // The events of a light subpath from its vertex `index` to its light, for the light path AOVs: the vertices between them, each with one
@@ -522,7 +522,7 @@ namespace pbrt
                 return;
             }
             Vector3f cellPoint = invCellSize * (p - bounds.pMin);
-            Float floorX = MathF.Floor(cellPoint.x), floorY = MathF.Floor(cellPoint.y), floorZ = MathF.Floor(cellPoint.z);
+            Float floorX = std.floor(cellPoint.x), floorY = std.floor(cellPoint.y), floorZ = std.floor(cellPoint.z);
             int px = (int)floorX, py = (int)floorY, pz = (int)floorZ;
             int pxo = px + (cellPoint.x - floorX < 0.5f ? -1 : 1);
             int pyo = py + (cellPoint.y - floorY < 0.5f ? -1 : 1);
@@ -564,7 +564,7 @@ namespace pbrt
         int Hash(Point3f p)
         {
             Vector3f cellPoint = invCellSize * (p - bounds.pMin);
-            return Hash((int)MathF.Floor(cellPoint.x), (int)MathF.Floor(cellPoint.y), (int)MathF.Floor(cellPoint.z));
+            return Hash((int)std.floor(cellPoint.x), (int)std.floor(cellPoint.y), (int)std.floor(cellPoint.z));
         }
 
         // VcmHashGrid Private Members
@@ -606,7 +606,7 @@ namespace pbrt
         Float SetWavelengthSample(int set)
         {
             Float u = passWavelength + (Float)set / wavelengthSets;
-            return u - MathF.Floor(u);
+            return u - std.floor(u);
         }
 
         // The radii of the merging at a pixel: the pass's, or with "vcmplus" the pixel's own
@@ -647,7 +647,7 @@ namespace pbrt
             {
                 return false;
             }
-            SetPixelEta(new Point2i((int)MathF.Floor(pFilm.x), (int)MathF.Floor(pFilm.y)));
+            SetPixelEta(new Point2i((int)std.floor(pFilm.x), (int)std.floor(pFilm.y)));
             return true;
         }
 
@@ -730,8 +730,8 @@ namespace pbrt
                     {
                         continue;
                     }
-                    Float cosine = Math.Min((Float)1, Dot(Normalize(ray.value().ray.d), Normalize(next.value().ray.d)));
-                    Float angle = MathF.Acos(cosine);
+                    Float cosine = std.min((Float)1, Dot(Normalize(ray.value().ray.d), Normalize(next.value().ray.d)));
+                    Float angle = std.acos(cosine);
                     Float distance = hit.value().tHit * Length(ray.value().ray.d);
                     if (angle > 0 && distance > 0 && !Float.IsInfinity(distance))
                     {
@@ -814,8 +814,8 @@ namespace pbrt
             }
             // The radii of the pass (SmallUPBP: r i^((alpha - 1) / 2) for the surfaces, r i^((alpha - 1) / 3) for PP3D)
             Float iteration = pass + 1;
-            surfaceRadius = Math.Max(baseSurfaceRadius * MathF.Pow(iteration, (radiusAlpha - 1) / 2), (Float)1e-7);
-            mediumRadius = Math.Max(baseMediumRadius * MathF.Pow(iteration, (radiusAlpha - 1) / 3), (Float)1e-7);
+            surfaceRadius = std.max(baseSurfaceRadius * std.pow(iteration, (radiusAlpha - 1) / 2), (Float)1e-7);
+            mediumRadius = std.max(baseMediumRadius * std.pow(iteration, (radiusAlpha - 1) / 3), (Float)1e-7);
             // (a scene with a shadow catcher has the strategies of one light vertex or none: no merging)
             bool merge = merging && !Material.anyCatcherInScene;
             // (a camera subpath merges with the light subpaths of its set: the count of them)
@@ -857,9 +857,9 @@ namespace pbrt
             passIteration = pass + 1;
             // The wavelengths and the time of the pass: the golden ratio sequence, so that the passes spread over the spectrum
             double goldenWavelength = 0.5 + pass * 0.6180339887498949 / wavelengthSets;
-            passWavelength = Options.disableWavelengthJitter ? 0.5f : (Float)(goldenWavelength - Math.Floor(goldenWavelength));
+            passWavelength = Options.disableWavelengthJitter ? 0.5f : (Float)(goldenWavelength - std.floor(goldenWavelength));
             double goldenTime = 0.5 + pass * 0.7548776662466927;
-            passTime = Options.disablePixelJitter ? 0.5f : (Float)(goldenTime - Math.Floor(goldenTime));
+            passTime = Options.disablePixelJitter ? 0.5f : (Float)(goldenTime - std.floor(goldenTime));
             if (!merge)
             {
                 passPhotons = null;
@@ -884,7 +884,7 @@ namespace pbrt
                 Integrator.mergeEtaMedium = 1;
                 List<VcmPhoton> photons = new List<VcmPhoton>();
                 List<VcmPathVertex> vertices = new List<VcmPathVertex>();
-                for (int i = chunk * chunkSize; i < Math.Min(count, (chunk + 1) * chunkSize); ++i)
+                for (int i = chunk * chunkSize; i < std.min(count, (chunk + 1) * chunkSize); ++i)
                 {
                     sampler.StartPixelSample(new Point2i(i % 65536, i / 65536), pass);
                     int set = i % wavelengthSets;
@@ -1312,14 +1312,14 @@ namespace pbrt
             integrator.ParseOptions(parameters, camera, aggregate, loc);
             integrator.UseBidirectionalPdfs();
             integrator.russianRoulette = parameters.GetOneBool("russianroulette", false);
-            integrator.minPathDepth = Math.Max(0, parameters.GetOneInt("minpathlength", 0));
+            integrator.minPathDepth = std.max(0, parameters.GetOneInt("minpathlength", 0));
             // "bool footprint": the heuristic of Yazici, Grittmann and Slusallek (EGSR 2025) that skips the connections of two or more light vertices and
             // the mergings at the camera vertices from the first one whose scattering has a small footprint on, with its scale S_r ("float
             // footprintscale", 2 in the paper). The weights of the other strategies leave the skipped ones out, so the connections stay unbiased.
             if (parameters.GetOneBool("footprint", false))
             {
                 integrator.footprint = true;
-                integrator.footprintScale = Math.Max((Float)1e-3, parameters.GetOneFloat("footprintscale", 2));
+                integrator.footprintScale = std.max((Float)1e-3, parameters.GetOneFloat("footprintscale", 2));
             }
             // "bool merging": false leaves the connections alone (the image of "integralbdpt")
             integrator.merging = parameters.GetOneBool("merging", true);
@@ -1399,9 +1399,9 @@ namespace pbrt
                 ErrorExit(loc, "\"vcm\": \"radiusalpha\" is above 0 and at most 1.");
             }
             // "integer lightpaths": the number of light subpaths that a pass keeps the vertices of (0: one for each pixel)
-            integrator.lightPathCount = Math.Max(0, parameters.GetOneInt("lightpaths", 0));
+            integrator.lightPathCount = std.max(0, parameters.GetOneInt("lightpaths", 0));
             // "integer wavelengthsets": the number of sets of wavelengths of a pass
-            integrator.wavelengthSets = Math.Max(1, parameters.GetOneInt("wavelengthsets", 8));
+            integrator.wavelengthSets = std.max(1, parameters.GetOneInt("wavelengthsets", 8));
             // (not in pbrt-v4, pathguiding.cs) "guiding": the directions of the camera subpaths are drawn with the guiding field of Open PGL
             integrator.lightGuiding = LightEmissionGuide.Create(parameters, aggregate, loc);
             integrator.walkGuiding = PathGuiding.Create(parameters, aggregate, loc, false);

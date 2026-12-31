@@ -36,18 +36,18 @@ namespace pbrt
             double sum = 0;
             for (int i = 0; i < 4; ++i)
             {
-                sum += Math.Max(0, radius[i]);
+                sum += std.max(0, radius[i]);
             }
             // The integral of the radius over [0, 1]
-            averageRadius = Math.Max(0, (radius[0] + 3 * radius[1] + 3 * radius[2] + radius[3]) / 8);
+            averageRadius = std.max(0, (radius[0] + 3 * radius[1] + 3 * radius[2] + radius[3]) / 8);
             if (averageRadius == 0)
             {
                 averageRadius = sum / 4;
             }
             SdfVector d0 = 3 * (point[1] - point[0]), d1 = 3 * (point[2] - point[1]), d2 = 3 * (point[3] - point[2]);
-            maxSpeed = Math.Max(d0.Length(), Math.Max(d1.Length(), d2.Length()));
+            maxSpeed = std.max(d0.Length(), std.max(d1.Length(), d2.Length()));
             SdfVector a0 = 6 * (point[2] - 2 * point[1] + point[0]), a1 = 6 * (point[3] - 2 * point[2] + point[1]);
-            maxAcceleration = Math.Max(a0.Length(), a1.Length());
+            maxAcceleration = std.max(a0.Length(), a1.Length());
             // Where the radius begins or stops changing faster than the centerline moves (|r'| = |q'|, the roots of a polynomial
             // of degree 4): between two of them each sphere is inside the next, there is no envelope, and the surface is the
             // sphere at the end of that part
@@ -209,7 +209,7 @@ namespace pbrt
             // p: perpendicular to the ray and to the tangent in the middle of the curve (the plane of the ray and that tangent separates the strand best)
             SdfVector tangent = Velocity(0.5);
             SdfVector p = SdfVector.Cross(tangent, d);
-            if (p.LengthSquared() < 1e-24 * Math.Max(1, tangent.LengthSquared()))
+            if (p.LengthSquared() < 1e-24 * std.max(1, tangent.LengthSquared()))
             {
                 p = Perpendicular(d);
             }
@@ -228,8 +228,8 @@ namespace pbrt
             if (Polynomial && (Disks || !FlatCaps))
             {
                 // (the first u where the strand is not all to one side of the ray)
-                double first = Math.Max(Advance(gPlus, 0, roots), Advance(gMinus, 0, roots));
-                bool hit = first < 1 && PolynomialSweep(o, d, Math.Max(0, first - 1e-9), tMin, ref t, ref u, ref normal);
+                double first = std.max(Advance(gPlus, 0, roots), Advance(gMinus, 0, roots));
+                bool hit = first < 1 && PolynomialSweep(o, d, std.max(0, first - 1e-9), tMin, ref t, ref u, ref normal);
                 hit |= Ends(o, d, tMin, ref t, ref u, ref normal);
                 return hit;
             }
@@ -238,15 +238,15 @@ namespace pbrt
             while (us < 1)
             {
                 // Tighten the interval
-                double un = Math.Max(Advance(gPlus, us, roots), Advance(gMinus, us, roots));
+                double un = std.max(Advance(gPlus, us, roots), Advance(gMinus, us, roots));
                 if (un >= 1)
                 {
                     break;
                 }
-                us = Math.Max(us, un - 1e-9);
-                double ue = Math.Min(1, us + step);
+                us = std.max(us, un - 1e-9);
+                double ue = std.min(1, us + step);
                 double sagitta = maxAcceleration * (ue - us) * (ue - us) / 8;
-                double ra = Math.Max(0, Radius(us)) + sagitta, rb = Math.Max(0, Radius(ue)) + sagitta;
+                double ra = std.max(0, Radius(us)) + sagitta, rb = std.max(0, Radius(ue)) + sagitta;
                 SdfVector a = Position(us) - o, b = Position(ue) - o;
                 if (Capsule(a, b, ra, rb, d, tMin, t, out double capsuleT, out double fraction))
                 {
@@ -380,7 +380,7 @@ namespace pbrt
                 return false;
             }
             // (where the ray goes into the sphere)
-            double hit = along - Math.Sqrt(h);
+            double hit = along - std.sqrt(h);
             if (!(hit > tMin) || !(hit < t))
             {
                 return false;
@@ -419,7 +419,7 @@ namespace pbrt
                 // inside: t * slope <= offset
                 if (slope > 0)
                 {
-                    high = Math.Min(high, offset / slope);
+                    high = std.min(high, offset / slope);
                 }
                 else if (slope < 0)
                 {
@@ -442,21 +442,21 @@ namespace pbrt
         private double CapsuleStep()
         {
             const double minimum = 1.0 / 2000;
-            double r = Math.Max(averageRadius, 1e-300);
+            double r = std.max(averageRadius, 1e-300);
             // The capsule replaces the arc of the curve, whose sagitta is a fraction of the radius
-            double step = maxAcceleration > 0 ? Math.Sqrt(0.2 * r / maxAcceleration) : 1;
+            double step = maxAcceleration > 0 ? std.sqrt(0.2 * r / maxAcceleration) : 1;
             // At most about ten diameters long
             if (maxSpeed > 0)
             {
-                step = Math.Min(step, 20 * r / maxSpeed);
+                step = std.min(step, 20 * r / maxSpeed);
             }
             // The radius must not change much along one capsule
-            double dr = Math.Max(Math.Abs(radius[1] - radius[0]), Math.Max(Math.Abs(radius[2] - radius[1]), Math.Abs(radius[3] - radius[2]))) * 3;
+            double dr = std.max(std.abs(radius[1] - radius[0]), std.max(std.abs(radius[2] - radius[1]), std.abs(radius[3] - radius[2]))) * 3;
             if (dr > 0)
             {
-                step = Math.Min(step, 0.5 * r / dr);
+                step = std.min(step, 0.5 * r / dr);
             }
-            return Math.Max(minimum, Math.Min(1, step));
+            return std.max(minimum, std.min(1, step));
         }
 
         // The first u >= us where g(u) <= 0 (1 + something when there is none) for the cubic of the Bezier values g[0..3]
@@ -519,7 +519,7 @@ namespace pbrt
                 double h = k1 * k1 - k0 * k2;
                 if (h >= 0 && k2 != 0)
                 {
-                    double root = Math.Sqrt(h);
+                    double root = std.sqrt(h);
                     double tc = (-root - k1) / k2;
                     double y = m1 - ra * rr + tc * m2;
                     if (y > 0 && y < d2 && tc > tMin && tc < tMax)
@@ -532,7 +532,7 @@ namespace pbrt
             double h1 = m3 * m3 - m5 + ra * ra;
             if (h1 > 0)
             {
-                double ts = -m3 - Math.Sqrt(h1);
+                double ts = -m3 - std.sqrt(h1);
                 if (ts > tMin && ts < best && ts < tMax)
                 {
                     best = ts;
@@ -542,7 +542,7 @@ namespace pbrt
             double h2 = m6 * m6 - m7 + rb * rb;
             if (h2 > 0)
             {
-                double ts = -m6 - Math.Sqrt(h2);
+                double ts = -m6 - std.sqrt(h2);
                 if (ts > tMin && ts < best && ts < tMax)
                 {
                     best = ts;
@@ -554,7 +554,7 @@ namespace pbrt
                 return false;
             }
             t = best;
-            fraction = Math.Max(0, Math.Min(1, bestFraction));
+            fraction = std.max(0, std.min(1, bestFraction));
             return true;
         }
 
@@ -572,9 +572,9 @@ namespace pbrt
             {
                 return double.MaxValue;
             }
-            double root = Math.Sqrt(h);
+            double root = std.sqrt(h);
             double entry = b - root, exit = b + root;
-            double start = Math.Max(entry, slabLow), finish = Math.Min(exit, slabHigh);
+            double start = std.max(entry, slabLow), finish = std.min(exit, slabHigh);
             if (!(start <= finish) || !(start > tMin))
             {
                 return double.MaxValue;
@@ -603,7 +603,7 @@ namespace pbrt
             {
                 return hSlope > 0 ? double.NegativeInfinity : hSlope < 0 ? double.PositiveInfinity : alongSlope;
             }
-            return alongSlope - hSlope / (2 * Math.Sqrt(h));
+            return alongSlope - hSlope / (2 * std.sqrt(h));
         }
 
         // The parameter in [a, b] of the sphere that the ray enters first, [a, b] being around the nearest of the samples: where
@@ -675,7 +675,7 @@ namespace pbrt
                 }
                 h = 0;
             }
-            t = along + side * Math.Sqrt(h);
+            t = along + side * std.sqrt(h);
             f = t * SdfVector.Dot(d, velocity) - SdfVector.Dot(c, velocity);
             if (!Disks)
             {
@@ -704,7 +704,7 @@ namespace pbrt
                 double r = Radius(parameter), along = SdfVector.Dot(c, d);
                 double h = along * along - SdfVector.Dot(c, c) + r * r;
                 valid[i] = h >= -1e-9 * r * r;
-                double root = Math.Sqrt(Math.Max(0, h)), slope = SdfVector.Dot(d, tangent), offset = SdfVector.Dot(c, tangent);
+                double root = std.sqrt(std.max(0, h)), slope = SdfVector.Dot(d, tangent), offset = SdfVector.Dot(c, tangent);
                 entry[i] = (along - root) * slope - offset;
                 leave[i] = (along + root) * slope - offset;
             }
@@ -730,7 +730,7 @@ namespace pbrt
                         {
                             next = 0.5 * (a + b);
                         }
-                        double step = Math.Abs(next - rootU);
+                        double step = std.abs(next - rootU);
                         rootU = next;
                         // (the steps of false position become short at the root before its two ends close on it)
                         if (!DiskCondition(o, d, next, side, out double f, out double tn) || f == 0 || (k > 0 && step <= 1e-9 * width))
@@ -783,7 +783,7 @@ namespace pbrt
             {
                 return false;
             }
-            double start = u, rootU = u, otherU = Math.Min(1, Math.Max(0, u + (u < 0.5 ? 1e-6 : -1e-6)));
+            double start = u, rootU = u, otherU = std.min(1, std.max(0, u + (u < 0.5 ? 1e-6 : -1e-6)));
             if (!DiskCondition(o, d, otherU, side, out double otherCondition, out double otherT))
             {
                 return false;
@@ -792,7 +792,7 @@ namespace pbrt
             for (int k = 0; k < 6 && !settled && condition != otherCondition; ++k)
             {
                 double next = rootU - condition * (rootU - otherU) / (condition - otherCondition);
-                if (!(Math.Abs(next - start) <= 1e-3) || next < 0 || next > 1 || !DiskCondition(o, d, next, side, out double nextCondition, out double nextT))
+                if (!(std.abs(next - start) <= 1e-3) || next < 0 || next > 1 || !DiskCondition(o, d, next, side, out double nextCondition, out double nextT))
                 {
                     return false;
                 }
@@ -801,7 +801,7 @@ namespace pbrt
                 rootU = next;
                 condition = nextCondition;
                 distance = nextT;
-                settled = condition == 0 || Math.Abs(rootU - otherU) <= 1e-12;
+                settled = condition == 0 || std.abs(rootU - otherU) <= 1e-12;
             }
             if (!settled)
             {
@@ -919,7 +919,7 @@ namespace pbrt
                 if (below)
                 {
                     // (a little beyond the ends of the part: G is zero at an end where the ray touches the sphere there)
-                    int more = PolynomialRoots.Roots(g, 10, Math.Max(from, inside[part] - 1e-6), Math.Min(1, inside[part + 1] + 1e-6), 1e-9, some);
+                    int more = PolynomialRoots.Roots(g, 10, std.max(from, inside[part] - 1e-6), std.min(1, inside[part + 1] + 1e-6), 1e-9, some);
                     for (int i = 0; i < more && count < 10; ++i)
                     {
                         found[count++] = some[i];
@@ -938,7 +938,7 @@ namespace pbrt
                 }
                 // The root of the polynomial is as good as the rounding of its terms lets it be (they cancel): from it, the root of
                 // the condition of that side itself
-                int side = Math.Abs(entryCondition) <= Math.Abs(leaveCondition) ? -1 : 1;
+                int side = std.abs(entryCondition) <= std.abs(leaveCondition) ? -1 : 1;
                 double rootU = found[i], rootT = side < 0 ? entryT : leaveT;
                 Refine(o, d, side, ref rootU, ref rootT);
                 if (rootT > tMin && rootT < bestT && Enters(o, d, rootT, rootU))
@@ -1027,7 +1027,7 @@ namespace pbrt
                     deepestU = w;
                 }
             }
-            double from = Math.Max(lo, deepestU - (hi - lo) / samples), to = Math.Min(hi, deepestU + (hi - lo) / samples);
+            double from = std.max(lo, deepestU - (hi - lo) / samples), to = std.min(hi, deepestU + (hi - lo) / samples);
             // (the search is only needed when no sample is in a sphere that the ray hits)
             for (int i = 0; i < 28 && deepest < 0; ++i)
             {
@@ -1072,7 +1072,7 @@ namespace pbrt
             {
                 return false;
             }
-            double a = Math.Max(lo, bestU - (hi - lo) / samples), b = Math.Min(hi, bestU + (hi - lo) / samples);
+            double a = std.max(lo, bestU - (hi - lo) / samples), b = std.min(hi, bestU + (hi - lo) / samples);
             double best;
             if (RootRefinement)
             {
@@ -1116,7 +1116,7 @@ namespace pbrt
 
         private static SdfVector Perpendicular(SdfVector d)
         {
-            double ax = Math.Abs(d.x), ay = Math.Abs(d.y), az = Math.Abs(d.z);
+            double ax = std.abs(d.x), ay = std.abs(d.y), az = std.abs(d.z);
             SdfVector axis = ax <= ay && ax <= az ? new SdfVector(1, 0, 0) : ay <= az ? new SdfVector(0, 1, 0) : new SdfVector(0, 0, 1);
             return SdfVector.Cross(d, axis);
         }
@@ -1140,7 +1140,7 @@ namespace pbrt
 
         private static int Quadratic(double a, double b, double c, double* roots)
         {
-            if (Math.Abs(a) < 1e-300)
+            if (std.abs(a) < 1e-300)
             {
                 if (b == 0)
                 {
@@ -1154,7 +1154,7 @@ namespace pbrt
             {
                 return 0;
             }
-            double root = Math.Sqrt(discriminant);
+            double root = std.sqrt(discriminant);
             double q = -0.5 * (b + (b >= 0 ? root : -root));
             roots[0] = q / a;
             roots[1] = q != 0 ? c / q : roots[0];

@@ -32,7 +32,7 @@ namespace pbrt
                 {
                     angle += 2 * Math.PI * steps[i] / sum;
                     double radius = size * (0.8 + 0.2 * random.NextDouble());
-                    points[i] = new double[] { radius * Math.Cos(angle), radius * Math.Sin(angle) };
+                    points[i] = new double[] { radius * std.cos(angle), radius * std.sin(angle) };
                     angles[i] = angle;
                 }
                 // radii vary, so check convexity and a minimum turn at every corner
@@ -52,7 +52,7 @@ namespace pbrt
                 }
                 // rotate so that the first edge points along +x, and put corner 0 at the origin
                 double ex = points[1][0] - points[0][0], ey = points[1][1] - points[0][1];
-                double length = Math.Sqrt(ex * ex + ey * ey);
+                double length = std.sqrt(ex * ex + ey * ey);
                 double cs = ex / length, sn = ey / length;
                 double[][] result = new double[n][];
                 for (int i = 0; i < n; ++i)
@@ -67,15 +67,15 @@ namespace pbrt
         private static Vector3f RandomDirection(Random random)
         {
             double z = 1 - 2 * random.NextDouble();
-            double r = Math.Sqrt(Math.Max(0, 1 - z * z));
+            double r = std.sqrt(std.max(0, 1 - z * z));
             double phi = 2 * Math.PI * random.NextDouble();
-            return new Vector3f((Float)(r * Math.Cos(phi)), (Float)(r * Math.Sin(phi)), (Float)z);
+            return new Vector3f((Float)(r * std.cos(phi)), (Float)(r * std.sin(phi)), (Float)z);
         }
 
         internal static void RandomPlane(Random random, out Vector3f ex, out Vector3f ey, out Vector3f ez)
         {
             ez = RandomDirection(random);
-            Vector3f helper = Math.Abs(ez.x) < 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
+            Vector3f helper = std.abs(ez.x) < 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
             ex = pbrt.Normalize(pbrt.Cross(helper, ez));
             ey = pbrt.Cross(ez, ex);
         }
@@ -149,7 +149,7 @@ namespace pbrt
             for (int i = 0; i < big.Length; ++i)
             {
                 double angle = 2 * Math.PI * i / big.Length;
-                big[i] = new double[] { Math.Cos(angle), Math.Sin(angle), 0 };
+                big[i] = new double[] { std.cos(angle), std.sin(angle), 0 };
             }
             EXPECT_FALSE(Ngon.Classify(big, out kept));
             // a concave pentagon, a bow tie, a non-planar hexagon, a repeated corner
@@ -161,7 +161,7 @@ namespace pbrt
             for (int i = 0; i < 6; ++i)
             {
                 double angle = 2 * Math.PI * i / 6;
-                bent[i] = new double[] { Math.Cos(angle), Math.Sin(angle), i == 2 ? 0.05 : 0 };
+                bent[i] = new double[] { std.cos(angle), std.sin(angle), i == 2 ? 0.05 : 0 };
             }
             EXPECT_FALSE(Ngon.Classify(bent, out kept));
             double[][] repeated = { new double[] { 0, 0, 0 }, new double[] { 1, 0, 0 }, new double[] { 1, 0, 0 }, new double[] { 1, 1, 0 }, new double[] { 0, 1, 0 } };
@@ -198,7 +198,7 @@ namespace pbrt
                     Point3f target = Embed(new double[] { tx, ty }, origin, ex, ey);
                     Point3f from = target + RandomDirection(random) * (Float)(0.3 + random.NextDouble() * 4);
                     Vector3f d = pbrt.Normalize(target - from);
-                    if (Math.Abs(pbrt.Dot(d, ez)) < 0.05)
+                    if (std.abs(pbrt.Dot(d, ez)) < 0.05)
                     {
                         continue;
                     }
@@ -207,10 +207,10 @@ namespace pbrt
                     for (int k = 0; k < n; ++k)
                     {
                         double[] a = polygon[k], b = polygon[(k + 1) % n];
-                        double len = Math.Sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
-                        margin = Math.Min(margin, ((b[0] - a[0]) * (ty - a[1]) - (b[1] - a[1]) * (tx - a[0])) / len);
+                        double len = std.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
+                        margin = std.min(margin, ((b[0] - a[0]) * (ty - a[1]) - (b[1] - a[1]) * (tx - a[0])) / len);
                     }
-                    if (Math.Abs(margin) < 1e-4 * size)
+                    if (std.abs(margin) < 1e-4 * size)
                     {
                         continue;
                     }
@@ -250,7 +250,7 @@ namespace pbrt
                 // vertices of a hexagonal tiling: cell (i, j) has its hexagon around the center of the lattice point
                 const int cells = 5;
                 double radius = 0.5;
-                double width = Math.Sqrt(3) * radius;
+                double width = std.sqrt(3) * radius;
                 Dictionary<long, int> lookup = new Dictionary<long, int>();
                 List<Point3f> points = new List<Point3f>();
                 List<int[]> polygons = new List<int[]>();
@@ -264,15 +264,15 @@ namespace pbrt
                         {
                             double angle = Math.PI / 6 + k * Math.PI / 3;
                             // integer key of the vertex (in units of width / 4, radius / 4)
-                            long kx = (long)Math.Round((cx + radius * Math.Cos(angle)) / (width / 2) * 2);
-                            long ky = (long)Math.Round((cy + radius * Math.Sin(angle)) / (radius / 2) * 2);
+                            long kx = (long)Math.Round((cx + radius * std.cos(angle)) / (width / 2) * 2);
+                            long ky = (long)Math.Round((cy + radius * std.sin(angle)) / (radius / 2) * 2);
                             long key = kx * 100003 + ky;
                             int index;
                             if (!lookup.TryGetValue(key, out index))
                             {
                                 index = points.Count;
                                 lookup[key] = index;
-                                points.Add(Embed(new double[] { cx + radius * Math.Cos(angle), cy + radius * Math.Sin(angle) }, origin, ex, ey));
+                                points.Add(Embed(new double[] { cx + radius * std.cos(angle), cy + radius * std.sin(angle) }, origin, ex, ey));
                             }
                             corners[k] = index;
                         }
@@ -319,7 +319,7 @@ namespace pbrt
                     for (int k = 0; k < 6; ++k)
                     {
                         int sa = polygons[h][k], sb = polygons[h][(k + 1) % 6];
-                        long key = (long)Math.Min(sa, sb) * 1000003L + Math.Max(sa, sb);
+                        long key = (long)std.min(sa, sb) * 1000003L + std.max(sa, sb);
                         int uses;
                         sideUse.TryGetValue(key, out uses);
                         sideUse[key] = uses + 1;
@@ -340,7 +340,7 @@ namespace pbrt
                     for (int k = 0; k < 6; ++k)
                     {
                         int sa = hexagon[k], sb = hexagon[(k + 1) % 6];
-                        if (sideUse[(long)Math.Min(sa, sb) * 1000003L + Math.Max(sa, sb)] == 2)
+                        if (sideUse[(long)std.min(sa, sb) * 1000003L + std.max(sa, sb)] == 2)
                         {
                             targets.Add(new int[] { sa, sb });
                         }
@@ -417,12 +417,12 @@ namespace pbrt
                             Point3f q = Embed(new double[] { x, y }, origin, ex, ey);
                             Vector3f w = q - p;
                             double distance2 = pbrt.LengthSquared(w);
-                            double distance = Math.Sqrt(distance2);
-                            double cosSurface = Math.Abs(pbrt.Dot(w, ez)) / distance;
+                            double distance = std.sqrt(distance2);
+                            double cosSurface = std.abs(pbrt.Dot(w, ez)) / distance;
                             double value = cosSurface / distance2;
                             if (projected)
                             {
-                                value *= Math.Abs(pbrt.Dot(w, n)) / distance;
+                                value *= std.abs(pbrt.Dot(w, n)) / distance;
                             }
                             sum += (uniformArea ? 1.0 : value) * area;
                         }
@@ -454,10 +454,10 @@ namespace pbrt
             for (int i = 0; i < n; ++i)
             {
                 corners[i] = Embed(polygon[i], origin, ex, ey);
-                minX = Math.Min(minX, polygon[i][0]);
-                maxX = Math.Max(maxX, polygon[i][0]);
-                minY = Math.Min(minY, polygon[i][1]);
-                maxY = Math.Max(maxY, polygon[i][1]);
+                minX = std.min(minX, polygon[i][0]);
+                maxX = std.max(maxX, polygon[i][0]);
+                minY = std.min(minY, polygon[i][1]);
+                maxY = std.max(maxY, polygon[i][1]);
             }
             Shape ngon = rectangle ? MakeRectangle(corners, projected) : MakeNgon(corners, projected);
 
@@ -498,26 +498,26 @@ namespace pbrt
                 // position in the plane of the polygon
                 Vector3f rel = ss.value().intr.p() - origin;
                 double x = pbrt.Dot(rel, ex), y = pbrt.Dot(rel, ey);
-                int cu = Math.Min(cells - 1, Math.Max(0, (int)((x - minX) / (maxX - minX) * cells)));
-                int cv = Math.Min(cells - 1, Math.Max(0, (int)((y - minY) / (maxY - minY) * cells)));
+                int cu = std.min(cells - 1, std.max(0, (int)((x - minX) / (maxX - minX) * cells)));
+                int cv = std.min(cells - 1, std.max(0, (int)((y - minY) / (maxY - minY) * cells)));
                 ++counts[cu * cells + cv];
                 ++accepted;
                 if (rectangle && !projected && !edgeOn)
                 {
                     // the density is one over the solid angle (the integral of the cosine over the squared distance, by quadrature)
-                    worstSolidAngleError = Math.Max(worstSolidAngleError, Math.Abs(1 / (ss.value().pdf * total) - 1));
+                    worstSolidAngleError = std.max(worstSolidAngleError, std.abs(1 / (ss.value().pdf * total) - 1));
                 }
                 // the density of Sample and PDF agree
                 Vector3f wi = pbrt.Normalize(ss.value().intr.p() - p);
                 Float pdf = ngon.PDF(ctx, wi);
-                double mismatch = Math.Abs(pdf - ss.value().pdf) / ss.value().pdf;
+                double mismatch = std.abs(pdf - ss.value().pdf) / ss.value().pdf;
                 if (mismatch > 2e-3)
                 {
                     // a sample on the boundary (to rounding): the ray back to it can miss, as for a Triangle
                     ++boundaryMisses;
                     continue;
                 }
-                worstPdfError = Math.Max(worstPdfError, mismatch);
+                worstPdfError = std.max(worstPdfError, mismatch);
             }
             EXPECT_GT(accepted, count * 99 / 100);
             double chiSquare = 0, worstZ = 0;
@@ -526,9 +526,9 @@ namespace pbrt
             {
                 double probability = expected[c] / total;
                 double mean = accepted * probability;
-                double sigma = Math.Sqrt(Math.Max(accepted * probability * (1 - probability), 1.0));
+                double sigma = std.sqrt(std.max(accepted * probability * (1 - probability), 1.0));
                 double z = (counts[c] - mean) / sigma;
-                worstZ = Math.Max(worstZ, Math.Abs(z));
+                worstZ = std.max(worstZ, std.abs(z));
                 if (mean >= 5)
                 {
                     chiSquare += z * z;
@@ -537,10 +537,10 @@ namespace pbrt
             }
             Console.WriteLine((rectangle ? "[Rectangle] n=" : "[Ngon] n=") + n + (projected ? " projected" : " solidangle") + (edgeOn ? " edge-on" : "") + ": worst |z| " +
                               worstZ.ToString("F2", CultureInfo.InvariantCulture) + ", chi2/dof " +
-                              (chiSquare / Math.Max(degrees, 1)).ToString("F2", CultureInfo.InvariantCulture) + ", pdf mismatches " + boundaryMisses + ", worst pdf mismatch " +
+                              (chiSquare / std.max(degrees, 1)).ToString("F2", CultureInfo.InvariantCulture) + ", pdf mismatches " + boundaryMisses + ", worst pdf mismatch " +
                               worstPdfError.ToString("E1", CultureInfo.InvariantCulture));
             EXPECT_LT(worstZ, 5.0);
-            EXPECT_LT(chiSquare / Math.Max(degrees, 1), 2.0);
+            EXPECT_LT(chiSquare / std.max(degrees, 1), 2.0);
             EXPECT_LT(boundaryMisses, accepted / 2000);
             EXPECT_LT(worstSolidAngleError, 2e-3);
             EXPECT_LT(worstPdfError, 2e-3);

@@ -348,7 +348,7 @@ namespace pbrt
             }
 
             double pathMean = pathSum / nPath;
-            double pathError = Math.Sqrt((pathSum2 / nPath - pathMean * pathMean) / nPath);
+            double pathError = std.sqrt((pathSum2 / nPath - pathMean * pathMean) / nPath);
 
             Float radius = doubleGauss[0] * 0.001f;
             Float frontRadius = doubleGauss[3] * 0.0005f;
@@ -386,14 +386,14 @@ namespace pbrt
 
             // The density is that of the rays that GenerateRay() produces, which is a part of all samples
             double successFraction = (double)nSuccess / nPath;
-            double successError = Math.Sqrt(successFraction * (1 - successFraction) / nPath);
+            double successError = std.sqrt(successFraction * (1 - successFraction) / nPath);
             double densityMean = densitySum / nRays;
-            double densityError = Math.Sqrt((densitySum2 / nRays - densityMean * densityMean) / nRays);
+            double densityError = std.sqrt((densitySum2 / nRays - densityMean * densityMean) / nRays);
             double importanceMean = importanceSum / nRays;
-            double importanceError = Math.Sqrt((importanceSum2 / nRays - importanceMean * importanceMean) / nRays);
-            EXPECT_NEAR(successFraction, densityMean, 4 * Math.Sqrt(successError * successError + densityError * densityError),
+            double importanceError = std.sqrt((importanceSum2 / nRays - importanceMean * importanceMean) / nRays);
+            EXPECT_NEAR(successFraction, densityMean, 4 * std.sqrt(successError * successError + densityError * densityError),
                         "density integral " + densityMean + " +- " + densityError + ", fraction of samples " + successFraction);
-            EXPECT_NEAR(pathMean, importanceMean, 4 * Math.Sqrt(pathError * pathError + importanceError * importanceError),
+            EXPECT_NEAR(pathMean, importanceMean, 4 * std.sqrt(pathError * pathError + importanceError * importanceError),
                         "path " + pathMean + " +- " + pathError + ", importance " + importanceMean + " +- " + importanceError);
         }
 

@@ -39,7 +39,7 @@ namespace pbrt
                 Array.Sort(expected);
                 for (int k = 0; k < count; ++k)
                 {
-                    EXPECT_LE(Math.Abs(roots[k] - expected[k]), 1e-9);
+                    EXPECT_LE(std.abs(roots[k] - expected[k]), 1e-9);
                 }
             }
         }
@@ -59,7 +59,7 @@ namespace pbrt
                 bool found = false;
                 for (int k = 0; k < count; ++k)
                 {
-                    if (Math.Abs(heights[k] - h) < 1e-8 && Math.Abs(alphas[k] - alpha) < 1e-8 && Math.Abs(betas[k] - beta) < 1e-8)
+                    if (std.abs(heights[k] - h) < 1e-8 && std.abs(alphas[k] - alpha) < 1e-8 && std.abs(betas[k] - beta) < 1e-8)
                     {
                         found = true;
                     }
@@ -97,7 +97,7 @@ namespace pbrt
                         double d = ShellRay.Polynomial(ray.denominator, heights[r]);
                         double alpha = ShellRay.Polynomial(ray.alpha, heights[r]) / d;
                         double beta = ShellRay.Polynomial(ray.beta, heights[r]) / d;
-                        worst = Math.Max(worst, Math.Max(Math.Abs(alpha - alphas[r]), Math.Abs(beta - betas[r])));
+                        worst = std.max(worst, std.max(std.abs(alpha - alphas[r]), std.abs(beta - betas[r])));
                         ++tested;
                     }
                 }
@@ -124,8 +124,8 @@ namespace pbrt
                 double tIn = double.MaxValue, tOut = 0;
                 for (int k = 0; k < count; ++k)
                 {
-                    tIn = Math.Min(tIn, distances[k]);
-                    tOut = Math.Max(tOut, distances[k]);
+                    tIn = std.min(tIn, distances[k]);
+                    tOut = std.max(tOut, distances[k]);
                 }
                 if (count < 2)
                 {
@@ -145,12 +145,12 @@ namespace pbrt
                     {
                         if (alphas[k] >= 0 && betas[k] >= 0 && alphas[k] + betas[k] <= 1)
                         {
-                            firstInside = Math.Min(firstInside, t);
-                            lastInside = Math.Max(lastInside, t);
+                            firstInside = std.min(firstInside, t);
+                            lastInside = std.max(lastInside, t);
                         }
                     }
                 }
-                if (firstInside < double.MaxValue && (Math.Abs(firstInside - tIn) > 0.002 || Math.Abs(lastInside - tOut) > 0.002))
+                if (firstInside < double.MaxValue && (std.abs(firstInside - tIn) > 0.002 || std.abs(lastInside - tOut) > 0.002))
                 {
                     ++wrong;
                 }
@@ -235,7 +235,7 @@ namespace pbrt
                     continue;
                 }
                 // The height of the point in whichever prism contains it (the prisms of a smooth cap overlap a little at the sides)
-                if (Math.Abs(w - h) > 0.05)
+                if (std.abs(w - h) > 0.05)
                 {
                     ++wrongHeight;
                 }
@@ -243,7 +243,7 @@ namespace pbrt
                 double u = uTexture.Evaluate(ctx);
                 Point2f t0 = uv[indices[3 * t]], t1 = uv[indices[3 * t + 1]], t2 = uv[indices[3 * t + 2]];
                 double expectedU = t0.x + alpha * (t1.x - t0.x) + beta * (t2.x - t0.x);
-                if (Math.Abs(u - expectedU) > 0.02)
+                if (std.abs(u - expectedU) > 0.02)
                 {
                     ++wrongUv;
                 }
@@ -318,8 +318,8 @@ namespace pbrt
                 if (texture.Evaluate(ctx) != 0)
                 {
                     ++nonzero;
-                    double r = Math.Sqrt((double)q.x * q.x + (double)q.y * q.y + (double)q.z * q.z);
-                    if (r < 0.9 || r > 1.23 || Math.Abs(q.x) > 0.95 || Math.Abs(q.y) > 0.95)
+                    double r = std.sqrt((double)q.x * q.x + (double)q.y * q.y + (double)q.z * q.z);
+                    if (r < 0.9 || r > 1.23 || std.abs(q.x) > 0.95 || std.abs(q.y) > 0.95)
                     {
                         if (nonzeroOutside < 8)
                         {

@@ -1824,7 +1824,7 @@ namespace pbrt
 
         private static bool Near(float a, float b, float tolerance)
         {
-            return MathF.Abs(a - b) <= tolerance * (1f + MathF.Abs(b));
+            return std.abs(a - b) <= tolerance * (1f + std.abs(b));
         }
 
         [TEST("PsrdNoise", "ValuesAreTheGlslOwn")]
@@ -1860,7 +1860,7 @@ namespace pbrt
                     {
                         if (bad < 12)
                         {
-                            Console.WriteLine("psrdnoise mismatch: " + row.Substring(0, Math.Min(40, row.Length)) + " column " + i + " " + actual[i] + " vs " + e);
+                            Console.WriteLine("psrdnoise mismatch: " + row.Substring(0, std.min(40, row.Length)) + " column " + i + " " + actual[i] + " vs " + e);
                         }
                         ++bad;
                     }
@@ -1963,22 +1963,22 @@ namespace pbrt
                             nm = PsrdNoise.Evaluate3(x - dx, y - dy, z - dz, 0f, 0f, 0f, alpha, fast, perlin, false, out gm, out hh);
                         }
                         float fd = (np - nm) / (2f * step);
-                        worstGradient = MathF.Max(worstGradient, MathF.Abs(fd - g[axis]) / (1f + MathF.Abs(fd)));
+                        worstGradient = std.max(worstGradient, std.abs(fd - g[axis]) / (1f + std.abs(fd)));
                         for (int other = 0; other < dimensions; ++other)
                         {
                             float fdh = (gp[other] - gm[other]) / (2f * step);
-                            float diff = MathF.Abs(fdh - h[axis, other]) / (1f + MathF.Abs(fdh));
+                            float diff = std.abs(fdh - h[axis, other]) / (1f + std.abs(fdh));
                             if (diff > 0.04f)
                             {
                                 Console.WriteLine("psrdnoise hessian " + dimensions + "D fast " + fast + " perlin " + perlin + " alpha " + alpha + " axis " + axis + " " + other + ": " + h[axis, other] + " vs " + fdh);
                             }
                             if (axis == other)
                             {
-                                worstDiagonal = MathF.Max(worstDiagonal, diff);
+                                worstDiagonal = std.max(worstDiagonal, diff);
                             }
                             else
                             {
-                                worstOffDiagonal = MathF.Max(worstOffDiagonal, diff);
+                                worstOffDiagonal = std.max(worstOffDiagonal, diff);
                             }
                         }
                     }
@@ -2017,7 +2017,7 @@ namespace pbrt
                     float a = library.EvaluateTileable(dimensions, family, angle, 5f, dimensions == 2 ? 6f : 4f, 7f, q, true, true, out SimplexPoint g, out SimplexHessian h);
                     float b = library.EvaluateTileable(dimensions, family, angle, 5f, dimensions == 2 ? 6f : 4f, 7f, shifted, false, false, out _, out _);
                     badTiling += Near(a, b, 2e-3f) ? 0 : 1;
-                    maxValue = MathF.Max(maxValue, MathF.Abs(a));
+                    maxValue = std.max(maxValue, std.abs(a));
                     for (int axis = 0; axis < dimensions; ++axis)
                     {
                         SimplexPoint plus = q;
@@ -2028,19 +2028,19 @@ namespace pbrt
                         float nm = library.EvaluateTileable(dimensions, family, angle, 0f, 0f, 0f, minus, true, false, out SimplexPoint gm, out _);
                         float fd = (np - nm) / (2f * step);
                         library.EvaluateTileable(dimensions, family, angle, 0f, 0f, 0f, q, true, true, out SimplexPoint g0, out SimplexHessian h0);
-                        if (MathF.Abs(fd - g0[axis]) / (1f + MathF.Abs(fd)) > 0.02f)
+                        if (std.abs(fd - g0[axis]) / (1f + std.abs(fd)) > 0.02f)
                         {
                             Console.WriteLine("tileableb gradient " + dimensions + "D family " + (i % 3) + " axis " + axis + ": " + g0[axis] + " vs " + fd);
                         }
-                        worstGradient = MathF.Max(worstGradient, MathF.Abs(fd - g0[axis]) / (1f + MathF.Abs(fd)));
+                        worstGradient = std.max(worstGradient, std.abs(fd - g0[axis]) / (1f + std.abs(fd)));
                         for (int other = 0; other < dimensions; ++other)
                         {
                             float fdh = (gp[other] - gm[other]) / (2f * step);
-                            if (MathF.Abs(fdh - h0[axis, other]) / (1f + MathF.Abs(fdh)) > 0.05f)
+                            if (std.abs(fdh - h0[axis, other]) / (1f + std.abs(fdh)) > 0.05f)
                             {
                                 Console.WriteLine("tileableb hessian " + dimensions + "D family " + (i % 3) + " " + axis + " " + other + ": " + h0[axis, other] + " vs " + fdh);
                             }
-                            worstHessian = MathF.Max(worstHessian, MathF.Abs(fdh - h0[axis, other]) / (1f + MathF.Abs(fdh)));
+                            worstHessian = std.max(worstHessian, std.abs(fdh - h0[axis, other]) / (1f + std.abs(fdh)));
                         }
                     }
                 }

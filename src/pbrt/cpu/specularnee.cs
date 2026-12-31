@@ -89,15 +89,15 @@ namespace pbrt
                     BoundVector p = o.positions[3 * k + c];
                     for (int axis = 0; axis < 3; ++axis)
                     {
-                        node.box[2 * axis] = Math.Min(node.box[2 * axis], p[axis]);
-                        node.box[2 * axis + 1] = Math.Max(node.box[2 * axis + 1], p[axis]);
+                        node.box[2 * axis] = std.min(node.box[2 * axis], p[axis]);
+                        node.box[2 * axis + 1] = std.max(node.box[2 * axis + 1], p[axis]);
                     }
                     normalSum = normalSum + o.normals[3 * k + c];
                 }
                 for (int axis = 0; axis < 3; ++axis)
                 {
-                    centreBox[2 * axis] = Math.Min(centreBox[2 * axis], centres[k][axis]);
-                    centreBox[2 * axis + 1] = Math.Max(centreBox[2 * axis + 1], centres[k][axis]);
+                    centreBox[2 * axis] = std.min(centreBox[2 * axis], centres[k][axis]);
+                    centreBox[2 * axis + 1] = std.max(centreBox[2 * axis + 1], centres[k][axis]);
                 }
                 node.area += 0.5 * (o.positions[3 * k + 1] - o.positions[3 * k]).Cross(o.positions[3 * k + 2] - o.positions[3 * k]).Norm();
             }
@@ -112,7 +112,7 @@ namespace pbrt
                 {
                     for (int c = 0; c < 3; ++c)
                     {
-                        node.coneCosine = Math.Min(node.coneCosine, node.axis.Dot(o.normals[3 * o.order[i] + c]));
+                        node.coneCosine = std.min(node.coneCosine, node.axis.Dot(o.normals[3 * o.order[i] + c]));
                     }
                 }
             }
@@ -173,27 +173,27 @@ namespace pbrt
                 double length = h.Norm();
                 if (length > 1e-9)
                 {
-                    double angle = Math.Acos(Math.Max(-1, Math.Min(1, Math.Abs(h.Dot(node.axis)) / length)));
-                    double cone = Math.Acos(Math.Max(-1, Math.Min(1, node.coneCosine)));
-                    double turn = (indexV * Math.Asin(node.radius / dv) + indexL * Math.Asin(node.radius / dl)) / length;
-                    least = Math.Max(0, angle - cone - turn);
-                    leastWide = Math.Max(0, angle - cone - 2 * turn);
+                    double angle = std.acos(std.max(-1, std.min(1, std.abs(h.Dot(node.axis)) / length)));
+                    double cone = std.acos(std.max(-1, std.min(1, node.coneCosine)));
+                    double turn = (indexV * std.asin(node.radius / dv) + indexL * std.asin(node.radius / dl)) / length;
+                    least = std.max(0, angle - cone - turn);
+                    leastWide = std.max(0, angle - cone - 2 * turn);
                 }
             }
             double value = 1e-6;
             if (least < 1.5)
             {
-                double t = Math.Tan(least) / o.alpha;
+                double t = std.tan(least) / o.alpha;
                 double d = 1 + t * t;
                 value += 0.75 / (d * d);
             }
             if (leastWide < 1.5)
             {
-                double t = Math.Tan(leastWide) / o.alpha;
+                double t = std.tan(leastWide) / o.alpha;
                 double d = 1 + t * t;
                 value += 0.25 / (d * d);
             }
-            double rv = Math.Max(dv, node.radius), rl = Math.Max(dl, node.radius);
+            double rv = std.max(dv, node.radius), rl = std.max(dl, node.radius);
             return node.area * value / (rv * rv * rl * rl + 1e-300);
         }
 
@@ -237,7 +237,7 @@ namespace pbrt
                         {
                             return made;
                         }
-                        made.alpha = Math.Sqrt((double)distribution.AlphaX() * distribution.AlphaY());
+                        made.alpha = std.sqrt((double)distribution.AlphaX() * distribution.AlphaY());
                         made.valid = made.alpha > 0;
                         break;
                     }
@@ -310,7 +310,7 @@ namespace pbrt
                 indexL = outside ? o.eta : 1;
             }
             z = z * flip;
-            BoundVector other = Math.Abs(z.x) < 0.6 ? new BoundVector(1, 0, 0) : new BoundVector(0, 1, 0);
+            BoundVector other = std.abs(z.x) < 0.6 ? new BoundVector(1, 0, 0) : new BoundVector(0, 1, 0);
             BoundVector x = z.Cross(other).Normalized();
             BoundVector y = z.Cross(x);
             int refracting = 0;
@@ -343,7 +343,7 @@ namespace pbrt
                                   out bool middleRefracts))
                     {
                         double ex = mx - 0.5 * (slopes[2 * c] + slopes[2 * d]), ey = my - 0.5 * (slopes[2 * c + 1] + slopes[2 * d + 1]);
-                        nonlinear = Math.Max(nonlinear, Math.Sqrt(ex * ex + ey * ey) / o.alpha);
+                        nonlinear = std.max(nonlinear, std.sqrt(ex * ex + ey * ey) / o.alpha);
                     }
                     else
                     {
@@ -351,7 +351,7 @@ namespace pbrt
                     }
                 }
             }
-            double slopeArea = Math.Abs(SlopeSpace.SignedArea(slopes[0], slopes[1], slopes[2], slopes[3], slopes[4], slopes[5]));
+            double slopeArea = std.abs(SlopeSpace.SignedArea(slopes[0], slopes[1], slopes[2], slopes[3], slopes[4], slopes[5]));
             double mean;
             if (slopeArea > 1e-14 * o.alpha * o.alpha)
             {
@@ -421,10 +421,10 @@ namespace pbrt
             {
                 return nonlinear <= SpecularNeeNonlinearLimit || cut >= SpecularNeeMaxCuts ? 0 : 1;
             }
-            double size = Math.Max((p[1] - p[0]).Norm(), Math.Max((p[2] - p[1]).Norm(), (p[0] - p[2]).Norm()));
+            double size = std.max((p[1] - p[0]).Norm(), std.max((p[2] - p[1]).Norm(), (p[0] - p[2]).Norm()));
             BoundVector centre = (p[0] + p[1] + p[2]) * (1.0 / 3);
-            double near = Math.Min((pv - centre).Norm(), (pl - centre).Norm());
-            double t = Math.Min(1, Math.Max(0, (Math.Log(Math.Max(o.alpha, 1e-6)) - Math.Log(0.001)) / (Math.Log(0.1) - Math.Log(0.001))));
+            double near = std.min((pv - centre).Norm(), (pl - centre).Norm());
+            double t = std.min(1, std.max(0, (std.log(std.max(o.alpha, 1e-6)) - std.log(0.001)) / (std.log(0.1) - std.log(0.001))));
             double ratio = 20 - 15 * t;
             if (near >= ratio * size)
             {
@@ -492,7 +492,7 @@ namespace pbrt
                 if (decision == 0)
                 {
                     double b0, b1, b2;
-                    double slopeArea = Math.Abs(SlopeSpace.SignedArea(slopes[0], slopes[1], slopes[2], slopes[3], slopes[4], slopes[5]));
+                    double slopeArea = std.abs(SlopeSpace.SignedArea(slopes[0], slopes[1], slopes[2], slopes[3], slopes[4], slopes[5]));
                     if (slopeArea > 1e-14 * o.alpha * o.alpha)
                     {
                         if (!SlopeSpace.Sample(slopes[0], slopes[1], slopes[2], slopes[3], slopes[4], slopes[5], o.alpha, u0, u1, out b0, out b1, out b2,
@@ -504,7 +504,7 @@ namespace pbrt
                     }
                     else
                     {
-                        double root = Math.Sqrt(u0);
+                        double root = std.sqrt(u0);
                         b0 = 1 - root;
                         b1 = u1 * root;
                         b2 = 1 - b0 - b1;
@@ -541,7 +541,7 @@ namespace pbrt
                 {
                     return false;
                 }
-                u0 = Math.Max(0, Math.Min(0.999999999, (target - before) / weights[chosen]));
+                u0 = std.max(0, std.min(0.999999999, (target - before) / weights[chosen]));
                 // (the density of the point over the area: the probability of the one of the four, times the density of the point within it)
                 density *= weights[chosen] / total;
                 p = new BoundVector[] { cp[chosen][0], cp[chosen][1], cp[chosen][2] };
@@ -572,7 +572,7 @@ namespace pbrt
                 }
                 if (decision == 0)
                 {
-                    double slopeArea = Math.Abs(SlopeSpace.SignedArea(slopes[0], slopes[1], slopes[2], slopes[3], slopes[4], slopes[5]));
+                    double slopeArea = std.abs(SlopeSpace.SignedArea(slopes[0], slopes[1], slopes[2], slopes[3], slopes[4], slopes[5]));
                     if (!(slopeArea > 1e-14 * o.alpha * o.alpha))
                     {
                         return density / area;
@@ -618,9 +618,9 @@ namespace pbrt
                         c0 = 1 - 2 * b0; c1 = 1 - 2 * b1; c2 = 1 - 2 * b2;
                         break;
                 }
-                b0 = Math.Max(0, c0);
-                b1 = Math.Max(0, c1);
-                b2 = Math.Max(0, c2);
+                b0 = std.max(0, c0);
+                b1 = std.max(0, c1);
+                b2 = std.max(0, c2);
                 double sum = b0 + b1 + b2;
                 if (!(sum > 0))
                 {
@@ -687,7 +687,7 @@ namespace pbrt
             {
                 return false;
             }
-            double target = Math.Min(u, 0.999999999) * leafTotal;
+            double target = std.min(u, 0.999999999) * leafTotal;
             int chosen = -1;
             double chosenWeight = 0, chosenArea = 0;
             double running = 0;
@@ -758,8 +758,8 @@ namespace pbrt
                         continue;
                     }
                     BoundVector local = q - p0;
-                    double size = Math.Sqrt(Math.Max(e1.Dot(e1), e2.Dot(e2)));
-                    if (Math.Abs(face.Dot(local)) > 1e-4 * size * Math.Sqrt(faceSquared))
+                    double size = std.sqrt(std.max(e1.Dot(e1), e2.Dot(e2)));
+                    if (std.abs(face.Dot(local)) > 1e-4 * size * std.sqrt(faceSquared))
                     {
                         continue;
                     }
@@ -770,9 +770,9 @@ namespace pbrt
                     {
                         continue;
                     }
-                    c0 = Math.Max(0, c0);
-                    c1 = Math.Max(0, c1);
-                    c2 = Math.Max(0, c2);
+                    c0 = std.max(0, c0);
+                    c1 = std.max(0, c1);
+                    c2 = std.max(0, c2);
                     double sum = c0 + c1 + c2;
                     b0 = c0 / sum;
                     b1 = c1 / sum;

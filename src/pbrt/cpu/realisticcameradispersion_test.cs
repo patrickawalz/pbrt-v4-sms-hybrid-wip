@@ -234,7 +234,7 @@ namespace pbrt
                         if (!haveVertex)
                         {
                             Point3f o = cameraRay.value().ray.o;
-                            vertexZ = -o.z - (Float)RealisticCameraAsphericTestsSag(Math.Sqrt((double)o.x * o.x + (double)o.y * o.y));
+                            vertexZ = -o.z - (Float)RealisticCameraAsphericTestsSag(std.sqrt((double)o.x * o.x + (double)o.y * o.y));
                             haveVertex = true;
                         }
                     }
@@ -244,7 +244,7 @@ namespace pbrt
                 }
 
                 double pathMean = pathSum / nPath;
-                double pathError = Math.Sqrt((pathSum2 / nPath - pathMean * pathMean) / nPath);
+                double pathError = std.sqrt((pathSum2 / nPath - pathMean * pathMean) / nPath);
 
                 Float radius = RealisticCameraPolarisedTests.doubleGauss[0] * 0.001f;
                 Float frontRadius = RealisticCameraPolarisedTests.doubleGauss[3] * 0.0005f;
@@ -274,8 +274,8 @@ namespace pbrt
                 }
 
                 double importanceMean = importanceSum / nRays;
-                double importanceError = Math.Sqrt((importanceSum2 / nRays - importanceMean * importanceMean) / nRays);
-                EXPECT_NEAR(pathMean, importanceMean, 4 * Math.Sqrt(pathError * pathError + importanceError * importanceError),
+                double importanceError = std.sqrt((importanceSum2 / nRays - importanceMean * importanceMean) / nRays);
+                EXPECT_NEAR(pathMean, importanceMean, 4 * std.sqrt(pathError * pathError + importanceError * importanceError),
                             "wavelength " + wavelengths[w] + ": path " + pathMean + " +- " + pathError + ", importance " +
                             importanceMean + " +- " + importanceError);
             }
@@ -285,7 +285,7 @@ namespace pbrt
         static double RealisticCameraAsphericTestsSag(double r)
         {
             double radius = RealisticCameraPolarisedTests.doubleGauss[0] * 0.001;
-            return radius - Math.Sign(radius) * Math.Sqrt(radius * radius - r * r);
+            return radius - Math.Sign(radius) * std.sqrt(radius * radius - r * r);
         }
 
         [TEST("RealisticCameraDispersion", "BDPTMatchesVolPath")]

@@ -74,27 +74,27 @@ namespace pbrt
                 TextureEvalContext ctx = Context(ref rng, footprint);
                 TextureDirections directions = Directions(ref rng);
                 double returned = analytic(ctx, directions, out double dfdu, out double dfdv);
-                EXPECT_LT(Math.Abs(returned - value(ctx)), 1e-6 * (1 + Math.Abs(returned)), name + ": the value with the derivatives is not Evaluate()");
+                EXPECT_LT(std.abs(returned - value(ctx)), 1e-6 * (1 + std.abs(returned)), name + ": the value with the derivatives is not Evaluate()");
                 for (int side = 0; side < 2; ++side)
                 {
                     Vector3f direction = side == 0 ? directions.dpdu : directions.dpdv;
                     Vector2f duv = side == 0 ? directions.duvdu : directions.duvdv;
                     double coarse = Difference(value, ctx, direction, duv, 2 * step), fine = Difference(value, ctx, direction, duv, step);
                     double mine = side == 0 ? dfdu : dfdv;
-                    double scale = Math.Max(Math.Abs(fine), Math.Abs(mine));
+                    double scale = std.max(std.abs(fine), std.abs(mine));
                     // A kink at the point itself fools both central differences the same way: the two sides must agree too
                     double here = value(ctx);
                     double forward = (value(TextureDirections.Shifted(ctx, step, direction, duv)) - here) / step;
                     double backward = (here - value(TextureDirections.Shifted(ctx, -step, direction, duv))) / step;
-                    if (Math.Abs(coarse - fine) > 0.02 * scale + 2e-3 || Math.Abs(forward - backward) > 0.03 * scale + 3e-3)
+                    if (std.abs(coarse - fine) > 0.02 * scale + 2e-3 || std.abs(forward - backward) > 0.03 * scale + 3e-3)
                     {
                         ++skipped;
                         continue;
                     }
                     ++compared;
                     // The difference has an error of its own: about what the two steps differ by
-                    double error = Math.Max(0, Math.Abs(mine - fine) - 2 * Math.Abs(coarse - fine)) / (scale + 0.05);
-                    worst = Math.Max(worst, error);
+                    double error = std.max(0, std.abs(mine - fine) - 2 * std.abs(coarse - fine)) / (scale + 0.05);
+                    worst = std.max(worst, error);
                     if (error > 0.03)
                     {
                         ++failed;
@@ -234,8 +234,8 @@ namespace pbrt
                     Float value = world.Evaluate(ctx, directions, &wu, &wv);
                     surface.Evaluate(ctx, directions, &su, &sv);
                     EXPECT_EQ(value, world.Evaluate(ctx));
-                    worstWorld = Math.Max(worstWorld, Math.Max(Math.Abs(wu - du), Math.Abs(wv - dv)));
-                    worstSurface = Math.Max(worstSurface, Math.Max(Math.Abs(su - du), Math.Abs(sv - dv)));
+                    worstWorld = std.max(worstWorld, std.max(std.abs(wu - du), std.abs(wv - dv)));
+                    worstSurface = std.max(worstSurface, std.max(std.abs(su - du), std.abs(sv - dv)));
                 }
                 Console.WriteLine("MEASURE world-axis differences, step {0}: worst error {1:E2} (differences along the surface: {2:E2})",
                                   step > 0 ? step.ToString() : "of the pixel", worstWorld, worstSurface);
@@ -263,17 +263,17 @@ namespace pbrt
                     Vector3f gradient = Solid.Gradient(ctx.p);
                     double du = Dot(gradient, directions.dpdu), dv = Dot(gradient, directions.dpdv);
                     // (relative to the slope that the directions could show: their length times the length of the gradient)
-                    double scale = Math.Max(Length(directions.dpdu), Length(directions.dpdv)) * Math.Max(0.1, Length(gradient));
+                    double scale = std.max(Length(directions.dpdu), Length(directions.dpdv)) * std.max(0.1, Length(gradient));
                     Float wu, wv, su, sv;
                     world.Evaluate(ctx, directions, &wu, &wv);
                     surface.Evaluate(ctx, directions, &su, &sv);
-                    worstWorld = Math.Max(worstWorld, Math.Max(Math.Abs(wu - du), Math.Abs(wv - dv)) / scale);
+                    worstWorld = std.max(worstWorld, std.max(std.abs(wu - du), std.abs(wv - dv)) / scale);
                     // the error of a forward difference: at most half the step times the second derivative (below 2.4 for this
                     // texture) on each axis, and what the rounding of the two values leaves
                     double h = 0.5 * (Length(ctx.dpdx) + Length(ctx.dpdy));
-                    double bound = Math.Sqrt(3.0) * (0.5 * h * 2.4 + 4e-7 / h) * Math.Max(Length(directions.dpdu), Length(directions.dpdv));
-                    worstOfBound = Math.Max(worstOfBound, Math.Max(Math.Abs(wu - du), Math.Abs(wv - dv)) / bound);
-                    worstSurface = Math.Max(worstSurface, Math.Max(Math.Abs(su - du), Math.Abs(sv - dv)) / scale);
+                    double bound = std.sqrt(3.0) * (0.5 * h * 2.4 + 4e-7 / h) * std.max(Length(directions.dpdu), Length(directions.dpdv));
+                    worstOfBound = std.max(worstOfBound, std.max(std.abs(wu - du), std.abs(wv - dv)) / bound);
+                    worstSurface = std.max(worstSurface, std.max(std.abs(su - du), std.abs(sv - dv)) / scale);
                 }
                 Console.WriteLine("MEASURE a parameterisation 2000 times too long and no footprint of texture coordinates: worst relative error {0:E2} along the axes, " +
                                   "{1:E2} along the surface; the error along the axes is at most {2:F2} of the bound of a forward difference", worstWorld, worstSurface, worstOfBound);
@@ -296,8 +296,8 @@ namespace pbrt
                     Float cu, cv, wu, wv;
                     closed.Evaluate(ctx, directions, &cu, &cv);
                     world.Evaluate(ctx, directions, &wu, &wv);
-                    worst = Math.Max(worst, Math.Max(Math.Abs(cu - wu), Math.Abs(cv - wv)));
-                    largest = Math.Max(largest, Math.Max(Math.Abs(cu), Math.Abs(cv)));
+                    worst = std.max(worst, std.max(std.abs(cu - wu), std.abs(cv - wv)));
+                    largest = std.max(largest, std.max(std.abs(cu), std.abs(cv)));
                 }
                 Console.WriteLine("MEASURE fBm, closed form against differences along the axes (step 1e-3): worst difference {0:E2} (largest derivative {1:F2})", worst, largest);
                 EXPECT_LT(worst, 0.02 * largest);
@@ -373,13 +373,13 @@ namespace pbrt
                         for (int j = 0; j < NSpectrumSamples; ++j)
                         {
                             sum[j] += d[j];
-                            size[j] += Math.Abs(d[j]);
+                            size[j] += std.abs(d[j]);
                         }
                     }
                     SampledSpectrum ends = RGBUpsampling.Convert(b, cs, type, lambda) - RGBUpsampling.Convert(a, cs, type, lambda);
                     for (int j = 0; j < NSpectrumSamples; ++j)
                     {
-                        worst = Math.Max(worst, Math.Abs(sum[j] - ends[j]) / (size[j] + 1e-3));
+                        worst = std.max(worst, std.abs(sum[j] - ends[j]) / (size[j] + 1e-3));
                     }
                 }
                 Console.Error.WriteLine(pbrt.StringPrintf("MEASURE derivative of the upsampling, %s: the slope integrated along %d lines of colours against the " +
@@ -416,13 +416,13 @@ namespace pbrt
                     for (int j = 0; j < NSpectrumSamples; ++j)
                     {
                         sum[j] += d[j] * length / steps;
-                        size[j] += Math.Abs(d[j]) * length / steps;
+                        size[j] += std.abs(d[j]) * length / steps;
                     }
                 }
                 SampledSpectrum ends = texture.Evaluate(TextureDirections.Shifted(ctx, length, directions.dpdu, directions.duvdu), lambda) - texture.Evaluate(ctx, lambda);
                 for (int j = 0; j < NSpectrumSamples; ++j)
                 {
-                    worst = Math.Max(worst, Math.Abs(sum[j] - ends[j]) / (size[j] + 1e-3));
+                    worst = std.max(worst, std.abs(sum[j] - ends[j]) / (size[j] + 1e-3));
                 }
             }
             Console.Error.WriteLine(pbrt.StringPrintf("MEASURE derivative %s: the slope integrated along %d lines against the difference of the ends: worst %.2e " +

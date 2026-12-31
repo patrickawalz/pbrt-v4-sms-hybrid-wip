@@ -132,7 +132,7 @@ namespace pbrt
         {
             XYZ xyz = SpectrumToXYZ(new BlackbodySpectrum(temperature));
             RGB colour = colorSpace.ToRGB(new XYZ(xyz.X / xyz.Y, 1, xyz.Z / xyz.Y));
-            return new RGB(Math.Max(0, colour.r), Math.Max(0, colour.g), Math.Max(0, colour.b));
+            return new RGB(std.max(0, colour.r), std.max(0, colour.g), std.max(0, colour.b));
         }
 
         // The scratch of the calling thread: what the sample that is being taken has of each layer but the default
@@ -146,7 +146,7 @@ namespace pbrt
             }
             if (scratch == null || scratch.Length <= layer)
             {
-                SampledSpectrum[] grown = new SampledSpectrum[Math.Max(layer + 1, Scene.Count)];
+                SampledSpectrum[] grown = new SampledSpectrum[std.max(layer + 1, Scene.Count)];
                 if (scratch != null)
                 {
                     Array.Copy(scratch, grown, scratch.Length);

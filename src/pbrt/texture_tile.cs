@@ -377,7 +377,7 @@ namespace pbrt
                     return d / r;
                 case TileSoften.Round:
                     d = 1f - (d / r);
-                    return MathF.Sqrt(1f - d * d);
+                    return std.sqrt(1f - d * d);
                 case TileSoften.Smooth:
                     return BerconNoiseLibrary.SmoothRange(d, 0f, r);
                 default:
@@ -468,7 +468,7 @@ namespace pbrt
                     {
                         return TilePoint.Grout();
                     }
-                    d = t.cornerRadius - MathF.Sqrt(d);
+                    d = t.cornerRadius - std.sqrt(d);
                     if (t.soften != TileSoften.None && d < t.softenRadius)
                     {
                         return new TilePoint(new NoisePoint(rX / w, rY / h, 0f), EdgeBlur(d, t.softenRadius, t.soften));
@@ -547,7 +547,7 @@ namespace pbrt
                     scaleY = h;
                     break;
                 case TileAutoScale.UvFitAspect:
-                    scaleX = Math.Max(w, h);
+                    scaleX = std.max(w, h);
                     scaleY = scaleX;
                     break;
                 case TileAutoScale.UvNormalised:
@@ -555,7 +555,7 @@ namespace pbrt
                     scaleY = t.tileMaximumHeight;
                     break;
                 case TileAutoScale.UvNormalisedAspect:
-                    scaleX = Math.Max(t.tileMaximumWidth, t.tileMaximumHeight);
+                    scaleX = std.max(t.tileMaximumWidth, t.tileMaximumHeight);
                     scaleY = scaleX;
                     break;
             }
@@ -563,7 +563,7 @@ namespace pbrt
             // The scale that keeps the whole tile in 0 to 1 when it is turned
             if ((t.autoScale == TileAutoScale.UvFit || t.autoScale == TileAutoScale.UvFitAspect) && t.rotation != TileRotation.None)
             {
-                float scale = 2f * sqrtHalf * MathF.Cos(((angle > 0f ? -angle : angle) % halfPi) + quarterPi);
+                float scale = 2f * sqrtHalf * std.cos(((angle > 0f ? -angle : angle) % halfPi) + quarterPi);
                 scaleX *= scale;
                 scaleY *= scale;
             }
@@ -616,8 +616,8 @@ namespace pbrt
 
             if (t.rotation != TileRotation.None)
             {
-                float rotatedX = MathF.Cos(angle) * uvw.x - MathF.Sin(angle) * uvw.y;
-                float rotatedY = MathF.Sin(angle) * uvw.x + MathF.Cos(angle) * uvw.y;
+                float rotatedX = std.cos(angle) * uvw.x - std.sin(angle) * uvw.y;
+                float rotatedY = std.sin(angle) * uvw.x + std.cos(angle) * uvw.y;
                 uvw.x = rotatedX;
                 uvw.y = rotatedY;
             }

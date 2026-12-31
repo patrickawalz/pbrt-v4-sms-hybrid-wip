@@ -13,7 +13,7 @@ namespace pbrt
     {
         static double Quadrature(double x0, double y0, double x1, double y1, double x2, double y2, double alpha, int n)
         {
-            double area = Math.Abs(SlopeSpace.SignedArea(x0, y0, x1, y1, x2, y2));
+            double area = std.abs(SlopeSpace.SignedArea(x0, y0, x1, y1, x2, y2));
             double sum = 0;
             // (the midpoints of the n * n small triangles of the triangle)
             for (int i = 0; i < n; ++i)
@@ -42,24 +42,24 @@ namespace pbrt
             double worst = 0;
             for (int trial = 0; trial < 60; ++trial)
             {
-                double alpha = Math.Pow(10, -2.5 + 2.5 * random.NextDouble());
+                double alpha = std.pow(10, -2.5 + 2.5 * random.NextDouble());
                 // (triangles of the size of the distribution, around it or off it)
-                double size = alpha * Math.Pow(10, -1 + 2 * random.NextDouble());
+                double size = alpha * std.pow(10, -1 + 2 * random.NextDouble());
                 double cx = alpha * 3 * (random.NextDouble() - 0.5), cy = alpha * 3 * (random.NextDouble() - 0.5);
                 double x0 = cx + size * (random.NextDouble() - 0.5), y0 = cy + size * (random.NextDouble() - 0.5);
                 double x1 = cx + size * (random.NextDouble() - 0.5), y1 = cy + size * (random.NextDouble() - 0.5);
                 double x2 = cx + size * (random.NextDouble() - 0.5), y2 = cy + size * (random.NextDouble() - 0.5);
                 double closed = SlopeSpace.Integral(x0, y0, x1, y1, x2, y2, alpha);
                 double numeric = Quadrature(x0, y0, x1, y1, x2, y2, alpha, 600);
-                double error = Math.Abs(closed - numeric) / Math.Max(numeric, 1e-300);
-                worst = Math.Max(worst, error);
+                double error = std.abs(closed - numeric) / std.max(numeric, 1e-300);
+                worst = std.max(worst, error);
                 EXPECT_LT(error, 2e-3, "trial " + trial + ": closed form " + closed + ", quadrature " + numeric + ", alpha " + alpha);
             }
             // (the whole plane: 1)
             double whole = SlopeSpace.Integral(-1e6, -1e6, 2e6, -1e6, -1e6, 2e6, 0.3);
             Console.WriteLine("slope integral: worst relative difference to the quadrature " + worst.ToString("E2") + "; a triangle that holds nearly the whole plane " +
                               whole.ToString("F6"));
-            EXPECT_LT(Math.Abs(whole - 1), 1e-4);
+            EXPECT_LT(std.abs(whole - 1), 1e-4);
         }
 
         [TEST("SlopeSpace", "SamplingHasItsDensity")]
@@ -86,13 +86,13 @@ namespace pbrt
             double worstArea = 0, worstIntegral = 0;
             for (int trial = 0; trial < 30; ++trial)
             {
-                double alpha = Math.Pow(10, -2.5 + 2.5 * random.NextDouble());
-                double size = alpha * Math.Pow(10, -1 + 2 * random.NextDouble());
+                double alpha = std.pow(10, -2.5 + 2.5 * random.NextDouble());
+                double size = alpha * std.pow(10, -1 + 2 * random.NextDouble());
                 double cx = alpha * 2 * (random.NextDouble() - 0.5), cy = alpha * 2 * (random.NextDouble() - 0.5);
                 double x0 = cx + size * (random.NextDouble() - 0.5), y0 = cy + size * (random.NextDouble() - 0.5);
                 double x1 = cx + size * (random.NextDouble() - 0.5), y1 = cy + size * (random.NextDouble() - 0.5);
                 double x2 = cx + size * (random.NextDouble() - 0.5), y2 = cy + size * (random.NextDouble() - 0.5);
-                double area = Math.Abs(SlopeSpace.SignedArea(x0, y0, x1, y1, x2, y2));
+                double area = std.abs(SlopeSpace.SignedArea(x0, y0, x1, y1, x2, y2));
                 double integral = SlopeSpace.Integral(x0, y0, x1, y1, x2, y2, alpha);
                 double sumArea = 0, sumIntegral = 0, sumArea2 = 0, sumIntegral2 = 0;
                 int count = 200000;
@@ -106,7 +106,7 @@ namespace pbrt
                         continue;
                     }
                     double again = SlopeSpace.Density(x0, y0, x1, y1, x2, y2, alpha, b0, b1, b2);
-                    EXPECT_LT(Math.Abs(again - density), 1e-9 * density);
+                    EXPECT_LT(std.abs(again - density), 1e-9 * density);
                     double value = SlopeSpace.Distribution(b0 * x0 + b1 * x1 + b2 * x2, b0 * y0 + b1 * y1 + b2 * y2, alpha) / density;
                     sumArea += 1 / density;
                     sumArea2 += 1 / (density * density);
@@ -115,12 +115,12 @@ namespace pbrt
                 }
                 EXPECT_EQ(failed, 0, "samples that failed, trial " + trial);
                 double meanArea = sumArea / count, meanIntegral = sumIntegral / count;
-                double errorArea = Math.Sqrt(Math.Max(0, sumArea2 / count - meanArea * meanArea) / count);
-                double errorIntegral = Math.Sqrt(Math.Max(0, sumIntegral2 / count - meanIntegral * meanIntegral) / count);
-                worstArea = Math.Max(worstArea, Math.Abs(meanArea - area) / area);
-                worstIntegral = Math.Max(worstIntegral, Math.Abs(meanIntegral - integral) / integral);
-                EXPECT_LT(Math.Abs(meanArea - area), 5 * errorArea + 1e-6 * area, "trial " + trial + ": the mean of 1 / density " + meanArea + ", the area " + area);
-                EXPECT_LT(Math.Abs(meanIntegral - integral), 5 * errorIntegral + 1e-6 * integral,
+                double errorArea = std.sqrt(std.max(0, sumArea2 / count - meanArea * meanArea) / count);
+                double errorIntegral = std.sqrt(std.max(0, sumIntegral2 / count - meanIntegral * meanIntegral) / count);
+                worstArea = std.max(worstArea, std.abs(meanArea - area) / area);
+                worstIntegral = std.max(worstIntegral, std.abs(meanIntegral - integral) / integral);
+                EXPECT_LT(std.abs(meanArea - area), 5 * errorArea + 1e-6 * area, "trial " + trial + ": the mean of 1 / density " + meanArea + ", the area " + area);
+                EXPECT_LT(std.abs(meanIntegral - integral), 5 * errorIntegral + 1e-6 * integral,
                           "trial " + trial + ": the mean of the distribution / density " + meanIntegral + ", the integral " + integral);
             }
             Console.WriteLine("slope sampling, " + name + ": worst relative difference of the area " + worstArea.ToString("E2") + ", of the integral " +

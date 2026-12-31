@@ -40,8 +40,8 @@ namespace pbrt
         public static FurScatterTable Get(double thickness, double g)
         {
             // (to two digits of the thickness, and to 0.05 of g)
-            double scale = Math.Pow(10, Math.Floor(Math.Log10(Math.Max(thickness, 1e-6))) - 1);
-            long key = (long)Math.Round(thickness / scale) * 1000 + (long)Math.Floor(Math.Log10(Math.Max(thickness, 1e-6)) + 50) * 100000000L + (long)Math.Round(g * 20 + 20);
+            double scale = std.pow(10, std.floor(std.log10(std.max(thickness, 1e-6))) - 1);
+            long key = (long)Math.Round(thickness / scale) * 1000 + (long)std.floor(std.log10(std.max(thickness, 1e-6)) + 50) * 100000000L + (long)Math.Round(g * 20 + 20);
             lock (tables)
             {
                 if (!tables.TryGetValue(key, out FurScatterTable table))
@@ -68,8 +68,8 @@ namespace pbrt
                     if (Walk(random, thickness, g, offset, 0, out double dx, out double dy, out double dz))
                     {
                         ++count;
-                        double angle = Math.Atan2(dz, dy);
-                        int bin = Math.Min(Angles - 1, (int)((angle + Math.PI) / (2 * Math.PI) * Angles));
+                        double angle = std.atan2(dz, dy);
+                        int bin = std.min(Angles - 1, (int)((angle + Math.PI) / (2 * Math.PI) * Angles));
                         around[i * Angles + bin] += (float)(1.0 / (walks * 2 * Math.PI / Angles));
                     }
                 }
@@ -81,10 +81,10 @@ namespace pbrt
                 int[] counts = new int[2];
                 for (int k = 0; k < walks; ++k)
                 {
-                    if (Walk(random, thickness, g, 2 * random.NextDouble() - 1, Math.Asin(sine), out double dx, out double dy, out double dz))
+                    if (Walk(random, thickness, g, 2 * random.NextDouble() - 1, std.asin(sine), out double dx, out double dy, out double dz))
                     {
                         int side = dy > 0 ? 0 : 1;
-                        int bin = Math.Min(Sines - 1, (int)((dx + 1) / 2 * Sines));
+                        int bin = std.min(Sines - 1, (int)((dx + 1) / 2 * Sines));
                         along[(side * Inclinations + i) * Sines + bin] += 1;
                         ++counts[side];
                     }
@@ -104,10 +104,10 @@ namespace pbrt
         // false where it is not scattered; the direction it leaves in
         private static bool Walk(Random random, double thickness, double g, double offset, double theta, out double dx, out double dy, out double dz)
         {
-            dx = Math.Sin(theta);
-            dy = Math.Cos(theta);
+            dx = std.sin(theta);
+            dy = std.cos(theta);
             dz = 0;
-            double y = -Math.Sqrt(Math.Max(0, 1 - offset * offset)), z = offset;
+            double y = -std.sqrt(std.max(0, 1 - offset * offset)), z = offset;
             bool scattered = false;
             for (int step = 0; step < 4096; ++step)
             {
@@ -116,8 +116,8 @@ namespace pbrt
                 {
                     return false;
                 }
-                double distance = (-b + Math.Sqrt(Math.Max(0, b * b - a * (y * y + z * z - 1)))) / a;
-                double flight = -Math.Log(1 - random.NextDouble()) / thickness;
+                double distance = (-b + std.sqrt(std.max(0, b * b - a * (y * y + z * z - 1)))) / a;
+                double flight = -std.log(1 - random.NextDouble()) / thickness;
                 if (flight >= distance)
                 {
                     return scattered;
@@ -127,7 +127,7 @@ namespace pbrt
                 scattered = true;
                 // (Henyey and Greenstein)
                 double u = random.NextDouble(), cosine;
-                if (Math.Abs(g) < 1e-3)
+                if (std.abs(g) < 1e-3)
                 {
                     cosine = 1 - 2 * u;
                 }
@@ -136,9 +136,9 @@ namespace pbrt
                     double term = (1 - g * g) / (1 + g - 2 * g * u);
                     cosine = (1 + g * g - term * term) / (2 * g);
                 }
-                double sine = Math.Sqrt(Math.Max(0, 1 - cosine * cosine)), phi = 2 * Math.PI * random.NextDouble();
+                double sine = std.sqrt(std.max(0, 1 - cosine * cosine)), phi = 2 * Math.PI * random.NextDouble();
                 double ax, ay, az;
-                if (Math.Abs(dx) < 0.9)
+                if (std.abs(dx) < 0.9)
                 {
                     ax = 0;
                     ay = dz;
@@ -150,14 +150,14 @@ namespace pbrt
                     ay = 0;
                     az = dx;
                 }
-                double length = Math.Sqrt(ax * ax + ay * ay + az * az);
+                double length = std.sqrt(ax * ax + ay * ay + az * az);
                 ax /= length;
                 ay /= length;
                 az /= length;
                 double bx = dy * az - dz * ay, by = dz * ax - dx * az, bz = dx * ay - dy * ax;
-                double c = sine * Math.Cos(phi), s = sine * Math.Sin(phi);
+                double c = sine * std.cos(phi), s = sine * std.sin(phi);
                 double nx = cosine * dx + c * ax + s * bx, ny = cosine * dy + c * ay + s * by, nz = cosine * dz + c * az + s * bz;
-                double unit = Math.Sqrt(nx * nx + ny * ny + nz * nz);
+                double unit = std.sqrt(nx * nx + ny * ny + nz * nz);
                 dx = nx / unit;
                 dy = ny / unit;
                 dz = nz / unit;
@@ -182,8 +182,8 @@ namespace pbrt
             table = kappa > 0 && sigmaScatter > 0 ? FurScatterTable.Get(kappa * sigmaScatter, g) : null;
             v0 = pbrt.Sqr(0.726f * beta_m + 0.812f * pbrt.Sqr(beta_m) + 3.7f * pbrt.Pow20(beta_m));
             s = 0.626657069f * (0.265f * beta_n + 1.194f * pbrt.Sqr(beta_n) + 5.372f * pbrt.Pow22(beta_n));
-            sinAlpha = (Float)Math.Sin(alpha * Math.PI / 180);
-            cosAlpha = (Float)Math.Cos(alpha * Math.PI / 180);
+            sinAlpha = (Float)std.sin(alpha * Math.PI / 180);
+            cosAlpha = (Float)std.cos(alpha * Math.PI / 180);
         }
 
         public static string Name()
@@ -257,16 +257,16 @@ namespace pbrt
                 uc -= chance;
                 chance = geometry.Chance(++lobe);
             }
-            uc = chance > 0 ? Math.Min(uc / chance, pbrt.OneMinusEpsilon) : 0;
-            Float sinTheta_o = wo.x, cosTheta_o = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_o)), phi_o = (Float)Math.Atan2(wo.z, wo.y);
+            uc = chance > 0 ? std.min(uc / chance, pbrt.OneMinusEpsilon) : 0;
+            Float sinTheta_o = wo.x, cosTheta_o = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_o)), phi_o = (Float)std.atan2(wo.z, wo.y);
             Float sinTheta_i, phi_i;
             if (lobe < 3)
             {
                 Tilted(lobe, sinTheta_o, cosTheta_o, out Float sinTilted, out Float cosTilted);
                 Float variance = lobe == 0 ? v0 : lobe == 1 ? 0.25f * v0 : 4 * v0;
-                Float cosTheta = 1 + variance * (Float)Math.Log(Math.Max(u[0], 1e-5f) + (1 - u[0]) * Math.Exp(-2 / variance));
+                Float cosTheta = 1 + variance * (Float)std.log(std.max(u[0], 1e-5f) + (1 - u[0]) * std.exp(-2 / variance));
                 Float sinTheta = pbrt.SafeSqrt(1 - pbrt.Sqr(cosTheta));
-                sinTheta_i = -cosTheta * sinTilted + sinTheta * (Float)Math.Cos(2 * Math.PI * u[1]) * cosTilted;
+                sinTheta_i = -cosTheta * sinTilted + sinTheta * (Float)std.cos(2 * Math.PI * u[1]) * cosTilted;
                 phi_i = phi_o + geometry.Center(lobe) + pbrt.SampleTrimmedLogistic(uc, s, -pbrt.Pi, pbrt.Pi);
             }
             else
@@ -283,9 +283,9 @@ namespace pbrt
                     ++bin;
                 }
                 Float inside = table.around[row * FurScatterTable.Angles + bin] > 0 ? (target - sum) / (table.around[row * FurScatterTable.Angles + bin] * width) : 0.5f;
-                Float angle = -pbrt.Pi + (bin + Math.Min(Math.Max(inside, 0), pbrt.OneMinusEpsilon)) * width;
+                Float angle = -pbrt.Pi + (bin + std.min(std.max(inside, 0), pbrt.OneMinusEpsilon)) * width;
                 phi_i = phi_o + geometry.Center(lobe) + mirror * angle;
-                Float back = Math.Abs(angle) / pbrt.Pi;
+                Float back = std.abs(angle) / pbrt.Pi;
                 int side = u[1] < back ? 1 : 0;
                 int inclination = InclinationRow(-sinTheta_o);
                 Float flip = -sinTheta_o < 0 ? -1 : 1;
@@ -299,10 +299,10 @@ namespace pbrt
                     ++sineBin;
                 }
                 Float within = table.along[start + sineBin] > 0 ? (goal - total) / (table.along[start + sineBin] * step) : 0.5f;
-                sinTheta_i = flip * (-1 + (sineBin + Math.Min(Math.Max(within, 0), pbrt.OneMinusEpsilon)) * step);
+                sinTheta_i = flip * (-1 + (sineBin + std.min(std.max(within, 0), pbrt.OneMinusEpsilon)) * step);
             }
             Float cosTheta_i = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_i));
-            Vector3f wi = new Vector3f(sinTheta_i, cosTheta_i * (Float)Math.Cos(phi_i), cosTheta_i * (Float)Math.Sin(phi_i));
+            Vector3f wi = new Vector3f(sinTheta_i, cosTheta_i * (Float)std.cos(phi_i), cosTheta_i * (Float)std.sin(phi_i));
             Float pdf = PDF(wo, wi, mode, sampleFlags);
             if (!(pdf > 0))
             {
@@ -347,13 +347,13 @@ namespace pbrt
 
             public int Row(int lobe)
             {
-                return Math.Min(FurScatterTable.Offsets - 1, (int)(Math.Abs(Offset(lobe)) * FurScatterTable.Offsets));
+                return std.min(FurScatterTable.Offsets - 1, (int)(std.abs(Offset(lobe)) * FurScatterTable.Offsets));
             }
         }
 
         private static int InclinationRow(Float sine)
         {
-            return Math.Min(FurScatterTable.Inclinations - 1, (int)(Math.Abs(sine) * FurScatterTable.Inclinations));
+            return std.min(FurScatterTable.Inclinations - 1, (int)(std.abs(sine) * FurScatterTable.Inclinations));
         }
 
         private void Lobes(Vector3f wo, out Geometry geometry)
@@ -366,7 +366,7 @@ namespace pbrt
             geometry.gammaO = pbrt.SafeASin(h);
             geometry.gammaT = pbrt.SafeASin(sinGamma_t);
             // Half the way through the medulla and through the cortex of one crossing of the fiber
-            Float medulla = Math.Abs(sinGamma_t) < kappa ? pbrt.SafeSqrt(kappa * kappa - sinGamma_t * sinGamma_t) : 0;
+            Float medulla = std.abs(sinGamma_t) < kappa ? pbrt.SafeSqrt(kappa * kappa - sinGamma_t * sinGamma_t) : 0;
             Float cortex = cosGamma_t - medulla;
             SampledSpectrum extinction = sigmaMedulla + new SampledSpectrum(sigmaScatter);
             // (one crossing: of the cortex over 2 sc and of the medulla over 2 sm)
@@ -384,15 +384,15 @@ namespace pbrt
                 SampledSpectrum first = pbrt.Exp(sigmaCortex * (-cortex / cosTheta_t));
                 SampledSpectrum second = pbrt.Exp((sigmaCortex * (3 * cortex) + extinction * (2 * medulla)) * (-1 / cosTheta_t));
                 // The offset at which each segment meets the medulla, of its radius: by the side of the axis that it passes
-                double phiO = Math.Atan2(wo.z, wo.y), normal = phiO - geometry.gammaO;
+                double phiO = std.atan2(wo.z, wo.y), normal = phiO - geometry.gammaO;
                 double direction = phiO + geometry.Center(3);
-                geometry.offset1 = (Float)(Math.Sin(normal - direction) / kappa);
+                geometry.offset1 = (Float)(std.sin(normal - direction) / kappa);
                 // (the second segment leaves from the far end of the first, turned by pi + 2 gammaT)
-                double py = Math.Cos(normal) + 2 * cosGamma_t * Math.Cos(direction), pz = Math.Sin(normal) + 2 * cosGamma_t * Math.Sin(direction);
+                double py = std.cos(normal) + 2 * cosGamma_t * std.cos(direction), pz = std.sin(normal) + 2 * cosGamma_t * std.sin(direction);
                 double next = phiO + geometry.Center(4);
-                geometry.offset2 = (Float)((Math.Cos(next) * pz - Math.Sin(next) * py) / kappa);
-                geometry.offset1 = Math.Max(-1, Math.Min(1, geometry.offset1));
-                geometry.offset2 = Math.Max(-1, Math.Min(1, geometry.offset2));
+                geometry.offset2 = (Float)((std.cos(next) * pz - std.sin(next) * py) / kappa);
+                geometry.offset1 = std.max(-1, std.min(1, geometry.offset1));
+                geometry.offset2 = std.max(-1, std.min(1, geometry.offset2));
                 geometry.s1 = first * leaving * ((1 - fresnel) * table.scattered[geometry.Row(3)]);
                 geometry.s2 = second * leaving * ((1 - fresnel) * fresnel * table.scattered[geometry.Row(4)]);
             }
@@ -427,7 +427,7 @@ namespace pbrt
                 sine = sinTheta_o * cos4 + cosTheta_o * sin4;
                 cosine = cosTheta_o * cos4 - sinTheta_o * sin4;
             }
-            cosine = Math.Abs(cosine);
+            cosine = std.abs(cosine);
         }
 
         // The density of a lobe at wi for each solid angle (its attenuation apart): Mp N of the lobes that are not scattered, and
@@ -436,7 +436,7 @@ namespace pbrt
         {
             Float sinTheta_o = wo.x, cosTheta_o = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_o));
             Float sinTheta_i = wi.x, cosTheta_i = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_i));
-            Float dphi = (Float)(Math.Atan2(wi.z, wi.y) - Math.Atan2(wo.z, wo.y)) - geometry.Center(lobe);
+            Float dphi = (Float)(std.atan2(wi.z, wi.y) - std.atan2(wo.z, wo.y)) - geometry.Center(lobe);
             while (dphi > pbrt.Pi)
             {
                 dphi -= 2 * pbrt.Pi;
@@ -461,12 +461,12 @@ namespace pbrt
                 return 0;
             }
             Float angle = geometry.Offset(lobe) < 0 ? -dphi : dphi;
-            int bin = Math.Min(FurScatterTable.Angles - 1, (int)((angle + pbrt.Pi) / (2 * pbrt.Pi) * FurScatterTable.Angles));
+            int bin = std.min(FurScatterTable.Angles - 1, (int)((angle + pbrt.Pi) / (2 * pbrt.Pi) * FurScatterTable.Angles));
             Float around = table.around[row * FurScatterTable.Angles + bin] / table.scattered[row];
-            Float back = Math.Abs(angle) / pbrt.Pi;
+            Float back = std.abs(angle) / pbrt.Pi;
             int inclination = InclinationRow(-sinTheta_o);
             Float sineOut = -sinTheta_o < 0 ? -sinTheta_i : sinTheta_i;
-            int sineBin = Math.Min(FurScatterTable.Sines - 1, (int)((sineOut + 1) / 2 * FurScatterTable.Sines));
+            int sineBin = std.min(FurScatterTable.Sines - 1, (int)((sineOut + 1) / 2 * FurScatterTable.Sines));
             Float on = table.along[inclination * FurScatterTable.Sines + sineBin];
             Float behind = table.along[(FurScatterTable.Inclinations + inclination) * FurScatterTable.Sines + sineBin];
             return around * ((1 - back) * on + back * behind);

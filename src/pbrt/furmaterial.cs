@@ -100,7 +100,7 @@ namespace pbrt
             if (multiscale && diameter > 0 && new RNG(pbrt.Hash(ctx.p)).Uniform<Float>() >= Covered(ctx))
             {
                 // Near: the fiber is the inner half of the strand, and the light of the outer half passes it by
-                if (Math.Abs(h) > 0.5f)
+                if (std.abs(h) > 0.5f)
                 {
                     return new BSDF(ctx.n, ctx.ns, ctx.dpdus, new FiberPassBxDF());
                 }
@@ -168,7 +168,7 @@ namespace pbrt
                 Vector3f along = pbrt.Normalize(ctx.dpdus), normal = new Vector3f(ctx.ns.x, ctx.ns.y, ctx.ns.z);
                 Vector3f side = pbrt.Cross(normal, along);
                 bxdf.Aspect = aspect;
-                bxdf.Orientation = (Float)(Math.Atan2(pbrt.Dot(axis, normal), pbrt.Dot(axis, side)) + 2 * Math.PI * twist * ctx.uv[0]);
+                bxdf.Orientation = (Float)(std.atan2(pbrt.Dot(axis, normal), pbrt.Dot(axis, side)) + 2 * Math.PI * twist * ctx.uv[0]);
             }
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, near ? bxdf : Diffracting(bxdf, bm, true, lambda));
         }
@@ -199,12 +199,12 @@ namespace pbrt
                 return 1;
             }
             across = pbrt.Normalize(across);
-            Float pixel = (Math.Abs(pbrt.Dot(dpdx, across)) + Math.Abs(pbrt.Dot(dpdy, across))) / scale;
+            Float pixel = (std.abs(pbrt.Dot(dpdx, across)) + std.abs(pbrt.Dot(dpdy, across))) / scale;
             if (Float.IsNaN(pixel))
             {
                 return 1;
             }
-            return Math.Min(1, pixel / si.strandWidth);
+            return std.min(1, pixel / si.strandWidth);
         }
 
         // The fiber of rays, with the light that it bends around itself where it has a diameter
@@ -290,14 +290,14 @@ namespace pbrt
             {
                 pbrt.ErrorExit(loc, "fur: \"cuticle\" is \"smooth\", \"microfacet\", \"heitz\" or \"facetforge\".");
             }
-            return new FurMaterial(sigma_a, eumelanin, pheomelanin, Math.Max(1, parameters.GetOneInt("shells", 1)), parameters.GetFloatTexture("medulla", 0f),
+            return new FurMaterial(sigma_a, eumelanin, pheomelanin, std.max(1, parameters.GetOneInt("shells", 1)), parameters.GetFloatTexture("medulla", 0f),
                                    parameters.GetFloatTexture("sigma_ms", 2f), sigma_ma, parameters.GetFloatTexture("g", 0.4f),
                                    parameters.GetFloatTexture("eta", 1.55f), parameters.GetFloatTexture("beta_m", 0.3f),
                                    parameters.GetFloatTexture("beta_n", 0.3f), parameters.GetFloatTexture("alpha", 2f),
-                                   Math.Max(1, parameters.GetOneInt("nsamples", 1)), Math.Max(4, parameters.GetOneInt("maxdepth", 64)), model == "table", Math.Max(0, parameters.GetOneFloat("diameter", 0f)), cuticle != "smooth" ? Math.Max(1e-3f, parameters.GetOneFloat("roughness", 0.2f)) : 0,
-                                   Math.Max(0.05f, Math.Min(1, parameters.GetOneFloat("aspect", 1f))), parameters.GetOneVector3f("axis", new Vector3f(0, 0, 1)),
+                                   std.max(1, parameters.GetOneInt("nsamples", 1)), std.max(4, parameters.GetOneInt("maxdepth", 64)), model == "table", std.max(0, parameters.GetOneFloat("diameter", 0f)), cuticle != "smooth" ? std.max(1e-3f, parameters.GetOneFloat("roughness", 0.2f)) : 0,
+                                   std.max(0.05f, std.min(1, parameters.GetOneFloat("aspect", 1f))), parameters.GetOneVector3f("axis", new Vector3f(0, 0, 1)),
                                    parameters.GetOneFloat("twist", 0f), cuticle == "microfacet" ? 1 : cuticle == "heitz" ? 2 : cuticle == "facetforge" ? 3 : 0, diffraction == "smooth",
-                                   Math.Max(1e-2f, Math.Min(1, parameters.GetOneFloat("beta_d", 0.02f))), lobeIntegral == "paper", field == "multiscale");
+                                   std.max(1e-2f, std.min(1, parameters.GetOneFloat("beta_d", 0.02f))), lobeIntegral == "paper", field == "multiscale");
         }
 
         // FurMaterial Private Members

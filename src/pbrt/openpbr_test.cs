@@ -126,8 +126,8 @@ namespace pbrt
                 CombineTests.Albedo(model, wo, 200000, ref rng, out a, out e);
                 CombineTests.Albedo(coated, wo, 200000, ref rng, out b, out eb);
                 Console.WriteLine("MEASURE openpbr defaults against the coated diffuse of pbrt, cosine {0}: {1:F4} / {2:F4} (+- {3:F4})", cosine, a, b,
-                                  Math.Sqrt(e * e + eb * eb));
-                EXPECT_LT(Math.Abs(a - b), 4 * Math.Sqrt(e * e + eb * eb));
+                                  std.sqrt(e * e + eb * eb));
+                EXPECT_LT(std.abs(a - b), 4 * std.sqrt(e * e + eb * eb));
             }
         }
 
@@ -185,9 +185,9 @@ namespace pbrt
                 sum += v;
                 sq += v * v;
             }
-            double error = Math.Sqrt((sq / n - sum * sum / n / n) / n);
+            double error = std.sqrt((sq / n - sum * sum / n / n) / n);
             Console.WriteLine("MEASURE openpbr subsurface: albedo by samples {0:F4} +- {1:F4}, by evaluation {2:F4} +- {3:F4}", a, e, sum / n, error);
-            EXPECT_LT(Math.Abs(a - sum / n), 4 * Math.Sqrt(e * e + error * error));
+            EXPECT_LT(std.abs(a - sum / n), 4 * std.sqrt(e * e + error * error));
             foreach (Float grey in new Float[] { 0.2f, 0.5f, 0.8f })
             {
                 BxDF bare = Build(N("subsurface_weight", 1), C("subsurface_color", grey, grey, grey), N("specular_weight", 0), I("maxdepth", 2000));
@@ -200,7 +200,7 @@ namespace pbrt
                     mean += b * cosine * 0.2 * 2;
                 }
                 Console.WriteLine("MEASURE openpbr subsurface_color {0} without an interface: albedo of the surface under an even light {1:F4}", grey, mean);
-                EXPECT_LT(Math.Abs(mean - grey), 0.02);
+                EXPECT_LT(std.abs(mean - grey), 0.02);
             }
         }
 
@@ -248,7 +248,7 @@ namespace pbrt
                 sum += model.f(Normalize(normal + d), Normalize(normal - d), TransportMode.Radiance)[0];
             }
             Console.WriteLine("MEASURE openpbr coat_color 0.5 on a white base, along the normal: pi f = {0:F4}", Math.PI * sum / count);
-            EXPECT_LT(Math.Abs(Math.PI * sum / count - 0.5), 0.01);
+            EXPECT_LT(std.abs(Math.PI * sum / count - 0.5), 0.01);
         }
 
         [TEST("OpenPBR", "Polarised")]

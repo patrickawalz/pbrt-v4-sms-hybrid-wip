@@ -25,7 +25,7 @@ namespace pbrt
                 double h = b * b - SdfVector.Dot(c, c) + r * r;
                 if (h >= 0)
                 {
-                    double t = b - Math.Sqrt(h);
+                    double t = b - std.sqrt(h);
                     if (t > 0 && t < best)
                     {
                         best = t;
@@ -59,13 +59,13 @@ namespace pbrt
                         ++missed;
                         continue;
                     }
-                    worstT = Math.Max(worstT, Math.Abs(t - expected) / size);
+                    worstT = std.max(worstT, std.abs(t - expected) / size);
                     // The hit is on the surface of the sphere at u, with the normal outward
                     SdfVector point = origin + dir * t;
-                    double surface = Math.Abs((point - segment.Position(u)).Length() - segment.Radius(u));
-                    worstSurface = Math.Max(worstSurface, surface / size);
+                    double surface = std.abs((point - segment.Position(u)).Length() - segment.Radius(u));
+                    worstSurface = std.max(worstSurface, surface / size);
                     SdfVector radial = (point - segment.Position(u)).Normalized();
-                    worstNormal = Math.Max(worstNormal, (radial - normal).Length());
+                    worstNormal = std.max(worstNormal, (radial - normal).Length());
                 }
                 else if (hit)
                 {
@@ -139,7 +139,7 @@ namespace pbrt
                 double tilt = (1 + 9 * random.NextDouble()) * Math.PI / 180 * (random.Next(2) == 0 ? 1 : -1);
                 SdfVector turn = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
                 turn = (turn - along * SdfVector.Dot(turn, along)).Normalized();
-                SdfVector dir = (along * Math.Cos(tilt) + turn * Math.Sin(tilt)).Normalized();
+                SdfVector dir = (along * std.cos(tilt) + turn * std.sin(tilt)).Normalized();
                 if (random.Next(2) == 0)
                 {
                     dir = -dir;
@@ -155,7 +155,7 @@ namespace pbrt
                         ++missed;
                         continue;
                     }
-                    worstT = Math.Max(worstT, Math.Abs(t - expected) / size);
+                    worstT = std.max(worstT, std.abs(t - expected) / size);
                 }
                 else if (hit)
                 {
@@ -249,11 +249,11 @@ namespace pbrt
             // first plane: t * slope0 >= numerator0; second: t * slope1 <= numerator1
             if (slopes[0] > 0)
             {
-                low = Math.Max(low, numerators[0] / slopes[0]);
+                low = std.max(low, numerators[0] / slopes[0]);
             }
             else if (slopes[0] < 0)
             {
-                high = Math.Min(high, numerators[0] / slopes[0]);
+                high = std.min(high, numerators[0] / slopes[0]);
             }
             else if (numerators[0] > 0)
             {
@@ -261,11 +261,11 @@ namespace pbrt
             }
             if (slopes[1] > 0)
             {
-                high = Math.Min(high, numerators[1] / slopes[1]);
+                high = std.min(high, numerators[1] / slopes[1]);
             }
             else if (slopes[1] < 0)
             {
-                low = Math.Max(low, numerators[1] / slopes[1]);
+                low = std.max(low, numerators[1] / slopes[1]);
             }
             else if (numerators[1] < 0)
             {
@@ -287,8 +287,8 @@ namespace pbrt
                 {
                     continue;
                 }
-                double a = b - Math.Sqrt(h), e = b + Math.Sqrt(h);
-                double start = Math.Max(a, low), finish = Math.Min(e, high);
+                double a = b - std.sqrt(h), e = b + std.sqrt(h);
+                double start = std.max(a, low), finish = std.min(e, high);
                 if (start <= finish && start > 0 && start < best)
                 {
                     best = start;
@@ -315,9 +315,9 @@ namespace pbrt
                 {
                     // The distance from the axis: most of the rays near the silhouette, up to 1e-9 of the radius from it (a ray
                     // nearer than 1e-13 is on the silhouette to the rounding of the numbers, and may miss)
-                    double fraction = 1 - (1e-9 + Math.Pow(random.NextDouble(), 3) * 0.999);
+                    double fraction = 1 - (1e-9 + std.pow(random.NextDouble(), 3) * 0.999);
                     double y = (random.Next(2) == 0 ? -1 : 1) * r * fraction, x = 0.5 + 3 * random.NextDouble();
-                    double depth = Math.Sqrt(r * r - y * y);
+                    double depth = std.sqrt(r * r - y * y);
                     // The point of the cylinder that is hit, and the ray to it from 3 away
                     SdfVector hit = new SdfVector(x, y, -depth);
                     SdfVector o = hit - d * 3;
@@ -327,7 +327,7 @@ namespace pbrt
                         ++missed;
                         continue;
                     }
-                    worst = Math.Max(worst, Math.Abs(t - 3));
+                    worst = std.max(worst, std.abs(t - 3));
                 }
             }
             Console.WriteLine("rocap straight strand: " + missed + " of " + rays + " rays that hit the cylinder are missed; the hits are off by up to " + worst);
@@ -361,11 +361,11 @@ namespace pbrt
                         ++missed;
                         continue;
                     }
-                    if (Math.Abs(SdfVector.Dot(normal, segment.Velocity(0).Normalized())) > 0.999999 || Math.Abs(SdfVector.Dot(normal, segment.Velocity(1).Normalized())) > 0.999999)
+                    if (std.abs(SdfVector.Dot(normal, segment.Velocity(0).Normalized())) > 0.999999 || std.abs(SdfVector.Dot(normal, segment.Velocity(1).Normalized())) > 0.999999)
                     {
                         ++caps;
                     }
-                    worst = Math.Max(worst, Math.Abs(t - expected) / size);
+                    worst = std.max(worst, std.abs(t - expected) / size);
                 }
                 else if (hit)
                 {
@@ -427,7 +427,7 @@ namespace pbrt
                     ++valid;
                     sum += 1.0 / ss.value().pdf;
                     Float pdf = shape.PDF(ss.value().intr);
-                    if (Math.Abs(pdf - ss.value().pdf) > 1e-3 * ss.value().pdf)
+                    if (std.abs(pdf - ss.value().pdf) > 1e-3 * ss.value().pdf)
                     {
                         if (++mismatched <= 6)
                         {
@@ -444,11 +444,11 @@ namespace pbrt
                 CHECK_LE(mismatched, count / 20000);
                 // (the flat caps of the hook are small: the planes of its ends cut the strand elsewhere too)
                 CHECK_GT(onCaps, which == 3 ? 100 : count / 100);
-                CHECK_LT(Math.Abs(area - shape.Area()) / area, 0.02);
+                CHECK_LT(std.abs(area - shape.Area()) / area, 0.02);
                 if (which < 2)
                 {
                     double expected = 2 * Math.PI * 0.2 * 3 + (flat ? 2 * Math.PI * 0.04 : 4 * Math.PI * 0.04);
-                    CHECK_LT(Math.Abs(area - expected) / expected, 0.01);
+                    CHECK_LT(std.abs(area - expected) / expected, 0.01);
                 }
             }
         }
@@ -466,18 +466,18 @@ namespace pbrt
                 Random random = new Random(23);
                 const int count = 300000;
                 Vector3f toCenter = pbrt.Normalize(new Point3f(which < 2 ? 3.0f : 1.5f, 0, 0) - reference);
-                double cosineCone = Math.Cos(which < 2 ? 0.25 : 1.2);
+                double cosineCone = std.cos(which < 2 ? 0.25 : 1.2);
                 double coneSolidAngle = 2 * Math.PI * (1 - cosineCone);
-                Vector3f helper = Math.Abs(toCenter.x) < 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
+                Vector3f helper = std.abs(toCenter.x) < 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
                 Vector3f side = pbrt.Normalize(pbrt.Cross(toCenter, helper));
                 Vector3f up = pbrt.Cross(toCenter, side);
                 int hits = 0, any = 0;
                 for (int i = 0; i < count; ++i)
                 {
                     double cosTheta = 1 - random.NextDouble() * (1 - cosineCone);
-                    double sinTheta = Math.Sqrt(Math.Max(0, 1 - cosTheta * cosTheta));
+                    double sinTheta = std.sqrt(std.max(0, 1 - cosTheta * cosTheta));
                     double phi = 2 * Math.PI * random.NextDouble();
-                    Vector3f wi = toCenter * (Float)cosTheta + side * (Float)(sinTheta * Math.Cos(phi)) + up * (Float)(sinTheta * Math.Sin(phi));
+                    Vector3f wi = toCenter * (Float)cosTheta + side * (Float)(sinTheta * std.cos(phi)) + up * (Float)(sinTheta * std.sin(phi));
                     hits += shape.PDF(ctx, wi) > 0 ? 1 : 0;
                     any += shape.IntersectP(ctx.SpawnRay(wi)) ? 1 : 0;
                 }
@@ -505,7 +505,7 @@ namespace pbrt
                 // Nearly every direction that hits the strand has a density (not the ones that graze it, where the hit is not
                 // told from the tube well enough): the caps are no longer left to the directions of the BSDF alone
                 CHECK_GE(hits, any - any / 100);
-                CHECK_LT(Math.Abs(bySamples - byDirections) / byDirections, 0.03);
+                CHECK_LT(std.abs(bySamples - byDirections) / byDirections, 0.03);
             }
         }
 
@@ -540,7 +540,7 @@ namespace pbrt
                             expected += weight * g[s * step + column];
                         }
                         double value = values[4 * s] * (v * v * v) + values[4 * s + 1] * (3 * u * v * v) + values[4 * s + 2] * (3 * u * u * v) + values[4 * s + 3] * (u * u * u);
-                        worst = Math.Max(worst, Math.Abs(value - expected));
+                        worst = std.max(worst, std.abs(value - expected));
                     }
                 }
                 Console.WriteLine("rocap basis " + name + " (step " + step + "): the Bezier form differs from the basis by " + worst);
@@ -573,7 +573,7 @@ namespace pbrt
                 }
                 ++compared;
                 Float pdf = shape.PDF(ctx, wi);
-                if (Math.Abs(pdf - ss.value().pdf) > 0.05 * ss.value().pdf)
+                if (std.abs(pdf - ss.value().pdf) > 0.05 * ss.value().pdf)
                 {
                     ++mismatched;
                     if (mismatched < 6)
@@ -599,18 +599,18 @@ namespace pbrt
             const int count = 400000;
             // by the directions: a cone toward the strand, the solid angle of the cone times the fraction that hits the tube
             Vector3f toCenter = pbrt.Normalize(new Vector3f(-reference.x, -reference.y, -reference.z));
-            double cosineCone = Math.Cos(0.5);
+            double cosineCone = std.cos(0.5);
             double coneSolidAngle = 2 * Math.PI * (1 - cosineCone);
-            Vector3f helper = Math.Abs(toCenter.x) < 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
+            Vector3f helper = std.abs(toCenter.x) < 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
             Vector3f side = pbrt.Normalize(pbrt.Cross(toCenter, helper));
             Vector3f up = pbrt.Cross(toCenter, side);
             int tubeHits = 0;
             for (int i = 0; i < count; ++i)
             {
                 double cosTheta = 1 - random.NextDouble() * (1 - cosineCone);
-                double sinTheta = Math.Sqrt(Math.Max(0, 1 - cosTheta * cosTheta));
+                double sinTheta = std.sqrt(std.max(0, 1 - cosTheta * cosTheta));
                 double phi = 2 * Math.PI * random.NextDouble();
-                Vector3f wi = toCenter * (Float)cosTheta + side * (Float)(sinTheta * Math.Cos(phi)) + up * (Float)(sinTheta * Math.Sin(phi));
+                Vector3f wi = toCenter * (Float)cosTheta + side * (Float)(sinTheta * std.cos(phi)) + up * (Float)(sinTheta * std.sin(phi));
                 if (shape.PDF(ctx, wi) > 0)
                 {
                     ++tubeHits;
@@ -635,7 +635,7 @@ namespace pbrt
             bySamples /= count;
             Console.WriteLine("rocap solid angle: by directions " + byDirections + " by samples " + bySamples + " area " + shape.Area());
             CHECK_GT(byDirections, 1e-3);
-            CHECK_LT(Math.Abs(bySamples - byDirections) / byDirections, 0.03);
+            CHECK_LT(std.abs(bySamples - byDirections) / byDirections, 0.03);
         }
 
         [TEST("Rocap", "StrandColorFollowsTheBasis")]
@@ -648,22 +648,22 @@ namespace pbrt
                 bezier[i] = new RGB(i / 6f, 1 - i / 6f, 0.5f);
             }
             SpectrumStrandColorTexture b = new SpectrumStrandColorTexture(bezier, true, false, SpectrumType.Albedo, RGBColorSpace.sRGB);
-            CHECK_LT(Math.Abs(b.Color(0, 0).r - 0), 1e-6);
-            CHECK_LT(Math.Abs(b.Color(1, 0).r - 1), 1e-6);
-            CHECK_LT(Math.Abs(b.Color(0.5f, 0).r - 0.5), 1e-5);
-            CHECK_LT(Math.Abs(b.Color(0.25f, 0).r - 0.25), 1e-5);
+            CHECK_LT(std.abs(b.Color(0, 0).r - 0), 1e-6);
+            CHECK_LT(std.abs(b.Color(1, 0).r - 1), 1e-6);
+            CHECK_LT(std.abs(b.Color(0.5f, 0).r - 0.5), 1e-5);
+            CHECK_LT(std.abs(b.Color(0.25f, 0).r - 0.25), 1e-5);
             // bspline2: five points, three segments; the ends clamped, the joints at the midpoints of the points, continuous
             RGB[] spline = { new RGB(1, 0, 0), new RGB(0, 1, 0), new RGB(0, 0, 1), new RGB(1, 1, 0), new RGB(0, 1, 1) };
             SpectrumStrandColorTexture q = new SpectrumStrandColorTexture(spline, false, false, SpectrumType.Albedo, RGBColorSpace.sRGB);
-            CHECK_LT(Math.Abs(q.Color(0, 0).r - 1), 1e-6);
-            CHECK_LT(Math.Abs(q.Color(1, 0).b - 1), 1e-6);
+            CHECK_LT(std.abs(q.Color(0, 0).r - 1), 1e-6);
+            CHECK_LT(std.abs(q.Color(1, 0).b - 1), 1e-6);
             // the joint between the first and second segment (x = 1/3): the midpoint of the second and third color
             RGB joint = q.Color(1f / 3, 0);
-            CHECK_LT(Math.Abs(joint.g - 0.5), 1e-5);
-            CHECK_LT(Math.Abs(joint.b - 0.5), 1e-5);
+            CHECK_LT(std.abs(joint.g - 0.5), 1e-5);
+            CHECK_LT(std.abs(joint.b - 0.5), 1e-5);
             RGB before = q.Color(1f / 3 - 1e-4f, 0), after = q.Color(1f / 3 + 1e-4f, 0);
-            CHECK_LT(Math.Abs(before.g - after.g), 1e-3);
-            CHECK_LT(Math.Abs(before.b - after.b), 1e-3);
+            CHECK_LT(std.abs(before.g - after.g), 1e-3);
+            CHECK_LT(std.abs(before.b - after.b), 1e-3);
         }
 
         [TEST("Rocap", "LocalAndGlobalStrandColorsMultiply")]
@@ -675,14 +675,14 @@ namespace pbrt
             SpectrumStrandColorTexture both = new SpectrumStrandColorTexture(gradient, false, true, SpectrumType.Albedo, RGBColorSpace.sRGB);
             SpectrumStrandColorTexture onlyLocal = new SpectrumStrandColorTexture(null, false, true, SpectrumType.Albedo, RGBColorSpace.sRGB);
             RGB product = both.Color(0, number);
-            CHECK_LT(Math.Abs(product.g - 0.5), 1e-6);
-            CHECK_LT(Math.Abs(product.b - 0.25), 1e-6);
+            CHECK_LT(std.abs(product.g - 0.5), 1e-6);
+            CHECK_LT(std.abs(product.b - 0.25), 1e-6);
             RGB ownOnly = onlyLocal.Color(0.7f, number);
-            CHECK_LT(Math.Abs(ownOnly.r - 1), 1e-6);
-            CHECK_LT(Math.Abs(ownOnly.b - 0.25), 1e-6);
+            CHECK_LT(std.abs(ownOnly.r - 1), 1e-6);
+            CHECK_LT(std.abs(ownOnly.b - 0.25), 1e-6);
             // a strand without colors leaves the global ones alone
             RGB plain = both.Color(0, 0);
-            CHECK_LT(Math.Abs(plain.g - 1), 1e-6);
+            CHECK_LT(std.abs(plain.g - 1), 1e-6);
         }
 
         // A ray that leaves the surface to the outside must not hit the same strand again right at its origin (the dark specks of a hair render)

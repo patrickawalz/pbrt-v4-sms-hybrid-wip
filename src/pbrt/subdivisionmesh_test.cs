@@ -77,7 +77,7 @@ namespace pbrt
                 pstd.optional<ShapeIntersection> si = shapes[i].Intersect(new Ray(o, d));
                 if (si.has_value())
                 {
-                    best = Math.Min(best, si.value().tHit);
+                    best = std.min(best, si.value().tHit);
                 }
             }
             return best;
@@ -121,7 +121,7 @@ namespace pbrt
             corneredDirect.Add(Param("integer", "cornerindices", null, new int[] { 6 }, null));
             corneredDirect.Add(Param("float", "cornerweights", new double[] { 10 }, null, null));
             EXPECT_NEAR(1.0, Area(cornered) / Area(Make("catmarksubdiv", corneredDirect)), 1e-6, "corner against catmarksubdiv");
-            EXPECT_GT(Math.Abs(Area(cornered) - smoothArea), 1e-3, "the corner changes the surface");
+            EXPECT_GT(std.abs(Area(cornered) - smoothArea), 1e-3, "the corner changes the surface");
             // rays toward the corner vertex (1, 1, 1) at shrinking offsets hit the spike nearer and nearer to the vertex: the limit surface reaches it
             Vector3f toCorner = pbrt.Normalize(new Vector3f(-1, -1, -1));
             Vector3f side1 = pbrt.Normalize(new Vector3f(1, -1, 0)), side2 = pbrt.Cross(toCorner, side1);
@@ -130,12 +130,12 @@ namespace pbrt
                 for (int k = 0; k < 8; ++k)
                 {
                     double angle = k * Math.PI / 4;
-                    Vector3f lateral = side1 * (Float)(delta * Math.Cos(angle)) + side2 * (Float)(delta * Math.Sin(angle));
+                    Vector3f lateral = side1 * (Float)(delta * std.cos(angle)) + side2 * (Float)(delta * std.sin(angle));
                     Point3f origin = new Point3f(1, 1, 1) + toCorner * -5.0f + lateral;
                     double t = FirstHit(cornered, origin, toCorner);
                     ASSERT_TRUE(t < 1e5, "a ray at offset " + delta + " misses the corner spike");
                     Point3f hit = origin + toCorner * (Float)t;
-                    double distance = Math.Sqrt(Math.Pow(hit.x - 1.0, 2) + Math.Pow(hit.y - 1.0, 2) + Math.Pow(hit.z - 1.0, 2));
+                    double distance = std.sqrt(std.pow(hit.x - 1.0, 2) + std.pow(hit.y - 1.0, 2) + std.pow(hit.z - 1.0, 2));
                     EXPECT_LT(distance, 12 * delta + 1e-4, "hit distance to the corner vertex, offset " + delta);
                 }
             }

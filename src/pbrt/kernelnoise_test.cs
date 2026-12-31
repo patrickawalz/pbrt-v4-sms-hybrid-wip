@@ -45,14 +45,14 @@ namespace pbrt
                         // a ray that starts on the faces of the cells and runs backwards along two axes
                         ox = Math.Round(ox * 3) / 3;
                         oy = Math.Round(oy * 3) / 3;
-                        dx = -Math.Abs(dx);
-                        dy = -Math.Abs(dy);
+                        dx = -std.abs(dx);
+                        dy = -std.abs(dy);
                     }
                     // (a very short one too)
                     double t0 = rng.Uniform<Float>(), t1 = t0 + (i % 7 == 0 ? 1e-3 : 0.2 + 3 * rng.Uniform<Float>());
                     double exact = noise.FieldIntegral(ox, oy, oz, dx, dy, dz, t0, t1);
                     double numeric = Quadrature((double t) => noise.Field(ox + t * dx, oy + t * dy, oz + t * dz), t0, t1, 200000);
-                    EXPECT_NEAR(exact, numeric, 1e-7 * Math.Max(1.0, Math.Abs(numeric)));
+                    EXPECT_NEAR(exact, numeric, 1e-7 * std.max(1.0, std.abs(numeric)));
                     EXPECT_GE(exact, 0.0);
                 }
             }
@@ -80,7 +80,7 @@ namespace pbrt
                 }
                 // One beyond it is not, and the whole comes back
                 EXPECT_FALSE(noise.InvertFieldIntegral(ox, oy, oz, dx, dy, dz, tStart, tEnd, whole * 1.01 + 1e-6, out t, out toEnd));
-                EXPECT_NEAR(toEnd, whole, 1e-9 * Math.Max(1.0, whole));
+                EXPECT_NEAR(toEnd, whole, 1e-9 * std.max(1.0, whole));
             }
         }
 
@@ -101,7 +101,7 @@ namespace pbrt
                     double d = noise.Density(p);
                     EXPECT_GE(d, 0.0);
                     sum += d;
-                    largest = Math.Max(largest, d);
+                    largest = std.max(largest, d);
                     if (d == 0)
                     {
                         ++empty;
@@ -129,8 +129,8 @@ namespace pbrt
                 {
                     Point3f p = box.Lerp(new Point3f(rg.Uniform<Float>(), rg.Uniform<Float>(), rg.Uniform<Float>()));
                     double f = boxed.Field(p.x, p.y, p.z);
-                    least = Math.Min(least, f);
-                    most = Math.Max(most, f);
+                    least = std.min(least, f);
+                    most = std.max(most, f);
                 }
                 EXPECT_LE(lo, least + 1e-9);
                 EXPECT_GE(hi, most - 1e-9);
@@ -163,7 +163,7 @@ namespace pbrt
                 double t0 = 0, t1 = 0.1 + 0.5 * rng.Uniform<Float>();
                 double exact = noise.FieldIntegral(ox, oy, oz, dx, dy, dz, t0, t1);
                 double numeric = Quadrature((double t) => noise.Field(ox + t * dx, oy + t * dy, oz + t * dz), t0, t1, 200000);
-                EXPECT_NEAR(exact, numeric, 1e-7 * Math.Max(1.0, Math.Abs(numeric)));
+                EXPECT_NEAR(exact, numeric, 1e-7 * std.max(1.0, std.abs(numeric)));
             }
             double sum = 0, envelopeSum = 0;
             int count = 200000, empty = 0;
@@ -199,7 +199,7 @@ namespace pbrt
                 double dx = 0.5 - ox, dy = 0.5 - oy, dz = 0.5 - oz;
                 double exact = noise.FieldIntegral(ox, oy, oz, dx, dy, dz, 0, 1.5);
                 double numeric = Quadrature((double t) => noise.Field(ox + t * dx, oy + t * dy, oz + t * dz), 0, 1.5, 200000);
-                EXPECT_NEAR(exact, numeric, 1e-7 * Math.Max(1.0, Math.Abs(numeric)));
+                EXPECT_NEAR(exact, numeric, 1e-7 * std.max(1.0, std.abs(numeric)));
             }
             EXPECT_EQ(envelope.Evaluate(0.5, 0.5, 0.5), 1.0);
             double middle = 0;
@@ -246,7 +246,7 @@ namespace pbrt
             }
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
-                T[c] = Math.Exp(-tau[c]);
+                T[c] = std.exp(-tau[c]);
             }
         }
 
@@ -281,7 +281,7 @@ namespace pbrt
                     medium.ClosedFormTransmittance(ray, 2f, ref rng, lambda, out again);
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
-                        EXPECT_NEAR(T[c], toEnd[c], 2e-5 * Math.Max(toEnd[c], 1e-3));
+                        EXPECT_NEAR(T[c], toEnd[c], 2e-5 * std.max(toEnd[c], 1e-3));
                         EXPECT_TRUE(toEnd[c] > 1e-6 && toEnd[c] < 0.97);
                         EXPECT_EQ(T[c], again[c]);
                     }
@@ -298,7 +298,7 @@ namespace pbrt
                             {
                                 collided = true;
                                 collisionDistance = Distance(from, p);
-                                if (Math.Abs(sigma_maj[0] - (mp.sigma_a[0] + mp.sigma_s[0])) > 1e-6f * sigma_maj[0])
+                                if (std.abs(sigma_maj[0] - (mp.sigma_a[0] + mp.sigma_s[0])) > 1e-6f * sigma_maj[0])
                                 {
                                     ++nullCollisions;
                                 }
@@ -318,12 +318,12 @@ namespace pbrt
                         }
                     }
                     EXPECT_EQ(nullCollisions, 0);
-                    EXPECT_NEAR((double)beyondMiddle / count, toMiddle[0], 4 * Math.Sqrt(toMiddle[0] * (1 - toMiddle[0]) / count));
-                    EXPECT_NEAR((double)beyondEnd / count, toEnd[0], 4 * Math.Sqrt(toEnd[0] * (1 - toEnd[0]) / count));
+                    EXPECT_NEAR((double)beyondMiddle / count, toMiddle[0], 4 * std.sqrt(toMiddle[0] * (1 - toMiddle[0]) / count));
+                    EXPECT_NEAR((double)beyondEnd / count, toEnd[0], 4 * std.sqrt(toEnd[0] * (1 - toEnd[0]) / count));
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
                         // (the estimate of the other wavelengths: the walk that gets through, weighted by T / T[0])
-                        EXPECT_NEAR(sum[c] / count, toEnd[c], 0.01 * toEnd[c] + 4 * toEnd[c] / toEnd[0] * Math.Sqrt(toEnd[0] / count));
+                        EXPECT_NEAR(sum[c] / count, toEnd[c], 0.01 * toEnd[c] + 4 * toEnd[c] / toEnd[0] * std.sqrt(toEnd[0] / count));
                     }
                     Console.WriteLine("MEASURE kernel noise medium, coverage {0}: transmittance {1:F6} (closed form {2:F6}); beyond the middle {3:F5} ({4:F5}), "
                                       + "beyond the end {5:F5}", coverage, toEnd[0], T[0], (double)beyondMiddle / count, toMiddle[0], (double)beyondEnd / count);
@@ -350,7 +350,7 @@ namespace pbrt
                             ++through;
                         }
                     }
-                    EXPECT_NEAR((double)through / (count / 4), toEnd[0], 4 * Math.Sqrt(toEnd[0] * (1 - toEnd[0]) / (count / 4)));
+                    EXPECT_NEAR((double)through / (count / 4), toEnd[0], 4 * std.sqrt(toEnd[0] * (1 - toEnd[0]) / (count / 4)));
                 }
             }
             // A ray that misses the box

@@ -82,7 +82,7 @@ namespace pbrt
             i01 = -bx / determinant;
             i10 = -ay / determinant;
             i11 = ax / determinant;
-            density = 1 / (4 * Math.Abs(determinant));
+            density = 1 / (4 * std.abs(determinant));
         }
 
         // The density of the footprint at a point of the map, by texel area: uniform over the parallelogram
@@ -90,7 +90,7 @@ namespace pbrt
         {
             double dx = x - cx, dy = y - cy;
             double s = i00 * dx + i01 * dy, t = i10 * dx + i11 * dy;
-            return (Math.Abs(s) <= 1 && Math.Abs(t) <= 1) ? density : 0;
+            return (std.abs(s) <= 1 && std.abs(t) <= 1) ? density : 0;
         }
 
         public double cx, cy, ax, ay, bx, by;
@@ -122,7 +122,7 @@ namespace pbrt
                     Point2i p = new Point2i(x, y);
                     double vx = 2 * normalMap.GetChannel(p, 0, wrap) - 1, vy = 2 * normalMap.GetChannel(p, 1, wrap) - 1,
                            vz = 2 * normalMap.GetChannel(p, 2, wrap) - 1;
-                    double length = Math.Sqrt(vx * vx + vy * vy + vz * vz);
+                    double length = std.sqrt(vx * vx + vy * vy + vz * vz);
                     if (!(length > 0) || !(vz > 0))
                     {
                         vx = 0;
@@ -132,7 +132,7 @@ namespace pbrt
                     vx /= length;
                     vy /= length;
                     // (a normal at the horizon has no facet that can be seen: held inside the disc)
-                    double radius = Math.Sqrt(vx * vx + vy * vy);
+                    double radius = std.sqrt(vx * vx + vy * vy);
                     if (radius > MaximumRadius)
                     {
                         vx *= MaximumRadius / radius;
@@ -167,17 +167,17 @@ namespace pbrt
         public double Evaluate(double mx, double my, GlintFootprint footprint, double roughness)
         {
             // The cells that the parallelogram can reach
-            double ex = Math.Abs(footprint.ax) + Math.Abs(footprint.bx), ey = Math.Abs(footprint.ay) + Math.Abs(footprint.by);
-            long x0 = (long)Math.Floor(footprint.cx - ex), x1 = (long)Math.Floor(footprint.cx + ex);
-            long y0 = (long)Math.Floor(footprint.cy - ey), y1 = (long)Math.Floor(footprint.cy + ey);
+            double ex = std.abs(footprint.ax) + std.abs(footprint.bx), ey = std.abs(footprint.ay) + std.abs(footprint.by);
+            long x0 = (long)std.floor(footprint.cx - ex), x1 = (long)std.floor(footprint.cx + ex);
+            long y0 = (long)std.floor(footprint.cy - ey), y1 = (long)std.floor(footprint.cy + ey);
             double sum = 0;
             // (by copy of the map: the map repeats)
             for (long tileY = FloorDivide(y0, height); tileY <= FloorDivide(y1, height); ++tileY)
             {
                 for (long tileX = FloorDivide(x0, width); tileX <= FloorDivide(x1, width); ++tileX)
                 {
-                    int left = (int)(Math.Max(x0, tileX * width) - tileX * width), right = (int)(Math.Min(x1, tileX * width + width - 1) - tileX * width);
-                    int top = (int)(Math.Max(y0, tileY * height) - tileY * height), bottom = (int)(Math.Min(y1, tileY * height + height - 1) - tileY * height);
+                    int left = (int)(std.max(x0, tileX * width) - tileX * width), right = (int)(std.min(x1, tileX * width + width - 1) - tileX * width);
+                    int top = (int)(std.max(y0, tileY * height) - tileY * height), bottom = (int)(std.min(y1, tileY * height + height - 1) - tileY * height);
                     sum += Descend(levels - 1, 0, 0, left, right, top, bottom, mx, my, footprint, tileX * (double)width, tileY * (double)height,
                                    roughness);
                 }
@@ -191,9 +191,9 @@ namespace pbrt
         {
             double s = 2 * (double)u[0] - 1, t = 2 * (double)u[1] - 1;
             double x = footprint.cx + s * footprint.ax + t * footprint.bx, y = footprint.cy + s * footprint.ay + t * footprint.by;
-            double floorX = Math.Floor(x), floorY = Math.Floor(y);
+            double floorX = std.floor(x), floorY = std.floor(y);
             double fx = x - floorX, fy = y - floorY;
-            int i = (int)(floorX - Math.Floor(floorX / width) * width), j = (int)(floorY - Math.Floor(floorY / height) * height);
+            int i = (int)(floorX - std.floor(floorX / width) * width), j = (int)(floorY - std.floor(floorY / height) * height);
             bool upper = fx + fy >= 1;
             double ax, ay, bx, by, cx, cy;
             if (roughness > 0)
@@ -223,7 +223,7 @@ namespace pbrt
                              out double jacobian)
         {
             MappedCorners(i, j, upper, out ax, out ay, out bx, out by, out cx, out cy);
-            jacobian = Math.Abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax));
+            jacobian = std.abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax));
             if (jacobian < MinimumJacobian)
             {
                 double centreX = (ax + bx + cx) / 3, centreY = (ay + by + cy) / 3;
@@ -320,7 +320,7 @@ namespace pbrt
                 int next = k + 1 == count ? 0 : k + 1;
                 area += x[k] * y[next] - x[next] * y[k];
             }
-            return footprint.density * 0.5 * Math.Abs(area) / (4 * roughness * roughness);
+            return footprint.density * 0.5 * std.abs(area) / (4 * roughness * roughness);
         }
 
         // What one triangle adds to Evaluate
@@ -396,10 +396,10 @@ namespace pbrt
                     {
                         Corners(i, j, triangle == 1, out double ax, out double ay, out double bx, out double by, out double cx, out double cy,
                                 out double jacobian);
-                        minX = Math.Min(minX, Math.Min(ax, Math.Min(bx, cx)));
-                        minY = Math.Min(minY, Math.Min(ay, Math.Min(by, cy)));
-                        maxX = Math.Max(maxX, Math.Max(ax, Math.Max(bx, cx)));
-                        maxY = Math.Max(maxY, Math.Max(ay, Math.Max(by, cy)));
+                        minX = std.min(minX, std.min(ax, std.min(bx, cx)));
+                        minY = std.min(minY, std.min(ay, std.min(by, cy)));
+                        maxX = std.max(maxX, std.max(ax, std.max(bx, cx)));
+                        maxY = std.max(maxY, std.max(ay, std.max(by, cy)));
                     }
                     int index = 4 * (j * width + i);
                     // (outward, so that the rounding to single precision does not lose a normal at the edge)
@@ -431,10 +431,10 @@ namespace pbrt
                                 if (childX < belowWidth && childY < belowHeight)
                                 {
                                     int child = 4 * (childY * belowWidth + childX);
-                                    minX = Math.Min(minX, below[child]);
-                                    minY = Math.Min(minY, below[child + 1]);
-                                    maxX = Math.Max(maxX, below[child + 2]);
-                                    maxY = Math.Max(maxY, below[child + 3]);
+                                    minX = std.min(minX, below[child]);
+                                    minY = std.min(minY, below[child + 1]);
+                                    maxX = std.max(maxX, below[child + 2]);
+                                    maxY = std.max(maxY, below[child + 3]);
                                 }
                             }
                         }
@@ -471,7 +471,7 @@ namespace pbrt
 
         private const double MaximumRadius = 0.999;
         // (the equilateral triangle of the area MinimumJacobian / 2 has this distance from its centre to a corner)
-        private static readonly double EquilateralRadius = Math.Sqrt(2 * MinimumJacobian / (3 * Math.Sqrt(3.0)));
+        private static readonly double EquilateralRadius = std.sqrt(2 * MinimumJacobian / (3 * std.sqrt(3.0)));
         private static readonly Dictionary<Image, PositionNormalManifold> manifolds = new Dictionary<Image, PositionNormalManifold>();
 
         private readonly int width, height;
@@ -659,7 +659,7 @@ namespace pbrt
         {
             int found = 0;
             Vector3f sum = wo + wi;
-            Float level = (Float)Math.Sqrt(sum.x * sum.x + sum.y * sum.y);
+            Float level = (Float)std.sqrt(sum.x * sum.x + sum.y * sum.y);
             if (!(level > 1e-6f))
             {
                 return 0;
@@ -671,15 +671,15 @@ namespace pbrt
                 // (e: the level direction of the tilt of q; the axis is across it)
                 Vector3f e = new Vector3f(sign * sum.x / level, sign * sum.y / level, 0);
                 Vector3f axis = new Vector3f(e.y, -e.x, 0);
-                double from = Math.Atan2(v.z, Dot(v, e)), to = Math.Atan2(wi.z, Dot(wi, e));
+                double from = std.atan2(v.z, Dot(v, e)), to = std.atan2(wi.z, Dot(wi, e));
                 double angle = to - from;
-                angle -= 2 * Math.PI * Math.Floor(angle / (2 * Math.PI));
+                angle -= 2 * Math.PI * std.floor(angle / (2 * Math.PI));
                 double tilt = 0.25 * angle;
                 if (!(tilt > 1e-4) || !(tilt < 0.5 * Math.PI - 1e-4))
                 {
                     continue;
                 }
-                Float sine = (Float)Math.Sin(tilt), cosine = (Float)Math.Cos(tilt);
+                Float sine = (Float)std.sin(tilt), cosine = (Float)std.cos(tilt);
                 Vector3f q = new Vector3f(sine * e.x, sine * e.y, cosine);
                 if (!(q.x * q.x + q.y * q.y < MaximumRadius * MaximumRadius))
                 {
@@ -719,10 +719,10 @@ namespace pbrt
                 Vector3f up = new Vector3f(0, 0, 1);
                 Vector3f byTilt = 4 * Cross(axis, wi);
                 Vector3f turned = Cross(up, v);
-                Float c4 = (Float)Math.Cos(angle), s4 = (Float)Math.Sin(angle);
+                Float c4 = (Float)std.cos(angle), s4 = (Float)std.sin(angle);
                 Vector3f rotated = turned * c4 + Cross(axis, turned) * s4 + axis * (Dot(axis, turned) * (1 - c4));
                 Vector3f byTurn = Cross(up, wi) - rotated;
-                Float jacobian = Math.Abs(Dot(wi, Cross(byTilt, byTurn))) / sine;
+                Float jacobian = std.abs(Dot(wi, Cross(byTilt, byTurn))) / sine;
                 if (!(jacobian > 1e-7f))
                 {
                     continue;
@@ -873,7 +873,7 @@ namespace pbrt
             {
                 Point2f offset = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
                 manifold.SampleSlopes(query, u, offset, out double hx, out double hy);
-                double scale = 1 / Math.Sqrt(1 + hx * hx + hy * hy);
+                double scale = 1 / std.sqrt(1 + hx * hx + hy * hy);
                 mx = hx * scale;
                 my = hy * scale;
             }
@@ -886,7 +886,7 @@ namespace pbrt
                 // (a rough facet past the horizon)
                 return default;
             }
-            Vector3f p = new Vector3f((Float)mx, (Float)my, (Float)Math.Sqrt(Math.Max(0.0, 1 - mx * mx - my * my)));
+            Vector3f p = new Vector3f((Float)mx, (Float)my, (Float)std.sqrt(std.max(0.0, 1 - mx * mx - my * my)));
             Float seenP = std.max<Float>(0, Dot(wo, p)), seenS = std.max<Float>(0, Dot(wo, Mirrored(p)));
             if (!(seenP + seenS > 0))
             {
@@ -1267,7 +1267,7 @@ namespace pbrt
             Differentials(ctx, out double dudx, out double dvdx, out double dudy, out double dvdy);
             double ax = 0.5 * footprintScale * dudx * uScale * w, ay = -0.5 * footprintScale * dvdx * vScale * h;
             double bx = 0.5 * footprintScale * dudy * uScale * w, by = -0.5 * footprintScale * dvdy * vScale * h;
-            double la = Math.Sqrt(ax * ax + ay * ay), lb = Math.Sqrt(bx * bx + by * by);
+            double la = std.sqrt(ax * ax + ay * ay), lb = std.sqrt(bx * bx + by * by);
             if (!(la >= lb))
             {
                 double t = ax;
@@ -1289,7 +1289,7 @@ namespace pbrt
                 bx = 0;
                 by = 0;
             }
-            double scale = Math.Max(la, MinimumFootprint) / la;
+            double scale = std.max(la, MinimumFootprint) / la;
             ax *= scale;
             ay *= scale;
             la *= scale;
@@ -1300,15 +1300,15 @@ namespace pbrt
                 along = 0;
                 across = 0;
             }
-            across = (across < 0 ? -1 : 1) * Math.Max(Math.Abs(across), MinimumFootprint);
+            across = (across < 0 ? -1 : 1) * std.max(std.abs(across), MinimumFootprint);
             bx = along * ux - across * uy;
             by = along * uy + across * ux;
-            lb = Math.Sqrt(bx * bx + by * by);
+            lb = std.sqrt(bx * bx + by * by);
             // The tiles
-            int tilesA = (int)Math.Min(Math.Ceiling(la / maxFootprint), 1e6), tilesB = (int)Math.Min(Math.Ceiling(lb / maxFootprint), 1e6);
+            int tilesA = (int)std.min(std.ceil(la / maxFootprint), 1e6), tilesB = (int)std.min(std.ceil(lb / maxFootprint), 1e6);
             if (tilesA > 1 || tilesB > 1)
             {
-                int tileA = Math.Min((int)(tileU[0] * tilesA), tilesA - 1), tileB = Math.Min((int)(tileU[1] * tilesB), tilesB - 1);
+                int tileA = std.min((int)(tileU[0] * tilesA), tilesA - 1), tileB = std.min((int)(tileU[1] * tilesB), tilesB - 1);
                 double s = -1 + (2 * tileA + 1) / (double)tilesA, t = -1 + (2 * tileB + 1) / (double)tilesB;
                 cx += s * ax + t * bx;
                 cy += s * ay + t * by;
@@ -1325,7 +1325,7 @@ namespace pbrt
             // (the tile of a large footprint: by the point and the direction, so that the BSDF of an intersection is one BSDF)
             RNG tile = new RNG(pbrt.Hash(ctx.p, ctx.wo), pbrt.Hash(ctx.uv));
             GlintFootprint footprint = Footprint(ctx, new Point2f(tile.Uniform<Float>(), tile.Uniform<Float>()));
-            double rough = Math.Min(Math.Max((double)roughness.Evaluate(ctx), 0.0), slopes ? 1.0 : 0.5);
+            double rough = std.min(std.max((double)roughness.Evaluate(ctx), 0.0), slopes ? 1.0 : 0.5);
             if (dielectric)
             {
                 Float sampledEta = ParametricSpectra.SampleIndex(index, null, ctx, ref lambda);

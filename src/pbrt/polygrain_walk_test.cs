@@ -43,7 +43,7 @@ namespace pbrt
         internal static Vector3f Direction(Float cosine, Float phi)
         {
             Float sine = SafeSqrt(1 - cosine * cosine);
-            return new Vector3f(sine * (Float)Math.Cos(phi), sine * (Float)Math.Sin(phi), cosine);
+            return new Vector3f(sine * (Float)std.cos(phi), sine * (Float)std.sin(phi), cosine);
         }
 
         // The albedo and the light into the cone about `to`, by the samples of the walk or of the BxDF
@@ -71,9 +71,9 @@ namespace pbrt
                 }
             }
             albedo = sum / count;
-            error = Math.Sqrt(Math.Max(0.0, squares / count - albedo * albedo) / count);
+            error = std.sqrt(std.max(0.0, squares / count - albedo * albedo) / count);
             cone = inCone / count;
-            coneError = Math.Sqrt(Math.Max(0.0, inCone2 / count - cone * cone) / count);
+            coneError = std.sqrt(std.max(0.0, inCone2 / count - cone * cone) / count);
         }
 
         [TEST("PolyGrainWalk", "OneScatteringIsThePaper")]
@@ -96,15 +96,15 @@ namespace pbrt
                 foreach (Float cosine in new Float[] { 0.9f, 0.5f, 0.2f })
                 {
                     Vector3f wo = Direction(cosine, 0.4f), to = Direction(0.7f, 2.9f);
-                    Float cosCone = (Float)Math.Cos(0.5);
+                    Float cosCone = (Float)std.cos(0.5);
                     double a0, e0, c0, ce0, a1, e1, c1, ce1;
                     Sampled(paper, false, wo, to, cosCone, 300000, ref rng, out a0, out e0, out c0, out ce0);
                     Sampled(walk, true, wo, to, cosCone, 300000, ref rng, out a1, out e1, out c1, out ce1);
                     Console.WriteLine("MEASURE polygrain walk, one scattering, {0}, cosine {1}: albedo {2:F4} against the paper {3:F4} (+- {4:F4}); into a cone " +
-                                      "{5:F5} against {6:F5} (+- {7:F5})", metal ? "conductor grains" : "diffuse grains", cosine, a1, a0, Math.Sqrt(e0 * e0 + e1 * e1), c1,
-                                      c0, Math.Sqrt(ce0 * ce0 + ce1 * ce1));
-                    EXPECT_LT(Math.Abs(a1 - a0), 5 * Math.Sqrt(e0 * e0 + e1 * e1) + 1e-3);
-                    EXPECT_LT(Math.Abs(c1 - c0), 5 * Math.Sqrt(ce0 * ce0 + ce1 * ce1) + 3e-4);
+                                      "{5:F5} against {6:F5} (+- {7:F5})", metal ? "conductor grains" : "diffuse grains", cosine, a1, a0, std.sqrt(e0 * e0 + e1 * e1), c1,
+                                      c0, std.sqrt(ce0 * ce0 + ce1 * ce1));
+                    EXPECT_LT(std.abs(a1 - a0), 5 * std.sqrt(e0 * e0 + e1 * e1) + 1e-3);
+                    EXPECT_LT(std.abs(c1 - c0), 5 * std.sqrt(ce0 * ce0 + ce1 * ce1) + 3e-4);
                 }
             }
         }
@@ -133,7 +133,7 @@ namespace pbrt
                         Sampled(walk, false, wo, wo, 2, 60000, ref rng, out a2, out e2, out unused, out unusedError);
                         Console.WriteLine("MEASURE polygrain white furnace, case {0}, {1}, cosine {2}: the paper {3:F4}, every scattering {4:F4}, from both " +
                                           "directions {5:F4} +- {6:F4}", c, metal ? "mirror grains" : "white grains", cosine, a0, a1, a2, e2);
-                        furthest = Math.Max(furthest, Math.Abs(a2 - 1));
+                        furthest = std.max(furthest, std.abs(a2 - 1));
                         EXPECT_GT(a1, 0.99);
                         EXPECT_LT(a1, 1 + 1e-4);
                     }
@@ -194,17 +194,17 @@ namespace pbrt
                     x += u; x2 += u * u; y += v; y2 += v * v;
                 }
                 x /= count; y /= count;
-                double error = Math.Sqrt((Math.Max(0, x2 / count - x * x) + Math.Max(0, y2 / count - y * y)) / count);
+                double error = std.sqrt((std.max(0, x2 / count - x * x) + std.max(0, y2 / count - y * y)) / count);
                 double single = paper.f(a[p], b[p], TransportMode.Radiance)[0];
-                double relative = (x - y) / Math.Max(x, y);
+                double relative = (x - y) / std.max(x, y);
                 if (both)
                 {
-                    EXPECT_LT(Math.Abs(x - y), 4 * error);
+                    EXPECT_LT(std.abs(x - y), 4 * error);
                 }
                 Console.WriteLine("MEASURE polygrain walk" + (both ? ", from both directions" : "") + ", pair {0} (cosines {1:F2}, {2:F2}): f {3:F4} one way, {4:F4} the other (+- {5:F4}); the paper {6:F4}; " +
                                   "difference {7:P1} of f", p, a[p].z, b[p].z, x, y, error, single, relative);
-                worst = Math.Max(worst, Math.Abs(relative));
-                mean += Math.Abs(relative);
+                worst = std.max(worst, std.abs(relative));
+                mean += std.abs(relative);
                 ++pairs;
             }
             Console.WriteLine("MEASURE polygrain walk" + (both ? ", from both directions" : "") + ": f(wo, wi) against f(wi, wo), worst {0:P1}, mean {1:P1} of f " +
@@ -228,7 +228,7 @@ namespace pbrt
                 cells = (int)size;
                 RNG rng = new RNG(seed);
                 // tau = 1 - exp(-density pi r^2)
-                double density = -Math.Log(1 - tau) / Math.PI;
+                double density = -std.log(1 - tau) / Math.PI;
                 int count = (int)Math.Round(density * size * size);
                 cx = new double[count];
                 cy = new double[count];
@@ -241,7 +241,7 @@ namespace pbrt
                 {
                     cx[s] = size * rng.Uniform<double>();
                     cy[s] = size * rng.Uniform<double>();
-                    int x0 = (int)Math.Floor(cx[s] - 1), x1 = (int)Math.Floor(cx[s] + 1), y0 = (int)Math.Floor(cy[s] - 1), y1 = (int)Math.Floor(cy[s] + 1);
+                    int x0 = (int)std.floor(cx[s] - 1), x1 = (int)std.floor(cx[s] + 1), y0 = (int)std.floor(cy[s] - 1), y1 = (int)std.floor(cy[s] + 1);
                     for (int x = x0; x <= x1; ++x)
                     {
                         for (int y = y0; y <= y1; ++y)
@@ -259,14 +259,14 @@ namespace pbrt
                 double t = 0;
                 // the ray is followed cell by cell while it is below the top of the grains
                 double tEnd = dz > 0 ? (1.0000001 - pz) / dz : (dz < 0 ? pz / -dz : 1e30);
-                tEnd = Math.Min(tEnd, 4 * size);
-                int ix = (int)Math.Floor(px), iy = (int)Math.Floor(py);
+                tEnd = std.min(tEnd, 4 * size);
+                int ix = (int)std.floor(px), iy = (int)std.floor(py);
                 int stepX = dx > 0 ? 1 : -1, stepY = dy > 0 ? 1 : -1;
                 double nextX = dx != 0 ? ((dx > 0 ? ix + 1 : ix) - px) / dx : 1e30, nextY = dy != 0 ? ((dy > 0 ? iy + 1 : iy) - py) / dy : 1e30;
-                double deltaX = dx != 0 ? Math.Abs(1 / dx) : 1e30, deltaY = dy != 0 ? Math.Abs(1 / dy) : 1e30;
+                double deltaX = dx != 0 ? std.abs(1 / dx) : 1e30, deltaY = dy != 0 ? std.abs(1 / dy) : 1e30;
                 while (t < tEnd)
                 {
-                    double tCell = Math.Min(Math.Min(nextX, nextY), tEnd);
+                    double tCell = std.min(std.min(nextX, nextY), tEnd);
                     List<int> list = grid[((iy % cells) + cells) % cells * cells + ((ix % cells) + cells) % cells];
                     double best = 1e30;
                     double bx = 0, by = 0;
@@ -281,7 +281,7 @@ namespace pbrt
                         {
                             continue;
                         }
-                        double hit = -b - Math.Sqrt(disc);
+                        double hit = -b - std.sqrt(disc);
                         if (hit > 1e-9 && hit < best && pz + hit * dz >= 0)
                         {
                             best = hit;
@@ -373,7 +373,7 @@ namespace pbrt
                         dy -= 2 * dot * ny;
                         dz -= 2 * dot * nz;
                     }
-                    double length = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+                    double length = std.sqrt(dx * dx + dy * dy + dz * dz);
                     dx /= length;
                     dy /= length;
                     dz /= length;
@@ -417,13 +417,13 @@ namespace pbrt
                             Console.WriteLine("MEASURE polygrain against grains laid out, tau0 {0}, {1} grains, base {2}, cosine {3}: one scattering {4:F4} (the paper " +
                                               "{5:F4}); every scattering {6:F4} (the walk {7:F4}, from both directions {8:F4} +- {9:F4})", tau,
                                               mirrorGrains ? "mirror" : "white", baseAlbedo, cosine, once, a0, all, a1, a2, e2);
-                            EXPECT_LT(Math.Abs(all - a2), 0.03 + 4 * e2);
-                            worstBoth = Math.Max(worstBoth, Math.Abs(all - a2));
+                            EXPECT_LT(std.abs(all - a2), 0.03 + 4 * e2);
+                            worstBoth = std.max(worstBoth, std.abs(all - a2));
                             // The model of the paper is that of the grains laid out; the walk is near them
-                            EXPECT_LT(Math.Abs(once - a0), 0.015);
-                            EXPECT_LT(Math.Abs(all - a1), 0.03);
-                            worst = Math.Max(worst, Math.Abs(all - a1));
-                            worstPaper = Math.Max(worstPaper, all - a0);
+                            EXPECT_LT(std.abs(once - a0), 0.015);
+                            EXPECT_LT(std.abs(all - a1), 0.03);
+                            worst = std.max(worst, std.abs(all - a1));
+                            worstPaper = std.max(worstPaper, all - a0);
                         }
                     }
                 }

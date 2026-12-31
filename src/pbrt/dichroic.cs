@@ -111,7 +111,7 @@ namespace pbrt
                     exitP = insideP;
                 }
                 double path = cosInside > 0 ? glassThickness / cosInside : 0;
-                double a = Math.Exp(-(double)glassAbsorption[c] * path), a2 = a * a;
+                double a = std.exp(-(double)glassAbsorption[c] * path), a2 = a * a;
                 double denomS = 1 - (double)insideS * exitS * a2, denomP = 1 - (double)insideP * exitP * a2;
                 t.Rs[c] = (Float)(fs + (1 - fs) * (1 - insideS) * exitS * a2 / denomS);
                 t.Rp[c] = (Float)(fp + (1 - fp) * (1 - insideP) * exitP * a2 / denomP);
@@ -308,7 +308,7 @@ namespace pbrt
             }
             m.layerEta = eta.ToArray();
             m.layerThickness = thickness.ToArray();
-            m.repeat = Math.Max(1, parameters.GetOneInt("layerrepeat", 1));
+            m.repeat = std.max(1, parameters.GetOneInt("layerrepeat", 1));
             m.glassEta = parameters.GetOneFloat("glasseta", 1.52f);
             m.glassThickness = parameters.GetOneFloat("glassthickness", 3f);
             Spectrum absorption = parameters.GetOneSpectrum("glassabsorption", null, SpectrumType.Unbounded);

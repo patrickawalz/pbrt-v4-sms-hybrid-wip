@@ -35,7 +35,7 @@ namespace pbrt
             this.scale = scale;
             this.sun = sun;
             this.ground = ground;
-            solarElevation = Math.Asin(Math.Min(Math.Max((double)pbrt.Dot(zenith, sunDirection), -1.0), 1.0));
+            solarElevation = std.asin(std.min(std.max((double)pbrt.Dot(zenith, sunDirection), -1.0), 1.0));
             // (x toward the sun)
             frame = pbrt.AbsDot(zenith, sunDirection) < 0.9999f
                 ? Frame.FromXZ(pbrt.Normalize(sunDirection - pbrt.Dot(zenith, sunDirection) * zenith), zenith) : Frame.FromZ(zenith);
@@ -102,7 +102,7 @@ namespace pbrt
                 // (the luminous efficiency at the waveband times its width)
                 bandLuminance[band] = BandWidth * Spectra.Y().Evaluate((Float)BandWavelength(band));
             }
-            cosSolarRadius = Math.Cos(SolarRadius);
+            cosSolarRadius = std.cos(SolarRadius);
             sunSolidAngle = 2 * Math.PI * (1 - cosSolarRadius);
 
             const int resolution = 128, sub = 2;
@@ -163,7 +163,7 @@ namespace pbrt
                 total += value;
             }
             double mean = total / luminance.Length;
-            groundShare = groundRadiance != null && total > 0 ? Math.Min(Math.Max(below / total, 0.02), 0.9) : 0;
+            groundShare = groundRadiance != null && total > 0 ? std.min(std.max(below / total, 0.02), 0.9) : 0;
             if (table)
             {
                 // (a floor, so that no direction of the sphere is left without a density)
@@ -181,7 +181,7 @@ namespace pbrt
             {
                 sunLuminance += DiscIntegral(BandWavelength(band), false) * bandLuminance[band];
             }
-            sunShare = sun && sunLuminance > 0 ? Math.Min(Math.Max(sunLuminance / (sunLuminance + skyLuminance), 0.05), 0.95) : 0;
+            sunShare = sun && sunLuminance > 0 ? std.min(std.max(sunLuminance / (sunLuminance + skyLuminance), 0.05), 0.95) : 0;
             totalLuminance = skyLuminance + sunLuminance;
             darkBelow = !WholeSphere;
             for (int band = 0; band < bands && groundRadiance != null; ++band)
@@ -203,7 +203,7 @@ namespace pbrt
             double sum = 0;
             for (int ring = 0; ring < rings; ++ring)
             {
-                double gamma = Math.Acos(1 - (ring + 0.5) / rings * (1 - cosSolarRadius));
+                double gamma = std.acos(1 - (ring + 0.5) / rings * (1 - cosSolarRadius));
                 for (int side = -1; side <= 1; ++side)
                 {
                     double elevation = solarElevation + side * gamma;
@@ -214,15 +214,15 @@ namespace pbrt
                     }
                     // (a point of the disc: in the sun's vertical for the two sides, beside the sun for the middle)
                     Vector3f local = side == 0
-                        ? new Vector3f((Float)(Math.Cos(solarElevation) * Math.Cos(gamma)), (Float)Math.Sin(gamma), (Float)(Math.Sin(solarElevation) * Math.Cos(gamma)))
-                        : new Vector3f((Float)Math.Cos(elevation), 0, (Float)Math.Sin(elevation));
-                    double theta = Math.Acos(Math.Min(Math.Max((double)local.z, -1.0), 1.0));
+                        ? new Vector3f((Float)(std.cos(solarElevation) * std.cos(gamma)), (Float)std.sin(gamma), (Float)(std.sin(solarElevation) * std.cos(gamma)))
+                        : new Vector3f((Float)std.cos(elevation), 0, (Float)std.sin(elevation));
+                    double theta = std.acos(std.min(std.max((double)local.z, -1.0), 1.0));
                     if (!(local.z > 0) && (level || !WholeSphere))
                     {
                         continue;
                     }
                     Evaluate(local, theta, gamma, wavelength, out double sky, out double solar);
-                    sum += weight * Math.Max(solar, 0.0) * sunSolidAngle / rings * (level ? local.z : 1.0);
+                    sum += weight * std.max(solar, 0.0) * sunSolidAngle / rings * (level ? local.z : 1.0);
                 }
             }
             return sum;
@@ -236,22 +236,22 @@ namespace pbrt
             {
                 return groundRadiance != null ? groundRadiance[band] : 0;
             }
-            Evaluate(local, Math.Acos(Math.Min(Math.Max((double)local.z, -1.0), 1.0)), GammaLocal(local), BandWavelength(band), out double sky,
+            Evaluate(local, std.acos(std.min(std.max((double)local.z, -1.0), 1.0)), GammaLocal(local), BandWavelength(band), out double sky,
                      out double solar);
-            return Math.Max(sky, 0.0);
+            return std.max(sky, 0.0);
         }
 
         // The angle of a direction from the sun, accurate where it is small
         protected double Gamma(Vector3f w)
         {
             Vector3f difference = w - sunDirection;
-            return 2 * Math.Asin(Math.Min(0.5 * Math.Sqrt((double)pbrt.LengthSquared(difference)), 1.0));
+            return 2 * std.asin(std.min(0.5 * std.sqrt((double)pbrt.LengthSquared(difference)), 1.0));
         }
 
         private double GammaLocal(Vector3f local)
         {
-            double x = local.x - Math.Cos(solarElevation), z = local.z - Math.Sin(solarElevation);
-            return 2 * Math.Asin(Math.Min(0.5 * Math.Sqrt(x * x + (double)local.y * local.y + z * z), 1.0));
+            double x = local.x - std.cos(solarElevation), z = local.z - std.sin(solarElevation);
+            return 2 * std.asin(std.min(0.5 * std.sqrt(x * x + (double)local.y * local.y + z * z), 1.0));
         }
 
         // The radiance in a direction (render space, unit length)
@@ -261,7 +261,7 @@ namespace pbrt
             Vector3f local = frame.ToLocal(w);
             double cosTheta = pbrt.Dot(w, zenith);
             double gamma = Gamma(w);
-            double theta = Math.Acos(Math.Min(Math.Max(cosTheta, -1.0), 1.0));
+            double theta = std.acos(std.min(std.max(cosTheta, -1.0), 1.0));
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
                 double value = 0;
@@ -279,10 +279,10 @@ namespace pbrt
                 else
                 {
                     Evaluate(local, theta, gamma, lambda[i], out double sky, out double solar);
-                    value = Math.Max(sky, 0.0);
+                    value = std.max(sky, 0.0);
                     if (sun && gamma < SolarRadius)
                     {
-                        value += Math.Max(solar, 0.0);
+                        value += std.max(solar, 0.0);
                     }
                 }
                 L[i] = (Float)(scale * value);
@@ -301,7 +301,7 @@ namespace pbrt
                 return new PLight(scalar);
             }
             double gamma = Gamma(toSky);
-            double theta = Math.Acos(Math.Min(Math.Max(cosTheta, -1.0), 1.0));
+            double theta = std.acos(std.min(std.max(cosTheta, -1.0), 1.0));
             Vector3f across = pbrt.Cross(toSky, sunDirection);
             if (!(pbrt.LengthSquared(across) > 1e-12f))
             {
@@ -312,13 +312,13 @@ namespace pbrt
             bool inDisc = sun && gamma < SolarRadius;
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
-                double degree = Math.Min(Math.Max(DegreeAt(local, theta, gamma, lambda[i]), -1.0), 1.0);
+                double degree = std.min(std.max(DegreeAt(local, theta, gamma, lambda[i]), -1.0), 1.0);
                 if (inDisc && degree != 0)
                 {
                     // (in front of the disc: the share of the dome in the light)
                     Evaluate(local, theta, gamma, lambda[i], out double sky, out double solar);
-                    sky = Math.Max(sky, 0.0);
-                    solar = Math.Max(solar, 0.0);
+                    sky = std.max(sky, 0.0);
+                    solar = std.max(solar, 0.0);
                     degree = sky + solar > 0 ? degree * sky / (sky + solar) : 0;
                 }
                 first[i] = (Float)degree * scalar[i];
@@ -388,10 +388,10 @@ namespace pbrt
         {
             if (u[0] < sunShare)
             {
-                Point2f remapped = new Point2f((Float)Math.Min(u[0] / sunShare, (double)FloatOneMinusEpsilon), u[1]);
+                Point2f remapped = new Point2f((Float)std.min(u[0] / sunShare, (double)FloatOneMinusEpsilon), u[1]);
                 return Frame.FromZ(sunDirection).FromLocal(pbrt.SampleUniformCone(remapped, (Float)cosSolarRadius));
             }
-            Point2f rest = new Point2f((Float)Math.Min((u[0] - sunShare) / (1 - sunShare), (double)FloatOneMinusEpsilon), u[1]);
+            Point2f rest = new Point2f((Float)std.min((u[0] - sunShare) / (1 - sunShare), (double)FloatOneMinusEpsilon), u[1]);
             return frame.FromLocal(SampleSky(rest));
         }
 
@@ -470,7 +470,7 @@ namespace pbrt
             }
             zenith = pbrt.Normalize(renderFromLight.Apply(up));
             toSun = pbrt.Normalize(renderFromLight.Apply(sunDirection));
-            if (Math.Asin(Math.Min(Math.Max((double)pbrt.Dot(zenith, toSun), -1.0), 1.0)) < lowest)
+            if (std.asin(std.min(std.max((double)pbrt.Dot(zenith, toSun), -1.0), 1.0)) < lowest)
             {
                 pbrt.ErrorExit(loc, pbrt.StringPrintf("\"%s\": the sun is lower than the model allows (%f degrees).", name,
                                                       (Float)(lowest * 180 / Math.PI)));

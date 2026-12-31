@@ -40,12 +40,12 @@ namespace pbrt
                     {
                         double z = 2 * random.NextDouble() - 1;
                         double phi = 2 * Math.PI * random.NextDouble();
-                        double r = Math.Sqrt(Math.Max(0, 1 - z * z));
-                        double c = profile.Candela(r * Math.Cos(phi), r * Math.Sin(phi), z);
+                        double r = std.sqrt(std.max(0, 1 - z * z));
+                        double c = profile.Candela(r * std.cos(phi), r * std.sin(phi), z);
                     {
                         ok = c >= 0 && !double.IsNaN(c) && !double.IsInfinity(c) && c <= profile.MaxCandela * 1.0001;
                         if (!ok)
-                            Console.WriteLine("  direction " + r * Math.Cos(phi) + " " + r * Math.Sin(phi) + " " + z + " has " + c + " candela, the peak is " + profile.MaxCandela);
+                            Console.WriteLine("  direction " + r * std.cos(phi) + " " + r * std.sin(phi) + " " + z + " has " + c + " candela, the peak is " + profile.MaxCandela);
                     }
                     }
                     Console.WriteLine((ok ? "ok   " : "BAD  ") + Path.GetFileName(file) + " | " + profile.version + " type " +

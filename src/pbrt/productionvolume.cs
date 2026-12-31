@@ -240,15 +240,15 @@ namespace pbrt
             }
             density.tMin = tMin;
             density.tMax = tMax;
-            density.first = Math.Asinh((tMin - density.foot) / density.h);
-            density.extent = Math.Asinh((tMax - density.foot) / density.h) - density.first;
+            density.first = std.asinh((tMin - density.foot) / density.h);
+            density.extent = std.asinh((tMax - density.foot) / density.h) - density.first;
             density.valid = density.extent > 0;
             return density;
         }
 
         public Float Sample(Float xi)
         {
-            return (Float)(foot + h * Math.Sinh(first + xi * extent));
+            return (Float)(foot + h * std.sinh(first + xi * extent));
         }
 
         public Float PDF(Float t)
@@ -258,7 +258,7 @@ namespace pbrt
                 return 0;
             }
             double along = t - foot;
-            return (Float)(1 / (extent * Math.Sqrt(h * h + along * along)));
+            return (Float)(1 / (extent * std.sqrt(h * h + along * along)));
         }
 
         private double foot, h, first, extent;
@@ -488,8 +488,8 @@ namespace pbrt
             {
                 segments.lower[i] = tMin + visible.lower[i] * span;
                 segments.upper[i] = tMin + visible.upper[i] * span;
-                segments.angleLower[i] = Math.Atan2(segments.lower[i] - delta, D);
-                segments.angleUpper[i] = Math.Atan2(segments.upper[i] - delta, D);
+                segments.angleLower[i] = std.atan2(segments.lower[i] - delta, D);
+                segments.angleUpper[i] = std.atan2(segments.upper[i] - delta, D);
                 segments.before[i] = total;
                 total += segments.upper[i] - segments.lower[i];
             }
@@ -509,8 +509,8 @@ namespace pbrt
                     break;
                 }
             }
-            double within = (upper[chosen] - lower[chosen]) > 0 ? Math.Min(1, Math.Max(0, (target - before[chosen]) / (upper[chosen] - lower[chosen]))) : 0;
-            return delta + D * Math.Tan((1 - within) * angleLower[chosen] + within * angleUpper[chosen]);
+            double within = (upper[chosen] - lower[chosen]) > 0 ? std.min(1, std.max(0, (target - before[chosen]) / (upper[chosen] - lower[chosen]))) : 0;
+            return delta + D * std.tan((1 - within) * angleLower[chosen] + within * angleUpper[chosen]);
         }
 
         public double Density(double t, double along, double D)
@@ -617,8 +617,8 @@ namespace pbrt
             }
             if (e.D > 1e-6 * Length(to))
             {
-                e.thetaA = Math.Atan2(a, e.D);
-                e.thetaB = double.IsInfinity(b) ? Math.PI / 2 : Math.Atan2(b, e.D);
+                e.thetaA = std.atan2(a, e.D);
+                e.thetaB = double.IsInfinity(b) ? Math.PI / 2 : std.atan2(b, e.D);
                 e.valid = e.thetaB > e.thetaA;
                 // (not in the course) Line sampling: the distance is drawn among the parts of the segment that the point is seen from (Cheng 2020, section 7.2)
                 if (e.valid && LineSamplingOptions.equiangular && LineSamplingOptions.occluders != null && !double.IsInfinity(b))
@@ -670,7 +670,7 @@ namespace pbrt
             }
             if (!onRay)
             {
-                return (Float)(delta + D * Math.Tan((1 - xi) * thetaA + xi * thetaB));
+                return (Float)(delta + D * std.tan((1 - xi) * thetaA + xi * thetaB));
             }
             double distance = double.IsInfinity(b) ? a / (1 - xi) : a * b / (b + (a - b) * xi);
             return (Float)(delta + sign * distance);
@@ -1016,7 +1016,7 @@ namespace pbrt
         // The number of points that a single scattering volume lights along one interval: its own "lightsamples", or the "equiangularsamples" of the path at its depth
         protected int Samples(VolumeIntegrator settings)
         {
-            return Math.Max(settings.lightSamples, m_ctx.equiangularSamples);
+            return std.max(settings.lightSamples, m_ctx.equiangularSamples);
         }
 
         // The radiance that the volume emits between the two points towards the first (section 3.8), attenuated by the volume
@@ -2560,7 +2560,7 @@ namespace pbrt
 
         private int Steps(Float length, out Float step)
         {
-            int n = Math.Max(1, Math.Min(MaxSteps, (int)std.ceil(length / medium.volumeIntegrator.stepSize)));
+            int n = std.max(1, std.min(MaxSteps, (int)std.ceil(length / medium.volumeIntegrator.stepSize)));
             step = length / n;
             return n;
         }
@@ -2661,7 +2661,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    chosen = Math.Min((int)at, n - 1);
+                    chosen = std.min((int)at, n - 1);
                     within = Clamp(at - chosen, 0, OneMinusEpsilon);
                 }
                 else

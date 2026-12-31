@@ -89,7 +89,7 @@ namespace pbrt
                     FabricMaterial material = FabricMaterial.Create(d, new FileLoc());
                     foreach (double zenith in new double[] { 0, 40, 70 })
                     {
-                        Vector3f wo = new Vector3f((Float)Math.Sin(zenith * Math.PI / 180), 0, (Float)Math.Cos(zenith * Math.PI / 180));
+                        Vector3f wo = new Vector3f((Float)std.sin(zenith * Math.PI / 180), 0, (Float)std.cos(zenith * Math.PI / 180));
                         RNG rng = new RNG(5, 9);
                         double reflected = 0, transmitted = 0, total = 0;
                         int positions = 60, perPosition = 3000;
@@ -107,10 +107,10 @@ namespace pbrt
                             BSDF bsdf = material.GetBSDF(ctx, ref lambda);
                             for (int s = 0; s < perPosition; ++s)
                             {
-                                double z = 1 - 2 * rng.Uniform<Float>(), r = Math.Sqrt(Math.Max(0, 1 - z * z)), phi = 2 * Math.PI * rng.Uniform<Float>();
-                                Vector3f wi = new Vector3f((Float)(r * Math.Cos(phi)), (Float)(r * Math.Sin(phi)), (Float)z);
+                                double z = 1 - 2 * rng.Uniform<Float>(), r = std.sqrt(std.max(0, 1 - z * z)), phi = 2 * Math.PI * rng.Uniform<Float>();
+                                Vector3f wi = new Vector3f((Float)(r * std.cos(phi)), (Float)(r * std.sin(phi)), (Float)z);
                                 SampledSpectrum f = bsdf.f(wo, wi, TransportMode.Radiance);
-                                double value = f.Average() * Math.Abs(wi.z) * 4 * Math.PI;
+                                double value = f.Average() * std.abs(wi.z) * 4 * Math.PI;
                                 if (wi.z > 0)
                                 {
                                     reflected += value;
@@ -122,7 +122,7 @@ namespace pbrt
                                 pstd.optional<BSDFSample> sample = bsdf.Sample_f(wo, rng.Uniform<Float>(), new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), TransportMode.Radiance, BxDFReflTransFlags.All);
                                 if (sample)
                                 {
-                                    total += sample.value().f.Average() * Math.Abs(sample.value().wi.z) / sample.value().pdf;
+                                    total += sample.value().f.Average() * std.abs(sample.value().wi.z) / sample.value().pdf;
                                 }
                             }
                         }
@@ -179,13 +179,13 @@ namespace pbrt
                     {
                         for (int l = 0; l < set.count; ++l)
                         {
-                            double mu1 = Math.Exp(set.q[l * FabricAsg.Parameters + 3]), mu2 = Math.Exp(set.q[l * FabricAsg.Parameters + 4]), c = Math.Exp(set.q[l * FabricAsg.Parameters + 5]);
+                            double mu1 = std.exp(set.q[l * FabricAsg.Parameters + 3]), mu2 = std.exp(set.q[l * FabricAsg.Parameters + 4]), c = std.exp(set.q[l * FabricAsg.Parameters + 5]);
                             energy += FabricAsg.Integral(mu1, mu2, c);
                         }
                     }
-                    yarn.edge.Evaluate(0.55, theta, Math.Abs(h), out double e1, out double e2);
+                    yarn.edge.Evaluate(0.55, theta, std.abs(h), out double e1, out double e2);
                     double[] edge = EdgeDiffraction.Lobe(theta, e1, e2);
-                    double edgeEnergy = FabricAsg.Integral(Math.Exp(edge[3]), Math.Exp(edge[4]), Math.Exp(edge[5]));
+                    double edgeEnergy = FabricAsg.Integral(std.exp(edge[3]), std.exp(edge[4]), std.exp(edge[5]));
                     Console.WriteLine("PLY edge energy " + edgeEnergy.ToString("F4") + " miss " + miss.ToString("F4"));
                     Console.WriteLine("PLY theta " + thetaDegrees + " h " + h + ": lobe energy " + energy.ToString("F4") + " covered " + (1 - miss).ToString("F4"));
                 }
@@ -207,13 +207,13 @@ namespace pbrt
             {
                 foreach (double zenith in new double[] { 0, 50 })
                 {
-                    double[] w = new double[] { Math.Sin(zenith * Math.PI / 180), 0, Math.Cos(zenith * Math.PI / 180) };
+                    double[] w = new double[] { std.sin(zenith * Math.PI / 180), 0, std.cos(zenith * Math.PI / 180) };
                     double sum = 0;
                     int count = 400000;
                     for (int i = 0; i < count; ++i)
                     {
-                        double z = -rng.Uniform<Float>(), r = Math.Sqrt(Math.Max(0, 1 - z * z)), phi = 2 * Math.PI * rng.Uniform<Float>();
-                        double[] v = new double[] { r * Math.Cos(phi), r * Math.Sin(phi), z };
+                        double z = -rng.Uniform<Float>(), r = std.sqrt(std.max(0, 1 - z * z)), phi = 2 * Math.PI * rng.Uniform<Float>();
+                        double[] v = new double[] { r * std.cos(phi), r * std.sin(phi), z };
                         sum += table.Evaluate(aperture, aperture, 0.55, w, v) * 2 * Math.PI;
                     }
                     Console.WriteLine("GAP aperture " + aperture + " zenith " + zenith + ": energy " + (sum / count).ToString("F4"));

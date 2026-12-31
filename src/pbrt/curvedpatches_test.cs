@@ -71,7 +71,7 @@ namespace pbrt
                 {
                     double u = i / 10.0, v = j / 10.0;
                     SdfVector expected = new SdfVector(u * u * u - 2 * u * v, v * v * v + u * u * v * v, 3 * u * v * v - u + 0.5);
-                    worst = Math.Max(worst, (patch.Evaluate(u, v) - expected).Length());
+                    worst = std.max(worst, (patch.Evaluate(u, v) - expected).Length());
                 }
             }
             CHECK_LT(worst, 1e-12);
@@ -104,7 +104,7 @@ namespace pbrt
                 double a = SdfVector.Dot(xs, xs), b = SdfVector.Dot(xs, xt), c = SdfVector.Dot(xt, xt);
                 double r0 = SdfVector.Dot(xs, x), r1 = SdfVector.Dot(xt, x);
                 double det = a * c - b * b;
-                if (Math.Abs(det) < 1e-18)
+                if (std.abs(det) < 1e-18)
                 {
                     break;
                 }
@@ -179,7 +179,7 @@ namespace pbrt
                     }
                     else
                     {
-                        worstTessellation = Math.Max(worstTessellation, Math.Abs(fromConic - expected));
+                        worstTessellation = std.max(worstTessellation, std.abs(fromConic - expected));
                     }
                 }
                 else if (conicHit)
@@ -188,8 +188,8 @@ namespace pbrt
                 }
                 if (conicHit && clipHit)
                 {
-                    double difference = Math.Abs(fromConic - fromClip);
-                    worstClip = Math.Max(worstClip, difference);
+                    double difference = std.abs(fromConic - fromClip);
+                    worstClip = std.max(worstClip, difference);
                 }
                 if (conicHit)
                 {
@@ -204,9 +204,9 @@ namespace pbrt
                             p[q] = mesh.positions[mesh.indices[3 * f + q]];
                             nn[q] = mesh.normals[mesh.indices[3 * f + q]];
                         }
-                        distance = Math.Min(distance, SurfaceDistance(new PhongTriangle(p, nn, mesh.alpha), origin + dir * fromConic));
+                        distance = std.min(distance, SurfaceDistance(new PhongTriangle(p, nn, mesh.alpha), origin + dir * fromConic));
                     }
-                    worstDistance = Math.Max(worstDistance, distance);
+                    worstDistance = std.max(worstDistance, distance);
                 }
             }
             Console.WriteLine("phong: hits " + total + " missed " + missed + " extra " + extra + " worst distance of the hit from the surface " + worstDistance + " worst vs clip " + worstClip + " worst vs tessellation " + worstTessellation);
@@ -245,7 +245,7 @@ namespace pbrt
                     {
                         double u = i / 7.0, v = j / 7.0;
                         map.Evaluate(u, v, out double s, out double t);
-                        worst = Math.Max(worst, (patch.Evaluate(u, v) - triangle.Position(s, t)).Length());
+                        worst = std.max(worst, (patch.Evaluate(u, v) - triangle.Position(s, t)).Length());
                     }
                 }
             }
@@ -321,7 +321,7 @@ namespace pbrt
                     }
                     else
                     {
-                        worst = Math.Max(worst, Math.Abs(actual - expected));
+                        worst = std.max(worst, std.abs(actual - expected));
                     }
                 }
                 else if (actual < double.MaxValue)
@@ -441,7 +441,7 @@ namespace pbrt
                     }
                     else
                     {
-                        worst = Math.Max(worst, Math.Abs(actual - expected));
+                        worst = std.max(worst, std.abs(actual - expected));
                     }
                 }
                 else if (actual < double.MaxValue)
@@ -515,7 +515,7 @@ namespace pbrt
                 double a = SdfVector.Dot(xs, xs), b = SdfVector.Dot(xs, xt), c = SdfVector.Dot(xt, xt);
                 double r0 = SdfVector.Dot(xs, x), r1 = SdfVector.Dot(xt, x);
                 double det = a * c - b * b;
-                if (Math.Abs(det) < 1e-18)
+                if (std.abs(det) < 1e-18)
                 {
                     break;
                 }
@@ -576,7 +576,7 @@ namespace pbrt
                     if (ss)
                     {
                         sum += 1.0 / ss.value().pdf;
-                        worstWeight = Math.Max(worstWeight, 1.0 / ss.value().pdf);
+                        worstWeight = std.max(worstWeight, 1.0 / ss.value().pdf);
                         ++drawn;
                         if (ss.value().intr.n.z > 0)
                         {
@@ -587,8 +587,8 @@ namespace pbrt
                 mean += sum / count;
             }
             Console.WriteLine("displaced area " + area + " grid surface " + reference + " E[1/pdf] " + mean + " upward normals " + upward + " / " + drawn + " largest 1/pdf " + worstWeight);
-            CHECK_LT(Math.Abs(area - reference) / reference, 0.02);
-            CHECK_LT(Math.Abs(mean - area) / area, 0.03);
+            CHECK_LT(std.abs(area - reference) / reference, 0.02);
+            CHECK_LT(std.abs(mean - area) / area, 0.03);
             CHECK_EQ(upward, drawn);
         }
 
@@ -632,9 +632,9 @@ namespace pbrt
                 double distance = double.MaxValue;
                 for (int f = 0; f < 8; ++f)
                 {
-                    distance = Math.Min(distance, OffsetResidual(surfaces[f], 0.1, point));
+                    distance = std.min(distance, OffsetResidual(surfaces[f], 0.1, point));
                 }
-                worst = Math.Max(worst, distance);
+                worst = std.max(worst, distance);
             }
             Console.WriteLine("offset surface: hits " + hits + " worst distance from the offset surface: " + worst);
             CHECK_GT(hits, 150);
@@ -805,7 +805,7 @@ namespace pbrt
                                     p2[q] = mesh.positions[mesh.indices[3 * f2 + q]];
                                     n2[q] = mesh.normals[mesh.indices[3 * f2 + q]];
                                 }
-                                residual = Math.Min(residual, SurfaceDistance(new PnTriangle(p2, n2), hitPoint));
+                                residual = std.min(residual, SurfaceDistance(new PnTriangle(p2, n2), hitPoint));
                             }
                             Console.WriteLine("residual of the reported hit point from the surface: " + residual);
                             Console.WriteLine("spurious: face " + s2 / 3 + " quad " + s2 % 3 + " t " + h2.value().tHit + " start " + start.x + " " + start.y + " " + start.z + " dot(n,L) " + SdfVector.Dot(normal, toLight));
@@ -940,7 +940,7 @@ namespace pbrt
                                     p2[q] = mesh.positions[mesh.indices[3 * f2 + q]];
                                     n2[q] = mesh.normals[mesh.indices[3 * f2 + q]];
                                 }
-                                residual = Math.Min(residual, SurfaceDistance(new PnTriangle(p2, n2), hitPoint));
+                                residual = std.min(residual, SurfaceDistance(new PnTriangle(p2, n2), hitPoint));
                             }
                             Console.WriteLine("residual of the reported hit point from the surface: " + residual);
                             Console.WriteLine("spurious: face " + s2 / 3 + " quad " + s2 % 3 + " t " + h2.value().tHit + " start " + start.x + " " + start.y + " " + start.z + " dot(n,L) " + SdfVector.Dot(normal, toLight));
@@ -986,7 +986,7 @@ namespace pbrt
                             SdfVector geometric = SdfVector.Cross(du, dv).Normalized();
                             double d = SdfVector.Dot(geometric, shading);
                             ++total;
-                            minimum = Math.Min(minimum, d);
+                            minimum = std.min(minimum, d);
                             if (d < 0)
                             {
                                 ++flipped;

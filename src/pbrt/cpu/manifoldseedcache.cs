@@ -69,9 +69,9 @@ namespace pbrt
         // arrived at)
         public static uint Key(uint lightIndex, uint meshIndex, Point3f p, Float cellSize)
         {
-            int cx = (int)Math.Floor(p.x / cellSize);
-            int cy = (int)Math.Floor(p.y / cellSize);
-            int cz = (int)Math.Floor(p.z / cellSize);
+            int cx = (int)std.floor(p.x / cellSize);
+            int cy = (int)std.floor(p.y / cellSize);
+            int cz = (int)std.floor(p.z / cellSize);
             uint h = (uint)cx * 73856093u ^ (uint)cy * 19349663u ^ (uint)cz * 83492791u;
             h ^= lightIndex * 2654435761u;
             h ^= meshIndex * 40503u;

@@ -62,7 +62,7 @@ namespace pbrt
         // The Stokes vector in the frame turned by psi
         static double[] Rotation(double psi)
         {
-            double c = Math.Cos(2 * psi), s = Math.Sin(2 * psi);
+            double c = std.cos(2 * psi), s = std.sin(2 * psi);
             return new double[] { 1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1 };
         }
 
@@ -70,7 +70,7 @@ namespace pbrt
         static double Angle(double ax, double ay, double az, double bx, double by, double bz, double dx, double dy, double dz)
         {
             double cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx;
-            return Math.Atan2(cx * dx + cy * dy + cz * dz, ax * bx + ay * by + az * bz);
+            return std.atan2(cx * dx + cy * dy + cz * dz, ax * bx + ay * by + az * bz);
         }
 
         static double[] Interface(double reflectance_s, double reflectance_p, double phase, bool reflect)
@@ -80,16 +80,16 @@ namespace pbrt
             {
                 a = 0.5 * (reflectance_s + reflectance_p);
                 b = 0.5 * (reflectance_s - reflectance_p);
-                double root = Math.Sqrt(reflectance_s * reflectance_p);
-                c = Math.Cos(phase) * root;
-                s = Math.Sin(phase) * root;
+                double root = std.sqrt(reflectance_s * reflectance_p);
+                c = std.cos(phase) * root;
+                s = std.sin(phase) * root;
             }
             else
             {
                 double ts = 1 - reflectance_s, tp = 1 - reflectance_p;
                 a = 0.5 * (ts + tp);
                 b = 0.5 * (ts - tp);
-                c = Math.Sqrt(ts * tp);
+                c = std.sqrt(ts * tp);
                 s = 0;
             }
             return new double[] { a, b, 0, 0, b, a, 0, 0, 0, 0, c, s, 0, 0, -s, c };
@@ -98,14 +98,14 @@ namespace pbrt
         // The tables of one wavelength: the sums over the orientations of the matrices by the scattering angle in bins of binDegrees
         static void Trace(double index, double aspect, int orientations, double binDegrees, double[][] sums, int seed, OrientedSetup oriented = null)
         {
-            double apothem = Math.Sqrt(3.0) / 2.0, halfLength = aspect;
+            double apothem = std.sqrt(3.0) / 2.0, halfLength = aspect;
             int faceCount = 8;
             double[] nx = new double[faceCount], ny = new double[faceCount], nz = new double[faceCount], offset = new double[faceCount];
             for (int k = 0; k < 6; ++k)
             {
                 double angle = (30.0 + 60.0 * k) * Math.PI / 180.0;
-                nx[k] = Math.Cos(angle);
-                ny[k] = Math.Sin(angle);
+                nx[k] = std.cos(angle);
+                ny[k] = std.sin(angle);
                 nz[k] = 0;
                 offset[k] = apothem;
             }
@@ -113,15 +113,15 @@ namespace pbrt
             offset[6] = halfLength;
             nz[7] = -1;
             offset[7] = halfLength;
-            double radius = Math.Sqrt(1 + halfLength * halfLength);
+            double radius = std.sqrt(1 + halfLength * halfLength);
             int binCount = sums.Length;
             Random random = new Random(seed);
             System.Collections.Generic.Stack<Ray> stack = new System.Collections.Generic.Stack<Ray>();
             for (int n = 0; n < orientations; ++n)
             {
                 // the direction of the incident ray in the frame of the crystal, uniform on the sphere
-                double z = 2 * random.NextDouble() - 1, phi = 2 * Math.PI * random.NextDouble(), r = Math.Sqrt(1 - z * z);
-                double dx0 = r * Math.Cos(phi), dy0 = r * Math.Sin(phi), dz0 = z;
+                double z = 2 * random.NextDouble() - 1, phi = 2 * Math.PI * random.NextDouble(), r = std.sqrt(1 - z * z);
+                double dx0 = r * std.cos(phi), dy0 = r * std.sin(phi), dz0 = z;
                 double[] turn = null;
                 if (oriented != null)
                 {
@@ -133,7 +133,7 @@ namespace pbrt
                 }
                 // a frame of the plane perpendicular to it, and the point of entry uniform in the disc of the crystal
                 double ux, uy, uz;
-                if (Math.Abs(dz0) < 0.9)
+                if (std.abs(dz0) < 0.9)
                 {
                     ux = -dy0; uy = dx0; uz = 0;
                 }
@@ -141,11 +141,11 @@ namespace pbrt
                 {
                     ux = 0; uy = -dz0; uz = dy0;
                 }
-                double un = Math.Sqrt(ux * ux + uy * uy + uz * uz);
+                double un = std.sqrt(ux * ux + uy * uy + uz * uz);
                 ux /= un; uy /= un; uz /= un;
                 double vx = dy0 * uz - dz0 * uy, vy = dz0 * ux - dx0 * uz, vz = dx0 * uy - dy0 * ux;
-                double rho = radius * Math.Sqrt(random.NextDouble()), theta = 2 * Math.PI * random.NextDouble();
-                double a = rho * Math.Cos(theta), b = rho * Math.Sin(theta);
+                double rho = radius * std.sqrt(random.NextDouble()), theta = 2 * Math.PI * random.NextDouble();
+                double a = rho * std.cos(theta), b = rho * std.sin(theta);
                 Ray start = new Ray();
                 start.ox = a * ux + b * vx - 2 * radius * dx0;
                 start.oy = a * uy + b * vy - 2 * radius * dy0;
@@ -167,7 +167,7 @@ namespace pbrt
                     {
                         double nd = nx[f] * ray.dx + ny[f] * ray.dy + nz[f] * ray.dz;
                         double no = nx[f] * ray.ox + ny[f] * ray.oy + nz[f] * ray.oz;
-                        double t = (offset[f] - no) / (Math.Abs(nd) < 1e-14 ? 1e-14 : nd);
+                        double t = (offset[f] - no) / (std.abs(nd) < 1e-14 ? 1e-14 : nd);
                         if (nd < 0)
                         {
                             if (t > tEnter)
@@ -216,11 +216,11 @@ namespace pbrt
                         sx = -sx; sy = -sy; sz = -sz;
                     }
                     double cosi = -(sx * ray.dx + sy * ray.dy + sz * ray.dz);
-                    cosi = Math.Min(1.0, Math.Max(0.0, cosi));
+                    cosi = std.min(1.0, std.max(0.0, cosi));
                     double eta = ray.inside ? 1.0 / index : index;
                     // the axis of the plane of incidence, perpendicular s
                     double qx = ray.dy * sz - ray.dz * sy, qy = ray.dz * sx - ray.dx * sz, qz = ray.dx * sy - ray.dy * sx;
-                    double ql = Math.Sqrt(qx * qx + qy * qy + qz * qz);
+                    double ql = std.sqrt(qx * qx + qy * qy + qz * qz);
                     if (ql < 1e-9)
                     {
                         qx = ray.ex; qy = ray.ey; qz = ray.ez;
@@ -263,7 +263,7 @@ namespace pbrt
                     double sin2t = (1 - cosi * cosi) / (eta * eta);
                     if (sin2t < 1)
                     {
-                        double cost = Math.Sqrt(1 - sin2t);
+                        double cost = std.sqrt(1 - sin2t);
                         Ray refracted = ray;
                         refracted.ox = px; refracted.oy = py; refracted.oz = pz;
                         refracted.dx = (ray.dx + cosi * sx) / eta - cost * sx;
@@ -295,9 +295,9 @@ namespace pbrt
             int bin;
             if (oriented == null)
             {
-                double cosine = Math.Min(1.0, Math.Max(-1.0, ray.dx * dx0 + ray.dy * dy0 + ray.dz * dz0));
-                double degrees = Math.Acos(cosine) * 180.0 / Math.PI;
-                bin = Math.Min(binCount - 1, (int)(degrees / binDegrees));
+                double cosine = std.min(1.0, std.max(-1.0, ray.dx * dx0 + ray.dy * dy0 + ray.dz * dz0));
+                double degrees = std.acos(cosine) * 180.0 / Math.PI;
+                bin = std.min(binCount - 1, (int)(degrees / binDegrees));
             }
             else
             {
@@ -306,7 +306,7 @@ namespace pbrt
             }
             // the normal of the plane of scattering
             double qx = dy0 * ray.dz - dz0 * ray.dy, qy = dz0 * ray.dx - dx0 * ray.dz, qz = dx0 * ray.dy - dy0 * ray.dx;
-            double ql = Math.Sqrt(qx * qx + qy * qy + qz * qz);
+            double ql = std.sqrt(qx * qx + qy * qy + qz * qz);
             double[] total;
             if (ql < 1e-9)
             {
@@ -340,11 +340,11 @@ namespace pbrt
 
             public OrientedSetup(double sunX, double sunY, double sunZ, string kind, double tiltDegrees)
             {
-                double length = Math.Sqrt(sunX * sunX + sunY * sunY + sunZ * sunZ);
+                double length = std.sqrt(sunX * sunX + sunY * sunY + sunZ * sunZ);
                 d0x = -sunX / length; d0y = -sunY / length; d0z = -sunZ / length;
                 this.kind = kind;
                 tilt = tiltDegrees * Math.PI / 180.0;
-                sunAzimuth = Math.Atan2(d0y, d0x);
+                sunAzimuth = std.atan2(d0y, d0x);
             }
 
             // The matrix (row major) that takes the frame of the crystal into the world: the axis of the plate vertical or that of the column horizontal, the azimuth
@@ -362,7 +362,7 @@ namespace pbrt
                 {
                     // the axis of the crystal along the world x, a face normal (the y of the crystal) up for the Parry orientation, anywhere about the axis for a column
                     double about = kind == "parry" ? 0 : psi;
-                    double c = Math.Cos(about), s = Math.Sin(about);
+                    double c = std.cos(about), s = std.sin(about);
                     // crystal (x, y, z) -> rotate by `about` about z, then z -> x, y -> z, x -> y
                     // columns of the matrix are the images of the crystal axes
                     double[] ex = { c, s, 0 }, ey = { -s, c, 0 }, ez = { 0, 0, 1 };
@@ -385,11 +385,11 @@ namespace pbrt
                     }
                 }
                 // the tilt: a rotation about a horizontal axis of random direction by a half normal angle
-                double u1 = Math.Max(random.NextDouble(), 1e-300), u2 = random.NextDouble();
-                double angle = tilt * Math.Sqrt(-2 * Math.Log(u1)) * Math.Cos(2 * Math.PI * u2);
+                double u1 = std.max(random.NextDouble(), 1e-300), u2 = random.NextDouble();
+                double angle = tilt * std.sqrt(-2 * std.log(u1)) * std.cos(2 * Math.PI * u2);
                 double axisAzimuth = 2 * Math.PI * random.NextDouble();
-                double kx = Math.Cos(axisAzimuth), ky = Math.Sin(axisAzimuth);
-                double ca = Math.Cos(angle), sa = Math.Sin(angle);
+                double kx = std.cos(axisAzimuth), ky = std.sin(axisAzimuth);
+                double ca = std.cos(angle), sa = std.sin(angle);
                 // Rodrigues with the axis (kx, ky, 0)
                 double[] tiltMatrix =
                 {
@@ -399,7 +399,7 @@ namespace pbrt
                 };
                 // the azimuth about the vertical
                 double ap = 2 * Math.PI * random.NextDouble();
-                double cp = Math.Cos(ap), sp = Math.Sin(ap);
+                double cp = std.cos(ap), sp = std.sin(ap);
                 double[] azimuth = { cp, -sp, 0, sp, cp, 0, 0, 0, 1 };
                 return Multiply3(azimuth, Multiply3(tiltMatrix, baseMatrix));
             }
@@ -427,11 +427,11 @@ namespace pbrt
             // The cell of the direction (x, y, z) of travel in the world
             public int Bin(double x, double y, double z)
             {
-                double polar = Math.Acos(Math.Min(1.0, Math.Max(-1.0, z)));
-                double azimuth = Math.Atan2(y, x) - sunAzimuth;
-                azimuth = Math.Abs(Math.IEEERemainder(azimuth, 2 * Math.PI));
-                int a = Math.Min(polarCells - 1, (int)(polar / Math.PI * polarCells));
-                int b = Math.Min(azimuthCells - 1, (int)(azimuth / Math.PI * azimuthCells));
+                double polar = std.acos(std.min(1.0, std.max(-1.0, z)));
+                double azimuth = std.atan2(y, x) - sunAzimuth;
+                azimuth = std.abs(std.remainder(azimuth, 2 * Math.PI));
+                int a = std.min(polarCells - 1, (int)(polar / Math.PI * polarCells));
+                int b = std.min(azimuthCells - 1, (int)(azimuth / Math.PI * azimuthCells));
                 return a * azimuthCells + b;
             }
         }
@@ -461,7 +461,7 @@ namespace pbrt
                             table.polarCells = reader.ReadInt32();
                             table.azimuthCells = reader.ReadInt32();
                             table.d0x = reader.ReadDouble(); table.d0y = reader.ReadDouble(); table.d0z = reader.ReadDouble();
-                            table.sunAzimuth = Math.Atan2(table.d0y, table.d0x);
+                            table.sunAzimuth = std.atan2(table.d0y, table.d0x);
                             double[][][] elements = new double[4][][];
                             for (int e = 0; e < 4; ++e)
                             {
@@ -522,7 +522,7 @@ namespace pbrt
                 table.polarCells = setup.polarCells;
                 table.azimuthCells = setup.azimuthCells;
                 table.d0x = setup.d0x; table.d0y = setup.d0y; table.d0z = setup.d0z;
-                table.sunAzimuth = Math.Atan2(setup.d0y, setup.d0x);
+                table.sunAzimuth = std.atan2(setup.d0y, setup.d0x);
                 int count = setup.Count;
                 table.p11 = new double[table.wavelengthCount][];
                 table.p12 = new double[table.wavelengthCount][];
@@ -547,14 +547,14 @@ namespace pbrt
                         double[] source = pass == 0 ? null : work;
                         for (int a = 0; a < setup.polarCells; ++a)
                         {
-                            double sinPolar = Math.Max(Math.Sin((a + 0.5) * cell), 0.05);
-                            double sigma = pass == 0 ? sigmaCells : Math.Min(sigmaCells / sinPolar, 30.0);
-                            int half = Math.Max(1, (int)Math.Ceiling(4 * sigma));
+                            double sinPolar = std.max(std.sin((a + 0.5) * cell), 0.05);
+                            double sigma = pass == 0 ? sigmaCells : std.min(sigmaCells / sinPolar, 30.0);
+                            int half = std.max(1, (int)std.ceil(4 * sigma));
                             double[] kernel = new double[2 * half + 1];
                             double kernelSum = 0;
                             for (int k = -half; k <= half; ++k)
                             {
-                                kernel[k + half] = Math.Exp(-0.5 * k * k / (sigma * sigma));
+                                kernel[k + half] = std.exp(-0.5 * k * k / (sigma * sigma));
                                 kernelSum += kernel[k + half];
                             }
                             for (int b = 0; b < setup.azimuthCells; ++b)
@@ -597,7 +597,7 @@ namespace pbrt
                     for (int a = 0; a < setup.polarCells; ++a)
                     {
                         // per steradian: the cell has the solid angle 2 sin(polar) dpolar dazimuth (the fold doubles it)
-                        double solid = 2 * Math.Sin((a + 0.5) * cell) * cell * (Math.PI / setup.azimuthCells);
+                        double solid = 2 * std.sin((a + 0.5) * cell) * cell * (Math.PI / setup.azimuthCells);
                         for (int b = 0; b < setup.azimuthCells; ++b)
                         {
                             int c = a * setup.azimuthCells + b;
@@ -613,7 +613,7 @@ namespace pbrt
                     double total = 0;
                     for (int a = 0; a < setup.polarCells; ++a)
                     {
-                        double solid = 2 * Math.Sin((a + 0.5) * cell) * cell * (Math.PI / setup.azimuthCells);
+                        double solid = 2 * std.sin((a + 0.5) * cell) * cell * (Math.PI / setup.azimuthCells);
                         for (int b = 0; b < setup.azimuthCells; ++b)
                         {
                             total += a11[a * setup.azimuthCells + b] * solid;
@@ -631,20 +631,20 @@ namespace pbrt
             // The value of an array of a wavelength node at the direction (x, y, z) of travel, bilinear in the cells
             double Sample(double[] values, double x, double y, double z)
             {
-                double polar = Math.Acos(Math.Min(1.0, Math.Max(-1.0, z))) / Math.PI * polarCells - 0.5;
-                double azimuth = Math.Abs(Math.IEEERemainder(Math.Atan2(y, x) - sunAzimuth, 2 * Math.PI)) / Math.PI * azimuthCells - 0.5;
-                int a0 = (int)Math.Floor(polar), b0 = (int)Math.Floor(azimuth);
+                double polar = std.acos(std.min(1.0, std.max(-1.0, z))) / Math.PI * polarCells - 0.5;
+                double azimuth = std.abs(std.remainder(std.atan2(y, x) - sunAzimuth, 2 * Math.PI)) / Math.PI * azimuthCells - 0.5;
+                int a0 = (int)std.floor(polar), b0 = (int)std.floor(azimuth);
                 double fa = polar - a0, fb = azimuth - b0;
                 double sum = 0;
                 for (int da = 0; da < 2; ++da)
                 {
                     for (int db = 0; db < 2; ++db)
                     {
-                        int a = Math.Min(polarCells - 1, Math.Max(0, a0 + da));
+                        int a = std.min(polarCells - 1, std.max(0, a0 + da));
                         int b = b0 + db;
                         if (b < 0) { b = -b - 1; }
                         if (b >= azimuthCells) { b = 2 * azimuthCells - b - 1; }
-                        b = Math.Min(azimuthCells - 1, Math.Max(0, b));
+                        b = std.min(azimuthCells - 1, std.max(0, b));
                         sum += (da == 0 ? 1 - fa : fa) * (db == 0 ? 1 - fb : fb) * values[a * azimuthCells + b];
                     }
                 }
@@ -655,7 +655,7 @@ namespace pbrt
             public double Value(double[][] element, double lambda, double x, double y, double z)
             {
                 double position = (lambda - wavelengthStart) / wavelengthStep;
-                position = Math.Min(Math.Max(position, 0), wavelengthCount - 1.000001);
+                position = std.min(std.max(position, 0), wavelengthCount - 1.000001);
                 int w = (int)position;
                 double f = position - w;
                 return (1 - f) * Sample(element[w], x, y, z) + f * Sample(element[w + 1], x, y, z);
@@ -688,12 +688,12 @@ namespace pbrt
                 Trace(index, aspect, orientations, binDegrees, sums, 20261227);
                 // the Gaussian blur of the angle, the sums mirrored at 0 and 180 degrees
                 double sigmaBins = diffractionDegrees / binDegrees;
-                int half = Math.Max(1, (int)Math.Ceiling(4 * sigmaBins));
+                int half = std.max(1, (int)std.ceil(4 * sigmaBins));
                 double[] kernel = new double[2 * half + 1];
                 double kernelSum = 0;
                 for (int k = -half; k <= half; ++k)
                 {
-                    kernel[k + half] = Math.Exp(-0.5 * k * k / (sigmaBins * sigmaBins));
+                    kernel[k + half] = std.exp(-0.5 * k * k / (sigmaBins * sigmaBins));
                     kernelSum += kernel[k + half];
                 }
                 double[] smooth = new double[binCount * 16];
@@ -725,7 +725,7 @@ namespace pbrt
                 for (int j = 0; j < binCount; ++j)
                 {
                     // per steradian: the sum over the ring of the bin
-                    double ring = 2 * Math.PI * Math.Sin(angles[j + 1]) * binDegrees * Math.PI / 180.0;
+                    double ring = 2 * Math.PI * std.sin(angles[j + 1]) * binDegrees * Math.PI / 180.0;
                     double[] m = new double[16];
                     Array.Copy(smooth, j * 16, m, 0, 16);
                     a11[j + 1] = m[0] / ring;

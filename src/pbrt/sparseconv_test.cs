@@ -15,7 +15,7 @@ namespace pbrt
 
         private static ScProcess SquaredExponential(double lengthScale, int impulses, ScWeights weights, SdfVector aniso)
         {
-            ScMatrix3 map = ScMatrix3.Diagonal(Math.Sqrt(aniso.x), Math.Sqrt(aniso.y), Math.Sqrt(aniso.z)).Scaled(Math.Sqrt(2) / lengthScale);
+            ScMatrix3 map = ScMatrix3.Diagonal(std.sqrt(aniso.x), std.sqrt(aniso.y), std.sqrt(aniso.z)).Scaled(std.sqrt(2) / lengthScale);
             return Make(new ScSquaredExponentialKernel(), map, 4, impulses, weights, new GpConstantMean(0));
         }
 
@@ -45,11 +45,11 @@ namespace pbrt
                 {
                     SdfVector d = offsets[i];
                     double s = aniso.x * d.x * d.x + aniso.y * d.y * d.y + aniso.z * d.z * d.z;
-                    double expected = Math.Exp(-s / (2 * lengthScale * lengthScale));
+                    double expected = std.exp(-s / (2 * lengthScale * lengthScale));
                     double measured = sums[i] / count;
-                    double error = Math.Abs(measured - expected);
+                    double error = std.abs(measured - expected);
                     Console.WriteLine("  " + weights + " offset " + i + " covariance " + measured + " expected " + expected);
-                    worst = Math.Max(worst, error);
+                    worst = std.max(worst, error);
                 }
             }
             // (the statistical error of 6000 products is about 0.02; the truncation and the finite density of impulses are below that)
@@ -73,8 +73,8 @@ namespace pbrt
             }
             double expected = 1 / (lengthScale * lengthScale);
             Console.WriteLine("  gradient variance " + sum / count + " " + sumY / count + " expected " + expected);
-            CHECK_LT(Math.Abs(sum / count - expected) / expected, 0.08);
-            CHECK_LT(Math.Abs(sumY / count - expected) / expected, 0.08);
+            CHECK_LT(std.abs(sum / count - expected) / expected, 0.08);
+            CHECK_LT(std.abs(sumY / count - expected) / expected, 0.08);
         }
 
         // The Matern kernel of order 5/2: the covariance is the Matern covariance, and the gradient variance is 5 / (3 l^2)
@@ -104,12 +104,12 @@ namespace pbrt
             {
                 double expected = reference.Covariance(distances[i]);
                 Console.WriteLine("  matern distance " + distances[i] + " covariance " + sums[i] / count + " expected " + expected);
-                worst = Math.Max(worst, Math.Abs(sums[i] / count - expected));
+                worst = std.max(worst, std.abs(sums[i] / count - expected));
             }
             double expectedGradient = reference.GradientVariance();
             Console.WriteLine("  matern gradient variance " + gradientSum / count + " expected " + expectedGradient);
             CHECK_LT(worst, 0.08);
-            CHECK_LT(Math.Abs(gradientSum / count - expectedGradient) / expectedGradient, 0.12);
+            CHECK_LT(std.abs(gradientSum / count - expectedGradient) / expectedGradient, 0.12);
         }
 
         // The analytic gradient is the gradient of the value (central differences), for every kernel and for the non-stationary fields
@@ -140,8 +140,8 @@ namespace pbrt
                     SdfVector fd = new SdfVector((process.Value(p + new SdfVector(h, 0, 0), seed) - process.Value(p - new SdfVector(h, 0, 0), seed)) / (2 * h),
                                                  (process.Value(p + new SdfVector(0, h, 0), seed) - process.Value(p - new SdfVector(0, h, 0), seed)) / (2 * h),
                                                  (process.Value(p + new SdfVector(0, 0, h), seed) - process.Value(p - new SdfVector(0, 0, h), seed)) / (2 * h));
-                    double error = (gradient - fd).Length() / Math.Max(1, gradient.Length());
-                    worst = Math.Max(worst, error);
+                    double error = (gradient - fd).Length() / std.max(1, gradient.Length());
+                    worst = std.max(worst, error);
                     if (error > 1e-4)
                     {
                         Console.WriteLine("  process " + k + " gradient " + gradient.x + " " + gradient.y + " " + gradient.z + " fd " + fd.x + " " + fd.y + " " + fd.z);
@@ -181,7 +181,7 @@ namespace pbrt
                         SdfVector gradient;
                         process.Evaluate(a + (b - a) * (i / 40.0), seed, out gradient);
                         double length = gradient.Length();
-                        tightest = Math.Max(tightest, length / bound);
+                        tightest = std.max(tightest, length / bound);
                         if (length > bound)
                         {
                             ++violations;
@@ -214,8 +214,8 @@ namespace pbrt
                         SdfVector u = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5).Normalized();
                         double h = 2e-4;
                         double second = (process.Value(p + h * u, seed) - 2 * process.Value(p, seed) + process.Value(p - h * u, seed)) / (h * h);
-                        hessianTightest = Math.Max(hessianTightest, Math.Abs(second) / bound);
-                        if (Math.Abs(second) > bound * 1.001)
+                        hessianTightest = std.max(hessianTightest, std.abs(second) / bound);
+                        if (std.abs(second) > bound * 1.001)
                         {
                             ++hessianViolations;
                         }
@@ -245,10 +245,10 @@ namespace pbrt
             double worstPosition = 0;
             for (int trial = 0; trial < 300; ++trial)
             {
-                double theta = Math.Acos(1 - 2 * random.NextDouble()), phi = 2 * Math.PI * random.NextDouble();
-                SdfVector direction = new SdfVector(-Math.Sin(theta) * Math.Cos(phi), -Math.Sin(theta) * Math.Sin(phi), -Math.Cos(theta));
-                SdfVector origin = new SdfVector(0.9 * Math.Sin(theta) * Math.Cos(phi) + 0.2 * random.NextDouble(), 0.9 * Math.Sin(theta) * Math.Sin(phi) + 0.2 * random.NextDouble(),
-                                                 0.9 * Math.Cos(theta));
+                double theta = std.acos(1 - 2 * random.NextDouble()), phi = 2 * Math.PI * random.NextDouble();
+                SdfVector direction = new SdfVector(-std.sin(theta) * std.cos(phi), -std.sin(theta) * std.sin(phi), -std.cos(theta));
+                SdfVector origin = new SdfVector(0.9 * std.sin(theta) * std.cos(phi) + 0.2 * random.NextDouble(), 0.9 * std.sin(theta) * std.sin(phi) + 0.2 * random.NextDouble(),
+                                                 0.9 * std.cos(theta));
                 uint seed = (uint)random.Next(1, 1000000);
                 double tEnd = 1.8;
                 // (a dense scan of the sign: steps of a thousandth of the length scale)
@@ -277,7 +277,7 @@ namespace pbrt
                 if (hit.hit)
                 {
                     ++hits;
-                    worstPosition = Math.Max(worstPosition, Math.Abs(hit.t - scanned));
+                    worstPosition = std.max(worstPosition, std.abs(hit.t - scanned));
                 }
             }
             Console.WriteLine("  rays " + rays + " with a zero " + hits + ", mismatches " + mismatches + ", worst distance to the scan " + worstPosition);
@@ -377,8 +377,8 @@ namespace pbrt
                     ScConditioning conditioning = ScConditioning.Create(model.process, seed, origin, target);
                     SdfVector gradient;
                     double value = model.process.EvaluateConditioned(origin, seed, conditioning, out gradient);
-                    worstValue = Math.Max(worstValue, Math.Abs(value));
-                    worstGradient = Math.Max(worstGradient, (gradient - target).Length());
+                    worstValue = std.max(worstValue, std.abs(value));
+                    worstGradient = std.max(worstGradient, (gradient - target).Length());
                     SdfVector p = origin + 0.1 * new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
                     SdfVector g;
                     model.process.EvaluateConditioned(p, seed, conditioning, out g);
@@ -387,7 +387,7 @@ namespace pbrt
                         (model.process.EvaluateConditioned(p + new SdfVector(h, 0, 0), seed, conditioning, out gradient) - model.process.EvaluateConditioned(p - new SdfVector(h, 0, 0), seed, conditioning, out gradient)) / (2 * h),
                         (model.process.EvaluateConditioned(p + new SdfVector(0, h, 0), seed, conditioning, out gradient) - model.process.EvaluateConditioned(p - new SdfVector(0, h, 0), seed, conditioning, out gradient)) / (2 * h),
                         (model.process.EvaluateConditioned(p + new SdfVector(0, 0, h), seed, conditioning, out gradient) - model.process.EvaluateConditioned(p - new SdfVector(0, 0, h), seed, conditioning, out gradient)) / (2 * h));
-                    worstDerivative = Math.Max(worstDerivative, (fd - g).Length() / Math.Max(1, g.Length()));
+                    worstDerivative = std.max(worstDerivative, (fd - g).Length() / std.max(1, g.Length()));
                 }
             }
             Console.WriteLine("  value " + worstValue + ", gradient " + worstGradient + ", finite difference " + worstDerivative);
@@ -412,8 +412,8 @@ namespace pbrt
             double integral = 0;
             for (int i = 0; i < count; ++i)
             {
-                double z = 1 - 2 * random.NextDouble(), phi = 2 * Math.PI * random.NextDouble(), r = Math.Sqrt(Math.Max(0, 1 - z * z));
-                SdfVector wi = new SdfVector(r * Math.Cos(phi), r * Math.Sin(phi), z);
+                double z = 1 - 2 * random.NextDouble(), phi = 2 * Math.PI * random.NextDouble(), r = std.sqrt(std.max(0, 1 - z * z));
+                SdfVector wi = new SdfVector(r * std.cos(phi), r * std.sin(phi), z);
                 integral += hit.DirectionPdf(wo, wi) * 4 * Math.PI;
             }
             integral /= count;
@@ -427,16 +427,16 @@ namespace pbrt
                 if (hit.Sample(wo, random.NextDouble(), random.NextDouble(), out wi, out pdf, out g))
                 {
                     ++valid;
-                    worstPdf = Math.Max(worstPdf, Math.Abs(pdf - hit.DirectionPdf(wo, wi)) / pdf);
+                    worstPdf = std.max(worstPdf, std.abs(pdf - hit.DirectionPdf(wo, wi)) / pdf);
                 }
             }
             Console.WriteLine("  integral " + integral + ", valid " + valid + ", pdf mismatch " + worstPdf);
-            CHECK_LT(Math.Abs(integral - 1), 0.03);
+            CHECK_LT(std.abs(integral - 1), 0.03);
             CHECK_LT(worstPdf, 1e-6);
 
             // CPNEE: the samples are in the cone, the reported density is the one of CpneePdf, and 1/density averages to the solid angle of the part of the cone that is reachable
             SdfVector axis = new SdfVector(0.3, 0.2, 0.9).Normalized();
-            double cosHalf = Math.Cos(0.25);
+            double cosHalf = std.cos(0.25);
             int inside = 0, drawn = 0;
             double worstCp = 0;
             for (int i = 0; i < 20000; ++i)
@@ -450,7 +450,7 @@ namespace pbrt
                     {
                         ++inside;
                     }
-                    worstCp = Math.Max(worstCp, Math.Abs(pdf - hit.CpneePdf(wo, wi, axis, cosHalf)) / pdf);
+                    worstCp = std.max(worstCp, std.abs(pdf - hit.CpneePdf(wo, wi, axis, cosHalf)) / pdf);
                 }
             }
             Console.WriteLine("  cpnee drawn " + drawn + ", inside " + inside + ", pdf mismatch " + worstCp);
@@ -475,10 +475,10 @@ namespace pbrt
                 SdfVector n = new SdfVector(1.0, 0.1, -0.1).Normalized();
                 SdfVector reflected = 2 * SdfVector.Dot(wo, n) * n - wo;
                 SdfVector axis = (reflected + new SdfVector(0.1, 0.2, 0) * reach).Normalized();
-                double cosHalf = Math.Cos(reach * 0.3);
+                double cosHalf = std.cos(reach * 0.3);
                 int count = 400000;
                 double cpnee = 0, uniform = 0;
-                SdfVector tangent = SdfVector.Cross(axis, Math.Abs(axis.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0)).Normalized();
+                SdfVector tangent = SdfVector.Cross(axis, std.abs(axis.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0)).Normalized();
                 SdfVector bitangent = SdfVector.Cross(axis, tangent);
                 for (int i = 0; i < count; ++i)
                 {
@@ -488,8 +488,8 @@ namespace pbrt
                     {
                         cpnee += (1 + wi.x * wi.x + 0.5 * wi.y) / pdf;
                     }
-                    double cosine = 1 - random.NextDouble() * (1 - cosHalf), phi = 2 * Math.PI * random.NextDouble(), sine = Math.Sqrt(Math.Max(0, 1 - cosine * cosine));
-                    SdfVector w = cosine * axis + sine * (Math.Cos(phi) * tangent + Math.Sin(phi) * bitangent);
+                    double cosine = 1 - random.NextDouble() * (1 - cosHalf), phi = 2 * Math.PI * random.NextDouble(), sine = std.sqrt(std.max(0, 1 - cosine * cosine));
+                    SdfVector w = cosine * axis + sine * (std.cos(phi) * tangent + std.sin(phi) * bitangent);
                     if (hit.DirectionPdf(wo, w) > 0)
                     {
                         uniform += (1 + w.x * w.x + 0.5 * w.y) * 2 * Math.PI * (1 - cosHalf);
@@ -497,9 +497,9 @@ namespace pbrt
                 }
                 cpnee /= count;
                 uniform /= count;
-                double error = Math.Abs(cpnee - uniform) / Math.Max(uniform, 1e-9);
+                double error = std.abs(cpnee - uniform) / std.max(uniform, 1e-9);
                 Console.WriteLine("  cone " + reach + ": cpnee " + cpnee + ", uniform " + uniform);
-                worst = Math.Max(worst, uniform > 1e-4 ? error : 0);
+                worst = std.max(worst, uniform > 1e-4 ? error : 0);
             }
             CHECK_LT(worst, 0.05);
         }

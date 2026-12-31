@@ -126,8 +126,8 @@ namespace pbrt
                 double value = coef[degree], derivative = 0;
                 for (int i = degree - 1; i >= 0; --i)
                 {
-                    derivative = Math.FusedMultiplyAdd(derivative, x, value);
-                    value = Math.FusedMultiplyAdd(value, x, coef[i]);
+                    derivative = std.fma(derivative, x, value);
+                    value = std.fma(value, x, coef[i]);
                 }
                 if (value == 0)
                 {
@@ -146,7 +146,7 @@ namespace pbrt
                 {
                     next = 0.5 * (xa + xb);
                 }
-                if (Math.Abs(next - x) <= xError)
+                if (std.abs(next - x) <= xError)
                 {
                     return next;
                 }

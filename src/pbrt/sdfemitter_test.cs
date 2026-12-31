@@ -63,23 +63,23 @@ namespace pbrt
             // A line through the centre from 3 away: inside from 2 to 4
             int count = sphere.InteriorIntervals(new Point3f(-3, 0, 0), new Vector3f(1, 0, 0), double.PositiveInfinity, pairs);
             EXPECT_EQ(1, count);
-            EXPECT_TRUE(Math.Abs(pairs[0] - 2) < 1e-5);
-            EXPECT_TRUE(Math.Abs(pairs[1] - 4) < 1e-5);
+            EXPECT_TRUE(std.abs(pairs[0] - 2) < 1e-5);
+            EXPECT_TRUE(std.abs(pairs[1] - 4) < 1e-5);
             // A line that misses
             EXPECT_EQ(0, sphere.InteriorIntervals(new Point3f(-3, 1.5f, 0), new Vector3f(1, 0, 0), double.PositiveInfinity, pairs));
             // From inside: the first interval starts at 0
             count = sphere.InteriorIntervals(new Point3f(0, 0, 0), new Vector3f(0, 0, 1), double.PositiveInfinity, pairs);
             EXPECT_EQ(1, count);
-            EXPECT_TRUE(Math.Abs(pairs[0]) < 1e-9);
-            EXPECT_TRUE(Math.Abs(pairs[1] - 1) < 1e-5);
+            EXPECT_TRUE(std.abs(pairs[0]) < 1e-9);
+            EXPECT_TRUE(std.abs(pairs[1] - 1) < 1e-5);
             // A torus of R = 1, r = 0.25 along the x axis from outside: two chords, [R - r, R + r] on each side
             SdfEmitterMedium torus = Make("torus(1, 0.25)", "rejection", 1);
             count = torus.InteriorIntervals(new Point3f(-3, 0, 0), new Vector3f(1, 0, 0), double.PositiveInfinity, pairs);
             EXPECT_EQ(2, count);
-            EXPECT_TRUE(Math.Abs(pairs[0] - 1.75) < 1e-5);
-            EXPECT_TRUE(Math.Abs(pairs[1] - 2.25) < 1e-5);
-            EXPECT_TRUE(Math.Abs(pairs[2] - 3.75) < 1e-5);
-            EXPECT_TRUE(Math.Abs(pairs[3] - 4.25) < 1e-5);
+            EXPECT_TRUE(std.abs(pairs[0] - 1.75) < 1e-5);
+            EXPECT_TRUE(std.abs(pairs[1] - 2.25) < 1e-5);
+            EXPECT_TRUE(std.abs(pairs[2] - 3.75) < 1e-5);
+            EXPECT_TRUE(std.abs(pairs[3] - 4.25) < 1e-5);
         }
 
         // The density of the directions integrates over the sphere to the share of the points of the region that are inside, whichever way the
@@ -113,9 +113,9 @@ namespace pbrt
                 sum += light.PdfDirection(x, w, 0);
             }
             double integral = 4 * Math.PI * sum / directions;
-            double sigma = Math.Sqrt(share * (1 - share) / draws);
+            double sigma = std.sqrt(share * (1 - share) / draws);
             // (the integral is itself an estimate, with a spread of its own: a few percent of it)
-            EXPECT_TRUE(Math.Abs(integral - share) < 4 * sigma + 0.03 * share);
+            EXPECT_TRUE(std.abs(integral - share) < 4 * sigma + 0.03 * share);
         }
 
         [TEST("SdfEmitter", "DensityRejectionTorus")]

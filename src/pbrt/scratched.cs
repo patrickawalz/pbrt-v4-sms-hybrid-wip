@@ -70,12 +70,12 @@ namespace pbrt
             for (int m = 0; m < classes; ++m)
             {
                 double zw = Quantile((m + 0.5) / classes), zd = Quantile(((m * 3 + 1) % classes + 0.5) / classes);
-                s.width[m] = meanWidth * Math.Exp(widthVariation * zw);
-                s.depth[m] = meanDepth * Math.Exp(depthVariation * zd);
+                s.width[m] = meanWidth * std.exp(widthVariation * zw);
+                s.depth[m] = meanDepth * std.exp(depthVariation * zd);
                 meanOfWidths += s.width[m] / classes;
             }
             s.scratchesPerNanometre = coverage / meanOfWidths;
-            s.sigma = Math.Max(spreadRadians, 1e-4);
+            s.sigma = std.max(spreadRadians, 1e-4);
             return s;
         }
 
@@ -114,12 +114,12 @@ namespace pbrt
         private double Brush(double angle)
         {
             double d = angle - classes.brushAngle;
-            d -= Math.PI * Math.Floor(d / Math.PI + 0.5);
+            d -= Math.PI * std.floor(d / Math.PI + 0.5);
             double sigma = classes.sigma, sum = 0;
             for (int n = -2; n <= 2; ++n)
             {
                 double z = (d + n * Math.PI) / sigma;
-                sum += Math.Exp(-0.5 * z * z);
+                sum += std.exp(-0.5 * z * z);
             }
             return sum / (sigma * 2.5066282746310002);
         }
@@ -143,17 +143,17 @@ namespace pbrt
                 {
                     double phase = wave * 2 * cosine * classes.depth[m];
                     double scale = classes.scratchesPerNanometre * classes.width[m] / count;
-                    re += scale * (Math.Cos(phase) - 1);
-                    im += scale * -Math.Sin(phase);
+                    re += scale * (std.cos(phase) - 1);
+                    im += scale * -std.sin(phase);
                 }
-                s[c] = (Float)Math.Min(re * re + im * im, 1);
+                s[c] = (Float)std.min(re * re + im * im, 1);
             }
             return s;
         }
 
         private static double Sinc2(double x)
         {
-            return Math.Abs(x) < 1e-6 ? 1 : Math.Sin(x) * Math.Sin(x) / (x * x);
+            return std.abs(x) < 1e-6 ? 1 : std.sin(x) * std.sin(x) / (x * x);
         }
 
         // The diffracted lobe: f at each wavelength for two directions of the same side of the surface
@@ -167,23 +167,23 @@ namespace pbrt
             }
             wh = Normalize(wh);
             Float cosine = AbsDot(wo, wh);
-            double pz = Math.Abs(wo.z) + Math.Abs(wi.z);
+            double pz = std.abs(wo.z) + std.abs(wi.z);
             int count = classes.width.Length;
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
                 double wave = Wavenumber(c);
-                double qx = wave * (wo.x + wi.x), qy = wave * (wo.y + wi.y), r = Math.Sqrt(qx * qx + qy * qy);
-                double rEffective = Math.Sqrt(r * r + classes.minimumFrequency * classes.minimumFrequency);
+                double qx = wave * (wo.x + wi.x), qy = wave * (wo.y + wi.y), r = std.sqrt(qx * qx + qy * qy);
+                double rEffective = std.sqrt(r * r + classes.minimumFrequency * classes.minimumFrequency);
                 if (!(rEffective > 0))
                 {
                     continue;
                 }
-                double brush = Brush(Math.Atan2(qy, qx) - 0.5 * Math.PI);
+                double brush = Brush(std.atan2(qy, qx) - 0.5 * Math.PI);
                 double sum = 0;
                 for (int m = 0; m < count; ++m)
                 {
                     double phase = wave * pz * classes.depth[m];
-                    double s = Math.Sin(0.5 * phase);
+                    double s = std.sin(0.5 * phase);
                     double w = classes.width[m];
                     sum += 4 * s * s * w * w * Sinc2(0.5 * r * w);
                 }
@@ -201,19 +201,19 @@ namespace pbrt
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
                 double wave = Wavenumber(c);
-                double qx = wave * (wo.x + wi.x), qy = wave * (wo.y + wi.y), r = Math.Sqrt(qx * qx + qy * qy);
+                double qx = wave * (wo.x + wi.x), qy = wave * (wo.y + wi.y), r = std.sqrt(qx * qx + qy * qy);
                 if (!(r > 0))
                 {
                     continue;
                 }
                 // the direction across q is drawn from the brush: q is along phi + pi / 2 on either side
-                double density = 0.5 * Brush(Math.Atan2(qy, qx) - 0.5 * Math.PI);
+                double density = 0.5 * Brush(std.atan2(qy, qx) - 0.5 * Math.PI);
                 for (int m = 0; m < count; ++m)
                 {
                     double x = 0.5 * r * classes.width[m];
                     double envelope = x < 1 ? 0.5 : 0.5 / (x * x);
                     double radial = envelope * 0.5 * classes.width[m];
-                    sum += radial * density / r * wave * wave * Math.Abs(wi.z);
+                    sum += radial * density / r * wave * wave * std.abs(wi.z);
                 }
             }
             return (Float)(sum / (NSpectrumSamples * count));
@@ -321,24 +321,24 @@ namespace pbrt
             }
             Float uChoice = (uc - pMirror) / (1 - pMirror);
             int count = classes.width.Length, choices = NSpectrumSamples * count;
-            Float scaled = Math.Min(uChoice, 0.99999994f) * choices;
-            int choice = Math.Min((int)scaled, choices - 1);
+            Float scaled = std.min(uChoice, 0.99999994f) * choices;
+            int choice = std.min((int)scaled, choices - 1);
             Float fraction = scaled - choice;
             int cSample = choice / count, mSample = choice % count;
             double wave = Wavenumber(cSample);
-            Float uRadial = Math.Min(u.x, 0.99999994f);
+            Float uRadial = std.min(u.x, 0.99999994f);
             double x = uRadial < 0.5f ? 2 * uRadial : 0.5 / (1 - uRadial);
             double r = 2 * x / classes.width[mSample];
-            double delta = classes.sigma * 1.4142135623730951 * SpectralLineSampling.InverseErrorFunction(2 * Math.Min(Math.Max(u.y, 1e-7f), 1 - 1e-7f) - 1);
+            double delta = classes.sigma * 1.4142135623730951 * SpectralLineSampling.InverseErrorFunction(2 * std.min(std.max(u.y, 1e-7f), 1 - 1e-7f) - 1);
             double psi = classes.brushAngle + delta + 0.5 * Math.PI + (fraction < 0.5f ? 0 : Math.PI);
-            double qx = r * Math.Cos(psi), qy = r * Math.Sin(psi);
+            double qx = r * std.cos(psi), qy = r * std.sin(psi);
             double tx = qx / wave - wo.x, ty = qy / wave - wo.y;
             double t2 = tx * tx + ty * ty;
             if (!(t2 < 1))
             {
                 return default;
             }
-            Vector3f b = new Vector3f((Float)tx, (Float)ty, (Float)Math.Sqrt(1 - t2));
+            Vector3f b = new Vector3f((Float)tx, (Float)ty, (Float)std.sqrt(1 - t2));
             if (!(b.z > 1e-4f))
             {
                 return default;
@@ -392,7 +392,7 @@ namespace pbrt
             }
             Frame frame = Frame.FromXZ(Normalize(ctx.dpdus), n);
             Vector3f local = frame.ToLocal(Normalize(radial));
-            double along = Math.Atan2(local.y, local.x);
+            double along = std.atan2(local.y, local.x);
             return angle + (orientation == ScratchOrientation.Circular ? along + 0.5 * Math.PI : along);
         }
 
@@ -435,11 +435,11 @@ namespace pbrt
             m.widthVariation = parameters.GetOneFloat("widthvariation", 0.35f);
             m.depth = parameters.GetOneFloat("scratchdepth", 300f);
             m.depthVariation = parameters.GetOneFloat("depthvariation", 0.3f);
-            m.coverage = Math.Min(Math.Max(parameters.GetOneFloat("coverage", 0.3f), 0f), 1f);
+            m.coverage = std.min(std.max(parameters.GetOneFloat("coverage", 0.3f), 0f), 1f);
             m.spread = parameters.GetOneFloat("orientationspread", 4f) * Math.PI / 180;
             m.rotation = parameters.GetOneFloat("rotation", 0f) * Math.PI / 180;
             m.length = parameters.GetOneFloat("scratchlength", 2000000f);
-            m.classCount = Math.Max(1, parameters.GetOneInt("classes", 8));
+            m.classCount = std.max(1, parameters.GetOneInt("classes", 8));
             m.centerU = parameters.GetOneFloat("centeru", 0.5f);
             m.centerV = parameters.GetOneFloat("centerv", 0.5f);
             string name = parameters.GetOneString("orientation", "u");

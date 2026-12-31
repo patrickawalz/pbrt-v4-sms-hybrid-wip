@@ -39,7 +39,7 @@ namespace pbrt
             {
                 return -1;
             }
-            double q = -0.5 * (b + Math.Sign(b == 0 ? 1 : b) * Math.Sqrt(disc));
+            double q = -0.5 * (b + Math.Sign(b == 0 ? 1 : b) * std.sqrt(disc));
             double t0 = q / a, t1 = c / q;
             if (t0 > t1)
             {
@@ -54,7 +54,7 @@ namespace pbrt
                     continue;
                 }
                 double x = ox + t * dx, y = oy + t * dy, z = oz + t * dz;
-                double phi = Math.Atan2(y, x);
+                double phi = std.atan2(y, x);
                 if (phi < 0)
                 {
                     phi += 2 * Math.PI;
@@ -159,8 +159,8 @@ namespace pbrt
                             {
                                 continue;
                             }
-                            double error = Math.Abs(si.value().tHit - exact) / exact;
-                            maxError[version] = Math.Max(maxError[version], error);
+                            double error = std.abs(si.value().tHit - exact) / exact;
+                            maxError[version] = std.max(maxError[version], error);
                             sumError[version] += error;
                             ++compared[version];
                         }
@@ -202,8 +202,8 @@ namespace pbrt
                                   "; Sample(ctx) baseline " + sampleTimes[0].ToString("F0") + " current " + sampleTimes[1].ToString("F0") +
                                   "; PDF(ctx) baseline " + pdfTimes[0].ToString("F0") + " current " + pdfTimes[1].ToString("F0") +
                                   "; hits " + hits[0] + "/" + hits[1] + "; relative t error (max/mean over " + compared[0] + "/" + compared[1] + ") baseline " +
-                                  maxError[0].ToString("E2") + "/" + (sumError[0] / Math.Max(1, compared[0])).ToString("E2") + " current " +
-                                  maxError[1].ToString("E2") + "/" + (sumError[1] / Math.Max(1, compared[1])).ToString("E2"));
+                                  maxError[0].ToString("E2") + "/" + (sumError[0] / std.max(1, compared[0])).ToString("E2") + " current " +
+                                  maxError[1].ToString("E2") + "/" + (sumError[1] / std.max(1, compared[1])).ToString("E2"));
             }
         }
     }

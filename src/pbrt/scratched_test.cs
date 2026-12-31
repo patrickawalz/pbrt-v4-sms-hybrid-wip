@@ -80,7 +80,7 @@ namespace pbrt
                 pstd.optional<BSDFSample> s = bxdf.Sample_f(wo, rng.Uniform<Float>(), new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), TransportMode.Radiance, BxDFReflTransFlags.All);
                 if ((bool)s && s.value().pdf > 0 && !s.value().IsSpecular())
                 {
-                    sampled += s.value().f[0] * Math.Abs(s.value().wi.z) / s.value().pdf;
+                    sampled += s.value().f[0] * std.abs(s.value().wi.z) / s.value().pdf;
                 }
             }
             sampled /= n;
@@ -95,7 +95,7 @@ namespace pbrt
             }
             uniform /= m;
             // the sampled estimate carries the weight (1 - p) / (1 - p) = 1 of the lobe, the two should agree
-            EXPECT_NEAR((Float)(sampled / Math.Max(uniform, 1e-12)), 1f, 0.15f);
+            EXPECT_NEAR((Float)(sampled / std.max(uniform, 1e-12)), 1f, 0.15f);
         }
 
         [TEST("Scratched", "TheLobeIsBelowTheEnergy")]

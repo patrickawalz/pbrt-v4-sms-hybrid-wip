@@ -80,7 +80,7 @@ namespace pbrt
         // sum of a_k mu^k, at a wavelength in nm; `mean`: its mean over the disc, sum of 2 a_k / (k + 2)
         public static double NeckelLimb(double lambdaNm, double mu, out double mean)
         {
-            double l = Math.Clamp(lambdaNm, 303.327, 1100.0) / 1000;
+            double l = std.clamp(lambdaNm, 303.327, 1100.0) / 1000;
             double inverse = 1 / l;
             double inverse5 = inverse * inverse * inverse * inverse * inverse;
             double a0, a1, a2, a3, a4, a5;
@@ -112,25 +112,25 @@ namespace pbrt
                 a5 = 0.49062 - 0.003347 * inverse5;
             }
             mean = a0 + 2 * a1 / 3 + a2 / 2 + 2 * a3 / 5 + a4 / 3 + 2 * a5 / 7;
-            return Math.Max(0, a0 + mu * (a1 + mu * (a2 + mu * (a3 + mu * (a4 + mu * a5)))));
+            return std.max(0, a0 + mu * (a1 + mu * (a2 + mu * (a3 + mu * (a4 + mu * a5)))));
         }
 
         // What of the sun's own light comes through the atmosphere at a wavelength in nm, for the cosine of the zenith
         // angle of the direction to the sun (held at the horizon below it), the turbidity and the ozone in Dobson units
         public static double AtmosphericTransmittance(double lambdaNm, double cosZenith, double turbidity, double ozone)
         {
-            double cosine = Math.Clamp(cosZenith, 0.0, 1.0);
-            double zenithDegrees = Math.Acos(cosine) * 180 / Math.PI;
+            double cosine = std.clamp(cosZenith, 0.0, 1.0);
+            double zenithDegrees = std.acos(cosine) * 180 / Math.PI;
             // (Kasten and Young 1989)
-            double airMass = 1 / (cosine + 0.50572 * Math.Pow(96.07995 - zenithDegrees, -1.6364));
+            double airMass = 1 / (cosine + 0.50572 * std.pow(96.07995 - zenithDegrees, -1.6364));
             // (a layer at the height h over a planet of the radius r: (1 + h / r) / sqrt(cos^2 + 2 h / r), h 22 km)
             const double ozoneHeight = 22000.0 / 6378000.0;
-            double ozoneMass = (1 + ozoneHeight) / Math.Sqrt(cosine * cosine + 2 * ozoneHeight);
+            double ozoneMass = (1 + ozoneHeight) / std.sqrt(cosine * cosine + 2 * ozoneHeight);
             double rayleigh = AtmosphereProfile.RayleighCrossSection(lambdaNm) * airColumn;
-            double beta = Math.Max(0, 0.04608 * turbidity - 0.04586);
-            double aerosol = beta * Math.Pow(lambdaNm / 1000, -1.3);
+            double beta = std.max(0, 0.04608 * turbidity - 0.04586);
+            double aerosol = beta * std.pow(lambdaNm / 1000, -1.3);
             double absorbed = OzoneOpticalDepth(lambdaNm, ozone);
-            return Math.Exp(-(rayleigh + aerosol) * airMass - absorbed * ozoneMass);
+            return std.exp(-(rayleigh + aerosol) * airMass - absorbed * ozoneMass);
         }
 
         // The air and the ozone of the medium "atmosphere" straight down through it: the molecules of air over a square
@@ -154,8 +154,8 @@ namespace pbrt
                 double density = AtmosphereProfile.LogLinear(AtmosphereData.OzoneProfileAltitude, AtmosphereData.OzoneProfileDensity, h);
                 ozoneColumn += density * step;
                 double temperature = AtmosphereProfile.PiecewiseLinear(AtmosphereData.AirProfileAltitude, AtmosphereData.AirProfileTemperature, h);
-                double t = Math.Clamp((temperature - temperatures[0]) / (temperatures[1] - temperatures[0]), 0.0, temperatures.Length - 1.0);
-                int lower = Math.Min((int)t, temperatures.Length - 2);
+                double t = std.clamp((temperature - temperatures[0]) / (temperatures[1] - temperatures[0]), 0.0, temperatures.Length - 1.0);
+                int lower = std.min((int)t, temperatures.Length - 2);
                 double f = t - lower;
                 for (int i = 0; i < ozoneDepth.Length; ++i)
                 {
@@ -183,9 +183,9 @@ namespace pbrt
             {
                 return 0;
             }
-            int low = Math.Min((int)index, table.Length - 2);
+            int low = std.min((int)index, table.Length - 2);
             double t = index - low;
-            double sine = Math.Sin(PragueSkyModel.SunRadius);
+            double sine = std.sin(PragueSkyModel.SunRadius);
             return ((1 - t) * table[low] + t * table[low + 1]) * Math.PI * sine * sine;
         }
 
@@ -205,8 +205,8 @@ namespace pbrt
             this.ozone = ozone;
             this.zenith = zenith;
             double alpha = 0.5 * angularDiameterDegrees * Math.PI / 180.0;
-            sinHalfAlpha2 = (Float)Math.Pow(Math.Sin(0.5 * alpha), 2);
-            solidAngle = (Float)(2 * Math.PI * 2 * Math.Pow(Math.Sin(0.5 * alpha), 2));
+            sinHalfAlpha2 = (Float)std.pow(std.sin(0.5 * alpha), 2);
+            solidAngle = (Float)(2 * Math.PI * 2 * std.pow(std.sin(0.5 * alpha), 2));
             sunDirection = pbrt.Normalize(renderFromLight.Apply(new Vector3f(0, 0, 1)));
             Vector3f t1, t2;
             pbrt.CoordinateSystem(sunDirection, &t1, &t2);
@@ -239,12 +239,12 @@ namespace pbrt
             {
                 // The angle from the centre over the half angle of the disc is sqrt(q) (the disc is sampled uniformly by solid angle, q by area)
                 double twoSigma2 = 2.0 * gaussianSigma * gaussianSigma;
-                double mean = twoSigma2 * (1 - Math.Exp(-1.0 / twoSigma2));
-                f = new SampledSpectrum((Float)(Math.Exp(-q / twoSigma2) / mean));
+                double mean = twoSigma2 * (1 - std.exp(-1.0 / twoSigma2));
+                f = new SampledSpectrum((Float)(std.exp(-q / twoSigma2) / mean));
             }
             else if (limb != 0)
             {
-                Float mu = (Float)Math.Sqrt(Math.Max(0, 1 - q));
+                Float mu = (Float)std.sqrt(std.max(0, 1 - q));
                 for (int i = 0; i < NSpectrumSamples; ++i)
                 {
                     if (limb == 1)
@@ -293,11 +293,11 @@ namespace pbrt
         {
             q = u.x;
             Float s2 = q * sinHalfAlpha2;
-            Float sinTheta = 2 * (Float)Math.Sqrt(s2 * (1 - s2));
+            Float sinTheta = 2 * (Float)std.sqrt(s2 * (1 - s2));
             Float cosTheta = 1 - 2 * s2;
             Float phi = 2 * Pi * u.y;
             return sunDirection * cosTheta +
-                   (tangent1 * (Float)Math.Cos(phi) + tangent2 * (Float)Math.Sin(phi)) * sinTheta;
+                   (tangent1 * (Float)std.cos(phi) + tangent2 * (Float)std.sin(phi)) * sinTheta;
         }
 
         public override pstd.optional<LightLiSample> SampleLi(LightSampleContext ctx, Point2f u,

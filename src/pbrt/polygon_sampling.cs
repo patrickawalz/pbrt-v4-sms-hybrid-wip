@@ -143,7 +143,7 @@ namespace pbrt
             int n = 0;
             for (int i = 0; i < clipped; ++i)
             {
-                double length = Math.Sqrt(clipX[i] * clipX[i] + clipY[i] * clipY[i] + clipZ[i] * clipZ[i]);
+                double length = std.sqrt(clipX[i] * clipX[i] + clipY[i] * clipY[i] + clipZ[i] * clipZ[i]);
                 if (length == 0)
                 {
                     return false;
@@ -259,7 +259,7 @@ namespace pbrt
 
         private static double EllipseRsqrtDet(Ellipse ellipse)
         {
-            return 1 / Math.Sqrt(EllipseDet(ellipse));
+            return 1 / std.sqrt(EllipseDet(ellipse));
         }
 
         // (identity + outer(ellipse, ellipse)) point
@@ -279,7 +279,7 @@ namespace pbrt
 
         private static double PositiveAtan(double tangent)
         {
-            return Math.Atan(tangent) + (tangent < 0 ? Math.PI : 0.0);
+            return std.atan(tangent) + (tangent < 0 ? Math.PI : 0.0);
         }
 
         // Half the area between two ellipses in a sector, from the tangents of the angles of the sector in the metric of each ellipse
@@ -293,7 +293,7 @@ namespace pbrt
         private static double AreaBetweenEllipsesInSector(Ellipse inner, double innerRsqrtDet, Ellipse outer, double outerRsqrtDet, double d0x, double d0y,
                                                           double d1x, double d1y)
         {
-            double detDirs = Math.Max(0.0, CrossZ(d0x, d0y, d1x, d1y));
+            double detDirs = std.max(0.0, CrossZ(d0x, d0y, d1x, d1y));
             double tx, ty;
             EllipseTransform(inner, d1x, d1y, out tx, out ty);
             double innerDot = innerRsqrtDet * (d0x * tx + d0y * ty);
@@ -305,7 +305,7 @@ namespace pbrt
         private static double EllipseAreaInSector(Ellipse ellipse, double d0x, double d0y, double d1x, double d1y)
         {
             double rsqrtDet = EllipseRsqrtDet(ellipse);
-            double detDirs = Math.Max(0.0, CrossZ(d0x, d0y, d1x, d1y));
+            double detDirs = std.max(0.0, CrossZ(d0x, d0y, d1x, d1y));
             double tx, ty;
             EllipseTransform(ellipse, d1x, d1y, out tx, out ty);
             double ellipseDot = rsqrtDet * (d0x * tx + d0y * ty);
@@ -421,7 +421,7 @@ namespace pbrt
 
         private static double MixFma(double x, double y, double a)
         {
-            return Math.FusedMultiplyAdd(a, y, Math.FusedMultiplyAdd(-a, x, x));
+            return std.fma(a, y, std.fma(-a, x, x));
         }
 
         private static void AddOuterProduct(ref Quadratic q, double cx, double cy, double rx, double ry, double scale)
@@ -435,8 +435,8 @@ namespace pbrt
         private static void SolveHomogeneousQuadratic(Quadratic q, out double wx, out double wy)
         {
             double coefficientXY = 0.5 * q.b;
-            double discriminant = Math.Max(0.0, coefficientXY * coefficientXY - q.a * q.c);
-            double scaledRoot = Math.Abs(coefficientXY) + Math.Sqrt(discriminant);
+            double discriminant = std.max(0.0, coefficientXY * coefficientXY - q.a * q.c);
+            double scaledRoot = std.abs(coefficientXY) + std.sqrt(discriminant);
             if (coefficientXY >= 0)
             {
                 wx = scaledRoot;
@@ -452,7 +452,7 @@ namespace pbrt
         // The area between the two ellipses from direction dir0 to the direction w (all of it in the sector), by the same formula the sectors use
         private static double AreaToDirection(Ellipse inner, double innerRsqrtDet, Ellipse outer, double outerRsqrtDet, double d0x, double d0y, double wx, double wy)
         {
-            double detDirs = Math.Max(0.0, CrossZ(d0x, d0y, wx, wy));
+            double detDirs = std.max(0.0, CrossZ(d0x, d0y, wx, wy));
             double tx, ty;
             EllipseTransform(inner, wx, wy, out tx, out ty);
             double innerDot = innerRsqrtDet * (d0x * tx + d0y * ty);
@@ -467,8 +467,8 @@ namespace pbrt
                                                  double dir0y, double dir1x, double dir1y, out double sx, out double sy)
         {
             // Initialization: split the sector in half
-            double length0 = Math.Sqrt(dir0x * dir0x + dir0y * dir0y);
-            double length1 = Math.Sqrt(dir1x * dir1x + dir1y * dir1y);
+            double length0 = std.sqrt(dir0x * dir0x + dir0y * dir0y);
+            double length1 = std.sqrt(dir1x * dir1x + dir1y * dir1y);
             double[] qdx = { dir0x / length0, 0, dir1x / length1 };
             double[] qdy = { dir0y / length0, 0, dir1y / length1 };
             qdx[1] = qdx[0] + qdx[2];
@@ -483,7 +483,7 @@ namespace pbrt
                 {
                     double d = ellipse.x * qdx[k] + ellipse.y * qdy[k];
                     double rsq = k == 1 ? d * d + qdx[k] * qdx[k] + qdy[k] * qdy[k] : d * d + 1;
-                    factor[e, k] = 1 / Math.Sqrt(rsq);
+                    factor[e, k] = 1 / std.sqrt(rsq);
                 }
             }
             double[] quadAreas =
@@ -506,7 +506,7 @@ namespace pbrt
             {
                 targetQuadArea -= quadAreas[1];
             }
-            targetQuadArea *= Math.Abs(qdx[1] * qdy[2] - qdx[2] * qdy[1]);
+            targetQuadArea *= std.abs(qdx[1] * qdy[2] - qdx[2] * qdy[1]);
 
             // The normals of the inner and outer edge of the quad, built like half vectors (by addition) against cancellation
             double normalInnerX = qdx[1] * factor[0, 1] + qdx[2] * factor[0, 2];
@@ -532,21 +532,21 @@ namespace pbrt
             double innerRsqrtDet = EllipseRsqrtDet(inner);
             double outerRsqrtDet = EllipseRsqrtDet(outer);
             const double acceptableError = 1e-12;
-            int iterations = Math.Abs(xi0 - 0.5) <= 0.5 - acceptableError ? MaxIterations : 0;
+            int iterations = std.abs(xi0 - 0.5) <= 0.5 - acceptableError ? MaxIterations : 0;
             for (int i = 0; i < iterations; ++i)
             {
                 // Avoid under- and overflow, and flip the sign so that the clamping to zero in the area makes sense
-                double scaling = 1 / (Math.Abs(currentX) + Math.Abs(currentY));
+                double scaling = 1 / (std.abs(currentX) + std.abs(currentY));
                 scaling = (currentX * qdx[1] + currentY * qdy[1]) >= 0 ? scaling : -scaling;
                 currentX *= scaling;
                 currentY *= scaling;
                 double innerDirX, innerDirY, outerDirX, outerDirY;
                 EllipseTransform(inner, currentX, currentY, out innerDirX, out innerDirY);
                 EllipseTransform(outer, currentX, currentY, out outerDirX, out outerDirY);
-                double detDirs = Math.Max(0.0, CrossZ(qdx[0], qdy[0], currentX, currentY));
+                double detDirs = std.max(0.0, CrossZ(qdx[0], qdy[0], currentX, currentY));
                 double error = targetArea - AreaBetweenEllipsesFromTangents(innerRsqrtDet, detDirs / (innerRsqrtDet * (qdx[0] * innerDirX + qdy[0] * innerDirY)),
                                                                             outerRsqrtDet, detDirs / (outerRsqrtDet * (qdx[0] * outerDirX + qdy[0] * outerDirY)));
-                if (Math.Abs(error) <= ConvergedRelativeArea * sectorTotalArea)
+                if (std.abs(error) <= ConvergedRelativeArea * sectorTotalArea)
                 {
                     break;
                 }
@@ -558,12 +558,12 @@ namespace pbrt
             if (recordResidual)
             {
                 // The residual of the direction that is returned
-                double scaling = 1 / (Math.Abs(currentX) + Math.Abs(currentY));
+                double scaling = 1 / (std.abs(currentX) + std.abs(currentY));
                 scaling = (currentX * qdx[1] + currentY * qdy[1]) >= 0 ? scaling : -scaling;
                 double finalX = currentX * scaling;
                 double finalY = currentY * scaling;
                 double finalArea = AreaToDirection(inner, innerRsqrtDet, outer, outerRsqrtDet, qdx[0], qdy[0], finalX, finalY);
-                lastAbsoluteResidual = Math.Abs(targetArea - finalArea);
+                lastAbsoluteResidual = std.abs(targetArea - finalArea);
                 lastRelativeResidual = lastAbsoluteResidual / sectorTotalArea;
             }
 
@@ -576,7 +576,7 @@ namespace pbrt
             // A squared radius uniform between the two ellipses
             double innerFactor = 1 / DirectionFactorRsq(inner, currentX, currentY);
             double outerFactor = 1 / DirectionFactorRsq(outer, currentX, currentY);
-            double radius = Math.Sqrt(MixFma(innerFactor, outerFactor, xi1));
+            double radius = std.sqrt(MixFma(innerFactor, outerFactor, xi1));
             sx = currentX * radius;
             sy = currentY * radius;
         }
@@ -607,15 +607,15 @@ namespace pbrt
                         break;
                     }
                 }
-                double sqrtDet = Math.Sqrt(EllipseDet(outer));
+                double sqrtDet = std.sqrt(EllipseDet(outer));
                 double angle = 2 * target * sqrtDet;
                 double tx, ty;
                 EllipseTransform(outer, dir0x, dir0y, out tx, out ty);
-                double cosine = Math.Cos(angle) * sqrtDet;
-                double sine = Math.Sin(angle);
+                double cosine = std.cos(angle) * sqrtDet;
+                double sine = std.sin(angle);
                 sx = cosine * dir0x - sine * ty;
                 sy = cosine * dir0y + sine * tx;
-                double scale = Math.Sqrt(u1 / DirectionFactorRsq(outer, sx, sy));
+                double scale = std.sqrt(u1 / DirectionFactorRsq(outer, sx, sy));
                 sx *= scale;
                 sy *= scale;
             }
@@ -657,12 +657,12 @@ namespace pbrt
                         break;
                     }
                 }
-                double xi0 = chosenArea > 0 ? Math.Min(target / chosenArea, 1.0) : 0.0;
+                double xi0 = chosenArea > 0 ? std.min(target / chosenArea, 1.0) : 0.0;
                 SampleSectorBetweenEllipses(xi0, u1, target, chosenArea, inner, outer, dir0x, dir0y, dir1x, dir1y, out sx, out sy);
             }
             dx = sx;
             dy = sy;
-            dz = Math.Sqrt(Math.Max(0.0, 1 - sx * sx - sy * sy));
+            dz = std.sqrt(std.max(0.0, 1 - sx * sx - sy * sy));
         }
     }
 }  // namespace pbrt

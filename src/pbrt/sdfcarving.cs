@@ -32,7 +32,7 @@ namespace pbrt
             this.field = field;
             this.center = center;
             this.radius = radius;
-            lipschitz = Math.Max(field.Lipschitz(), 1e-30);
+            lipschitz = std.max(field.Lipschitz(), 1e-30);
             valid = Initialize(maxSpheres);
             if (!valid)
             {
@@ -92,8 +92,8 @@ namespace pbrt
             double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity, maxZ = double.NegativeInfinity;
             for (int i = 0; i < pointCount; ++i)
             {
-                minX = Math.Min(minX, pointX[i]); minY = Math.Min(minY, pointY[i]); minZ = Math.Min(minZ, pointZ[i]);
-                maxX = Math.Max(maxX, pointX[i]); maxY = Math.Max(maxY, pointY[i]); maxZ = Math.Max(maxZ, pointZ[i]);
+                minX = std.min(minX, pointX[i]); minY = std.min(minY, pointY[i]); minZ = std.min(minZ, pointZ[i]);
+                maxX = std.max(maxX, pointX[i]); maxY = std.max(maxY, pointY[i]); maxZ = std.max(maxZ, pointZ[i]);
             }
             lower = new SdfVector(minX, minY, minZ);
             upper = new SdfVector(maxX, maxY, maxZ);
@@ -118,7 +118,7 @@ namespace pbrt
                 return planes.ToArray();
             }
             // The first centers: the face directions that are farthest from the centers so far
-            int clusters = Math.Min(count, faces);
+            int clusters = std.min(count, faces);
             double[] centers = new double[3 * clusters];
             double[] farthest = new double[faces];
             for (int i = 0; i < faces; ++i)
@@ -135,7 +135,7 @@ namespace pbrt
                 for (int i = 0; i < faces; ++i)
                 {
                     double dot = normals[3 * i] * centers[3 * c] + normals[3 * i + 1] * centers[3 * c + 1] + normals[3 * i + 2] * centers[3 * c + 2];
-                    farthest[i] = Math.Min(farthest[i], 1 - dot);
+                    farthest[i] = std.min(farthest[i], 1 - dot);
                     if (farthest[i] > best)
                     {
                         best = farthest[i];
@@ -156,7 +156,7 @@ namespace pbrt
                 }
                 for (int c = 0; c < clusters; ++c)
                 {
-                    double length = Math.Sqrt(sums[3 * c] * sums[3 * c] + sums[3 * c + 1] * sums[3 * c + 1] + sums[3 * c + 2] * sums[3 * c + 2]);
+                    double length = std.sqrt(sums[3 * c] * sums[3 * c] + sums[3 * c + 1] * sums[3 * c + 1] + sums[3 * c + 2] * sums[3 * c + 2]);
                     if (length > 0)
                     {
                         centers[3 * c] = sums[3 * c] / length;
@@ -207,7 +207,7 @@ namespace pbrt
             double offset = double.NegativeInfinity;
             for (int i = 0; i < pointCount; ++i)
             {
-                offset = Math.Max(offset, nx * pointX[i] + ny * pointY[i] + nz * pointZ[i]);
+                offset = std.max(offset, nx * pointX[i] + ny * pointY[i] + nz * pointZ[i]);
             }
             planes.Add(nx);
             planes.Add(ny);
@@ -219,7 +219,7 @@ namespace pbrt
         // the triangle (section 4.1: the first balls have to cover all of V0, or the carving could leave a part of the object out)
         private bool Initialize(int maxSpheres)
         {
-            double t = 0.5 * (1 + Math.Sqrt(5));
+            double t = 0.5 * (1 + std.sqrt(5));
             List<SdfVector> corners = new List<SdfVector> {
                 new SdfVector(-1, t, 0), new SdfVector(1, t, 0), new SdfVector(-1, -t, 0), new SdfVector(1, -t, 0),
                 new SdfVector(0, -1, t), new SdfVector(0, 1, t), new SdfVector(0, -1, -t), new SdfVector(0, 1, -t),
@@ -311,7 +311,7 @@ namespace pbrt
                     pointValue[i] = field.Evaluate(new SdfVector(pointX[i], pointY[i], pointZ[i])) / lipschitz;
                     ++evaluations;
                 }
-                largest = Math.Max(largest, pointValue[i]);
+                largest = std.max(largest, pointValue[i]);
             }
             for (int i = 0; i < pointCount && sphereCount < maxSpheres; ++i)
             {
@@ -399,8 +399,8 @@ namespace pbrt
         private bool Meet(int a, int b)
         {
             double dx = sphereX[a] - sphereX[b], dy = sphereY[a] - sphereY[b], dz = sphereZ[a] - sphereZ[b];
-            double distance = Math.Sqrt(dx * dx + dy * dy + dz * dz);
-            return distance < sphereR[a] + sphereR[b] && distance > Math.Abs(sphereR[a] - sphereR[b]);
+            double distance = std.sqrt(dx * dx + dy * dy + dz * dz);
+            return distance < sphereR[a] + sphereR[b] && distance > std.abs(sphereR[a] - sphereR[b]);
         }
 
         // The points where three balls meet, for the triples with a ball from `first` on (the others were done in earlier rounds).
@@ -472,7 +472,7 @@ namespace pbrt
             {
                 return;
             }
-            double z = Math.Sqrt(squared);
+            double z = std.sqrt(squared);
             SdfVector foot = c1 + ex * x + ey * y;
             Candidate(foot + ez * z, i, j, touching);
             if (z > 0)
@@ -546,7 +546,7 @@ namespace pbrt
                 SdfVector c = new SdfVector(x[faces[f + 2]], y[faces[f + 2]], z[faces[f + 2]]) - origin;
                 volume += SdfVector.Dot(a, SdfVector.Cross(b, c));
             }
-            return Math.Abs(volume) / 6;
+            return std.abs(volume) / 6;
         }
 
         // The faces of the convex hull of `count` points, three indices each with the normal outward: the hull is built one point
@@ -586,7 +586,7 @@ namespace pbrt
             best = 1e-9 * scale;
             for (int i = 0; i < count; ++i)
             {
-                double height = Math.Abs(SdfVector.Dot(normal, new SdfVector(x[i], y[i], z[i]) - a));
+                double height = std.abs(SdfVector.Dot(normal, new SdfVector(x[i], y[i], z[i]) - a));
                 if (height > best)
                 {
                     best = height;
@@ -771,7 +771,7 @@ namespace pbrt
         private double BestCut(out SdfVector normal, out double offset)
         {
             // A share of the points is enough to compare cuts
-            int stride = Math.Max(1, pointCount / 400), count = 0;
+            int stride = std.max(1, pointCount / 400), count = 0;
             double[] x = new double[pointCount / stride + 1], y = new double[pointCount / stride + 1], z = new double[pointCount / stride + 1];
             for (int i = 0; i < pointCount; i += stride)
             {
@@ -797,8 +797,8 @@ namespace pbrt
                 }
                 else
                 {
-                    double height = (d - 3 + 0.5) / directions, turn = 2.39996322972865332 * (d - 3), ring = Math.Sqrt(1 - height * height);
-                    n = new SdfVector(ring * Math.Cos(turn), ring * Math.Sin(turn), height);
+                    double height = (d - 3 + 0.5) / directions, turn = 2.39996322972865332 * (d - 3), ring = std.sqrt(1 - height * height);
+                    n = new SdfVector(ring * std.cos(turn), ring * std.sin(turn), height);
                 }
                 for (int i = 0; i < count; ++i)
                 {
@@ -808,7 +808,7 @@ namespace pbrt
                 Array.Sort(sorted);
                 for (int cut = 1; cut <= 8; ++cut)
                 {
-                    double at = sorted[Math.Min(count - 1, cut * count / 9)];
+                    double at = sorted[std.min(count - 1, cut * count / 9)];
                     int left = 0, right = 0;
                     for (int i = 0; i < count; ++i)
                     {
@@ -901,9 +901,9 @@ namespace pbrt
                 double largest = double.NegativeInfinity;
                 for (int i = 0; i < planes.Length; i += 4)
                 {
-                    largest = Math.Max(largest, planes[i] * p.x + planes[i + 1] * p.y + planes[i + 2] * p.z - planes[i + 3]);
+                    largest = std.max(largest, planes[i] * p.x + planes[i + 1] * p.y + planes[i + 2] * p.z - planes[i + 3]);
                 }
-                smallest = Math.Min(smallest, largest);
+                smallest = std.min(smallest, largest);
             }
             return smallest;
         }

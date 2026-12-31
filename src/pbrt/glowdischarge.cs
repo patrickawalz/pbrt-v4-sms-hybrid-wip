@@ -450,7 +450,7 @@ namespace pbrt
             {
                 if (line.wavelength > FirstWavelength && line.wavelength < LastWavelength)
                 {
-                    lowest = Math.Min(lowest, line.upperEnergy);
+                    lowest = std.min(lowest, line.upperEnergy);
                 }
             }
             foreach (SpectralLine line in lines)
@@ -470,7 +470,7 @@ namespace pbrt
             List<double> strengths = new List<double>();
             for (int i = 0; i < weight.Length; ++i)
             {
-                strengths.Add(weight[i] * Math.Exp(-energy[i] * SecondRadiation / excitationTemperature));
+                strengths.Add(weight[i] * std.exp(-energy[i] * SecondRadiation / excitationTemperature));
             }
             Initialize(centres, strengths, atomicMass, gasTemperature);
         }
@@ -562,7 +562,7 @@ namespace pbrt
         {
             for (int i = 0; i < width.Length; ++i)
             {
-                width[i] = Math.Sqrt(width[i] * width[i] + sigma * sigma);
+                width[i] = std.sqrt(width[i] * width[i] + sigma * sigma);
             }
             cachedOwner = null;
             scaledOwner = null;
@@ -583,7 +583,7 @@ namespace pbrt
             {
                 centre[i] = centres[i];
                 share[i] = strengths[i] / total;
-                width[i] = centres[i] * Math.Sqrt(BoltzmannOverMassEnergy * gasTemperature / atomicMass);
+                width[i] = centres[i] * std.sqrt(BoltzmannOverMassEnergy * gasTemperature / atomicMass);
             }
         }
 
@@ -617,13 +617,13 @@ namespace pbrt
                 scaledOwner = this;
                 scaledLambda = lambda;
             }
-            double exponent = SecondRadiation / (excitationTemperature * Math.Max(temperatureFactor, 1e-12));
+            double exponent = SecondRadiation / (excitationTemperature * std.max(temperatureFactor, 1e-12));
             double total = 0;
             Span<double> sums = stackalloc double[NSpectrumSamples];
             sums.Clear();
             for (int k = 0; k < centre.Length; ++k)
             {
-                double strength = weight[k] * Math.Exp(-energy[k] * exponent);
+                double strength = weight[k] * std.exp(-energy[k] * exponent);
                 total += strength;
                 for (int i = 0; i < NSpectrumSamples; ++i)
                 {
@@ -661,11 +661,11 @@ namespace pbrt
         {
             double z = (lambda - centre) / width;
             // (beyond 39 widths the exponential is zero in double precision: nothing is cut off)
-            if (Math.Abs(z) > 39)
+            if (std.abs(z) > 39)
             {
                 return 0;
             }
-            return Math.Exp(-0.5 * z * z) / (width * 2.5066282746310002);
+            return std.exp(-0.5 * z * z) / (width * 2.5066282746310002);
         }
 
         // The spectrum at the wavelengths of a path. A path asks this at every collision with the same wavelengths: the last
@@ -721,14 +721,14 @@ namespace pbrt
             {
                 return f.Evaluate((Float)mean);
             }
-            double step = Math.Min(sigma / 4, 0.1);
+            double step = std.min(sigma / 4, 0.1);
             double sum = 0;
             for (double l = mean - 6 * sigma; l <= mean + 6 * sigma; l += step)
             {
                 double z = (l - mean) / sigma;
-                sum += Math.Exp(-0.5 * z * z) * f.Evaluate((Float)l);
+                sum += std.exp(-0.5 * z * z) * f.Evaluate((Float)l);
             }
-            return sum * step / (sigma * Math.Sqrt(2 * Math.PI));
+            return sum * step / (sigma * std.sqrt(2 * Math.PI));
         }
 
         public double[] centre, share, width;
@@ -757,11 +757,11 @@ namespace pbrt
         // The speed of the drift
         public double Speed(double s, double r)
         {
-            double along = speed * Math.Exp(-decay * s);
+            double along = speed * std.exp(-decay * s);
             if (laminar)
             {
                 double x = r / radius;
-                return falloff == 0 ? along : along * Math.Pow(Math.Max(0.0, 1 - x * x), falloff);
+                return falloff == 0 ? along : along * std.pow(std.max(0.0, 1 - x * x), falloff);
             }
             return along * r / radius;
         }
@@ -788,18 +788,18 @@ namespace pbrt
             }
             else
             {
-                double along = speed * Math.Exp(-decay * fixedCoordinate);
-                double r = radius * Math.Exp(-x);
+                double along = speed * std.exp(-decay * fixedCoordinate);
+                double r = radius * std.exp(-x);
                 local = along * r / radius;
                 divergence = -2 * along / radius;
                 rate = radius / along;
                 measure = 2 * Math.PI * r * r;
             }
-            double e = Math.Min(y[0], 700.0), p = Math.Min(y[1], 700.0), n = Math.Min(y[2], 700.0);
-            dy[0] = rate * ((ionization - attachment) * local - recombination * Math.Exp(p) - divergence);
-            dy[1] = rate * (ionization / ionScale * local * Math.Exp(Math.Min(e - p, 700.0)) - recombination / ionScale * (Math.Exp(e) + Math.Exp(n)) - divergence);
-            dy[2] = rate * (attachment / ionScale * local * Math.Exp(Math.Min(e - n, 700.0)) - recombination / ionScale * Math.Exp(p) - divergence);
-            dy[3] = local * Math.Exp(e) * measure;
+            double e = std.min(y[0], 700.0), p = std.min(y[1], 700.0), n = std.min(y[2], 700.0);
+            dy[0] = rate * ((ionization - attachment) * local - recombination * std.exp(p) - divergence);
+            dy[1] = rate * (ionization / ionScale * local * std.exp(std.min(e - p, 700.0)) - recombination / ionScale * (std.exp(e) + std.exp(n)) - divergence);
+            dy[2] = rate * (attachment / ionScale * local * std.exp(std.min(e - n, 700.0)) - recombination / ionScale * std.exp(p) - divergence);
+            dy[3] = local * std.exp(e) * measure;
         }
 
         // The emission at (s, r), and the integral of the emission along the path to there (laminar: over the length from
@@ -824,7 +824,7 @@ namespace pbrt
                     return 0;
                 }
                 fixedCoordinate = s;
-                end = Math.Log(radius / Math.Min(r, radius));
+                end = std.log(radius / std.min(r, radius));
             }
             Span<double> y = stackalloc double[4];
             Span<double> trial = stackalloc double[4];
@@ -837,19 +837,19 @@ namespace pbrt
             Span<double> k7 = stackalloc double[4];
             y.Clear();
             double x = 0;
-            double h = Math.Min(end, 1e-3 * Math.Max(end, 1e-12));
+            double h = std.min(end, 1e-3 * std.max(end, 1e-12));
             bool autonomous = laminar && decay == 0;
             Derivative(x, fixedCoordinate, y, k1);
             for (int step = 0; step < 2000000 && x < end; ++step)
             {
                 // (the densities no longer change: the rest of a path whose equations do not depend on the place is known)
-                if (autonomous && Math.Max(Math.Abs(k1[0]), Math.Max(Math.Abs(k1[1]), Math.Abs(k1[2]))) * (end - x) < 0.1 * tolerance)
+                if (autonomous && std.max(std.abs(k1[0]), std.max(std.abs(k1[1]), std.abs(k1[2]))) * (end - x) < 0.1 * tolerance)
                 {
                     y[3] += k1[3] * (end - x);
                     x = end;
                     break;
                 }
-                h = Math.Min(h, end - x);
+                h = std.min(h, end - x);
                 for (int i = 0; i < 4; ++i)
                 {
                     trial[i] = y[i] + h * (1.0 / 5) * k1[i];
@@ -886,10 +886,10 @@ namespace pbrt
                 for (int i = 0; i < 4; ++i)
                 {
                     double difference = h * (71.0 / 57600 * k1[i] - 71.0 / 16695 * k3[i] + 71.0 / 1920 * k4[i] - 17253.0 / 339200 * k5[i] + 22.0 / 525 * k6[i] - 1.0 / 40 * k7[i]);
-                    double size = i < 3 ? 1 : Math.Abs(trial[i]) + 1e-300;
-                    error = Math.Max(error, Math.Abs(difference) / (tolerance * size));
+                    double size = i < 3 ? 1 : std.abs(trial[i]) + 1e-300;
+                    error = std.max(error, std.abs(difference) / (tolerance * size));
                 }
-                if (error <= 1 || h <= 1e-14 * Math.Max(end, 1.0))
+                if (error <= 1 || h <= 1e-14 * std.max(end, 1.0))
                 {
                     x += h;
                     for (int i = 0; i < 4; ++i)
@@ -898,11 +898,11 @@ namespace pbrt
                         k1[i] = k7[i];
                     }
                 }
-                h *= Math.Min(5.0, Math.Max(0.2, 0.9 * Math.Pow(Math.Max(error, 1e-10), -0.2)));
+                h *= std.min(5.0, std.max(0.2, 0.9 * std.pow(std.max(error, 1e-10), -0.2)));
             }
             integral = y[3];
-            double here = laminar ? Speed(s, r) : Speed(s, Math.Min(r, radius));
-            return here * Math.Exp(Math.Min(y[0], 700.0));
+            double here = laminar ? Speed(s, r) : Speed(s, std.min(r, radius));
+            return here * std.exp(std.min(y[0], 700.0));
         }
 
         // Nodes and weights of the Gauss-Legendre rule on (0, 1)
@@ -912,7 +912,7 @@ namespace pbrt
             weights = new double[count];
             for (int i = 0; i < count; ++i)
             {
-                double x = Math.Cos(Math.PI * (i + 0.75) / (count + 0.5));
+                double x = std.cos(Math.PI * (i + 0.75) / (count + 0.5));
                 double derivative = 1;
                 for (int iteration = 0; iteration < 100; ++iteration)
                 {
@@ -926,7 +926,7 @@ namespace pbrt
                     derivative = count * (x * p1 - p0) / (x * x - 1);
                     double change = p1 / derivative;
                     x -= change;
-                    if (Math.Abs(change) < 1e-15)
+                    if (std.abs(change) < 1e-15)
                     {
                         break;
                     }
@@ -950,11 +950,11 @@ namespace pbrt
                 {
                     double r = radius * nodes[i];
                     double alongLength;
-                    largest = Math.Max(largest, Solve(length, r, out alongLength));
+                    largest = std.max(largest, Solve(length, r, out alongLength));
                     total += weights[i] * radius * 2 * Math.PI * r * alongLength;
                     for (int j = 1; j < 16; ++j)
                     {
-                        largest = Math.Max(largest, Emission(length * j / 16, r));
+                        largest = std.max(largest, Emission(length * j / 16, r));
                     }
                 }
                 return total;
@@ -968,7 +968,7 @@ namespace pbrt
                 total += (decay == 0 ? length : weights[j] * length) * section;
                 for (int i = 0; i < Count; ++i)
                 {
-                    largest = Math.Max(largest, Emission(s, radius * nodes[i]));
+                    largest = std.max(largest, Emission(s, radius * nodes[i]));
                 }
             }
             return total;
@@ -1130,7 +1130,7 @@ namespace pbrt
 
         private int GridCells(Float extent)
         {
-            return Math.Clamp((int)Math.Ceiling(extent / (2 * radius)), 1, 96);
+            return std.clamp((int)std.ceil(extent / (2 * radius)), 1, 96);
         }
 
         // The distance of a point to a segment of the centre line; `along` is where the foot of the perpendicular falls,
@@ -1154,7 +1154,7 @@ namespace pbrt
             {
                 term *= -quarter / ((double)k * k);
                 sum += term;
-                if (Math.Abs(term) < 1e-17)
+                if (std.abs(term) < 1e-17)
                 {
                     break;
                 }
@@ -1211,7 +1211,7 @@ namespace pbrt
         {
             if (drift == null)
             {
-                double column = Math.Max(0.0, BesselJ0(BesselZero * distance / radius));
+                double column = std.max(0.0, BesselJ0(BesselZero * distance / radius));
                 return electrodes == null ? column : column * electrodes.Factor(along, start[start.Length - 1]);
             }
             if (table != null)
@@ -1243,17 +1243,17 @@ namespace pbrt
 
         private double TableSource(double along, double distance)
         {
-            double a = Math.Min(Math.Max(along / tableLength, 0), 1) * tableSteps;
-            double r = Math.Min(Math.Max(distance / radius, 0), 1) * (TableDistanceNodes - 1);
-            int i = Math.Min((int)a, tableSteps - 1), j = Math.Min((int)r, TableDistanceNodes - 2);
+            double a = std.min(std.max(along / tableLength, 0), 1) * tableSteps;
+            double r = std.min(std.max(distance / radius, 0), 1) * (TableDistanceNodes - 1);
+            int i = std.min((int)a, tableSteps - 1), j = std.min((int)r, TableDistanceNodes - 2);
             double fa = a - i, fr = r - j;
             double v00 = table[i * TableDistanceNodes + j], v01 = table[i * TableDistanceNodes + j + 1];
             double v10 = table[(i + 1) * TableDistanceNodes + j], v11 = table[(i + 1) * TableDistanceNodes + j + 1];
             if (v00 > 0 && v01 > 0 && v10 > 0 && v11 > 0)
             {
-                double low = Math.Log(v00) * (1 - fr) + Math.Log(v01) * fr;
-                double high = Math.Log(v10) * (1 - fr) + Math.Log(v11) * fr;
-                return Math.Exp(low * (1 - fa) + high * fa);
+                double low = std.log(v00) * (1 - fr) + std.log(v01) * fr;
+                double high = std.log(v10) * (1 - fr) + std.log(v11) * fr;
+                return std.exp(low * (1 - fa) + high * fa);
             }
             return (v00 * (1 - fr) + v01 * fr) * (1 - fa) + (v10 * (1 - fr) + v11 * fr) * fa;
         }
@@ -1388,7 +1388,7 @@ namespace pbrt
                 {
                     return 0;
                 }
-                return (Float)(equivalent * Math.Max(fieldMost, 0.01 * largestSource));
+                return (Float)(equivalent * std.max(fieldMost, 0.01 * largestSource));
             }
             Point3f middle = low + 0.5f * (high - low);
             Float reach = 0.5f * Length(high - low);
@@ -1420,7 +1420,7 @@ namespace pbrt
             Float greatest = std.min(nearest + reach, radius);
             for (int i = 0; i <= 4; ++i)
             {
-                most = Math.Max(most, drift.Emission(along, least + (greatest - least) * i / 4.0));
+                most = std.max(most, drift.Emission(along, least + (greatest - least) * i / 4.0));
             }
             return (Float)(equivalent * most);
         }

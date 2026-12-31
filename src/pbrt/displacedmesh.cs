@@ -182,8 +182,8 @@ namespace pbrt
             {
                 // The uv triangle in grid units of the tile that holds its centroid
                 Point2f t0 = uv[indices[3 * t]], t1 = uv[indices[3 * t + 1]], t2 = uv[indices[3 * t + 2]];
-                tileU[t] = Math.Floor(((double)t0.x + t1.x + t2.x) / 3);
-                tileV[t] = Math.Floor(((double)t0.y + t1.y + t2.y) / 3);
+                tileU[t] = std.floor(((double)t0.x + t1.x + t2.x) / 3);
+                tileV[t] = std.floor(((double)t0.y + t1.y + t2.y) / 3);
                 gridCorners[6 * t] = (t0.x - tileU[t]) * field.cellsX;
                 gridCorners[6 * t + 1] = (t0.y - tileV[t]) * field.cellsY;
                 gridCorners[6 * t + 2] = (t1.x - tileU[t]) * field.cellsX;
@@ -268,7 +268,7 @@ namespace pbrt
             {
                 box = pbrt.Union(box, p[i]);
             }
-            double cell = 1e-6 * Math.Max((double)pbrt.Length(box.pMax - box.pMin), 1e-12);
+            double cell = 1e-6 * std.max((double)pbrt.Length(box.pMax - box.pMin), 1e-12);
             Dictionary<(long, long, long), int> groupOf = new Dictionary<(long, long, long), int>();
             int[] group = new int[vertexCount];
             List<int> first = new List<int>();
@@ -320,7 +320,7 @@ namespace pbrt
                     }
                     SdfVector e0 = corner[(k + 1) % 3] - corner[k], e1 = corner[(k + 2) % 3] - corner[k];
                     double denominator = e0.Length() * e1.Length();
-                    double angle = denominator > 0 ? Math.Acos(Math.Min(Math.Max(SdfVector.Dot(e0, e1) / denominator, -1), 1)) : 0;
+                    double angle = denominator > 0 ? std.acos(std.min(std.max(SdfVector.Dot(e0, e1) / denominator, -1), 1)) : 0;
                     sum[g] = sum[g] + faceNormal * angle;
                 }
             }
@@ -346,7 +346,7 @@ namespace pbrt
                     int g = group[indices[3 * t + k]];
                     if (crease[g])
                     {
-                        smallestCosine[g] = Math.Min(smallestCosine[g], SdfVector.Dot(welded[g], faceNormal));
+                        smallestCosine[g] = std.min(smallestCosine[g], SdfVector.Dot(welded[g], faceNormal));
                     }
                 }
             }
@@ -391,10 +391,10 @@ namespace pbrt
                 }
             }
             // Round the box outwards so that the single precision box contains the double precision prism
-            float extent = Math.Max(Math.Max(Math.Abs(box.pMin.x), Math.Abs(box.pMax.x)),
-                                    Math.Max(Math.Max(Math.Abs(box.pMin.y), Math.Abs(box.pMax.y)),
-                                             Math.Max(Math.Abs(box.pMin.z), Math.Abs(box.pMax.z))));
-            float amount = 1e-5f * Math.Max(1f, extent);
+            float extent = std.max(std.max(std.abs(box.pMin.x), std.abs(box.pMax.x)),
+                                    std.max(std.max(std.abs(box.pMin.y), std.abs(box.pMax.y)),
+                                             std.max(std.abs(box.pMin.z), std.abs(box.pMax.z))));
+            float amount = 1e-5f * std.max(1f, extent);
             Vector3f pad = new Vector3f(amount, amount, amount);
             return new Bounds3f(box.pMin - pad, box.pMax + pad);
         }
@@ -486,7 +486,7 @@ namespace pbrt
             double low, high;
             if (function.Length != 0)
             {
-                int resolution = Math.Max(2, parameters.GetOneInt("resolution", 4096));
+                int resolution = std.max(2, parameters.GetOneInt("resolution", 4096));
                 int depth = 1;
                 while ((1 << depth) < resolution - 1 && depth < 24)
                 {
@@ -512,7 +512,7 @@ namespace pbrt
                     pbrt.ErrorExit(loc, "displacedmesh: \"texture displacement\" must name a float texture (or give a \"string function\").");
                     return null;
                 }
-                int resolution = Math.Max(2, parameters.GetOneInt("resolution", 1024));
+                int resolution = std.max(2, parameters.GetOneInt("resolution", 1024));
                 float[] samples = new float[resolution * resolution];
                 pbrt.ParallelFor(0, resolution, (int row) =>
                 {
@@ -528,8 +528,8 @@ namespace pbrt
                 high = double.MinValue;
                 for (int i = 0; i < samples.Length; ++i)
                 {
-                    low = Math.Min(low, samples[i]);
-                    high = Math.Max(high, samples[i]);
+                    low = std.min(low, samples[i]);
+                    high = std.max(high, samples[i]);
                 }
                 double thickness = high - low;
                 if (thickness < 1e-9)
@@ -551,7 +551,7 @@ namespace pbrt
                 ShellHeightField heightField = new ShellHeightField(resolution, resolution, samples, storage, parameters.GetOneFloat("flatness", 0));
                 if (parameters.GetOneBool("affine", false))
                 {
-                    heightField.BuildPlanes(Math.Max(1, parameters.GetOneInt("affinelevel", 2)));
+                    heightField.BuildPlanes(std.max(1, parameters.GetOneInt("affinelevel", 2)));
                 }
                 field = heightField;
             }
@@ -561,15 +561,15 @@ namespace pbrt
             options.rectangleBounds = parameters.GetOneBool("rectangles", false);
             options.affineBounds = parameters.GetOneBool("affine", false);
             options.levelSkipping = parameters.GetOneBool("levelskip", true);
-            options.rectangleMinimumLevel = Math.Max(1, parameters.GetOneInt("rectanglelevel", 2));
-            options.rectanglePasses = Math.Max(1, parameters.GetOneInt("rectanglepasses", 2));
+            options.rectangleMinimumLevel = std.max(1, parameters.GetOneInt("rectanglelevel", 2));
+            options.rectanglePasses = std.max(1, parameters.GetOneInt("rectanglepasses", 2));
             string creases = parameters.GetOneString("creases", "weld");
             if (creases != "weld" && creases != "none")
             {
                 pbrt.ErrorExit(loc, "displacedmesh: \"creases\" must be \"weld\" or \"none\".");
             }
             options.weldCreases = creases == "weld";
-            options.miterLimit = Math.Max(1, parameters.GetOneFloat("miterlimit", 3));
+            options.miterLimit = std.max(1, parameters.GetOneFloat("miterlimit", 3));
             DisplacedMesh mesh = new DisplacedMesh(renderFromObject, reverseOrientation, indices, p, n, uvArray, field, low, high, options);
             pstd.vector<Shape> shapes = new pstd.vector<Shape>();
             for (int i = 0; i < mesh.TriangleCount(); ++i)
@@ -669,7 +669,7 @@ namespace pbrt
             {
                 discriminant = 0;
             }
-            double root = Math.Sqrt(discriminant);
+            double root = std.sqrt(discriminant);
             double q = -0.5 * (c1 + (c1 >= 0 ? root : -root));
             double r0 = c2 != 0 ? q / c2 : double.NaN, r1 = q != 0 ? c0 / q : double.NaN;
             if (r0 > r1)
@@ -686,8 +686,8 @@ namespace pbrt
                 {
                     return false;
                 }
-                low = Math.Max(low, r0);
-                high = Math.Min(high, r1);
+                low = std.max(low, r0);
+                high = std.min(high, r1);
                 return low <= high;
             }
             if (atLow < 0)
@@ -727,8 +727,8 @@ namespace pbrt
                 double middle = 0.5 * (a + b);
                 if (ShellPolynomial.Evaluate(c0, c1, c2, c3, middle) >= 0 || ShellPolynomial.Evaluate(c0, c1, c2, c3, a) >= 0 || ShellPolynomial.Evaluate(c0, c1, c2, c3, b) >= 0)
                 {
-                    newLow = Math.Min(newLow, a);
-                    newHigh = Math.Max(newHigh, b);
+                    newLow = std.min(newLow, a);
+                    newHigh = std.max(newHigh, b);
                 }
                 a = b;
             }
@@ -762,8 +762,8 @@ namespace pbrt
             for (int k = 0; k < count; ++k)
             {
                 double value = ShellRay.Polynomial(g, ws.boundsRoots[k]) / ShellRay.Polynomial(d, ws.boundsRoots[k]);
-                minimum = Math.Min(minimum, value);
-                maximum = Math.Max(maximum, value);
+                minimum = std.min(minimum, value);
+                maximum = std.max(maximum, value);
             }
         }
 
@@ -779,8 +779,8 @@ namespace pbrt
             high = highest;
             field.NodeRange(level, i, j, out double nodeLow, out double nodeHigh);
             const double slack = 1e-6;
-            low = Math.Max(low, (nodeLow - slack - ws.heightBase) * ws.inverseHeightScale);
-            high = Math.Min(high, (nodeHigh + slack - ws.heightBase) * ws.inverseHeightScale);
+            low = std.max(low, (nodeLow - slack - ws.heightBase) * ws.inverseHeightScale);
+            high = std.min(high, (nodeHigh + slack - ws.heightBase) * ws.inverseHeightScale);
             if (low > high)
             {
                 return false;
@@ -822,13 +822,13 @@ namespace pbrt
                     }
                     double xa = ShellRay.Polynomial(ws.gx, low) / dLow, xb = ShellRay.Polynomial(ws.gx, high) / dHigh;
                     double ya = ShellRay.Polynomial(ws.gy, low) / dLow, yb = ShellRay.Polynomial(ws.gy, high) / dHigh;
-                    double rx0 = Math.Min(xa, xb), rx1 = Math.Max(xa, xb), ry0 = Math.Min(ya, yb), ry1 = Math.Max(ya, yb);
+                    double rx0 = std.min(xa, xb), rx1 = std.max(xa, xb), ry0 = std.min(ya, yb), ry1 = std.max(ya, yb);
                     Extremes(ws, ws.gx, low, high, ref rx0, ref rx1);
                     Extremes(ws, ws.gy, low, high, ref ry0, ref ry1);
-                    rx0 = Math.Max(rx0, x0);
-                    rx1 = Math.Min(rx1, x1);
-                    ry0 = Math.Max(ry0, y0);
-                    ry1 = Math.Min(ry1, y1);
+                    rx0 = std.max(rx0, x0);
+                    rx1 = std.min(rx1, x1);
+                    ry0 = std.max(ry0, y0);
+                    ry1 = std.min(ry1, y1);
                     if (rx0 > rx1 + 1e-9 || ry0 > ry1 + 1e-9)
                     {
                         return false;
@@ -837,8 +837,8 @@ namespace pbrt
                     {
                         return false;
                     }
-                    double newLow = Math.Max(low, (rangeLow - slack - ws.heightBase) * ws.inverseHeightScale);
-                    double newHigh = Math.Min(high, (rangeHigh + slack - ws.heightBase) * ws.inverseHeightScale);
+                    double newLow = std.max(low, (rangeLow - slack - ws.heightBase) * ws.inverseHeightScale);
+                    double newHigh = std.min(high, (rangeHigh + slack - ws.heightBase) * ws.inverseHeightScale);
                     if (newLow > newHigh)
                     {
                         return false;
@@ -1037,8 +1037,8 @@ namespace pbrt
             double hMiddle = 0.5 * (hIn + hOut);
             double[] d = ws.ray.denominator;
             double dMiddle = ShellRay.Polynomial(d, hMiddle);
-            double coefficientScale = Math.Abs(d[0]) + Math.Abs(d[1]) + Math.Abs(d[2]);
-            if (Math.Abs(dMiddle) <= 1e-14 * coefficientScale)
+            double coefficientScale = std.abs(d[0]) + std.abs(d[1]) + std.abs(d[2]);
+            if (std.abs(dMiddle) <= 1e-14 * coefficientScale)
             {
                 // The ray is parallel to the triangles of the prism: its height does not change, and the parameterization degenerates
                 return false;
@@ -1065,7 +1065,7 @@ namespace pbrt
             }
 
             // Front to back traversal of the quadtree
-            double lowest = Math.Min(hIn, hOut), highest = Math.Max(hIn, hOut);
+            double lowest = std.min(hIn, hOut), highest = std.max(hIn, hOut);
             bool ascending = hOut >= hIn;
             double tBest = tMax;
             int top = field.levels - 1;
@@ -1117,23 +1117,23 @@ namespace pbrt
                     {
                         double xa = ShellRay.Polynomial(ws.gx, low) / dLow, xb = ShellRay.Polynomial(ws.gx, high) / dHigh;
                         double ya = ShellRay.Polynomial(ws.gy, low) / dLow, yb = ShellRay.Polynomial(ws.gy, high) / dHigh;
-                        double rx0 = Math.Min(xa, xb), rx1 = Math.Max(xa, xb), ry0 = Math.Min(ya, yb), ry1 = Math.Max(ya, yb);
+                        double rx0 = std.min(xa, xb), rx1 = std.max(xa, xb), ry0 = std.min(ya, yb), ry1 = std.max(ya, yb);
                         double size = 1 << level;
                         // (the ends of the part alone say whether a jump is possible; only then are the extremes between them needed)
                         double extent = size;
-                        if (Math.Max(rx1 - rx0, ry1 - ry0) <= 0.5 * size)
+                        if (std.max(rx1 - rx0, ry1 - ry0) <= 0.5 * size)
                         {
                             Extremes(ws, ws.gx, low, high, ref rx0, ref rx1);
                             Extremes(ws, ws.gy, low, high, ref ry0, ref ry1);
-                            rx0 = Math.Max(rx0 - 1e-7, i * size);
-                            rx1 = Math.Min(rx1 + 1e-7, (i + 1) * size);
-                            ry0 = Math.Max(ry0 - 1e-7, j * size);
-                            ry1 = Math.Min(ry1 + 1e-7, (j + 1) * size);
+                            rx0 = std.max(rx0 - 1e-7, i * size);
+                            rx1 = std.min(rx1 + 1e-7, (i + 1) * size);
+                            ry0 = std.max(ry0 - 1e-7, j * size);
+                            ry1 = std.min(ry1 + 1e-7, (j + 1) * size);
                             if (rx0 > rx1 || ry0 > ry1)
                             {
                                 continue;
                             }
-                            extent = Math.Max(rx1 - rx0, ry1 - ry0);
+                            extent = std.max(rx1 - rx0, ry1 - ry0);
                         }
                         while (childLevel > 0 && (1 << (childLevel - 1)) >= extent)
                         {
@@ -1143,10 +1143,10 @@ namespace pbrt
                         {
                             ++ws.statistics.skips;
                             int shift = level - childLevel;
-                            ci0 = Math.Max((int)Math.Floor(rx0) >> childLevel, i << shift);
-                            ci1 = Math.Min((int)Math.Floor(rx1) >> childLevel, ((i + 1) << shift) - 1);
-                            cj0 = Math.Max((int)Math.Floor(ry0) >> childLevel, j << shift);
-                            cj1 = Math.Min((int)Math.Floor(ry1) >> childLevel, ((j + 1) << shift) - 1);
+                            ci0 = std.max((int)std.floor(rx0) >> childLevel, i << shift);
+                            ci1 = std.min((int)std.floor(rx1) >> childLevel, ((i + 1) << shift) - 1);
+                            cj0 = std.max((int)std.floor(ry0) >> childLevel, j << shift);
+                            cj1 = std.min((int)std.floor(ry1) >> childLevel, ((j + 1) << shift) - 1);
                         }
                     }
                 }
@@ -1266,8 +1266,8 @@ namespace pbrt
             double a = t1.x - t0.x, b = t2.x - t0.x, c = t1.y - t0.y, dv = t2.y - t0.y;
             double determinant = a * dv - b * c;
             SdfVector dpdu, dpdv;
-            double uvScale = Math.Abs(a) + Math.Abs(b) + Math.Abs(c) + Math.Abs(dv);
-            if (Math.Abs(determinant) > 1e-12 * uvScale * uvScale)
+            double uvScale = std.abs(a) + std.abs(b) + std.abs(c) + std.abs(dv);
+            if (std.abs(determinant) > 1e-12 * uvScale * uvScale)
             {
                 dpdu = dXdAlpha * (dv / determinant) - dXdBeta * (c / determinant);
                 dpdv = dXdBeta * (a / determinant) - dXdAlpha * (b / determinant);

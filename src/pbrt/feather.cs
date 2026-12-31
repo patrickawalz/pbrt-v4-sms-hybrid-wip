@@ -67,13 +67,13 @@ namespace pbrt
         {
             double ek = keratin * keratin;
             Complex er = (1 - holeFraction) * Melanin(wavelength) + holeFraction;
-            double f = Math.Min(Math.Max(Math.PI * rodDiameter / (4 * latticeSpacing), 0), 0.99);
+            double f = std.min(std.max(Math.PI * rodDiameter / (4 * latticeSpacing), 0), 0.99);
             Complex parallel = f * er + (1 - f) * ek;
             Complex across = ek * (er + ek + f * (er - ek)) / (er + ek - f * (er - ek));
-            double c = Math.Cos(psi), s = Math.Sin(psi);
+            double c = std.cos(psi), s = std.sin(psi);
             Complex e11 = parallel * c * c + across * s * s, e22 = parallel * s * s + across * c * c, e12 = (parallel - across) * s * c;
             Complex[] rod = Layer(e11, e12, e22, across, xi, rodDiameter, wavelength);
-            double gap = Math.Max(rowSpacing - rodDiameter, 0);
+            double gap = std.max(rowSpacing - rodDiameter, 0);
             Complex[] spacer = gap > 0 ? Layer(ek, 0, ek, ek, xi, gap, wavelength) : BerremanStack.Identity();
             // (from the top: the cortex, then the rows each with its spacer, then the melanin base; the product has the top layer last)
             Complex[] total = BerremanStack.Identity();
@@ -90,7 +90,7 @@ namespace pbrt
 
         public void Mueller(double cosTheta, double psi, double wavelength, double[] m)
         {
-            double sin = Math.Sqrt(Math.Max(0, 1 - cosTheta * cosTheta));
+            double sin = std.sqrt(std.max(0, 1 - cosTheta * cosTheta));
             Complex[] P = Matrix(sin, psi, wavelength);
             // (the layers are listed from the bottom of the product; the order of the product is the one of CholestericStack: layer * total, the top first)
             BerremanStack.Reflection(P, 1, cosTheta, keratin, out Complex rss, out Complex rsp, out Complex rps, out Complex rpp);
@@ -119,7 +119,7 @@ namespace pbrt
             {
                 int w = index % wavelengths, rest = index / wavelengths, p = rest % Azimuths, a = rest / Azimuths;
                 double theta = 0.5 * Math.PI * a / (Angles - 1);
-                double cosTheta = Math.Max(Math.Cos(theta), 1e-4);
+                double cosTheta = std.max(std.cos(theta), 1e-4);
                 double[] m = new double[16];
                 stack.Mueller(cosTheta, Math.PI * p / Azimuths, LambdaMin + w * LambdaStep, m);
                 for (int k = 0; k < 16; ++k)
@@ -154,13 +154,13 @@ namespace pbrt
         // The Mueller matrix: the trilinear interpolation of the table (the azimuth is periodic with pi)
         public void Lookup(double cosTheta, double psi, double wavelength, double[] m)
         {
-            double theta = Math.Acos(Math.Min(Math.Max(cosTheta, 0), 1));
+            double theta = std.acos(std.min(std.max(cosTheta, 0), 1));
             double x = theta / (0.5 * Math.PI) * (Angles - 1);
-            double y = (Math.Min(Math.Max(wavelength, LambdaMin), LambdaMax) - LambdaMin) / LambdaStep;
+            double y = (std.min(std.max(wavelength, LambdaMin), LambdaMax) - LambdaMin) / LambdaStep;
             double turns = psi / Math.PI;
-            turns -= Math.Floor(turns);
+            turns -= std.floor(turns);
             double z = turns * Azimuths;
-            int x0 = Math.Min((int)x, Angles - 2), y0 = Math.Min((int)y, wavelengths - 2), z0 = (int)z;
+            int x0 = std.min((int)x, Angles - 2), y0 = std.min((int)y, wavelengths - 2), z0 = (int)z;
             double fx = x - x0, fy = y - y0, fz = z - z0;
             for (int k = 0; k < 16; ++k)
             {
@@ -210,7 +210,7 @@ namespace pbrt
         // surface, both are taken in the plane of the facet
         private double Azimuth(Vector3f wo, Vector3f wm)
         {
-            Vector3f rod = new Vector3f((Float)Math.Cos(rodAngle), (Float)Math.Sin(rodAngle), 0);
+            Vector3f rod = new Vector3f((Float)std.cos(rodAngle), (Float)std.sin(rodAngle), 0);
             rod -= wm * Dot(rod, wm);
             Vector3f incidence = wo - wm * Dot(wo, wm);
             if (LengthSquared(rod) < 1e-12f || LengthSquared(incidence) < 1e-12f)
@@ -220,7 +220,7 @@ namespace pbrt
             rod = Normalize(rod);
             incidence = Normalize(incidence);
             Vector3f side = Cross(wm, incidence);
-            return Math.Atan2(Dot(rod, side), Dot(rod, incidence));
+            return std.atan2(Dot(rod, side), Dot(rod, incidence));
         }
 
         // The reflectance for each wavelength and the matrices of the facet whose normal makes the cosine cosine with the direction
@@ -230,7 +230,7 @@ namespace pbrt
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
                 table.Lookup(AbsDot(wo, wm), Azimuth(wo, wm), lambda[c], matrices[c]);
-                r[c] = (Float)Math.Max(matrices[c][0], 0);
+                r[c] = (Float)std.max(matrices[c][0], 0);
             }
             return r;
         }
@@ -400,7 +400,7 @@ namespace pbrt
             }
             Frame frame = Frame.FromXZ(Normalize(ctx.dpdus), n);
             Vector3f local = frame.ToLocal(Normalize(radial));
-            double along = Math.Atan2(local.y, local.x);
+            double along = std.atan2(local.y, local.x);
             return angle + (orientation == ScratchOrientation.Circular ? along + 0.5 * Math.PI : along);
         }
 
@@ -436,12 +436,12 @@ namespace pbrt
             stack.latticeSpacing = parameters.GetOneFloat("latticespacing", 150f);
             stack.rodDiameter = parameters.GetOneFloat("roddiameter", (float)(0.57 * stack.latticeSpacing));
             stack.rowSpacing = parameters.GetOneFloat("rowspacing", (float)(0.866 * stack.latticeSpacing));
-            stack.holeFraction = Math.Min(Math.Max(parameters.GetOneFloat("holefraction", 0.4f), 0f), 0.95f);
-            stack.rodLayers = Math.Max(1, parameters.GetOneInt("rodlayers", 10));
-            stack.cortexThickness = Math.Max(0f, parameters.GetOneFloat("cortexthickness", 150f));
+            stack.holeFraction = std.min(std.max(parameters.GetOneFloat("holefraction", 0.4f), 0f), 0.95f);
+            stack.rodLayers = std.max(1, parameters.GetOneInt("rodlayers", 10));
+            stack.cortexThickness = std.max(0f, parameters.GetOneFloat("cortexthickness", 150f));
             stack.keratin = parameters.GetOneFloat("keratinindex", 1.56f);
             stack.melanin = parameters.GetOneFloat("melaninindex", 2.0f);
-            stack.melaninAbsorption = Math.Max(0f, parameters.GetOneFloat("melaninabsorption", 0.1f));
+            stack.melaninAbsorption = std.max(0f, parameters.GetOneFloat("melaninabsorption", 0.1f));
             if (!(stack.latticeSpacing > 0) || !(stack.rodDiameter > 0) || !(stack.rowSpacing >= stack.rodDiameter) || !(stack.keratin > 0) || !(stack.melanin > 0))
             {
                 ErrorExit(loc, "\"feather\": the spacing, the rod diameter (at most the row spacing) and the indices must be positive.");

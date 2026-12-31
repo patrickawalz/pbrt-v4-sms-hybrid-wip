@@ -781,8 +781,8 @@ namespace pbrt
             EXPECT_EQ(ng.y, both.GeometricNormal().y);
             EXPECT_EQ(ng.z, both.GeometricNormal().z);
             Vector3f local = both.LocalGeometricNormal();
-            EXPECT_LT(Math.Abs(local.z - Dot((Vector3f)ng, (Vector3f)ns)), 1e-6);
-            EXPECT_LT(Math.Abs(Length(local) - 1), 1e-6);
+            EXPECT_LT(std.abs(local.z - Dot((Vector3f)ng, (Vector3f)ns)), 1e-6);
+            EXPECT_LT(std.abs(Length(local) - 1), 1e-6);
             EXPECT_LT(Length(both.LocalToRender(local) - (Vector3f)ng), 1e-6);
             // The shading frame is what it was
             EXPECT_LT(Length(both.RenderToLocal((Vector3f)ns) - new Vector3f(0, 0, 1)), 1e-6);

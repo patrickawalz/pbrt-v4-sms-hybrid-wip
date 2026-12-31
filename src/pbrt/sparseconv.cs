@@ -110,7 +110,7 @@ namespace pbrt
         // An upper bound of the largest singular value (the Frobenius norm)
         public double NormBound()
         {
-            return Math.Sqrt(m00 * m00 + m01 * m01 + m02 * m02 + m10 * m10 + m11 * m11 + m12 * m12 + m20 * m20 + m21 * m21 + m22 * m22);
+            return std.sqrt(m00 * m00 + m01 * m01 + m02 * m02 + m10 * m10 + m11 * m11 + m12 * m12 + m20 * m20 + m21 * m21 + m22 * m22);
         }
     }
 
@@ -151,7 +151,7 @@ namespace pbrt
         public double NextNormal()
         {
             double u1 = Next(), u2 = Next();
-            return Math.Sqrt(-2 * Math.Log(1 - u1)) * Math.Cos(2 * Math.PI * u2);
+            return std.sqrt(-2 * std.log(1 - u1)) * std.cos(2 * Math.PI * u2);
         }
 
         public static ulong Hash(uint a, uint b, uint c, uint seed)
@@ -251,10 +251,10 @@ namespace pbrt
         // The largest value of r^power exp(-c r^2) for r >= rMin (the profile rises up to r = sqrt(power / (2 c)) and falls after it)
         protected static double GaussianPowerBeyond(int power, double c, double rMin)
         {
-            double start = Math.Max(rMin, 0);
-            double peak = power == 0 ? 0 : Math.Sqrt(power / (2 * c));
-            double r = Math.Max(start, peak);
-            return Math.Pow(r, power) * Math.Exp(-c * r * r);
+            double start = std.max(rMin, 0);
+            double peak = power == 0 ? 0 : std.sqrt(power / (2 * c));
+            double r = std.max(start, peak);
+            return std.pow(r, power) * std.exp(-c * r * r);
         }
 
         // The largest value of a radial profile on [0, radius] (to bound a kernel that has no closed form of its maxima)
@@ -264,7 +264,7 @@ namespace pbrt
             int steps = 20000;
             for (int i = 0; i <= steps; ++i)
             {
-                best = Math.Max(best, Math.Abs(profile(radius * i / steps)));
+                best = std.max(best, std.abs(profile(radius * i / steps)));
             }
             return best * 1.02;
         }
@@ -276,36 +276,36 @@ namespace pbrt
     {
         public override double Value(SdfVector x)
         {
-            return Math.Exp(-0.5 * x.LengthSquared());
+            return std.exp(-0.5 * x.LengthSquared());
         }
 
         public override SdfVector Gradient(SdfVector x)
         {
-            return -Math.Exp(-0.5 * x.LengthSquared()) * x;
+            return -std.exp(-0.5 * x.LengthSquared()) * x;
         }
 
         public override double IntegralSquared()
         {
-            return Math.Pow(Math.PI, 1.5);
+            return std.pow(Math.PI, 1.5);
         }
 
         public override double MaximumGradient()
         {
-            return Math.Exp(-0.5);
+            return std.exp(-0.5);
         }
 
         // (the eigenvalues of the Hessian of exp(-r^2 / 2) are (r^2 - 1) exp(-r^2 / 2) along the radius and -exp(-r^2 / 2) across it)
         public override double MaximumHessianBeyond(double rMin)
         {
-            double across = Math.Exp(-0.5 * rMin * rMin);
-            double along = rMin >= Math.Sqrt(3) ? (rMin * rMin - 1) * Math.Exp(-0.5 * rMin * rMin) : 2 * Math.Exp(-1.5);
-            return rMin < 1 ? 1 : Math.Max(across, along);
+            double across = std.exp(-0.5 * rMin * rMin);
+            double along = rMin >= std.sqrt(3) ? (rMin * rMin - 1) * std.exp(-0.5 * rMin * rMin) : 2 * std.exp(-1.5);
+            return rMin < 1 ? 1 : std.max(across, along);
         }
 
         // (r exp(-r^2 / 2) rises until r = 1 and falls after it)
         public override double MaximumGradientBeyond(double rMin)
         {
-            return rMin >= 1 ? rMin * Math.Exp(-0.5 * rMin * rMin) : Math.Exp(-0.5);
+            return rMin >= 1 ? rMin * std.exp(-0.5 * rMin * rMin) : std.exp(-0.5);
         }
 
         public override double MaximumHessian()
@@ -320,12 +320,12 @@ namespace pbrt
 
         public override double Edge(double radius)
         {
-            return Math.Exp(-0.5 * radius * radius);
+            return std.exp(-0.5 * radius * radius);
         }
 
         public override double Covariance(double distance)
         {
-            return Math.Exp(-0.25 * distance * distance);
+            return std.exp(-0.25 * distance * distance);
         }
 
         public override double GradientVariance()
@@ -336,17 +336,17 @@ namespace pbrt
         // c(r) = exp(-r^2 / 4): c' = -r / 2 c, c'' = (r^2 / 4 - 1 / 2) c; the largest |c'| is at r = sqrt 2 and the largest |c''| at 0
         public override double CovarianceDerivative(double distance)
         {
-            return -0.5 * distance * Math.Exp(-0.25 * distance * distance);
+            return -0.5 * distance * std.exp(-0.25 * distance * distance);
         }
 
         public override double CovarianceSecondDerivative(double distance)
         {
-            return (0.25 * distance * distance - 0.5) * Math.Exp(-0.25 * distance * distance);
+            return (0.25 * distance * distance - 0.5) * std.exp(-0.25 * distance * distance);
         }
 
         public override double CovarianceDerivativeMaximum()
         {
-            return 0.5 * Math.Sqrt(2) * Math.Exp(-0.5);
+            return 0.5 * std.sqrt(2) * std.exp(-0.5);
         }
 
         public override double CovarianceSecondDerivativeMaximum()
@@ -366,7 +366,7 @@ namespace pbrt
             }
             this.order = order;
             this.lengthScale = lengthScale;
-            rate = Math.Sqrt(2 * order) / lengthScale;
+            rate = std.sqrt(2 * order) / lengthScale;
         }
 
         public double Order { get { return order; } }
@@ -378,13 +378,13 @@ namespace pbrt
             double r = x.Length();
             if (order == 0.5)
             {
-                return Math.Exp(-rate * r) / r;
+                return std.exp(-rate * r) / r;
             }
             if (order == 1.5)
             {
                 return ScSpecial.BesselK0(rate * r);
             }
-            return Math.Exp(-rate * r);
+            return std.exp(-rate * r);
         }
 
         public override SdfVector Gradient(SdfVector x)
@@ -397,7 +397,7 @@ namespace pbrt
             double radial;
             if (order == 0.5)
             {
-                radial = -Math.Exp(-rate * r) * (1 / (r * r) + rate / r);
+                radial = -std.exp(-rate * r) * (1 / (r * r) + rate / r);
             }
             else if (order == 1.5)
             {
@@ -405,7 +405,7 @@ namespace pbrt
             }
             else
             {
-                radial = -rate * Math.Exp(-rate * r);
+                radial = -rate * std.exp(-rate * r);
             }
             return (radial / r) * x;
         }
@@ -419,9 +419,9 @@ namespace pbrt
             }
             if (order == 1.5)
             {
-                return Math.Pow(Math.PI * lengthScale, 3) / (24 * Math.Sqrt(3));
+                return std.pow(Math.PI * lengthScale, 3) / (24 * std.sqrt(3));
             }
-            return Math.PI * Math.Pow(lengthScale, 3) / (5 * Math.Sqrt(5));
+            return Math.PI * std.pow(lengthScale, 3) / (5 * std.sqrt(5));
         }
 
         public override double MaximumGradient()
@@ -435,7 +435,7 @@ namespace pbrt
 
         public override double MaximumGradientBeyond(double rMin)
         {
-            return order == 2.5 ? rate * Math.Exp(-rate * rMin) : double.PositiveInfinity;
+            return order == 2.5 ? rate * std.exp(-rate * rMin) : double.PositiveInfinity;
         }
 
         // (exp(-a r): a^2 exp(-a r) along the radius and a exp(-a r) / r across it)
@@ -445,7 +445,7 @@ namespace pbrt
             {
                 return double.PositiveInfinity;
             }
-            return Math.Max(rate * rate, rate / rMin) * Math.Exp(-rate * rMin);
+            return std.max(rate * rate, rate / rMin) * std.exp(-rate * rMin);
         }
 
         public override double MaximumHessian()
@@ -455,30 +455,30 @@ namespace pbrt
 
         public override double Radius(double kernelScale)
         {
-            return 2 * kernelScale * lengthScale / Math.Sqrt(2 * order);
+            return 2 * kernelScale * lengthScale / std.sqrt(2 * order);
         }
 
         public override double Edge(double radius)
         {
-            return order == 2.5 ? Math.Exp(-rate * radius) : 0;
+            return order == 2.5 ? std.exp(-rate * radius) : 0;
         }
 
         public override double Covariance(double distance)
         {
-            double s = Math.Sqrt(2 * order) * distance / lengthScale;
+            double s = std.sqrt(2 * order) * distance / lengthScale;
             if (s < 1e-12)
             {
                 return 1;
             }
             if (order == 0.5)
             {
-                return Math.Exp(-s);
+                return std.exp(-s);
             }
             if (order == 1.5)
             {
-                return (1 + s) * Math.Exp(-s);
+                return (1 + s) * std.exp(-s);
             }
-            return (1 + s + s * s / 3) * Math.Exp(-s);
+            return (1 + s + s * s / 3) * std.exp(-s);
         }
 
         public override double GradientVariance()
@@ -502,8 +502,8 @@ namespace pbrt
             {
                 return double.NaN;
             }
-            double t = Math.Sqrt(5) * distance / lengthScale;
-            return -Math.Sqrt(5) / lengthScale * (t / 3) * (1 + t) * Math.Exp(-t);
+            double t = std.sqrt(5) * distance / lengthScale;
+            return -std.sqrt(5) / lengthScale * (t / 3) * (1 + t) * std.exp(-t);
         }
 
         public override double CovarianceSecondDerivative(double distance)
@@ -512,8 +512,8 @@ namespace pbrt
             {
                 return double.NaN;
             }
-            double t = Math.Sqrt(5) * distance / lengthScale;
-            return -5 / (3 * lengthScale * lengthScale) * (1 + t - t * t) * Math.Exp(-t);
+            double t = std.sqrt(5) * distance / lengthScale;
+            return -5 / (3 * lengthScale * lengthScale) * (1 + t - t * t) * std.exp(-t);
         }
 
         public override double CovarianceDerivativeMaximum()
@@ -522,8 +522,8 @@ namespace pbrt
             {
                 return double.NaN;
             }
-            double t = 0.5 * (1 + Math.Sqrt(5));
-            return Math.Sqrt(5) / lengthScale * (t / 3) * (1 + t) * Math.Exp(-t);
+            double t = 0.5 * (1 + std.sqrt(5));
+            return std.sqrt(5) / lengthScale * (t / 3) * (1 + t) * std.exp(-t);
         }
 
         public override double CovarianceSecondDerivativeMaximum()
@@ -546,19 +546,19 @@ namespace pbrt
 
         public override double Value(SdfVector x)
         {
-            return Math.Exp(-Math.PI * a * a * x.LengthSquared()) * Math.Cos(2 * Math.PI * frequency * SdfVector.Dot(omega, x));
+            return std.exp(-Math.PI * a * a * x.LengthSquared()) * std.cos(2 * Math.PI * frequency * SdfVector.Dot(omega, x));
         }
 
         public override SdfVector Gradient(SdfVector x)
         {
-            double envelope = Math.Exp(-Math.PI * a * a * x.LengthSquared());
+            double envelope = std.exp(-Math.PI * a * a * x.LengthSquared());
             double phase = 2 * Math.PI * frequency * SdfVector.Dot(omega, x);
-            return (-envelope * Math.Sin(phase) * 2 * Math.PI * frequency) * omega + (-Math.Cos(phase) * envelope * 2 * Math.PI * a * a) * x;
+            return (-envelope * std.sin(phase) * 2 * Math.PI * frequency) * omega + (-std.cos(phase) * envelope * 2 * Math.PI * a * a) * x;
         }
 
         public override double IntegralSquared()
         {
-            return Math.Pow(1 / a, 3) * (1 + Math.Exp(-2 * Math.PI * frequency * frequency / (a * a))) / (4 * Math.Sqrt(2));
+            return std.pow(1 / a, 3) * (1 + std.exp(-2 * Math.PI * frequency * frequency / (a * a))) / (4 * std.sqrt(2));
         }
 
         public override double MaximumGradient()
@@ -581,7 +581,7 @@ namespace pbrt
             double c = Math.PI * a * a;
             double w = 2 * Math.PI * frequency;
             double q = 2 * Math.PI * a * a;
-            return Math.Min(MaximumGradient(), w * GaussianPowerBeyond(0, c, rMin) + q * GaussianPowerBeyond(1, c, rMin));
+            return std.min(MaximumGradient(), w * GaussianPowerBeyond(0, c, rMin) + q * GaussianPowerBeyond(1, c, rMin));
         }
 
         // |Hessian| <= exp(-pi a^2 r^2) (w^2 + q + 2 w q r + q^2 r^2)
@@ -595,7 +595,7 @@ namespace pbrt
 
         public override double Radius(double kernelScale)
         {
-            return kernelScale * Math.Sqrt(2) / 2 / a;
+            return kernelScale * std.sqrt(2) / 2 / a;
         }
 
         public override double Covariance(double distance)
@@ -628,7 +628,7 @@ namespace pbrt
             {
                 return 4 * Math.PI * frequency * frequency;
             }
-            return Math.Exp(-Math.PI * a * a * r * r) * 2 * frequency / r * Math.Sin(2 * Math.PI * frequency * r);
+            return std.exp(-Math.PI * a * a * r * r) * 2 * frequency / r * std.sin(2 * Math.PI * frequency * r);
         }
 
         public override SdfVector Gradient(SdfVector x)
@@ -638,21 +638,21 @@ namespace pbrt
             {
                 return new SdfVector(0, 0, 0);
             }
-            double envelope = Math.Exp(-Math.PI * a * a * r * r);
-            double sine = Math.Sin(2 * Math.PI * frequency * r), cosine = Math.Cos(2 * Math.PI * frequency * r);
+            double envelope = std.exp(-Math.PI * a * a * r * r);
+            double sine = std.sin(2 * Math.PI * frequency * r), cosine = std.cos(2 * Math.PI * frequency * r);
             double radial = 2 * frequency * envelope * (-sine / (r * r) - 2 * Math.PI * a * a * sine + 2 * Math.PI * frequency * cosine / r);
             return (radial / r) * x;
         }
 
         public override double IntegralSquared()
         {
-            return 2 * Math.Sqrt(2) * Math.PI * frequency * frequency / a * (1 - Math.Exp(-2 * Math.PI * frequency / (a * a)));
+            return 2 * std.sqrt(2) * Math.PI * frequency * frequency / a * (1 - std.exp(-2 * Math.PI * frequency / (a * a)));
         }
 
         public override double MaximumGradient()
         {
             double radius = Radius(3);
-            return RadialMaximum(r => new ScGaborIsotropicKernel(a, frequency).Gradient(new SdfVector(Math.Max(r, 1e-7), 0, 0)).Length(), radius);
+            return RadialMaximum(r => new ScGaborIsotropicKernel(a, frequency).Gradient(new SdfVector(std.max(r, 1e-7), 0, 0)).Length(), radius);
         }
 
         public override double MaximumHessian()
@@ -662,14 +662,14 @@ namespace pbrt
             double h = 1e-5;
             return RadialMaximum(r =>
             {
-                double x = Math.Max(r, 2 * h);
+                double x = std.max(r, 2 * h);
                 return (self.Gradient(new SdfVector(x + h, 0, 0)).x - self.Gradient(new SdfVector(x - h, 0, 0)).x) / (2 * h);
             }, radius) * 1.5;
         }
 
         public override double Radius(double kernelScale)
         {
-            return kernelScale * Math.Sqrt(2) / 4 / a;
+            return kernelScale * std.sqrt(2) / 4 / a;
         }
 
         public override double Covariance(double distance)
@@ -691,19 +691,19 @@ namespace pbrt
         public static double BesselI0(double x)
         {
             double t = x / 3.75;
-            if (Math.Abs(x) < 3.75)
+            if (std.abs(x) < 3.75)
             {
                 double y = t * t;
                 return 1 + y * (3.5156229 + y * (3.0899424 + y * (1.2067492 + y * (0.2659732 + y * (0.360768e-1 + y * 0.45813e-2)))));
             }
-            double ax = Math.Abs(x), z = 3.75 / ax;
-            return Math.Exp(ax) / Math.Sqrt(ax) * (0.39894228 + z * (0.1328592e-1 + z * (0.225319e-2 + z * (-0.157565e-2 + z * (0.916281e-2 +
+            double ax = std.abs(x), z = 3.75 / ax;
+            return std.exp(ax) / std.sqrt(ax) * (0.39894228 + z * (0.1328592e-1 + z * (0.225319e-2 + z * (-0.157565e-2 + z * (0.916281e-2 +
                    z * (-0.2057706e-1 + z * (0.2635537e-1 + z * (-0.1647633e-1 + z * 0.392377e-2))))))));
         }
 
         public static double BesselI1(double x)
         {
-            double ax = Math.Abs(x);
+            double ax = std.abs(x);
             if (ax < 3.75)
             {
                 double y = (x / 3.75) * (x / 3.75);
@@ -712,7 +712,7 @@ namespace pbrt
             double z = 3.75 / ax;
             double result = 0.2282967e-1 + z * (-0.2895312e-1 + z * (0.1787654e-1 - z * 0.420059e-2));
             result = 0.39894228 + z * (-0.3988024e-1 + z * (-0.362018e-2 + z * (0.163801e-2 + z * (-0.1031555e-1 + z * result))));
-            result *= Math.Exp(ax) / Math.Sqrt(ax);
+            result *= std.exp(ax) / std.sqrt(ax);
             return x < 0 ? -result : result;
         }
 
@@ -721,10 +721,10 @@ namespace pbrt
             if (x <= 2)
             {
                 double y = x * x / 4;
-                return -Math.Log(x / 2) * BesselI0(x) + (-0.57721566 + y * (0.42278420 + y * (0.23069756 + y * (0.3488590e-1 + y * (0.262698e-2 + y * (0.10750e-3 + y * 0.74e-5))))));
+                return -std.log(x / 2) * BesselI0(x) + (-0.57721566 + y * (0.42278420 + y * (0.23069756 + y * (0.3488590e-1 + y * (0.262698e-2 + y * (0.10750e-3 + y * 0.74e-5))))));
             }
             double z = 2 / x;
-            return Math.Exp(-x) / Math.Sqrt(x) * (1.25331414 + z * (-0.7832358e-1 + z * (0.2189568e-1 + z * (-0.1062446e-1 + z * (0.587872e-2 + z * (-0.251540e-2 + z * 0.53208e-3))))));
+            return std.exp(-x) / std.sqrt(x) * (1.25331414 + z * (-0.7832358e-1 + z * (0.2189568e-1 + z * (-0.1062446e-1 + z * (0.587872e-2 + z * (-0.251540e-2 + z * 0.53208e-3))))));
         }
 
         public static double BesselK1(double x)
@@ -732,10 +732,10 @@ namespace pbrt
             if (x <= 2)
             {
                 double y = x * x / 4;
-                return Math.Log(x / 2) * BesselI1(x) + (1 / x) * (1 + y * (0.15443144 + y * (-0.67278579 + y * (-0.18156897 + y * (-0.1919402e-1 + y * (-0.110404e-2 + y * (-0.4686e-4)))))));
+                return std.log(x / 2) * BesselI1(x) + (1 / x) * (1 + y * (0.15443144 + y * (-0.67278579 + y * (-0.18156897 + y * (-0.1919402e-1 + y * (-0.110404e-2 + y * (-0.4686e-4)))))));
             }
             double z = 2 / x;
-            return Math.Exp(-x) / Math.Sqrt(x) * (1.25331414 + z * (0.23498619 + z * (-0.3655620e-1 + z * (0.1504268e-1 + z * (-0.780353e-2 + z * (0.325614e-2 + z * (-0.68245e-3)))))));
+            return std.exp(-x) / std.sqrt(x) * (1.25331414 + z * (0.23498619 + z * (-0.3655620e-1 + z * (0.1504268e-1 + z * (-0.780353e-2 + z * (0.325614e-2 + z * (-0.68245e-3)))))));
         }
     }
 
@@ -811,23 +811,23 @@ namespace pbrt
 
         public override double At(SdfVector p)
         {
-            double t = Math.Min(1, Math.Max(0, SdfVector.Dot(direction, p - origin) / length));
+            double t = std.min(1, std.max(0, SdfVector.Dot(direction, p - origin) / length));
             return a + (b - a) * t;
         }
 
         public override double Maximum()
         {
-            return Math.Max(a, b);
+            return std.max(a, b);
         }
 
         public override double Minimum()
         {
-            return Math.Min(a, b);
+            return std.min(a, b);
         }
 
         public override double Lipschitz()
         {
-            return Math.Abs(b - a) / length;
+            return std.abs(b - a) / length;
         }
 
         public override SdfVector Gradient(SdfVector p)
@@ -855,8 +855,8 @@ namespace pbrt
             minimum = double.MaxValue;
             foreach (double v in values)
             {
-                maximum = Math.Max(maximum, v);
-                minimum = Math.Min(minimum, v);
+                maximum = std.max(maximum, v);
+                minimum = std.min(minimum, v);
             }
             // (the largest difference of the neighbours over the cell, per axis, combined: the gradient of the trilinear interpolation)
             double gx = 0, gy = 0, gz = 0;
@@ -870,29 +870,29 @@ namespace pbrt
                         double v = values[(k * ny + j) * nx + i];
                         if (i + 1 < nx)
                         {
-                            gx = Math.Max(gx, Math.Abs(values[(k * ny + j) * nx + i + 1] - v) / hx);
+                            gx = std.max(gx, std.abs(values[(k * ny + j) * nx + i + 1] - v) / hx);
                         }
                         if (j + 1 < ny)
                         {
-                            gy = Math.Max(gy, Math.Abs(values[(k * ny + j + 1) * nx + i] - v) / hy);
+                            gy = std.max(gy, std.abs(values[(k * ny + j + 1) * nx + i] - v) / hy);
                         }
                         if (k + 1 < nz)
                         {
-                            gz = Math.Max(gz, Math.Abs(values[((k + 1) * ny + j) * nx + i] - v) / hz);
+                            gz = std.max(gz, std.abs(values[((k + 1) * ny + j) * nx + i] - v) / hz);
                         }
                     }
                 }
             }
-            lipschitz = Math.Sqrt(gx * gx + gy * gy + gz * gz);
+            lipschitz = std.sqrt(gx * gx + gy * gy + gz * gz);
         }
 
         public override double At(SdfVector p)
         {
             double fx = Coordinate(p.x, lower.x, upper.x, nx), fy = Coordinate(p.y, lower.y, upper.y, ny), fz = Coordinate(p.z, lower.z, upper.z, nz);
-            int ix = Math.Min((int)fx, nx - 2), iy = Math.Min((int)fy, ny - 2), iz = Math.Min((int)fz, nz - 2);
-            ix = Math.Max(ix, 0);
-            iy = Math.Max(iy, 0);
-            iz = Math.Max(iz, 0);
+            int ix = std.min((int)fx, nx - 2), iy = std.min((int)fy, ny - 2), iz = std.min((int)fz, nz - 2);
+            ix = std.max(ix, 0);
+            iy = std.max(iy, 0);
+            iz = std.max(iz, 0);
             double tx = fx - ix, ty = fy - iy, tz = fz - iz;
             double result = 0;
             for (int c = 0; c < 8; ++c)
@@ -907,7 +907,7 @@ namespace pbrt
         private static double Coordinate(double x, double lo, double hi, int n)
         {
             double f = (x - lo) / (hi - lo) * (n - 1);
-            return Math.Min(Math.Max(f, 0), n - 1 - 1e-9);
+            return std.min(std.max(f, 0), n - 1 - 1e-9);
         }
 
         public override double Maximum()

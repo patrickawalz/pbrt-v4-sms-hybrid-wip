@@ -1179,9 +1179,9 @@ public static unsafe partial class ImgToolMain
 
         float delta = 100.0f * (imageAverage - refAverage) / refAverage;
         string deltaString = StringPrintf("%f%% delta", delta);
-        if (Math.Abs(delta) > 0.1)
+        if (std.abs(delta) > 0.1)
             deltaString = Red(deltaString);
-        else if (Math.Abs(delta) > 0.001)
+        else if (std.abs(delta) > 0.001)
             deltaString = Yellow(deltaString);
         Printf("Images differ:\n\t%s %s\n\tavg = %f / %f (%s), %s = %f\n", imageFile,
                referenceFile, imageAverage, refAverage, deltaString, metric, error.Average());

@@ -34,7 +34,7 @@ namespace pbrt
             this.model = model;
             this.neighbours = neighbours;
             random = new GpSystemRandom(seed);
-            bucketSize = Math.Max(1e-9, model.bounds.LengthScale / 4);
+            bucketSize = std.max(1e-9, model.bounds.LengthScale / 4);
         }
 
         private readonly GpisModel model;
@@ -53,9 +53,9 @@ namespace pbrt
         // The conditioner of the process given the nearest points that are drawn
         private GpConditioner Condition(SdfVector p, out int bi, out int bj, out int bk)
         {
-            bi = (int)Math.Floor(p.x / bucketSize);
-            bj = (int)Math.Floor(p.y / bucketSize);
-            bk = (int)Math.Floor(p.z / bucketSize);
+            bi = (int)std.floor(p.x / bucketSize);
+            bj = (int)std.floor(p.y / bucketSize);
+            bk = (int)std.floor(p.z / bucketSize);
             List<int> candidates = new List<int>();
             for (int ring = 0; ring <= 3; ++ring)
             {
@@ -65,7 +65,7 @@ namespace pbrt
                     {
                         for (int i = bi - ring; i <= bi + ring; ++i)
                         {
-                            if (Math.Max(Math.Abs(i - bi), Math.Max(Math.Abs(j - bj), Math.Abs(k - bk))) != ring)
+                            if (std.max(std.abs(i - bi), std.max(std.abs(j - bj), std.abs(k - bk))) != ring)
                             {
                                 continue;
                             }
@@ -83,7 +83,7 @@ namespace pbrt
             }
             candidates.Sort((int a, int b) => (points[a] - p).LengthSquared().CompareTo((points[b] - p).LengthSquared()));
             GpConditioner conditioner = new GpConditioner(model.mean, model.covariance);
-            for (int n = Math.Min(neighbours, candidates.Count) - 1; n >= 0; --n)
+            for (int n = std.min(neighbours, candidates.Count) - 1; n >= 0; --n)
             {
                 conditioner.Add(GpObservation.Value(points[candidates[n]]), drawn[candidates[n]]);
             }
@@ -140,9 +140,9 @@ namespace pbrt
             }
             lower = total.min;
             upper = total.max;
-            bucketSize = Math.Max(1e-9, extentSum / Math.Max(1, asset.Count));
-            double longest = Math.Max(upper.x - lower.x, Math.Max(upper.y - lower.y, upper.z - lower.z));
-            bucketSize = Math.Max(bucketSize, longest / 128);
+            bucketSize = std.max(1e-9, extentSum / std.max(1, asset.Count));
+            double longest = std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
+            bucketSize = std.max(bucketSize, longest / 128);
             for (int g = 0; g < asset.Count; ++g)
             {
                 UgpBounds b = asset.gaussians[g].bounds;
@@ -172,7 +172,7 @@ namespace pbrt
 
         private int Bucket(double x, double origin)
         {
-            return (int)Math.Floor((x - origin) / bucketSize);
+            return (int)std.floor((x - origin) / bucketSize);
         }
 
         // The density at p and its gradient
@@ -194,7 +194,7 @@ namespace pbrt
                     continue;
                 }
                 UgpVector local = gaussian.rsInverse * (p - gaussian.mu);
-                double value = Math.Exp(-0.5 * local.Dot(local)) * gaussian.normalization * gaussian.intensityScale;
+                double value = std.exp(-0.5 * local.Dot(local)) * gaussian.normalization * gaussian.intensityScale;
                 sum += value;
                 gradient = gradient - (gaussian.rsInverse.Transposed() * local) * value;
             }
@@ -261,7 +261,7 @@ namespace pbrt
                 // a draw at points that are a hair apart is an ill conditioned problem, and this is one deterministic field
                 ContouringGrid drawGrid = new ContouringGrid(lower, upper, resolution);
                 double halfLength = 0.5 * model.bounds.LengthScale;
-                ContouringGrid lattice = new ContouringGrid(lower, upper, Math.Max(2, (int)Math.Ceiling(Math.Max(upper.x - lower.x, Math.Max(upper.y - lower.y, upper.z - lower.z)) / halfLength)));
+                ContouringGrid lattice = new ContouringGrid(lower, upper, std.max(2, (int)std.ceil(std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z)) / halfLength)));
                 for (int k = 0; k <= lattice.cellsZ; ++k)
                 {
                     for (int j = 0; j <= lattice.cellsY; ++j)
@@ -284,16 +284,16 @@ namespace pbrt
                 }
                 UgpDensityField density = new UgpDensityField(asset);
                 double level = parameters.GetOneFloat("level", (float)density.DefaultLevel());
-                double margin = 0.02 * Math.Max(density.upper.x - density.lower.x, Math.Max(density.upper.y - density.lower.y, density.upper.z - density.lower.z));
+                double margin = 0.02 * std.max(density.upper.x - density.lower.x, std.max(density.upper.y - density.lower.y, density.upper.z - density.lower.z));
                 lower = new SdfVector(density.lower.x - margin, density.lower.y - margin, density.lower.z - margin);
                 upper = new SdfVector(density.upper.x + margin, density.upper.y + margin, density.upper.z + margin);
-                double reach = Math.Max(upper.x - lower.x, Math.Max(upper.y - lower.y, upper.z - lower.z));
+                double reach = std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
                 field = (SdfVector p) =>
                 {
                     double d = density.Density(new UgpVector(p.x, p.y, p.z), out UgpVector gradient);
                     double slope = gradient.Norm();
                     double difference = level - d;
-                    return slope > 1e-12 ? Math.Max(-reach, Math.Min(reach, difference / slope)) : (difference >= 0 ? reach : -reach);
+                    return slope > 1e-12 ? std.max(-reach, std.min(reach, difference / slope)) : (difference >= 0 ? reach : -reach);
                 };
                 if (parameters.GetPoint3fArray("pmin").Count > 0 || parameters.GetPoint3fArray("pmax").Count > 0)
                 {

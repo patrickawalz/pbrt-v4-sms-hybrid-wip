@@ -60,7 +60,7 @@ namespace pbrt
             Complex x = d * delta;
             Complex cosh = Complex.Cosh(x);
             Complex sinhc = x.Magnitude < 1e-8 ? new Complex(d, 0) : Complex.Sinh(x) / delta;
-            double scale = Math.Exp(d * mean);
+            double scale = std.exp(d * mean);
             j00 = scale * (cosh + sinhc * h);
             j01 = scale * (sinhc * g12);
             j10 = scale * (sinhc * g21);
@@ -95,7 +95,7 @@ namespace pbrt
         public static void Rotated(double psi, Complex j00, Complex j01, Complex j10, Complex j11, out Complex k00, out Complex k01, out Complex k10, out Complex k11)
         {
             // (P takes the components in the frame to those on the axes; the matrix in the frame is P^T J P)
-            double c = Math.Cos(psi), s = Math.Sin(psi);
+            double c = std.cos(psi), s = std.sin(psi);
             Complex t00 = j00 * c - j01 * s, t01 = j00 * s + j01 * c;
             Complex t10 = j10 * c - j11 * s, t11 = j10 * s + j11 * c;
             k00 = c * t00 - s * t10;
@@ -165,7 +165,7 @@ namespace pbrt
             PolarisationFrame frame = default;
             frame.SetFromZX(direction, LengthSquared(reference) == 0 ? new Vector3f(1, 0, 0) : reference);
             Vector3f firstAxis = new Vector3f(std.cos(axis), std.sin(axis), 0);
-            double psi = Math.Atan2(Dot(firstAxis, frame.y), Dot(firstAxis, frame.x));
+            double psi = std.atan2(Dot(firstAxis, frame.y), Dot(firstAxis, frame.x));
             double length = cosInside > 0 ? thickness / cosInside : 0;
             // (a Faraday rotation turns the light the same way in space, whichever way it travels: along the field, the direction of the normal on the
             // side of wo, it turns one way and against it the other, which is not what the activity of a quartz does)
@@ -371,7 +371,7 @@ namespace pbrt
             SampledSpectrum faraday = new SampledSpectrum(0f);
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
-                faraday[c] = (Float)(verdet * field * 1e-3 * Math.Pow(633.0 / lambda[c], verdetDispersion));
+                faraday[c] = (Float)(verdet * field * 1e-3 * std.pow(633.0 / lambda[c], verdetDispersion));
             }
             return new OpticalSlabBxDF(sampledEta, thickness, rho, common + absorption1.Sample(lambda), common + absorption2.Sample(lambda), dichroism.Sample(lambda),
                                        axisDegrees * (Float)Math.PI / 180, faraday);

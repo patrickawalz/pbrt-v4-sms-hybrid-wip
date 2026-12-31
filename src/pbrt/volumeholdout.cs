@@ -38,7 +38,7 @@ namespace pbrt
                     Float held = medium.HoldoutCoefficient(p, direction, lambda, time)[0];
                     Float extinction = (properties.sigma_a + properties.sigma_s)[0];
                     bgvis += tr * held / majorant;
-                    tr *= Math.Max(0, 1 - extinction / majorant);
+                    tr *= std.max(0, 1 - extinction / majorant);
                     return tr > 0;
                 });
             return bgvis;

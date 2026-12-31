@@ -99,7 +99,7 @@ namespace pbrt
                                 }
                             }
                         }
-                        cellBound = Math.Max(cellBound, sum);
+                        cellBound = std.max(cellBound, sum);
                     }
                 }
             }
@@ -125,12 +125,12 @@ namespace pbrt
             keptNz = new long[octaves];
             for (int o = 0; o < octaves; ++o)
             {
-                keptX[o] = (long)Math.Floor(box.pMin.x * scale[o]) - 2;
-                keptY[o] = (long)Math.Floor(box.pMin.y * scale[o]) - 2;
-                keptZ[o] = (long)Math.Floor(box.pMin.z * scale[o]) - 2;
-                keptNx[o] = (long)Math.Floor(box.pMax.x * scale[o]) + 3 - keptX[o];
-                keptNy[o] = (long)Math.Floor(box.pMax.y * scale[o]) + 3 - keptY[o];
-                keptNz[o] = (long)Math.Floor(box.pMax.z * scale[o]) + 3 - keptZ[o];
+                keptX[o] = (long)std.floor(box.pMin.x * scale[o]) - 2;
+                keptY[o] = (long)std.floor(box.pMin.y * scale[o]) - 2;
+                keptZ[o] = (long)std.floor(box.pMin.z * scale[o]) - 2;
+                keptNx[o] = (long)std.floor(box.pMax.x * scale[o]) + 3 - keptX[o];
+                keptNy[o] = (long)std.floor(box.pMax.y * scale[o]) + 3 - keptY[o];
+                keptNz[o] = (long)std.floor(box.pMax.z * scale[o]) + 3 - keptZ[o];
                 double cells = (double)keptNx[o] * keptNy[o] * keptNz[o];
                 if (cells > 1 << 24)
                 {
@@ -160,7 +160,7 @@ namespace pbrt
             for (int o = 0; o < octaves; ++o)
             {
                 double qx = px * scale[o], qy = py * scale[o], qz = pz * scale[o];
-                long ix = (long)Math.Floor(qx), iy = (long)Math.Floor(qy), iz = (long)Math.Floor(qz);
+                long ix = (long)std.floor(qx), iy = (long)std.floor(qy), iz = (long)std.floor(qz);
                 double fx = qx - ix, fy = qy - iy, fz = qz - iz;
                 double octave = 0;
                 for (int dz = -1; dz <= 1; ++dz)
@@ -210,12 +210,12 @@ namespace pbrt
         public bool InvertFieldIntegral(double ox, double oy, double oz, double dx, double dy, double dz, double tStart, double tEnd, double target,
                                         out double t, out double toEnd)
         {
-            double step = 1.0 / (scale[0] * Math.Sqrt(dx * dx + dy * dy + dz * dz));
+            double step = 1.0 / (scale[0] * std.sqrt(dx * dx + dy * dy + dz * dz));
             double lo = tStart, reached = 0;
             // (a ray without an end through cells that are all empty: no collision, after a great many of them)
             for (int cells = 0; cells < 1 << 20; ++cells)
             {
-                double hi = Math.Min(tEnd, lo + step);
+                double hi = std.min(tEnd, lo + step);
                 int count = Gather(ox, oy, oz, dx, dy, dz, lo, hi);
                 double piece = GatheredIntegral(count, lo, hi);
                 if (reached + piece < target)
@@ -234,7 +234,7 @@ namespace pbrt
                 for (int iteration = 0; iteration < 64; ++iteration)
                 {
                     double value = GatheredIntegral(count, start, t) - remaining;
-                    if (Math.Abs(value) <= 1e-9 * target || hi - lo <= 1e-13 * Math.Max(1.0, Math.Abs(hi)))
+                    if (std.abs(value) <= 1e-9 * target || hi - lo <= 1e-13 * std.max(1.0, std.abs(hi)))
                     {
                         break;
                     }
@@ -269,8 +269,8 @@ namespace pbrt
             {
                 double x0 = box.pMin.x * scale[o], y0 = box.pMin.y * scale[o], z0 = box.pMin.z * scale[o];
                 double x1 = box.pMax.x * scale[o], y1 = box.pMax.y * scale[o], z1 = box.pMax.z * scale[o];
-                long ix0 = (long)Math.Floor(x0) - 1, iy0 = (long)Math.Floor(y0) - 1, iz0 = (long)Math.Floor(z0) - 1;
-                long ix1 = (long)Math.Floor(x1) + 1, iy1 = (long)Math.Floor(y1) + 1, iz1 = (long)Math.Floor(z1) + 1;
+                long ix0 = (long)std.floor(x0) - 1, iy0 = (long)std.floor(y0) - 1, iz0 = (long)std.floor(z0) - 1;
+                long ix1 = (long)std.floor(x1) + 1, iy1 = (long)std.floor(y1) + 1, iz1 = (long)std.floor(z1) + 1;
                 if ((double)(ix1 - ix0 + 1) * (iy1 - iy0 + 1) * (iz1 - iz0 + 1) > 4096)
                 {
                     hi += weight[o] * octaveBound;
@@ -288,16 +288,16 @@ namespace pbrt
                             {
                                 continue;
                             }
-                            double nx = Math.Max(0.0, Math.Max(x0 - cx, cx - x1)), ny = Math.Max(0.0, Math.Max(y0 - cy, cy - y1));
-                            double nz = Math.Max(0.0, Math.Max(z0 - cz, cz - z1));
-                            double fx = Math.Max(cx - x0, x1 - cx), fy = Math.Max(cy - y0, y1 - cy), fz = Math.Max(cz - z0, z1 - cz);
+                            double nx = std.max(0.0, std.max(x0 - cx, cx - x1)), ny = std.max(0.0, std.max(y0 - cy, cy - y1));
+                            double nz = std.max(0.0, std.max(z0 - cz, cz - z1));
+                            double fx = std.max(cx - x0, x1 - cx), fy = std.max(cy - y0, y1 - cy), fz = std.max(cz - z0, z1 - cz);
                             octaveHi += height * Bump(1.0 - (nx * nx + ny * ny + nz * nz) / (radius * radius));
                             octaveLo += height * Bump(1.0 - (fx * fx + fy * fy + fz * fz) / (radius * radius));
                         }
                     }
                 }
                 lo += weight[o] * octaveLo;
-                hi += weight[o] * Math.Min(octaveHi, octaveBound);
+                hi += weight[o] * std.min(octaveHi, octaveBound);
             }
         }
 
@@ -400,7 +400,7 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 double tc = kernels[4 * i], h = kernels[4 * i + 1], speed = kernels[4 * i + 2];
-                double s0 = Math.Max(-h, speed * (t0 - tc)), s1 = Math.Min(h, speed * (t1 - tc));
+                double s0 = std.max(-h, speed * (t0 - tc)), s1 = std.min(h, speed * (t1 - tc));
                 if (!(s1 > s0))
                 {
                     continue;
@@ -447,8 +447,8 @@ namespace pbrt
             {
                 return;
             }
-            double h = Math.Sqrt(h2);
-            if (!(Math.Min(h, speed * (t1 - tc)) > Math.Max(-h, speed * (t0 - tc))))
+            double h = std.sqrt(h2);
+            if (!(std.min(h, speed * (t1 - tc)) > std.max(-h, speed * (t0 - tc))))
             {
                 return;
             }
@@ -469,8 +469,8 @@ namespace pbrt
         // once, over the whole of the ray.
         private void GatherOctave(int octave, double qx, double qy, double qz, double dx, double dy, double dz, double t0, double t1, ref int count)
         {
-            double speed = Math.Sqrt(dx * dx + dy * dy + dz * dz);
-            long ix = (long)Math.Floor(qx + t0 * dx), iy = (long)Math.Floor(qy + t0 * dy), iz = (long)Math.Floor(qz + t0 * dz);
+            double speed = std.sqrt(dx * dx + dy * dy + dz * dz);
+            long ix = (long)std.floor(qx + t0 * dx), iy = (long)std.floor(qy + t0 * dy), iz = (long)std.floor(qz + t0 * dz);
             for (int k = -1; k <= 1; ++k)
             {
                 for (int j = -1; j <= 1; ++j)
@@ -637,7 +637,7 @@ namespace pbrt
 
             // Model decrease in density with altitude and return final cloud density
             d = Clamp((1 - p.y) * 4.5f * density * d, 0, 1);
-            d += 2 * Math.Max(0f, 0.5f - p.y);
+            d += 2 * std.max(0f, 0.5f - p.y);
             return Clamp(d, 0, 1);
         }
 
@@ -690,8 +690,8 @@ namespace pbrt
             double fieldLo, fieldHi;
             noise.FieldBounds(box, out fieldLo, out fieldHi);
             // (the arithmetic of the bounds and that of the value round differently)
-            lo = (Float)Math.Max(0.0, density * fieldLo / noise.Mean() * (1 - 1e-5) - 1e-6);
-            hi = (Float)Math.Min(density * noise.MaxDensity(), density * fieldHi / noise.Mean() * (1 + 1e-5) + 1e-6);
+            lo = (Float)std.max(0.0, density * fieldLo / noise.Mean() * (1 - 1e-5) - 1e-6);
+            hi = (Float)std.min(density * noise.MaxDensity(), density * fieldHi / noise.Mean() * (1 + 1e-5) + 1e-6);
         }
 
         // "string envelope" is "none"; "cloud" for the shape of pbrt-v4's cloud medium, with that medium's "cloudfrequency" (5),
@@ -870,21 +870,21 @@ namespace pbrt
                                            : noise.FieldIntegral(r.o.x, r.o.y, r.o.z, r.d.x, r.d.y, r.d.z, tStart, tEnd) / noise.Mean();
                 for (int c = 0; c < NSpectrumSamples; ++c)
                 {
-                    T_end[c] = sigma_t[c] > 0 ? (Float)Math.Exp(-sigma_t[c] * depth) : 1f;
+                    T_end[c] = sigma_t[c] > 0 ? (Float)std.exp(-sigma_t[c] * depth) : 1f;
                 }
                 return T_end;
             }
             while (true)
             {
                 // The optical depth to the collision, in units of the density, and the distance that has it
-                double target = -Math.Log(1.0 - u) / sigma_t[0];
+                double target = -std.log(1.0 - u) / sigma_t[0];
                 double t, toEnd;
                 bool collided = noise.InvertFieldIntegral(r.o.x, r.o.y, r.o.z, r.d.x, r.d.y, r.d.z, tStart, tEnd, target * noise.Mean(), out t, out toEnd);
                 double depth = collided ? target : toEnd / noise.Mean();
                 SampledSpectrum T_maj = new SampledSpectrum(1f);
                 for (int c = 0; c < NSpectrumSamples; ++c)
                 {
-                    T_maj[c] = (Float)Math.Exp(-sigma_t[c] * depth);
+                    T_maj[c] = (Float)std.exp(-sigma_t[c] * depth);
                 }
                 if (!collided)
                 {
@@ -951,7 +951,7 @@ namespace pbrt
             double depth = noise.FieldIntegral(r.o.x, r.o.y, r.o.z, r.d.x, r.d.y, r.d.z, t0, t1) / noise.Mean() * lengthPerT;
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
-                T[c] = (Float)Math.Exp(-sigma_t[c] * depth);
+                T[c] = (Float)std.exp(-sigma_t[c] * depth);
             }
             return true;
         }

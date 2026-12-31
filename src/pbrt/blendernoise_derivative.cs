@@ -94,7 +94,7 @@ namespace pbrt
                 z *= noiseSize;
                 scale = noiseSize;
             }
-            octaves = Math.Clamp(octaves, 0, 25);
+            octaves = std.clamp(octaves, 0, 25);
 
             NoisePoint sum = default;
             float frequency = 1f;
@@ -117,7 +117,7 @@ namespace pbrt
             NoisePoint sum = default;
             float power = 1f;
             float scale = 1f;
-            float powerStep = MathF.Pow(lacunarity, -fractalIncrement);
+            float powerStep = std.pow(lacunarity, -fractalIncrement);
             for (int octave = 0; octave < (int)octaves; ++octave)
             {
                 sum = sum + BasisDerivative(basis, BlenderNoiseForm.Signed, x, y, z) * (power * scale);
@@ -127,7 +127,7 @@ namespace pbrt
                 z *= lacunarity;
                 scale *= lacunarity;
             }
-            float remainder = octaves - MathF.Floor(octaves);
+            float remainder = octaves - std.floor(octaves);
             if (remainder != 0f)
             {
                 sum = sum + BasisDerivative(basis, BlenderNoiseForm.Signed, x, y, z) * (remainder * power * scale);
@@ -143,7 +143,7 @@ namespace pbrt
             NoisePoint valueDerivative = default;
             float power = 1f;
             float scale = 1f;
-            float powerStep = MathF.Pow(lacunarity, -fractalIncrement);
+            float powerStep = std.pow(lacunarity, -fractalIncrement);
             for (int octave = 0; octave < (int)octaves; ++octave)
             {
                 float noise = Basis(basis, BlenderNoiseForm.Signed, x, y, z);
@@ -156,7 +156,7 @@ namespace pbrt
                 z *= lacunarity;
                 scale *= lacunarity;
             }
-            float remainder = octaves - MathF.Floor(octaves);
+            float remainder = octaves - std.floor(octaves);
             if (remainder != 0f)
             {
                 float noise = Basis(basis, BlenderNoiseForm.Signed, x, y, z);
@@ -169,7 +169,7 @@ namespace pbrt
         // Heterogeneous terrain: value += (n + offset) power value
         public static NoisePoint HeteroTerrainDerivative(float x, float y, float z, float fractalIncrement, float lacunarity, float octaves, float offset, BlenderNoiseBasis basis)
         {
-            float powerStep = MathF.Pow(lacunarity, -fractalIncrement);
+            float powerStep = std.pow(lacunarity, -fractalIncrement);
             float power = powerStep;
 
             float value = offset + Basis(basis, BlenderNoiseForm.Signed, x, y, z);
@@ -192,7 +192,7 @@ namespace pbrt
                 scale *= lacunarity;
             }
 
-            float remainder = octaves - MathF.Floor(octaves);
+            float remainder = octaves - std.floor(octaves);
             if (remainder != 0f)
             {
                 float noise = Basis(basis, BlenderNoiseForm.Signed, x, y, z) + offset;
@@ -205,7 +205,7 @@ namespace pbrt
         // Hybrid multifractal: the weight is the product of the signals before it, to 1 at most (a gradient of 0 where it is)
         public static NoisePoint HybridMultiFractalDerivative(float x, float y, float z, float fractalIncrement, float lacunarity, float octaves, float offset, float gain, BlenderNoiseBasis basis)
         {
-            float powerStep = MathF.Pow(lacunarity, -fractalIncrement);
+            float powerStep = std.pow(lacunarity, -fractalIncrement);
             float power = powerStep;
 
             float result = Basis(basis, BlenderNoiseForm.Signed, x, y, z) + offset;
@@ -238,7 +238,7 @@ namespace pbrt
                 scale *= lacunarity;
             }
 
-            float remainder = octaves - MathF.Floor(octaves);
+            float remainder = octaves - std.floor(octaves);
             if (remainder != 0f)
             {
                 resultDerivative = resultDerivative + BasisDerivative(basis, BlenderNoiseForm.Signed, x, y, z) * (remainder * power * scale);
@@ -249,11 +249,11 @@ namespace pbrt
         // Ridged multifractal: signal = weight (offset - |n|)^2, the weight being the signal before it times the gain, clamped to 0 to 1
         public static NoisePoint RidgedMultiFractalDerivative(float x, float y, float z, float fractalIncrement, float lacunarity, float octaves, float offset, float gain, BlenderNoiseBasis basis)
         {
-            float powerStep = MathF.Pow(lacunarity, -fractalIncrement);
+            float powerStep = std.pow(lacunarity, -fractalIncrement);
             float power = powerStep;
 
             float noise = Basis(basis, BlenderNoiseForm.Signed, x, y, z);
-            float ridge = offset - MathF.Abs(noise);
+            float ridge = offset - std.abs(noise);
             NoisePoint signalDerivative = BasisDerivative(basis, BlenderNoiseForm.Signed, x, y, z) * (-2f * ridge * MathF.Sign(noise));
             float signal = ridge * ridge;
             NoisePoint resultDerivative = signalDerivative;
@@ -266,10 +266,10 @@ namespace pbrt
                 z *= lacunarity;
                 scale *= lacunarity;
                 float unclamped = signal * gain;
-                float weight = Math.Clamp(unclamped, 0f, 1f);
+                float weight = std.clamp(unclamped, 0f, 1f);
                 NoisePoint weightDerivative = (unclamped > 0f && unclamped < 1f) ? signalDerivative * gain : default;
                 noise = Basis(basis, BlenderNoiseForm.Signed, x, y, z);
-                ridge = offset - MathF.Abs(noise);
+                ridge = offset - std.abs(noise);
                 NoisePoint ridgeDerivative = BasisDerivative(basis, BlenderNoiseForm.Signed, x, y, z) * (-2f * ridge * MathF.Sign(noise) * scale);
                 float squared = ridge * ridge;
                 signalDerivative = ridgeDerivative * weight + weightDerivative * squared;
@@ -298,9 +298,9 @@ namespace pbrt
         // offset moves with the point. The distances are of the point as well, for the callers that weigh by their sign.
         public static VoronoiSlopes VoronoiDerivative(float x, float y, float z, VoronoiDistanceMetric metric, float exponent, out VoronoiDistances distances)
         {
-            int cellX = (int)MathF.Floor(x);
-            int cellY = (int)MathF.Floor(y);
-            int cellZ = (int)MathF.Floor(z);
+            int cellX = (int)std.floor(x);
+            int cellY = (int)std.floor(y);
+            int cellZ = (int)std.floor(z);
 
             float f1 = 1e10f;
             float f2 = 1e10f;
@@ -371,7 +371,7 @@ namespace pbrt
         // The slopes of the waveforms by the angle
         public static float SineWaveDerivative(float angle)
         {
-            return 0.5f * MathF.Cos(angle);
+            return 0.5f * std.cos(angle);
         }
 
         public static float SawWaveDerivative(float angle)
@@ -383,7 +383,7 @@ namespace pbrt
         {
             const float period = 2f * MathF.PI;
             float periods = angle * (1f / period);
-            return 2f * MathF.Sign(MathF.Floor(periods + 0.5f) - periods) / period;
+            return 2f * MathF.Sign(std.floor(periods + 0.5f) - periods) / period;
         }
 
         // BlenderNoise Private Methods
@@ -431,17 +431,17 @@ namespace pbrt
                     distance = x * x + y * y + z * z;
                     return new NoisePoint(2f * x, 2f * y, 2f * z);
                 case VoronoiDistanceMetric.Manhattan:
-                    distance = MathF.Abs(x) + MathF.Abs(y) + MathF.Abs(z);
+                    distance = std.abs(x) + std.abs(y) + std.abs(z);
                     return new NoisePoint(MathF.Sign(x), MathF.Sign(y), MathF.Sign(z));
                 case VoronoiDistanceMetric.Chebychev:
                     {
-                        float largestXY = MathF.Max(MathF.Abs(x), MathF.Abs(y));
-                        distance = MathF.Max(MathF.Abs(z), largestXY);
-                        if (MathF.Abs(z) > largestXY)
+                        float largestXY = std.max(std.abs(x), std.abs(y));
+                        distance = std.max(std.abs(z), largestXY);
+                        if (std.abs(z) > largestXY)
                         {
                             return new NoisePoint(0f, 0f, MathF.Sign(z));
                         }
-                        if (MathF.Abs(y) > MathF.Abs(x))
+                        if (std.abs(y) > std.abs(x))
                         {
                             return new NoisePoint(0f, MathF.Sign(y), 0f);
                         }
@@ -449,36 +449,36 @@ namespace pbrt
                     }
                 case VoronoiDistanceMetric.MinkowskiHalf:
                     {
-                        float sum = MathF.Sqrt(MathF.Abs(x)) + MathF.Sqrt(MathF.Abs(y)) + MathF.Sqrt(MathF.Abs(z));
+                        float sum = std.sqrt(std.abs(x)) + std.sqrt(std.abs(y)) + std.sqrt(std.abs(z));
                         distance = sum * sum;
-                        return new NoisePoint(x != 0f ? sum * MathF.Sign(x) / MathF.Sqrt(MathF.Abs(x)) : 0f,
-                                              y != 0f ? sum * MathF.Sign(y) / MathF.Sqrt(MathF.Abs(y)) : 0f,
-                                              z != 0f ? sum * MathF.Sign(z) / MathF.Sqrt(MathF.Abs(z)) : 0f);
+                        return new NoisePoint(x != 0f ? sum * MathF.Sign(x) / std.sqrt(std.abs(x)) : 0f,
+                                              y != 0f ? sum * MathF.Sign(y) / std.sqrt(std.abs(y)) : 0f,
+                                              z != 0f ? sum * MathF.Sign(z) / std.sqrt(std.abs(z)) : 0f);
                     }
                 case VoronoiDistanceMetric.MinkowskiFour:
                     {
                         float x4 = x * x;
                         float y4 = y * y;
                         float z4 = z * z;
-                        distance = MathF.Sqrt(MathF.Sqrt(x4 * x4 + y4 * y4 + z4 * z4));
+                        distance = std.sqrt(std.sqrt(x4 * x4 + y4 * y4 + z4 * z4));
                         float cube = distance * distance * distance;
                         return cube > 0f ? new NoisePoint(x * x * x / cube, y * y * y / cube, z * z * z / cube) : default;
                     }
                 case VoronoiDistanceMetric.Minkowski:
                     {
-                        distance = MathF.Pow(MathF.Pow(MathF.Abs(x), exponent) + MathF.Pow(MathF.Abs(y), exponent) + MathF.Pow(MathF.Abs(z), exponent), (float)(1.0 / exponent));
+                        distance = std.pow(std.pow(std.abs(x), exponent) + std.pow(std.abs(y), exponent) + std.pow(std.abs(z), exponent), (float)(1.0 / exponent));
                         if (!(distance > 0f))
                         {
                             return default;
                         }
-                        float outer = MathF.Pow(distance, 1f - exponent);
-                        return new NoisePoint(x != 0f ? MathF.Pow(MathF.Abs(x), exponent - 1f) * MathF.Sign(x) * outer : 0f,
-                                              y != 0f ? MathF.Pow(MathF.Abs(y), exponent - 1f) * MathF.Sign(y) * outer : 0f,
-                                              z != 0f ? MathF.Pow(MathF.Abs(z), exponent - 1f) * MathF.Sign(z) * outer : 0f);
+                        float outer = std.pow(distance, 1f - exponent);
+                        return new NoisePoint(x != 0f ? std.pow(std.abs(x), exponent - 1f) * MathF.Sign(x) * outer : 0f,
+                                              y != 0f ? std.pow(std.abs(y), exponent - 1f) * MathF.Sign(y) * outer : 0f,
+                                              z != 0f ? std.pow(std.abs(z), exponent - 1f) * MathF.Sign(z) * outer : 0f);
                     }
                 default:
                     {
-                        distance = MathF.Sqrt(x * x + y * y + z * z);
+                        distance = std.sqrt(x * x + y * y + z * z);
                         return distance > 0f ? new NoisePoint(x / distance, y / distance, z / distance) : default;
                     }
             }
@@ -488,9 +488,9 @@ namespace pbrt
         // has the slope 6 t (t - 1), a far weight (of t - 1) the slope -6 t (t - 1).
         private static NoisePoint BlenderOriginalDerivative(float x, float y, float z)
         {
-            int cellX = (int)MathF.Floor(x);
-            int cellY = (int)MathF.Floor(y);
-            int cellZ = (int)MathF.Floor(z);
+            int cellX = (int)std.floor(x);
+            int cellY = (int)std.floor(y);
+            int cellZ = (int)std.floor(z);
             float offsetX = x - cellX;
             float offsetY = y - cellY;
             float offsetZ = z - cellZ;
@@ -573,9 +573,9 @@ namespace pbrt
         // Perlin's improved noise of 2002: the blend of the corners that ImprovedPerlin() has, with the gradient of it
         private static NoisePoint ImprovedPerlinDerivative(float x, float y, float z)
         {
-            float floorX = MathF.Floor(x);
-            float floorY = MathF.Floor(y);
-            float floorZ = MathF.Floor(z);
+            float floorX = std.floor(x);
+            float floorY = std.floor(y);
+            float floorZ = std.floor(z);
             int cubeX = (int)floorX & 255;
             int cubeY = (int)floorY & 255;
             int cubeZ = (int)floorZ & 255;

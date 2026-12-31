@@ -551,7 +551,7 @@ namespace pbrt
                     // B = a / (lambda^5 (e^x - 1)), x = h c / (lambda k T): dB/dT = B x e^x / (T (e^x - 1)). Divided by its
                     // peak, which grows as T^5 (Wien), the normalised one loses 5 B / T of it.
                     double x = 6.62606957e-34 * 299792458.0 / (lambda[i] * 1e-9 * 1.3806488e-23 * T);
-                    double grow = x / (1 - Math.Exp(-x));
+                    double grow = x / (1 - std.exp(-x));
                     byTemperature[i] = (Float)(value[i] * (physical ? grow : grow - 5) / T);
                 }
             }

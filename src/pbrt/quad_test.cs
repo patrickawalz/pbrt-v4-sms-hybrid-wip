@@ -16,7 +16,7 @@ namespace pbrt
         private static Point3f[] RandomFrame(Random random, out Vector3f ex, out Vector3f ey, out Vector3f ez)
         {
             Vector3f a = RandomDirection(random);
-            Vector3f helper = Math.Abs(a.x) < 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
+            Vector3f helper = std.abs(a.x) < 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
             ex = pbrt.Normalize(pbrt.Cross(helper, a));
             ey = pbrt.Cross(a, ex);
             ez = a;
@@ -26,9 +26,9 @@ namespace pbrt
         internal static Vector3f RandomDirection(Random random)
         {
             double z = 1 - 2 * random.NextDouble();
-            double r = Math.Sqrt(Math.Max(0, 1 - z * z));
+            double r = std.sqrt(std.max(0, 1 - z * z));
             double phi = 2 * Math.PI * random.NextDouble();
-            return new Vector3f((Float)(r * Math.Cos(phi)), (Float)(r * Math.Sin(phi)), (Float)z);
+            return new Vector3f((Float)(r * std.cos(phi)), (Float)(r * std.sin(phi)), (Float)z);
         }
 
         // Four points of a random convex quadrilateral in a random plane, counterclockwise around ez, as the points of a polygon around a center
@@ -44,7 +44,7 @@ namespace pbrt
                 {
                     double angle = offset + (i + 0.25 * (random.NextDouble() - 0.5)) * Math.PI / 2;
                     double radius = size * (0.6 + 0.8 * random.NextDouble());
-                    p[i] = center + (Float)(radius * Math.Cos(angle)) * ex + (Float)(radius * Math.Sin(angle)) * ey;
+                    p[i] = center + (Float)(radius * std.cos(angle)) * ex + (Float)(radius * std.sin(angle)) * ey;
                 }
                 int rotation;
                 if (Quad.Classify(p[0], p[1], p[2], p[3], out rotation))
@@ -75,7 +75,7 @@ namespace pbrt
 
         private static double Distance(double[] a, Point3f b)
         {
-            return Math.Sqrt((a[0] - b.x) * (a[0] - b.x) + (a[1] - b.y) * (a[1] - b.y) + (a[2] - b.z) * (a[2] - b.z));
+            return std.sqrt((a[0] - b.x) * (a[0] - b.x) + (a[1] - b.y) * (a[1] - b.y) + (a[2] - b.z) * (a[2] - b.z));
         }
 
         // The solve of (u,v) from the coordinates in the frame of the quad returns the (u,v) it started from, for quads of every shape, including those whose b11 is 1
@@ -181,7 +181,7 @@ namespace pbrt
                     Vector3f offset = RandomDirection(random) * (Float)(0.3 + random.NextDouble() * 4);
                     Point3f origin = target + offset;
                     Vector3f d = pbrt.Normalize(target - origin);
-                    double cosine = Math.Abs(pbrt.Dot(d, normal));
+                    double cosine = std.abs(pbrt.Dot(d, normal));
                     if (cosine < 0.05)
                     {
                         continue;
@@ -197,10 +197,10 @@ namespace pbrt
                         double ex = b.x - a.x, ey = b.y - a.y, ez2 = b.z - a.z;
                         double rx = q[0] - a.x, ry = q[1] - a.y, rz = q[2] - a.z;
                         double cx = ey * rz - ez2 * ry, cy = ez2 * rx - ex * rz, cz = ex * ry - ey * rx;
-                        double distance = (cx * normal.x + cy * normal.y + cz * normal.z) / Math.Sqrt(ex * ex + ey * ey + ez2 * ez2);
-                        minTurn = Math.Min(minTurn, distance);
+                        double distance = (cx * normal.x + cy * normal.y + cz * normal.z) / std.sqrt(ex * ex + ey * ey + ez2 * ez2);
+                        minTurn = std.min(minTurn, distance);
                     }
-                    if (t <= 1e-3 || Math.Abs(minTurn) < 1e-4 * size)
+                    if (t <= 1e-3 || std.abs(minTurn) < 1e-4 * size)
                     {
                         continue;
                     }
@@ -346,7 +346,7 @@ namespace pbrt
                     }
                     // (a ray within 1e-3 of the plane is skipped: the test of the distance of the hit, which keeps a hit from being behind the origin, is
                     // conservative by the error of the position over the cosine, and rejects such a hit for triangles and quads alike)
-                    if (Math.Abs(pbrt.Dot(pbrt.Normalize(r.d), ez)) < 1e-3)
+                    if (std.abs(pbrt.Dot(pbrt.Normalize(r.d), ez)) < 1e-3)
                     {
                         ++grazingRays;
                         grazingQuadMisses += quadHit ? 0 : 1;
@@ -427,7 +427,7 @@ namespace pbrt
                     Point3f target = a + (Float)random.NextDouble() * (b - a);
                     Point3f from = target + RandomDirection(random) * (Float)(0.5 + random.NextDouble() * 3);
                     Ray r = new Ray(from, target - from);
-                    if (Math.Abs(pbrt.Dot(pbrt.Normalize(r.d), ez)) < 1e-3)
+                    if (std.abs(pbrt.Dot(pbrt.Normalize(r.d), ez)) < 1e-3)
                     {
                         continue;
                     }
@@ -483,7 +483,7 @@ namespace pbrt
                     }
                 }
                 watch.Stop();
-                best = Math.Min(best, watch.Elapsed.TotalMilliseconds);
+                best = std.min(best, watch.Elapsed.TotalMilliseconds);
             }
             Console.WriteLine("[Quad] IntersectTriangle: " + (best * 1e6 / count).ToString("F2", CultureInfo.InvariantCulture) + " ns per test (best of 4), hits " + hits);
         }
@@ -519,7 +519,7 @@ namespace pbrt
                 Vector3f wi = pbrt.Normalize(ss.value().intr.p() - p);
                 estimate += pbrt.AbsDot(n, wi) / ss.value().pdf;
                 double other = shape.PDF(ctx, wi);
-                if (Math.Abs(other - ss.value().pdf) > 1e-2 * Math.Abs(ss.value().pdf))
+                if (std.abs(other - ss.value().pdf) > 1e-2 * std.abs(ss.value().pdf))
                 {
                     ++mismatches;
                 }
@@ -576,7 +576,7 @@ namespace pbrt
                 foreach (bool warp in new bool[] { true, false })
                 {
                     Measurement m = Measure(quad, corners, p, new Normal3f(0, 1, 0), warp, 60000, ++seed);
-                    bool ok = Math.Abs(m.sampledOverQuadrature - 1) <= tolerance && (m.pdfIntegral == 0 || Math.Abs(m.pdfIntegral - 1) <= 0.02) &&
+                    bool ok = std.abs(m.sampledOverQuadrature - 1) <= tolerance && (m.pdfIntegral == 0 || std.abs(m.pdfIntegral - 1) <= 0.02) &&
                               m.mismatchFraction < 0.05 && m.badPoints == 0;
                     EXPECT_NEAR(1.0, m.sampledOverQuadrature, tolerance);
                     if (m.pdfIntegral > 0)
@@ -739,14 +739,14 @@ namespace pbrt
                 // The quadrature is the reference: skip the quads so near the receiver that it is not converged (the integrand is sharply peaked there)
                 double expected = Sum(ProjectedSolidAngleCells(corners, p, nz, 1, 300));
                 double refined = Sum(ProjectedSolidAngleCells(corners, p, nz, 1, 600));
-                if (Math.Abs(expected - refined) > 5e-4 * refined)
+                if (std.abs(expected - refined) > 5e-4 * refined)
                 {
                     ++skipped;
                     continue;
                 }
                 expected = refined;
-                double relative = Math.Abs(areaUpper + areaLower - expected) / Math.Max(expected, 1e-9);
-                worst = Math.Max(worst, relative);
+                double relative = std.abs(areaUpper + areaLower - expected) / std.max(expected, 1e-9);
+                worst = std.max(worst, relative);
                 EXPECT_LT(relative, 2e-3);
             }
             Console.WriteLine("[Quad] projected solid angle vs quadrature over 300 random quads: worst relative difference " + worst.ToString("E2", CultureInfo.InvariantCulture) +
@@ -777,8 +777,8 @@ namespace pbrt
                     continue;
                 }
                 Point2f st = ss.value().intr.uv;
-                int cu = Math.Min(cells - 1, Math.Max(0, (int)(st[0] * cells)));
-                int cv = Math.Min(cells - 1, Math.Max(0, (int)(st[1] * cells)));
+                int cu = std.min(cells - 1, std.max(0, (int)(st[0] * cells)));
+                int cv = std.min(cells - 1, std.max(0, (int)(st[1] * cells)));
                 ++counts[cu * cells + cv];
                 ++accepted;
             }
@@ -790,9 +790,9 @@ namespace pbrt
             {
                 double probability = expected[c] / total;
                 double mean = accepted * probability;
-                double sigma = Math.Sqrt(Math.Max(accepted * probability * (1 - probability), 1.0));
+                double sigma = std.sqrt(std.max(accepted * probability * (1 - probability), 1.0));
                 double z = (counts[c] - mean) / sigma;
-                worstZ = Math.Max(worstZ, Math.Abs(z));
+                worstZ = std.max(worstZ, std.abs(z));
                 if (mean >= 5)
                 {
                     chiSquare += z * z;
@@ -800,9 +800,9 @@ namespace pbrt
                 }
             }
             Console.WriteLine("[Quad] projected distribution (" + what + "): worst |z| " + worstZ.ToString("F2", CultureInfo.InvariantCulture) + ", chi2/dof " +
-                              (chiSquare / Math.Max(degrees, 1)).ToString("F2", CultureInfo.InvariantCulture));
+                              (chiSquare / std.max(degrees, 1)).ToString("F2", CultureInfo.InvariantCulture));
             EXPECT_LT(worstZ, 5.0);
-            EXPECT_LT(chiSquare / Math.Max(degrees, 1), 1.6);
+            EXPECT_LT(chiSquare / std.max(degrees, 1), 1.6);
         }
 
         // Central (the polygon contains the zenith), decentral, straddling the horizon, behind the receiver (the lower part), almost in its plane, and the quads
@@ -838,15 +838,15 @@ namespace pbrt
                 Point3f[] turned = new Point3f[4];
                 for (int k = 0; k < 4; ++k)
                 {
-                    turned[k] = new Point3f((Float)(Math.Cos(angle) * axisAligned[k].x + Math.Sin(angle) * axisAligned[k].z), axisAligned[k].y,
-                                            (Float)(-Math.Sin(angle) * axisAligned[k].x + Math.Cos(angle) * axisAligned[k].z));
+                    turned[k] = new Point3f((Float)(std.cos(angle) * axisAligned[k].x + std.sin(angle) * axisAligned[k].z), axisAligned[k].y,
+                                            (Float)(-std.sin(angle) * axisAligned[k].x + std.cos(angle) * axisAligned[k].z));
                 }
                 CheckDistribution(turned, "degenerate ellipses turned by " + angle.ToString("F1", CultureInfo.InvariantCulture), new Point3f(0, 0, 0), up, 400000, 11);
                 Point3f[] nearly = new Point3f[4];
                 for (int k = 0; k < 4; ++k)
                 {
-                    nearly[k] = new Point3f(turned[k].x, (Float)(Math.Cos(1e-6) * turned[k].y - Math.Sin(1e-6) * turned[k].z),
-                                            (Float)(Math.Sin(1e-6) * turned[k].y + Math.Cos(1e-6) * turned[k].z));
+                    nearly[k] = new Point3f(turned[k].x, (Float)(std.cos(1e-6) * turned[k].y - std.sin(1e-6) * turned[k].z),
+                                            (Float)(std.sin(1e-6) * turned[k].y + std.cos(1e-6) * turned[k].z));
                 }
                 CheckDistribution(nearly, "nearly degenerate ellipses, turned by " + angle.ToString("F1", CultureInfo.InvariantCulture), new Point3f(0, 0, 0), up, 400000, 12);
             }
@@ -890,10 +890,10 @@ namespace pbrt
                         double dx, dy, dz;
                         double saveU0 = random.NextDouble(), saveU1 = random.NextDouble();
                         polygon.Sample(saveU0, saveU1, out dx, out dy, out dz);
-                        EXPECT_NEAR(1.0, Math.Sqrt(dx * dx + dy * dy + dz * dz), 1e-9);
+                        EXPECT_NEAR(1.0, std.sqrt(dx * dx + dy * dy + dz * dz), 1e-9);
                         EXPECT_GE(dz, 0.0);
-                        worst = Math.Max(worst, polygon.lastAbsoluteResidual);
-                        worstRelative = Math.Max(worstRelative, polygon.lastRelativeResidual);
+                        worst = std.max(worst, polygon.lastAbsoluteResidual);
+                        worstRelative = std.max(worstRelative, polygon.lastRelativeResidual);
                         ++samples;
                     }
                 }
@@ -943,7 +943,7 @@ namespace pbrt
             {
                 area += (double)p[k].x * p[(k + 1) & 3].y - (double)p[(k + 1) & 3].x * p[k].y;
             }
-            area = 0.5 * Math.Abs(area);
+            area = 0.5 * std.abs(area);
             EXPECT_NEAR((Float)(1 / area), light.PdfArea(), 1e-5);
             // the centroid of the quad: the mean of the centroids of the triangles (p0 p1 p2) and (p0 p2 p3), by area
             double[] c = new double[2];
@@ -951,7 +951,7 @@ namespace pbrt
             for (int part = 0; part < 2; ++part)
             {
                 Point3f a = p[0], b = part == 0 ? p[1] : p[2], d = part == 0 ? p[2] : p[3];
-                double t = 0.5 * Math.Abs((b.x - a.x) * (d.y - a.y) - (d.x - a.x) * (b.y - a.y));
+                double t = 0.5 * std.abs((b.x - a.x) * (d.y - a.y) - (d.x - a.x) * (b.y - a.y));
                 c[0] += t * (a.x + b.x + d.x) / 3;
                 c[1] += t * (a.y + b.y + d.y) / 3;
                 sumArea += t;

@@ -283,7 +283,7 @@ namespace pbrt
                 for (int x = 0; x < res.x; ++x)
                 {
                     Float u = (x + .5f) / res.x - .5f, v = (y + .5f) / res.y - .5f;
-                    Float value = std.max<Float>(0, (Float)Math.Exp(-(u * u + v * v) * 12) - .1f + .1f * (rng.Uniform<Float>() - .5f));
+                    Float value = std.max<Float>(0, (Float)std.exp(-(u * u + v * v) * 12) - .1f + .1f * (rng.Uniform<Float>() - .5f));
                     for (int c = 0; c < 3; ++c)
                         image.SetChannel(new Point2i(x, y), c, value);
                 }
@@ -336,7 +336,7 @@ namespace pbrt
             public override Float MaxValue() { return 1.5f; }
             public override SampledSpectrum Evaluate(TextureEvalContext ctx, SampledWavelengths lambda)
             {
-                Float v = .75f + .75f * (Float)Math.Sin(7 * ctx.p.x + 3 * ctx.p.y - 5 * ctx.p.z);
+                Float v = .75f + .75f * (Float)std.sin(7 * ctx.p.x + 3 * ctx.p.y - 5 * ctx.p.z);
                 return new SampledSpectrum(v);
             }
         }
@@ -346,7 +346,7 @@ namespace pbrt
             public override string ToString() { return "[ WaveFloatTexture ]"; }
             public override Float MinValue() { return -.5f; }
             public override Float MaxValue() { return .5f; }
-            public override Float Evaluate(TextureEvalContext ctx) { return .5f * (Float)Math.Sin(4 * ctx.p.x - 2 * ctx.p.z); }
+            public override Float Evaluate(TextureEvalContext ctx) { return .5f * (Float)std.sin(4 * ctx.p.x - 2 * ctx.p.z); }
         }
     }
 }

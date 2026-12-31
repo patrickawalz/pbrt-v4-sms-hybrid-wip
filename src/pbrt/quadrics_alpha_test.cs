@@ -58,7 +58,7 @@ namespace pbrt
                             break;
                         }
                         Point3f p = si.value().intr.p();
-                        double phi = Math.Atan2(p.y, p.x);
+                        double phi = std.atan2(p.y, p.x);
                         if (phi < 0)
                         {
                             phi += 2 * Math.PI;
@@ -66,7 +66,7 @@ namespace pbrt
                         double u = phi / (2 * Math.PI);
                         // the u of the hit is the angle of its position (up to the seam); the generator line of the twisted hyperboloid turns with v, which
                         // the parameterization test of the quadrics checks instead
-                        bool seam = Math.Abs(u - si.value().intr.uv.x) < 1e-3 || Math.Abs(Math.Abs(u - si.value().intr.uv.x) - 1) < 1e-3;
+                        bool seam = std.abs(u - si.value().intr.uv.x) < 1e-3 || std.abs(std.abs(u - si.value().intr.uv.x) - 1) < 1e-3;
                         EXPECT_TRUE(seam || k == 2, names[k] + " ray " + i + ": u " + si.value().intr.uv.x + " vs angle " + u);
                         offset += si.value().tHit;
                         if (si.value().intr.uv.x >= 0.5f)
@@ -84,7 +84,7 @@ namespace pbrt
                     if (expected && got.has_value())
                     {
                         ++hits;
-                        EXPECT_NEAR(expectedT, got.value().tHit, 1e-3 * Math.Max(1, expectedT), names[k] + " t, ray " + i);
+                        EXPECT_NEAR(expectedT, got.value().tHit, 1e-3 * std.max(1, expectedT), names[k] + " t, ray " + i);
                         EXPECT_TRUE(got.value().intr.uv.x >= 0.5f, names[k] + " u of the hit");
                     }
                 }

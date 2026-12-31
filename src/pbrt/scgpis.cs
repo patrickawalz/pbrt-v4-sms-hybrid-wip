@@ -77,11 +77,11 @@ namespace pbrt
             {
                 return MarchFixed(model, seed, origin, direction, tStart, tEnd, g, gradient, tolerance, wantGradient, conditioning);
             }
-            bool armed = Math.Abs(g) >= tolerance;
+            bool armed = std.abs(g) >= tolerance;
             double blockEnd = t, bound = 1, hessian = double.PositiveInfinity;
             for (int iteration = 0; iteration < model.maxSteps; ++iteration)
             {
-                if (armed && Math.Abs(g) < tolerance)
+                if (armed && std.abs(g) < tolerance)
                 {
                     return Refine(model, seed, origin, direction, t, g, gradient, tEnd, wantGradient, conditioning);
                 }
@@ -91,37 +91,37 @@ namespace pbrt
                 }
                 if (t >= blockEnd)
                 {
-                    blockEnd = Math.Min(tEnd, t + model.block);
-                    bound = Math.Max(1e-12, process.SegmentLipschitzConditioned(origin + t * direction, origin + blockEnd * direction, seed, conditioning));
+                    blockEnd = std.min(tEnd, t + model.block);
+                    bound = std.max(1e-12, process.SegmentLipschitzConditioned(origin + t * direction, origin + blockEnd * direction, seed, conditioning));
                     hessian = model.secondOrder && conditioning == null ? process.SegmentHessian(origin + t * direction, origin + blockEnd * direction, seed) : double.PositiveInfinity;
                 }
-                double step = Math.Abs(g) / bound;
+                double step = std.abs(g) / bound;
                 if (!double.IsInfinity(hessian))
                 {
                     // (the second order step: |f(t + s)| is at least |f| - |f'| s - H s^2 / 2 with the slope f' that the ray has here, so it has no zero before the s
                     // that makes that 0, which is longer than the first order one where the slope is below its bound)
-                    double slopeAlong = Math.Abs(SdfVector.Dot(gradient, direction));
-                    double second = hessian > 1e-12 ? (-slopeAlong + Math.Sqrt(slopeAlong * slopeAlong + 2 * hessian * Math.Abs(g))) / hessian : Math.Abs(g) / Math.Max(slopeAlong, 1e-12);
+                    double slopeAlong = std.abs(SdfVector.Dot(gradient, direction));
+                    double second = hessian > 1e-12 ? (-slopeAlong + std.sqrt(slopeAlong * slopeAlong + 2 * hessian * std.abs(g))) / hessian : std.abs(g) / std.max(slopeAlong, 1e-12);
                     if (slopeAlong > 1e-12 && hessian > 1e-12)
                     {
-                        second = 2 * Math.Abs(g) / (slopeAlong + Math.Sqrt(slopeAlong * slopeAlong + 2 * hessian * Math.Abs(g)));
+                        second = 2 * std.abs(g) / (slopeAlong + std.sqrt(slopeAlong * slopeAlong + 2 * hessian * std.abs(g)));
                     }
-                    step = Math.Max(step, second);
+                    step = std.max(step, second);
                 }
                 if (!armed)
                 {
                     // (leaving the band of the surface that the ray starts on: by the slope, with a bound of the length)
-                    double slope = Math.Abs(SdfVector.Dot(gradient, direction));
-                    step = Math.Max(step, 4 * tolerance / Math.Max(slope, 1e-3 * bound));
+                    double slope = std.abs(SdfVector.Dot(gradient, direction));
+                    step = std.max(step, 4 * tolerance / std.max(slope, 1e-3 * bound));
                 }
-                step = Math.Min(step, blockEnd - t);
+                step = std.min(step, blockEnd - t);
                 if (step <= 0)
                 {
                     step = 1e-12;
                 }
                 t += step;
                 g = process.EvaluateConditioned(origin + t * direction, seed, conditioning, out gradient);
-                if (!armed && Math.Abs(g) >= tolerance)
+                if (!armed && std.abs(g) >= tolerance)
                 {
                     armed = true;
                 }
@@ -138,7 +138,7 @@ namespace pbrt
             {
                 double slope = SdfVector.Dot(gradient, direction);
                 double tolerance = model.rootTolerance * model.lengthScale;
-                if (Math.Abs(slope) < 1e-6 || Math.Abs(g / slope) > 4 * tolerance / Math.Max(Math.Abs(slope), 1e-6) + model.lengthScale * 1e-3)
+                if (std.abs(slope) < 1e-6 || std.abs(g / slope) > 4 * tolerance / std.max(std.abs(slope), 1e-6) + model.lengthScale * 1e-3)
                 {
                     break;
                 }
@@ -161,17 +161,17 @@ namespace pbrt
             ScMarchHit result = default;
             double h = model.step * model.lengthScale;
             double t = tStart;
-            if (Math.Abs(g) < tolerance)
+            if (std.abs(g) < tolerance)
             {
                 // (leaving the surface point: the sign that the ray moves into is that of the slope)
                 double slope = SdfVector.Dot(gradient, direction);
-                double leave = Math.Min(h, 4 * tolerance / Math.Max(Math.Abs(slope), 1e-6));
+                double leave = std.min(h, 4 * tolerance / std.max(std.abs(slope), 1e-6));
                 t += leave;
                 g = model.process.EvaluateConditioned(origin + t * direction, seed, conditioning, out gradient);
             }
             for (int iteration = 0; iteration < model.maxSteps && t < tEnd; ++iteration)
             {
-                double t1 = Math.Min(tEnd, t + h);
+                double t1 = std.min(tEnd, t + h);
                 SdfVector g1v;
                 double g1 = model.process.EvaluateConditioned(origin + t1 * direction, seed, conditioning, out g1v);
                 if (g * g1 <= 0)
@@ -286,7 +286,7 @@ namespace pbrt
         {
             Point3f o = objectFromRender.Apply(ray.o);
             Vector3f d = objectFromRender.Apply(ray.d);
-            double length = Math.Sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
+            double length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
             origin = new SdfVector(o.x, o.y, o.z);
             direction = default;
             scale = length;
@@ -303,7 +303,7 @@ namespace pbrt
             {
                 double dir = direction[axis], org = origin[axis];
                 double a = model.boxMin[axis], b = model.boxMax[axis];
-                if (Math.Abs(dir) < 1e-300)
+                if (std.abs(dir) < 1e-300)
                 {
                     if (org < a || org > b)
                     {
@@ -318,8 +318,8 @@ namespace pbrt
                     t0 = t1;
                     t1 = swap;
                 }
-                lo = Math.Max(lo, t0);
-                hi = Math.Min(hi, t1);
+                lo = std.max(lo, t0);
+                hi = std.min(hi, t1);
                 if (!(lo < hi))
                 {
                     return false;
@@ -348,7 +348,7 @@ namespace pbrt
             }
             SdfVector p = origin + hit.t * direction;
             SurfaceInteraction intr = InteractionFromPoint(p, hit.gradient, -ray.d, ray.time, seed);
-            if (renewal && Math.Abs(SdfVector.Dot(hit.gradient, direction)) > 1e-9)
+            if (renewal && std.abs(SdfVector.Dot(hit.gradient, direction)) > 1e-9)
             {
                 // (the ensemble of the gradient at the hit: the integrator that has it scatters with it instead of with the gradient of this realization)
                 intr.gpisEnsemble = ScEnsembleHit.Create(model, p, direction, hit.gradient).ToRender(renderFromObject);
@@ -393,9 +393,9 @@ namespace pbrt
         {
             double l = gradient.Length();
             SdfVector n = l > 0 ? gradient / l : new SdfVector(0, 0, 1);
-            double ax = Math.Abs(n.z) < 0.9 ? 0 : 1, ay = 0, az = Math.Abs(n.z) < 0.9 ? 1 : 0;
+            double ax = std.abs(n.z) < 0.9 ? 0 : 1, ay = 0, az = std.abs(n.z) < 0.9 ? 1 : 0;
             double ux = ay * n.z - az * n.y, uy = az * n.x - ax * n.z, uz = ax * n.y - ay * n.x;
-            double ul = Math.Sqrt(ux * ux + uy * uy + uz * uz);
+            double ul = std.sqrt(ux * ux + uy * uy + uz * uz);
             ux *= size / ul;
             uy *= size / ul;
             uz *= size / ul;
@@ -464,12 +464,12 @@ namespace pbrt
             double kernelScale = parameters.GetOneFloat("kernelscale", kernelName == "se" ? 4f : 3f);
             ScKernel kernel;
             ScMatrix3 map;
-            ScMatrix3 anisoRoot = ScMatrix3.Diagonal(Math.Sqrt(aniso.x), Math.Sqrt(aniso.y), Math.Sqrt(aniso.z));
+            ScMatrix3 anisoRoot = ScMatrix3.Diagonal(std.sqrt(aniso.x), std.sqrt(aniso.y), std.sqrt(aniso.z));
             if (kernelName == "se")
             {
                 kernel = new ScSquaredExponentialKernel();
                 // (the splat exp(-|x|^2 / 2) of the length scale l / sqrt 2 has the autocorrelation of the length scale l)
-                map = anisoRoot.Scaled(Math.Sqrt(2) / lengthScale);
+                map = anisoRoot.Scaled(std.sqrt(2) / lengthScale);
             }
             else if (kernelName == "matern25" || kernelName == "matern15" || kernelName == "matern05")
             {

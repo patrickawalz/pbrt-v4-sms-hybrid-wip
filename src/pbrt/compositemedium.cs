@@ -155,7 +155,7 @@ namespace pbrt
                 }
                 lower += weights[i];
             }
-            Float remapped = Math.Min((u.x - lower) / weights[index], pbrt.OneMinusEpsilon);
+            Float remapped = std.min((u.x - lower) / weights[index], pbrt.OneMinusEpsilon);
             pstd.optional<PhaseFunctionSample> ps = phases[index].Sample_p(wo, new Point2f(remapped, u.y));
             if (!ps)
                 return default;
@@ -220,7 +220,7 @@ namespace pbrt
                 }
                 lower += shares[i][0];
             }
-            Float remapped = Math.Min((u.x - lower) / shares[index][0], pbrt.OneMinusEpsilon);
+            Float remapped = std.min((u.x - lower) / shares[index][0], pbrt.OneMinusEpsilon);
             pstd.optional<PhaseFunctionSample> ps = phases[index].Sample_p(wo, new Point2f(remapped, u.y));
             if (!ps)
             {
@@ -290,12 +290,12 @@ namespace pbrt
                     anyLeft = true;
                     if (segments[i].tMin > t)
                     {
-                        next = Math.Min(next, segments[i].tMin);
+                        next = std.min(next, segments[i].tMin);
                         continue;
                     }
                     anyActive = true;
                     sum += segments[i].sigma_maj;
-                    next = Math.Min(next, segments[i].tMax);
+                    next = std.min(next, segments[i].tMax);
                 }
                 if (!anyLeft)
                     return default;

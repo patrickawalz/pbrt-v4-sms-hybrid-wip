@@ -70,7 +70,7 @@ namespace pbrt
                     sum += gaussian.Eval(ray.At(ray.tmin + i * h), true) * (i % 2 == 1 ? 4.0 : 2.0);
                 }
                 double numeric = sum * h / 3.0;
-                EXPECT_NEAR(numeric, exact, 1e-6 * Math.Max(1.0, Math.Abs(numeric)));
+                EXPECT_NEAR(numeric, exact, 1e-6 * std.max(1.0, std.abs(numeric)));
                 if (exact > 1e-3)
                 {
                     ++checkedRays;
@@ -103,7 +103,7 @@ namespace pbrt
                 double target = total * (0.1 + 0.8 * rng.Next());
                 double t = gaussian.InvertRayIntegral(ray, target, true);
                 UgpRay part = new UgpRay(ray.origin, ray.direction, t0, t);
-                EXPECT_NEAR(gaussian.RayIntegral(part, true), target, 1e-6 * Math.Max(total, 1.0));
+                EXPECT_NEAR(gaussian.RayIntegral(part, true), target, 1e-6 * std.max(total, 1.0));
                 ++checkedRays;
             }
             EXPECT_GT(checkedRays, 20);
@@ -152,9 +152,9 @@ namespace pbrt
             for (int i = 0; i < 3; ++i)
             {
                 double p = probabilities[i];
-                EXPECT_NEAR(p, (double)counts[i] / samples, 5.0 * Math.Sqrt(p * (1.0 - p) / samples));
+                EXPECT_NEAR(p, (double)counts[i] / samples, 5.0 * std.sqrt(p * (1.0 - p) / samples));
             }
-            EXPECT_NEAR(1.0 - 0.5, (double)misses / samples, 5.0 * Math.Sqrt(0.25 / samples));
+            EXPECT_NEAR(1.0 - 0.5, (double)misses / samples, 5.0 * std.sqrt(0.25 / samples));
         }
 
         [TEST("Ugp", "FreeFlightOverlappingGaussians")]
@@ -236,8 +236,8 @@ namespace pbrt
                     accumulated += p.StopProbability(new UgpRay(ray.origin, ray.direction, t0, t1));
                     return true;
                 }, null);
-                EXPECT_NEAR(sum, accumulated, 1e-9 * Math.Max(1.0, sum));
-                EXPECT_NEAR(Math.Max(1.0 - sum, 0.0), scene.EvalTransmittance(ray, null), 1e-9 * Math.Max(1.0, sum));
+                EXPECT_NEAR(sum, accumulated, 1e-9 * std.max(1.0, sum));
+                EXPECT_NEAR(std.max(1.0 - sum, 0.0), scene.EvalTransmittance(ray, null), 1e-9 * std.max(1.0, sum));
             }
         }
 
@@ -309,7 +309,7 @@ namespace pbrt
                 }
                 for (int c = 0; c < 3; ++c)
                 {
-                    EXPECT_NEAR(uniform[c], importance[c], 0.05 * Math.Max(uniform[c], 0.05));
+                    EXPECT_NEAR(uniform[c], importance[c], 0.05 * std.max(uniform[c], 0.05));
                 }
             }
         }
@@ -343,7 +343,7 @@ namespace pbrt
                 UgpClosure closure = new UgpClosure();
                 closure.basecolor = new UgpVector(0.8, 0.5, 0.3);
                 closure.ax = closure.ay = (double)test[3];
-                closure.roughness = Math.Sqrt((double)test[3]);
+                closure.roughness = std.sqrt((double)test[3]);
                 closure.metallic = (double)test[1];
                 closure.ior = (double)test[2];
                 closure.specularR0Multiplier = 0.5;
@@ -381,7 +381,7 @@ namespace pbrt
                 }
                 for (int c = 0; c < caps.Length; ++c)
                 {
-                    EXPECT_NEAR(importance[c], uniform[c], Math.Max(0.05 * uniform[c], 0.0004));
+                    EXPECT_NEAR(importance[c], uniform[c], std.max(0.05 * uniform[c], 0.0004));
                 }
             }
         }
@@ -448,11 +448,11 @@ namespace pbrt
                 EXPECT_NEAR(a.intensityScale, b.intensityScale, 1e-5 * a.intensityScale);
                 for (int d = 0; d < 3; ++d)
                 {
-                    EXPECT_LT(Math.Abs(a.scale[d] - b.scale[d]) / a.scale[d], 1e-3);
+                    EXPECT_LT(std.abs(a.scale[d] - b.scale[d]) / a.scale[d], 1e-3);
                 }
                 double dot = a.quaternion.w * b.quaternion.w + a.quaternion.x * b.quaternion.x + a.quaternion.y * b.quaternion.y + a.quaternion.z * b.quaternion.z;
-                EXPECT_LT(1.0 - Math.Abs(dot), 1e-4);
-                EXPECT_LT(Math.Abs(asset.materials[i].closure.basecolor.x - loaded.materials[i].closure.basecolor.x), 1.0 / 255.0);
+                EXPECT_LT(1.0 - std.abs(dot), 1e-4);
+                EXPECT_LT(std.abs(asset.materials[i].closure.basecolor.x - loaded.materials[i].closure.basecolor.x), 1.0 / 255.0);
                 EXPECT_EQ(asset.materials[i].sggx.IsDelta(), loaded.materials[i].sggx.IsDelta());
                 if (asset.materials[i].sggx.IsDelta())
                 {
@@ -471,7 +471,7 @@ namespace pbrt
             EXPECT_NEAR(2.0, transform.scale, 1e-12);
             UgpQuaternion recovered = transform.rotation;
             double dot = q.w * recovered.w + q.x * recovered.x + q.y * recovered.y + q.z * recovered.z;
-            EXPECT_NEAR(1.0, Math.Abs(dot), 1e-12);
+            EXPECT_NEAR(1.0, std.abs(dot), 1e-12);
             UgpGaussian gaussian = new UgpGaussian(new UgpVector(0.1, 0.2, 0.3), UgpQuaternion.Identity, new UgpVector(0.1, 0.05, 0.02), 1.0, UgpAlpha.Raw);
             UgpVector mu = gaussian.mu;
             UgpQuaternion rotation = gaussian.quaternion;
@@ -521,11 +521,11 @@ namespace pbrt
                 UgpVector p = new UgpVector(rng.Next() * 6 - 3, rng.Next() * 6 - 3, rng.Next() * 6 - 3);
                 UgpMeshHit hit = mesh.Closest(p);
                 // the distance to a cube of half side one is the distance to the box
-                double dx = Math.Max(Math.Abs(p.x) - 1.0, 0.0), dy = Math.Max(Math.Abs(p.y) - 1.0, 0.0), dz = Math.Max(Math.Abs(p.z) - 1.0, 0.0);
-                bool outside = Math.Abs(p.x) > 1 || Math.Abs(p.y) > 1 || Math.Abs(p.z) > 1;
+                double dx = std.max(std.abs(p.x) - 1.0, 0.0), dy = std.max(std.abs(p.y) - 1.0, 0.0), dz = std.max(std.abs(p.z) - 1.0, 0.0);
+                bool outside = std.abs(p.x) > 1 || std.abs(p.y) > 1 || std.abs(p.z) > 1;
                 if (outside)
                 {
-                    EXPECT_NEAR(Math.Sqrt(dx * dx + dy * dy + dz * dz), hit.distance, 1e-9);
+                    EXPECT_NEAR(std.sqrt(dx * dx + dy * dy + dz * dz), hit.distance, 1e-9);
                 }
                 EXPECT_NEAR(0.0, (mesh.Position(hit.triangle, hit.u, hit.v) - hit.point).Norm(), 1e-9);
             }
@@ -540,7 +540,7 @@ namespace pbrt
             int count = 400;
             UgpAsset asset = UgpConversion.FromMesh(mesh, count, settings);
             EXPECT_EQ(count, asset.Count);
-            double spacing = Math.Sqrt(24.0 / count);
+            double spacing = std.sqrt(24.0 / count);
             int shrunk = 0;
             for (int i = 0; i < count; ++i)
             {
@@ -548,7 +548,7 @@ namespace pbrt
                 // the centre is on the surface, the shortest axis is the normal of its face, and the Gaussian is flat
                 UgpMeshHit hit = mesh.Closest(g.mu);
                 EXPECT_NEAR(0.0, hit.distance, 1e-9);
-                EXPECT_NEAR(1.0, Math.Abs(g.normal.Dot(hit.normal)), 1e-6);
+                EXPECT_NEAR(1.0, std.abs(g.normal.Dot(hit.normal)), 1e-6);
                 EXPECT_NEAR(0.1 * g.scale.x, g.scale.z, 1e-12);
                 EXPECT_TRUE(g.scale.y >= g.scale.x * (1.0 - 1e-9));
                 // no sample of the bounding ellipsoid of a Gaussian may lie beyond the edge of its face by more than the extent that was allowed
@@ -574,7 +574,7 @@ namespace pbrt
             }
             UgpSggx delta = UgpConversion.FitSggx(same);
             EXPECT_TRUE(delta.IsDelta());
-            EXPECT_NEAR(0.6, Math.Abs(delta.DeltaNormal().y), 1e-9);
+            EXPECT_NEAR(0.6, std.abs(delta.DeltaNormal().y), 1e-9);
             List<UgpVector> mixed = new List<UgpVector> { new UgpVector(1, 0, 0), new UgpVector(0, 1, 0), new UgpVector(0, 0, 1), new UgpVector(0, 0, -1) };
             UgpSggx fit = UgpConversion.FitSggx(mixed);
             EXPECT_NEAR(0.25, fit.xx, 1e-12);
@@ -682,7 +682,7 @@ namespace pbrt
                 double[] gradient = new double[UgpParameters.Count];
                 double value = p.StopProbability(origin, direction, t0, t1, gradient);
                 UgpGaussian reference = new UgpQuaternion(p.qw, p.qx, p.qy, p.qz).Normalized().ToMatrix().Determinant() > 0 ? p.ToGaussian() : null;
-                EXPECT_NEAR(reference.StopProbability(new UgpRay(origin, direction, t0, t1)), value, 1e-12 + 1e-9 * Math.Abs(value));
+                EXPECT_NEAR(reference.StopProbability(new UgpRay(origin, direction, t0, t1)), value, 1e-12 + 1e-9 * std.abs(value));
                 for (int k = 0; k < UgpParameters.Count; ++k)
                 {
                     double h = 1e-6;
@@ -690,7 +690,7 @@ namespace pbrt
                     Shift(ref plus, k, h);
                     Shift(ref minus, k, -h);
                     double numeric = (plus.StopProbability(origin, direction, t0, t1, null) - minus.StopProbability(origin, direction, t0, t1, null)) / (2 * h);
-                    EXPECT_NEAR(numeric, gradient[k], 1e-6 * (1.0 + Math.Abs(numeric)));
+                    EXPECT_NEAR(numeric, gradient[k], 1e-6 * (1.0 + std.abs(numeric)));
                 }
             }
         }
@@ -739,8 +739,8 @@ namespace pbrt
             List<UgpView> views = new List<UgpView>();
             for (int i = 0; i < count; ++i)
             {
-                double phi = 2.0 * Math.PI * i / count, theta = 0.9 + 0.5 * Math.Sin(2.0 * i);
-                UgpVector position = new UgpVector(radius * Math.Sin(theta) * Math.Cos(phi), radius * Math.Sin(theta) * Math.Sin(phi), radius * Math.Cos(theta));
+                double phi = 2.0 * Math.PI * i / count, theta = 0.9 + 0.5 * std.sin(2.0 * i);
+                UgpVector position = new UgpVector(radius * std.sin(theta) * std.cos(phi), radius * std.sin(theta) * std.sin(phi), radius * std.cos(theta));
                 UgpView view = new UgpView();
                 view.camera = UgpCamera.LookAt(position, UgpVector.Zero, new UgpVector(0, 0, 1), size, size, 0.6);
                 view.image = UgpRadianceField.Render(scene, view.camera, null);
@@ -784,7 +784,7 @@ namespace pbrt
                 plus[k] += (float)eps;
                 minus[k] -= (float)eps;
                 double numeric = (UgpSsim.Evaluate(plus, y, w, h, 1.0, null) - UgpSsim.Evaluate(minus, y, w, h, 1.0, null)) / (2 * eps);
-                EXPECT_NEAR(numeric, gradient[k], 2e-4 + 0.01 * Math.Abs(numeric));
+                EXPECT_NEAR(numeric, gradient[k], 2e-4 + 0.01 * std.abs(numeric));
             }
         }
 
@@ -859,7 +859,7 @@ namespace pbrt
             List<UgpTransmittanceView> views = new List<UgpTransmittanceView>();
             for (int i = 0; i < 3; ++i)
             {
-                UgpCamera camera = UgpCamera.LookAt(new UgpVector(4 * Math.Cos(2.1 * i + 0.3), 4 * Math.Sin(2.1 * i + 0.3), 2.5 - i), UgpVector.Zero, new UgpVector(0, 0, 1), 24, 24, 0.6);
+                UgpCamera camera = UgpCamera.LookAt(new UgpVector(4 * std.cos(2.1 * i + 0.3), 4 * std.sin(2.1 * i + 0.3), 2.5 - i), UgpVector.Zero, new UgpVector(0, 0, 1), 24, 24, 0.6);
                 views.Add(UgpTransmittanceView.FromMesh(mesh, camera));
             }
             double before = UgpTransmittanceOptimizer.Loss(damaged, views);
@@ -875,9 +875,9 @@ namespace pbrt
         private static UgpVector TextureColour(UgpVector p)
         {
             // a smooth multi-frequency colour field of the point, so that every patch of the sphere is distinct
-            double r = 0.5 + 0.5 * Math.Sin(23.0 * p.x + 5.0 * Math.Sin(17.0 * p.y) + 7.0 * p.z);
-            double g = 0.5 + 0.5 * Math.Sin(19.0 * p.y + 4.0 * Math.Sin(13.0 * p.z) - 11.0 * p.x);
-            double b = 0.5 + 0.5 * Math.Sin(29.0 * p.z + 6.0 * Math.Sin(11.0 * p.x) + 3.0 * p.y);
+            double r = 0.5 + 0.5 * std.sin(23.0 * p.x + 5.0 * std.sin(17.0 * p.y) + 7.0 * p.z);
+            double g = 0.5 + 0.5 * std.sin(19.0 * p.y + 4.0 * std.sin(13.0 * p.z) - 11.0 * p.x);
+            double b = 0.5 + 0.5 * std.sin(29.0 * p.z + 6.0 * std.sin(11.0 * p.x) + 3.0 * p.y);
             return new UgpVector(r, g, b);
         }
 
@@ -888,8 +888,8 @@ namespace pbrt
             List<UgpView> views = new List<UgpView>();
             for (int i = 0; i < 24; ++i)
             {
-                double phi = 2.0 * Math.PI * i / 24.0, theta = 1.0 + 0.3 * Math.Sin(2.0 * i);
-                UgpVector position = new UgpVector(3.0 * Math.Sin(theta) * Math.Cos(phi), 3.0 * Math.Sin(theta) * Math.Sin(phi), 3.0 * Math.Cos(theta));
+                double phi = 2.0 * Math.PI * i / 24.0, theta = 1.0 + 0.3 * std.sin(2.0 * i);
+                UgpVector position = new UgpVector(3.0 * std.sin(theta) * std.cos(phi), 3.0 * std.sin(theta) * std.sin(phi), 3.0 * std.cos(theta));
                 UgpView view = new UgpView();
                 view.camera = UgpCamera.LookAt(position, UgpVector.Zero, new UgpVector(0, 0, 1), 96, 96, 0.5);
                 view.image = new float[96 * 96 * 3];
@@ -902,7 +902,7 @@ namespace pbrt
                         double discriminant = b * b - c;
                         if (discriminant > 0.0)
                         {
-                            UgpVector colour = TextureColour(ray.origin + ray.direction * (-b - Math.Sqrt(discriminant)));
+                            UgpVector colour = TextureColour(ray.origin + ray.direction * (-b - std.sqrt(discriminant)));
                             view.image[(y * 96 + x) * 3] = (float)colour.x;
                             view.image[(y * 96 + x) * 3 + 1] = (float)colour.y;
                             view.image[(y * 96 + x) * 3 + 2] = (float)colour.z;
@@ -918,7 +918,7 @@ namespace pbrt
             int onSurface = 0;
             foreach (UgpGaussian g in init.gaussians)
             {
-                if (Math.Abs(g.mu.Norm() - 0.5) < 0.02)
+                if (std.abs(g.mu.Norm() - 0.5) < 0.02)
                 {
                     ++onSurface;
                 }

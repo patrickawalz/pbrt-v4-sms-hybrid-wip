@@ -929,8 +929,8 @@ namespace pbrt
                 EXPECT_TRUE(got.Length == expected.Length);
                 for (int i = 0; i < expected.Length && i < got.Length; ++i)
                 {
-                    double tolerance = 2e-4 * Math.Max(1.0, Math.Abs(expected[i]));
-                    if (Math.Abs(got[i] - expected[i]) > tolerance)
+                    double tolerance = 2e-4 * std.max(1.0, std.abs(expected[i]));
+                    if (std.abs(got[i] - expected[i]) > tolerance)
                     {
                         Console.WriteLine("MISMATCH " + name + " point " + index + " component " + i + " got " + got[i] + " expected " + expected[i]);
                     }
@@ -978,7 +978,7 @@ namespace pbrt
                 {
                     got = library.Worley(3, PointOf(index, 3));
                 }
-                EXPECT_NEAR(got, ReferenceValues[row][0], 2e-4 * Math.Max(1.0, Math.Abs(ReferenceValues[row][0])));
+                EXPECT_NEAR(got, ReferenceValues[row][0], 2e-4 * std.max(1.0, std.abs(ReferenceValues[row][0])));
                 ++seeded;
             }
             EXPECT_TRUE(seeded == 32);
@@ -1018,27 +1018,27 @@ namespace pbrt
                             lower[axis] -= step;
                             upper[axis] += step;
                             float slope = (field.Value(ctx, upper) - field.Value(ctx, lower)) / (2f * step);
-                            if (Math.Abs(gradient[axis] - slope) > 3e-2 * Math.Max(1.0, Math.Abs(slope)))
+                            if (std.abs(gradient[axis] - slope) > 3e-2 * std.max(1.0, std.abs(slope)))
                             {
                                 Console.WriteLine("GRADIENT " + label + " axis " + axis + " got " + gradient[axis] + " difference " + slope);
                             }
-                            EXPECT_NEAR(gradient[axis], slope, 3e-2 * Math.Max(1.0, Math.Abs(slope)));
+                            EXPECT_NEAR(gradient[axis], slope, 3e-2 * std.max(1.0, std.abs(slope)));
                             field.ValueGradient(ctx, lower, out SimplexPoint gradientLower);
                             field.ValueGradient(ctx, upper, out SimplexPoint gradientUpper);
                             for (int other = 0; other < dimensions && !worley; ++other)
                             {
                                 float curvature = (gradientUpper[other] - gradientLower[other]) / (2f * step);
-                                if (Math.Abs(hessian[axis, other] - curvature) > 6e-2 * Math.Max(1.0, Math.Abs(curvature)))
+                                if (std.abs(hessian[axis, other] - curvature) > 6e-2 * std.max(1.0, std.abs(curvature)))
                                 {
                                     Console.WriteLine("HESSIAN " + label + " " + axis + "," + other + " got " + hessian[axis, other] + " difference " + curvature);
                                 }
-                                EXPECT_NEAR(hessian[axis, other], curvature, 6e-2 * Math.Max(1.0, Math.Abs(curvature)));
+                                EXPECT_NEAR(hessian[axis, other], curvature, 6e-2 * std.max(1.0, std.abs(curvature)));
                             }
                         }
                         // The bounds hold
                         field.ValueBounds(out float low, out float high);
                         EXPECT_TRUE(value >= low - 1e-4f && value <= high + 1e-4f);
-                        EXPECT_TRUE(Math.Abs(gradient.x) <= field.GradientBound() + 1e-4f);
+                        EXPECT_TRUE(std.abs(gradient.x) <= field.GradientBound() + 1e-4f);
                     }
                 }
             }
@@ -1049,7 +1049,7 @@ namespace pbrt
         {
             public override Float Evaluate(TextureEvalContext ctx)
             {
-                return (Float)(Math.Sin(1.3 * ctx.p.x) + ctx.p.y * ctx.p.z);
+                return (Float)(std.sin(1.3 * ctx.p.x) + ctx.p.y * ctx.p.z);
             }
 
             public override Float MinValue()
@@ -1069,7 +1069,7 @@ namespace pbrt
 
             protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
             {
-                Vector3f g = new Vector3f((Float)(1.3 * Math.Cos(1.3 * ctx.p.x)), ctx.p.z, ctx.p.y);
+                Vector3f g = new Vector3f((Float)(1.3 * std.cos(1.3 * ctx.p.x)), ctx.p.z, ctx.p.y);
                 if (dfdu != null)
                 {
                     *dfdu = g.x * directions.dpdu.x + g.y * directions.dpdu.y + g.z * directions.dpdu.z;
@@ -1167,12 +1167,12 @@ namespace pbrt
                                        texture.Evaluate(TextureDirections.Shifted(ctx, -step, directions.dpdu, directions.duvdu))) / (2 * step);
                     Float expectedV = (texture.Evaluate(TextureDirections.Shifted(ctx, step, directions.dpdv, directions.duvdv)) -
                                        texture.Evaluate(TextureDirections.Shifted(ctx, -step, directions.dpdv, directions.duvdv))) / (2 * step);
-                    if (Math.Abs(du - expectedU) > tolerance * Math.Max(1.0, Math.Abs(expectedU)) || Math.Abs(dv - expectedV) > tolerance * Math.Max(1.0, Math.Abs(expectedV)))
+                    if (std.abs(du - expectedU) > tolerance * std.max(1.0, std.abs(expectedU)) || std.abs(dv - expectedV) > tolerance * std.max(1.0, std.abs(expectedV)))
                     {
                         Console.WriteLine("TEXTURE " + s + " point " + index + " du " + du + " vs " + expectedU + " dv " + dv + " vs " + expectedV);
                     }
-                    EXPECT_NEAR(du, expectedU, tolerance * Math.Max(1.0, Math.Abs(expectedU)));
-                    EXPECT_NEAR(dv, expectedV, tolerance * Math.Max(1.0, Math.Abs(expectedV)));
+                    EXPECT_NEAR(du, expectedU, tolerance * std.max(1.0, std.abs(expectedU)));
+                    EXPECT_NEAR(dv, expectedV, tolerance * std.max(1.0, std.abs(expectedV)));
                     EXPECT_TRUE(value >= texture.MinValue() - 1e-4f && value <= texture.MaxValue() + 1e-4f);
                 }
             }
@@ -1197,9 +1197,9 @@ namespace pbrt
                     {
                         SimplexPoint q = new SimplexPoint(-8f + i * 0.0005f, 0.31f, 0.17f, 0f);
                         float value = smooth == 1 ? library.WorleySmooth(dimensions, q, 3f) : library.Worley(dimensions, q);
-                        if (i > 0 && Math.Abs(value - previousValue) > worst)
+                        if (i > 0 && std.abs(value - previousValue) > worst)
                         {
-                            worst = Math.Abs(value - previousValue);
+                            worst = std.abs(value - previousValue);
                             at = q.x;
                         }
                         previousValue = value;
@@ -1219,7 +1219,7 @@ namespace pbrt
             SimplexPoint q = PointOf(0, 2);
             float kept = SimplexOperators.ImprovedQuilezFBm(field, ctx, q, 2, 4, 2f, 0.5f, false, false, out _);
             float corrected = SimplexOperators.ImprovedQuilezFBm(field, ctx, q, 2, 4, 2f, 0.5f, true, false, out _);
-            EXPECT_TRUE(Math.Abs(kept - corrected) > 1e-3f);
+            EXPECT_TRUE(std.abs(kept - corrected) > 1e-3f);
         }
 
         // The curl of the 3D potential has no divergence

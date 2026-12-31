@@ -93,7 +93,7 @@ namespace pbrt
         {
             for (int c = 0; c < 3; ++c)
             {
-                double x = Math.Max(v[c], 1.17549435e-38);
+                double x = std.max(v[c], 1.17549435e-38);
                 v[c] = (Math.Log(x, 2.0) - minimum) / (maximum - minimum);
             }
         }
@@ -102,7 +102,7 @@ namespace pbrt
         {
             for (int c = 0; c < 3; ++c)
             {
-                v[c] = Math.Pow(2.0, v[c] * (maximum - minimum) + minimum);
+                v[c] = std.pow(2.0, v[c] * (maximum - minimum) + minimum);
             }
         }
 
@@ -112,12 +112,12 @@ namespace pbrt
             {
                 return v / 12.92;
             }
-            return Math.Pow((v + 0.055) / 1.055, 2.4);
+            return std.pow((v + 0.055) / 1.055, 2.4);
         }
 
         public static double PowerDecode(double v, double exponent)
         {
-            return v > 0 ? Math.Pow(v, exponent) : 0.0;
+            return v > 0 ? std.pow(v, exponent) : 0.0;
         }
     }
 
@@ -193,11 +193,11 @@ namespace pbrt
         private static double ShadowsCurve(double t, double value, double pivot, double start)
         {
             double x0 = pivot;
-            double x2 = Math.Max(start, pivot + 0.01);
+            double x2 = std.max(start, pivot + 0.01);
             double y0 = x0;
             double y2 = x2;
             double x1 = x0 + (x2 - x0) * 0.5;
-            double m0 = Math.Max(0.01, value);
+            double m0 = std.max(0.01, value);
             double m2 = 1.0;
             double y1 = (0.5 / (x2 - x0)) * ((2.0 * y0 + m0 * (x1 - x0)) * (x2 - x1) + (2.0 * y2 - m2 * (x2 - x1)) * (x1 - x0));
             double tL = (t - x0) / (x1 - x0);
@@ -255,7 +255,7 @@ namespace pbrt
                         {
                             if (v[c] >= 0)
                             {
-                                v[c] = Math.Pow(v[c], 1.0912);
+                                v[c] = std.pow(v[c], 1.0912);
                             }
                         }
                         return true;
@@ -360,7 +360,7 @@ namespace pbrt
                                 v[c] = BlenderColor.PowerDecode(v[c], 2.4);
                             }
                             double grey = BlenderColor.AgXLuma[0] * v[0] + BlenderColor.AgXLuma[1] * v[1] + BlenderColor.AgXLuma[2] * v[2];
-                            grey = grey > 0 ? Math.Pow(grey, 1.0 / 2.5) : grey;
+                            grey = grey > 0 ? std.pow(grey, 1.0 / 2.5) : grey;
                             v[0] = grey;
                             v[1] = grey;
                             v[2] = grey;
@@ -421,7 +421,7 @@ namespace pbrt
             {
                 look = null;
             }
-            double scale = Math.Pow(2.0, values.Float("exposure"));
+            double scale = std.pow(2.0, values.Float("exposure"));
             RGBColorSpace colorSpace = context.ColorSpace;
             double[,] rec709FromXYZ = BlenderColor.RGBFromXYZRec709;
             double[,] xyzFromRec709 = BlenderColor.XYZFromRGBRec709;

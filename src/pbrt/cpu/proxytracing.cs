@@ -186,8 +186,8 @@ namespace pbrt
                 ++nodes;
                 double g = 1 - drawRatio() / bound;
                 sum += sign * g / bound;
-                double r = Math.Abs(g);
-                int children = (int)Math.Floor(r);
+                double r = std.abs(g);
+                int children = (int)std.floor(r);
                 if (uniform() < r - children)
                 {
                     ++children;
@@ -236,7 +236,7 @@ namespace pbrt
                     pstd.optional<LightLeSample> les = light.SampleLe(sampler.Get2D(), sampler.Get2D(), ref lambda, 0);
                     if (les && les.value().pdfPos > 0)
                     {
-                        best = Math.Max(best, pmf * les.value().pdfPos);
+                        best = std.max(best, pmf * les.value().pdfPos);
                     }
                 }
             }
@@ -255,13 +255,13 @@ namespace pbrt
             double nearest = double.MaxValue;
             foreach (Bounds3f b in emitterBounds)
             {
-                nearest = Math.Min(nearest, DistanceSquared(S.p(), b));
+                nearest = std.min(nearest, DistanceSquared(S.p(), b));
             }
             if (!(nearest > 0))
             {
                 return bound;
             }
-            return Math.Min(bound, 2 / (Math.PI * nearest));
+            return std.min(bound, 2 / (Math.PI * nearest));
         }
 
         // f and q at the point y0 of the light for the vertex S (the light has been chosen with its probability pmf); visible: the point is known to be seen from S
@@ -275,7 +275,7 @@ namespace pbrt
             {
                 return;
             }
-            Vector3f w = toS / (Float)Math.Sqrt(d2);
+            Vector3f w = toS / (Float)std.sqrt(d2);
             Float pdfPos = 0, pdfDir = 0;
             light.PDF_Le(y0, w, &pdfPos, &pdfDir);
             double cosLight = AbsDot(y0.n, w);
@@ -367,11 +367,11 @@ namespace pbrt
                 double largest = 0;
                 for (int i = 0; i < boundDraws; ++i)
                 {
-                    largest = Math.Max(largest, drawOnce());
+                    largest = std.max(largest, drawOnce());
                 }
                 if (largest > 0)
                 {
-                    B = Math.Min(B, 2 * largest);
+                    B = std.min(B, 2 * largest);
                 }
             }
             Func<double> draw = () =>
@@ -398,7 +398,7 @@ namespace pbrt
             }
             double scale = prefix == 0 ? 1.0 : 1.0 / member.lightDensity;
             member.inverse = sum / repeats * scale;
-            member.variance = repeats > 1 ? Math.Max(0, (sumSquares - sum * sum / repeats) / (repeats - 1)) * scale * scale : 0;
+            member.variance = repeats > 1 ? std.max(0, (sumSquares - sum * sum / repeats) / (repeats - 1)) * scale * scale : 0;
             lambdaRef = lambda;
         }
 
@@ -440,8 +440,8 @@ namespace pbrt
             {
                 return;
             }
-            Vector3f w01 = a / (Float)Math.Sqrt(d01);
-            Vector3f wS = b / (Float)Math.Sqrt(d);
+            Vector3f w01 = a / (Float)std.sqrt(d01);
+            Vector3f wS = b / (Float)std.sqrt(d);
             double cosLight = AbsDot(y0.n, w01);
             double cosY1FromLight = AbsDot(y1.n, w01);
             double cosY1ToS = AbsDot(y1.n, wS);
@@ -612,8 +612,8 @@ namespace pbrt
                             double d12 = LengthSquared(b);
                             if (d01 > 0 && d12 > 0)
                             {
-                                Vector3f w01 = a / (Float)Math.Sqrt(d01);
-                                Vector3f w12 = b / (Float)Math.Sqrt(d12);
+                                Vector3f w01 = a / (Float)std.sqrt(d01);
+                                Vector3f w12 = b / (Float)std.sqrt(d12);
                                 Float pdfPos = 0, pdfDir = 0;
                                 light.PDF_Le(y0, w01, &pdfPos, &pdfDir);
                                 double cosLight = AbsDot(y0.n, w01);
@@ -805,7 +805,7 @@ namespace pbrt
             }
             HashSet<int> chosen = new HashSet<int>();
             List<int> result = new List<int>();
-            for (int attempt = 0; attempt < 20 * count && result.Count < Math.Min(count, weights.Length); ++attempt)
+            for (int attempt = 0; attempt < 20 * count && result.Count < std.min(count, weights.Length); ++attempt)
             {
                 double u = random.NextDouble() * running;
                 int index = Array.BinarySearch(cdf, u);
@@ -813,7 +813,7 @@ namespace pbrt
                 {
                     index = ~index;
                 }
-                index = Math.Min(index, weights.Length - 1);
+                index = std.min(index, weights.Length - 1);
                 if (chosen.Add(index))
                 {
                     result.Add(index);
@@ -899,7 +899,7 @@ namespace pbrt
             }
             // (all of the paths of the chunks that finished are used; the chunks that were skipped are not)
             double lightPathsUsed = used;
-            keepProbability = Math.Min(1.0, (double)poolSize / Math.Max(1.0, (double)all.Count / lightPathsUsed * lightPaths));
+            keepProbability = std.min(1.0, (double)poolSize / std.max(1.0, (double)all.Count / lightPathsUsed * lightPaths));
             pretraceSamples = all.Count;
 
             // The points z
@@ -995,7 +995,7 @@ namespace pbrt
                 List<(int member, double value)> found = new List<(int, double)>();
                 for (int pair = 0; pair < pairsPerPointPerRound; ++pair)
                 {
-                    int memberIndex = Math.Min(all.Count - 1, (int)(sampler.Get1D() * all.Count));
+                    int memberIndex = std.min(all.Count - 1, (int)(sampler.Get1D() * all.Count));
                     ProxyPoolMember member = all[memberIndex];
                     if (Retrace(point.camera, point.count, member, ref lambda, sampler, out Vertex[] path))
                     {
@@ -1160,12 +1160,12 @@ namespace pbrt
                 double sum = 0;
                 for (int k = 0; k < ns; ++k)
                 {
-                    sum += 1.0 / (1.0 + Math.Exp(-gammaTheta[T][k]));
+                    sum += 1.0 / (1.0 + std.exp(-gammaTheta[T][k]));
                 }
                 double running = 0;
                 for (int k = 0; k < ns; ++k)
                 {
-                    gamma[T][k] = 0.9 * (1.0 / (1.0 + Math.Exp(-gammaTheta[T][k]))) / sum + 0.1 / ns;
+                    gamma[T][k] = 0.9 * (1.0 / (1.0 + std.exp(-gammaTheta[T][k]))) / sum + 0.1 / ns;
                     running += gamma[T][k];
                     gammaCdf[T][k] = running;
                 }
@@ -1191,7 +1191,7 @@ namespace pbrt
                 for (int k = 0; k < ns; ++k)
                 {
                     table[k] = lossTableTotal[T * ns + k];
-                    largest = Math.Max(largest, table[k]);
+                    largest = std.max(largest, table[k]);
                 }
                 if (!(largest > 0))
                 {
@@ -1210,7 +1210,7 @@ namespace pbrt
                     double sum = 0;
                     for (int k = 0; k < ns; ++k)
                     {
-                        sigmoid[k] = 1.0 / (1.0 + Math.Exp(-gammaTheta[T][k]));
+                        sigmoid[k] = 1.0 / (1.0 + std.exp(-gammaTheta[T][k]));
                         sum += sigmoid[k];
                     }
                     double expectation = 0;
@@ -1231,10 +1231,10 @@ namespace pbrt
                     {
                         gammaFirstMoment[T][m] = beta1 * gammaFirstMoment[T][m] + (1 - beta1) * gradient[m];
                         gammaSecondMoment[T][m] = beta2 * gammaSecondMoment[T][m] + (1 - beta2) * gradient[m] * gradient[m];
-                        double first = gammaFirstMoment[T][m] / (1 - Math.Pow(beta1, adamStep));
-                        double second = gammaSecondMoment[T][m] / (1 - Math.Pow(beta2, adamStep));
-                        gammaTheta[T][m] -= adamRate * first / (Math.Sqrt(second) + 1e-12);
-                        gammaTheta[T][m] = Math.Max(-12.0, Math.Min(12.0, gammaTheta[T][m]));
+                        double first = gammaFirstMoment[T][m] / (1 - std.pow(beta1, adamStep));
+                        double second = gammaSecondMoment[T][m] / (1 - std.pow(beta2, adamStep));
+                        gammaTheta[T][m] -= adamRate * first / (std.sqrt(second) + 1e-12);
+                        gammaTheta[T][m] = std.max(-12.0, std.min(12.0, gammaTheta[T][m]));
                     }
                 }
             }
@@ -1324,7 +1324,7 @@ namespace pbrt
             ProxyPoolMember[][] pool = new ProxyPoolMember[subspaceCount][];
             for (int k = 0; k < subspaceCount; ++k)
             {
-                int keep = Math.Max(1, retainedPerSubspace);
+                int keep = std.max(1, retainedPerSubspace);
                 if (retainedPerSubspace <= 0)
                 {
                     // (no reuse: the vertices of the pass only)
@@ -1659,7 +1659,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                ProxyPoolMember member = members[Math.Min(members.Length - 1, (int)(uMember * members.Length))];
+                ProxyPoolMember member = members[std.min(members.Length - 1, (int)(uMember * members.Length))];
                 if (!Retrace(cameraVertices, t, member, ref lambda, sampler, out Vertex[] path))
                 {
                     continue;
@@ -1676,7 +1676,7 @@ namespace pbrt
                 result += contribution;
                 if (grid >= 0 && !gridReady)
                 {
-                    double shown = Math.Abs((double)contribution.Average());
+                    double shown = std.abs((double)contribution.Average());
                     if (!double.IsNaN(shown) && !double.IsInfinity(shown))
                     {
                         AddAtomic(ref gridProxy[grid], shown);
@@ -1686,7 +1686,7 @@ namespace pbrt
                 {
                     // the value of the sample (the product of the contribution and the density that the strategy has for the path, up to what the paths have in
                     // common over the subspaces k: the weight of the strategy is its density over the sum of those of the strategies)
-                    double value = Math.Abs((double)contribution.Average()) * gamma[T][k] / (area[k] * (1 + cv2[k]));
+                    double value = std.abs((double)contribution.Average()) * gamma[T][k] / (area[k] * (1 + cv2[k]));
                     if (value > 0 && !double.IsNaN(value) && !double.IsInfinity(value))
                     {
                         AddAtomic(ref lossTable[T * gamma[T].Length + k], value * value / gamma[T][k]);
@@ -1805,8 +1805,8 @@ namespace pbrt
             {
                 return -1;
             }
-            int gx = ((int)Math.Floor(pRaster.x) - gridOrigin.x) / gridSize;
-            int gy = ((int)Math.Floor(pRaster.y) - gridOrigin.y) / gridSize;
+            int gx = ((int)std.floor(pRaster.x) - gridOrigin.x) / gridSize;
+            int gy = ((int)std.floor(pRaster.y) - gridOrigin.y) / gridSize;
             if (gx < 0 || gy < 0 || gx >= gridColumns || gy >= gridRows)
             {
                 return -1;
@@ -1830,7 +1830,7 @@ namespace pbrt
             int grid = GridOf(cameraVertices[0], cameraVertices[1]);
             if (grid >= 0)
             {
-                double value = Math.Abs((double)L.Average());
+                double value = std.abs((double)L.Average());
                 if (!double.IsNaN(value) && !double.IsInfinity(value))
                 {
                     AddAtomic(ref gridTotal[grid], value);
@@ -1874,7 +1874,7 @@ namespace pbrt
                 ++rows;
             }
             Console.Error.WriteLine(StringPrintf("proxytracing: Gamma has %f subspaces of S in effect for a subspace of z (of %d), %d of the entries of the loss table have samples (of %d)",
-                                                 support / Math.Max(1, rows), specularTree.subspaceCount, nonzero, rows * specularTree.subspaceCount));
+                                                 support / std.max(1, rows), specularTree.subspaceCount, nonzero, rows * specularTree.subspaceCount));
             Console.Error.WriteLine(StringPrintf("proxytracing: reciprocal estimates drew f / q over their bound %d times", boundViolations));
             Console.Error.WriteLine(StringPrintf("proxytracing: pool of the last pass %d vertices, retraces %d, with a light %d, paths that reached a light %d, reciprocal estimates %d (mean nodes %f, " +
                                                  "truncated %d), pool time %f seconds, pre-trace %f seconds, learning before the render %f seconds", poolCount, attempts, successes, passedEmitter, estimates,

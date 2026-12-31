@@ -132,7 +132,7 @@ namespace pbrt
             double sum = 0;
             for (int i = 0; i < a.rgb.Length; ++i)
             {
-                sum += Math.Abs(a.rgb[i] - b.rgb[i]);
+                sum += std.abs(a.rgb[i] - b.rgb[i]);
             }
             return sum / a.rgb.Length;
         }
@@ -310,8 +310,8 @@ namespace pbrt
             {
                 v = 0;
             }
-            double s = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.Pow(v, 1 / 2.4) - 0.055;
-            return (byte)Math.Max(0, Math.Min(255, (int)Math.Round(s * 255)));
+            double s = v <= 0.0031308 ? 12.92 * v : 1.055 * std.pow(v, 1 / 2.4) - 0.055;
+            return (byte)std.max(0, std.min(255, (int)Math.Round(s * 255)));
         }
 
         private static uint[] crcTable = null;
@@ -430,7 +430,7 @@ namespace pbrt
             d.rgb = new float[a.rgb.Length];
             for (int i = 0; i < d.rgb.Length; ++i)
             {
-                d.rgb[i] = Math.Abs(a.rgb[i] - b.rgb[i]) * gain;
+                d.rgb[i] = std.abs(a.rgb[i] - b.rgb[i]) * gain;
             }
             return d;
         }
@@ -464,7 +464,7 @@ namespace pbrt
             EXPECT_LT(mad, expectedMad);
             for (int c = 0; c < 3; ++c)
             {
-                EXPECT_LT(Math.Abs(mo[c] - mr[c]) / Math.Max(1e-3, mr[c]), expectedMeanRel);
+                EXPECT_LT(std.abs(mo[c] - mr[c]) / std.max(1e-3, mr[c]), expectedMeanRel);
             }
             return mad;
         }
@@ -986,8 +986,8 @@ namespace pbrt
                 SurfaceInteraction si = TextureSurface(new Point2f(0.1f, 0.1f));
                 si.pi = new Point3fi(new Point3f(0.1f * i, 0.07f * i, 0.13f * i));
                 float v = tex.Evaluate(new TextureEvalContext(si));
-                lo = Math.Min(lo, v);
-                hi = Math.Max(hi, v);
+                lo = std.min(lo, v);
+                hi = std.max(hi, v);
             }
             EXPECT_GE(lo, 0.2 - 1e-4);
             EXPECT_LE(hi, 0.4 + 1e-4);
@@ -1259,7 +1259,7 @@ namespace pbrt
                     // the sampled f and pdf are those of f() and PDF() in the direction
                     SampledSpectrum f = bxdf.f(wo, bs.wi, TransportMode.Radiance);
                     Float pdf = bxdf.PDF(wo, bs.wi, TransportMode.Radiance, BxDFReflTransFlags.All);
-                    if (Math.Abs(f.Average() - bs.f.Average()) > 1e-3 * Math.Max(1, bs.f.Average()) || Math.Abs(pdf - bs.pdf) > 1e-3 * Math.Max(1, bs.pdf))
+                    if (std.abs(f.Average() - bs.f.Average()) > 1e-3 * std.max(1, bs.f.Average()) || std.abs(pdf - bs.pdf) > 1e-3 * std.max(1, bs.pdf))
                     {
                         ++bad;
                     }
@@ -1347,7 +1347,7 @@ namespace pbrt
                 {
                     total += b.value().f.Average() * AbsCosTheta(b.value().wi);
                 }
-                if (Math.Abs(total - 1.0) > 1e-4)
+                if (std.abs(total - 1.0) > 1e-4)
                 {
                     ADD_FAILURE("wo " + wo.x + "," + wo.y + "," + wo.z + ": reflection " + (a.has_value() ? a.value().f.Average() * AbsCosTheta(a.value().wi) : -1) +
                                 ", refraction " + (b.has_value() ? b.value().f.Average() * AbsCosTheta(b.value().wi) : -1));
@@ -1371,7 +1371,7 @@ namespace pbrt
                         continue;
                     }
                     float a = b.f(wo, wi, TransportMode.Radiance).Average(), c = b.f(wi, wo, TransportMode.Radiance).Average();
-                    if (Math.Abs(a - c) > 1e-3 * Math.Max(1, Math.Max(a, c)))
+                    if (std.abs(a - c) > 1e-3 * std.max(1, std.max(a, c)))
                     {
                         ADD_FAILURE(name + ": f(wo, wi) = " + a + " but f(wi, wo) = " + c);
                         break;
@@ -1388,7 +1388,7 @@ namespace pbrt
                 float fi = glass.f(woT, s.value().wi, TransportMode.Importance).Average();
                 float fr = glass.f(woT, s.value().wi, TransportMode.Radiance).Average();
                 float etap = 1.5f;
-                EXPECT_NEAR(fi / Math.Max(fr, 1e-9), etap * etap, 0.02 * etap * etap);
+                EXPECT_NEAR(fi / std.max(fr, 1e-9), etap * etap, 0.02 * etap * etap);
             }
         }
 
@@ -1403,16 +1403,16 @@ namespace pbrt
             {
                 Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
                 Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                if (Math.Abs(wo.z) < 0.05f || Math.Abs(wi.z) < 0.05f)
+                if (std.abs(wo.z) < 0.05f || std.abs(wi.z) < 0.05f)
                 {
                     continue;
                 }
                 foreach (TransportMode mode in new TransportMode[] { TransportMode.Radiance, TransportMode.Importance })
                 {
                     float a = mine.f(wo, wi, mode).Average(), b = theirs.f(wo, wi, mode).Average();
-                    EXPECT_NEAR(a, b, 1e-4 * Math.Max(1, b));
+                    EXPECT_NEAR(a, b, 1e-4 * std.max(1, b));
                     float pa = mine.PDF(wo, wi, mode, BxDFReflTransFlags.All), pb = theirs.PDF(wo, wi, mode, BxDFReflTransFlags.All);
-                    EXPECT_NEAR(pa, pb, 1e-3 * Math.Max(1, pb));
+                    EXPECT_NEAR(pa, pb, 1e-3 * std.max(1, pb));
                 }
             }
         }
@@ -1533,9 +1533,9 @@ namespace pbrt
                 for (int x = xres / 3; x < xres * 2 / 3; ++x)
                 {
                     int o = 3 * (y * xres + x);
-                    double ratio = r.rgb[o + 2] / Math.Max(1e-3, r.rgb[o]);
-                    minRatio = Math.Min(minRatio, ratio);
-                    maxRatio = Math.Max(maxRatio, ratio);
+                    double ratio = r.rgb[o + 2] / std.max(1e-3, r.rgb[o]);
+                    minRatio = std.min(minRatio, ratio);
+                    maxRatio = std.max(maxRatio, ratio);
                 }
             }
             EXPECT_GT(maxRatio - minRatio, 0.3);
@@ -1571,7 +1571,7 @@ namespace pbrt
                               OslRenderTools.F(a.ChannelMeans()) + " vs " + OslRenderTools.F(b.ChannelMeans()) + "\n    " + p1 + "\n    " + p2);
             EXPECT_LT(mad, 0.05);
             double[] ma = a.ChannelMeans(), mb = b.ChannelMeans();
-            EXPECT_LT(Math.Abs(ma[0] - mb[0]) / mb[0], 0.05);
+            EXPECT_LT(std.abs(ma[0] - mb[0]) / mb[0], 0.05);
         }
 
         [TEST("OslPbrt", "RenderLayeredAndMixedClosures")]
@@ -1597,8 +1597,8 @@ namespace pbrt
             EXPECT_GT(OslRender.MeanAbsDiff(layered, plain), 0.003);
             EXPECT_GT(OslRender.MeanAbsDiff(mixed, plain), 0.003);
             // the mixed material loses half of the diffuse (0.5 weight) and gains a glossy lobe (0.5 * F)
-            EXPECT_LT(Math.Abs(ml[0] - mp[0]) / mp[0], 0.25);
-            EXPECT_LT(Math.Abs(mm[0] - mp[0]) / mp[0], 0.35);
+            EXPECT_LT(std.abs(ml[0] - mp[0]) / mp[0], 0.25);
+            EXPECT_LT(std.abs(mm[0] - mp[0]) / mp[0], 0.35);
         }
 
         [TEST("OslPbrt", "RenderEmission")]
@@ -1634,15 +1634,15 @@ namespace pbrt
                 }
             }
             Console.WriteLine("[OslPbrt] emission: OSL means " + OslRenderTools.F(ma) + ", pbrt " + OslRenderTools.F(mb) + ", emitter pixels " + countA +
-                              ", mean red there " + (sumA / Math.Max(1, countA)).ToString("F3", CultureInfo.InvariantCulture) + " vs " +
-                              (sumB / Math.Max(1, countA)).ToString("F3", CultureInfo.InvariantCulture) + "\n    " + p1 + "\n    " + p2);
+                              ", mean red there " + (sumA / std.max(1, countA)).ToString("F3", CultureInfo.InvariantCulture) + " vs " +
+                              (sumB / std.max(1, countA)).ToString("F3", CultureInfo.InvariantCulture) + "\n    " + p1 + "\n    " + p2);
             EXPECT_GT(countA, 100);
             EXPECT_NEAR(sumA / countA, 4.0, 0.2);
             EXPECT_NEAR(sumB / countA, 4.0, 0.2);
             // the lit surroundings agree: the OSL emitter is found by the bsdf sampling only (unbiased, noisier), the area light also by light sampling
             for (int c = 0; c < 3; ++c)
             {
-                EXPECT_LT(Math.Abs(ma[c] - mb[c]) / mb[c], 0.1);
+                EXPECT_LT(std.abs(ma[c] - mb[c]) / mb[c], 0.1);
             }
         }
 
@@ -1654,7 +1654,7 @@ namespace pbrt
                 double d = a.rgb[i] - b.rgb[i];
                 sum += d * d;
             }
-            return Math.Sqrt(sum / a.rgb.Length);
+            return std.sqrt(sum / a.rgb.Length);
         }
 
         [TEST("OslPbrt", "RenderAllIntegrators")]
@@ -1714,7 +1714,7 @@ namespace pbrt
                                       ", pbrt means " + OslRenderTools.F(mp) + "\n    " + p1 + "\n    " + p2);
                     for (int c = 0; c < 3; ++c)
                     {
-                        if (Math.Abs(mo[c] - mp[c]) / Math.Max(1e-3, mp[c]) > 0.05)
+                        if (std.abs(mo[c] - mp[c]) / std.max(1e-3, mp[c]) > 0.05)
                         {
                             ADD_FAILURE(name + ": channel " + c + " mean " + mo[c] + " (OSL) vs " + mp[c] + " (pbrt)");
                             break;
@@ -1780,13 +1780,13 @@ namespace pbrt
                     {
                         wi.z = -wi.z;
                     }
-                    if (Math.Abs(wi.z) < 0.1f)
+                    if (std.abs(wi.z) < 0.1f)
                     {
                         continue;
                     }
                     double expected = top.f(wo, wi, TransportMode.Radiance).Average() + (1 - albedo) * baseBxdf.f(wo, wi, TransportMode.Radiance).Average();
                     double actual = r.bxdf.f(wo, wi, TransportMode.Radiance).Average();
-                    worst = Math.Max(worst, Math.Abs(actual - expected) / Math.Max(0.05, expected));
+                    worst = std.max(worst, std.abs(actual - expected) / std.max(0.05, expected));
                 }
             }
             Console.WriteLine("[OslPbrt] layered f vs f_top + (1 - E_top) f_base (pbrt DielectricBxDF, DiffuseBxDF): worst relative error " +
@@ -1844,7 +1844,7 @@ namespace pbrt
                 }
                 double expected = 0.5 * diffuse.f(wo, wi, TransportMode.Radiance).Average() + 0.5 * glass.f(wo, wi, TransportMode.Radiance).Average();
                 double actual = r.bxdf.f(wo, wi, TransportMode.Radiance).Average();
-                worst = Math.Max(worst, Math.Abs(actual - expected) / Math.Max(0.05, expected));
+                worst = std.max(worst, std.abs(actual - expected) / std.max(0.05, expected));
             }
             Console.WriteLine("[OslPbrt] mixed f vs 0.5 DiffuseBxDF + 0.5 DielectricBxDF: worst relative error " + worst.ToString("F5", CultureInfo.InvariantCulture));
             EXPECT_LT(worst, 1e-3);
@@ -1889,8 +1889,8 @@ namespace pbrt
             int o = 3 * ((yres / 2) * xres + xres / 2);
             EXPECT_GT(up.rgb[o], up.rgb[o + 2] * 1.5);
             double r = gray.rgb[o], g = gray.rgb[o + 1], b = gray.rgb[o + 2];
-            EXPECT_LT(Math.Abs(r - b) / Math.Max(r, 1e-3), 0.2);
-            EXPECT_LT(Math.Abs(r - g) / Math.Max(r, 1e-3), 0.2);
+            EXPECT_LT(std.abs(r - b) / std.max(r, 1e-3), 0.2);
+            EXPECT_LT(std.abs(r - g) / std.max(r, 1e-3), 0.2);
             OSLSystem.spectralMode = OSLSpectralMode.Upsample;
         }
     }

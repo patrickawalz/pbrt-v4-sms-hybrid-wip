@@ -31,7 +31,7 @@ namespace pbrt
         {
             if (baseValue < 0 && exponent != (int)exponent)
                 return 0;
-            return (Float)Math.Pow(baseValue, exponent);
+            return (Float)std.pow(baseValue, exponent);
         }
 
         // Bounds of SafePow over base in [lo1,hi1] and exponent in [lo2,hi2]. For a non-negative base the power is
@@ -41,8 +41,8 @@ namespace pbrt
         {
             Float bMax = std.max(std.abs(lo1), std.abs(hi1));
             Float bMin = (lo1 <= 0 && hi1 >= 0) ? 0 : std.min(std.abs(lo1), std.abs(hi1));
-            Float a = (Float)Math.Pow(bMin, lo2), b = (Float)Math.Pow(bMin, hi2);
-            Float c = (Float)Math.Pow(bMax, lo2), d = (Float)Math.Pow(bMax, hi2);
+            Float a = (Float)std.pow(bMin, lo2), b = (Float)std.pow(bMin, hi2);
+            Float c = (Float)std.pow(bMax, lo2), d = (Float)std.pow(bMax, hi2);
             Float magnitude = std.max(std.max(a, b), std.max(c, d));
             if (float.IsNaN((float)magnitude))
                 magnitude = Infinity;
@@ -587,7 +587,7 @@ namespace pbrt
             {
                 if (p.z < sphereCentre.z - radius * 0.4f)
                     return 0;
-                amount *= 1 - (Float)Math.Cos((fromCentre.z + baseFadeDistance) / baseFadeDistance * Math.PI * 0.5);
+                amount *= 1 - (Float)std.cos((fromCentre.z + baseFadeDistance) / baseFadeDistance * Math.PI * 0.5);
             }
             return std.max(amount, 0);
         }
@@ -597,7 +597,7 @@ namespace pbrt
             Point3f p = mapping.Map(ctx).p;
             Point3f q = p + turbulenceAmount * CloudTurbulence(p, firstNoiseScale, numOctaves);
             Float amount = CloudShape(q);
-            Float finalValue = (Float)Math.Pow(amount * Math.Pow(10, .7), sharpness);
+            Float finalValue = (Float)std.pow(amount * std.pow(10, .7), sharpness);
             return std.min(finalValue, 1);
         }
 

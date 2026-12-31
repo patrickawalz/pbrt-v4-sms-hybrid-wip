@@ -152,8 +152,8 @@ namespace pbrt
                         if (turbulence.Attenuation != 1f)
                         {
                             // pow of the shader (the base is not negative: a negative one gives 0)
-                            float power = value > 0f ? MathF.Pow(value, turbulence.Attenuation) : 0f;
-                            float slope = value > 0f ? turbulence.Attenuation * MathF.Pow(value, turbulence.Attenuation - 1f) : 0f;
+                            float power = value > 0f ? std.pow(value, turbulence.Attenuation) : 0f;
+                            float slope = value > 0f ? turbulence.Attenuation * std.pow(value, turbulence.Attenuation - 1f) : 0f;
                             gradient = gradient * slope;
                             value = power;
                         }
@@ -241,15 +241,15 @@ namespace pbrt
             Bound(out lo, out hi);
             float a = lo * scale + bias;
             float b = hi * scale + bias;
-            low = Math.Min(a, b);
-            high = Math.Max(a, b);
+            low = std.min(a, b);
+            high = std.max(a, b);
         }
 
         // The bounds of the sum before the scale and the bias
         private void Bound(out float low, out float high)
         {
             field.ValueBounds(out float fieldLow, out float fieldHigh);
-            float magnitude = Math.Max(Math.Abs(fieldLow), Math.Abs(fieldHigh));
+            float magnitude = std.max(std.abs(fieldLow), std.abs(fieldHigh));
             SimplexOperators.Amplitudes(octaves, gain, out float amplitudes, out float sum);
             switch (op)
             {
@@ -259,21 +259,21 @@ namespace pbrt
                     return;
                 case SimplexOperator.Alligator:
                     {
-                        float half = Math.Max(Math.Abs(fieldLow - 0.5f), Math.Abs(fieldHigh - 0.5f));
+                        float half = std.max(std.abs(fieldLow - 0.5f), std.abs(fieldHigh - 0.5f));
                         float total = 0f;
                         float amplitude = 1f;
                         for (int octave = 0; octave < octaves; ++octave)
                         {
-                            total += Math.Abs(amplitude) * half;
+                            total += std.abs(amplitude) * half;
                             amplitude *= gain;
                         }
-                        float a = Math.Max(0.5f - 0.5f * total, 0f);
-                        float b = Math.Max(0.5f + 0.5f * total, 0f);
+                        float a = std.max(0.5f - 0.5f * total, 0f);
+                        float b = std.max(0.5f + 0.5f * total, 0f);
                         float p = turbulence.Attenuation;
-                        float pa = a > 0f ? MathF.Pow(a, p) : 0f;
-                        float pb = b > 0f ? MathF.Pow(b, p) : 0f;
-                        low = Math.Min(pa, pb);
-                        high = Math.Max(pa, pb);
+                        float pa = a > 0f ? std.pow(a, p) : 0f;
+                        float pb = b > 0f ? std.pow(b, p) : 0f;
+                        low = std.min(pa, pb);
+                        high = std.max(pa, pb);
                         return;
                     }
                 case SimplexOperator.FBm:
@@ -284,8 +284,8 @@ namespace pbrt
                         high = amplitudes * gradientBound;
                         return;
                     }
-                    low = Math.Min(sum * fieldLow, sum * fieldHigh);
-                    high = Math.Max(sum * fieldLow, sum * fieldHigh);
+                    low = std.min(sum * fieldLow, sum * fieldHigh);
+                    high = std.max(sum * fieldLow, sum * fieldHigh);
                     if (gain < 0f)
                     {
                         low = -amplitudes * magnitude;
@@ -296,13 +296,13 @@ namespace pbrt
                     {
                         float a = ridgeOffset - magnitude;
                         float b = ridgeOffset;
-                        float ridgeMax = Math.Max(a * a, b * b);
+                        float ridgeMax = std.max(a * a, b * b);
                         float total = 0f;
                         float amplitude = 0.5f;
                         float power = 1f;
                         for (int octave = 0; octave < octaves; ++octave)
                         {
-                            total += Math.Abs(amplitude) * (octave == 0 ? ridgeMax : ridgeMax * ridgeMax);
+                            total += std.abs(amplitude) * (octave == 0 ? ridgeMax : ridgeMax * ridgeMax);
                             amplitude *= gain;
                         }
                         low = 0f;
@@ -324,12 +324,12 @@ namespace pbrt
                         float amplitude = 1f;
                         for (int octave = 0; octave < octaves; ++octave)
                         {
-                            total += Math.Abs(amplitude);
+                            total += std.abs(amplitude);
                             amplitude *= gain;
                         }
-                        float reach = Math.Max(1f, magnitude);
+                        float reach = std.max(1f, magnitude);
                         high = total * (gain < 0f ? reach : 1f);
-                        low = -total * Math.Max(0f, magnitude - 1f);
+                        low = -total * std.max(0f, magnitude - 1f);
                         if (gain < 0f)
                         {
                             low = -total * reach;
@@ -338,13 +338,13 @@ namespace pbrt
                     }
                 case SimplexOperator.JordanTurbulence:
                     {
-                        float damped = Math.Max(1f, Math.Abs(1f - turbulence.DampScale));
+                        float damped = std.max(1f, std.abs(1f - turbulence.DampScale));
                         float total = 0f;
-                        float amplitude = Math.Abs(turbulence.Gain1) * Math.Abs(gain);
+                        float amplitude = std.abs(turbulence.Gain1) * std.abs(gain);
                         for (int octave = 1; octave < octaves; ++octave)
                         {
                             total += amplitude * damped;
-                            amplitude *= Math.Abs(gain);
+                            amplitude *= std.abs(gain);
                         }
                         float squared = magnitude * magnitude;
                         high = squared * (1f + total);
@@ -357,7 +357,7 @@ namespace pbrt
                         float amplitude = 1f;
                         for (int octave = 0; octave < octaves; ++octave)
                         {
-                            total += Math.Abs(amplitude);
+                            total += std.abs(amplitude);
                             amplitude *= gain;
                         }
                         low = -total * magnitude;
@@ -407,7 +407,7 @@ namespace pbrt
                     gradient = jacobianZ;
                     break;
                 default:
-                    value = MathF.Sqrt(curl.x * curl.x + curl.y * curl.y + curl.z * curl.z);
+                    value = std.sqrt(curl.x * curl.x + curl.y * curl.y + curl.z * curl.z);
                     if (wantGradient && value > 0f)
                     {
                         gradient = (jacobianX * curl.x + jacobianY * curl.y + jacobianZ * curl.z) * (1f / value);
@@ -471,7 +471,7 @@ namespace pbrt
                     ErrorExit(loc, "\"noise\" and \"tex\" are both given: a sum is of one of them.");
                 }
                 field = new SimplexTextureField(child, frame);
-                dimensions = Math.Min(dimensions, field.Dimensions);
+                dimensions = std.min(dimensions, field.Dimensions);
             }
             else
             {
@@ -536,9 +536,9 @@ namespace pbrt
                             ErrorExit(loc, StringPrintf("\"metric\": unknown value \"%s\" (euclidean, squared, manhattan, chebychev, minkowski, minkowskihalf, minkowskifour).", metricName));
                         }
                         field = new SimplexCellularField(dimensions < 2 ? 2 : dimensions, parameters.GetOneBool("multilevel", false), new CellularNoise.CellularMetric(kind, exponent),
-                                                         Math.Clamp(parameters.GetOneFloat("smoothness", 0f) / 2f, 0f, 0.5f));
+                                                         std.clamp(parameters.GetOneFloat("smoothness", 0f) / 2f, 0f, 0.5f));
                     }
-                    dimensions = Math.Max(dimensions, 2);
+                    dimensions = std.max(dimensions, 2);
                 }
                 else if (kindName == "tileablesimplex" || kindName == "tileablesimplexb")
                 {

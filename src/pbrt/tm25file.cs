@@ -117,7 +117,7 @@ namespace pbrt
             this.header = header;
             stream = new FileStream(filename, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, FileOptions.SequentialScan);
             stream.Seek(header.rayStart, SeekOrigin.Begin);
-            int records = Math.Max(1, (1 << 22) / header.recordSize);
+            int records = std.max(1, (1 << 22) / header.recordSize);
             buffer = new byte[records * header.recordSize];
         }
 
@@ -129,7 +129,7 @@ namespace pbrt
             if (bufferPosition >= bufferCount)
             {
                 long remaining = (header.rayCount - delivered) * header.recordSize;
-                int want = (int)Math.Min(buffer.Length, remaining);
+                int want = (int)std.min(buffer.Length, remaining);
                 int got = 0;
                 while (got < want)
                 {

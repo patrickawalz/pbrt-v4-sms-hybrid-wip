@@ -49,27 +49,27 @@ namespace pbrt
 
         public override Float MaxValue()
         {
-            return std.max(minimum, drainage * (Float)Math.Sqrt((1 + top) / time) * (Float)Math.Exp(marangoni * FBmBound(0.5f, octaves))) / 100;
+            return std.max(minimum, drainage * (Float)std.sqrt((1 + top) / time) * (Float)std.exp(marangoni * FBmBound(0.5f, octaves))) / 100;
         }
 
         public override Float Evaluate(TextureEvalContext ctx)
         {
             TexCoord3D c = mapping.Map(ctx);
             Point3f p = c.p;
-            Float radius = (Float)Math.Sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
+            Float radius = (Float)std.sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
             if (radius == 0)
             {
                 return minimum / 100;
             }
             // The depth below the top, from 0 to 1
             Float s = std.clamp(0.5f * (1 - p.z / radius), 0f, 1f);
-            Float h = drainage * (Float)Math.Sqrt((s + top) / time);
+            Float h = drainage * (Float)std.sqrt((s + top) / time);
             if (marangoni != 0)
             {
                 Float angle = swirl * time * (0.3f + s);
-                Float ca = (Float)Math.Cos(angle), sa = (Float)Math.Sin(angle);
+                Float ca = (Float)std.cos(angle), sa = (Float)std.sin(angle);
                 Point3f q = new Point3f(frequency * (ca * p.x - sa * p.y) / radius, frequency * (sa * p.x + ca * p.y) / radius, frequency * p.z / radius);
-                h *= (Float)Math.Exp(marangoni * FBm(q, c.dpdx, c.dpdy, 0.5f, octaves));
+                h *= (Float)std.exp(marangoni * FBm(q, c.dpdx, c.dpdy, 0.5f, octaves));
             }
             return std.max(h, minimum) / 100;
         }

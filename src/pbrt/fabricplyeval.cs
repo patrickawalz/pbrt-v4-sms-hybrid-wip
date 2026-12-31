@@ -53,7 +53,7 @@ namespace pbrt
                 }
                 double a = vx * frames[o] + vy * frames[o + 1] + vz * frames[o + 2];
                 double b = vx * frames[o + 3] + vy * frames[o + 4] + vz * frames[o + 5];
-                sum += amplitudes[l] * s * Math.Exp(-bandwidthX[l] * a * a - bandwidthY[l] * b * b);
+                sum += amplitudes[l] * s * std.exp(-bandwidthX[l] * a * a - bandwidthY[l] * b * b);
             }
             return sum;
         }
@@ -71,9 +71,9 @@ namespace pbrt
                 Array.Copy(x, 0, frames, l * 9, 3);
                 Array.Copy(y, 0, frames, l * 9 + 3, 3);
                 Array.Copy(z, 0, frames, l * 9 + 6, 3);
-                bandwidthX[l] = Math.Exp(q[l * FabricAsg.Parameters + 3]);
-                bandwidthY[l] = Math.Exp(q[l * FabricAsg.Parameters + 4]);
-                amplitudes[l] = Math.Exp(q[l * FabricAsg.Parameters + 5]);
+                bandwidthX[l] = std.exp(q[l * FabricAsg.Parameters + 3]);
+                bandwidthY[l] = std.exp(q[l * FabricAsg.Parameters + 4]);
+                amplitudes[l] = std.exp(q[l * FabricAsg.Parameters + 5]);
             }
             prepared = count;
         }
@@ -101,13 +101,13 @@ namespace pbrt
             double sum = 0;
             for (int l = 0; l < count; ++l)
             {
-                sum += FabricAsg.Integral(Math.Exp(q[l * FabricAsg.Parameters + 3]), Math.Exp(q[l * FabricAsg.Parameters + 4]), Math.Exp(q[l * FabricAsg.Parameters + 5]));
+                sum += FabricAsg.Integral(std.exp(q[l * FabricAsg.Parameters + 3]), std.exp(q[l * FabricAsg.Parameters + 4]), std.exp(q[l * FabricAsg.Parameters + 5]));
             }
             return sum;
         }
 
         // ln(2 / angle0^2) for the angle0 = 0.55 / (pi 10) of the beam of the waist 10 micrometers and the wavelength 0.55 micrometers
-        public static readonly double MaximumLogSharpness = Math.Log(2 / Math.Pow(0.55 / (Math.PI * 10), 2));
+        public static readonly double MaximumLogSharpness = std.log(2 / std.pow(0.55 / (Math.PI * 10), 2));
 
         public double[] q;
         public int count;
@@ -120,8 +120,8 @@ namespace pbrt
         private static void Locate(double value, double lowest, double highest, int count, int blocks, out int block, out double fraction, out double index)
         {
             index = (value - lowest) / (highest - lowest) * (count - 1);
-            index = Math.Max(0, Math.Min(count - 1, index));
-            block = Math.Min((int)(index / 2), blocks - 1);
+            index = std.max(0, std.min(count - 1, index));
+            block = std.min((int)(index / 2), blocks - 1);
             fraction = (index - 2 * block) / 2;
         }
 
@@ -129,15 +129,15 @@ namespace pbrt
         public static LobeSet Reflection(PlyModel model, double thetaI, double h, bool mirrored = false)
         {
             LobeSet set = new LobeSet(1);
-            double position = Math.Abs(h);
+            double position = std.abs(h);
             if (position > model.hMax)
             {
                 return set;
             }
             Locate(thetaI, -model.thetaMax, model.thetaMax, model.incidentCount, model.blocksTheta, out int mb, out double r, out double indexTheta);
             Locate(position, 0, model.hMax, model.positionCount, model.blocksPosition, out int nb, out double s, out double indexPosition);
-            int m0 = (int)Math.Floor(indexTheta), n0 = (int)Math.Floor(indexPosition);
-            int m1 = Math.Min(m0 + 1, model.incidentCount - 1), n1 = Math.Min(n0 + 1, model.positionCount - 1);
+            int m0 = (int)std.floor(indexTheta), n0 = (int)std.floor(indexPosition);
+            int m1 = std.min(m0 + 1, model.incidentCount - 1), n1 = std.min(n0 + 1, model.positionCount - 1);
             double fm = indexTheta - m0, fn = indexPosition - n0;
             double[] q = new double[FabricAsg.Parameters];
             double[] weights = new double[] { (1 - fm) * (1 - fn), (1 - fm) * fn, fm * (1 - fn), fm * fn };
@@ -147,10 +147,10 @@ namespace pbrt
                 int offset = (ms[c] * model.positionCount + ns[c]) * FabricAsg.Parameters;
                 for (int p = 0; p < FabricAsg.Parameters; ++p)
                 {
-                    q[p] += weights[c] * (p == 5 ? Math.Exp(model.refl[offset + p]) : model.refl[offset + p]);
+                    q[p] += weights[c] * (p == 5 ? std.exp(model.refl[offset + p]) : model.refl[offset + p]);
                 }
             }
-            q[5] = Math.Log(Math.Max(q[5], 1e-300));
+            q[5] = std.log(std.max(q[5], 1e-300));
             // (the lobes of conditions without reflection are at the floor of the logarithm and their weight is lost in the mix: fine)
             set.Add(q, 0, 0);
             if ((h < 0) != mirrored)
@@ -164,7 +164,7 @@ namespace pbrt
         public static LobeSet HighOrder(PlyModel model, double thetaI, double h, double sigma, bool mirrored = false)
         {
             LobeSet set = new LobeSet(PlyModel.LobeCount);
-            double position = Math.Abs(h);
+            double position = std.abs(h);
             if (position > model.hMax)
             {
                 return set;
@@ -184,7 +184,7 @@ namespace pbrt
                 {
                     ++k;
                 }
-                t = Math.Max(0, (sigma - model.sigma[k]) / (model.sigma[k + 1] - model.sigma[k]));
+                t = std.max(0, (sigma - model.sigma[k]) / (model.sigma[k + 1] - model.sigma[k]));
             }
             double[] q = new double[FabricAsg.Parameters];
             double[] weights = new double[] { (1 - r) * (1 - s), (1 - r) * s, r * (1 - s), r * s };
@@ -205,7 +205,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                set.Add(q, 0, Math.Log(scale));
+                set.Add(q, 0, std.log(scale));
             }
             if ((h < 0) != mirrored)
             {
@@ -219,9 +219,9 @@ namespace pbrt
         public static LobeSet HighOrderBase(PlyModel model, double thetaI, double h, out int blockTheta, out int blockPosition, bool mirrored = false)
         {
             LobeSet set = new LobeSet(PlyModel.LobeCount);
-            double position = Math.Abs(h);
+            double position = std.abs(h);
             Locate(thetaI, -model.thetaMax, model.thetaMax, model.incidentCount, model.blocksTheta, out blockTheta, out double r, out double indexTheta);
-            Locate(Math.Min(position, model.hMax), 0, model.hMax, model.positionCount, model.blocksPosition, out blockPosition, out double s, out double indexPosition);
+            Locate(std.min(position, model.hMax), 0, model.hMax, model.positionCount, model.blocksPosition, out blockPosition, out double s, out double indexPosition);
             if (position > model.hMax)
             {
                 return set;
@@ -251,15 +251,15 @@ namespace pbrt
         // The part of the beam that meets no fiber (r_d), mixed bilinearly from the four conditions around it
         public static double MissFraction(PlyModel model, double thetaI, double h)
         {
-            double position = Math.Abs(h);
+            double position = std.abs(h);
             if (position >= model.hMax)
             {
                 return 1;
             }
-            double indexTheta = Math.Max(0, Math.Min(model.incidentCount - 1, (thetaI + model.thetaMax) / (2 * model.thetaMax) * (model.incidentCount - 1)));
-            double indexPosition = Math.Max(0, Math.Min(model.positionCount - 1, position / model.hMax * (model.positionCount - 1)));
-            int m0 = (int)Math.Floor(indexTheta), n0 = (int)Math.Floor(indexPosition);
-            int m1 = Math.Min(m0 + 1, model.incidentCount - 1), n1 = Math.Min(n0 + 1, model.positionCount - 1);
+            double indexTheta = std.max(0, std.min(model.incidentCount - 1, (thetaI + model.thetaMax) / (2 * model.thetaMax) * (model.incidentCount - 1)));
+            double indexPosition = std.max(0, std.min(model.positionCount - 1, position / model.hMax * (model.positionCount - 1)));
+            int m0 = (int)std.floor(indexTheta), n0 = (int)std.floor(indexPosition);
+            int m1 = std.min(m0 + 1, model.incidentCount - 1), n1 = std.min(n0 + 1, model.positionCount - 1);
             double fm = indexTheta - m0, fn = indexPosition - n0;
             return (1 - fm) * (1 - fn) * model.rd[m0 * model.positionCount + n0] + (1 - fm) * fn * model.rd[m0 * model.positionCount + n1] +
                    fm * (1 - fn) * model.rd[m1 * model.positionCount + n0] + fm * fn * model.rd[m1 * model.positionCount + n1];
@@ -303,9 +303,9 @@ namespace pbrt
         // The angles (theta_z, phi_z, phi_xy) of the frame of three axes (equation S.2 inverted); the bandwidths and the amplitude stay
         public static void FromAxes(double[] x, double[] y, double[] z, double[] q, int offset)
         {
-            double theta = Math.Asin(Math.Max(-1, Math.Min(1, z[2])));
-            double phi = Math.Atan2(z[1], z[0]);
-            double ct = Math.Cos(theta), st = Math.Sin(theta), cp = Math.Cos(phi), sp = Math.Sin(phi);
+            double theta = std.asin(std.max(-1, std.min(1, z[2])));
+            double phi = std.atan2(z[1], z[0]);
+            double ct = std.cos(theta), st = std.sin(theta), cp = std.cos(phi), sp = std.sin(phi);
             double[] x0 = new double[] { -sp, cp, 0 };
             double[] y0 = new double[] { -st * cp, -st * sp, ct };
             // (a frame that is not right-handed is that of a mirror image: the lobe is even in x and in y, so the sign of x is free)
@@ -316,7 +316,7 @@ namespace pbrt
             double sn = -sign * (x[0] * y0[0] + x[1] * y0[1] + x[2] * y0[2]);
             q[offset] = theta;
             q[offset + 1] = phi;
-            q[offset + 2] = Math.Atan2(sn, cs);
+            q[offset + 2] = std.atan2(sn, cs);
         }
     }
 }

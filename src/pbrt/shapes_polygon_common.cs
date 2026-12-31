@@ -118,7 +118,7 @@ namespace pbrt
                 u0 = (u0 - pUpper) / (1 - pUpper);
             }
             double lx, ly, lz;
-            chosen.Sample(Math.Min(u0, BelowOne), Math.Min((double)u[1], BelowOne), out lx, out ly, out lz);
+            chosen.Sample(std.min(u0, BelowOne), std.min((double)u[1], BelowOne), out lx, out ly, out lz);
             lz *= sign;
             double wx = lx * basis.xx + ly * basis.yx + lz * basis.zx;
             double wy = lx * basis.xy + ly * basis.yy + lz * basis.zy;
@@ -140,7 +140,7 @@ namespace pbrt
             px = reference.x + t * wx;
             py = reference.y + t * wy;
             pz = reference.z + t * wz;
-            pdf = (Float)(Math.Abs(lz) / total);
+            pdf = (Float)(std.abs(lz) / total);
             return true;
         }
 
@@ -163,7 +163,7 @@ namespace pbrt
                 nx += cx;
                 ny += cy;
                 nz += cz;
-                total += 0.5 * Math.Sqrt(cx * cx + cy * cy + cz * cz);
+                total += 0.5 * std.sqrt(cx * cx + cy * cy + cz * cz);
                 cumulative[j] = total;
             }
             for (int j = 0; j < cornerCount - 2; ++j)
@@ -172,7 +172,7 @@ namespace pbrt
             }
             fanAreaCdf[cornerCount - 3] = 1;
             area = (Float)total;
-            double length = Math.Sqrt(nx * nx + ny * ny + nz * nz);
+            double length = std.sqrt(nx * nx + ny * ny + nz * nz);
             planeNormal = length > 0 ? new Vector3f((Float)(nx / length), (Float)(ny / length), (Float)(nz / length)) : new Vector3f(0, 0, 1);
         }
 
@@ -347,7 +347,7 @@ namespace pbrt
                 double wb = ((dy * e2z - dz * e2y) * nx + (dz * e2x - dx * e2z) * ny + (dx * e2y - dy * e2x) * nz) / nn;
                 double wc = ((e1y * dz - e1z * dy) * nx + (e1z * dx - e1x * dz) * ny + (e1x * dy - e1y * dx) * nz) / nn;
                 double wa = 1 - wb - wc;
-                double score = Math.Min(wa, Math.Min(wb, wc));
+                double score = std.min(wa, std.min(wb, wc));
                 if (score > bestScore)
                 {
                     bestScore = score;
@@ -358,9 +358,9 @@ namespace pbrt
                 }
             }
             // A point a rounding error outside of the triangle is moved onto it
-            b0 = Math.Max(b0, 0.0);
-            b1 = Math.Max(b1, 0.0);
-            b2 = Math.Max(b2, 0.0);
+            b0 = std.max(b0, 0.0);
+            b1 = std.max(b1, 0.0);
+            b2 = std.max(b2, 0.0);
             double sum = b0 + b1 + b2;
             b0 /= sum;
             b1 /= sum;
@@ -538,7 +538,7 @@ namespace pbrt
         // The density of the projected solid angle sampling of the direction wi, whose cosine with the shading normal is that of the basis
         public static Float ProjectedPdf(Quad.Basis basis, Vector3f wi, double upperArea, double lowerArea)
         {
-            double cosine = Math.Abs((double)wi.x * basis.zx + (double)wi.y * basis.zy + (double)wi.z * basis.zz);
+            double cosine = std.abs((double)wi.x * basis.zx + (double)wi.y * basis.zy + (double)wi.z * basis.zz);
             return (Float)(cosine / (upperArea + lowerArea));
         }
 

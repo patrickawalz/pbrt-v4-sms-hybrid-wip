@@ -53,7 +53,7 @@ namespace pbrt
 
             // Tabulate the air number density relative to sea level every 25 m
             densityStep = 25.0;
-            int count = (int)Math.Ceiling(topAltitude / densityStep) + 2;
+            int count = (int)std.ceil(topAltitude / densityStep) + 2;
             relativeDensity = new double[count];
             seaLevelNumberDensity = NumberDensityExact(0);
             for (int i = 0; i < count; ++i)
@@ -68,10 +68,10 @@ namespace pbrt
             double dh = hKm - layerBase[i];
             if (layerLapse[i] == 0)
             {
-                return layerPressure[i] * Math.Exp(-GasConstantTerm * dh / layerTemperature[i]);
+                return layerPressure[i] * std.exp(-GasConstantTerm * dh / layerTemperature[i]);
             }
             double t = layerTemperature[i] + layerLapse[i] * dh;
-            return layerPressure[i] * Math.Pow(layerTemperature[i] / t, GasConstantTerm / layerLapse[i]);
+            return layerPressure[i] * std.pow(layerTemperature[i] / t, GasConstantTerm / layerLapse[i]);
         }
 
         // The number density of air in 1/m^3 at the geometric altitude h (m)
@@ -148,7 +148,7 @@ namespace pbrt
             double standardDensity = 2.546899e25;
             double n2 = n * n;
             double numerator = 24.0 * Math.PI * Math.PI * Math.PI * (n2 - 1) * (n2 - 1);
-            double denominator = Math.Pow(lambdaMetres, 4) * standardDensity * standardDensity * (n2 + 2) * (n2 + 2);
+            double denominator = std.pow(lambdaMetres, 4) * standardDensity * standardDensity * (n2 + 2) * (n2 + 2);
             return numerator / denominator * king;
         }
 
@@ -227,7 +227,7 @@ namespace pbrt
             double f = (x - positions[lo]) / (positions[hi] - positions[lo]);
             if (values[lo] > 0 && values[hi] > 0)
             {
-                return Math.Exp(Math.Log(values[lo]) * (1 - f) + Math.Log(values[hi]) * f);
+                return std.exp(std.log(values[lo]) * (1 - f) + std.log(values[hi]) * f);
             }
             return values[lo] * (1 - f) + values[hi] * f;
         }
@@ -278,7 +278,7 @@ namespace pbrt
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         static double CosineOfScattering(Vector3f wo, Vector3f wi)
         {
-            return Math.Clamp(-(double)Dot(wo, wi), -1.0, 1.0);
+            return std.clamp(-(double)Dot(wo, wi), -1.0, 1.0);
         }
 
         // The phase function (per steradian) of the wavelength i at the scattering angle theta, with its cell in the angle tables
@@ -305,7 +305,7 @@ namespace pbrt
         {
             double cosineScatter = CosineOfScattering(wo, wi);
             double fraction;
-            int cell = species[0].FindCell(Math.Acos(cosineScatter), out fraction);
+            int cell = species[0].FindCell(std.acos(cosineScatter), out fraction);
             return (Float)Value(0, cosineScatter, cell, fraction);
         }
 
@@ -315,7 +315,7 @@ namespace pbrt
         {
             double cosineScatter = CosineOfScattering(wo, wi);
             double fraction;
-            int cell = species[0].FindCell(Math.Acos(cosineScatter), out fraction);
+            int cell = species[0].FindCell(std.acos(cosineScatter), out fraction);
             SampledSpectrum result = new SampledSpectrum(0f);
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
@@ -340,8 +340,8 @@ namespace pbrt
                 else
                 {
                     double t2 = (t - e) / (1.0 - e);
-                    double a = Math.Pow(Math.Sqrt(16.0 * t2 * (t2 - 1.0) + 5.0) + 4.0 * t2 - 2.0, 1.0 / 3.0);
-                    cosineScatter = Math.Clamp(-(a - 1.0 / a), -1.0, 1.0);
+                    double a = std.pow(std.sqrt(16.0 * t2 * (t2 - 1.0) + 5.0) + 4.0 * t2 - 2.0, 1.0 / 3.0);
+                    cosineScatter = std.clamp(-(a - 1.0 / a), -1.0, 1.0);
                 }
             }
             else
@@ -355,7 +355,7 @@ namespace pbrt
                     if (s == species.Length - 1 || remaining < weight)
                     {
                         chosen = s;
-                        remaining = weight > 0.0 ? Math.Min(remaining / weight, 0.99999999) : 0.0;
+                        remaining = weight > 0.0 ? std.min(remaining / weight, 0.99999999) : 0.0;
                         break;
                     }
                     remaining -= weight;
@@ -368,21 +368,21 @@ namespace pbrt
                 }
                 else
                 {
-                    remaining = Math.Min((remaining - (1.0 - upper)) / upper, 0.99999999);
+                    remaining = std.min((remaining - (1.0 - upper)) / upper, 0.99999999);
                     node = node + 1;
                 }
                 double pdfIgnored;
-                double theta = species[chosen].SampleAngle(node, Math.Max(remaining, 0.0), out pdfIgnored);
-                cosineScatter = Math.Cos(theta);
+                double theta = species[chosen].SampleAngle(node, std.max(remaining, 0.0), out pdfIgnored);
+                cosineScatter = std.cos(theta);
             }
 
-            double sinTheta = Math.Sqrt(Math.Max(1.0 - cosineScatter * cosineScatter, 0.0));
+            double sinTheta = std.sqrt(std.max(1.0 - cosineScatter * cosineScatter, 0.0));
             double phi = 2.0 * Math.PI * u.y;
             // pbrt's cosine to wo is the negative of the cosine of the scattering angle
-            Vector3f wi = Frame.FromZ(wo).FromLocal(new Vector3f((Float)(Math.Cos(phi) * sinTheta), (Float)(Math.Sin(phi) * sinTheta),
+            Vector3f wi = Frame.FromZ(wo).FromLocal(new Vector3f((Float)(std.cos(phi) * sinTheta), (Float)(std.sin(phi) * sinTheta),
                                                                  (Float)(-cosineScatter)));
             double fraction;
-            int cell = species[0].FindCell(Math.Acos(cosineScatter), out fraction);
+            int cell = species[0].FindCell(std.acos(cosineScatter), out fraction);
             Float pdf = (Float)Value(0, cosineScatter, cell, fraction);
             PhaseFunctionSample sample = new PhaseFunctionSample();
             sample.p = pdf;
@@ -396,7 +396,7 @@ namespace pbrt
         public void MuellerRatios(double cosineScatter, out SampledSpectrum s12, out SampledSpectrum s33, out SampledSpectrum s34)
         {
             double fraction;
-            int cell = species[0].FindCell(Math.Acos(cosineScatter), out fraction);
+            int cell = species[0].FindCell(std.acos(cosineScatter), out fraction);
             s12 = new SampledSpectrum(0f);
             s33 = new SampledSpectrum(0f);
             s34 = new SampledSpectrum(0f);
@@ -465,7 +465,7 @@ namespace pbrt
             double od = ox * dx + oy * dy + oz * dz;
             double oo = ox * ox + oy * oy + oz * oz;
             tc = -od / a;
-            b2 = Math.Max(0.0, oo - od * od / a);
+            b2 = std.max(0.0, oo - od * od / a);
             double rTop = radii[shells];
             if (b2 >= rTop * rTop)
             {
@@ -500,7 +500,7 @@ namespace pbrt
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         double Chord(double r)
         {
-            return Math.Sqrt(Math.Max(0.0, r * r - b2) / a);
+            return std.sqrt(std.max(0.0, r * r - b2) / a);
         }
 
         public override pstd.optional<RayMajorantSegment> Next()
@@ -544,8 +544,8 @@ namespace pbrt
                 {
                     continue;
                 }
-                double lo = Math.Max(ta, 0.0);
-                double hi = Math.Min(tb, (double)tMax);
+                double lo = std.max(ta, 0.0);
+                double hi = std.min(tb, (double)tMax);
                 if (hi <= lo)
                 {
                     continue;
@@ -687,7 +687,7 @@ namespace pbrt
             // The amount of aerosol from the visibility: the extinction of the air at the ground at 550 nm is 3.912 / V (Koschmieder); the
             // aerosol has what the air does not
             double rayleigh550 = seaLevelN * AtmosphereProfile.RayleighCrossSection(550.0);
-            double target = Math.Max(3.912 / (visibilityKm * 1000.0) - rayleigh550, 0.0);
+            double target = std.max(3.912 / (visibilityKm * 1000.0) - rayleigh550, 0.0);
             if (aerosolProfile == "visibility" && target > 0)
             {
                 aerosolMass = BlendProfiles(target, extinctionTable);
@@ -732,64 +732,64 @@ namespace pbrt
                 maxAerosolMass[i] = new double[Species];
                 for (int s = 0; s < Species; ++s)
                 {
-                    double maxMass = Math.Max(AerosolMass(s, lo), AerosolMass(s, hi));
+                    double maxMass = std.max(AerosolMass(s, lo), AerosolMass(s, hi));
                     for (int n = 0; n < aerosolAltitude.Length; ++n)
                     {
                         if (aerosolAltitude[n] > lo && aerosolAltitude[n] < hi)
                         {
-                            maxMass = Math.Max(maxMass, AerosolMass(s, aerosolAltitude[n]));
+                            maxMass = std.max(maxMass, AerosolMass(s, aerosolAltitude[n]));
                         }
                     }
                     maxAerosolMass[i][s] = maxMass;
                 }
                 // The ozone density is interpolated between the nodes of the table: its maximum is at an end of the shell or at a node inside
-                double maxOzone = Math.Max(OzoneDensity(lo), OzoneDensity(hi));
+                double maxOzone = std.max(OzoneDensity(lo), OzoneDensity(hi));
                 for (int n = 0; n < AtmosphereData.OzoneProfileAltitude.Length; ++n)
                 {
                     double node = AtmosphereData.OzoneProfileAltitude[n];
                     if (node > lo && node < hi)
                     {
-                        maxOzone = Math.Max(maxOzone, OzoneDensity(node));
+                        maxOzone = std.max(maxOzone, OzoneDensity(node));
                     }
                 }
                 maxOzoneDensity[i] = maxOzone;
 
                 // The temperature range of the shell (linear between the nodes of the table: the ends of the shell and the nodes inside)
-                double temperatureLow = Math.Min(Temperature(lo), Temperature(hi)), temperatureHigh = Math.Max(Temperature(lo), Temperature(hi));
-                double maxNo2 = Math.Max(No2Density(lo), No2Density(hi));
-                double maxOxygen = Math.Max(OxygenDensity(lo), OxygenDensity(hi));
+                double temperatureLow = std.min(Temperature(lo), Temperature(hi)), temperatureHigh = std.max(Temperature(lo), Temperature(hi));
+                double maxNo2 = std.max(No2Density(lo), No2Density(hi));
+                double maxOxygen = std.max(OxygenDensity(lo), OxygenDensity(hi));
                 for (int n = 0; n < AtmosphereData.AirProfileAltitude.Length; ++n)
                 {
                     double node = AtmosphereData.AirProfileAltitude[n];
                     if (node > lo && node < hi)
                     {
-                        temperatureLow = Math.Min(temperatureLow, AtmosphereData.AirProfileTemperature[n]);
-                        temperatureHigh = Math.Max(temperatureHigh, AtmosphereData.AirProfileTemperature[n]);
-                        maxNo2 = Math.Max(maxNo2, No2Density(node));
-                        maxOxygen = Math.Max(maxOxygen, OxygenDensity(node));
+                        temperatureLow = std.min(temperatureLow, AtmosphereData.AirProfileTemperature[n]);
+                        temperatureHigh = std.max(temperatureHigh, AtmosphereData.AirProfileTemperature[n]);
+                        maxNo2 = std.max(maxNo2, No2Density(node));
+                        maxOxygen = std.max(maxOxygen, OxygenDensity(node));
                     }
                 }
                 maxNo2Density[i] = maxNo2;
                 maxOxygenSquared[i] = maxOxygen * maxOxygen;
 
                 // Ozone: the maximum over the tables whose temperatures bracket the range
-                double indexLow = Math.Clamp((temperatureLow - AtmosphereData.OzoneTemperatures[0]) / 10.0, 0.0, ozoneCrossSection.Length - 1.0);
-                double indexHigh = Math.Clamp((temperatureHigh - AtmosphereData.OzoneTemperatures[0]) / 10.0, 0.0, ozoneCrossSection.Length - 1.0);
-                int firstTable = (int)Math.Floor(indexLow), lastTable = (int)Math.Ceiling(indexHigh);
+                double indexLow = std.clamp((temperatureLow - AtmosphereData.OzoneTemperatures[0]) / 10.0, 0.0, ozoneCrossSection.Length - 1.0);
+                double indexHigh = std.clamp((temperatureHigh - AtmosphereData.OzoneTemperatures[0]) / 10.0, 0.0, ozoneCrossSection.Length - 1.0);
+                int firstTable = (int)std.floor(indexLow), lastTable = (int)std.ceil(indexHigh);
                 maxOzoneCrossSection[i] = DenselySampledSpectrum.SampleFunction((Float lambdaNm) =>
                 {
                     double maximum = 0.0;
                     for (int t = firstTable; t <= lastTable; ++t)
                     {
-                        maximum = Math.Max(maximum, AtmosphereProfile.Linear(AtmosphereData.OzoneLambdaStart, AtmosphereData.OzoneLambdaStep,
+                        maximum = std.max(maximum, AtmosphereProfile.Linear(AtmosphereData.OzoneLambdaStart, AtmosphereData.OzoneLambdaStep,
                                                                              AtmosphereData.OzoneCrossSectionByTemperature[t], lambdaNm));
                     }
                     return (Float)(maximum * unit);
                 }, (int)Lambda_min, (int)Lambda_max);
 
                 // NO2: the maximum over 33 temperatures of the (clamped) range of the polynomial
-                double no2Low = Math.Clamp(temperatureLow, No2TemperatureMinimum, No2TemperatureMaximum);
-                double no2High = Math.Clamp(temperatureHigh, No2TemperatureMinimum, No2TemperatureMaximum);
+                double no2Low = std.clamp(temperatureLow, No2TemperatureMinimum, No2TemperatureMaximum);
+                double no2High = std.clamp(temperatureHigh, No2TemperatureMinimum, No2TemperatureMaximum);
                 maxNo2CrossSection[i] = DenselySampledSpectrum.SampleFunction((Float lambdaNm) =>
                 {
                     double c0 = AtmosphereProfile.Linear(AtmosphereData.OzoneLambdaStart, AtmosphereData.OzoneLambdaStep, AtmosphereData.No2C0, lambdaNm);
@@ -799,7 +799,7 @@ namespace pbrt
                     for (int k = 0; k <= 32; ++k)
                     {
                         double dT = no2Low + (no2High - no2Low) * k / 32.0 - 273.15;
-                        maximum = Math.Max(maximum, c0 + c1 * dT + c2 * dT * dT);
+                        maximum = std.max(maximum, c0 + c1 * dT + c2 * dT * dT);
                     }
                     return (Float)(maximum * unit);
                 }, (int)Lambda_min, (int)Lambda_max);
@@ -858,8 +858,8 @@ namespace pbrt
         // The ozone cross section (per scene unit) at the temperature T (K): interpolated between the two tables of the data that bracket it
         SampledSpectrum OzoneCross(double temperature, SampledWavelengths lambda)
         {
-            double t = Math.Clamp((temperature - AtmosphereData.OzoneTemperatures[0]) / 10.0, 0.0, ozoneCrossSection.Length - 1.0);
-            int lower = Math.Min((int)t, ozoneCrossSection.Length - 2);
+            double t = std.clamp((temperature - AtmosphereData.OzoneTemperatures[0]) / 10.0, 0.0, ozoneCrossSection.Length - 1.0);
+            int lower = std.min((int)t, ozoneCrossSection.Length - 2);
             Float f = (Float)(t - lower);
             return (1 - f) * ozoneCrossSection[lower].Sample(lambda) + f * ozoneCrossSection[lower + 1].Sample(lambda);
         }
@@ -867,12 +867,12 @@ namespace pbrt
         // The NO2 cross section (per scene unit) at the temperature T (K), clamped to the range of the data
         SampledSpectrum No2Cross(double temperature, SampledWavelengths lambda)
         {
-            double dT = Math.Clamp(temperature, No2TemperatureMinimum, No2TemperatureMaximum) - 273.15;
+            double dT = std.clamp(temperature, No2TemperatureMinimum, No2TemperatureMaximum) - 273.15;
             SampledSpectrum c0 = no2CrossSection[0].Sample(lambda), c1 = no2CrossSection[1].Sample(lambda), c2 = no2CrossSection[2].Sample(lambda);
             SampledSpectrum result = new SampledSpectrum(0f);
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
-                result[i] = (Float)Math.Max(c0[i] + c1[i] * dT + c2[i] * dT * dT, 0.0);
+                result[i] = (Float)std.max(c0[i] + c1[i] * dT + c2[i] * dT * dT, 0.0);
             }
             return result;
         }
@@ -898,9 +898,9 @@ namespace pbrt
                     ground += anchors[a][s][0] * AtmosphereProfile.Linear(AtmosphereData.AerosolLambdaStart, AtmosphereData.AerosolLambdaStep,
                                                                           extinctionTable[s], 550.0);
                 }
-                logExtinction[a] = Math.Log(ground);
+                logExtinction[a] = std.log(ground);
             }
-            double x = Math.Log(target);
+            double x = std.log(target);
             int segment = x < logExtinction[1] ? 0 : 1;
             double f = (x - logExtinction[segment]) / (logExtinction[segment + 1] - logExtinction[segment]);
             double[][] blended = new double[Species][];
@@ -912,11 +912,11 @@ namespace pbrt
                 {
                     if (low[n] > 0 && high[n] > 0)
                     {
-                        blended[s][n] = Math.Exp(Math.Log(low[n]) * (1 - f) + Math.Log(high[n]) * f);
+                        blended[s][n] = std.exp(std.log(low[n]) * (1 - f) + std.log(high[n]) * f);
                     }
                     else
                     {
-                        blended[s][n] = Math.Max(low[n] * (1 - f) + high[n] * f, 0.0);
+                        blended[s][n] = std.max(low[n] * (1 - f) + high[n] * f, 0.0);
                     }
                 }
             }
@@ -968,7 +968,7 @@ namespace pbrt
         public double AltitudeMeters(Point3f p)
         {
             double x = p.x - cx, y = p.y - cy, z = p.z - cz;
-            return (Math.Sqrt(x * x + y * y + z * z) - planetRadiusUnits) * metersPerUnit;
+            return (std.sqrt(x * x + y * y + z * z) - planetRadiusUnits) * metersPerUnit;
         }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)

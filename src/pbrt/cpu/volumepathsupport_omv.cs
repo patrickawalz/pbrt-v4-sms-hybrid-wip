@@ -31,7 +31,7 @@ namespace pbrt
         protected void ParseOneMoreVertex(ParameterDictionary parameters, Primitive aggregate)
         {
             bool enabled = parameters.GetOneBool("omvnee", false);
-            int depth = Math.Max(1, parameters.GetOneInt("omvdepth", 16));
+            int depth = std.max(1, parameters.GetOneInt("omvdepth", 16));
             Float threshold = parameters.GetOneFloat("omvthreshold", Pi * 0.01f);
             if (enabled && aggregate != null)
             {
@@ -115,7 +115,7 @@ namespace pbrt
             {
                 return total;
             }
-            Light light = lights[Math.Min((int)(uLight * lights.Count), lights.Count - 1)];
+            Light light = lights[std.min((int)(uLight * lights.Count), lights.Count - 1)];
             Float lightProbability = 1f / lights.Count;
             if (!OmvLight(light))
             {

@@ -48,7 +48,7 @@ namespace pbrt
             {
                 for (int column = 0; column < 4; ++column)
                 {
-                    worst = Math.Max(worst, Math.Abs(a.Get(row, column)[0] - b.Get(row, column)[0]));
+                    worst = std.max(worst, std.abs(a.Get(row, column)[0] - b.Get(row, column)[0]));
                 }
             }
             return worst;
@@ -57,7 +57,7 @@ namespace pbrt
         internal static Vector3f Upper(ref RNG rng)
         {
             Vector3f w = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-            w.z = 0.15f + 0.8f * Math.Abs(w.z);
+            w.z = 0.15f + 0.8f * std.abs(w.z);
             return Normalize(w);
         }
 
@@ -83,7 +83,7 @@ namespace pbrt
                     MuellerMatrix reference, a;
                     if (Matrix(single, wo, wi, mode, out reference) && Matrix(walk, wo, wi, mode, out a))
                     {
-                        worstWalk = Math.Max(worstWalk, Difference(reference, a));
+                        worstWalk = std.max(worstWalk, Difference(reference, a));
                         ++compared;
                     }
                     for (int c = 0; c < 4; ++c)
@@ -93,12 +93,12 @@ namespace pbrt
                         // transmittance some percent off, where the BSDF is next to nothing)
                         if (glass.f(go, gi, mode)[0] > 1e-3f && Matrix(glass, go, gi, mode, out reference) && Matrix(glassWalk, go, gi, mode, out a))
                         {
-                            worstGlass = Math.Max(worstGlass, Difference(reference, a));
+                            worstGlass = std.max(worstGlass, Difference(reference, a));
                             ++comparedGlass;
                         }
                         // The scalar value that comes with the matrix is that of the scalar walk
                         SampledSpectrum with = glassWalk.f(frame, go, gi, mode, out bool _, out Attenuation _), without = glassWalk.f(go, gi, mode);
-                        worstScalar = Math.Max(worstScalar, Math.Abs(with[0] - without[0]));
+                        worstScalar = std.max(worstScalar, std.abs(with[0] - without[0]));
                     }
                 }
             }
@@ -141,14 +141,14 @@ namespace pbrt
                         if ((i & 2) != 0) wi = -wi;
                     }
                     SampledSpectrum with = a.f(frame, wo, wi, TransportMode.Radiance, out bool _, out Attenuation _), without = a.f(wo, wi, TransportMode.Radiance);
-                    worstScalar = Math.Max(worstScalar, Math.Abs(with[0] - without[0]));
+                    worstScalar = std.max(worstScalar, std.abs(with[0] - without[0]));
                     SampledSpectrum value = b.f(frame, wo, wi, TransportMode.Radiance, out bool polarised, out Attenuation A);
                     if (polarised && value[0] > 1e-3f)
                     {
                         MuellerMatrix m = A.GetMuellerMatrix();
                         for (int c = 0; c < NSpectrumSamples; ++c)
                         {
-                            worstFilm = Math.Max(worstFilm, Math.Abs(m.Get(0, 0)[c] - 1));
+                            worstFilm = std.max(worstFilm, std.abs(m.Get(0, 0)[c] - 1));
                         }
                         ++films;
                     }
@@ -197,9 +197,9 @@ namespace pbrt
                     SampledSpectrum x = a.f(wo, wi, TransportMode.Radiance), y = b.f(wo, wi, TransportMode.Radiance);
                     for (int c = 0; c < NSpectrumSamples; ++c)
                     {
-                        if (Math.Max(x[c], y[c]) > 1e-3f)
+                        if (std.max(x[c], y[c]) > 1e-3f)
                         {
-                            worst = Math.Max(worst, Math.Abs(x[c] - y[c]) / Math.Max(x[c], y[c]));
+                            worst = std.max(worst, std.abs(x[c] - y[c]) / std.max(x[c], y[c]));
                             ++count;
                         }
                     }
@@ -221,7 +221,7 @@ namespace pbrt
                                   "albedo with every reflection {3:F5} against {4:F5}", kind, worst, count, albedoFork, albedoMagi);
                 EXPECT_GT(count, 1000);
                 EXPECT_LT(worst, 2e-3);
-                EXPECT_LT(Math.Abs(albedoFork - albedoMagi), 2e-3);
+                EXPECT_LT(std.abs(albedoFork - albedoMagi), 2e-3);
                 if (glass)
                 {
                     EXPECT_GT(albedoFork, 0.995);
@@ -259,9 +259,9 @@ namespace pbrt
             for (int c = 0; c < 16; ++c)
             {
                 double difference = (a[c] - b[c]) / estimates;
-                double error = Math.Sqrt(square[c]) / estimates + 1e-5;
-                worst = Math.Max(worst, Math.Abs(difference) / error);
-                largest = Math.Max(largest, Math.Abs(a[c] / estimates));
+                double error = std.sqrt(square[c]) / estimates + 1e-5;
+                worst = std.max(worst, std.abs(difference) / error);
+                largest = std.max(largest, std.abs(a[c] / estimates));
             }
             return worst;
         }
@@ -281,7 +281,7 @@ namespace pbrt
                 double sigmas = MeanDifference(mine, theirs, wo, wi, TransportMode.Radiance, TransportMode.Radiance, false, 20000, ref rng, out largest);
                 Console.WriteLine("MEASURE facet forge polarised, every reflection against the walk of Heitz, pair {0}: worst element {1:F1} sigma (largest element {2:F4})",
                                   pair, sigmas, largest);
-                worst = Math.Max(worst, sigmas);
+                worst = std.max(worst, sigmas);
             }
             EXPECT_LT(worst, 4.5);
         }
@@ -297,15 +297,15 @@ namespace pbrt
             {
                 Vector3f wo = Upper(ref rng), wi = Upper(ref rng);
                 double largest;
-                worst = Math.Max(worst, MeanDifference(metal, metal, wo, wi, TransportMode.Radiance, TransportMode.Importance, true, 10000, ref rng, out largest));
-                worst = Math.Max(worst, MeanDifference(glass, glass, wo, wi, TransportMode.Radiance, TransportMode.Importance, true, 10000, ref rng, out largest));
-                worst = Math.Max(worst, MeanDifference(glass, glass, -wo, -wi, TransportMode.Radiance, TransportMode.Importance, true, 10000, ref rng, out largest));
+                worst = std.max(worst, MeanDifference(metal, metal, wo, wi, TransportMode.Radiance, TransportMode.Importance, true, 10000, ref rng, out largest));
+                worst = std.max(worst, MeanDifference(glass, glass, wo, wi, TransportMode.Radiance, TransportMode.Importance, true, 10000, ref rng, out largest));
+                worst = std.max(worst, MeanDifference(glass, glass, -wo, -wi, TransportMode.Radiance, TransportMode.Importance, true, 10000, ref rng, out largest));
                 // (through the surface, near the refracted direction)
                 Vector3f through = Normalize(new Vector3f(-wo.x / 1.5f + 0.1f, -wo.y / 1.5f, -0.8f));
                 double sigmas = MeanDifference(glass, glass, wo, through, TransportMode.Radiance, TransportMode.Importance, true, 10000, ref rng, out largest);
                 Console.WriteLine("MEASURE facet forge polarised, camera path against light path through the surface, pair {0}: {1:F1} sigma (largest element {2:F4})", pair,
                                   sigmas, largest);
-                worst = Math.Max(worst, sigmas);
+                worst = std.max(worst, sigmas);
             }
             EXPECT_LT(worst, 4.5);
         }
@@ -344,14 +344,14 @@ namespace pbrt
             }
             double sampledIntensity = sumSampled[0] / samples, evaluatedIntensity = sumEvaluated[0] / samples;
             double sampledS1 = sumSampled[1] / samples, evaluatedS1 = sumEvaluated[1] / samples;
-            double error = Math.Sqrt((squareSampled / samples - sampledS1 * sampledS1 + squareEvaluated / samples - evaluatedS1 * evaluatedS1) / samples);
-            double sigmas = Math.Abs(sampledS1 - evaluatedS1) / error;
+            double error = std.sqrt((squareSampled / samples - sampledS1 * sampledS1 + squareEvaluated / samples - evaluatedS1 * evaluatedS1) / samples);
+            double sigmas = std.abs(sampledS1 - evaluatedS1) / error;
             Console.WriteLine("MEASURE polarised {0}: light under an even unpolarised surround, sampled against evaluated: intensity {1:F4} / {2:F4}, s1 {3:F5} / {4:F5} " +
                               "({5:F1} sigma, error {6:F5}), s2 {7:F5} / {8:F5}; {9:P1} of the samples have a matrix", name, sampledIntensity, evaluatedIntensity, sampledS1,
                               evaluatedS1, sigmas, error, sumSampled[2] / samples, sumEvaluated[2] / samples, (double)polarisedSamples / samples);
             EXPECT_LT(sigmas, 4.0, name);
-            EXPECT_LT(Math.Abs(sampledIntensity - evaluatedIntensity), 0.02 * evaluatedIntensity, name);
-            EXPECT_GT(Math.Abs(evaluatedS1), 3 * error, name + ": no polarisation to compare");
+            EXPECT_LT(std.abs(sampledIntensity - evaluatedIntensity), 0.02 * evaluatedIntensity, name);
+            EXPECT_GT(std.abs(evaluatedS1), 3 * error, name + ": no polarisation to compare");
         }
 
         [TEST("FacetForgePolarised", "SampledAgainstEvaluated")]
@@ -416,7 +416,7 @@ namespace pbrt
                 }
                 intensity[k] /= samples;
                 s1[k] /= samples;
-                error[k] = Math.Sqrt(Math.Max(0, square / samples - s1[k] * s1[k]) / samples);
+                error[k] = std.sqrt(std.max(0, square / samples - s1[k] * s1[k]) / samples);
             }
             Console.WriteLine("MEASURE polarised coated diffuse with a coat of roughness 0.05, light under an even unpolarised surround: pbrt intensity {0:F4} s1 {1:F5}; " +
                               "facet forge coat {2:F4} {3:F5}; walked coat {4:F4} {5:F5} (error of s1 {6:F5})", intensity[0], s1[0], intensity[1], s1[1], intensity[2],
@@ -446,10 +446,10 @@ namespace pbrt
                               albedo[2]);
             EXPECT_GT(albedo[1], 0.995);
             EXPECT_GT(albedo[2], 0.995);
-            EXPECT_GT(Math.Abs(s1[0]), 5 * error[0]);
+            EXPECT_GT(std.abs(s1[0]), 5 * error[0]);
             for (int k = 1; k < 3; ++k)
             {
-                EXPECT_LT(Math.Abs(s1[k] - s1[0]), 4.5 * Math.Sqrt(error[0] * error[0] + error[k] * error[k]) + 0.02 * Math.Abs(s1[0]));
+                EXPECT_LT(std.abs(s1[k] - s1[0]), 4.5 * std.sqrt(error[0] * error[0] + error[k] * error[k]) + 0.02 * std.abs(s1[0]));
                 // (more light than with the coat of pbrt, by no more than what that coat loses)
                 EXPECT_GT(intensity[k], intensity[0]);
                 EXPECT_LT((intensity[k] - intensity[0]) / intensity[0], (albedo[k] - albedo[0]) / albedo[0] + 0.005);

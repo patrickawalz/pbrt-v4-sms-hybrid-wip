@@ -150,14 +150,14 @@ namespace pbrt
             }
             double a = (s[0][0] - s[1][0]) / (2 * h), b = (s[2][0] - s[3][0]) / (2 * h);
             double c = (s[0][1] - s[1][1]) / (2 * h), d = (s[2][1] - s[3][1]) / (2 * h);
-            double determinant = Math.Abs(a * d - b * c);
+            double determinant = std.abs(a * d - b * c);
             return determinant > 1e-9 ? determinant : 1 / ((double)extraordinary * extraordinary);
         }
 
         private static double[] Field(UniaxialWave w)
         {
             double[] e = { w.E[0].Real, w.E[1].Real, w.E[2].Real };
-            double length = Math.Sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
+            double length = std.sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
             return new double[] { e[0] / length, e[1] / length, e[2] / length };
         }
 

@@ -1285,8 +1285,8 @@ namespace pbrt
                 case AovKind.SampleHeat:
                 {
                     Float count = countsSplats ? System.Threading.Volatile.Read(ref splatCount[pixel]) : (countsPixelSamples ? System.Threading.Volatile.Read(ref countedSamples[pixel]) : sampleCount[pixel]);
-                    Float mean = (Float)(System.Threading.Interlocked.Read(ref totalCounted) / (double)Math.Max(1, width * height));
-                    Float t = mean > 0 && count > 0 ? Math.Clamp(0.5f + 0.5f * MathF.Log(count / mean) / MathF.Log(HeatRange), 0f, 1f) : 0f;
+                    Float mean = (Float)(System.Threading.Interlocked.Read(ref totalCounted) / (double)std.max(1, width * height));
+                    Float t = mean > 0 && count > 0 ? std.clamp(0.5f + 0.5f * std.log(count / mean) / std.log(HeatRange), 0f, 1f) : 0f;
                     HeatColour(t, out values[at], out values[at + 1], out values[at + 2]);
                     at += 3;
                     break;
@@ -1342,7 +1342,7 @@ namespace pbrt
                     {
                         Float s1 = StokesValue(baseIndex, splatBase, splatScale, 1, c, totalWeight);
                         Float s2 = StokesValue(baseIndex, splatBase, splatScale, 2, c, totalWeight);
-                        values[at++] = 0.5f * MathF.Atan2(s2, s1);
+                        values[at++] = 0.5f * std.atan2(s2, s1);
                     }
                     break;
                 case AovKind.DegreeOfCircularPolarisation:
@@ -1633,8 +1633,8 @@ namespace pbrt
         public void CountSplat(Point2f p)
         {
             countsSplats = true;
-            int x = (int)MathF.Floor(p.x) - pixelBounds.pMin.x;
-            int y = (int)MathF.Floor(p.y) - pixelBounds.pMin.y;
+            int x = (int)std.floor(p.x) - pixelBounds.pMin.x;
+            int y = (int)std.floor(p.y) - pixelBounds.pMin.y;
             if (x < 0 || y < 0 || x >= width || y >= height)
             {
                 return;

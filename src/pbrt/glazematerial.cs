@@ -58,7 +58,7 @@ namespace pbrt
                 return false;
             }
             Float x = u * scale, y = v * scale;
-            int cx = (int)Math.Floor(x), cy = (int)Math.Floor(y);
+            int cx = (int)std.floor(x), cy = (int)std.floor(y);
             Float best1 = Float.MaxValue, best2 = Float.MaxValue;
             int id1x = 0, id1y = 0, id2x = 0, id2y = 0;
             for (int j = -1; j <= 1; ++j)
@@ -67,7 +67,7 @@ namespace pbrt
                 {
                     int nx = cx + i, ny = cy + j;
                     Float px = nx + 0.15f + 0.7f * Hash(nx, ny, 1), py = ny + 0.15f + 0.7f * Hash(nx, ny, 2);
-                    Float d = (Float)Math.Sqrt((x - px) * (x - px) + (y - py) * (y - py));
+                    Float d = (Float)std.sqrt((x - px) * (x - px) + (y - py) * (y - py));
                     if (d < best1)
                     {
                         best2 = best1; id2x = id1x; id2y = id1y;
@@ -83,7 +83,7 @@ namespace pbrt
             {
                 return false;
             }
-            int ax = Math.Min(id1x, id2x), bx = Math.Max(id1x, id2x);
+            int ax = std.min(id1x, id2x), bx = std.max(id1x, id2x);
             int ay = id1x <= id2x ? id1y : id2y, by = id1x <= id2x ? id2y : id1y;
             return Hash(ax * 31 + ay, bx * 17 + by, 3) < fraction;
         }

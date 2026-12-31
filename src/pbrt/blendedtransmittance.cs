@@ -134,9 +134,9 @@ namespace pbrt
             {
                 ErrorExit(loc, "\"kernel\" \"fgf\": \"fgfextinction\" (the mean extinction; taken from the medium where it knows it) and \"fgfnoise\" must be positive.");
             }
-            double variance = noise / (Math.Exp(LogGamma(2 * hurst + 3)) * Math.Abs(Math.Sin(Math.PI * hurst)));
+            double variance = noise / (std.exp(LogGamma(2 * hurst + 3)) * std.abs(std.sin(Math.PI * hurst)));
             result.pinkExponent = -2 * hurst;
-            result.pinkScale = Math.Pow(extinction, 2 + 2 * hurst) / variance;
+            result.pinkScale = std.pow(extinction, 2 + 2 * hurst) / variance;
             result.constantGamma = 1;
             float diagonal = 1;
             result.marchStep = parameters.GetOneFloat("marchstep", diagonal / 64);
@@ -174,8 +174,8 @@ namespace pbrt
             {
                 return 0;
             }
-            double alpha = pinkScale * Math.Pow(tau, pinkExponent);
-            return Math.Exp(-alpha * Math.Log(1 + tau / alpha));
+            double alpha = pinkScale * std.pow(tau, pinkExponent);
+            return std.exp(-alpha * std.log(1 + tau / alpha));
         }
 
         // -dT/dtau = T ((p alpha / tau) ln(1 + tau / alpha) + (1 - p) / (1 + tau / alpha))
@@ -189,11 +189,11 @@ namespace pbrt
             {
                 return 0;
             }
-            double alpha = pinkScale * Math.Pow(tau, pinkExponent);
+            double alpha = pinkScale * std.pow(tau, pinkExponent);
             double x = tau / alpha;
-            double T = Math.Exp(-alpha * Math.Log(1 + x));
+            double T = std.exp(-alpha * std.log(1 + x));
             // (p alpha / tau) ln(1 + x) = p ln(1 + x) / x, which is p at x = 0)
-            double first = x < 1e-8 ? pinkExponent : pinkExponent * Math.Log(1 + x) / x;
+            double first = x < 1e-8 ? pinkExponent : pinkExponent * std.log(1 + x) / x;
             return T * (first + (1 - pinkExponent) / (1 + x));
         }
 
@@ -208,13 +208,13 @@ namespace pbrt
             {
                 return double.PositiveInfinity;
             }
-            double lo = 0, hi = Math.Max(1, -Math.Log(y));
+            double lo = 0, hi = std.max(1, -std.log(y));
             while (PinkF(hi) > y)
             {
                 lo = hi;
                 hi *= 2;
             }
-            double tau = Math.Min(Math.Max(-Math.Log(y), lo), hi);
+            double tau = std.min(std.max(-std.log(y), lo), hi);
             for (int iteration = 0; iteration < 100; ++iteration)
             {
                 double value = PinkF(tau) - y;
@@ -232,7 +232,7 @@ namespace pbrt
                 {
                     next = 0.5 * (lo + hi);
                 }
-                if (Math.Abs(next - tau) <= 1e-14 * Math.Max(1, tau))
+                if (std.abs(next - tau) <= 1e-14 * std.max(1, tau))
                 {
                     tau = next;
                     break;
@@ -264,19 +264,19 @@ namespace pbrt
             double u = (p.x - boundsMin.x) / (boundsMax.x - boundsMin.x) * nx - 0.5;
             double v = (p.y - boundsMin.y) / (boundsMax.y - boundsMin.y) * ny - 0.5;
             double w = (p.z - boundsMin.z) / (boundsMax.z - boundsMin.z) * nz - 0.5;
-            int i0 = (int)Math.Floor(u), j0 = (int)Math.Floor(v), k0 = (int)Math.Floor(w);
+            int i0 = (int)std.floor(u), j0 = (int)std.floor(v), k0 = (int)std.floor(w);
             double du = u - i0, dv = v - j0, dw = w - k0;
             double sum = 0;
             for (int c = 0; c < 8; ++c)
             {
                 int di = c & 1, dj = (c >> 1) & 1, dk = (c >> 2) & 1;
-                int i = Math.Min(Math.Max(i0 + di, 0), nx - 1);
-                int j = Math.Min(Math.Max(j0 + dj, 0), ny - 1);
-                int k = Math.Min(Math.Max(k0 + dk, 0), nz - 1);
+                int i = std.min(std.max(i0 + di, 0), nx - 1);
+                int j = std.min(std.max(j0 + dj, 0), ny - 1);
+                int k = std.min(std.max(k0 + dk, 0), nz - 1);
                 double weight = (di == 1 ? du : 1 - du) * (dj == 1 ? dv : 1 - dv) * (dk == 1 ? dw : 1 - dw);
                 sum += weight * grid[(k * ny + j) * nx + i];
             }
-            return Math.Min(Math.Max(sum, 0), 1);
+            return std.min(std.max(sum, 0), 1);
         }
 
         // f(tau, gamma), equation 6
@@ -286,7 +286,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return gamma * Math.Exp(-tau) + (1 - gamma) * Math.Max(0, 1 - tau / 2);
+            return gamma * std.exp(-tau) + (1 - gamma) * std.max(0, 1 - tau / 2);
         }
 
         // -df/dtau (tau, gamma): the density of the free flight in the optical depth
@@ -296,7 +296,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return gamma * Math.Exp(-tau) + (tau < 2 ? (1 - gamma) / 2 : 0);
+            return gamma * std.exp(-tau) + (tau < 2 ? (1 - gamma) / 2 : 0);
         }
 
         // f^-1(y, gamma) with respect to tau. Below 2 it is tau = c + W(k exp(-c)) with c = (1 - gamma - y) / a, k = gamma / a, a = (1 - gamma) / 2
@@ -309,33 +309,33 @@ namespace pbrt
             }
             if (gamma >= 1 - 1e-12)
             {
-                return y > 0 ? -Math.Log(y) : double.PositiveInfinity;
+                return y > 0 ? -std.log(y) : double.PositiveInfinity;
             }
             if (gamma <= 1e-12)
             {
-                return 2 - 2 * Math.Max(y, 0);
+                return 2 - 2 * std.max(y, 0);
             }
             if (y <= 0)
             {
                 return double.PositiveInfinity;
             }
-            if (y <= gamma * Math.Exp(-2))
+            if (y <= gamma * std.exp(-2))
             {
-                return -Math.Log(y / gamma);
+                return -std.log(y / gamma);
             }
             double a = (1 - gamma) / 2;
             double c = (1 - gamma - y) / a;
-            double exponent = Math.Log(gamma / a) - c;
+            double exponent = std.log(gamma / a) - c;
             return c + LambertWOfExp(exponent);
         }
 
         // The z of z exp(z) = exp(L), by Halley's method on g(z) = z + ln z - L (g' = 1 + 1 / z, g'' = -1 / z^2)
         private static double LambertWOfExp(double L)
         {
-            double z = L >= 1 ? L - Math.Log(L) : Math.Exp(L) / (1 + Math.Exp(L));
+            double z = L >= 1 ? L - std.log(L) : std.exp(L) / (1 + std.exp(L));
             for (int iteration = 0; iteration < 40; ++iteration)
             {
-                double g = z + Math.Log(z) - L;
+                double g = z + std.log(z) - L;
                 double d1 = 1 + 1 / z;
                 double d2 = -1 / (z * z);
                 double next = z - 2 * g * d1 / (2 * d1 * d1 - g * d2);
@@ -343,7 +343,7 @@ namespace pbrt
                 {
                     next = z / 2;
                 }
-                if (Math.Abs(next - z) <= 1e-14 * Math.Max(1, Math.Abs(z)))
+                if (std.abs(next - z) <= 1e-14 * std.max(1, std.abs(z)))
                 {
                     z = next;
                     break;
@@ -386,8 +386,8 @@ namespace pbrt
                         break;
                     }
                     RayMajorantSegment segment = next.value();
-                    double a = Math.Max(segment.tMin, last), b = Math.Min(segment.tMax, distance);
-                    last = Math.Max(last, b);
+                    double a = std.max(segment.tMin, last), b = std.min(segment.tMax, distance);
+                    last = std.max(last, b);
                     if (!(b > a) || !(segment.sigma_maj.MaxComponentValue() > 0))
                     {
                         continue;
@@ -397,7 +397,7 @@ namespace pbrt
                         // (a segment without end: 64 mean free paths of its majorant, where the exponential is gone)
                         b = a + 64 / segment.sigma_maj.MaxComponentValue();
                     }
-                    int steps = Math.Max(1, (int)Math.Ceiling((b - a) / marchStep));
+                    int steps = std.max(1, (int)std.ceil((b - a) / marchStep));
                     double h = (b - a) / steps;
                     for (int n = 0; n < steps && !found; ++n)
                     {
@@ -453,7 +453,7 @@ namespace pbrt
             double length = end - start;
             if (u >= 0 && sigma[0] > 0 && u >= Transmittance(state.tau[0] + sigma[0] * length, gamma))
             {
-                double h = Math.Min(Math.Max((TransmittanceInverse(u, gamma) - state.tau[0]) / sigma[0], 0), length);
+                double h = std.min(std.max((TransmittanceInverse(u, gamma) - state.tau[0]) / sigma[0], 0), length);
                 for (int i = 0; i < NSpectrumSamples; ++i)
                 {
                     state.tau[i] += sigma[i] * h;

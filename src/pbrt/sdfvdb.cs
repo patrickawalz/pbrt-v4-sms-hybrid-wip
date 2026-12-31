@@ -41,9 +41,9 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            double cx = Math.Min(Math.Max(p.x, lower.x), upper.x);
-            double cy = Math.Min(Math.Max(p.y, lower.y), upper.y);
-            double cz = Math.Min(Math.Max(p.z, lower.z), upper.z);
+            double cx = std.min(std.max(p.x, lower.x), upper.x);
+            double cy = std.min(std.max(p.y, lower.y), upper.y);
+            double cz = std.min(std.max(p.z, lower.z), upper.z);
             double outside = new SdfVector(p.x - cx, p.y - cy, p.z - cz).Length();
             nanovdb.Vec3<double> index = grid.worldToIndexF(new nanovdb.Vec3<double>(cx, cy, cz));
             double value = new nanovdb.SampleFromVoxels<nanovdb.NanoTree<float>, float>(grid.tree()).Apply(index);
@@ -52,7 +52,7 @@ namespace pbrt
             {
                 return value;
             }
-            return value > 0 ? Math.Sqrt(outside * outside + value * value) : value + outside;
+            return value > 0 ? std.sqrt(outside * outside + value * value) : value + outside;
         }
 
         public override bool Bounds(out SdfVector lowerBound, out SdfVector upperBound, out bool grows)

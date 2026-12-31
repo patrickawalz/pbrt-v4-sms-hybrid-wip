@@ -188,9 +188,9 @@ namespace pbrt
             int64_t kahanFBits = (int64_t)FloatToBits((double)(float)kahanSumF);
             int64_t floatBits = (int64_t)FloatToBits((double)floatSum);
 
-            int64_t doubleErrorUlps = Math.Abs(doubleBits - kahanDBits);
-            int64_t kahanFErrorUlps = Math.Abs(kahanFBits - kahanDBits);
-            int64_t floatErrorUlps = Math.Abs(floatBits - kahanDBits);
+            int64_t doubleErrorUlps = std.abs(doubleBits - kahanDBits);
+            int64_t kahanFErrorUlps = std.abs(kahanFBits - kahanDBits);
+            int64_t floatErrorUlps = std.abs(floatBits - kahanDBits);
 
             // (The long double comparison is skipped; see the note at the top.)
             // Less slop between double and Kahan with floats.
@@ -229,23 +229,23 @@ namespace pbrt
 
             // Exact powers of two
             for (int i = 120; i >= -120; --i)
-                EXPECT_EQ(i, Log2Int((float)Math.Pow(2.0, i)));
+                EXPECT_EQ(i, Log2Int((float)std.pow(2.0, i)));
             for (int i = 120; i >= -120; --i)
-                EXPECT_EQ(i, Log2Int(Math.Pow(2.0, i)));
+                EXPECT_EQ(i, Log2Int(std.pow(2.0, i)));
 
             // Specifically exercise round to nearest even stuff for the Float version
             for (int i = -31; i < 31; ++i)
             {
-                float vlow = (float)Math.Pow(2.0, (double)(i + 0.499f));
+                float vlow = (float)std.pow(2.0, (double)(i + 0.499f));
                 EXPECT_EQ(i, Log2Int(vlow));
-                float vhigh = (float)Math.Pow(2.0, (double)(i + 0.501f));
+                float vhigh = (float)std.pow(2.0, (double)(i + 0.501f));
                 EXPECT_EQ(i + 1, Log2Int(vhigh));
             }
             for (int i = -31; i < 31; ++i)
             {
-                double vlow = Math.Pow(2.0, i + 0.4999999);
+                double vlow = std.pow(2.0, i + 0.4999999);
                 EXPECT_EQ(i, Log2Int(vlow));
-                double vhigh = Math.Pow(2.0, i + 0.5000001);
+                double vhigh = std.pow(2.0, i + 0.5000001);
                 EXPECT_EQ(i + 1, Log2Int(vhigh));
             }
         }

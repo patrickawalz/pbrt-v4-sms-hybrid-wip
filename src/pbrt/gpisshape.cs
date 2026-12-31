@@ -280,7 +280,7 @@ namespace pbrt
         {
             Point3f o = objectFromRender.Apply(ray.o);
             Vector3f d = objectFromRender.Apply(ray.d);
-            double length = Math.Sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
+            double length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
             origin = new SdfVector(o.x, o.y, o.z);
             direction = default;
             scale = length;
@@ -297,7 +297,7 @@ namespace pbrt
             {
                 double dir = direction[axis], org = origin[axis];
                 double a = model.boxMin[axis], b = model.boxMax[axis];
-                if (Math.Abs(dir) < 1e-300)
+                if (std.abs(dir) < 1e-300)
                 {
                     if (org < a || org > b)
                     {
@@ -312,8 +312,8 @@ namespace pbrt
                     t0 = t1;
                     t1 = swap;
                 }
-                lo = Math.Max(lo, t0);
-                hi = Math.Min(hi, t1);
+                lo = std.max(lo, t0);
+                hi = std.min(hi, t1);
                 if (!(lo < hi))
                 {
                     return false;
@@ -399,9 +399,9 @@ namespace pbrt
         {
             double l = gradient.Length();
             SdfVector n = l > 0 ? gradient / l : new SdfVector(0, 0, 1);
-            double ax = Math.Abs(n.z) < 0.9 ? 0 : 1, ay = 0, az = Math.Abs(n.z) < 0.9 ? 1 : 0;
+            double ax = std.abs(n.z) < 0.9 ? 0 : 1, ay = 0, az = std.abs(n.z) < 0.9 ? 1 : 0;
             double ux = ay * n.z - az * n.y, uy = az * n.x - ax * n.z, uz = ax * n.y - ay * n.x;
-            double ul = Math.Sqrt(ux * ux + uy * uy + uz * uz);
+            double ul = std.sqrt(ux * ux + uy * uy + uz * uz);
             ux *= size / ul;
             uy *= size / ul;
             uz *= size / ul;
@@ -580,11 +580,11 @@ namespace pbrt
                         c[axis] = (face % 2 == 0 ? model.boxMin[axis] : model.boxMax[axis]);
                         c[u] = model.boxMin[u] + size[u] * i / n;
                         c[v] = model.boxMin[v] + size[v] * j / n;
-                        lowest = Math.Min(lowest, model.mean.Value(new SdfVector(c[0], c[1], c[2])));
+                        lowest = std.min(lowest, model.mean.Value(new SdfVector(c[0], c[1], c[2])));
                     }
                 }
             }
-            double cell = 0.5 * Math.Sqrt(Math.Pow(size[0] / n, 2) + Math.Pow(size[1] / n, 2) + Math.Pow(size[2] / n, 2));
+            double cell = 0.5 * std.sqrt(std.pow(size[0] / n, 2) + std.pow(size[1] / n, 2) + std.pow(size[2] / n, 2));
             double guaranteed = lowest - model.mean.Lipschitz() * cell;
             if (!(guaranteed >= 5 * sigma0))
             {

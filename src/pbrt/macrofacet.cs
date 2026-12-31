@@ -201,7 +201,7 @@ namespace pbrt
             double invSinTheta2 = 1.0 / (1.0 - (double)w.z * w.z);
             double cosPhi2 = (double)w.x * w.x * invSinTheta2;
             double sinPhi2 = (double)w.y * w.y * invSinTheta2;
-            return Math.Sqrt(cosPhi2 * alphaX * alphaX + sinPhi2 * alphaY * alphaY);
+            return std.sqrt(cosPhi2 * alphaX * alphaX + sinPhi2 * alphaY * alphaY);
         }
 
         public override Float D(Vector3f wm)
@@ -227,7 +227,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return (Float)((1.0 / area) * Math.Max(0.0f, pbrt.Dot(w, wm)) * D(wm));
+            return (Float)((1.0 / area) * std.max(0.0f, pbrt.Dot(w, wm)) * D(wm));
         }
 
         public override Float SamplingDensity(Vector3f w, Vector3f wm)
@@ -241,7 +241,7 @@ namespace pbrt
             pdf = 0;
             // Stretch to match the configuration with alpha 1
             double sx = alphaX * w.x, sy = alphaY * w.y, sz = w.z;
-            double length = Math.Sqrt(sx * sx + sy * sy + sz * sz);
+            double length = std.sqrt(sx * sx + sy * sy + sz * sz);
             if (!(length > 0))
             {
                 return false;
@@ -251,11 +251,11 @@ namespace pbrt
             sz /= length;
             // Sample the visible slope with alpha 1
             double slopeX11, slopeY11;
-            SampleP22_11(Math.Acos(Math.Max(-1.0, Math.Min(1.0, sz))), u.x, u.y, out slopeX11, out slopeY11);
+            SampleP22_11(std.acos(std.max(-1.0, std.min(1.0, sz))), u.x, u.y, out slopeX11, out slopeY11);
             // Align with the view direction
-            double phi = Math.Atan2(sy, sx);
-            double slopeX = Math.Cos(phi) * slopeX11 - Math.Sin(phi) * slopeY11;
-            double slopeY = Math.Sin(phi) * slopeX11 + Math.Cos(phi) * slopeY11;
+            double phi = std.atan2(sy, sx);
+            double slopeX = std.cos(phi) * slopeX11 - std.sin(phi) * slopeY11;
+            double slopeY = std.sin(phi) * slopeX11 + std.cos(phi) * slopeY11;
             // Stretch back
             slopeX *= alphaX;
             slopeY *= alphaY;
@@ -264,7 +264,7 @@ namespace pbrt
                 return false;
             }
             double nx = -slopeX, ny = -slopeY, nz = 1;
-            double nl = Math.Sqrt(nx * nx + ny * ny + nz * nz);
+            double nl = std.sqrt(nx * nx + ny * ny + nz * nz);
             wm = new Vector3f((Float)(nx / nl), (Float)(ny / nl), (Float)(nz / nl));
             pdf = SamplingDensity(w, wm);
             return pdf > 0;
@@ -298,21 +298,21 @@ namespace pbrt
             }
             double sinTheta2 = 1.0 - (double)w.z * w.z;
             double alphaI = AlphaOf(w);
-            return (Float)(0.5 * (w.z + Math.Sqrt((double)w.z * w.z + sinTheta2 * alphaI * alphaI)));
+            return (Float)(0.5 * (w.z + std.sqrt((double)w.z * w.z + sinTheta2 * alphaI * alphaI)));
         }
 
         protected override void SampleP22_11(double thetaI, double u1, double u2, out double slopeX, out double slopeY)
         {
             if (thetaI < 0.0001)
             {
-                double r = Math.Sqrt(u1 / (1.0 - u1));
+                double r = std.sqrt(u1 / (1.0 - u1));
                 double phi = 6.28318530718 * u2;
-                slopeX = r * Math.Cos(phi);
-                slopeY = r * Math.Sin(phi);
+                slopeX = r * std.cos(phi);
+                slopeY = r * std.sin(phi);
                 return;
             }
-            double sinThetaI = Math.Sin(thetaI);
-            double cosThetaI = Math.Cos(thetaI);
+            double sinThetaI = std.sin(thetaI);
+            double cosThetaI = std.cos(thetaI);
             double tanThetaI = sinThetaI / cosThetaI;
             double projectedArea = 0.5 * (cosThetaI + 1.0);
             if (projectedArea < 0.0001 || double.IsNaN(projectedArea))
@@ -325,7 +325,7 @@ namespace pbrt
             double A = 2.0 * u1 / cosThetaI / c - 1.0;
             double B = tanThetaI;
             double tmp = 1.0 / (A * A - 1.0);
-            double Dd = Math.Sqrt(Math.Max(0.0, B * B * tmp * tmp - (A * A - B * B) * tmp));
+            double Dd = std.sqrt(std.max(0.0, B * B * tmp * tmp - (A * A - B * B) * tmp));
             double slopeX1 = B * tmp - Dd;
             double slopeX2 = B * tmp + Dd;
             slopeX = (A < 0.0 || slopeX2 > 1.0 / tanThetaI) ? slopeX1 : slopeX2;
@@ -341,7 +341,7 @@ namespace pbrt
                 U2 = 2.0 * (0.5 - u2);
             }
             double z = (U2 * (U2 * (U2 * 0.27385 - 0.73369) + 0.46341)) / (U2 * (U2 * (U2 * 0.093073 + 0.309420) - 1.000000) + 0.597999);
-            slopeY = S * z * Math.Sqrt(1.0 + slopeX * slopeX);
+            slopeY = S * z * std.sqrt(1.0 + slopeX * slopeX);
         }
     }
 
@@ -354,7 +354,7 @@ namespace pbrt
 
         protected override double P22(double slopeX, double slopeY)
         {
-            return 1.0 / (Math.PI * alphaX * alphaY) * Math.Exp(-slopeX * slopeX / ((double)alphaX * alphaX) - slopeY * slopeY / ((double)alphaY * alphaY));
+            return 1.0 / (Math.PI * alphaX * alphaY) * std.exp(-slopeX * slopeX / ((double)alphaX * alphaX) - slopeY * slopeY / ((double)alphaY * alphaY));
         }
 
         public override Float ProjectedArea(Vector3f w)
@@ -368,27 +368,27 @@ namespace pbrt
                 return 0;
             }
             double alphaI = AlphaOf(w);
-            double sinTheta = Math.Sqrt(1.0 - (double)w.z * w.z);
+            double sinTheta = std.sqrt(1.0 - (double)w.z * w.z);
             double a = w.z / sinTheta / alphaI;
-            return (Float)(0.5 * (Erf(a) + 1.0) * w.z + 1.0 / (2.0 * Math.Sqrt(Math.PI)) * alphaI * sinTheta * Math.Exp(-a * a));
+            return (Float)(0.5 * (Erf(a) + 1.0) * w.z + 1.0 / (2.0 * std.sqrt(Math.PI)) * alphaI * sinTheta * std.exp(-a * a));
         }
 
         protected override void SampleP22_11(double thetaI, double u1, double u2, out double slopeX, out double slopeY)
         {
             if (thetaI < 0.0001)
             {
-                double r = Math.Sqrt(-Math.Log(u1));
+                double r = std.sqrt(-std.log(u1));
                 double phi = 6.28318530718 * u2;
-                slopeX = r * Math.Cos(phi);
-                slopeY = r * Math.Sin(phi);
+                slopeX = r * std.cos(phi);
+                slopeY = r * std.sin(phi);
                 return;
             }
-            double sinThetaI = Math.Sin(thetaI);
-            double cosThetaI = Math.Cos(thetaI);
+            double sinThetaI = std.sin(thetaI);
+            double cosThetaI = std.cos(thetaI);
             // The slope associated to thetaI, and the projected area
             double slopeI = cosThetaI / sinThetaI;
             double a = cosThetaI / sinThetaI;
-            double projectedArea = 0.5 * (Erf(a) + 1.0) * cosThetaI + 1.0 / (2.0 * Math.Sqrt(Math.PI)) * sinThetaI * Math.Exp(-a * a);
+            double projectedArea = 0.5 * (Erf(a) + 1.0) * cosThetaI + 1.0 / (2.0 * std.sqrt(Math.PI)) * sinThetaI * std.exp(-a * a);
             if (projectedArea < 0.0001 || double.IsNaN(projectedArea))
             {
                 slopeX = 0;
@@ -399,7 +399,7 @@ namespace pbrt
             double c = 1.0 / projectedArea;
             // Search
             double erfMin = -0.9999;
-            double erfMax = Math.Max(erfMin, Erf(slopeI));
+            double erfMax = std.max(erfMin, Erf(slopeI));
             double erfCurrent = 0.5 * (erfMin + erfMax);
             while (erfMax - erfMin > 0.00001)
             {
@@ -410,10 +410,10 @@ namespace pbrt
                 // Evaluate the slope
                 double slope = ErfInverse(erfCurrent);
                 // CDF
-                double cdf = (slope >= slopeI) ? 1.0 : c * (1.0 / (2.0 * Math.Sqrt(Math.PI)) * sinThetaI * Math.Exp(-slope * slope) + cosThetaI * (0.5 + 0.5 * Erf(slope)));
+                double cdf = (slope >= slopeI) ? 1.0 : c * (1.0 / (2.0 * std.sqrt(Math.PI)) * sinThetaI * std.exp(-slope * slope) + cosThetaI * (0.5 + 0.5 * Erf(slope)));
                 double diff = cdf - u1;
                 // Test the estimate
-                if (Math.Abs(diff) < 0.00001)
+                if (std.abs(diff) < 0.00001)
                 {
                     break;
                 }
@@ -438,7 +438,7 @@ namespace pbrt
                 double derivative = 0.5 * c * cosThetaI - 0.5 * c * sinThetaI * slope;
                 erfCurrent -= diff / derivative;
             }
-            slopeX = ErfInverse(Math.Min(erfMax, Math.Max(erfMin, erfCurrent)));
+            slopeX = ErfInverse(std.min(erfMax, std.max(erfMin, erfCurrent)));
             slopeY = ErfInverse(2.0 * u2 - 1.0);
         }
 
@@ -453,7 +453,7 @@ namespace pbrt
             double x = pbrt.ErfInv((Float)y);
             for (int i = 0; i < 2; ++i)
             {
-                double derivative = 2.0 / Math.Sqrt(Math.PI) * Math.Exp(-x * x);
+                double derivative = 2.0 / std.sqrt(Math.PI) * std.exp(-x * x);
                 if (derivative > 1e-300)
                 {
                     x -= (Erf(x) - y) / derivative;
@@ -493,25 +493,25 @@ namespace pbrt
             double sx = (double)wm.x * wm.x / ((double)alphaX * alphaX) + (double)wm.y * wm.y / ((double)alphaY * alphaY);
             double A = sx + (double)wm.z * wm.z * C;
             double B = wm.z * C;
-            double sqrtPi = Math.Sqrt(Math.PI);
-            double sqrtA = Math.Sqrt(A);
+            double sqrtPi = std.sqrt(Math.PI);
+            double sqrtA = std.sqrt(A);
             double ratio = B * B / A;
-            double first = (ratio + 1.0) / (2.0 * A * A) * Math.Exp(-C);
-            double second = Math.Exp(-C * sx / A) * B * sqrtPi / (2.0 * A * A * sqrtA) * (1.5 + ratio) * pbrt.Erfc(-B / sqrtA);
+            double first = (ratio + 1.0) / (2.0 * A * A) * std.exp(-C);
+            double second = std.exp(-C * sx / A) * B * sqrtPi / (2.0 * A * A * sqrtA) * (1.5 + ratio) * pbrt.Erfc(-B / sqrtA);
             double d = 1.0 / (Math.PI * sqrtPi * alphaX * alphaY * alphaZ) * (first + second);
             return (Float)d;
         }
 
         private double AlphaOf(Vector3f w)
         {
-            return Math.Sqrt((double)alphaX * alphaX * w.x * w.x + (double)alphaY * alphaY * w.y * w.y + (double)alphaZ * alphaZ * w.z * w.z);
+            return std.sqrt((double)alphaX * alphaX * w.x * w.x + (double)alphaY * alphaY * w.y * w.y + (double)alphaZ * alphaZ * w.z * w.z);
         }
 
         public override Float ProjectedArea(Vector3f w)
         {
             double alphaI = AlphaOf(w);
             double a = w.z / alphaI;
-            return (Float)(0.5 * (pbrt.Erf(a) + 1.0) * w.z + 1.0 / (2.0 * Math.Sqrt(Math.PI)) * alphaI * Math.Exp(-a * a));
+            return (Float)(0.5 * (pbrt.Erf(a) + 1.0) * w.z + 1.0 / (2.0 * std.sqrt(Math.PI)) * alphaI * std.exp(-a * a));
         }
 
         public override Float VisibleD(Vector3f w, Vector3f wm)
@@ -521,7 +521,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return (Float)(Math.Max(pbrt.Dot(w, wm), 0.0f) * D(wm) / area);
+            return (Float)(std.max(pbrt.Dot(w, wm), 0.0f) * D(wm) / area);
         }
 
         public override Float SamplingDensity(Vector3f w, Vector3f wm)
@@ -639,7 +639,7 @@ namespace pbrt
         // The Schlick Fresnel of the albedo, at the angle between the direction and the normal of the facet
         private SampledSpectrum Fresnel(Float cosine)
         {
-            Float t = std.pow(1 - cosine, 5);
+            Float t = (Float)std.pow(1 - cosine, 5);
             SampledSpectrum result = new SampledSpectrum(0f);
             for (int i = 0; i < pbrt.NSpectrumSamples; ++i)
             {

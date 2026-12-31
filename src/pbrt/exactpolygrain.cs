@@ -85,13 +85,13 @@ namespace pbrt
             nSamples = paper.Samples();
             for (int j = 0; j < dist.n; ++j)
             {
-                rho[j] = dist.a[j] / (Math.PI * Math.Abs(dist.detM[j]));
+                rho[j] = dist.a[j] / (Math.PI * std.abs(dist.detM[j]));
                 // the largest lateral half-axis of the grain: r times the largest eigenvalue of M
                 double trace = 0.5 * (dist.M[j, 0] + dist.M[j, 3]);
-                double root = Math.Sqrt(Math.Max(0.0, trace * trace - (dist.M[j, 0] * dist.M[j, 3] - dist.M[j, 1] * dist.M[j, 2])));
-                reach[j] = dist.r[j] * (Math.Abs(trace) + root);
-                top = Math.Max(top, dist.r[j]);
-                widest = Math.Max(widest, reach[j]);
+                double root = std.sqrt(std.max(0.0, trace * trace - (dist.M[j, 0] * dist.M[j, 3] - dist.M[j, 1] * dist.M[j, 2])));
+                reach[j] = dist.r[j] * (std.abs(trace) + root);
+                top = std.max(top, dist.r[j]);
+                widest = std.max(widest, reach[j]);
             }
             top *= 1 + 1e-9;
         }
@@ -119,7 +119,7 @@ namespace pbrt
             {
                 return false;
             }
-            double s = Math.Sqrt(disc);
+            double s = std.sqrt(disc);
             t0 = (-b - s) / a;
             t1 = (-b + s) / a;
             return true;
@@ -137,7 +137,7 @@ namespace pbrt
             double px = p.x - g.cx, py = p.y - g.cy;
             double ux = dist.Minv[j, 0] * px + dist.Minv[j, 1] * py, uy = dist.Minv[j, 2] * px + dist.Minv[j, 3] * py, uz = p.z;
             double nx = dist.Minv[j, 0] * ux + dist.Minv[j, 2] * uy, ny = dist.Minv[j, 1] * ux + dist.Minv[j, 3] * uy, nz = uz;
-            double length = Math.Sqrt(nx * nx + ny * ny + nz * nz);
+            double length = std.sqrt(nx * nx + ny * ny + nz * nz);
             return new mg.Vec3d(nx / length, ny / length, nz / length);
         }
 
@@ -147,9 +147,9 @@ namespace pbrt
             // (in pieces: exp(-mean) underflows for a large mean)
             while (mean > 0)
             {
-                double part = Math.Min(mean, 30.0);
+                double part = std.min(mean, 30.0);
                 mean -= part;
-                double limit = Math.Exp(-part), product = rng.Uniform<double>();
+                double limit = std.exp(-part), product = rng.Uniform<double>();
                 while (product > limit)
                 {
                     ++count;
@@ -201,16 +201,16 @@ namespace pbrt
                     grain = i;
                 }
             }
-            double lateral = Math.Sqrt(d.x * d.x + d.y * d.y);
+            double lateral = std.sqrt(d.x * d.x + d.y * d.y);
             double ux = lateral > 1e-12 ? d.x / lateral : 1, uy = lateral > 1e-12 ? d.y / lateral : 0;
             double step = 4 * widest;
             double start = 0;
             Grain drawn = default;
             bool isDrawn = false;
-            for (int piece = 0; piece < 100000 && start < Math.Min(tEnd, best); ++piece)
+            for (int piece = 0; piece < 100000 && start < std.min(tEnd, best); ++piece)
             {
-                double end = Math.Min(Math.Min(tEnd, best), start + step);
-                double z0 = o.z + start * d.z, z1 = o.z + end * d.z, lowest = Math.Min(z0, z1);
+                double end = std.min(std.min(tEnd, best), start + step);
+                double z0 = o.z + start * d.z, z1 = o.z + end * d.z, lowest = std.min(z0, z1);
                 double length = lateral * (end - start);
                 double sx = o.x + start * d.x, sy = o.y + start * d.y;
                 for (int j = 0; j < dist.n; ++j)
@@ -314,16 +314,16 @@ namespace pbrt
 
         private static void Basis(mg.Vec3d w, out mg.Vec3d e1, out mg.Vec3d e2)
         {
-            mg.Vec3d a = Math.Abs(w.z) < 0.9 ? new mg.Vec3d(0, 0, 1) : new mg.Vec3d(1, 0, 0);
+            mg.Vec3d a = std.abs(w.z) < 0.9 ? new mg.Vec3d(0, 0, 1) : new mg.Vec3d(1, 0, 0);
             e1 = new mg.Vec3d(a.y * w.z - a.z * w.y, a.z * w.x - a.x * w.z, a.x * w.y - a.y * w.x);
-            double l = Math.Sqrt(e1.x * e1.x + e1.y * e1.y + e1.z * e1.z);
+            double l = std.sqrt(e1.x * e1.x + e1.y * e1.y + e1.z * e1.z);
             e1 = new mg.Vec3d(e1.x / l, e1.y / l, e1.z / l);
             e2 = new mg.Vec3d(w.y * e1.z - w.z * e1.y, w.z * e1.x - w.x * e1.z, w.x * e1.y - w.y * e1.x);
         }
 
         private static mg.Vec3d Unit(mg.Vec3d v)
         {
-            double l = Math.Sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+            double l = std.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
             return new mg.Vec3d(v.x / l, v.y / l, v.z / l);
         }
 
@@ -350,13 +350,13 @@ namespace pbrt
                     {
                         mg.Vec3d q = PointAt(grain, m);
                         mg.Vec3d back = new mg.Vec3d(from.x - q.x, from.y - q.y, from.z - q.z);
-                        double l = Math.Sqrt(back.x * back.x + back.y * back.y + back.z * back.z);
+                        double l = std.sqrt(back.x * back.x + back.y * back.y + back.z * back.z);
                         if (!(l > 0))
                         {
                             return (mg.Vec3d?)null;
                         }
                         mg.Vec3d half = new mg.Vec3d(back.x / l + to.x, back.y / l + to.y, back.z / l + to.z);
-                        double hl = Math.Sqrt(half.x * half.x + half.y * half.y + half.z * half.z);
+                        double hl = std.sqrt(half.x * half.x + half.y * half.y + half.z * half.z);
                         if (!(hl > 1e-9))
                         {
                             return (mg.Vec3d?)null;
@@ -430,12 +430,12 @@ namespace pbrt
                 double aa = ja.x * ja.x + ja.y * ja.y + ja.z * ja.z, ab = ja.x * jb.x + ja.y * jb.y + ja.z * jb.z, bb = jb.x * jb.x + jb.y * jb.y + jb.z * jb.z;
                 double ra = ja.x * r.x + ja.y * r.y + ja.z * r.z, rb = jb.x * r.x + jb.y * r.y + jb.z * r.z;
                 double det = aa * bb - ab * ab;
-                if (!(Math.Abs(det) > 1e-30))
+                if (!(std.abs(det) > 1e-30))
                 {
                     return false;
                 }
                 double da = -(bb * ra - ab * rb) / det, db = -(aa * rb - ab * ra) / det;
-                double length = Math.Sqrt(da * da + db * db);
+                double length = std.sqrt(da * da + db * db);
                 if (length > 0.5)
                 {
                     da *= 0.5 / length;
@@ -504,18 +504,18 @@ namespace pbrt
                 double a11 = ((ra.x * f1.x + ra.y * f1.y + ra.z * f1.z) - r1) / h, a12 = ((rb.x * f1.x + rb.y * f1.y + rb.z * f1.z) - r1) / h;
                 double a21 = ((ra.x * f2.x + ra.y * f2.y + ra.z * f2.z) - r2) / h, a22 = ((rb.x * f2.x + rb.y * f2.y + rb.z * f2.z) - r2) / h;
                 double det = a11 * a22 - a12 * a21;
-                if (!(Math.Abs(det) > 1e-12))
+                if (!(std.abs(det) > 1e-12))
                 {
                     return false;
                 }
                 double along = r.x * wi.x + r.y * wi.y + r.z * wi.z;
                 if (r1 * r1 + r2 * r2 < 1e-18 && along > 0)
                 {
-                    jacobian = Math.Abs(det) * along;
+                    jacobian = std.abs(det) * along;
                     return true;
                 }
                 double da = -(a22 * r1 - a12 * r2) / det, db = -(-a21 * r1 + a11 * r2) / det;
-                double size = Math.Sqrt(da * da + db * db);
+                double size = std.sqrt(da * da + db * db);
                 if (size > 0.3)
                 {
                     da *= 0.3 / size;
@@ -547,7 +547,7 @@ namespace pbrt
             hit = default;
             t = curvature = 0;
             n = new mg.Vec3d(to.x - d.x, to.y - d.y, to.z - d.z);
-            double norm = Math.Sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+            double norm = std.sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
             if (!(norm > 1e-9))
             {
                 return false;
@@ -590,7 +590,7 @@ namespace pbrt
                 double c = m.x * to.x + m.y * to.y + m.z * to.z;
                 mg.Vec3d b = new mg.Vec3d(to.x - 2 * c * m.x, to.y - 2 * c * m.y, to.z - 2 * c * m.z);
                 mg.Vec3d n1 = new mg.Vec3d(b.x - along.x, b.y - along.y, b.z - along.z);
-                double norm = Math.Sqrt(n1.x * n1.x + n1.y * n1.y + n1.z * n1.z);
+                double norm = std.sqrt(n1.x * n1.x + n1.y * n1.y + n1.z * n1.z);
                 if (!(norm > 1e-9))
                 {
                     return (mg.Vec3d?)null;
@@ -626,8 +626,8 @@ namespace pbrt
             starts[nStarts++] = new mg.Vec3d(0, 0, 1);
             for (int k = 0; k < 8; ++k)
             {
-                double angle = 0.25 * Math.PI * k, z = (k & 1) == 0 ? 0.3 : 0.75, s = Math.Sqrt(1 - z * z);
-                starts[nStarts++] = new mg.Vec3d(s * Math.Cos(angle), s * Math.Sin(angle), z);
+                double angle = 0.25 * Math.PI * k, z = (k & 1) == 0 ? 0.3 : 0.75, s = std.sqrt(1 - z * z);
+                starts[nStarts++] = new mg.Vec3d(s * std.cos(angle), s * std.sin(angle), z);
             }
             for (int s = 0; s < nStarts && found < between.Length; ++s)
             {
@@ -757,9 +757,9 @@ namespace pbrt
                             continue;
                         }
                         SampledSpectrum f1, f2;
-                        Float p1 = paper.GrainSpecularProbability(j, (Float)Math.Abs(d.x * n1.x + d.y * n1.y + d.z * n1.z), out f1);
-                        Float p2 = paper.GrainSpecularProbability(second.type, (Float)Math.Abs(between.x * n2.x + between.y * n2.y + between.z * n2.z), out f2);
-                        Float density = (Float)(rho[j] / (4 * Math.Abs(d.z) * curvature * jacobian));
+                        Float p1 = paper.GrainSpecularProbability(j, (Float)std.abs(d.x * n1.x + d.y * n1.y + d.z * n1.z), out f1);
+                        Float p2 = paper.GrainSpecularProbability(second.type, (Float)std.abs(between.x * n2.x + between.y * n2.y + between.z * n2.z), out f2);
+                        Float density = (Float)(rho[j] / (4 * std.abs(d.z) * curvature * jacobian));
                         total += unit ? new SampledSpectrum(density * p1 * p2) : f1 * f2 * density;
                     }
                 }
@@ -809,7 +809,7 @@ namespace pbrt
                     continue;
                 }
                 SampledSpectrum fresnel;
-                Float pSpecular = paper.GrainSpecularProbability(field.grains[i].type, (Float)Math.Abs(d.x * n.x + d.y * n.y + d.z * n.z), out fresnel);
+                Float pSpecular = paper.GrainSpecularProbability(field.grains[i].type, (Float)std.abs(d.x * n.x + d.y * n.y + d.z * n.z), out fresnel);
                 total += unit ? value * (pSpecular / (Float)jacobian) : value * fresnel / (Float)jacobian;
             }
             return total;
@@ -915,7 +915,7 @@ namespace pbrt
             {
                 return false;
             }
-            int pick = Math.Min((int)(rng.Uniform<double>() * candidates), candidates - 1);
+            int pick = std.min((int)(rng.Uniform<double>() * candidates), candidates - 1);
             for (int i = 0; i < field.grains.Count; ++i)
             {
                 if (i == excluded || !paper.GrainIsSpecular(field.grains[i].type))
@@ -925,9 +925,9 @@ namespace pbrt
                 if (pick-- == 0)
                 {
                     Grain g = field.grains[i];
-                    double radius = Math.Max(reach[g.type], dist.r[g.type]) * Math.Pow(rng.Uniform<double>(), 1.0 / 3.0);
+                    double radius = std.max(reach[g.type], dist.r[g.type]) * std.pow(rng.Uniform<double>(), 1.0 / 3.0);
                     mg.Vec3d w = V3(SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>())));
-                    target = new mg.Vec3d(g.cx + radius * w.x, g.cy + radius * w.y, Math.Abs(radius * w.z));
+                    target = new mg.Vec3d(g.cx + radius * w.x, g.cy + radius * w.y, std.abs(radius * w.z));
                     return true;
                 }
             }
@@ -986,7 +986,7 @@ namespace pbrt
                 return false;
             }
             double ta = -o.z / d.z, tb = (dist.r[j] - o.z) / d.z;
-            double lo = Math.Max(Math.Min(ta, tb), 0), hi = Math.Max(ta, tb);
+            double lo = std.max(std.min(ta, tb), 0), hi = std.max(ta, tb);
             if (!(hi > lo))
             {
                 return false;
@@ -1062,7 +1062,7 @@ namespace pbrt
                 field.free.Add(s);
                 ++pushed;
                 SampledSpectrum fresnel;
-                Float pSpecular = paper.GrainSpecularProbability(field.grains[i].type, (Float)Math.Abs(d.x * n.x + d.y * n.y + d.z * n.z), out fresnel);
+                Float pSpecular = paper.GrainSpecularProbability(field.grains[i].type, (Float)std.abs(d.x * n.x + d.y * n.y + d.z * n.z), out fresnel);
                 weight *= unit ? new SampledSpectrum(pSpecular) : fresnel;
                 o = x;
                 d = r;
@@ -1170,8 +1170,8 @@ namespace pbrt
                     continue;
                 }
                 SampledSpectrum f1;
-                Float p1 = paper.GrainSpecularProbability(j, (Float)Math.Abs(d.x * n1.x + d.y * n1.y + d.z * n1.z), out f1);
-                Float density = (Float)(trials * rho[j] / (4 * Math.Abs(d.z) * curvature * jacobian));
+                Float p1 = paper.GrainSpecularProbability(j, (Float)std.abs(d.x * n1.x + d.y * n1.y + d.z * n1.z), out f1);
+                Float density = (Float)(trials * rho[j] / (4 * std.abs(d.z) * curvature * jacobian));
                 total += unit ? weight * (density * p1) : f1 * weight * density;
             }
             return total;
@@ -1189,8 +1189,8 @@ namespace pbrt
             double R = reach[type];
             for (int i = 0; i < count; ++i)
             {
-                double angle = 2 * Math.PI * rng.Uniform<double>(), radius = 3 * R * Math.Sqrt(rng.Uniform<double>());
-                mg.Vec3d o = new mg.Vec3d(radius * Math.Cos(angle), radius * Math.Sin(angle), top * rng.Uniform<double>() * (rng.Uniform<double>() < 0.5 ? 0 : 1));
+                double angle = 2 * Math.PI * rng.Uniform<double>(), radius = 3 * R * std.sqrt(rng.Uniform<double>());
+                mg.Vec3d o = new mg.Vec3d(radius * std.cos(angle), radius * std.sin(angle), top * rng.Uniform<double>() * (rng.Uniform<double>() < 0.5 ? 0 : 1));
                 mg.Vec3d d = Unit(V3(SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()))));
                 mg.Vec3d x, n, r, d2;
                 double t, jacobian;
@@ -1207,7 +1207,7 @@ namespace pbrt
                 Grain first;
                 mg.Vec3d hit, n1;
                 double t1, curvature;
-                if (Math.Abs(d.z) > 1e-3 && FreshMirror(type, o, d, between, out first, out hit, out n1, out t1, out curvature) && hit.z < top && hit.z > 0 &&
+                if (std.abs(d.z) > 1e-3 && FreshMirror(type, o, d, between, out first, out hit, out n1, out t1, out curvature) && hit.z < top && hit.z > 0 &&
                     Mirrored(g, hit, between, out x, out n, out r, out t) && r.z > 0.05)
                 {
                     ++twice;
@@ -1238,7 +1238,7 @@ namespace pbrt
             g.cy = cy;
             mg.Vec3d o = V3(from), to = V3(wi), d, x, n, r;
             double t, jacobian;
-            double cosCone = Math.Cos(halfAngle), inCone = 0;
+            double cosCone = std.cos(halfAngle), inCone = 0;
             for (int i = 0; i < count; ++i)
             {
                 Vector3f w = SampleCosineHemisphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
@@ -1299,10 +1299,10 @@ namespace pbrt
                 if (!onBase)
                 {
                     // The mirror grains that would send this ray to wi
-                    if (counted && wi.z > 0 && Math.Abs(d.z) > 1e-9)
+                    if (counted && wi.z > 0 && std.abs(d.z) > 1e-9)
                     {
                         mg.Vec3d n = new mg.Vec3d(wid.x - d.x, wid.y - d.y, wid.z - d.z);
-                        double norm = Math.Sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+                        double norm = std.sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
                         if (norm > 1e-9)
                         {
                             n = new mg.Vec3d(n.x / norm, n.y / norm, n.z / norm);
@@ -1356,15 +1356,15 @@ namespace pbrt
                             {
                                 continue;
                             }
-                            Float cosine = (Float)Math.Abs(d.x * n.x + d.y * n.y + d.z * n.z);
+                            Float cosine = (Float)std.abs(d.x * n.x + d.y * n.y + d.z * n.z);
                             SampledSpectrum fresnel;
                             Float pSpecular = paper.GrainSpecularProbability(j, cosine, out fresnel);
                             double curvature = len * len * len * len / (dist.r[j] * dist.r[j] * dist.detM[j] * dist.detM[j]);
-                            Float density = (Float)(rho[j] / (4 * Math.Abs(d.z) * curvature));
+                            Float density = (Float)(rho[j] / (4 * std.abs(d.z) * curvature));
                             sum += unit ? weight * (density * pSpecular) : weight * fresnel * density;
                         }
                     }
-                    if (evaluate && order < maxOrder && wi.z > 0 && Math.Abs(d.z) > 1e-9 && field.grains.Count > 0)
+                    if (evaluate && order < maxOrder && wi.z > 0 && std.abs(d.z) > 1e-9 && field.grains.Count > 0)
                     {
                         SampledSpectrum viaFresh = weight * FreshThenKnown(field, o, d, own, wid, unit, ref rng);
                         captured[1] += viaFresh[0];

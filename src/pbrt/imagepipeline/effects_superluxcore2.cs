@@ -26,12 +26,12 @@ namespace pbrt
 
         private static void BilinearSample(float[] pixels, int width, int height, float x, float y, out float r, out float g, out float b)
         {
-            int x1 = Math.Min(Math.Max((int)Math.Floor(x), 0), width - 1);
-            int y1 = Math.Min(Math.Max((int)Math.Floor(y), 0), height - 1);
-            int x2 = Math.Min(x1 + 1, width - 1);
-            int y2 = Math.Min(y1 + 1, height - 1);
-            float tx = Math.Min(Math.Max(x - x1, 0.0f), 1.0f);
-            float ty = Math.Min(Math.Max(y - y1, 0.0f), 1.0f);
+            int x1 = std.min(std.max((int)std.floor(x), 0), width - 1);
+            int y1 = std.min(std.max((int)std.floor(y), 0), height - 1);
+            int x2 = std.min(x1 + 1, width - 1);
+            int y2 = std.min(y1 + 1, height - 1);
+            float tx = std.min(std.max(x - x1, 0.0f), 1.0f);
+            float ty = std.min(std.max(y - y1, 0.0f), 1.0f);
             float w11 = (1.0f - tx) * (1.0f - ty);
             float w21 = tx * (1.0f - ty);
             float w12 = (1.0f - tx) * ty;
@@ -67,7 +67,7 @@ namespace pbrt
                     float ny = y * invHeight;
                     float xOffset = nx - 0.5f;
                     float yOffset = ny - 0.5f;
-                    float tOffset = (float)Math.Sqrt(xOffset * xOffset + yOffset * yOffset);
+                    float tOffset = (float)std.sqrt(xOffset * xOffset + yOffset * yOffset);
                     float rbX = (0.5f + xOffset * (1.0f + tOffset * amountX)) * width;
                     float rbY = (0.5f + yOffset * (1.0f + tOffset * amountY)) * height;
                     float gX = (0.5f + xOffset * (1.0f - tOffset * amountX)) * width;
@@ -118,7 +118,7 @@ namespace pbrt
             float amount = values.Float("amount");
             float start = values.Float("startdistance");
             // The end is at least start + 0.1, as SuperLuxCore reads it
-            float end = Math.Max(values.Float("enddistance"), start + 0.1f);
+            float end = std.max(values.Float("enddistance"), start + 0.1f);
             bool excludeBackground = values.Boolean("excludebackground");
             float rangeInverse = 1.0f / (end - start);
             PipelineImage result = image.Clone();
@@ -145,7 +145,7 @@ namespace pbrt
                 }
                 else
                 {
-                    weight = (1.0f - (float)Math.Exp(-3.0f * (depth - start) * rangeInverse)) * amount;
+                    weight = (1.0f - (float)std.exp(-3.0f * (depth - start) * rangeInverse)) * amount;
                 }
                 for (int c = 0; c < 3; ++c)
                 {
@@ -226,7 +226,7 @@ namespace pbrt
             {
                 return FalseColors[FalseColors.Length - 1];
             }
-            int index = (int)Math.Floor(v * (FalseColors.Length - 1));
+            int index = (int)std.floor(v * (FalseColors.Length - 1));
             float vAtoB = v * (FalseColors.Length - 1) - index;
             float[] a = FalseColors[index];
             float[] b = FalseColors[index + 1];
@@ -241,8 +241,8 @@ namespace pbrt
                 return image.Clone();
             }
             float scale = values.Float("scale");
-            float range = Math.Max(values.Float("range"), 0);
-            int steps = Math.Max(values.Integer("steps"), 2);
+            float range = std.max(values.Float("range"), 0);
+            int steps = std.max(values.Integer("steps"), 2);
             int zeroGridSize = values.Integer("zerogridsize");
             int width = image.Width;
             int height = image.Height;
@@ -260,12 +260,12 @@ namespace pbrt
                 {
                     return -1;
                 }
-                float normVal = Math.Min(Math.Max(l / range, 0.0f), 1.0f);
+                float normVal = std.min(std.max(l / range, 0.0f), 1.0f);
                 if (normalized != null)
                 {
                     normalized[0] = normVal;
                 }
-                return (int)Math.Floor((steps - 1) * normVal);
+                return (int)std.floor((steps - 1) * normVal);
             };
             float[] normalizedValue = new float[1];
             for (int s = 0; s < steps; ++s)

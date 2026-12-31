@@ -47,15 +47,15 @@ namespace pbrt
                     // d2/da db
                     double dab = (c.Cov(GpObservation.Derivative(a, u), GpObservation.Value(b + h * v)) - c.Cov(GpObservation.Derivative(a, u), GpObservation.Value(b - h * v))) / (2 * h);
                     double analyticAB = c.Cov(GpObservation.Derivative(a, u), GpObservation.Derivative(b, v));
-                    double scale = Math.Max(1e-3, c.ValueStdDev() * c.ValueStdDev());
-                    double e1 = Math.Abs(da - analyticA) / scale, e2 = Math.Abs(db - analyticB) / scale, e3 = Math.Abs(dab - analyticAB) / scale;
-                    if (Math.Max(e1, Math.Max(e2, e3)) > 1e-6)
+                    double scale = std.max(1e-3, c.ValueStdDev() * c.ValueStdDev());
+                    double e1 = std.abs(da - analyticA) / scale, e2 = std.abs(db - analyticB) / scale, e3 = std.abs(dab - analyticAB) / scale;
+                    if (std.max(e1, std.max(e2, e3)) > 1e-6)
                     {
                         Console.WriteLine("  kernel " + k + " errors " + e1 + " " + e2 + " " + e3);
                     }
-                    worst = Math.Max(worst, Math.Max(e1, Math.Max(e2, e3)));
+                    worst = std.max(worst, std.max(e1, std.max(e2, e3)));
                     // (symmetry: k(a, b) = k(b, a))
-                    worst = Math.Max(worst, Math.Abs(c.Cov(GpObservation.Derivative(a, u), GpObservation.Value(b)) - c.Cov(GpObservation.Value(b), GpObservation.Derivative(a, u))) / scale);
+                    worst = std.max(worst, std.abs(c.Cov(GpObservation.Derivative(a, u), GpObservation.Value(b)) - c.Cov(GpObservation.Value(b), GpObservation.Derivative(a, u))) / scale);
                 }
                 // (the covariance of the derivatives is continuous across the lag where the series of the periodic kernel stops)
                 SdfVector origin = new SdfVector(0, 0, 0);
@@ -63,7 +63,7 @@ namespace pbrt
                 double lag = 1e-3 / (Math.PI * 1.7);
                 double below = c.Cov(GpObservation.Derivative(origin, axis), GpObservation.Derivative(new SdfVector(0.999 * lag, 0, 0), axis));
                 double above = c.Cov(GpObservation.Derivative(origin, axis), GpObservation.Derivative(new SdfVector(1.001 * lag, 0, 0), axis));
-                worst = Math.Max(worst, Math.Abs(below - above) / Math.Max(1e-3, c.ValueStdDev() * c.ValueStdDev()) / 10);
+                worst = std.max(worst, std.abs(below - above) / std.max(1e-3, c.ValueStdDev() * c.ValueStdDev()) / 10);
             }
             Console.WriteLine("GaussianProcess: the covariances of derivatives differ from finite differences by at most " + worst);
             CHECK_LT(worst, 2e-6);
@@ -83,12 +83,12 @@ namespace pbrt
                 {
                     SdfVector d = new SdfVector(axis == 0 ? 1 : 0, axis == 1 ? 1 : 0, axis == 2 ? 1 : 0);
                     double v = c.Cov(GpObservation.Derivative(u, d), GpObservation.Derivative(u, d));
-                    best = Math.Max(best, v);
+                    best = std.max(best, v);
                 }
                 double reported = c.DerivativeStdDev() * c.DerivativeStdDev();
-                worst = Math.Max(worst, Math.Abs(best - reported) / reported);
+                worst = std.max(worst, std.abs(best - reported) / reported);
                 double valueVariance = c.Cov(GpObservation.Value(u), GpObservation.Value(u));
-                worst = Math.Max(worst, Math.Abs(valueVariance - c.ValueStdDev() * c.ValueStdDev()) / valueVariance);
+                worst = std.max(worst, std.abs(valueVariance - c.ValueStdDev() * c.ValueStdDev()) / valueVariance);
                 // (the variance of the second derivative along an axis, by the finite difference of the covariance of the derivative:
                 // k''''(0) = d^2/da^2 d^2/db^2 k)
                 double h = 1e-2;
@@ -165,8 +165,8 @@ namespace pbrt
                     denseVariance -= ks[i] * solvedK[i];
                 }
                 conditioner.Distribution(o, out double m, out double v);
-                worst = Math.Max(worst, Math.Abs(m - denseMean));
-                worst = Math.Max(worst, Math.Abs(v - denseVariance));
+                worst = std.max(worst, std.abs(m - denseMean));
+                worst = std.max(worst, std.abs(v - denseVariance));
             }
             Console.WriteLine("GaussianProcess: the online posterior differs from the dense one by " + worst);
             CHECK_LT(worst, 1e-6);
@@ -183,7 +183,7 @@ namespace pbrt
                 int pivot = col;
                 for (int r = col + 1; r < n; ++r)
                 {
-                    if (Math.Abs(a[r, col]) > Math.Abs(a[pivot, col]))
+                    if (std.abs(a[r, col]) > std.abs(a[pivot, col]))
                     {
                         pivot = r;
                     }
@@ -257,10 +257,10 @@ namespace pbrt
             double worstMean = 0, worstCov = 0;
             for (int i = 0; i < n; ++i)
             {
-                worstMean = Math.Max(worstMean, Math.Abs(sum[i] / samples));
+                worstMean = std.max(worstMean, std.abs(sum[i] / samples));
                 for (int j = 0; j < n; ++j)
                 {
-                    worstCov = Math.Max(worstCov, Math.Abs(sum2[i, j] / samples - cov.Cov(obs[i], obs[j])));
+                    worstCov = std.max(worstCov, std.abs(sum2[i, j] / samples - cov.Cov(obs[i], obs[j])));
                 }
             }
             Console.WriteLine("GaussianProcess: sequential draws: mean within " + worstMean + ", covariance within " + worstCov + " of the process");
@@ -338,16 +338,16 @@ namespace pbrt
                 reference.minStepFraction = adaptive.minStepFraction * 0.1;
                 Crossings(mean, kernels[k], adaptive, samples, 100 + k, 6, 0, out double pa, out double[] da, out int pointsA);
                 Crossings(mean, kernels[k], reference, samples, 200 + k, 6, 0, out double pr, out double[] dr, out int pointsR);
-                double standardError = Math.Max(1e-4, Math.Sqrt(pr * (1 - pr) / samples + pa * (1 - pa) / samples));
+                double standardError = std.max(1e-4, std.sqrt(pr * (1 - pr) / samples + pa * (1 - pa) / samples));
                 double worstCdf = 0;
                 for (double t = 0.25; t < 6; t += 0.25)
                 {
-                    worstCdf = Math.Max(worstCdf, Math.Abs(Cdf(da, t) - Cdf(dr, t)) / samples);
+                    worstCdf = std.max(worstCdf, std.abs(Cdf(da, t) - Cdf(dr, t)) / samples);
                 }
                 Console.WriteLine("  kernel " + k + ": crossing probability adaptive " + pa + " vs fine step " + pr + " (standard error " + standardError +
                                   "), largest difference of the cumulative counts " + worstCdf + ", points per ray " + (double)pointsA / samples + " vs " + (double)pointsR / samples);
-                worst = Math.Max(worst, Math.Abs(pa - pr) / standardError);
-                CHECK_LT(worstCdf, 4 * Math.Sqrt(0.5 / samples));
+                worst = std.max(worst, std.abs(pa - pr) / standardError);
+                CHECK_LT(worstCdf, 4 * std.sqrt(0.5 / samples));
             }
             Console.WriteLine("GaussianProcess: adaptive and fine-step crossing probabilities agree within " + worst + " standard errors");
             CHECK_LT(worst, 4);
@@ -370,9 +370,9 @@ namespace pbrt
         {
             if (shape < 1)
             {
-                return Gamma(normal, shape + 1, scale) * Math.Pow(normal.Uniform(), 1 / shape);
+                return Gamma(normal, shape + 1, scale) * std.pow(normal.Uniform(), 1 / shape);
             }
-            double d = shape - 1.0 / 3, c = 1 / Math.Sqrt(9 * d);
+            double d = shape - 1.0 / 3, c = 1 / std.sqrt(9 * d);
             while (true)
             {
                 double x = normal.Normal(), v = 1 + c * x;
@@ -382,7 +382,7 @@ namespace pbrt
                 }
                 v = v * v * v;
                 double u = normal.Uniform();
-                if (Math.Log(u) < 0.5 * x * x + d - d * v + d * Math.Log(v))
+                if (std.log(u) < 0.5 * x * x + d - d * v + d * std.log(v))
                 {
                     return d * v * scale;
                 }
@@ -415,16 +415,16 @@ namespace pbrt
                     }
                     else if (kind == 1)
                     {
-                        w[i] = normal.Normal() / Math.Sqrt(ChiSquare(normal, 5) / 5) / l;
+                        w[i] = normal.Normal() / std.sqrt(ChiSquare(normal, 5) / 5) / l;
                     }
                     else
                     {
                         double precision = Gamma(normal, alpha, 1 / (alpha * l * l));
-                        w[i] = normal.Normal() * Math.Sqrt(precision);
+                        w[i] = normal.Normal() * std.sqrt(precision);
                     }
                     b[i] = 2 * Math.PI * random.NextDouble();
                 }
-                double scale = sigma * Math.Sqrt(2.0 / features);
+                double scale = sigma * std.sqrt(2.0 / features);
                 double previous = double.NaN, previousT = 0;
                 for (int j = 0; j <= steps; ++j)
                 {
@@ -432,7 +432,7 @@ namespace pbrt
                     double g = 0;
                     for (int i = 0; i < features; ++i)
                     {
-                        g += Math.Cos(w[i] * t + b[i]);
+                        g += std.cos(w[i] * t + b[i]);
                     }
                     double f = mean.Value(new SdfVector(t, 0, 0)) + scale * g;
                     if (f <= 0)
@@ -468,16 +468,16 @@ namespace pbrt
                 GpMarchSettings settings = new GpMarchSettings();
                 Crossings(mean, kernels[k], settings, samples, 7 + k, 6, double.NegativeInfinity, out double pa, out double[] da, out int pointsA);
                 WeightSpaceCrossings(k, sigma, l, 2, mean, refSamples, 31 + k, 6, out double pr, out double[] dr);
-                double standardError = Math.Sqrt(pr * (1 - pr) / refSamples + pa * (1 - pa) / samples);
+                double standardError = std.sqrt(pr * (1 - pr) / refSamples + pa * (1 - pa) / samples);
                 double worstCdf = 0;
                 for (double t = 0.25; t < 6; t += 0.25)
                 {
-                    worstCdf = Math.Max(worstCdf, Math.Abs(Cdf(da, t) / samples - Cdf(dr, t) / refSamples));
+                    worstCdf = std.max(worstCdf, std.abs(Cdf(da, t) / samples - Cdf(dr, t) / refSamples));
                 }
                 Console.WriteLine("GaussianProcess: kernel " + k + ": crossing probability " + pa + " (online, " + (double)pointsA / samples + " points per ray) vs " + pr +
                                   " (weight space), standard error " + standardError + ", largest difference of the cumulative distributions " + worstCdf);
                 // (the weight space has 600 features: its covariance is that of the kernel to about 1/sqrt(600) = 4%, which is also the size of its bias)
-                CHECK_LT(Math.Abs(pa - pr), 4 * standardError + 0.02);
+                CHECK_LT(std.abs(pa - pr), 4 * standardError + 0.02);
                 CHECK_LT(worstCdf, 4 * standardError + 0.02);
             }
         }
@@ -511,14 +511,14 @@ namespace pbrt
             {
                 sampler.StartPixelSample(new Point2i(i, 0), 0);
                 GpisRealizations.Begin(sampler);
-                double a = 2 * Math.PI * random.NextDouble(), b = Math.Acos(1 - 2 * random.NextDouble());
-                Vector3f toward = new Vector3f((Float)(Math.Sin(b) * Math.Cos(a)), (Float)(Math.Sin(b) * Math.Sin(a)), (Float)Math.Cos(b));
+                double a = 2 * Math.PI * random.NextDouble(), b = std.acos(1 - 2 * random.NextDouble());
+                Vector3f toward = new Vector3f((Float)(std.sin(b) * std.cos(a)), (Float)(std.sin(b) * std.sin(a)), (Float)std.cos(b));
                 // a ray from outside of the sphere at the distance 3, aimed at a point of the disk of radius 0.95 about the centre
                 Point3f from = new Point3f(0, 0, 0) + 3 * toward;
-                double aim = 0.95 * Math.Sqrt(random.NextDouble()), phi = 2 * Math.PI * random.NextDouble();
+                double aim = 0.95 * std.sqrt(random.NextDouble()), phi = 2 * Math.PI * random.NextDouble();
                 Vector3f e1 = pbrt.Normalize(pbrt.Cross(toward, new Vector3f(0.3f, 0.5f, 0.8f)));
                 Vector3f e2 = pbrt.Cross(toward, e1);
-                Point3f target = new Point3f(0, 0, 0) + (Float)(aim * Math.Cos(phi)) * e1 + (Float)(aim * Math.Sin(phi)) * e2;
+                Point3f target = new Point3f(0, 0, 0) + (Float)(aim * std.cos(phi)) * e1 + (Float)(aim * std.sin(phi)) * e2;
                 Vector3f direction = pbrt.Normalize(target - from);
                 double rd = pbrt.Dot(from - new Point3f(0, 0, 0), direction);
                 double c = pbrt.Dot(from - new Point3f(0, 0, 0), from - new Point3f(0, 0, 0)) - 1;
@@ -527,8 +527,8 @@ namespace pbrt
                 bool analyticHit = disc > 0;
                 if (hit && analyticHit)
                 {
-                    double expected = -rd - Math.Sqrt(disc);
-                    worst = Math.Max(worst, Math.Abs(hit.value().tHit - expected));
+                    double expected = -rd - std.sqrt(disc);
+                    worst = std.max(worst, std.abs(hit.value().tHit - expected));
                 }
                 else if ((bool)hit != analyticHit)
                 {
@@ -567,7 +567,7 @@ namespace pbrt
                 }
                 else if (first)
                 {
-                    worst = Math.Max(worst, Math.Abs(first.value().tHit - second.value().tHit));
+                    worst = std.max(worst, std.abs(first.value().tHit - second.value().tHit));
                 }
                 if (visible != (bool)first)
                 {

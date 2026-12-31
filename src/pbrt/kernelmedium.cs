@@ -167,17 +167,17 @@ namespace pbrt
                 if (hurst == -0.5f)
                 {
                     kernel.distribution = KernelDistribution.DeltaSum;
-                    kernel.scales = new Float[] { (Float)(extinction / noise * Math.Log(1 + noise / extinction)) };
+                    kernel.scales = new Float[] { (Float)(extinction / noise * std.log(1 + noise / extinction)) };
                     kernel.weights = new Float[] { 1 };
                     kernel.exactMean = false;
                 }
-                else if (hurst > 0 && hurst != (Float)Math.Floor(hurst))
+                else if (hurst > 0 && hurst != (Float)std.floor(hurst))
                 {
-                    int order = (int)Math.Ceiling(hurst);
+                    int order = (int)std.ceil(hurst);
                     // (the binomial coefficient of 2H - 1 over k - 1, for a real 2H - 1)
-                    double binomial = Math.Exp(LogGamma(2.0 * hurst) - LogGamma(order) - LogGamma(2.0 * hurst - order + 1));
-                    double spectrum = noise / (Math.Exp(LogGamma(2.0 * hurst + 2)) * Math.Abs(Math.Sin(Math.PI * hurst))) * binomial;
-                    double variance = spectrum * Math.Pow(outerScale, 2.0 * hurst);
+                    double binomial = std.exp(LogGamma(2.0 * hurst) - LogGamma(order) - LogGamma(2.0 * hurst - order + 1));
+                    double spectrum = noise / (std.exp(LogGamma(2.0 * hurst + 2)) * std.abs(std.sin(Math.PI * hurst))) * binomial;
+                    double variance = spectrum * std.pow(outerScale, 2.0 * hurst);
                     kernel.distribution = KernelDistribution.Gamma;
                     kernel.alpha = (Float)(extinction * extinction / variance);
                 }
@@ -222,7 +222,7 @@ namespace pbrt
             case KernelDistribution.Uniform:
             {
                 double a = 1 - halfWidth, b = 1 + halfWidth, u = rs.GenerateRandomNumber();
-                return (Float)(fromCollision ? Math.Sqrt(a * a + u * (b * b - a * a)) : a + u * (b - a));
+                return (Float)(fromCollision ? std.sqrt(a * a + u * (b * b - a * a)) : a + u * (b - a));
             }
             default:
             {
@@ -230,7 +230,7 @@ namespace pbrt
                 double u = rs.GenerateRandomNumber();
                 if (!fromCollision)
                 {
-                    return (Float)(3 * (1 - Math.Sqrt(1 - u)));
+                    return (Float)(3 * (1 - std.sqrt(1 - u)));
                 }
                 double low = 0, high = 3;
                 for (int step = 0; step < 48; ++step)
@@ -261,22 +261,22 @@ namespace pbrt
         {
             if (shape < 1)
             {
-                double boost = Math.Max((double)rs.GenerateRandomNumber(), 1e-30);
-                return SampleGamma(shape + 1, rs) * Math.Pow(boost, 1 / shape);
+                double boost = std.max((double)rs.GenerateRandomNumber(), 1e-30);
+                return SampleGamma(shape + 1, rs) * std.pow(boost, 1 / shape);
             }
-            double d = shape - 1.0 / 3, c = 1 / Math.Sqrt(9 * d);
+            double d = shape - 1.0 / 3, c = 1 / std.sqrt(9 * d);
             while (true)
             {
-                double u1 = Math.Max((double)rs.GenerateRandomNumber(), 1e-30), u2 = rs.GenerateRandomNumber();
-                double normal = Math.Sqrt(-2 * Math.Log(u1)) * Math.Cos(2 * Math.PI * u2);
+                double u1 = std.max((double)rs.GenerateRandomNumber(), 1e-30), u2 = rs.GenerateRandomNumber();
+                double normal = std.sqrt(-2 * std.log(u1)) * std.cos(2 * Math.PI * u2);
                 double v = 1 + c * normal;
                 if (v <= 0)
                 {
                     continue;
                 }
                 v = v * v * v;
-                double u = Math.Max((double)rs.GenerateRandomNumber(), 1e-30);
-                if (Math.Log(u) < 0.5 * normal * normal + d - d * v + d * Math.Log(v))
+                double u = std.max((double)rs.GenerateRandomNumber(), 1e-30);
+                if (std.log(u) < 0.5 * normal * normal + d - d * v + d * std.log(v))
                 {
                     return d * v;
                 }

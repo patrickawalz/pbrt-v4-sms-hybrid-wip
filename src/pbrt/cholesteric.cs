@@ -100,7 +100,7 @@ namespace pbrt
             double norm = 0;
             for (int i = 0; i < 16; ++i)
             {
-                norm = Math.Max(norm, Complex.Abs(a[i]));
+                norm = std.max(norm, Complex.Abs(a[i]));
             }
             norm *= 4;
             int squarings = 0;
@@ -109,7 +109,7 @@ namespace pbrt
                 norm *= 0.5;
                 ++squarings;
             }
-            double scale = Math.Pow(0.5, squarings);
+            double scale = std.pow(0.5, squarings);
             Complex[] scaled = new Complex[16];
             for (int i = 0; i < 16; ++i)
             {
@@ -155,7 +155,7 @@ namespace pbrt
         // (FrComplexPolarised: the field exp(i (omega t - k z)), the reflection of the parallel polarisation r = (eta cos_i - cos_t) / (eta cos_i + cos_t)).
         public static void Reflection(Complex[] P, double n0, double cosTheta0, double ns, out Complex rss, out Complex rsp, out Complex rps, out Complex rpp)
         {
-            double sin0 = Math.Sqrt(Math.Max(0, 1 - cosTheta0 * cosTheta0));
+            double sin0 = std.sqrt(std.max(0, 1 - cosTheta0 * cosTheta0));
             double xi = n0 * sin0;
             Complex g = Complex.Sqrt(new Complex(ns * ns - xi * xi, 0));
             if (g.Imaginary < 0)
@@ -266,7 +266,7 @@ namespace pbrt
         // The matrix of the whole helix at a wavelength and for the sine xi of the angle (times the ambient index)
         public Complex[] Matrix(double xi, double wavelength)
         {
-            int zoneCount = gradient == 0 ? 1 : Math.Max(1, zones);
+            int zoneCount = gradient == 0 ? 1 : std.max(1, zones);
             double e1 = extraordinary * extraordinary, e2 = ordinary * ordinary;
             double perUnit = pitches / zoneCount;
             Complex[] total = BerremanStack.Identity();
@@ -282,7 +282,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                int whole = (int)Math.Floor(count + 1e-9);
+                int whole = (int)std.floor(count + 1e-9);
                 int rest = (int)Math.Round((count - whole) * sublayers);
                 Complex[] cell = BerremanStack.Identity();
                 Complex[] partial = BerremanStack.Identity();
@@ -290,7 +290,7 @@ namespace pbrt
                 for (int j = 0; j < sublayers; ++j)
                 {
                     double phi = handedness * 2 * Math.PI * (j + 0.5) / sublayers;
-                    double c = Math.Cos(phi), s = Math.Sin(phi);
+                    double c = std.cos(phi), s = std.sin(phi);
                     double ex = e2 + (e1 - e2) * c * c, ey = e2 + (e1 - e2) * s * s, exy = (e1 - e2) * c * s;
                     Complex[] layer = BerremanStack.Layer(ex, exy, ey, e2, xi, thickness, wavelength);
                     cell = BerremanStack.Multiply(layer, cell);
@@ -308,7 +308,7 @@ namespace pbrt
         // The Jones matrix of the reflection for the cosine of the angle in the ambient medium
         public void Jones(double cosTheta, double wavelength, out Complex rss, out Complex rsp, out Complex rps, out Complex rpp)
         {
-            double sin = Math.Sqrt(Math.Max(0, 1 - cosTheta * cosTheta));
+            double sin = std.sqrt(std.max(0, 1 - cosTheta * cosTheta));
             Complex[] P = Matrix(ambient * sin, wavelength);
             BerremanStack.Reflection(P, ambient, cosTheta, substrate, out rss, out rsp, out rps, out rpp);
         }
@@ -343,7 +343,7 @@ namespace pbrt
                 int a = index / wavelengths, w = index % wavelengths;
                 double theta = 0.5 * Math.PI * a / (Angles - 1);
                 // (the angle of 90 degrees is taken a little under it: the stack is a mirror there)
-                double cosTheta = Math.Max(Math.Cos(theta), 1e-4);
+                double cosTheta = std.max(std.cos(theta), 1e-4);
                 double[] m = new double[16];
                 stack.Mueller(cosTheta, LambdaMin + w * LambdaStep, m);
                 for (int k = 0; k < 16; ++k)
@@ -373,10 +373,10 @@ namespace pbrt
         // The Mueller matrix for the cosine of the angle and a wavelength: the bilinear interpolation of the table
         public void Lookup(double cosTheta, double wavelength, double[] m)
         {
-            double theta = Math.Acos(Math.Min(Math.Max(cosTheta, 0), 1));
+            double theta = std.acos(std.min(std.max(cosTheta, 0), 1));
             double x = theta / (0.5 * Math.PI) * (Angles - 1);
-            double y = (Math.Min(Math.Max(wavelength, LambdaMin), LambdaMax) - LambdaMin) / LambdaStep;
-            int x0 = Math.Min((int)x, Angles - 2), y0 = Math.Min((int)y, wavelengths - 2);
+            double y = (std.min(std.max(wavelength, LambdaMin), LambdaMax) - LambdaMin) / LambdaStep;
+            int x0 = std.min((int)x, Angles - 2), y0 = std.min((int)y, wavelengths - 2);
             double fx = x - x0, fy = y - y0;
             for (int k = 0; k < 16; ++k)
             {
@@ -418,7 +418,7 @@ namespace pbrt
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
                 table.Lookup(cosine, lambda[c], matrices[c]);
-                r[c] = (Float)Math.Max(matrices[c][0], 0);
+                r[c] = (Float)std.max(matrices[c][0], 0);
             }
             return r;
         }

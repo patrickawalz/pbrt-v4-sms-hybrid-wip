@@ -348,7 +348,7 @@ namespace pbrt
             foreach (string integrator in new string[] { "volpath", "integralvolpath", "integralbdpt" })
             {
                 string[] kernels = new string[] { "", "\"string kernel\" \"gamma\" \"float kernelalpha\" 1.5" };
-                double[] survival = new double[] { Math.Exp(-2.0), Math.Pow(1.0 + 2.0 / 1.5, -1.5) };
+                double[] survival = new double[] { std.exp(-2.0), std.pow(1.0 + 2.0 / 1.5, -1.5) };
                 OslRender[] renders = new OslRender[2];
                 for (int k = 0; k < 2; ++k)
                 {

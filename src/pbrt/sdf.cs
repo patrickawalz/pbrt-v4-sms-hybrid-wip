@@ -67,7 +67,7 @@ namespace pbrt
 
         public double Length()
         {
-            return Math.Sqrt(x * x + y * y + z * z);
+            return std.sqrt(x * x + y * y + z * z);
         }
 
         public double LengthSquared()
@@ -216,7 +216,7 @@ namespace pbrt
         public virtual SdfNode Prune(SdfVector center, double radius, out double lower, out double upper)
         {
             double value = Evaluate(center);
-            double reach = (HasLocalBounds() ? Math.Min(Lipschitz(center, radius), Lipschitz()) : Lipschitz()) * radius;
+            double reach = (HasLocalBounds() ? std.min(Lipschitz(center, radius), Lipschitz()) : Lipschitz()) * radius;
             lower = value - reach;
             upper = value + reach;
             return this;
@@ -276,7 +276,7 @@ namespace pbrt
             this.lower = lower;
             this.upper = upper;
             this.keep = keep;
-            lipschitz = Math.Max(child.Lipschitz(), 1e-30);
+            lipschitz = std.max(child.Lipschitz(), 1e-30);
             margin = 1e-3 * (upper - lower).Length() + 1.000001 * keep;
         }
 
@@ -392,8 +392,8 @@ namespace pbrt
             if (distance + radius > margin)
             {
                 // Part of the ball is on the side of the box distance
-                least = Math.Min(least, lipschitz * Math.Max(distance - radius, 0));
-                most = Math.Max(most, lipschitz * (distance + radius));
+                least = std.min(least, lipschitz * std.max(distance - radius, 0));
+                most = std.max(most, lipschitz * (distance + radius));
                 return pruned == child ? this : new SdfProxy(pruned, lower, upper, keep);
             }
             // The whole ball is on the side of the field: the proxy is not needed there
@@ -546,8 +546,8 @@ namespace pbrt
             {
                 return None(out lower, out upper, out grows);
             }
-            lower = new SdfVector(Math.Min(la.x, lb.x), Math.Min(la.y, lb.y), Math.Min(la.z, lb.z));
-            upper = new SdfVector(Math.Max(ua.x, ub.x), Math.Max(ua.y, ub.y), Math.Max(ua.z, ub.z));
+            lower = new SdfVector(std.min(la.x, lb.x), std.min(la.y, lb.y), std.min(la.z, lb.z));
+            upper = new SdfVector(std.max(ua.x, ub.x), std.max(ua.y, ub.y), std.max(ua.z, ub.z));
             grows = ga && gb;
             return true;
         }
@@ -573,26 +573,26 @@ namespace pbrt
                 upper = ub;
                 return true;
             }
-            lower = new SdfVector(Math.Max(la.x, lb.x), Math.Max(la.y, lb.y), Math.Max(la.z, lb.z));
+            lower = new SdfVector(std.max(la.x, lb.x), std.max(la.y, lb.y), std.max(la.z, lb.z));
             // Boxes that do not meet leave nothing: a box without size at the corner
-            upper = new SdfVector(Math.Max(Math.Min(ua.x, ub.x), lower.x), Math.Max(Math.Min(ua.y, ub.y), lower.y),
-                                  Math.Max(Math.Min(ua.z, ub.z), lower.z));
+            upper = new SdfVector(std.max(std.min(ua.x, ub.x), lower.x), std.max(std.min(ua.y, ub.y), lower.y),
+                                  std.max(std.min(ua.z, ub.z), lower.z));
             return true;
         }
 
         // The largest distance of the box from an axis, over its corners: (x, y) picks the two coordinates across the axis
         public static double Reach(double lowerX, double upperX, double lowerY, double upperY)
         {
-            double x = Math.Max(Math.Abs(lowerX), Math.Abs(upperX)), y = Math.Max(Math.Abs(lowerY), Math.Abs(upperY));
-            return Math.Sqrt(x * x + y * y);
+            double x = std.max(std.abs(lowerX), std.abs(upperX)), y = std.max(std.abs(lowerY), std.abs(upperY));
+            return std.sqrt(x * x + y * y);
         }
 
         // The distance of p to the box (0 inside it)
         public static double Distance(SdfVector p, SdfVector lower, SdfVector upper)
         {
-            double dx = Math.Max(Math.Max(lower.x - p.x, p.x - upper.x), 0), dy = Math.Max(Math.Max(lower.y - p.y, p.y - upper.y), 0);
-            double dz = Math.Max(Math.Max(lower.z - p.z, p.z - upper.z), 0);
-            return Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            double dx = std.max(std.max(lower.x - p.x, p.x - upper.x), 0), dy = std.max(std.max(lower.y - p.y, p.y - upper.y), 0);
+            double dz = std.max(std.max(lower.z - p.z, p.z - upper.z), 0);
+            return std.sqrt(dx * dx + dy * dy + dz * dz);
         }
     }
 
@@ -664,13 +664,13 @@ namespace pbrt
 
         public override SdfVector AnalyticGradient(SdfVector p, double h)
         {
-            double wx = Math.Abs(p.x) - halfExtent.x, wy = Math.Abs(p.y) - halfExtent.y, wz = Math.Abs(p.z) - halfExtent.z;
-            double largest = Math.Max(wx, Math.Max(wy, wz));
+            double wx = std.abs(p.x) - halfExtent.x, wy = std.abs(p.y) - halfExtent.y, wz = std.abs(p.z) - halfExtent.z;
+            double largest = std.max(wx, std.max(wy, wz));
             double gx, gy, gz;
             if (largest > 0)
             {
-                double qx = Math.Max(wx, 0), qy = Math.Max(wy, 0), qz = Math.Max(wz, 0);
-                double length = Math.Sqrt(qx * qx + qy * qy + qz * qz);
+                double qx = std.max(wx, 0), qy = std.max(wy, 0), qz = std.max(wz, 0);
+                double length = std.sqrt(qx * qx + qy * qy + qz * qz);
                 gx = qx / length;
                 gy = qy / length;
                 gz = qz / length;
@@ -696,9 +696,9 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            double qx = Math.Abs(p.x) - halfExtent.x, qy = Math.Abs(p.y) - halfExtent.y, qz = Math.Abs(p.z) - halfExtent.z;
-            double ox = Math.Max(qx, 0), oy = Math.Max(qy, 0), oz = Math.Max(qz, 0);
-            return Math.Sqrt(ox * ox + oy * oy + oz * oz) + Math.Min(Math.Max(qx, Math.Max(qy, qz)), 0) - rounding;
+            double qx = std.abs(p.x) - halfExtent.x, qy = std.abs(p.y) - halfExtent.y, qz = std.abs(p.z) - halfExtent.z;
+            double ox = std.max(qx, 0), oy = std.max(qy, 0), oz = std.max(qz, 0);
+            return std.sqrt(ox * ox + oy * oy + oz * oz) + std.min(std.max(qx, std.max(qy, qz)), 0) - rounding;
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -723,7 +723,7 @@ namespace pbrt
         public override bool NativeUv(SdfVector p, out double u, out double v)
         {
             u = SdfNativeUv.Turn(p.x, p.z);
-            v = SdfNativeUv.Tube(Math.Sqrt(p.x * p.x + p.z * p.z) - majorRadius, p.y);
+            v = SdfNativeUv.Tube(std.sqrt(p.x * p.x + p.z * p.z) - majorRadius, p.y);
             return true;
         }
 
@@ -735,7 +735,7 @@ namespace pbrt
 
         public override SdfVector AnalyticGradient(SdfVector p, double h)
         {
-            double ring = Math.Sqrt(p.x * p.x + p.z * p.z), offset = ring - majorRadius;
+            double ring = std.sqrt(p.x * p.x + p.z * p.z), offset = ring - majorRadius;
             return new SdfVector(p.x * offset, p.y * ring, p.z * offset).Normalized();
         }
 
@@ -746,8 +746,8 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            double qx = Math.Sqrt(p.x * p.x + p.z * p.z) - majorRadius;
-            return Math.Sqrt(qx * qx + p.y * p.y) - minorRadius;
+            double qx = std.sqrt(p.x * p.x + p.z * p.z) - majorRadius;
+            return std.sqrt(qx * qx + p.y * p.y) - minorRadius;
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -766,7 +766,7 @@ namespace pbrt
         public override bool NativeUv(SdfVector p, out double u, out double v)
         {
             u = SdfNativeUv.Turn(p.x, p.z);
-            v = SdfNativeUv.Profile(Math.Sqrt(p.x * p.x + p.z * p.z), p.y, 0, -halfHeight, radius, -halfHeight, radius, halfHeight, 0, halfHeight);
+            v = SdfNativeUv.Profile(std.sqrt(p.x * p.x + p.z * p.z), p.y, 0, -halfHeight, radius, -halfHeight, radius, halfHeight, 0, halfHeight);
             return true;
         }
 
@@ -778,14 +778,14 @@ namespace pbrt
 
         public override SdfVector AnalyticGradient(SdfVector p, double h)
         {
-            double length = Math.Sqrt(p.x * p.x + p.z * p.z);
-            double ex = length - radius, ey = Math.Abs(p.y) - halfHeight;
+            double length = std.sqrt(p.x * p.x + p.z * p.z);
+            double ex = length - radius, ey = std.abs(p.y) - halfHeight;
             double ux = length > 0 ? p.x / length : 1, uz = length > 0 ? p.z / length : 0, vy = p.y < 0 ? -1 : 1;
-            if (Math.Max(ex, ey) <= 0)
+            if (std.max(ex, ey) <= 0)
             {
                 return ex > ey ? new SdfVector(ux, 0, uz) : new SdfVector(0, vy, 0);
             }
-            double hx = Math.Max(ex, 0), hy = Math.Max(ey, 0), f = Math.Sqrt(hx * hx + hy * hy);
+            double hx = std.max(ex, 0), hy = std.max(ey, 0), f = std.sqrt(hx * hx + hy * hy);
             return new SdfVector(hx * ux / f, hy * vy / f, hx * uz / f);
         }
 
@@ -801,9 +801,9 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            double dx = Math.Sqrt(p.x * p.x + p.z * p.z) - radius, dy = Math.Abs(p.y) - halfHeight;
-            double ox = Math.Max(dx, 0), oy = Math.Max(dy, 0);
-            return Math.Min(Math.Max(dx, dy), 0) + Math.Sqrt(ox * ox + oy * oy);
+            double dx = std.sqrt(p.x * p.x + p.z * p.z) - radius, dy = std.abs(p.y) - halfHeight;
+            double ox = std.max(dx, 0), oy = std.max(dy, 0);
+            return std.min(std.max(dx, dy), 0) + std.sqrt(ox * ox + oy * oy);
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -839,14 +839,14 @@ namespace pbrt
         {
             SdfVector pa = p - a, ba = b - a;
             double denominator = SdfVector.Dot(ba, ba);
-            double t = denominator > 0 ? Math.Min(Math.Max(SdfVector.Dot(pa, ba) / denominator, 0), 1) : 0;
+            double t = denominator > 0 ? std.min(std.max(SdfVector.Dot(pa, ba) / denominator, 0), 1) : 0;
             return (pa - ba * t).Normalized();
         }
 
         public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
         {
-            lower = new SdfVector(Math.Min(a.x, b.x) - radius, Math.Min(a.y, b.y) - radius, Math.Min(a.z, b.z) - radius);
-            upper = new SdfVector(Math.Max(a.x, b.x) + radius, Math.Max(a.y, b.y) + radius, Math.Max(a.z, b.z) + radius);
+            lower = new SdfVector(std.min(a.x, b.x) - radius, std.min(a.y, b.y) - radius, std.min(a.z, b.z) - radius);
+            upper = new SdfVector(std.max(a.x, b.x) + radius, std.max(a.y, b.y) + radius, std.max(a.z, b.z) + radius);
             grows = true;
             return true;
         }
@@ -860,7 +860,7 @@ namespace pbrt
         {
             SdfVector pa = p - a, ba = b - a;
             double denominator = SdfVector.Dot(ba, ba);
-            double h = denominator > 0 ? Math.Min(Math.Max(SdfVector.Dot(pa, ba) / denominator, 0), 1) : 0;
+            double h = denominator > 0 ? std.min(std.max(SdfVector.Dot(pa, ba) / denominator, 0), 1) : 0;
             return (pa - ba * h).Length() - radius;
         }
 
@@ -896,7 +896,7 @@ namespace pbrt
         public override bool NativeUv(SdfVector p, out double u, out double v)
         {
             u = SdfNativeUv.Turn(p.x, p.z);
-            v = SdfNativeUv.Profile(Math.Sqrt(p.x * p.x + p.z * p.z), p.y, 0, 0, radius, 0, 0, height, 0, height);
+            v = SdfNativeUv.Profile(std.sqrt(p.x * p.x + p.z * p.z), p.y, 0, 0, radius, 0, 0, height, 0, height);
             return true;
         }
 
@@ -937,16 +937,16 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            double wx = Math.Sqrt(p.x * p.x + p.z * p.z), wy = p.y - height;
+            double wx = std.sqrt(p.x * p.x + p.z * p.z), wy = p.y - height;
             double qx = radius, qy = -height;
-            double t = Math.Min(Math.Max((wx * qx + wy * qy) / (qx * qx + qy * qy), 0), 1);
+            double t = std.min(std.max((wx * qx + wy * qy) / (qx * qx + qy * qy), 0), 1);
             double ax = wx - qx * t, ay = wy - qy * t;
-            double s = Math.Min(Math.Max(wx / qx, 0), 1);
+            double s = std.min(std.max(wx / qx, 0), 1);
             double bx = wx - qx * s, by = wy - qy;
-            double d = Math.Min(ax * ax + ay * ay, bx * bx + by * by);
+            double d = std.min(ax * ax + ay * ay, bx * bx + by * by);
             // k = sign(qy) = -1 because the base is below the apex
-            double sign = Math.Max(-(wx * qy - wy * qx), -(wy - qy));
-            return Math.Sqrt(d) * (sign > 0 ? 1 : -1);
+            double sign = std.max(-(wx * qy - wy * qx), -(wy - qy));
+            return std.sqrt(d) * (sign > 0 ? 1 : -1);
         }
 
         private readonly double radius, height;
@@ -998,7 +998,7 @@ namespace pbrt
         public SdfEllipsoid(double rx, double ry, double rz)
         {
             radii = new SdfVector(rx, ry, rz);
-            lipschitz = Math.Max(rx, Math.Max(ry, rz)) / Math.Min(rx, Math.Min(ry, rz));
+            lipschitz = std.max(rx, std.max(ry, rz)) / std.min(rx, std.min(ry, rz));
         }
 
         public override SdfVector AnalyticGradient(SdfVector p, double h)
@@ -1029,7 +1029,7 @@ namespace pbrt
             SdfScalar k0 = (sx * sx + sy * sy + sz * sz).Sqrt();
             SdfScalar tx = sx / radii.x, ty = sy / radii.y, tz = sz / radii.z;
             SdfScalar k1 = (tx * tx + ty * ty + tz * tz).Sqrt();
-            return SdfScalar.Select(k1.Gt(0), k0 * (k0 - 1) / k1, -Math.Min(radii.x, Math.Min(radii.y, radii.z))).expression;
+            return SdfScalar.Select(k1.Gt(0), k0 * (k0 - 1) / k1, -std.min(radii.x, std.min(radii.y, radii.z))).expression;
         }
 
         // (called from the compiled form of a field: put in line there, see SdfCompileContext.Compile)
@@ -1040,7 +1040,7 @@ namespace pbrt
             double k0 = scaled.Length();
             SdfVector doubleScaled = new SdfVector(scaled.x / radii.x, scaled.y / radii.y, scaled.z / radii.z);
             double k1 = doubleScaled.Length();
-            return k1 > 0 ? k0 * (k0 - 1) / k1 : -Math.Min(radii.x, Math.Min(radii.y, radii.z));
+            return k1 > 0 ? k0 * (k0 - 1) / k1 : -std.min(radii.x, std.min(radii.y, radii.z));
         }
 
         public override double Lipschitz()
@@ -1062,7 +1062,7 @@ namespace pbrt
 
         public override SdfVector AnalyticGradient(SdfVector p, double h)
         {
-            double x = Math.Abs(p.x), y = Math.Abs(p.y), z = Math.Abs(p.z);
+            double x = std.abs(p.x), y = std.abs(p.y), z = std.abs(p.z);
             double sx = p.x < 0 ? -1 : 1, sy = p.y < 0 ? -1 : 1, sz = p.z < 0 ? -1 : 1;
             double m = x + y + z - size;
             double qx, qy, qz;
@@ -1083,8 +1083,8 @@ namespace pbrt
             {
                 return new SdfVector(0.57735026919 * sx, 0.57735026919 * sy, 0.57735026919 * sz);
             }
-            double free = 0.5 * (qz - qy + size), k = Math.Min(Math.Max(free, 0), size);
-            double vx = qx, vy = qy - size + k, vz = qz - k, length = Math.Sqrt(vx * vx + vy * vy + vz * vz);
+            double free = 0.5 * (qz - qy + size), k = std.min(std.max(free, 0), size);
+            double vx = qx, vy = qy - size + k, vz = qz - k, length = std.sqrt(vx * vx + vy * vy + vz * vz);
             double gx = vx / length, gy = vy / length, gz = vz / length;
             if (free > 0 && free < size)
             {
@@ -1137,7 +1137,7 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            double x = Math.Abs(p.x), y = Math.Abs(p.y), z = Math.Abs(p.z);
+            double x = std.abs(p.x), y = std.abs(p.y), z = std.abs(p.z);
             double m = x + y + z - size;
             double qx, qy, qz;
             if (3 * x < m)
@@ -1156,7 +1156,7 @@ namespace pbrt
             {
                 return m * 0.57735026919;
             }
-            double k = Math.Min(Math.Max(0.5 * (qz - qy + size), 0), size);
+            double k = std.min(std.max(0.5 * (qz - qy + size), 0), size);
             return new SdfVector(qx, qy - size + k, qz - k).Length();
         }
 
@@ -1185,13 +1185,13 @@ namespace pbrt
                 {
                     break;
                 }
-                double theta = Math.Acos(Math.Min(Math.Max(z.z / r, -1), 1)) * power;
-                double phi = Math.Atan2(z.y, z.x) * power;
-                dr = Math.Pow(r, power - 1) * power * dr + 1;
-                double zr = Math.Pow(r, power);
-                z = zr * new SdfVector(Math.Sin(theta) * Math.Cos(phi), Math.Sin(theta) * Math.Sin(phi), Math.Cos(theta)) + p;
+                double theta = std.acos(std.min(std.max(z.z / r, -1), 1)) * power;
+                double phi = std.atan2(z.y, z.x) * power;
+                dr = std.pow(r, power - 1) * power * dr + 1;
+                double zr = std.pow(r, power);
+                z = zr * new SdfVector(std.sin(theta) * std.cos(phi), std.sin(theta) * std.sin(phi), std.cos(theta)) + p;
             }
-            return 0.5 * Math.Log(Math.Max(r, 1e-300)) * r / dr;
+            return 0.5 * std.log(std.max(r, 1e-300)) * r / dr;
         }
 
         public override double Lipschitz()
@@ -1231,17 +1231,17 @@ namespace pbrt
             {
                 double ax = Mod(p.x * s, 2) - 1, ay = Mod(p.y * s, 2) - 1, az = Mod(p.z * s, 2) - 1;
                 s *= 3;
-                double rx = Math.Abs(1 - 3 * Math.Abs(ax)), ry = Math.Abs(1 - 3 * Math.Abs(ay)), rz = Math.Abs(1 - 3 * Math.Abs(az));
-                double da = Math.Max(rx, ry), db = Math.Max(ry, rz), dc = Math.Max(rz, rx);
-                double c = (Math.Min(da, Math.Min(db, dc)) - 1) / s;
-                d = Math.Max(d, c);
+                double rx = std.abs(1 - 3 * std.abs(ax)), ry = std.abs(1 - 3 * std.abs(ay)), rz = std.abs(1 - 3 * std.abs(az));
+                double da = std.max(rx, ry), db = std.max(ry, rz), dc = std.max(rz, rx);
+                double c = (std.min(da, std.min(db, dc)) - 1) / s;
+                d = std.max(d, c);
             }
             return d;
         }
 
         private static double Mod(double x, double y)
         {
-            return x - y * Math.Floor(x / y);
+            return x - y * std.floor(x / y);
         }
 
         private readonly int iterations;
@@ -1269,8 +1269,8 @@ namespace pbrt
         public override double Evaluate(SdfVector p)
         {
             double x = p.x * frequency, y = p.y * frequency, z = p.z * frequency;
-            double g = Math.Sin(x) * Math.Cos(y) + Math.Sin(y) * Math.Cos(z) + Math.Sin(z) * Math.Cos(x);
-            return Math.Abs(g) / (frequency * 2.449489742783178) - thickness;
+            double g = std.sin(x) * std.cos(y) + std.sin(y) * std.cos(z) + std.sin(z) * std.cos(x);
+            return std.abs(g) / (frequency * 2.449489742783178) - thickness;
         }
 
         private readonly double frequency, thickness;
@@ -1299,33 +1299,33 @@ namespace pbrt
         {
             if (k <= 0)
             {
-                return Math.Min(a, b);
+                return std.min(a, b);
             }
             if (kind == SdfBlendKind.Polynomial)
             {
-                double h = Math.Max(k - Math.Abs(a - b), 0) / k;
-                return Math.Min(a, b) - h * h * k * 0.25;
+                double h = std.max(k - std.abs(a - b), 0) / k;
+                return std.min(a, b) - h * h * k * 0.25;
             }
             if (kind == SdfBlendKind.Cubic)
             {
-                double h = Math.Max(k - Math.Abs(a - b), 0) / k;
-                return Math.Min(a, b) - h * h * h * k * (1.0 / 6.0);
+                double h = std.max(k - std.abs(a - b), 0) / k;
+                return std.min(a, b) - h * h * h * k * (1.0 / 6.0);
             }
             if (kind == SdfBlendKind.Root)
             {
-                return 0.5 * (a + b - Math.Sqrt((a - b) * (a - b) + k * k));
+                return 0.5 * (a + b - std.sqrt((a - b) * (a - b) + k * k));
             }
             if (kind == SdfBlendKind.Circular)
             {
-                double u = Math.Max(k - a, 0), v = Math.Max(k - b, 0);
-                return Math.Max(k, Math.Min(a, b)) - Math.Sqrt(u * u + v * v);
+                double u = std.max(k - a, 0), v = std.max(k - b, 0);
+                return std.max(k, std.min(a, b)) - std.sqrt(u * u + v * v);
             }
             if (kind == SdfBlendKind.Chamfer)
             {
-                return Math.Min(Math.Min(a, b), (a + b - k) * 0.70710678118654752440);
+                return std.min(std.min(a, b), (a + b - k) * 0.70710678118654752440);
             }
-            double res = Math.Exp(-a / k) + Math.Exp(-b / k);
-            return -k * Math.Log(res);
+            double res = std.exp(-a / k) + std.exp(-b / k);
+            return -k * std.log(res);
         }
 
         // Whether the blend leaves the nearer of the two fields as it is once they are a width apart (the polynomial and the cubic
@@ -1358,7 +1358,7 @@ namespace pbrt
                 case SdfBlendKind.Chamfer:
                     return 0.5 * k;
                 default:
-                    return k * Math.Log(2);
+                    return k * std.log(2);
             }
         }
 
@@ -1375,27 +1375,27 @@ namespace pbrt
         {
             if (k > 0 && kind == SdfBlendKind.Root)
             {
-                double s = Math.Sqrt((a - b) * (a - b) + k * k);
+                double s = std.sqrt((a - b) * (a - b) + k * k);
                 da = 0.5 * (1 - (a - b) / s);
                 db = 0.5 * (1 + (a - b) / s);
                 return;
             }
             if (k > 0 && kind == SdfBlendKind.Circular)
             {
-                if (Math.Min(a, b) >= k)
+                if (std.min(a, b) >= k)
                 {
                     da = a <= b ? 1 : 0;
                     db = 1 - da;
                     return;
                 }
-                double u = Math.Max(k - a, 0), v = Math.Max(k - b, 0), length = Math.Sqrt(u * u + v * v);
+                double u = std.max(k - a, 0), v = std.max(k - b, 0), length = std.sqrt(u * u + v * v);
                 da = u / length;
                 db = v / length;
                 return;
             }
             if (k > 0 && kind == SdfBlendKind.Chamfer)
             {
-                if ((a + b - k) * 0.70710678118654752440 < Math.Min(a, b))
+                if ((a + b - k) * 0.70710678118654752440 < std.min(a, b))
                 {
                     da = 0.70710678118654752440;
                     db = 0.70710678118654752440;
@@ -1418,16 +1418,16 @@ namespace pbrt
             }
             if (kind == SdfBlendKind.Polynomial)
             {
-                double h = Math.Max(k - Math.Abs(a - b), 0) / k;
+                double h = std.max(k - std.abs(a - b), 0) / k;
                 return a <= b ? 1 - 0.5 * h : 0.5 * h;
             }
             if (kind == SdfBlendKind.Cubic)
             {
-                double h = Math.Max(k - Math.Abs(a - b), 0) / k;
+                double h = std.max(k - std.abs(a - b), 0) / k;
                 return a <= b ? 1 - 0.5 * h * h : 0.5 * h * h;
             }
             // exp(-a / k) / (exp(-a / k) + exp(-b / k))
-            return 1 / (1 + Math.Exp((a - b) / k));
+            return 1 / (1 + std.exp((a - b) / k));
         }
 
         public static double SmoothMax(double a, double b, double k, SdfBlendKind kind)
@@ -1489,8 +1489,8 @@ namespace pbrt
             for (int i = 0; i < pruned.Length; ++i)
             {
                 pruned[i] = operands[i].Prune(center, radius, out least[i], out double most);
-                lower = Math.Min(lower, least[i]);
-                upper = Math.Min(upper, most);
+                lower = std.min(lower, least[i]);
+                upper = std.min(upper, most);
                 same &= pruned[i] == operands[i];
             }
             SdfNode kept = null;
@@ -1538,7 +1538,7 @@ namespace pbrt
 
         public override double RayLipschitz(SdfVector from, SdfVector to)
         {
-            return Math.Max(a.RayLipschitz(from, to), b.RayLipschitz(from, to));
+            return std.max(a.RayLipschitz(from, to), b.RayLipschitz(from, to));
         }
 
         public override int ConvexParts()
@@ -1555,17 +1555,17 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            return Math.Min(a.Evaluate(p), b.Evaluate(p));
+            return std.min(a.Evaluate(p), b.Evaluate(p));
         }
 
         public override double Lipschitz()
         {
-            return Math.Max(a.Lipschitz(), b.Lipschitz());
+            return std.max(a.Lipschitz(), b.Lipschitz());
         }
 
         public override double Lipschitz(SdfVector center, double radius)
         {
-            return Math.Max(a.Lipschitz(center, radius), b.Lipschitz(center, radius));
+            return std.max(a.Lipschitz(center, radius), b.Lipschitz(center, radius));
         }
 
         public override bool HasLocalBounds()
@@ -1642,8 +1642,8 @@ namespace pbrt
         public override SdfNode Prune(SdfVector center, double radius, out double lower, out double upper)
         {
             SdfNode pa = a.Prune(center, radius, out double la, out double ua), pb = b.Prune(center, radius, out double lb, out double ub);
-            lower = Math.Max(la, lb);
-            upper = Math.Max(ua, ub);
+            lower = std.max(la, lb);
+            upper = std.max(ua, ub);
             if (la >= ub)
             {
                 return pa;
@@ -1677,7 +1677,7 @@ namespace pbrt
 
         public override double RayLipschitz(SdfVector from, SdfVector to)
         {
-            return Math.Max(a.RayLipschitz(from, to), b.RayLipschitz(from, to));
+            return std.max(a.RayLipschitz(from, to), b.RayLipschitz(from, to));
         }
 
         // (the maximum of two convex fields is convex)
@@ -1688,17 +1688,17 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            return Math.Max(a.Evaluate(p), b.Evaluate(p));
+            return std.max(a.Evaluate(p), b.Evaluate(p));
         }
 
         public override double Lipschitz()
         {
-            return Math.Max(a.Lipschitz(), b.Lipschitz());
+            return std.max(a.Lipschitz(), b.Lipschitz());
         }
 
         public override double Lipschitz(SdfVector center, double radius)
         {
-            return Math.Max(a.Lipschitz(center, radius), b.Lipschitz(center, radius));
+            return std.max(a.Lipschitz(center, radius), b.Lipschitz(center, radius));
         }
 
         public override bool HasLocalBounds()
@@ -1752,8 +1752,8 @@ namespace pbrt
         {
             SdfNode pa = a.Prune(center, radius, out double la, out double ua), pb = b.Prune(center, radius, out double lb, out double ub);
             // max(a, -b)
-            lower = Math.Max(la, -ub);
-            upper = Math.Max(ua, -lb);
+            lower = std.max(la, -ub);
+            upper = std.max(ua, -lb);
             if (la >= -lb)
             {
                 return pa;
@@ -1784,22 +1784,22 @@ namespace pbrt
 
         public override double RayLipschitz(SdfVector from, SdfVector to)
         {
-            return Math.Max(a.RayLipschitz(from, to), b.RayLipschitz(from, to));
+            return std.max(a.RayLipschitz(from, to), b.RayLipschitz(from, to));
         }
 
         public override double Evaluate(SdfVector p)
         {
-            return Math.Max(a.Evaluate(p), -b.Evaluate(p));
+            return std.max(a.Evaluate(p), -b.Evaluate(p));
         }
 
         public override double Lipschitz()
         {
-            return Math.Max(a.Lipschitz(), b.Lipschitz());
+            return std.max(a.Lipschitz(), b.Lipschitz());
         }
 
         public override double Lipschitz(SdfVector center, double radius)
         {
-            return Math.Max(a.Lipschitz(center, radius), b.Lipschitz(center, radius));
+            return std.max(a.Lipschitz(center, radius), b.Lipschitz(center, radius));
         }
 
         public override bool HasLocalBounds()
@@ -1856,7 +1856,7 @@ namespace pbrt
         public override SdfVector AnalyticGradient(SdfVector p, double h)
         {
             double da = a.Evaluate(p), db = b.Evaluate(p);
-            if (Math.Min(da, db) >= -Math.Max(da, db))
+            if (std.min(da, db) >= -std.max(da, db))
             {
                 return da <= db ? a.AnalyticGradient(p, h) : b.AnalyticGradient(p, h);
             }
@@ -1880,23 +1880,23 @@ namespace pbrt
 
         public override double RayLipschitz(SdfVector from, SdfVector to)
         {
-            return Math.Max(a.RayLipschitz(from, to), b.RayLipschitz(from, to));
+            return std.max(a.RayLipschitz(from, to), b.RayLipschitz(from, to));
         }
 
         public override double Evaluate(SdfVector p)
         {
             double da = a.Evaluate(p), db = b.Evaluate(p);
-            return Math.Max(Math.Min(da, db), -Math.Max(da, db));
+            return std.max(std.min(da, db), -std.max(da, db));
         }
 
         public override double Lipschitz()
         {
-            return Math.Max(a.Lipschitz(), b.Lipschitz());
+            return std.max(a.Lipschitz(), b.Lipschitz());
         }
 
         public override double Lipschitz(SdfVector center, double radius)
         {
-            return Math.Max(a.Lipschitz(center, radius), b.Lipschitz(center, radius));
+            return std.max(a.Lipschitz(center, radius), b.Lipschitz(center, radius));
         }
 
         public override bool HasLocalBounds()
@@ -1918,7 +1918,7 @@ namespace pbrt
 
         public override void Weights(SdfVector p, SdfWeights w, double weight)
         {
-            if (Math.Abs(a.Evaluate(p)) <= Math.Abs(b.Evaluate(p))) a.Weights(p, w, weight); else b.Weights(p, w, weight);
+            if (std.abs(a.Evaluate(p)) <= std.abs(b.Evaluate(p))) a.Weights(p, w, weight); else b.Weights(p, w, weight);
         }
 
         private readonly SdfNode a, b;
@@ -1973,7 +1973,7 @@ namespace pbrt
                 return SdfExtent.None(out lower, out upper, out grows);
             }
             double below = SdfBlend.Dip(width, kind);
-            SdfExtent.Expand(ref lower, ref upper, Math.Max(below, 0));
+            SdfExtent.Expand(ref lower, ref upper, std.max(below, 0));
             return true;
         }
 
@@ -1982,15 +1982,15 @@ namespace pbrt
             SdfNode pa = a.Prune(center, radius, out double la, out double ua), pb = b.Prune(center, radius, out double lb, out double ub);
             // A polynomial blend leaves the nearer field as it is once the two are a width apart; the exponential one never does
             bool sharp = width <= 0 || SdfBlend.IsLocal(kind);
-            double reach = Math.Max(width, 0);
+            double reach = std.max(width, 0);
             double dip = SdfBlend.Dip(width, kind);
             // The round and the bevelled blend are as far below the minimum as they like inside; every blend is steady in both
             // operands, so its range over the ranges of the operands is given by its values at their ends
             bool steady = width > 0 && !SdfBlend.IsLocal(kind) && kind != SdfBlendKind.Exponential && kind != SdfBlendKind.Root;
             if (operation == 0)
             {
-                lower = steady ? SdfBlend.SmoothMin(la, lb, width, kind) : Math.Min(la, lb) - dip;
-                upper = Math.Min(ua, ub);
+                lower = steady ? SdfBlend.SmoothMin(la, lb, width, kind) : std.min(la, lb) - dip;
+                upper = std.min(ua, ub);
                 if (sharp && la >= ub + reach)
                 {
                     lower = lb;
@@ -2004,8 +2004,8 @@ namespace pbrt
             }
             else if (operation == 1)
             {
-                lower = Math.Max(la, lb);
-                upper = steady ? SdfBlend.SmoothMax(ua, ub, width, kind) : Math.Max(ua, ub) + dip;
+                lower = std.max(la, lb);
+                upper = steady ? SdfBlend.SmoothMax(ua, ub, width, kind) : std.max(ua, ub) + dip;
                 if (sharp && la >= ub + reach)
                 {
                     upper = ua;
@@ -2020,8 +2020,8 @@ namespace pbrt
             else
             {
                 // The smooth maximum of a and -b
-                lower = Math.Max(la, -ub);
-                upper = steady ? SdfBlend.SmoothMax(ua, -lb, width, kind) : Math.Max(ua, -lb) + dip;
+                lower = std.max(la, -ub);
+                upper = steady ? SdfBlend.SmoothMax(ua, -lb, width, kind) : std.max(ua, -lb) + dip;
                 if (sharp && la >= -lb + reach)
                 {
                     upper = ua;
@@ -2050,7 +2050,7 @@ namespace pbrt
         // exponential blend never lets go of an operand: no proxies below it.
         public override SdfNode WithProxies(int threshold, double blend)
         {
-            double reach = Math.Max(width, 0);
+            double reach = std.max(width, 0);
             if (reach > 0 && !SdfBlend.IsLocal(kind))
             {
                 return this;
@@ -2063,7 +2063,7 @@ namespace pbrt
 
         public override double RayLipschitz(SdfVector from, SdfVector to)
         {
-            return Math.Max(a.RayLipschitz(from, to), b.RayLipschitz(from, to)) * SdfBlend.GradientFactor(width, kind);
+            return std.max(a.RayLipschitz(from, to), b.RayLipschitz(from, to)) * SdfBlend.GradientFactor(width, kind);
         }
 
         public override double Evaluate(SdfVector p)
@@ -2082,12 +2082,12 @@ namespace pbrt
 
         public override double Lipschitz()
         {
-            return Math.Max(a.Lipschitz(), b.Lipschitz()) * SdfBlend.GradientFactor(width, kind);
+            return std.max(a.Lipschitz(), b.Lipschitz()) * SdfBlend.GradientFactor(width, kind);
         }
 
         public override double Lipschitz(SdfVector center, double radius)
         {
-            return Math.Max(a.Lipschitz(center, radius), b.Lipschitz(center, radius)) * SdfBlend.GradientFactor(width, kind);
+            return std.max(a.Lipschitz(center, radius), b.Lipschitz(center, radius)) * SdfBlend.GradientFactor(width, kind);
         }
 
         public override bool HasLocalBounds()
@@ -2114,7 +2114,7 @@ namespace pbrt
 
         public double UnionWidth()
         {
-            return operation == 0 && (width <= 0 || SdfBlend.IsLocal(kind)) ? Math.Max(width, 0) : -1;
+            return operation == 0 && (width <= 0 || SdfBlend.IsLocal(kind)) ? std.max(width, 0) : -1;
         }
 
         public SdfBlendKind UnionKind()
@@ -2241,14 +2241,14 @@ namespace pbrt
             this.weight = weight;
             SdfVector origin = new SdfVector(0, 0, 0);
             double difference = maxDifference > 0 ? maxDifference
-                                                  : Math.Abs(a.Evaluate(origin) - b.Evaluate(origin)) +
+                                                  : std.abs(a.Evaluate(origin) - b.Evaluate(origin)) +
                                                     (a.Lipschitz() + b.Lipschitz()) * domainRadius;
-            lipschitz = Math.Max(a.Lipschitz(), b.Lipschitz()) + weight.Lipschitz() * difference;
+            lipschitz = std.max(a.Lipschitz(), b.Lipschitz()) + weight.Lipschitz() * difference;
         }
 
         public override double Evaluate(SdfVector p)
         {
-            double t = Math.Min(Math.Max(weight.Evaluate(p), 0), 1);
+            double t = std.min(std.max(weight.Evaluate(p), 0), 1);
             return (1 - t) * a.Evaluate(p) + t * b.Evaluate(p);
         }
 
@@ -2279,8 +2279,8 @@ namespace pbrt
                 return boundB;
             }
             double valueA = a.Evaluate(center), valueB = b.Evaluate(center);
-            double difference = Math.Abs(valueA - valueB) + (boundA + boundB) * radius;
-            return Math.Max(boundA, boundB) + boundWeight * difference;
+            double difference = std.abs(valueA - valueB) + (boundA + boundB) * radius;
+            return std.max(boundA, boundB) + boundWeight * difference;
         }
 
         public override bool HasLocalBounds()
@@ -2315,14 +2315,14 @@ namespace pbrt
             {
                 return child.Evaluate(p) < low ? 0 : 1;
             }
-            double t = Math.Min(Math.Max((child.Evaluate(p) - low) / width, 0), 1);
+            double t = std.min(std.max((child.Evaluate(p) - low) / width, 0), 1);
             return t * t * (3 - 2 * t);
         }
 
         // The smooth step has a slope of at most 3 / 2
         public override double Lipschitz()
         {
-            return high == low ? 0 : 1.5 * child.Lipschitz() / Math.Abs(high - low);
+            return high == low ? 0 : 1.5 * child.Lipschitz() / std.abs(high - low);
         }
 
         public override double Lipschitz(SdfVector center, double radius)
@@ -2334,12 +2334,12 @@ namespace pbrt
             }
             // Where the child stays on one side of both ends of the ramp in the ball the weight is constant
             double value = child.Evaluate(center), reach = childBound * radius;
-            double lowEnd = Math.Min(low, high), highEnd = Math.Max(low, high);
+            double lowEnd = std.min(low, high), highEnd = std.max(low, high);
             if (value + reach < lowEnd || value - reach > highEnd)
             {
                 return 0;
             }
-            return 1.5 * childBound / Math.Abs(high - low);
+            return 1.5 * childBound / std.abs(high - low);
         }
 
         public override bool HasLocalBounds()
@@ -2362,7 +2362,7 @@ namespace pbrt
         public SdfNoiseWeight(double frequency, int octaves, double roughness)
         {
             this.frequency = frequency;
-            this.octaves = Math.Max(1, octaves);
+            this.octaves = std.max(1, octaves);
             this.roughness = roughness;
             double sum = 0, weight = 1, rate = 1, weightSum = 0;
             for (int i = 0; i < this.octaves; ++i)
@@ -2401,7 +2401,7 @@ namespace pbrt
                 weight *= roughness;
                 scale *= 2;
             }
-            return Math.Min(Math.Max(0.5 + 0.5 * value / normalization, 0), 1);
+            return std.min(std.max(0.5 + 0.5 * value / normalization, 0), 1);
         }
 
         public override double Lipschitz()
@@ -2563,13 +2563,13 @@ namespace pbrt
             {
                 return SdfExtent.None(out lower, out upper, out grows);
             }
-            SdfExtent.Expand(ref lower, ref upper, 0.5 * Math.Abs(thickness));
+            SdfExtent.Expand(ref lower, ref upper, 0.5 * std.abs(thickness));
             return true;
         }
 
         public override double Evaluate(SdfVector p)
         {
-            return Math.Abs(child.Evaluate(p)) - 0.5 * thickness;
+            return std.abs(child.Evaluate(p)) - 0.5 * thickness;
         }
 
         public override double Lipschitz()
@@ -2622,11 +2622,11 @@ namespace pbrt
             // lets the compiled form leave their products out
             for (int i = 0; i < 9; ++i)
             {
-                if (Math.Abs(m[i]) < 1e-15)
+                if (std.abs(m[i]) < 1e-15)
                 {
                     m[i] = 0;
                 }
-                else if (Math.Abs(Math.Abs(m[i]) - 1) < 1e-15)
+                else if (std.abs(std.abs(m[i]) - 1) < 1e-15)
                 {
                     m[i] = Math.Sign(m[i]);
                 }
@@ -2647,7 +2647,7 @@ namespace pbrt
                 }
                 v = mtmv / norm;
             }
-            scale = Math.Sqrt(norm) * 1.0000001;
+            scale = std.sqrt(norm) * 1.0000001;
             // A rotation and a translation keep distances: M^T M is the identity
             double deviation = 0;
             for (int i = 0; i < 3; ++i)
@@ -2655,7 +2655,7 @@ namespace pbrt
                 for (int j = 0; j < 3; ++j)
                 {
                     double entry = m[i] * m[j] + m[3 + i] * m[3 + j] + m[6 + i] * m[6 + j];
-                    deviation = Math.Max(deviation, Math.Abs(entry - (i == j ? 1 : 0)));
+                    deviation = std.max(deviation, std.abs(entry - (i == j ? 1 : 0)));
                 }
             }
             rigid = deviation < 1e-9;
@@ -2694,7 +2694,7 @@ namespace pbrt
             }
             double c00 = m[4] * m[8] - m[5] * m[7], c01 = m[5] * m[6] - m[3] * m[8], c02 = m[3] * m[7] - m[4] * m[6];
             double determinant = m[0] * c00 + m[1] * c01 + m[2] * c02;
-            if (Math.Abs(determinant) < 1e-300)
+            if (std.abs(determinant) < 1e-300)
             {
                 return SdfExtent.None(out lower, out upper, out grows);
             }
@@ -2709,8 +2709,8 @@ namespace pbrt
                 double qy = ((corner & 2) != 0 ? childUpper.y : childLower.y) - translation.y;
                 double qz = ((corner & 4) != 0 ? childUpper.z : childLower.z) - translation.z;
                 double px = i00 * qx + i01 * qy + i02 * qz, py = i10 * qx + i11 * qy + i12 * qz, pz = i20 * qx + i21 * qy + i22 * qz;
-                minX = Math.Min(minX, px); minY = Math.Min(minY, py); minZ = Math.Min(minZ, pz);
-                maxX = Math.Max(maxX, px); maxY = Math.Max(maxY, py); maxZ = Math.Max(maxZ, pz);
+                minX = std.min(minX, px); minY = std.min(minY, py); minZ = std.min(minZ, pz);
+                maxX = std.max(maxX, px); maxY = std.max(maxY, py); maxZ = std.max(maxZ, pz);
             }
             lower = new SdfVector(minX, minY, minZ);
             upper = new SdfVector(maxX, maxY, maxZ);
@@ -2766,7 +2766,7 @@ namespace pbrt
                 return Lipschitz();
             }
             double stretch = Linear(along).Length() / length;
-            return Math.Min(child.RayLipschitz(Linear(from) + translation, Linear(to) + translation) * stretch, Lipschitz());
+            return std.min(child.RayLipschitz(Linear(from) + translation, Linear(to) + translation) * stretch, Lipschitz());
         }
 
         // (a convex field of an affine map of the point is convex)
@@ -2882,7 +2882,7 @@ namespace pbrt
             this.sx = sx;
             this.sy = sy;
             this.sz = sz;
-            smallest = Math.Min(sx, Math.Min(sy, sz));
+            smallest = std.min(sx, std.min(sy, sz));
         }
 
         public override bool IsExactOutside()
@@ -2978,7 +2978,7 @@ namespace pbrt
         // The native (u, v) of the child at the point turned back
         public override bool NativeUv(SdfVector p, out double u, out double v)
         {
-            double c = Math.Cos(k * p.y), s = Math.Sin(k * p.y);
+            double c = std.cos(k * p.y), s = std.sin(k * p.y);
             return child.NativeUv(new SdfVector(c * p.x - s * p.z, p.y, s * p.x + c * p.z), out u, out v);
         }
 
@@ -2986,7 +2986,7 @@ namespace pbrt
         {
             this.child = child;
             this.k = k;
-            lipschitz = child.Lipschitz() * Math.Sqrt(1 + k * k * domainRadius * domainRadius);
+            lipschitz = child.Lipschitz() * std.sqrt(1 + k * k * domainRadius * domainRadius);
             this.domainRadius = domainRadius;
             localBounds = SdfLocalBounds.warps;
         }
@@ -2995,11 +2995,11 @@ namespace pbrt
         // side of the ball, which near the axis is much less than at the edge of the domain
         public override double Lipschitz(SdfVector center, double radius)
         {
-            double reach = Math.Min(Math.Sqrt(center.x * center.x + center.z * center.z) + radius, domainRadius);
-            double factor = Math.Sqrt(1 + k * k * reach * reach);
-            double c = Math.Cos(k * center.y), s = Math.Sin(k * center.y);
+            double reach = std.min(std.sqrt(center.x * center.x + center.z * center.z) + radius, domainRadius);
+            double factor = std.sqrt(1 + k * k * reach * reach);
+            double c = std.cos(k * center.y), s = std.sin(k * center.y);
             SdfVector mapped = new SdfVector(c * center.x - s * center.z, center.y, s * center.x + c * center.z);
-            return Math.Min(child.Lipschitz(mapped, radius * factor) * factor, lipschitz);
+            return std.min(child.Lipschitz(mapped, radius * factor) * factor, lipschitz);
         }
 
         public override bool HasLocalBounds()
@@ -3009,7 +3009,7 @@ namespace pbrt
 
         public override SdfVector AnalyticGradient(SdfVector p, double h)
         {
-            double c = Math.Cos(k * p.y), s = Math.Sin(k * p.y);
+            double c = std.cos(k * p.y), s = std.sin(k * p.y);
             double qx = c * p.x - s * p.z, qz = s * p.x + c * p.z;
             SdfVector g = child.AnalyticGradient(new SdfVector(qx, p.y, qz), h);
             return new SdfVector(c * g.x + s * g.z, g.y + k * (qx * g.z - qz * g.x), c * g.z - s * g.x);
@@ -3040,15 +3040,15 @@ namespace pbrt
             {
                 return lipschitz;
             }
-            double reach = Math.Min(Math.Max(Math.Sqrt(from.x * from.x + from.z * from.z), Math.Sqrt(to.x * to.x + to.z * to.z)), domainRadius);
-            double across = Math.Sqrt(along.x * along.x + along.z * along.z) / length, axial = Math.Abs(along.y) / length;
-            double side = across + axial * Math.Abs(k) * reach;
-            return Math.Min(child.Lipschitz() * Math.Sqrt(side * side + axial * axial), lipschitz);
+            double reach = std.min(std.max(std.sqrt(from.x * from.x + from.z * from.z), std.sqrt(to.x * to.x + to.z * to.z)), domainRadius);
+            double across = std.sqrt(along.x * along.x + along.z * along.z) / length, axial = std.abs(along.y) / length;
+            double side = across + axial * std.abs(k) * reach;
+            return std.min(child.Lipschitz() * std.sqrt(side * side + axial * axial), lipschitz);
         }
 
         public override double Evaluate(SdfVector p)
         {
-            double c = Math.Cos(k * p.y), s = Math.Sin(k * p.y);
+            double c = std.cos(k * p.y), s = std.sin(k * p.y);
             return child.Evaluate(new SdfVector(c * p.x - s * p.z, p.y, s * p.x + c * p.z));
         }
 
@@ -3088,7 +3088,7 @@ namespace pbrt
             // it (by k times its distance r from the axis), and the two can point the same way: a stretch of up to 1 + |k| r.
             // (This was sqrt(1 + k^2 r^2), the stretch of the twist, where the two are at a right angle; for the bend that is
             // too small, and a ray could step past the surface.)
-            lipschitz = child.Lipschitz() * (1 + Math.Abs(k) * domainRadius);
+            lipschitz = child.Lipschitz() * (1 + std.abs(k) * domainRadius);
             this.domainRadius = domainRadius;
             localBounds = SdfLocalBounds.warps;
         }
@@ -3096,11 +3096,11 @@ namespace pbrt
         // As for the twist, with the distance from the z axis
         public override double Lipschitz(SdfVector center, double radius)
         {
-            double reach = Math.Min(Math.Sqrt(center.x * center.x + center.y * center.y) + radius, domainRadius);
-            double factor = 1 + Math.Abs(k) * reach;
-            double c = Math.Cos(k * center.x), s = Math.Sin(k * center.x);
+            double reach = std.min(std.sqrt(center.x * center.x + center.y * center.y) + radius, domainRadius);
+            double factor = 1 + std.abs(k) * reach;
+            double c = std.cos(k * center.x), s = std.sin(k * center.x);
             SdfVector mapped = new SdfVector(c * center.x - s * center.y, s * center.x + c * center.y, center.z);
-            return Math.Min(child.Lipschitz(mapped, radius * factor) * factor, lipschitz);
+            return std.min(child.Lipschitz(mapped, radius * factor) * factor, lipschitz);
         }
 
         public override bool HasLocalBounds()
@@ -3110,7 +3110,7 @@ namespace pbrt
 
         public override SdfVector AnalyticGradient(SdfVector p, double h)
         {
-            double c = Math.Cos(k * p.x), s = Math.Sin(k * p.x);
+            double c = std.cos(k * p.x), s = std.sin(k * p.x);
             double qx = c * p.x - s * p.y, qy = s * p.x + c * p.y;
             SdfVector g = child.AnalyticGradient(new SdfVector(qx, qy, p.z), h);
             return new SdfVector(g.x * (c - k * qy) + g.y * (s + k * qx), c * g.y - s * g.x, g.z);
@@ -3139,15 +3139,15 @@ namespace pbrt
             {
                 return lipschitz;
             }
-            double reach = Math.Min(Math.Max(Math.Sqrt(from.x * from.x + from.y * from.y), Math.Sqrt(to.x * to.x + to.y * to.y)), domainRadius);
-            double plane = Math.Sqrt(along.x * along.x + along.y * along.y) / length, across = Math.Abs(along.z) / length;
-            double side = plane + Math.Abs(along.x) / length * Math.Abs(k) * reach;
-            return Math.Min(child.Lipschitz() * Math.Sqrt(side * side + across * across), lipschitz);
+            double reach = std.min(std.max(std.sqrt(from.x * from.x + from.y * from.y), std.sqrt(to.x * to.x + to.y * to.y)), domainRadius);
+            double plane = std.sqrt(along.x * along.x + along.y * along.y) / length, across = std.abs(along.z) / length;
+            double side = plane + std.abs(along.x) / length * std.abs(k) * reach;
+            return std.min(child.Lipschitz() * std.sqrt(side * side + across * across), lipschitz);
         }
 
         public override double Evaluate(SdfVector p)
         {
-            double c = Math.Cos(k * p.x), s = Math.Sin(k * p.x);
+            double c = std.cos(k * p.x), s = std.sin(k * p.x);
             return child.Evaluate(new SdfVector(c * p.x - s * p.y, s * p.x + c * p.y, p.z));
         }
 
@@ -3185,7 +3185,7 @@ namespace pbrt
             this.child = child;
             this.period = period;
             this.count = count;
-            this.jitter = Math.Max(jitter, 0);
+            this.jitter = std.max(jitter, 0);
             this.seed = seed;
             // The copy of a cell is not always the nearest one: a child that is off the middle of its cell, or that reaches out
             // of it, has a copy in a neighbouring cell that is nearer to some points, and the value of the cell's own copy alone
@@ -3218,7 +3218,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return Math.Max(1, (int)Math.Ceiling(Math.Max(upper, -lower) / length - 0.5 + 1e-9));
+            return std.max(1, (int)std.ceil(std.max(upper, -lower) / length - 0.5 + 1e-9));
         }
 
         // The jitter of the copy of a cell along an axis (0 for x, 1 for y, 2 for z): the same for a cell on every run, even
@@ -3244,7 +3244,7 @@ namespace pbrt
             double index = Math.Round(value / length);
             if (count > 0)
             {
-                index = Math.Min(Math.Max(index, -count), count);
+                index = std.min(std.max(index, -count), count);
             }
             return index;
         }
@@ -3252,7 +3252,7 @@ namespace pbrt
         // Whether there is a copy at the cell index (every index without a count)
         private bool Exists(double index, double length)
         {
-            return length > 0 ? (count <= 0 || Math.Abs(index) <= count) : index == 0;
+            return length > 0 ? (count <= 0 || std.abs(index) <= count) : index == 0;
         }
 
         // A lower bound of the distance from q (a point in the frame of the copy of the cell `index`) to the box of any copy
@@ -3266,11 +3266,11 @@ namespace pbrt
             double nearest = double.PositiveInfinity;
             if (Exists(index + steps, length))
             {
-                nearest = Math.Max(steps * length + lower - q, 0);
+                nearest = std.max(steps * length + lower - q, 0);
             }
             if (Exists(index - steps, length))
             {
-                nearest = Math.Min(nearest, Math.Max(q - (upper - steps * length), 0));
+                nearest = std.min(nearest, std.max(q - (upper - steps * length), 0));
             }
             return nearest;
         }
@@ -3289,7 +3289,7 @@ namespace pbrt
                 return best;
             }
             // No other copy can be nearer than its box
-            double others = Math.Min(Math.Min(Beyond(q.x, ix, period.x, boxLower.x, boxUpper.x, 1), Beyond(q.y, iy, period.y, boxLower.y, boxUpper.y, 1)),
+            double others = std.min(std.min(Beyond(q.x, ix, period.x, boxLower.x, boxUpper.x, 1), Beyond(q.y, iy, period.y, boxLower.y, boxUpper.y, 1)),
                                      Beyond(q.z, iz, period.z, boxLower.z, boxUpper.z, 1));
             if (best <= others)
             {
@@ -3332,7 +3332,7 @@ namespace pbrt
                     }
                 }
             }
-            double cap = Math.Min(Math.Min(Beyond(q.x, ix, period.x, boxLower.x, boxUpper.x, reachX + 1),
+            double cap = std.min(std.min(Beyond(q.x, ix, period.x, boxLower.x, boxUpper.x, reachX + 1),
                                            Beyond(q.y, iy, period.y, boxLower.y, boxUpper.y, reachY + 1)),
                                   Beyond(q.z, iz, period.z, boxLower.z, boxUpper.z, reachZ + 1));
             if (cap < best)
@@ -3382,7 +3382,7 @@ namespace pbrt
         public override double Lipschitz()
         {
             // The cap is a distance to a box
-            return boxed ? Math.Max(child.Lipschitz(), 1) : child.Lipschitz();
+            return boxed ? std.max(child.Lipschitz(), 1) : child.Lipschitz();
         }
 
         // A child without a box (one without end) is only folded into its cell, which is a bound only if the copy of a cell is
@@ -3485,8 +3485,8 @@ namespace pbrt
 
         public override SdfVector AnalyticGradient(SdfVector p, double h)
         {
-            SdfVector g = child.AnalyticGradient(new SdfVector(axis == 0 ? Math.Abs(p.x) : p.x, axis == 1 ? Math.Abs(p.y) : p.y,
-                                                               axis == 2 ? Math.Abs(p.z) : p.z), h);
+            SdfVector g = child.AnalyticGradient(new SdfVector(axis == 0 ? std.abs(p.x) : p.x, axis == 1 ? std.abs(p.y) : p.y,
+                                                               axis == 2 ? std.abs(p.z) : p.z), h);
             return new SdfVector(axis == 0 && p.x < 0 ? -g.x : g.x, axis == 1 && p.y < 0 ? -g.y : g.y,
                                  axis == 2 && p.z < 0 ? -g.z : g.z);
         }
@@ -3498,7 +3498,7 @@ namespace pbrt
                 return false;
             }
             grows = false;
-            double mx = axis == 0 ? Math.Max(upper.x, 0) : 0, my = axis == 1 ? Math.Max(upper.y, 0) : 0, mz = axis == 2 ? Math.Max(upper.z, 0) : 0;
+            double mx = axis == 0 ? std.max(upper.x, 0) : 0, my = axis == 1 ? std.max(upper.y, 0) : 0, mz = axis == 2 ? std.max(upper.z, 0) : 0;
             lower = new SdfVector(axis == 0 ? -mx : lower.x, axis == 1 ? -my : lower.y, axis == 2 ? -mz : lower.z);
             upper = new SdfVector(axis == 0 ? mx : upper.x, axis == 1 ? my : upper.y, axis == 2 ? mz : upper.z);
             return true;
@@ -3506,8 +3506,8 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            return child.Evaluate(new SdfVector(axis == 0 ? Math.Abs(p.x) : p.x, axis == 1 ? Math.Abs(p.y) : p.y,
-                                                axis == 2 ? Math.Abs(p.z) : p.z));
+            return child.Evaluate(new SdfVector(axis == 0 ? std.abs(p.x) : p.x, axis == 1 ? std.abs(p.y) : p.y,
+                                                axis == 2 ? std.abs(p.z) : p.z));
         }
 
         public override double Lipschitz()
@@ -3543,13 +3543,13 @@ namespace pbrt
 
         public override SdfVector AnalyticGradient(SdfVector p, double h)
         {
-            double qx = p.x - Math.Min(Math.Max(p.x, -halfLength.x), halfLength.x);
-            double qy = p.y - Math.Min(Math.Max(p.y, -halfLength.y), halfLength.y);
-            double qz = p.z - Math.Min(Math.Max(p.z, -halfLength.z), halfLength.z);
+            double qx = p.x - std.min(std.max(p.x, -halfLength.x), halfLength.x);
+            double qy = p.y - std.min(std.max(p.y, -halfLength.y), halfLength.y);
+            double qz = p.z - std.min(std.max(p.z, -halfLength.z), halfLength.z);
             SdfVector g = child.AnalyticGradient(new SdfVector(qx, qy, qz), h);
             // A coordinate within the stretched part does not move the point that the child sees
-            return new SdfVector(Math.Abs(p.x) < halfLength.x ? 0 : g.x, Math.Abs(p.y) < halfLength.y ? 0 : g.y,
-                                 Math.Abs(p.z) < halfLength.z ? 0 : g.z);
+            return new SdfVector(std.abs(p.x) < halfLength.x ? 0 : g.x, std.abs(p.y) < halfLength.y ? 0 : g.y,
+                                 std.abs(p.z) < halfLength.z ? 0 : g.z);
         }
 
         public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
@@ -3566,9 +3566,9 @@ namespace pbrt
 
         public override double Evaluate(SdfVector p)
         {
-            double qx = p.x - Math.Min(Math.Max(p.x, -halfLength.x), halfLength.x);
-            double qy = p.y - Math.Min(Math.Max(p.y, -halfLength.y), halfLength.y);
-            double qz = p.z - Math.Min(Math.Max(p.z, -halfLength.z), halfLength.z);
+            double qx = p.x - std.min(std.max(p.x, -halfLength.x), halfLength.x);
+            double qy = p.y - std.min(std.max(p.y, -halfLength.y), halfLength.y);
+            double qz = p.z - std.min(std.max(p.z, -halfLength.z), halfLength.z);
             return child.Evaluate(new SdfVector(qx, qy, qz));
         }
 
@@ -3611,7 +3611,7 @@ namespace pbrt
                 double gx = (Sample(x + h, y, z) - Sample(x - h, y, z)) / (2 * h);
                 double gy = (Sample(x, y + h, z) - Sample(x, y - h, z)) / (2 * h);
                 double gz = (Sample(x, y, z + h) - Sample(x, y, z - h)) / (2 * h);
-                largest = Math.Max(largest, Math.Sqrt(gx * gx + gy * gy + gz * gz));
+                largest = std.max(largest, std.sqrt(gx * gx + gy * gy + gz * gz));
             }
             return largest * 1.25;
         }
@@ -3636,7 +3636,7 @@ namespace pbrt
                 weight *= roughness;
                 rate *= 2;
             }
-            lipschitz = child.Lipschitz() + Math.Abs(amplitude) * frequency * NoiseGradientBound * sum;
+            lipschitz = child.Lipschitz() + std.abs(amplitude) * frequency * NoiseGradientBound * sum;
         }
 
         public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
@@ -3652,7 +3652,7 @@ namespace pbrt
                 total += weight;
                 weight *= roughness;
             }
-            SdfExtent.Expand(ref lower, ref upper, Math.Abs(amplitude) * total);
+            SdfExtent.Expand(ref lower, ref upper, std.abs(amplitude) * total);
             return true;
         }
 

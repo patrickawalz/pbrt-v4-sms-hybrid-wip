@@ -50,7 +50,7 @@ namespace pbrt
                 Float time = -0.2f + 1.4f * rng.Uniform<Float>();
                 // the vertices by hand
                 Point3f[] v = new Point3f[3];
-                Float tc = Math.Max(0f, Math.Min(1f, time));
+                Float tc = std.max(0f, std.min(1f, time));
                 int seg = tc < 0.25f ? 0 : 1;
                 Float dt = (tc - times[seg]) / (times[seg + 1] - times[seg]);
                 for (int j = 0; j < 3; ++j)
@@ -185,7 +185,7 @@ namespace pbrt
                 Float time = rng.Uniform<Float>();
                 Float sx = 1 + 2 * time, sy = 1 + time;
                 pstd.optional<ShapeSample> ss = triangle.Sample(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), time);
-                if (!ss || ss.value().intr.time != time || Math.Abs(ss.value().pdf * 0.5f * sx * sy - 1) > 1e-5f)
+                if (!ss || ss.value().intr.time != time || std.abs(ss.value().pdf * 0.5f * sx * sy - 1) > 1e-5f)
                     ++bad;
                 else
                 {
@@ -201,7 +201,7 @@ namespace pbrt
                 {
                     Vector3f wi = pbrt.Normalize(cs.value().intr.p() - from);
                     Float pdf = triangle.PDF(ctx, wi);
-                    if (Math.Abs(pdf - cs.value().pdf) > 2e-3f * cs.value().pdf)
+                    if (std.abs(pdf - cs.value().pdf) > 2e-3f * cs.value().pdf)
                         ++pdfMismatch;
                 }
             }
@@ -277,7 +277,7 @@ namespace pbrt
             for (int i = 0; i < 100000; ++i)
             {
                 Float time = -0.2f + 1.4f * rng.Uniform<Float>();
-                Float s = Math.Min(Math.Max(time, 0f), 1f) - 0.25f;
+                Float s = std.min(std.max(time, 0f), 1f) - 0.25f;
                 Point3f[] q = new Point3f[3];
                 for (int j = 0; j < 3; ++j)
                     q[j] = p[j] + s * v[j] + (0.5f * s * s) * a[j];
@@ -429,7 +429,7 @@ namespace pbrt
                         ++bad;
                         continue;
                     }
-                    if (shape == 0 && Math.Abs(ss.value().pdf * patch.Area(time) - 1) > 1e-4f)
+                    if (shape == 0 && std.abs(ss.value().pdf * patch.Area(time) - 1) > 1e-4f)
                         ++bad;
                     // the sampled point lies on the patch at that time
                     Point3f q = ss.value().intr.p();
@@ -437,7 +437,7 @@ namespace pbrt
                     if (shape == 0)
                     {
                         Float sx = 1 + 2 * time, sy = 1 + time;
-                        if (q.x < -1e-4f || q.y < -1e-4f || q.x > sx + 1e-4f || q.y > sy + 1e-4f || Math.Abs(q.z) > 1e-4f)
+                        if (q.x < -1e-4f || q.y < -1e-4f || q.x > sx + 1e-4f || q.y > sy + 1e-4f || std.abs(q.z) > 1e-4f)
                             ++offPatch;
                     }
                     else if (!patch.IntersectP(new Ray(new Point3f(q.x, q.y, q.z + 5f), new Vector3f(0, 0, -1), time), pbrt.Infinity))
@@ -453,7 +453,7 @@ namespace pbrt
                         if (!first || pbrt.Distance(first.value().intr.p(), cs.value().intr.p()) > 1e-3f)
                             continue;
                         Float pdf = patch.PDF(ctx, wi);
-                        if (Math.Abs(pdf - cs.value().pdf) > 5e-3f * cs.value().pdf)
+                        if (std.abs(pdf - cs.value().pdf) > 5e-3f * cs.value().pdf)
                             ++pdfMismatch;
                     }
                 }
@@ -509,7 +509,7 @@ namespace pbrt
                         Ray ray = new Ray(o, new Vector3f(0, 0, -1), time);
                         pstd.optional<ShapeIntersection> expected = stillCurve.Intersect(ray, pbrt.Infinity);
                         pstd.optional<ShapeIntersection> actual = moving.Intersect(ray, pbrt.Infinity);
-                        if (expected.has_value() != actual.has_value() || (expected.has_value() && Math.Abs(expected.value().tHit - actual.value().tHit) > 1e-4f))
+                        if (expected.has_value() != actual.has_value() || (expected.has_value() && std.abs(expected.value().tHit - actual.value().tHit) > 1e-4f))
                             ++mismatches;
                         else if (expected.has_value())
                             ++hits;

@@ -143,7 +143,7 @@ namespace pbrt
             // sigma_a = sigma_s = sigma / 2
             medium.holdout = share;
             EXPECT_TRUE(medium.HasHoldout());
-            Float expected = share * (1 - (Float)Math.Exp(-sigma * distance));
+            Float expected = share * (1 - (Float)std.exp(-sigma * distance));
             SampledWavelengths lambda = SampledWavelengths.SampleVisible(0.5f);
             Ray ray = new Ray(new Point3f(0, 0, 0), new Vector3f(0, 0, 1), 0);
             RNG rng = new RNG(7, 11);

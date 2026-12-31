@@ -37,11 +37,11 @@ namespace pbrt
             for (int i = 0; i < nTheta; ++i)
             {
                 double theta = Math.PI * (i + 0.5) / nTheta;
-                double sine = Math.Sin(theta), cosine = Math.Cos(theta);
+                double sine = std.sin(theta), cosine = std.cos(theta);
                 for (int j = 0; j < nPhi; ++j)
                 {
                     double phi = 2 * Math.PI * (j + 0.5) / nPhi;
-                    Vector3f m = new Vector3f((Float)(sine * Math.Cos(phi)), (Float)(sine * Math.Sin(phi)), (Float)cosine);
+                    Vector3f m = new Vector3f((Float)(sine * std.cos(phi)), (Float)(sine * std.sin(phi)), (Float)cosine);
                     sum += f(m) * sine * (Math.PI / nTheta) * (2 * Math.PI / nPhi);
                 }
             }
@@ -61,19 +61,19 @@ namespace pbrt
                 NormalDistribution distribution = all[k];
                 // (the integral of D(m) <m, z> is the projected area along z: 1 for a surface that is a height field, a little more for a
                 // Gaussian process that is deep)
-                double normal = OverNormals(m => distribution.D(m) * Math.Max(0, m.z)) - distribution.ProjectedArea(new Vector3f(0, 0, 1));
+                double normal = OverNormals(m => distribution.D(m) * std.max(0, m.z)) - distribution.ProjectedArea(new Vector3f(0, 0, 1));
                 Console.WriteLine("  distribution " + k + ": int D z - sigma(z) = " + normal);
-                worstNormal = Math.Max(worstNormal, Math.Abs(normal));
+                worstNormal = std.max(worstNormal, std.abs(normal));
                 for (int l = 0; l < directions.Length; ++l)
                 {
                     Vector3f w = directions[l];
-                    double area = OverNormals(m => distribution.D(m) * Math.Max(0, Dot(w, m)));
-                    worstArea = Math.Max(worstArea, Math.Abs(area - distribution.ProjectedArea(w)));
+                    double area = OverNormals(m => distribution.D(m) * std.max(0, Dot(w, m)));
+                    worstArea = std.max(worstArea, std.abs(area - distribution.ProjectedArea(w)));
                     double visible = OverNormals(m => distribution.VisibleD(w, m));
                     Console.WriteLine("    w " + l + ": int D <w,m> = " + area + " sigma(w) = " + distribution.ProjectedArea(w) + " int visible = " + visible);
                     if (distribution.ProjectedArea(w) > 0.02f)
                     {
-                        worstVisible = Math.Max(worstVisible, Math.Abs(visible - 1));
+                        worstVisible = std.max(worstVisible, std.abs(visible - 1));
                     }
                 }
             }
@@ -132,7 +132,7 @@ namespace pbrt
                         EXPECT_NEAR(distribution.SamplingDensity(w, wm), pdf, 1e-3f * (1 + pdf));
                     }
                     mean /= n;
-                    worst = Math.Max(worst, Math.Abs(mean - expected));
+                    worst = std.max(worst, std.abs(mean - expected));
                 }
             }
             Console.WriteLine("Macrofacet: the drawn normals have their density within " + worst);
@@ -164,11 +164,11 @@ namespace pbrt
                     for (int i = 0; i < nTheta; ++i)
                     {
                         double theta = Math.PI * (i + 0.5) / nTheta;
-                        double sine = Math.Sin(theta), cosine = Math.Cos(theta);
+                        double sine = std.sin(theta), cosine = std.cos(theta);
                         for (int j = 0; j < nPhi; ++j)
                         {
                             double phi = 2 * Math.PI * (j + 0.5) / nPhi;
-                            Vector3f wi = (Float)(sine * Math.Cos(phi)) * t1 + (Float)(sine * Math.Sin(phi)) * t2 + (Float)cosine * wo;
+                            Vector3f wi = (Float)(sine * std.cos(phi)) * t1 + (Float)(sine * std.sin(phi)) * t2 + (Float)cosine * wo;
                             double weight = sine * (Math.PI / nTheta) * (2 * Math.PI / nPhi);
                             sum += phase.p(wo, wi) * weight;
                             sumAdjoint += adjoint.p(wo, wi) * weight;
@@ -177,12 +177,12 @@ namespace pbrt
                     }
                     Float arrives = distribution.ProjectedArea(-local);
                     double expectedAdjoint = arrives > 1e-3f ? distribution.ProjectedArea(local) / arrives : 0;
-                    worst = Math.Max(worst, Math.Abs(sum - 1));
+                    worst = std.max(worst, std.abs(sum - 1));
                     if (arrives > 0.05f)
                     {
-                        worst = Math.Max(worst, Math.Abs(sumAdjoint - expectedAdjoint) / expectedAdjoint);
+                        worst = std.max(worst, std.abs(sumAdjoint - expectedAdjoint) / expectedAdjoint);
                     }
-                    worstDensity = Math.Max(worstDensity, Math.Abs(density - 1));
+                    worstDensity = std.max(worstDensity, std.abs(density - 1));
                 }
             }
             Console.WriteLine("Macrofacet: the phase function integrates to 1 within " + worst + ", its density within " + worstDensity);
@@ -233,7 +233,7 @@ namespace pbrt
                         Vector3f wi = Normalize(frame.FromLocal(Normalize(new Vector3f(rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>()))));
                         Float forward = distribution.ProjectedArea(local) * phase.p(wo, wi);
                         Float backward = distribution.ProjectedArea(frame.ToLocal(wi)) * phase.p(wi, wo);
-                        worstReciprocity = Math.Max(worstReciprocity, Math.Abs(forward - backward) / (1e-3f + forward + backward));
+                        worstReciprocity = std.max(worstReciprocity, std.abs(forward - backward) / (1e-3f + forward + backward));
                     }
                 }
             }
@@ -255,10 +255,10 @@ namespace pbrt
                 double worstDensity = 0, worstArea = 0;
                 for (int i = 0; i <= 40; ++i)
                 {
-                    double u = -1 + 2 * i / 40.0, sine = Math.Sqrt(Math.Max(0.0, 1 - u * u));
+                    double u = -1 + 2 * i / 40.0, sine = std.sqrt(std.max(0.0, 1 - u * u));
                     double expected = reference.D(new Vector3f((Float)sine, 0, (Float)u));
-                    worstDensity = Math.Max(worstDensity, Math.Abs(table.Dphys(u) - expected) / (1e-3 + expected));
-                    worstArea = Math.Max(worstArea, Math.Abs(table.Sigma(u) - reference.ProjectedArea(new Vector3f((Float)sine, 0, (Float)u))));
+                    worstDensity = std.max(worstDensity, std.abs(table.Dphys(u) - expected) / (1e-3 + expected));
+                    worstArea = std.max(worstArea, std.abs(table.Sigma(u) - reference.ProjectedArea(new Vector3f((Float)sine, 0, (Float)u))));
                 }
                 Console.WriteLine("MEASURE facet forge GP alpha {0} alphaz {1}: density {2:E2}, projected area {3:E2}, majorant {4}",
                                   setting[0], setting[1], worstDensity, worstArea, table.M);
@@ -268,7 +268,7 @@ namespace pbrt
                 double largest = 0;
                 for (int i = 0; i <= 2000; ++i)
                 {
-                    largest = Math.Max(largest, Math.PI * table.Dphys(-1 + 2 * i / 2000.0));
+                    largest = std.max(largest, Math.PI * table.Dphys(-1 + 2 * i / 2000.0));
                 }
                 EXPECT_LE(largest, table.M);
             }
@@ -290,12 +290,12 @@ namespace pbrt
             }
             sampledZ /= count;
             sampledX /= count;
-            double area = OverNormals(m => gp.Dphys(m.z) * Math.Max(0.0, Dot(direction, m)));
-            double quadratureZ = OverNormals(m => m.z * gp.Dphys(m.z) * Math.Max(0.0, Dot(direction, m))) / area;
-            double quadratureX = OverNormals(m => m.x * gp.Dphys(m.z) * Math.Max(0.0, Dot(direction, m))) / area;
+            double area = OverNormals(m => gp.Dphys(m.z) * std.max(0.0, Dot(direction, m)));
+            double quadratureZ = OverNormals(m => m.z * gp.Dphys(m.z) * std.max(0.0, Dot(direction, m))) / area;
+            double quadratureX = OverNormals(m => m.x * gp.Dphys(m.z) * std.max(0.0, Dot(direction, m))) / area;
             Console.WriteLine("MEASURE facet forge GP visible normals: mean z {0} against {1}, mean x {2} against {3}", sampledZ, quadratureZ, sampledX, quadratureX);
-            EXPECT_LT(Math.Abs(sampledZ - quadratureZ), 6e-3);
-            EXPECT_LT(Math.Abs(sampledX - quadratureX), 6e-3);
+            EXPECT_LT(std.abs(sampledZ - quadratureZ), 6e-3);
+            EXPECT_LT(std.abs(sampledX - quadratureX), 6e-3);
         }
 
         // The generator of the VDB file: a sphere of radius 1 gives grids with the signed distance |p| - 1, the density of that distance
@@ -319,7 +319,7 @@ namespace pbrt
                 for (int i = 0; i < longitudes; ++i)
                 {
                     double phi = 2 * Math.PI * i / longitudes;
-                    vertices.Add(string.Format(invariant, "{0} {1} {2}", Math.Sin(theta) * Math.Cos(phi), Math.Sin(theta) * Math.Sin(phi), Math.Cos(theta)));
+                    vertices.Add(string.Format(invariant, "{0} {1} {2}", std.sin(theta) * std.cos(phi), std.sin(theta) * std.sin(phi), std.cos(theta)));
                 }
             }
             vertices.Add("0 0 -1");
@@ -371,12 +371,12 @@ namespace pbrt
                         }
                         ++count;
                         double distance = sdfGrid.tree().getValue(ijk);
-                        double radius = Math.Sqrt((i * voxel) * (i * voxel) + (j * voxel) * (j * voxel) + (k * voxel) * (k * voxel));
+                        double radius = std.sqrt((i * voxel) * (i * voxel) + (j * voxel) * (j * voxel) + (k * voxel) * (k * voxel));
                         // (the mesh is a polyhedron inside the sphere: the distances differ by about its sagitta)
-                        worstDistance = Math.Max(worstDistance, Math.Abs(distance - (radius - 1)));
-                        worstDensity = Math.Max(worstDensity, Math.Abs(densityGrid.tree().getValue(ijk) - MacrofacetVdbGenerator.Density((float)distance, sigma, 1f)));
-                        worstAlpha = Math.Max(worstAlpha, Math.Abs(alphaGrid.tree().getValue(ijk) - alpha));
-                        EXPECT_TRUE(Math.Abs(distance) < 3 * sigma);
+                        worstDistance = std.max(worstDistance, std.abs(distance - (radius - 1)));
+                        worstDensity = std.max(worstDensity, std.abs(densityGrid.tree().getValue(ijk) - MacrofacetVdbGenerator.Density((float)distance, sigma, 1f)));
+                        worstAlpha = std.max(worstAlpha, std.abs(alphaGrid.tree().getValue(ijk) - alpha));
+                        EXPECT_TRUE(std.abs(distance) < 3 * sigma);
                     }
                 }
             }

@@ -86,7 +86,7 @@ namespace pbrt
 
         public RetroVector Normalized()
         {
-            double length = Math.Sqrt(Dot(this));
+            double length = std.sqrt(Dot(this));
             return new RetroVector(x / length, y / length, z / length);
         }
 
@@ -116,7 +116,7 @@ namespace pbrt
 
         private static RetroVector Rotate(RetroVector v, RetroVector axis, double angle)
         {
-            double c = Math.Cos(angle), s = Math.Sin(angle);
+            double c = std.cos(angle), s = std.sin(angle);
             return c * v + s * axis.Cross(v) + (1 - c) * axis.Dot(v) * axis;
         }
 
@@ -125,7 +125,7 @@ namespace pbrt
             // The cube with its axis (1, 1, 1) / sqrt 3 turned to z: the faces make the angle of 54.74 degrees with the axis
             RetroVector cubeAxis = new RetroVector(1, 1, 1).Normalized();
             RetroVector turnAxis = cubeAxis.Cross(new RetroVector(0, 0, 1)).Normalized();
-            double turn = Math.Acos(cubeAxis.z);
+            double turn = std.acos(cubeAxis.z);
             RetroVector[] n = new RetroVector[3];
             n[0] = Rotate(new RetroVector(1, 0, 0), turnAxis, turn);
             n[1] = Rotate(new RetroVector(0, 1, 0), turnAxis, turn);
@@ -136,7 +136,7 @@ namespace pbrt
             n[1] = (n[1] + (dihedralE23 * toRadians) * n[2]).Normalized();
             // The tilt of the axis toward the azimuth, then the turn about the normal of the sheet
             double azimuth = tiltAzimuthDegrees * Math.PI / 180;
-            RetroVector tiltAxis = new RetroVector(-Math.Sin(azimuth), Math.Cos(azimuth), 0);
+            RetroVector tiltAxis = new RetroVector(-std.sin(azimuth), std.cos(azimuth), 0);
             for (int i = 0; i < 3; ++i)
             {
                 n[i] = Rotate(n[i], tiltAxis, tiltDegrees * Math.PI / 180);
@@ -167,7 +167,7 @@ namespace pbrt
                 int j = (i + 1) % count;
                 area += px[i] * py[j] - px[j] * py[i];
             }
-            return 0.5 * Math.Abs(area);
+            return 0.5 * std.abs(area);
         }
 
         // The polygon cut to the half plane a x + b y + c >= 0 (Sutherland and Hodgman)
@@ -350,7 +350,7 @@ namespace pbrt
         private RetroVector Refracted(Vector3f w)
         {
             double sine2 = (1 - (double)w.z * w.z) / ((double)eta * eta);
-            return new RetroVector(-w.x / eta, -w.y / eta, -Math.Sqrt(Math.Max(0, 1 - sine2)));
+            return new RetroVector(-w.x / eta, -w.y / eta, -std.sqrt(std.max(0, 1 - sine2)));
         }
 
         // The Fresnel terms of the reflection by a face with the cosine of the angle of incidence (in the plastic): the intensities and the retardances
@@ -418,7 +418,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                Float cosOut = (Float)Math.Sqrt(1 - sine2);
+                Float cosOut = (Float)std.sqrt(1 - sine2);
                 Vector3f centre = new Vector3f((Float)(eta * exit.x), (Float)(eta * exit.y), cosOut);
                 FrDielectricPolarised(cosOut, eta, out Float fsOut, out Float fpOut, out Float _, out Float _);
                 Float transmitOut = 1 - 0.5f * (fsOut + fpOut);
@@ -428,7 +428,7 @@ namespace pbrt
                 for (int f = 0; f < order.Length; ++f)
                 {
                     RetroVector normal = geometry.normals[order[f]];
-                    Face((Float)Math.Abs(direction.Dot(normal)), out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum Ds, out SampledSpectrum Dp);
+                    Face((Float)std.abs(direction.Dot(normal)), out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum Ds, out SampledSpectrum Dp);
                     faces = faces * ((Fs + Fp) * 0.5f);
                     direction = direction.Reflected(normal);
                 }
@@ -464,7 +464,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return (Float)Math.Exp(-angle2 / (2 * variance)) / (2 * Pi * variance);
+            return (Float)std.exp(-angle2 / (2 * variance)) / (2 * Pi * variance);
         }
 
         // The scalar value of the lobes and their pdf (without the mirror of the front surface)
@@ -563,9 +563,9 @@ namespace pbrt
             Vector3f t1, t2;
             CoordinateSystem(centre, &t1, &t2);
             // Box and Muller from the two numbers
-            Float radius = sigma * (Float)Math.Sqrt(-2 * Math.Log(Math.Max(1 - u.x, 1e-9f)));
+            Float radius = sigma * (Float)std.sqrt(-2 * std.log(std.max(1 - u.x, 1e-9f)));
             Float phi = 2 * Pi * u.y;
-            Vector3f wi = Normalize(centre + radius * (Float)Math.Cos(phi) * t1 + radius * (Float)Math.Sin(phi) * t2);
+            Vector3f wi = Normalize(centre + radius * (Float)std.cos(phi) * t1 + radius * (Float)std.sin(phi) * t2);
             if (!(wi.z > 0))
             {
                 return default;
@@ -604,7 +604,7 @@ namespace pbrt
             {
                 RetroVector dirIn = directions[f], dirOut = directions[f + 1];
                 RetroVector n = geometry.normals[reverse[f]];
-                Face((Float)Math.Abs(dirIn.Dot(n)), out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum Ds, out SampledSpectrum Dp);
+                Face((Float)std.abs(dirIn.Dot(n)), out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum Ds, out SampledSpectrum Dp);
                 Vector3f vOut = new Vector3f((Float)dirOut.x, (Float)dirOut.y, (Float)dirOut.z), vIn = new Vector3f((Float)dirIn.x, (Float)dirIn.y, (Float)dirIn.z);
                 Vector3f normal = new Vector3f((Float)n.x, (Float)n.y, (Float)n.z);
                 Attenuation face = Attenuation.Fresnel(new SampledSpectrum(1f), Fs, Fp, Ds, Dp).Scattered(
@@ -763,27 +763,27 @@ namespace pbrt
             {
                 return BinCount;
             }
-            return Math.Min(BinCount - 1, (int)(Math.Sqrt(epsilon / MaxAngle) * BinCount));
+            return std.min(BinCount - 1, (int)(std.sqrt(epsilon / MaxAngle) * BinCount));
         }
 
         private RetroBeadTable(Float eta, Float capDegrees)
         {
-            double n = eta, capCosine = Math.Cos(capDegrees * Math.PI / 180);
+            double n = eta, capCosine = std.cos(capDegrees * Math.PI / 180);
             double[] cosineSum = new double[BinCount], sumS = new double[BinCount], sumP = new double[BinCount];
             for (int bin = 0; bin < BinCount; ++bin)
             {
                 Float lo = BinLowerEdge(bin), hi = BinLowerEdge(bin + 1);
-                solidAngle[bin] = (Float)(4 * Math.PI * Math.Sin(0.5 * ((double)hi + lo)) * Math.Sin(0.5 * ((double)hi - lo)));
+                solidAngle[bin] = (Float)(4 * Math.PI * std.sin(0.5 * ((double)hi + lo)) * std.sin(0.5 * ((double)hi - lo)));
             }
             for (int i = 0; i < RayCount; ++i)
             {
                 // The squared height uniform: the section of the sphere is a disk
-                double rho = Math.Sqrt((i + 0.5) / RayCount);
-                RetroVector origin = new RetroVector(rho, 0, -Math.Sqrt(1 - rho * rho));
+                double rho = std.sqrt((i + 0.5) / RayCount);
+                RetroVector origin = new RetroVector(rho, 0, -std.sqrt(1 - rho * rho));
                 RetroVector d0 = new RetroVector(0, 0, 1);
-                double cosIn = Math.Sqrt(1 - rho * rho);
+                double cosIn = std.sqrt(1 - rho * rho);
                 // Refraction in: the normal is the position (outward); the ray comes toward it
-                double sinT = rho / n, cosT = Math.Sqrt(1 - sinT * sinT);
+                double sinT = rho / n, cosT = std.sqrt(1 - sinT * sinT);
                 RetroVector n1 = origin;
                 RetroVector tangent = (d0 - d0.Dot(n1) * n1).Normalized();
                 RetroVector d1 = (-cosT * n1 + sinT * tangent).Normalized();
@@ -793,20 +793,20 @@ namespace pbrt
                 {
                     continue;
                 }
-                double mirrorCos = Math.Abs(d1.Dot(p2));
+                double mirrorCos = std.abs(d1.Dot(p2));
                 RetroVector d2 = d1.Reflected(p2);
                 double t2 = -2 * d2.Dot(p2);
                 RetroVector p3 = p2 + t2 * d2;
                 double cosInside = d2.Dot(p3);
-                double sinOut = n * Math.Sqrt(Math.Max(0, 1 - cosInside * cosInside));
+                double sinOut = n * std.sqrt(std.max(0, 1 - cosInside * cosInside));
                 if (sinOut >= 1)
                 {
                     continue;
                 }
-                double cosOut = Math.Sqrt(1 - sinOut * sinOut);
+                double cosOut = std.sqrt(1 - sinOut * sinOut);
                 RetroVector tangent3 = (d2 - cosInside * p3).Normalized();
                 RetroVector dOut = (cosOut * p3 + sinOut * tangent3).Normalized();
-                double epsilon = Math.Acos(Math.Max(-1, Math.Min(1, -dOut.z)));
+                double epsilon = std.acos(std.max(-1, std.min(1, -dOut.z)));
                 int bin = BinOf((Float)epsilon);
                 if (bin >= BinCount)
                 {
@@ -842,7 +842,7 @@ namespace pbrt
         {
             this.tint = tint;
             this.eta = eta;
-            this.tau = -(Float)Math.Log(1 - Math.Min(coverage, 0.999f));
+            this.tau = -(Float)std.log(1 - std.min(coverage, 0.999f));
             this.metalEta = metalEta;
             this.metalK = metalK;
             this.baseReflectance = baseReflectance;
@@ -859,7 +859,7 @@ namespace pbrt
 
         public override bool HasMuellerMatrix() { return true; }
 
-        private Float Covered(Float cosine) { return 1 - (Float)Math.Exp(-tau / Math.Max(cosine, 0.05f)); }
+        private Float Covered(Float cosine) { return 1 - (Float)std.exp(-tau / std.max(cosine, 0.05f)); }
 
         // The reflection of the mirror of the bead (a metal in the glass) for the two polarisations
         private void Mirror(Float cosine, out SampledSpectrum Rs, out SampledSpectrum Rp, out SampledSpectrum Ds, out SampledSpectrum Dp)
@@ -891,10 +891,10 @@ namespace pbrt
         private SampledSpectrum Glare(Vector3f wo, Vector3f wi)
         {
             Float cosHalf = Dot(wo, wi);
-            Float cosine = (Float)Math.Sqrt(Math.Max(0, 0.5f * (1 + cosHalf)));
+            Float cosine = (Float)std.sqrt(std.max(0, 0.5f * (1 + cosHalf)));
             FrDielectricPolarised(cosine, eta, out Float fs, out Float fp, out Float _, out Float _);
             Float share = Covered(0.5f * (wo.z + wi.z)) * 0.5f * (fs + fp) / (4 * Pi);
-            return new SampledSpectrum(share / Math.Max(wi.z, 1e-4f));
+            return new SampledSpectrum(share / std.max(wi.z, 1e-4f));
         }
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
@@ -903,7 +903,7 @@ namespace pbrt
             {
                 return new SampledSpectrum(0f);
             }
-            Float epsilon = (Float)Math.Acos(Clamp(Dot(wo, wi), -1, 1));
+            Float epsilon = (Float)std.acos(Clamp(Dot(wo, wi), -1, 1));
             Float mu = 0.5f * (wo.z + wi.z);
             SampledSpectrum value = baseReflectance * ((1 - Covered(mu)) * InvPi);
             value += Glare(wo, wi);
@@ -911,7 +911,7 @@ namespace pbrt
             if (bin < RetroBeadTable.BinCount)
             {
                 SampledSpectrum lobe = Lobe(bin, out SampledSpectrum _, out SampledSpectrum _, out SampledSpectrum _, out SampledSpectrum _);
-                value += lobe * (Covered(mu) / (Float)Math.Sqrt(wo.z * wi.z));
+                value += lobe * (Covered(mu) / (Float)std.sqrt(wo.z * wi.z));
             }
             return value;
         }
@@ -934,7 +934,7 @@ namespace pbrt
             }
             Float sum = Shares(wo, out Float retro, out Float glare, out Float diffuse);
             Float pdf = diffuse / sum * CosineHemispherePDF(wi.z) + glare / sum * CosineHemispherePDF(wi.z);
-            Float epsilon = (Float)Math.Acos(Clamp(Dot(wo, wi), -1, 1));
+            Float epsilon = (Float)std.acos(Clamp(Dot(wo, wi), -1, 1));
             int bin = RetroBeadTable.BinOf(epsilon);
             if (bin < RetroBeadTable.BinCount && table.total > 0)
             {
@@ -963,13 +963,13 @@ namespace pbrt
                 {
                     ++bin;
                 }
-                Float lo = (Float)Math.Cos(RetroBeadTable.BinLowerEdge(bin)), hi = (Float)Math.Cos(RetroBeadTable.BinLowerEdge(bin + 1));
+                Float lo = (Float)std.cos(RetroBeadTable.BinLowerEdge(bin)), hi = (Float)std.cos(RetroBeadTable.BinLowerEdge(bin + 1));
                 Float cosEpsilon = lo + u.x * (hi - lo);
-                Float sinEpsilon = (Float)Math.Sqrt(Math.Max(0, 1 - cosEpsilon * cosEpsilon));
+                Float sinEpsilon = (Float)std.sqrt(std.max(0, 1 - cosEpsilon * cosEpsilon));
                 Float phi = 2 * Pi * u.y;
                 Vector3f t1, t2;
                 CoordinateSystem(wo, &t1, &t2);
-                wi = Normalize(cosEpsilon * wo + sinEpsilon * ((Float)Math.Cos(phi) * t1 + (Float)Math.Sin(phi) * t2));
+                wi = Normalize(cosEpsilon * wo + sinEpsilon * ((Float)std.cos(phi) * t1 + (Float)std.sin(phi) * t2));
                 flags = BxDFFlags.GlossyReflection;
             }
             else
@@ -999,7 +999,7 @@ namespace pbrt
             {
                 return value;
             }
-            Float epsilon = (Float)Math.Acos(Clamp(Dot(wo, wi), -1, 1));
+            Float epsilon = (Float)std.acos(Clamp(Dot(wo, wi), -1, 1));
             int bin = RetroBeadTable.BinOf(epsilon);
             if (bin >= RetroBeadTable.BinCount || epsilon < 1e-3f)
             {
@@ -1008,8 +1008,8 @@ namespace pbrt
             // The retro lobe carries the polarisation; the glare and the binder are added as unpolarised light
             Float mu = 0.5f * (wo.z + wi.z);
             SampledSpectrum lobe = Lobe(bin, out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum Ds, out SampledSpectrum Dp)
-                                   * (Covered(mu) / (Float)Math.Sqrt(wo.z * wi.z));
-            Float scale = Covered(mu) / (Float)Math.Sqrt(wo.z * wi.z);
+                                   * (Covered(mu) / (Float)std.sqrt(wo.z * wi.z));
+            Float scale = Covered(mu) / (Float)std.sqrt(wo.z * wi.z);
             Attenuation retroMatrix = Attenuation.Fresnel(new SampledSpectrum(scale), Fs, Fp, Ds, Dp).Scattered(
                 bsdf.LocalToRender(wo), bsdf.LocalToRender(wi), bsdf.LocalToRender(Normalize(wo + wi)), mode == TransportMode.Radiance);
             SampledSpectrum rest = value - lobe;
@@ -1057,7 +1057,7 @@ namespace pbrt
     {
         public override BSDF GetBSDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
-            Float sigma = (Float)Math.Sqrt(diffraction * diffraction + divergence * divergence);
+            Float sigma = (Float)std.sqrt(diffraction * diffraction + divergence * divergence);
             Float index = eta;
             if (abbe > 0)
             {

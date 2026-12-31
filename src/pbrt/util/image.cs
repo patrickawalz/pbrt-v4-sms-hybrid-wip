@@ -1213,7 +1213,7 @@ namespace pbrt
 
                     for (int c = 0; c < (int)desc.size(); ++c)
                     {
-                        double error = Math.Abs((double)v[c] - (double)vref[c]);
+                        double error = std.abs((double)v[c] - (double)vref[c]);
                         if (IsInf(error))
                             continue;
                         sumError[c] += error;
@@ -1534,7 +1534,7 @@ namespace pbrt
                                         continue;
                                     ImageChannelValues jointOtherChannels =
                                         GetChannels(new Point2i(x + dx2, y + dy), jointDesc);
-                                    Float weight = fx[Math.Abs(dx2)] * fy[Math.Abs(dy)];
+                                    Float weight = fx[std.abs(dx2)] * fy[std.abs(dy)];
                                     for (int c = 0; c < (int)jointDesc.size(); ++c)
                                         weight *= Gaussian(jointPixelChannels[c],
                                                            jointOtherChannels[c], jointSigma[c]);
@@ -2451,9 +2451,9 @@ namespace pbrt
                     Buffer.BlockCopy(bytes, 0, rgb32.data(), 4 * (int)i, 4);
                 }
             }
-            if (Math.Abs(scale) != 1.0f)
+            if (std.abs(scale) != 1.0f)
                 for (uint i = 0; i < nFloats; ++i)
-                    rgb32[i] *= Math.Abs(scale);
+                    rgb32[i] *= std.abs(scale);
 
             fp.Dispose();
             LOG_VERBOSE($"Read PFM image {filename} ({width} x {height})");

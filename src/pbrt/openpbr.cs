@@ -241,7 +241,7 @@ namespace pbrt
                 surface.ndf.c[0].w = 1;
                 if (options.blend != null)
                 {
-                    int count = Math.Min(options.blend.types.Count, ff.kMaxComps - 1);
+                    int count = std.min(options.blend.types.Count, ff.kMaxComps - 1);
                     surface.ndf.c[0].w = options.blend.weights[0];
                     for (int i = 0; i < count; ++i)
                     {

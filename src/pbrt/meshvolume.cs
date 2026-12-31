@@ -222,8 +222,8 @@ namespace pbrt
                     // No later segment is inside either
                     return default;
                 }
-                Float lo = Math.Max(segment.tMin, intervals[index]);
-                Float hi = Math.Min(segment.tMax, intervals[index + 1]);
+                Float lo = std.max(segment.tMin, intervals[index]);
+                Float hi = std.min(segment.tMax, intervals[index + 1]);
                 if (lo >= segment.tMax)
                 {
                     // The next interval is beyond the segment

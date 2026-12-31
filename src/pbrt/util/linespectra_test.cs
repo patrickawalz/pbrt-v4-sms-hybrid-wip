@@ -48,7 +48,7 @@ namespace pbrt
                 {
                     sum += line.Evaluate((Float)(a + (i + 0.5) * (b - a) / n));
                 }
-                EXPECT_NEAR(sum * (b - a) / n, line.Integral((Float)a, (Float)b), 1e-5 * Math.Max(1.0, sum * (b - a) / n));
+                EXPECT_NEAR(sum * (b - a) / n, line.Integral((Float)a, (Float)b), 1e-5 * std.max(1.0, sum * (b - a) / n));
             }
             // The area of the whole line is scale pi gamma
             EXPECT_NEAR(0.8 * Math.PI * 6.25, line.Integral(-1e6f, 1e6f), 1e-2);
@@ -77,7 +77,7 @@ namespace pbrt
                 EXPECT_TRUE(voigt.Evaluate(l) <= voigt.MaxValue() * (1 + 1e-6f));
             }
             // The integral, by the default, is the area of the profile of the peak 1: sqrt(2 pi) sigma for the Gaussian
-            EXPECT_NEAR(Math.Sqrt(2 * Math.PI) * 5, gaussian.Integral(400, 720), 1e-3);
+            EXPECT_NEAR(std.sqrt(2 * Math.PI) * 5, gaussian.Integral(400, 720), 1e-3);
         }
 
         [TEST("LineSpectra", "ParameterTypes")]

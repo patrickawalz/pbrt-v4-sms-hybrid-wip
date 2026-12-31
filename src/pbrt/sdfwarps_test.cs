@@ -31,7 +31,7 @@ namespace pbrt
             {
                 SdfVector p = Random(ref rng, extent);
                 double expected = walked.Evaluate(p), value = compiled.Evaluate(p);
-                different += Math.Abs(expected - value) > 1e-10 * Math.Max(1.0, Math.Abs(expected)) ? 1 : 0;
+                different += std.abs(expected - value) > 1e-10 * std.max(1.0, std.abs(expected)) ? 1 : 0;
             }
             if (different > 0)
             {
@@ -55,9 +55,9 @@ namespace pbrt
                 }
                 ++tested;
                 SdfVector q = p + new SdfVector(0.002, -0.003, 0.0025);
-                tooSteep += Math.Abs(node.Evaluate(p) - node.Evaluate(q)) > (q - p).Length() * node.Lipschitz() + 1e-12 ? 1 : 0;
+                tooSteep += std.abs(node.Evaluate(p) - node.Evaluate(q)) > (q - p).Length() * node.Lipschitz() + 1e-12 ? 1 : 0;
                 SdfVector analytic = node.AnalyticGradient(p, 1e-4), numeric = node.Gradient(p, 1e-6);
-                badGradient += (analytic - numeric).Length() > 2e-3 * Math.Max(1.0, numeric.Length()) ? 1 : 0;
+                badGradient += (analytic - numeric).Length() > 2e-3 * std.max(1.0, numeric.Length()) ? 1 : 0;
             }
             Console.WriteLine("{0}: {1} steps above the bound, {2} gradients off, of {3} points", field, tooSteep, badGradient, tested);
             CHECK_EQ(tooSteep, 0);
@@ -96,17 +96,17 @@ namespace pbrt
         {
             // The formulas of hg_sdf (fOpUnionRound, fOpUnionChamfer) at a few values
             double k = 0.4;
-            CHECK(Math.Abs(SdfBlend.SmoothMin(0.1, 0.2, k, SdfBlendKind.Circular) -
-                           (Math.Max(k, 0.1) - Math.Sqrt((k - 0.1) * (k - 0.1) + (k - 0.2) * (k - 0.2)))) < 1e-14);
-            CHECK(Math.Abs(SdfBlend.SmoothMin(0.1, 0.2, k, SdfBlendKind.Chamfer) - Math.Min(0.1, (0.1 + 0.2 - k) * Math.Sqrt(0.5))) < 1e-14);
-            CHECK(Math.Abs(SdfBlend.SmoothMin(0.3, 0.3, k, SdfBlendKind.Root) - (0.3 - 0.5 * k)) < 1e-14);
+            CHECK(std.abs(SdfBlend.SmoothMin(0.1, 0.2, k, SdfBlendKind.Circular) -
+                           (std.max(k, 0.1) - std.sqrt((k - 0.1) * (k - 0.1) + (k - 0.2) * (k - 0.2)))) < 1e-14);
+            CHECK(std.abs(SdfBlend.SmoothMin(0.1, 0.2, k, SdfBlendKind.Chamfer) - std.min(0.1, (0.1 + 0.2 - k) * std.sqrt(0.5))) < 1e-14);
+            CHECK(std.abs(SdfBlend.SmoothMin(0.3, 0.3, k, SdfBlendKind.Root) - (0.3 - 0.5 * k)) < 1e-14);
             // The blend is the plain minimum far from the surfaces, the round and the bevelled one exactly
-            CHECK(Math.Abs(SdfBlend.SmoothMin(1.0, 2.0, k, SdfBlendKind.Circular) - 1.0) < 1e-14);
-            CHECK(Math.Abs(SdfBlend.SmoothMin(1.0, 2.0, k, SdfBlendKind.Chamfer) - 1.0) < 1e-14);
+            CHECK(std.abs(SdfBlend.SmoothMin(1.0, 2.0, k, SdfBlendKind.Circular) - 1.0) < 1e-14);
+            CHECK(std.abs(SdfBlend.SmoothMin(1.0, 2.0, k, SdfBlendKind.Chamfer) - 1.0) < 1e-14);
             // The smooth maximum is minus the minimum of the negatives: the round intersection of hg_sdf (fOpIntersectionRound)
-            double u = Math.Max(k + 0.1, 0), v = Math.Max(k + 0.2, 0);
-            CHECK(Math.Abs(SdfBlend.SmoothMax(0.1, 0.2, k, SdfBlendKind.Circular) - (Math.Min(-k, Math.Max(0.1, 0.2)) + Math.Sqrt(u * u + v * v))) < 1e-14);
-            CHECK(Math.Abs(SdfBlend.SmoothMax(0.1, 0.2, k, SdfBlendKind.Chamfer) - Math.Max(Math.Max(0.1, 0.2), (0.1 + 0.2 + k) * Math.Sqrt(0.5))) < 1e-14);
+            double u = std.max(k + 0.1, 0), v = std.max(k + 0.2, 0);
+            CHECK(std.abs(SdfBlend.SmoothMax(0.1, 0.2, k, SdfBlendKind.Circular) - (std.min(-k, std.max(0.1, 0.2)) + std.sqrt(u * u + v * v))) < 1e-14);
+            CHECK(std.abs(SdfBlend.SmoothMax(0.1, 0.2, k, SdfBlendKind.Chamfer) - std.max(std.max(0.1, 0.2), (0.1 + 0.2 + k) * std.sqrt(0.5))) < 1e-14);
 
             string[] kinds = { "root", "round", "chamfer" };
             foreach (string kind in kinds)
@@ -135,8 +135,8 @@ namespace pbrt
                 CheckBox(fields[0], 2.2);
             }
             // The round and the bevelled blends are steeper than their operands by sqrt(2)
-            CHECK(Math.Abs(Parse("smoothunion(sphere(1), sphere(1), 0.3, \"round\")").Lipschitz() - Math.Sqrt(2)) < 1e-12);
-            CHECK(Math.Abs(Parse("smoothunion(sphere(1), sphere(1), 0.3, \"poly\")").Lipschitz() - 1) < 1e-12);
+            CHECK(std.abs(Parse("smoothunion(sphere(1), sphere(1), 0.3, \"round\")").Lipschitz() - std.sqrt(2)) < 1e-12);
+            CHECK(std.abs(Parse("smoothunion(sphere(1), sphere(1), 0.3, \"poly\")").Lipschitz() - 1) < 1e-12);
         }
 
         // Shear, the wave and the swirl
@@ -145,23 +145,23 @@ namespace pbrt
         {
             // A sheared box: its corner (0.5, 0.5, 0) goes to (0.75, 0.5, 0)
             SdfNode shear = Parse("shear(box(0.5, 0.5, 0.5), 0.5)");
-            CHECK(Math.Abs(shear.Evaluate(new SdfVector(0.75, 0.5, 0.5))) < 1e-12);
+            CHECK(std.abs(shear.Evaluate(new SdfVector(0.75, 0.5, 0.5))) < 1e-12);
             CHECK(shear.Evaluate(new SdfVector(0.6, 0.4, 0)) < 0);
             CHECK(shear.Evaluate(new SdfVector(0.6, -0.4, 0)) > 0);
             // The wave: the sphere is moved along y by 0.2 sin(2 pi x / 2), so its center at x = 0.5 is at y = 0.2
             SdfNode wave = Parse("wave(sphere(0.3), \"y\", \"x\", 0.2, 2)");
-            CHECK(wave.Evaluate(new SdfVector(0, 0, 0)) < 0 && Math.Abs(wave.Evaluate(new SdfVector(0, 0.3, 0)) ) < 1e-12);
+            CHECK(wave.Evaluate(new SdfVector(0, 0, 0)) < 0 && std.abs(wave.Evaluate(new SdfVector(0, 0.3, 0)) ) < 1e-12);
             SdfNode shifted = Parse("sphere(0.3)");
-            CHECK(Math.Abs(wave.Evaluate(new SdfVector(0.5, 0.9, 0.1)) - shifted.Evaluate(new SdfVector(0.5, 0.9 - 0.2 * Math.Sin(Math.PI * 0.5), 0.1))) < 1e-12);
+            CHECK(std.abs(wave.Evaluate(new SdfVector(0.5, 0.9, 0.1)) - shifted.Evaluate(new SdfVector(0.5, 0.9 - 0.2 * std.sin(Math.PI * 0.5), 0.1))) < 1e-12);
             // The swirl turns nothing at the axis and nothing beyond its radius
             SdfNode box = Parse("translate(box(0.2, 0.3, 0.1), 0, 0, 0)");
             SdfNode swirl = Parse("swirl(box(0.2, 0.3, 0.1), 90, 1.0)");
-            CHECK(Math.Abs(swirl.Evaluate(new SdfVector(0, 0.1, 0)) - box.Evaluate(new SdfVector(0, 0.1, 0))) < 1e-12);
-            CHECK(Math.Abs(swirl.Evaluate(new SdfVector(1.5, 0.1, 0.4)) - box.Evaluate(new SdfVector(1.5, 0.1, 0.4))) < 1e-12);
+            CHECK(std.abs(swirl.Evaluate(new SdfVector(0, 0.1, 0)) - box.Evaluate(new SdfVector(0, 0.1, 0))) < 1e-12);
+            CHECK(std.abs(swirl.Evaluate(new SdfVector(1.5, 0.1, 0.4)) - box.Evaluate(new SdfVector(1.5, 0.1, 0.4))) < 1e-12);
             // At r = radius / 2 the angle is 90 (1 / 2)^2 = 22.5 degrees
             SdfVector at = new SdfVector(0.5, 0.2, 0);
             double angle = -22.5 * Math.PI / 180;
-            CHECK(Math.Abs(swirl.Evaluate(at) - box.Evaluate(new SdfVector(Math.Cos(angle) * 0.5, 0.2, -Math.Sin(angle) * 0.5))) < 1e-12);
+            CHECK(std.abs(swirl.Evaluate(at) - box.Evaluate(new SdfVector(std.cos(angle) * 0.5, 0.2, -std.sin(angle) * 0.5))) < 1e-12);
 
             string[] fields = { "shear(box(0.4, 0.3, 0.2), 0.5, 0.2, 0.1, 0, 0.3, 0.2)", "wave(torus(0.6, 0.2), \"y\", \"x\", 0.25, 1.5, 30)",
                                 "wave(box(0.5, 0.5, 0.5), \"z\", \"y\", 0.2, 1)", "swirl(box(0.7, 0.2, 0.2), 150, 1.2)",
@@ -181,8 +181,8 @@ namespace pbrt
         {
             SdfNode field = Parse("invert(translate(sphere(0.5), 2, 0, 0))");
             double radius = 0.5 / 3.75, center = 2 / 3.75;
-            CHECK(Math.Abs(field.Evaluate(new SdfVector(center + radius, 0, 0))) < 1e-9);
-            CHECK(Math.Abs(field.Evaluate(new SdfVector(center - radius, 0, 0))) < 1e-9);
+            CHECK(std.abs(field.Evaluate(new SdfVector(center + radius, 0, 0))) < 1e-9);
+            CHECK(std.abs(field.Evaluate(new SdfVector(center - radius, 0, 0))) < 1e-9);
             CHECK(field.Evaluate(new SdfVector(center, 0, 0)) < 0);
             CHECK(field.Evaluate(new SdfVector(1.0, 0, 0)) > 0);
             // Near the surface the field is the distance to it
@@ -254,7 +254,7 @@ namespace pbrt
                         for (int i = 0; i < 4000; ++i)
                         {
                             SdfVector p = Random(ref rng, 1.4);
-                            different += Math.Abs(symmetry.Evaluate(p) - written.Evaluate(p)) > 1e-9 ? 1 : 0;
+                            different += std.abs(symmetry.Evaluate(p) - written.Evaluate(p)) > 1e-9 ? 1 : 0;
                         }
                         if (different > 0)
                         {
@@ -291,7 +291,7 @@ namespace pbrt
                                 for (int mz = pz > 0 ? -range : 0; mz <= (pz > 0 ? range : 0); ++mz)
                                 {
                                     double uz = pz > 0 ? sz * p.z + (sz > 0 ? 2 * mz * pz : (2 * mz + 1) * pz) : p.z;
-                                    best = Math.Min(best, child.Evaluate(new SdfVector(ux, uy, uz)));
+                                    best = std.min(best, child.Evaluate(new SdfVector(ux, uy, uz)));
                                     if (pz <= 0)
                                     {
                                         break;
@@ -334,7 +334,7 @@ namespace pbrt
                     double truth = MirroredTruth(childNode, p, period[0], period[1], period[2]), value = repeat.Evaluate(p);
                     ++tested;
                     // Never above the value of the written out copies, and the same where they are near
-                    if (value > truth + 1e-9 || (truth < 0.25 && Math.Abs(value - truth) > 1e-9))
+                    if (value > truth + 1e-9 || (truth < 0.25 && std.abs(value - truth) > 1e-9))
                     {
                         ++wrong;
                     }
@@ -348,7 +348,7 @@ namespace pbrt
             for (int i = 0; i < 100; ++i)
             {
                 SdfVector p = new SdfVector(0.01 * i - 0.2, 0.1, 0.02);
-                CHECK(Math.Abs(wall.Evaluate(p) - wall.Evaluate(new SdfVector(1 - p.x, p.y, p.z))) < 1e-9);
+                CHECK(std.abs(wall.Evaluate(p) - wall.Evaluate(new SdfVector(1 - p.x, p.y, p.z))) < 1e-9);
             }
             CheckSlope("mirrorrepeat(" + child + ", 1, 1.2, 0.9)", 2.5, 0);
             CheckCompiled("mirrorrepeat(" + child + ", 1, 1.2, 0.9)", 2.5);
@@ -387,13 +387,13 @@ namespace pbrt
                             {
                                 SdfVector cell = new SdfVector(i * lattice[3] + j * lattice[6] + k * lattice[9], i * lattice[4] + j * lattice[7] + k * lattice[10],
                                                                i * lattice[5] + j * lattice[8] + k * lattice[11]);
-                                truth = Math.Min(truth, childNode.Evaluate(p - cell));
+                                truth = std.min(truth, childNode.Evaluate(p - cell));
                             }
                         }
                     }
                     double value = field.Evaluate(p);
                     ++tested;
-                    if (value > truth + 1e-9 || (truth < 0.3 && Math.Abs(value - truth) > 1e-9))
+                    if (value > truth + 1e-9 || (truth < 0.3 && std.abs(value - truth) > 1e-9))
                     {
                         ++wrong;
                     }

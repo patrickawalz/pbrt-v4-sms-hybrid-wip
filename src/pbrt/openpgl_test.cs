@@ -33,7 +33,7 @@ namespace pbrt
                 float l2 = x * x + y * y + z * z;
                 if (l2 > 1e-4f && l2 <= 1.0f)
                 {
-                    float l = MathF.Sqrt(l2);
+                    float l = std.sqrt(l2);
                     x = x / l;
                     y = y / l;
                     z = z / l;
@@ -63,7 +63,7 @@ namespace pbrt
                 dx = tx - px;
                 dy = ty - py;
                 dz = tz - pz;
-                dist = MathF.Sqrt(dx * dx + dy * dy + dz * dz);
+                dist = std.sqrt(dx * dx + dy * dy + dz * dz);
                 dx = dx / dist;
                 dy = dy / dist;
                 dz = dz / dist;
@@ -86,7 +86,7 @@ namespace pbrt
                 float l2 = x * x + y * y + z * z;
                 if (l2 > 1e-4f && l2 <= 1.0f)
                 {
-                    float l = MathF.Sqrt(l2);
+                    float l = std.sqrt(l2);
                     return new openpgl.Vector3(x / l, y / l, z / l);
                 }
             }
@@ -340,10 +340,10 @@ namespace pbrt
             }
             EXPECT_EQ(values.Count, PathReference.Length);
             double worst = 0;
-            int count = Math.Min(values.Count, PathReference.Length);
+            int count = std.min(values.Count, PathReference.Length);
             for (int i = 0; i < count; i++)
             {
-                worst = Math.Max(worst, Math.Abs(values[i] - PathReference[i]) / Math.Max(1e-3, Math.Abs(PathReference[i])));
+                worst = std.max(worst, std.abs(values[i] - PathReference[i]) / std.max(1e-3, std.abs(PathReference[i])));
             }
             Console.WriteLine($"[OpenPgl] path segments: {count} values against the C++ library, largest relative difference {worst:E3}");
             EXPECT_LE(worst, 1e-5);
@@ -548,12 +548,12 @@ namespace pbrt
             EXPECT_EQ(values.Count, Reference.Length);
             double worst = 0;
             int worstIndex = -1;
-            int count = Math.Min(values.Count, Reference.Length);
+            int count = std.min(values.Count, Reference.Length);
             int beyond = 0;
             for (int i = 0; i < count; i++)
             {
-                double difference = Math.Abs(values[i] - Reference[i]) / (0.02 * Math.Abs(Reference[i]) + 1e-4);
-                if (Math.Abs(values[i] - Reference[i]) > 1e-3 * Math.Max(1e-3, Math.Abs(Reference[i])))
+                double difference = std.abs(values[i] - Reference[i]) / (0.02 * std.abs(Reference[i]) + 1e-4);
+                if (std.abs(values[i] - Reference[i]) > 1e-3 * std.max(1e-3, std.abs(Reference[i])))
                 {
                     ++beyond;
                     if (Environment.GetEnvironmentVariable("MAGI_OPENPGL_DIFFERENCES") != null)
@@ -615,7 +615,7 @@ namespace pbrt
                     query[1] = (float)random.NextDouble();
                     query[2] = (float)random.NextDouble();
                     int results = (int)index.knnSearch(query, K, found, distances);
-                    EXPECT_EQ(results, Math.Min(K, count));
+                    EXPECT_EQ(results, std.min(K, count));
                     for (int i = 0; i < count; ++i)
                     {
                         float dx = query[0] - data.points[i].x, dy = query[1] - data.points[i].y, dz = query[2] - data.points[i].z;
@@ -854,10 +854,10 @@ namespace pbrt
             EXPECT_EQ(values.Count, CacheReference.Length);
             double worst = 0;
             int worstIndex = -1;
-            int count = Math.Min(values.Count, CacheReference.Length);
+            int count = std.min(values.Count, CacheReference.Length);
             for (int i = 0; i < count; i++)
             {
-                double difference = Math.Abs(values[i] - CacheReference[i]) / (0.02 * Math.Abs(CacheReference[i]) + 1e-4);
+                double difference = std.abs(values[i] - CacheReference[i]) / (0.02 * std.abs(CacheReference[i]) + 1e-4);
                 if (difference > worst)
                 {
                     worst = difference;
@@ -911,12 +911,12 @@ namespace pbrt
                     for (int x = 0; x < 64; ++x)
                     {
                         openpgl.Vector3 estimate = buffer.getContributionEstimate(new openpgl.Vector2i(x, y));
-                        meanContribution += Math.Abs(estimate.x - 3.0) / 3.0 / (64 * 48);
+                        meanContribution += std.abs(estimate.x - 3.0) / 3.0 / (64 * 48);
                         if (x >= 8 && y >= 8 && x < 56 && y < 40)
                         {
-                            worstContribution = Math.Max(worstContribution, Math.Abs(estimate.x - 3.0) / 3.0);
+                            worstContribution = std.max(worstContribution, std.abs(estimate.x - 3.0) / 3.0);
                         }
-                        worstProbability = Math.Max(worstProbability, Math.Abs(buffer.getVolumeScatterProbabilityEstimate(new openpgl.Vector2i(x, y)) - 0.5));
+                        worstProbability = std.max(worstProbability, std.abs(buffer.getVolumeScatterProbabilityEstimate(new openpgl.Vector2i(x, y)) - 0.5));
                     }
                 }
                 Console.WriteLine($"[OpenPgl] image-space guiding buffer: a flat image of 3 is off by {meanContribution * 100:F2}% on average after the denoiser and by at most {worstContribution * 100:F2}% away from the border (the corners of so small an image move more), the volume scattering probability by at most {worstProbability:F4} from 0.5");
@@ -933,8 +933,8 @@ namespace pbrt
                         for (int x = 0; x < 64; ++x)
                         {
                             openpgl.Vector2i at = new openpgl.Vector2i(x, y);
-                            difference = Math.Max(difference, Math.Abs(loaded.getContributionEstimate(at).x - buffer.getContributionEstimate(at).x));
-                            difference = Math.Max(difference, Math.Abs(loaded.getVolumeScatterProbabilityEstimate(at) - buffer.getVolumeScatterProbabilityEstimate(at)));
+                            difference = std.max(difference, std.abs(loaded.getContributionEstimate(at).x - buffer.getContributionEstimate(at).x));
+                            difference = std.max(difference, std.abs(loaded.getVolumeScatterProbabilityEstimate(at) - buffer.getVolumeScatterProbabilityEstimate(at)));
                         }
                     }
                     EXPECT_LE(difference, 1e-6);

@@ -29,7 +29,7 @@ namespace pbrt
                     hi = mid;
                 }
             }
-            return Math.Sqrt(0.5 * (lo + hi));
+            return std.sqrt(0.5 * (lo + hi));
         }
 
         private static float[] Matrix(double sx, double sy, double sz, double tx, double ty, double tz)
@@ -62,11 +62,11 @@ namespace pbrt
 
         private static Ray RandomRay(Random rng, double cx, double cy, double cz, double far, double aim)
         {
-            double z = 1 - 2 * rng.NextDouble(), r = Math.Sqrt(Math.Max(0, 1 - z * z)), phi = 2 * Math.PI * rng.NextDouble();
-            double ox = cx + far * r * Math.Cos(phi), oy = cy + far * r * Math.Sin(phi), oz = cz + far * z;
-            double z2 = 1 - 2 * rng.NextDouble(), r2 = Math.Sqrt(Math.Max(0, 1 - z2 * z2)), phi2 = 2 * Math.PI * rng.NextDouble();
-            double rho = aim * Math.Pow(rng.NextDouble(), 1.0 / 3);
-            double tx = cx + rho * r2 * Math.Cos(phi2), ty = cy + rho * r2 * Math.Sin(phi2), tz = cz + rho * z2;
+            double z = 1 - 2 * rng.NextDouble(), r = std.sqrt(std.max(0, 1 - z * z)), phi = 2 * Math.PI * rng.NextDouble();
+            double ox = cx + far * r * std.cos(phi), oy = cy + far * r * std.sin(phi), oz = cz + far * z;
+            double z2 = 1 - 2 * rng.NextDouble(), r2 = std.sqrt(std.max(0, 1 - z2 * z2)), phi2 = 2 * Math.PI * rng.NextDouble();
+            double rho = aim * std.pow(rng.NextDouble(), 1.0 / 3);
+            double tx = cx + rho * r2 * std.cos(phi2), ty = cy + rho * r2 * std.sin(phi2), tz = cz + rho * z2;
             Vector3f d = pbrt.Normalize(new Vector3f((Float)(tx - ox), (Float)(ty - oy), (Float)(tz - oz)));
             return new Ray(new Point3f((Float)ox, (Float)oy, (Float)oz), d);
         }
@@ -132,8 +132,8 @@ namespace pbrt
                 if (expected && si.has_value())
                 {
                     ++hits;
-                    double t = -b - Math.Sqrt(disc);
-                    EXPECT_NEAR(t, si.value().tHit, 2e-5 * Math.Max(1, t), "t, ray " + i);
+                    double t = -b - std.sqrt(disc);
+                    EXPECT_NEAR(t, si.value().tHit, 2e-5 * std.max(1, t), "t, ray " + i);
                     Point3f p = si.value().intr.p();
                     Vector3f n = new Vector3f(si.value().intr.n.x, si.value().intr.n.y, si.value().intr.n.z);
                     Vector3f outward = pbrt.Normalize(new Vector3f((Float)(p.x - cx), (Float)(p.y - cy), (Float)(p.z - cz)));
@@ -165,22 +165,22 @@ namespace pbrt
                 ASSERT_TRUE(ss.has_value());
                 Point3f p = ss.value().intr.p();
                 double dx = p.x - cx, dy = p.y - cy, dz = p.z - cz;
-                EXPECT_NEAR(radius, Math.Sqrt(dx * dx + dy * dy + dz * dz), 2e-4, "on the surface");
+                EXPECT_NEAR(radius, std.sqrt(dx * dx + dy * dy + dz * dz), 2e-4, "on the surface");
                 EXPECT_NEAR(1.0 / area, ss.value().pdf, 1e-6);
                 sum[0] += dx / radius;
                 sum[1] += dy / radius;
                 sum[2] += dz / radius;
                 ++octants[(dx > 0 ? 1 : 0) + (dy > 0 ? 2 : 0) + (dz > 0 ? 4 : 0)];
             }
-            double se = Math.Sqrt(1.0 / 3 / count);
+            double se = std.sqrt(1.0 / 3 / count);
             for (int axis = 0; axis < 3; ++axis)
             {
-                EXPECT_LT(Math.Abs(sum[axis] / count), 4 * se, "mean of axis " + axis);
+                EXPECT_LT(std.abs(sum[axis] / count), 4 * se, "mean of axis " + axis);
             }
-            double expected = count / 8.0, sd = Math.Sqrt(count / 8.0 * 7 / 8);
+            double expected = count / 8.0, sd = std.sqrt(count / 8.0 * 7 / 8);
             for (int o = 0; o < 8; ++o)
             {
-                octantMax = Math.Max(octantMax, Math.Abs(octants[o] - expected) / sd);
+                octantMax = std.max(octantMax, std.abs(octants[o] - expected) / sd);
             }
             EXPECT_LT(octantMax, 4.5, "octants");
         }
@@ -202,12 +202,12 @@ namespace pbrt
             {
                 // the direction to a random point in the disk of the sphere seen from the reference
                 Vector3f toCenter = pbrt.Normalize(new Vector3f(-ref_.x, -ref_.y, -ref_.z));
-                double distance = Math.Sqrt((double)ref_.x * ref_.x + (double)ref_.y * ref_.y + (double)ref_.z * ref_.z);
-                double spread = 1.3 * Math.Asin(radius / distance);
-                double a = spread * Math.Sqrt(rng.NextDouble()), phi = 2 * Math.PI * rng.NextDouble();
-                Vector3f helper = Math.Abs(toCenter.x) < 0.9 ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
+                double distance = std.sqrt((double)ref_.x * ref_.x + (double)ref_.y * ref_.y + (double)ref_.z * ref_.z);
+                double spread = 1.3 * std.asin(radius / distance);
+                double a = spread * std.sqrt(rng.NextDouble()), phi = 2 * Math.PI * rng.NextDouble();
+                Vector3f helper = std.abs(toCenter.x) < 0.9 ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
                 Vector3f e1 = pbrt.Normalize(pbrt.Cross(toCenter, helper)), e2 = pbrt.Cross(toCenter, e1);
-                Vector3f wi = pbrt.Normalize(toCenter * (Float)Math.Cos(a) + (e1 * (Float)Math.Cos(phi) + e2 * (Float)Math.Sin(phi)) * (Float)Math.Sin(a));
+                Vector3f wi = pbrt.Normalize(toCenter * (Float)std.cos(a) + (e1 * (Float)std.cos(phi) + e2 * (Float)std.sin(phi)) * (Float)std.sin(a));
                 // the sphere
                 double ox = ref_.x, oy = ref_.y, oz = ref_.z;
                 double b = ox * wi.x + oy * wi.y + oz * wi.z, c = ox * ox + oy * oy + oz * oz - radius * radius;
@@ -221,9 +221,9 @@ namespace pbrt
                     }
                     continue;
                 }
-                double t = -b - Math.Sqrt(disc);
+                double t = -b - std.sqrt(disc);
                 double px = ox + t * wi.x, py = oy + t * wi.y, pz = oz + t * wi.z;
-                double cosine = Math.Abs((px * wi.x + py * wi.y + pz * wi.z) / radius);
+                double cosine = std.abs((px * wi.x + py * wi.y + pz * wi.z) / radius);
                 if (cosine < 0.02)
                 {
                     continue;
@@ -265,7 +265,7 @@ namespace pbrt
                 new int[] { 0, 3, 0, 1, 2 }, new int[] { 1, 3, 0, 1, 2 }, new int[] { 2, 2, 0, 1 }, new int[] { 3, 2, 0, 1 }, new int[] { 4, 2, 0, 1 },
                 new int[] { 5, 2, 0, 2 }, new int[] { 6, 1, 1 }, new int[] { 7, 1, 0 }
             };
-            double[] expected = { a + b + c, a * b * c, Math.Max(a, b), Math.Min(a, b), a - b, a / c, -b, a };
+            double[] expected = { a + b + c, a * b * c, std.max(a, b), std.min(a, b), a - b, a / c, -b, a };
             for (int i = 0; i < programs.Length; ++i)
             {
                 List<int> code = new List<int>(leaves);
@@ -310,7 +310,7 @@ namespace pbrt
                 Ray local = new Ray(o, d);
                 double tHit;
                 // the march covers the ray from the origin until it has left the bound for sure
-                bool marched = March(field.Value, local, 14 * Math.Max(1, pbrt.Length(d)), 2e-4 / Math.Max(1, pbrt.Length(d)), out tHit);
+                bool marched = March(field.Value, local, 14 * std.max(1, pbrt.Length(d)), 2e-4 / std.max(1, pbrt.Length(d)), out tHit);
                 pstd.optional<ShapeIntersection> si = shape.Intersect(ray);
                 if (si.has_value())
                 {
@@ -324,7 +324,7 @@ namespace pbrt
                         ++mismatches;
                         continue;
                     }
-                    EXPECT_NEAR(tHit, si.value().tHit, 3e-5 * Math.Max(1, tHit), label + " t, ray " + i);
+                    EXPECT_NEAR(tHit, si.value().tHit, 3e-5 * std.max(1, tHit), label + " t, ray " + i);
                     EXPECT_TRUE(shape.IntersectP(ray), label + " IntersectP, ray " + i);
                 }
                 else if (si.has_value())
@@ -332,7 +332,7 @@ namespace pbrt
                     // the march has a step: a thin sliver can slip between its samples; a hit that it misses must be a grazing one
                     Point3f p = inverse.Apply(si.value().intr.p());
                     Normal3f n = si.value().intr.n;
-                    if (Math.Abs(pbrt.Dot(d, new Vector3f(n.x, n.y, n.z))) > 0.05)
+                    if (std.abs(pbrt.Dot(d, new Vector3f(n.x, n.y, n.z))) > 0.05)
                     {
                         ++mismatches;
                     }
@@ -416,7 +416,7 @@ namespace pbrt
                             pstd.optional<ShapeIntersection> si = shape.Intersect(rays[i]);
                             hits[c][i] = si.has_value() ? si.value().tHit : -1;
                         }
-                        best[c] = Math.Min(best[c], watch.Elapsed.TotalMilliseconds);
+                        best[c] = std.min(best[c], watch.Elapsed.TotalMilliseconds);
                     }
                 }
                 BlobbyField.slopeBounds = true;
@@ -424,7 +424,7 @@ namespace pbrt
                 for (int i = 0; i < rays.Length; ++i)
                 {
                     found += hits[0][i] >= 0 ? 1 : 0;
-                    if ((hits[0][i] >= 0) != (hits[1][i] >= 0) || (hits[0][i] >= 0 && Math.Abs(hits[0][i] - hits[1][i]) > 1e-6 * Math.Max(1, hits[0][i])))
+                    if ((hits[0][i] >= 0) != (hits[1][i] >= 0) || (hits[0][i] >= 0 && std.abs(hits[0][i] - hits[1][i]) > 1e-6 * std.max(1, hits[0][i])))
                     {
                         ++mismatches;
                     }
@@ -485,7 +485,7 @@ namespace pbrt
                 double tHit;
                 Func<double, double, double, double> f = (x, y, z) =>
                 {
-                    double zc = Math.Max(-1, Math.Min(1, z));
+                    double zc = std.max(-1, std.min(1, z));
                     double d2 = x * x + y * y + (z - zc) * (z - zc);
                     return d2 < r0 * r0 ? 1 : 0;
                 };
@@ -496,12 +496,12 @@ namespace pbrt
                     ++hits;
                     ASSERT_TRUE(si.has_value(), "ray " + i);
                     // the step function has no root to bisect on: refine the capsule by its distance function
-                    double a = Math.Max(0, tHit - 2e-3), bb = tHit + 2e-3;
+                    double a = std.max(0, tHit - 2e-3), bb = tHit + 2e-3;
                     for (int k = 0; k < 60; ++k)
                     {
                         double m = 0.5 * (a + bb);
                         double x = ray.o.x + m * ray.d.x, y = ray.o.y + m * ray.d.y, z = ray.o.z + m * ray.d.z;
-                        double zc = Math.Max(-1, Math.Min(1, z));
+                        double zc = std.max(-1, std.min(1, z));
                         bool inside = x * x + y * y + (z - zc) * (z - zc) < r0 * r0;
                         if (inside)
                         {
@@ -543,8 +543,8 @@ namespace pbrt
             double[] share = { 1.0 / 6, 1.0 / 3, 1.0 / 3, 1.0 / 6 };
             for (int k = 0; k < 4; ++k)
             {
-                double se = Math.Sqrt(share[k] * (1 - share[k]) / count);
-                EXPECT_LT(Math.Abs(bins[k] / (double)count - share[k]) / se, 4.5, "share of slab " + k + ": " + bins[k] / (double)count + " vs " + share[k]);
+                double se = std.sqrt(share[k] * (1 - share[k]) / count);
+                EXPECT_LT(std.abs(bins[k] / (double)count - share[k]) / se, 4.5, "share of slab " + k + ": " + bins[k] / (double)count + " vs " + share[k]);
             }
             // no sample lies inside either sphere (they are on the union)
             for (int i = 0; i < 2000; ++i)
@@ -552,10 +552,10 @@ namespace pbrt
                 pstd.optional<ShapeSample> ss = shape.Sample(new Point2f((Float)rng.NextDouble(), (Float)rng.NextDouble()));
                 ASSERT_TRUE(ss.has_value());
                 Point3f p = ss.value().intr.p();
-                double da = Math.Sqrt((double)p.x * p.x + (double)p.y * p.y + (double)p.z * p.z);
-                double db = Math.Sqrt((p.x - 1.0) * (p.x - 1.0) + (double)p.y * p.y + (double)p.z * p.z);
-                EXPECT_GT(Math.Min(da, db), 1 - 5e-4);
-                EXPECT_LT(Math.Min(da, db), 1 + 5e-4);
+                double da = std.sqrt((double)p.x * p.x + (double)p.y * p.y + (double)p.z * p.z);
+                double db = std.sqrt((p.x - 1.0) * (p.x - 1.0) + (double)p.y * p.y + (double)p.z * p.z);
+                EXPECT_GT(std.min(da, db), 1 - 5e-4);
+                EXPECT_LT(std.min(da, db), 1 + 5e-4);
             }
         }
 

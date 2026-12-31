@@ -112,7 +112,7 @@ namespace pbrt
                 return 0;
             }
             double lobe = HenyeyGreenstein(Dot(-axis, direction), NneeProxyAsymmetry);
-            return pLight * lobe * sigma * Math.Exp(-sigma * far) / (far * far);
+            return pLight * lobe * sigma * std.exp(-sigma * far) / (far * far);
         }
 
         // The density that the weights take for the path itself to scatter from p to the point `x` and choose the light there
@@ -130,7 +130,7 @@ namespace pbrt
             }
             direction /= (Float)far;
             LightSampleContext there = new LightSampleContext(new Point3fi(x), default, default, p.time);
-            return phaseP.PDF(p.wo, direction) * sigma * Math.Exp(-sigma * far) / (far * far) * pointLightSampler.PMF(there, light);
+            return phaseP.PDF(p.wo, direction) * sigma * std.exp(-sigma * far) / (far * far) * pointLightSampler.PMF(there, light);
         }
 
         // A kept point that became a point of the path before the point of the path of the depth `depth` scattered: it and the densities of
@@ -254,13 +254,13 @@ namespace pbrt
             }
             IntegratorManifoldTracer tracer = new IntegratorManifoldTracer(this, ctx.lambda);
             double reach = SubdivisionReach(tracer, p.SpawnRay(toPoint));
-            double inside = double.IsInfinity(reach) ? 1 : 1 - Math.Exp(-sigma * reach);
+            double inside = double.IsInfinity(reach) ? 1 : 1 - std.exp(-sigma * reach);
             if (!(inside > 0))
             {
                 ctx.blocker = savedBlocker;
                 return total;
             }
-            double t = -Math.Log(1 - uDistance * inside) / sigma;
+            double t = -std.log(1 - uDistance * inside) / sigma;
             if (!(t > 0) || t > reach)
             {
                 ctx.blocker = savedBlocker;
@@ -268,7 +268,7 @@ namespace pbrt
             }
             made.light = light;
             made.point = p.p() + toPoint * (Float)t;
-            made.density = sampledLight.value().p * pDirection * (sigma * Math.Exp(-sigma * t) / inside) / (t * t);
+            made.density = sampledLight.value().p * pDirection * (sigma * std.exp(-sigma * t) / inside) / (t * t);
             MediumInteraction first = new MediumInteraction(made.point, -toPoint, p.time, medium, phaseP);
             SampledSpectrum beamFirst;
             BoundaryStack stackThere;
@@ -289,7 +289,7 @@ namespace pbrt
             made.phase = there.phase;
             made.sigmaS = there.sigma_s;
             made.hasPoint = true;
-            made.pointDensity = pDirection * (sigma * Math.Exp(-sigma * t) / inside) / (t * t);
+            made.pointDensity = pDirection * (sigma * std.exp(-sigma * t) / inside) / (t * t);
             made.stack = stackThere;
             // The light of the point: the light that p chose, sampled from the point
             MediumInteraction at = new MediumInteraction(made.point, -toPoint, p.time, mediumThere, there.phase);
@@ -393,10 +393,10 @@ namespace pbrt
                 return 0;
             }
             double albedo = here.sigma_s.Average() / sigmaT;
-            double shape = 1.85 - albedo + 7 * Math.Pow(Math.Abs(albedo - 0.8), 3);
+            double shape = 1.85 - albedo + 7 * std.pow(std.abs(albedo - 0.8), 3);
             double length = 1 / sigmaT;
-            double r = Math.Max(Distance(entry.value().intr.p(), x), 1e-6 * length);
-            double profile = albedo * shape * (Math.Exp(-shape * r / length) + Math.Exp(-shape * r / (3 * length))) / (8 * Math.PI * length * r);
+            double r = std.max(Distance(entry.value().intr.p(), x), 1e-6 * length);
+            double profile = albedo * shape * (std.exp(-shape * r / length) + std.exp(-shape * r / (3 * length))) / (8 * Math.PI * length * r);
             return nneeBoost * profile * AbsDot(entry.value().intr.n, toLight);
         }
 
@@ -550,7 +550,7 @@ namespace pbrt
                 return 0;
             }
             direction /= (Float)far;
-            double forward = phaseP.PDF(p.wo, direction) * sigma * Math.Exp(-sigma * far) / (far * far);
+            double forward = phaseP.PDF(p.wo, direction) * sigma * std.exp(-sigma * far) / (far * far);
             all = forward;
             bool near = far < nneeRadius / sigma;
             for (int k = 0; k <= own; ++k)
