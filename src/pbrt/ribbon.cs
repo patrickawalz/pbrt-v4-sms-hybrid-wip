@@ -136,7 +136,7 @@ namespace pbrt
             double q3 = SdfVector.Dot(c2, g1) - beta * t12 - gamma * t02;
 
             double* roots = stackalloc double[3];
-            int count = RobustCubic.Solve(q3, q2, q1, q0, roots);
+            int count = SolveCubic(q3, q2, q1, q0, roots);
             bool found = false;
             for (int i = 0; i < count; ++i)
             {

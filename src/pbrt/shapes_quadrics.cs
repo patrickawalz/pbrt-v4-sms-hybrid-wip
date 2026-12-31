@@ -217,7 +217,7 @@ namespace pbrt
             }
             if (std.abs(c4) < 1e-12 * scale)
             {
-                return RobustCubic.Solve(c3, c2, c1, c0, roots);
+                return SolveCubic(c3, c2, c1, c0, roots);
             }
             double a3 = c3 / c4, a2 = c2 / c4, a1 = c1 / c4, a0 = c0 / c4;
 
@@ -352,36 +352,18 @@ namespace pbrt
         // The root of the monic quartic in (lo, hi), where it is monotone and has the value flo at lo
         private static double FindRoot(double a3, double a2, double a1, double a0, double lo, double hi, double flo)
         {
-            bool lowIsNegative = flo < 0;
-            double x = 0.5 * (lo + hi);
-            for (int iteration = 0; iteration < 200; ++iteration)
-            {
-                double f = Evaluate(a3, a2, a1, a0, x);
-                if (f == 0)
-                {
-                    return x;
-                }
-                if ((f < 0) == lowIsNegative)
-                {
-                    lo = x;
-                }
-                else
-                {
-                    hi = x;
-                }
-                double derivative = Derivative(a3, a2, a1, x);
-                double next = derivative != 0 ? x - f / derivative : 0.5 * (lo + hi);
-                if (!(next > lo && next < hi))
-                {
-                    next = 0.5 * (lo + hi);
-                }
-                if (std.abs(next - x) <= 4e-16 * std.max(1.0, std.abs(x)))
-                {
-                    return next;
-                }
-                x = next;
-            }
-            return x;
+            double* coef = stackalloc double[5];
+            coef[0] = a0;
+            coef[1] = a1;
+            coef[2] = a2;
+            coef[3] = a3;
+            coef[4] = 1;
+            double* derivative = stackalloc double[4];
+            derivative[0] = a1;
+            derivative[1] = 2 * a2;
+            derivative[2] = 3 * a3;
+            derivative[3] = 4;
+            return FindClosedRoot(coef, derivative, 4, lo, hi, flo, 0);
         }
     }
 

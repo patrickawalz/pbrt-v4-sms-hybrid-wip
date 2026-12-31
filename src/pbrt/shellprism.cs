@@ -17,7 +17,7 @@ namespace pbrt
 {
 
     // ShellPolynomial Definition: real roots of low degree polynomials
-    public static class ShellPolynomial
+    public static unsafe class ShellPolynomial
     {
         // The roots of c0 + c1 x + c2 x^2 within [lower, upper], in increasing order; returns their number (0 to 2)
         public static int QuadraticRoots(double c0, double c1, double c2, double lower, double upper, double[] roots, int count = 0)
@@ -132,33 +132,16 @@ namespace pbrt
 
         private static double Bisect(double c0, double c1, double c2, double c3, double lower, double upper, double lowerValue)
         {
-            bool lowerNegative = lowerValue < 0;
-            double x = 0.5 * (lower + upper);
-            for (int iteration = 0; iteration < 100; ++iteration)
-            {
-                double value = Evaluate(c0, c1, c2, c3, x);
-                if (value == 0)
-                {
-                    return x;
-                }
-                if ((value < 0) == lowerNegative)
-                {
-                    lower = x;
-                }
-                else
-                {
-                    upper = x;
-                }
-                double derivative = (3 * c3 * x + 2 * c2) * x + c1;
-                double newton = derivative != 0 ? x - value / derivative : double.NaN;
-                double next = newton > lower && newton < upper ? newton : 0.5 * (lower + upper);
-                if (std.abs(next - x) <= 1e-16 * std.max(std.abs(x), 1e-300) || upper - lower <= 1e-16 * std.max(std.abs(upper), 1e-300))
-                {
-                    return next;
-                }
-                x = next;
-            }
-            return x;
+            double* coef = stackalloc double[4];
+            coef[0] = c0;
+            coef[1] = c1;
+            coef[2] = c2;
+            coef[3] = c3;
+            double* derivative = stackalloc double[3];
+            derivative[0] = c1;
+            derivative[1] = 2 * c2;
+            derivative[2] = 3 * c3;
+            return FindClosedRoot(coef, derivative, 3, lower, upper, lowerValue, 0);
         }
     }
 

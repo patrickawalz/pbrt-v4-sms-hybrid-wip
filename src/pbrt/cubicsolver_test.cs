@@ -15,7 +15,7 @@ namespace pbrt
             double c = a * (expected[0] * expected[1] + expected[0] * expected[2] + expected[1] * expected[2]);
             double d = -a * expected[0] * expected[1] * expected[2];
             double* roots = stackalloc double[3];
-            int count = RobustCubic.Solve(a, b, c, d, roots);
+            int count = SolveCubic(a, b, c, d, roots);
             int missed = 0;
             foreach (double root in expected)
             {
@@ -85,21 +85,21 @@ namespace pbrt
         {
             double* roots = stackalloc double[3];
             // linear: 2u - 1 = 0
-            CHECK_EQ(RobustCubic.Solve(0, 0, 2, -1, roots), 1);
+            CHECK_EQ(SolveCubic(0, 0, 2, -1, roots), 1);
             CHECK_LT(std.abs(roots[0] - 0.5), 1e-12);
             // quadratic: (u - 0.25)(u - 0.75)
-            CHECK_EQ(RobustCubic.Solve(0, 1, -1, 0.1875, roots), 2);
+            CHECK_EQ(SolveCubic(0, 1, -1, 0.1875, roots), 2);
             CHECK_LT(std.abs(roots[0] - 0.25), 1e-12);
             CHECK_LT(std.abs(roots[1] - 0.75), 1e-12);
             // a root at zero: u (u - 0.5) (u - 2)
-            int count = RobustCubic.Solve(1, -2.5, 1, 0, roots);
+            int count = SolveCubic(1, -2.5, 1, 0, roots);
             CHECK_EQ(count, 3);
             CHECK_LT(std.abs(roots[0]), 1e-12);
             // one real root: u^3 + u + 1
-            CHECK_EQ(RobustCubic.Solve(1, 0, 1, 1, roots), 1);
+            CHECK_EQ(SolveCubic(1, 0, 1, 1, roots), 1);
             CHECK_LT(std.abs(roots[0] + 0.6823278038280193), 1e-12);
             // nothing
-            CHECK_EQ(RobustCubic.Solve(0, 0, 0, 1, roots), 0);
+            CHECK_EQ(SolveCubic(0, 0, 0, 1, roots), 0);
         }
     }
 }

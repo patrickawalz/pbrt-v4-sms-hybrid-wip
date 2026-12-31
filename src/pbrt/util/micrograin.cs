@@ -128,33 +128,6 @@ namespace pbrt
             return f.kind == 1 ? lin + sq : lin - sq;
         }
 
-        // Roots of A t^2 + 2 B t + C = 0; returns count and writes roots.
-        private static int SolveQuadratic(double A, double B, double C, double* r)
-        {
-            if (std.abs(A) < 1e-300)
-            {
-                if (std.abs(B) < 1e-300)
-                {
-                    return 0;
-                }
-                r[0] = -C / (2 * B);
-                return 1;
-            }
-            double disc = B * B - A * C;
-            if (disc < 0)
-            {
-                return 0;
-            }
-            double s = std.sqrt(disc);
-            // numerically stable
-            double q = -(B + (B >= 0 ? s : -s));
-            double t0 = q / A;
-            double t1 = (q != 0) ? C / q : t0;
-            r[0] = t0;
-            r[1] = t1;
-            return 2;
-        }
-
         // Area of the convex set  (intersection of all ellipses) and (all half planes). extraX are additional x positions at
         // which the active boundary may change (ellipse/ellipse vertices, supplied by the caller).
         public static double ConvexArea(Ell* E, int nE, HalfPlane* H, int nH, double* extraX, int nExtra)
@@ -215,7 +188,7 @@ namespace pbrt
                     double A = el.qxx + 2 * el.qxy * beta + el.qyy * beta * beta;
                     double B = el.qxy * alpha + el.qyy * alpha * beta;
                     double C = el.qyy * alpha * alpha - 1;
-                    int n = SolveQuadratic(A, B, C, r);
+                    int n = SolveQuadratic(A, 2 * B, C, r);
                     for (int q = 0; q < n; ++q)
                     {
                         if (nx < kMaxX && Double.IsFinite(el.cx + r[q]))
@@ -420,7 +393,7 @@ namespace pbrt
                 double A = el.qxx + 2 * el.qxy * beta + el.qyy * beta * beta;
                 double B = el.qxy * alpha + el.qyy * alpha * beta;
                 double C = el.qyy * alpha * alpha - 1;
-                int n = SolveQuadratic(A, B, C, r);
+                int n = SolveQuadratic(A, 2 * B, C, r);
                 for (int q = 0; q < n && nExtra < 8; ++q)
                 {
                     extra[nExtra++] = el.cx + r[q];

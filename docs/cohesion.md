@@ -37,7 +37,14 @@ own originals, and features share one set of utilities. This file records the ru
      `Math.Sign` (55) case by case (`std::round` rounds halves away from zero, `Math.Round` to even); the same pass over `ext`, `osl`,
      `materialx`, `oidn`.
    * c. One vector family: the nine structs above onto `util/vecmath.cs`.
-   * d. One set of root solvers and one random number generator in `util/`.
+   * d. One set of root solvers in `util/root.cs`: **begun**. It holds `SolveQuadratic` and `SolveCubic` (from `cubicsolver.cs`),
+     `PolynomialRoots`, `EvaluatePolynomial` and `FindClosedRoot` (from `polynomialroots.cs`); both files are gone. Now sharing them:
+     the quadratic of `rocap.cs` (pbrt's `Quadratic`) and of `util/micrograin.cs`, and the bracketed Newton searches of
+     `shellprism.cs` (`Bisect`) and `shapes_quadrics.cs` (`FindRoot`), which were copies of `FindClosedRoot`. Still their own:
+     `phongtriangle.cs` (`SolveCubic`, `SolveQuadratic`: its roots come in an order of its own), `shellprism.cs`
+     (`QuadraticRoots`, `CubicRoots` over an interval, candidates for `PolynomialRoots`), `ugp_scene.cs` (`NewtonBisection`, in
+     `double` where pbrt's is `Float`), `shapes_blobby.cs` (`Refine`, the Illinois method on a function).
+   * e. One random number generator: `System.Random` (249 uses, most in tests) to `RNG`.
 2. **`Float`**: pbrt-v4's own code back to pbrt-v4's types first (triangle mesh, shapes, cameras, lights), then each added feature.
    * `Triangle.IntersectTriangle` (`shapes.cs`): **done**, the edge functions are pbrt-v4's again (`DifferenceOfProducts` in `Float`,
      the fall back to `double` only where one is zero).

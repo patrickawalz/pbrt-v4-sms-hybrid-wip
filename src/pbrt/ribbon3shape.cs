@@ -1032,7 +1032,7 @@ namespace pbrt
             }
             double low = from + (to - from) * first / leaves, high = from + (to - from) * (last + 1) / leaves;
             double* crossings = stackalloc double[8];
-            int count = PolynomialRoots.Roots(coef, degree, low, high, 1e-9, crossings);
+            int count = PolynomialRoots(coef, degree, low, high, 1e-9, crossings);
             for (int i = 0; i < count; ++i)
             {
                 double root = crossings[i];

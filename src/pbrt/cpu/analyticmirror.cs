@@ -110,7 +110,7 @@ namespace pbrt
                 {
                     coefficients[i] = a * a * left[i] - right[i];
                 }
-                int count = PolynomialRoots.Roots(coefficients, 6, -1.0, 1.0, 1e-13, rootBuffer);
+                int count = PolynomialRoots(coefficients, 6, -1.0, 1.0, 1e-13, rootBuffer);
                 for (int i = 0; i < count; ++i)
                 {
                     candidates[candidateCount++] = 2 * std.atan(rootBuffer[i]) + (chart == 0 ? 0 : Math.PI);

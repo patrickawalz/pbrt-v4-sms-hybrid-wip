@@ -60,7 +60,7 @@ namespace pbrt
             excess[3] = 12 * (SdfVector.Dot(c2, c3) - r2 * r3);
             excess[4] = 9 * (SdfVector.Dot(c3, c3) - r3 * r3);
             double* turns = stackalloc double[4];
-            int turnCount = PolynomialRoots.Roots(excess, 4, 0, 1, 1e-12, turns);
+            int turnCount = PolynomialRoots(excess, 4, 0, 1, 1e-12, turns);
             envelopeEnds = turnCount == 0 ? Array.Empty<double>() : new double[turnCount];
             for (int i = 0; i < turnCount; ++i)
             {
@@ -157,7 +157,7 @@ namespace pbrt
                     double d0 = f1 - f0, d1 = f2 - f1, d2 = f3 - f2;
                     double a = d0 - 2 * d1 + d2, b = 2 * (d1 - d0), c = d0;
                     double* roots = stackalloc double[2];
-                    int n = Quadratic(a, b, c, roots);
+                    int n = (a != 0 || b != 0) && Quadratic(a, b, c, &roots[0], &roots[1]) ? 2 : 0;
                     for (int i = 0; i < n; ++i)
                     {
                         if (roots[i] > 0 && roots[i] < 1)
@@ -471,7 +471,7 @@ namespace pbrt
             double b = 3 * g[0] - 6 * g[1] + 3 * g[2];
             double c = -3 * g[0] + 3 * g[1];
             double d = g[0];
-            int n = RobustCubic.Solve(a, b, c, d, roots);
+            int n = SolveCubic(a, b, c, d, roots);
             for (int i = 0; i < n; ++i)
             {
                 if (roots[i] > us)
@@ -861,10 +861,10 @@ namespace pbrt
             // G is not below zero where W is not (where the line of the ray is outside the sphere of u): the roots of G are in
             // the parts of [from, 1] where W < 0, between the roots of W (of degree 6), and most rays that miss have none
             double* inside = stackalloc double[8];
-            int insideCount = PolynomialRoots.Roots(w, 6, from, 1, 1e-7, inside + 1);
+            int insideCount = PolynomialRoots(w, 6, from, 1, 1e-7, inside + 1);
             inside[0] = from;
             inside[insideCount + 1] = 1;
-            bool below = PolynomialRoots.Evaluate(w, 6, from) < 0;
+            bool below = EvaluatePolynomial(w, 6, from) < 0;
             if (insideCount == 0 && !below)
             {
                 return false;
@@ -919,7 +919,7 @@ namespace pbrt
                 if (below)
                 {
                     // (a little beyond the ends of the part: G is zero at an end where the ray touches the sphere there)
-                    int more = PolynomialRoots.Roots(g, 10, std.max(from, inside[part] - 1e-6), std.min(1, inside[part + 1] + 1e-6), 1e-9, some);
+                    int more = PolynomialRoots(g, 10, std.max(from, inside[part] - 1e-6), std.min(1, inside[part + 1] + 1e-6), 1e-9, some);
                     for (int i = 0; i < more && count < 10; ++i)
                     {
                         found[count++] = some[i];
@@ -956,7 +956,7 @@ namespace pbrt
             direction[0] = d0;
             direction[1] = d1;
             direction[2] = d2;
-            int acrossCount = PolynomialRoots.Roots(direction, 2, from, 1, 0, across);
+            int acrossCount = PolynomialRoots(direction, 2, from, 1, 0, across);
             for (int i = 0; i < acrossCount; ++i)
             {
                 for (int side = -1; side <= 1; side += 2)
@@ -1136,29 +1136,6 @@ namespace pbrt
             {
                 hi[axis] = value;
             }
-        }
-
-        private static int Quadratic(double a, double b, double c, double* roots)
-        {
-            if (std.abs(a) < 1e-300)
-            {
-                if (b == 0)
-                {
-                    return 0;
-                }
-                roots[0] = -c / b;
-                return 1;
-            }
-            double discriminant = b * b - 4 * a * c;
-            if (discriminant < 0)
-            {
-                return 0;
-            }
-            double root = std.sqrt(discriminant);
-            double q = -0.5 * (b + (b >= 0 ? root : -root));
-            roots[0] = q / a;
-            roots[1] = q != 0 ? c / q : roots[0];
-            return 2;
         }
 
         private readonly SdfVector[] point;

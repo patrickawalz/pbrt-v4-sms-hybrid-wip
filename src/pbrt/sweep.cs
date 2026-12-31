@@ -339,15 +339,15 @@ namespace pbrt
                 double sizeF = 0, sizeG = 0;
                 for (int k = 0; k <= degree; ++k)
                 {
-                    f[k] = PolynomialRoots.Evaluate(a + 4 * k, 3, u);
-                    g[k] = PolynomialRoots.Evaluate(b + 4 * k, 3, u);
+                    f[k] = EvaluatePolynomial(a + 4 * k, 3, u);
+                    g[k] = EvaluatePolynomial(b + 4 * k, 3, u);
                     sizeF += std.abs(f[k]);
                     sizeG += std.abs(g[k]);
                 }
                 // v: the roots of the larger of the two polynomials; the one that the other shares is the one from which
                 // Newton's steps come to the ray (where a ray all but touches the surface two roots u are near each other
                 // and neither is exact, so the other polynomial is not asked)
-                int acrossCount = PolynomialRoots.Roots(sizeF >= sizeG ? f : g, degree, -1e-3, 1 + 1e-3, 1e-9, across);
+                int acrossCount = PolynomialRoots(sizeF >= sizeG ? f : g, degree, -1e-3, 1 + 1e-3, 1e-9, across);
                 for (int c = 0; c < acrossCount; ++c)
                 {
                     found |= HitAt(o, d, e1, e2, toCenter, nearX, nearY, u, across[c], from, to, ref t, ref hitU, ref hitV);
