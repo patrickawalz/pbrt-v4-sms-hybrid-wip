@@ -135,7 +135,7 @@ namespace pbrt
             List<int> lows = new List<int>();
             List<int> highs = new List<int>();
             List<int> nodeLabels = new List<int>();
-            Random random = new Random(seed);
+            RNG random = new RNG((ulong)seed);
             // a work item: the node, its points, its depth and the label of its parent
             Stack<(int node, List<int> members, int depth, int parentLabel)> stack = new Stack<(int, List<int>, int, int)>();
             List<int> all = new List<int>(samples.Length);
@@ -185,7 +185,7 @@ namespace pbrt
                     }
                     for (int d = featureCount - 1; d > 0; --d)
                     {
-                        int other = random.Next(d + 1);
+                        int other = random.Uniform<int>(d + 1);
                         int swap = order[d];
                         order[d] = order[other];
                         order[other] = swap;

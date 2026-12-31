@@ -554,10 +554,10 @@ namespace pbrt
             SdfVector extent = upper - lower;
             double radius = 0.05 * extent.Length();
             SdfVector[] points = new SdfVector[samples];
-            Random random = new Random(12345);
+            RNG random = new RNG(12345);
             for (int i = 0; i < samples; ++i)
             {
-                points[i] = new SdfVector(lower.x + random.NextDouble() * extent.x, lower.y + random.NextDouble() * extent.y, lower.z + random.NextDouble() * extent.z);
+                points[i] = new SdfVector(lower.x + random.Uniform<double>() * extent.x, lower.y + random.Uniform<double>() * extent.y, lower.z + random.Uniform<double>() * extent.z);
             }
             double sink = 0;
             for (int i = 0; i < samples; ++i)
@@ -584,7 +584,7 @@ namespace pbrt
             List<KeyValuePair<double, SdfVector>> nearest = new List<KeyValuePair<double, SdfVector>>();
             for (int i = 0; i < 512; ++i)
             {
-                SdfVector q = new SdfVector(lower.x + random.NextDouble() * extent.x, lower.y + random.NextDouble() * extent.y, lower.z + random.NextDouble() * extent.z);
+                SdfVector q = new SdfVector(lower.x + random.Uniform<double>() * extent.x, lower.y + random.Uniform<double>() * extent.y, lower.z + random.Uniform<double>() * extent.z);
                 nearest.Add(new KeyValuePair<double, SdfVector>(std.abs(field.Evaluate(q)), q));
             }
             nearest.Sort((a, b) => a.Key.CompareTo(b.Key));

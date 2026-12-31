@@ -891,7 +891,7 @@ namespace pbrt
             flux = new float[nx * ny];
             energy = new float[nx * ny];
             const int Pieces = 96;
-            Random random = new Random(seed);
+            RNG random = new RNG((ulong)seed);
             for (int a = 0; a + 8 < arcs.Count; a += 9)
             {
                 double[] px = new double[Pieces + 1], py = new double[Pieces + 1], along = new double[Pieces + 1];
@@ -908,7 +908,7 @@ namespace pbrt
                 double[] ray = new double[4096];
                 for (int i = 0; i < ray.Length; ++i)
                 {
-                    ray[i] = random.NextDouble();
+                    ray[i] = random.Uniform<double>();
                 }
                 for (int j = 0; j < ny; ++j)
                 {

@@ -446,12 +446,12 @@ namespace pbrt
             SdfVector size = upper - lower;
             lower = lower - 0.25 * size;
             upper = upper + 0.25 * size;
-            Random random = new Random(12345);
+            RNG random = new RNG(12345);
             double worst = 0;
             for (int i = 0; i < 20000; ++i)
             {
-                SdfVector p = new SdfVector(lower.x + random.NextDouble() * (upper.x - lower.x), lower.y + random.NextDouble() * (upper.y - lower.y),
-                                            lower.z + random.NextDouble() * (upper.z - lower.z));
+                SdfVector p = new SdfVector(lower.x + random.Uniform<double>() * (upper.x - lower.x), lower.y + random.Uniform<double>() * (upper.y - lower.y),
+                                            lower.z + random.Uniform<double>() * (upper.z - lower.z));
                 worst = std.max(worst, std.abs(high.Evaluate(p) - low.Evaluate(p)));
             }
             return 1.25 * worst;

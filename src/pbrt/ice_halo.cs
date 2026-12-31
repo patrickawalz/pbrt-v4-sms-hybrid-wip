@@ -115,18 +115,18 @@ namespace pbrt
             offset[7] = halfLength;
             double radius = std.sqrt(1 + halfLength * halfLength);
             int binCount = sums.Length;
-            Random random = new Random(seed);
+            RNG random = new RNG((ulong)seed);
             System.Collections.Generic.Stack<Ray> stack = new System.Collections.Generic.Stack<Ray>();
             for (int n = 0; n < orientations; ++n)
             {
                 // the direction of the incident ray in the frame of the crystal, uniform on the sphere
-                double z = 2 * random.NextDouble() - 1, phi = 2 * Math.PI * random.NextDouble(), r = std.sqrt(1 - z * z);
+                double z = 2 * random.Uniform<double>() - 1, phi = 2 * Math.PI * random.Uniform<double>(), r = std.sqrt(1 - z * z);
                 double dx0 = r * std.cos(phi), dy0 = r * std.sin(phi), dz0 = z;
                 double[] turn = null;
                 if (oriented != null)
                 {
                     // the crystal of that orientation turns the world into its own frame: its matrix is the transpose of the matrix that takes the crystal into the world
-                    turn = oriented.Orientation(random);
+                    turn = oriented.Orientation(ref random);
                     dx0 = turn[0] * oriented.d0x + turn[3] * oriented.d0y + turn[6] * oriented.d0z;
                     dy0 = turn[1] * oriented.d0x + turn[4] * oriented.d0y + turn[7] * oriented.d0z;
                     dz0 = turn[2] * oriented.d0x + turn[5] * oriented.d0y + turn[8] * oriented.d0z;
@@ -144,7 +144,7 @@ namespace pbrt
                 double un = std.sqrt(ux * ux + uy * uy + uz * uz);
                 ux /= un; uy /= un; uz /= un;
                 double vx = dy0 * uz - dz0 * uy, vy = dz0 * ux - dx0 * uz, vz = dx0 * uy - dy0 * ux;
-                double rho = radius * std.sqrt(random.NextDouble()), theta = 2 * Math.PI * random.NextDouble();
+                double rho = radius * std.sqrt(random.Uniform<double>()), theta = 2 * Math.PI * random.Uniform<double>();
                 double a = rho * std.cos(theta), b = rho * std.sin(theta);
                 Ray start = new Ray();
                 start.ox = a * ux + b * vx - 2 * radius * dx0;
@@ -349,9 +349,9 @@ namespace pbrt
 
             // The matrix (row major) that takes the frame of the crystal into the world: the axis of the plate vertical or that of the column horizontal, the azimuth
             // about the vertical random, and the tilt of the axis
-            public double[] Orientation(Random random)
+            public double[] Orientation(ref RNG random)
             {
-                double psi = 2 * Math.PI * random.NextDouble();
+                double psi = 2 * Math.PI * random.Uniform<double>();
                 double[] baseMatrix;
                 if (kind == "plate")
                 {
@@ -385,9 +385,9 @@ namespace pbrt
                     }
                 }
                 // the tilt: a rotation about a horizontal axis of random direction by a half normal angle
-                double u1 = std.max(random.NextDouble(), 1e-300), u2 = random.NextDouble();
+                double u1 = std.max(random.Uniform<double>(), 1e-300), u2 = random.Uniform<double>();
                 double angle = tilt * std.sqrt(-2 * std.log(u1)) * std.cos(2 * Math.PI * u2);
-                double axisAzimuth = 2 * Math.PI * random.NextDouble();
+                double axisAzimuth = 2 * Math.PI * random.Uniform<double>();
                 double kx = std.cos(axisAzimuth), ky = std.sin(axisAzimuth);
                 double ca = std.cos(angle), sa = std.sin(angle);
                 // Rodrigues with the axis (kx, ky, 0)
@@ -398,7 +398,7 @@ namespace pbrt
                     -ky * sa, kx * sa, ca
                 };
                 // the azimuth about the vertical
-                double ap = 2 * Math.PI * random.NextDouble();
+                double ap = 2 * Math.PI * random.Uniform<double>();
                 double cp = std.cos(ap), sp = std.sin(ap);
                 double[] azimuth = { cp, -sp, 0, sp, cp, 0, 0, 0, 1 };
                 return Multiply3(azimuth, Multiply3(tiltMatrix, baseMatrix));

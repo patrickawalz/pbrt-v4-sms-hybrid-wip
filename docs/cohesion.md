@@ -3,6 +3,14 @@
 The goal: the whole tree reads like pbrt-v4 (main) as its authors would have written it in C#, the third-party ports read like their
 own originals, and features share one set of utilities. This file records the rules, the stages and where each stage stands.
 
+## Where this is going
+
+Once the code reads as one project, a solid foundation framework is identified and everything else moves out of it into
+extensions, loaded through a plugin system still to be designed (from the earlier plugin system discussions). That is why every
+extension is in a file of its own and why what extensions share is named and kept apart: a file that stands alone, depending only on
+the foundation and on named shared files, can be moved to a library of its own without being taken apart first. When a change here
+has a choice, the one that leaves fewer ties between an extension and anything but the foundation is the one to take.
+
 ## Rules
 
 * `Float` everywhere pbrt-v4 uses `Float`. Code that pbrt-v4 had and that was moved to `double` here (the triangle mesh among others)
@@ -48,7 +56,10 @@ own originals, and features share one set of utilities. This file records the ru
      31 December 2026 and is kept out, the displacement traversal benchmark of `Displaced.*` went from 37-48 ms to 48-65 ms
      a configuration with the same leaves and no mismatches, because the unrolled cubic is on the hot path of every prism), `ugp_scene.cs` (`NewtonBisection`, in
      `double` where pbrt's is `Float`), `shapes_blobby.cs` (`Refine`, the Illinois method on a function).
-   * e. One random number generator: `System.Random` (249 uses, most in tests) to `RNG`.
+   * e. One random number generator: `System.Random` to `RNG`. **Done outside the tests** (16 generators in 14 files, 31 December
+     2026); `(Float)NextDouble()`, which can round up to 1, is `Uniform<Float>()` now. The tables and scatterings they seed
+     (fur, fabric, paper, ice halo, aurora, light cache, proxy tracing centroids) have other numbers than before. Left: the tests
+     (233 uses), and `gpisshape.cs`, whose fallback generator is seeded from `Environment.TickCount`.
 2. **`Float`**: pbrt-v4's own code back to pbrt-v4's types first (triangle mesh, shapes, cameras, lights), then each added feature.
    * `Triangle.IntersectTriangle` (`shapes.cs`): **done**, the edge functions are pbrt-v4's again (`DifferenceOfProducts` in `Float`,
      the fall back to `double` only where one is zero).

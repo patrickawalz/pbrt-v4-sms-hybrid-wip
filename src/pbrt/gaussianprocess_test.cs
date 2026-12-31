@@ -254,19 +254,27 @@ namespace pbrt
                     }
                 }
             }
-            double worstMean = 0, worstCov = 0;
+            // Every mean and every covariance against its own standard error: sqrt(C_ii / samples) for a mean and
+            // sqrt((C_ii C_jj + C_ij^2) / samples) for a covariance of normal variables
+            double worstMean = 0, worstCov = 0, worstMeanErrors = 0, worstCovErrors = 0;
             for (int i = 0; i < n; ++i)
             {
-                worstMean = std.max(worstMean, std.abs(sum[i] / samples));
+                double meanDifference = std.abs(sum[i] / samples);
+                worstMean = std.max(worstMean, meanDifference);
+                worstMeanErrors = std.max(worstMeanErrors, meanDifference / std.sqrt(cov.Cov(obs[i], obs[i]) / samples));
                 for (int j = 0; j < n; ++j)
                 {
-                    worstCov = std.max(worstCov, std.abs(sum2[i, j] / samples - cov.Cov(obs[i], obs[j])));
+                    double expected = cov.Cov(obs[i], obs[j]);
+                    double difference = std.abs(sum2[i, j] / samples - expected);
+                    double standardError = std.sqrt((cov.Cov(obs[i], obs[i]) * cov.Cov(obs[j], obs[j]) + expected * expected) / samples);
+                    worstCov = std.max(worstCov, difference);
+                    worstCovErrors = std.max(worstCovErrors, difference / standardError);
                 }
             }
-            Console.WriteLine("GaussianProcess: sequential draws: mean within " + worstMean + ", covariance within " + worstCov + " of the process");
-            // (the standard error of a covariance of unit-size variables is about sqrt(2 / samples) = 0.0058)
-            CHECK_LT(worstMean, 0.02);
-            CHECK_LT(worstCov, 0.03);
+            Console.WriteLine("GaussianProcess: sequential draws: mean within " + worstMean + " (" + worstMeanErrors + " standard errors), covariance within " +
+                              worstCov + " (" + worstCovErrors + " standard errors) of the process");
+            CHECK_LT(worstMeanErrors, 4);
+            CHECK_LT(worstCovErrors, 4);
         }
 
         // The first crossing of a ray: the probability that there is one and the distribution of its distance, made with the adaptive

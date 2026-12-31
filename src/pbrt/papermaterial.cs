@@ -91,18 +91,18 @@ namespace pbrt
                 DielectricBxDF coat = new DielectricBxDF(eta, new TrowbridgeReitzDistribution(alphaX, alphaY));
                 const int count = 40000;
                 Float[] sums = new Float[4];
-                System.Random random = new System.Random(7);
+                RNG random = new RNG(7);
                 for (int side = 0; side < 2; ++side)
                 {
                     for (int i = 0; i < count; ++i)
                     {
-                        Vector3f wo = SampleCosineHemisphere(new Point2f((Float)random.NextDouble(), (Float)random.NextDouble()));
+                        Vector3f wo = SampleCosineHemisphere(new Point2f(random.Uniform<Float>(), random.Uniform<Float>()));
                         if (side == 1)
                         {
                             wo = new Vector3f(wo.x, wo.y, -wo.z);
                         }
-                        pstd.optional<BSDFSample> sample = coat.Sample_f(wo, (Float)random.NextDouble(), new Point2f((Float)random.NextDouble(),
-                                                                         (Float)random.NextDouble()), TransportMode.Radiance, BxDFReflTransFlags.All);
+                        pstd.optional<BSDFSample> sample = coat.Sample_f(wo, random.Uniform<Float>(), new Point2f(random.Uniform<Float>(),
+                                                                         random.Uniform<Float>()), TransportMode.Radiance, BxDFReflTransFlags.All);
                         if (!(bool)sample || sample.value().pdf == 0)
                         {
                             continue;

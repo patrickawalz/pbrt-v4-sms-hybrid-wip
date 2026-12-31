@@ -1048,10 +1048,10 @@ namespace pbrt
                 if (batch.Count < bounded)
                 {
                     int needed = bounded - batch.Count;
-                    Random random = new Random(unchecked(options.seed * 7919 + outer));
+                    RNG random = new RNG((ulong)(unchecked(options.seed * 7919 + outer)));
                     for (int n = 0; n < needed && n < others.Count; ++n)
                     {
-                        int pick = n + random.Next(others.Count - n);
+                        int pick = n + random.Uniform<int>(others.Count - n);
                         int swap = others[n];
                         others[n] = others[pick];
                         others[pick] = swap;

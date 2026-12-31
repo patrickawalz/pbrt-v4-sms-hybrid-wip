@@ -789,7 +789,7 @@ namespace pbrt
 
         // At most count distinct items, each drawn with the probability of its weight (the items that were drawn already are drawn again, and
         // left out); the items are drawn evenly if no item has a weight
-        static int[] PickCentroids(double[] weights, int count, Random random)
+        static int[] PickCentroids(double[] weights, int count, ref RNG random)
         {
             double total = 0;
             foreach (double w in weights)
@@ -807,7 +807,7 @@ namespace pbrt
             List<int> result = new List<int>();
             for (int attempt = 0; attempt < 20 * count && result.Count < std.min(count, weights.Length); ++attempt)
             {
-                double u = random.NextDouble() * running;
+                double u = random.Uniform<double>() * running;
                 int index = Array.BinarySearch(cdf, u);
                 if (index < 0)
                 {
@@ -1019,9 +1019,9 @@ namespace pbrt
                     contributionOfPoint[index] += total;
                 }
             });
-            Random centroidRandom = new Random(2468);
-            int[] specularCentroids = PickCentroids(contributionOfMember, specularSubspaces, centroidRandom);
-            int[] eyeCentroids = PickCentroids(contributionOfPoint, eyeSubspaces, centroidRandom);
+            RNG centroidRandom = new RNG(2468);
+            int[] specularCentroids = PickCentroids(contributionOfMember, specularSubspaces, ref centroidRandom);
+            int[] eyeCentroids = PickCentroids(contributionOfPoint, eyeSubspaces, ref centroidRandom);
 
             // The classification of the vertices S: the closest centroid by the distance of Eq. 18 (position and normal), and a decision tree that is grown to fit it
             float[][] specularFeatures = new float[all.Count][];

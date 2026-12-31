@@ -172,9 +172,9 @@ namespace pbrt
             return result;
         }
 
-        public static double RandomNormal(Random random)
+        public static double RandomNormal(ref RNG random)
         {
-            double u1 = 1 - random.NextDouble(), u2 = random.NextDouble();
+            double u1 = 1 - random.Uniform<double>(), u2 = random.Uniform<double>();
             return std.sqrt(-2 * std.log(u1)) * std.cos(2 * Math.PI * u2);
         }
 
@@ -184,7 +184,7 @@ namespace pbrt
         // is the correlation length L (radians) of the Gaussian correlation exp(-angle^2 / (2 L^2)) with the same decay.
         public static double SpeckleAngle(double radius, double wavelength, Complex index, double waist, bool subtractBlack, Complex blackIndex, int samples, int instances, int seed)
         {
-            Random random = new Random(seed);
+            RNG random = new RNG((ulong)seed);
             double[] phi = new double[samples];
             for (int i = 0; i < samples; ++i)
             {
@@ -196,8 +196,8 @@ namespace pbrt
                 double[] white = null;
                 for (int attempt = 0; attempt < 50 && white == null; ++attempt)
                 {
-                    double r = radius * (1 + 0.03 * RandomNormal(random));
-                    double h = (2 * random.NextDouble() - 1) * radius * 1.1;
+                    double r = radius * (1 + 0.03 * RandomNormal(ref random));
+                    double h = (2 * random.Uniform<double>() - 1) * radius * 1.1;
                     Complex[] b = Coefficients(r, wavelength, index, out int count);
                     double[] candidate = Intensity(b, count, wavelength, waist, h, phi);
                     if (subtractBlack)
@@ -342,7 +342,7 @@ namespace pbrt
         // directions of the backward half (samples of 0.5 pi / ... the same angular step as the full circle of fullSamples samples)
         public static double RoughReflectionAngle(double radius, double wavelength, double waist, int fullSamples, int instances, int seed, double roughness, double correlationLength)
         {
-            Random random = new Random(seed);
+            RNG random = new RNG((ulong)seed);
             int samples = fullSamples / 2;
             double step = 2 * Math.PI / fullSamples;
             double k = 2 * Math.PI / wavelength;
@@ -355,7 +355,7 @@ namespace pbrt
                 // The random heights: white noise through a Gaussian correlation, normalized to the roughness (a periodic curve)
                 for (int i = 0; i < surfaceCount; ++i)
                 {
-                    heightRe[i] = RandomNormal(random);
+                    heightRe[i] = RandomNormal(ref random);
                     heightIm[i] = 0;
                 }
                 FabricFft.Transform(heightRe, heightIm, false);
@@ -373,7 +373,7 @@ namespace pbrt
                     variance += heightRe[i] * heightRe[i] / surfaceCount;
                 }
                 double scale = roughness / std.sqrt(variance);
-                double h = (2 * random.NextDouble() - 1) * radius * 1.1;
+                double h = (2 * random.Uniform<double>() - 1) * radius * 1.1;
                 // The lit points: weight, position
                 int lit = 0;
                 double[] px = new double[surfaceCount], py = new double[surfaceCount], weight = new double[surfaceCount];

@@ -58,20 +58,20 @@ namespace pbrt
         }
     }
 
-    // The numbers of a System.Random (the tests)
+    // The numbers of an RNG of its own (the tests, and where there is no sampler)
     public sealed class GpSystemRandom : GpRandom
     {
         public GpSystemRandom(int seed)
         {
-            random = new Random(seed);
+            random = new RNG((ulong)seed);
         }
 
         public override double Uniform()
         {
-            return random.NextDouble();
+            return random.Uniform<double>();
         }
 
-        private readonly Random random;
+        private RNG random;
     }
 
     // The numbers of the sampler of the integrator

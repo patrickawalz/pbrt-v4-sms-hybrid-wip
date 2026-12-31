@@ -87,7 +87,7 @@ namespace pbrt
             {
                 return;
             }
-            Random random = new Random(12345);
+            RNG random = new RNG(12345);
             SampledWavelengths lambda = SampledWavelengths.SampleUniform(0.5f);
 
             // Candidates: the hit points of random paths (the camera ray, then cosine bounces), and one random point on each segment
@@ -96,9 +96,9 @@ namespace pbrt
             for (int path = 0; path < pathCount; ++path)
             {
                 CameraSample cameraSample = new CameraSample();
-                cameraSample.pFilm = new Point2f(film.pMin.x + (Float)random.NextDouble() * (film.pMax.x - film.pMin.x),
-                                                 film.pMin.y + (Float)random.NextDouble() * (film.pMax.y - film.pMin.y));
-                cameraSample.pLens = new Point2f((Float)random.NextDouble(), (Float)random.NextDouble());
+                cameraSample.pFilm = new Point2f(film.pMin.x + random.Uniform<Float>() * (film.pMax.x - film.pMin.x),
+                                                 film.pMin.y + random.Uniform<Float>() * (film.pMax.y - film.pMin.y));
+                cameraSample.pLens = new Point2f(random.Uniform<Float>(), random.Uniform<Float>());
                 cameraSample.time = 0;
                 cameraSample.filterWeight = 1;
                 SampledWavelengths cameraLambda = lambda;
@@ -112,7 +112,7 @@ namespace pbrt
                 {
                     pstd.optional<ShapeIntersection> hit = aggregate.Intersect(ray);
                     Float tHit = hit ? hit.value().tHit : diagonal;
-                    Point3f onSegment = ray.o + ray.d * (tHit * (Float)random.NextDouble());
+                    Point3f onSegment = ray.o + ray.d * (tHit * random.Uniform<Float>());
                     candidates.Add((onSegment, new Normal3f(0, 0, 0)));
                     if (!hit)
                     {
@@ -127,7 +127,7 @@ namespace pbrt
                     }
                     Point3f p = (Point3f)intr.pi;
                     candidates.Add((p, n));
-                    Vector3f local = pbrt.SampleCosineHemisphere(new Point2f((Float)random.NextDouble(), (Float)random.NextDouble()));
+                    Vector3f local = pbrt.SampleCosineHemisphere(new Point2f(random.Uniform<Float>(), random.Uniform<Float>()));
                     Vector3f wi = Frame.FromZ(new Vector3f(n.x, n.y, n.z)).FromLocal(local);
                     ray = new Ray(p + new Vector3f(n.x, n.y, n.z) * (1e-4f * diagonal), wi, 0);
                 }
@@ -141,7 +141,7 @@ namespace pbrt
             // number of points is near the target
             for (int i = candidates.Count - 1; i > 0; --i)
             {
-                int j = random.Next(i + 1);
+                int j = random.Uniform<int>(i + 1);
                 (Point3f p, Normal3f n) swap = candidates[i];
                 candidates[i] = candidates[j];
                 candidates[j] = swap;
@@ -169,7 +169,7 @@ namespace pbrt
             }
             System.Threading.Tasks.Parallel.For(0, kept.Count, (int index) =>
             {
-                Random local = new Random(7919 * (index + 1));
+                RNG local = new RNG((ulong)(7919 * (index + 1)));
                 CachePoint cp = new CachePoint();
                 cp.p = kept[index].p;
                 cp.n = kept[index].n;
@@ -203,7 +203,7 @@ namespace pbrt
                     int tries = 0;
                     for (int k = 0; k < visibilityRays; ++k)
                     {
-                        pstd.optional<LightLiSample> ls = boundedLights[i].SampleLi(ctx, new Point2f((Float)local.NextDouble(), (Float)local.NextDouble()),
+                        pstd.optional<LightLiSample> ls = boundedLights[i].SampleLi(ctx, new Point2f(local.Uniform<Float>(), local.Uniform<Float>()),
                                                                                      lambda, false);
                         ++tries;
                         if (!ls || !(ls.value().pdf > 0))

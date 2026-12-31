@@ -58,14 +58,14 @@ namespace pbrt
         private FurScatterTable(double thickness, double g)
         {
             const int walks = 40000;
-            Random random = new Random(7);
+            RNG random = new RNG(7);
             for (int i = 0; i < Offsets; ++i)
             {
                 double offset = (i + 0.5) / Offsets;
                 int count = 0;
                 for (int k = 0; k < walks; ++k)
                 {
-                    if (Walk(random, thickness, g, offset, 0, out double dx, out double dy, out double dz))
+                    if (Walk(ref random, thickness, g, offset, 0, out double dx, out double dy, out double dz))
                     {
                         ++count;
                         double angle = std.atan2(dz, dy);
@@ -81,7 +81,7 @@ namespace pbrt
                 int[] counts = new int[2];
                 for (int k = 0; k < walks; ++k)
                 {
-                    if (Walk(random, thickness, g, 2 * random.NextDouble() - 1, std.asin(sine), out double dx, out double dy, out double dz))
+                    if (Walk(ref random, thickness, g, 2 * random.Uniform<double>() - 1, std.asin(sine), out double dx, out double dy, out double dz))
                     {
                         int side = dy > 0 ? 0 : 1;
                         int bin = std.min(Sines - 1, (int)((dx + 1) / 2 * Sines));
@@ -102,7 +102,7 @@ namespace pbrt
 
         // The walk through a cylinder of unit radius of light that comes along (sin theta, cos theta, 0) at the offset in z:
         // false where it is not scattered; the direction it leaves in
-        private static bool Walk(Random random, double thickness, double g, double offset, double theta, out double dx, out double dy, out double dz)
+        private static bool Walk(ref RNG random, double thickness, double g, double offset, double theta, out double dx, out double dy, out double dz)
         {
             dx = std.sin(theta);
             dy = std.cos(theta);
@@ -117,7 +117,7 @@ namespace pbrt
                     return false;
                 }
                 double distance = (-b + std.sqrt(std.max(0, b * b - a * (y * y + z * z - 1)))) / a;
-                double flight = -std.log(1 - random.NextDouble()) / thickness;
+                double flight = -std.log(1 - random.Uniform<double>()) / thickness;
                 if (flight >= distance)
                 {
                     return scattered;
@@ -126,7 +126,7 @@ namespace pbrt
                 z += flight * dz;
                 scattered = true;
                 // (Henyey and Greenstein)
-                double u = random.NextDouble(), cosine;
+                double u = random.Uniform<double>(), cosine;
                 if (std.abs(g) < 1e-3)
                 {
                     cosine = 1 - 2 * u;
@@ -136,7 +136,7 @@ namespace pbrt
                     double term = (1 - g * g) / (1 + g - 2 * g * u);
                     cosine = (1 + g * g - term * term) / (2 * g);
                 }
-                double sine = std.sqrt(std.max(0, 1 - cosine * cosine)), phi = 2 * Math.PI * random.NextDouble();
+                double sine = std.sqrt(std.max(0, 1 - cosine * cosine)), phi = 2 * Math.PI * random.Uniform<double>();
                 double ax, ay, az;
                 if (std.abs(dx) < 0.9)
                 {

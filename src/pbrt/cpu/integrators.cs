@@ -629,10 +629,10 @@ namespace pbrt
                     tiles.Add(new Bounds2i(new Point2i(x, y), new Point2i(std.min(x + tileSize, bounds.pMax.x), std.min(y + tileSize, bounds.pMax.y))));
                 }
             }
-            Random random = new Random(pass * 7919 + 13);
+            RNG random = new RNG((ulong)(pass * 7919 + 13));
             for (int i = tiles.Count - 1; i > 0; --i)
             {
-                int j = random.Next(i + 1);
+                int j = random.Uniform<int>(i + 1);
                 Bounds2i swap = tiles[i];
                 tiles[i] = tiles[j];
                 tiles[j] = swap;

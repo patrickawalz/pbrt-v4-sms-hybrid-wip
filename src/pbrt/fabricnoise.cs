@@ -100,12 +100,12 @@ namespace pbrt
         private static float[] Tile(double correlationAngle, int seed)
         {
             double step = 2 * Math.PI * WavelengthRatio / PhiSize;
-            Random random = new Random(seed);
+            RNG random = new RNG((ulong)seed);
             double[] re = new double[PhiSize * ThetaSize], im = new double[PhiSize * ThetaSize];
             for (int i = 0; i < re.Length; ++i)
             {
-                re[i] = FiberWave.RandomNormal(random);
-                im[i] = FiberWave.RandomNormal(random);
+                re[i] = FiberWave.RandomNormal(ref random);
+                im[i] = FiberWave.RandomNormal(ref random);
             }
             Transform2D(re, im, false);
             for (int t = 0; t < ThetaSize; ++t)
