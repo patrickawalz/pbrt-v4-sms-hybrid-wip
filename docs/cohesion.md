@@ -1,0 +1,48 @@
+# Making the port one project
+
+The goal: the whole tree reads like pbrt-v4 (main) as its authors would have written it in C#, the third-party ports read like their
+own originals, and features share one set of utilities. This file records the rules, the stages and where each stage stands.
+
+## Rules
+
+* `Float` everywhere pbrt-v4 uses `Float`. Code that pbrt-v4 had and that was moved to `double` here (the triangle mesh among others)
+  goes back to what pbrt-v4 has. Code that pbrt-v4 never had (SDF, displacement, guiding and so on) is examined feature by feature and
+  moved to `Float` unless the method fails at 32 bits; every `double` that stays is listed below with its reason, as pbrt-v4's own are
+  (`DifferenceOfProducts`, the error-free transformations, the spectral tables).
+* `std::` functions are called through `std.cs` (`std.sqrt`, `std.max`), `pstd::` through `util/pstd.cs`. No `System.Math` in ported code.
+* One vector family: `Vector3f`, `Point3f`, `Normal3f` and their 2D and integer forms from `util/vecmath.cs`.
+* One of each utility: quadratic and cubic solvers, bisection and Newton's method, random numbers (`RNG`), in `util/`.
+* Subfolders by area for what pbrt-v4 does not have (`shapes/`, `materials/`, `media/`, `lights/`, `integrators/`, `textures/`,
+  `sdf/` and so on), tests beside their sources; pbrt-v4's own files stay where pbrt-v4 has them.
+* Each stage keeps the build and the tests passing and is committed to `master` on its own.
+
+## What the survey found (31 December 2026)
+
+| | |
+| --- | --- |
+| `src/pbrt` | 776 files, 663,371 lines; 578 files in its root (pbrt-v4: about 40), 214 of them tests |
+| `double` against `Float` | 34,545 uses against 25,864; 537 of 776 files use `double` |
+| 3D vector structs beside `Vector3f` | `SdfVector` (101 files, 6,371 uses), `UgpVector`, `BoundVector`, `LineVector`, `RetroVector`, `DualVector`, `Vec3d`, `Point3d`, `Vector` |
+| Math calls | 16,632 `System.Math`, 1,509 `System.MathF`, 2,705 through `std` |
+| Root solvers | 6 `Quadratic`, 3 `SolveQuadratic`, 2 `SolveCubic`, 2 `NewtonBisection`, and `QuadraticRoots`, `CubicRoots`, `FindRoot`, `Bisect`, `Cubic` |
+| Random numbers | 249 `System.Random` against 766 `RNG` |
+| One-line method bodies | 1,620 |
+| Other projects | `ext` (146,661 lines), `osl` (84,017), `materialx` (34,719), `oidn` (10,982), `controls`, `magiview`, `magiview2`, `magiview3` |
+
+## Stages
+
+1. **Shared math foundations**
+   * a. Math calls through `std.cs` in `src/pbrt`: **done** (16,161 call sites, 567 files).
+   * b. What 1a left: `Math.PI` (1,437) and `MathF.PI` (77) to `Pi` together with the pass on `Float`; `Math.Round` (123) and
+     `Math.Sign` (55) case by case (`std::round` rounds halves away from zero, `Math.Round` to even); the same pass over `ext`, `osl`,
+     `materialx`, `oidn`.
+   * c. One vector family: the nine structs above onto `util/vecmath.cs`.
+   * d. One set of root solvers and one random number generator in `util/`.
+2. **`Float`**: pbrt-v4's own code back to pbrt-v4's types first (triangle mesh, shapes, cameras, lights), then each added feature.
+3. **Layout**: subfolders by area, tests beside sources, project and solution files updated.
+4. **Style**: one-line bodies expanded, names and comments in pbrt-v4's manner.
+5. **The other ports**: OIDN, OpenSubdiv, Open Shading Language, MaterialX, Open PGL, OpenVDB, Ptex and the rest against their originals.
+
+## `double` that stays, and why
+
+(filled in during stage 2)
