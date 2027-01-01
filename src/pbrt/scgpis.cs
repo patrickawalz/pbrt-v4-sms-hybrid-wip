@@ -26,6 +26,7 @@
 //        "string mean" ... "point3 boxmin" "point3 boxmax"                    the means and the box of "gpis"
 //        "string lengthscalefield" "constant"|"ramp"|"grid", "float scale0" 1 "float scale1" 1 (a ramp from "point3 rampstart" to "point3 rampend")
 //        "string amplitudefield" ... likewise, with "float amplitude0" and "float amplitude1"
+//        "string transmittance" "march"         with a renewal "memory": "direct" has the shadow rays estimate their transmittance (scdirecttransmittance.cs)
 //        "float roottolerance" 1e-4 (of the length scale), "float step" 0.125 (of the length scale, for the fixed step) "integer maxsteps" 20000
 //
 // Where this differs from the code (and why): see the header of sparseconv.cs.
@@ -50,6 +51,8 @@ namespace pbrt
         // on the value and the gradient of the point that the ray leaves), with the ensemble of the hit (scensemble.cs) for the integrators that have it
         public ScMemory memory = ScMemory.Global;
         public ScNeeStrategy nee = ScNeeStrategy.All;
+        // The shadow rays of a renewal model: the estimate of the probability that the ray is not stopped (scdirecttransmittance.cs), not the march of a realization
+        public bool directTransmittance = false;
     }
 
     // ScMarchHit Definition
@@ -339,6 +342,14 @@ namespace pbrt
                 return default;
             }
             bool renewal = model.memory != ScMemory.Global && GpisRealizations.EnsembleAllowed;
+            if (renewal && model.directTransmittance && ScDirectShadow.Recording)
+            {
+                // (a piece of a shadow ray: the ray goes through, and the tracer has the estimate of its transmittance from the record)
+                Vector3<double> vertexGradient;
+                bool fromVertex = PendingGradient(ray, scale, out vertexGradient);
+                ScDirectShadow.Record(model, origin, direction, scale, tStart, tEnd, fromVertex && tStart == 0, vertexGradient);
+                return default;
+            }
             uint seed = renewal ? GpisRealizations.NextSeed() : GpisRealizations.GetSeed(model, ray);
             ScConditioning conditioning = renewal ? PendingConditioning(ray, scale, seed) : null;
             ScMarchHit hit = ScRayMarcher.March(model, seed, origin, direction, tStart, tEnd, true, conditioning);
@@ -386,6 +397,24 @@ namespace pbrt
             Point3f o = objectFromRender.Apply(new Point3f((Float)position.x, (Float)position.y, (Float)position.z));
             Normal3f g = objectFromRender.Apply(new Normal3f((Float)gradient.x, (Float)gradient.y, (Float)gradient.z));
             return ScConditioning.Create(model.process, seed, new Vector3<double>(o.x, o.y, o.z), new Vector3<double>(g.x, g.y, g.z));
+        }
+
+        // The gradient (object space) of the vertex that the ray leaves, as PendingConditioning has it
+        private bool PendingGradient(Ray ray, double scale, out Vector3<double> gradient)
+        {
+            gradient = default;
+            if (model.memory != ScMemory.RenewalPlus)
+            {
+                return false;
+            }
+            Vector3<double> position, given;
+            if (!GpisRealizations.TakePending(model, new Vector3<double>(ray.o.x, ray.o.y, ray.o.z), 1e-3 * model.lengthScale / scale, out position, out given))
+            {
+                return false;
+            }
+            Normal3f g = objectFromRender.Apply(new Normal3f((Float)given.x, (Float)given.y, (Float)given.z));
+            gradient = new Vector3<double>(g.x, g.y, g.z);
+            return true;
         }
 
         // The surface interaction at a point of the surface with the outward normal of the gradient (f > 0 outside)
@@ -542,6 +571,16 @@ namespace pbrt
             {
                 pbrt.ErrorExit(loc, "\"scgpis\": \"memory\" is \"global\", \"renewal\" or \"renewalplus\".");
             }
+            string transmittanceName = parameters.GetOneString("transmittance", "march");
+            if (transmittanceName != "march" && transmittanceName != "direct")
+            {
+                pbrt.ErrorExit(loc, "\"scgpis\": \"transmittance\" is \"march\" or \"direct\".");
+            }
+            if (transmittanceName == "direct" && model.memory == ScMemory.Global)
+            {
+                pbrt.ErrorExit(loc, "\"scgpis\": \"transmittance\" \"direct\" is the transmittance of a ray with a realization of its own: a renewal \"memory\".");
+            }
+            model.directTransmittance = transmittanceName == "direct";
             string neeName = parameters.GetOneString("nee", "all");
             if (neeName == "all")
             {

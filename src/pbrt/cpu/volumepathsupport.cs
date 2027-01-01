@@ -881,7 +881,18 @@ namespace pbrt
             ctx.kernelChainMedium = null;
             while (true)
             {
+                // (scdirecttransmittance.cs) The "scgpis" shapes that estimate the transmittance of a shadow ray let it through and leave a record
+                ScDirectShadow.Begin();
                 pstd.optional<ShapeIntersection> si = Intersect(ray, 1 - ShadowEpsilon);
+                double recorded = ScDirectShadow.End(si ? si.value().tHit : 1 - ShadowEpsilon);
+                if (recorded != 1)
+                {
+                    T *= (Float)recorded;
+                    if (!T)
+                    {
+                        break;
+                    }
+                }
                 if (si && ThinCoatMaterial.Blocks(si.value().intr, ray.d))
                 {
                     T = new SampledSpectrum(0f);

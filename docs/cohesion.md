@@ -200,3 +200,13 @@ Tried and not yet carried through:
   light found by sampling the BxDF. The second term is removed (1 January 2027): the two albedos agree within 2.0 standard
   errors. The scenes with the transmission haze of the hazy gloss material render darker than before where they are lit by
   light sampling.
+
+## Direct transmittance of the shadow rays of "scgpis" (Seyb 2026)
+
+`src/pbrt/scdirecttransmittance.cs`, `"string transmittance" "direct"` on an `scgpis` shape with a renewal `"memory"` (the default is `"march"`). Scene: `scenes/scgpis/ens_renewalplus_direct.pbrt` (its control is `ens_renewalplus_all.pbrt`).
+
+- Only the volume path tracer has the ensemble of the renewal models, so only its shadow rays use it. While a piece of a shadow ray is traced the shape lets the ray through and leaves a record; `ShadowTransmittanceAlong` multiplies the transmittance by the estimate. The shape `gpis` and the global memory are untouched.
+- The estimate can be below 0 and above 1 for one ray; its mean is the probability.
+- `ScDirectTransmittance.AgainstTheProcess`: against the Gaussian process of the shape drawn jointly at 160 sites of the ray, ten rays (free, inside, from a vertex), both kernels: |z| <= 1.4.
+- `ScDirectTransmittance.AgainstTheMarch`: the march is of the sparse convolution noise, which is not Gaussian with few impulses. Squared exponential: within 0.015 at 8 impulses. Matern 5/2: 0.053 at 8 impulses, 0.025 at 64. With "direct" the shadow rays have the statistics of the Gaussian process and the other rays those of the noise.
+- Measured on the scene at 12 spp: 147.5 s against 182.0 s of the march, image means 0.09% apart.
