@@ -80,7 +80,7 @@ namespace pbrt
                 ShapeSampleContext ctx = new ShapeSampleContext(new Point3fi(p, new Vector3f(0, 0, 0)), ns, ns, 0);
 
                 // The grid of directions in meridian coordinates (phi about the direction to the axis, h the sine of the elevation), intersected with the Cylinder
-                double phi0 = inside ? 0.0 : std.atan2(-pObjectRef.y, -pObjectRef.x);
+                double phi0 = inside ? 0.0 : std.atan2((double)(-pObjectRef.y), -pObjectRef.x);
                 double alpha = inside ? Math.PI : std.asin(radius / distance);
                 const int gridPhi = 240, gridH = 480, cellsPhi = 6, cellsH = 6;
                 double[] expected = new double[cellsPhi * cellsH];
@@ -150,7 +150,7 @@ namespace pbrt
                     int bj = std.min(cellsH - 1, std.max(0, (int)((h - hLow) / (hHigh - hLow) * cellsH)));
                     ++counts[bi * cellsH + bj];
                     // on the cylinder
-                    EXPECT_LT(std.abs(std.sqrt(q.x * q.x + q.y * q.y) - radius), 1e-4);
+                    EXPECT_LT(std.abs(std.sqrt((double)(q.x * q.x + q.y * q.y)) - radius), 1e-4);
                     EXPECT_LT(std.max(zMin - q.z, q.z - zMax), 1e-4);
                     // Sample and PDF agree
                     Vector3f wi = Normalize(ss.value().intr.p() - p);

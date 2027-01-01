@@ -96,7 +96,7 @@ namespace pbrt
                         continue;
                     }
                     double theta = std.acos(std.min(1.0, (double)wm.z));
-                    double phi = std.atan2(wm.y, wm.x);
+                    double phi = std.atan2((double)wm.y, wm.x);
                     if (phi < 0)
                     {
                         phi += 2 * Math.PI;
@@ -291,7 +291,7 @@ namespace pbrt
                         continue;
                     }
                     double theta = std.acos(std.min(1.0, (double)wm.z));
-                    double phi = std.atan2(wm.y, wm.x);
+                    double phi = std.atan2((double)wm.y, wm.x);
                     if (phi < 0)
                     {
                         phi += 2 * Math.PI;

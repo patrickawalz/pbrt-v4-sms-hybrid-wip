@@ -34,8 +34,8 @@ namespace pbrt
                     Check(std.abs(rss.Magnitude * rss.Magnitude - Fs) < 2e-4, "Fs " + Fs + " " + rss.Magnitude * rss.Magnitude + " at " + cosTheta + " " + wavelength);
                     Check(std.abs(rpp.Magnitude * rpp.Magnitude - Fp) < 2e-4, "Fp " + Fp + " " + rpp.Magnitude * rpp.Magnitude);
                     Check(rsp.Magnitude < 1e-9 && rps.Magnitude < 1e-9, "no coupling of the polarisations");
-                    Check(std.abs(std.cos(rss.Phase) - std.cos(Ds)) < 2e-3 && std.abs(std.sin(rss.Phase) - std.sin(Ds)) < 2e-3, "Ds " + Ds + " " + rss.Phase);
-                    Check(std.abs(std.cos(rpp.Phase) - std.cos(Dp)) < 2e-3 && std.abs(std.sin(rpp.Phase) - std.sin(Dp)) < 2e-3, "Dp " + Dp + " " + rpp.Phase);
+                    Check(std.abs(std.cos(rss.Phase) - std.cos((double)Ds)) < 2e-3 && std.abs(std.sin(rss.Phase) - std.sin((double)Ds)) < 2e-3, "Ds " + Ds + " " + rss.Phase);
+                    Check(std.abs(std.cos(rpp.Phase) - std.cos((double)Dp)) < 2e-3 && std.abs(std.sin(rpp.Phase) - std.sin((double)Dp)) < 2e-3, "Dp " + Dp + " " + rpp.Phase);
                 }
             }
         }

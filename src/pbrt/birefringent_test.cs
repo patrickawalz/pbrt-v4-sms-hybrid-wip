@@ -376,8 +376,8 @@ namespace pbrt
             // the ordinary ray follows Snell's law with its index
             double no, ne;
             CrystalIndices.Lookup("calcite", 589.3, out no, out ne);
-            double sinOrdinary = std.sqrt(wi[0].x * wi[0].x + wi[0].y * wi[0].y);
-            double sinOther = std.sqrt(wi[1].x * wi[1].x + wi[1].y * wi[1].y);
+            double sinOrdinary = std.sqrt((double)(wi[0].x * wi[0].x + wi[0].y * wi[0].y));
+            double sinOther = std.sqrt((double)(wi[1].x * wi[1].x + wi[1].y * wi[1].y));
             Console.WriteLine($"incidence sin {sinIncidence:F4}: ordinary sin {sinOrdinary:F4} (expected {sinIncidence / no:F4}), other {sinOther:F4}");
             double first = std.abs(sinOrdinary - sinIncidence / no), second = std.abs(sinOther - sinIncidence / no);
             EXPECT_TRUE(std.min(first, second) < 1e-3);

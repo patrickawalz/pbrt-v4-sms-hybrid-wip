@@ -58,7 +58,7 @@ namespace pbrt
                             break;
                         }
                         Point3f p = si.value().intr.p();
-                        double phi = std.atan2(p.y, p.x);
+                        double phi = std.atan2((double)p.y, p.x);
                         if (phi < 0)
                         {
                             phi += 2 * Math.PI;

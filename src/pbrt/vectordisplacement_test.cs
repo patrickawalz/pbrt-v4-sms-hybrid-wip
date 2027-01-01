@@ -667,7 +667,7 @@ namespace pbrt
                 {
                     target = new Vector3<double>(2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1) * 0.9;
                 }
-                double theta = std.acos(1 - 2 * rng.Uniform<Float>()), azimuth = TwoPi * rng.Uniform<Float>();
+                double theta = std.acos((double)(1 - 2 * rng.Uniform<Float>())), azimuth = TwoPi * rng.Uniform<Float>();
                 Vector3f d = new Vector3f((Float)(std.sin(theta) * std.cos(azimuth)), (Float)(std.sin(theta) * std.sin(azimuth)), (Float)std.cos(theta));
                 Point3f o = new Point3f((Float)(target.x - 3 * d.x), (Float)(target.y - 3 * d.y), (Float)(target.z - 3 * d.z));
                 Ray ray = new Ray(o, d);

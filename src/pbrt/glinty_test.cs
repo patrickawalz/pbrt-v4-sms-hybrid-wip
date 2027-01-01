@@ -118,7 +118,7 @@ namespace pbrt
             Vector3f w = pbrt.Normalize(new Vector3f(0.4f, 0.2f, 0.8f));
             // The mean of 1/pdf over the samples is the solid angle of the support of the density: the normals above the
             // surface that face w, 2 (pi - theta) for the angle theta between w and the normal
-            double theta = std.acos(w.z);
+            double theta = std.acos((double)w.z);
             double sum = 0;
             int n = 200000;
             for (int i = 0; i < n; ++i)

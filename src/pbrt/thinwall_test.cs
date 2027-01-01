@@ -53,7 +53,7 @@ namespace pbrt
                     // (the two polarisations keep to themselves between the faces: a path is of one or of the other)
                     Float Fs, Fp, Ds, Dp;
                     FrDielectricPolarised(cosine, eta, out Fs, out Fp, out Ds, out Dp);
-                    double cosInside = std.sqrt(1 - (1 - cosine * cosine) / (eta * eta)), a = std.pow(colour, 1 / cosInside);
+                    double cosInside = std.sqrt((double)(1 - (1 - cosine * cosine) / (eta * eta))), a = std.pow(colour, 1 / cosInside);
                     int count = 400000;
                     double r = 0, t = 0;
                     for (int i = 0; i < count; ++i)

@@ -165,7 +165,7 @@ namespace pbrt
             PolarisationFrame frame = default;
             frame.SetFromZX(direction, LengthSquared(reference) == 0 ? new Vector3f(1, 0, 0) : reference);
             Vector3f firstAxis = new Vector3f(std.cos(axis), std.sin(axis), 0);
-            double psi = std.atan2(Dot(firstAxis, frame.y), Dot(firstAxis, frame.x));
+            double psi = std.atan2((double)(Dot(firstAxis, frame.y)), Dot(firstAxis, frame.x));
             double length = cosInside > 0 ? thickness / cosInside : 0;
             // (a Faraday rotation turns the light the same way in space, whichever way it travels: along the field, the direction of the normal on the
             // side of wo, it turns one way and against it the other, which is not what the activity of a quartz does)

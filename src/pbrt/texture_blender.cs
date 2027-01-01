@@ -395,7 +395,7 @@ namespace pbrt
                     break;
                 case Progression.Radial:
                     // (a double: LuxCore divides by 2 pi in double precision)
-                    result = (float)(std.atan2(y, x) / (2.0 * Math.PI) + 0.5f);
+                    result = (float)(std.atan2((double)y, x) / (2.0 * Math.PI) + 0.5f);
                     break;
                 default:
                     // Spherical and halo, the halo being the square of the sphere

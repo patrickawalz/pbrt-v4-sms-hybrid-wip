@@ -509,7 +509,7 @@ namespace pbrt
                     StokesVector b = (expected * light).RepresentInDirection(leaving, reference).ToStokesVector();
                     worstStokes = std.max(worstStokes, std.max(std.max(std.abs(a.s0[0] - b.s0[0]), std.abs(a.s1[0] - b.s1[0])),
                                                                  std.max(std.abs(a.s2[0] - b.s2[0]), std.abs(a.s3[0] - b.s3[0]))));
-                    largestPolarisation = std.max(largestPolarisation, std.sqrt(a.s1[0] * a.s1[0] + a.s2[0] * a.s2[0] + a.s3[0] * a.s3[0]));
+                    largestPolarisation = std.max(largestPolarisation, std.sqrt((double)(a.s1[0] * a.s1[0] + a.s2[0] * a.s2[0] + a.s3[0] * a.s3[0])));
                     ++compared;
                 }
                 Console.WriteLine((dielectric ? "dielectric" : "conductor") + ": " + compared + " pairs against pbrt's rough BxDF: Stokes vectors differ by at most " +

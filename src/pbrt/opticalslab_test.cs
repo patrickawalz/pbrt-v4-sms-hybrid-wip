@@ -146,7 +146,7 @@ namespace pbrt
                 PolarisationFrame frame = default;
                 frame.SetFromZX(wo, up);
                 Vector3f axis1 = new Vector3f((float)std.cos(axisDegrees * Math.PI / 180), (float)std.sin(axisDegrees * Math.PI / 180), 0);
-                double psi = std.atan2(Dot(axis1, frame.y), Dot(axis1, frame.x));
+                double psi = std.atan2((double)(Dot(axis1, frame.y)), Dot(axis1, frame.x));
                 Vector3f travel;
                 double along = Through(slab, wo, TransportMode.Radiance, Stokes(1, std.cos(2 * psi), std.sin(2 * psi), 0), up, out travel).s0[0];
                 double across = Through(slab, wo, TransportMode.Radiance, Stokes(1, -std.cos(2 * psi), -std.sin(2 * psi), 0), up, out travel).s0[0];

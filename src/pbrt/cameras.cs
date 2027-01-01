@@ -619,7 +619,7 @@ namespace pbrt
             Point3f pCorner = new Point3f(-radius.x, -radius.y, 0.0f);
             Vector3f wCornerCamera = pbrt.Normalize((Vector3f)cameraFromRaster.Apply(pCorner));
             cosTotalWidth = wCornerCamera.z;
-            pbrt.DCHECK(.9999 * cosTotalWidth < std.cos(pbrt.Radians(fov / 2)));
+            pbrt.DCHECK(.9999 * cosTotalWidth < std.cos((double)(pbrt.Radians(fov / 2))));
 
             // Compute image plane area at $z=1$ for _PerspectiveCamera_
             Point2i res = film.FullResolution();

@@ -460,7 +460,7 @@ namespace pbrt
             // (the elevation by its cosine, which near the zenith is held far better than by the height of the direction)
             double cosElevation = std.sqrt((double)local.x * local.x + (double)local.y * local.y);
             double elevation = std.atan2(local.z, cosElevation);
-            double azimuth = std.atan2(local.y, local.x) + 0.5 * Math.PI;
+            double azimuth = std.atan2((double)local.y, local.x) + 0.5 * Math.PI;
             if (azimuth < 0)
             {
                 azimuth += 2 * Math.PI;

@@ -1158,7 +1158,7 @@ namespace pbrt
         protected override Float ComputeObjectArea()
         {
             double phiEnd = (double)phiMin + phiSweep;
-            return (Float)(thetaMax * minorRadius * (majorRadius * (double)phiSweep + minorRadius * (std.sin(phiEnd) - std.sin(phiMin))));
+            return (Float)(thetaMax * minorRadius * (majorRadius * (double)phiSweep + minorRadius * (std.sin(phiEnd) - std.sin((double)phiMin))));
         }
 
         // The minor angle of an object-space point, relative to phiMin, in [0, 2 pi)
@@ -1184,7 +1184,7 @@ namespace pbrt
         protected override void SampleObject(Point2f u, out Point3f pObj, out Vector3f nObj, out Point2f uv)
         {
             double theta = u[1] * thetaMax;
-            double sinStart = std.sin(phiMin);
+            double sinStart = std.sin((double)phiMin);
             double total = (double)majorRadius * phiSweep + (double)minorRadius * (std.sin((double)phiMin + phiSweep) - sinStart);
             double target = u[0] * total;
 

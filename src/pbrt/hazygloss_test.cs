@@ -86,7 +86,7 @@ namespace pbrt
                 // ColorMapping(): Gulbrandsen, n = mix(nmax, nmin, g), and the reflectance at normal incidence is r again
                 Float g = rng.Uniform<Float>(), eta, k;
                 HazeMapping.GulbrandsenEtaK(rc, g, out eta, out k);
-                double sr = std.sqrt(rc);
+                double sr = std.sqrt((double)rc);
                 double nShader = (1 + sr) / (1 - sr) * (1 - g) + (1 - (double)rc) / (1 + rc) * g;
                 double kShader = std.sqrt((rc * (nShader + 1) * (nShader + 1) - (nShader - 1) * (nShader - 1)) / (1 - rc));
                 worstColor = std.max(worstColor, std.max(std.abs(eta - nShader) / nShader, std.abs(k - kShader) / (1 + kShader)));
@@ -546,7 +546,7 @@ namespace pbrt
         [TEST("HazyGloss", "TransmissionHaze")]
         public static void TransmissionHaze()
         {
-            EXPECT_LT(std.abs(std.exp(-HazyTransmissionBxDF.OpticalThickness(0.3f)) - 0.7), 1e-5);
+            EXPECT_LT(std.abs(std.exp((double)(-HazyTransmissionBxDF.OpticalThickness(0.3f))) - 0.7), 1e-5);
             EXPECT_EQ(0f, HazyTransmissionBxDF.OpticalThickness(0));
             RNG rng = new RNG(43);
             foreach (Float haziness in new Float[] { 0.3f, 0.8f })
@@ -598,7 +598,7 @@ namespace pbrt
             HazyDielectricBxDF surface = InterfaceOf(material);
             EXPECT_LT(std.abs(surface.EtaGeometry() - 1.5), 1e-3);
             Float tau = material.TransmissionLayer(new MaterialEvalContext());
-            EXPECT_LT(std.abs(std.exp(-tau) - 0.2), 1e-4);
+            EXPECT_LT(std.abs(std.exp((double)(-tau)) - 0.2), 1e-4);
             HazyTransmissionBxDF bxdf = new HazyTransmissionBxDF(surface, tau, material.transmissionHazeG, material.layerDepth, material.layerSamples);
             RNG rng = new RNG(77);
             double least = 2, most = 0;

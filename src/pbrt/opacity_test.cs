@@ -48,7 +48,7 @@ namespace pbrt
                         ++dark;
                     }
                 }
-                double fraction = (double)met / count, sigma = std.sqrt(presence * (1 - presence) / count);
+                double fraction = (double)met / count, sigma = std.sqrt((double)(presence * (1 - presence) / count));
                 Console.WriteLine("MEASURE presence {0:F2}: {1:F4} of the rays meet the surface (+- {2:F4}); {3} of them find it dark", presence, fraction, sigma, dark);
                 EXPECT_EQ(0, dark);
                 EXPECT_LT(std.abs(fraction - presence), 4 * sigma);
@@ -75,7 +75,7 @@ namespace pbrt
                         ++found;
                     }
                 }
-                double fraction = (double)found / count, sigma = std.sqrt(presence * (1 - presence) / count);
+                double fraction = (double)found / count, sigma = std.sqrt((double)(presence * (1 - presence) / count));
                 double power = light.Phi(lambda)[0] / whole.Phi(lambda)[0];
                 Console.WriteLine("MEASURE presence {0:F2}: {1:F4} of the light samples find the light (+- {2:F4}); measured presence {3:F4}, power {4:F4} of the whole",
                                   presence, fraction, sigma, light.Presence(), power);

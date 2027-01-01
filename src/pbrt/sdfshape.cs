@@ -1373,8 +1373,8 @@ namespace pbrt
             if (parameters.GetOneBool("carve", false))
             {
                 Vector3<double> boxCenter = new Vector3<double>(0.5 * (lower.x + upper.x), 0.5 * (lower.y + upper.y), 0.5 * (lower.z + upper.z));
-                double reach = 0.5 * std.sqrt((upper.x - lower.x) * (upper.x - lower.x) + (upper.y - lower.y) * (upper.y - lower.y) +
-                                               (upper.z - lower.z) * (upper.z - lower.z));
+                double reach = 0.5 * std.sqrt((double)((upper.x - lower.x) * (upper.x - lower.x) + (upper.y - lower.y) * (upper.y - lower.y) +
+                                               (upper.z - lower.z) * (upper.z - lower.z)));
                 // V0 far away for an exact distance (twelve points cover it), closer for the small balls of a looser bound
                 SdfCarving carving = carvable ? SdfCarving.FromExpression(expression, newContext, boxCenter, 4 * reach, 1.5 / 4,
                                                                           carveThreshold * reach, carveSpheres) : null;
@@ -1469,9 +1469,9 @@ namespace pbrt
                 pbrt.ErrorExit(loc, pbrt.StringPrintf("%s: unknown sdf \"uvmapping\".", mapping));
             }
             SdfParseContext context = newContext();
-            context.domainRadius = std.sqrt(std.max(lower.x * lower.x, upper.x * upper.x) +
+            context.domainRadius = std.sqrt((double)(std.max(lower.x * lower.x, upper.x * upper.x) +
                                              std.max(lower.y * lower.y, upper.y * upper.y) +
-                                             std.max(lower.z * lower.z, upper.z * upper.z));
+                                             std.max(lower.z * lower.z, upper.z * upper.z)));
             SdfLocalBounds.warps = parameters.GetOneBool("warpbounds", false);
             SdfNode field = SdfParser.Parse(expression, context);
             SdfLocalBounds.warps = false;

@@ -53,7 +53,7 @@ namespace pbrt
                     Vector3f direction = frame.ToLocal(VolumePathSupport.SubdivisionSampleU2(axis, new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>())));
                     EXPECT_NEAR(1.0, Length(direction), 1e-4);
                     double theta = std.acos(std.max(-1.0, std.min(1.0, (double)direction.z)));
-                    double phi = std.atan2(direction.y, direction.x);
+                    double phi = std.atan2((double)direction.y, direction.x);
                     if (phi < 0)
                     {
                         phi += 2 * Math.PI;

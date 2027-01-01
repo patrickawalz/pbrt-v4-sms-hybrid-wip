@@ -419,7 +419,7 @@ namespace pbrt
                 {
                     ++direct;
                     worstDirect = std.max(worstDirect, difference);
-                    largestPolarisation = std.max(largestPolarisation, std.sqrt(reference.s1[0] * reference.s1[0] + reference.s2[0] * reference.s2[0]));
+                    largestPolarisation = std.max(largestPolarisation, std.sqrt((double)(reference.s1[0] * reference.s1[0] + reference.s2[0] * reference.s2[0])));
                     EXPECT_LT(std.abs(mine.s0[0] - 1), 1e-4);
                 }
                 else

@@ -294,38 +294,9 @@ namespace pbrt
         }
     }
 
-    // Spectrum Definition (TaggedPointer<ConstantSpectrum, DenselySampledSpectrum,
-    // PiecewiseLinearSpectrum, RGBAlbedoSpectrum, RGBUnboundedSpectrum, RGBIlluminantSpectrum,
-    // BlackbodySpectrum>)
-    public abstract class Spectrum
+    // Spectrum Method Definitions (the interface is in base/spectrum.cs)
+    public abstract partial class Spectrum
     {
-        public abstract Float Evaluate(Float lambda);
-        public abstract Float MaxValue();
-        public abstract SampledSpectrum Sample(SampledWavelengths lambda);
-        public abstract override string ToString();
-
-        // (not in pbrt-v4) The integral of the spectrum over [lambdaMin, lambdaMax] (nm), 0 if lambdaMax <= lambdaMin. The spectra that
-        // have a closed form override it with that. Unless overridden, it is as in Mitsuba (ContinuousSpectrum::average): adaptive
-        // Gauss-Lobatto quadrature over regions of about 50 nm
-        public virtual double Integral(Float lambdaMin, Float lambdaMax)
-        {
-            if (lambdaMax <= lambdaMin)
-            {
-                return 0;
-            }
-            double a = lambdaMin, b = lambdaMax;
-            int steps = std.max(1, (int)std.ceil((b - a) / 50));
-            double stepSize = (b - a) / steps;
-            double position = a;
-            double integral = 0;
-            for (int i = 0; i < steps; ++i)
-            {
-                integral += GaussLobattoIntegrator.Integrate((double lambda) => Evaluate((Float)lambda), position, position + stepSize);
-                position += stepSize;
-            }
-            return integral;
-        }
-
         // (not in pbrt-v4) The mean of the spectrum over [lambdaMin, lambdaMax] (nm): the integral over the width of the range, 0 if
         // lambdaMax <= lambdaMin (as Mitsuba's average)
         public Float Average(Float lambdaMin, Float lambdaMax)

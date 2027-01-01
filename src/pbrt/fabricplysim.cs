@@ -285,8 +285,8 @@ namespace pbrt
 
         private static void Deposit(Vector3 direction, float weight, float inside, bool interior, PlySimulationSettings settings, int n, double[] refl, double[] high, int bins)
         {
-            double theta = std.asin(std.max(-1, std.min(1, direction.Z)));
-            double phi = std.atan2(direction.Y, direction.X);
+            double theta = std.asin((double)(std.max(-1, std.min(1, direction.Z))));
+            double phi = std.atan2((double)direction.Y, direction.X);
             if (phi < 0)
             {
                 phi += 2 * Math.PI;
@@ -491,7 +491,7 @@ namespace pbrt
                     bool placed = false;
                     for (int tries = 0; tries < 400 && !placed; ++tries)
                     {
-                        double radius = std.sqrt(rng.Uniform()) * std.max(0, ply.plyRadius - bound[f]);
+                        double radius = std.sqrt((double)(rng.Uniform())) * std.max(0, ply.plyRadius - bound[f]);
                         double angle = 2 * Math.PI * rng.Uniform();
                         double x = radius * std.cos(angle), y = radius * std.sin(angle);
                         bool free = true;

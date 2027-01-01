@@ -220,7 +220,7 @@ namespace pbrt
             rod = Normalize(rod);
             incidence = Normalize(incidence);
             Vector3f side = Cross(wm, incidence);
-            return std.atan2(Dot(rod, side), Dot(rod, incidence));
+            return std.atan2((double)(Dot(rod, side)), Dot(rod, incidence));
         }
 
         // The reflectance for each wavelength and the matrices of the facet whose normal makes the cosine cosine with the direction
@@ -400,7 +400,7 @@ namespace pbrt
             }
             Frame frame = Frame.FromXZ(Normalize(ctx.dpdus), n);
             Vector3f local = frame.ToLocal(Normalize(radial));
-            double along = std.atan2(local.y, local.x);
+            double along = std.atan2((double)local.y, local.x);
             return angle + (orientation == ScratchOrientation.Circular ? along + 0.5 * Math.PI : along);
         }
 

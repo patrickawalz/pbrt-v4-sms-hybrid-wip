@@ -540,7 +540,7 @@ namespace pbrt
             {
                 toSky = -toSky;
             }
-            double expected = sky.DegreeOfPolarisation(std.acos(toSky.z), Math.PI / 2);
+            double expected = sky.DegreeOfPolarisation(std.acos((double)toSky.z), Math.PI / 2);
             EXPECT_GT(expected, 0.1);
             PolarisedLightSystem.Light found = PolarisedEmission.AtInfinity(sky, -toSky, lambda, scalar);
             Vector3f across = Normalize(Cross(toSky, toSun));

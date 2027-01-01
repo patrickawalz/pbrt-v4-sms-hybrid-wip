@@ -70,7 +70,7 @@ namespace pbrt
                     Float val = 0;
                     if (((x >= 30 && x <= 200) || x > 400) && y >= 40 && y <= 220)
                     {
-                        val = (Float)(.2 + std.sin(100 * x * y / (Float)(res[0] * res[1])));
+                        val = (Float)(.2 + std.sin((double)(100 * x * y / (Float)(res[0] * res[1]))));
                         val = std.max((Float)0, val);
                     }
                     Float[] v = { val, val, val };

@@ -304,7 +304,7 @@ namespace pbrt
             for (int k = 0; k < 12; ++k)
             {
                 Vector3f wo = Direction(-0.9 + 1.8 * rng.Uniform<Float>(), 0.3);
-                Vector3f wi = Direction(std.asin(-wo.x) + 0.3 * (rng.Uniform<Float>() - 0.5), 0.3 + 2.4 * (rng.Uniform<Float>() - 0.5));
+                Vector3f wi = Direction(std.asin((double)(-wo.x)) + 0.3 * (rng.Uniform<Float>() - 0.5), 0.3 + 2.4 * (rng.Uniform<Float>() - 0.5));
                 // The walk, over the offsets
                 int offsets = 4000;
                 double walked = 0;

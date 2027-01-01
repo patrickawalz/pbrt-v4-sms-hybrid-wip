@@ -147,7 +147,7 @@ namespace pbrt
             // multiple zeros).
             Func<Float, (Float first, Float second)> f = (Float x) =>
                 ((Float)(std.pow(Sqr(std.sin(x)), .05) - 0.3),
-                 (Float)(0.1 * std.cos(x) * std.sin(x) / std.pow(Sqr(std.sin(x)), 0.95)));
+                 (Float)(0.1 * std.cos((double)x) * std.sin((double)x) / std.pow(Sqr(std.sin(x)), 0.95)));
             zero = NewtonBisection(.01f, 9.42477798f, f);
             // Extra slop for a messy function.
             EXPECT_LT(std.abs(f(zero).first), 1e-2);

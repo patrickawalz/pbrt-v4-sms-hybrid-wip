@@ -503,8 +503,8 @@ namespace pbrt
                 if (!unified)
                 {
                     // sigmoid for the opacity and exp for the scale of 3DGS
-                    magnitude = 1.0 / (1.0 + std.exp(-opacity[index])) * rawScalar.x;
-                    scale = new Vector3<double>(std.exp(scale0[index]), std.exp(scale1[index]), std.exp(scale2[index]));
+                    magnitude = 1.0 / (1.0 + std.exp((double)(-opacity[index]))) * rawScalar.x;
+                    scale = new Vector3<double>(std.exp((double)(scale0[index])), std.exp((double)(scale1[index])), std.exp((double)(scale2[index])));
                 }
                 else
                 {

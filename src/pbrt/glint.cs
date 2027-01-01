@@ -671,7 +671,7 @@ namespace pbrt
                 // (e: the level direction of the tilt of q; the axis is across it)
                 Vector3f e = new Vector3f(sign * sum.x / level, sign * sum.y / level, 0);
                 Vector3f axis = new Vector3f(e.y, -e.x, 0);
-                double from = std.atan2(v.z, Dot(v, e)), to = std.atan2(wi.z, Dot(wi, e));
+                double from = std.atan2((double)v.z, Dot(v, e)), to = std.atan2((double)wi.z, Dot(wi, e));
                 double angle = to - from;
                 angle -= 2 * Math.PI * std.floor(angle / (2 * Math.PI));
                 double tilt = 0.25 * angle;

@@ -110,7 +110,7 @@ namespace pbrt
                 S2L2 zero = default;
                 for (int i = 0; i < NSpectrumSamples; ++i)
                 {
-                    double expected = std.sqrt(stokes.s0[i] * stokes.s0[i] + stokes.s1[i] * stokes.s1[i] + stokes.s2[i] * stokes.s2[i] + stokes.s3[i] * stokes.s3[i]);
+                    double expected = std.sqrt((double)(stokes.s0[i] * stokes.s0[i] + stokes.s1[i] * stokes.s1[i] + stokes.s2[i] * stokes.s2[i] + stokes.s3[i] * stokes.s3[i]));
                     EXPECT_NEAR(expected, S2L2.Distance(parameters, zero, i), 2e-5);
                 }
             }

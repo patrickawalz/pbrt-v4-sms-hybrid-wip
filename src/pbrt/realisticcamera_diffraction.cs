@@ -99,7 +99,7 @@ namespace pbrt
         {
             Float rearZ = LensRearZ();
             Vector3f toRear = new Vector3f(-pFilm.x, -pFilm.y, rearZ);
-            double distance = std.sqrt(toRear.x * toRear.x + toRear.y * toRear.y + toRear.z * toRear.z);
+            double distance = std.sqrt((double)(toRear.x * toRear.x + toRear.y * toRear.y + toRear.z * toRear.z));
             double centreX = toRear.x / distance;
             double centreY = toRear.y / distance;
             double half = 1.6 * RearElementRadius() / rearZ;
@@ -162,7 +162,7 @@ namespace pbrt
                     Float weight = TraceLensesFromFilm(ray, null);
                     if (weight > 0)
                     {
-                        re[b * m + a] = std.sqrt(weight);
+                        re[b * m + a] = std.sqrt((double)weight);
                         ++inside;
                     }
                 }

@@ -538,7 +538,7 @@ namespace pbrt
                 double c = Dot(wo, wi);
                 count[std.min(bins - 1, std.max(0, (int)((c + 1) / 2 * bins)))]++;
                 Vector3f local = frame.ToLocal(wi);
-                double phi = std.atan2(local.y, local.x) + Math.PI;
+                double phi = std.atan2((double)local.y, local.x) + Math.PI;
                 azimuth[std.min(15, (int)(phi / (2 * Math.PI) * 16))]++;
             }
             double chi2 = 0;

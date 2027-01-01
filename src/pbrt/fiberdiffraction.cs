@@ -183,7 +183,7 @@ namespace pbrt
                 return default;
             }
             // (phi_d is from the direction that the light goes in: across the fiber from wo)
-            Float phi_i = (Float)(std.atan2(wo.z, wo.y) + Math.PI + std.asin(std.max(-1, std.min(1, x / width))));
+            Float phi_i = (Float)(std.atan2((double)wo.z, wo.y) + Math.PI + std.asin(std.max(-1, std.min(1, x / width))));
             Vector3f wi = new Vector3f(sinTheta_i, cosTheta_i * (Float)std.cos(phi_i), cosTheta_i * (Float)std.sin(phi_i));
             SampledSpectrum value = Lobe(wo, wi, out Float lobeDensity);
             if (!(lobeDensity > 0) || pbrt.AbsCosTheta(wi) == 0)

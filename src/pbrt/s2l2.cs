@@ -36,7 +36,7 @@ namespace pbrt
             double cosTheta = std.min(std.max((double)direction.z, -1.0), 1.0);
             double sinTheta = std.sqrt(std.max(0.0, 1.0 - cosTheta * cosTheta));
             // (on the poles phi is not defined: any value gives the same harmonics once they are turned to the frame)
-            double phi = sinTheta > 0 ? std.atan2(direction.y, direction.x) : 0.0;
+            double phi = sinTheta > 0 ? std.atan2((double)direction.y, direction.x) : 0.0;
             double cosPhi = std.cos(phi), sinPhi = std.sin(phi);
             // The angle psi of the x axis of the frame from the direction of growing theta, in the plane around the direction
             double cosPsi = frame.x.x * (cosTheta * cosPhi) + frame.x.y * (cosTheta * sinPhi) - frame.x.z * sinTheta;

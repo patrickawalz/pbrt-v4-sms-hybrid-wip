@@ -70,8 +70,8 @@ namespace pbrt
                 double root = std.sqrt((double)fs * fp);
                 Fs += weight * fs;
                 Fp += weight * fp;
-                C += weight * root * std.cos(ds - dp);
-                S += weight * root * std.sin(ds - dp);
+                C += weight * root * std.cos((double)(ds - dp));
+                S += weight * root * std.sin((double)(ds - dp));
                 total += weight;
             }
             Fs /= total;
@@ -508,10 +508,10 @@ namespace pbrt
                         // The Fresnel matrix of the interface: the reflectances and the phase between the two polarisations
                         pbrt.FrDielectricPolarised(wo.z, 1.57f, out Float fs, out Float fp, out Float ds, out Float dp);
                         MuellerMatrix m = sampled.GetMuellerMatrix();
-                        double mean = 0.5 * (fs + fp), root = std.sqrt(fs * fp);
+                        double mean = 0.5 * (fs + fp), root = std.sqrt((double)(fs * fp));
                         worstMirror = std.max(worstMirror, std.abs(m.Get(0, 0)[0] - 1) + std.abs(m.Get(0, 1)[0] - 0.5 * (fs - fp) / mean) +
-                                                            std.abs(m.Get(2, 2)[0] - root * std.cos(ds - dp) / mean) +
-                                                            std.abs(m.Get(2, 3)[0] - root * std.sin(ds - dp) / mean));
+                                                            std.abs(m.Get(2, 2)[0] - root * std.cos((double)(ds - dp)) / mean) +
+                                                            std.abs(m.Get(2, 3)[0] - root * std.sin((double)(ds - dp)) / mean));
                         ++mirrors;
                     }
                     else
@@ -538,8 +538,8 @@ namespace pbrt
                     {
                         worstWeight = std.max(worstWeight, std.abs(m.Get(0, 0)[j] - 1));
                         EXPECT_GT(m.Get(0, 0)[j], 0);
-                        mostPolarised = std.max(mostPolarised, std.sqrt(m.Get(1, 0)[j] * m.Get(1, 0)[j] + m.Get(2, 0)[j] * m.Get(2, 0)[j] +
-                                                                          m.Get(3, 0)[j] * m.Get(3, 0)[j]));
+                        mostPolarised = std.max(mostPolarised, std.sqrt((double)(m.Get(1, 0)[j] * m.Get(1, 0)[j] + m.Get(2, 0)[j] * m.Get(2, 0)[j] +
+                                                                          m.Get(3, 0)[j] * m.Get(3, 0)[j])));
                     }
                     ++evaluated;
                 }

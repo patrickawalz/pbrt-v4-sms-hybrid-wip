@@ -398,7 +398,7 @@ namespace pbrt
                     ++boundary;
                     foreach (Point3f q in new Point3f[] { e.Key.Item1, e.Key.Item2 })
                     {
-                        double phi = std.atan2(q.y, q.x);
+                        double phi = std.atan2((double)q.y, q.x);
                         if (phi < 0)
                         {
                             phi += 2 * Math.PI;

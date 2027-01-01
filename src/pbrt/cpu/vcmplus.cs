@@ -147,7 +147,7 @@ namespace pbrt
         public static int Sector(Frame frame, Point3f center, Point3f lightVertex)
         {
             Vector3f local = frame.ToLocal(lightVertex - center);
-            double angle = std.atan2(local.y, local.x);
+            double angle = std.atan2((double)local.y, local.x);
             if (local.y < 0 || (local.y == 0 && local.x < 0))
             {
                 angle += 2 * Math.PI;

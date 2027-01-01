@@ -168,7 +168,7 @@ namespace pbrt
                 Vector3f along = pbrt.Normalize(ctx.dpdus), normal = new Vector3f(ctx.ns.x, ctx.ns.y, ctx.ns.z);
                 Vector3f side = pbrt.Cross(normal, along);
                 bxdf.Aspect = aspect;
-                bxdf.Orientation = (Float)(std.atan2(pbrt.Dot(axis, normal), pbrt.Dot(axis, side)) + 2 * Math.PI * twist * ctx.uv[0]);
+                bxdf.Orientation = (Float)(std.atan2((double)(pbrt.Dot(axis, normal)), pbrt.Dot(axis, side)) + 2 * Math.PI * twist * ctx.uv[0]);
             }
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, near ? bxdf : Diffracting(bxdf, bm, true, lambda));
         }

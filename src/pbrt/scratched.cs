@@ -392,7 +392,7 @@ namespace pbrt
             }
             Frame frame = Frame.FromXZ(Normalize(ctx.dpdus), n);
             Vector3f local = frame.ToLocal(Normalize(radial));
-            double along = std.atan2(local.y, local.x);
+            double along = std.atan2((double)local.y, local.x);
             return angle + (orientation == ScratchOrientation.Circular ? along + 0.5 * Math.PI : along);
         }
 

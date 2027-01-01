@@ -384,7 +384,7 @@ namespace pbrt
                 SampledSpectrum first = pbrt.Exp(sigmaCortex * (-cortex / cosTheta_t));
                 SampledSpectrum second = pbrt.Exp((sigmaCortex * (3 * cortex) + extinction * (2 * medulla)) * (-1 / cosTheta_t));
                 // The offset at which each segment meets the medulla, of its radius: by the side of the axis that it passes
-                double phiO = std.atan2(wo.z, wo.y), normal = phiO - geometry.gammaO;
+                double phiO = std.atan2((double)wo.z, wo.y), normal = phiO - geometry.gammaO;
                 double direction = phiO + geometry.Center(3);
                 geometry.offset1 = (Float)(std.sin(normal - direction) / kappa);
                 // (the second segment leaves from the far end of the first, turned by pi + 2 gammaT)

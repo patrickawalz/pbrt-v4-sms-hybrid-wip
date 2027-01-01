@@ -510,6 +510,6 @@ namespace pbrt
             EXPECT_LT(reference, 0.95);  // the ray goes through enough medium to matter
         }
 
-        private static double Length(Vector3f v) { return std.sqrt(v.x * v.x + v.y * v.y + v.z * v.z); }
+        private static double Length(Vector3f v) { return std.sqrt((double)(v.x * v.x + v.y * v.y + v.z * v.z)); }
     }
 }

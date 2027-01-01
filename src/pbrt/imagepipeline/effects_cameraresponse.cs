@@ -136,7 +136,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    double lx = std.log(x[i]);
+                    double lx = std.log((double)(x[i]));
                     double xg = std.exp(gamma * lx);
                     double r = y[i] - xg;
                     ssr += r * r;

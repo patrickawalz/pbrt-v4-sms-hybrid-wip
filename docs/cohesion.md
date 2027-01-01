@@ -30,6 +30,12 @@ has a choice, the one that leaves fewer ties between an extension and anything b
 * Every extension (a shape, a material, a medium, a light, a texture, an integrator or anything else pbrt-v4 does not have) is in a
   file of its own, named after it, with its test file beside it. What several extensions share goes in a file named after what is
   shared (`patchfit.cs`, `util/root.cs`), not into one of them.
+* A type that is extended in several files has its interface in `base/`, as pbrt-v4's base types do: the abstract members and
+  the virtual ones there, what the extensions share and `Create` in the file of the plural name (`filters.cs`,
+  `microfacetdistributions.cs`), and each extension in a file of its own. Beside pbrt-v4's own base types:
+  `base/microfacetdistribution.cs` (with `beckmanndistribution.cs`, `studenttdistribution.cs`, `charliedistribution.cs`;
+  `TrowbridgeReitzDistribution` stays in `util/scattering.cs`, where pbrt-v4 has it) and `base/spectrum.cs` (pbrt-v4 has the
+  `Spectrum` interface in `util/spectrum.h`; its own spectra stay in `util/spectrum.cs`).
 * Each stage keeps the build and the tests passing and is committed to `master` on its own.
 
 ## What the survey found (31 December 2026)
@@ -49,6 +55,12 @@ has a choice, the one that leaves fewer ties between an extension and anything b
 
 1. **Shared math foundations**
    * a. Math calls through `std.cs` in `src/pbrt`: **done** (16,161 call sites, 567 files).
+   * a2. A correction to 1a (31 December 2026): `Math.Sqrt(x)` of a `float` computed in `double`, and `std.sqrt(x)` of a
+     `float` is the `float` function, as `std::sqrt` is. Where the result went on into `double` arithmetic the digits past the
+     seventh were lost, and `HazyGloss.MappingAgainstTheShaders` failed by it (4.7e-4 against a bound of 1e-4). The 71 places
+     where the `float` overload of a transcendental function or of `sqrt` or `pow` fed a `double` were found by the compiler
+     (the overloads were given, for one build, a return type whose conversion to `double` is an error) and the argument is
+     cast to `double` there, which is what the code did before 1a.
    * b. What 1a left: `Math.PI` (1,437) and `MathF.PI` (77) to `Pi` together with the pass on `Float`; `Math.Round` (123) and
      `Math.Sign` (55) case by case (`std::round` rounds halves away from zero, `Math.Round` to even); the same pass over `ext`, `osl`,
      `materialx`, `oidn`.
@@ -108,3 +120,11 @@ has a choice, the one that leaves fewer ties between an extension and anything b
 * 31 December 2026: PN triangles, Phong tessellation triangles and Phong quads (`phongtriangle.cs`, the `"pn"` and `"phong"` types of
   `Shape "curvedpatches"`). The Gregory patches are `Shape "gregorypatches"` in `gregorypatch.cs`; the helpers the other patch
   shapes use are in `patchfit.cs`. No scene in `scenes/` used `curvedpatches`.
+
+## Found and not yet resolved
+
+* `HazyGloss.TransmissionHaze` fails, and failed in the repository as it was received (checked with the binaries built before
+  any change): for `HazyTransmissionBxDF` the albedo by `Sample_f` and the albedo by integrating `f` over uniform directions
+  differ by 12.0 standard errors at haziness 0.3 (40% relative) and 5.2 at 0.8, its PDF integrates to 0.88..2.43, and the
+  reciprocity check is at 6.0 standard errors. `f` and `PDF` are stochastic there, as in pbrt's `LayeredBxDF`, so the check may
+  be too strict for it, or the BxDF may be biased; it has not been looked into.
