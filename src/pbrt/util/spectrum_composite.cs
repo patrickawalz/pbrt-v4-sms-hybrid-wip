@@ -30,7 +30,7 @@ namespace pbrt
         }
 
         // Exact if the spectrum has a closed form: the integral is linear
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             if (lambdaMax <= lambdaMin)
             {
@@ -89,7 +89,7 @@ namespace pbrt
         }
 
         // The sum of the integrals of the terms, exact for the terms that have a closed form
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             if (lambdaMax <= lambdaMin)
             {
@@ -100,7 +100,7 @@ namespace pbrt
             {
                 sum += weights[i] * terms[i].Integral(lambdaMin, lambdaMax);
             }
-            return sum;
+            return (Float)(sum);
         }
 
         public override string ToString()
@@ -175,7 +175,7 @@ namespace pbrt
             return (1 - t) * first.Sample(lambda) + t * second.Sample(lambda);
         }
 
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             if (lambdaMax <= lambdaMin)
             {

@@ -59,7 +59,7 @@ namespace pbrt
         public override Float MaxValue() { return maxValue; }
 
         // Exact: the wavelength is in micrometres in the formula, so the antiderivative of A + B / l^2 + C / l^4 is A l - B / l - C / (3 l^3)
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             if (!(lambdaMax > lambdaMin) || !(lambdaMin > 0))
             {
@@ -70,7 +70,7 @@ namespace pbrt
                 double l = lambda * 1e-3;
                 return 1e3 * (A * l - B / l - C / (3 * l * l * l));
             };
-            return antiderivative(lambdaMax) - antiderivative(lambdaMin);
+            return (Float)(antiderivative(lambdaMax) - antiderivative(lambdaMin));
         }
 
         public override string ToString() { return pbrt.StringPrintf("[ CauchySpectrum A: %f B: %f C: %f ]", A, B, C); }
@@ -166,11 +166,11 @@ namespace pbrt
         public override Float MaxValue() { return baseline + std.max<Float>(scale, 0); }
 
         // Exact: the baseline, and the Gaussian by the error function
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             double a = lambdaMin, b = lambdaMax;
             double root = width * std.sqrt(2);
-            return baseline * (b - a) + scale * width * std.sqrt(Math.PI / 2) * (pbrt.Erf((b - mean) / root) - pbrt.Erf((a - mean) / root));
+            return (Float)(baseline * (b - a) + scale * width * std.sqrt(Math.PI / 2) * (pbrt.Erf((b - mean) / root) - pbrt.Erf((a - mean) / root)));
         }
 
         public override string ToString()
@@ -216,7 +216,7 @@ namespace pbrt
 
         // Exact: the integral of scale (sin(frequency lambda + phase) + 1) / 2 is scale / 2 (lambda - cos(frequency lambda + phase) / frequency),
         // and for a frequency of 0 the spectrum is the constant scale (sin(phase) + 1) / 2
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             if (lambdaMax <= lambdaMin)
             {
@@ -226,9 +226,9 @@ namespace pbrt
             double f = frequency;
             if (f == 0)
             {
-                return scale * 0.5 * (std.sin(phase) + 1) * (b - a);
+                return (Float)(scale * 0.5 * (std.sin(phase) + 1) * (b - a));
             }
-            return scale * 0.5 * ((b - a) - (std.cos(f * b + phase) - std.cos(f * a + phase)) / f);
+            return (Float)(scale * 0.5 * ((b - a) - (std.cos(f * b + phase) - std.cos(f * a + phase)) / f));
         }
 
         public override string ToString()
@@ -276,7 +276,7 @@ namespace pbrt
         public override Float MaxValue() { return std.max(low, high); }
 
         // Exact: the integral of the logistic curve is the softplus, (softness / 4) ln(1 + e^(4 (lambda - edge) / softness))
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             double a = lambdaMin, b = lambdaMax;
             double rate = 4 / (double)softness;
@@ -286,7 +286,7 @@ namespace pbrt
                 // ln(1 + e^z) without the overflow
                 return (z > 30 ? z : std.log(1 + std.exp(z))) / rate;
             };
-            return low * (b - a) + (high - low) * (softplus(b) - softplus(a));
+            return (Float)(low * (b - a) + (high - low) * (softplus(b) - softplus(a)));
         }
 
         public override string ToString()

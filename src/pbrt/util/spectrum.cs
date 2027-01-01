@@ -305,7 +305,7 @@ namespace pbrt
             {
                 return 0;
             }
-            return (Float)(Integral(lambdaMin, lambdaMax) / ((double)lambdaMax - lambdaMin));
+            return Integral(lambdaMin, lambdaMax) / (lambdaMax - lambdaMin);
         }
     }
 
@@ -723,7 +723,7 @@ namespace pbrt
         public override Float Evaluate(Float lambda) { return c; }
         public override Float MaxValue() { return c; }
         public override SampledSpectrum Sample(SampledWavelengths w) { return new SampledSpectrum(c); }
-        public override double Integral(Float lambdaMin, Float lambdaMax) { return (double)c * ((double)lambdaMax - lambdaMin); }
+        public override Float Integral(Float lambdaMin, Float lambdaMax) { return (Float)((double)c * ((double)lambdaMax - lambdaMin)); }
         public override string ToString() { return $"[ ConstantSpectrum c: {c:F6} ]"; }
 
         private Float c;
@@ -826,7 +826,7 @@ namespace pbrt
         }
 
         // The spectrum is a step function: the value of a sample is the value of the wavelengths that round to it, [k - 1/2, k + 1/2)
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             double a = std.max((double)lambdaMin, lambda_min - 0.5), b = std.min((double)lambdaMax, lambda_max + 0.5);
             if (!(b > a))
@@ -843,7 +843,7 @@ namespace pbrt
                     total += overlap * values[k - lambda_min];
                 }
             }
-            return total;
+            return (Float)(total);
         }
 
         public override Float Evaluate(Float lambda)
@@ -921,7 +921,7 @@ namespace pbrt
         }
 
         // Exact: the trapezoids of the intervals, cut at the limits (the spectrum is zero outside of the samples)
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             int n = lambdas.Count;
             double a = std.max((double)lambdaMin, n > 0 ? lambdas[0] : 0), b = std.min((double)lambdaMax, n > 0 ? lambdas[n - 1] : 0);
@@ -941,7 +941,7 @@ namespace pbrt
                 double y0 = values[i] + slope * (x0 - lambdas[i]), y1 = values[i] + slope * (x1 - lambdas[i]);
                 total += 0.5 * (y0 + y1) * (x1 - x0);
             }
-            return total;
+            return (Float)(total);
         }
 
         public PiecewiseLinearSpectrum(pstd.span<Float> l, pstd.span<Float> v)
@@ -1068,7 +1068,7 @@ namespace pbrt
 
         // Exact (a series): with x = hc / (lambda k T) the radiance is 2 k^4 T^4 / (h^3 c^2) x^3 / (e^x - 1) dx, and the integral of the
         // last factor between two x is a sum of exponentials (the polylogarithms of the order 1 to 4)
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             if (T <= 0 || !(lambdaMax > lambdaMin))
             {
@@ -1080,7 +1080,7 @@ namespace pbrt
             double xLow = lambdaMax > 0 ? c2 / (lambdaMax * 1e-9 * T) : double.PositiveInfinity;
             double xHigh = lambdaMin > 0 ? c2 / (lambdaMin * 1e-9 * T) : double.PositiveInfinity;
             double scale = 2 * std.pow(kb * T, 4) / (h * h * h * c * c) * 1e9 * normalizationFactor;
-            return scale * PlanckBand(xLow, xHigh);
+            return (Float)(scale * PlanckBand(xLow, xHigh));
         }
 
         // The integral of t^3 / (e^t - 1) from xLow to xHigh

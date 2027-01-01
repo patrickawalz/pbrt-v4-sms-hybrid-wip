@@ -82,7 +82,7 @@ namespace pbrt
             return s;
         }
 
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             if (lambdaMax <= lambdaMin)
             {
@@ -92,8 +92,8 @@ namespace pbrt
             {
                 return blackbody.Integral(lambdaMin, lambdaMax);
             }
-            return (basis[0].Integral(lambdaMin, lambdaMax) + m1 * basis[1].Integral(lambdaMin, lambdaMax)
-                + m2 * basis[2].Integral(lambdaMin, lambdaMax)) * 0.01;
+            return (Float)((basis[0].Integral(lambdaMin, lambdaMax) + m1 * basis[1].Integral(lambdaMin, lambdaMax)
+                + m2 * basis[2].Integral(lambdaMin, lambdaMax)) * 0.01);
         }
 
         public override string ToString()

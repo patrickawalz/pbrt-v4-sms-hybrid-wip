@@ -101,7 +101,7 @@ namespace pbrt
         // Exact. With s = sqrt(0.028) and G(l) = ln|(l - s) / (l + s)|:
         //   integral of 1 / (l^2 - s^2) = G / (2 s),  integral of 1 / (l^2 - s^2)^2 = -l / (2 s^2 (l^2 - s^2)) - G / (4 s^3)
         // The pole is at 167 nm, outside the rendered range; a range that contains it falls back to the quadrature.
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             double s = std.sqrt(Offset);
             if (!(lambdaMax > lambdaMin) || lambdaMin * 1e-3 <= s)
@@ -117,7 +117,7 @@ namespace pbrt
                 double secondInverse = -l / (2 * Offset * (l2 - Offset)) - g / (4 * s * Offset);
                 return 1e3 * (c[0] * l + c[1] * firstInverse + c[2] * secondInverse + c[3] * l * l2 / 3 + c[4] * l2 * l2 * l / 5 + c[5] * l2 * l2 * l2 * l / 7);
             };
-            return antiderivative(lambdaMax) - antiderivative(lambdaMin);
+            return (Float)(antiderivative(lambdaMax) - antiderivative(lambdaMin));
         }
 
         public override string ToString()
@@ -145,7 +145,7 @@ namespace pbrt
         }
 
         // Exact: n0 l + A ln l - B l^-2.5 / 2.5
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             if (!(lambdaMax > lambdaMin) || !(lambdaMin > 0))
             {
@@ -156,7 +156,7 @@ namespace pbrt
                 double l = lambda * 1e-3;
                 return 1e3 * (n0 * l + a * std.log(l) - b * std.pow(l, -2.5) / 2.5);
             };
-            return antiderivative(lambdaMax) - antiderivative(lambdaMin);
+            return (Float)(antiderivative(lambdaMax) - antiderivative(lambdaMin));
         }
 
         public override string ToString()

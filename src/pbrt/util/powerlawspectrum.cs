@@ -46,7 +46,7 @@ namespace pbrt
         }
 
         // Exact: the integral of scale (l / r)^-a is scale r^a l^(1 - a) / (1 - a), and scale r ln(l) for a = 1
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             if (lambdaMax <= lambdaMin)
             {
@@ -57,14 +57,14 @@ namespace pbrt
             double e = exponent;
             if (std.abs(e - 1) < 1e-9)
             {
-                return a > 0 ? scale * reference * (std.log(b) - std.log(a)) : double.PositiveInfinity;
+                return (Float)(a > 0 ? scale * reference * (std.log(b) - std.log(a)) : double.PositiveInfinity);
             }
             double k = scale * std.pow(reference, e) / (1 - e);
             if (e > 1 && a == 0)
             {
-                return double.PositiveInfinity;
+                return (Float)(double.PositiveInfinity);
             }
-            return k * (std.pow(b, 1 - e) - std.pow(a, 1 - e));
+            return (Float)(k * (std.pow(b, 1 - e) - std.pow(a, 1 - e)));
         }
 
         public override string ToString()

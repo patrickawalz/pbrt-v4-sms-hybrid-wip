@@ -25,7 +25,7 @@ namespace pbrt
         // (not in pbrt-v4) The integral of the spectrum over [lambdaMin, lambdaMax] (nm), 0 if lambdaMax <= lambdaMin. The spectra
         // that have a closed form override it with that. Unless overridden, it is as in Mitsuba (ContinuousSpectrum::average,
         // with its Epsilon of 1e-4): adaptive Gauss-Lobatto quadrature (util/quad.cs) over regions of about 50 nm
-        public virtual double Integral(Float lambdaMin, Float lambdaMax)
+        public virtual Float Integral(Float lambdaMin, Float lambdaMax)
         {
             if (lambdaMax <= lambdaMin)
             {
@@ -37,7 +37,7 @@ namespace pbrt
             Float sum = 0;
             for (int i = 0; i < nSteps; ++i)
             {
-                sum += integrator.integrate(Evaluate, pos, pos + stepSize);
+                sum += integrator.Integrate(Evaluate, pos, pos + stepSize);
                 pos += stepSize;
             }
             return sum;

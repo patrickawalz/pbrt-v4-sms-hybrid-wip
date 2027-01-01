@@ -108,14 +108,14 @@ namespace pbrt
         }
 
         // Exact: scale gamma (atan((b - center) / gamma) - atan((a - center) / gamma))
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
             if (lambdaMax <= lambdaMin)
             {
                 return 0;
             }
             double g = halfWidth;
-            return scale * g * (std.atan((lambdaMax - center) / g) - std.atan((lambdaMin - center) / g));
+            return (Float)(scale * g * (std.atan((lambdaMax - center) / g) - std.atan((lambdaMin - center) / g)));
         }
 
         public override string ToString()

@@ -293,9 +293,9 @@ namespace pbrt
 
         // Exact: the integral of the cubic from the first sample to a wavelength is the sum of the pieces before it (kept) and the
         // part of the piece that it is in; outside of the samples the integrand is zero, or the end sample if extendEdges
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
-            return IntegralFromFirstSample(lambdaMax) - IntegralFromFirstSample(lambdaMin);
+            return (Float)(IntegralFromFirstSample(lambdaMax) - IntegralFromFirstSample(lambdaMin));
         }
 
         private double IntegralFromFirstSample(double lambda)
@@ -473,9 +473,9 @@ namespace pbrt
         }
 
         // Exact, and a division and a polynomial: the integral from the first sample to each sample is kept
-        public override double Integral(Float lambdaMin, Float lambdaMax)
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
         {
-            return IntegralFromFirstSample(lambdaMax) - IntegralFromFirstSample(lambdaMin);
+            return (Float)(IntegralFromFirstSample(lambdaMax) - IntegralFromFirstSample(lambdaMin));
         }
 
         private double IntegralFromFirstSample(double lambda)

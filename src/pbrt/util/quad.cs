@@ -33,7 +33,7 @@ namespace pbrt
 {
 
     // (include/mitsuba/core/quad.h, then src/libcore/quad.cpp: the members in the order of the class in the header, each with
-    // the body that quad.cpp gives it)
+    // the body that quad.cpp gives it, under names in the style of pbrt-v4)
     //
     // Computes the integral of a one-dimensional function using adaptive Gauss-Lobatto quadrature.
     //
@@ -58,12 +58,12 @@ namespace pbrt
         // warn: Should the integrator warn when the number of function evaluations is exceeded?
         public GaussLobattoIntegrator(size_t maxEvals, Float absError = 0, Float relError = 0, bool useConvergenceEstimate = true, bool warn = true)
         {
-            m_absError = absError;
-            m_relError = relError;
-            m_maxEvals = maxEvals;
-            m_useConvergenceEstimate = useConvergenceEstimate;
-            m_warn = warn;
-            if (m_absError == 0 && m_relError == 0)
+            this.absError = absError;
+            this.relError = relError;
+            this.maxEvals = maxEvals;
+            this.useConvergenceEstimate = useConvergenceEstimate;
+            this.warn = warn;
+            if (absError == 0 && relError == 0)
             {
                 ErrorExit("GaussLobattoIntegrator:: Absolute and relative error requirements can't both be zero!");
             }
@@ -72,12 +72,12 @@ namespace pbrt
         // Integrate the function f from a to b.
         //
         // Also returns the total number of evaluations if requested
-        public Float integrate(Integrand f, Float a, Float b)
+        public Float Integrate(Integrand f, Float a, Float b)
         {
-            return integrate(f, a, b, out size_t _);
+            return Integrate(f, a, b, out size_t _);
         }
 
-        public Float integrate(Integrand f, Float a, Float b, out size_t _evals)
+        public Float Integrate(Integrand f, Float a, Float b, out size_t _evals)
         {
             Float factor = 1;
             size_t evals = 0;
@@ -91,10 +91,10 @@ namespace pbrt
                 pstd.swap(ref a, ref b);
                 factor = -1;
             }
-            Float absTolerance = calculateAbsTolerance(f, a, b, ref evals);
+            Float absTolerance = CalculateAbsTolerance(f, a, b, ref evals);
             evals += 2;
-            Float result = factor * adaptiveGaussLobattoStep(f, a, b, f(a), f(b), absTolerance, ref evals);
-            if (evals >= m_maxEvals && m_warn)
+            Float result = factor * AdaptiveGaussLobattoStep(f, a, b, f(a), f(b), absTolerance, ref evals);
+            if (evals >= maxEvals && warn)
             {
                 Warning("GaussLobattoIntegrator: Maximum number of evaluations reached!");
             }
@@ -105,21 +105,21 @@ namespace pbrt
         // Perform one step of the 4-point Gauss-Lobatto rule, then compute the same integral using a 7-point Kronrod extension
         // and compare. If the accuracy is deemed too low, recurse.
         //
-        // f: Function to integrate
+        // f: Function to Integrate
         // a: Lower integration limit
         // b: Upper integration limit
         // fa: Function evaluated at the lower limit
         // fb: Function evaluated at the upper limit
         // acc: Absolute tolerance in epsilons
-        private Float adaptiveGaussLobattoStep(Integrand f, Float a, Float b, Float fa, Float fb, Float acc, ref size_t evals)
+        private Float AdaptiveGaussLobattoStep(Integrand f, Float a, Float b, Float fa, Float fb, Float acc, ref size_t evals)
         {
             Float h = (b - a) / 2;
             Float m = (a + b) / 2;
 
-            Float mll = m - m_alpha * h;
-            Float ml = m - m_beta * h;
-            Float mr = m + m_beta * h;
-            Float mrr = m + m_alpha * h;
+            Float mll = m - alpha * h;
+            Float ml = m - beta * h;
+            Float mr = m + beta * h;
+            Float mrr = m + alpha * h;
 
             Float fmll = f(mll);
             Float fml = f(ml);
@@ -132,7 +132,7 @@ namespace pbrt
 
             evals += 5;
 
-            if (evals >= m_maxEvals)
+            if (evals >= maxEvals)
             {
                 return integral1;
             }
@@ -144,39 +144,39 @@ namespace pbrt
             }
             else
             {
-                return adaptiveGaussLobattoStep(f, a, mll, fa, fmll, acc, ref evals)
-                     + adaptiveGaussLobattoStep(f, mll, ml, fmll, fml, acc, ref evals)
-                     + adaptiveGaussLobattoStep(f, ml, m, fml, fm, acc, ref evals)
-                     + adaptiveGaussLobattoStep(f, m, mr, fm, fmr, acc, ref evals)
-                     + adaptiveGaussLobattoStep(f, mr, mrr, fmr, fmrr, acc, ref evals)
-                     + adaptiveGaussLobattoStep(f, mrr, b, fmrr, fb, acc, ref evals);
+                return AdaptiveGaussLobattoStep(f, a, mll, fa, fmll, acc, ref evals)
+                     + AdaptiveGaussLobattoStep(f, mll, ml, fmll, fml, acc, ref evals)
+                     + AdaptiveGaussLobattoStep(f, ml, m, fml, fm, acc, ref evals)
+                     + AdaptiveGaussLobattoStep(f, m, mr, fm, fmr, acc, ref evals)
+                     + AdaptiveGaussLobattoStep(f, mr, mrr, fmr, fmrr, acc, ref evals)
+                     + AdaptiveGaussLobattoStep(f, mrr, b, fmrr, fb, acc, ref evals);
             }
         }
 
         // Compute the absolute error tolerance using a 13-point Gauss-Lobatto rule.
-        private Float calculateAbsTolerance(Integrand f, Float a, Float b, ref size_t evals)
+        private Float CalculateAbsTolerance(Integrand f, Float a, Float b, ref size_t evals)
         {
             Float m = (a + b) / 2;
             Float h = (b - a) / 2;
             Float y1 = f(a);
-            Float y3 = f(m - m_alpha * h);
-            Float y5 = f(m - m_beta * h);
+            Float y3 = f(m - alpha * h);
+            Float y5 = f(m - beta * h);
             Float y7 = f(m);
-            Float y9 = f(m + m_beta * h);
-            Float y11 = f(m + m_alpha * h);
+            Float y9 = f(m + beta * h);
+            Float y11 = f(m + alpha * h);
             Float y13 = f(b);
 
             Float acc = h * ((Float)0.0158271919734801831 * (y1 + y13)
-                           + (Float)0.0942738402188500455 * (f(m - m_x1 * h) + f(m + m_x1 * h))
+                           + (Float)0.0942738402188500455 * (f(m - x1 * h) + f(m + x1 * h))
                            + (Float)0.1550719873365853963 * (y3 + y11)
-                           + (Float)0.1888215739601824544 * (f(m - m_x2 * h) + f(m + m_x2 * h))
+                           + (Float)0.1888215739601824544 * (f(m - x2 * h) + f(m + x2 * h))
                            + (Float)0.1997734052268585268 * (y5 + y9)
-                           + (Float)0.2249264653333395270 * (f(m - m_x3 * h) + f(m + m_x3 * h))
+                           + (Float)0.2249264653333395270 * (f(m - x3 * h) + f(m + x3 * h))
                            + (Float)0.2426110719014077338 * y7);
             evals += 13;
 
             Float r = 1;
-            if (m_useConvergenceEstimate)
+            if (useConvergenceEstimate)
             {
                 Float integral2 = (h / 6) * (y1 + y13 + 5 * (y5 + y9));
                 Float integral1 = (h / 1470) * (77 * (y1 + y13) + 432 * (y3 + y11) + 625 * (y5 + y9) + 672 * y7);
@@ -192,30 +192,30 @@ namespace pbrt
             }
             Float result = Infinity;
 
-            if (m_relError != 0 && acc != 0)
+            if (relError != 0 && acc != 0)
             {
-                result = acc * std.max(m_relError, epsilon) / (r * epsilon);
+                result = acc * std.max(relError, Epsilon) / (r * Epsilon);
             }
 
-            if (m_absError != 0)
+            if (absError != 0)
             {
-                result = std.min(result, m_absError / (r * epsilon));
+                result = std.min(result, absError / (r * Epsilon));
             }
 
             return result;
         }
 
-        private Float m_absError, m_relError;
-        private size_t m_maxEvals;
-        private bool m_useConvergenceEstimate;
-        private bool m_warn;
-        private static readonly Float m_alpha = (Float)std.sqrt(2.0 / 3.0);
-        private static readonly Float m_beta = (Float)(1.0 / std.sqrt(5.0));
-        private const Float m_x1 = (Float)0.94288241569547971906;
-        private const Float m_x2 = (Float)0.64185334234578130578;
-        private const Float m_x3 = (Float)0.23638319966214988028;
+        private Float absError, relError;
+        private size_t maxEvals;
+        private bool useConvergenceEstimate;
+        private bool warn;
+        private static readonly Float alpha = (Float)std.sqrt(2.0 / 3.0);
+        private static readonly Float beta = (Float)(1.0 / std.sqrt(5.0));
+        private const Float x1 = (Float)0.94288241569547971906;
+        private const Float x2 = (Float)0.64185334234578130578;
+        private const Float x3 = (Float)0.23638319966214988028;
         // std::numeric_limits<Float>::epsilon() (the MachineEpsilon of pbrt is half of it)
-        private const Float epsilon = 2 * MachineEpsilon;
+        private const Float Epsilon = 2 * MachineEpsilon;
     }
 
 }  // namespace pbrt
