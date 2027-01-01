@@ -87,7 +87,7 @@ namespace OpenSubdiv.Far
                 ? refiner.GetLevel(0).GetNumVertices()
                 : refiner.GetLevel(0).GetNumFVarValues((int)options.fvarChannel);
 
-            int maxlevel = Math.Min((int)options.maxLevel, refiner.GetMaxLevel());
+            int maxlevel = std.min((int)options.maxLevel, refiner.GetMaxLevel());
             if (maxlevel == 0 && (!options.generateControlVerts))
             {
                 StencilTableReal<REAL> result0 = new StencilTableReal<REAL>();

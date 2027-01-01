@@ -196,8 +196,8 @@ namespace OpenSubdiv.Far
                 new Scheme(SchemeType.SCHEME_LOOP).ComputeVertexLimitMask<LimitVertex, REAL>(vertex, pMask, t1Mask, t2Mask,
                         Crease.Rule.RULE_SMOOTH);
 
-                double theta = 2.0 * Math.PI / (double)valence;
-                REAL tanScale = R((3.0 + 2.0 * Math.Cos(theta)) / (6.0 * valence));
+                double theta = 2.0 * M_PI / (double)valence;
+                REAL tanScale = R((3.0 + 2.0 * std.cos(theta)) / (6.0 * valence));
 
                 for (int i = 0; i < ringSize; ++i)
                 {
@@ -271,7 +271,7 @@ namespace OpenSubdiv.Far
                 else
                 {
                     int iEdgeNext = faceInRing;
-                    REAL faceAngle = R(Math.PI / (double)(valence - 1));
+                    REAL faceAngle = R(M_PI / (double)(valence - 1));
                     REAL faceAngleNext = faceAngle * REAL.CreateChecked(iEdgeNext);
                     REAL cosAngleNext = REAL.Cos(faceAngleNext);
                     REAL sinAngleNext = REAL.Sin(faceAngleNext);
@@ -295,7 +295,7 @@ namespace OpenSubdiv.Far
                 else
                 {
                     int iEdgePrev = (faceInRing + 1) % valence;
-                    REAL faceAngle = R(Math.PI / (double)(valence - 1));
+                    REAL faceAngle = R(M_PI / (double)(valence - 1));
                     REAL faceAnglePrev = faceAngle * REAL.CreateChecked(iEdgePrev);
                     REAL cosAnglePrev = REAL.Cos(faceAnglePrev);
                     REAL sinAnglePrev = REAL.Sin(faceAnglePrev);
@@ -496,13 +496,13 @@ namespace OpenSubdiv.Far
                                  && !corner.isSharp;
                 if (corner.isRegular)
                 {
-                    corner.faceAngle = R(Math.PI / 3.0);
+                    corner.faceAngle = R(M_PI / 3.0);
                     corner.cosFaceAngle = R(0.5f);
                 }
                 else
                 {
                     corner.faceAngle =
-                        (corner.isBoundary ? R(Math.PI) : R(2.0 * Math.PI))
+                        (corner.isBoundary ? R(M_PI) : R(2.0 * M_PI))
                             / R(corner.numFaces);
                     corner.cosFaceAngle = REAL.Cos(corner.faceAngle);
                 }
@@ -623,7 +623,7 @@ namespace OpenSubdiv.Far
             //  computation must follow:
             //
             int maxRingSize = 1 + _maxValence;
-            int weightBufferSize = Math.Max(3 * maxRingSize, 2 * _numSourcePoints);
+            int weightBufferSize = std.max(3 * maxRingSize, 2 * _numSourcePoints);
 
             REAL[] weightBuffer = new REAL[weightBufferSize];
             int[] indexBuffer = new int[weightBufferSize];

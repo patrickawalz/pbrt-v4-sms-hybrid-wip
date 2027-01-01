@@ -1272,13 +1272,13 @@ namespace OpenSubdiv.Vtr.Internal
             //
             if (_splitType == Sdc.Split.SPLIT_TO_QUADS)
             {
-                _child._maxValence = Math.Max(_parent._maxValence, 4);
-                _child._maxValence = Math.Max(_child._maxValence, 2 + _parent._maxEdgeFaces);
+                _child._maxValence = std.max(_parent._maxValence, 4);
+                _child._maxValence = std.max(_child._maxValence, 2 + _parent._maxEdgeFaces);
             }
             else
             {
-                _child._maxValence = Math.Max(_parent._maxValence, 6);
-                _child._maxValence = Math.Max(_child._maxValence, 2 + _parent._maxEdgeFaces * 2);
+                _child._maxValence = std.max(_parent._maxValence, 6);
+                _child._maxValence = std.max(_child._maxValence, 2 + _parent._maxEdgeFaces * 2);
             }
         }
 

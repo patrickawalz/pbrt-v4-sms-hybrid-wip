@@ -37,7 +37,7 @@ namespace Oidn
 
             // Create the task arena
             int maxNumThreads = Environment.ProcessorCount;
-            this.numThreads = (numThreads > 0) ? Math.Min(numThreads, maxNumThreads) : maxNumThreads;
+            this.numThreads = (numThreads > 0) ? min(numThreads, maxNumThreads) : maxNumThreads;
             parallelOptions = new ParallelOptions();
             parallelOptions.MaxDegreeOfParallelism = this.numThreads;
 

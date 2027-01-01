@@ -418,7 +418,7 @@ namespace OpenSubdiv.Far
             //
             int nonLinearScheme = SchemeTypeTraits.GetLocalNeighborhoodSize(_subdivType);
 
-            int shallowLevel = Math.Min((int)options.secondaryLevel, (int)options.isolationLevel);
+            int shallowLevel = std.min((int)options.secondaryLevel, (int)options.isolationLevel);
             int deeperLevel = (int)options.isolationLevel;
 
             int potentialMaxLevel = (nonLinearScheme != 0) ? deeperLevel : (_hasIrregFaces ? 1 : 0);
@@ -601,7 +601,7 @@ namespace OpenSubdiv.Far
             _totalFaces += newLevel.getNumFaces();
             _totalFaceVertices += newLevel.getNumFaceVerticesTotal();
 
-            _maxValence = Math.Max(_maxValence, newLevel.getMaxValence());
+            _maxValence = std.max(_maxValence, newLevel.getMaxValence());
         }
 
         public void appendLevel(Level newLevel)

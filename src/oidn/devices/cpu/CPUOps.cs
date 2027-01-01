@@ -54,7 +54,7 @@ namespace Oidn
             int OW = dstDesc.getW();       // output width
 
             int OCB = OC / blockC; // number of output channel blocks
-            blockOCB = Math.Min(OCB, CPUConvKernelFunctions.getMaxBlockOCB(blockC));
+            blockOCB = min(OCB, CPUConvKernelFunctions.getMaxBlockOCB(blockC));
             while (OCB % blockOCB != 0)
             {
                 blockOCB--;
@@ -66,14 +66,14 @@ namespace Oidn
             // Split the output width into chunks to fit into the L2 cache
             ulong cacheSize = 512 * 1024; // FIXME: query actual size but this also works well
 
-            int chunkOW = Math.Max(
+            int chunkOW = max(
                 (int)((cacheSize - weightDesc.getByteSize() - biasDesc.getByteSize()) /
                       (ulong)(IC * (int)Common.getDataTypeSize(srcDesc.dataType) * weightDesc.getH() +
                               OC * (int)Common.getDataTypeSize(dstDesc.dataType))) - weightDesc.getW() + 1,
                 1);
 
-            int maxOWC = Math.Max(OW / (2 * blockOW), 1); // max number of output width chunks
-            OWC = Math.Min(Platform.ceil_div(OW, chunkOW), maxOWC); // number of output width chunks
+            int maxOWC = max(OW / (2 * blockOW), 1); // max number of output width chunks
+            OWC = min(Platform.ceil_div(OW, chunkOW), maxOWC); // number of output width chunks
 
             // Tweak the number of output width chunks to maximize threading efficiency
             int numThreads = engine.getNumThreads();
@@ -372,7 +372,7 @@ namespace Oidn
             value = value * transferFunc.getInputScale();
 
             // Sanitize
-            value = MathFunctions.clamp(MathFunctions.nan_to_zero(value), snorm ? -1.0f : 0.0f, hdr ? MathFunctions.pos_max : 1.0f);
+            value = math.clamp(math.nan_to_zero(value), snorm ? -1.0f : 0.0f, hdr ? math.pos_max : 1.0f);
 
             if (snorm)
             {
@@ -391,7 +391,7 @@ namespace Oidn
             vec3f value = albedo.get3(h, w);
 
             // Sanitize
-            value = MathFunctions.clamp(MathFunctions.nan_to_zero(value), 0.0f, 1.0f);
+            value = math.clamp(math.nan_to_zero(value), 0.0f, 1.0f);
             return value;
         }
 
@@ -401,7 +401,7 @@ namespace Oidn
             vec3f value = normal.get3(h, w);
 
             // Sanitize
-            value = MathFunctions.clamp(MathFunctions.nan_to_zero(value), -1.0f, 1.0f);
+            value = math.clamp(math.nan_to_zero(value), -1.0f, 1.0f);
 
             // Transform to [0..1]
             value = value * 0.5f + 0.5f;
@@ -551,7 +551,7 @@ namespace Oidn
                                                 *(float*)srcAcc.getPtr(sizeof(float), B, 2, hSrc, wSrc));
 
                         // The CNN output may contain negative values or even NaNs, so it must be sanitized
-                        value = MathFunctions.clamp(MathFunctions.nan_to_zero(value), 0.0f, MathFunctions.pos_max);
+                        value = math.clamp(math.nan_to_zero(value), 0.0f, math.pos_max);
 
                         // Apply the inverse transfer function
                         value = transferFunc.inverse(value);
@@ -567,12 +567,12 @@ namespace Oidn
                         {
                             // Transform to [-1..1]
                             value = value * 2.0f - 1.0f;
-                            value = MathFunctions.max(value, -1.0f);
+                            value = math.max(value, -1.0f);
                         }
 
                         if (!hdr)
                         {
-                            value = MathFunctions.min(value, 1.0f);
+                            value = math.min(value, 1.0f);
                         }
 
                         // Scale
@@ -615,7 +615,7 @@ namespace Oidn
                 for (int w = beginW; w < endW; ++w)
                 {
                     vec3f c = color.get3(h, w);
-                    c = MathFunctions.clamp(MathFunctions.nan_to_zero(c), 0.0f, MathFunctions.pos_max); // sanitize
+                    c = math.clamp(math.nan_to_zero(c), 0.0f, math.pos_max); // sanitize
                     L += TransferFunction.luminance(c);
                 }
             }
@@ -667,12 +667,12 @@ namespace Oidn
                     // Accumulate the log luminance
                     if (L > eps)
                     {
-                        sumFirst += MathF.Log2(L);
+                        sumFirst += math.log2(L);
                         sumSecond++;
                     }
                 }
 
-                *dstPtr = (sumSecond > 0) ? (key / MathF.Pow(2.0f, sumFirst / (float)sumSecond)) : 1.0f;
+                *dstPtr = (sumSecond > 0) ? (key / math.exp2(sumFirst / (float)sumSecond)) : 1.0f;
             }, ct);
         }
     }

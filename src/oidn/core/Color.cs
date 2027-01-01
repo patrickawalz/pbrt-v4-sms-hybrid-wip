@@ -41,8 +41,48 @@ namespace Oidn
         }
     }
 
-    public static class MathFunctions
+    public static class math
     {
+        public static float min(float a, float b)
+        {
+            return std.min(a, b);
+        }
+
+        public static float max(float a, float b)
+        {
+            return std.max(a, b);
+        }
+
+        public static float pow(float x, float y)
+        {
+            return std.pow(x, y);
+        }
+
+        public static float log(float x)
+        {
+            return std.log(x);
+        }
+
+        public static float log2(float x)
+        {
+            return std.log2(x);
+        }
+
+        public static float exp(float x)
+        {
+            return std.exp(x);
+        }
+
+        public static float exp2(float x)
+        {
+            return std.exp2(x);
+        }
+
+        public static float reduce_max(vec3f v)
+        {
+            return max(max(v.x, v.y), v.z);
+        }
+
         public const float pos_max = float.MaxValue;
 
         // Maps nan to zero
@@ -58,7 +98,7 @@ namespace Oidn
 
         public static float clamp(float x, float minVal, float maxVal)
         {
-            return Math.Min(Math.Max(x, minVal), maxVal);
+            return min(max(x, minVal), maxVal);
         }
 
         public static vec3f clamp(vec3f v, float minVal, float maxVal)
@@ -68,12 +108,12 @@ namespace Oidn
 
         public static vec3f max(vec3f v, float s)
         {
-            return new vec3f(Math.Max(v.x, s), Math.Max(v.y, s), Math.Max(v.z, s));
+            return new vec3f(max(v.x, s), max(v.y, s), max(v.z, s));
         }
 
         public static vec3f min(vec3f v, float s)
         {
-            return new vec3f(Math.Min(v.x, s), Math.Min(v.y, s), Math.Min(v.z, s));
+            return new vec3f(min(v.x, s), min(v.y, s), min(v.z, s));
         }
     }
 
@@ -113,7 +153,7 @@ namespace Oidn
                 }
                 else
                 {
-                    return b * MathF.Pow(y, c) + d;
+                    return b * math.pow(y, c) + d;
                 }
             }
 
@@ -125,7 +165,7 @@ namespace Oidn
                 }
                 else
                 {
-                    return MathF.Pow((x - d) / b, 1.0f / c);
+                    return math.pow((x - d) / b, 1.0f / c);
                 }
             }
         }
@@ -154,11 +194,11 @@ namespace Oidn
                 }
                 else if (y <= y1)
                 {
-                    return b * MathF.Pow(y, c) + d;
+                    return b * math.pow(y, c) + d;
                 }
                 else
                 {
-                    return e * MathF.Log(y + f) + g;
+                    return e * math.log(y + f) + g;
                 }
             }
 
@@ -170,11 +210,11 @@ namespace Oidn
                 }
                 else if (x <= x1)
                 {
-                    return MathF.Pow((x - d) / b, 1.0f / c);
+                    return math.pow((x - d) / b, 1.0f / c);
                 }
                 else
                 {
-                    return MathF.Exp((x - g) / e) - f;
+                    return math.exp((x - g) / e) - f;
                 }
             }
         }
@@ -183,8 +223,7 @@ namespace Oidn
         {
             this.type = type;
 
-            vec3f xMaxVec = forward(new vec3f(yMax));
-            float xMax = Math.Max(Math.Max(xMaxVec.x, xMaxVec.y), xMaxVec.z);
+            float xMax = math.reduce_max(forward(new vec3f(yMax)));
             normScale = (float)(1.0 / xMax);
             rcpNormScale = xMax;
         }
@@ -234,7 +273,7 @@ namespace Oidn
             case Type.PU:
                 return new vec3f(PU.forward(y.x), PU.forward(y.y), PU.forward(y.z)) * normScale;
             case Type.Log:
-                return new vec3f(MathF.Log(y.x + 1.0f), MathF.Log(y.y + 1.0f), MathF.Log(y.z + 1.0f)) * normScale;
+                return new vec3f(math.log(y.x + 1.0f), math.log(y.y + 1.0f), math.log(y.z + 1.0f)) * normScale;
             default:
                 return new vec3f(0.0f);
             }
@@ -251,7 +290,7 @@ namespace Oidn
             case Type.PU:
                 return new vec3f(PU.inverse(x.x * rcpNormScale), PU.inverse(x.y * rcpNormScale), PU.inverse(x.z * rcpNormScale));
             case Type.Log:
-                return new vec3f(MathF.Exp(x.x * rcpNormScale) - 1.0f, MathF.Exp(x.y * rcpNormScale) - 1.0f, MathF.Exp(x.z * rcpNormScale) - 1.0f);
+                return new vec3f(math.exp(x.x * rcpNormScale) - 1.0f, math.exp(x.y * rcpNormScale) - 1.0f, math.exp(x.z * rcpNormScale) - 1.0f);
             default:
                 return new vec3f(0.0f);
             }

@@ -59,7 +59,7 @@ namespace Oidn
         {
             lock (mutex)
             {
-                current = Math.Min(current + delta, total);
+                current = std.min(current + delta, total);
                 if (!func(userPtr, (double)current / (double)total))
                 {
                     cancel();

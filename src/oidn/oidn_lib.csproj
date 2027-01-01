@@ -10,8 +10,10 @@
     <LangVersion>latest</LangVersion>
     <Optimize>true</Optimize>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);STDLIB_INTERNAL</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="**/*.cs" />
   </ItemGroup>
+  <Import Project="../stdlib/stdlib.projitems" Label="Shared" />
 </Project>

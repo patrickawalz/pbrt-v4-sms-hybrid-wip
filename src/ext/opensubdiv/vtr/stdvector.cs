@@ -82,7 +82,7 @@ namespace OpenSubdiv.Vtr
         {
             if (n > Data.Length)
             {
-                int newCap = Math.Max(n, Data.Length * 2);
+                int newCap = std.max(n, Data.Length * 2);
                 System.Array.Resize(ref Data, newCap);
             }
             if (n < Count)
@@ -126,7 +126,7 @@ namespace OpenSubdiv.Vtr
         {
             if (Count == Data.Length)
             {
-                System.Array.Resize(ref Data, Math.Max(4, Data.Length * 2));
+                System.Array.Resize(ref Data, std.max(4, Data.Length * 2));
             }
             Data[Count++] = value;
         }

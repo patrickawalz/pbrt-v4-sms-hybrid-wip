@@ -564,7 +564,7 @@ namespace Oidn
             ulong opScratchByteSize = 0;
             foreach (Op op in ops)
             {
-                opScratchByteSize = Math.Max(opScratchByteSize, op.getScratchByteSize());
+                opScratchByteSize = max(opScratchByteSize, op.getScratchByteSize());
             }
             opScratchByteSize = Platform.round_up(opScratchByteSize, tensorScratchPlanner.getByteAlignment());
 

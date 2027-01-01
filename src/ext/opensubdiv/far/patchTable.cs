@@ -1013,7 +1013,7 @@ namespace OpenSubdiv.Far
 
             c.regDesc = regDesc;
             c.irregDesc = irregDesc;
-            c.stride = Math.Max(regDesc.GetNumControlVertices(),
+            c.stride = std.max(regDesc.GetNumControlVertices(),
                                 irregDesc.GetNumControlVertices());
 
             c.patchValues.Resize(numPatches * c.stride);

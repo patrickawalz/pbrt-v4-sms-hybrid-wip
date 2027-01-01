@@ -75,7 +75,7 @@ namespace Oidn
                     throw new InvalidOperationException("arena allocation cannot be used before it is created");
                 }
 
-                cur.lastOpID = Math.Max(cur.lastOpID, opID);
+                cur.lastOpID = max(cur.lastOpID, opID);
 
                 if (concatAllocs && prev != null)
                 {
@@ -135,8 +135,8 @@ namespace Oidn
                 for (Alloc curAlloc = chunk.firstAlloc; curAlloc != null; curAlloc = curAlloc.next)
                 {
                     chunk.byteSize += curAlloc.byteSize;
-                    chunk.firstOpID = Math.Min(chunk.firstOpID, curAlloc.firstOpID);
-                    chunk.lastOpID = Math.Max(chunk.lastOpID, curAlloc.lastOpID);
+                    chunk.firstOpID = min(chunk.firstOpID, curAlloc.firstOpID);
+                    chunk.lastOpID = max(chunk.lastOpID, curAlloc.lastOpID);
                 }
 
                 chunks.Add(chunk);
@@ -190,7 +190,7 @@ namespace Oidn
                         bestGapByteSize = alloc.byteOffset - curByteOffset;
                     }
 
-                    curByteOffset = Math.Max(curByteOffset, alloc.byteOffset + alloc.byteSize);
+                    curByteOffset = max(curByteOffset, alloc.byteOffset + alloc.byteSize);
                 }
 
                 if (bestByteOffset == ulong.MaxValue)
@@ -214,7 +214,7 @@ namespace Oidn
                     bestByteOffset += alloc.byteSize;
                 }
 
-                totalByteSize = Math.Max(totalByteSize, bestByteOffset);
+                totalByteSize = max(totalByteSize, bestByteOffset);
                 totalByteAlignment = Platform.lcm(totalByteAlignment, chunk.byteAlignment);
             }
 

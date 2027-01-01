@@ -158,7 +158,7 @@ namespace OpenSubdiv.Sdc
 
                 double dValence   = (double) valence;
                 double invValence = 1.0f / dValence;
-                double cosTheta   = Math.Cos(Math.PI * 2.0f * invValence);
+                double cosTheta   = std.cos(M_PI * 2.0f * invValence);
 
                 double beta = 0.25f * cosTheta + 0.375f;
 
@@ -253,7 +253,7 @@ namespace OpenSubdiv.Sdc
             {
                 double dValence   = (double) valence;
                 double invValence = 1.0f / dValence;
-                double cosTheta   = Math.Cos(Math.PI * 2.0f * invValence);
+                double cosTheta   = std.cos(M_PI * 2.0f * invValence);
 
                 double beta  = 0.25f * cosTheta + 0.375f;
                 double gamma = (0.625f - (beta * beta)) * invValence;
@@ -380,18 +380,18 @@ namespace OpenSubdiv.Sdc
                 //  2.0 for considering the region as a half-disk, and 1.5 in keeping
                 //  with the crease tangent):
 
-                double theta = Math.PI / (interiorEdgeCount + 1);
+                double theta = M_PI / (interiorEdgeCount + 1);
 
                 tan2Mask.VertexWeight(0) = Scheme.Cf<WEIGHT>(0.0f);
 
-                WEIGHT cWeight = Scheme.Cd<WEIGHT>(-3.0f * Math.Sin(theta));
+                WEIGHT cWeight = Scheme.Cd<WEIGHT>(-3.0f * std.sin(theta));
                 tan2Mask.EdgeWeight(creaseEnds[0]) = cWeight;
                 tan2Mask.EdgeWeight(creaseEnds[1]) = cWeight;
 
-                double eCoeff  = -3.0f * 2.0f * (Math.Cos(theta) - 1.0f);
+                double eCoeff  = -3.0f * 2.0f * (std.cos(theta) - 1.0f);
                 for (int i = 1; i <= interiorEdgeCount; ++i)
                 {
-                    tan2Mask.EdgeWeight(creaseEnds[0] + i) = Scheme.Cd<WEIGHT>(eCoeff * Math.Sin(i * theta));
+                    tan2Mask.EdgeWeight(creaseEnds[0] + i) = Scheme.Cd<WEIGHT>(eCoeff * std.sin(i * theta));
                 }
             }
             else if (interiorEdgeCount == 1)
@@ -460,12 +460,12 @@ namespace OpenSubdiv.Sdc
             }
             else
             {
-                double alpha = 2.0f * Math.PI / valence;
+                double alpha = 2.0f * M_PI / valence;
                 for (int i = 0; i < valence; ++i)
                 {
                     double alphaI = alpha * i;
-                    tan1Mask.EdgeWeight(i) = Scheme.Cd<WEIGHT>(Math.Cos(alphaI));
-                    tan2Mask.EdgeWeight(i) = Scheme.Cd<WEIGHT>(Math.Sin(alphaI));
+                    tan1Mask.EdgeWeight(i) = Scheme.Cd<WEIGHT>(std.cos(alphaI));
+                    tan2Mask.EdgeWeight(i) = Scheme.Cd<WEIGHT>(std.sin(alphaI));
                 }
             }
         }

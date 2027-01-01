@@ -572,7 +572,7 @@ namespace Oidn
                     ulong newHeapByteSize = 0;
                     foreach (ScratchArena arena in alloc.arenas)
                     {
-                        newHeapByteSize = Math.Max(newHeapByteSize, arena.byteSize);
+                        newHeapByteSize = max(newHeapByteSize, arena.byteSize);
                     }
 
                     if (newHeapByteSize < alloc.heap.getByteSize())

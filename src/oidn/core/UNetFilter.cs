@@ -387,7 +387,7 @@ namespace Oidn
                     int h = i * (tileH - (2 * tileOverlap + tilePadH)); // input tile position (including overlaps)
                     int overlapBeginH = i > 0 ? tileOverlap : 0; // overlap on the top
                     int overlapEndH = i < tileCountH - 1 ? tileOverlap + tilePadH : 0; // overlap on the bottom
-                    int tileH1 = Math.Min(H - h, tileH); // input tile size (including overlaps)
+                    int tileH1 = min(H - h, tileH); // input tile size (including overlaps)
                     int tileH2 = tileH1 - overlapBeginH - overlapEndH; // output tile size
                     int alignOffsetH = tileH - Platform.round_up(tileH1, minTileAlignment); // align to the bottom in the tile buffer
 
@@ -396,7 +396,7 @@ namespace Oidn
                         int w = j * (tileW - (2 * tileOverlap + tilePadW)); // input tile position (including overlaps)
                         int overlapBeginW = j > 0 ? tileOverlap : 0; // overlap on the left
                         int overlapEndW = j < tileCountW - 1 ? tileOverlap + tilePadW : 0; // overlap on the right
-                        int tileW1 = Math.Min(W - w, tileW); // input tile size (including overlaps)
+                        int tileW1 = min(W - w, tileW); // input tile size (including overlaps)
                         int tileW2 = tileW1 - overlapBeginW - overlapEndW; // output tile size
                         int alignOffsetW = tileW - Platform.round_up(tileW1, minTileAlignment); // align to the right in the tile buffer
 
@@ -477,7 +477,7 @@ namespace Oidn
             tileCountH = 1;
             tileCountW = 1;
 
-            int minTileDim = Math.Max(4 * tileOverlap, 768); // MPS has slightly different output using smaller tiles
+            int minTileDim = max(4 * tileOverlap, 768); // MPS has slightly different output using smaller tiles
             int minTileH = Platform.round_up(minTileDim, tileAlignment, tilePadH);
             int minTileW = Platform.round_up(minTileDim, tileAlignment, tilePadW);
 
@@ -494,13 +494,13 @@ namespace Oidn
                 {
                     int newTileH = Platform.ceil_div(H + (2 * tileOverlap + tilePadH) * tileCountH, tileCountH + 1);
                     tileH = Platform.clamp(Platform.round_up(newTileH, tileAlignment, tilePadH), minTileH, tileH - tileAlignment);
-                    tileCountH = Math.Max(Platform.ceil_div(H - (2 * tileOverlap + tilePadH), tileH - (2 * tileOverlap + tilePadH)), 1);
+                    tileCountH = max(Platform.ceil_div(H - (2 * tileOverlap + tilePadH), tileH - (2 * tileOverlap + tilePadH)), 1);
                 }
                 else if (tileW > minTileW)
                 {
                     int newTileW = Platform.ceil_div(W + (2 * tileOverlap + tilePadW) * tileCountW, tileCountW + 1);
                     tileW = Platform.clamp(Platform.round_up(newTileW, tileAlignment, tilePadW), minTileW, tileW - tileAlignment);
-                    tileCountW = Math.Max(Platform.ceil_div(W - (2 * tileOverlap + tilePadW), tileW - (2 * tileOverlap + tilePadW)), 1);
+                    tileCountW = max(Platform.ceil_div(W - (2 * tileOverlap + tilePadW), tileW - (2 * tileOverlap + tilePadW)), 1);
                 }
                 else
                 {
@@ -817,7 +817,7 @@ namespace Oidn
                 // Allocate scratch for global operations
                 if (instanceID == 0 && hdr)
                 {
-                    scratchByteSize = Math.Max(scratchByteSize, autoexposure.getScratchByteSize());
+                    scratchByteSize = max(scratchByteSize, autoexposure.getScratchByteSize());
                 }
                 scratchByteSize = Platform.round_up(scratchByteSize, Platform.memoryAlignment);
 

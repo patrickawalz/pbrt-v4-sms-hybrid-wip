@@ -757,7 +757,7 @@ namespace OpenSubdiv.Far
                 long numStencilsExpected = numLocalPointsExpected;
                 long numStencilEntriesExpected = numStencilsExpected * AvgEntriesPerStencil;
 
-                long numEntriesToReserve = Math.Min(numStencilEntriesExpected,
+                long numEntriesToReserve = std.min(numStencilEntriesExpected,
                                                     MaxEntriesToReserve);
 
                 if (numEntriesToReserve != 0)
@@ -1438,7 +1438,7 @@ namespace OpenSubdiv.Far
                                 patchLevel, patchFace, ref creaseInfo))
                         {
                             creaseInfo.creaseSharpness =
-                                Math.Min(creaseInfo.creaseSharpness,
+                                std.min(creaseInfo.creaseSharpness,
                                     (float)(_options.maxIsolationLevel - (uint)patchLevel));
 
                             patchInfo.isRegSingleCrease = true;
@@ -1757,7 +1757,7 @@ namespace OpenSubdiv.Far
             //
             int uniformLevel = _refiner.IsUniform() ? (int)_options.maxIsolationLevel : -1;
 
-            _patches.Capacity = Math.Max(_patches.Capacity, _refiner.GetNumFacesTotal());
+            _patches.Capacity = std.max(_patches.Capacity, _refiner.GetNumFacesTotal());
 
             if (_selectedFaces.size() != 0)
             {

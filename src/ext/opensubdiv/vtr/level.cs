@@ -710,7 +710,7 @@ namespace OpenSubdiv.Vtr.Internal
             _faceVertCountsAndOffsets[pairIndex + 1] = (faceIndex == 0) ? 0 :
                     (_faceVertCountsAndOffsets[pairIndex - 2] + _faceVertCountsAndOffsets[pairIndex - 1]);
 
-            _maxValence = Math.Max(_maxValence, count);
+            _maxValence = std.max(_maxValence, count);
         }
 
         public void resizeEdgeFaces(int edgeIndex, int count)
@@ -721,7 +721,7 @@ namespace OpenSubdiv.Vtr.Internal
             _edgeFaceCountsAndOffsets[pairIndex + 1] = (edgeIndex == 0) ? 0 :
                     (_edgeFaceCountsAndOffsets[pairIndex - 2] + _edgeFaceCountsAndOffsets[pairIndex - 1]);
 
-            _maxEdgeFaces = Math.Max(_maxEdgeFaces, count);
+            _maxEdgeFaces = std.max(_maxEdgeFaces, count);
         }
 
         public void trimEdgeFaces(int edgeIndex, int count)
@@ -751,7 +751,7 @@ namespace OpenSubdiv.Vtr.Internal
             _vertEdgeCountsAndOffsets[pairIndex + 1] = (vertIndex == 0) ? 0 :
                     (_vertEdgeCountsAndOffsets[pairIndex - 2] + _vertEdgeCountsAndOffsets[pairIndex - 1]);
 
-            _maxValence = Math.Max(_maxValence, count);
+            _maxValence = std.max(_maxValence, count);
         }
 
         public void trimVertexEdges(int vertIndex, int count)
@@ -2368,7 +2368,7 @@ namespace OpenSubdiv.Vtr.Internal
 
                         _countsAndOffsets[2 * i + 1] = memberCount;
                         memberCount += count;
-                        memberMax = Math.Max(memberMax, count);
+                        memberMax = std.max(memberMax, count);
                     }
                     _regIndices.Resize(memberCount);
                     return memberMax;
@@ -2415,7 +2415,7 @@ namespace OpenSubdiv.Vtr.Internal
                         {
                             srcMembers = _irregIndices[i].Data;
                             srcOffset = 0;
-                            memberMax = Math.Max(memberMax, count);
+                            memberMax = std.max(memberMax, count);
                         }
                         System.Array.Copy(srcMembers, srcOffset, dstIndices.Data, dstOffset, count);
                     }
@@ -2600,8 +2600,8 @@ namespace OpenSubdiv.Vtr.Internal
             _maxEdgeFaces = maxEdgeFaces;
 
             System.Diagnostics.Debug.Assert(_maxValence > 0);
-            _maxValence = Math.Max(maxVertFaces, _maxValence);
-            _maxValence = Math.Max(maxVertEdges, _maxValence);
+            _maxValence = std.max(maxVertFaces, _maxValence);
+            _maxValence = std.max(maxVertEdges, _maxValence);
 
             //  If max-edge-faces too large, max-valence must also be, so just need the one:
             if (_maxValence > Types.VALENCE_LIMIT)
@@ -2708,7 +2708,7 @@ namespace OpenSubdiv.Vtr.Internal
                         vInEdges[i] = (ushort)(((i != 0) && (vEdges[i] == vEdges[i - 1])) ? 1 : 0);
                     }
                 }
-                _maxValence = Math.Max(_maxValence, vEdges.size());
+                _maxValence = std.max(_maxValence, vEdges.size());
             }
 
             for (int eIndex = 0; eIndex < eCount; ++eIndex)

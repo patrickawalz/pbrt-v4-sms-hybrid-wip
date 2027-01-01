@@ -171,8 +171,8 @@ namespace OpenSubdiv.Far.Internal
 
             // These numbers were chosen by profiling production assets at uniform
             // level 3.
-            int n = Math.Max(coarseVerts,
-                        Math.Min((int)(5 * 1024 * 1024),
+            int n = std.max(coarseVerts,
+                        std.min((int)(5 * 1024 * 1024),
                             coarseVerts * 2));
             _dests.Reserve(n);
             _sources.Reserve(n);
@@ -689,7 +689,7 @@ namespace OpenSubdiv.Far.Internal
             if (k >= _handles.Length)
             {
                 int oldLength = _handles.Length;
-                System.Array.Resize(ref _handles, Math.Max(k + 1, oldLength * 2));
+                System.Array.Resize(ref _handles, std.max(k + 1, oldLength * 2));
                 for (int i = oldLength; i < _handles.Length; ++i)
                 {
                     _handles[i] = new Index(this, i);

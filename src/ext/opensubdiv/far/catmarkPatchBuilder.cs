@@ -55,8 +55,8 @@ namespace OpenSubdiv.Far
             }
 
             double invValence = 1.0 / valence;
-            double cosT = Math.Cos(2.0 * Math.PI * invValence);
-            double divisor = (cosT + 5.0) + Math.Sqrt((cosT + 9.0) * (cosT + 1.0));
+            double cosT = std.cos(2.0 * M_PI * invValence);
+            double divisor = (cosT + 5.0) + std.sqrt((cosT + 9.0) * (cosT + 1.0));
 
             return (16.0 * invValence / divisor);
         }
@@ -81,7 +81,7 @@ namespace OpenSubdiv.Far
             double pCoeff = oneOverValence * oneOverValPlus5;
             double tanCoeff = computeCoefficient(valence) * 0.5f * oneOverValPlus5;
 
-            double faceAngle = 2.0 * Math.PI * oneOverValence;
+            double faceAngle = 2.0 * M_PI * oneOverValence;
 
             //
             //  Assign position weights directly while accumulating an intermediate set
@@ -106,7 +106,7 @@ namespace OpenSubdiv.Far
                     int iPrev = (i + valence - 1) % valence;
                     int iNext = (i + 1) % valence;
 
-                    double cosICoeff = tanCoeff * Math.Cos(faceAngle * i);
+                    double cosICoeff = tanCoeff * std.cos(faceAngle * i);
 
                     tW[2 * iPrev] += R(cosICoeff * 2.0f);
                     tW[2 * iPrev + 1] += R(cosICoeff);
@@ -150,7 +150,7 @@ namespace OpenSubdiv.Far
                     Span<REAL> pWeights, Span<REAL> epWeights, Span<REAL> emWeights)
         {
             int numFaces = valence - 1;
-            double faceAngle = Math.PI / numFaces;
+            double faceAngle = M_PI / numFaces;
 
             int weightWidth = 2 * valence;
 
@@ -183,13 +183,13 @@ namespace OpenSubdiv.Far
             {
                 double k = (double)numFaces;
                 double theta = faceAngle;
-                double c = Math.Cos(theta);
-                double s = Math.Sin(theta);
+                double c = std.cos(theta);
+                double s = std.sin(theta);
                 double div3 = 1.0 / 3.0;
                 double div3kc = 1.0f / (3.0f * k + c);
                 double gamma = -4.0f * s * div3kc;
-                double alpha_0k = -((1.0f + 2.0f * c) * Math.Sqrt(1.0f + c)) * div3kc
-                                / Math.Sqrt(1.0f - c);
+                double alpha_0k = -((1.0f + 2.0f * c) * std.sqrt(1.0f + c)) * div3kc
+                                / std.sqrt(1.0f - c);
                 double beta_0 = s * div3kc;
 
                 tanWeights[0] = R(gamma * div3);
@@ -199,8 +199,8 @@ namespace OpenSubdiv.Far
 
                 for (int i = 1; i < valence - 1; ++i)
                 {
-                    double sinThetaI = Math.Sin(theta * i);
-                    double sinThetaIplus1 = Math.Sin(theta * (i + 1));
+                    double sinThetaI = std.sin(theta * i);
+                    double sinThetaIplus1 = std.sin(theta * (i + 1));
 
                     double alpha = 4.0f * sinThetaI * div3kc;
                     double beta = (sinThetaI + sinThetaIplus1) * div3kc;
@@ -226,8 +226,8 @@ namespace OpenSubdiv.Far
                 //  Ep is on interior edge and has all weights
                 int iEdgeNext = faceInRing;
                 double faceAngleNext = faceAngle * iEdgeNext;
-                double cosAngleNext = Math.Cos(faceAngleNext);
-                double sinAngleNext = Math.Sin(faceAngleNext);
+                double cosAngleNext = std.cos(faceAngleNext);
+                double sinAngleNext = std.sin(faceAngleNext);
 
                 for (int i = 0; i < weightWidth; ++i)
                 {
@@ -254,8 +254,8 @@ namespace OpenSubdiv.Far
                 //  Em is on interior edge and has all weights
                 int iEdgePrev = (faceInRing + 1) % valence;
                 double faceAnglePrev = faceAngle * iEdgePrev;
-                double cosAnglePrev = Math.Cos(faceAnglePrev);
-                double sinAnglePrev = Math.Sin(faceAnglePrev);
+                double cosAnglePrev = std.cos(faceAnglePrev);
+                double sinAnglePrev = std.sin(faceAnglePrev);
 
                 for (int i = 0; i < weightWidth; ++i)
                 {
@@ -646,14 +646,14 @@ namespace OpenSubdiv.Far
                                  && !corner.isSharp;
                 if (corner.isRegular)
                 {
-                    corner.faceAngle = R(Math.PI / 2.0);
+                    corner.faceAngle = R(M_PI_2);
                     corner.cosFaceAngle = R(0.0f);
                     corner.sinFaceAngle = R(1.0f);
                 }
                 else
                 {
                     corner.faceAngle =
-                        (corner.isBoundary ? R(Math.PI) : (R(2.0f) * R(Math.PI)))
+                        (corner.isBoundary ? R(M_PI) : (R(2.0f) * R(M_PI)))
                             / R(corner.numFaces);
                     corner.cosFaceAngle = REAL.Cos(corner.faceAngle);
                     corner.sinFaceAngle = REAL.Sin(corner.faceAngle);
@@ -777,7 +777,7 @@ namespace OpenSubdiv.Far
             //  computation must follow:
             //
             int maxRingSize = 1 + 2 * _maxValence;
-            int weightBufferSize = Math.Max(3 * maxRingSize, 2 * _numSourcePoints);
+            int weightBufferSize = std.max(3 * maxRingSize, 2 * _numSourcePoints);
 
             REAL[] weightBuffer = new REAL[weightBufferSize];
             int[] indexBuffer = new int[weightBufferSize];

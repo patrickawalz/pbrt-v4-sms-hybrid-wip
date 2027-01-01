@@ -484,7 +484,7 @@ namespace OpenSubdiv.Far
 
             Scheme scheme = new Scheme(SCHEME, _refiner._subdivOptions);
 
-            REAL[] fVertWeights = new REAL[Math.Max(parent.getMaxValence(), 16)];
+            REAL[] fVertWeights = new REAL[std.max(parent.getMaxValence(), 16)];
 
             for (int face = 0; face < parent.getNumFaces(); ++face)
             {
@@ -524,7 +524,7 @@ namespace OpenSubdiv.Far
             EdgeInterface eHood = new EdgeInterface(parent);
 
             REAL[] eVertWeights = new REAL[2];
-            REAL[] eFaceWeights = new REAL[Math.Max(parent.getMaxEdgeFaces(), 8)];
+            REAL[] eFaceWeights = new REAL[std.max(parent.getMaxEdgeFaces(), 8)];
 
             for (int edge = 0; edge < parent.getNumEdges(); ++edge)
             {
@@ -596,7 +596,7 @@ namespace OpenSubdiv.Far
 
             VertexInterface vHood = new VertexInterface(parent, child);
 
-            REAL[] weightBuffer = new REAL[Math.Max(2 * parent.getMaxValence(), 32)];
+            REAL[] weightBuffer = new REAL[std.max(2 * parent.getMaxValence(), 32)];
 
             for (int vert = 0; vert < parent.getNumVertices(); ++vert)
             {
@@ -676,7 +676,7 @@ namespace OpenSubdiv.Far
             FVarLevel parentFVar = parentLevel.getFVarLevel(channel);
             FVarLevel childFVar = childLevel.getFVarLevel(channel);
 
-            REAL[] fValueWeights = new REAL[Math.Max(parentLevel.getMaxValence(), 16)];
+            REAL[] fValueWeights = new REAL[std.max(parentLevel.getMaxValence(), 16)];
 
             for (int face = 0; face < parentLevel.getNumFaces(); ++face)
             {
@@ -730,7 +730,7 @@ namespace OpenSubdiv.Far
             //  the edge mask:
             //
             REAL[] eVertWeights = new REAL[2];
-            REAL[] eFaceWeights = new REAL[Math.Max(parentLevel.getMaxEdgeFaces(), 8)];
+            REAL[] eFaceWeights = new REAL[std.max(parentLevel.getMaxEdgeFaces(), 8)];
 
             Mask eMask = new Mask(eVertWeights, 0, null, 0, eFaceWeights, 0);
 
@@ -881,9 +881,9 @@ namespace OpenSubdiv.Far
 
             bool isLinearFVar = parentFVar.isLinear() || (_refiner._subdivType == SchemeType.SCHEME_BILINEAR);
 
-            REAL[] weightBuffer = new REAL[Math.Max(2 * parentLevel.getMaxValence(), 32)];
+            REAL[] weightBuffer = new REAL[std.max(2 * parentLevel.getMaxValence(), 32)];
 
-            int[] vEdgeValues = new int[Math.Max(parentLevel.getMaxValence(), 16)];
+            int[] vEdgeValues = new int[std.max(parentLevel.getMaxValence(), 16)];
 
             VertexInterface vHood = new VertexInterface(parentLevel, childLevel);
 
@@ -1065,8 +1065,8 @@ namespace OpenSubdiv.Far
             //  (hasTangents is passed in place of the (dstTan1Ptr && dstTan2Ptr) test)
             int numMasks = 1 + (hasTangents ? 2 : 0);
 
-            int[] indexBuffer = new int[Math.Max(maxWeightsPerMask, 33)];
-            REAL[] weightBuffer = new REAL[Math.Max(numMasks * maxWeightsPerMask, 99)];
+            int[] indexBuffer = new int[std.max(maxWeightsPerMask, 33)];
+            REAL[] weightBuffer = new REAL[std.max(numMasks * maxWeightsPerMask, 99)];
 
             //  Offsets into weightBuffer in place of the Weight * pointers:
             int vPosWeights = 0,
@@ -1213,8 +1213,8 @@ namespace OpenSubdiv.Far
 
             int maxWeightsPerMask = 1 + 2 * level.getMaxValence();
 
-            REAL[] weightBuffer = new REAL[Math.Max(maxWeightsPerMask, 33)];
-            int[] vEdgeBuffer = new int[Math.Max(level.getMaxValence(), 16)];
+            REAL[] weightBuffer = new REAL[std.max(maxWeightsPerMask, 33)];
+            int[] vEdgeBuffer = new int[std.max(level.getMaxValence(), 16)];
 
             //  This is a bit obscure -- assign both parent and child as last level
             VertexInterface vHood = new VertexInterface(level, level);

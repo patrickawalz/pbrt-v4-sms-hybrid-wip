@@ -93,7 +93,7 @@ namespace Oidn
             {
                 for (int i = 0; i < count; ++i)
                 {
-                    b[i] = gaussian.Next() * MathF.Sqrt(sigma2[i]);
+                    b[i] = gaussian.Next() * std.sqrt(sigma2[i]);
                     perturbed[i] = color[i] + eps * b[i];
                 }
                 run = iteration + 1;
@@ -140,10 +140,10 @@ namespace Oidn
                 }
                 double u1 = Uniform();
                 double u2 = Uniform();
-                double radius = Math.Sqrt(-2.0 * Math.Log(u1));
-                spare = (float)(radius * Math.Sin(2.0 * Math.PI * u2));
+                double radius = std.sqrt(-2.0 * std.log(u1));
+                spare = (float)(radius * std.sin(2.0 * M_PI * u2));
                 haveSpare = true;
-                return (float)(radius * Math.Cos(2.0 * Math.PI * u2));
+                return (float)(radius * std.cos(2.0 * M_PI * u2));
             }
 
             // (0, 1]
@@ -188,10 +188,10 @@ namespace Oidn
                     int at = row * padded_w + col;
                     for (int c = 0; c < 3; ++c)
                     {
-                        float h = Math.Max(x[source + c], 0f);
-                        float d = Math.Max(y[source + c], 0f);
+                        float h = std.max(x[source + c], 0f);
+                        float d = std.max(y[source + c], 0f);
                         float v = sigma2[source + c];
-                        v = (float.IsNaN(v) || float.IsInfinity(v)) ? 0f : Math.Max(v, 0f);
+                        v = (float.IsNaN(v) || float.IsInfinity(v)) ? 0f : std.max(v, 0f);
                         float s = sure[source + c];
                         s = (float.IsNaN(s) || float.IsInfinity(s)) ? 0f : s;
                         hdr[c * plane + at] = h;
@@ -201,10 +201,10 @@ namespace Oidn
                         float squared = (h - d) * (h - d);
                         input[(0 + c) * plane + at] = h;
                         input[(3 + c) * plane + at] = d;
-                        input[(6 + c) * plane + at] = MathF.Atan(v);
-                        input[(9 + c) * plane + at] = MathF.Atan(s);
-                        input[(12 + c) * plane + at] = MathF.Atan(squared);
-                        input[(15 + c) * plane + at] = MathF.Atan(s + v - squared);
+                        input[(6 + c) * plane + at] = std.atan(v);
+                        input[(9 + c) * plane + at] = std.atan(s);
+                        input[(12 + c) * plane + at] = std.atan(squared);
+                        input[(15 + c) * plane + at] = std.atan(s + v - squared);
                     }
                 }
             });
@@ -263,8 +263,8 @@ namespace Oidn
                 sum += variance[i];
             }
             float meanVariance = (float)(sum / (3.0 * plane));
-            float sigma = 100f * MathF.Sqrt(Math.Min(Math.Max(meanVariance, 0f), 1f));
-            sigma = Math.Max(sigma, 1e-3f);
+            float sigma = 100f * std.sqrt(std.min(std.max(meanVariance, 0f), 1f));
+            sigma = std.max(sigma, 1e-3f);
             float[] weight = new float[blurSize * blurSize];
             float[] weightSquared = new float[blurSize * blurSize];
             for (int i = 0; i < blurSize; ++i)
@@ -273,7 +273,7 @@ namespace Oidn
                 {
                     float dx = i - half;
                     float dy = j - half;
-                    float value = MathF.Exp(-0.5f * (dx * dx + dy * dy) / (sigma * sigma)) / (sigma * MathF.Sqrt(2f * MathF.PI));
+                    float value = std.exp(-0.5f * (dx * dx + dy * dy) / (sigma * sigma)) / (sigma * std.sqrt(2f * (float)M_PI));
                     weight[i * blurSize + j] = value;
                     weightSquared[i * blurSize + j] = value * value;
                 }
@@ -337,7 +337,7 @@ namespace Oidn
                         maxAt[c3] = bestAt;
                     }
                     varianceBlur += (maxVariance[0] + maxVariance[1] + maxVariance[2]) / 9f;
-                    varianceBlur = Math.Max(varianceBlur, 0f);
+                    varianceBlur = std.max(varianceBlur, 0f);
 
                     // (the gather of the Python reads the first channel at the index of each channel)
                     float hdrExtra = (hdr[maxAt[0]] + hdr[maxAt[1]] + hdr[maxAt[2]]) / 3f;
@@ -345,8 +345,8 @@ namespace Oidn
                     hdrBlur += hdrExtra;
                     mixBlur += mixExtra;
 
-                    float t = MathF.Abs(mixBlur - hdrBlur) / (MathF.Sqrt(varianceBlur) + 1e-6f);
-                    float significance = 0.5f * (1f - Erf(a * (t - c) / MathF.Sqrt(2f)));
+                    float t = std.abs(mixBlur - hdrBlur) / (std.sqrt(varianceBlur) + 1e-6f);
+                    float significance = 0.5f * (1f - Erf(a * (t - c) / std.sqrt(2f)));
                     int target = row * w + col;
                     for (int c3 = 0; c3 < 3; ++c3)
                     {
@@ -363,7 +363,7 @@ namespace Oidn
         {
             double x = value;
             double sign = x < 0 ? -1.0 : 1.0;
-            x = Math.Abs(x);
+            x = std.abs(x);
             double result;
             if (x < 2.5)
             {
@@ -379,7 +379,7 @@ namespace Oidn
                         break;
                     }
                 }
-                result = 2.0 / Math.Sqrt(Math.PI) * Math.Exp(-x * x) * total;
+                result = 2.0 / std.sqrt(M_PI) * std.exp(-x * x) * total;
             }
             else
             {
@@ -389,7 +389,7 @@ namespace Oidn
                 {
                     f = n / 2.0 / (x + f);
                 }
-                result = 1.0 - Math.Exp(-x * x) / Math.Sqrt(Math.PI) / (x + f);
+                result = 1.0 - std.exp(-x * x) / std.sqrt(M_PI) / (x + f);
             }
             return (float)(sign * result);
         }
@@ -439,8 +439,8 @@ namespace Oidn
                     float x1 = output[c * plane + at];
                     float x2 = output[(3 + c) * plane + at];
                     float x3 = output[(6 + c) * plane + at];
-                    float value = (x1 - x2) / Math.Max(x3, 1e-6f);
-                    alpha[i] = Math.Min(Math.Max(value, 0f), 1f);
+                    float value = (x1 - x2) / std.max(x3, 1e-6f);
+                    alpha[i] = std.min(std.max(value, 0f), 1f);
                 });
                 return alpha;
             }
@@ -449,7 +449,7 @@ namespace Oidn
             {
                 Parallel.For(0, (values.Length + 65535) / 65536, delegate (int block)
                 {
-                    int end = Math.Min(values.Length, (block + 1) * 65536);
+                    int end = std.min(values.Length, (block + 1) * 65536);
                     for (int i = block * 65536; i < end; ++i)
                     {
                         if (values[i] < 0f)
@@ -464,7 +464,7 @@ namespace Oidn
             {
                 Parallel.For(0, (target.Length + 65535) / 65536, delegate (int block)
                 {
-                    int end = Math.Min(target.Length, (block + 1) * 65536);
+                    int end = std.min(target.Length, (block + 1) * 65536);
                     for (int i = block * 65536; i < end; ++i)
                     {
                         target[i] += other[i];

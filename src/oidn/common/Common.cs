@@ -233,7 +233,7 @@ namespace Oidn
 
         public static int clamp(int x, int minVal, int maxVal)
         {
-            return Math.Min(Math.Max(x, minVal), maxVal);
+            return min(max(x, minVal), maxVal);
         }
     }
 

@@ -121,8 +121,8 @@ namespace OpenSubdiv.Far
 
                     int patchFaceId = patchParams[j].GetFaceId();
 
-                    _minPatchFace = Math.Min(_minPatchFace, patchFaceId);
-                    _maxPatchFace = Math.Max(_maxPatchFace, patchFaceId);
+                    _minPatchFace = std.min(_minPatchFace, patchFaceId);
+                    _maxPatchFace = std.max(_maxPatchFace, patchFaceId);
                 }
             }
         }
@@ -153,7 +153,7 @@ namespace OpenSubdiv.Far
                 int depth = param.GetDepth();
                 int rootDepth = param.NonQuadRoot() ? 1 : 0;
 
-                _maxDepth = Math.Max(_maxDepth, depth);
+                _maxDepth = std.max(_maxDepth, depth);
 
                 QuadNode node = _quadtree[param.GetFaceId() - _minPatchFace];
 

@@ -156,8 +156,8 @@ namespace OpenSubdiv.Far
                 }
                 _localRingOffsets[cIndex] = _numSourcePoints;
 
-                _maxValence = Math.Max(_maxValence, corner._numFaces + cornerBoundary);
-                _maxRingSize = Math.Max(_maxRingSize, _ringSizes[cIndex]);
+                _maxValence = std.max(_maxValence, corner._numFaces + cornerBoundary);
+                _maxRingSize = std.max(_maxRingSize, _ringSizes[cIndex]);
 
                 _numSourcePoints += _localRingSizes[cIndex];
             }

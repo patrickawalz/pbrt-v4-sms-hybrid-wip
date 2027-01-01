@@ -368,10 +368,10 @@ namespace OpenSubdiv.Sdc
                 //  The irregular case -- formulae from Biermann et al:
 
                 double k     = (double) (interiorEdgeCount + 1);
-                double theta = Math.PI / k;
+                double theta = M_PI / k;
 
-                double cosTheta = Math.Cos(theta);
-                double sinTheta = Math.Sin(theta);
+                double cosTheta = std.cos(theta);
+                double sinTheta = std.sin(theta);
 
                 //  Loop/Schaefer use a different divisor here (3*k + cos(theta)):
                 double commonDenom = 1.0f / (k * (3.0f + cosTheta));
@@ -392,7 +392,7 @@ namespace OpenSubdiv.Sdc
                 for (int i = 1; i < k; ++i)
                 {
                     sinThetaI      = sinThetaIplus1;
-                    sinThetaIplus1 = Math.Sin((i + 1) * theta);
+                    sinThetaIplus1 = std.sin((i + 1) * theta);
 
                     tan2Mask.EdgeWeight(creaseEnds[0] + i) = Scheme.Cd<WEIGHT>((4.0f * sinThetaI) * commonDenom);
                     tan2Mask.FaceWeight(creaseEnds[0] + i) = Scheme.Cd<WEIGHT>((sinThetaI + sinThetaIplus1) * commonDenom);
@@ -455,21 +455,21 @@ namespace OpenSubdiv.Sdc
             }
             else
             {
-                double theta = 2.0f * Math.PI / (double)valence;
+                double theta = 2.0f * M_PI / (double)valence;
 
-                double cosTheta     = Math.Cos(theta);
-                double cosHalfTheta = Math.Cos(theta * 0.5f);
+                double cosTheta     = std.cos(theta);
+                double cosHalfTheta = std.cos(theta * 0.5f);
 
                 double lambda = (5.0 / 16.0) + (1.0 / 16.0) *
-                        (cosTheta + cosHalfTheta * Math.Sqrt(2.0f * (9.0f + cosTheta)));
+                        (cosTheta + cosHalfTheta * std.sqrt(2.0f * (9.0f + cosTheta)));
 
                 double edgeWeightScale = 4.0f;
                 double faceWeightScale = 1.0f / (4.0f * lambda - 1.0f);
 
                 for (int i = 0; i < valence; ++i)
                 {
-                    double cosThetaI      = Math.Cos(  i  * theta);
-                    double cosThetaIplus1 = Math.Cos((i + 1) * theta);
+                    double cosThetaI      = std.cos(  i  * theta);
+                    double cosThetaIplus1 = std.cos((i + 1) * theta);
 
                     tan1Mask.EdgeWeight(i) = Scheme.Cd<WEIGHT>(edgeWeightScale * cosThetaI);
                     tan1Mask.FaceWeight(i) = Scheme.Cd<WEIGHT>(faceWeightScale * (cosThetaI + cosThetaIplus1));
