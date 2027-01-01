@@ -212,10 +212,17 @@ Rule: no call of `System.Math` or `System.MathF` outside the stub. A call that i
 
 Done in `src/pbrt` (sources, tests, tools): 436 calls in 69 files. `Math.Round(x)` is `std.rint(x)` (both round to even), `Math.Round(x, MidpointRounding.AwayFromZero)` is `std.round(x)`, `Math.Round(x, n)` is `std.rint(x * 1e n) / 1e n`, `Math.Log(x, 2)` is `std.log2(x)`, `BitIncrement` and `BitDecrement` are `std.nextafter`. Added to the stub for calls that `<cmath>` has no function for: `std.sign`, `std.sincos`. As in C++, a `float` argument now gives a `float` result where `Math.X` promoted it to `double`.
 
-Library by library (the rule from 1 January 2027: each port resembles its original; the constants of a ported library keep the type that the original has, `float` or `double`, not `Float`):
-- `src/ext` as compiled into `pbrt_lib` (flip, lodepng, nanoflann, openexr, openpgl, openvdb, ptex, skymodel, stb_image, the OpenSubdiv files outside `far`, `sdc`, `vtr`): 452 calls through the stub, none left. Their `Math.PI` is `std.M_PI` (`M_PI` is what FLIP writes; a member of the stub, a `double` as the macro of `<cmath>`), so `(float)std.M_PI` where the original has `float(M_PI)`. `std.M_PI` and `std.M_E` are new in the stub.
-- Not done, because these are projects of their own that `pbrt_lib` references and they have no stub: `opensubdiv_lib` (`src/ext/opensubdiv/far`, `sdc`, `vtr`: 76 calls, 18 `Math.PI`, which OpenSubdiv writes `M_PI`), `osl_lib` (583 calls, 37 constants), `materialx_lib` (51 calls), `oidn_lib` (77 calls, 5 constants). The stub has to be in an assembly below all of them (a second public `std` in another library is ambiguous for every project that references both).
-- Not done: the constants of `src/pbrt` (`Math.PI` 1,276 times, `MathF.PI` 77 times): `Pi` where the value is a `Float`, as pbrt-v4 writes it, and what the `double` code of our own becomes is part of its move to `Float`; the viewers (about 590 calls, not built here).
+Ported libraries (rule set on 1 January 2027): the source of a port stays as close to its original as it can, so that an update of the library is easy to bring in. A call is a `std` call only where the original has a `std::` call; what the original writes another way stays that way (`powf`, `sqrtf`, a bare `max`, a constant of its own such as FLIP's `const float PI = 3.14159265358979f`). The constants keep the type that the original has (`float` or `double`), not `Float`. Where C# needs the stub for a name that the original writes bare, the stub is reached through a global using so that the line reads as the original. Each library is checked against a fresh download of its source, one at a time.
+
+The stub itself goes into a shared source project named `stdlib` that every project that uses it imports (decided 1 January 2027; not done yet). Today `std.cs` is in `src/pbrt` and `cmd/rgb2spec_opt.csproj` includes the file.
+
+State of the libraries:
+- `src/ext` as compiled into `pbrt_lib` (flip, lodepng, nanoflann, openexr, openpgl, openvdb, ptex, skymodel, stb_image): commit `7be8bec` changed every `Math` call to the `std` call of the same function and every `Math.PI` to `std.M_PI` without looking at the originals. That was too broad and is to be redone library by library against the originals.
+  - FLIP (checked against NVlabs/flip, `src/cpp/FLIP.h`): the constant is `PI` as the original has it (`(float)PI`, `(float)(PI * PI)`). Still to check: its calls (the original has `powf`, `sqrtf` and bare `abs`, `max`, `min` beside the `std::` ones).
+  - lodepng, nanoflann, openexr, openpgl, openvdb (NanoVDB), ptex, skymodel, stb_image: not checked yet.
+- `opensubdiv_lib` (`src/ext/opensubdiv/far`, `sdc`, `vtr`, and `tests`), `osl_lib`, `materialx_lib`, `oidn_lib`: untouched (they have no stub until `stdlib` exists).
+- `src/pbrt`: the calls are done (above); the constants (`Math.PI` 1,276 times, `MathF.PI` 77 times) are not: `Pi` where pbrt-v4 would write it, and each reference port of `src/pbrt` as its original has it.
+- The viewers: not done (not built here).
 
 ## Dead code pass (1 January 2027)
 

@@ -703,10 +703,12 @@ namespace flip_detail
         public const float gw = 0.082f;
         public const float gqf = 0.5f;
 
+        public const float PI = 3.14159265358979f;
+
         //  Pixels per degree (PPD)
         public static float calculatePPD(float dist, float resolutionX, float monitorWidth)
         {
-            return dist * (resolutionX / monitorWidth) * ((float)std.M_PI / 180.0f);
+            return dist * (resolutionX / monitorWidth) * ((float)PI / 180.0f);
         }
 
         private static float HyAB(color3 refPixel, color3 testPixel)
@@ -723,15 +725,15 @@ namespace flip_detail
 
         private static float GaussSum(float x2, float a1, float b1, float a2, float b2)
         {
-            float pi = (float)std.M_PI;
-            float pi_sq = (float)(std.M_PI * std.M_PI);
+            float pi = (float)PI;
+            float pi_sq = (float)(PI * PI);
             return a1 * std.sqrt(pi / b1) * std.exp(-pi_sq * x2 / b1) + a2 * std.sqrt(pi / b2) * std.exp(-pi_sq * x2 / b2);
         }
 
         public void generateSpatialFilter(float ppd)
         {
             float deltaX = 1.0f / ppd;
-            float pi_sq = (float)(std.M_PI * std.M_PI);
+            float pi_sq = (float)(PI * PI);
             // constants for Gaussians -- see paper for details.
             color3 a1 = new color3(1.0f, 1.0f, 34.1f);
             color3 b1 = new color3(0.0047f, 0.0053f, 0.04f);
