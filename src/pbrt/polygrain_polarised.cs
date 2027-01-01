@@ -129,7 +129,7 @@ namespace pbrt
             if (length > 0)
             {
                 h /= length;
-                mg.Vec3d hd = V3(h), od = V3(wo), id = V3(wi);
+                Vector3<double> hd = V3(h), od = V3(wo), id = V3(wi);
                 for (int j = 0; j < dist.n; ++j)
                 {
                     if (spec[j] == PolyGrainSpecular.None)

@@ -54,9 +54,9 @@ namespace pbrt
         public SampledSpectrum emission;
         public UgpMaterial Material() { return material; }
 
-        private static UgpVector ToUgp(Vector3f v)
+        private static Vector3<double> ToUgp(Vector3f v)
         {
-            return new UgpVector(v.x, v.y, v.z);
+            return new Vector3<double>(v.x, v.y, v.z);
         }
 
         private static ulong Mix(ulong h, uint bits)
@@ -116,7 +116,7 @@ namespace pbrt
 
         public override pstd.optional<PhaseFunctionSample> Sample_p(Vector3f wo, Point2f u)
         {
-            UgpVector direction;
+            Vector3<double> direction;
             UgpLobes weight = material.SampleLobes(ToUgp(wo), out direction, random.Next(), random.Next(), random.Next(), u.x, u.y);
             Vector3f wi = new Vector3f((Float)direction.x, (Float)direction.y, (Float)direction.z);
             Float length = Length(wi);
@@ -290,7 +290,7 @@ namespace pbrt
             illuminantScale = 1 / SpectrumToPhotometric(colorSpace.illuminant);
             for (int i = 0; i < asset.materials.Count; ++i)
             {
-                if (!asset.materials[i].closure.emissive.IsZero())
+                if (!UgpMath.IsZero(asset.materials[i].closure.emissive))
                 {
                     emissive = true;
                 }
@@ -300,7 +300,7 @@ namespace pbrt
             double total = 0.0;
             for (int i = 0; i < asset.lights.Count; ++i)
             {
-                UgpVector power = asset.lights[i].Power();
+                Vector3<double> power = asset.lights[i].Power();
                 total += std.max(0.299 * power.x + 0.587 * power.y + 0.114 * power.z, 0.0);
                 lightCdf[i] = total;
             }
@@ -343,9 +343,9 @@ namespace pbrt
             return (lightCdf[light] - before) / lightTotal;
         }
 
-        public SampledSpectrum Emission(UgpVector e, SampledWavelengths lambda)
+        public SampledSpectrum Emission(Vector3<double> e, SampledWavelengths lambda)
         {
-            if (e.IsZero())
+            if (UgpMath.IsZero(e))
             {
                 return new SampledSpectrum(0f);
             }
@@ -385,15 +385,15 @@ namespace pbrt
 
         public SampledSpectrum Albedo(UgpMaterial material, SampledWavelengths lambda)
         {
-            UgpVector c = material.closure.basecolor;
+            Vector3<double> c = material.closure.basecolor;
             RGB rgb = new RGB((Float)std.min(std.max(c.x, 0.0), 1.0), (Float)std.min(std.max(c.y, 0.0), 1.0), (Float)std.min(std.max(c.z, 0.0), 1.0));
             return new RGBAlbedoSpectrum(colorSpace, rgb).Sample(lambda);
         }
 
         public SampledSpectrum Emission(UgpMaterial material, SampledWavelengths lambda)
         {
-            UgpVector e = material.closure.emissive;
-            if (e.IsZero())
+            Vector3<double> e = material.closure.emissive;
+            if (UgpMath.IsZero(e))
             {
                 return new SampledSpectrum(0f);
             }
@@ -404,13 +404,13 @@ namespace pbrt
         private static UgpSimilarity Similarity(Transform renderFromMedium, FileLoc loc)
         {
             SquareMatrix4 m = renderFromMedium.GetMatrix();
-            UgpMatrix linear = UgpMatrix.FromRows(new UgpVector(m[0][0], m[0][1], m[0][2]), new UgpVector(m[1][0], m[1][1], m[1][2]), new UgpVector(m[2][0], m[2][1], m[2][2]));
-            double a = new UgpVector(m[0][0], m[1][0], m[2][0]).Norm(), b = new UgpVector(m[0][1], m[1][1], m[2][1]).Norm(), c = new UgpVector(m[0][2], m[1][2], m[2][2]).Norm();
+            UgpMatrix linear = UgpMatrix.FromRows(new Vector3<double>(m[0][0], m[0][1], m[0][2]), new Vector3<double>(m[1][0], m[1][1], m[1][2]), new Vector3<double>(m[2][0], m[2][1], m[2][2]));
+            double a = Length(new Vector3<double>(m[0][0], m[1][0], m[2][0])), b = Length(new Vector3<double>(m[0][1], m[1][1], m[2][1])), c = Length(new Vector3<double>(m[0][2], m[1][2], m[2][2]));
             if (std.abs(a - b) > 1e-3 * a || std.abs(a - c) > 1e-3 * a || !(linear.Determinant() > 0))
             {
                 ErrorExit(loc, "\"gaussians\": the transform of the medium must be a rotation, a translation and a uniform scale (no mirroring).");
             }
-            return new UgpSimilarity(linear, new UgpVector(m[0][3], m[1][3], m[2][3]));
+            return new UgpSimilarity(linear, new Vector3<double>(m[0][3], m[1][3], m[2][3]));
         }
 
         // Section 7.2 after a conversion: "integer optimize" iterations of the transmittance optimisation against "integer views" views of the source of "integer resolution" pixels
@@ -450,17 +450,17 @@ namespace pbrt
         private static UgpMesh ReadMesh(ParameterDictionary parameters, UgpClosure closure, FileLoc loc)
         {
             string meshFile = parameters.GetOneString("meshfile", "");
-            UgpVector[] positions;
+            Vector3<double>[] positions;
             int[] indices;
-            UgpVector[] normals = null;
+            Vector3<double>[] normals = null;
             if (meshFile != "")
             {
                 TriQuadMesh ply = TriQuadMesh.ReadPLY(ResolveFilename(meshFile));
                 ply.ConvertToOnlyTriangles();
-                positions = new UgpVector[ply.p.size()];
+                positions = new Vector3<double>[ply.p.size()];
                 for (int i = 0; i < positions.Length; ++i)
                 {
-                    positions[i] = new UgpVector(ply.p[i].x, ply.p[i].y, ply.p[i].z);
+                    positions[i] = new Vector3<double>(ply.p[i].x, ply.p[i].y, ply.p[i].z);
                 }
                 indices = new int[ply.triIndices.size()];
                 for (int i = 0; i < indices.Length; ++i)
@@ -469,10 +469,10 @@ namespace pbrt
                 }
                 if ((int)ply.n.size() == positions.Length)
                 {
-                    normals = new UgpVector[positions.Length];
+                    normals = new Vector3<double>[positions.Length];
                     for (int i = 0; i < normals.Length; ++i)
                     {
-                        normals[i] = new UgpVector(ply.n[i].x, ply.n[i].y, ply.n[i].z);
+                        normals[i] = new Vector3<double>(ply.n[i].x, ply.n[i].y, ply.n[i].z);
                     }
                 }
             }
@@ -484,19 +484,19 @@ namespace pbrt
                 {
                     ErrorExit(loc, "\"gaussians\": a mesh needs \"point3 P\" and \"integer indices\" (or \"string meshfile\").");
                 }
-                positions = new UgpVector[points.Count];
+                positions = new Vector3<double>[points.Count];
                 for (int i = 0; i < positions.Length; ++i)
                 {
-                    positions[i] = new UgpVector(points[i].x, points[i].y, points[i].z);
+                    positions[i] = new Vector3<double>(points[i].x, points[i].y, points[i].z);
                 }
                 indices = triangles.ToArray();
                 List<Normal3f> vertexNormals = parameters.GetNormal3fArray("N");
                 if (vertexNormals.Count == positions.Length)
                 {
-                    normals = new UgpVector[positions.Length];
+                    normals = new Vector3<double>[positions.Length];
                     for (int i = 0; i < normals.Length; ++i)
                     {
-                        normals[i] = new UgpVector(vertexNormals[i].x, vertexNormals[i].y, vertexNormals[i].z);
+                        normals[i] = new Vector3<double>(vertexNormals[i].x, vertexNormals[i].y, vertexNormals[i].z);
                     }
                 }
             }
@@ -536,7 +536,7 @@ namespace pbrt
             }
             UgpAlpha alpha = alphaName == "raw" ? UgpAlpha.Raw : UgpAlpha.Scale;
             List<Float> scalar = parameters.GetFloatArray("scalar");
-            UgpVector rawScalar = scalar.Count >= 3 ? new UgpVector(scalar[0], scalar[1], scalar[2]) : new UgpVector(1, 1, 1);
+            Vector3<double> rawScalar = scalar.Count >= 3 ? new Vector3<double>(scalar[0], scalar[1], scalar[2]) : new Vector3<double>(1, 1, 1);
             UgpAsset asset;
             if (filename != "")
             {
@@ -552,10 +552,10 @@ namespace pbrt
                     {
                         // Section 7.1 conversion from 3DGS: the PLY is a 3DGS reconstruction of the model in "string source" (a PLY mesh)
                         List<Float> colour = parameters.GetFloatArray("basecolor");
-                        UgpVector basecolor = colour.Count >= 3 ? new UgpVector(colour[0], colour[1], colour[2]) : new UgpVector(0.8, 0.8, 0.8);
-                        UgpClosure sourceClosure = UgpScenes.PrincipledClosure(basecolor, parameters.GetOneFloat("roughness", 0.5f), parameters.GetOneFloat("metallic", 0f), 1.5, 0.5, UgpVector.Zero);
+                        Vector3<double> basecolor = colour.Count >= 3 ? new Vector3<double>(colour[0], colour[1], colour[2]) : new Vector3<double>(0.8, 0.8, 0.8);
+                        UgpClosure sourceClosure = UgpScenes.PrincipledClosure(basecolor, parameters.GetOneFloat("roughness", 0.5f), parameters.GetOneFloat("metallic", 0f), 1.5, 0.5, new Vector3<double>(0, 0, 0));
                         UgpMesh source = ReadMesh(parameters, sourceClosure, loc);
-                        asset = UgpConversion.From3dgs(UgpScenes.LoadPly(path, UgpAlpha.Raw, new UgpVector(1, 1, 1), null), source, ConversionSettings(parameters));
+                        asset = UgpConversion.From3dgs(UgpScenes.LoadPly(path, UgpAlpha.Raw, new Vector3<double>(1, 1, 1), null), source, ConversionSettings(parameters));
                         asset = OptimizeTransmittance(asset, source, parameters);
                         asset = UgpScenes.Transform(asset, similarity);
                     }
@@ -604,7 +604,7 @@ namespace pbrt
                 Console.Error.WriteLine("radiance field: trained, " + asset.Count + " Gaussians, PSNR train " + MeanPsnr(asset, views) + " dB, test " + MeanPsnr(asset, testViews) + " dB");
                 for (int i = 0; i < asset.Count; ++i)
                 {
-                    asset.materials[i].closure.basecolor = UgpVector.Zero;
+                    asset.materials[i].closure.basecolor = new Vector3<double>(0, 0, 0);
                     asset.materials[i].closure.specularR0Multiplier = 0.0;
                     asset.materials[i].closure.metallic = 0.0;
                 }
@@ -619,9 +619,9 @@ namespace pbrt
             {
                 // Section 7.1 conversion of a mesh: "point3 P" and "integer indices" (and "normal N"), or "string meshfile" (PLY), made into "integer count" Gaussians
                 List<Float> colour = parameters.GetFloatArray("basecolor");
-                UgpVector basecolor = colour.Count >= 3 ? new UgpVector(colour[0], colour[1], colour[2]) : new UgpVector(0.8, 0.8, 0.8);
+                Vector3<double> basecolor = colour.Count >= 3 ? new Vector3<double>(colour[0], colour[1], colour[2]) : new Vector3<double>(0.8, 0.8, 0.8);
                 List<Float> glow = parameters.GetFloatArray("emissive");
-                UgpVector emissive = glow.Count >= 3 ? new UgpVector(glow[0], glow[1], glow[2]) : UgpVector.Zero;
+                Vector3<double> emissive = glow.Count >= 3 ? new Vector3<double>(glow[0], glow[1], glow[2]) : new Vector3<double>(0, 0, 0);
                 UgpClosure meshClosure = UgpScenes.PrincipledClosure(basecolor, parameters.GetOneFloat("roughness", 0.5f), parameters.GetOneFloat("metallic", 0f), 1.5, 0.5, emissive);
                 UgpMesh mesh = ReadMesh(parameters, meshClosure, loc);
                 UgpConversionSettings settings = ConversionSettings(parameters);
@@ -632,25 +632,25 @@ namespace pbrt
             else if (builtin == "random" || builtin == "ellipsoid" || builtin == "cylinder")
             {
                 List<Float> colour = parameters.GetFloatArray("basecolor");
-                UgpVector basecolor = colour.Count >= 3 ? new UgpVector(colour[0], colour[1], colour[2]) : new UgpVector(0.8, 0.8, 0.8);
+                Vector3<double> basecolor = colour.Count >= 3 ? new Vector3<double>(colour[0], colour[1], colour[2]) : new Vector3<double>(0.8, 0.8, 0.8);
                 List<Float> glow = parameters.GetFloatArray("emissive");
-                UgpVector emissive = glow.Count >= 3 ? new UgpVector(glow[0], glow[1], glow[2]) : UgpVector.Zero;
+                Vector3<double> emissive = glow.Count >= 3 ? new Vector3<double>(glow[0], glow[1], glow[2]) : new Vector3<double>(0, 0, 0);
                 UgpClosure closure = UgpScenes.PrincipledClosure(basecolor, parameters.GetOneFloat("roughness", 0.5f), parameters.GetOneFloat("metallic", 0f), 1.5, 0.5, emissive);
                 double intensity = parameters.GetOneFloat("intensity", 1f);
                 double sigma = parameters.GetOneFloat("sigma", 0.5f);
                 double radius = parameters.GetOneFloat("radius", 0.5f);
                 if (builtin == "random")
                 {
-                    asset = UgpScenes.CreateRandom(parameters.GetOneInt("count", 1000), new UgpVector(-1, -1, -1), new UgpVector(1, 1, 1), intensity, new UgpVector(0, 0, 1), sigma,
+                    asset = UgpScenes.CreateRandom(parameters.GetOneInt("count", 1000), new Vector3<double>(-1, -1, -1), new Vector3<double>(1, 1, 1), intensity, new Vector3<double>(0, 0, 1), sigma,
                                                    true, parameters.GetOneFloat("roughness", 0.5f), parameters.GetOneFloat("metallic", 0f), (ulong)parameters.GetOneInt("seed", 1));
                 }
                 else if (builtin == "ellipsoid")
                 {
-                    asset = UgpScenes.CreateEllipsoid(new UgpVector(0, 0, 0), UgpQuaternion.Identity, new UgpVector(radius, radius, radius), intensity, sigma, new UgpVector(0, 0, 1), closure);
+                    asset = UgpScenes.CreateEllipsoid(new Vector3<double>(0, 0, 0), UgpQuaternion.Identity, new Vector3<double>(radius, radius, radius), intensity, sigma, new Vector3<double>(0, 0, 1), closure);
                 }
                 else
                 {
-                    asset = UgpScenes.CreateCylinder(parameters.GetOneFloat("length", 1f), radius, parameters.GetOneInt("segments", 32), intensity, sigma, new UgpVector(0, 0, 1), closure);
+                    asset = UgpScenes.CreateCylinder(parameters.GetOneFloat("length", 1f), radius, parameters.GetOneInt("segments", 32), intensity, sigma, new Vector3<double>(0, 0, 1), closure);
                 }
                 // the colour of the Gaussians of the random cloud, and the first "emissivecount" of them emissive (all if it is not given): emissive Gaussians are lights
                 int emissiveCount = parameters.GetOneInt("emissivecount", asset.Count);
@@ -662,7 +662,7 @@ namespace pbrt
                         {
                             asset.materials[i].closure.basecolor = basecolor;
                         }
-                        if (!emissive.IsZero() && i < emissiveCount)
+                        if (!UgpMath.IsZero(emissive) && i < emissiveCount)
                         {
                             asset.materials[i].closure.emissive = emissive;
                         }
@@ -717,7 +717,7 @@ namespace pbrt
 
         private UgpRay MakeRay(Point3f o, Vector3f d, double tmax, bool leavesCollision)
         {
-            UgpRay ray = new UgpRay(new UgpVector(o.x, o.y, o.z), new UgpVector(d.x, d.y, d.z), 0.0, tmax);
+            UgpRay ray = new UgpRay(new Vector3<double>(o.x, o.y, o.z), new Vector3<double>(d.x, d.y, d.z), 0.0, tmax);
             if (leavesCollision && m_ctx.gaussianVertex != null)
             {
                 // the ray that leaves a Gaussian starts after it (the release: bounce offset), and does not meet that Gaussian again
@@ -826,7 +826,7 @@ namespace pbrt
             {
                 double scatterPdf = m_ctx.gaussianVertex.PDF(m_ctx.gaussianVertexWo, wi.d);
                 UgpLight emitter = cloud.asset.lights[material.lightIndex];
-                double lightPdf = emitter.Pdf(new UgpVector(wi.o.x, wi.o.y, wi.o.z), new UgpVector(wi.d.x, wi.d.y, wi.d.z), t0) * cloud.LightProbability(material.lightIndex);
+                double lightPdf = emitter.Pdf(new Vector3<double>(wi.o.x, wi.o.y, wi.o.z), new Vector3<double>(wi.d.x, wi.d.y, wi.d.z), t0) * cloud.LightProbability(material.lightIndex);
                 if (lightPdf > 0.0 && scatterPdf > 0.0)
                 {
                     emitted = emitted * (Float)(scatterPdf * scatterPdf / (scatterPdf * scatterPdf + lightPdf * lightPdf));
@@ -862,9 +862,9 @@ namespace pbrt
             {
                 return new SampledSpectrum(0f);
             }
-            UgpVector direction;
+            Vector3<double> direction;
             double distance, pdf;
-            UgpVector weight = emitter.Sample(new UgpVector(P.x, P.y, P.z), u0, u1, out direction, out distance, out pdf);
+            Vector3<double> weight = emitter.Sample(new Vector3<double>(P.x, P.y, P.z), u0, u1, out direction, out distance, out pdf);
             if (!(pdf > 0.0) || !(distance > 0.0))
             {
                 return new SampledSpectrum(0f);

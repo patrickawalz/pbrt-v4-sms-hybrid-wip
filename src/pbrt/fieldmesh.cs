@@ -135,7 +135,7 @@ namespace pbrt
             for (int g = 0; g < asset.Count; ++g)
             {
                 total = UgpBounds.Join(total, asset.gaussians[g].bounds);
-                UgpVector e = asset.gaussians[g].bounds.max - asset.gaussians[g].bounds.min;
+                Vector3<double> e = asset.gaussians[g].bounds.max - asset.gaussians[g].bounds.min;
                 extentSum += (e.x + e.y + e.z) / 3;
             }
             lower = total.min;
@@ -168,7 +168,7 @@ namespace pbrt
         private readonly UgpAsset asset;
         private readonly double bucketSize;
         private readonly Dictionary<long, List<int>> buckets = new Dictionary<long, List<int>>();
-        public readonly UgpVector lower, upper;
+        public readonly Vector3<double> lower, upper;
 
         private int Bucket(double x, double origin)
         {
@@ -176,9 +176,9 @@ namespace pbrt
         }
 
         // The density at p and its gradient
-        public double Density(UgpVector p, out UgpVector gradient)
+        public double Density(Vector3<double> p, out Vector3<double> gradient)
         {
-            gradient = UgpVector.Zero;
+            gradient = new Vector3<double>(0, 0, 0);
             double sum = 0;
             long key = ((long)Bucket(p.x, lower.x) << 42) | ((long)Bucket(p.y, lower.y) << 21) | (long)Bucket(p.z, lower.z);
             if (p.x < lower.x || p.y < lower.y || p.z < lower.z || !buckets.TryGetValue(key, out List<int> list))
@@ -193,8 +193,8 @@ namespace pbrt
                 {
                     continue;
                 }
-                UgpVector local = gaussian.rsInverse * (p - gaussian.mu);
-                double value = std.exp(-0.5 * local.Dot(local)) * gaussian.normalization * gaussian.intensityScale;
+                Vector3<double> local = gaussian.rsInverse * (p - gaussian.mu);
+                double value = std.exp(-0.5 * Dot(local, local)) * gaussian.normalization * gaussian.intensityScale;
                 sum += value;
                 gradient = gradient - (gaussian.rsInverse.Transposed() * local) * value;
             }
@@ -290,8 +290,8 @@ namespace pbrt
                 double reach = std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
                 field = (Vector3<double> p) =>
                 {
-                    double d = density.Density(new UgpVector(p.x, p.y, p.z), out UgpVector gradient);
-                    double slope = gradient.Norm();
+                    double d = density.Density(new Vector3<double>(p.x, p.y, p.z), out Vector3<double> gradient);
+                    double slope = Length(gradient);
                     double difference = level - d;
                     return slope > 1e-12 ? std.max(-reach, std.min(reach, difference / slope)) : (difference >= 0 ? reach : -reach);
                 };

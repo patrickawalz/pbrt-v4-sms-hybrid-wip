@@ -55,7 +55,7 @@ namespace pbrt
 
         readonly ConcurrentDictionary<(CasterKey, Light), Lazy<SpecularNeeBounds>> specularNeeBounds = new ConcurrentDictionary<(CasterKey, Light), Lazy<SpecularNeeBounds>>();
 
-        static bool InsideBox(double[] box, BoundVector p)
+        static bool InsideBox(double[] box, Vector3<double> p)
         {
             return p.x >= box[0] && p.x <= box[3] && p.y >= box[1] && p.y <= box[4] && p.z >= box[2] && p.z <= box[5];
         }
@@ -81,8 +81,8 @@ namespace pbrt
             int kinds = o.eta > 0 ? 2 : 1;
             for (int k = 0; k < triangles; ++k)
             {
-                BoundVector p0 = o.positions[3 * k], p1 = o.positions[3 * k + 1], p2 = o.positions[3 * k + 2];
-                double area = 0.5 * (p1 - p0).Cross(p2 - p0).Norm();
+                Vector3<double> p0 = o.positions[3 * k], p1 = o.positions[3 * k + 1], p2 = o.positions[3 * k + 2];
+                double area = 0.5 * Length(Cross(p1 - p0, p2 - p0));
                 if (!(area > 0))
                 {
                     continue;
@@ -91,7 +91,7 @@ namespace pbrt
                 for (int s = 0; s < samples; ++s)
                 {
                     double root = std.sqrt(rng.Uniform<double>()), second = rng.Uniform<double>();
-                    BoundVector at = p0 * (1 - root) + p1 * (root * (1 - second)) + p2 * (root * second);
+                    Vector3<double> at = p0 * (1 - root) + p1 * (root * (1 - second)) + p2 * (root * second);
                     Point3f point = new Point3f((Float)at.x, (Float)at.y, (Float)at.z);
                     Float uLight0 = rng.Uniform<Float>(), uLight1 = rng.Uniform<Float>();
                     if (!lightRay(point, uLight0, uLight1, out Point3f origin, out Float arriving) || !(arriving > 0))
@@ -141,7 +141,7 @@ namespace pbrt
                             continue;
                         }
                         int entry = 2 * k + kind;
-                        BoundVector r = new BoundVector(receiver.p());
+                        Vector3<double> r = new Vector3<double>(receiver.p());
                         double[] box = made.boxes[entry];
                         if (box == null)
                         {
@@ -249,12 +249,12 @@ namespace pbrt
 
         // The entry that a triangle has for the two points: its reflections (the points on one side of it) or its refractions; -1 for a point in
         // its plane
-        static int SpecularNeeEntryOf(SpecularNeeObject o, int k, BoundVector pv, BoundVector pl)
+        static int SpecularNeeEntryOf(SpecularNeeObject o, int k, Vector3<double> pv, Vector3<double> pl)
         {
-            BoundVector p0 = o.positions[3 * k];
-            BoundVector face = (o.positions[3 * k + 1] - p0).Cross(o.positions[3 * k + 2] - p0);
-            BoundVector centre = (p0 + o.positions[3 * k + 1] + o.positions[3 * k + 2]) * (1.0 / 3);
-            double sides = face.Dot(pv - centre) * face.Dot(pl - centre);
+            Vector3<double> p0 = o.positions[3 * k];
+            Vector3<double> face = Cross(o.positions[3 * k + 1] - p0, o.positions[3 * k + 2] - p0);
+            Vector3<double> centre = (p0 + o.positions[3 * k + 1] + o.positions[3 * k + 2]) * (1.0 / 3);
+            double sides = Dot(face, pv - centre) * Dot(face, pl - centre);
             if (sides == 0)
             {
                 return -1;
@@ -264,7 +264,7 @@ namespace pbrt
 
         // The triangles that have pv in their box, each with what it is predicted to send from pl to pv over the probability that it was found;
         // `next`: the random numbers of the nodes that are gone into by chance (null: every node is gone into)
-        void SpecularNeeCandidates(SpecularNeeObject o, SpecularNeeBounds bounds, BoundVector pv, BoundVector pl, Func<double> next, List<int> found, List<double> weights)
+        void SpecularNeeCandidates(SpecularNeeObject o, SpecularNeeBounds bounds, Vector3<double> pv, Vector3<double> pl, Func<double> next, List<int> found, List<double> weights)
         {
             if (bounds.nodes.Length == 0)
             {
@@ -325,7 +325,7 @@ namespace pbrt
                 return false;
             }
             SpecularNeeBounds bounds = SpecularNeeBoundsEntry(tracer, key, o, light, lightRay);
-            BoundVector pv = new BoundVector(pvPoint), pl = new BoundVector(plPoint);
+            Vector3<double> pv = new Vector3<double>(pvPoint), pl = new Vector3<double>(plPoint);
             List<int> found = new List<int>();
             List<double> weights = new List<double>();
             SpecularNeeCandidates(o, bounds, pv, pl, next, found, weights);
@@ -352,7 +352,7 @@ namespace pbrt
             }
             double[] slopes = new double[6];
             if (!SpecularNeeTriangle(o, found[chosen], pv, pl, slopes, out double ownWeight, out double ownArea) ||
-                !SpecularNeeSampleInside(o, found[chosen], pv, pl, u0, u1, out BoundVector p, out double areaDensity))
+                !SpecularNeeSampleInside(o, found[chosen], pv, pl, u0, u1, out Vector3<double> p, out double areaDensity))
             {
                 return false;
             }
@@ -371,7 +371,7 @@ namespace pbrt
             {
                 return 0;
             }
-            BoundVector pv = new BoundVector(pvPoint), pl = new BoundVector(plPoint), q = new BoundVector(at);
+            Vector3<double> pv = new Vector3<double>(pvPoint), pl = new Vector3<double>(plPoint), q = new Vector3<double>(at);
             if (!SpecularNeeLocate(o, q, out int leafIndex, out int triangle, out double b0, out double b1, out double b2))
             {
                 return 0;

@@ -31,8 +31,8 @@ namespace pbrt
 
         // The two polynomials of the reflection (`eta` = 0) or of the refraction between xD and xL through the triangle of the corner p0, the edges e1
         // and e2, and the normals n0, n0 + m1, n0 + m2 at its corners
-        public static void Constraints(BoundVector xD, BoundVector xL, BoundVector p0, BoundVector e1, BoundVector e2, BoundVector n0, BoundVector m1,
-                                       BoundVector m2, double eta, out BernsteinPolynomial plane, out BernsteinPolynomial law)
+        public static void Constraints(Vector3<double> xD, Vector3<double> xL, Vector3<double> p0, Vector3<double> e1, Vector3<double> e2, Vector3<double> n0, Vector3<double> m1,
+                                       Vector3<double> m2, double eta, out BernsteinPolynomial plane, out BernsteinPolynomial law)
         {
             BernsteinPolynomial u = BernsteinPolynomial.U();
             BernsteinPolynomial v = BernsteinPolynomial.V();
@@ -59,21 +59,21 @@ namespace pbrt
         // The direction in which the light that comes to the point along `d0` (from the light to the point) leaves the surface of the normal `n` (not
         // of unit length): reflected (`eta` = 0), or refracted into a medium of the relative index `eta` (sin(refracted) = eta sin(incident)). False
         // where the light comes from behind the normal or is reflected totally.
-        public static bool Leaving(BoundVector d0, BoundVector n, double eta, out BoundVector d1)
+        public static bool Leaving(Vector3<double> d0, Vector3<double> n, double eta, out Vector3<double> d1)
         {
             d1 = default;
-            double nd = n.Dot(d0);
+            double nd = Dot(n, d0);
             if (nd >= 0)
             {
                 return false;
             }
-            double nn = n.Dot(n);
+            double nn = Dot(n, n);
             if (eta == 0)
             {
                 d1 = d0 * nn - n * (2 * nd);
                 return true;
             }
-            double beta = nn * d0.Dot(d0) - (nn * d0.Dot(d0) - nd * nd) * eta * eta;
+            double beta = nn * Dot(d0, d0) - (nn * Dot(d0, d0) - nd * nd) * eta * eta;
             if (beta <= 0)
             {
                 return false;
@@ -85,7 +85,7 @@ namespace pbrt
         // All the points (u, v) of the triangle through which the light of xL reaches xD by one reflection (`eta` = 0) or one refraction (the light
         // enters a medium of the relative index `eta`, as Leaving has it), added to `roots` as pairs. The normal of the triangle is the one that the
         // light comes to from the front.
-        public static void Solve(BoundVector xD, BoundVector xL, BoundVector p0, BoundVector e1, BoundVector e2, BoundVector n0, BoundVector m1, BoundVector m2,
+        public static void Solve(Vector3<double> xD, Vector3<double> xL, Vector3<double> p0, Vector3<double> e1, Vector3<double> e2, Vector3<double> n0, Vector3<double> m1, Vector3<double> m2,
                                  double eta, List<double> roots)
         {
             Constraints(xD, xL, p0, e1, e2, n0, m1, m2, eta, out BernsteinPolynomial plane, out BernsteinPolynomial law);
@@ -153,7 +153,7 @@ namespace pbrt
 
         // A point (u, v) near a solution, from another solver: Newton's iteration from it, and the same tests as the solutions of Solve (in the triangle,
         // a path by the law itself, not found before among roots[first..])
-        public static void Refine(BoundVector xD, BoundVector xL, BoundVector p0, BoundVector e1, BoundVector e2, BoundVector n0, BoundVector m1, BoundVector m2,
+        public static void Refine(Vector3<double> xD, Vector3<double> xL, Vector3<double> p0, Vector3<double> e1, Vector3<double> e2, Vector3<double> n0, Vector3<double> m1, Vector3<double> m2,
                                   double eta, double u, double v, List<double> roots, int first)
         {
             Constraints(xD, xL, p0, e1, e2, n0, m1, m2, eta, out BernsteinPolynomial plane, out BernsteinPolynomial law);
@@ -267,8 +267,8 @@ namespace pbrt
         // Newton's iteration from a point of the part; the root is kept where it lies in the triangle and near the part, is a path by the law itself,
         // and was not found before
         static void Newton(BernsteinPolynomial plane, BernsteinPolynomial law, BernsteinPolynomial planeDu, BernsteinPolynomial planeDv,
-                           BernsteinPolynomial lawDu, BernsteinPolynomial lawDv, Part part, double u, double v, BoundVector xD, BoundVector xL, BoundVector p0, BoundVector e1,
-                           BoundVector e2, BoundVector n0, BoundVector m1, BoundVector m2, double eta, List<double> roots, int first)
+                           BernsteinPolynomial lawDu, BernsteinPolynomial lawDv, Part part, double u, double v, Vector3<double> xD, Vector3<double> xL, Vector3<double> p0, Vector3<double> e1,
+                           Vector3<double> e2, Vector3<double> n0, Vector3<double> m1, Vector3<double> m2, double eta, List<double> roots, int first)
         {
             double reach = 2 * std.max(part.uM - part.um, part.vM - part.vm);
             bool converged = false;
@@ -314,15 +314,15 @@ namespace pbrt
                 }
             }
             // the law itself: the light of xL leaves the point towards xD
-            BoundVector x = p0 + e1 * u + e2 * v;
-            BoundVector n = n0 + m1 * u + m2 * v;
-            if (!Leaving(x - xL, n, eta, out BoundVector leaving))
+            Vector3<double> x = p0 + e1 * u + e2 * v;
+            Vector3<double> n = n0 + m1 * u + m2 * v;
+            if (!Leaving(x - xL, n, eta, out Vector3<double> leaving))
             {
                 return;
             }
-            BoundVector toD = xD - x;
-            double lengths = leaving.Norm() * toD.Norm();
-            if (!(lengths > 0) || leaving.Dot(toD) <= 0 || leaving.Cross(toD).Norm() > 1e-6 * lengths)
+            Vector3<double> toD = xD - x;
+            double lengths = Length(leaving) * Length(toD);
+            if (!(lengths > 0) || Dot(leaving, toD) <= 0 || Length(Cross(leaving, toD)) > 1e-6 * lengths)
             {
                 return;
             }

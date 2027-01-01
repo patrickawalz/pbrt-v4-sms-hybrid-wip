@@ -10,62 +10,12 @@ using System.Collections.Generic;
 
 namespace pbrt
 {
-    // UgpVector Definition: a 3 vector
-    public struct UgpVector
-    {
-        public double x, y, z;
-
-        public UgpVector(double x, double y, double z)
-        {
-            this.x = x;
-            this.y = y;
-            this.z = z;
-        }
-
-        public static UgpVector operator +(UgpVector a, UgpVector b) { return new UgpVector(a.x + b.x, a.y + b.y, a.z + b.z); }
-        public static UgpVector operator -(UgpVector a, UgpVector b) { return new UgpVector(a.x - b.x, a.y - b.y, a.z - b.z); }
-        public static UgpVector operator -(UgpVector a) { return new UgpVector(-a.x, -a.y, -a.z); }
-        public static UgpVector operator *(UgpVector a, double s) { return new UgpVector(a.x * s, a.y * s, a.z * s); }
-        public static UgpVector operator *(double s, UgpVector a) { return new UgpVector(a.x * s, a.y * s, a.z * s); }
-        public static UgpVector operator /(UgpVector a, double s) { return new UgpVector(a.x / s, a.y / s, a.z / s); }
-
-        public double this[int i]
-        {
-            get { return i == 0 ? x : (i == 1 ? y : z); }
-            set
-            {
-                if (i == 0)
-                {
-                    x = value;
-                }
-                else if (i == 1)
-                {
-                    y = value;
-                }
-                else
-                {
-                    z = value;
-                }
-            }
-        }
-
-        public double Dot(UgpVector b) { return x * b.x + y * b.y + z * b.z; }
-        public UgpVector Cross(UgpVector b) { return new UgpVector(y * b.z - z * b.y, z * b.x - x * b.z, x * b.y - y * b.x); }
-        public double SquaredNorm() { return x * x + y * y + z * z; }
-        public double Norm() { return std.sqrt(x * x + y * y + z * z); }
-        public UgpVector Normalized() { return this / Norm(); }
-        public bool IsZero() { return x == 0 && y == 0 && z == 0; }
-        public bool AllFinite() { return double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z); }
-        public static UgpVector Zero { get { return new UgpVector(0, 0, 0); } }
-        public static UgpVector Product(UgpVector a, UgpVector b) { return new UgpVector(a.x * b.x, a.y * b.y, a.z * b.z); }
-    }
-
     // UgpMatrix Definition: a 3x3 matrix, row major
     public struct UgpMatrix
     {
         public double m00, m01, m02, m10, m11, m12, m20, m21, m22;
 
-        public static UgpMatrix FromRows(UgpVector r0, UgpVector r1, UgpVector r2)
+        public static UgpMatrix FromRows(Vector3<double> r0, Vector3<double> r1, Vector3<double> r2)
         {
             UgpMatrix m = new UgpMatrix();
             m.m00 = r0.x; m.m01 = r0.y; m.m02 = r0.z;
@@ -74,7 +24,7 @@ namespace pbrt
             return m;
         }
 
-        public static UgpMatrix FromColumns(UgpVector c0, UgpVector c1, UgpVector c2)
+        public static UgpMatrix FromColumns(Vector3<double> c0, Vector3<double> c1, Vector3<double> c2)
         {
             return FromRows(c0, c1, c2).Transposed();
         }
@@ -90,14 +40,14 @@ namespace pbrt
 
         public static UgpMatrix Identity { get { return Diagonal(1, 1, 1); } }
 
-        public UgpVector Row(int i)
+        public Vector3<double> Row(int i)
         {
-            return i == 0 ? new UgpVector(m00, m01, m02) : (i == 1 ? new UgpVector(m10, m11, m12) : new UgpVector(m20, m21, m22));
+            return i == 0 ? new Vector3<double>(m00, m01, m02) : (i == 1 ? new Vector3<double>(m10, m11, m12) : new Vector3<double>(m20, m21, m22));
         }
 
-        public UgpVector Column(int j)
+        public Vector3<double> Column(int j)
         {
-            return j == 0 ? new UgpVector(m00, m10, m20) : (j == 1 ? new UgpVector(m01, m11, m21) : new UgpVector(m02, m12, m22));
+            return j == 0 ? new Vector3<double>(m00, m10, m20) : (j == 1 ? new Vector3<double>(m01, m11, m21) : new Vector3<double>(m02, m12, m22));
         }
 
         public double this[int i, int j]
@@ -105,16 +55,16 @@ namespace pbrt
             get { return Row(i)[j]; }
         }
 
-        public static UgpVector operator *(UgpMatrix m, UgpVector v)
+        public static Vector3<double> operator *(UgpMatrix m, Vector3<double> v)
         {
-            return new UgpVector(m.m00 * v.x + m.m01 * v.y + m.m02 * v.z, m.m10 * v.x + m.m11 * v.y + m.m12 * v.z, m.m20 * v.x + m.m21 * v.y + m.m22 * v.z);
+            return new Vector3<double>(m.m00 * v.x + m.m01 * v.y + m.m02 * v.z, m.m10 * v.x + m.m11 * v.y + m.m12 * v.z, m.m20 * v.x + m.m21 * v.y + m.m22 * v.z);
         }
 
         public static UgpMatrix operator *(UgpMatrix a, UgpMatrix b)
         {
-            return FromRows(new UgpVector(a.Row(0).Dot(b.Column(0)), a.Row(0).Dot(b.Column(1)), a.Row(0).Dot(b.Column(2))),
-                            new UgpVector(a.Row(1).Dot(b.Column(0)), a.Row(1).Dot(b.Column(1)), a.Row(1).Dot(b.Column(2))),
-                            new UgpVector(a.Row(2).Dot(b.Column(0)), a.Row(2).Dot(b.Column(1)), a.Row(2).Dot(b.Column(2))));
+            return FromRows(new Vector3<double>(Dot(a.Row(0), b.Column(0)), Dot(a.Row(0), b.Column(1)), Dot(a.Row(0), b.Column(2))),
+                            new Vector3<double>(Dot(a.Row(1), b.Column(0)), Dot(a.Row(1), b.Column(1)), Dot(a.Row(1), b.Column(2))),
+                            new Vector3<double>(Dot(a.Row(2), b.Column(0)), Dot(a.Row(2), b.Column(1)), Dot(a.Row(2), b.Column(2))));
         }
 
         public UgpMatrix Transposed() { return FromRows(Column(0), Column(1), Column(2)); }
@@ -128,16 +78,16 @@ namespace pbrt
     // UgpFrame Definition: an orthonormal frame around a normal
     public struct UgpFrame
     {
-        public UgpVector t, b, n;
+        public Vector3<double> t, b, n;
 
-        public UgpFrame(UgpVector n)
+        public UgpFrame(Vector3<double> n)
         {
             this.n = n;
             UgpMath.OrthonormalBasis(n, out t, out b);
         }
 
-        public UgpVector ToLocal(UgpVector w) { return new UgpVector(t.Dot(w), b.Dot(w), n.Dot(w)); }
-        public UgpVector ToWorld(UgpVector w) { return t * w.x + b * w.y + n * w.z; }
+        public Vector3<double> ToLocal(Vector3<double> w) { return new Vector3<double>(Dot(t, w), Dot(b, w), Dot(n, w)); }
+        public Vector3<double> ToWorld(Vector3<double> w) { return t * w.x + b * w.y + n * w.z; }
     }
 
     // UgpRandom Definition: the random numbers of one path (a PCG32 generator)
@@ -177,11 +127,21 @@ namespace pbrt
         public const double TwoPi = 6.28318530717958647693;
         public const double HalfPi = 1.57079632679489661923;
 
+        public static bool IsZero(Vector3<double> v)
+        {
+            return v.x == 0 && v.y == 0 && v.z == 0;
+        }
+
+        public static bool AllFinite(Vector3<double> v)
+        {
+            return double.IsFinite(v.x) && double.IsFinite(v.y) && double.IsFinite(v.z);
+        }
+
         public static double Square(double x) { return x * x; }
         public static double Saturate(double x) { return std.min(std.max(x, 0.0), 1.0); }
         public static double Lerp(double a, double b, double t) { return a + t * (b - a); }
         public static double SafeSqrt(double x) { return std.sqrt(std.max(x, 0.0)); }
-        public static double Luminance(UgpVector rgb) { return 0.212671 * rgb.x + 0.715160 * rgb.y + 0.072169 * rgb.z; }
+        public static double Luminance(Vector3<double> rgb) { return 0.212671 * rgb.x + 0.715160 * rgb.y + 0.072169 * rgb.z; }
 
         // power_heur<1> of the released code: f / (f + g)
         public static double BalanceHeuristic(double f, double g)
@@ -202,28 +162,28 @@ namespace pbrt
         }
 
         // The branchless basis of Duff et al.
-        public static void OrthonormalBasis(UgpVector n, out UgpVector x, out UgpVector y)
+        public static void OrthonormalBasis(Vector3<double> n, out Vector3<double> x, out Vector3<double> y)
         {
             double sign = n.z >= 0 ? 1.0 : -1.0;
             double a = -1.0 / (sign + n.z);
             double b = n.x * n.y * a;
-            x = new UgpVector(1.0 + sign * n.x * n.x * a, sign * b, -sign * n.x);
-            y = new UgpVector(b, sign + n.y * n.y * a, -n.y);
+            x = new Vector3<double>(1.0 + sign * n.x * n.x * a, sign * b, -sign * n.x);
+            y = new Vector3<double>(b, sign + n.y * n.y * a, -n.y);
         }
 
-        public static UgpVector Reflect(UgpVector w, UgpVector n)
+        public static Vector3<double> Reflect(Vector3<double> w, Vector3<double> n)
         {
-            return 2.0 * n.Dot(w) * n - w;
+            return 2.0 * Dot(n, w) * n - w;
         }
 
         // eta = eta_i / eta_t; w and n on the same side
-        public static bool Refract(UgpVector wi, UgpVector n, double eta, out UgpVector wt)
+        public static bool Refract(Vector3<double> wi, Vector3<double> n, double eta, out Vector3<double> wt)
         {
-            double cosine = n.Dot(wi);
+            double cosine = Dot(n, wi);
             double k = 1.0 - eta * eta * (1.0 - cosine * cosine);
             if (k < 0.0)
             {
-                wt = UgpVector.Zero;
+                wt = new Vector3<double>(0, 0, 0);
                 return false;
             }
             wt = -eta * wi + (eta * cosine - std.sqrt(k)) * n;
@@ -257,7 +217,7 @@ namespace pbrt
             return ((1.0 - g * g) / std.pow(std.max(denominator, 0.0), 1.5)) * (InversePi * 0.25);
         }
 
-        public static UgpVector SampleHenyeyGreenstein(UgpVector d, double g, double u, double v, out double pdf)
+        public static Vector3<double> SampleHenyeyGreenstein(Vector3<double> d, double g, double u, double v, out double pdf)
         {
             double cosine;
             if (std.abs(g) < 1e-3)
@@ -273,7 +233,7 @@ namespace pbrt
             }
             double sine = SafeSqrt(1.0 - cosine * cosine);
             double phi = TwoPi * v;
-            UgpVector t, b;
+            Vector3<double> t, b;
             OrthonormalBasis(d, out t, out b);
             return t * (sine * std.cos(phi)) + b * (sine * std.sin(phi)) + d * cosine;
         }
@@ -302,31 +262,31 @@ namespace pbrt
             y = r * std.sin(phi);
         }
 
-        public static UgpVector SampleCosineHemisphere(double u0, double u1)
+        public static Vector3<double> SampleCosineHemisphere(double u0, double u1)
         {
             double x, y;
             SampleDisk(u0, u1, out x, out y);
-            return new UgpVector(x, y, std.sqrt(std.max(0.0, 1.0 - x * x - y * y)));
+            return new Vector3<double>(x, y, std.sqrt(std.max(0.0, 1.0 - x * x - y * y)));
         }
 
         // The direction around n of the released code's sample_cosine_hemisphere(u, n): the normal of a flake whose projection onto the
         // hemisphere of n is cosine distributed, as a direction of the sphere (the point on the unit sphere of n + a unit vector)
-        public static UgpVector SampleCosineAround(double u0, double u1, UgpVector n)
+        public static Vector3<double> SampleCosineAround(double u0, double u1, Vector3<double> n)
         {
             double a = 1.0 - 2.0 * u0;
             double b = SafeSqrt(1.0 - a * a);
             a *= 0.999;
             b *= 0.999;
             double phi = TwoPi * u1;
-            return new UgpVector(n.x + b * std.cos(phi), n.y + b * std.sin(phi), n.z + a).Normalized();
+            return Normalize(new Vector3<double>(n.x + b * std.cos(phi), n.y + b * std.sin(phi), n.z + a));
         }
 
-        public static UgpVector SampleUniformSphere(double u0, double u1)
+        public static Vector3<double> SampleUniformSphere(double u0, double u1)
         {
             double z = 1.0 - 2.0 * u1;
             double r = SafeSqrt(1.0 - z * z);
             double phi = TwoPi * u0;
-            return new UgpVector(r * std.cos(phi), r * std.sin(phi), z);
+            return new Vector3<double>(r * std.cos(phi), r * std.sin(phi), z);
         }
 
         // The index chosen among weights; `remapped` is the random number scaled to the chosen weight
@@ -396,7 +356,7 @@ namespace pbrt
         }
 
         // The eigen decomposition of a symmetric 3x3 matrix by Jacobi rotations: eigenvalues ascending, eigenvectors as columns
-        public static void SymmetricEigen(UgpMatrix a, out UgpVector values, out UgpMatrix vectors)
+        public static void SymmetricEigen(UgpMatrix a, out Vector3<double> values, out UgpMatrix vectors)
         {
             double[,] m = new double[3, 3];
             double[,] v = new double[3, 3];
@@ -449,10 +409,10 @@ namespace pbrt
             }
             int[] order = { 0, 1, 2 };
             Array.Sort(order, (i, j) => m[i, i].CompareTo(m[j, j]));
-            values = new UgpVector(m[order[0], order[0]], m[order[1], order[1]], m[order[2], order[2]]);
-            vectors = UgpMatrix.FromColumns(new UgpVector(v[0, order[0]], v[1, order[0]], v[2, order[0]]),
-                                            new UgpVector(v[0, order[1]], v[1, order[1]], v[2, order[1]]),
-                                            new UgpVector(v[0, order[2]], v[1, order[2]], v[2, order[2]]));
+            values = new Vector3<double>(m[order[0], order[0]], m[order[1], order[1]], m[order[2], order[2]]);
+            vectors = UgpMatrix.FromColumns(new Vector3<double>(v[0, order[0]], v[1, order[0]], v[2, order[0]]),
+                                            new Vector3<double>(v[0, order[1]], v[1, order[1]], v[2, order[1]]),
+                                            new Vector3<double>(v[0, order[2]], v[1, order[2]], v[2, order[2]]));
         }
     }
 }

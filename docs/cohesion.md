@@ -52,13 +52,16 @@ has a choice, the one that leaves fewer ties between an extension and anything b
    * b. What 1a left: `Math.PI` (1,437) and `MathF.PI` (77) to `Pi` together with the pass on `Float`; `Math.Round` (123) and
      `Math.Sign` (55) case by case (`std::round` rounds halves away from zero, `Math.Round` to even); the same pass over `ext`, `osl`,
      `materialx`, `oidn`.
-   * c. One vector family: **begun**. `SdfVector` (101 files) is `Vector3<double>`: `SdfVector.Dot`/`Cross` are `Dot`/`Cross`,
-     `.Length()` and `.LengthSquared()` are `Length(v)` and `LengthSquared(v)`, `.Normalized()` is `SafeNormalize(v)` (it keeps
-     the z axis for the vector of no length, which pbrt's `Normalize` does not). 755 calls were rewritten from the compiler's
-     own list of them. Same numbers: the output of 168 tests is the same line for line apart from timings, and that of 136
-     more apart from timings and the two `Sdf.Importance*` tests of 1f. The
-     continuation lines of the statements that got longer are no longer aligned (style stage). Still to move:
-     `UgpVector`, `BoundVector`, `Vec3d`, `LineVector`, `RetroVector`, `DualVector`, `Point3d`, `ManifoldVec2`.
+   * c. One vector family: **done for the 3D double vectors**. `SdfVector` (101 files), `UgpVector`, `BoundVector`, `Vec3d`
+     (micrograin), `LineVector`, `RetroVector` and `Point3d` are `Vector3<double>`; `ManifoldVec2` (two `Float`) is `Vector2f`.
+     Their members are pbrt's free functions now: `Dot`, `Cross`, `Length`, `LengthSquared`, `Normalize`. Where a type had a
+     rule of its own for the vector of no length, the rule is kept under a name: `SafeNormalize` (the z axis, from `SdfVector`),
+     `LineVectors.UnitOrZero` (the vector itself, from `LineVector`). `UgpMath.IsZero`/`AllFinite` and
+     `CubeCornerGeometry.Reflected` are where their only users are. About 1,300 calls were rewritten at the places the compiler
+     listed. Same numbers: the printed output of the tests of every feature touched is the same line for line apart from
+     timings (see the commits for the filters). `SpecularManifoldSampler.Cross` (a segment against a plane) is `CrossesPlane`,
+     as it hid the cross product. Left as it is: `DualVector` (three `Dual` numbers of the automatic differentiation, not a
+     floating-point type). The continuation lines of the statements that got longer are no longer aligned (style stage).
    * d. One set of root solvers in `util/root.cs`: **begun**. It holds `SolveQuadratic` and `SolveCubic` (from `cubicsolver.cs`),
      `PolynomialRoots`, `EvaluatePolynomial` and `FindClosedRoot` (from `polynomialroots.cs`); both files are gone. Now sharing them:
      the quadratic of `rocap.cs` (pbrt's `Quadratic`) and of `util/micrograin.cs`, and the bracketed Newton searches of
@@ -71,7 +74,8 @@ has a choice, the one that leaves fewer ties between an extension and anything b
      2026); `(Float)NextDouble()`, which can round up to 1, is `Uniform<Float>()` now. The tables and scatterings they seed
      (fur, fabric, paper, ice halo, aurora, light cache, proxy tracing centroids) have other numbers than before. The Gaussian
      process shapes no longer seed a generator from `Environment.TickCount` for the rays traced outside of a sample: the
-     realization of such a ray is a sequence of the hash of the ray (`gpisshape.cs`, `scgpis.cs`). Left: the tests (233 uses).
+     realization of such a ray is a sequence of the hash of the ray (`gpisshape.cs`, `scgpis.cs`). Left: the tests (233 uses)
+     and `UgpRandom` (`ugp_math.cs`), a second PCG32 with 24-bit doubles.
    * f. Determinism: the area sampler of the SDF shapes (`sdfsampling.cs`) gathered its triangles in the order in which the
      threads ended, so `Sdf.Importance*` printed other numbers in every run; the chunks keep their places now. The other
      163 `lock` blocks outside the tests have not been read for the same mistake yet.

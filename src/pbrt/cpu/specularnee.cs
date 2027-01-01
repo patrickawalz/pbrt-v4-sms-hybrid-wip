@@ -24,8 +24,8 @@ namespace pbrt
         // A rough conductor of triangles
         sealed class SpecularNeeObject
         {
-            public BoundVector[] positions;
-            public BoundVector[] normals;
+            public Vector3<double>[] positions;
+            public Vector3<double>[] normals;
             public double alpha;
             public bool valid;
             // (a rough dielectric: the index of its inside over its outside, 0 for a conductor; the stored normals times `outward` point out
@@ -43,9 +43,9 @@ namespace pbrt
         // the widest angle from it), their area, and its two children (-1 at a leaf)
         struct SpecularNeeNode
         {
-            public BoundVector centre;
+            public Vector3<double> centre;
             public double radius;
-            public BoundVector axis;
+            public Vector3<double> axis;
             public double coneCosine;
             public double area;
             public int left, right, parent;
@@ -59,7 +59,7 @@ namespace pbrt
         {
             int triangles = o.positions.Length / 3;
             o.order = new int[triangles];
-            BoundVector[] centres = new BoundVector[triangles];
+            Vector3<double>[] centres = new Vector3<double>[triangles];
             for (int k = 0; k < triangles; ++k)
             {
                 o.order[k] = k;
@@ -70,7 +70,7 @@ namespace pbrt
             o.nodes = nodes.ToArray();
         }
 
-        static int BuildSpecularNeeNode(SpecularNeeObject o, BoundVector[] centres, List<SpecularNeeNode> nodes, int first, int count, int parent)
+        static int BuildSpecularNeeNode(SpecularNeeObject o, Vector3<double>[] centres, List<SpecularNeeNode> nodes, int first, int count, int parent)
         {
             SpecularNeeNode node = new SpecularNeeNode();
             node.first = first;
@@ -80,13 +80,13 @@ namespace pbrt
             node.right = -1;
             node.box = new double[] { double.MaxValue, double.MinValue, double.MaxValue, double.MinValue, double.MaxValue, double.MinValue };
             double[] centreBox = new double[] { double.MaxValue, double.MinValue, double.MaxValue, double.MinValue, double.MaxValue, double.MinValue };
-            BoundVector normalSum = new BoundVector(0, 0, 0);
+            Vector3<double> normalSum = new Vector3<double>(0, 0, 0);
             for (int i = first; i < first + count; ++i)
             {
                 int k = o.order[i];
                 for (int c = 0; c < 3; ++c)
                 {
-                    BoundVector p = o.positions[3 * k + c];
+                    Vector3<double> p = o.positions[3 * k + c];
                     for (int axis = 0; axis < 3; ++axis)
                     {
                         node.box[2 * axis] = std.min(node.box[2 * axis], p[axis]);
@@ -99,20 +99,20 @@ namespace pbrt
                     centreBox[2 * axis] = std.min(centreBox[2 * axis], centres[k][axis]);
                     centreBox[2 * axis + 1] = std.max(centreBox[2 * axis + 1], centres[k][axis]);
                 }
-                node.area += 0.5 * (o.positions[3 * k + 1] - o.positions[3 * k]).Cross(o.positions[3 * k + 2] - o.positions[3 * k]).Norm();
+                node.area += 0.5 * Length(Cross(o.positions[3 * k + 1] - o.positions[3 * k], o.positions[3 * k + 2] - o.positions[3 * k]));
             }
-            node.centre = new BoundVector(0.5 * (node.box[0] + node.box[1]), 0.5 * (node.box[2] + node.box[3]), 0.5 * (node.box[4] + node.box[5]));
-            node.radius = 0.5 * new BoundVector(node.box[1] - node.box[0], node.box[3] - node.box[2], node.box[5] - node.box[4]).Norm();
+            node.centre = new Vector3<double>(0.5 * (node.box[0] + node.box[1]), 0.5 * (node.box[2] + node.box[3]), 0.5 * (node.box[4] + node.box[5]));
+            node.radius = 0.5 * Length(new Vector3<double>(node.box[1] - node.box[0], node.box[3] - node.box[2], node.box[5] - node.box[4]));
             node.coneCosine = -1;
-            if (normalSum.Norm() > 0)
+            if (Length(normalSum) > 0)
             {
-                node.axis = normalSum.Normalized();
+                node.axis = Normalize(normalSum);
                 node.coneCosine = 1;
                 for (int i = first; i < first + count; ++i)
                 {
                     for (int c = 0; c < 3; ++c)
                     {
-                        node.coneCosine = std.min(node.coneCosine, node.axis.Dot(o.normals[3 * o.order[i] + c]));
+                        node.coneCosine = std.min(node.coneCosine, Dot(node.axis, o.normals[3 * o.order[i] + c]));
                     }
                 }
             }
@@ -147,11 +147,11 @@ namespace pbrt
         // What the triangles of the node may send from pl to pv, for the choice between two nodes: their area, the GGX distribution at the least
         // angle that the half vector of the two points can have to a normal of the node, over the squares of the distances. It is an estimate,
         // not a bound; it only has to be above 0 and the same wherever it is asked, which is what makes the probability of a triangle known.
-        static double SpecularNeeImportance(SpecularNeeObject o, int index, BoundVector pv, BoundVector pl)
+        static double SpecularNeeImportance(SpecularNeeObject o, int index, Vector3<double> pv, Vector3<double> pl)
         {
             SpecularNeeNode node = o.nodes[index];
-            BoundVector toV = pv - node.centre, toL = pl - node.centre;
-            double dv = toV.Norm(), dl = toL.Norm();
+            Vector3<double> toV = pv - node.centre, toL = pl - node.centre;
+            double dv = Length(toV), dl = Length(toL);
             // The least angle that the half vector of the two points can have to a normal of the node: the angle of the half vector of the centre
             // of the box to the axis of the normals, less the width of the cone of the normals and what the half vector turns by over the box
             // (it is the sum of the two directions, each times its index, made of unit length: it turns by what they turn, over the length of
@@ -161,7 +161,7 @@ namespace pbrt
             if (dv > node.radius && dl > node.radius && node.coneCosine > -1)
             {
                 // (the half vector of the reflection, or of the refraction where the two points are on the two sides of the node)
-                double sideV = node.axis.Dot(toV), sideL = node.axis.Dot(toL);
+                double sideV = Dot(node.axis, toV), sideL = Dot(node.axis, toL);
                 double indexV = 1, indexL = 1;
                 if (sideV * sideL < 0 && o.eta > 0)
                 {
@@ -169,11 +169,11 @@ namespace pbrt
                     indexV = outside ? 1 : o.eta;
                     indexL = outside ? o.eta : 1;
                 }
-                BoundVector h = toV * (indexV / dv) + toL * (indexL / dl);
-                double length = h.Norm();
+                Vector3<double> h = toV * (indexV / dv) + toL * (indexL / dl);
+                double length = Length(h);
                 if (length > 1e-9)
                 {
-                    double angle = std.acos(std.max(-1, std.min(1, std.abs(h.Dot(node.axis)) / length)));
+                    double angle = std.acos(std.max(-1, std.min(1, std.abs(Dot(h, node.axis)) / length)));
                     double cone = std.acos(std.max(-1, std.min(1, node.coneCosine)));
                     double turn = (indexV * std.asin(node.radius / dv) + indexL * std.asin(node.radius / dl)) / length;
                     least = std.max(0, angle - cone - turn);
@@ -202,19 +202,19 @@ namespace pbrt
         SpecularNeeObject MakeSpecularNeeObject(ManifoldTracer tracer, CasterKey key)
         {
             SpecularNeeObject made = new SpecularNeeObject();
-            if (!trianglePositions.TryGetValue(key, out BoundVector[] positions))
+            if (!trianglePositions.TryGetValue(key, out Vector3<double>[] positions))
             {
                 return made;
             }
-            BoundVector[] normals = triangleNormals[key];
+            Vector3<double>[] normals = triangleNormals[key];
             // The scattering function of the object, at the first triangle that a ray finds: a conductor that is not smooth
             for (int k = 0; k + 2 < positions.Length && !made.valid; k += 3)
             {
-                BoundVector centre = (positions[k] + positions[k + 1] + positions[k + 2]) * (1.0 / 3);
-                BoundVector normal = (normals[k] + normals[k + 1] + normals[k + 2]).Normalized();
+                Vector3<double> centre = (positions[k] + positions[k + 1] + positions[k + 2]) * (1.0 / 3);
+                Vector3<double> normal = Normalize(normals[k] + normals[k + 1] + normals[k + 2]);
                 Point3f at = new Point3f((float)centre.x, (float)centre.y, (float)centre.z);
                 Vector3f along = new Vector3f((float)normal.x, (float)normal.y, (float)normal.z);
-                Float gap = (Float)(1e-3 * (1 + centre.Norm()));
+                Float gap = (Float)(1e-3 * (1 + Length(centre)));
                 for (int side = 0; side < 2; ++side)
                 {
                     Vector3f from = side == 0 ? along : -along;
@@ -274,20 +274,20 @@ namespace pbrt
         // False where the triangle sends nothing (a point in its plane, a refraction that the object has none of or beyond the critical angle).
         // `nonlinear`: how far the slope at the middle of an edge is from the mean of the slopes of its two ends, at the most, in units of the
         // roughness (the triangle of slopes takes the slope to vary linearly: where it does not, the triangle is cut, SpecularNeeSampleInside).
-        static bool SpecularNeeFacet(SpecularNeeObject o, BoundVector[] p, BoundVector[] n, BoundVector pv, BoundVector pl, double[] slopes, bool measure, out double weight,
+        static bool SpecularNeeFacet(SpecularNeeObject o, Vector3<double>[] p, Vector3<double>[] n, Vector3<double> pv, Vector3<double> pl, double[] slopes, bool measure, out double weight,
                               out double area, out double nonlinear)
         {
             weight = 0;
             nonlinear = 0;
-            BoundVector face = (p[1] - p[0]).Cross(p[2] - p[0]);
-            area = 0.5 * face.Norm();
+            Vector3<double> face = Cross(p[1] - p[0], p[2] - p[0]);
+            area = 0.5 * Length(face);
             if (!(area > 0))
             {
                 return false;
             }
-            BoundVector centre = (p[0] + p[1] + p[2]) * (1.0 / 3);
-            BoundVector toV = pv - centre, toL = pl - centre;
-            double sideV = face.Dot(toV), sideL = face.Dot(toL);
+            Vector3<double> centre = (p[0] + p[1] + p[2]) * (1.0 / 3);
+            Vector3<double> toV = pv - centre, toL = pl - centre;
+            double sideV = Dot(face, toV), sideL = Dot(face, toL);
             if (sideV * sideL == 0)
             {
                 return false;
@@ -299,8 +299,8 @@ namespace pbrt
             {
                 return false;
             }
-            BoundVector z = (n[0] + n[1] + n[2]).Normalized();
-            double flip = z.Dot(toV) >= 0 ? 1 : -1;
+            Vector3<double> z = Normalize(n[0] + n[1] + n[2]);
+            double flip = Dot(z, toV) >= 0 ? 1 : -1;
             // (the indices of the sides of pv and of pl: pv is outside where the normal that points out of the object is on its side)
             double indexV = 1, indexL = 1;
             if (refraction)
@@ -310,9 +310,9 @@ namespace pbrt
                 indexL = outside ? o.eta : 1;
             }
             z = z * flip;
-            BoundVector other = std.abs(z.x) < 0.6 ? new BoundVector(1, 0, 0) : new BoundVector(0, 1, 0);
-            BoundVector x = z.Cross(other).Normalized();
-            BoundVector y = z.Cross(x);
+            Vector3<double> other = std.abs(z.x) < 0.6 ? new Vector3<double>(1, 0, 0) : new Vector3<double>(0, 1, 0);
+            Vector3<double> x = Normalize(Cross(z, other));
+            Vector3<double> y = Cross(z, x);
             int refracting = 0;
             for (int c = 0; c < 3; ++c)
             {
@@ -363,44 +363,44 @@ namespace pbrt
             }
             // (a little of every triangle, so that each can be taken)
             mean += 1e-6 / (Math.PI * o.alpha * o.alpha);
-            weight = mean * area / (toV.Dot(toV) * toL.Dot(toL));
+            weight = mean * area / (Dot(toV, toV) * Dot(toL, toL));
             return weight > 0 && !double.IsNaN(weight) && !double.IsInfinity(weight);
         }
 
         // The slope of the half vector of the two points at the point p, less the slope of the normal n there, in the frame (x, y, z). False where
         // one of the two has no slope in the frame. `refracts`: a microfacet at the half vector refracts between the two directions.
-        static bool SpecularNeeSlope(BoundVector p, BoundVector n, BoundVector pv, BoundVector pl, BoundVector x, BoundVector y, BoundVector z, bool refraction,
+        static bool SpecularNeeSlope(Vector3<double> p, Vector3<double> n, Vector3<double> pv, Vector3<double> pl, Vector3<double> x, Vector3<double> y, Vector3<double> z, bool refraction,
                               double indexV, double indexL, out double sx, out double sy, out bool refracts)
         {
             sx = 0;
             sy = 0;
             refracts = false;
-            BoundVector toViewer = (pv - p).Normalized(), toLight = (pl - p).Normalized();
-            BoundVector h = toViewer * indexV + toLight * indexL;
+            Vector3<double> toViewer = Normalize(pv - p), toLight = Normalize(pl - p);
+            Vector3<double> h = toViewer * indexV + toLight * indexL;
             if (refraction)
             {
                 // (the half vector of a refraction: against the sum, on the side of the normal)
-                if (h.Dot(z) < 0)
+                if (Dot(h, z) < 0)
                 {
                     h = h * -1.0;
                 }
                 // (a microfacet refracts between the two directions where each is on its own side of it)
-                refracts = toViewer.Dot(h) > 0 && toLight.Dot(h) < 0;
+                refracts = Dot(toViewer, h) > 0 && Dot(toLight, h) < 0;
             }
-            double nz = n.Dot(z), hz = h.Dot(z);
-            if (nz < 1e-3 * n.Norm() || hz < 1e-6 * h.Norm())
+            double nz = Dot(n, z), hz = Dot(h, z);
+            if (nz < 1e-3 * Length(n) || hz < 1e-6 * Length(h))
             {
                 return false;
             }
-            sx = -h.Dot(x) / hz + n.Dot(x) / nz;
-            sy = -h.Dot(y) / hz + n.Dot(y) / nz;
+            sx = -Dot(h, x) / hz + Dot(n, x) / nz;
+            sy = -Dot(h, y) / hz + Dot(n, y) / nz;
             return true;
         }
 
-        static bool SpecularNeeTriangle(SpecularNeeObject o, int k, BoundVector pv, BoundVector pl, double[] slopes, out double weight, out double area)
+        static bool SpecularNeeTriangle(SpecularNeeObject o, int k, Vector3<double> pv, Vector3<double> pl, double[] slopes, out double weight, out double area)
         {
-            BoundVector[] p = new BoundVector[] { o.positions[3 * k], o.positions[3 * k + 1], o.positions[3 * k + 2] };
-            BoundVector[] n = new BoundVector[] { o.normals[3 * k], o.normals[3 * k + 1], o.normals[3 * k + 2] };
+            Vector3<double>[] p = new Vector3<double>[] { o.positions[3 * k], o.positions[3 * k + 1], o.positions[3 * k + 2] };
+            Vector3<double>[] n = new Vector3<double>[] { o.normals[3 * k], o.normals[3 * k + 1], o.normals[3 * k + 2] };
             return SpecularNeeFacet(o, p, n, pv, pl, slopes, false, out weight, out area, out double nonlinear);
         }
 
@@ -415,15 +415,15 @@ namespace pbrt
         const int SpecularNeeDistanceCuts = 20;
 
         // What is done with a piece of a triangle after `cut` cuts: 0 the point is sampled in it, 1 it is cut in four, 2 it is left out
-        static int SpecularNeeCutDecision(SpecularNeeObject o, BoundVector[] p, BoundVector pv, BoundVector pl, int cut, double nonlinear)
+        static int SpecularNeeCutDecision(SpecularNeeObject o, Vector3<double>[] p, Vector3<double> pv, Vector3<double> pl, int cut, double nonlinear)
         {
             if (!specularNeeDistanceRule)
             {
                 return nonlinear <= SpecularNeeNonlinearLimit || cut >= SpecularNeeMaxCuts ? 0 : 1;
             }
-            double size = std.max((p[1] - p[0]).Norm(), std.max((p[2] - p[1]).Norm(), (p[0] - p[2]).Norm()));
-            BoundVector centre = (p[0] + p[1] + p[2]) * (1.0 / 3);
-            double near = std.min((pv - centre).Norm(), (pl - centre).Norm());
+            double size = std.max(Length(p[1] - p[0]), std.max(Length(p[2] - p[1]), Length(p[0] - p[2])));
+            Vector3<double> centre = (p[0] + p[1] + p[2]) * (1.0 / 3);
+            double near = std.min(Length(pv - centre), Length(pl - centre));
             double t = std.min(1, std.max(0, (std.log(std.max(o.alpha, 1e-6)) - std.log(0.001)) / (std.log(0.1) - std.log(0.001))));
             double ratio = 20 - 15 * t;
             if (near >= ratio * size)
@@ -434,10 +434,10 @@ namespace pbrt
         }
 
         // The four triangles of a cut: the three at the corners and the one of the middles of the edges
-        static void SpecularNeeCut(BoundVector[] p, BoundVector[] n, int child, BoundVector[] cp, BoundVector[] cn)
+        static void SpecularNeeCut(Vector3<double>[] p, Vector3<double>[] n, int child, Vector3<double>[] cp, Vector3<double>[] cn)
         {
-            BoundVector p01 = (p[0] + p[1]) * 0.5, p12 = (p[1] + p[2]) * 0.5, p20 = (p[2] + p[0]) * 0.5;
-            BoundVector n01 = (n[0] + n[1]) * 0.5, n12 = (n[1] + n[2]) * 0.5, n20 = (n[2] + n[0]) * 0.5;
+            Vector3<double> p01 = (p[0] + p[1]) * 0.5, p12 = (p[1] + p[2]) * 0.5, p20 = (p[2] + p[0]) * 0.5;
+            Vector3<double> n01 = (n[0] + n[1]) * 0.5, n12 = (n[1] + n[2]) * 0.5, n20 = (n[2] + n[0]) * 0.5;
             switch (child)
             {
                 case 0:
@@ -462,20 +462,20 @@ namespace pbrt
         // A point of the triangle k and its density over the area of the triangle. The triangle is cut in four, and one of the four taken by what
         // it is predicted to send, for as long as the slope is not linear enough over it (section 4.6 of the paper cuts by the distance of the
         // two points instead); the point is then sampled in the triangle of slopes.
-        static bool SpecularNeeSampleInside(SpecularNeeObject o, int k, BoundVector pv, BoundVector pl, double u0, double u1, out BoundVector point, out double density)
+        static bool SpecularNeeSampleInside(SpecularNeeObject o, int k, Vector3<double> pv, Vector3<double> pl, double u0, double u1, out Vector3<double> point, out double density)
         {
-            BoundVector[] p = new BoundVector[] { o.positions[3 * k], o.positions[3 * k + 1], o.positions[3 * k + 2] };
-            BoundVector[] n = new BoundVector[] { o.normals[3 * k], o.normals[3 * k + 1], o.normals[3 * k + 2] };
+            Vector3<double>[] p = new Vector3<double>[] { o.positions[3 * k], o.positions[3 * k + 1], o.positions[3 * k + 2] };
+            Vector3<double>[] n = new Vector3<double>[] { o.normals[3 * k], o.normals[3 * k + 1], o.normals[3 * k + 2] };
             point = p[0];
             density = 1;
             double[] slopes = new double[6];
             double[] childSlopes = new double[6];
-            BoundVector[][] cp = new BoundVector[4][];
-            BoundVector[][] cn = new BoundVector[4][];
+            Vector3<double>[][] cp = new Vector3<double>[4][];
+            Vector3<double>[][] cn = new Vector3<double>[4][];
             for (int c = 0; c < 4; ++c)
             {
-                cp[c] = new BoundVector[3];
-                cn[c] = new BoundVector[3];
+                cp[c] = new Vector3<double>[3];
+                cn[c] = new Vector3<double>[3];
             }
             double[] weights = new double[4];
             for (int cut = 0; ; ++cut)
@@ -544,21 +544,21 @@ namespace pbrt
                 u0 = std.max(0, std.min(0.999999999, (target - before) / weights[chosen]));
                 // (the density of the point over the area: the probability of the one of the four, times the density of the point within it)
                 density *= weights[chosen] / total;
-                p = new BoundVector[] { cp[chosen][0], cp[chosen][1], cp[chosen][2] };
-                n = new BoundVector[] { cn[chosen][0], cn[chosen][1], cn[chosen][2] };
+                p = new Vector3<double>[] { cp[chosen][0], cp[chosen][1], cp[chosen][2] };
+                n = new Vector3<double>[] { cn[chosen][0], cn[chosen][1], cn[chosen][2] };
             }
         }
 
         // The density over the area of the triangle k that SpecularNeeSampleInside has for its point of the barycentric coordinates (b0, b1, b2)
-        static double SpecularNeeDensityInside(SpecularNeeObject o, int k, BoundVector pv, BoundVector pl, double b0, double b1, double b2)
+        static double SpecularNeeDensityInside(SpecularNeeObject o, int k, Vector3<double> pv, Vector3<double> pl, double b0, double b1, double b2)
         {
-            BoundVector[] p = new BoundVector[] { o.positions[3 * k], o.positions[3 * k + 1], o.positions[3 * k + 2] };
-            BoundVector[] n = new BoundVector[] { o.normals[3 * k], o.normals[3 * k + 1], o.normals[3 * k + 2] };
+            Vector3<double>[] p = new Vector3<double>[] { o.positions[3 * k], o.positions[3 * k + 1], o.positions[3 * k + 2] };
+            Vector3<double>[] n = new Vector3<double>[] { o.normals[3 * k], o.normals[3 * k + 1], o.normals[3 * k + 2] };
             double density = 1;
             double[] slopes = new double[6];
             double[] childSlopes = new double[6];
-            BoundVector[] cp = new BoundVector[3];
-            BoundVector[] cn = new BoundVector[3];
+            Vector3<double>[] cp = new Vector3<double>[3];
+            Vector3<double>[] cn = new Vector3<double>[3];
             for (int cut = 0; ; ++cut)
             {
                 if (!SpecularNeeFacet(o, p, n, pv, pl, slopes, true, out double weight, out double area, out double nonlinear))
@@ -583,7 +583,7 @@ namespace pbrt
                 // (the one of the four that has the point, and the point's coordinates in it)
                 int own = b0 > 0.5 ? 0 : b1 > 0.5 ? 1 : b2 > 0.5 ? 2 : 3;
                 double total = 0, ownWeight = 0;
-                BoundVector[] ownP = null, ownN = null;
+                Vector3<double>[] ownP = null, ownN = null;
                 for (int c = 0; c < 4; ++c)
                 {
                     SpecularNeeCut(p, n, c, cp, cn);
@@ -592,8 +592,8 @@ namespace pbrt
                     if (c == own)
                     {
                         ownWeight = w;
-                        ownP = new BoundVector[] { cp[0], cp[1], cp[2] };
-                        ownN = new BoundVector[] { cn[0], cn[1], cn[2] };
+                        ownP = new Vector3<double>[] { cp[0], cp[1], cp[2] };
+                        ownN = new Vector3<double>[] { cn[0], cn[1], cn[2] };
                     }
                 }
                 if (!(total > 0) || !(ownWeight > 0))
@@ -647,7 +647,7 @@ namespace pbrt
             {
                 return false;
             }
-            BoundVector pv = new BoundVector(pvPoint), pl = new BoundVector(plPoint);
+            Vector3<double> pv = new Vector3<double>(pvPoint), pl = new Vector3<double>(plPoint);
             double probability = 1;
             int index = 0;
             double u = uTriangle;
@@ -709,7 +709,7 @@ namespace pbrt
             {
                 return false;
             }
-            if (!SpecularNeeSampleInside(o, chosen, pv, pl, u0, u1, out BoundVector p, out double areaDensity))
+            if (!SpecularNeeSampleInside(o, chosen, pv, pl, u0, u1, out Vector3<double> p, out double areaDensity))
             {
                 return false;
             }
@@ -720,7 +720,7 @@ namespace pbrt
 
         // The leaf and the place in it of the triangle that has the point (in its plane and inside it, within the rounding of a traced point), with
         // the barycentric coordinates of the point. False where no triangle has it.
-        static bool SpecularNeeLocate(SpecularNeeObject o, BoundVector q, out int leafIndex, out int triangle, out double b0, out double b1, out double b2)
+        static bool SpecularNeeLocate(SpecularNeeObject o, Vector3<double> q, out int leafIndex, out int triangle, out double b0, out double b1, out double b2)
         {
             leafIndex = -1;
             triangle = -1;
@@ -750,21 +750,21 @@ namespace pbrt
                 for (int i = node.first; i < node.first + node.count; ++i)
                 {
                     int k = o.order[i];
-                    BoundVector p0 = o.positions[3 * k], e1 = o.positions[3 * k + 1] - p0, e2 = o.positions[3 * k + 2] - p0;
-                    BoundVector face = e1.Cross(e2);
-                    double faceSquared = face.Dot(face);
+                    Vector3<double> p0 = o.positions[3 * k], e1 = o.positions[3 * k + 1] - p0, e2 = o.positions[3 * k + 2] - p0;
+                    Vector3<double> face = Cross(e1, e2);
+                    double faceSquared = Dot(face, face);
                     if (!(faceSquared > 0))
                     {
                         continue;
                     }
-                    BoundVector local = q - p0;
-                    double size = std.sqrt(std.max(e1.Dot(e1), e2.Dot(e2)));
-                    if (std.abs(face.Dot(local)) > 1e-4 * size * std.sqrt(faceSquared))
+                    Vector3<double> local = q - p0;
+                    double size = std.sqrt(std.max(Dot(e1, e1), Dot(e2, e2)));
+                    if (std.abs(Dot(face, local)) > 1e-4 * size * std.sqrt(faceSquared))
                     {
                         continue;
                     }
-                    double c1 = local.Cross(e2).Dot(face) / faceSquared;
-                    double c2 = e1.Cross(local).Dot(face) / faceSquared;
+                    double c1 = Dot(Cross(local, e2), face) / faceSquared;
+                    double c2 = Dot(Cross(e1, local), face) / faceSquared;
                     double c0 = 1 - c1 - c2;
                     if (c0 < -1e-5 || c1 < -1e-5 || c2 < -1e-5)
                     {
@@ -794,7 +794,7 @@ namespace pbrt
             {
                 return 0;
             }
-            BoundVector pv = new BoundVector(pvPoint), pl = new BoundVector(plPoint), q = new BoundVector(at);
+            Vector3<double> pv = new Vector3<double>(pvPoint), pl = new Vector3<double>(plPoint), q = new Vector3<double>(at);
             if (!SpecularNeeLocate(o, q, out int leafIndex, out int triangle, out double b0, out double b1, out double b2))
             {
                 return 0;

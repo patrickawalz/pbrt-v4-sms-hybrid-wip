@@ -14,7 +14,7 @@ namespace pbrt
         public int triangle;
         // point = (1 - u - v) p0 + u p1 + v p2
         public double u, v;
-        public UgpVector point, normal;
+        public Vector3<double> point, normal;
         public double distance;
     }
 
@@ -22,14 +22,14 @@ namespace pbrt
     // a point of a triangle (the delegate gets the triangle and the barycentric coordinates u, v of the point: a texture is read through it)
     public sealed class UgpMesh
     {
-        public UgpVector[] positions;
+        public Vector3<double>[] positions;
         public int[] indices;
-        public UgpVector[] normals;
+        public Vector3<double>[] normals;
         public Func<int, double, double, UgpClosure> material;
 
         private struct Node
         {
-            public UgpVector min, max;
+            public Vector3<double> min, max;
             // a leaf has count > 0 and its first triangle at first, an inner node has its children at first and first + 1
             public int first, count;
         }
@@ -39,7 +39,7 @@ namespace pbrt
         private double surfaceArea;
         private double[] areaCdf;
 
-        public UgpMesh(UgpVector[] positions, int[] indices, UgpVector[] normals, Func<int, double, double, UgpClosure> material)
+        public UgpMesh(Vector3<double>[] positions, int[] indices, Vector3<double>[] normals, Func<int, double, double, UgpClosure> material)
         {
             this.positions = positions;
             this.indices = indices;
@@ -65,8 +65,8 @@ namespace pbrt
             double sum = 0.0;
             for (int i = 0; i < TriangleCount; ++i)
             {
-                UgpVector p0 = positions[indices[3 * i]], p1 = positions[indices[3 * i + 1]], p2 = positions[indices[3 * i + 2]];
-                sum += 0.5 * (p1 - p0).Cross(p2 - p0).Norm();
+                Vector3<double> p0 = positions[indices[3 * i]], p1 = positions[indices[3 * i + 1]], p2 = positions[indices[3 * i + 2]];
+                sum += 0.5 * Length(Cross(p1 - p0, p2 - p0));
                 areaCdf[i] = sum;
             }
             surfaceArea = sum;
@@ -95,23 +95,23 @@ namespace pbrt
             v = u2 * root;
         }
 
-        public UgpVector Position(int triangle, double u, double v)
+        public Vector3<double> Position(int triangle, double u, double v)
         {
             return positions[indices[3 * triangle]] * (1.0 - u - v) + positions[indices[3 * triangle + 1]] * u + positions[indices[3 * triangle + 2]] * v;
         }
 
-        public UgpVector Normal(int triangle, double u, double v)
+        public Vector3<double> Normal(int triangle, double u, double v)
         {
             int i0 = indices[3 * triangle], i1 = indices[3 * triangle + 1], i2 = indices[3 * triangle + 2];
             if (normals != null)
             {
-                UgpVector n = normals[i0] * (1.0 - u - v) + normals[i1] * u + normals[i2] * v;
-                if (n.SquaredNorm() > 0.0)
+                Vector3<double> n = normals[i0] * (1.0 - u - v) + normals[i1] * u + normals[i2] * v;
+                if (LengthSquared(n) > 0.0)
                 {
-                    return n.Normalized();
+                    return Normalize(n);
                 }
             }
-            return (positions[i1] - positions[i0]).Cross(positions[i2] - positions[i0]).Normalized();
+            return Normalize(Cross(positions[i1] - positions[i0], positions[i2] - positions[i0]));
         }
 
         public UgpClosure Material(int triangle, double u, double v)
@@ -123,7 +123,7 @@ namespace pbrt
         {
             int count = TriangleCount;
             order = new int[count];
-            UgpVector[] centroids = new UgpVector[count];
+            Vector3<double>[] centroids = new Vector3<double>[count];
             for (int i = 0; i < count; ++i)
             {
                 order[i] = i;
@@ -135,22 +135,22 @@ namespace pbrt
             nodes = list.ToArray();
         }
 
-        private void BuildNode(List<Node> list, int index, int begin, int end, UgpVector[] centroids)
+        private void BuildNode(List<Node> list, int index, int begin, int end, Vector3<double>[] centroids)
         {
-            UgpVector min = new UgpVector(double.MaxValue, double.MaxValue, double.MaxValue), max = new UgpVector(-double.MaxValue, -double.MaxValue, -double.MaxValue);
-            UgpVector centroidMin = min, centroidMax = max;
+            Vector3<double> min = new Vector3<double>(double.MaxValue, double.MaxValue, double.MaxValue), max = new Vector3<double>(-double.MaxValue, -double.MaxValue, -double.MaxValue);
+            Vector3<double> centroidMin = min, centroidMax = max;
             for (int i = begin; i < end; ++i)
             {
                 int triangle = order[i];
                 for (int k = 0; k < 3; ++k)
                 {
-                    UgpVector p = positions[indices[3 * triangle + k]];
-                    min = new UgpVector(std.min(min.x, p.x), std.min(min.y, p.y), std.min(min.z, p.z));
-                    max = new UgpVector(std.max(max.x, p.x), std.max(max.y, p.y), std.max(max.z, p.z));
+                    Vector3<double> p = positions[indices[3 * triangle + k]];
+                    min = new Vector3<double>(std.min(min.x, p.x), std.min(min.y, p.y), std.min(min.z, p.z));
+                    max = new Vector3<double>(std.max(max.x, p.x), std.max(max.y, p.y), std.max(max.z, p.z));
                 }
-                UgpVector c = centroids[triangle];
-                centroidMin = new UgpVector(std.min(centroidMin.x, c.x), std.min(centroidMin.y, c.y), std.min(centroidMin.z, c.z));
-                centroidMax = new UgpVector(std.max(centroidMax.x, c.x), std.max(centroidMax.y, c.y), std.max(centroidMax.z, c.z));
+                Vector3<double> c = centroids[triangle];
+                centroidMin = new Vector3<double>(std.min(centroidMin.x, c.x), std.min(centroidMin.y, c.y), std.min(centroidMin.z, c.z));
+                centroidMax = new Vector3<double>(std.max(centroidMax.x, c.x), std.max(centroidMax.y, c.y), std.max(centroidMax.z, c.z));
             }
             Node node = new Node();
             node.min = min;
@@ -162,7 +162,7 @@ namespace pbrt
                 list[index] = node;
                 return;
             }
-            UgpVector extent = centroidMax - centroidMin;
+            Vector3<double> extent = centroidMax - centroidMin;
             int axis = extent.x >= extent.y && extent.x >= extent.z ? 0 : (extent.y >= extent.z ? 1 : 2);
             if (extent[axis] <= 0.0)
             {
@@ -182,7 +182,7 @@ namespace pbrt
             BuildNode(list, node.first + 1, middle, end, centroids);
         }
 
-        private static double BoxDistanceSquared(UgpVector p, UgpVector min, UgpVector max)
+        private static double BoxDistanceSquared(Vector3<double> p, Vector3<double> min, Vector3<double> max)
         {
             double dx = std.max(std.max(min.x - p.x, 0.0), p.x - max.x);
             double dy = std.max(std.max(min.y - p.y, 0.0), p.y - max.y);
@@ -191,18 +191,18 @@ namespace pbrt
         }
 
         // The closest point on a triangle (Ericson, Real-Time Collision Detection), with the barycentric coordinates of the point
-        private static UgpVector ClosestOnTriangle(UgpVector p, UgpVector a, UgpVector b, UgpVector c, out double u, out double v)
+        private static Vector3<double> ClosestOnTriangle(Vector3<double> p, Vector3<double> a, Vector3<double> b, Vector3<double> c, out double u, out double v)
         {
-            UgpVector ab = b - a, ac = c - a, ap = p - a;
-            double d1 = ab.Dot(ap), d2 = ac.Dot(ap);
+            Vector3<double> ab = b - a, ac = c - a, ap = p - a;
+            double d1 = Dot(ab, ap), d2 = Dot(ac, ap);
             if (d1 <= 0.0 && d2 <= 0.0)
             {
                 u = 0.0;
                 v = 0.0;
                 return a;
             }
-            UgpVector bp = p - b;
-            double d3 = ab.Dot(bp), d4 = ac.Dot(bp);
+            Vector3<double> bp = p - b;
+            double d3 = Dot(ab, bp), d4 = Dot(ac, bp);
             if (d3 >= 0.0 && d4 <= d3)
             {
                 u = 1.0;
@@ -217,8 +217,8 @@ namespace pbrt
                 v = 0.0;
                 return a + ab * w;
             }
-            UgpVector cp = p - c;
-            double d5 = ab.Dot(cp), d6 = ac.Dot(cp);
+            Vector3<double> cp = p - c;
+            double d5 = Dot(ab, cp), d6 = Dot(ac, cp);
             if (d6 >= 0.0 && d5 <= d6)
             {
                 u = 0.0;
@@ -247,7 +247,7 @@ namespace pbrt
             return a + ab * u + ac * v;
         }
 
-        private static bool IntersectBox(UgpVector origin, UgpVector inverseDirection, UgpVector min, UgpVector max, double tMax)
+        private static bool IntersectBox(Vector3<double> origin, Vector3<double> inverseDirection, Vector3<double> min, Vector3<double> max, double tMax)
         {
             double t0 = 0.0, t1 = tMax;
             for (int axis = 0; axis < 3; ++axis)
@@ -271,10 +271,10 @@ namespace pbrt
         }
 
         // The first hit of the ray with the mesh (Moeller and Trumbore); the distance along the direction
-        public bool Intersect(UgpVector origin, UgpVector direction, out double distance)
+        public bool Intersect(Vector3<double> origin, Vector3<double> direction, out double distance)
         {
             distance = double.MaxValue;
-            UgpVector inverseDirection = new UgpVector(1.0 / direction.x, 1.0 / direction.y, 1.0 / direction.z);
+            Vector3<double> inverseDirection = new Vector3<double>(1.0 / direction.x, 1.0 / direction.y, 1.0 / direction.z);
             int[] stack = new int[64];
             int top = 0;
             stack[top++] = 0;
@@ -290,28 +290,28 @@ namespace pbrt
                     for (int i = node.first; i < node.first + node.count; ++i)
                     {
                         int triangle = order[i];
-                        UgpVector p0 = positions[indices[3 * triangle]];
-                        UgpVector e1 = positions[indices[3 * triangle + 1]] - p0, e2 = positions[indices[3 * triangle + 2]] - p0;
-                        UgpVector pv = direction.Cross(e2);
-                        double det = e1.Dot(pv);
+                        Vector3<double> p0 = positions[indices[3 * triangle]];
+                        Vector3<double> e1 = positions[indices[3 * triangle + 1]] - p0, e2 = positions[indices[3 * triangle + 2]] - p0;
+                        Vector3<double> pv = Cross(direction, e2);
+                        double det = Dot(e1, pv);
                         if (det == 0.0)
                         {
                             continue;
                         }
                         double inverse = 1.0 / det;
-                        UgpVector tv = origin - p0;
-                        double u = tv.Dot(pv) * inverse;
+                        Vector3<double> tv = origin - p0;
+                        double u = Dot(tv, pv) * inverse;
                         if (u < 0.0 || u > 1.0)
                         {
                             continue;
                         }
-                        UgpVector qv = tv.Cross(e1);
-                        double v = direction.Dot(qv) * inverse;
+                        Vector3<double> qv = Cross(tv, e1);
+                        double v = Dot(direction, qv) * inverse;
                         if (v < 0.0 || u + v > 1.0)
                         {
                             continue;
                         }
-                        double t = e2.Dot(qv) * inverse;
+                        double t = Dot(e2, qv) * inverse;
                         if (t > 1e-9 && t < distance)
                         {
                             distance = t;
@@ -328,7 +328,7 @@ namespace pbrt
         }
 
         // The closest point of the mesh to p
-        public UgpMeshHit Closest(UgpVector p)
+        public UgpMeshHit Closest(Vector3<double> p)
         {
             UgpMeshHit best = new UgpMeshHit();
             double bestSquared = double.MaxValue;
@@ -350,8 +350,8 @@ namespace pbrt
                     {
                         int triangle = order[i];
                         double u, v;
-                        UgpVector q = ClosestOnTriangle(p, positions[indices[3 * triangle]], positions[indices[3 * triangle + 1]], positions[indices[3 * triangle + 2]], out u, out v);
-                        double squared = (q - p).SquaredNorm();
+                        Vector3<double> q = ClosestOnTriangle(p, positions[indices[3 * triangle]], positions[indices[3 * triangle + 1]], positions[indices[3 * triangle + 2]], out u, out v);
+                        double squared = LengthSquared(q - p);
                         if (squared < bestSquared)
                         {
                             bestSquared = squared;
@@ -433,7 +433,7 @@ namespace pbrt
         public static UgpClosure ToClosure(double[] phi, UgpClosure template)
         {
             UgpClosure closure = template.Clone();
-            closure.basecolor = new UgpVector(phi[0], phi[1], phi[2]);
+            closure.basecolor = new Vector3<double>(phi[0], phi[1], phi[2]);
             closure.ax = phi[3];
             closure.ay = phi[4];
             closure.roughness = std.sqrt(0.5 * (closure.ax + closure.ay));
@@ -442,7 +442,7 @@ namespace pbrt
             closure.specularR0Multiplier = phi[7];
             closure.specularTransmission = phi[8];
             closure.diffuseTransmission = phi[9];
-            closure.emissive = new UgpVector(phi[10], phi[11], phi[12]);
+            closure.emissive = new Vector3<double>(phi[10], phi[11], phi[12]);
             return closure;
         }
 
@@ -453,10 +453,10 @@ namespace pbrt
         }
 
         // The SGGX matrix of a distribution of normals (Heitz et al. 2015: S_ij is the second moment of the normals, the mean of n n^T). A single normal is the delta.
-        public static UgpSggx FitSggx(IList<UgpVector> normals)
+        public static UgpSggx FitSggx(IList<Vector3<double>> normals)
         {
             double xx = 0, xy = 0, xz = 0, yy = 0, yz = 0, zz = 0;
-            foreach (UgpVector n in normals)
+            foreach (Vector3<double> n in normals)
             {
                 xx += n.x * n.x;
                 xy += n.x * n.y;
@@ -466,8 +466,8 @@ namespace pbrt
                 zz += n.z * n.z;
             }
             double inverse = 1.0 / normals.Count;
-            UgpMatrix s = UgpMatrix.FromRows(new UgpVector(xx, xy, xz) * inverse, new UgpVector(xy, yy, yz) * inverse, new UgpVector(xz, yz, zz) * inverse);
-            UgpVector values;
+            UgpMatrix s = UgpMatrix.FromRows(new Vector3<double>(xx, xy, xz) * inverse, new Vector3<double>(xy, yy, yz) * inverse, new Vector3<double>(xz, yz, zz) * inverse);
+            Vector3<double> values;
             UgpMatrix vectors;
             SymmetricEigen(s, out values, out vectors);
             double largest = std.max(values.x, std.max(values.y, values.z));
@@ -476,12 +476,12 @@ namespace pbrt
             if (rest < 1e-6)
             {
                 // the normals agree: the delta distribution of their direction
-                return UgpSggx.FromDeltaNormal(vectors.Column(largestIndex).Normalized());
+                return UgpSggx.FromDeltaNormal(Normalize(vectors.Column(largestIndex)));
             }
             return UgpSggx.FromMatrix(s);
         }
 
-        private static void SymmetricEigen(UgpMatrix a, out UgpVector values, out UgpMatrix vectors)
+        private static void SymmetricEigen(UgpMatrix a, out Vector3<double> values, out UgpMatrix vectors)
         {
             UgpMath.SymmetricEigen(a, out values, out vectors);
         }
@@ -503,25 +503,25 @@ namespace pbrt
                 int triangle;
                 double u, v;
                 mesh.SampleSurface(random.Next(), random.Next(), random.Next(), out triangle, out u, out v);
-                UgpVector mu = mesh.Position(triangle, u, v);
-                UgpVector normal = mesh.Normal(triangle, u, v);
+                Vector3<double> mu = mesh.Position(triangle, u, v);
+                Vector3<double> normal = mesh.Normal(triangle, u, v);
                 UgpClosure centreClosure = mesh.Material(triangle, u, v);
                 double[] centrePhi = new double[ParameterCount], samplePhi = new double[ParameterCount], mean = new double[ParameterCount];
                 Parameters(centreClosure, centrePhi);
-                UgpVector tangentA, tangentB;
+                Vector3<double> tangentA, tangentB;
                 UgpMath.OrthonormalBasis(normal, out tangentA, out tangentB);
                 // the samples of the Gaussian, projected to the plane of the centre and the normal; those that are not like the centre are outliers
-                List<UgpVector> accepted = new List<UgpVector>();
-                List<UgpVector> outliers = new List<UgpVector>();
+                List<Vector3<double>> accepted = new List<Vector3<double>>();
+                List<Vector3<double>> outliers = new List<Vector3<double>>();
                 int acceptedCount = 0;
                 for (int i = 0; i < settings.samples; ++i)
                 {
-                    UgpVector offset = tangentA * (initialScale * NextGaussian(random)) + tangentB * (initialScale * NextGaussian(random));
-                    UgpVector p = mu + offset;
+                    Vector3<double> offset = tangentA * (initialScale * NextGaussian(random)) + tangentB * (initialScale * NextGaussian(random));
+                    Vector3<double> p = mu + offset;
                     UgpMeshHit hit = mesh.Closest(p);
                     UgpClosure closure = mesh.Material(hit.triangle, hit.u, hit.v);
                     Parameters(closure, samplePhi);
-                    bool outlier = hit.distance > distanceThreshold || hit.normal.Dot(normal) < 1.0 - settings.normalThreshold;
+                    bool outlier = hit.distance > distanceThreshold || Dot(hit.normal, normal) < 1.0 - settings.normalThreshold;
                     for (int k = 0; k < ParameterCount && !outlier; ++k)
                     {
                         outlier = std.abs(samplePhi[k] - centrePhi[k]) > settings.parameterThreshold;
@@ -542,14 +542,14 @@ namespace pbrt
                 // s_x is set by the closest outlier, along the direction to it; its extent is the distance (the bounding ellipsoid reaches the outlier, so that the
                 // silhouette and the texture details stay), and s_y is the largest that keeps every outlier outside the bounding ellipsoid
                 double extentX = initialExtent, extentY = initialExtent;
-                UgpVector rx = tangentA;
+                Vector3<double> rx = tangentA;
                 if (outliers.Count > 0)
                 {
                     double closest = double.MaxValue;
-                    UgpVector closestOffset = tangentA;
-                    foreach (UgpVector offset in outliers)
+                    Vector3<double> closestOffset = tangentA;
+                    foreach (Vector3<double> offset in outliers)
                     {
-                        double distance = offset.Norm();
+                        double distance = Length(offset);
                         if (distance < closest)
                         {
                             closest = distance;
@@ -557,11 +557,11 @@ namespace pbrt
                         }
                     }
                     extentX = std.min(closest, initialExtent);
-                    rx = closestOffset.Normalized();
-                    UgpVector ry = normal.Cross(rx);
-                    foreach (UgpVector offset in outliers)
+                    rx = Normalize(closestOffset);
+                    Vector3<double> ry = Cross(normal, rx);
+                    foreach (Vector3<double> offset in outliers)
                     {
-                        double x = offset.Dot(rx), y = offset.Dot(ry);
+                        double x = Dot(offset, rx), y = Dot(offset, ry);
                         double inside = 1.0 - (x * x) / (extentX * extentX);
                         if (inside > 0.0)
                         {
@@ -570,10 +570,10 @@ namespace pbrt
                     }
                     extentY = std.min(std.max(extentY, extentX), initialExtent);
                 }
-                UgpVector rotationY = normal.Cross(rx);
+                Vector3<double> rotationY = Cross(normal, rx);
                 UgpMatrix rotation = UgpMatrix.FromColumns(rx, rotationY, normal);
                 double scaleX = settings.cutoff * extentX;
-                UgpVector scale = new UgpVector(scaleX, settings.cutoff * extentY, settings.flatness * scaleX);
+                Vector3<double> scale = new Vector3<double>(scaleX, settings.cutoff * extentY, settings.flatness * scaleX);
                 gaussians[index] = new UgpGaussian(mu, UgpQuaternion.FromMatrix(rotation).Normalized(), scale, settings.opaqueMagnitude, UgpAlpha.Raw);
                 // the BSDF parameters are the mean of the accepted samples (the centre is itself a sample of the surface, so there is always one)
                 if (acceptedCount == 0)
@@ -600,7 +600,7 @@ namespace pbrt
         // Gaussian has in this port (the half of its ray integral, as in the release) is made equal to the opacity for that ray through the centre.
         public static double MagnitudeFromOpacity(UgpGaussian gaussian, double opacity)
         {
-            UgpVector direction = gaussian.normal;
+            Vector3<double> direction = gaussian.normal;
             double extent = std.max(gaussian.bounds.max.x - gaussian.bounds.min.x, std.max(gaussian.bounds.max.y - gaussian.bounds.min.y, gaussian.bounds.max.z - gaussian.bounds.min.z));
             UgpRay ray = new UgpRay(gaussian.mu - direction * extent, direction, 0.0, 2.0 * extent);
             double t0, t1;
@@ -629,12 +629,12 @@ namespace pbrt
                 gaussians[index] = new UgpGaussian(original.mu, original.quaternion, original.scale, magnitude, UgpAlpha.Raw);
                 UgpRandom random = new UgpRandom(settings.seed, (ulong)(2 * index + 1));
                 double[] phi = new double[ParameterCount], mean = new double[ParameterCount];
-                List<UgpVector> normals = new List<UgpVector>(settings.samples);
+                List<Vector3<double>> normals = new List<Vector3<double>>(settings.samples);
                 UgpClosure template = null;
                 for (int i = 0; i < settings.samples; ++i)
                 {
-                    UgpVector local = new UgpVector(NextGaussian(random), NextGaussian(random), NextGaussian(random));
-                    UgpVector p = original.mu + original.rs * local;
+                    Vector3<double> local = new Vector3<double>(NextGaussian(random), NextGaussian(random), NextGaussian(random));
+                    Vector3<double> p = original.mu + original.rs * local;
                     UgpMeshHit hit = source.Closest(p);
                     UgpClosure closure = source.Material(hit.triangle, hit.u, hit.v);
                     if (template == null)

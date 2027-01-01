@@ -24,7 +24,7 @@ namespace pbrt
         const int PolynomialSize = 37;
 
         // The two polynomials of the authors' code: Czy (the law) and Cxz (the plane, the sum of the components of the double cross product)
-        static void Constraints(BoundVector xD, BoundVector xL, BoundVector p0, BoundVector e1, BoundVector e2, BoundVector n0, BoundVector m1, BoundVector m2,
+        static void Constraints(Vector3<double> xD, Vector3<double> xL, Vector3<double> p0, Vector3<double> e1, Vector3<double> e2, Vector3<double> n0, Vector3<double> m1, Vector3<double> m2,
                                 double eta, out BernsteinPolynomial Czy, out BernsteinPolynomial Cxz)
         {
             BernsteinPolynomial u = BernsteinPolynomial.U();
@@ -346,7 +346,7 @@ namespace pbrt
 
         // The points (u, v) of the triangle through which the light of xL reaches xD, as SpecularTriangleSolver.Solve gives them; `cutoffResultant` is
         // the degree above which the products of the resultant are cut off (12 in the authors' integrator, 36 for none)
-        public static void Solve(BoundVector xD, BoundVector xL, BoundVector p0, BoundVector e1, BoundVector e2, BoundVector n0, BoundVector m1, BoundVector m2,
+        public static void Solve(Vector3<double> xD, Vector3<double> xL, Vector3<double> p0, Vector3<double> e1, Vector3<double> e2, Vector3<double> n0, Vector3<double> m1, Vector3<double> m2,
                                  double eta, int cutoffResultant, List<double> roots)
         {
             Solve(xD, xL, p0, e1, e2, n0, m1, m2, eta, cutoffResultant, false, roots);
@@ -354,7 +354,7 @@ namespace pbrt
 
         // (`ownPolynomials`: the two polynomials of SpecularTriangleSolver in the place of the authors': the plane as the one number (d0 x s) . n, which
         // does not vanish where the components of s sum to zero, and for the refraction the squared sines whole, not their first component)
-        public static void Solve(BoundVector xD, BoundVector xL, BoundVector p0, BoundVector e1, BoundVector e2, BoundVector n0, BoundVector m1, BoundVector m2,
+        public static void Solve(Vector3<double> xD, Vector3<double> xL, Vector3<double> p0, Vector3<double> e1, Vector3<double> e2, Vector3<double> n0, Vector3<double> m1, Vector3<double> m2,
                                  double eta, int cutoffResultant, bool ownPolynomials, List<double> roots)
         {
             BernsteinPolynomial CzyPolynomial, CxzPolynomial;

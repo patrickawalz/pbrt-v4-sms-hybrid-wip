@@ -23,10 +23,10 @@ namespace pbrt
     public static class SlopeSpace
     {
         // The direction of the slope (x, y) of the distribution of roughness 1
-        static BoundVector Direction(double x, double y)
+        static Vector3<double> Direction(double x, double y)
         {
             double scale = 1 / std.sqrt(1 + x * x + y * y);
-            return new BoundVector(-x * scale, -y * scale, scale);
+            return new Vector3<double>(-x * scale, -y * scale, scale);
         }
 
         // The GGX distribution of slopes of the roughness alpha at the slope (x, y)
@@ -45,33 +45,33 @@ namespace pbrt
         // The integral of the GGX distribution of slopes over the triangle (eq. 14): the projected solid angle of the spherical triangle, over pi
         public static double Integral(double x0, double y0, double x1, double y1, double x2, double y2, double alpha)
         {
-            BoundVector a = Direction(x0 / alpha, y0 / alpha);
-            BoundVector b = Direction(x1 / alpha, y1 / alpha);
-            BoundVector c = Direction(x2 / alpha, y2 / alpha);
+            Vector3<double> a = Direction(x0 / alpha, y0 / alpha);
+            Vector3<double> b = Direction(x1 / alpha, y1 / alpha);
+            Vector3<double> c = Direction(x2 / alpha, y2 / alpha);
             double sum = Edge(a, b) + Edge(b, c) + Edge(c, a);
             return std.abs(sum) / (2 * Math.PI);
         }
 
         // acos(a . b) (a x b) / |a x b| . z
-        static double Edge(BoundVector a, BoundVector b)
+        static double Edge(Vector3<double> a, Vector3<double> b)
         {
-            BoundVector cross = a.Cross(b);
-            double sine = cross.Norm();
+            Vector3<double> cross = Cross(a, b);
+            double sine = Length(cross);
             if (sine < 1e-300)
             {
                 return 0;
             }
             // (the angle from the sine where the two are close: the arc cosine loses it)
-            double cosine = a.Dot(b);
+            double cosine = Dot(a, b);
             double angle = std.atan2(sine, cosine);
             return angle * cross.z / sine;
         }
 
         // The solid angle of the spherical triangle of three unit directions (Van Oosterom and Strackee)
-        static double SolidAngle(BoundVector a, BoundVector b, BoundVector c)
+        static double SolidAngle(Vector3<double> a, Vector3<double> b, Vector3<double> c)
         {
-            double numerator = std.abs(a.Dot(b.Cross(c)));
-            double denominator = 1 + a.Dot(b) + b.Dot(c) + c.Dot(a);
+            double numerator = std.abs(Dot(a, Cross(b, c)));
+            double denominator = 1 + Dot(a, b) + Dot(b, c) + Dot(c, a);
             return 2 * std.atan2(numerator, denominator);
         }
 
@@ -91,9 +91,9 @@ namespace pbrt
             {
                 return false;
             }
-            BoundVector a = Direction(x0 / alpha, y0 / alpha);
-            BoundVector b = Direction(x1 / alpha, y1 / alpha);
-            BoundVector c = Direction(x2 / alpha, y2 / alpha);
+            Vector3<double> a = Direction(x0 / alpha, y0 / alpha);
+            Vector3<double> b = Direction(x1 / alpha, y1 / alpha);
+            Vector3<double> c = Direction(x2 / alpha, y2 / alpha);
             double solidAngle = SolidAngle(a, b, c);
             if (solidAngle < SmallSolidAngle)
             {
@@ -105,10 +105,10 @@ namespace pbrt
                 return true;
             }
             // Arvo's sampling of the spherical triangle (Stratified Sampling of Spherical Triangles, 1995)
-            BoundVector normalAB = a.Cross(b).Normalized(), normalBC = b.Cross(c).Normalized(), normalCA = c.Cross(a).Normalized();
-            double alphaAngle = std.acos(std.max(-1, std.min(1, -normalAB.Dot(normalCA))));
-            double betaAngle = std.acos(std.max(-1, std.min(1, -normalBC.Dot(normalAB))));
-            double gammaAngle = std.acos(std.max(-1, std.min(1, -normalCA.Dot(normalBC))));
+            Vector3<double> normalAB = Normalize(Cross(a, b)), normalBC = Normalize(Cross(b, c)), normalCA = Normalize(Cross(c, a));
+            double alphaAngle = std.acos(std.max(-1, std.min(1, -Dot(normalAB, normalCA))));
+            double betaAngle = std.acos(std.max(-1, std.min(1, -Dot(normalBC, normalAB))));
+            double gammaAngle = std.acos(std.max(-1, std.min(1, -Dot(normalCA, normalBC))));
             double excess = alphaAngle + betaAngle + gammaAngle - Math.PI;
             if (!(excess > 0))
             {
@@ -117,15 +117,15 @@ namespace pbrt
             double areaPart = u0 * excess;
             double s = std.sin(areaPart - alphaAngle), t = std.cos(areaPart - alphaAngle);
             double uu = t - std.cos(alphaAngle);
-            double vv = s + std.sin(alphaAngle) * a.Dot(b);
+            double vv = s + std.sin(alphaAngle) * Dot(a, b);
             double q = ((vv * t - uu * s) * std.cos(alphaAngle) - vv) / ((vv * s + uu * t) * std.sin(alphaAngle));
             q = std.max(-1, std.min(1, q));
             // (the point of the arc from a to c)
-            BoundVector cOrthogonal = (c - a * c.Dot(a)).Normalized();
-            BoundVector cHat = a * q + cOrthogonal * std.sqrt(std.max(0, 1 - q * q));
-            double z = 1 - u1 * (1 - cHat.Dot(b));
-            BoundVector cHatOrthogonal = (cHat - b * cHat.Dot(b)).Normalized();
-            BoundVector direction = b * z + cHatOrthogonal * std.sqrt(std.max(0, 1 - z * z));
+            Vector3<double> cOrthogonal = Normalize(c - a * Dot(c, a));
+            Vector3<double> cHat = a * q + cOrthogonal * std.sqrt(std.max(0, 1 - q * q));
+            double z = 1 - u1 * (1 - Dot(cHat, b));
+            Vector3<double> cHatOrthogonal = Normalize(cHat - b * Dot(cHat, b));
+            Vector3<double> direction = b * z + cHatOrthogonal * std.sqrt(std.max(0, 1 - z * z));
             if (!(direction.z > 1e-12))
             {
                 return false;
@@ -170,9 +170,9 @@ namespace pbrt
             {
                 return 0;
             }
-            BoundVector a = Direction(x0 / alpha, y0 / alpha);
-            BoundVector b = Direction(x1 / alpha, y1 / alpha);
-            BoundVector c = Direction(x2 / alpha, y2 / alpha);
+            Vector3<double> a = Direction(x0 / alpha, y0 / alpha);
+            Vector3<double> b = Direction(x1 / alpha, y1 / alpha);
+            Vector3<double> c = Direction(x2 / alpha, y2 / alpha);
             double solidAngle = SolidAngle(a, b, c);
             if (solidAngle < SmallSolidAngle)
             {
@@ -357,11 +357,11 @@ namespace pbrt
         static double PolygonIntegral(double[] x, double[] y, int count)
         {
             double sum = 0;
-            BoundVector first = Direction(x[0], y[0]);
-            BoundVector last = first;
+            Vector3<double> first = Direction(x[0], y[0]);
+            Vector3<double> last = first;
             for (int i = 1; i < count; ++i)
             {
-                BoundVector next = Direction(x[i], y[i]);
+                Vector3<double> next = Direction(x[i], y[i]);
                 sum += Edge(last, next);
                 last = next;
             }

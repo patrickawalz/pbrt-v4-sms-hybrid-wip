@@ -88,12 +88,12 @@ namespace pbrt
         }
 
         // The point nearest to both rays (the midpoint of their common perpendicular), the usual triangulation of two views
-        private static bool Triangulate(UgpRay a, UgpRay b, out UgpVector point)
+        private static bool Triangulate(UgpRay a, UgpRay b, out Vector3<double> point)
         {
-            point = UgpVector.Zero;
-            UgpVector w = a.origin - b.origin;
-            double dd = a.direction.Dot(b.direction);
-            double d = a.direction.Dot(w), e = b.direction.Dot(w);
+            point = new Vector3<double>(0, 0, 0);
+            Vector3<double> w = a.origin - b.origin;
+            double dd = Dot(a.direction, b.direction);
+            double d = Dot(a.direction, w), e = Dot(b.direction, w);
             double denominator = 1.0 - dd * dd;
             if (denominator < 1e-9)
             {
@@ -121,14 +121,14 @@ namespace pbrt
             double near = settings.nearDepth, far = settings.farDepth;
             if (near <= 0.0 || far <= 0.0)
             {
-                UgpVector centre = UgpVector.Zero;
+                Vector3<double> centre = new Vector3<double>(0, 0, 0);
                 double meanDistance = 0.0;
                 // the point nearest to all the optical axes (least squares)
                 double[,] a = new double[3, 3];
                 double[] rhs = new double[3];
                 foreach (UgpView view in views)
                 {
-                    UgpVector axis = (view.camera.rotation * new UgpVector(0, 0, -1)).Normalized();
+                    Vector3<double> axis = Normalize(view.camera.rotation * new Vector3<double>(0, 0, -1));
                     for (int r = 0; r < 3; ++r)
                     {
                         for (int c = 0; c < 3; ++c)
@@ -139,12 +139,12 @@ namespace pbrt
                         }
                     }
                 }
-                UgpMatrix matrix = UgpMatrix.FromRows(new UgpVector(a[0, 0], a[0, 1], a[0, 2]), new UgpVector(a[1, 0], a[1, 1], a[1, 2]), new UgpVector(a[2, 0], a[2, 1], a[2, 2]));
-                UgpVector solution = Solve(matrix, new UgpVector(rhs[0], rhs[1], rhs[2]));
+                UgpMatrix matrix = UgpMatrix.FromRows(new Vector3<double>(a[0, 0], a[0, 1], a[0, 2]), new Vector3<double>(a[1, 0], a[1, 1], a[1, 2]), new Vector3<double>(a[2, 0], a[2, 1], a[2, 2]));
+                Vector3<double> solution = Solve(matrix, new Vector3<double>(rhs[0], rhs[1], rhs[2]));
                 centre = solution;
                 foreach (UgpView view in views)
                 {
-                    meanDistance += (view.camera.position - centre).Norm();
+                    meanDistance += Length(view.camera.position - centre);
                 }
                 meanDistance /= count;
                 near = 0.3 * meanDistance;
@@ -162,7 +162,7 @@ namespace pbrt
                 {
                     if (other != reference)
                     {
-                        double d = (views[other].camera.position - camera.position).Norm() + (views[other].camera.rotation * new UgpVector(0, 0, -1) - camera.rotation * new UgpVector(0, 0, -1)).Norm();
+                        double d = Length(views[other].camera.position - camera.position) + Length(views[other].camera.rotation * new Vector3<double>(0, 0, -1) - camera.rotation * new Vector3<double>(0, 0, -1));
                         distances.Add(new KeyValuePair<double, int>(d, other));
                     }
                 }
@@ -173,7 +173,7 @@ namespace pbrt
                 int patch = (2 * radius + 1) * (2 * radius + 1);
                 double[] referencePatch = new double[patch], candidatePatch = new double[patch];
                 List<UgpGaussian> gaussians = new List<UgpGaussian>();
-                List<UgpVector> colours = new List<UgpVector>();
+                List<Vector3<double>> colours = new List<Vector3<double>>();
                 int accepted = 0;
                 for (int sample = 0; sample < settings.correspondencesPerView; ++sample)
                 {
@@ -201,9 +201,9 @@ namespace pbrt
                         continue;
                     }
                     UgpRay ray = camera.Ray(px + 0.5, py + 0.5);
-                    UgpVector bestPoint = UgpVector.Zero;
+                    Vector3<double> bestPoint = new Vector3<double>(0, 0, 0);
                     double bestScore = -2.0;
-                    UgpVector sum = UgpVector.Zero;
+                    Vector3<double> sum = new Vector3<double>(0, 0, 0);
                     int agreeing = 0;
                     for (int n = 0; n < neighbourCount; ++n)
                     {
@@ -283,7 +283,7 @@ namespace pbrt
                             continue;
                         }
                         // triangulated from the two rays, and the reprojection error in normalised device coordinates in both views
-                        UgpVector point;
+                        Vector3<double> point;
                         if (!Triangulate(ray, oc.Ray(mx, my), out point))
                         {
                             continue;
@@ -300,7 +300,7 @@ namespace pbrt
                             continue;
                         }
                         // a match of the pixel in this neighbour: it has to agree with those of the others
-                        if (agreeing > 0 && (point - sum / agreeing).Norm() > settings.agreement * (point - camera.position).Norm())
+                        if (agreeing > 0 && Length(point - sum / agreeing) > settings.agreement * Length(point - camera.position))
                         {
                             agreeing = -1;
                             break;
@@ -313,14 +313,14 @@ namespace pbrt
                         continue;
                     }
                     bestPoint = sum / agreeing;
-                    double distance = (bestPoint - camera.position).Norm();
+                    double distance = Length(bestPoint - camera.position);
                     double sigma = settings.scaleOfFootprint * distance / camera.focalPixels;
-                    UgpVector scale = new UgpVector(sigma, sigma, sigma);
+                    Vector3<double> scale = new Vector3<double>(sigma, sigma, sigma);
                     double viewScale = 2.0 * Math.PI * sigma * sigma;
                     double magnitude = 2.0 * settings.initialOpacity * viewScale;
                     gaussians.Add(new UgpGaussian(bestPoint, UgpQuaternion.Identity, scale, magnitude, UgpAlpha.Raw));
                     int pixel = (py * camera.width + px) * 3;
-                    colours.Add(new UgpVector(view.image[pixel], view.image[pixel + 1], view.image[pixel + 2]));
+                    colours.Add(new Vector3<double>(view.image[pixel], view.image[pixel + 1], view.image[pixel + 2]));
                     ++accepted;
                 }
                 lock (gate)
@@ -337,15 +337,15 @@ namespace pbrt
             return asset;
         }
 
-        private static UgpVector Solve(UgpMatrix m, UgpVector b)
+        private static Vector3<double> Solve(UgpMatrix m, Vector3<double> b)
         {
             double determinant = m.Determinant();
-            UgpVector c0 = m.Column(0), c1 = m.Column(1), c2 = m.Column(2);
+            Vector3<double> c0 = m.Column(0), c1 = m.Column(1), c2 = m.Column(2);
             // Cramer's rule
             double x = UgpMatrix.FromColumns(b, c1, c2).Determinant() / determinant;
             double y = UgpMatrix.FromColumns(c0, b, c2).Determinant() / determinant;
             double z = UgpMatrix.FromColumns(c0, c1, b).Determinant() / determinant;
-            return new UgpVector(x, y, z);
+            return new Vector3<double>(x, y, z);
         }
     }
 }

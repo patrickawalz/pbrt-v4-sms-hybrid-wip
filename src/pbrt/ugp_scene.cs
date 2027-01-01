@@ -25,26 +25,26 @@ namespace pbrt
     // UgpRay Definition: a ray with a range, in double precision
     public struct UgpRay
     {
-        public UgpVector origin, direction;
+        public Vector3<double> origin, direction;
         public double tmin, tmax;
         // The Gaussian that the ray left (-1: none) with its normal and centre, for the filter of self occlusion, and the threshold of the filter
         public int previousPrimitive;
-        public UgpVector previousNormal, previousCentre;
+        public Vector3<double> previousNormal, previousCentre;
         public double normalFilterThreshold;
 
-        public UgpRay(UgpVector origin, UgpVector direction, double tmin, double tmax)
+        public UgpRay(Vector3<double> origin, Vector3<double> direction, double tmin, double tmax)
         {
             this.origin = origin;
             this.direction = direction;
             this.tmin = tmin;
             this.tmax = tmax;
             previousPrimitive = -1;
-            previousNormal = UgpVector.Zero;
-            previousCentre = UgpVector.Zero;
+            previousNormal = new Vector3<double>(0, 0, 0);
+            previousCentre = new Vector3<double>(0, 0, 0);
             normalFilterThreshold = 0.0;
         }
 
-        public UgpVector At(double t)
+        public Vector3<double> At(double t)
         {
             return origin + direction * t;
         }
@@ -53,33 +53,33 @@ namespace pbrt
     // UgpBounds Definition: an axis aligned box
     public struct UgpBounds
     {
-        public UgpVector min, max;
+        public Vector3<double> min, max;
 
         public static UgpBounds Empty()
         {
             UgpBounds b = new UgpBounds();
-            b.min = new UgpVector(double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity);
-            b.max = new UgpVector(double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity);
+            b.min = new Vector3<double>(double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity);
+            b.max = new Vector3<double>(double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity);
             return b;
         }
 
         public static UgpBounds Join(UgpBounds a, UgpBounds b)
         {
             UgpBounds r = new UgpBounds();
-            r.min = new UgpVector(std.min(a.min.x, b.min.x), std.min(a.min.y, b.min.y), std.min(a.min.z, b.min.z));
-            r.max = new UgpVector(std.max(a.max.x, b.max.x), std.max(a.max.y, b.max.y), std.max(a.max.z, b.max.z));
+            r.min = new Vector3<double>(std.min(a.min.x, b.min.x), std.min(a.min.y, b.min.y), std.min(a.min.z, b.min.z));
+            r.max = new Vector3<double>(std.max(a.max.x, b.max.x), std.max(a.max.y, b.max.y), std.max(a.max.z, b.max.z));
             return r;
         }
 
         public double SurfaceArea()
         {
-            UgpVector d = max - min;
+            Vector3<double> d = max - min;
             return 2.0 * (d.x * d.y + d.x * d.z + d.y * d.z);
         }
 
         public int LargestAxis()
         {
-            UgpVector d = max - min;
+            Vector3<double> d = max - min;
             return d.x > d.y && d.x > d.z ? 0 : (d.y > d.z ? 1 : 2);
         }
 
@@ -142,7 +142,7 @@ namespace pbrt
         public static readonly double BoundingEllipsoidScale = std.sqrt(1.0 / (-2.0 * std.log(Cutoff)));
         private const double InverseTwoPiToThreeHalves = 0.06349363593424097;
 
-        public UgpGaussian(UgpVector mu, UgpQuaternion quaternion, UgpVector scale, double intensityScale, UgpAlpha alpha)
+        public UgpGaussian(Vector3<double> mu, UgpQuaternion quaternion, Vector3<double> scale, double intensityScale, UgpAlpha alpha)
         {
             this.mu = mu;
             this.quaternion = quaternion;
@@ -152,40 +152,40 @@ namespace pbrt
             alphaType = alpha;
             // the normal is the direction of the shortest axis of the ellipsoid
             double shortest = std.abs(scale.x);
-            UgpVector axis = new UgpVector(1, 0, 0);
+            Vector3<double> axis = new Vector3<double>(1, 0, 0);
             if (shortest > std.abs(scale.y))
             {
                 shortest = std.abs(scale.y);
-                axis = new UgpVector(0, 1, 0);
+                axis = new Vector3<double>(0, 1, 0);
             }
             if (shortest > std.abs(scale.z))
             {
-                axis = new UgpVector(0, 0, 1);
+                axis = new Vector3<double>(0, 0, 1);
             }
             normal = rotation * axis;
             UgpMatrix s = UgpMatrix.Diagonal(scale.x, scale.y, scale.z);
             rs = rotation * s;
             rsInverse = UgpMatrix.Diagonal(1.0 / scale.x, 1.0 / scale.y, 1.0 / scale.z) * rotation.Transposed();
             normalization = InverseTwoPiToThreeHalves * std.abs(rsInverse.Determinant());
-            UgpVector extent = new UgpVector(rs.Row(0).Norm(), rs.Row(1).Norm(), rs.Row(2).Norm()) / BoundingEllipsoidScale;
+            Vector3<double> extent = new Vector3<double>(Length(rs.Row(0)), Length(rs.Row(1)), Length(rs.Row(2))) / BoundingEllipsoidScale;
             bounds.min = mu - extent;
             bounds.max = mu + extent;
         }
 
-        public UgpVector mu, normal;
+        public Vector3<double> mu, normal;
         // The parameters the Gaussian was made from, for writing the scene back
         public UgpQuaternion quaternion;
-        public UgpVector scale;
+        public Vector3<double> scale;
         public UgpMatrix rsInverse, rs;
         public UgpBounds bounds;
         public double normalization, intensityScale;
         public UgpAlpha alphaType;
 
         // The density
-        public double Eval(UgpVector x, bool applyIntensityScale)
+        public double Eval(Vector3<double> x, bool applyIntensityScale)
         {
-            UgpVector local = rsInverse * (x - mu);
-            double g = std.exp(-0.5 * local.Dot(local)) * normalization;
+            Vector3<double> local = rsInverse * (x - mu);
+            double g = std.exp(-0.5 * Dot(local, local)) * normalization;
             return applyIntensityScale ? g * intensityScale : g;
         }
 
@@ -194,12 +194,12 @@ namespace pbrt
         {
             t0 = 0;
             t1 = 0;
-            UgpVector f = ray.origin - mu;
-            UgpVector qd = rsInverse * (ray.direction * BoundingEllipsoidScale);
-            UgpVector qf = rsInverse * (f * BoundingEllipsoidScale);
-            double a = qd.Dot(qd);
-            double b = -qd.Dot(qf);
-            double c = qf.Dot(qf) - 1.0;
+            Vector3<double> f = ray.origin - mu;
+            Vector3<double> qd = rsInverse * (ray.direction * BoundingEllipsoidScale);
+            Vector3<double> qf = rsInverse * (f * BoundingEllipsoidScale);
+            double a = Dot(qd, qd);
+            double b = -Dot(qd, qf);
+            double c = Dot(qf, qf) - 1.0;
             if (a == 0.0 && b == 0.0)
             {
                 return false;
@@ -209,7 +209,7 @@ namespace pbrt
                 t0 = t1 = 0.5 * c / b;
                 return true;
             }
-            double discriminant = 1.0 - (qf + qd * (b / a)).SquaredNorm();
+            double discriminant = 1.0 - LengthSquared(qf + qd * (b / a));
             if (discriminant < 0.0)
             {
                 return false;
@@ -235,17 +235,17 @@ namespace pbrt
         // The integral of the density along the ray over [tmin, tmax]
         public double RayIntegral(UgpRay ray, bool applyIntensityScale)
         {
-            UgpVector p = rsInverse * (ray.origin - mu);
-            UgpVector w = rsInverse * ray.direction;
-            double a = w.Dot(w);
-            double b = 2.0 * w.Dot(p);
+            Vector3<double> p = rsInverse * (ray.origin - mu);
+            Vector3<double> w = rsInverse * ray.direction;
+            double a = Dot(w, w);
+            double b = 2.0 * Dot(w, p);
             double sqrtA = std.sqrt(a);
             double l0 = std.sqrt(0.5) * sqrtA;
             double l1 = b / (2.0 * std.sqrt(2.0) * sqrtA);
             // The released code evaluates l1^2 - c / 2, which is zero for a ray through the centre up to rounding, and returns zero if rounding makes it
             // positive. It is minus half the squared distance of the ray from the centre, and is computed so, which cannot round to a positive value.
-            UgpVector perpendicular = p - w * (w.Dot(p) / a);
-            double exponent = -0.5 * perpendicular.Dot(perpendicular);
+            Vector3<double> perpendicular = p - w * (Dot(w, p) / a);
+            double exponent = -0.5 * Dot(perpendicular, perpendicular);
             double tau0 = l0 * ray.tmin + l1;
             double tau1 = l0 * ray.tmax + l1;
             double integral = std.exp(exponent) * (std.sqrt(0.5 * Math.PI) / sqrtA) * (Erf(tau1) - Erf(tau0));
@@ -256,15 +256,15 @@ namespace pbrt
         // The ray parameter t in [tmin, tmax] at which the integral from tmin reaches I
         public double InvertRayIntegral(UgpRay ray, double target, bool applyIntensityScale)
         {
-            UgpVector p = rsInverse * (ray.origin - mu);
-            UgpVector w = rsInverse * ray.direction;
-            double a = w.Dot(w);
-            double b = 2.0 * w.Dot(p);
+            Vector3<double> p = rsInverse * (ray.origin - mu);
+            Vector3<double> w = rsInverse * ray.direction;
+            double a = Dot(w, w);
+            double b = 2.0 * Dot(w, p);
             double sqrtA = std.sqrt(a);
             double l0 = std.sqrt(0.5) * sqrtA;
             double l1 = b / (2.0 * std.sqrt(2.0) * sqrtA);
-            UgpVector perpendicular = p - w * (w.Dot(p) / a);
-            double exponent = -0.5 * perpendicular.Dot(perpendicular);
+            Vector3<double> perpendicular = p - w * (Dot(w, p) / a);
+            double exponent = -0.5 * Dot(perpendicular, perpendicular);
             double tau0 = l0 * ray.tmin + l1;
             target /= std.exp(exponent) * (std.sqrt(0.5 * Math.PI) / sqrtA) * normalization;
             if (applyIntensityScale)
@@ -278,15 +278,15 @@ namespace pbrt
         }
 
         // The area of the projection of the Gaussian along dir, for the view dependent scale of 3DGS (2 pi sqrt(det of the 2x2 covariance))
-        public double ViewScaleFactor(UgpVector direction)
+        public double ViewScaleFactor(Vector3<double> direction)
         {
-            direction = direction.Normalized();
-            UgpVector x, y;
+            direction = Normalize(direction);
+            Vector3<double> x, y;
             OrthonormalBasis(direction, out x, out y);
             UgpMatrix rt = UgpMatrix.FromRows(x, y, direction);
             UgpMatrix current = rt * rs;
-            UgpVector row1 = current.Row(0), row2 = current.Row(1);
-            double c00 = row1.Dot(row1), c01 = row1.Dot(row2), c11 = row2.Dot(row2);
+            Vector3<double> row1 = current.Row(0), row2 = current.Row(1);
+            double c00 = Dot(row1, row1), c01 = Dot(row1, row2), c11 = Dot(row2, row2);
             return TwoPi * std.sqrt(std.abs(c00 * c11 - c01 * c01));
         }
 
@@ -297,7 +297,7 @@ namespace pbrt
             return std.min(0.99, raw * ViewScaleFactor(ray.direction));
         }
 
-        public double EvalScaled(UgpVector x, UgpVector direction)
+        public double EvalScaled(Vector3<double> x, Vector3<double> direction)
         {
             return Eval(x, true) * ViewScaleFactor(direction);
         }
@@ -484,7 +484,7 @@ namespace pbrt
                     double edgeT = edges[axis][i].t;
                     if (edgeT > nodeBound.min[axis] && edgeT < nodeBound.max[axis])
                     {
-                        UgpVector d = nodeBound.max - nodeBound.min;
+                        Vector3<double> d = nodeBound.max - nodeBound.min;
                         int otherAxis0 = (axis + 1) % 3, otherAxis1 = (axis + 2) % 3;
                         double belowArea = 2 * (d[otherAxis0] * d[otherAxis1] + (edgeT - nodeBound.min[axis]) * (d[otherAxis0] + d[otherAxis1]));
                         double aboveArea = 2 * (d[otherAxis0] * d[otherAxis1] + (nodeBound.max[axis] - edgeT) * (d[otherAxis0] + d[otherAxis1]));
@@ -563,8 +563,8 @@ namespace pbrt
             {
                 return false;
             }
-            UgpVector centreConnection = (ray.previousCentre - p.mu).Normalized();
-            return std.abs(centreConnection.Dot(ray.previousNormal)) < std.abs(threshold) && std.abs(centreConnection.Dot(p.normal)) < std.abs(threshold);
+            Vector3<double> centreConnection = Normalize(ray.previousCentre - p.mu);
+            return std.abs(Dot(centreConnection, ray.previousNormal)) < std.abs(threshold) && std.abs(Dot(centreConnection, p.normal)) < std.abs(threshold);
         }
 
         private struct NodeToVisit
@@ -588,7 +588,7 @@ namespace pbrt
             }
             ray.tmin = b0;
             ray.tmax = b1;
-            UgpVector inverseDirection = new UgpVector(1.0 / ray.direction.x, 1.0 / ray.direction.y, 1.0 / ray.direction.z);
+            Vector3<double> inverseDirection = new Vector3<double>(1.0 / ray.direction.x, 1.0 / ray.direction.y, 1.0 / ray.direction.z);
             NodeToVisit[] toVisit = new NodeToVisit[64];
             int toVisitIndex = 0;
             int node = 0;
@@ -700,7 +700,7 @@ namespace pbrt
             }
             ray.tmin = b0;
             ray.tmax = b1;
-            UgpVector inverseDirection = new UgpVector(1.0 / ray.direction.x, 1.0 / ray.direction.y, 1.0 / ray.direction.z);
+            Vector3<double> inverseDirection = new Vector3<double>(1.0 / ray.direction.x, 1.0 / ray.direction.y, 1.0 / ray.direction.z);
             NodeToVisit[] toVisit = new NodeToVisit[64];
             int toVisitIndex = 0;
             double cdf = 0.0;
@@ -996,7 +996,7 @@ namespace pbrt
             Func<double, double[]> f = delegate (double t)
             {
                 double value = 0.0, derivative = 0.0;
-                UgpVector x = ray.At(t);
+                Vector3<double> x = ray.At(t);
                 foreach (int index in inflight)
                 {
                     UgpGaussian p = candidates[index].gaussian;

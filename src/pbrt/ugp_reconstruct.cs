@@ -72,9 +72,9 @@ namespace pbrt
                         m[r, c] = matrix[r][c].GetDouble();
                     }
                 }
-                UgpMatrix rotation = UgpMatrix.FromRows(new UgpVector(m[0, 0], m[0, 1], m[0, 2]), new UgpVector(m[1, 0], m[1, 1], m[1, 2]), new UgpVector(m[2, 0], m[2, 1], m[2, 2]));
+                UgpMatrix rotation = UgpMatrix.FromRows(new Vector3<double>(m[0, 0], m[0, 1], m[0, 2]), new Vector3<double>(m[1, 0], m[1, 1], m[1, 2]), new Vector3<double>(m[2, 0], m[2, 1], m[2, 2]));
                 UgpView view = new UgpView();
-                view.camera = new UgpCamera(rotation, new UgpVector(m[0, 3], m[1, 3], m[2, 3]), outputWidth, outputHeight, fieldOfView);
+                view.camera = new UgpCamera(rotation, new Vector3<double>(m[0, 3], m[1, 3], m[2, 3]), outputWidth, outputHeight, fieldOfView);
                 view.image = pixels;
                 views.Add(view);
             }
@@ -329,14 +329,14 @@ namespace pbrt
         // The views of a mesh from a ring of cameras on a sphere around its box (a Fibonacci spiral of directions), and the optimisation against them
         public static UgpAsset OptimizeAgainstMesh(UgpAsset asset, UgpMesh mesh, int viewCount, int resolution, UgpOptimizerSettings settings, Action<int, double> log)
         {
-            UgpVector min = new UgpVector(double.MaxValue, double.MaxValue, double.MaxValue), max = new UgpVector(-double.MaxValue, -double.MaxValue, -double.MaxValue);
-            foreach (UgpVector p in mesh.positions)
+            Vector3<double> min = new Vector3<double>(double.MaxValue, double.MaxValue, double.MaxValue), max = new Vector3<double>(-double.MaxValue, -double.MaxValue, -double.MaxValue);
+            foreach (Vector3<double> p in mesh.positions)
             {
-                min = new UgpVector(std.min(min.x, p.x), std.min(min.y, p.y), std.min(min.z, p.z));
-                max = new UgpVector(std.max(max.x, p.x), std.max(max.y, p.y), std.max(max.z, p.z));
+                min = new Vector3<double>(std.min(min.x, p.x), std.min(min.y, p.y), std.min(min.z, p.z));
+                max = new Vector3<double>(std.max(max.x, p.x), std.max(max.y, p.y), std.max(max.z, p.z));
             }
-            UgpVector centre = (min + max) * 0.5;
-            double radius = 0.5 * (max - min).Norm();
+            Vector3<double> centre = (min + max) * 0.5;
+            double radius = 0.5 * Length(max - min);
             double fieldOfView = 0.6;
             double distance = radius / std.sin(0.5 * fieldOfView * 0.9);
             List<UgpTransmittanceView> views = new List<UgpTransmittanceView>();
@@ -344,8 +344,8 @@ namespace pbrt
             {
                 double z = 1.0 - 2.0 * (i + 0.5) / viewCount;
                 double ring = std.sqrt(std.max(0.0, 1.0 - z * z)), angle = i * 2.399963229728653;
-                UgpVector direction = new UgpVector(ring * std.cos(angle), ring * std.sin(angle), z);
-                UgpVector up = std.abs(z) > 0.95 ? new UgpVector(0, 1, 0) : new UgpVector(0, 0, 1);
+                Vector3<double> direction = new Vector3<double>(ring * std.cos(angle), ring * std.sin(angle), z);
+                Vector3<double> up = std.abs(z) > 0.95 ? new Vector3<double>(0, 1, 0) : new Vector3<double>(0, 0, 1);
                 views.Add(UgpTransmittanceView.FromMesh(mesh, UgpCamera.LookAt(centre + direction * distance, centre, up, resolution, resolution, fieldOfView)));
             }
             return Optimize(asset, views, settings, log);
@@ -424,7 +424,7 @@ namespace pbrt
                     double r = 0, g = 0, b = 0;
                     foreach (UgpHit hit in hits)
                     {
-                        UgpVector emission = scene.asset.materials[hit.primitive].closure.emissive;
+                        Vector3<double> emission = scene.asset.materials[hit.primitive].closure.emissive;
                         r += hit.probability * emission.x;
                         g += hit.probability * emission.y;
                         b += hit.probability * emission.z;
@@ -634,7 +634,7 @@ namespace pbrt
                     double r = 0, g = 0, b = 0;
                     foreach (UgpHit hit in hits)
                     {
-                        UgpVector emission = model.Emission(hit.primitive);
+                        Vector3<double> emission = model.Emission(hit.primitive);
                         r += hit.probability * emission.x;
                         g += hit.probability * emission.y;
                         b += hit.probability * emission.z;
@@ -674,17 +674,17 @@ namespace pbrt
                     int index = y * width + x;
                     // the gradients use the rays and the hits that rendered the image
                     UgpHit[] hits = pixelHits[index];
-                    UgpVector target = new UgpVector(view.image[3 * index], view.image[3 * index + 1], view.image[3 * index + 2]);
-                    UgpVector upstream = new UgpVector(imageGradient[3 * index], imageGradient[3 * index + 1], imageGradient[3 * index + 2]);
+                    Vector3<double> target = new Vector3<double>(view.image[3 * index], view.image[3 * index + 1], view.image[3 * index + 2]);
+                    Vector3<double> upstream = new Vector3<double>(imageGradient[3 * index], imageGradient[3 * index + 1], imageGradient[3 * index + 2]);
                     foreach (UgpHit hit in hits)
                     {
-                        UgpVector emission = model.Emission(hit.primitive);
-                        UgpVector difference = emission - target;
+                        Vector3<double> emission = model.Emission(hit.primitive);
+                        Vector3<double> difference = emission - target;
                         double surfaceLoss = (std.abs(difference.x) + std.abs(difference.y) + std.abs(difference.z)) / 3.0;
                         rowLoss += hit.probability * surfaceLoss;
                         // dLoss / d probability: the radiance surface term and the image term
-                        double dProbability = (1.0 - beta) * surfaceLoss / pixels + emission.Dot(upstream);
-                        UgpVector dEmission = new UgpVector(
+                        double dProbability = (1.0 - beta) * surfaceLoss / pixels + Dot(emission, upstream);
+                        Vector3<double> dEmission = new Vector3<double>(
                             (1.0 - beta) * hit.probability * Math.Sign(difference.x) / (3.0 * pixels) + hit.probability * upstream.x,
                             (1.0 - beta) * hit.probability * Math.Sign(difference.y) / (3.0 * pixels) + hit.probability * upstream.y,
                             (1.0 - beta) * hit.probability * Math.Sign(difference.z) / (3.0 * pixels) + hit.probability * upstream.z);

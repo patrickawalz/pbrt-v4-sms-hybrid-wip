@@ -200,15 +200,15 @@ namespace pbrt
         public static void UgpDensity()
         {
             UgpAsset asset = new UgpAsset();
-            asset.gaussians.Add(new UgpGaussian(new UgpVector(0, 0, 0), UgpQuaternion.Identity, new UgpVector(0.3, 0.3, 0.3), 1.0, UgpAlpha.Raw));
+            asset.gaussians.Add(new UgpGaussian(new Vector3<double>(0, 0, 0), UgpQuaternion.Identity, new Vector3<double>(0.3, 0.3, 0.3), 1.0, UgpAlpha.Raw));
             UgpDensityField field = new UgpDensityField(asset);
-            double peak = field.Density(new UgpVector(0, 0, 0), out UgpVector gradient);
+            double peak = field.Density(new Vector3<double>(0, 0, 0), out Vector3<double> gradient);
             EXPECT_TRUE(std.abs(peak - asset.gaussians[0].normalization) < 1e-12);
-            EXPECT_TRUE(gradient.Norm() < 1e-12);
-            UgpVector p = new UgpVector(0.2, 0.1, 0);
-            double value = field.Density(p, out UgpVector slope);
+            EXPECT_TRUE(Length(gradient) < 1e-12);
+            Vector3<double> p = new Vector3<double>(0.2, 0.1, 0);
+            double value = field.Density(p, out Vector3<double> slope);
             double h = 1e-6;
-            double numeric = (field.Density(p + new UgpVector(h, 0, 0), out UgpVector unused) - field.Density(p - new UgpVector(h, 0, 0), out unused)) / (2 * h);
+            double numeric = (field.Density(p + new Vector3<double>(h, 0, 0), out Vector3<double> unused) - field.Density(p - new Vector3<double>(h, 0, 0), out unused)) / (2 * h);
             EXPECT_TRUE(std.abs(numeric - slope.x) < 1e-5 * std.abs(value) / 0.3 + 1e-9);
         }
     }

@@ -39,18 +39,6 @@ namespace pbrt
 {
     public static unsafe class mg
     {
-        public struct Vec3d
-        {
-            public double x, y, z;
-
-            public Vec3d(double x, double y, double z)
-            {
-                this.x = x;
-                this.y = y;
-                this.z = z;
-            }
-        }
-
         // (p-c)^T Q (p-c) <= 1, Q = [[qxx,qxy],[qxy,qyy]] (positive definite).
         public struct Ell
         {
@@ -310,7 +298,7 @@ namespace pbrt
         // Unit spherical micrograin: shadow areas on the plane at height h in [0,1). Directions are unit vectors with z > 0.
 
         // sigma_s(d, h): area of the shadow cast from direction d (LRPB24 Appendix A).
-        public static double ShadowArea(Vec3d d, double h)
+        public static double ShadowArea(Vector3<double> d, double h)
         {
             double sinT = std.sqrt(d.x * d.x + d.y * d.y);
             if (!(h < 1.0) || !(sinT > h))
@@ -328,7 +316,7 @@ namespace pbrt
         }
 
         // Shadow constraint set of direction d at height h: ellipse and half plane in plane coords.
-        private static void ShadowConstraints(Vec3d d, double h, Ell* E, HalfPlane* H)
+        private static void ShadowConstraints(Vector3<double> d, double h, Ell* E, HalfPlane* H)
         {
             double sinT = std.sqrt(d.x * d.x + d.y * d.y), cosT = d.z;
             double ux = d.x / sinT, uy = d.y / sinT;
@@ -346,7 +334,7 @@ namespace pbrt
         }
 
         // sigma_cap(i,o,h): area of the overlap of the shadows cast from i and o (LRPB24 Appendix B), exact.
-        public static double ShadowOverlapArea(Vec3d i, Vec3d o, double h)
+        public static double ShadowOverlapArea(Vector3<double> i, Vector3<double> o, double h)
         {
             double si = ShadowArea(i, h), so = ShadowArea(o, h);
             if (si <= 0 || so <= 0)
@@ -408,7 +396,7 @@ namespace pbrt
         }
 
         // Total shadowed area  sigma_s(i,h)+sigma_s(o,h)-sigma_cap(i,o,h)  (union of shadows).
-        public static double ShadowUnionArea(Vec3d i, Vec3d o, double h)
+        public static double ShadowUnionArea(Vector3<double> i, Vector3<double> o, double h)
         {
             return ShadowArea(i, h) + ShadowArea(o, h) - ShadowOverlapArea(i, o, h);
         }
@@ -535,36 +523,36 @@ namespace pbrt
 
             // sphere-space normal  m' = M^T m / |M^T m| ; returns |M^T m|. (M symmetric here but kept general: M^T m uses
             // lateral transpose.)
-            public double MapNormal(int j, Vec3d m, out Vec3d mp)
+            public double MapNormal(int j, Vector3<double> m, out Vector3<double> mp)
             {
                 double x = M[j, 0] * m.x + M[j, 2] * m.y;
                 double y = M[j, 1] * m.x + M[j, 3] * m.y;
                 double len = std.sqrt(x * x + y * y + m.z * m.z);
-                mp = new Vec3d(x / len, y / len, m.z / len);
+                mp = new Vector3<double>(x / len, y / len, m.z / len);
                 return len;
             }
 
             // height reached by type j at normal m
-            public double Height(int j, Vec3d m)
+            public double Height(int j, Vector3<double> m)
             {
-                return r[j] * m.z / MapNormal(j, m, out Vec3d _);
+                return r[j] * m.z / MapNormal(j, m, out Vector3<double> _);
             }
 
             // p(i,m)  (solid-angle density; XLRBB26 Eq. 14)
-            public double PTypeNormal(int i, Vec3d m)
+            public double PTypeNormal(int i, Vector3<double> m)
             {
                 if (!(m.z > 0))
                 {
                     return 0;
                 }
-                double len = MapNormal(i, m, out Vec3d _);
+                double len = MapNormal(i, m, out Vector3<double> _);
                 double h = r[i] * m.z / len;
                 double len2 = len * len;
                 return m.z * std.abs(detM[i]) * a[i] * r[i] * r[i] * std.exp(-Lambda(h)) / (tauBar0 * Math.PI * len2 * len2);
             }
 
             // polydisperse NDF D(m) (Eq. 11): D(m) = sum_i p(i,m)/cos(theta_m)
-            public double NDF(Vec3d m)
+            public double NDF(Vector3<double> m)
             {
                 if (!(m.z > 0))
                 {
@@ -607,7 +595,7 @@ namespace pbrt
 
             // Draw the normal inside (slice k, type i): height by inverting the slice CDF, sphere-space polar angle
             // cos = h / r_i, azimuth uniform, then map to the stretched space. Returns m and the density p(m | i, S_k) (Eq. 41).
-            public bool SampleNormal(int k, int i, double uh, double uphi, out Vec3d m, out double pdf)
+            public bool SampleNormal(int k, int i, double uh, double uphi, out Vector3<double> m, out double pdf)
             {
                 double B = sliceB[k];
                 double lo2 = rLo[k] * rLo[k], hi2 = rHi[k] * rHi[k];
@@ -618,24 +606,24 @@ namespace pbrt
                 double cosp = std.min(1.0, h / r[i]);
                 double sinp = std.sqrt(std.max(0.0, 1 - cosp * cosp));
                 double phi = 2 * Math.PI * uphi;
-                Vec3d mp = new Vec3d(sinp * std.cos(phi), sinp * std.sin(phi), cosp);
+                Vector3<double> mp = new Vector3<double>(sinp * std.cos(phi), sinp * std.sin(phi), cosp);
                 // m proportional to M^{-T} m'
                 double x = Minv[i, 0] * mp.x + Minv[i, 2] * mp.y;
                 double y = Minv[i, 1] * mp.x + Minv[i, 3] * mp.y;
                 double len = std.sqrt(x * x + y * y + mp.z * mp.z);
-                m = new Vec3d(x / len, y / len, mp.z / len);
+                m = new Vector3<double>(x / len, y / len, mp.z / len);
                 pdf = PNormalGivenSliceType(k, i, m);
                 return pdf > 0;
             }
 
             // p(m | i, S_k)  (Eq. 41)
-            public double PNormalGivenSliceType(int k, int i, Vec3d m)
+            public double PNormalGivenSliceType(int k, int i, Vector3<double> m)
             {
                 if (!(m.z > 0))
                 {
                     return 0;
                 }
-                double len = MapNormal(i, m, out Vec3d _);
+                double len = MapNormal(i, m, out Vector3<double> _);
                 double h = r[i] * m.z / len;
                 if (h < rLo[k] || h >= rHi[k])
                 {
@@ -654,16 +642,16 @@ namespace pbrt
             // -------------------------------------------------------------------------
             // Distant masking-shadowing (XLRBB26 Eq. 12, LRPB24 Eq. 17-19)
             // direction in the macro frame -> unit sphere space of type j (E = M_j^{-1} on xy)
-            public Vec3d ToSphereSpace(int j, Vec3d d)
+            public Vector3<double> ToSphereSpace(int j, Vector3<double> d)
             {
                 double x = Minv[j, 0] * d.x + Minv[j, 1] * d.y;
                 double y = Minv[j, 2] * d.x + Minv[j, 3] * d.y;
                 double len = std.sqrt(x * x + y * y + d.z * d.z);
-                return new Vec3d(x / len, y / len, d.z / len);
+                return new Vector3<double>(x / len, y / len, d.z / len);
             }
 
             // monodisperse unidirectional distant GAF of type j at normalised height hn=h/r_j
-            public double GdistUni(int j, Vec3d d, double hn)
+            public double GdistUni(int j, Vector3<double> d, double hn)
             {
                 if (hn >= 1)
                 {
@@ -674,7 +662,7 @@ namespace pbrt
             }
 
             // monodisperse bidirectional distant GAF (shadow union) of type j
-            public double GdistBi(int j, Vec3d di, Vec3d dout, double hn)
+            public double GdistBi(int j, Vector3<double> di, Vector3<double> dout, double hn)
             {
                 if (hn >= 1)
                 {
@@ -685,7 +673,7 @@ namespace pbrt
             }
 
             // effective distant GAF of a point on a grain of type i at height h (Eq. 12)
-            public double GTilde(int i, Vec3d wo, Vec3d wi, Vec3d m)
+            public double GTilde(int i, Vector3<double> wo, Vector3<double> wi, Vector3<double> m)
             {
                 double h = Height(i, m);
                 double g = 1;
@@ -702,7 +690,7 @@ namespace pbrt
             }
 
             // pore (bulk) visibility, unidirectional: prod_j Gdist_j(d, 0)
-            public double BulkVisUni(Vec3d d)
+            public double BulkVisUni(Vector3<double> d)
             {
                 double g = 1;
                 for (int j = 0; j < n; ++j)
@@ -713,7 +701,7 @@ namespace pbrt
             }
 
             // bidirectional: prod_j Gdist_j(i,o,0)
-            public double BulkVisBi(Vec3d di, Vec3d dout)
+            public double BulkVisBi(Vector3<double> di, Vector3<double> dout)
             {
                 double g = 1;
                 for (int j = 0; j < n; ++j)

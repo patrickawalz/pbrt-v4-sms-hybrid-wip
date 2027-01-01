@@ -15,9 +15,9 @@ namespace pbrt
     // UgpParameters Definition: the parameters of a Gaussian that are optimised. The rotation is a quaternion that is not normalised while it is optimised.
     public struct UgpParameters
     {
-        public UgpVector mu;
+        public Vector3<double> mu;
         public double qw, qx, qy, qz;
-        public UgpVector scale;
+        public Vector3<double> scale;
         public double magnitude;
 
         // The number of the derivatives: mu (3), quaternion (4), scale (3), magnitude (1)
@@ -88,18 +88,18 @@ namespace pbrt
         }
 
         // The stop probability of the ray over [t0, t1] and its derivatives with respect to the parameters (gradient: the Count values of the layout above, or null)
-        public double StopProbability(UgpVector origin, UgpVector direction, double t0, double t1, double[] gradient)
+        public double StopProbability(Vector3<double> origin, Vector3<double> direction, double t0, double t1, double[] gradient)
         {
             UgpMatrix[] dR = gradient != null ? new UgpMatrix[4] : null;
             UgpMatrix r = Rotation(dR);
             UgpMatrix a = UgpMatrix.FromRows(r.Column(0) / scale.x, r.Column(1) / scale.y, r.Column(2) / scale.z);
-            UgpVector x = origin - mu;
-            UgpVector p = a * x;
-            UgpVector w = a * direction;
-            double ww = w.Dot(w);
-            double b = w.Dot(p);
+            Vector3<double> x = origin - mu;
+            Vector3<double> p = a * x;
+            Vector3<double> w = a * direction;
+            double ww = Dot(w, w);
+            double b = Dot(w, p);
             double tStar = -b / ww;
-            double perpendicularSquared = p.Dot(p) - b * b / ww;
+            double perpendicularSquared = Dot(p, p) - b * b / ww;
             double e = std.exp(-0.5 * perpendicularSquared);
             double u0 = t0 - tStar, u1 = t1 - tStar;
             double h0 = std.exp(-0.5 * ww * u0 * u0), h1 = std.exp(-0.5 * ww * u1 * u1);
@@ -116,11 +116,11 @@ namespace pbrt
             double h2Moment = (h + u0 * h0 - u1 * h1) / ww;
             double e1 = e * (h1Moment + tStar * h);
             double e2 = e * (h2Moment + 2.0 * tStar * h1Moment + tStar * tStar * h);
-            UgpVector u = p * f + w * e1;
-            UgpVector v = p * e1 + w * e2;
+            Vector3<double> u = p * f + w * e1;
+            Vector3<double> v = p * e1 + w * e2;
             // dF = -(u . dp + v . dw), p = A x, w = A d, x = o - mu
             double half = 0.5 * magnitude * k;
-            UgpVector dMu = a.Transposed() * u;
+            Vector3<double> dMu = a.Transposed() * u;
             double[] sc = { scale.x, scale.y, scale.z };
             double[] dScale = new double[3];
             // G_A[i][j] = -(u_i x_j + v_i d_j)
@@ -171,11 +171,11 @@ namespace pbrt
     public sealed class UgpCamera
     {
         public UgpMatrix rotation;
-        public UgpVector position;
+        public Vector3<double> position;
         public int width, height;
         public double focalPixels;
 
-        public UgpCamera(UgpMatrix rotation, UgpVector position, int width, int height, double horizontalFieldOfView)
+        public UgpCamera(UgpMatrix rotation, Vector3<double> position, int width, int height, double horizontalFieldOfView)
         {
             this.rotation = rotation;
             this.position = position;
@@ -187,14 +187,14 @@ namespace pbrt
         // The ray through the point (x, y) of the image in pixels (x to the right, y down)
         public UgpRay Ray(double x, double y)
         {
-            UgpVector local = new UgpVector((x - 0.5 * width) / focalPixels, -(y - 0.5 * height) / focalPixels, -1.0).Normalized();
+            Vector3<double> local = Normalize(new Vector3<double>((x - 0.5 * width) / focalPixels, -(y - 0.5 * height) / focalPixels, -1.0));
             return new UgpRay(position, rotation * local, 0.0, 1e30);
         }
 
         // The point of the image that a world point projects to (false if it is behind the camera)
-        public bool Project(UgpVector world, out double x, out double y, out double depth)
+        public bool Project(Vector3<double> world, out double x, out double y, out double depth)
         {
-            UgpVector local = rotation.Transposed() * (world - position);
+            Vector3<double> local = rotation.Transposed() * (world - position);
             depth = -local.z;
             x = y = 0.0;
             if (depth <= 1e-12)
@@ -206,11 +206,11 @@ namespace pbrt
             return true;
         }
 
-        public static UgpCamera LookAt(UgpVector position, UgpVector target, UgpVector up, int width, int height, double fieldOfView)
+        public static UgpCamera LookAt(Vector3<double> position, Vector3<double> target, Vector3<double> up, int width, int height, double fieldOfView)
         {
-            UgpVector back = (position - target).Normalized();
-            UgpVector right = up.Cross(back).Normalized();
-            UgpVector trueUp = back.Cross(right);
+            Vector3<double> back = Normalize(position - target);
+            Vector3<double> right = Normalize(Cross(up, back));
+            Vector3<double> trueUp = Cross(back, right);
             return new UgpCamera(UgpMatrix.FromColumns(right, trueUp, back), position, width, height, fieldOfView);
         }
     }
@@ -266,7 +266,7 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 SetParameters(i, UgpParameters.FromGaussian(asset.gaussians[i]));
-                UgpVector emission = asset.materials[i].closure.emissive;
+                Vector3<double> emission = asset.materials[i].closure.emissive;
                 values[i * Stride + 11] = emission.x;
                 values[i * Stride + 12] = emission.y;
                 values[i * Stride + 13] = emission.z;
@@ -277,12 +277,12 @@ namespace pbrt
         {
             int o = i * Stride;
             UgpParameters p = new UgpParameters();
-            p.mu = new UgpVector(values[o], values[o + 1], values[o + 2]);
+            p.mu = new Vector3<double>(values[o], values[o + 1], values[o + 2]);
             p.qw = values[o + 3];
             p.qx = values[o + 4];
             p.qy = values[o + 5];
             p.qz = values[o + 6];
-            p.scale = new UgpVector(values[o + 7], values[o + 8], values[o + 9]);
+            p.scale = new Vector3<double>(values[o + 7], values[o + 8], values[o + 9]);
             p.magnitude = values[o + 10];
             return p;
         }
@@ -303,9 +303,9 @@ namespace pbrt
             values[o + 10] = p.magnitude;
         }
 
-        public UgpVector Emission(int i)
+        public Vector3<double> Emission(int i)
         {
-            return new UgpVector(values[i * Stride + 11], values[i * Stride + 12], values[i * Stride + 13]);
+            return new Vector3<double>(values[i * Stride + 11], values[i * Stride + 12], values[i * Stride + 13]);
         }
 
         // After a step: scales and magnitudes are positive, rotations are normalised again

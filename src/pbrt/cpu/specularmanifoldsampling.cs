@@ -146,8 +146,8 @@ namespace pbrt
         }
 
         // The triangles of the objects, in render space: three corners and three normals each (for the Bernstein bounds for caustics, bernsteincaustics.cs)
-        public readonly Dictionary<CasterKey, List<BoundVector>> trianglePositions = new Dictionary<CasterKey, List<BoundVector>>();
-        public readonly Dictionary<CasterKey, List<BoundVector>> triangleNormals = new Dictionary<CasterKey, List<BoundVector>>();
+        public readonly Dictionary<CasterKey, List<Vector3<double>>> trianglePositions = new Dictionary<CasterKey, List<Vector3<double>>>();
+        public readonly Dictionary<CasterKey, List<Vector3<double>>> triangleNormals = new Dictionary<CasterKey, List<Vector3<double>>>();
         // (the objects that have a shape that is not a triangle: no bounds)
         public readonly HashSet<CasterKey> notTriangles = new HashSet<CasterKey>();
 
@@ -160,13 +160,13 @@ namespace pbrt
                 notTriangles.Add(key);
                 return;
             }
-            if (!trianglePositions.TryGetValue(key, out List<BoundVector> positions))
+            if (!trianglePositions.TryGetValue(key, out List<Vector3<double>> positions))
             {
-                positions = new List<BoundVector>();
+                positions = new List<Vector3<double>>();
                 trianglePositions[key] = positions;
-                triangleNormals[key] = new List<BoundVector>();
+                triangleNormals[key] = new List<Vector3<double>>();
             }
-            List<BoundVector> normalList = triangleNormals[key];
+            List<Vector3<double>> normalList = triangleNormals[key];
             for (int k = 0; k < 3; ++k)
             {
                 Point3f corner = corners[k];
@@ -176,8 +176,8 @@ namespace pbrt
                     corner = transforms[i].Apply(corner);
                     normal = transforms[i].Apply(normal);
                 }
-                positions.Add(new BoundVector(corner));
-                normalList.Add(new BoundVector(normal).Normalized());
+                positions.Add(new Vector3<double>(corner));
+                normalList.Add(Normalize(new Vector3<double>(normal)));
             }
         }
 
@@ -344,7 +344,7 @@ namespace pbrt
                     planes[entry.Key] = entry.Value;
                 }
             }
-            foreach (KeyValuePair<CasterKey, List<BoundVector>> entry in builder.trianglePositions)
+            foreach (KeyValuePair<CasterKey, List<Vector3<double>>> entry in builder.trianglePositions)
             {
                 if (!builder.notTriangles.Contains(entry.Key))
                 {

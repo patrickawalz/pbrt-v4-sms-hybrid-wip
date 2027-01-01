@@ -391,41 +391,19 @@ namespace pbrt
             return round <= 1;
         }
 
-        struct Point3d
-        {
-            public double x, y, z;
-
-            public Point3d(double x, double y, double z)
-            {
-                this.x = x;
-                this.y = y;
-                this.z = z;
-            }
-
-            public static Point3d From(Point3f p)
-            {
-                return new Point3d(p.x, p.y, p.z);
-            }
-
-            public Point3f ToFloat()
-            {
-                return new Point3f((Float)x, (Float)y, (Float)z);
-            }
-        }
-
-        static double DotPlane(AnalyticPlane plane, Point3d q)
+        static double DotPlane(AnalyticPlane plane, Vector3<double> q)
         {
             return plane.normal.x * (q.x - plane.point.x) + plane.normal.y * (q.y - plane.point.y) + plane.normal.z * (q.z - plane.point.z);
         }
 
-        static Point3d Reflect(Point3d q, AnalyticPlane plane)
+        static Vector3<double> Reflect(Vector3<double> q, AnalyticPlane plane)
         {
             double d = 2 * DotPlane(plane, q);
-            return new Point3d(q.x - d * plane.normal.x, q.y - d * plane.normal.y, q.z - d * plane.normal.z);
+            return new Vector3<double>(q.x - d * plane.normal.x, q.y - d * plane.normal.y, q.z - d * plane.normal.z);
         }
 
         // The crossing of the segment from a to b with the plane, strictly between its ends
-        static bool Cross(Point3d a, Point3d b, AnalyticPlane plane, out Point3d hit)
+        static bool CrossesPlane(Vector3<double> a, Vector3<double> b, AnalyticPlane plane, out Vector3<double> hit)
         {
             double da = DotPlane(plane, a);
             double db = DotPlane(plane, b);
@@ -435,7 +413,7 @@ namespace pbrt
                 return false;
             }
             double t = da / (da - db);
-            hit = new Point3d(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+            hit = new Vector3<double>(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
             return true;
         }
 
@@ -490,15 +468,15 @@ namespace pbrt
             }
             int before = curved >= 0 ? curved : n;
             // the images of the start in the planes before the curved vertex
-            Point3d[] start = new Point3d[n + 1];
-            start[0] = Point3d.From(from);
+            Vector3<double>[] start = new Vector3<double>[n + 1];
+            start[0] = new Vector3<double>(from);
             for (int k = 0; k < before; ++k)
             {
                 start[k + 1] = Reflect(start[k], sequence[k].plane);
             }
             // the images of the end in the planes after the curved vertex
-            Point3d[] end = new Point3d[n + 1];
-            end[n] = Point3d.From(to);
+            Vector3<double>[] end = new Vector3<double>[n + 1];
+            end[n] = new Vector3<double>(to);
             for (int k = n - 1; k > before && k >= 0; --k)
             {
                 end[k] = Reflect(end[k + 1], sequence[k].plane);
@@ -508,9 +486,9 @@ namespace pbrt
             int rootCount = 1;
             if (curved >= 0)
             {
-                Point3d a = start[curved];
-                Point3d b = curved + 1 < n ? end[curved + 1] : end[n];
-                rootCount = AnalyticMirrorRoots.Solve(sequence[curved].shape, a.ToFloat(), b.ToFloat(), roots, normals, out bool degenerate);
+                Vector3<double> a = start[curved];
+                Vector3<double> b = curved + 1 < n ? end[curved + 1] : end[n];
+                rootCount = AnalyticMirrorRoots.Solve(sequence[curved].shape, (Point3f)a, (Point3f)b, roots, normals, out bool degenerate);
                 if (degenerate)
                 {
                     rootCount = 0;
@@ -518,24 +496,24 @@ namespace pbrt
             }
             for (int r = 0; r < rootCount; ++r)
             {
-                Point3d[] points = new Point3d[n];
+                Vector3<double>[] points = new Vector3<double>[n];
                 // the terminal point of the straight line that crosses the planes before the curved vertex: the round vertex, or the end
-                Point3d terminal = curved >= 0 ? Point3d.From(roots[r]) : end[n];
+                Vector3<double> terminal = curved >= 0 ? new Vector3<double>(roots[r]) : end[n];
                 bool valid = true;
                 if (curved >= 0)
                 {
                     points[curved] = terminal;
                 }
-                Point3d next = terminal;
+                Vector3<double> next = terminal;
                 for (int k = before - 1; k >= 0 && valid; --k)
                 {
-                    valid = Cross(start[k + 1], next, sequence[k].plane, out points[k]);
+                    valid = CrossesPlane(start[k + 1], next, sequence[k].plane, out points[k]);
                     next = points[k];
                 }
-                next = curved >= 0 ? points[curved] : default(Point3d);
+                next = curved >= 0 ? points[curved] : default(Vector3<double>);
                 for (int k = before + 1; k < n && valid; ++k)
                 {
-                    valid = Cross(next, end[k], sequence[k].plane, out points[k]);
+                    valid = CrossesPlane(next, end[k], sequence[k].plane, out points[k]);
                     next = points[k];
                 }
                 if (!valid)
@@ -570,7 +548,7 @@ namespace pbrt
             ExactChainObject[] sequence = new ExactChainObject[] { glass, glass };
             for (int r = 0; r < count; ++r)
             {
-                Point3d[] points = new Point3d[] { Point3d.From(entry[r]), Point3d.From(exit[r]) };
+                Vector3<double>[] points = new Vector3<double>[] { new Vector3<double>(entry[r]), new Vector3<double>(exit[r]) };
                 BuildChain(tracer, x0, ep, sequence, points, maxIterations, chains, lengths, terms);
             }
         }
@@ -578,7 +556,7 @@ namespace pbrt
         // The chain at the points of the unfolded path: every vertex is the first surface that the segment from the one before meets (the scene carries the
         // point), then the solver polishes it and gives its geometric term
         // (`solved`: the points are a solution already, found in double precision; where the solver cannot polish them the chain stays at them)
-        void BuildChain(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, ExactChainObject[] sequence, Point3d[] points, int maxIterations,
+        void BuildChain(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, ExactChainObject[] sequence, Vector3<double>[] points, int maxIterations,
                         List<ManifoldChainVertex[]> chains, List<int> lengths, List<Float> terms, bool solved = false)
         {
             int n = sequence.Length;
@@ -587,7 +565,7 @@ namespace pbrt
             Point3f previousPoint = x0.p();
             for (int k = 0; k < n; ++k)
             {
-                Point3f target = points[k].ToFloat();
+                Point3f target = (Point3f)points[k];
                 Vector3f direction = Normalize(target - previousPoint);
                 Float distance = Distance(target, previousPoint);
                 Ray ray = new Ray(ManifoldSolver.RayOrigin(previous, direction), direction, x0.time);
@@ -621,7 +599,7 @@ namespace pbrt
             }
             for (int k = 0; k < n; ++k)
             {
-                if (Distance(chain[k].v.p, points[k].ToFloat()) > 2e-2f * (Distance(x0.p(), chain[k].v.p) + 1e-3f))
+                if (Distance(chain[k].v.p, (Point3f)points[k]) > 2e-2f * (Distance(x0.p(), chain[k].v.p) + 1e-3f))
                 {
                     ManifoldStats.Count("sms-exact-chain-moved");
                     return;

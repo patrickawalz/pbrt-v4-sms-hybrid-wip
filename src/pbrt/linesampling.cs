@@ -54,6 +54,17 @@ namespace pbrt
         SolidAngle
     }
 
+    // LineVectors Definition
+    internal static class LineVectors
+    {
+        // The unit vector of v, and v itself for the vector of no length
+        public static Vector3<double> UnitOrZero(Vector3<double> v)
+        {
+            double length = Length(v);
+            return length > 0 ? new Vector3<double>(v.x / length, v.y / length, v.z / length) : v;
+        }
+    }
+
     // The settings of the line sampling of a render
     public static class LineSamplingOptions
     {
@@ -198,71 +209,6 @@ namespace pbrt
         public LineOccluders Build()
         {
             return new LineOccluders(vertices);
-        }
-    }
-
-    internal struct LineVector
-    {
-        public double x;
-        public double y;
-        public double z;
-
-        public LineVector(double x, double y, double z)
-        {
-            this.x = x;
-            this.y = y;
-            this.z = z;
-        }
-
-        public static LineVector FromPoint(Point3f p)
-        {
-            return new LineVector(p.x, p.y, p.z);
-        }
-
-        public Point3f ToPoint()
-        {
-            return new Point3f((Float)x, (Float)y, (Float)z);
-        }
-
-        public static LineVector operator +(LineVector a, LineVector b)
-        {
-            return new LineVector(a.x + b.x, a.y + b.y, a.z + b.z);
-        }
-
-        public static LineVector operator -(LineVector a, LineVector b)
-        {
-            return new LineVector(a.x - b.x, a.y - b.y, a.z - b.z);
-        }
-
-        public static LineVector operator *(LineVector a, double s)
-        {
-            return new LineVector(a.x * s, a.y * s, a.z * s);
-        }
-
-        public static double Dot(LineVector a, LineVector b)
-        {
-            return a.x * b.x + a.y * b.y + a.z * b.z;
-        }
-
-        public static LineVector Cross(LineVector a, LineVector b)
-        {
-            return new LineVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
-        }
-
-        public double LengthSquared()
-        {
-            return x * x + y * y + z * z;
-        }
-
-        public double Length()
-        {
-            return std.sqrt(x * x + y * y + z * z);
-        }
-
-        public LineVector Normalized()
-        {
-            double length = Length();
-            return length > 0 ? new LineVector(x / length, y / length, z / length) : this;
         }
     }
 
@@ -429,18 +375,18 @@ namespace pbrt
         // (alpha, beta) in apex + alpha e1 + beta e2
         private struct ShadowTriangle
         {
-            public LineVector apex;
-            public LineVector start;
-            public LineVector end;
-            public LineVector e1;
-            public LineVector e2;
-            public LineVector normal;
+            public Vector3<double> apex;
+            public Vector3<double> start;
+            public Vector3<double> end;
+            public Vector3<double> e1;
+            public Vector3<double> e2;
+            public Vector3<double> normal;
             public double g11;
             public double g12;
             public double g22;
             public double inverseDeterminant;
 
-            public static bool Create(LineVector apex, LineVector start, LineVector end, out ShadowTriangle shadow)
+            public static bool Create(Vector3<double> apex, Vector3<double> start, Vector3<double> end, out ShadowTriangle shadow)
             {
                 shadow = default;
                 shadow.apex = apex;
@@ -448,10 +394,10 @@ namespace pbrt
                 shadow.end = end;
                 shadow.e1 = start - apex;
                 shadow.e2 = end - apex;
-                shadow.normal = LineVector.Cross(shadow.e1, shadow.e2);
-                shadow.g11 = LineVector.Dot(shadow.e1, shadow.e1);
-                shadow.g12 = LineVector.Dot(shadow.e1, shadow.e2);
-                shadow.g22 = LineVector.Dot(shadow.e2, shadow.e2);
+                shadow.normal = Cross(shadow.e1, shadow.e2);
+                shadow.g11 = Dot(shadow.e1, shadow.e1);
+                shadow.g12 = Dot(shadow.e1, shadow.e2);
+                shadow.g22 = Dot(shadow.e2, shadow.e2);
                 double determinant = shadow.g11 * shadow.g22 - shadow.g12 * shadow.g12;
                 if (!(determinant > 1e-24 * shadow.g11 * shadow.g22))
                 {
@@ -461,18 +407,18 @@ namespace pbrt
                 return true;
             }
 
-            public void Coordinates(LineVector p, out double alpha, out double beta)
+            public void Coordinates(Vector3<double> p, out double alpha, out double beta)
             {
-                LineVector w = p - apex;
-                double r1 = LineVector.Dot(w, e1);
-                double r2 = LineVector.Dot(w, e2);
+                Vector3<double> w = p - apex;
+                double r1 = Dot(w, e1);
+                double r2 = Dot(w, e2);
                 alpha = (r1 * g22 - r2 * g12) * inverseDeterminant;
                 beta = (r2 * g11 - r1 * g12) * inverseDeterminant;
             }
         }
 
         // The parts of the line from start to end that are seen from the apex. Without occluders, or with a degenerate shadow triangle, all of it.
-        internal void VisibleAlong(LineVector apex, LineVector start, LineVector end, ref VisibleIntervals visible)
+        internal void VisibleAlong(Vector3<double> apex, Vector3<double> start, Vector3<double> end, ref VisibleIntervals visible)
         {
             visible.count = 1;
             visible.lower[0] = 0;
@@ -516,10 +462,10 @@ namespace pbrt
         {
             double centerX = 0.5 * ((double)node.minX + node.maxX), centerY = 0.5 * ((double)node.minY + node.maxY), centerZ = 0.5 * ((double)node.minZ + node.maxZ);
             double halfX = 0.5 * ((double)node.maxX - node.minX), halfY = 0.5 * ((double)node.maxY - node.minY), halfZ = 0.5 * ((double)node.maxZ - node.minZ);
-            LineVector center = new LineVector(centerX, centerY, centerZ);
-            LineVector v0 = shadow.apex - center;
-            LineVector v1 = shadow.start - center;
-            LineVector v2 = shadow.end - center;
+            Vector3<double> center = new Vector3<double>(centerX, centerY, centerZ);
+            Vector3<double> v0 = shadow.apex - center;
+            Vector3<double> v1 = shadow.start - center;
+            Vector3<double> v2 = shadow.end - center;
             if (std.min(v0.x, std.min(v1.x, v2.x)) > halfX || std.max(v0.x, std.max(v1.x, v2.x)) < -halfX)
             {
                 return false;
@@ -532,15 +478,15 @@ namespace pbrt
             {
                 return false;
             }
-            double planeDistance = LineVector.Dot(shadow.normal, v0);
+            double planeDistance = Dot(shadow.normal, v0);
             double planeRadius = halfX * std.abs(shadow.normal.x) + halfY * std.abs(shadow.normal.y) + halfZ * std.abs(shadow.normal.z);
             if (std.abs(planeDistance) > planeRadius)
             {
                 return false;
             }
-            LineVector edge0 = v1 - v0;
-            LineVector edge1 = v2 - v1;
-            LineVector edge2 = v0 - v2;
+            Vector3<double> edge0 = v1 - v0;
+            Vector3<double> edge1 = v2 - v1;
+            Vector3<double> edge2 = v0 - v2;
             if (AxisSeparates(0, -edge0.z, edge0.y, v0, v1, v2, halfX, halfY, halfZ) || AxisSeparates(edge0.z, 0, -edge0.x, v0, v1, v2, halfX, halfY, halfZ) ||
                 AxisSeparates(-edge0.y, edge0.x, 0, v0, v1, v2, halfX, halfY, halfZ))
             {
@@ -560,7 +506,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static bool AxisSeparates(double ax, double ay, double az, LineVector v0, LineVector v1, LineVector v2, double halfX, double halfY, double halfZ)
+        private static bool AxisSeparates(double ax, double ay, double az, Vector3<double> v0, Vector3<double> v1, Vector3<double> v2, double halfX, double halfY, double halfZ)
         {
             double p0 = ax * v0.x + ay * v0.y + az * v0.z;
             double p1 = ax * v1.x + ay * v1.y + az * v1.z;
@@ -572,18 +518,18 @@ namespace pbrt
         // The interval of the line that the triangle t hides from the apex: the part of the triangle inside the shadow triangle, seen from the apex
         private void ClipTriangle(int t, in ShadowTriangle shadow, Scratch local)
         {
-            LineVector v0 = new LineVector(triangles[9 * t], triangles[9 * t + 1], triangles[9 * t + 2]);
-            LineVector v1 = new LineVector(triangles[9 * t + 3], triangles[9 * t + 4], triangles[9 * t + 5]);
-            LineVector v2 = new LineVector(triangles[9 * t + 6], triangles[9 * t + 7], triangles[9 * t + 8]);
-            double d0 = LineVector.Dot(shadow.normal, v0 - shadow.apex);
-            double d1 = LineVector.Dot(shadow.normal, v1 - shadow.apex);
-            double d2 = LineVector.Dot(shadow.normal, v2 - shadow.apex);
+            Vector3<double> v0 = new Vector3<double>(triangles[9 * t], triangles[9 * t + 1], triangles[9 * t + 2]);
+            Vector3<double> v1 = new Vector3<double>(triangles[9 * t + 3], triangles[9 * t + 4], triangles[9 * t + 5]);
+            Vector3<double> v2 = new Vector3<double>(triangles[9 * t + 6], triangles[9 * t + 7], triangles[9 * t + 8]);
+            double d0 = Dot(shadow.normal, v0 - shadow.apex);
+            double d1 = Dot(shadow.normal, v1 - shadow.apex);
+            double d2 = Dot(shadow.normal, v2 - shadow.apex);
             if ((d0 > 0 && d1 > 0 && d2 > 0) || (d0 < 0 && d1 < 0 && d2 < 0))
             {
                 return;
             }
-            LineVector first = default;
-            LineVector second = default;
+            Vector3<double> first = default;
+            Vector3<double> second = default;
             int found = 0;
             Cut(v0, v1, d0, d1, ref found, ref first, ref second);
             Cut(v1, v2, d1, d2, ref found, ref first, ref second);
@@ -623,9 +569,9 @@ namespace pbrt
         }
 
         // A vertex in the plane, or the crossing of an edge with it (the edge a to b, with the signed distances da and db)
-        private static void Cut(LineVector a, LineVector b, double da, double db, ref int found, ref LineVector first, ref LineVector second)
+        private static void Cut(Vector3<double> a, Vector3<double> b, double da, double db, ref int found, ref Vector3<double> first, ref Vector3<double> second)
         {
-            LineVector point;
+            Vector3<double> point;
             if (da == 0)
             {
                 point = a;
@@ -764,24 +710,24 @@ namespace pbrt
         private readonly LineSamplingMode mode;
         private readonly bool smoothing;
         private readonly bool rectangle;
-        private readonly LineVector[] corner = new LineVector[4];
+        private readonly Vector3<double>[] corner = new Vector3<double>[4];
         private readonly Point3f[] cornerPoints = new Point3f[4];
         private readonly double area;
-        private readonly LineVector normal;
+        private readonly Vector3<double> normal;
         private readonly double smoothingDistance;
         // (the turned pair of orientations) The light in its own plane: two axes, and the corners by them, counterclockwise
         private readonly bool rotation;
         private readonly int cornerCount;
-        private readonly LineVector axisU;
-        private readonly LineVector axisV;
+        private readonly Vector3<double> axisU;
+        private readonly Vector3<double> axisV;
         private readonly double[] cornerU = new double[4];
         private readonly double[] cornerV = new double[4];
 
         // The geometry of a line: its ends, and the pivot of the solid angle sampling on it
         internal struct Line
         {
-            public LineVector start;
-            public LineVector end;
+            public Vector3<double> start;
+            public Vector3<double> end;
             public VisibleIntervals visible;
         }
 
@@ -812,31 +758,31 @@ namespace pbrt
             rectangle = cornerCount == 4;
             for (int i = 0; i < cornerCount; ++i)
             {
-                corner[i] = LineVector.FromPoint(c[i]);
+                corner[i] = new Vector3<double>(c[i]);
                 cornerPoints[i] = c[i];
             }
-            LineVector cross = rectangle ? LineVector.Cross(corner[1] - corner[0], corner[3] - corner[0]) : LineVector.Cross(corner[1] - corner[0], corner[2] - corner[0]);
-            area = (rectangle ? 1.0 : 0.5) * cross.Length();
-            normal = cross.Normalized();
+            Vector3<double> cross = rectangle ? Cross(corner[1] - corner[0], corner[3] - corner[0]) : Cross(corner[1] - corner[0], corner[2] - corner[0]);
+            area = (rectangle ? 1.0 : 0.5) * Length(cross);
+            normal = LineVectors.UnitOrZero(cross);
             double smallestAltitude;
             if (rectangle)
             {
-                smallestAltitude = std.min((corner[1] - corner[0]).Length(), (corner[3] - corner[0]).Length());
+                smallestAltitude = std.min(Length(corner[1] - corner[0]), Length(corner[3] - corner[0]));
             }
             else
             {
-                double longest = std.max((corner[1] - corner[0]).Length(), std.max((corner[2] - corner[1]).Length(), (corner[0] - corner[2]).Length()));
+                double longest = std.max(Length(corner[1] - corner[0]), std.max(Length(corner[2] - corner[1]), Length(corner[0] - corner[2])));
                 smallestAltitude = 2 * area / longest;
             }
             this.smoothingDistance = smoothingDistance > 0 ? smoothingDistance : 0.5 * smallestAltitude;
             if (area > 0)
             {
-                axisU = (corner[1] - corner[0]).Normalized();
-                axisV = LineVector.Cross(normal, axisU);
+                axisU = LineVectors.UnitOrZero(corner[1] - corner[0]);
+                axisV = Cross(normal, axisU);
                 for (int i = 0; i < cornerCount; ++i)
                 {
-                    cornerU[i] = LineVector.Dot(corner[i] - corner[0], axisU);
-                    cornerV[i] = LineVector.Dot(corner[i] - corner[0], axisV);
+                    cornerU[i] = Dot(corner[i] - corner[0], axisU);
+                    cornerV[i] = Dot(corner[i] - corner[0], axisV);
                 }
             }
         }
@@ -1003,17 +949,17 @@ namespace pbrt
         }
 
         // Whether the lines of the reference point are those of the solid angle sampling, and the solid angle of the light from it
-        private bool UsesSolidAngle(LineVector x, out double omega)
+        private bool UsesSolidAngle(Vector3<double> x, out double omega)
         {
             omega = 0;
             if (mode != LineSamplingMode.SolidAngle)
             {
                 return false;
             }
-            LineVector a = (corner[0] - x).Normalized(), b = (corner[1] - x).Normalized(), c = (corner[2] - x).Normalized();
+            Vector3<double> a = LineVectors.UnitOrZero(corner[0] - x), b = LineVectors.UnitOrZero(corner[1] - x), c = LineVectors.UnitOrZero(corner[2] - x);
             if (rectangle)
             {
-                LineVector d = (corner[3] - x).Normalized();
+                Vector3<double> d = LineVectors.UnitOrZero(corner[3] - x);
                 omega = pbrt.SphericalQuadArea(ToVector(a), ToVector(b), ToVector(c), ToVector(d));
             }
             else
@@ -1023,45 +969,45 @@ namespace pbrt
             return omega > SolidAngleMinimum && omega < SolidAngleMaximum;
         }
 
-        private static Vector3f ToVector(LineVector v)
+        private static Vector3f ToVector(Vector3<double> v)
         {
             return new Vector3f((Float)v.x, (Float)v.y, (Float)v.z);
         }
 
         // The point of the light from which the line of the orientation through q has its offset: its barycentric coordinates (a triangle)
-        private void Barycentric(LineVector q, out double lambda0, out double lambda1, out double lambda2)
+        private void Barycentric(Vector3<double> q, out double lambda0, out double lambda1, out double lambda2)
         {
-            LineVector e1 = corner[1] - corner[0];
-            LineVector e2 = corner[2] - corner[0];
-            LineVector n = LineVector.Cross(e1, e2);
-            double nn = LineVector.Dot(n, n);
-            LineVector w = q - corner[0];
-            lambda1 = LineVector.Dot(LineVector.Cross(w, e2), n) / nn;
-            lambda2 = LineVector.Dot(LineVector.Cross(e1, w), n) / nn;
+            Vector3<double> e1 = corner[1] - corner[0];
+            Vector3<double> e2 = corner[2] - corner[0];
+            Vector3<double> n = Cross(e1, e2);
+            double nn = Dot(n, n);
+            Vector3<double> w = q - corner[0];
+            lambda1 = Dot(Cross(w, e2), n) / nn;
+            lambda2 = Dot(Cross(e1, w), n) / nn;
             lambda0 = 1 - lambda1 - lambda2;
         }
 
         // The line of an orientation (0 or 1) through the point q of the light, in the lines of the sampling that the reference point uses
-        private bool LineThrough(int orientation, bool solid, bool turned, double angle, LineVector q, out Line line)
+        private bool LineThrough(int orientation, bool solid, bool turned, double angle, Vector3<double> q, out Line line)
         {
             line = default;
             if (turned)
             {
-                return Chord(angle + orientation * (0.5 * Math.PI), LineVector.Dot(q - corner[0], axisU), LineVector.Dot(q - corner[0], axisV), ref line);
+                return Chord(angle + orientation * (0.5 * Math.PI), Dot(q - corner[0], axisU), Dot(q - corner[0], axisV), ref line);
             }
             if (rectangle)
             {
-                LineVector eu = corner[1] - corner[0];
-                LineVector ev = corner[3] - corner[0];
+                Vector3<double> eu = corner[1] - corner[0];
+                Vector3<double> ev = corner[3] - corner[0];
                 if (orientation == 0)
                 {
-                    double t = LineVector.Dot(q - corner[0], ev) / LineVector.Dot(ev, ev);
+                    double t = Dot(q - corner[0], ev) / Dot(ev, ev);
                     line.start = corner[0] + ev * t;
                     line.end = line.start + eu;
                 }
                 else
                 {
-                    double s = LineVector.Dot(q - corner[0], eu) / LineVector.Dot(eu, eu);
+                    double s = Dot(q - corner[0], eu) / Dot(eu, eu);
                     line.start = corner[0] + eu * s;
                     line.end = line.start + ev;
                 }
@@ -1100,18 +1046,18 @@ namespace pbrt
         }
 
         // The cosine of the angle between the pivot of the lines and the direction of the point, from the reference point x
-        private LineVector Pivot(LineVector x, Line line)
+        private Vector3<double> Pivot(Vector3<double> x, Line line)
         {
-            return rectangle ? (line.end - line.start).Normalized() : (line.start - x).Normalized();
+            return rectangle ? LineVectors.UnitOrZero(line.end - line.start) : LineVectors.UnitOrZero(line.start - x);
         }
 
-        private static double HOf(LineVector x, LineVector pivot, LineVector p)
+        private static double HOf(Vector3<double> x, Vector3<double> pivot, Vector3<double> p)
         {
-            return LineVector.Dot(pivot, (p - x).Normalized());
+            return Dot(pivot, LineVectors.UnitOrZero(p - x));
         }
 
         // The density by solid angle of the point at the fraction s of the line, for the orientation of the line: zero where the line is not seen
-        private double LineDensity(LineVector x, bool solid, double omega, Line line, double s, LineVector q)
+        private double LineDensity(Vector3<double> x, bool solid, double omega, Line line, double s, Vector3<double> q)
         {
             int region = -1;
             double visibleFraction = 0;
@@ -1130,19 +1076,19 @@ namespace pbrt
             if (!solid)
             {
                 double densityByArea = 1 / (area * visibleFraction);
-                LineVector toLight = x - q;
-                double distanceSquared = toLight.LengthSquared();
-                double cosine = std.abs(LineVector.Dot(normal, toLight)) / std.sqrt(distanceSquared);
+                Vector3<double> toLight = x - q;
+                double distanceSquared = LengthSquared(toLight);
+                double cosine = std.abs(Dot(normal, toLight)) / std.sqrt(distanceSquared);
                 return cosine > 0 ? densityByArea * distanceSquared / cosine : 0;
             }
-            LineVector pivot = Pivot(x, line);
+            Vector3<double> pivot = Pivot(x, line);
             double hStart = HOf(x, pivot, line.start);
             double hEnd = HOf(x, pivot, line.end);
             double visibleHeight = 0;
             for (int i = 0; i < line.visible.count; ++i)
             {
-                LineVector a = line.start + (line.end - line.start) * line.visible.lower[i];
-                LineVector b = line.start + (line.end - line.start) * line.visible.upper[i];
+                Vector3<double> a = line.start + (line.end - line.start) * line.visible.lower[i];
+                Vector3<double> b = line.start + (line.end - line.start) * line.visible.upper[i];
                 visibleHeight += std.abs(HOf(x, pivot, b) - HOf(x, pivot, a));
             }
             if (!(visibleHeight > 0))
@@ -1162,7 +1108,7 @@ namespace pbrt
         // the latter over a distance that shrinks with the length of the occluded region that neighbours it
         private double LineSmoothing(Line line, double s)
         {
-            double length = (line.end - line.start).Length();
+            double length = Length(line.end - line.start);
             double position = s * length;
             double factor = Ease(position / smoothingDistance) * Ease((length - position) / smoothingDistance);
             for (int i = 0; i < line.visible.count; ++i)
@@ -1191,18 +1137,18 @@ namespace pbrt
         }
 
         // The point at the fraction s of the line, and the position of the point q on the line
-        private static double Fraction(Line line, LineVector q)
+        private static double Fraction(Line line, Vector3<double> q)
         {
-            LineVector f = line.end - line.start;
-            return LineVector.Dot(q - line.start, f) / LineVector.Dot(f, f);
+            Vector3<double> f = line.end - line.start;
+            return Dot(q - line.start, f) / Dot(f, f);
         }
 
         // The density by solid angle, of the mixture of the two orientations, at the point q of the light seen from x; the smoothing of the weight of
         // another strategy at the point (1 where it is off). `sampled`: an orientation whose line is known already (-1: none)
         public double Density(Point3f reference, Point3f point, out double smoothingFactor, int sampled = -1, Line known = default)
         {
-            LineVector x = LineVector.FromPoint(reference);
-            LineVector q = LineVector.FromPoint(point);
+            Vector3<double> x = new Vector3<double>(reference);
+            Vector3<double> q = new Vector3<double>(point);
             bool solid = UsesSolidAngle(x, out double omega);
             bool turned = rotation && !solid;
             double angle = turned ? RotationAngle(reference) : 0;
@@ -1242,7 +1188,7 @@ namespace pbrt
             point = default;
             density = 0;
             smoothingFactor = 1;
-            LineVector x = LineVector.FromPoint(reference);
+            Vector3<double> x = new Vector3<double>(reference);
             bool solid = UsesSolidAngle(x, out double omega);
             int orientation = u[0] < 0.5f ? 0 : 1;
             double u0 = std.min(0.999999, orientation == 0 ? 2.0 * u[0] : 2.0 * u[0] - 1);
@@ -1289,21 +1235,21 @@ namespace pbrt
             {
                 return false;
             }
-            LineVector q = line.start + (line.end - line.start) * s;
-            point = q.ToPoint();
+            Vector3<double> q = line.start + (line.end - line.start) * s;
+            point = (Point3f)q;
             density = Density(reference, point, out smoothingFactor, orientation, line);
             return density > 0;
         }
 
         // The line of an orientation that the first random number chooses
-        private bool ChooseLine(LineVector x, bool solid, int orientation, double u0, ref Line line)
+        private bool ChooseLine(Vector3<double> x, bool solid, int orientation, double u0, ref Line line)
         {
             if (!solid)
             {
                 if (rectangle)
                 {
-                    LineVector eu = corner[1] - corner[0];
-                    LineVector ev = corner[3] - corner[0];
+                    Vector3<double> eu = corner[1] - corner[0];
+                    Vector3<double> ev = corner[3] - corner[0];
                     if (orientation == 0)
                     {
                         line.start = corner[0] + ev * u0;
@@ -1330,7 +1276,7 @@ namespace pbrt
                 }
                 return true;
             }
-            Point3f reference = x.ToPoint();
+            Point3f reference = (Point3f)x;
             Float pdf;
             if (rectangle)
             {
@@ -1343,14 +1289,14 @@ namespace pbrt
                 {
                     // lines along eu, offset along ev
                     p = pbrt.SampleSphericalRectangle(reference, origin, ev, eu, new Point2f((Float)u0, 0), &pdf);
-                    double t = LineVector.Dot(LineVector.FromPoint(p) - corner[0], corner[3] - corner[0]) / LineVector.Dot(corner[3] - corner[0], corner[3] - corner[0]);
+                    double t = Dot(new Vector3<double>(p) - corner[0], corner[3] - corner[0]) / Dot(corner[3] - corner[0], corner[3] - corner[0]);
                     line.start = corner[0] + (corner[3] - corner[0]) * t;
                     line.end = line.start + (corner[1] - corner[0]);
                 }
                 else
                 {
                     p = pbrt.SampleSphericalRectangle(reference, origin, eu, ev, new Point2f((Float)u0, 0), &pdf);
-                    double s = LineVector.Dot(LineVector.FromPoint(p) - corner[0], corner[1] - corner[0]) / LineVector.Dot(corner[1] - corner[0], corner[1] - corner[0]);
+                    double s = Dot(new Vector3<double>(p) - corner[0], corner[1] - corner[0]) / Dot(corner[1] - corner[0], corner[1] - corner[0]);
                     line.start = corner[0] + (corner[1] - corner[0]) * s;
                     line.end = line.start + (corner[3] - corner[0]);
                 }
@@ -1372,25 +1318,25 @@ namespace pbrt
             {
                 return false;
             }
-            LineVector firstCorner = LineVector.FromPoint(first), lastCorner = LineVector.FromPoint(last);
-            line.start = LineVector.FromPoint(pivot);
+            Vector3<double> firstCorner = new Vector3<double>(first), lastCorner = new Vector3<double>(last);
+            line.start = new Vector3<double>(pivot);
             line.end = (firstCorner * weightFirst + lastCorner * weightLast) * (1 / sumOfWeights);
             return true;
         }
 
         // The point of a line for the second number: uniform in h over the visible parts
-        private bool SampleHeight(LineVector x, Line line, double u1, out double s)
+        private bool SampleHeight(Vector3<double> x, Line line, double u1, out double s)
         {
             s = 0;
-            LineVector pivot = Pivot(x, line);
+            Vector3<double> pivot = Pivot(x, line);
             double total = 0;
             double[] heights = new double[VisibleIntervals.Capacity + 1];
             double[] lowers = new double[VisibleIntervals.Capacity];
             double[] uppers = new double[VisibleIntervals.Capacity];
             for (int i = 0; i < line.visible.count; ++i)
             {
-                LineVector a = line.start + (line.end - line.start) * line.visible.lower[i];
-                LineVector b = line.start + (line.end - line.start) * line.visible.upper[i];
+                Vector3<double> a = line.start + (line.end - line.start) * line.visible.lower[i];
+                Vector3<double> b = line.start + (line.end - line.start) * line.visible.upper[i];
                 lowers[i] = HOf(x, pivot, a);
                 uppers[i] = HOf(x, pivot, b);
                 heights[i] = std.abs(uppers[i] - lowers[i]);
@@ -1415,22 +1361,22 @@ namespace pbrt
             double h = lowers[chosen] + fraction * (uppers[chosen] - lowers[chosen]);
             h = std.max(-1 + 1e-12, std.min(1 - 1e-12, h));
             // The direction in the plane of the reference point and the line, whose cosine to the pivot is h; where it meets the line
-            LineVector towardsEnd = (line.end - x).Normalized();
-            LineVector perpendicular = towardsEnd - pivot * LineVector.Dot(towardsEnd, pivot);
-            if (!(perpendicular.LengthSquared() > 1e-24))
+            Vector3<double> towardsEnd = LineVectors.UnitOrZero(line.end - x);
+            Vector3<double> perpendicular = towardsEnd - pivot * Dot(towardsEnd, pivot);
+            if (!(LengthSquared(perpendicular) > 1e-24))
             {
                 return false;
             }
-            perpendicular = perpendicular.Normalized();
-            LineVector w = pivot * h + perpendicular * std.sqrt(1 - h * h);
-            LineVector f = line.end - line.start;
-            LineVector fw = LineVector.Cross(f, w);
-            double denominator = LineVector.Dot(fw, fw);
+            perpendicular = LineVectors.UnitOrZero(perpendicular);
+            Vector3<double> w = pivot * h + perpendicular * std.sqrt(1 - h * h);
+            Vector3<double> f = line.end - line.start;
+            Vector3<double> fw = Cross(f, w);
+            double denominator = Dot(fw, fw);
             if (!(denominator > 0))
             {
                 return false;
             }
-            s = LineVector.Dot(LineVector.Cross(x - line.start, w), fw) / denominator;
+            s = Dot(Cross(x - line.start, w), fw) / denominator;
             double lowest = line.visible.lower[chosen], highest = line.visible.upper[chosen];
             s = std.min(highest, std.max(lowest, s));
             return true;

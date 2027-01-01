@@ -51,9 +51,9 @@ namespace pbrt
             double twx = tx * w, twy = ty * w, twz = tz * w;
             double txx = tx * x, txy = ty * x, txz = tz * x;
             double tyy = ty * y, tyz = tz * y, tzz = tz * z;
-            return UgpMatrix.FromRows(new UgpVector(1.0 - (tyy + tzz), txy - twz, txz + twy),
-                                      new UgpVector(txy + twz, 1.0 - (txx + tzz), tyz - twx),
-                                      new UgpVector(txz - twy, tyz + twx, 1.0 - (txx + tyy)));
+            return UgpMatrix.FromRows(new Vector3<double>(1.0 - (tyy + tzz), txy - twz, txz + twy),
+                                      new Vector3<double>(txy + twz, 1.0 - (txx + tzz), tyz - twx),
+                                      new Vector3<double>(txz - twy, tyz + twx, 1.0 - (txx + tyy)));
         }
 
         public static UgpQuaternion FromMatrix(UgpMatrix m)
@@ -97,7 +97,7 @@ namespace pbrt
     // UgpSimilarity Definition: a rotation, a uniform positive scale and a translation (the transform of a model, decompose_similarity)
     public sealed class UgpSimilarity
     {
-        public UgpSimilarity(UgpMatrix linear, UgpVector translation)
+        public UgpSimilarity(UgpMatrix linear, Vector3<double> translation)
         {
             this.linear = linear;
             this.translation = translation;
@@ -111,22 +111,22 @@ namespace pbrt
         }
 
         public UgpMatrix linear;
-        public UgpVector translation;
+        public Vector3<double> translation;
         public double scale;
         public UgpQuaternion rotation;
 
-        public UgpVector Point(UgpVector p)
+        public Vector3<double> Point(Vector3<double> p)
         {
             return linear * p + translation;
         }
 
         // The transform of a normal: the inverse transpose of the linear part, which is the linear part over the square of the scale
-        public UgpVector Normal(UgpVector n)
+        public Vector3<double> Normal(Vector3<double> n)
         {
-            return (linear * n / (scale * scale)).Normalized();
+            return Normalize(linear * n / (scale * scale));
         }
 
-        public void ApplyToParameters(ref UgpVector mu, ref UgpQuaternion q, ref UgpVector gaussianScale)
+        public void ApplyToParameters(ref Vector3<double> mu, ref UgpQuaternion q, ref Vector3<double> gaussianScale)
         {
             mu = Point(mu);
             q = (rotation * q).Normalized();
@@ -157,7 +157,7 @@ namespace pbrt
         private const double T5 = 0.881770664775316294736387951347e-1, T6 = 0.419038818029165735901852432784e-1;
         private const double T7 = -0.251390972343483509333252996350e-1;
 
-        public static UgpVector SquareToSphere(double pu, double pv)
+        public static Vector3<double> SquareToSphere(double pu, double pv)
         {
             double u = 2.0 * pu - 1.0;
             double v = 2.0 * pv - 1.0;
@@ -192,10 +192,10 @@ namespace pbrt
             {
                 sinPhi = -sinPhi;
             }
-            return new UgpVector(sinTheta * cosPhi, sinTheta * sinPhi, z);
+            return new Vector3<double>(sinTheta * cosPhi, sinTheta * sinPhi, z);
         }
 
-        public static void SphereToSquare(UgpVector d, out double u, out double v)
+        public static void SphereToSquare(Vector3<double> d, out double u, out double v)
         {
             double x = std.abs(d.x), y = std.abs(d.y), z = std.abs(d.z);
             double r = std.sqrt(std.max(1.0 - z, 0.0));
@@ -423,7 +423,7 @@ namespace pbrt
         }
 
         // The closure of a material that has no emission and is defined by a roughness (load_principle_bsdf_closure)
-        public static UgpClosure PrincipledClosure(UgpVector basecolor, double roughness, double metallic, double ior, double specularR0Multiplier, UgpVector emissive)
+        public static UgpClosure PrincipledClosure(Vector3<double> basecolor, double roughness, double metallic, double ior, double specularR0Multiplier, Vector3<double> emissive)
         {
             UgpClosure closure = new UgpClosure();
             closure.basecolor = basecolor;
@@ -437,7 +437,7 @@ namespace pbrt
             return closure;
         }
 
-        private static bool IsEmissive(UgpVector emissive)
+        private static bool IsEmissive(Vector3<double> emissive)
         {
             return emissive.x > 0.0 || emissive.y > 0.0 || emissive.z > 0.0;
         }
@@ -465,7 +465,7 @@ namespace pbrt
         }
 
         // GaussianSceneAsset::load_from_ply: the original 3DGS format or the unified (gsr_scene) format
-        public static UgpAsset LoadPly(string path, UgpAlpha alpha, UgpVector rawScalar, UgpSimilarity transform, bool emissiveGaussiansAreLights = true)
+        public static UgpAsset LoadPly(string path, UgpAlpha alpha, Vector3<double> rawScalar, UgpSimilarity transform, bool emissiveGaussiansAreLights = true)
         {
             string[] originalNames = { "x", "y", "z", "f_dc_0", "f_dc_1", "f_dc_2", "opacity", "scale_0", "scale_1", "scale_2", "rot_0", "rot_1", "rot_2", "rot_3" };
             string[] unifiedNames =
@@ -497,19 +497,19 @@ namespace pbrt
             }
             for (int index = 0; index < file.count; ++index)
             {
-                UgpVector mu = new UgpVector(px[index], py[index], pz[index]);
-                UgpVector scale;
+                Vector3<double> mu = new Vector3<double>(px[index], py[index], pz[index]);
+                Vector3<double> scale;
                 double magnitude;
                 if (!unified)
                 {
                     // sigmoid for the opacity and exp for the scale of 3DGS
                     magnitude = 1.0 / (1.0 + std.exp(-opacity[index])) * rawScalar.x;
-                    scale = new UgpVector(std.exp(scale0[index]), std.exp(scale1[index]), std.exp(scale2[index]));
+                    scale = new Vector3<double>(std.exp(scale0[index]), std.exp(scale1[index]), std.exp(scale2[index]));
                 }
                 else
                 {
                     magnitude = intensity[index];
-                    scale = new UgpVector(scale0[index], scale1[index], scale2[index]);
+                    scale = new Vector3<double>(scale0[index], scale1[index], scale2[index]);
                 }
                 UgpQuaternion q = new UgpQuaternion(rot0[index], rot1[index], rot2[index], rot3[index]).Normalized();
                 if (transform != null)
@@ -521,9 +521,9 @@ namespace pbrt
                 if (!unified)
                 {
                     // the conversion of the spherical harmonics of 3DGS to a colour (forward.cu of diff-gaussian-rasterization)
-                    UgpVector color = new UgpVector(std.max(dc0[index] * ShC0 + 0.5, 0.0), std.max(dc1[index] * ShC0 + 0.5, 0.0), std.max(dc2[index] * ShC0 + 0.5, 0.0));
+                    Vector3<double> color = new Vector3<double>(std.max(dc0[index] * ShC0 + 0.5, 0.0), std.max(dc1[index] * ShC0 + 0.5, 0.0), std.max(dc2[index] * ShC0 + 0.5, 0.0));
                     UgpClosure closure = new UgpClosure();
-                    closure.basecolor = new UgpVector(SrgbToLinear(color.x), SrgbToLinear(color.y), SrgbToLinear(color.z));
+                    closure.basecolor = new Vector3<double>(SrgbToLinear(color.x), SrgbToLinear(color.y), SrgbToLinear(color.z));
                     closure.roughness = 1.0;
                     closure.ax = 1.0;
                     closure.ay = 1.0;
@@ -546,7 +546,7 @@ namespace pbrt
                         sggx = transform.ApplyToSggx(sggx);
                     }
                     UgpClosure closure = new UgpClosure();
-                    closure.basecolor = new UgpVector(file.Column("basecolor_r")[index], file.Column("basecolor_g")[index], file.Column("basecolor_b")[index]);
+                    closure.basecolor = new Vector3<double>(file.Column("basecolor_r")[index], file.Column("basecolor_g")[index], file.Column("basecolor_b")[index]);
                     closure.ax = file.Column("ax")[index];
                     closure.ay = file.Column("ay")[index];
                     closure.roughness = std.sqrt(0.5 * (closure.ax + closure.ay));
@@ -554,7 +554,7 @@ namespace pbrt
                     closure.ior = file.Column("ior")[index];
                     closure.specularR0Multiplier = file.Column("specular_r0_mul")[index];
                     closure.specularTransmission = file.Column("specular_trans")[index];
-                    closure.emissive = new UgpVector(file.Column("emissive_r")[index] * rawScalar.x, file.Column("emissive_g")[index] * rawScalar.y, file.Column("emissive_b")[index] * rawScalar.z);
+                    closure.emissive = new Vector3<double>(file.Column("emissive_r")[index] * rawScalar.x, file.Column("emissive_g")[index] * rawScalar.y, file.Column("emissive_b")[index] * rawScalar.z);
                     material = new UgpMaterial(sggx, closure);
                 }
                 asset.materials.Add(material);
@@ -623,7 +623,7 @@ namespace pbrt
             for (int i = 0; i < asset.Count; ++i)
             {
                 UgpGaussian g = asset.gaussians[i];
-                UgpVector mu = g.mu, scale = g.scale;
+                Vector3<double> mu = g.mu, scale = g.scale;
                 UgpQuaternion q = g.quaternion;
                 transform.ApplyToParameters(ref mu, ref q, ref scale);
                 result.gaussians.Add(new UgpGaussian(mu, q, scale, g.intensityScale, g.alphaType));
@@ -656,16 +656,16 @@ namespace pbrt
         }
 
         // create_random_scene
-        public static UgpAsset CreateRandom(int count, UgpVector boundMin, UgpVector boundMax, double globalIntensityScale, UgpVector sggxDirection, double sggxSigma,
+        public static UgpAsset CreateRandom(int count, Vector3<double> boundMin, Vector3<double> boundMax, double globalIntensityScale, Vector3<double> sggxDirection, double sggxSigma,
                                             bool sggxSurface, double alpha, double metallic, ulong seed)
         {
             UgpAsset asset = new UgpAsset();
             UgpRandom rng = new UgpRandom(seed, 54);
-            UgpVector extent = boundMax - boundMin;
+            Vector3<double> extent = boundMax - boundMin;
             for (int i = 0; i < count; ++i)
             {
-                UgpVector mu = new UgpVector(boundMin.x + rng.Next() * extent.x, boundMin.y + rng.Next() * extent.y, boundMin.z + rng.Next() * extent.z);
-                UgpVector scale = new UgpVector((0.001 + rng.Next() * (0.05 - 0.001)) * extent.x, (0.001 + rng.Next() * (0.05 - 0.001)) * extent.y,
+                Vector3<double> mu = new Vector3<double>(boundMin.x + rng.Next() * extent.x, boundMin.y + rng.Next() * extent.y, boundMin.z + rng.Next() * extent.z);
+                Vector3<double> scale = new Vector3<double>((0.001 + rng.Next() * (0.05 - 0.001)) * extent.x, (0.001 + rng.Next() * (0.05 - 0.001)) * extent.y,
                                                 (0.001 + rng.Next() * (0.05 - 0.001)) * extent.z);
                 double u = rng.Next(), v = rng.Next(), w = rng.Next();
                 UgpQuaternion rotation = new UgpQuaternion(std.sqrt(1 - u) * std.sin(2 * Math.PI * v), std.sqrt(1 - u) * std.cos(2 * Math.PI * v),
@@ -673,7 +673,7 @@ namespace pbrt
                 double intensity = (0.05 + rng.Next() * (1.0 - 0.05)) * globalIntensityScale;
                 asset.gaussians.Add(new UgpGaussian(mu, rotation, scale, intensity, UgpAlpha.Raw));
                 UgpClosure closure = new UgpClosure();
-                closure.basecolor = new UgpVector(rng.Next(), rng.Next(), rng.Next());
+                closure.basecolor = new Vector3<double>(rng.Next(), rng.Next(), rng.Next());
                 closure.ax = alpha;
                 closure.ay = alpha;
                 closure.metallic = metallic;
@@ -690,7 +690,7 @@ namespace pbrt
         }
 
         // create_ellipsoid_scene: the scale is the radius of the bounding ellipsoid
-        public static UgpAsset CreateEllipsoid(UgpVector position, UgpQuaternion rotation, UgpVector scale, double magnitude, double sigma, UgpVector normal, UgpClosure closure)
+        public static UgpAsset CreateEllipsoid(Vector3<double> position, UgpQuaternion rotation, Vector3<double> scale, double magnitude, double sigma, Vector3<double> normal, UgpClosure closure)
         {
             UgpAsset asset = new UgpAsset();
             UgpQuaternion q = rotation.Normalized();
@@ -706,15 +706,15 @@ namespace pbrt
         }
 
         // create_cylinder_scene: a cylinder along z made of segments
-        public static UgpAsset CreateCylinder(double length, double radius, int segments, double magnitude, double sigma, UgpVector tangent, UgpClosure closure)
+        public static UgpAsset CreateCylinder(double length, double radius, int segments, double magnitude, double sigma, Vector3<double> tangent, UgpClosure closure)
         {
             UgpAsset asset = new UgpAsset();
             UgpSggx sggx = UgpSggx.FromDirection(tangent, sigma, false);
             for (int i = 0; i < segments; ++i)
             {
                 double t = (i + 0.5) / segments;
-                UgpVector mu = new UgpVector(0.0, 0.0, -0.5 * length + t * length);
-                UgpVector scale = new UgpVector(radius, radius, length / segments) * UgpGaussian.BoundingEllipsoidScale;
+                Vector3<double> mu = new Vector3<double>(0.0, 0.0, -0.5 * length + t * length);
+                Vector3<double> scale = new Vector3<double>(radius, radius, length / segments) * UgpGaussian.BoundingEllipsoidScale;
                 asset.gaussians.Add(new UgpGaussian(mu, UgpQuaternion.Identity, scale, magnitude, UgpAlpha.Raw));
                 asset.materials.Add(new UgpMaterial(sggx, closure));
             }
@@ -1035,13 +1035,13 @@ namespace pbrt
             {
                 throw new ArgumentException("Cannot compress an empty scene.");
             }
-            UgpVector boundMin = new UgpVector(double.MaxValue, double.MaxValue, double.MaxValue), boundMax = new UgpVector(double.MinValue, double.MinValue, double.MinValue);
+            Vector3<double> boundMin = new Vector3<double>(double.MaxValue, double.MaxValue, double.MaxValue), boundMax = new Vector3<double>(double.MinValue, double.MinValue, double.MinValue);
             double logMin = double.MaxValue, logMax = -double.MaxValue;
             for (int i = 0; i < n; ++i)
             {
                 UgpGaussian g = asset.gaussians[i];
-                boundMin = new UgpVector(std.min(boundMin.x, g.mu.x), std.min(boundMin.y, g.mu.y), std.min(boundMin.z, g.mu.z));
-                boundMax = new UgpVector(std.max(boundMax.x, g.mu.x), std.max(boundMax.y, g.mu.y), std.max(boundMax.z, g.mu.z));
+                boundMin = new Vector3<double>(std.min(boundMin.x, g.mu.x), std.min(boundMin.y, g.mu.y), std.min(boundMin.z, g.mu.z));
+                boundMax = new Vector3<double>(std.max(boundMax.x, g.mu.x), std.max(boundMax.y, g.mu.y), std.max(boundMax.z, g.mu.z));
                 for (int d = 0; d < 3; ++d)
                 {
                     double ls = std.log(std.max(g.scale[d], 1e-20));
@@ -1082,7 +1082,7 @@ namespace pbrt
                 UgpGaussian g = asset.gaussians[i];
                 UgpMaterial m = asset.materials[i];
                 byte[] record = new byte[RecordStride];
-                UgpVector extent = boundMax - boundMin;
+                Vector3<double> extent = boundMax - boundMin;
                 for (int d = 0; d < 3; ++d)
                 {
                     double t = extent[d] > 0.0 ? (g.mu[d] - boundMin[d]) / extent[d] : 0.0;
@@ -1101,7 +1101,7 @@ namespace pbrt
                 if (m.sggx.IsDelta())
                 {
                     double u, v;
-                    UgpSphereMapping.SphereToSquare(m.sggx.DeltaNormal().Normalized(), out u, out v);
+                    UgpSphereMapping.SphereToSquare(Normalize(m.sggx.DeltaNormal()), out u, out v);
                     WriteU24(record, OffsetSggx, QuantizeUnorm(u, U24Max));
                     WriteU24(record, OffsetSggx + 3, QuantizeUnorm(v, U24Max));
                     flags |= FlagDeltaSggx;
@@ -1202,8 +1202,8 @@ namespace pbrt
                 throw new InvalidDataException("Unexpected .gsrc record stride.");
             }
             readUInt();
-            UgpVector boundMin = new UgpVector(readFloat(), readFloat(), readFloat());
-            UgpVector boundMax = new UgpVector(readFloat(), readFloat(), readFloat());
+            Vector3<double> boundMin = new Vector3<double>(readFloat(), readFloat(), readFloat());
+            Vector3<double> boundMax = new Vector3<double>(readFloat(), readFloat(), readFloat());
             double logMin = readFloat(), logMax = readFloat(), sigmaMax = readFloat();
             readUInt();
             double[][] codebook = new double[codebookCount][];
@@ -1219,14 +1219,14 @@ namespace pbrt
             for (int i = 0; i < records; ++i)
             {
                 int r = position + i * RecordStride;
-                UgpVector mu = new UgpVector(0, 0, 0);
+                Vector3<double> mu = new Vector3<double>(0, 0, 0);
                 for (int d = 0; d < 3; ++d)
                 {
                     double t = DequantizeUnorm(ReadU24(data, r + OffsetPosition + 3 * d), U24Max);
                     mu[d] = boundMin[d] + t * (boundMax[d] - boundMin[d]);
                 }
                 UgpQuaternion q = UnpackQuaternion(BinaryPrimitives.ReadUInt32LittleEndian(new ReadOnlySpan<byte>(data, r + OffsetRotation, 4)));
-                UgpVector scale = new UgpVector(0, 0, 0);
+                Vector3<double> scale = new Vector3<double>(0, 0, 0);
                 for (int d = 0; d < 3; ++d)
                 {
                     double t = DequantizeUnorm(BinaryPrimitives.ReadUInt16LittleEndian(new ReadOnlySpan<byte>(data, r + OffsetScale + 2 * d, 2)), 65535);
@@ -1259,7 +1259,7 @@ namespace pbrt
                 }
                 double[] entry = codebook[data[r + OffsetClosure]];
                 UgpClosure closure = new UgpClosure();
-                closure.basecolor = new UgpVector(DequantizeUnorm(data[r + OffsetBasecolor], 255), DequantizeUnorm(data[r + OffsetBasecolor + 1], 255),
+                closure.basecolor = new Vector3<double>(DequantizeUnorm(data[r + OffsetBasecolor], 255), DequantizeUnorm(data[r + OffsetBasecolor + 1], 255),
                                                   DequantizeUnorm(data[r + OffsetBasecolor + 2], 255));
                 closure.ax = entry[0];
                 closure.ay = entry[1];
@@ -1268,7 +1268,7 @@ namespace pbrt
                 closure.ior = entry[3];
                 closure.specularR0Multiplier = entry[4];
                 closure.specularTransmission = entry[5];
-                closure.emissive = new UgpVector(entry[6], entry[7], entry[8]);
+                closure.emissive = new Vector3<double>(entry[6], entry[7], entry[8]);
                 if (transform != null)
                 {
                     transform.ApplyToParameters(ref mu, ref q, ref scale);

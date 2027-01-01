@@ -33,15 +33,15 @@ namespace pbrt
             return d;
         }
 
-        static mg.Vec3d Dir(double cosine, double phi)
+        static Vector3<double> Dir(double cosine, double phi)
         {
             double s = std.sqrt(1 - cosine * cosine);
-            return new mg.Vec3d(s * std.cos(phi), s * std.sin(phi), cosine);
+            return new Vector3<double>(s * std.cos(phi), s * std.sin(phi), cosine);
         }
 
         // A point x of the plane at height h is in the shadow of the unit sphere along d if the ray from it along d meets the
         // sphere, and it is outside the sphere
-        static bool Shadowed(double x, double y, double h, mg.Vec3d d)
+        static bool Shadowed(double x, double y, double h, Vector3<double> d)
         {
             if (x * x + y * y + h * h <= 1)
             {
@@ -59,7 +59,7 @@ namespace pbrt
             double worstOne = 0, worstBoth = 0;
             for (int test = 0; test < 12; ++test)
             {
-                mg.Vec3d i = Dir(0.15 + 0.8 * rng.Uniform<double>(), 6.28 * rng.Uniform<double>()), o = Dir(0.15 + 0.8 * rng.Uniform<double>(), 6.28 * rng.Uniform<double>());
+                Vector3<double> i = Dir(0.15 + 0.8 * rng.Uniform<double>(), 6.28 * rng.Uniform<double>()), o = Dir(0.15 + 0.8 * rng.Uniform<double>(), 6.28 * rng.Uniform<double>());
                 double h = 0.9 * rng.Uniform<double>();
                 // (the shadow of a direction of cosine c reaches 1 / c from the centre)
                 double reach = 1.05 / std.min(i.z, o.z);
@@ -92,7 +92,7 @@ namespace pbrt
                 int n = 1200;
                 double norm = 0;
                 double[] visible = new double[3];
-                mg.Vec3d[] w = new mg.Vec3d[] { Dir(0.95, 0.3), Dir(0.5, 1.2), Dir(0.15, 4.0) };
+                Vector3<double>[] w = new Vector3<double>[] { Dir(0.95, 0.3), Dir(0.5, 1.2), Dir(0.15, 4.0) };
                 for (int a = 0; a < n; ++a)
                 {
                     for (int b = 0; b < n; ++b)
@@ -100,7 +100,7 @@ namespace pbrt
                         double px = std.tan(Math.PI * ((a + 0.5) / n - 0.5)), py = std.tan(Math.PI * ((b + 0.5) / n - 0.5));
                         double jac = (1 + px * px) * (1 + py * py) * (Math.PI / n) * (Math.PI / n);
                         double len = std.sqrt(1 + px * px + py * py);
-                        mg.Vec3d m = new mg.Vec3d(-px / len, -py / len, 1 / len);
+                        Vector3<double> m = new Vector3<double>(-px / len, -py / len, 1 / len);
                         double dw = m.z * m.z * m.z * jac;
                         norm += d.NDF(m) * m.z * dw;
                         for (int q = 0; q < 3; ++q)
@@ -138,7 +138,7 @@ namespace pbrt
                 for (int s = 0; s < count; ++s)
                 {
                     d.SampleSliceType(rng.Uniform<double>(), rng.Uniform<double>(), out int k, out int type, out double pj);
-                    if (d.SampleNormal(k, type, rng.Uniform<double>(), rng.Uniform<double>(), out mg.Vec3d m, out double pdf))
+                    if (d.SampleNormal(k, type, rng.Uniform<double>(), rng.Uniform<double>(), out Vector3<double> m, out double pdf))
                     {
                         mean += m.z / count;
                     }
@@ -150,7 +150,7 @@ namespace pbrt
                         double px = std.tan(Math.PI * ((a + 0.5) / n - 0.5)), py = std.tan(Math.PI * ((b + 0.5) / n - 0.5));
                         double jac = (1 + px * px) * (1 + py * py) * (Math.PI / n) * (Math.PI / n);
                         double len = std.sqrt(1 + px * px + py * py);
-                        mg.Vec3d m = new mg.Vec3d(-px / len, -py / len, 1 / len);
+                        Vector3<double> m = new Vector3<double>(-px / len, -py / len, 1 / len);
                         expected += d.NDF(m) * m.z * m.z * m.z * m.z * m.z * jac;
                     }
                 }

@@ -228,7 +228,7 @@ namespace pbrt
             }
             else
             {
-                mg.Vec3d md;
+                Vector3<double> md;
                 double pdfm;
                 if (!dist.SampleNormal(k, type, u[0], u[1], out md, out pdfm))
                 {
@@ -276,7 +276,7 @@ namespace pbrt
             return pdf;
         }
 
-        private static mg.Vec3d V3(Vector3f v) { return new mg.Vec3d(v.x, v.y, v.z); }
+        private static Vector3<double> V3(Vector3f v) { return new Vector3<double>(v.x, v.y, v.z); }
 
         // ---- pore visibility and bulk selection probability (Eq. 15, 18)
         private Float BulkVis(Vector3f wo, Vector3f wi)
@@ -336,7 +336,7 @@ namespace pbrt
             SampledSpectrum res = new SampledSpectrum(0f);
             if (hasDiffuse)
             {
-                mg.Vec3d od = V3(wo), id = V3(wi);
+                Vector3<double> od = V3(wo), id = V3(wi);
                 RNG rng = new RNG(Hash(wo, nSamples), Hash(wi));
                 SampledSpectrum acc = new SampledSpectrum(0f);
                 for (int s = 0; s < nSamples; ++s)
@@ -345,7 +345,7 @@ namespace pbrt
                     double pjoint;
                     Float u0 = rng.Uniform<Float>(), u1 = rng.Uniform<Float>();
                     dist.SampleSliceType(u0, u1, out kk, out type, out pjoint);
-                    mg.Vec3d md;
+                    Vector3<double> md;
                     double pm;
                     Float uh = rng.Uniform<Float>(), up = rng.Uniform<Float>();
                     if (!dist.SampleNormal(kk, type, uh, up, out md, out pm) || !(bool)Kd[type])
@@ -377,8 +377,8 @@ namespace pbrt
                 return new SampledSpectrum(0f);
             }
             h /= hl;
-            mg.Vec3d hd = V3(h);
-            mg.Vec3d od = V3(wo), id = V3(wi);
+            Vector3<double> hd = V3(h);
+            Vector3<double> od = V3(wo), id = V3(wi);
             SampledSpectrum fs = new SampledSpectrum(0f);
             for (int j = 0; j < dist.n; ++j)
             {
@@ -408,7 +408,7 @@ namespace pbrt
                 return 0;
             }
             h /= hl;
-            mg.Vec3d hd = V3(h);
+            Vector3<double> hd = V3(h);
             double pd = 0, ps = 0;
             for (int j = 0; j < dist.n; ++j)
             {

@@ -63,40 +63,40 @@ namespace pbrt
 
         // The point of the receiver that the light reaches by the reflection at the point (u, v) of the triangle, in the parameters of the receiver;
         // false where the path is not valid (the light behind the surface or behind its interpolated normal, or the reflected ray away from the receiver)
-        static bool Reflect(BoundVector light, BoundVector p0, BoundVector e1, BoundVector e2, BoundVector n0, BoundVector m1, BoundVector m2,
-                            BoundVector origin, BoundVector edgeU, BoundVector edgeV, double u, double v, out double u2, out double v2)
+        static bool Reflect(Vector3<double> light, Vector3<double> p0, Vector3<double> e1, Vector3<double> e2, Vector3<double> n0, Vector3<double> m1, Vector3<double> m2,
+                            Vector3<double> origin, Vector3<double> edgeU, Vector3<double> edgeV, double u, double v, out double u2, out double v2)
         {
             u2 = 0;
             v2 = 0;
-            BoundVector x = p0 + e1 * u + e2 * v;
-            BoundVector n = n0 + m1 * u + m2 * v;
-            BoundVector d0 = x - light;
-            if (n.Dot(d0) >= 0)
+            Vector3<double> x = p0 + e1 * u + e2 * v;
+            Vector3<double> n = n0 + m1 * u + m2 * v;
+            Vector3<double> d0 = x - light;
+            if (Dot(n, d0) >= 0)
             {
                 return false;
             }
             // (the light is on the same side of the triangle as its interpolated normal says: the sign s2 of the authors' code)
-            BoundVector geometric = e1.Cross(e2);
-            if (geometric.Dot(d0) * geometric.Dot(n) >= 0)
+            Vector3<double> geometric = Cross(e1, e2);
+            if (Dot(geometric, d0) * Dot(geometric, n) >= 0)
             {
                 return false;
             }
-            BoundVector d1 = d0 * n.Dot(n) - n * (2 * n.Dot(d0));
-            BoundVector normal = edgeU.Cross(edgeV);
-            double along = normal.Dot(d1);
+            Vector3<double> d1 = d0 * Dot(n, n) - n * (2 * Dot(n, d0));
+            Vector3<double> normal = Cross(edgeU, edgeV);
+            double along = Dot(normal, d1);
             if (along == 0)
             {
                 return false;
             }
-            double t = normal.Dot(origin - x) / along;
+            double t = Dot(normal, origin - x) / along;
             if (t <= 0)
             {
                 return false;
             }
-            BoundVector hit = x + d1 * t - origin;
+            Vector3<double> hit = x + d1 * t - origin;
             // (the receiver's edges are at right angles in the tests)
-            u2 = hit.Dot(edgeU) / edgeU.Dot(edgeU);
-            v2 = hit.Dot(edgeV) / edgeV.Dot(edgeV);
+            u2 = Dot(hit, edgeU) / Dot(edgeU, edgeU);
+            v2 = Dot(hit, edgeV) / Dot(edgeV, edgeV);
             return true;
         }
 
@@ -112,27 +112,27 @@ namespace pbrt
             for (int trial = 0; trial < 40; ++trial)
             {
                 // A light above a triangle that faces up, with normals that lean; the receiver is a square of the floor
-                BoundVector light = new BoundVector(3 * random.NextDouble() - 1.5, 2 + 2 * random.NextDouble(), 3 * random.NextDouble() - 1.5);
-                BoundVector[] positions = new BoundVector[3];
-                BoundVector[] normals = new BoundVector[3];
-                BoundVector centre = new BoundVector(2 * random.NextDouble() - 1, 0.5 + 0.5 * random.NextDouble(), 2 * random.NextDouble() - 1);
+                Vector3<double> light = new Vector3<double>(3 * random.NextDouble() - 1.5, 2 + 2 * random.NextDouble(), 3 * random.NextDouble() - 1.5);
+                Vector3<double>[] positions = new Vector3<double>[3];
+                Vector3<double>[] normals = new Vector3<double>[3];
+                Vector3<double> centre = new Vector3<double>(2 * random.NextDouble() - 1, 0.5 + 0.5 * random.NextDouble(), 2 * random.NextDouble() - 1);
                 for (int k = 0; k < 3; ++k)
                 {
-                    positions[k] = centre + new BoundVector(0.6 * random.NextDouble() - 0.3, 0.1 * random.NextDouble(), 0.6 * random.NextDouble() - 0.3);
+                    positions[k] = centre + new Vector3<double>(0.6 * random.NextDouble() - 0.3, 0.1 * random.NextDouble(), 0.6 * random.NextDouble() - 0.3);
                     // (a mirror that faces down and to the side, so that the light goes to the floor)
-                    normals[k] = new BoundVector(0.5 * random.NextDouble() - 0.25, 1, 0.5 * random.NextDouble() - 0.25).Normalized();
+                    normals[k] = Normalize(new Vector3<double>(0.5 * random.NextDouble() - 0.25, 1, 0.5 * random.NextDouble() - 0.25));
                 }
                 // (the floor below cannot be reached by a mirror that faces up: the receiver is a ceiling above the light)
-                BoundVector origin = new BoundVector(-6, 5, -6);
-                BoundVector edgeU = new BoundVector(12, 0, 0);
-                BoundVector edgeV = new BoundVector(0, 0, 12);
+                Vector3<double> origin = new Vector3<double>(-6, 5, -6);
+                Vector3<double> edgeU = new Vector3<double>(12, 0, 0);
+                Vector3<double> edgeV = new Vector3<double>(0, 0, 12);
                 SpecularDistribution distribution = new SpecularDistribution(options);
                 distribution.BoundReflection(light, positions, normals, origin, edgeU, edgeV);
 
-                BoundVector p0 = positions[0], e1 = positions[1] - positions[0], e2 = positions[2] - positions[0];
-                BoundVector n0 = normals[0], m1 = normals[1] - normals[0], m2 = normals[2] - normals[0];
-                double height = std.abs(e1.Cross(e2).Normalized().Dot(p0 - light));
-                double areaRatio = e1.Cross(e2).Norm() / edgeU.Cross(edgeV).Norm();
+                Vector3<double> p0 = positions[0], e1 = positions[1] - positions[0], e2 = positions[2] - positions[0];
+                Vector3<double> n0 = normals[0], m1 = normals[1] - normals[0], m2 = normals[2] - normals[0];
+                double height = std.abs(Dot(Normalize(Cross(e1, e2)), p0 - light));
+                double areaRatio = Length(Cross(e1, e2)) / Length(Cross(edgeU, edgeV));
                 for (int k = 0; k < 400; ++k)
                 {
                     double u = random.NextDouble();
@@ -180,7 +180,7 @@ namespace pbrt
                         continue;
                     }
                     double jacobian = std.abs(((u2a - u2b) * (v2c - v2d) - (u2c - u2d) * (v2a - v2b)) / (4 * h * h));
-                    double r = (p0 + e1 * u + e2 * v - light).Norm();
+                    double r = Length(p0 + e1 * u + e2 * v - light);
                     double irradiance = height / (r * r * r) * areaRatio / jacobian;
                     irradiance = std.min(irradiance, options.irradianceMax);
                     if (irradiance > bound * 1.001)
@@ -195,39 +195,39 @@ namespace pbrt
         }
 
         // The same for the refraction into a medium of the relative index eta (the ray goes on to the far side of the normal)
-        static bool Refract(BoundVector light, BoundVector p0, BoundVector e1, BoundVector e2, BoundVector n0, BoundVector m1, BoundVector m2,
-                            BoundVector origin, BoundVector edgeU, BoundVector edgeV, double eta, double u, double v, out double u2, out double v2)
+        static bool Refract(Vector3<double> light, Vector3<double> p0, Vector3<double> e1, Vector3<double> e2, Vector3<double> n0, Vector3<double> m1, Vector3<double> m2,
+                            Vector3<double> origin, Vector3<double> edgeU, Vector3<double> edgeV, double eta, double u, double v, out double u2, out double v2)
         {
             u2 = 0;
             v2 = 0;
-            BoundVector x = p0 + e1 * u + e2 * v;
-            BoundVector n = n0 + m1 * u + m2 * v;
-            BoundVector d0 = x - light;
-            if (n.Dot(d0) >= 0)
+            Vector3<double> x = p0 + e1 * u + e2 * v;
+            Vector3<double> n = n0 + m1 * u + m2 * v;
+            Vector3<double> d0 = x - light;
+            if (Dot(n, d0) >= 0)
             {
                 return false;
             }
-            double nn = n.Dot(n);
-            double beta = nn * d0.Dot(d0) - (nn * d0.Dot(d0) - n.Dot(d0) * n.Dot(d0)) * eta * eta;
+            double nn = Dot(n, n);
+            double beta = nn * Dot(d0, d0) - (nn * Dot(d0, d0) - Dot(n, d0) * Dot(n, d0)) * eta * eta;
             if (beta <= 0)
             {
                 return false;
             }
-            BoundVector d1 = (d0 * nn - n * n.Dot(d0)) * eta - n * std.sqrt(beta);
-            BoundVector normal = edgeU.Cross(edgeV);
-            double along = normal.Dot(d1);
+            Vector3<double> d1 = (d0 * nn - n * Dot(n, d0)) * eta - n * std.sqrt(beta);
+            Vector3<double> normal = Cross(edgeU, edgeV);
+            double along = Dot(normal, d1);
             if (along == 0)
             {
                 return false;
             }
-            double t = normal.Dot(origin - x) / along;
+            double t = Dot(normal, origin - x) / along;
             if (t <= 0)
             {
                 return false;
             }
-            BoundVector hit = x + d1 * t - origin;
-            u2 = hit.Dot(edgeU) / edgeU.Dot(edgeU);
-            v2 = hit.Dot(edgeV) / edgeV.Dot(edgeV);
+            Vector3<double> hit = x + d1 * t - origin;
+            u2 = Dot(hit, edgeU) / Dot(edgeU, edgeU);
+            v2 = Dot(hit, edgeV) / Dot(edgeV, edgeV);
             return true;
         }
 
@@ -248,19 +248,19 @@ namespace pbrt
             System.Diagnostics.Stopwatch watch = new System.Diagnostics.Stopwatch();
             for (int trial = 0; trial < 40; ++trial)
             {
-                BoundVector light = new BoundVector(3 * random.NextDouble() - 1.5, 2 + 2 * random.NextDouble(), 3 * random.NextDouble() - 1.5);
-                BoundVector[] positions = new BoundVector[3];
-                BoundVector[] normals = new BoundVector[3];
-                BoundVector centre = new BoundVector(2 * random.NextDouble() - 1, 0.5 + 0.5 * random.NextDouble(), 2 * random.NextDouble() - 1);
+                Vector3<double> light = new Vector3<double>(3 * random.NextDouble() - 1.5, 2 + 2 * random.NextDouble(), 3 * random.NextDouble() - 1.5);
+                Vector3<double>[] positions = new Vector3<double>[3];
+                Vector3<double>[] normals = new Vector3<double>[3];
+                Vector3<double> centre = new Vector3<double>(2 * random.NextDouble() - 1, 0.5 + 0.5 * random.NextDouble(), 2 * random.NextDouble() - 1);
                 for (int k = 0; k < 3; ++k)
                 {
-                    positions[k] = centre + new BoundVector(0.6 * random.NextDouble() - 0.3, 0.1 * random.NextDouble(), 0.6 * random.NextDouble() - 0.3);
-                    normals[k] = new BoundVector(0.5 * random.NextDouble() - 0.25, 1, 0.5 * random.NextDouble() - 0.25).Normalized();
+                    positions[k] = centre + new Vector3<double>(0.6 * random.NextDouble() - 0.3, 0.1 * random.NextDouble(), 0.6 * random.NextDouble() - 0.3);
+                    normals[k] = Normalize(new Vector3<double>(0.5 * random.NextDouble() - 0.25, 1, 0.5 * random.NextDouble() - 0.25));
                 }
                 // (the receiver is a floor below the glass)
-                BoundVector origin = new BoundVector(-6, -3, -6);
-                BoundVector edgeU = new BoundVector(12, 0, 0);
-                BoundVector edgeV = new BoundVector(0, 0, 12);
+                Vector3<double> origin = new Vector3<double>(-6, -3, -6);
+                Vector3<double> edgeU = new Vector3<double>(12, 0, 0);
+                Vector3<double> edgeV = new Vector3<double>(0, 0, 12);
                 SpecularDistribution distribution = new SpecularDistribution(options);
                 watch.Start();
                 distribution.BoundRefraction(light, positions, normals, origin, edgeU, edgeV, eta, variant == 0);
@@ -270,10 +270,10 @@ namespace pbrt
                     entries += filled == null ? 0 : filled.Count;
                 }
 
-                BoundVector p0 = positions[0], e1 = positions[1] - positions[0], e2 = positions[2] - positions[0];
-                BoundVector n0 = normals[0], m1 = normals[1] - normals[0], m2 = normals[2] - normals[0];
-                double height = std.abs(e1.Cross(e2).Normalized().Dot(p0 - light));
-                double areaRatio = e1.Cross(e2).Norm() / edgeU.Cross(edgeV).Norm();
+                Vector3<double> p0 = positions[0], e1 = positions[1] - positions[0], e2 = positions[2] - positions[0];
+                Vector3<double> n0 = normals[0], m1 = normals[1] - normals[0], m2 = normals[2] - normals[0];
+                double height = std.abs(Dot(Normalize(Cross(e1, e2)), p0 - light));
+                double areaRatio = Length(Cross(e1, e2)) / Length(Cross(edgeU, edgeV));
                 for (int k = 0; k < 400; ++k)
                 {
                     double u = random.NextDouble();
@@ -320,7 +320,7 @@ namespace pbrt
                         continue;
                     }
                     double jacobian = std.abs(((u2a - u2b) * (v2c - v2d) - (u2c - u2d) * (v2a - v2b)) / (4 * h * h));
-                    double r = (p0 + e1 * u + e2 * v - light).Norm();
+                    double r = Length(p0 + e1 * u + e2 * v - light);
                     double irradiance = height / (r * r * r) * areaRatio / jacobian;
                     irradiance = std.min(irradiance, options.irradianceMax);
                     if (irradiance > bound * 1.001)
@@ -355,17 +355,17 @@ namespace pbrt
                 List<double> roots = new List<double>();
                 for (int trial = 0; trial < 3000; ++trial)
                 {
-                    BoundVector light = new BoundVector(3 * random.NextDouble() - 1.5, 2 + 2 * random.NextDouble(), 3 * random.NextDouble() - 1.5);
-                    BoundVector centre = new BoundVector(2 * random.NextDouble() - 1, 0.5 + 0.5 * random.NextDouble(), 2 * random.NextDouble() - 1);
-                    BoundVector[] positions = new BoundVector[3];
-                    BoundVector[] normals = new BoundVector[3];
+                    Vector3<double> light = new Vector3<double>(3 * random.NextDouble() - 1.5, 2 + 2 * random.NextDouble(), 3 * random.NextDouble() - 1.5);
+                    Vector3<double> centre = new Vector3<double>(2 * random.NextDouble() - 1, 0.5 + 0.5 * random.NextDouble(), 2 * random.NextDouble() - 1);
+                    Vector3<double>[] positions = new Vector3<double>[3];
+                    Vector3<double>[] normals = new Vector3<double>[3];
                     for (int k = 0; k < 3; ++k)
                     {
-                        positions[k] = centre + new BoundVector(0.6 * random.NextDouble() - 0.3, 0.1 * random.NextDouble(), 0.6 * random.NextDouble() - 0.3);
-                        normals[k] = new BoundVector(1.2 * random.NextDouble() - 0.6, 1, 1.2 * random.NextDouble() - 0.6).Normalized();
+                        positions[k] = centre + new Vector3<double>(0.6 * random.NextDouble() - 0.3, 0.1 * random.NextDouble(), 0.6 * random.NextDouble() - 0.3);
+                        normals[k] = Normalize(new Vector3<double>(1.2 * random.NextDouble() - 0.6, 1, 1.2 * random.NextDouble() - 0.6));
                     }
-                    BoundVector p0 = positions[0], e1 = positions[1] - positions[0], e2 = positions[2] - positions[0];
-                    BoundVector n0 = normals[0], m1 = normals[1] - normals[0], m2 = normals[2] - normals[0];
+                    Vector3<double> p0 = positions[0], e1 = positions[1] - positions[0], e2 = positions[2] - positions[0];
+                    Vector3<double> n0 = normals[0], m1 = normals[1] - normals[0], m2 = normals[2] - normals[0];
                     double u = random.NextDouble();
                     double v = random.NextDouble();
                     if (u + v > 1)
@@ -373,13 +373,13 @@ namespace pbrt
                         u = 1 - u;
                         v = 1 - v;
                     }
-                    BoundVector x = p0 + e1 * u + e2 * v;
-                    BoundVector n = n0 + m1 * u + m2 * v;
-                    if (!SpecularTriangleSolver.Leaving(x - light, n, eta, out BoundVector leaving))
+                    Vector3<double> x = p0 + e1 * u + e2 * v;
+                    Vector3<double> n = n0 + m1 * u + m2 * v;
+                    if (!SpecularTriangleSolver.Leaving(x - light, n, eta, out Vector3<double> leaving))
                     {
                         continue;
                     }
-                    BoundVector xD = x + leaving.Normalized() * (0.5 + 3 * random.NextDouble());
+                    Vector3<double> xD = x + Normalize(leaving) * (0.5 + 3 * random.NextDouble());
                     ++made;
                     roots.Clear();
                     SpecularTriangleSolver.Solve(xD, light, p0, e1, e2, n0, m1, m2, eta, roots);
@@ -392,10 +392,10 @@ namespace pbrt
                             has = true;
                         }
                         // every root is a path: the light leaves its point towards xD
-                        BoundVector xr = p0 + e1 * roots[k] + e2 * roots[k + 1];
-                        BoundVector nr = n0 + m1 * roots[k] + m2 * roots[k + 1];
-                        if (!SpecularTriangleSolver.Leaving(xr - light, nr, eta, out BoundVector lr) ||
-                            lr.Normalized().Cross((xD - xr).Normalized()).Norm() > 1e-5)
+                        Vector3<double> xr = p0 + e1 * roots[k] + e2 * roots[k + 1];
+                        Vector3<double> nr = n0 + m1 * roots[k] + m2 * roots[k + 1];
+                        if (!SpecularTriangleSolver.Leaving(xr - light, nr, eta, out Vector3<double> lr) ||
+                            Length(Cross(Normalize(lr), Normalize(xD - xr))) > 1e-5)
                         {
                             ++wrong;
                         }
@@ -438,17 +438,17 @@ namespace pbrt
                     System.Diagnostics.Stopwatch watch = new System.Diagnostics.Stopwatch();
                     for (int trial = 0; trial < 4000; ++trial)
                     {
-                        BoundVector light = new BoundVector(3 * random.NextDouble() - 1.5, 2 + 2 * random.NextDouble(), 3 * random.NextDouble() - 1.5);
-                        BoundVector centre = new BoundVector(2 * random.NextDouble() - 1, 0.5 + 0.5 * random.NextDouble(), 2 * random.NextDouble() - 1);
-                        BoundVector[] positions = new BoundVector[3];
-                        BoundVector[] normals = new BoundVector[3];
+                        Vector3<double> light = new Vector3<double>(3 * random.NextDouble() - 1.5, 2 + 2 * random.NextDouble(), 3 * random.NextDouble() - 1.5);
+                        Vector3<double> centre = new Vector3<double>(2 * random.NextDouble() - 1, 0.5 + 0.5 * random.NextDouble(), 2 * random.NextDouble() - 1);
+                        Vector3<double>[] positions = new Vector3<double>[3];
+                        Vector3<double>[] normals = new Vector3<double>[3];
                         for (int k = 0; k < 3; ++k)
                         {
-                            positions[k] = centre + new BoundVector(extent * (random.NextDouble() - 0.5), 0.1 * random.NextDouble(), extent * (random.NextDouble() - 0.5));
-                            normals[k] = new BoundVector(lean * (random.NextDouble() - 0.5), 1, lean * (random.NextDouble() - 0.5)).Normalized();
+                            positions[k] = centre + new Vector3<double>(extent * (random.NextDouble() - 0.5), 0.1 * random.NextDouble(), extent * (random.NextDouble() - 0.5));
+                            normals[k] = Normalize(new Vector3<double>(lean * (random.NextDouble() - 0.5), 1, lean * (random.NextDouble() - 0.5)));
                         }
-                        BoundVector p0 = positions[0], e1 = positions[1] - positions[0], e2 = positions[2] - positions[0];
-                        BoundVector n0 = normals[0], m1 = normals[1] - normals[0], m2 = normals[2] - normals[0];
+                        Vector3<double> p0 = positions[0], e1 = positions[1] - positions[0], e2 = positions[2] - positions[0];
+                        Vector3<double> n0 = normals[0], m1 = normals[1] - normals[0], m2 = normals[2] - normals[0];
                         double u = random.NextDouble();
                         double v = random.NextDouble();
                         if (u + v > 1)
@@ -456,17 +456,17 @@ namespace pbrt
                             u = 1 - u;
                             v = 1 - v;
                         }
-                        BoundVector x = p0 + e1 * u + e2 * v;
-                        BoundVector n = n0 + m1 * u + m2 * v;
+                        Vector3<double> x = p0 + e1 * u + e2 * v;
+                        Vector3<double> n = n0 + m1 * u + m2 * v;
                         double distance = 0.5 + 3 * random.NextDouble();
-                        if (!SpecularTriangleSolver.Leaving(x - light, n, eta, out BoundVector leaving))
+                        if (!SpecularTriangleSolver.Leaving(x - light, n, eta, out Vector3<double> leaving))
                         {
                             continue;
                         }
                         if (degenerate)
                         {
-                            BoundVector unit = leaving.Normalized();
-                            BoundVector toLight = light - x;
+                            Vector3<double> unit = Normalize(leaving);
+                            Vector3<double> toLight = light - x;
                             double sumUnit = unit.x + unit.y + unit.z;
                             distance = sumUnit != 0 ? (toLight.x + toLight.y + toLight.z) / sumUnit : -1;
                             if (!(distance > 0.2 && distance < 10))
@@ -474,7 +474,7 @@ namespace pbrt
                                 continue;
                             }
                         }
-                        BoundVector xD = x + leaving.Normalized() * distance;
+                        Vector3<double> xD = x + Normalize(leaving) * distance;
                         ++made;
                         roots.Clear();
                         watch.Start();
@@ -553,69 +553,69 @@ namespace pbrt
         {
             u3 = 0;
             v3 = 0;
-            BoundVector x1 = q.p10 + q.p11 * u + q.p12 * v;
-            BoundVector n1 = q.n10 + q.n11 * u + q.n12 * v;
-            BoundVector d0 = x1 - q.pL;
-            if (n1.Dot(d0) >= 0)
+            Vector3<double> x1 = q.p10 + q.p11 * u + q.p12 * v;
+            Vector3<double> n1 = q.n10 + q.n11 * u + q.n12 * v;
+            Vector3<double> d0 = x1 - q.pL;
+            if (Dot(n1, d0) >= 0)
             {
                 return false;
             }
-            double nn = n1.Dot(n1);
-            double beta = nn * d0.Dot(d0) - (nn * d0.Dot(d0) - n1.Dot(d0) * n1.Dot(d0)) * eta * eta;
+            double nn = Dot(n1, n1);
+            double beta = nn * Dot(d0, d0) - (nn * Dot(d0, d0) - Dot(n1, d0) * Dot(n1, d0)) * eta * eta;
             if (beta <= 0)
             {
                 return false;
             }
-            BoundVector d1 = (d0 * nn - n1 * n1.Dot(d0)) * eta - n1 * std.sqrt(beta);
-            BoundVector face = q.p21.Cross(q.p22);
-            double along = face.Dot(d1);
+            Vector3<double> d1 = (d0 * nn - n1 * Dot(n1, d0)) * eta - n1 * std.sqrt(beta);
+            Vector3<double> face = Cross(q.p21, q.p22);
+            double along = Dot(face, d1);
             if (along == 0)
             {
                 return false;
             }
-            double t = face.Dot(q.p20 - x1) / along;
+            double t = Dot(face, q.p20 - x1) / along;
             if (t <= 0)
             {
                 return false;
             }
-            BoundVector x2 = x1 + d1 * t;
-            BoundVector local = x2 - q.p20;
-            double area = face.Dot(face);
-            double u2 = local.Cross(q.p22).Dot(face) / area;
-            double v2 = q.p21.Cross(local).Dot(face) / area;
+            Vector3<double> x2 = x1 + d1 * t;
+            Vector3<double> local = x2 - q.p20;
+            double area = Dot(face, face);
+            double u2 = Dot(Cross(local, q.p22), face) / area;
+            double v2 = Dot(Cross(q.p21, local), face) / area;
             if (u2 < 0 || v2 < 0 || u2 + v2 > 1)
             {
                 return false;
             }
             // (the normal of the second triangle points out of the glass; the one against the ray is its opposite)
-            BoundVector n2 = (q.n20 + q.n21 * u2 + q.n22 * v2) * -1.0;
-            if (n2.Dot(d1) >= 0)
+            Vector3<double> n2 = (q.n20 + q.n21 * u2 + q.n22 * v2) * -1.0;
+            if (Dot(n2, d1) >= 0)
             {
                 return false;
             }
             double eta2 = 1 / eta;
-            double mm = n2.Dot(n2);
-            double beta2 = mm * d1.Dot(d1) - (mm * d1.Dot(d1) - n2.Dot(d1) * n2.Dot(d1)) * eta2 * eta2;
+            double mm = Dot(n2, n2);
+            double beta2 = mm * Dot(d1, d1) - (mm * Dot(d1, d1) - Dot(n2, d1) * Dot(n2, d1)) * eta2 * eta2;
             if (beta2 <= 0)
             {
                 return false;
             }
-            BoundVector d2 = (d1 * mm - n2 * n2.Dot(d1)) * eta2 - n2 * std.sqrt(beta2);
-            BoundVector floor = q.p31.Cross(q.p32);
-            double along2 = floor.Dot(d2);
+            Vector3<double> d2 = (d1 * mm - n2 * Dot(n2, d1)) * eta2 - n2 * std.sqrt(beta2);
+            Vector3<double> floor = Cross(q.p31, q.p32);
+            double along2 = Dot(floor, d2);
             if (along2 == 0)
             {
                 return false;
             }
-            double t2 = floor.Dot(q.p30 - x2) / along2;
+            double t2 = Dot(floor, q.p30 - x2) / along2;
             if (t2 <= 0)
             {
                 return false;
             }
-            BoundVector hit = x2 + d2 * t2 - q.p30;
-            double floorArea = floor.Dot(floor);
-            u3 = hit.Cross(q.p32).Dot(floor) / floorArea;
-            v3 = q.p31.Cross(hit).Dot(floor) / floorArea;
+            Vector3<double> hit = x2 + d2 * t2 - q.p30;
+            double floorArea = Dot(floor, floor);
+            u3 = Dot(Cross(hit, q.p32), floor) / floorArea;
+            v3 = Dot(Cross(q.p31, hit), floor) / floorArea;
             return true;
         }
 
@@ -638,23 +638,23 @@ namespace pbrt
             for (int trial = 0; trial < trials; ++trial)
             {
                 TrianglePairSequence q = new TrianglePairSequence();
-                q.pL = new BoundVector(2 * random.NextDouble() - 1, 2 + 2 * random.NextDouble(), 2 * random.NextDouble() - 1);
-                BoundVector centre = new BoundVector(random.NextDouble() - 0.5, 0.6 + 0.3 * random.NextDouble(), random.NextDouble() - 0.5);
-                BoundVector[] p = new BoundVector[6];
-                BoundVector[] n = new BoundVector[6];
+                q.pL = new Vector3<double>(2 * random.NextDouble() - 1, 2 + 2 * random.NextDouble(), 2 * random.NextDouble() - 1);
+                Vector3<double> centre = new Vector3<double>(random.NextDouble() - 0.5, 0.6 + 0.3 * random.NextDouble(), random.NextDouble() - 0.5);
+                Vector3<double>[] p = new Vector3<double>[6];
+                Vector3<double>[] n = new Vector3<double>[6];
                 for (int k = 0; k < 3; ++k)
                 {
-                    p[k] = centre + new BoundVector(0.4 * random.NextDouble() - 0.2, 0.1 * random.NextDouble(), 0.4 * random.NextDouble() - 0.2);
-                    n[k] = new BoundVector(0.6 * random.NextDouble() - 0.3, 1, 0.6 * random.NextDouble() - 0.3).Normalized();
+                    p[k] = centre + new Vector3<double>(0.4 * random.NextDouble() - 0.2, 0.1 * random.NextDouble(), 0.4 * random.NextDouble() - 0.2);
+                    n[k] = Normalize(new Vector3<double>(0.6 * random.NextDouble() - 0.3, 1, 0.6 * random.NextDouble() - 0.3));
                 }
                 // (the second triangle lies below the first, near where its light goes, and is of its size or larger)
-                BoundVector below = new BoundVector(centre.x + 0.3 * random.NextDouble() - 0.15, -0.2 + 0.4 * random.NextDouble(),
+                Vector3<double> below = new Vector3<double>(centre.x + 0.3 * random.NextDouble() - 0.15, -0.2 + 0.4 * random.NextDouble(),
                                                     centre.z + 0.3 * random.NextDouble() - 0.15);
                 double spread = 0.2 + 0.6 * random.NextDouble();
                 for (int k = 3; k < 6; ++k)
                 {
-                    p[k] = below + new BoundVector(spread * (2 * random.NextDouble() - 1), 0.1 * random.NextDouble(), spread * (2 * random.NextDouble() - 1));
-                    n[k] = new BoundVector(0.6 * random.NextDouble() - 0.3, -1, 0.6 * random.NextDouble() - 0.3).Normalized();
+                    p[k] = below + new Vector3<double>(spread * (2 * random.NextDouble() - 1), 0.1 * random.NextDouble(), spread * (2 * random.NextDouble() - 1));
+                    n[k] = Normalize(new Vector3<double>(0.6 * random.NextDouble() - 0.3, -1, 0.6 * random.NextDouble() - 0.3));
                 }
                 q.p10 = p[0];
                 q.p11 = p[1] - p[0];
@@ -668,9 +668,9 @@ namespace pbrt
                 q.n20 = n[3];
                 q.n21 = n[4] - n[3];
                 q.n22 = n[5] - n[3];
-                q.p30 = new BoundVector(-4, -2, -4);
-                q.p31 = new BoundVector(8, 0, 0);
-                q.p32 = new BoundVector(0, 0, 8);
+                q.p30 = new Vector3<double>(-4, -2, -4);
+                q.p31 = new Vector3<double>(8, 0, 0);
+                q.p32 = new Vector3<double>(0, 0, 8);
                 DoubleRefractionBounder bounder = new DoubleRefractionBounder(options, eta);
                 watch.Start();
                 bounder.Compute(q);
@@ -719,22 +719,22 @@ namespace pbrt
         static TrianglePairSequence RandomPair(Random random)
         {
             TrianglePairSequence q = new TrianglePairSequence();
-            q.pL = new BoundVector(2 * random.NextDouble() - 1, 2 + 2 * random.NextDouble(), 2 * random.NextDouble() - 1);
-            BoundVector centre = new BoundVector(random.NextDouble() - 0.5, 0.6 + 0.3 * random.NextDouble(), random.NextDouble() - 0.5);
-            BoundVector[] p = new BoundVector[6];
-            BoundVector[] n = new BoundVector[6];
+            q.pL = new Vector3<double>(2 * random.NextDouble() - 1, 2 + 2 * random.NextDouble(), 2 * random.NextDouble() - 1);
+            Vector3<double> centre = new Vector3<double>(random.NextDouble() - 0.5, 0.6 + 0.3 * random.NextDouble(), random.NextDouble() - 0.5);
+            Vector3<double>[] p = new Vector3<double>[6];
+            Vector3<double>[] n = new Vector3<double>[6];
             for (int k = 0; k < 3; ++k)
             {
-                p[k] = centre + new BoundVector(0.4 * random.NextDouble() - 0.2, 0.1 * random.NextDouble(), 0.4 * random.NextDouble() - 0.2);
-                n[k] = new BoundVector(0.6 * random.NextDouble() - 0.3, 1, 0.6 * random.NextDouble() - 0.3).Normalized();
+                p[k] = centre + new Vector3<double>(0.4 * random.NextDouble() - 0.2, 0.1 * random.NextDouble(), 0.4 * random.NextDouble() - 0.2);
+                n[k] = Normalize(new Vector3<double>(0.6 * random.NextDouble() - 0.3, 1, 0.6 * random.NextDouble() - 0.3));
             }
-            BoundVector below = new BoundVector(centre.x + 0.3 * random.NextDouble() - 0.15, -0.2 + 0.4 * random.NextDouble(),
+            Vector3<double> below = new Vector3<double>(centre.x + 0.3 * random.NextDouble() - 0.15, -0.2 + 0.4 * random.NextDouble(),
                                                 centre.z + 0.3 * random.NextDouble() - 0.15);
             double spread = 0.2 + 0.6 * random.NextDouble();
             for (int k = 3; k < 6; ++k)
             {
-                p[k] = below + new BoundVector(spread * (2 * random.NextDouble() - 1), 0.1 * random.NextDouble(), spread * (2 * random.NextDouble() - 1));
-                n[k] = new BoundVector(0.6 * random.NextDouble() - 0.3, -1, 0.6 * random.NextDouble() - 0.3).Normalized();
+                p[k] = below + new Vector3<double>(spread * (2 * random.NextDouble() - 1), 0.1 * random.NextDouble(), spread * (2 * random.NextDouble() - 1));
+                n[k] = Normalize(new Vector3<double>(0.6 * random.NextDouble() - 0.3, -1, 0.6 * random.NextDouble() - 0.3));
             }
             q.p10 = p[0];
             q.p11 = p[1] - p[0];
@@ -748,9 +748,9 @@ namespace pbrt
             q.n20 = n[3];
             q.n21 = n[4] - n[3];
             q.n22 = n[5] - n[3];
-            q.p30 = new BoundVector(-4, -2, -4);
-            q.p31 = new BoundVector(8, 0, 0);
-            q.p32 = new BoundVector(0, 0, 8);
+            q.p30 = new Vector3<double>(-4, -2, -4);
+            q.p31 = new Vector3<double>(8, 0, 0);
+            q.p32 = new Vector3<double>(0, 0, 8);
             return q;
         }
 
@@ -782,7 +782,7 @@ namespace pbrt
                         v = 1 - v;
                     }
                     // (a point with no reason to have a path: the cost of a pair that has none)
-                    BoundVector away = new BoundVector(8 * random.NextDouble() - 4, -2, 8 * random.NextDouble() - 4);
+                    Vector3<double> away = new Vector3<double>(8 * random.NextDouble() - 4, -2, 8 * random.NextDouble() - 4);
                     roots.Clear();
                     long partsBefore = SpecularPairSolver.partsLooked;
                     emptyWatch.Start();
@@ -790,12 +790,12 @@ namespace pbrt
                     emptyWatch.Stop();
                     emptyParts += SpecularPairSolver.partsLooked - partsBefore;
                     ++emptySolves;
-                    if (!SpecularPairSolver.Forward(q, eta, u, v, out double u2, out double v2, out BoundVector x1, out BoundVector x2, out BoundVector d2) ||
+                    if (!SpecularPairSolver.Forward(q, eta, u, v, out double u2, out double v2, out Vector3<double> x1, out Vector3<double> x2, out Vector3<double> d2) ||
                         u2 < 1e-6 || v2 < 1e-6 || u2 + v2 > 1 - 1e-6 || u < 1e-6 || v < 1e-6 || u + v > 1 - 1e-6)
                     {
                         continue;
                     }
-                    BoundVector xD = x2 + d2 * (0.5 + 3 * random.NextDouble());
+                    Vector3<double> xD = x2 + d2 * (0.5 + 3 * random.NextDouble());
                     ++planted;
                     roots.Clear();
                     partsBefore = SpecularPairSolver.partsLooked;
@@ -812,9 +812,9 @@ namespace pbrt
                             has = true;
                         }
                         // (every root is a path: the forward trace from it goes through the point)
-                        if (!SpecularPairSolver.Forward(q, eta, roots[r], roots[r + 1], out double ru2, out double rv2, out BoundVector rx1, out BoundVector rx2,
-                                                        out BoundVector rd2) ||
-                            (xD - rx2).Cross(rd2).Norm() > 1e-6 * (1 + (xD - rx2).Norm()))
+                        if (!SpecularPairSolver.Forward(q, eta, roots[r], roots[r + 1], out double ru2, out double rv2, out Vector3<double> rx1, out Vector3<double> rx2,
+                                                        out Vector3<double> rd2) ||
+                            Length(Cross(xD - rx2, rd2)) > 1e-6 * (1 + Length(xD - rx2)))
                         {
                             ++wrong;
                         }

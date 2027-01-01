@@ -393,7 +393,7 @@ namespace pbrt
             z = new BernsteinPolynomial6(uv.z);
         }
 
-        public BernsteinPolynomial63(BoundVector constant)
+        public BernsteinPolynomial63(Vector3<double> constant)
             : this(new BernsteinPolynomial3(constant))
         {
         }
@@ -427,10 +427,10 @@ namespace pbrt
     // The two triangles of a double refraction, the light and the receiver (the sixteen vectors of the authors' triangle data)
     public sealed class TrianglePairSequence
     {
-        public BoundVector pL;
-        public BoundVector p10, p11, p12, n10, n11, n12;
-        public BoundVector p20, p21, p22, n20, n21, n22;
-        public BoundVector p30, p31, p32;
+        public Vector3<double> pL;
+        public Vector3<double> p10, p11, p12, n10, n11, n12;
+        public Vector3<double> p20, p21, p22, n20, n21, n22;
+        public Vector3<double> p30, p31, p32;
     }
 
     // A pair of triangles that may light a cell
@@ -503,12 +503,12 @@ namespace pbrt
         {
             double u1m = node.um, u1M = node.uM, v1m = node.vm, v1M = node.vM;
             // ---- the first refraction (batch_get_rational_double_refract_1, "primal") ----
-            BoundVector p10Part = sequence.p10 + sequence.p11 * u1m + sequence.p12 * v1m;
-            BoundVector p11Part = sequence.p11 * (u1M - u1m);
-            BoundVector p12Part = sequence.p12 * (v1M - v1m);
-            BoundVector n10Part = sequence.n10 + sequence.n11 * u1m + sequence.n12 * v1m;
-            BoundVector n11Part = sequence.n11 * (u1M - u1m);
-            BoundVector n12Part = sequence.n12 * (v1M - v1m);
+            Vector3<double> p10Part = sequence.p10 + sequence.p11 * u1m + sequence.p12 * v1m;
+            Vector3<double> p11Part = sequence.p11 * (u1M - u1m);
+            Vector3<double> p12Part = sequence.p12 * (v1M - v1m);
+            Vector3<double> n10Part = sequence.n10 + sequence.n11 * u1m + sequence.n12 * v1m;
+            Vector3<double> n11Part = sequence.n11 * (u1M - u1m);
+            Vector3<double> n12Part = sequence.n12 * (v1M - v1m);
             BernsteinPolynomial u = BernsteinPolynomial.U();
             BernsteinPolynomial v = BernsteinPolynomial.V();
             BernsteinPolynomial63 x1 = new BernsteinPolynomial63(new BernsteinPolynomial3(p10Part) + new BernsteinPolynomial3(p11Part) * u +

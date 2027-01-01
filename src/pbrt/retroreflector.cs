@@ -64,41 +64,15 @@ namespace pbrt
 {
     using static pbrt;
 
-    // A vector of three doubles for the geometry of the corner cube
-    public struct RetroVector
-    {
-        public double x, y, z;
-
-        public RetroVector(double x, double y, double z)
-        {
-            this.x = x;
-            this.y = y;
-            this.z = z;
-        }
-
-        public static RetroVector operator +(RetroVector a, RetroVector b) { return new RetroVector(a.x + b.x, a.y + b.y, a.z + b.z); }
-
-        public static RetroVector operator -(RetroVector a, RetroVector b) { return new RetroVector(a.x - b.x, a.y - b.y, a.z - b.z); }
-
-        public static RetroVector operator *(double s, RetroVector a) { return new RetroVector(s * a.x, s * a.y, s * a.z); }
-
-        public double Dot(RetroVector b) { return x * b.x + y * b.y + z * b.z; }
-
-        public RetroVector Normalized()
-        {
-            double length = std.sqrt(Dot(this));
-            return new RetroVector(x / length, y / length, z / length);
-        }
-
-        public RetroVector Cross(RetroVector b) { return new RetroVector(y * b.z - z * b.y, z * b.x - x * b.z, x * b.y - y * b.x); }
-
-        // The reflection of the direction in the plane with the normal n
-        public RetroVector Reflected(RetroVector n) { return this - 2 * Dot(n) * n; }
-    }
-
     // The three faces of a corner cube and the triangle of its opening; the regions of the opening that return the light by each order of the faces
     public sealed class CubeCornerGeometry
     {
+        // The direction d after the mirror of the normal n
+        public static Vector3<double> Reflected(Vector3<double> d, Vector3<double> n)
+        {
+            return d - 2 * Dot(d, n) * n;
+        }
+
         public static readonly int[][] Orders = new int[][]
         {
             new int[] { 0, 1, 2 }, new int[] { 0, 2, 1 }, new int[] { 1, 0, 2 }, new int[] { 1, 2, 0 }, new int[] { 2, 0, 1 }, new int[] { 2, 1, 0 }
@@ -108,39 +82,39 @@ namespace pbrt
         public const double Height = 1;
 
         // The normals of the faces pointing into the cavity
-        public RetroVector[] normals = new RetroVector[3];
+        public Vector3<double>[] normals = new Vector3<double>[3];
         // The opening: the triangle (or the polygon) in the plane z = Height, as (x, y) vertices
         private double[] openingX = new double[8], openingY = new double[8];
         private int openingCount;
         public double openingArea;
 
-        private static RetroVector Rotate(RetroVector v, RetroVector axis, double angle)
+        private static Vector3<double> Rotate(Vector3<double> v, Vector3<double> axis, double angle)
         {
             double c = std.cos(angle), s = std.sin(angle);
-            return c * v + s * axis.Cross(v) + (1 - c) * axis.Dot(v) * axis;
+            return c * v + s * Cross(axis, v) + (1 - c) * Dot(axis, v) * axis;
         }
 
         public CubeCornerGeometry(double tiltDegrees, double tiltAzimuthDegrees, double rotationDegrees, double dihedralE12, double dihedralE13, double dihedralE23)
         {
             // The cube with its axis (1, 1, 1) / sqrt 3 turned to z: the faces make the angle of 54.74 degrees with the axis
-            RetroVector cubeAxis = new RetroVector(1, 1, 1).Normalized();
-            RetroVector turnAxis = cubeAxis.Cross(new RetroVector(0, 0, 1)).Normalized();
+            Vector3<double> cubeAxis = Normalize(new Vector3<double>(1, 1, 1));
+            Vector3<double> turnAxis = Normalize(Cross(cubeAxis, new Vector3<double>(0, 0, 1)));
             double turn = std.acos(cubeAxis.z);
-            RetroVector[] n = new RetroVector[3];
-            n[0] = Rotate(new RetroVector(1, 0, 0), turnAxis, turn);
-            n[1] = Rotate(new RetroVector(0, 1, 0), turnAxis, turn);
-            n[2] = Rotate(new RetroVector(0, 0, 1), turnAxis, turn);
+            Vector3<double>[] n = new Vector3<double>[3];
+            n[0] = Rotate(new Vector3<double>(1, 0, 0), turnAxis, turn);
+            n[1] = Rotate(new Vector3<double>(0, 1, 0), turnAxis, turn);
+            n[2] = Rotate(new Vector3<double>(0, 0, 1), turnAxis, turn);
             // The dihedral errors: the normals of the faces move toward each other by the angles (arc minutes to radians)
             double toRadians = Math.PI / (180.0 * 60.0);
-            n[0] = (n[0] + (dihedralE12 * toRadians) * n[1] + (dihedralE13 * toRadians) * n[2]).Normalized();
-            n[1] = (n[1] + (dihedralE23 * toRadians) * n[2]).Normalized();
+            n[0] = Normalize(n[0] + (dihedralE12 * toRadians) * n[1] + (dihedralE13 * toRadians) * n[2]);
+            n[1] = Normalize(n[1] + (dihedralE23 * toRadians) * n[2]);
             // The tilt of the axis toward the azimuth, then the turn about the normal of the sheet
             double azimuth = tiltAzimuthDegrees * Math.PI / 180;
-            RetroVector tiltAxis = new RetroVector(-std.sin(azimuth), std.cos(azimuth), 0);
+            Vector3<double> tiltAxis = new Vector3<double>(-std.sin(azimuth), std.cos(azimuth), 0);
             for (int i = 0; i < 3; ++i)
             {
                 n[i] = Rotate(n[i], tiltAxis, tiltDegrees * Math.PI / 180);
-                n[i] = Rotate(n[i], new RetroVector(0, 0, 1), rotationDegrees * Math.PI / 180);
+                n[i] = Rotate(n[i], new Vector3<double>(0, 0, 1), rotationDegrees * Math.PI / 180);
                 normals[i] = n[i];
             }
             // The opening: the square of the plane z = Height cut by the three half planes p . n >= 0
@@ -210,7 +184,7 @@ namespace pbrt
 
         // The conditions that the ray from p in the direction d meets the faces of the path in its order and leaves through the opening after the last, as values g (p) >= 0,
         // all linear in p; the length of the ray in the plastic
-        private double Constraints(int[] order, RetroVector[] directions, RetroVector p, double[] g)
+        private double Constraints(int[] order, Vector3<double>[] directions, Vector3<double> p, double[] g)
         {
             for (int j = 0; j < ConstraintCount; ++j)
             {
@@ -218,25 +192,25 @@ namespace pbrt
             }
             int k = 0;
             double length = 0;
-            RetroVector point = p;
+            Vector3<double> point = p;
             for (int i = 0; i < order.Length; ++i)
             {
-                RetroVector n = normals[order[i]], d = directions[i];
-                double t = -point.Dot(n) / d.Dot(n);
+                Vector3<double> n = normals[order[i]], d = directions[i];
+                double t = -Dot(point, n) / Dot(d, n);
                 for (int x = 0; x < 3; ++x)
                 {
                     if (x == order[i] || (i > 0 && x == order[i - 1]))
                     {
                         continue;
                     }
-                    double dx = d.Dot(normals[x]);
-                    g[k++] = dx < 0 ? -point.Dot(normals[x]) / dx - t : 1;
+                    double dx = Dot(d, normals[x]);
+                    g[k++] = dx < 0 ? -Dot(point, normals[x]) / dx - t : 1;
                 }
                 point = point + t * d;
                 length += t;
                 g[k++] = Height - point.z;
             }
-            RetroVector last = directions[order.Length];
+            Vector3<double> last = directions[order.Length];
             double exit = (Height - point.z) / last.z;
             for (int x = 0; x < 3; ++x)
             {
@@ -244,33 +218,33 @@ namespace pbrt
                 {
                     continue;
                 }
-                double dx = last.Dot(normals[x]);
-                g[k++] = dx < 0 ? -point.Dot(normals[x]) / dx - exit : 1;
+                double dx = Dot(last, normals[x]);
+                g[k++] = dx < 0 ? -Dot(point, normals[x]) / dx - exit : 1;
             }
             return length + exit;
         }
 
-        public bool Region(int[] order, RetroVector d, out double share, out RetroVector exit)
+        public bool Region(int[] order, Vector3<double> d, out double share, out Vector3<double> exit)
         {
             return Region(order, d, out share, out exit, out double _);
         }
 
         // The share of the opening that sends the light of the direction d (in the plastic, going down) through the path, the direction that it leaves with and the mean
         // length of its ray (in units of the height of the corner); false when the path is not possible for d
-        public bool Region(int[] order, RetroVector d, out double share, out RetroVector exit, out double meanLength)
+        public bool Region(int[] order, Vector3<double> d, out double share, out Vector3<double> exit, out double meanLength)
         {
             share = 0;
             meanLength = 0;
             exit = default;
-            RetroVector[] directions = new RetroVector[order.Length + 1];
+            Vector3<double>[] directions = new Vector3<double>[order.Length + 1];
             directions[0] = d;
             for (int i = 0; i < order.Length; ++i)
             {
-                if (!(directions[i].Dot(normals[order[i]]) < 0))
+                if (!(Dot(directions[i], normals[order[i]]) < 0))
                 {
                     return false;
                 }
-                directions[i + 1] = directions[i].Reflected(normals[order[i]]);
+                directions[i + 1] = CubeCornerGeometry.Reflected(directions[i], normals[order[i]]);
             }
             exit = directions[order.Length];
             if (!(exit.z > 0))
@@ -278,9 +252,9 @@ namespace pbrt
                 return false;
             }
             double[] g00 = new double[ConstraintCount], g10 = new double[ConstraintCount], g01 = new double[ConstraintCount];
-            Constraints(order, directions, new RetroVector(0, 0, Height), g00);
-            Constraints(order, directions, new RetroVector(1, 0, Height), g10);
-            Constraints(order, directions, new RetroVector(0, 1, Height), g01);
+            Constraints(order, directions, new Vector3<double>(0, 0, Height), g00);
+            Constraints(order, directions, new Vector3<double>(1, 0, Height), g10);
+            Constraints(order, directions, new Vector3<double>(0, 1, Height), g01);
             double[] px = new double[openingCount], py = new double[openingCount];
             for (int i = 0; i < openingCount; ++i)
             {
@@ -303,7 +277,7 @@ namespace pbrt
                 cx += px[i];
                 cy += py[i];
             }
-            meanLength = Constraints(order, directions, new RetroVector(cx / count, cy / count, Height), new double[ConstraintCount]);
+            meanLength = Constraints(order, directions, new Vector3<double>(cx / count, cy / count, Height), new double[ConstraintCount]);
             return share > 0;
         }
     }
@@ -347,10 +321,10 @@ namespace pbrt
             public Vector3f[] centre;
         }
 
-        private RetroVector Refracted(Vector3f w)
+        private Vector3<double> Refracted(Vector3f w)
         {
             double sine2 = (1 - (double)w.z * w.z) / ((double)eta * eta);
-            return new RetroVector(-w.x / eta, -w.y / eta, -std.sqrt(std.max(0, 1 - sine2)));
+            return new Vector3<double>(-w.x / eta, -w.y / eta, -std.sqrt(std.max(0, 1 - sine2)));
         }
 
         // The Fresnel terms of the reflection by a face with the cosine of the angle of incidence (in the plastic): the intensities and the retardances
@@ -404,11 +378,11 @@ namespace pbrt
             }
             FrDielectricPolarised(w.z, eta, out Float fsIn, out Float fpIn, out Float _, out Float _);
             Float transmitIn = 1 - 0.5f * (fsIn + fpIn);
-            RetroVector d = Refracted(w);
+            Vector3<double> d = Refracted(w);
             for (int k = 0; k < (shortPaths ? 15 : 6); ++k)
             {
                 int[] order = CubeCornerGeometry.Paths[k];
-                if (!geometry.Region(order, d, out double share, out RetroVector exit, out double meanLength))
+                if (!geometry.Region(order, d, out double share, out Vector3<double> exit, out double meanLength))
                 {
                     continue;
                 }
@@ -424,13 +398,13 @@ namespace pbrt
                 Float transmitOut = 1 - 0.5f * (fsOut + fpOut);
                 // The three faces, with the intensities of the two polarisations averaged
                 SampledSpectrum faces = new SampledSpectrum(1f);
-                RetroVector direction = d;
+                Vector3<double> direction = d;
                 for (int f = 0; f < order.Length; ++f)
                 {
-                    RetroVector normal = geometry.normals[order[f]];
-                    Face((Float)std.abs(direction.Dot(normal)), out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum Ds, out SampledSpectrum Dp);
+                    Vector3<double> normal = geometry.normals[order[f]];
+                    Face((Float)std.abs(Dot(direction, normal)), out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum Ds, out SampledSpectrum Dp);
                     faces = faces * ((Fs + Fp) * 0.5f);
-                    direction = direction.Reflected(normal);
+                    direction = CubeCornerGeometry.Reflected(direction, normal);
                 }
                 // A tinted plastic absorbs along the ray (the length in the corner, in mm)
                 SampledSpectrum kept = new SampledSpectrum(1f);
@@ -583,8 +557,8 @@ namespace pbrt
         // of the lobe (it was traced from wo), the refraction out; each in its own plane, the frames turned between them by the Attenuation product
         private Attenuation Path(BSDF bsdf, Vector3f wi, int[] order, Vector3f wo, TransportMode mode)
         {
-            RetroVector d = Refracted(wi);
-            RetroVector[] directions = new RetroVector[order.Length + 2];
+            Vector3<double> d = Refracted(wi);
+            Vector3<double>[] directions = new Vector3<double>[order.Length + 2];
             directions[0] = d;
             int[] reverse = new int[order.Length];
             for (int f = 0; f < order.Length; ++f)
@@ -593,7 +567,7 @@ namespace pbrt
             }
             for (int f = 0; f < order.Length; ++f)
             {
-                directions[f + 1] = directions[f].Reflected(geometry.normals[reverse[f]]);
+                directions[f + 1] = CubeCornerGeometry.Reflected(directions[f], geometry.normals[reverse[f]]);
             }
             // Refraction in
             FrDielectricPolarised(wi.z, eta, out Float fsIn, out Float fpIn, out Float _, out Float _);
@@ -602,9 +576,9 @@ namespace pbrt
                 bsdf.LocalToRender(inside), bsdf.LocalToRender(wi), bsdf.LocalToRender(new Vector3f(0, 0, -1)), bsdf.LocalToRender(new Vector3f(0, 0, 1)), true);
             for (int f = 0; f < order.Length; ++f)
             {
-                RetroVector dirIn = directions[f], dirOut = directions[f + 1];
-                RetroVector n = geometry.normals[reverse[f]];
-                Face((Float)std.abs(dirIn.Dot(n)), out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum Ds, out SampledSpectrum Dp);
+                Vector3<double> dirIn = directions[f], dirOut = directions[f + 1];
+                Vector3<double> n = geometry.normals[reverse[f]];
+                Face((Float)std.abs(Dot(dirIn, n)), out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum Ds, out SampledSpectrum Dp);
                 Vector3f vOut = new Vector3f((Float)dirOut.x, (Float)dirOut.y, (Float)dirOut.z), vIn = new Vector3f((Float)dirIn.x, (Float)dirIn.y, (Float)dirIn.z);
                 Vector3f normal = new Vector3f((Float)n.x, (Float)n.y, (Float)n.z);
                 Attenuation face = Attenuation.Fresnel(new SampledSpectrum(1f), Fs, Fp, Ds, Dp).Scattered(
@@ -779,33 +753,33 @@ namespace pbrt
             {
                 // The squared height uniform: the section of the sphere is a disk
                 double rho = std.sqrt((i + 0.5) / RayCount);
-                RetroVector origin = new RetroVector(rho, 0, -std.sqrt(1 - rho * rho));
-                RetroVector d0 = new RetroVector(0, 0, 1);
+                Vector3<double> origin = new Vector3<double>(rho, 0, -std.sqrt(1 - rho * rho));
+                Vector3<double> d0 = new Vector3<double>(0, 0, 1);
                 double cosIn = std.sqrt(1 - rho * rho);
                 // Refraction in: the normal is the position (outward); the ray comes toward it
                 double sinT = rho / n, cosT = std.sqrt(1 - sinT * sinT);
-                RetroVector n1 = origin;
-                RetroVector tangent = (d0 - d0.Dot(n1) * n1).Normalized();
-                RetroVector d1 = (-cosT * n1 + sinT * tangent).Normalized();
-                double t1 = -2 * d1.Dot(origin);
-                RetroVector p2 = origin + t1 * d1;
+                Vector3<double> n1 = origin;
+                Vector3<double> tangent = Normalize(d0 - Dot(d0, n1) * n1);
+                Vector3<double> d1 = Normalize(-cosT * n1 + sinT * tangent);
+                double t1 = -2 * Dot(d1, origin);
+                Vector3<double> p2 = origin + t1 * d1;
                 if (p2.z < capCosine)
                 {
                     continue;
                 }
-                double mirrorCos = std.abs(d1.Dot(p2));
-                RetroVector d2 = d1.Reflected(p2);
-                double t2 = -2 * d2.Dot(p2);
-                RetroVector p3 = p2 + t2 * d2;
-                double cosInside = d2.Dot(p3);
+                double mirrorCos = std.abs(Dot(d1, p2));
+                Vector3<double> d2 = CubeCornerGeometry.Reflected(d1, p2);
+                double t2 = -2 * Dot(d2, p2);
+                Vector3<double> p3 = p2 + t2 * d2;
+                double cosInside = Dot(d2, p3);
                 double sinOut = n * std.sqrt(std.max(0, 1 - cosInside * cosInside));
                 if (sinOut >= 1)
                 {
                     continue;
                 }
                 double cosOut = std.sqrt(1 - sinOut * sinOut);
-                RetroVector tangent3 = (d2 - cosInside * p3).Normalized();
-                RetroVector dOut = (cosOut * p3 + sinOut * tangent3).Normalized();
+                Vector3<double> tangent3 = Normalize(d2 - cosInside * p3);
+                Vector3<double> dOut = Normalize(cosOut * p3 + sinOut * tangent3);
                 double epsilon = std.acos(std.max(-1, std.min(1, -dOut.z)));
                 int bin = BinOf((Float)epsilon);
                 if (bin >= BinCount)

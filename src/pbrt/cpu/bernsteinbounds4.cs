@@ -364,12 +364,12 @@ namespace pbrt
         protected override void BoundBfs(TriangleSequence sequence, BounderDomain node)
         {
             double u1m = node.um, u1M = node.uM, v1m = node.vm, v1M = node.vM;
-            BoundVector p10Part = sequence.p10 + sequence.p11 * u1m + sequence.p12 * v1m;
-            BoundVector p11Part = sequence.p11 * (u1M - u1m);
-            BoundVector p12Part = sequence.p12 * (v1M - v1m);
-            BoundVector n10Part = sequence.n10 + sequence.n11 * u1m + sequence.n12 * v1m;
-            BoundVector n11Part = sequence.n11 * (u1M - u1m);
-            BoundVector n12Part = sequence.n12 * (v1M - v1m);
+            Vector3<double> p10Part = sequence.p10 + sequence.p11 * u1m + sequence.p12 * v1m;
+            Vector3<double> p11Part = sequence.p11 * (u1M - u1m);
+            Vector3<double> p12Part = sequence.p12 * (v1M - v1m);
+            Vector3<double> n10Part = sequence.n10 + sequence.n11 * u1m + sequence.n12 * v1m;
+            Vector3<double> n11Part = sequence.n11 * (u1M - u1m);
+            Vector3<double> n12Part = sequence.n12 * (v1M - v1m);
 
             BernsteinPolynomial u = BernsteinPolynomial.U();
             BernsteinPolynomial v = BernsteinPolynomial.V();

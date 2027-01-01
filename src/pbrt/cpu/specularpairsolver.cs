@@ -203,13 +203,13 @@ namespace pbrt
             }
 
             // origin + e1 s + e2 t
-            public static DualVector Linear(BoundVector origin, BoundVector e1, BoundVector e2, Dual s, Dual t)
+            public static DualVector Linear(Vector3<double> origin, Vector3<double> e1, Vector3<double> e2, Dual s, Dual t)
             {
                 return new DualVector(Dual.Constant(origin.x) + s * e1.x + t * e2.x, Dual.Constant(origin.y) + s * e1.y + t * e2.y,
                                       Dual.Constant(origin.z) + s * e1.z + t * e2.z);
             }
 
-            public static DualVector From(BoundVector v)
+            public static DualVector From(Vector3<double> v)
             {
                 return new DualVector(Dual.Constant(v.x), Dual.Constant(v.y), Dual.Constant(v.z));
             }
@@ -239,7 +239,7 @@ namespace pbrt
                 return x * b.x + y * b.y + z * b.z;
             }
 
-            public Dual Dot(BoundVector b)
+            public Dual Dot(Vector3<double> b)
             {
                 return x * b.x + y * b.y + z * b.z;
             }
@@ -259,128 +259,128 @@ namespace pbrt
         // direction d2 after it. False where there is no such light (the light is behind the first triangle, a total reflection, the plane is behind).
         // `eta`: sin(refracted) = eta sin(incident) at the first triangle, and 1 / eta at the second. The normals of both triangles point out of the
         // glass.
-        public static bool Forward(TrianglePairSequence q, double eta, double u1, double v1, out double u2, out double v2, out BoundVector x1, out BoundVector x2,
-                                   out BoundVector d2)
+        public static bool Forward(TrianglePairSequence q, double eta, double u1, double v1, out double u2, out double v2, out Vector3<double> x1, out Vector3<double> x2,
+                                   out Vector3<double> d2)
         {
             u2 = 0;
             v2 = 0;
-            x2 = new BoundVector(0, 0, 0);
-            d2 = new BoundVector(0, 0, 0);
+            x2 = new Vector3<double>(0, 0, 0);
+            d2 = new Vector3<double>(0, 0, 0);
             x1 = q.p10 + q.p11 * u1 + q.p12 * v1;
-            BoundVector n1 = q.n10 + q.n11 * u1 + q.n12 * v1;
-            BoundVector d0 = x1 - q.pL;
-            double nd = n1.Dot(d0);
+            Vector3<double> n1 = q.n10 + q.n11 * u1 + q.n12 * v1;
+            Vector3<double> d0 = x1 - q.pL;
+            double nd = Dot(n1, d0);
             if (nd >= 0)
             {
                 return false;
             }
-            double nn = n1.Dot(n1);
-            double dd = d0.Dot(d0);
+            double nn = Dot(n1, n1);
+            double dd = Dot(d0, d0);
             double beta = nn * dd - (nn * dd - nd * nd) * eta * eta;
             if (beta <= 0)
             {
                 return false;
             }
-            BoundVector d1 = (d0 * nn - n1 * nd) * eta - n1 * std.sqrt(beta);
-            d1 = d1 * (1 / d1.Norm());
-            BoundVector face = q.p21.Cross(q.p22);
-            double along = face.Dot(d1);
+            Vector3<double> d1 = (d0 * nn - n1 * nd) * eta - n1 * std.sqrt(beta);
+            d1 = d1 * (1 / Length(d1));
+            Vector3<double> face = Cross(q.p21, q.p22);
+            double along = Dot(face, d1);
             if (along == 0)
             {
                 return false;
             }
-            double t = face.Dot(q.p20 - x1) / along;
+            double t = Dot(face, q.p20 - x1) / along;
             if (t <= 0)
             {
                 return false;
             }
             x2 = x1 + d1 * t;
-            BoundVector local = x2 - q.p20;
-            double area = face.Dot(face);
-            u2 = local.Cross(q.p22).Dot(face) / area;
-            v2 = q.p21.Cross(local).Dot(face) / area;
-            BoundVector n2 = (q.n20 + q.n21 * u2 + q.n22 * v2) * -1.0;
-            double nd2 = n2.Dot(d1);
+            Vector3<double> local = x2 - q.p20;
+            double area = Dot(face, face);
+            u2 = Dot(Cross(local, q.p22), face) / area;
+            v2 = Dot(Cross(q.p21, local), face) / area;
+            Vector3<double> n2 = (q.n20 + q.n21 * u2 + q.n22 * v2) * -1.0;
+            double nd2 = Dot(n2, d1);
             if (nd2 >= 0)
             {
                 return false;
             }
             double eta2 = 1 / eta;
-            double mm = n2.Dot(n2);
+            double mm = Dot(n2, n2);
             double beta2 = mm - (mm - nd2 * nd2) * eta2 * eta2;
             if (beta2 <= 0)
             {
                 return false;
             }
             d2 = (d1 * mm - n2 * nd2) * eta2 - n2 * std.sqrt(beta2);
-            d2 = d2 * (1 / d2.Norm());
+            d2 = d2 * (1 / Length(d2));
             return true;
         }
 
         // One refraction of the direction d at a surface whose normal n is against it (n . d < 0), sin(refracted) = eta sin(incident); false at a total
         // reflection or where the normal is not against the direction
-        static bool RefractAt(BoundVector d, BoundVector n, double eta, out BoundVector refracted)
+        static bool RefractAt(Vector3<double> d, Vector3<double> n, double eta, out Vector3<double> refracted)
         {
             refracted = d;
-            double nd = n.Dot(d);
+            double nd = Dot(n, d);
             if (nd >= 0)
             {
                 return false;
             }
-            double nn = n.Dot(n);
-            double dd = d.Dot(d);
+            double nn = Dot(n, n);
+            double dd = Dot(d, d);
             double beta = nn * dd - (nn * dd - nd * nd) * eta * eta;
             if (beta <= 0)
             {
                 return false;
             }
             refracted = (d * nn - n * nd) * eta - n * std.sqrt(beta);
-            refracted = refracted * (1 / refracted.Norm());
+            refracted = refracted * (1 / Length(refracted));
             return true;
         }
 
         // The path traced from the point xD through the point (u2, v2) of the second triangle (into the glass there) and out of the glass through the
         // plane of the first triangle: where the line that leaves meets the plane through the light across `across`, in the two axes of that plane
-        static bool FromPoint(TrianglePairSequence q, double eta, BoundVector xD, double u2, double v2, BoundVector across, BoundVector axisA, BoundVector axisB,
+        static bool FromPoint(TrianglePairSequence q, double eta, Vector3<double> xD, double u2, double v2, Vector3<double> across, Vector3<double> axisA, Vector3<double> axisB,
                               out double a, out double b)
         {
             a = 0;
             b = 0;
-            BoundVector x2 = q.p20 + q.p21 * u2 + q.p22 * v2;
-            BoundVector n2 = q.n20 + q.n21 * u2 + q.n22 * v2;
-            if (!RefractAt(x2 - xD, n2, eta, out BoundVector inside))
+            Vector3<double> x2 = q.p20 + q.p21 * u2 + q.p22 * v2;
+            Vector3<double> n2 = q.n20 + q.n21 * u2 + q.n22 * v2;
+            if (!RefractAt(x2 - xD, n2, eta, out Vector3<double> inside))
             {
                 return false;
             }
-            BoundVector face = q.p11.Cross(q.p12);
-            double along = face.Dot(inside);
+            Vector3<double> face = Cross(q.p11, q.p12);
+            double along = Dot(face, inside);
             if (along == 0)
             {
                 return false;
             }
-            double t = face.Dot(q.p10 - x2) / along;
+            double t = Dot(face, q.p10 - x2) / along;
             if (t <= 0)
             {
                 return false;
             }
-            BoundVector x1 = x2 + inside * t;
-            BoundVector local = x1 - q.p10;
-            double area = face.Dot(face);
-            double u1 = local.Cross(q.p12).Dot(face) / area;
-            double v1 = q.p11.Cross(local).Dot(face) / area;
-            BoundVector n1 = (q.n10 + q.n11 * u1 + q.n12 * v1) * -1.0;
-            if (!RefractAt(inside, n1, 1 / eta, out BoundVector leaving))
+            Vector3<double> x1 = x2 + inside * t;
+            Vector3<double> local = x1 - q.p10;
+            double area = Dot(face, face);
+            double u1 = Dot(Cross(local, q.p12), face) / area;
+            double v1 = Dot(Cross(q.p11, local), face) / area;
+            Vector3<double> n1 = (q.n10 + q.n11 * u1 + q.n12 * v1) * -1.0;
+            if (!RefractAt(inside, n1, 1 / eta, out Vector3<double> leaving))
             {
                 return false;
             }
-            double toPlane = across.Dot(leaving);
+            double toPlane = Dot(across, leaving);
             if (toPlane == 0)
             {
                 return false;
             }
-            BoundVector hit = x1 + leaving * (across.Dot(q.pL - x1) / toPlane) - q.pL;
-            a = hit.Dot(axisA);
-            b = hit.Dot(axisB);
+            Vector3<double> hit = x1 + leaving * (Dot(across, q.pL - x1) / toPlane) - q.pL;
+            a = Dot(hit, axisA);
+            b = Dot(hit, axisB);
             return true;
         }
 
@@ -388,14 +388,14 @@ namespace pbrt
         // light, over that area (taken across the direction that the path reaches the light in). The paths are those traced from xD, the ones that
         // the estimate of the radiance at xD sums over: with normals interpolated between the corners the paths traced from the light do not
         // have the same term. (u2, v2): the solution's point of the second triangle. 0 where the term cannot be made.
-        public static double GeometricTerm(TrianglePairSequence q, double eta, BoundVector xD, double u1, double v1, double u2, double v2)
+        public static double GeometricTerm(TrianglePairSequence q, double eta, Vector3<double> xD, double u1, double v1, double u2, double v2)
         {
-            BoundVector x1 = q.p10 + q.p11 * u1 + q.p12 * v1;
-            BoundVector x2 = q.p20 + q.p21 * u2 + q.p22 * v2;
-            BoundVector across = (q.pL - x1).Normalized();
-            BoundVector other = std.abs(across.x) < 0.6 ? new BoundVector(1, 0, 0) : new BoundVector(0, 1, 0);
-            BoundVector axisA = across.Cross(other).Normalized();
-            BoundVector axisB = across.Cross(axisA);
+            Vector3<double> x1 = q.p10 + q.p11 * u1 + q.p12 * v1;
+            Vector3<double> x2 = q.p20 + q.p21 * u2 + q.p22 * v2;
+            Vector3<double> across = Normalize(q.pL - x1);
+            Vector3<double> other = std.abs(across.x) < 0.6 ? new Vector3<double>(1, 0, 0) : new Vector3<double>(0, 1, 0);
+            Vector3<double> axisA = Normalize(Cross(across, other));
+            Vector3<double> axisB = Cross(across, axisA);
             double h = 1e-6;
             if (!FromPoint(q, eta, xD, u2 + h, v2, across, axisA, axisB, out double aU1, out double bU1) ||
                 !FromPoint(q, eta, xD, u2 - h, v2, across, axisA, axisB, out double aU0, out double bU0) ||
@@ -405,11 +405,11 @@ namespace pbrt
                 return 0;
             }
             double determinant = ((aU1 - aU0) * (bV1 - bV0) - (aV1 - aV0) * (bU1 - bU0)) / (4 * h * h);
-            BoundVector toPoint = xD - x2;
-            double distance = toPoint.Norm();
-            BoundVector face = q.p21.Cross(q.p22);
+            Vector3<double> toPoint = xD - x2;
+            double distance = Length(toPoint);
+            Vector3<double> face = Cross(q.p21, q.p22);
             // (the solid angle at xD of the part du2 dv2 of the triangle)
-            double solidAngle = std.abs(face.Dot(toPoint)) / (distance * distance * distance);
+            double solidAngle = std.abs(Dot(face, toPoint)) / (distance * distance * distance);
             return determinant != 0 ? solidAngle / std.abs(determinant) : 0;
         }
 
@@ -459,7 +459,7 @@ namespace pbrt
             // (where the interval of the square root's argument reaches 0 its derivative has no bound: the values go on alone)
             Dual root = beta.v.lo > 0 ? beta.Sqrt() : Dual.ValueOnly(new Interval(0, std.sqrt(beta.v.hi)));
             DualVector d1 = (d0 * nn - n1 * nd) * eta - n1 * root;
-            BoundVector face = q.p21.Cross(q.p22);
+            Vector3<double> face = Cross(q.p21, q.p22);
             Dual along = d1.Dot(face);
             if (along.v.Widen(0).HasZero)
             {
@@ -472,9 +472,9 @@ namespace pbrt
             }
             x2 = x1 + d1 * t;
             DualVector local = x2 - DualVector.From(q.p20);
-            double area = face.Dot(face);
-            Dual u2 = local.Dot(q.p22.Cross(face) * (1 / area));
-            Dual v2 = local.Dot(face.Cross(q.p21) * (1 / area));
+            double area = Dot(face, face);
+            Dual u2 = local.Dot(Cross(q.p22, face) * (1 / area));
+            Dual v2 = local.Dot(Cross(face, q.p21) * (1 / area));
             Interval u2Value = u2.v.Widen(1), v2Value = v2.v.Widen(1);
             if (u2Value.hi < 0 || v2Value.hi < 0 || u2Value.lo > 1 || v2Value.lo > 1 || u2Value.lo + v2Value.lo > 1)
             {
@@ -501,7 +501,7 @@ namespace pbrt
 
         // 0: the box holds no solution; 1: it may, and the trace did not get to the residuals; 2: `residualA` and `residualB` are the two components
         // of (xD - x2) x d2 (0 at a solution)
-        static int Trace(TrianglePairSequence q, double eta, BoundVector xD, BoundVector axisA, BoundVector axisB, Interval uBox, Interval vBox,
+        static int Trace(TrianglePairSequence q, double eta, Vector3<double> xD, Vector3<double> axisA, Vector3<double> axisB, Interval uBox, Interval vBox,
                          out Dual residualA, out Dual residualB)
         {
             residualA = Dual.Constant(0);
@@ -619,10 +619,10 @@ namespace pbrt
         // (The bounds of bernsteinbounds6.cs, the paper's, do the same with polynomials: they are tighter for a part and far slower.)
         public static void BoundCells(TrianglePairSequence q, double eta, int resolution, double minimumWidth, HashSet<int> cells)
         {
-            BoundVector floor = q.p31.Cross(q.p32);
-            double floorArea = floor.Dot(floor);
-            BoundVector uAxis = q.p32.Cross(floor) * (1 / floorArea);
-            BoundVector vAxis = floor.Cross(q.p31) * (1 / floorArea);
+            Vector3<double> floor = Cross(q.p31, q.p32);
+            double floorArea = Dot(floor, floor);
+            Vector3<double> uAxis = Cross(q.p32, floor) * (1 / floorArea);
+            Vector3<double> vAxis = Cross(floor, q.p31) * (1 / floorArea);
             List<Part> parts = new List<Part>();
             parts.Add(new Part(0, 1, 0, 1));
             for (int head = 0; head < parts.Count; ++head)
@@ -691,7 +691,7 @@ namespace pbrt
 
         // 0: the part holds no solution; 1: it may; 2: it may, and it holds one at the most (no matrix within the intervals of the derivatives of the
         // two residuals is singular, so two points of the part do not have the same residuals)
-        static int Test(TrianglePairSequence q, double eta, BoundVector xD, BoundVector axisA, BoundVector axisB, double scale, Part part)
+        static int Test(TrianglePairSequence q, double eta, Vector3<double> xD, Vector3<double> axisA, Vector3<double> axisB, double scale, Part part)
         {
             if (part.um + part.vm > 1)
             {
@@ -729,24 +729,24 @@ namespace pbrt
             return 2;
         }
 
-        static bool Residual(TrianglePairSequence q, double eta, BoundVector xD, BoundVector axisA, BoundVector axisB, double u1, double v1, out double a,
+        static bool Residual(TrianglePairSequence q, double eta, Vector3<double> xD, Vector3<double> axisA, Vector3<double> axisB, double u1, double v1, out double a,
                              out double b)
         {
             a = 0;
             b = 0;
-            if (!Forward(q, eta, u1, v1, out double u2, out double v2, out BoundVector x1, out BoundVector x2, out BoundVector d2))
+            if (!Forward(q, eta, u1, v1, out double u2, out double v2, out Vector3<double> x1, out Vector3<double> x2, out Vector3<double> d2))
             {
                 return false;
             }
-            BoundVector cross = (xD - x2).Cross(d2);
-            a = cross.Dot(axisA);
-            b = cross.Dot(axisB);
+            Vector3<double> cross = Cross(xD - x2, d2);
+            a = Dot(cross, axisA);
+            b = Dot(cross, axisB);
             return true;
         }
 
         // Newton's method on the forward trace from (u, v); the root goes to the list where it is a path to xD through both triangles and is not there yet
         // (true where the method came to a point, (rootU, rootV), whether or not that is a path of the pair)
-        static bool Newton(TrianglePairSequence q, double eta, BoundVector xD, BoundVector axisA, BoundVector axisB, double scale, double u, double v,
+        static bool Newton(TrianglePairSequence q, double eta, Vector3<double> xD, Vector3<double> axisA, Vector3<double> axisB, double scale, double u, double v,
                            double um, double uM, double vm, double vM, List<double> roots, out double rootU, out double rootV)
         {
             rootU = u;
@@ -799,7 +799,7 @@ namespace pbrt
             {
                 return true;
             }
-            if (!Forward(q, eta, u, v, out double u2, out double v2, out BoundVector x1, out BoundVector x2, out BoundVector d2))
+            if (!Forward(q, eta, u, v, out double u2, out double v2, out Vector3<double> x1, out Vector3<double> x2, out Vector3<double> d2))
             {
                 return true;
             }
@@ -807,9 +807,9 @@ namespace pbrt
             {
                 return true;
             }
-            BoundVector toPoint = xD - x2;
-            double distance = toPoint.Norm();
-            if (toPoint.Dot(d2) <= 0 || toPoint.Cross(d2).Norm() > 1e-7 * (distance + scale))
+            Vector3<double> toPoint = xD - x2;
+            double distance = Length(toPoint);
+            if (Dot(toPoint, d2) <= 0 || Length(Cross(toPoint, d2)) > 1e-7 * (distance + scale))
             {
                 return true;
             }
@@ -828,16 +828,16 @@ namespace pbrt
         }
 
         // The solutions go to `roots`, four numbers each: (u1, v1) of the first triangle and (u2, v2) of the second
-        public static void Solve(TrianglePairSequence q, double eta, BoundVector xD, List<double> roots)
+        public static void Solve(TrianglePairSequence q, double eta, Vector3<double> xD, List<double> roots)
         {
-            BoundVector centre = q.p20 + (q.p21 + q.p22) * (1.0 / 3);
-            BoundVector toPoint = xD - centre;
-            double scale = std.max(std.max(q.p11.Norm(), q.p12.Norm()), std.max(q.p21.Norm(), q.p22.Norm()));
+            Vector3<double> centre = q.p20 + (q.p21 + q.p22) * (1.0 / 3);
+            Vector3<double> toPoint = xD - centre;
+            double scale = std.max(std.max(Length(q.p11), Length(q.p12)), std.max(Length(q.p21), Length(q.p22)));
             // (two axes across the line from the second triangle to the point; where the point is at the triangle, across the triangle's normal)
-            BoundVector w = toPoint.Norm() > scale ? toPoint.Normalized() : q.p21.Cross(q.p22).Normalized();
-            BoundVector other = std.abs(w.x) < 0.6 ? new BoundVector(1, 0, 0) : new BoundVector(0, 1, 0);
-            BoundVector axisA = w.Cross(other).Normalized();
-            BoundVector axisB = w.Cross(axisA);
+            Vector3<double> w = Length(toPoint) > scale ? Normalize(toPoint) : Normalize(Cross(q.p21, q.p22));
+            Vector3<double> other = std.abs(w.x) < 0.6 ? new Vector3<double>(1, 0, 0) : new Vector3<double>(0, 1, 0);
+            Vector3<double> axisA = Normalize(Cross(w, other));
+            Vector3<double> axisB = Cross(w, axisA);
             List<Part> parts = new List<Part>();
             parts.Add(new Part(0, 1, 0, 1));
             for (int head = 0; head < parts.Count; ++head)

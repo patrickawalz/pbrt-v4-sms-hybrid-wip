@@ -100,7 +100,7 @@ namespace pbrt
         }
 
         // prod_j Gdist_j(d, h / r_j): the probability that a ray from a point at the height h along d (upwards) leaves
-        private double Leaves(mg.Vec3d d, double h)
+        private double Leaves(Vector3<double> d, double h)
         {
             double g = 1;
             for (int j = 0; j < dist.n; ++j)
@@ -111,7 +111,7 @@ namespace pbrt
         }
 
         // The same for the two directions together (the union of the shadows)
-        private double LeavesBoth(mg.Vec3d a, mg.Vec3d b, double h)
+        private double LeavesBoth(Vector3<double> a, Vector3<double> b, double h)
         {
             double g = 1;
             for (int j = 0; j < dist.n; ++j)
@@ -127,7 +127,7 @@ namespace pbrt
         }
 
         // The weight of the target at a point of height h with the normal m, for a ray that arrives against wIn
-        private double TargetWeight(Heights heights, double limit, mg.Vec3d wIn, mg.Vec3d m, double h, mg.Vec3d wo)
+        private double TargetWeight(Heights heights, double limit, Vector3<double> wIn, Vector3<double> m, double h, Vector3<double> wo)
         {
             double cosine = wIn.x * m.x + wIn.y * m.y + wIn.z * m.z;
             if (!(cosine > 0))
@@ -146,7 +146,7 @@ namespace pbrt
         }
 
         // The grain that the ray meets: its type, its normal and its height, and the number of candidates it took
-        private bool SampleGrain(ref RNG rng, Heights heights, double limit, mg.Vec3d wIn, mg.Vec3d wo, out int type, out mg.Vec3d m, out double h, out int trials)
+        private bool SampleGrain(ref RNG rng, Heights heights, double limit, Vector3<double> wIn, Vector3<double> wo, out int type, out Vector3<double> m, out double h, out int trials)
         {
             type = 0;
             m = default;
@@ -174,7 +174,7 @@ namespace pbrt
                 double mx = s0 * std.cos(phi), my = s0 * std.sin(phi);
                 double x = dist.Minv[i, 0] * mx + dist.Minv[i, 2] * my, y = dist.Minv[i, 1] * mx + dist.Minv[i, 3] * my;
                 double len = std.sqrt(x * x + y * y + c0 * c0);
-                mg.Vec3d normal = new mg.Vec3d(x / len, y / len, c0 / len);
+                Vector3<double> normal = new Vector3<double>(x / len, y / len, c0 / len);
                 double probability = std.exp(dist.sliceB[k] * (height * height - dist.rHi[k] * dist.rHi[k])) * (len / lenMax[i]) *
                                      TargetWeight(heights, limit, wIn, normal, height, wo);
                 if (accept < probability)
@@ -203,7 +203,7 @@ namespace pbrt
             return Clamp(fresnel.Average(), 0, 1);
         }
 
-        private static Vector3f V(mg.Vec3d v) { return new Vector3f((Float)v.x, (Float)v.y, (Float)v.z); }
+        private static Vector3f V(Vector3<double> v) { return new Vector3f((Float)v.x, (Float)v.y, (Float)v.z); }
 
         // One walk from wo. With `connect`, what each event sends to wi is added to `sum` (times |cos wi|: a density when the
         // weights are those of `unit`); the events of the first scattering are left out unless `first`. Returns whether the
@@ -217,7 +217,7 @@ namespace pbrt
             specular = false;
             etaScale = 1;
             weight = new SampledSpectrum(1f);
-            mg.Vec3d wod = V3(wo), wid = V3(wi);
+            Vector3<double> wod = V3(wo), wid = V3(wi);
             // The event to come: on the bulk or on a grain, for a ray that arrives against wIn
             bool onBulk;
             Vector3f wIn = wo;
@@ -329,9 +329,9 @@ namespace pbrt
                 else
                 {
                     // ---- a grain
-                    mg.Vec3d wInd = V3(wIn);
+                    Vector3<double> wInd = V3(wIn);
                     int type, trials;
-                    mg.Vec3d md;
+                    Vector3<double> md;
                     if (!SampleGrain(ref rng, heights, limit, wInd, wod, out type, out md, out height, out trials))
                     {
                         return false;
@@ -347,7 +347,7 @@ namespace pbrt
                         if (LengthSquared(half) > 0)
                         {
                             half = Normalize(half);
-                            mg.Vec3d hd = V3(half);
+                            Vector3<double> hd = V3(half);
                             Float cosine = Dot(wIn, half);
                             if (cosine > 0 && half.z > 0)
                             {
@@ -444,7 +444,7 @@ namespace pbrt
                     }
                     if (w.z > 0)
                     {
-                        mg.Vec3d wd = V3(w);
+                        Vector3<double> wd = V3(w);
                         double free = entry ? LeavesBoth(wod, wd, height) / std.max(Leaves(wod, height), 1e-300) : Leaves(wd, height);
                         if (rng.Uniform<double>() < free)
                         {
@@ -464,7 +464,7 @@ namespace pbrt
                 }
                 else
                 {
-                    mg.Vec3d back = V3(-w);
+                    Vector3<double> back = V3(-w);
                     double reaches = dist.BulkVisUni(back) / std.max(Leaves(back, height), 1e-300);
                     // The grains that cut the ray between the height of the point and the base, exactly: their centres lie within
                     // a radius of the segment, an area that is the shadow of the whole ray from the base less that of the ray from

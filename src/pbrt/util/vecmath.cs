@@ -1339,6 +1339,11 @@ namespace pbrt
         {
             return T.Sqrt(LengthSquared(v));
         }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector3<T> Normalize<T>(Vector3<T> v) where T : unmanaged, System.Numerics.IFloatingPointIeee754<T>
+        {
+            return v / Length(v);
+        }
         // The unit vector of v, and the z axis for the vector of no length
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vector3<T> SafeNormalize<T>(Vector3<T> v) where T : unmanaged, System.Numerics.IFloatingPointIeee754<T>
@@ -1362,7 +1367,7 @@ namespace pbrt
     // (not in pbrt-v4 as a type of its own) Vector3<T> Definition: the Vector3 template of pbrt-v4 for a floating-point type given
     // by name. Vector3f, Point3f and Normal3f are the types of the renderer; this one is for the code that needs a precision
     // other than that of Float, such as Vector3<double> in a build where Float is float.
-    public readonly struct Vector3<T> where T : unmanaged, System.Numerics.IFloatingPointIeee754<T>
+    public struct Vector3<T> where T : unmanaged, System.Numerics.IFloatingPointIeee754<T>
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vector3(T x, T y, T z)
@@ -1370,6 +1375,36 @@ namespace pbrt
             this.x = x;
             this.y = y;
             this.z = z;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector3(Point3f p)
+        {
+            x = T.CreateChecked(p.x);
+            y = T.CreateChecked(p.y);
+            z = T.CreateChecked(p.z);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector3(Vector3f v)
+        {
+            x = T.CreateChecked(v.x);
+            y = T.CreateChecked(v.y);
+            z = T.CreateChecked(v.z);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector3(Normal3f n)
+        {
+            x = T.CreateChecked(n.x);
+            y = T.CreateChecked(n.y);
+            z = T.CreateChecked(n.z);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static explicit operator Point3f(Vector3<T> v)
+        {
+            return new Point3f(Float.CreateTruncating(v.x), Float.CreateTruncating(v.y), Float.CreateTruncating(v.z));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1411,13 +1446,29 @@ namespace pbrt
         public T this[int i]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get
+            readonly get
             {
                 return i == 0 ? x : (i == 1 ? y : z);
             }
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set
+            {
+                if (i == 0)
+                {
+                    x = value;
+                }
+                else if (i == 1)
+                {
+                    y = value;
+                }
+                else
+                {
+                    z = value;
+                }
+            }
         }
 
-        public readonly T x, y, z;
+        public T x, y, z;
     }
 
     // Vector2f Definition

@@ -22,15 +22,15 @@ namespace pbrt
     public sealed partial class SpecularManifoldSampler
     {
         // The triangles of the objects that are all triangles: three corners and three normals each, in render space
-        readonly Dictionary<CasterKey, BoundVector[]> trianglePositions = new Dictionary<CasterKey, BoundVector[]>();
-        readonly Dictionary<CasterKey, BoundVector[]> triangleNormals = new Dictionary<CasterKey, BoundVector[]>();
+        readonly Dictionary<CasterKey, Vector3<double>[]> trianglePositions = new Dictionary<CasterKey, Vector3<double>[]>();
+        readonly Dictionary<CasterKey, Vector3<double>[]> triangleNormals = new Dictionary<CasterKey, Vector3<double>[]>();
 
         bool bernstein;
         // (the environment variable MAGI_BERNSTEIN_CHECK: the test of the bounds against all the triangles, see SolveBernstein)
         readonly bool checkBounds = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("MAGI_BERNSTEIN_CHECK"));
         // The positions of the lights at a position (the end of a connection is one of them where it is such a light's)
         readonly HashSet<Point3f> bernsteinLights = new HashSet<Point3f>();
-        BoundVector receiverOrigin, receiverU, receiverV, receiverNormal;
+        Vector3<double> receiverOrigin, receiverU, receiverV, receiverNormal;
         double receiverScale;
         readonly BernsteinBoundOptions bernsteinOptions = new BernsteinBoundOptions();
 
@@ -39,8 +39,8 @@ namespace pbrt
         {
             public SpecularDistribution distribution;
             // (the triangles with their normals turned to the light)
-            public BoundVector[] positions;
-            public BoundVector[] normals;
+            public Vector3<double>[] positions;
+            public Vector3<double>[] normals;
             // (0: the reflection)
             public double eta;
             public bool valid;
@@ -95,16 +95,16 @@ namespace pbrt
             {
                 bernsteinLights.Add(position);
             }
-            receiverOrigin = new BoundVector(corner);
-            receiverU = new BoundVector(endU) - receiverOrigin;
-            receiverV = new BoundVector(endV) - receiverOrigin;
-            BoundVector normal = receiverU.Cross(receiverV);
-            if (!(normal.Norm() > 0))
+            receiverOrigin = new Vector3<double>(corner);
+            receiverU = new Vector3<double>(endU) - receiverOrigin;
+            receiverV = new Vector3<double>(endV) - receiverOrigin;
+            Vector3<double> normal = Cross(receiverU, receiverV);
+            if (!(Length(normal) > 0))
             {
                 return;
             }
-            receiverNormal = normal.Normalized();
-            receiverScale = std.max(receiverU.Norm(), receiverV.Norm());
+            receiverNormal = Normalize(normal);
+            receiverScale = std.max(Length(receiverU), Length(receiverV));
             bernsteinOptions.resolution = std.max(1, std.min(1024, resolution));
             bernstein = true;
         }
@@ -112,10 +112,10 @@ namespace pbrt
         // Whether the point is on the receiver; (u, v) are its parameters there
         bool OnReceiver(Point3f point, out double u, out double v)
         {
-            BoundVector offset = new BoundVector(point) - receiverOrigin;
-            u = offset.Dot(receiverU) / receiverU.Dot(receiverU);
-            v = offset.Dot(receiverV) / receiverV.Dot(receiverV);
-            if (std.abs(offset.Dot(receiverNormal)) > 1e-4 * receiverScale)
+            Vector3<double> offset = new Vector3<double>(point) - receiverOrigin;
+            u = Dot(offset, receiverU) / Dot(receiverU, receiverU);
+            v = Dot(offset, receiverV) / Dot(receiverV, receiverV);
+            if (std.abs(Dot(offset, receiverNormal)) > 1e-4 * receiverScale)
             {
                 return false;
             }
@@ -127,17 +127,17 @@ namespace pbrt
         public bool BernsteinCovers(CasterKey key, ManifoldEndpoint ep, Interaction x0)
         {
             return bernstein && !ep.isDir && bernsteinLights.Contains(ep.pos) && trianglePositions.ContainsKey(key) && OnReceiver(x0.p(), out double u, out double v) &&
-                   std.abs(receiverU.Dot(receiverV)) <= 1e-6 * receiverU.Norm() * receiverV.Norm();
+                   std.abs(Dot(receiverU, receiverV)) <= 1e-6 * Length(receiverU) * Length(receiverV);
         }
 
         BernsteinEntry MakeEntry(ManifoldTracer tracer, BernsteinKey key)
         {
             BernsteinEntry entry = new BernsteinEntry();
-            BoundVector[] positions = trianglePositions[key.caster];
-            BoundVector[] sourceNormals = triangleNormals[key.caster];
-            BoundVector light = new BoundVector(key.light);
+            Vector3<double>[] positions = trianglePositions[key.caster];
+            Vector3<double>[] sourceNormals = triangleNormals[key.caster];
+            Vector3<double> light = new Vector3<double>(key.light);
             int triangles = positions.Length / 3;
-            BoundVector[] normals = new BoundVector[sourceNormals.Length];
+            Vector3<double>[] normals = new Vector3<double>[sourceNormals.Length];
             // The side of the light at the object (that of the first triangle that it is not in the plane of): the relative index of the refraction
             // is the one of the side that the light goes to over the side that it comes from
             double materialEta = 0;
@@ -145,9 +145,9 @@ namespace pbrt
             bool probed = false;
             for (int k = 0; k < triangles; ++k)
             {
-                BoundVector centre = (positions[3 * k] + positions[3 * k + 1] + positions[3 * k + 2]) * (1.0 / 3);
-                BoundVector normal = (sourceNormals[3 * k] + sourceNormals[3 * k + 1] + sourceNormals[3 * k + 2]).Normalized();
-                double side = normal.Dot(light - centre);
+                Vector3<double> centre = (positions[3 * k] + positions[3 * k + 1] + positions[3 * k + 2]) * (1.0 / 3);
+                Vector3<double> normal = Normalize(sourceNormals[3 * k] + sourceNormals[3 * k + 1] + sourceNormals[3 * k + 2]);
+                double side = Dot(normal, light - centre);
                 double flip = side >= 0 ? 1 : -1;
                 for (int c = 0; c < 3; ++c)
                 {
@@ -158,7 +158,7 @@ namespace pbrt
                     // (the surface as the tracer has it: the index of the dielectric there)
                     Vector3f outward = new Vector3f((float)(normal.x * flip), (float)(normal.y * flip), (float)(normal.z * flip));
                     Point3f at = new Point3f((float)centre.x, (float)centre.y, (float)centre.z);
-                    Float gap = (Float)(1e-3 * (1 + centre.Norm()));
+                    Float gap = (Float)(1e-3 * (1 + Length(centre)));
                     Ray ray = new Ray(at + outward * gap, -outward, 0);
                     if (tracer.Trace(ray, Infinity, out SurfaceInteraction intr, out BSDF bsdf) && key.caster.Matches(intr))
                     {
@@ -240,8 +240,8 @@ namespace pbrt
             {
                 return true;
             }
-            BoundVector xD = new BoundVector(x0.p());
-            BoundVector xL = new BoundVector(ep.pos);
+            Vector3<double> xD = new Vector3<double>(x0.p());
+            Vector3<double> xL = new Vector3<double>(ep.pos);
             List<double> roots = new List<double>();
             List<Point3f> points = new List<Point3f>();
             List<Vector3f> normals = new List<Vector3f>();
@@ -251,8 +251,8 @@ namespace pbrt
             for (int i = 0; i < sampled.Count; ++i)
             {
                 int k = sampled[i].Key;
-                BoundVector p0 = entry.positions[3 * k], e1 = entry.positions[3 * k + 1] - p0, e2 = entry.positions[3 * k + 2] - p0;
-                BoundVector n0 = entry.normals[3 * k], m1 = entry.normals[3 * k + 1] - n0, m2 = entry.normals[3 * k + 2] - n0;
+                Vector3<double> p0 = entry.positions[3 * k], e1 = entry.positions[3 * k + 1] - p0, e2 = entry.positions[3 * k + 2] - p0;
+                Vector3<double> n0 = entry.normals[3 * k], m1 = entry.normals[3 * k + 1] - n0, m2 = entry.normals[3 * k + 2] - n0;
                 roots.Clear();
                 // (the comparison of the two solvers, bernsteinbounds_test.cs: both find every path. On a triangle that has a path the resultant is the
                 // faster for the reflection and the subdivision for the refraction; in a render most of the sampled triangles have none, the
@@ -270,13 +270,13 @@ namespace pbrt
                 }
                 for (int r = 0; r + 1 < roots.Count; r += 2)
                 {
-                    BoundVector x = p0 + e1 * roots[r] + e2 * roots[r + 1];
-                    BoundVector n = (n0 + m1 * roots[r] + m2 * roots[r + 1]).Normalized();
+                    Vector3<double> x = p0 + e1 * roots[r] + e2 * roots[r + 1];
+                    Vector3<double> n = Normalize(n0 + m1 * roots[r] + m2 * roots[r + 1]);
                     points.Add(new Point3f((float)x.x, (float)x.y, (float)x.z));
                     normals.Add(new Vector3f((float)n.x, (float)n.y, (float)n.z));
                     pointFactors.Add(1 / sampled[i].Value);
                     pointTriangles.Add(k);
-                    size = std.max(size, (Float)std.max(e1.Norm(), e2.Norm()));
+                    size = std.max(size, (Float)std.max(Length(e1), Length(e2)));
                 }
             }
             ManifoldStats.Count("bernstein-roots", points.Count);
@@ -306,8 +306,8 @@ namespace pbrt
         sealed class BernsteinPairEntry
         {
             // (the triangles with their normals turned out of the dielectric)
-            public BoundVector[] positions;
-            public BoundVector[] normals;
+            public Vector3<double>[] positions;
+            public Vector3<double>[] normals;
             // (sin(refracted) = eta sin(incident) where the light goes in: 1 over the index of the dielectric relative to the outside)
             public double eta;
             public bool valid;
@@ -319,7 +319,7 @@ namespace pbrt
         readonly ConcurrentDictionary<BernsteinKey, Lazy<BernsteinPairEntry>> bernsteinPairs = new ConcurrentDictionary<BernsteinKey, Lazy<BernsteinPairEntry>>();
         readonly ConcurrentDictionary<CasterKey, ExactChainObject> pairObjects = new ConcurrentDictionary<CasterKey, ExactChainObject>();
 
-        static TrianglePairSequence PairSequence(BernsteinPairEntry entry, BoundVector light, int a, int b)
+        static TrianglePairSequence PairSequence(BernsteinPairEntry entry, Vector3<double> light, int a, int b)
         {
             TrianglePairSequence q = new TrianglePairSequence();
             q.pL = light;
@@ -341,20 +341,20 @@ namespace pbrt
         BernsteinPairEntry MakePairEntry(ManifoldTracer tracer, BernsteinKey key)
         {
             BernsteinPairEntry entry = new BernsteinPairEntry();
-            BoundVector[] positions = trianglePositions[key.caster];
-            BoundVector[] sourceNormals = triangleNormals[key.caster];
-            BoundVector light = new BoundVector(key.light);
+            Vector3<double>[] positions = trianglePositions[key.caster];
+            Vector3<double>[] sourceNormals = triangleNormals[key.caster];
+            Vector3<double> light = new Vector3<double>(key.light);
             int triangles = positions.Length / 3;
-            BoundVector[] normals = new BoundVector[sourceNormals.Length];
+            Vector3<double>[] normals = new Vector3<double>[sourceNormals.Length];
             double materialEta = 0;
             // The outside of every triangle: the side that the normal of the surface, as the tracer has it, points to
             for (int k = 0; k < triangles; ++k)
             {
-                BoundVector centre = (positions[3 * k] + positions[3 * k + 1] + positions[3 * k + 2]) * (1.0 / 3);
-                BoundVector normal = (sourceNormals[3 * k] + sourceNormals[3 * k + 1] + sourceNormals[3 * k + 2]).Normalized();
+                Vector3<double> centre = (positions[3 * k] + positions[3 * k + 1] + positions[3 * k + 2]) * (1.0 / 3);
+                Vector3<double> normal = Normalize(sourceNormals[3 * k] + sourceNormals[3 * k + 1] + sourceNormals[3 * k + 2]);
                 Point3f at = new Point3f((float)centre.x, (float)centre.y, (float)centre.z);
                 Vector3f along = new Vector3f((float)normal.x, (float)normal.y, (float)normal.z);
-                Float gap = (Float)(1e-3 * (1 + centre.Norm()));
+                Float gap = (Float)(1e-3 * (1 + Length(centre)));
                 bool probed = false;
                 double flip = 1;
                 for (int side = 0; side < 2 && !probed; ++side)
@@ -542,7 +542,7 @@ namespace pbrt
         ClosedMesh MakeClosedMesh(CasterKey key)
         {
             ClosedMesh mesh = new ClosedMesh();
-            BoundVector[] positions = trianglePositions[key];
+            Vector3<double>[] positions = trianglePositions[key];
             mesh.box = new double[] { double.MaxValue, double.MinValue, double.MaxValue, double.MinValue, double.MaxValue, double.MinValue };
             Dictionary<(double, double, double), int> corners = new Dictionary<(double, double, double), int>();
             Dictionary<(int, int), int> edges = new Dictionary<(int, int), int>();
@@ -551,7 +551,7 @@ namespace pbrt
             {
                 for (int c = 0; c < 3; ++c)
                 {
-                    BoundVector p = positions[k + c];
+                    Vector3<double> p = positions[k + c];
                     for (int axis = 0; axis < 3; ++axis)
                     {
                         mesh.box[2 * axis] = std.min(mesh.box[2 * axis], p[axis]);
@@ -584,7 +584,7 @@ namespace pbrt
             return mesh;
         }
 
-        static bool OutsideBox(double[] box, BoundVector p)
+        static bool OutsideBox(double[] box, Vector3<double> p)
         {
             return p.x < box[0] || p.x > box[1] || p.y < box[2] || p.y > box[3] || p.z < box[4] || p.z > box[5];
         }
@@ -716,10 +716,10 @@ namespace pbrt
                     return made;
                 });
                 ExactChainObject[] sequence = new ExactChainObject[] { glass, glass };
-                BoundVector light = new BoundVector(ep.pos);
-                BoundVector xD = new BoundVector(x0.p());
+                Vector3<double> light = new Vector3<double>(ep.pos);
+                Vector3<double> xD = new Vector3<double>(x0.p());
                 List<double> roots = new List<double>();
-                List<BoundVector> found = new List<BoundVector>();
+                List<Vector3<double>> found = new List<Vector3<double>>();
                 for (int k = 0; k < pairs.Count; ++k)
                 {
                     TrianglePairSequence q = PairSequence(entry, light, entry.first[pairs[k]], entry.second[pairs[k]]);
@@ -727,14 +727,14 @@ namespace pbrt
                     SpecularPairSolver.Solve(q, entry.eta, xD, roots);
                     for (int r = 0; r + 3 < roots.Count; r += 4)
                     {
-                        BoundVector x1 = q.p10 + q.p11 * roots[r] + q.p12 * roots[r + 1];
-                        BoundVector x2 = q.p20 + q.p21 * roots[r + 2] + q.p22 * roots[r + 3];
+                        Vector3<double> x1 = q.p10 + q.p11 * roots[r] + q.p12 * roots[r + 1];
+                        Vector3<double> x2 = q.p20 + q.p21 * roots[r + 2] + q.p22 * roots[r + 3];
                         // (a path through an edge is a root of the triangles of both sides)
-                        double scale = 1e-6 * (1 + (x1 - x2).Norm());
+                        double scale = 1e-6 * (1 + Length(x1 - x2));
                         bool known = false;
                         for (int f = 0; f + 1 < found.Count && !known; f += 2)
                         {
-                            known = (found[f] - x1).Norm() + (found[f + 1] - x2).Norm() < scale;
+                            known = Length(found[f] - x1) + Length(found[f + 1] - x2) < scale;
                         }
                         if (known)
                         {
@@ -743,7 +743,7 @@ namespace pbrt
                         found.Add(x1);
                         found.Add(x2);
                         // (the chain goes from x0: the triangle that the light leaves the object through is its first vertex)
-                        Point3d[] points = new Point3d[] { new Point3d(x2.x, x2.y, x2.z), new Point3d(x1.x, x1.y, x1.z) };
+                        Vector3<double>[] points = new Vector3<double>[] { new Vector3<double>(x2.x, x2.y, x2.z), new Vector3<double>(x1.x, x1.y, x1.z) };
                         int before = chains.Count;
                         BuildChain(tracer, x0, ep, sequence, points, maxIterations, chains, lengths, terms, true);
                         ManifoldStats.Count(chains.Count > before ? "bernstein-pair-chains" : "bernstein-pair-dropped");

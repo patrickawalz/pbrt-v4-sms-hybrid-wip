@@ -465,7 +465,7 @@ namespace pbrt
             VisibleIntervals visible = default;
             Point3f start = ray.Apply(tMin);
             Point3f end = ray.Apply(tMax);
-            occluders.VisibleAlong(LineVector.FromPoint(pivot), LineVector.FromPoint(start), LineVector.FromPoint(end), ref visible);
+            occluders.VisibleAlong(new Vector3<double>(pivot), new Vector3<double>(start), new Vector3<double>(end), ref visible);
             if (visible.count == 1 && visible.lower[0] == 0 && visible.upper[0] == 1)
             {
                 everything = true;

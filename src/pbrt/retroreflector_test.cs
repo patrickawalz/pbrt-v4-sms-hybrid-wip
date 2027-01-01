@@ -19,12 +19,12 @@ namespace pbrt
         {
             // An ideal cube along the normal: the light enters the corner by six orders, a sixth of the area each when it returns... in all two thirds of the opening
             CubeCornerGeometry corner = new CubeCornerGeometry(0, 0, 0, 0, 0, 0);
-            RetroVector straight = new RetroVector(0, 0, -1);
+            Vector3<double> straight = new Vector3<double>(0, 0, -1);
             double total = 0;
             int orders = 0;
             foreach (int[] order in CubeCornerGeometry.Orders)
             {
-                if (corner.Region(order, straight, out double share, out RetroVector exit))
+                if (corner.Region(order, straight, out double share, out Vector3<double> exit))
                 {
                     total += share;
                     ++orders;
@@ -47,10 +47,10 @@ namespace pbrt
             for (int i = 0; i < 200; ++i)
             {
                 double z = 0.5 + 0.5 * rng.Uniform<Float>(), phi = 2 * Math.PI * rng.Uniform<Float>(), s = std.sqrt(1 - z * z);
-                RetroVector d = new RetroVector(s * std.cos(phi), s * std.sin(phi), -z);
+                Vector3<double> d = new Vector3<double>(s * std.cos(phi), s * std.sin(phi), -z);
                 foreach (int[] order in CubeCornerGeometry.Orders)
                 {
-                    if (corner.Region(order, d, out double share, out RetroVector exit))
+                    if (corner.Region(order, d, out double share, out Vector3<double> exit))
                     {
                         ++checks;
                         EXPECT_NEAR((float)exit.x, (float)(-d.x), 1e-5f);
@@ -70,11 +70,11 @@ namespace pbrt
             foreach (double degrees in new double[] { 0, 20, 40, 55 })
             {
                 double a = degrees * Math.PI / 180;
-                RetroVector d = new RetroVector(std.sin(a), 0, -std.cos(a));
+                Vector3<double> d = new Vector3<double>(std.sin(a), 0, -std.cos(a));
                 double total = 0;
                 foreach (int[] order in CubeCornerGeometry.Orders)
                 {
-                    if (corner.Region(order, d, out double share, out RetroVector exit))
+                    if (corner.Region(order, d, out double share, out Vector3<double> exit))
                     {
                         total += share;
                     }
@@ -272,11 +272,11 @@ namespace pbrt
                 foreach (double azimuth in new double[] { 0, 60, 135 })
                 {
                     double a = degrees * Math.PI / 180, b = azimuth * Math.PI / 180;
-                    RetroVector d = new RetroVector(std.sin(a) * std.cos(b), std.sin(a) * std.sin(b), -std.cos(a));
+                    Vector3<double> d = new Vector3<double>(std.sin(a) * std.cos(b), std.sin(a) * std.sin(b), -std.cos(a));
                     double[] byLength = new double[4];
                     foreach (int[] path in CubeCornerGeometry.Paths)
                     {
-                        if (corner.Region(path, d, out double share, out RetroVector exit))
+                        if (corner.Region(path, d, out double share, out Vector3<double> exit))
                         {
                             byLength[path.Length] += share;
                         }

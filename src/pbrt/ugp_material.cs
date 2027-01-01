@@ -39,9 +39,9 @@ namespace pbrt
         }
 
         // The distribution of the flakes around the direction w: a surface (the normals around w) or a fibre (the normals across w)
-        public static UgpSggx FromDirection(UgpVector w, double sigma, bool surface)
+        public static UgpSggx FromDirection(Vector3<double> w, double sigma, bool surface)
         {
-            UgpVector x, y;
+            Vector3<double> x, y;
             OrthonormalBasis(w, out x, out y);
             UgpMatrix basis = UgpMatrix.FromColumns(x, y, w);
             double sigmaSquared = sigma * sigma;
@@ -51,7 +51,7 @@ namespace pbrt
 
         public UgpMatrix ToMatrix()
         {
-            return UgpMatrix.FromRows(new UgpVector(xx, xy, xz), new UgpVector(xy, yy, yz), new UgpVector(xz, yz, zz));
+            return UgpMatrix.FromRows(new Vector3<double>(xx, xy, xz), new Vector3<double>(xy, yy, yz), new Vector3<double>(xz, yz, zz));
         }
 
         // The delta distribution of a single normal is stored as xx, xy, yy = n and xz = yz = zz = 0
@@ -60,12 +60,12 @@ namespace pbrt
             return xz == 0 && yz == 0 && zz == 0;
         }
 
-        public UgpVector DeltaNormal()
+        public Vector3<double> DeltaNormal()
         {
-            return new UgpVector(xx, xy, yy);
+            return new Vector3<double>(xx, xy, yy);
         }
 
-        public static UgpSggx FromDeltaNormal(UgpVector n)
+        public static UgpSggx FromDeltaNormal(Vector3<double> n)
         {
             UgpSggx s = new UgpSggx();
             s.xx = n.x;
@@ -74,7 +74,7 @@ namespace pbrt
             return s;
         }
 
-        public double EvalD(UgpVector wm)
+        public double EvalD(Vector3<double> wm)
         {
             double detS = ToMatrix().Determinant();
             double den = wm.x * wm.x * (yy * zz - yz * yz) + wm.y * wm.y * (xx * zz - xz * xz) + wm.z * wm.z * (xx * yy - xy * xy) +
@@ -86,31 +86,31 @@ namespace pbrt
             return std.pow(std.abs(detS), 1.5) / (Math.PI * den * den);
         }
 
-        public double EvalDvis(UgpVector wi, UgpVector wm)
+        public double EvalDvis(Vector3<double> wi, Vector3<double> wm)
         {
-            return Saturate(wi.Dot(wm)) * EvalD(wm) / Sigma(wi);
+            return Saturate(Dot(wi, wm)) * EvalD(wm) / Sigma(wi);
         }
 
-        public double Sigma(UgpVector wi)
+        public double Sigma(Vector3<double> wi)
         {
             double sigmaSquared = wi.x * wi.x * xx + wi.y * wi.y * yy + wi.z * wi.z * zz + 2.0 * (wi.x * wi.y * xy + wi.x * wi.z * xz + wi.y * wi.z * yz);
             return std.sqrt(std.max(sigmaSquared, 1e-12));
         }
 
-        private double Quadratic(UgpVector a, UgpVector b)
+        private double Quadratic(Vector3<double> a, Vector3<double> b)
         {
             return a.x * b.x * xx + a.y * b.y * yy + a.z * b.z * zz + (a.x * b.y + a.y * b.x) * xy + (a.x * b.z + a.z * b.x) * xz + (a.y * b.z + a.z * b.y) * yz;
         }
 
         // A normal of the distribution of the visible normals (Heitz et al. 2015)
-        public UgpVector SampleDvis(UgpVector wi, double u1, double u2)
+        public Vector3<double> SampleDvis(Vector3<double> wi, double u1, double u2)
         {
             double r = std.sqrt(u1);
             double phi = TwoPi * u2;
             double u = r * std.cos(phi);
             double v = r * std.sin(phi);
             double w = std.sqrt(std.max(0.0, 1.0 - u * u - v * v));
-            UgpVector wk, wj;
+            Vector3<double> wk, wj;
             OrthonormalBasis(wi, out wk, out wj);
             double skk = Quadratic(wk, wk), sjj = Quadratic(wj, wj), sii = Quadratic(wi, wi);
             double skj = Quadratic(wk, wj), ski = Quadratic(wk, wi), sji = Quadratic(wj, wi);
@@ -118,10 +118,10 @@ namespace pbrt
             const double eps = 1e-5;
             double inverseSqrtSii = 1.0 / std.sqrt(std.max(sii, eps));
             double tmp = std.sqrt(std.max(sjj * sii - sji * sji, eps));
-            UgpVector mk = new UgpVector(sqrtDet / tmp, 0.0, 0.0);
-            UgpVector mj = new UgpVector(-inverseSqrtSii * (ski * sji - skj * sii) / tmp, inverseSqrtSii * tmp, 0.0);
-            UgpVector mi = new UgpVector(inverseSqrtSii * ski, inverseSqrtSii * sji, inverseSqrtSii * sii);
-            UgpVector wmKji = (u * mk + v * mj + w * mi).Normalized();
+            Vector3<double> mk = new Vector3<double>(sqrtDet / tmp, 0.0, 0.0);
+            Vector3<double> mj = new Vector3<double>(-inverseSqrtSii * (ski * sji - skj * sii) / tmp, inverseSqrtSii * tmp, 0.0);
+            Vector3<double> mi = new Vector3<double>(inverseSqrtSii * ski, inverseSqrtSii * sji, inverseSqrtSii * sii);
+            Vector3<double> wmKji = Normalize(u * mk + v * mj + w * mi);
             return wmKji.x * wk + wmKji.y * wj + wmKji.z * wi;
         }
     }
@@ -136,7 +136,7 @@ namespace pbrt
             return std.min(std.max(alpha, MinAlpha), 1.0);
         }
 
-        public static double D(double ax, double ay, UgpVector wm)
+        public static double D(double ax, double ay, Vector3<double> wm)
         {
             ax = Clamp(ax);
             ay = Clamp(ay);
@@ -155,7 +155,7 @@ namespace pbrt
             return 1.0 / (Math.PI * ax * ay * s * s);
         }
 
-        private static double Lambda(double ax, double ay, UgpVector w)
+        private static double Lambda(double ax, double ay, Vector3<double> w)
         {
             if (w.z >= 1.0 || w.z <= -1.0)
             {
@@ -179,14 +179,14 @@ namespace pbrt
             return 0.5 * (-1.0 + std.sqrt(1.0 + tt));
         }
 
-        public static double G1(double ax, double ay, UgpVector w)
+        public static double G1(double ax, double ay, Vector3<double> w)
         {
             ax = Clamp(ax);
             ay = Clamp(ay);
             return 1.0 / (1.0 + Lambda(ax, ay, w));
         }
 
-        public static double G2(double ax, double ay, UgpVector wo, UgpVector wi)
+        public static double G2(double ax, double ay, Vector3<double> wo, Vector3<double> wi)
         {
             ax = Clamp(ax);
             ay = Clamp(ay);
@@ -198,32 +198,32 @@ namespace pbrt
         }
 
         // The density of the normals of the distribution (not the visible ones)
-        public static double Pdf(double ax, double ay, UgpVector wm)
+        public static double Pdf(double ax, double ay, Vector3<double> wm)
         {
             return D(ax, ay, wm) * std.abs(wm.z);
         }
 
         // A visible normal
-        public static UgpVector SampleVisible(double ax, double ay, UgpVector wo, double u0, double u1)
+        public static Vector3<double> SampleVisible(double ax, double ay, Vector3<double> wo, double u0, double u1)
         {
             ax = Clamp(ax);
             ay = Clamp(ay);
-            UgpVector vh = new UgpVector(ax * wo.x, ay * wo.y, wo.z).Normalized();
+            Vector3<double> vh = Normalize(new Vector3<double>(ax * wo.x, ay * wo.y, wo.z));
             double lengthSquared = vh.x * vh.x + vh.y * vh.y;
-            UgpVector t1 = lengthSquared > 0 ? new UgpVector(-vh.y, vh.x, 0.0) * (1.0 / std.sqrt(lengthSquared)) : new UgpVector(1.0, 0.0, 0.0);
-            UgpVector t2 = vh.Cross(t1);
+            Vector3<double> t1 = lengthSquared > 0 ? new Vector3<double>(-vh.y, vh.x, 0.0) * (1.0 / std.sqrt(lengthSquared)) : new Vector3<double>(1.0, 0.0, 0.0);
+            Vector3<double> t2 = Cross(vh, t1);
             double r = std.sqrt(u0);
             double phi = TwoPi * u1;
             double p1 = r * std.cos(phi);
             double p2 = r * std.sin(phi);
             double s = 0.5 * (1.0 + vh.z);
             p2 = (1.0 - s) * std.sqrt(1.0 - p1 * p1) + s * p2;
-            UgpVector nh = p1 * t1 + p2 * t2 + std.sqrt(std.max(0.0, 1.0 - p1 * p1 - p2 * p2)) * vh;
-            return new UgpVector(ax * nh.x, ay * nh.y, std.max(0.0, nh.z)).Normalized();
+            Vector3<double> nh = p1 * t1 + p2 * t2 + std.sqrt(std.max(0.0, 1.0 - p1 * p1 - p2 * p2)) * vh;
+            return Normalize(new Vector3<double>(ax * nh.x, ay * nh.y, std.max(0.0, nh.z)));
         }
 
         // A normal of the distribution of the normals
-        public static UgpVector Sample(double ax, double ay, double u0, double u1)
+        public static Vector3<double> Sample(double ax, double ay, double u0, double u1)
         {
             ax = Clamp(ax);
             ay = Clamp(ay);
@@ -246,17 +246,17 @@ namespace pbrt
                 cosine = 1.0 / std.sqrt(1.0 + tanSquared);
             }
             double sine = std.sqrt(std.max(0.0, 1.0 - cosine * cosine));
-            return new UgpVector(sine * std.cos(phi), sine * std.sin(phi), cosine);
+            return new Vector3<double>(sine * std.cos(phi), sine * std.sin(phi), cosine);
         }
     }
 
     // UgpClosure Definition: the parameters of the principled BSDF at a point (PrincipledBSDF::Closure)
     public sealed class UgpClosure
     {
-        public UgpVector basecolor = new UgpVector(1, 1, 1);
+        public Vector3<double> basecolor = new Vector3<double>(1, 1, 1);
         public double roughness = 1, ax = 1, ay = 1, metallic = 0, ior = 1.5, specularR0Multiplier = 0.5, specularTransmission = 0;
         public double diffuseTransmission = 0, diffuseTransmissionForward = 0;
-        public UgpVector emissive = UgpVector.Zero;
+        public Vector3<double> emissive = new Vector3<double>(0, 0, 0);
 
         public UgpClosure Clone()
         {
@@ -313,9 +313,9 @@ namespace pbrt
             return Depolarising(colour) + Metallic(colour) + dielectricReflection + dielectricRefraction;
         }
 
-        public UgpVector ToColour(UgpVector basecolor)
+        public Vector3<double> ToColour(Vector3<double> basecolor)
         {
-            return new UgpVector(Total(basecolor.x), Total(basecolor.y), Total(basecolor.z));
+            return new Vector3<double>(Total(basecolor.x), Total(basecolor.y), Total(basecolor.z));
         }
     }
 
@@ -328,7 +328,7 @@ namespace pbrt
         // The lobes with the colour of the closure left out, so that the value can be had at any colour (a wavelength) and the polarisation of
         // each lobe applied: the diffuse lobes scale with the base colour, the metallic one is the colour times a and plus b, the dielectric ones
         // have no colour
-        public static UgpLobes EvalLobes(UgpVector wo, UgpVector wi, UgpClosure c)
+        public static UgpLobes EvalLobes(Vector3<double> wo, Vector3<double> wi, UgpClosure c)
         {
             UgpLobes lobes = new UgpLobes();
             if (wo.z == 0.0 || wi.z == 0.0)
@@ -349,38 +349,38 @@ namespace pbrt
             return lobes;
         }
 
-        public static UgpVector Eval(UgpVector wo, UgpVector wi, UgpClosure c)
+        public static Vector3<double> Eval(Vector3<double> wo, Vector3<double> wi, UgpClosure c)
         {
             return EvalLobes(wo, wi, c).ToColour(c.basecolor);
         }
 
-        public static double DiffuseLobe(UgpVector wo, UgpVector wi, UgpClosure c)
+        public static double DiffuseLobe(Vector3<double> wo, Vector3<double> wi, UgpClosure c)
         {
             double lobeWeight = (1.0 - c.metallic) * (1.0 - c.specularTransmission) * (1.0 - c.diffuseTransmission);
             if (lobeWeight == 0.0)
             {
                 return 0.0;
             }
-            UgpVector wh = (wo + wi).Normalized();
+            Vector3<double> wh = Normalize(wo + wi);
             double fd90 = 0.5 + 2.0 * c.roughness * wh.z;
             double retro = Lerp(1.0, fd90, FresnelSchlick(wi.z)) * Lerp(1.0, fd90, FresnelSchlick(wo.z));
             return lobeWeight * InversePi * retro * wi.z;
         }
 
-        private static double DiffuseTransmissionLobe(UgpVector wo, UgpVector wi, UgpClosure c)
+        private static double DiffuseTransmissionLobe(Vector3<double> wo, Vector3<double> wi, UgpClosure c)
         {
             double lobeWeight = (1.0 - c.metallic) * (1.0 - c.specularTransmission) * c.diffuseTransmission;
             if (lobeWeight == 0.0)
             {
                 return 0.0;
             }
-            double forward = HenyeyGreenstein(wo.Dot(-wi), c.diffuseTransmissionForward);
+            double forward = HenyeyGreenstein(Dot(wo, -wi), c.diffuseTransmissionForward);
             return lobeWeight * InversePi * (-wi.z) * forward;
         }
 
         // The metallic lobe is (basecolor + (1 - basecolor) schlick) times its geometry: basecolor times `colour` (the geometry times 1 - schlick)
         // plus `white` (the geometry times schlick)
-        public static void MetallicLobes(UgpVector wo, UgpVector wi, UgpClosure c, out double colour, out double white)
+        public static void MetallicLobes(Vector3<double> wo, Vector3<double> wi, UgpClosure c, out double colour, out double white)
         {
             colour = 0.0;
             white = 0.0;
@@ -389,16 +389,16 @@ namespace pbrt
             {
                 return;
             }
-            UgpVector wh = (wo + wi).Normalized();
+            Vector3<double> wh = Normalize(wo + wi);
             double d = UgpGgx.D(c.ax, c.ay, wh);
             double g = UgpGgx.G2(c.ax, c.ay, wo, wi);
-            double schlick = FresnelSchlick(wo.Dot(wh));
+            double schlick = FresnelSchlick(Dot(wo, wh));
             double geometry = lobeWeight * d * g / (4.0 * wo.z);
             colour = geometry * (1.0 - schlick);
             white = geometry * schlick;
         }
 
-        public static void DielectricLobes(UgpVector wo, UgpVector wi, UgpClosure c, out double reflection, out double refraction)
+        public static void DielectricLobes(Vector3<double> wo, Vector3<double> wi, UgpClosure c, out double reflection, out double refraction)
         {
             reflection = 0.0;
             refraction = 0.0;
@@ -409,14 +409,14 @@ namespace pbrt
             }
             bool reflect = wo.z * wi.z >= 0.0;
             double eta = wo.z >= 0.0 ? c.ior : 1.0 / c.ior;
-            UgpVector wh;
+            Vector3<double> wh;
             if (reflect)
             {
-                wh = (wo + wi).Normalized();
+                wh = Normalize(wo + wi);
             }
             else
             {
-                wh = (wo + wi * eta).Normalized();
+                wh = Normalize(wo + wi * eta);
                 lobeWeight *= c.specularTransmission;
             }
             if (wh.z < 0.0)
@@ -425,7 +425,7 @@ namespace pbrt
             }
             double d = UgpGgx.D(c.ax, c.ay, wh);
             double g = UgpGgx.G2(c.ax, c.ay, wo, wi);
-            double absWoDotWh = std.abs(wo.Dot(wh));
+            double absWoDotWh = std.abs(Dot(wo, wh));
             double fr = FresnelDielectric(absWoDotWh, 1.0 / eta);
             if (reflect)
             {
@@ -436,30 +436,30 @@ namespace pbrt
             {
                 // (not in the released code, whose Eval takes the half vector that no refraction has: the normal has to see both directions, wo on its
                 // front and wi on its back, as the sampling of the refraction makes it)
-                if (wo.Dot(wh) * wo.z <= 0.0 || wi.Dot(wh) * wi.z <= 0.0)
+                if (Dot(wo, wh) * wo.z <= 0.0 || Dot(wi, wh) * wi.z <= 0.0)
                 {
                     return;
                 }
-                double denominator = Square(wo.Dot(wh) + eta * wi.Dot(wh));
-                double specular = d * g * (1.0 - fr) * wo.Dot(wh) * wi.Dot(wh) / (denominator * wo.z);
+                double denominator = Square(Dot(wo, wh) + eta * Dot(wi, wh));
+                double specular = d * g * (1.0 - fr) * Dot(wo, wh) * Dot(wi, wh) / (denominator * wo.z);
                 // (not applied, as in the released code: the eta^2 scaling of the radiance at a refraction)
                 refraction = lobeWeight * std.abs(specular);
             }
         }
 
-        public static UgpVector EvalMetallicSpecular(UgpVector wo, UgpVector wi, UgpClosure c)
+        public static Vector3<double> EvalMetallicSpecular(Vector3<double> wo, Vector3<double> wi, UgpClosure c)
         {
             double colour, white;
             MetallicLobes(wo, wi, c, out colour, out white);
-            return c.basecolor * colour + new UgpVector(white, white, white);
+            return c.basecolor * colour + new Vector3<double>(white, white, white);
         }
 
-        public static UgpVector EvalDielectricSpecular(UgpVector wo, UgpVector wi, UgpClosure c)
+        public static Vector3<double> EvalDielectricSpecular(Vector3<double> wo, Vector3<double> wi, UgpClosure c)
         {
             double reflection, refraction;
             DielectricLobes(wo, wi, c, out reflection, out refraction);
             double value = reflection + refraction;
-            return new UgpVector(value, value, value);
+            return new Vector3<double>(value, value, value);
         }
 
         private static double DielectricSpecularAdjust(double woDotWh, UgpClosure c)
@@ -470,7 +470,7 @@ namespace pbrt
         }
 
         // The weights of the four lobes: diffuse, diffuse transmission, metallic specular, dielectric specular
-        private static double[] LobeSampleWeights(UgpVector wo, UgpClosure c)
+        private static double[] LobeSampleWeights(Vector3<double> wo, UgpClosure c)
         {
             double luminance = Luminance(c.basecolor);
             double wd = wo.z > 0.0 ? (1.0 - c.metallic) * (1.0 - c.specularTransmission) * luminance * InversePi : 0.0;
@@ -488,9 +488,9 @@ namespace pbrt
         }
 
         // The weight (value over density) of a sampled direction; the density is returned
-        public static UgpLobes SampleLobes(UgpVector wo, out UgpVector wi, UgpClosure c, double uLobe, double u0, double u1, out double pdf)
+        public static UgpLobes SampleLobes(Vector3<double> wo, out Vector3<double> wi, UgpClosure c, double uLobe, double u0, double u1, out double pdf)
         {
-            wi = UgpVector.Zero;
+            wi = new Vector3<double>(0, 0, 0);
             pdf = 0.0;
             if (wo.z == 0.0)
             {
@@ -508,7 +508,7 @@ namespace pbrt
             {
                 wi = SampleCosineHemisphere(u0, u1);
                 pdfLobe[0] = wi.z * InversePi;
-                if (wi.IsZero() || pdfLobe[0] == 0.0)
+                if (UgpMath.IsZero(wi) || pdfLobe[0] == 0.0)
                 {
                     return new UgpLobes();
                 }
@@ -521,7 +521,7 @@ namespace pbrt
             else if (lobe == 1)
             {
                 wi = SampleDiffuseTransmission(wo, c, u0, u1, out pdfLobe[1]);
-                if (wi.IsZero() || pdfLobe[1] == 0.0)
+                if (UgpMath.IsZero(wi) || pdfLobe[1] == 0.0)
                 {
                     return new UgpLobes();
                 }
@@ -530,7 +530,7 @@ namespace pbrt
             else if (lobe == 2)
             {
                 wi = SampleMetallicSpecular(wo, c, u0, u1, out pdfLobe[2]);
-                if (wi.IsZero() || pdfLobe[2] == 0.0)
+                if (UgpMath.IsZero(wi) || pdfLobe[2] == 0.0)
                 {
                     return new UgpLobes();
                 }
@@ -543,7 +543,7 @@ namespace pbrt
             else
             {
                 wi = SampleDielectricSpecular(wo, c, lobeRemapped, u0, u1, out pdfLobe[3]);
-                if (wi.IsZero() || pdfLobe[3] == 0.0)
+                if (UgpMath.IsZero(wi) || pdfLobe[3] == 0.0)
                 {
                     return new UgpLobes();
                 }
@@ -568,14 +568,14 @@ namespace pbrt
             return EvalLobes(wo, wi, c) * (1.0 / pdf);
         }
 
-        public static UgpVector Sample(UgpVector wo, out UgpVector wi, UgpClosure c, double uLobe, double u0, double u1, out double pdf)
+        public static Vector3<double> Sample(Vector3<double> wo, out Vector3<double> wi, UgpClosure c, double uLobe, double u0, double u1, out double pdf)
         {
             return SampleLobes(wo, out wi, c, uLobe, u0, u1, out pdf).ToColour(c.basecolor);
         }
 
         // The density with which Sample() draws a direction: Pdf() but for the diffuse transmission, which a Henyey-Greenstein lobe draws on the upper side
         // of the surface too (where the closure has no value for it, and Pdf() takes none)
-        private static double SamplingPdf(UgpVector wo, UgpVector wi, UgpClosure c)
+        private static double SamplingPdf(Vector3<double> wo, Vector3<double> wi, UgpClosure c)
         {
             if (wo.z == 0.0 || wi.z == 0.0)
             {
@@ -598,7 +598,7 @@ namespace pbrt
             return pdf + weights[3] * PdfDielectricSpecular(wo, wi, c);
         }
 
-        public static double Pdf(UgpVector wo, UgpVector wi, UgpClosure c)
+        public static double Pdf(Vector3<double> wo, Vector3<double> wi, UgpClosure c)
         {
             if (wo.z == 0.0 || wi.z == 0.0)
             {
@@ -623,49 +623,49 @@ namespace pbrt
             return pdfLobe[0] * weights[0] + pdfLobe[1] * weights[1] + pdfLobe[2] * weights[2] + pdfLobe[3] * weights[3];
         }
 
-        private static UgpVector SampleDiffuseTransmission(UgpVector wo, UgpClosure c, double u0, double u1, out double pdf)
+        private static Vector3<double> SampleDiffuseTransmission(Vector3<double> wo, UgpClosure c, double u0, double u1, out double pdf)
         {
             if (c.diffuseTransmissionForward > DiffuseTransmissionStrategySwitch)
             {
                 return SampleHenyeyGreenstein(-wo, c.diffuseTransmissionForward, u0, u1, out pdf);
             }
-            UgpVector wi = SampleCosineHemisphere(u0, u1);
+            Vector3<double> wi = SampleCosineHemisphere(u0, u1);
             pdf = wi.z * InversePi;
             wi.z = -wi.z;
             return wi;
         }
 
-        private static UgpVector SampleMetallicSpecular(UgpVector wo, UgpClosure c, double u0, double u1, out double pdf)
+        private static Vector3<double> SampleMetallicSpecular(Vector3<double> wo, UgpClosure c, double u0, double u1, out double pdf)
         {
             pdf = 0.0;
             if (wo.z == 0.0)
             {
-                return UgpVector.Zero;
+                return new Vector3<double>(0, 0, 0);
             }
             double sign = wo.z >= 0 ? 1.0 : -1.0;
-            UgpVector wh = UgpGgx.SampleVisible(c.ax, c.ay, sign * wo, u0, u1);
-            UgpVector wi = Reflect(wo, wh);
+            Vector3<double> wh = UgpGgx.SampleVisible(c.ax, c.ay, sign * wo, u0, u1);
+            Vector3<double> wi = Reflect(wo, wh);
             if (wo.z * wi.z < 0.0)
             {
-                return UgpVector.Zero;
+                return new Vector3<double>(0, 0, 0);
             }
             pdf = UgpGgx.D(c.ax, c.ay, wh) * UgpGgx.G1(c.ax, c.ay, wo) / (4.0 * std.abs(wo.z));
             return wi;
         }
 
-        private static UgpVector SampleDielectricSpecular(UgpVector wo, UgpClosure c, double uLobe, double u0, double u1, out double pdf)
+        private static Vector3<double> SampleDielectricSpecular(Vector3<double> wo, UgpClosure c, double uLobe, double u0, double u1, out double pdf)
         {
             pdf = 0.0;
             if (wo.z == 0.0)
             {
-                return UgpVector.Zero;
+                return new Vector3<double>(0, 0, 0);
             }
             double sign = wo.z >= 0 ? 1.0 : -1.0;
-            UgpVector wh = UgpGgx.SampleVisible(c.ax, c.ay, sign * wo, u0, u1);
+            Vector3<double> wh = UgpGgx.SampleVisible(c.ax, c.ay, sign * wo, u0, u1);
             double d = UgpGgx.D(c.ax, c.ay, wh);
             double g1 = UgpGgx.G1(c.ax, c.ay, wo);
             double eta = wo.z >= 0.0 ? c.ior : 1.0 / c.ior;
-            double absWoDotWh = std.abs(wo.Dot(wh));
+            double absWoDotWh = std.abs(Dot(wo, wh));
             double fr = FresnelDielectric(absWoDotWh, 1.0 / eta);
             double adjust = DielectricSpecularAdjust(absWoDotWh, c);
             double reflected = fr * adjust;
@@ -674,13 +674,13 @@ namespace pbrt
             {
                 reflected = 1.0;
             }
-            UgpVector wi;
+            Vector3<double> wi;
             if (uLobe < reflected / (reflected + refracted))
             {
                 wi = Reflect(wo, wh);
                 if (wo.z * wi.z < 0.0)
                 {
-                    return UgpVector.Zero;
+                    return new Vector3<double>(0, 0, 0);
                 }
                 pdf = d * g1 / (4.0 * std.abs(wo.z));
                 pdf *= reflected / (reflected + refracted);
@@ -689,47 +689,47 @@ namespace pbrt
             {
                 if (!Refract(wo, sign * wh, 1.0 / eta, out wi))
                 {
-                    return UgpVector.Zero;
+                    return new Vector3<double>(0, 0, 0);
                 }
                 if (wo.z * wi.z > 0.0)
                 {
-                    return UgpVector.Zero;
+                    return new Vector3<double>(0, 0, 0);
                 }
-                double denominator = Square(wo.Dot(wh) + eta * wi.Dot(wh));
-                double jacobian = eta * eta * std.abs(wi.Dot(wh)) / denominator;
-                pdf = d * g1 * std.abs(wo.Dot(wh)) / std.abs(wo.z) * jacobian;
+                double denominator = Square(Dot(wo, wh) + eta * Dot(wi, wh));
+                double jacobian = eta * eta * std.abs(Dot(wi, wh)) / denominator;
+                pdf = d * g1 * std.abs(Dot(wo, wh)) / std.abs(wo.z) * jacobian;
                 pdf *= refracted / (reflected + refracted);
             }
             return wi;
         }
 
-        private static double PdfDiffuseTransmission(UgpVector wo, UgpVector wi, UgpClosure c)
+        private static double PdfDiffuseTransmission(Vector3<double> wo, Vector3<double> wi, UgpClosure c)
         {
             if (c.diffuseTransmissionForward > DiffuseTransmissionStrategySwitch)
             {
-                return HenyeyGreenstein(wo.Dot(-wi), c.diffuseTransmissionForward);
+                return HenyeyGreenstein(Dot(wo, -wi), c.diffuseTransmissionForward);
             }
             return -wi.z * InversePi;
         }
 
-        private static double PdfMetallicSpecular(UgpVector wo, UgpVector wi, UgpClosure c)
+        private static double PdfMetallicSpecular(Vector3<double> wo, Vector3<double> wi, UgpClosure c)
         {
-            UgpVector wh = (wo + wi).Normalized();
+            Vector3<double> wh = Normalize(wo + wi);
             return UgpGgx.D(c.ax, c.ay, wh) * UgpGgx.G1(c.ax, c.ay, wo) / (4.0 * std.abs(wo.z));
         }
 
-        private static double PdfDielectricSpecular(UgpVector wo, UgpVector wi, UgpClosure c)
+        private static double PdfDielectricSpecular(Vector3<double> wo, Vector3<double> wi, UgpClosure c)
         {
             bool reflect = wo.z * wi.z >= 0.0;
             double eta = wo.z >= 0.0 ? c.ior : 1.0 / c.ior;
-            UgpVector wh = reflect ? (wo + wi).Normalized() : (wo + wi * eta).Normalized();
+            Vector3<double> wh = reflect ? Normalize(wo + wi) : Normalize(wo + wi * eta);
             if (wh.z < 0.0)
             {
                 wh = -wh;
             }
             double d = UgpGgx.D(c.ax, c.ay, wh);
             double g1 = UgpGgx.G1(c.ax, c.ay, wo);
-            double absWoDotWh = std.abs(wo.Dot(wh));
+            double absWoDotWh = std.abs(Dot(wo, wh));
             double fr = FresnelDielectric(absWoDotWh, 1.0 / eta);
             double adjust = DielectricSpecularAdjust(absWoDotWh, c);
             double reflected = fr * adjust;
@@ -742,9 +742,9 @@ namespace pbrt
             {
                 return d * g1 / (4.0 * std.abs(wo.z)) * (reflected / (reflected + refracted));
             }
-            double denominator = Square(wo.Dot(wh) + eta * wi.Dot(wh));
-            double jacobian = eta * eta * std.abs(wi.Dot(wh)) / denominator;
-            return d * g1 * std.abs(wo.Dot(wh)) / std.abs(wo.z) * jacobian * (refracted / (reflected + refracted));
+            double denominator = Square(Dot(wo, wh) + eta * Dot(wi, wh));
+            double jacobian = eta * eta * std.abs(Dot(wi, wh)) / denominator;
+            return d * g1 * std.abs(Dot(wo, wh)) / std.abs(wo.z) * jacobian * (refracted / (reflected + refracted));
         }
     }
 
@@ -778,17 +778,17 @@ namespace pbrt
         public UgpClosure closure;
         // The eigen decomposition of the SGGX matrix (ascending eigenvalues, the vectors as columns)
         public UgpMatrix eigenVectors;
-        public UgpVector sigmaSquared;
+        public Vector3<double> sigmaSquared;
         public int lightIndex = -1;
 
-        private UgpVector DeltaNormalFacing(UgpVector wo)
+        private Vector3<double> DeltaNormalFacing(Vector3<double> wo)
         {
-            UgpVector wm = sggx.DeltaNormal();
-            return wo.Dot(wm) < 0.0 ? -wm : wm;
+            Vector3<double> wm = sggx.DeltaNormal();
+            return Dot(wo, wm) < 0.0 ? -wm : wm;
         }
 
         // The value of the scattering times the cosine (a stochastic estimate)
-        public UgpVector Eval(UgpVector wo, UgpVector wi, UgpRandom rng)
+        public Vector3<double> Eval(Vector3<double> wo, Vector3<double> wi, UgpRandom rng)
         {
             return EvalLobes(wo, wi, rng).ToColour(closure.basecolor);
         }
@@ -800,14 +800,14 @@ namespace pbrt
         // functions (a few percent to a tenth apart); or (false) the same function as Sample: the closure averaged over the normals.
         public static bool releaseEvaluation = false;
 
-        public UgpLobes EvalLobes(UgpVector wo, UgpVector wi, UgpRandom rng)
+        public UgpLobes EvalLobes(Vector3<double> wo, Vector3<double> wi, UgpRandom rng)
         {
             if (sggx.IsDelta())
             {
                 UgpFrame frame = new UgpFrame(DeltaNormalFacing(wo));
                 return UgpPrincipled.EvalLobes(frame.ToLocal(wo), frame.ToLocal(wi), closure);
             }
-            UgpVector wm = sggx.SampleDvis(wo, rng.Next(), rng.Next());
+            Vector3<double> wm = sggx.SampleDvis(wo, rng.Next(), rng.Next());
             double pdfDvis = sggx.EvalDvis(wo, wm);
             if (releaseEvaluation)
             {
@@ -821,13 +821,13 @@ namespace pbrt
             double sharedLobe = (1.0 - closure.metallic) * (1.0 - closure.specularTransmission);
             if (sharedLobe > 0.0)
             {
-                UgpVector woCopy = wo, wiCopy = wi;
-                double reflection = (1.0 - closure.diffuseTransmission) * MisDvisDot(wo, wi, wm, pdfDvis, rng, delegate (UgpVector normal) { return BurleyRetro(woCopy, wiCopy, normal); });
+                Vector3<double> woCopy = wo, wiCopy = wi;
+                double reflection = (1.0 - closure.diffuseTransmission) * MisDvisDot(wo, wi, wm, pdfDvis, rng, delegate (Vector3<double> normal) { return BurleyRetro(woCopy, wiCopy, normal); });
                 lobes.diffuse = sharedLobe * reflection;
                 if (closure.diffuseTransmission > 0.0)
                 {
                     // the light that goes through the flake: the cosine of the normals that see wo and have wi on their back
-                    double forward = HenyeyGreenstein(wo.Dot(-wi), closure.diffuseTransmissionForward);
+                    double forward = HenyeyGreenstein(Dot(wo, -wi), closure.diffuseTransmissionForward);
                     lobes.diffuseTransmission = sharedLobe * closure.diffuseTransmission * forward * MisDvisDot(wo, -wi, wm, pdfDvis, rng, null);
                 }
             }
@@ -836,14 +836,14 @@ namespace pbrt
         }
 
         // The retro reflection of the diffuse lobe of the principled closure at the normal of a flake
-        private double BurleyRetro(UgpVector wo, UgpVector wi, UgpVector wm)
+        private double BurleyRetro(Vector3<double> wo, Vector3<double> wi, Vector3<double> wm)
         {
-            UgpVector wh = (wo + wi).Normalized();
-            double fd90 = 0.5 + 2.0 * closure.roughness * wh.Dot(wm);
-            return Lerp(1.0, fd90, FresnelSchlick(wi.Dot(wm))) * Lerp(1.0, fd90, FresnelSchlick(wo.Dot(wm)));
+            Vector3<double> wh = Normalize(wo + wi);
+            double fd90 = 0.5 + 2.0 * closure.roughness * Dot(wh, wm);
+            return Lerp(1.0, fd90, FresnelSchlick(Dot(wi, wm))) * Lerp(1.0, fd90, FresnelSchlick(Dot(wo, wm)));
         }
 
-        private double EvalDiffuse(UgpVector wo, UgpVector wi, UgpVector wmDvis, double pdfDvis, UgpRandom rng)
+        private double EvalDiffuse(Vector3<double> wo, Vector3<double> wi, Vector3<double> wmDvis, double pdfDvis, UgpRandom rng)
         {
             double lobeWeight = (1.0 - closure.metallic) * (1.0 - closure.specularTransmission);
             if (lobeWeight == 0.0)
@@ -855,57 +855,57 @@ namespace pbrt
 
         // The estimate of the integral of the visible normals times the clamped cosine of wi, by multiple importance sampling of the visible normals and of
         // the cosine
-        private double MisDvisDot(UgpVector wo, UgpVector wi, UgpVector wmDvis, double pdfDvis, UgpRandom rng)
+        private double MisDvisDot(Vector3<double> wo, Vector3<double> wi, Vector3<double> wmDvis, double pdfDvis, UgpRandom rng)
         {
             return MisDvisDot(wo, wi, wmDvis, pdfDvis, rng, null);
         }
 
         // The same with a weight of the normal inside of the integral
-        private double MisDvisDot(UgpVector wo, UgpVector wi, UgpVector wmDvis, double pdfDvis, UgpRandom rng, Func<UgpVector, double> weight)
+        private double MisDvisDot(Vector3<double> wo, Vector3<double> wi, Vector3<double> wmDvis, double pdfDvis, UgpRandom rng, Func<Vector3<double>, double> weight)
         {
             double estimate = 0.0;
             if (pdfDvis > 0.0)
             {
-                double dot = Saturate(wmDvis.Dot(wi));
+                double dot = Saturate(Dot(wmDvis, wi));
                 double pdfCosine = dot * InversePi;
                 estimate += InversePi * dot * BalanceHeuristic(pdfDvis, pdfCosine) * (weight != null ? weight(wmDvis) : 1.0);
             }
-            UgpVector wmCosine = SampleCosineAround(rng.Next(), rng.Next(), wi);
+            Vector3<double> wmCosine = SampleCosineAround(rng.Next(), rng.Next(), wi);
             double estimateCosine = sggx.EvalDvis(wo, wmCosine);
-            double pdfCosineSample = Saturate(wmCosine.Dot(wi)) * InversePi;
+            double pdfCosineSample = Saturate(Dot(wmCosine, wi)) * InversePi;
             estimate += estimateCosine * BalanceHeuristic(pdfCosineSample, estimateCosine) * (weight != null ? weight(wmCosine) : 1.0);
             return estimate;
         }
 
-        private UgpLobes EvalSpecular(UgpVector wo, UgpVector wi, UgpVector wmDvis, double pdfDvis, UgpRandom rng)
+        private UgpLobes EvalSpecular(Vector3<double> wo, Vector3<double> wi, Vector3<double> wmDvis, double pdfDvis, UgpRandom rng)
         {
             UgpLobes estimate = new UgpLobes();
             {
                 UgpFrame frame = new UgpFrame(wmDvis);
-                UgpVector woLocal = frame.ToLocal(wo), wiLocal = frame.ToLocal(wi);
+                Vector3<double> woLocal = frame.ToLocal(wo), wiLocal = frame.ToLocal(wi);
                 if (woLocal.z > 0.0 && wiLocal.z > 0.0)
                 {
                     UgpLobes estimateDvis = SpecularLobes(woLocal, wiLocal);
                     if (pdfDvis > 0.0)
                     {
-                        UgpVector wh = (wo + wi).Normalized();
-                        UgpVector x, y;
+                        Vector3<double> wh = Normalize(wo + wi);
+                        Vector3<double> x, y;
                         OrthonormalBasis(wh, out x, out y);
-                        UgpVector wm = new UgpVector(x.Dot(wmDvis), y.Dot(wmDvis), wh.Dot(wmDvis));
+                        Vector3<double> wm = new Vector3<double>(Dot(x, wmDvis), Dot(y, wmDvis), Dot(wh, wmDvis));
                         double pdfMicro = UgpGgx.Pdf(closure.ax, closure.ay, wm);
                         estimate = estimate + estimateDvis * BalanceHeuristic(pdfDvis, pdfMicro);
                     }
                 }
             }
             {
-                UgpVector wh = (wo + wi).Normalized();
-                UgpVector wm = UgpGgx.Sample(closure.ax, closure.ay, rng.Next(), rng.Next());
+                Vector3<double> wh = Normalize(wo + wi);
+                Vector3<double> wm = UgpGgx.Sample(closure.ax, closure.ay, rng.Next(), rng.Next());
                 double pdfMicro = UgpGgx.Pdf(closure.ax, closure.ay, wm);
-                UgpVector x, y;
+                Vector3<double> x, y;
                 OrthonormalBasis(wh, out x, out y);
                 wm = x * wm.x + y * wm.y + wh * wm.z;
                 UgpFrame frame = new UgpFrame(wm);
-                UgpVector woLocal = frame.ToLocal(wo), wiLocal = frame.ToLocal(wi);
+                Vector3<double> woLocal = frame.ToLocal(wo), wiLocal = frame.ToLocal(wi);
                 if (woLocal.z > 0.0 && wiLocal.z > 0.0 && pdfMicro > 0.0)
                 {
                     UgpLobes estimateMicro = SpecularLobes(woLocal, wiLocal) * (sggx.EvalDvis(wo, wm) / pdfMicro);
@@ -925,13 +925,13 @@ namespace pbrt
         // The refraction through the flakes (the released Eval leaves it out): the principled closure averaged over the normals, by the same two
         // strategies as the reflection. The generalised half vector of a refraction may point to either side of the normal, so the normals are
         // drawn around the half vector and around its opposite, each with half of the density.
-        private UgpLobes EvalRefraction(UgpVector wo, UgpVector wi, UgpVector wmDvis, double pdfDvis, UgpRandom rng)
+        private UgpLobes EvalRefraction(Vector3<double> wo, Vector3<double> wi, Vector3<double> wmDvis, double pdfDvis, UgpRandom rng)
         {
             UgpLobes estimate = new UgpLobes();
-            UgpVector wht = (wo + wi * closure.ior).Normalized();
+            Vector3<double> wht = Normalize(wo + wi * closure.ior);
             {
                 UgpFrame frame = new UgpFrame(wmDvis);
-                UgpVector woLocal = frame.ToLocal(wo), wiLocal = frame.ToLocal(wi);
+                Vector3<double> woLocal = frame.ToLocal(wo), wiLocal = frame.ToLocal(wi);
                 if (woLocal.z > 0.0 && wiLocal.z < 0.0 && pdfDvis > 0.0)
                 {
                     UgpLobes estimateDvis = RefractionLobes(woLocal, wiLocal);
@@ -940,14 +940,14 @@ namespace pbrt
                 }
             }
             {
-                UgpVector wh = rng.Next() < 0.5 ? wht : -wht;
-                UgpVector wmLocal = UgpGgx.Sample(closure.ax, closure.ay, rng.Next(), rng.Next());
-                UgpVector x, y;
+                Vector3<double> wh = rng.Next() < 0.5 ? wht : -wht;
+                Vector3<double> wmLocal = UgpGgx.Sample(closure.ax, closure.ay, rng.Next(), rng.Next());
+                Vector3<double> x, y;
                 OrthonormalBasis(wh, out x, out y);
-                UgpVector wm = x * wmLocal.x + y * wmLocal.y + wh * wmLocal.z;
+                Vector3<double> wm = x * wmLocal.x + y * wmLocal.y + wh * wmLocal.z;
                 double pdfMicro = MicroPdf(wht, wm);
                 UgpFrame frame = new UgpFrame(wm);
-                UgpVector woLocal = frame.ToLocal(wo), wiLocal = frame.ToLocal(wi);
+                Vector3<double> woLocal = frame.ToLocal(wo), wiLocal = frame.ToLocal(wi);
                 if (woLocal.z > 0.0 && wiLocal.z < 0.0 && pdfMicro > 0.0)
                 {
                     double pdfDvisSample = sggx.EvalDvis(wo, wm);
@@ -960,15 +960,15 @@ namespace pbrt
 
         // The density of the normal wm when it is drawn around the half vector wht or around its opposite, one of the two with a half each: only
         // one of them has wm on the upper side of its hemisphere, and the density of the distribution is the same on the two sides
-        private double MicroPdf(UgpVector wht, UgpVector wm)
+        private double MicroPdf(Vector3<double> wht, Vector3<double> wm)
         {
-            UgpVector x, y;
+            Vector3<double> x, y;
             OrthonormalBasis(wht, out x, out y);
-            UgpVector local = new UgpVector(x.Dot(wm), y.Dot(wm), wht.Dot(wm));
+            Vector3<double> local = new Vector3<double>(Dot(x, wm), Dot(y, wm), Dot(wht, wm));
             return 0.5 * UgpGgx.Pdf(closure.ax, closure.ay, local);
         }
 
-        private UgpLobes RefractionLobes(UgpVector woLocal, UgpVector wiLocal)
+        private UgpLobes RefractionLobes(Vector3<double> woLocal, Vector3<double> wiLocal)
         {
             UgpLobes lobes = new UgpLobes();
             double reflection;
@@ -977,7 +977,7 @@ namespace pbrt
         }
 
 
-        private UgpLobes SpecularLobes(UgpVector woLocal, UgpVector wiLocal)
+        private UgpLobes SpecularLobes(Vector3<double> woLocal, Vector3<double> wiLocal)
         {
             UgpLobes lobes = new UgpLobes();
             UgpPrincipled.MetallicLobes(woLocal, wiLocal, closure, out lobes.metallicColour, out lobes.metallicWhite);
@@ -988,18 +988,18 @@ namespace pbrt
 
 
         // A direction; the result is the weight of the scattering (the value times the cosine over the density of the sample)
-        public UgpVector Sample(UgpVector wo, out UgpVector wi, double uWm0, double uWm1, double uLobe, double uWi0, double uWi1)
+        public Vector3<double> Sample(Vector3<double> wo, out Vector3<double> wi, double uWm0, double uWm1, double uLobe, double uWi0, double uWi1)
         {
             return SampleLobes(wo, out wi, uWm0, uWm1, uLobe, uWi0, uWi1).ToColour(closure.basecolor);
         }
 
         // The same by lobe, without the colour
-        public UgpLobes SampleLobes(UgpVector wo, out UgpVector wi, double uWm0, double uWm1, double uLobe, double uWi0, double uWi1)
+        public UgpLobes SampleLobes(Vector3<double> wo, out Vector3<double> wi, double uWm0, double uWm1, double uLobe, double uWi0, double uWi1)
         {
-            UgpVector wm = sggx.IsDelta() ? DeltaNormalFacing(wo) : sggx.SampleDvis(wo, uWm0, uWm1);
+            Vector3<double> wm = sggx.IsDelta() ? DeltaNormalFacing(wo) : sggx.SampleDvis(wo, uWm0, uWm1);
             UgpFrame frame = new UgpFrame(wm);
-            UgpVector woLocal = frame.ToLocal(wo);
-            UgpVector wiLocal;
+            Vector3<double> woLocal = frame.ToLocal(wo);
+            Vector3<double> wiLocal;
             double pdf;
             UgpLobes weight = UgpPrincipled.SampleLobes(woLocal, out wiLocal, closure, uLobe, uWi0, uWi1, out pdf);
             wi = frame.ToWorld(wiLocal);
@@ -1008,15 +1008,15 @@ namespace pbrt
 
         // The density that the multiple importance sampling of the path tracer takes for the sampling of a direction: an approximation, as the
         // true density needs the integral over the normals. It only has to be the same in both strategies.
-        public double MisPdf(UgpVector wo, UgpVector wi)
+        public double MisPdf(Vector3<double> wo, Vector3<double> wi)
         {
             if (sggx.IsDelta())
             {
                 UgpFrame frame = new UgpFrame(DeltaNormalFacing(wo));
                 return UgpPrincipled.Pdf(frame.ToLocal(wo), frame.ToLocal(wi), closure);
             }
-            UgpVector wh = (wo + wi).Normalized();
-            double pdfDiffuse = InversePi * Saturate(wh.Dot(wo));
+            Vector3<double> wh = Normalize(wo + wi);
+            double pdfDiffuse = InversePi * Saturate(Dot(wh, wo));
             int maxIndex = 0;
             double maxSigmaSquared = sigmaSquared.x;
             if (sigmaSquared.y > maxSigmaSquared)
@@ -1029,7 +1029,7 @@ namespace pbrt
                 maxIndex = 2;
                 maxSigmaSquared = sigmaSquared.z;
             }
-            UgpVector roughened = UgpVector.Zero;
+            Vector3<double> roughened = new Vector3<double>(0, 0, 0);
             roughened[maxIndex] = maxSigmaSquared;
             for (int i = 1; i < 3; ++i)
             {
@@ -1047,7 +1047,7 @@ namespace pbrt
     // UgpLight Definition: GaussianLight. An emissive Gaussian, a light that is the ellipsoid of its bounding scale
     public sealed class UgpLight
     {
-        public UgpLight(UgpVector mu, UgpMatrix rotation, UgpVector scale, UgpVector emission, int primitive, double boundingEllipsoidScale)
+        public UgpLight(Vector3<double> mu, UgpMatrix rotation, Vector3<double> scale, Vector3<double> emission, int primitive, double boundingEllipsoidScale)
         {
             this.mu = mu;
             Le = emission;
@@ -1065,7 +1065,7 @@ namespace pbrt
             surfaceArea = 4.0 * Math.PI * std.pow((std.pow(scale.x * scale.y, p) + std.pow(scale.x * scale.z, p) + std.pow(scale.y * scale.z, p)) / 3.0, 1.0 / p);
         }
 
-        public UgpVector mu, Le;
+        public Vector3<double> mu, Le;
         public UgpMatrix m, mInverse, l, rsInverse;
         public double surfaceArea;
         public int primitive;
@@ -1078,31 +1078,31 @@ namespace pbrt
             double l31 = a.m20 / l11;
             double l32 = (a.m21 - l31 * l21) / l22;
             double l33 = std.sqrt(a.m22 - (l31 * l31 + l32 * l32));
-            return UgpMatrix.FromRows(new UgpVector(l11, 0, 0), new UgpVector(l21, l22, 0), new UgpVector(l31, l32, l33));
+            return UgpMatrix.FromRows(new Vector3<double>(l11, 0, 0), new Vector3<double>(l21, l22, 0), new Vector3<double>(l31, l32, l33));
         }
 
         // The ellipse that the ellipsoid (centre mu, relative to the origin) projects to, as seen from the origin: its centre, its axes and half lengths
-        private static bool EllipsoidToEllipse(UgpVector mu, UgpMatrix m, UgpMatrix mInverse, out UgpVector pd, out UgpVector d1, out UgpVector d2, out double h1, out double h2)
+        private static bool EllipsoidToEllipse(Vector3<double> mu, UgpMatrix m, UgpMatrix mInverse, out Vector3<double> pd, out Vector3<double> d1, out Vector3<double> d2, out double h1, out double h2)
         {
-            pd = d1 = d2 = UgpVector.Zero;
+            pd = d1 = d2 = new Vector3<double>(0, 0, 0);
             h1 = h2 = 0.0;
-            UgpVector pb = mInverse * mu;
-            double theta = std.asin(std.min(std.max(1.0 / pb.Norm(), -1.0), 1.0));
+            Vector3<double> pb = mInverse * mu;
+            double theta = std.asin(std.min(std.max(1.0 / Length(pb), -1.0), 1.0));
             theta = std.min(std.max(theta, -HalfPi), HalfPi);
-            UgpVector pc = Square(std.cos(theta)) * pb;
-            double pcNorm = pc.Norm();
+            Vector3<double> pc = Square(std.cos(theta)) * pb;
+            double pcNorm = Length(pc);
             if (pcNorm == 0.0)
             {
                 return false;
             }
             double radius = std.tan(theta) * pcNorm;
-            UgpVector c1, c2;
+            Vector3<double> c1, c2;
             OrthonormalBasis(pc / pcNorm, out c1, out c2);
             pd = m * pc;
-            UgpVector e1 = m * (c1 * radius);
-            UgpVector e2 = m * (c2 * radius);
+            Vector3<double> e1 = m * (c1 * radius);
+            Vector3<double> e2 = m * (c2 * radius);
             // the principal axes of the ellipse: the eigen decomposition of the 2x2 matrix of the products
-            double q00 = e1.Dot(e1), q01 = e1.Dot(e2), q11 = e2.Dot(e2);
+            double q00 = Dot(e1, e1), q01 = Dot(e1, e2), q11 = Dot(e2, e2);
             double mean = 0.5 * (q00 + q11);
             double radiusOfEigen = std.sqrt(0.25 * (q00 - q11) * (q00 - q11) + q01 * q01);
             double lambda0 = mean - radiusOfEigen, lambda1 = mean + radiusOfEigen;
@@ -1126,66 +1126,66 @@ namespace pbrt
                 v01 = -v10;
                 v11 = v00;
             }
-            d1 = (e1 * v00 + e2 * v10).Normalized();
-            d2 = (e1 * v01 + e2 * v11).Normalized();
+            d1 = Normalize(e1 * v00 + e2 * v10);
+            d2 = Normalize(e1 * v01 + e2 * v11);
             h1 = std.sqrt(std.max(lambda0, 0.0));
             h2 = std.sqrt(std.max(lambda1, 0.0));
-            return double.IsFinite(h1) && h1 > 0.0 && double.IsFinite(h2) && h2 > 0.0 && d1.AllFinite() && d2.AllFinite();
+            return double.IsFinite(h1) && h1 > 0.0 && double.IsFinite(h2) && h2 > 0.0 && UgpMath.AllFinite(d1) && UgpMath.AllFinite(d2);
         }
 
         // A point of the light for the shading point: the throughput weight (the emission over the density) and the direction and distance to it
-        public UgpVector Sample(UgpVector shadePoint, double u0, double u1, out UgpVector wi, out double distance, out double pdf)
+        public Vector3<double> Sample(Vector3<double> shadePoint, double u0, double u1, out Vector3<double> wi, out double distance, out double pdf)
         {
-            wi = UgpVector.Zero;
+            wi = new Vector3<double>(0, 0, 0);
             distance = 0.0;
             pdf = 0.0;
-            UgpVector local = rsInverse * (shadePoint - mu);
-            UgpVector p, n;
-            if (local.SquaredNorm() <= 1.0)
+            Vector3<double> local = rsInverse * (shadePoint - mu);
+            Vector3<double> p, n;
+            if (LengthSquared(local) <= 1.0)
             {
-                UgpVector onSphere = SampleUniformSphere(u0, u1);
+                Vector3<double> onSphere = SampleUniformSphere(u0, u1);
                 p = l * onSphere + mu;
                 pdf = 1.0 / surfaceArea;
-                n = (rsInverse.Transposed() * (rsInverse * onSphere)).Normalized();
+                n = Normalize(rsInverse.Transposed() * (rsInverse * onSphere));
             }
             else
             {
-                UgpVector pd, d1, d2;
+                Vector3<double> pd, d1, d2;
                 double h1, h2;
                 if (!EllipsoidToEllipse(mu - shadePoint, m, mInverse, out pd, out d1, out d2, out h1, out h2))
                 {
-                    return UgpVector.Zero;
+                    return new Vector3<double>(0, 0, 0);
                 }
                 double dx, dy;
                 SampleDisk(u0, u1, out dx, out dy);
                 p = d1 * (dx * h1) + d2 * (dy * h2) + pd + shadePoint;
                 pdf = 1.0 / (Math.PI * h1 * h2);
-                n = d1.Cross(d2);
+                n = Cross(d1, d2);
             }
             wi = p - shadePoint;
-            double distanceSquared = wi.SquaredNorm();
+            double distanceSquared = LengthSquared(wi);
             if (distanceSquared == 0.0)
             {
                 pdf = 0.0;
-                return UgpVector.Zero;
+                return new Vector3<double>(0, 0, 0);
             }
             distance = std.sqrt(distanceSquared);
             wi /= distance;
-            double absDot = std.abs(n.Dot(wi));
+            double absDot = std.abs(Dot(n, wi));
             if (absDot == 0.0)
             {
                 distance = 0.0;
                 pdf = 0.0;
-                return UgpVector.Zero;
+                return new Vector3<double>(0, 0, 0);
             }
             pdf *= distanceSquared / absDot;
             // the distance is pushed back to before the ellipsoid, to avoid the self occlusion of the shadow ray
             const double shadowEpsilon = 1e-2;
-            UgpVector qd = rsInverse * wi;
-            UgpVector qf = rsInverse * (shadePoint - mu);
-            double a = qd.Dot(qd);
-            double b = -qd.Dot(qf);
-            double c = qf.Dot(qf) - 1.0;
+            Vector3<double> qd = rsInverse * wi;
+            Vector3<double> qf = rsInverse * (shadePoint - mu);
+            double a = Dot(qd, qd);
+            double b = -Dot(qd, qf);
+            double c = Dot(qf, qf) - 1.0;
             if (!(a == 0.0 && b == 0.0))
             {
                 if (a == 0.0)
@@ -1194,7 +1194,7 @@ namespace pbrt
                 }
                 else
                 {
-                    double discriminant = 1.0 - (qf + qd * (b / a)).SquaredNorm();
+                    double discriminant = 1.0 - LengthSquared(qf + qd * (b / a));
                     if (discriminant >= 0.0)
                     {
                         double sqrtAd = std.sqrt(a * discriminant);
@@ -1221,31 +1221,31 @@ namespace pbrt
         }
 
         // The density (of the direction) of the light for a direction that hits it, at the distance wi_dist
-        public double Pdf(UgpVector shadePoint, UgpVector wi, double distance)
+        public double Pdf(Vector3<double> shadePoint, Vector3<double> wi, double distance)
         {
             double pdf;
-            UgpVector local = rsInverse * (shadePoint - mu);
-            UgpVector n;
-            if (local.SquaredNorm() <= 1.0)
+            Vector3<double> local = rsInverse * (shadePoint - mu);
+            Vector3<double> n;
+            if (LengthSquared(local) <= 1.0)
             {
                 pdf = 1.0 / surfaceArea;
-                UgpVector p = shadePoint + wi * distance;
-                UgpVector onSphere = rsInverse * (p - mu);
-                n = (rsInverse.Transposed() * (rsInverse * onSphere)).Normalized();
+                Vector3<double> p = shadePoint + wi * distance;
+                Vector3<double> onSphere = rsInverse * (p - mu);
+                n = Normalize(rsInverse.Transposed() * (rsInverse * onSphere));
             }
             else
             {
-                UgpVector pd, d1, d2;
+                Vector3<double> pd, d1, d2;
                 double h1, h2;
                 if (!EllipsoidToEllipse(mu - shadePoint, m, mInverse, out pd, out d1, out d2, out h1, out h2))
                 {
                     return 0.0;
                 }
                 pdf = 1.0 / (Math.PI * h1 * h2);
-                n = d1.Cross(d2);
-                distance = pd.Dot(n) / wi.Dot(n);
+                n = Cross(d1, d2);
+                distance = Dot(pd, n) / Dot(wi, n);
             }
-            double absDot = std.abs(n.Dot(wi));
+            double absDot = std.abs(Dot(n, wi));
             if (absDot == 0.0)
             {
                 return 0.0;
@@ -1253,7 +1253,7 @@ namespace pbrt
             return pdf * (distance * distance) / absDot;
         }
 
-        public UgpVector Power()
+        public Vector3<double> Power()
         {
             return Le * (Math.PI * surfaceArea);
         }

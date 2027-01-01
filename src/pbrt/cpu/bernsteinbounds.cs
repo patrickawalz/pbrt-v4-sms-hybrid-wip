@@ -25,84 +25,6 @@ using System.Collections.Generic;
 
 namespace pbrt
 {
-    // A vector of three doubles (the bounds are computed in double precision, as in the authors' code)
-    public struct BoundVector
-    {
-        public double x, y, z;
-
-        public BoundVector(double x, double y, double z)
-        {
-            this.x = x;
-            this.y = y;
-            this.z = z;
-        }
-
-        public BoundVector(Point3f p)
-        {
-            x = p.x;
-            y = p.y;
-            z = p.z;
-        }
-
-        public BoundVector(Vector3f v)
-        {
-            x = v.x;
-            y = v.y;
-            z = v.z;
-        }
-
-        public BoundVector(Normal3f n)
-        {
-            x = n.x;
-            y = n.y;
-            z = n.z;
-        }
-
-        public static BoundVector operator +(BoundVector a, BoundVector b)
-        {
-            return new BoundVector(a.x + b.x, a.y + b.y, a.z + b.z);
-        }
-
-        public static BoundVector operator -(BoundVector a, BoundVector b)
-        {
-            return new BoundVector(a.x - b.x, a.y - b.y, a.z - b.z);
-        }
-
-        public static BoundVector operator *(BoundVector a, double s)
-        {
-            return new BoundVector(a.x * s, a.y * s, a.z * s);
-        }
-
-        public double Dot(BoundVector b)
-        {
-            return x * b.x + y * b.y + z * b.z;
-        }
-
-        public BoundVector Cross(BoundVector b)
-        {
-            return new BoundVector(y * b.z - z * b.y, z * b.x - x * b.z, x * b.y - y * b.x);
-        }
-
-        public double Norm()
-        {
-            return std.sqrt(Dot(this));
-        }
-
-        public BoundVector Normalized()
-        {
-            double length = Norm();
-            return new BoundVector(x / length, y / length, z / length);
-        }
-
-        public double this[int i]
-        {
-            get
-            {
-                return i == 0 ? x : (i == 1 ? y : z);
-            }
-        }
-    }
-
     // The least and the greatest value of a bound (BoundingVal)
     public struct BoundingValue
     {
@@ -132,13 +54,13 @@ namespace pbrt
     // The light, the triangle of the specular surface (a corner and two edges, and the same of its normals) and the receiver (TriangleSequence)
     public sealed class TriangleSequence
     {
-        public BoundVector pL;
-        public BoundVector p10, p11, p12;
-        public BoundVector n10, n11, n12;
-        public BoundVector p20, p21, p22;
+        public Vector3<double> pL;
+        public Vector3<double> p10, p11, p12;
+        public Vector3<double> n10, n11, n12;
+        public Vector3<double> p20, p21, p22;
 
-        public TriangleSequence(BoundVector pL, BoundVector p10, BoundVector p11, BoundVector p12, BoundVector n10, BoundVector n11, BoundVector n12,
-                                BoundVector p20, BoundVector p21, BoundVector p22)
+        public TriangleSequence(Vector3<double> pL, Vector3<double> p10, Vector3<double> p11, Vector3<double> p12, Vector3<double> n10, Vector3<double> n11, Vector3<double> n12,
+                                Vector3<double> p20, Vector3<double> p21, Vector3<double> p22)
         {
             this.pL = pL;
             this.p10 = p10;
@@ -429,7 +351,7 @@ namespace pbrt
             this.z = z;
         }
 
-        public BernsteinPolynomial3(BoundVector p)
+        public BernsteinPolynomial3(Vector3<double> p)
         {
             x = new BernsteinPolynomial(p.x);
             y = new BernsteinPolynomial(p.y);
@@ -692,14 +614,14 @@ namespace pbrt
         protected double IrradianceAnswer(TriangleSequence sequence, BounderDomain node, BounderDomain receiverDomain, BoundingValue irradianceDenominator,
                                           BoundingValue irradiance)
         {
-            BoundVector PL = sequence.pL;
-            BoundVector P10 = sequence.p10, P11 = sequence.p11, P12 = sequence.p12;
-            BoundVector P21 = sequence.p21, P22 = sequence.p22;
+            Vector3<double> PL = sequence.pL;
+            Vector3<double> P10 = sequence.p10, P11 = sequence.p11, P12 = sequence.p12;
+            Vector3<double> P21 = sequence.p21, P22 = sequence.p22;
             double u1m = node.um, u1M = node.uM;
             double receiverArea = (receiverDomain.uM - receiverDomain.um) * (receiverDomain.vM - receiverDomain.vm);
             PointTriangleDistRange(PL, P10, P11, P12, node, out double rm, out double rM);
-            double h = std.abs(P11.Cross(P12).Normalized().Dot(P10 - PL));
-            double areaRatio = P11.Cross(P12).Norm() / P21.Cross(P22).Norm();
+            double h = std.abs(Dot(Normalize(Cross(P11, P12)), P10 - PL));
+            double areaRatio = Length(Cross(P11, P12)) / Length(Cross(P21, P22));
             double fqm = irradianceDenominator.m, fqM = irradianceDenominator.M, fm = irradiance.m, fM = irradiance.M;
             double absoluteMin = std.min(std.abs(fm), std.abs(fM));
             if (fm * fM < 0)
@@ -811,11 +733,11 @@ namespace pbrt
 
         // The point where the ray from `o` along `d` meets the plane of the corner p0 and the edges p1 and p2, in the parameters of the edges; (-1, -1)
         // where it is outside the triangle (intersect3d of utils.h, without its options)
-        protected static void Intersect3d(BoundVector o, BoundVector d, BoundVector p0, BoundVector p1, BoundVector p2, out double u, out double v)
+        protected static void Intersect3d(Vector3<double> o, Vector3<double> d, Vector3<double> p0, Vector3<double> p1, Vector3<double> p2, out double u, out double v)
         {
-            u = d.Cross(p2).Dot(o - p0);
-            v = (o - p0).Cross(p1).Dot(d);
-            double k = d.Cross(p2).Dot(p1);
+            u = Dot(Cross(d, p2), o - p0);
+            v = Dot(Cross(o - p0, p1), d);
+            double k = Dot(Cross(d, p2), p1);
             u /= k;
             v /= k;
             if (u < 0 || v < 0 || u > 1 || v > 1 || u + v > 1)
@@ -827,35 +749,35 @@ namespace pbrt
 
         // The least and the greatest distance of the light to the part of the triangle (point_triangle_dist_range of utils.h: the corners of the part and
         // the foot of the light on the plane, brought into the part)
-        protected static void PointTriangleDistRange(BoundVector pL, BoundVector p10, BoundVector p11, BoundVector p12, BounderDomain domain, out double rm,
+        protected static void PointTriangleDistRange(Vector3<double> pL, Vector3<double> p10, Vector3<double> p11, Vector3<double> p12, BounderDomain domain, out double rm,
                                                      out double rM)
         {
             rm = 1e19;
             rM = 0;
             double u1m = domain.um, u1M = domain.uM, v1m = domain.vm, v1M = domain.vM;
-            BoundVector point = p10 + p11 * u1m + p12 * v1m;
-            double r = (point - pL).Norm();
+            Vector3<double> point = p10 + p11 * u1m + p12 * v1m;
+            double r = Length(point - pL);
             rm = std.min(rm, r);
             rM = std.max(rM, r);
             point = p10 + p11 * u1m + p12 * v1M;
-            r = (point - pL).Norm();
+            r = Length(point - pL);
             rm = std.min(rm, r);
             rM = std.max(rM, r);
             point = p10 + p11 * u1M + p12 * v1m;
-            r = (point - pL).Norm();
+            r = Length(point - pL);
             rm = std.min(rm, r);
             rM = std.max(rM, r);
             point = p10 + p11 * u1M + p12 * v1M;
-            r = (point - pL).Norm();
+            r = Length(point - pL);
             rm = std.min(rm, r);
             rM = std.max(rM, r);
-            Intersect3d(pL, p11.Cross(p12), p10, p11, p12, out double u, out double v);
+            Intersect3d(pL, Cross(p11, p12), p10, p11, p12, out double u, out double v);
             if (u != -1.0)
             {
                 u = std.max(u1m, std.min(u1M, u));
                 v = std.max(v1m, std.min(v1M, v));
                 point = p10 + p11 * u + p12 * v;
-                r = (point - pL).Norm();
+                r = Length(point - pL);
                 rm = std.min(rm, r);
                 rM = std.max(rM, r);
             }
@@ -890,12 +812,12 @@ namespace pbrt
             double v1m = domain.vm;
             double v1M = domain.vM;
 
-            BoundVector p10Part = sequence.p10 + sequence.p11 * u1m + sequence.p12 * v1m;
-            BoundVector p11Part = sequence.p11 * (u1M - u1m);
-            BoundVector p12Part = sequence.p12 * (v1M - v1m);
-            BoundVector n10Part = sequence.n10 + sequence.n11 * u1m + sequence.n12 * v1m;
-            BoundVector n11Part = sequence.n11 * (u1M - u1m);
-            BoundVector n12Part = sequence.n12 * (v1M - v1m);
+            Vector3<double> p10Part = sequence.p10 + sequence.p11 * u1m + sequence.p12 * v1m;
+            Vector3<double> p11Part = sequence.p11 * (u1M - u1m);
+            Vector3<double> p12Part = sequence.p12 * (v1M - v1m);
+            Vector3<double> n10Part = sequence.n10 + sequence.n11 * u1m + sequence.n12 * v1m;
+            Vector3<double> n11Part = sequence.n11 * (u1M - u1m);
+            Vector3<double> n12Part = sequence.n12 * (v1M - v1m);
 
             BernsteinPolynomial u = BernsteinPolynomial.U();
             BernsteinPolynomial v = BernsteinPolynomial.V();
@@ -976,12 +898,12 @@ namespace pbrt
             double v1m = domain.vm;
             double v1M = domain.vM;
 
-            BoundVector p10Part = sequence.p10 + sequence.p11 * u1m + sequence.p12 * v1m;
-            BoundVector p11Part = sequence.p11 * (u1M - u1m);
-            BoundVector p12Part = sequence.p12 * (v1M - v1m);
-            BoundVector n10Part = sequence.n10 + sequence.n11 * u1m + sequence.n12 * v1m;
-            BoundVector n11Part = sequence.n11 * (u1M - u1m);
-            BoundVector n12Part = sequence.n12 * (v1M - v1m);
+            Vector3<double> p10Part = sequence.p10 + sequence.p11 * u1m + sequence.p12 * v1m;
+            Vector3<double> p11Part = sequence.p11 * (u1M - u1m);
+            Vector3<double> p12Part = sequence.p12 * (v1M - v1m);
+            Vector3<double> n10Part = sequence.n10 + sequence.n11 * u1m + sequence.n12 * v1m;
+            Vector3<double> n11Part = sequence.n11 * (u1M - u1m);
+            Vector3<double> n12Part = sequence.n12 * (v1M - v1m);
 
             BernsteinPolynomial u = BernsteinPolynomial.U();
             BernsteinPolynomial v = BernsteinPolynomial.V();
@@ -1300,8 +1222,8 @@ namespace pbrt
 
         // The bounds of the reflection of the light at `light` off every triangle (the corners `positions` and the normals `normals`, three per
         // triangle) onto the receiver of the corner `receiverOrigin` and the edges `receiverU` and `receiverV`
-        public void BoundReflection(BoundVector light, BoundVector[] positions, BoundVector[] normals, BoundVector receiverOrigin, BoundVector receiverU,
-                                    BoundVector receiverV)
+        public void BoundReflection(Vector3<double> light, Vector3<double>[] positions, Vector3<double>[] normals, Vector3<double> receiverOrigin, Vector3<double> receiverU,
+                                    Vector3<double> receiverV)
         {
             int res = options.resolution;
             cells = new List<BoundEntry>[res, res];
@@ -1309,8 +1231,8 @@ namespace pbrt
             int triangles = positions.Length / 3;
             System.Threading.Tasks.Parallel.For(0, triangles, (int k) =>
             {
-                BoundVector p10 = positions[3 * k], p11 = positions[3 * k + 1] - positions[3 * k], p12 = positions[3 * k + 2] - positions[3 * k];
-                BoundVector n10 = normals[3 * k], n11 = normals[3 * k + 1] - normals[3 * k], n12 = normals[3 * k + 2] - normals[3 * k];
+                Vector3<double> p10 = positions[3 * k], p11 = positions[3 * k + 1] - positions[3 * k], p12 = positions[3 * k + 2] - positions[3 * k];
+                Vector3<double> n10 = normals[3 * k], n11 = normals[3 * k + 1] - normals[3 * k], n12 = normals[3 * k + 2] - normals[3 * k];
                 TriangleSequence sequence = new TriangleSequence(light, p10, p11, p12, n10, n11, n12, receiverOrigin, receiverU, receiverV);
                 ReflectionBounder bounder = new ReflectionBounder(options, k, cells);
                 bounder.ComputeBound3d(sequence, whole);
@@ -1320,8 +1242,8 @@ namespace pbrt
         // The same for the refraction into a medium of the relative index `eta` (sin(refracted) = eta sin(incident): 1 / 1.5 for light that enters glass)
         // `twoVariables`: the authors' default variant, without the error of the square root (RefractionBounder2d); otherwise the variant that carries it
         // and holds all the light (RefractionBounder, bernsteinbounds4.cs)
-        public void BoundRefraction(BoundVector light, BoundVector[] positions, BoundVector[] normals, BoundVector receiverOrigin, BoundVector receiverU,
-                                    BoundVector receiverV, double eta, bool twoVariables)
+        public void BoundRefraction(Vector3<double> light, Vector3<double>[] positions, Vector3<double>[] normals, Vector3<double> receiverOrigin, Vector3<double> receiverU,
+                                    Vector3<double> receiverV, double eta, bool twoVariables)
         {
             int res = options.resolution;
             cells = new List<BoundEntry>[res, res];
@@ -1329,8 +1251,8 @@ namespace pbrt
             int triangles = positions.Length / 3;
             System.Threading.Tasks.Parallel.For(0, triangles, (int k) =>
             {
-                BoundVector p10 = positions[3 * k], p11 = positions[3 * k + 1] - positions[3 * k], p12 = positions[3 * k + 2] - positions[3 * k];
-                BoundVector n10 = normals[3 * k], n11 = normals[3 * k + 1] - normals[3 * k], n12 = normals[3 * k + 2] - normals[3 * k];
+                Vector3<double> p10 = positions[3 * k], p11 = positions[3 * k + 1] - positions[3 * k], p12 = positions[3 * k + 2] - positions[3 * k];
+                Vector3<double> n10 = normals[3 * k], n11 = normals[3 * k + 1] - normals[3 * k], n12 = normals[3 * k + 2] - normals[3 * k];
                 TriangleSequence sequence = new TriangleSequence(light, p10, p11, p12, n10, n11, n12, receiverOrigin, receiverU, receiverV);
                 BernsteinBounder bounder = twoVariables ? new RefractionBounder2d(options, k, cells, eta) : new RefractionBounder(options, k, cells, eta);
                 bounder.ComputeBound3d(sequence, whole);
