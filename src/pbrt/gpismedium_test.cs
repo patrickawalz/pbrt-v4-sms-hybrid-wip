@@ -1,0 +1,121 @@
+// (not in pbrt-v4) Tests of gpismedium.cs: the extinction against the rate at which a ray that starts in empty space first meets the
+// surfaces of the process, and the grid of its bounds.
+
+using System;
+using testing;
+
+namespace pbrt
+{
+    public static unsafe class GpisMediumTests
+    {
+        private static ScGpisModel Model(ScKernel kernel, GpMean mean, Float sigma)
+        {
+            ScGpisModel model = new ScGpisModel();
+            model.lengthScale = 0.28;
+            model.boxMin = new Vector3<double>(-1.5, -1.5, -1.5);
+            model.boxMax = new Vector3<double>(1.5, 1.5, 1.5);
+            ScCovariance covariance = new ScCovariance(kernel, sigma, ScMatrix3.Diagonal(5, 4, 6), kernel is ScSquaredExponentialKernel ? 4 : 3);
+            model.process = new ScProcess(mean, covariance, 8, ScWeights.Bernoulli);
+            return model;
+        }
+
+        // The local-conditioning approximation keeps the rate of the first crossing of a ray that starts in empty space: 1 - T(L) over L
+        // for a short L, with T by the estimator of the transmittance of the Gaussian process itself (directtransmittance.cs)
+        [TEST("GpisMedium", "InitialCrossingRate")]
+        public static void InitialCrossingRate()
+        {
+            Float sigma = 0.06f;
+            foreach (bool matern in new bool[] { false, true })
+            {
+                ScKernel kernel = matern ? new ScMaternKernel(2.5, 1.0) : new ScSquaredExponentialKernel();
+                foreach (double level in new double[] { 0.0, 0.05, 0.12 })
+                {
+                    ScGpisModel model = Model(kernel, new GpConstantMean(level), sigma);
+                    GpisMedium medium = new GpisMedium(new Transform(), new ConstantSpectrum(1f), model, false, 4);
+                    Vector3f[] directions = new Vector3f[] { new Vector3f(1, 0, 0), pbrt.Normalize(new Vector3f(0.3f, 0.5f, 1f)) };
+                    foreach (Vector3f direction in directions)
+                    {
+                        Float occupancy;
+                        FullSphereNormalDistribution distribution;
+                        medium.Statistics(new Point3f(0.1f, 0.2f, -0.1f), out occupancy, out distribution);
+                        double extinction = occupancy * distribution.ProjectedArea(-direction);
+                        Vector3<double> d = new Vector3<double>(direction.x, direction.y, direction.z);
+                        DirectTransmittanceKernel kind;
+                        double rate;
+                        ScDirectShadow.Kernel(model.process, new Vector3<double>(0, 0, 0), d, out kind, out rate);
+                        DirectTransmittanceRayField field = new DirectTransmittanceRayField();
+                        field.kernel = kind;
+                        field.length = 0.04;
+                        field.mean = (double t) => level / sigma;
+                        DirectTransmittanceRandom rng = new DirectTransmittanceRandom(11);
+                        double sum = 0, sumSquared = 0;
+                        int samples = 40000;
+                        for (int i = 0; i < samples; ++i)
+                        {
+                            double stopped = 1 - DirectTransmittance.FreeSpace(field, ref rng);
+                            sum += stopped;
+                            sumSquared += stopped * stopped;
+                        }
+                        double length = field.length / rate;
+                        double measured = sum / samples / length;
+                        double error = Math.Sqrt(Math.Max(sumSquared / samples - sum / samples * (sum / samples), 0) / samples) / length;
+                        Console.WriteLine("MEASURE {0} mean {1} sigma, direction {2}: extinction {3:F4}, first crossings of the process {4:F4} +- {5:F4}",
+                                          matern ? "matern25" : "se", level / sigma, direction, extinction, measured, error);
+                        // (over a length that is not 0 the rate of the process is a little below its rate at the start)
+                        EXPECT_LT(Math.Abs(measured - extinction), 0.05 * extinction + 4 * error);
+                    }
+                }
+            }
+        }
+
+        // The extinction is below the bound of its cell of the grid, and the ray of the medium has the bound along it
+        [TEST("GpisMedium", "Majorant")]
+        public static void Majorant()
+        {
+            foreach (bool heavyTailed in new bool[] { false, true })
+            {
+                ScGpisModel model = Model(new ScSquaredExponentialKernel(), new GpSphereMean(new Vector3<double>(0, 0, 0), 0.8), 0.07f);
+                Transform renderFromMedium = pbrt.Translate(new Vector3f(0.3f, -0.2f, 0.1f)) * pbrt.Scale(1.3f, 0.8f, 1.1f) * pbrt.RotateZ(25);
+                GpisMedium medium = new GpisMedium(renderFromMedium, new ConstantSpectrum(1f), model, heavyTailed, 24);
+                RNG rng = new RNG(3);
+                SampledWavelengths lambda = SampledWavelengths.SampleUniform(0.5f);
+                int violations = 0, checkedPoints = 0;
+                double tightest = 0;
+                for (int trial = 0; trial < 4000; ++trial)
+                {
+                    Point3f origin = new Point3f(-3 + 6 * rng.Uniform<Float>(), -3 + 6 * rng.Uniform<Float>(), -3 + 6 * rng.Uniform<Float>());
+                    Vector3f direction = pbrt.SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                    Ray ray = new Ray(origin, direction);
+                    RayMajorantIterator iterator = medium.SampleRay(ray, 6, lambda);
+                    while (true)
+                    {
+                        pstd.optional<RayMajorantSegment> segment = iterator.Next();
+                        if (!(bool)segment)
+                        {
+                            break;
+                        }
+                        for (int k = 0; k < 4; ++k)
+                        {
+                            Float t = pbrt.Lerp(rng.Uniform<Float>(), segment.value().tMin, segment.value().tMax);
+                            MediumProperties properties = medium.SamplePoint(ray.Apply(t), direction, lambda, 0);
+                            ++checkedPoints;
+                            double extinction = properties.sigma_s[0], bound = segment.value().sigma_maj[0];
+                            if (double.IsNaN(extinction) || extinction > 1.0001 * bound)
+                            {
+                                ++violations;
+                            }
+                            if (bound > 0)
+                            {
+                                tightest = Math.Max(tightest, extinction / bound);
+                            }
+                        }
+                    }
+                }
+                Console.WriteLine("MEASURE {0}: {1} points, extinction over its bound at most {2:F3}, above it {3}", heavyTailed ? "ggx" : "beckmann", checkedPoints,
+                                  tightest, violations);
+                EXPECT_EQ(0, violations);
+                EXPECT_GT(checkedPoints, 10000);
+            }
+        }
+    }
+}

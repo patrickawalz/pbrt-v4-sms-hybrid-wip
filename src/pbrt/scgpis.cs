@@ -479,7 +479,9 @@ namespace pbrt
             return shapes;
         }
 
-        public static ScGpisModel CreateModel(ParameterDictionary parameters, FileLoc loc)
+        // medium: the process of the medium "gpis" (gpismedium.cs). A medium has a "kernel" and a "transmittance" of its own (those of its
+        // transport), so the kernel of the process is "string gpkernel" there, and the memory of the shape is not read.
+        public static ScGpisModel CreateModel(ParameterDictionary parameters, FileLoc loc, bool medium = false)
         {
             double sigma = parameters.GetOneFloat("sigma", 0.05f);
             double lengthScale = parameters.GetOneFloat("lengthscale", 0.2f);
@@ -489,7 +491,7 @@ namespace pbrt
             }
             Vector3f anisoGiven = parameters.GetOneVector3f("aniso", new Vector3f(1, 1, 1));
             Vector3<double> aniso = new Vector3<double>(anisoGiven.x, anisoGiven.y, anisoGiven.z);
-            string kernelName = parameters.GetOneString("kernel", "se");
+            string kernelName = parameters.GetOneString(medium ? "gpkernel" : "kernel", "se");
             double kernelScale = parameters.GetOneFloat("kernelscale", kernelName == "se" ? 4f : 3f);
             ScKernel kernel;
             ScMatrix3 map;
@@ -554,7 +556,7 @@ namespace pbrt
             model.curvature = parameters.GetOneBool("curvature", true);
             model.secondOrder = parameters.GetOneBool("secondorder", true);
             model.rigorous = process.HasRigorousBound && !parameters.GetOneBool("fixedstep", false);
-            string memoryName = parameters.GetOneString("memory", "global");
+            string memoryName = medium ? "global" : parameters.GetOneString("memory", "global");
             if (memoryName == "global")
             {
                 model.memory = ScMemory.Global;
@@ -571,7 +573,7 @@ namespace pbrt
             {
                 pbrt.ErrorExit(loc, "\"scgpis\": \"memory\" is \"global\", \"renewal\" or \"renewalplus\".");
             }
-            string transmittanceName = parameters.GetOneString("transmittance", "march");
+            string transmittanceName = medium ? "march" : parameters.GetOneString("transmittance", "march");
             if (transmittanceName != "march" && transmittanceName != "direct")
             {
                 pbrt.ErrorExit(loc, "\"scgpis\": \"transmittance\" is \"march\" or \"direct\".");

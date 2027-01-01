@@ -222,3 +222,11 @@ Tried and not yet carried through:
 - `DirectTransmittance.ForcedCrossing` (zero mean) is reached only by a ray whose mean is null; the shape always has a mean, so its rays go through `Pivot`.
 - klein and metaballs render 0.3 to 0.9% apart between the float and the double build of the SDF family: unexplained.
 - `Float` = double does not compile (538 errors outside the SDF family).
+
+## GPIS as participating media (Cui, Xu, d'Eon, Jarosz 2026)
+
+- `src/pbrt/fullspherendf.cs`: the full-sphere Beckmann and GGX distributions of normals, their projected areas and exact samplers.
+- `src/pbrt/gpismedium.cs`: `MakeNamedMedium ... "string type" "gpis"`, the process of the shape `scgpis` (its kernel is `"string gpkernel"` here: `"kernel"` is the transport kernel of a medium) rendered with no realization. Stationary kernels; a per-cell bound of the extinction and null-collision tracking. Scenes in `scenes/gpismedium` (the control is the shape with `"memory" "global"`).
+- It is the local-conditioning approximation of the transport of the process: the rate of the first crossing of a ray from empty space is exact (`GpisMedium.InitialCrossingRate`, within 0.6%), what follows a crossing is not. It is a medium class of its own and shares nothing with the realizations of `gpis` and `scgpis`.
+- Measured at 160x120: 16 spp in 10.5 s against 167.8 s of the realizations; at equal time (256 spp, 166.5 s) the noise measure is 0.036 against 0.98. Image means 0.0517 / 0.0545 / 0.0600 against 0.0469 / 0.0494 / 0.0540 of the control at 16 spp, whose highlight is a few bright pixels: not a converged comparison.
+- Not yet: the surface BRDF and its walk (section 5), the inverse conversion (section 8), a varying amplitude or length scale, the volumes of the bidirectional integrators (as the macrofacet media, the extinction is one-sided).

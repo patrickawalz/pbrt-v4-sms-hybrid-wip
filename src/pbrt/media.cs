@@ -2480,6 +2480,11 @@ namespace pbrt
             {
                 m = MacrofacetVDBMedium.Create(parameters, renderFromMedium, loc);
             }
+            else if (name == "gpis")
+            {
+                // (not in pbrt-v4) A Gaussian process implicit surface as a medium (Cui et al. 2026, gpismedium.cs)
+                m = GpisMedium.Create(parameters, renderFromMedium, loc);
+            }
             else
                 ErrorExit(loc, $"{name}: medium unknown.");
 
@@ -2490,6 +2495,10 @@ namespace pbrt
             {
                 // (not in pbrt-v4) polarisation only: the facets as mirrors of a conductor (macrofacetmedium.cs)
                 macrofacet.SetFlakeK(parameters.GetOneSpectrum("flakek", null, SpectrumType.Unbounded));
+            }
+            if (m is GpisMedium levelCrossing)
+            {
+                levelCrossing.SetFlakeK(parameters.GetOneSpectrum("flakek", null, SpectrumType.Unbounded));
             }
             // (not in pbrt-v4) The volume integrator of the medium: "string tracker", "string transmittance"
             // (the cosine and the kernel noise media have their transmittance in closed form, and take it unless told otherwise)
