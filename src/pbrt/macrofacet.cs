@@ -636,6 +636,13 @@ namespace pbrt
 
         public override bool DependsOnAngleOnly() { return false; }
 
+        // The projected area of the facets for the light that travels along the direction: sigma_t over the density of the medium
+        // (never zero, so that a density that has it is not taken for that of a delta distribution)
+        public override Float DirectionalExtinction(Vector3f photonDirection)
+        {
+            return std.max(distribution.ProjectedArea(frame.ToLocal(photonDirection)), (Float)1e-20);
+        }
+
         // The Schlick Fresnel of the albedo, at the angle between the direction and the normal of the facet
         private SampledSpectrum Fresnel(Float cosine)
         {
@@ -653,7 +660,7 @@ namespace pbrt
         private Float AdjointScale(Vector3f localWo)
         {
             Float arrives = distribution.ProjectedArea(-localWo);
-            if (!(arrives > 1e-7f))
+            if (!(arrives > 1e-20f))
             {
                 return 0;
             }

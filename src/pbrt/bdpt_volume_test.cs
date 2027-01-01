@@ -58,6 +58,55 @@ namespace pbrt
             }
         }
 
+        // A sphere of a medium whose extinction is one-sided (the macrofacet medium, and the Gaussian process medium of gpismedium.cs),
+        // lit by an area light from the side of the camera. The walk of a light subpath reaches the lit side with the small extinction of
+        // the light that travels into the surface, and the walk of a camera subpath with the large one of the light that leaves it: the
+        // densities of the vertices have to carry the factor (PhaseFunction.DirectionalExtinction), or the weights of the strategies do
+        // not tell the two apart (bdpt used to be 12% under volpath at depth 1 here)
+        private static string OneSidedScene(string integrator, int maxDepth, string medium)
+        {
+            return "LookAt 0 -5 1.6  0 0 0.2  0 0 1\n" +
+                   "Sampler \"independent\"\n" +
+                   "Integrator \"" + integrator + "\" \"integer maxdepth\" " + maxDepth + "\n" +
+                   "Film \"rgb\" \"integer xresolution\" 24 \"integer yresolution\" 18 \"string filename\" \"out.exr\"\n" +
+                   "Camera \"perspective\" \"float fov\" 30\n" +
+                   "WorldBegin\n" +
+                   medium + "\n" +
+                   "AttributeBegin\nAreaLightSource \"diffuse\" \"rgb L\" [60 60 60]\nTranslate 2.2 -1.8 2.6\nShape \"sphere\" \"float radius\" 0.25\nAttributeEnd\n" +
+                   "AttributeBegin\nMaterial \"diffuse\" \"rgb reflectance\" [0.3 0.3 0.3]\n" +
+                   "Shape \"trianglemesh\" \"point3 P\" [-20 -20 -1.2  20 -20 -1.2  20 20 -1.2  -20 20 -1.2] \"integer indices\" [0 1 2 0 2 3]\nAttributeEnd\n" +
+                   "AttributeBegin\nMediumInterface \"mf\" \"\"\nMaterial \"interface\"\nShape \"sphere\" \"float radius\" 2\nAttributeEnd\n";
+        }
+
+        private const string MacrofacetSphere = "MakeNamedMedium \"mf\" \"string type\" \"spheremacrofacet\" \"float k\" 3 \"float alpha\" 0.5 \"float alphaz\" 0.0001 " +
+                                                "\"string ndf\" \"gp\" \"float sigma\" 0.3333 \"float radius\" 1";
+
+        private const string GpisSphere = "MakeNamedMedium \"mf\" \"string type\" \"gpis\" \"string gpkernel\" \"se\" \"float sigma\" 0.07 " +
+                                          "\"float lengthscale\" 0.3 \"string mean\" \"sphere\" \"float radius\" 1 \"string ndf\" \"beckmann\"";
+
+        [TEST("BdptVolume", "OneSidedMediumMatchesVolpath")]
+        public static void BdptVolume_OneSidedMediumMatchesVolpath()
+        {
+            foreach (string medium in new string[] { MacrofacetSphere, GpisSphere })
+            {
+                string label = medium == MacrofacetSphere ? "macrofacet" : "gpis";
+                foreach (int depth in new int[] { 1, 3 })
+                {
+                    OslRender volpath = OslRenderTools.Render("onesided_volpath_" + label + depth, OneSidedScene("volpath", depth, medium), 1024, 3);
+                    ASSERT_TRUE(volpath != null);
+                    double expected = volpath.ChannelMeans()[1];
+                    foreach (string integrator in new string[] { "bdpt", "vcm" })
+                    {
+                        OslRender other = OslRenderTools.Render("onesided_" + integrator + "_" + label + depth, OneSidedScene(integrator, depth, medium), 1024, 5);
+                        ASSERT_TRUE(other != null);
+                        double measured = other.ChannelMeans()[1];
+                        Console.WriteLine("[BdptVolume] one-sided " + label + ", " + integrator + ", depth " + depth + ": ratio " + (measured / expected).ToString("F4"));
+                        EXPECT_NEAR(measured / expected, 1.0, 0.03);
+                    }
+                }
+            }
+        }
+
         [TEST("BdptVolume", "MixtureMuellerMatrix")]
         public static void BdptVolume_MixtureMuellerMatrix()
         {

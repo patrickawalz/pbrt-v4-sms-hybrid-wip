@@ -346,7 +346,7 @@ namespace pbrt
                 {
                     break;
                 }
-                Float reverse = i == t - 2 ? z.ConvertDensity(pdfToCamera, zi) : zi.pdfRev;
+                Float reverse = i == t - 2 ? z.ConvertDensity(pdfToCamera, zi, true) : zi.pdfRev;
                 ri *= remap0(reverse) / remap0(zi.pdfFwd);
                 // (the strategy that merges at the camera vertex i)
                 if (!(footprint && zi.footprintOff))

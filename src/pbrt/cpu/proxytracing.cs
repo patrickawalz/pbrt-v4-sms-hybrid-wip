@@ -1567,12 +1567,12 @@ namespace pbrt
             BxDFFlags zFlags = IsDiffuse(z.bsdf.Flags()) ? BxDFFlags.DiffuseReflection : BxDFFlags.GlossyReflection;
             BSDFSample sampleZ = new BSDFSample(fz, wi, pdfZ, zFlags);
             state.ScatterSurface(z.bsdf, z.si, z.si.wo, sampleZ, TransportMode.Radiance, false, default);
-            Vertex sv = Vertex.CreateSurface(siS, bsdfS, state.beta, pdfZ, zClone);
+            Vertex sv = Vertex.CreateSurface(siS, bsdfS, state.beta, pdfZ, zClone, false);
             sv.pbeta = state.pa;
             sv.plight = state.pl;
             sv.stack = z.stack;
             state.ScatterSurface(bsdfS, siS, siS.wo, bs.value(), TransportMode.Radiance, pathPolarised, pathMatrix);
-            Vertex yv = Vertex.CreateSurface(isectY, bsdfY, state.beta, bs.value().pdf, sv);
+            Vertex yv = Vertex.CreateSurface(isectY, bsdfY, state.beta, bs.value().pdf, sv, false);
             yv.pbeta = state.pa;
             yv.plight = state.pl;
             yv.stack = z.stack;
@@ -1590,7 +1590,7 @@ namespace pbrt
                     BSDFSample sampleY = new BSDFSample(fY1, wiToLight, pdfY1, BxDFFlags.DiffuseReflection);
                     state.ScatterSurface(bsdfY, isectY, isectY.wo, sampleY, TransportMode.Radiance, false, default);
                 }
-                y0v = Vertex.CreateSurface(y0Interaction, bsdfY0, state.beta, pdfToLight, yv);
+                y0v = Vertex.CreateSurface(y0Interaction, bsdfY0, state.beta, pdfToLight, yv, false);
                 y0v.pbeta = state.pa;
                 y0v.plight = state.pl;
                 y0v.stack = z.stack;
@@ -1600,11 +1600,11 @@ namespace pbrt
             {
                 return false;
             }
-            zClone.pdfRev = sv.PDF(integrator, yv, zClone);
-            previous.pdfRev = zClone.PDF(integrator, sv, previous);
+            zClone.pdfRev = sv.PDF(integrator, yv, zClone, true);
+            previous.pdfRev = zClone.PDF(integrator, sv, previous, true);
             if (Extra == 1)
             {
-                sv.pdfRev = yv.PDF(integrator, y0v, sv);
+                sv.pdfRev = yv.PDF(integrator, y0v, sv, true);
             }
             path = new Vertex[t + 2 + Extra];
             for (int i = 0; i < t - 2; ++i)

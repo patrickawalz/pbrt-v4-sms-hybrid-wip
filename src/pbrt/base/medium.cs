@@ -44,6 +44,12 @@ namespace pbrt
         // (not in pbrt-v4) Whether the phase function depends only on the angle between the two directions. That of
         // microflakes (sggxmedium.cs) does not: what draws an angle alone from a phase function asks (OnceMoreScattering).
         public virtual bool DependsOnAngleOnly() { return true; }
+
+        // (not in pbrt-v4) The factor of the extinction at the point that depends on the way the light travels, for the media whose
+        // extinction is one-sided (macrofacet.cs); one for the others. A walk reaches a point of such a medium with a density that has
+        // this factor for the way its photon travels, which is not the same for a walk from the camera and for a walk from a light, so
+        // the densities of the vertices of the bidirectional integrators carry it (Vertex.ConvertDensity).
+        public virtual Float DirectionalExtinction(Vector3f photonDirection) { return 1; }
     }
 
     // RayMajorantSegment Definition

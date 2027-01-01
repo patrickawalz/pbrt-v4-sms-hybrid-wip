@@ -1211,17 +1211,17 @@ namespace pbrt
         }
 
         public static Vertex CreateSurface(SurfaceInteraction si, BSDF bsdf, SampledSpectrum beta, Float pdf,
-                                           Vertex prev)
+                                           Vertex prev, bool lightWalk)
         {
             Vertex v = new Vertex(si, bsdf, beta);
-            v.pdfFwd = prev.ConvertDensity(pdf, v);
+            v.pdfFwd = prev.ConvertDensity(pdf, v, lightWalk);
             return v;
         }
 
-        public static Vertex CreateMedium(MediumInteraction mi, SampledSpectrum beta, Float pdf, Vertex prev)
+        public static Vertex CreateMedium(MediumInteraction mi, SampledSpectrum beta, Float pdf, Vertex prev, bool lightWalk)
         {
             Vertex v = new Vertex(mi, beta);
-            v.pdfFwd = prev.ConvertDensity(pdf, v);
+            v.pdfFwd = prev.ConvertDensity(pdf, v, lightWalk);
             return v;
         }
 
@@ -1352,7 +1352,11 @@ namespace pbrt
             return s;
         }
 
-        public Float ConvertDensity(Float pdf, Vertex next)
+        // lightWalk (not in pbrt-v4): whether the walk that goes from this vertex to _next_ is one of a light subpath (the photon
+        // travels along it) or one of a camera subpath (the photon travels against it). pbrt-v4 leaves the extinction at _next_ out of
+        // the density, as it is the same for both and cancels in the weights; in a medium whose extinction is one-sided it is not the
+        // same, and the density has the factor of it that depends on the way (PhaseFunction.DirectionalExtinction).
+        public Float ConvertDensity(Float pdf, Vertex next, bool lightWalk)
         {
             // Return solid angle density if _next_ is an infinite area light
             if (next.IsInfiniteLight())
@@ -1364,11 +1368,23 @@ namespace pbrt
             Float invDist2 = 1 / LengthSquared(w);
             if (next.IsOnSurface())
                 pdf *= AbsDot(next.ng(), w * std.sqrt(invDist2));
+            else
+                pdf *= next.DirectionalExtinction(lightWalk ? w * std.sqrt(invDist2) : -w * std.sqrt(invDist2));
             return pdf * invDist2;
         }
 
+        // (not in pbrt-v4) The factor of the extinction at this vertex for the light that travels along the direction: one but at a
+        // vertex of a medium whose extinction is one-sided
+        public Float DirectionalExtinction(Vector3f photonDirection)
+        {
+            if (type != VertexType.Medium || mi == null || mi.phase == null)
+                return 1;
+            return mi.phase.DirectionalExtinction(photonDirection);
+        }
+
         // unguided: the density for a subpath of a light (path guiding is for the directions of the camera subpaths: pathguiding.cs)
-        public Float PDF(Integrator integrator, Vertex prev, Vertex next, bool unguided = false)
+        // lightWalk: as for ConvertDensity (a camera vertex starts a camera subpath, a light vertex a light subpath, whatever it says)
+        public Float PDF(Integrator integrator, Vertex prev, Vertex next, bool lightWalk, bool unguided = false)
         {
             if (type == VertexType.Light)
                 return PDFLight(integrator, next);
@@ -1404,7 +1420,7 @@ namespace pbrt
                 LOG_FATAL("Vertex::PDF(): Unimplemented");
 
             // Return probability per unit area at vertex _next_
-            return ConvertDensity(pdf, next);
+            return ConvertDensity(pdf, next, type != VertexType.Camera && lightWalk);
         }
 
         public Float PDFLight(Integrator integrator, Vertex v)
@@ -1459,6 +1475,8 @@ namespace pbrt
 
             if (v.IsOnSurface())
                 pdf *= AbsDot(v.ng(), w);
+            else
+                pdf *= v.DirectionalExtinction(w);
             return pdf;
         }
 
@@ -1746,6 +1764,8 @@ namespace pbrt
                     path[1].pdfFwd = emitted.pdfPos;
                     if (path[1].IsOnSurface())
                         path[1].pdfFwd *= AbsDot(ray.d, path[1].ng());
+                    else
+                        path[1].pdfFwd *= path[1].DirectionalExtinction(Normalize(ray.d));
                 }
 
                 // Set spatial density of _path[0]_ for infinite area light
@@ -1912,7 +1932,7 @@ namespace pbrt
             {
                 // Record medium interaction in _path_ and compute forward density
                 intr = new MediumInteraction(p, -ctx.ray.d, ctx.ray.time, medium, mp.phase);
-                path[vIdx] = Vertex.CreateMedium(intr, ctx.st.beta, pdfFwd, path[vIdx - 1]);
+                path[vIdx] = Vertex.CreateMedium(intr, ctx.st.beta, pdfFwd, path[vIdx - 1], ctx.mode == TransportMode.Importance);
                 path[vIdx].sigmaS = mp.sigma_s;
                 if (Integrator.mergeEtaMedium > 0)
                 {
@@ -1949,14 +1969,14 @@ namespace pbrt
                 if (ctx.mode == TransportMode.Importance && path[vIdx].bsdf.IsGuided())
                 {
                     // (pathguiding.cs) the density the other way round is that of a camera subpath, which draws from the guide of the vertex too
-                    path[vIdx - 1].pdfRev = path[vIdx].ConvertDensity(path[vIdx].bsdf.PDF(ps.wi, intr.wo, TransportMode.Radiance, BxDFReflTransFlags.All), path[vIdx - 1]);
+                    path[vIdx - 1].pdfRev = path[vIdx].ConvertDensity(path[vIdx].bsdf.PDF(ps.wi, intr.wo, TransportMode.Radiance, BxDFReflTransFlags.All), path[vIdx - 1], ctx.mode != TransportMode.Importance);
                     return;
                 }
                 // (not in pbrt-v4, which takes the density of the sampled direction for both ways: that holds for a phase
                 // function of the angle between the directions alone. The microflake phase functions have another density the
                 // other way round, and Vertex.Pdf() asks them for it, so the weights of the strategies only sum to one if the
                 // same is asked here.)
-                path[vIdx - 1].pdfRev = path[vIdx].ConvertDensity(intr.phase.PDF(ps.wi, intr.wo), path[vIdx - 1]);
+                path[vIdx - 1].pdfRev = path[vIdx].ConvertDensity(intr.phase.PDF(ps.wi, intr.wo), path[vIdx - 1], ctx.mode != TransportMode.Importance);
             }
 
             public override void OnEscape(WalkContext ctx)
@@ -1981,7 +2001,7 @@ namespace pbrt
                 }
 
                 // Initialize _vertex_ with surface intersection information
-                path[vIdx] = Vertex.CreateSurface(isect, bsdf, ctx.st.beta, pdfFwd, path[vIdx - 1]);
+                path[vIdx] = Vertex.CreateSurface(isect, bsdf, ctx.st.beta, pdfFwd, path[vIdx - 1], ctx.mode == TransportMode.Importance);
                 path[vIdx].reflectOnly = isect.material != null && isect.material.HasSubsurfaceScattering();
                 StoreSegment(ctx, vIdx);
                 path[vIdx].stack = ctx.stack;
@@ -2001,7 +2021,7 @@ namespace pbrt
                     Sw.Regularize();
                 }
                 anyNonSpecularBounces = true;
-                path[vIdx] = Vertex.CreateSurface(exitIntr, Sw, ctx.st.beta, areaPdf, path[vIdx - 1]);
+                path[vIdx] = Vertex.CreateSurface(exitIntr, Sw, ctx.st.beta, areaPdf, path[vIdx - 1], ctx.mode == TransportMode.Importance);
                 // (CreateSurface takes a density per solid angle: the density of the exit point is per unit area already)
                 path[vIdx].pdfFwd = areaPdf;
                 path[vIdx].subsurfaceExit = true;
@@ -2042,7 +2062,7 @@ namespace pbrt
                     path[vIdx].delta = true;
                     pdfRev = pdfFwd = 0;
                 }
-                path[vIdx - 1].pdfRev = path[vIdx].ConvertDensity(pdfRev, path[vIdx - 1]);
+                path[vIdx - 1].pdfRev = path[vIdx].ConvertDensity(pdfRev, path[vIdx - 1], ctx.mode != TransportMode.Importance);
                 if (nonSpecularLimit > 0 && !bs.IsSpecular() && ++nonSpecularCount >= nonSpecularLimit)
                 {
                     return false;
@@ -2174,7 +2194,7 @@ namespace pbrt
             {
                 Vertex first = Vertex.CreateLight(new EndpointInteraction(light, firstSurface), new SampledSpectrum(1.0f), 0);
                 Vertex ptMinus = cameraVertices[k - 1];
-                Float reverse = pt.PDF(integrator, first, ptMinus);
+                Float reverse = pt.PDF(integrator, first, ptMinus, true);
                 cameraSum += remap0(reverse) / remap0(ptMinus.pdfFwd) * pt.misSum;
             }
             // ("sms") The connection chose its object with the probability `chooser`: the density of the strategy has it, the others are over it
@@ -2269,17 +2289,17 @@ namespace pbrt
 
                 if (pt != null)
                     a4 = new ScopedAssignment<Float>(ref pt.pdfRev,
-                        s > 0 ? qs.PDF(integrator, qsMinus, pt, true)
+                        s > 0 ? qs.PDF(integrator, qsMinus, pt, true, true)
                               : pt.PDFLightOrigin(integrator.infiniteLights, ptMinus, lightSampler));
 
                 if (ptMinus != null)
                     a5 = new ScopedAssignment<Float>(ref ptMinus.pdfRev,
-                        s > 0 ? pt.PDF(integrator, qs, ptMinus, true) : pt.PDFLight(integrator, ptMinus));
+                        s > 0 ? pt.PDF(integrator, qs, ptMinus, true, true) : pt.PDFLight(integrator, ptMinus));
 
                 if (qs != null)
-                    a6 = new ScopedAssignment<Float>(ref qs.pdfRev, qsReverse >= 0 ? qsReverse : pt.PDF(integrator, ptMinus, qs));
+                    a6 = new ScopedAssignment<Float>(ref qs.pdfRev, qsReverse >= 0 ? qsReverse : pt.PDF(integrator, ptMinus, qs, false));
                 if (qsMinus != null)
-                    a7 = new ScopedAssignment<Float>(ref qsMinus.pdfRev, qs.PDF(integrator, standIn != null ? standIn : pt, qsMinus));
+                    a7 = new ScopedAssignment<Float>(ref qsMinus.pdfRev, qs.PDF(integrator, standIn != null ? standIn : pt, qsMinus, false));
 
                 Film film = camera.GetFilm();
                 Float splatScale = (Float)film.FullResolution().x * (Float)film.FullResolution().y /

@@ -1,0 +1,24 @@
+# gpis_medium_beckmann_bdpt: the medium of gpis_medium_beckmann.pbrt under "bdpt" (control: gpis_medium_beckmann.pbrt, volpath). The extinction is one-sided, so the
+# densities of the vertices carry the factor of it that depends on the way the light travels (PhaseFunction.DirectionalExtinction).
+LookAt 0 -5 1.6  0 0 0.2  0 0 1
+Camera "perspective" "float fov" 30
+Sampler "independent" "integer pixelsamples" 64 "integer seed" 4
+Integrator "bdpt" "string passorder" "scatter" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 20
+Film "rgb" "integer xresolution" 160 "integer yresolution" 120 "string filename" "gpis_medium_beckmann_bdpt.exr"
+WorldBegin
+MakeNamedMedium "gp" "string type" "gpis" "string gpkernel" "se" "float sigma" 0.07 "float lengthscale" 0.3 "string mean" "sphere" "float radius" 1 "string ndf" "beckmann"
+AttributeBegin
+AreaLightSource "diffuse" "rgb L" [60 60 60]
+Translate 2.2 -1.8 2.6
+Shape "sphere" "float radius" 0.25
+AttributeEnd
+LightSource "infinite" "rgb L" [0.02 0.025 0.035]
+AttributeBegin
+Material "diffuse" "rgb reflectance" [0.3 0.3 0.3]
+Shape "trianglemesh" "point3 P" [-20 -20 -1.2  20 -20 -1.2  20 20 -1.2  -20 20 -1.2] "integer indices" [0 1 2 0 2 3]
+AttributeEnd
+AttributeBegin
+MediumInterface "gp" ""
+Material "interface"
+Shape "sphere" "float radius" 1.6
+AttributeEnd
