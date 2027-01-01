@@ -30,7 +30,6 @@
 // 
 
 using System;
-using static std;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;

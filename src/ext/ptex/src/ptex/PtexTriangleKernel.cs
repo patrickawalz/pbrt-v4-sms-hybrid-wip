@@ -6,7 +6,6 @@ Copyright 2014 Disney Enterprises, Inc.  All rights reserved
 */
 
 using System;
-using static std;
 
 namespace Ptex
 {

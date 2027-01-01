@@ -4,7 +4,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
-using static std;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;

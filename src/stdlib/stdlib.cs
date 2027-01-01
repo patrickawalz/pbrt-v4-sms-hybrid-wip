@@ -1,6 +1,8 @@
 // stdlib/stdlib.cs
 
-// (no global `using static std`: a port whose original calls the C names bare has `using static std;` at the top of its file)
+// The functions of the library can be called bare, as C calls them (sqrtf(x), pow(x, y)), in every project that
+// imports stdlib: std::sqrt(x) of C++ is still std.sqrt(x).
+global using static std;
 
 using System;
 

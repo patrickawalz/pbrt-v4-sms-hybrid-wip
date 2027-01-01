@@ -16,7 +16,8 @@ piece of code does not meet yet is still the rule; `cohesion.md` lists what is n
 
 4. `std::sqrt(x)` is `std.sqrt(x)`. A call is a `std` call only where the original has `std::`.
 5. A C name that the original calls bare (`sqrtf`, `powf`, `fabs`, `pow`) is called bare: the function is in the stub
-   under that name and the file has `using static std;`.
+   under that name, and stdlib has `global using static std;` for every project that imports it (a project that gets
+   `std` through `pbrt_lib` and calls a bare name has `using static std;` in that file).
 6. A helper of the library itself (`PtexUtils::min`, `embree::sqrt`, `fastapprox::exp`) is a member of the port's class
    of that name, not a `std` call.
 7. No `System.Math` or `System.MathF` outside `src/stdlib`. A function that the stub lacks is added to it. Nothing goes
@@ -33,6 +34,8 @@ piece of code does not meet yet is still the rule; `cohesion.md` lists what is n
 10. `src/stdlib` (`stdlib.shproj`) is imported by every project that uses it. Its layout is that of newlib, musl and
     the GCC library: `libm/math`, `libm/common`, one function per file under newlib's file names, the headers at the
     top. The C form of a function is another function beside the C++ one.
+11a. Libraries to be ported in full, each as a project of its own that the others share where they use it: OpenImageIO
+    (with OpenEXR), IlmBase/Imath (shared source), Embree (after the others).
 
 ## 4. pbrt code and our own extensions
 

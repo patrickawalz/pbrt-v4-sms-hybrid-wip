@@ -7,7 +7,6 @@
 // Boulos's "syrah" (https://github.com/boulos/syrah/).
 
 using System;
-using static std;
 using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.X86;

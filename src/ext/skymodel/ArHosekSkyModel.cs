@@ -95,7 +95,6 @@ an updated version of this code has been published!
 // ArHosekSkyModel.{h,c} ported to C#
 
 using System;
-using static std;
 
 namespace pbrt
 {
