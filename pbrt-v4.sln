@@ -7,6 +7,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pbrt", "pbrt", "{847A08B9-AEF6-3D04-41C5-695BEA590268}"
 EndProject
+Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "stdlib", "src\stdlib\stdlib.shproj", "{5B0C1F0E-7A3D-4C1B-9B6E-2F4D8A91C3E7}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "pbrt_lib", "src\pbrt\pbrt_lib.csproj", "{6AE57BD0-C6FB-4B99-9BF4-20A04A0B9F0A}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "cmd", "cmd", "{2C902E92-2B56-4ACF-8121-F7601B6EB319}"
@@ -87,6 +89,10 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "osdtest", "src\pbrt\cmd\osdtest.csproj", "{E40842EC-F284-48E5-BF3F-7F8CBE2E358A}"
 EndProject
 Global
+	GlobalSection(SharedMSBuildProjectFiles) = preSolution
+		src\stdlib\stdlib.projitems*{5b0c1f0e-7a3d-4c1b-9b6e-2f4d8a91c3e7}*SharedItemsImports = 13
+		src\stdlib\stdlib.projitems*{6ae57bd0-c6fb-4b99-9bf4-20a04a0b9f0a}*SharedItemsImports = 5
+	EndGlobalSection
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Debug|x64 = Debug|x64
@@ -521,6 +527,7 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{5B0C1F0E-7A3D-4C1B-9B6E-2F4D8A91C3E7} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{847A08B9-AEF6-3D04-41C5-695BEA590268} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{6AE57BD0-C6FB-4B99-9BF4-20A04A0B9F0A} = {847A08B9-AEF6-3D04-41C5-695BEA590268}
 		{2C902E92-2B56-4ACF-8121-F7601B6EB319} = {847A08B9-AEF6-3D04-41C5-695BEA590268}

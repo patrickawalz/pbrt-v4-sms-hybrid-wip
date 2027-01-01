@@ -37,7 +37,6 @@ THE SOFTWARE.
 // Simple Cyhair loader.
 
 using System;
-using pbrt;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;

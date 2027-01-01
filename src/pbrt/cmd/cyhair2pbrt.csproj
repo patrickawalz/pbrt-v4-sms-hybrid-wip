@@ -16,7 +16,5 @@
   <ItemGroup>
     <Compile Include="cyhair2pbrt.cs" />
   </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="../pbrt_lib.csproj" />
-  </ItemGroup>
+  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" />
 </Project>

@@ -18,4 +18,5 @@
     <Compile Include="../../ext/opensubdiv/tests/osdtest.cs" />
     <ProjectReference Include="../../opensubdiv_lib/opensubdiv_lib.csproj" />
   </ItemGroup>
+  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" />
 </Project>

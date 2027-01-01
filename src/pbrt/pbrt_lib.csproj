@@ -38,4 +38,5 @@
   <ItemGroup>
     <InternalsVisibleTo Include="pbrt_test" />
   </ItemGroup>
+  <Import Project="../stdlib/stdlib.projitems" Label="Shared" />
 </Project>

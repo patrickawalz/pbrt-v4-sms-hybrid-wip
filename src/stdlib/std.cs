@@ -6,7 +6,14 @@
 using System;
 using System.Runtime.CompilerServices;
 
+// A shared source project (stdlib): every project that uses the stub compiles this file. The class is public in the
+// assembly that the others get it from (pbrt_lib) and in a program that stands alone; a library that pbrt_lib itself
+// references defines STDLIB_INTERNAL, so that there is one public `std` for the projects that reference both.
+#if STDLIB_INTERNAL
+internal static partial class std
+#else
 public static partial class std
+#endif
 {
 
     // ---- abs / min / max ------------------------------------------------------

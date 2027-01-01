@@ -15,6 +15,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="rgb2spec_opt.cs" />
-    <Compile Include="../std.cs" />
   </ItemGroup>
+  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" />
 </Project>
