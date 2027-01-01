@@ -102,7 +102,22 @@ has a choice, the one that leaves fewer ties between an extension and anything b
        runs part after a few iterations; it needs a fixed partition of the rows with one accumulator each, added in order;
      - drawn lazily while rendering, by whichever thread asks first: the realization of `fieldmesh.cs`;
      - learned while rendering, as in Open PGL: EARS (`cpu/ears.cs`), lens guiding, photon guiding.
-2. **`Float`**: pbrt-v4's own code back to pbrt-v4's types first (triangle mesh, shapes, cameras, lights), then each added feature.
+2. **`Float`**: **begun** (1 January 2027).
+   * pbrt-v4's own files were compared with pbrt-v4 function by function (`tools/cohesion/doubleinventory.py`). After the
+     triangle, what is in `double` in them is either in `double` in pbrt-v4 too (the film sums, `SummedAreaTable`, `AliasTable`,
+     `PiecewiseLinear2D`, the MLT statistics, `DifferenceOfProducts` and the other error-free transformations) or belongs to
+     something added to a pbrt class (the diced quadrics, the line and texture sampling of the area lights, the droplets of the
+     cloud). One function of pbrt-v4 is replaced by another method: `Transform.Decompose` (the closest rotation in closed
+     form, in `double`, where pbrt-v4 iterates the polar decomposition in `Float` and exits on a singular matrix). It is left
+     until it is decided whether pbrt-v4's is wanted back.
+   * The added features, one at a time: `tools/cohesion/tofloat.py` on the files of the feature and its tests, the build, the
+     tests before and after. Where a result moves by more than the rounding of `Float`, the formula that loses the digits is
+     looked for and replaced by pbrt's robust form (`AngleBetween` for the angle of two nearly equal directions,
+     `DifferenceOfProducts`, `SafeSqrt`), and only what still fails stays in `double`, listed below.
+   * Done: the retroreflectors (`retroreflector.cs`; 16 tests pass as before; the values agree to 5 or 6 digits). The table of
+     the glass beads took the angle of the returned ray as `acos` of a cosine next to 1, which put the rays of its first bins
+     in the wrong bins at 32 bits (the value toward the source 2.5 times too large); it and the three places of the BxDF
+     that did the same are `AngleBetween` now (17234 against 17424 in `double`).
    * `Triangle.IntersectTriangle` (`shapes.cs`): **done**, the edge functions are pbrt-v4's again (`DifferenceOfProducts` in `Float`,
      the fall back to `double` only where one is zero).
    * Still to compare with pbrt-v4, by their count of `double`: `util/spectrum.cs` (121), `util/math.cs` (106), `bxdfs.cs` (67),

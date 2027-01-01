@@ -19,12 +19,12 @@ namespace pbrt
         {
             // An ideal cube along the normal: the light enters the corner by six orders, a sixth of the area each when it returns... in all two thirds of the opening
             CubeCornerGeometry corner = new CubeCornerGeometry(0, 0, 0, 0, 0, 0);
-            Vector3<double> straight = new Vector3<double>(0, 0, -1);
-            double total = 0;
+            Vector3f straight = new Vector3f(0, 0, -1);
+            Float total = 0;
             int orders = 0;
             foreach (int[] order in CubeCornerGeometry.Orders)
             {
-                if (corner.Region(order, straight, out double share, out Vector3<double> exit))
+                if (corner.Region(order, straight, out Float share, out Vector3f exit))
                 {
                     total += share;
                     ++orders;
@@ -46,11 +46,11 @@ namespace pbrt
             int checks = 0;
             for (int i = 0; i < 200; ++i)
             {
-                double z = 0.5 + 0.5 * rng.Uniform<Float>(), phi = 2 * Math.PI * rng.Uniform<Float>(), s = std.sqrt(1 - z * z);
-                Vector3<double> d = new Vector3<double>(s * std.cos(phi), s * std.sin(phi), -z);
+                Float z = 0.5f + 0.5f * rng.Uniform<Float>(), phi = 2 * Pi * rng.Uniform<Float>(), s = std.sqrt(1 - z * z);
+                Vector3f d = new Vector3f(s * std.cos(phi), s * std.sin(phi), -z);
                 foreach (int[] order in CubeCornerGeometry.Orders)
                 {
-                    if (corner.Region(order, d, out double share, out Vector3<double> exit))
+                    if (corner.Region(order, d, out Float share, out Vector3f exit))
                     {
                         ++checks;
                         EXPECT_NEAR((float)exit.x, (float)(-d.x), 1e-5f);
@@ -66,15 +66,15 @@ namespace pbrt
         public static void ApertureFallsWithTheAngle()
         {
             CubeCornerGeometry corner = new CubeCornerGeometry(0, 0, 0, 0, 0, 0);
-            double previous = 1;
-            foreach (double degrees in new double[] { 0, 20, 40, 55 })
+            Float previous = 1;
+            foreach (Float degrees in new Float[] { 0, 20, 40, 55 })
             {
-                double a = degrees * Math.PI / 180;
-                Vector3<double> d = new Vector3<double>(std.sin(a), 0, -std.cos(a));
-                double total = 0;
+                Float a = degrees * Pi / 180;
+                Vector3f d = new Vector3f(std.sin(a), 0, -std.cos(a));
+                Float total = 0;
                 foreach (int[] order in CubeCornerGeometry.Orders)
                 {
-                    if (corner.Region(order, d, out double share, out Vector3<double> exit))
+                    if (corner.Region(order, d, out Float share, out Vector3f exit))
                     {
                         total += share;
                     }
@@ -114,7 +114,7 @@ namespace pbrt
                 {
                     Float sin = (Float)std.sqrt(1 - cosine * cosine);
                     Vector3f wo = new Vector3f(sin, 0, cosine);
-                    double sum = 0;
+                    Float sum = 0;
                     int n = 40000;
                     RNG rng = new RNG(9);
                     for (int i = 0; i < n; ++i)
@@ -125,7 +125,7 @@ namespace pbrt
                             sum += s.value().f[0] * std.abs(s.value().wi.z) / s.value().pdf;
                         }
                     }
-                    double albedo = sum / n;
+                    Float albedo = sum / n;
                     Console.WriteLine("prism metal " + metal + " cos " + cosine + ": albedo " + albedo);
                     EXPECT_LT((float)albedo, 1.0f);
                     EXPECT_GT((float)albedo, 0.02f);
@@ -214,7 +214,7 @@ namespace pbrt
             {
                 Float sin = (Float)std.sqrt(1 - cosine * cosine);
                 Vector3f wo = new Vector3f(sin, 0, cosine);
-                double sum = 0;
+                Float sum = 0;
                 int n = 60000;
                 RNG rng = new RNG(11);
                 for (int i = 0; i < n; ++i)
@@ -225,7 +225,7 @@ namespace pbrt
                         sum += s.value().f[0] * std.abs(s.value().wi.z) / s.value().pdf;
                     }
                 }
-                double albedo = sum / n;
+                Float albedo = sum / n;
                 Console.WriteLine("bead cos " + cosine + ": albedo " + albedo);
                 EXPECT_LT((float)albedo, 1.0f);
                 EXPECT_GT((float)albedo, 0.2f);
@@ -267,21 +267,21 @@ namespace pbrt
         {
             // an ideal corner loses no light by its geometry: what enters leaves after one, two or three faces, whichever it meets
             CubeCornerGeometry corner = new CubeCornerGeometry(0, 0, 0, 0, 0, 0);
-            foreach (double degrees in new double[] { 0, 10, 20, 30, 40 })
+            foreach (Float degrees in new Float[] { 0, 10, 20, 30, 40 })
             {
-                foreach (double azimuth in new double[] { 0, 60, 135 })
+                foreach (Float azimuth in new Float[] { 0, 60, 135 })
                 {
-                    double a = degrees * Math.PI / 180, b = azimuth * Math.PI / 180;
-                    Vector3<double> d = new Vector3<double>(std.sin(a) * std.cos(b), std.sin(a) * std.sin(b), -std.cos(a));
-                    double[] byLength = new double[4];
+                    Float a = degrees * Pi / 180, b = azimuth * Pi / 180;
+                    Vector3f d = new Vector3f(std.sin(a) * std.cos(b), std.sin(a) * std.sin(b), -std.cos(a));
+                    Float[] byLength = new Float[4];
                     foreach (int[] path in CubeCornerGeometry.Paths)
                     {
-                        if (corner.Region(path, d, out double share, out Vector3<double> exit))
+                        if (corner.Region(path, d, out Float share, out Vector3f exit))
                         {
                             byLength[path.Length] += share;
                         }
                     }
-                    double total = byLength[1] + byLength[2] + byLength[3];
+                    Float total = byLength[1] + byLength[2] + byLength[3];
                     Console.WriteLine("angle " + degrees + " azimuth " + azimuth + ": one face " + byLength[1] + ", two " + byLength[2] + ", three " + byLength[3] + ", total " + total);
                     EXPECT_NEAR((float)total, 1f, 2e-3f);
                 }
