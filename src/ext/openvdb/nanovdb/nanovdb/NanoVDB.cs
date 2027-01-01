@@ -149,87 +149,87 @@ namespace nanovdb
         }
 
         // Floor/Ceil/Pow/Abs helpers used by the samplers
-        public static int Floor(float x) { return (int)std.floor(x); }
-        public static int Floor(double x) { return (int)std.floor(x); }
-        public static int Ceil(float x) { return (int)std.ceil(x); }
-        public static int Ceil(double x) { return (int)std.ceil(x); }
+        public static int Floor(float x) { return (int)floorf(x); }
+        public static int Floor(double x) { return (int)floor(x); }
+        public static int Ceil(float x) { return (int)ceilf(x); }
+        public static int Ceil(double x) { return (int)ceil(x); }
 
         // Round<Coord>(Vec3<float>): rintf
         public static Coord Round(Vec3<float> xyz)
         {
-            return new Coord((int)std.rint(xyz[0]), (int)std.rint(xyz[1]),
-                             (int)std.rint(xyz[2]));
+            return new Coord((int)rintf(xyz[0]), (int)rintf(xyz[1]),
+                             (int)rintf(xyz[2]));
         }
         // Round<Coord>(Vec3<double>)
         public static Coord Round(Vec3<double> xyz)
         {
-            return new Coord((int)std.floor(xyz[0] + 0.5), (int)std.floor(xyz[1] + 0.5), (int)std.floor(xyz[2] + 0.5));
+            return new Coord((int)floor(xyz[0] + 0.5), (int)floor(xyz[1] + 0.5), (int)floor(xyz[2] + 0.5));
         }
 
         // matMult: float matrices (fmaf)
         public static Vec3<float> matMult(float* mat, Vec3<float> xyz)
         {
-            return new Vec3<float>(std.fma(xyz[0], mat[0], std.fma(xyz[1], mat[1], xyz[2] * mat[2])),
-                                   std.fma(xyz[0], mat[3], std.fma(xyz[1], mat[4], xyz[2] * mat[5])),
-                                   std.fma(xyz[0], mat[6], std.fma(xyz[1], mat[7], xyz[2] * mat[8])));
+            return new Vec3<float>(fmaf(xyz[0], mat[0], fmaf(xyz[1], mat[1], xyz[2] * mat[2])),
+                                   fmaf(xyz[0], mat[3], fmaf(xyz[1], mat[4], xyz[2] * mat[5])),
+                                   fmaf(xyz[0], mat[6], fmaf(xyz[1], mat[7], xyz[2] * mat[8])));
         }
         public static Vec3<double> matMult(float* mat, Vec3<double> xyz)
         {
             // Vec3T(fmaf(xyz[0], mat[0], ...)) with xyz[i] converted to float
             float x = (float)xyz[0], y = (float)xyz[1], z = (float)xyz[2];
-            return new Vec3<double>(std.fma(x, mat[0], std.fma(y, mat[1], z * mat[2])),
-                                    std.fma(x, mat[3], std.fma(y, mat[4], z * mat[5])),
-                                    std.fma(x, mat[6], std.fma(y, mat[7], z * mat[8])));
+            return new Vec3<double>(fma(x, mat[0], fma(y, mat[1], z * mat[2])),
+                                    fma(x, mat[3], fma(y, mat[4], z * mat[5])),
+                                    fma(x, mat[6], fma(y, mat[7], z * mat[8])));
         }
         public static Vec3<float> matMult(double* mat, Vec3<float> xyz)
         {
-            return new Vec3<float>((float)std.fma((double)xyz[0], mat[0], std.fma((double)xyz[1], mat[1], (double)xyz[2] * mat[2])),
-                                   (float)std.fma((double)xyz[0], mat[3], std.fma((double)xyz[1], mat[4], (double)xyz[2] * mat[5])),
-                                   (float)std.fma((double)xyz[0], mat[6], std.fma((double)xyz[1], mat[7], (double)xyz[2] * mat[8])));
+            return new Vec3<float>((float)fma((double)xyz[0], mat[0], fma((double)xyz[1], mat[1], (double)xyz[2] * mat[2])),
+                                   (float)fma((double)xyz[0], mat[3], fma((double)xyz[1], mat[4], (double)xyz[2] * mat[5])),
+                                   (float)fma((double)xyz[0], mat[6], fma((double)xyz[1], mat[7], (double)xyz[2] * mat[8])));
         }
         public static Vec3<double> matMult(double* mat, Vec3<double> xyz)
         {
-            return new Vec3<double>(std.fma(xyz[0], mat[0], std.fma(xyz[1], mat[1], xyz[2] * mat[2])),
-                                    std.fma(xyz[0], mat[3], std.fma(xyz[1], mat[4], xyz[2] * mat[5])),
-                                    std.fma(xyz[0], mat[6], std.fma(xyz[1], mat[7], xyz[2] * mat[8])));
+            return new Vec3<double>(fma(xyz[0], mat[0], fma(xyz[1], mat[1], xyz[2] * mat[2])),
+                                    fma(xyz[0], mat[3], fma(xyz[1], mat[4], xyz[2] * mat[5])),
+                                    fma(xyz[0], mat[6], fma(xyz[1], mat[7], xyz[2] * mat[8])));
         }
         public static Vec3<float> matMult(float* mat, float* vec, Vec3<float> xyz)
         {
-            return new Vec3<float>(std.fma(xyz[0], mat[0], std.fma(xyz[1], mat[1], std.fma(xyz[2], mat[2], vec[0]))),
-                                   std.fma(xyz[0], mat[3], std.fma(xyz[1], mat[4], std.fma(xyz[2], mat[5], vec[1]))),
-                                   std.fma(xyz[0], mat[6], std.fma(xyz[1], mat[7], std.fma(xyz[2], mat[8], vec[2]))));
+            return new Vec3<float>(fmaf(xyz[0], mat[0], fmaf(xyz[1], mat[1], fmaf(xyz[2], mat[2], vec[0]))),
+                                   fmaf(xyz[0], mat[3], fmaf(xyz[1], mat[4], fmaf(xyz[2], mat[5], vec[1]))),
+                                   fmaf(xyz[0], mat[6], fmaf(xyz[1], mat[7], fmaf(xyz[2], mat[8], vec[2]))));
         }
         public static Vec3<double> matMult(float* mat, float* vec, Vec3<double> xyz)
         {
             float x = (float)xyz[0], y = (float)xyz[1], z = (float)xyz[2];
-            return new Vec3<double>(std.fma(x, mat[0], std.fma(y, mat[1], std.fma(z, mat[2], vec[0]))),
-                                    std.fma(x, mat[3], std.fma(y, mat[4], std.fma(z, mat[5], vec[1]))),
-                                    std.fma(x, mat[6], std.fma(y, mat[7], std.fma(z, mat[8], vec[2]))));
+            return new Vec3<double>(fma(x, mat[0], fma(y, mat[1], fma(z, mat[2], vec[0]))),
+                                    fma(x, mat[3], fma(y, mat[4], fma(z, mat[5], vec[1]))),
+                                    fma(x, mat[6], fma(y, mat[7], fma(z, mat[8], vec[2]))));
         }
         public static Vec3<float> matMult(double* mat, double* vec, Vec3<float> xyz)
         {
-            return new Vec3<float>((float)std.fma((double)xyz[0], mat[0], std.fma((double)xyz[1], mat[1], std.fma((double)xyz[2], mat[2], vec[0]))),
-                                   (float)std.fma((double)xyz[0], mat[3], std.fma((double)xyz[1], mat[4], std.fma((double)xyz[2], mat[5], vec[1]))),
-                                   (float)std.fma((double)xyz[0], mat[6], std.fma((double)xyz[1], mat[7], std.fma((double)xyz[2], mat[8], vec[2]))));
+            return new Vec3<float>((float)fma((double)xyz[0], mat[0], fma((double)xyz[1], mat[1], fma((double)xyz[2], mat[2], vec[0]))),
+                                   (float)fma((double)xyz[0], mat[3], fma((double)xyz[1], mat[4], fma((double)xyz[2], mat[5], vec[1]))),
+                                   (float)fma((double)xyz[0], mat[6], fma((double)xyz[1], mat[7], fma((double)xyz[2], mat[8], vec[2]))));
         }
         public static Vec3<double> matMult(double* mat, double* vec, Vec3<double> xyz)
         {
-            return new Vec3<double>(std.fma(xyz[0], mat[0], std.fma(xyz[1], mat[1], std.fma(xyz[2], mat[2], vec[0]))),
-                                    std.fma(xyz[0], mat[3], std.fma(xyz[1], mat[4], std.fma(xyz[2], mat[5], vec[1]))),
-                                    std.fma(xyz[0], mat[6], std.fma(xyz[1], mat[7], std.fma(xyz[2], mat[8], vec[2]))));
+            return new Vec3<double>(fma(xyz[0], mat[0], fma(xyz[1], mat[1], fma(xyz[2], mat[2], vec[0]))),
+                                    fma(xyz[0], mat[3], fma(xyz[1], mat[4], fma(xyz[2], mat[5], vec[1]))),
+                                    fma(xyz[0], mat[6], fma(xyz[1], mat[7], fma(xyz[2], mat[8], vec[2]))));
         }
         // matMultT
         public static Vec3<float> matMultT(float* mat, Vec3<float> xyz)
         {
-            return new Vec3<float>(std.fma(xyz[0], mat[0], std.fma(xyz[1], mat[3], xyz[2] * mat[6])),
-                                   std.fma(xyz[0], mat[1], std.fma(xyz[1], mat[4], xyz[2] * mat[7])),
-                                   std.fma(xyz[0], mat[2], std.fma(xyz[1], mat[5], xyz[2] * mat[8])));
+            return new Vec3<float>(fmaf(xyz[0], mat[0], fmaf(xyz[1], mat[3], xyz[2] * mat[6])),
+                                   fmaf(xyz[0], mat[1], fmaf(xyz[1], mat[4], xyz[2] * mat[7])),
+                                   fmaf(xyz[0], mat[2], fmaf(xyz[1], mat[5], xyz[2] * mat[8])));
         }
         public static Vec3<double> matMultT(double* mat, Vec3<double> xyz)
         {
-            return new Vec3<double>(std.fma(xyz[0], mat[0], std.fma(xyz[1], mat[3], xyz[2] * mat[6])),
-                                    std.fma(xyz[0], mat[1], std.fma(xyz[1], mat[4], xyz[2] * mat[7])),
-                                    std.fma(xyz[0], mat[2], std.fma(xyz[1], mat[5], xyz[2] * mat[8])));
+            return new Vec3<double>(fma(xyz[0], mat[0], fma(xyz[1], mat[3], xyz[2] * mat[6])),
+                                    fma(xyz[0], mat[1], fma(xyz[1], mat[4], xyz[2] * mat[7])),
+                                    fma(xyz[0], mat[2], fma(xyz[1], mat[5], xyz[2] * mat[8])));
         }
     }
 

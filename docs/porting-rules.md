@@ -11,6 +11,11 @@ piece of code does not meet yet is still the rule; `cohesion.md` lists what is n
    redesign, no easier approximation, no switch in the place of the real algorithm, no partial port. What cannot be
    ported is said before the work starts.
 3. The goal is that an update of the library can be brought in by reading its diff.
+3a. Where the original has a header and its source in the same folder (`foo.h`, `foo.cpp`), the port is one file,
+    `foo.cs`: the content of the .h first, that of the .c or .cpp after it. This is for every port.
+    Where the header and the source are in different folders (an include directory and a source directory), the
+    port keeps both folders and both file names, `include/.../foo.cs` and `src/.../foo.cs`, and the type is a partial
+    class or struct across the two.
 
 ## 2. Calls, constants and types are spelled as the original spells them
 
@@ -42,16 +47,20 @@ piece of code does not meet yet is still the rule; `cohesion.md` lists what is n
 
         src/stdlib/
           std.cs                         the class, its accessibility, `global using static std;`
-          libc/include/                  the headers: math.cs (M_PI, FP_*, fpclassify), stdint.cs, stddef.cs, limits.cs
-                                         (INT_MAX ...), float.cs (FLT_EPSILON ...), stdlib.cs (_byteswap_*),
-                                         machine/endian.cs, machine/_default_types.cs
-          libc/stdlib/                   <stdlib.h>: abs.cs, labs.cs
+          libc/                          stdint.cs, stddef.cs, limits.cs (INT_MAX ...), float.cs (FLT_EPSILON ...)
+          libc/machine/                  endian.cs, _default_types.cs
+          libc/stdlib/                   <stdlib.h>: stdlib.cs (_byteswap_*), abs.cs, labs.cs
           libc/string/                   <string.h>: memcpy.cs, memmove.cs
+          libm/                          math.cs (M_PI, FP_*, fpclassify: what <math.h> declares and no source file has)
           libm/math/, libm/common/       <math.h> and <cmath>: one function per file, newlib's names (w_sqrt.cs for
                                          double, wf_sqrt.cs for float with sqrtf; s_sin.cs, sf_sin.cs; e_exp.cs)
           libstdcxx/                     the C++ headers: algorithm.cs (min, max, clamp, partition, nth_element),
                                          utility.cs (swap, pair, make_pair), limits.cs (numeric_limits), cmath.cs (the
                                          integer overloads of <cmath>)
+
+    There is no include directory in stdlib (a rule of stdlib for now; a port keeps the directories of its
+    original). A header with no source of its own is a file beside the sources that it
+    declares.
 
     The structure is loose (the library is a hybrid of newlib, musl and the GCC library): close to the originals so
     that a file is found where one looks for it, not a copy of any one of them.

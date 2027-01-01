@@ -1,4 +1,4 @@
-// stdlib/libc/include/limits.cs
+// stdlib/libc/limits.cs
 
 using System;
 

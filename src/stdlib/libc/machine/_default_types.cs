@@ -1,4 +1,4 @@
-// stdlib/libc/include/machine/_default_types.cs
+// stdlib/libc/machine/_default_types.cs
 
 global using __int8_t = System.SByte;
 global using __uint8_t = System.Byte;

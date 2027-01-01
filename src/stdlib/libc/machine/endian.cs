@@ -1,4 +1,4 @@
-// stdlib/libc/include/machine/endian.cs
+// stdlib/libc/machine/endian.cs
 
 using System;
 

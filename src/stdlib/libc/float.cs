@@ -1,4 +1,4 @@
-// stdlib/libc/include/float.cs
+// stdlib/libc/float.cs
 
 using System;
 

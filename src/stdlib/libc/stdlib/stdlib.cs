@@ -1,4 +1,4 @@
-// stdlib/libc/include/stdlib.cs
+// stdlib/libc/stdlib/stdlib.cs
 
 using System;
 
