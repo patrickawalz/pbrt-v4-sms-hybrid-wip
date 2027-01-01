@@ -1,0 +1,104 @@
+sphere(1) | tetrahedral h 1.0E-006       | angle mean 1.79E-002 median 1.68E-002 99% 4.11E-002 worst 5.41E-002 rad | length off by up to 4.98E-002 |  181.3 ns
+sphere(1) | tetrahedral h 1.0E-005       | angle mean 1.79E-003 median 1.68E-003 99% 4.23E-003 worst 6.23E-003 rad | length off by up to 5.27E-003 |  181.0 ns
+sphere(1) | tetrahedral h 3.5E-004       | angle mean 1.13E-004 median 1.13E-004 99% 2.25E-004 worst 2.61E-004 rad | length off by up to 3.48E-004 |  167.3 ns
+sphere(1) | tetrahedral h 1.0E-003       | angle mean 3.17E-004 median 3.23E-004 99% 5.02E-004 worst 5.29E-004 rad | length off by up to 6.35E-004 |  181.4 ns
+sphere(1) | tetrahedral h 4.9E-003       | angle mean 1.57E-003 median 1.59E-003 99% 2.44E-003 worst 2.47E-003 rad | length off by up to 2.86E-003 |  165.8 ns
+sphere(1) | central h 1.0E-005           | angle mean 2.65E-003 median 2.56E-003 99% 5.70E-003 worst 7.15E-003 rad | length off by up to 8.01E-003 |  223.1 ns
+sphere(1) | central h 3.5E-004           | angle mean 9.00E-005 median 8.64E-005 99% 1.94E-004 worst 2.42E-004 rad | length off by up to 2.55E-004 |  225.9 ns
+sphere(1) | central h 1.0E-003           | angle mean 2.81E-005 median 2.71E-005 99% 6.29E-005 worst 8.01E-005 rad | length off by up to 8.58E-005 |   37.9 ns
+sphere(1) | central h 4.9E-003           | angle mean 5.95E-006 median 5.68E-006 99% 1.35E-005 worst 1.71E-005 rad | length off by up to 2.43E-005 |   11.9 ns
+sphere(1) | central h 1.0E-002           | angle mean 8.52E-006 median 8.37E-006 99% 1.69E-005 worst 1.92E-005 rad | length off by up to 3.98E-005 |   11.9 ns
+sphere(1) | central true step h 3.5E-004 | angle mean 8.08E-005 median 7.81E-005 99% 1.76E-004 worst 2.20E-004 rad | length off by up to 2.09E-004 |  135.6 ns
+sphere(1) | central true step h 1.0E-003 | angle mean 2.83E-005 median 2.74E-005 99% 6.29E-005 worst 7.76E-005 rad | length off by up to 7.46E-005 |  135.5 ns
+sphere(1) | central true step h 4.9E-003 | angle mean 5.98E-006 median 5.70E-006 99% 1.35E-005 worst 1.71E-005 rad | length off by up to 2.21E-005 |  135.4 ns
+sphere(1) | analytic (walked)            | angle mean 1.65E-009 median 9.54E-012 99% 1.89E-008 worst 2.17E-008 rad | length off by up to 1.19E-007 |   40.8 ns
+float sphere(1): value walked 9.3 ns, compiled 9.3 ns
+torus(0.8, 0.25) | tetrahedral h 1.0E-006       | angle mean 1.55E-002 median 1.29E-002 99% 5.00E-002 worst 6.92E-002 rad | length off by up to 1.04E-001 |  299.1 ns
+torus(0.8, 0.25) | tetrahedral h 1.0E-005       | angle mean 1.53E-003 median 1.30E-003 99% 4.63E-003 worst 6.28E-003 rad | length off by up to 7.19E-003 |  273.8 ns
+torus(0.8, 0.25) | tetrahedral h 3.5E-004       | angle mean 4.31E-004 median 4.38E-004 99% 8.65E-004 worst 9.21E-004 rad | length off by up to 7.31E-004 |  111.7 ns
+torus(0.8, 0.25) | tetrahedral h 1.0E-003       | angle mean 1.24E-003 median 1.26E-003 99% 2.48E-003 worst 2.58E-003 rad | length off by up to 2.00E-003 |  111.7 ns
+torus(0.8, 0.25) | tetrahedral h 4.9E-003       | angle mean 6.08E-003 median 6.23E-003 99% 1.22E-002 worst 1.27E-002 rad | length off by up to 9.98E-003 |  108.1 ns
+torus(0.8, 0.25) | central h 1.0E-005           | angle mean 1.65E-003 median 1.40E-003 99% 5.52E-003 worst 9.04E-003 rad | length off by up to 9.46E-003 |  176.2 ns
+torus(0.8, 0.25) | central h 3.5E-004           | angle mean 5.36E-005 median 4.70E-005 99% 1.67E-004 worst 2.68E-004 rad | length off by up to 3.63E-004 |  172.9 ns
+torus(0.8, 0.25) | central h 1.0E-003           | angle mean 1.68E-005 median 1.39E-005 99% 5.98E-005 worst 9.53E-005 rad | length off by up to 1.03E-004 |  156.8 ns
+torus(0.8, 0.25) | central h 4.9E-003           | angle mean 3.28E-005 median 3.52E-005 99% 5.46E-005 worst 5.87E-005 rad | length off by up to 1.02E-004 |  151.8 ns
+torus(0.8, 0.25) | central h 1.0E-002           | angle mean 1.36E-004 median 1.46E-004 99% 2.21E-004 worst 2.25E-004 rad | length off by up to 4.01E-004 |  150.8 ns
+torus(0.8, 0.25) | central true step h 3.5E-004 | angle mean 4.62E-005 median 3.77E-005 99% 1.63E-004 worst 2.69E-004 rad | length off by up to 2.99E-004 |   41.8 ns
+torus(0.8, 0.25) | central true step h 1.0E-003 | angle mean 1.60E-005 median 1.29E-005 99% 5.77E-005 worst 9.66E-005 rad | length off by up to 7.86E-005 |   44.7 ns
+torus(0.8, 0.25) | central true step h 4.9E-003 | angle mean 3.32E-005 median 3.55E-005 99% 5.53E-005 worst 5.92E-005 rad | length off by up to 1.01E-004 |   43.2 ns
+torus(0.8, 0.25) | analytic (walked)            | angle mean 5.00E-008 median 3.81E-008 99% 1.87E-007 worst 2.75E-007 rad | length off by up to 1.20E-007 |   61.1 ns
+float torus(0.8, 0.25): value walked 23.1 ns, compiled 22.3 ns
+box(0.6, 0.4, 0.5, 0.1) | tetrahedral h 1.0E-006       | angle mean 1.76E-004 median 0.00E+000 99% 2.67E-003 worst 4.02E-003 rad | length off by up to 1.75E-002 |  125.6 ns
+box(0.6, 0.4, 0.5, 0.1) | tetrahedral h 1.0E-005       | angle mean 1.85E-005 median 0.00E+000 99% 2.79E-004 worst 4.31E-004 rad | length off by up to 1.80E-003 |  120.6 ns
+box(0.6, 0.4, 0.5, 0.1) | tetrahedral h 3.5E-004       | angle mean 1.30E-004 median 0.00E+000 99% 1.72E-003 worst 1.73E-003 rad | length off by up to 1.97E-003 |  125.7 ns
+box(0.6, 0.4, 0.5, 0.1) | tetrahedral h 1.0E-003       | angle mean 3.78E-004 median 0.00E+000 99% 4.98E-003 worst 5.00E-003 rad | length off by up to 5.76E-003 |  125.7 ns
+box(0.6, 0.4, 0.5, 0.1) | tetrahedral h 4.9E-003       | angle mean 1.91E-003 median 0.00E+000 99% 2.45E-002 worst 2.84E-002 rad | length off by up to 2.89E-002 |  125.6 ns
+box(0.6, 0.4, 0.5, 0.1) | central h 1.0E-005           | angle mean 1.85E-005 median 0.00E+000 99% 3.33E-004 worst 5.89E-004 rad | length off by up to 1.93E-003 |  198.1 ns
+box(0.6, 0.4, 0.5, 0.1) | central h 3.5E-004           | angle mean 2.22E-006 median 0.00E+000 99% 4.52E-005 worst 9.46E-005 rad | length off by up to 7.22E-005 |  199.2 ns
+box(0.6, 0.4, 0.5, 0.1) | central h 1.0E-003           | angle mean 1.93E-006 median 0.00E+000 99% 1.34E-005 worst 1.48E-003 rad | length off by up to 4.71E-005 |  198.5 ns
+box(0.6, 0.4, 0.5, 0.1) | central h 4.9E-003           | angle mean 8.46E-005 median 0.00E+000 99% 2.50E-003 worst 1.12E-002 rad | length off by up to 8.04E-004 |  127.9 ns
+box(0.6, 0.4, 0.5, 0.1) | central h 1.0E-002           | angle mean 3.66E-004 median 0.00E+000 99% 1.33E-002 worst 2.38E-002 rad | length off by up to 3.31E-003 |  127.5 ns
+box(0.6, 0.4, 0.5, 0.1) | central true step h 3.5E-004 | angle mean 5.27E-007 median 0.00E+000 99% 9.78E-006 worst 9.46E-005 rad | length off by up to 1.73E-005 |  126.3 ns
+box(0.6, 0.4, 0.5, 0.1) | central true step h 1.0E-003 | angle mean 1.93E-006 median 0.00E+000 99% 1.34E-005 worst 1.48E-003 rad | length off by up to 3.42E-005 |  126.1 ns
+box(0.6, 0.4, 0.5, 0.1) | central true step h 4.9E-003 | angle mean 8.46E-005 median 0.00E+000 99% 2.50E-003 worst 1.12E-002 rad | length off by up to 8.02E-004 |  117.8 ns
+box(0.6, 0.4, 0.5, 0.1) | analytic (walked)            | angle mean 6.92E-009 median 0.00E+000 99% 1.17E-007 worst 1.35E-007 rad | length off by up to 1.22E-007 |   66.8 ns
+float box(0.6, 0.4, 0.5, 0.1): value walked 12.0 ns, compiled 12.0 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | tetrahedral h 1.0E-006       | angle mean 3.16E-002 median 1.35E-002 99% 4.35E-001 worst 4.35E-001 rad | length off by up to 5.49E-001 |   97.4 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | tetrahedral h 1.0E-005       | angle mean 1.95E-002 median 1.32E-003 99% 4.35E-001 worst 4.35E-001 rad | length off by up to 5.48E-001 |  108.0 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | tetrahedral h 3.5E-004       | angle mean 1.88E-002 median 1.17E-004 99% 4.35E-001 worst 5.15E-001 rad | length off by up to 5.48E-001 |  106.8 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | tetrahedral h 1.0E-003       | angle mean 1.99E-002 median 3.20E-004 99% 4.35E-001 worst 7.68E-001 rad | length off by up to 5.48E-001 |   97.3 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | tetrahedral h 4.9E-003       | angle mean 2.71E-002 median 1.59E-003 99% 4.35E-001 worst 8.54E-001 rad | length off by up to 5.48E-001 |   97.6 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | central h 1.0E-005           | angle mean 1.87E-003 median 1.76E-003 99% 5.55E-003 worst 8.98E-003 rad | length off by up to 8.72E-003 |  170.9 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | central h 3.5E-004           | angle mean 8.78E-005 median 6.06E-005 99% 1.93E-004 worst 7.82E-002 rad | length off by up to 6.98E-002 |  156.1 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | central h 1.0E-003           | angle mean 5.75E-004 median 2.01E-005 99% 6.67E-005 worst 4.98E-001 rad | length off by up to 2.63E-001 |  172.7 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | central h 4.9E-003           | angle mean 2.82E-003 median 6.20E-006 99% 2.32E-002 worst 7.26E-001 rad | length off by up to 2.92E-001 |  171.6 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | central h 1.0E-002           | angle mean 6.00E-003 median 1.04E-005 99% 2.39E-001 worst 7.56E-001 rad | length off by up to 2.93E-001 |  166.8 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | central true step h 3.5E-004 | angle mean 8.09E-005 median 5.37E-005 99% 1.77E-004 worst 7.82E-002 rad | length off by up to 6.98E-002 |  147.8 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | central true step h 1.0E-003 | angle mean 5.75E-004 median 1.91E-005 99% 6.67E-005 worst 4.98E-001 rad | length off by up to 2.63E-001 |  147.5 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | central true step h 4.9E-003 | angle mean 2.82E-003 median 6.22E-006 99% 2.32E-002 worst 7.26E-001 rad | length off by up to 2.92E-001 |  161.8 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | analytic (walked)            | angle mean 3.78E-002 median 1.37E-011 99% 7.85E-001 worst 9.55E-001 rad | length off by up to 2.93E-001 |  216.5 ns
+smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3) | analytic (compiled)          | angle mean 6.57E-001 median 1.83E-008 99% 3.14E+000 worst 3.14E+000 rad | length off by up to 1.00E+000 |   57.9 ns
+float smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3): value walked 82.5 ns, compiled 30.4 ns
+translate(sphere(1), 100, 0, 0) | tetrahedral h 1.0E-006       | angle mean 5.77E-001 median 5.82E-001 99% 1.35E+000 worst 1.64E+000 rad | length off by up to 9.16E-001 |   69.1 ns
+translate(sphere(1), 100, 0, 0) | tetrahedral h 1.0E-005       | angle mean 9.55E-002 median 1.10E-001 99% 1.38E-001 worst 1.40E-001 rad | length off by up to 2.37E-001 |   77.6 ns
+translate(sphere(1), 100, 0, 0) | tetrahedral h 3.5E-004       | angle mean 2.07E-003 median 2.40E-003 99% 2.93E-003 worst 3.01E-003 rad | length off by up to 5.65E-003 |   69.1 ns
+translate(sphere(1), 100, 0, 0) | tetrahedral h 1.0E-003       | angle mean 3.70E-004 median 3.97E-004 99% 5.78E-004 worst 6.05E-004 rad | length off by up to 8.51E-004 |   75.8 ns
+translate(sphere(1), 100, 0, 0) | tetrahedral h 4.9E-003       | angle mean 1.58E-003 median 1.61E-003 99% 2.45E-003 worst 2.46E-003 rad | length off by up to 2.90E-003 |   75.8 ns
+translate(sphere(1), 100, 0, 0) | central h 1.0E-005           | angle mean 9.57E-002 median 1.11E-001 99% 1.39E-001 worst 1.41E-001 rad | length off by up to 2.38E-001 |  124.5 ns
+translate(sphere(1), 100, 0, 0) | central h 3.5E-004           | angle mean 2.08E-003 median 2.39E-003 99% 2.93E-003 worst 3.01E-003 rad | length off by up to 5.71E-003 |  124.5 ns
+translate(sphere(1), 100, 0, 0) | central h 1.0E-003           | angle mean 1.98E-004 median 2.21E-004 99% 3.07E-004 worst 3.34E-004 rad | length off by up to 5.76E-004 |  124.5 ns
+translate(sphere(1), 100, 0, 0) | central h 4.9E-003           | angle mean 4.46E-005 median 5.01E-005 99% 6.80E-005 worst 7.32E-005 rad | length off by up to 1.33E-004 |  133.1 ns
+translate(sphere(1), 100, 0, 0) | central h 1.0E-002           | angle mean 7.78E-005 median 8.88E-005 99% 1.16E-004 worst 1.20E-004 rad | length off by up to 2.16E-004 |  129.7 ns
+translate(sphere(1), 100, 0, 0) | central true step h 3.5E-004 | angle mean 8.04E-005 median 7.80E-005 99% 1.78E-004 worst 2.27E-004 rad | length off by up to 1.92E-004 |  126.0 ns
+translate(sphere(1), 100, 0, 0) | central true step h 1.0E-003 | angle mean 2.80E-005 median 2.69E-005 99% 6.14E-005 worst 7.72E-005 rad | length off by up to 7.69E-005 |  122.2 ns
+translate(sphere(1), 100, 0, 0) | central true step h 4.9E-003 | angle mean 5.99E-006 median 5.73E-006 99% 1.39E-005 worst 1.73E-005 rad | length off by up to 2.33E-005 |  122.2 ns
+translate(sphere(1), 100, 0, 0) | analytic (walked)            | angle mean 1.34E-008 median 1.21E-008 99% 3.80E-008 worst 4.27E-008 rad | length off by up to 1.19E-007 |   78.0 ns
+float translate(sphere(1), 100, 0, 0): value walked 47.7 ns, compiled 19.0 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | tetrahedral h 1.0E-006       | angle mean 3.14E+000 median 3.14E+000 99% 3.14E+000 worst 3.14E+000 rad | length off by up to 1.00E+000 |  108.9 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | tetrahedral h 1.0E-005       | angle mean 1.29E-001 median 1.38E-001 99% 4.60E-001 worst 5.58E-001 rad | length off by up to 5.72E-001 |  109.5 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | tetrahedral h 3.5E-004       | angle mean 2.30E-002 median 3.76E-003 99% 4.35E-001 worst 4.36E-001 rad | length off by up to 5.51E-001 |  110.5 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | tetrahedral h 1.0E-003       | angle mean 2.14E-002 median 3.27E-004 99% 4.35E-001 worst 7.27E-001 rad | length off by up to 5.50E-001 |  110.9 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | tetrahedral h 4.9E-003       | angle mean 2.82E-002 median 1.63E-003 99% 4.35E-001 worst 8.45E-001 rad | length off by up to 5.52E-001 |   99.9 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | central h 1.0E-005           | angle mean 1.14E-001 median 1.37E-001 99% 2.03E-001 worst 2.07E-001 rad | length off by up to 2.42E-001 |  168.7 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | central h 3.5E-004           | angle mean 3.11E-003 median 3.73E-003 99% 5.61E-003 worst 5.69E-003 rad | length off by up to 5.76E-003 |  160.1 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | central h 1.0E-003           | angle mean 2.17E-004 median 1.93E-005 99% 6.69E-005 worst 4.17E-001 rad | length off by up to 2.40E-001 |  168.7 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | central h 4.9E-003           | angle mean 2.94E-003 median 6.37E-006 99% 2.91E-002 worst 7.05E-001 rad | length off by up to 2.88E-001 |  168.6 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | central h 1.0E-002           | angle mean 6.19E-003 median 1.22E-004 99% 2.35E-001 worst 7.71E-001 rad | length off by up to 2.91E-001 |  155.7 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | central true step h 3.5E-004 | angle mean 5.77E-005 median 5.36E-005 99% 1.78E-004 worst 4.18E-004 rad | length off by up to 3.48E-004 |  172.8 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | central true step h 1.0E-003 | angle mean 2.17E-004 median 1.93E-005 99% 6.69E-005 worst 4.17E-001 rad | length off by up to 2.39E-001 |  171.6 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | central true step h 4.9E-003 | angle mean 2.94E-003 median 6.36E-006 99% 2.91E-002 worst 7.05E-001 rad | length off by up to 2.87E-001 |  153.5 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | analytic (walked)            | angle mean 4.04E-002 median 1.65E-008 99% 7.85E-001 worst 9.55E-001 rad | length off by up to 2.93E-001 |  116.5 ns
+translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70) | analytic (compiled)          | angle mean 4.04E-002 median 1.65E-008 99% 7.85E-001 worst 9.55E-001 rad | length off by up to 2.93E-001 |   54.6 ns
+float translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70): value walked 91.8 ns, compiled 30.8 ns
+compensated sphere | tetrahedral h 1.0E-006       | angle mean 1.01E-003 median 1.12E-004 99% 3.72E-003 worst 4.81E-003 rad | length off by up to 1.33E-002 | 1145.0 ns
+compensated sphere | central true step h 1.0E-006 | angle mean 2.68E-008 median 2.77E-008 99% 8.46E-008 worst 1.30E-007 rad | length off by up to 1.79E-007 |  193.2 ns
+compensated sphere | tetrahedral h 1.0E-005       | angle mean 1.04E-004 median 1.30E-005 99% 3.77E-004 worst 4.89E-004 rad | length off by up to 1.36E-003 |  156.3 ns
+compensated sphere | central true step h 1.0E-005 | angle mean 2.69E-008 median 2.72E-008 99% 8.43E-008 worst 1.26E-007 rad | length off by up to 1.19E-007 |  190.3 ns
+compensated sphere | tetrahedral h 3.5E-004       | angle mean 1.11E-004 median 1.20E-004 99% 1.73E-004 worst 1.74E-004 rad | length off by up to 2.65E-004 |  189.0 ns
+compensated sphere | central true step h 3.5E-004 | angle mean 3.04E-008 median 2.87E-008 99% 8.82E-008 worst 1.30E-007 rad | length off by up to 1.79E-007 |  180.4 ns
+compensated sphere | tetrahedral h 1.0E-003       | angle mean 3.18E-004 median 3.24E-004 99% 4.97E-004 worst 5.00E-004 rad | length off by up to 5.90E-004 |  183.1 ns
+compensated sphere | central true step h 1.0E-003 | angle mean 8.73E-008 median 8.59E-008 99% 1.72E-007 worst 2.06E-007 rad | length off by up to 4.17E-007 |  184.9 ns
+compensated sphere | tetrahedral h 4.9E-003       | angle mean 1.57E-003 median 1.59E-003 99% 2.44E-003 worst 2.46E-003 rad | length off by up to 2.85E-003 |  183.9 ns
+compensated sphere | central true step h 4.9E-003 | angle mean 1.97E-006 median 1.93E-006 99% 3.37E-006 worst 3.46E-006 rad | length off by up to 8.17E-006 |  189.1 ns
+float rays on sphere(1): 905 ns a ray, 37902 of 40000 hit, 5.1 values of the march a ray
+float rays on smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3): 2725 ns a ray, 38506 of 40000 hit, 11.6 values of the march a ray
