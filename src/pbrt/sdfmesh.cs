@@ -542,6 +542,12 @@ namespace pbrt
         // Whether p is on the inner side of the feature of a triangle that is closest to it, by the pseudonormal of the feature
         private bool IsBehind(Vector3f p, Vector3f bestPoint, int bestTriangle, int bestFeature)
         {
+            return Dot(p - bestPoint, FeatureNormal(bestTriangle, bestFeature)) < 0;
+        }
+
+        // The pseudonormal of a feature of a triangle: of its face (0), of one of its corners (1 to 3) or of one of its edges (4 to 6)
+        private Vector3f FeatureNormal(int bestTriangle, int bestFeature)
+        {
             Vector3f pseudonormal = faceNormals[bestTriangle];
             int i0 = indices[3 * bestTriangle], i1 = indices[3 * bestTriangle + 1], i2 = indices[3 * bestTriangle + 2];
             if (bestFeature == 1)
@@ -568,7 +574,40 @@ namespace pbrt
             {
                 pseudonormal = edgeNormals[EdgeKey(i2, i0)];
             }
-            return Dot(p - bestPoint, pseudonormal) < 0;
+            return pseudonormal;
+        }
+
+        // The gradient of the signed distance at p, from the closest point of the mesh: the direction from that point to p, turned
+        // about for a point inside. For a point closest to the inside of a triangle that is the normal of the triangle, which does
+        // not lose its digits as p comes to the surface; for one closest to an edge or a corner the direction is kept until p is
+        // within the rounding of the closest point, where the pseudonormal of the feature takes its place.
+        public Vector3f GradientFrom(Vector3f p, Vector3f bestPoint, int bestTriangle, int bestFeature, Float distance, bool inside)
+        {
+            Vector3f offset = p - bestPoint;
+            Float size = std.max(std.max(std.abs(p.x), std.abs(p.y)), std.max(std.abs(p.z), 1));
+            bool onSurface = !(distance > 1024 * MachineEpsilon * size);
+            if (bestFeature == 0)
+            {
+                Vector3f normal = faceNormals[bestTriangle];
+                bool turned = !onSurface && (Dot(offset, normal) < 0) != inside;
+                return turned ? -normal : normal;
+            }
+            if (onSurface)
+            {
+                return SafeNormalize(FeatureNormal(bestTriangle, bestFeature));
+            }
+            return offset * ((inside ? -1 : 1) / distance);
+        }
+
+        public override Vector3f AnalyticGradient(Vector3f p, Float h)
+        {
+            Float best = Nearest(p, out int bestTriangle, out int bestFeature, out Vector3f bestPoint);
+            if (bestTriangle < 0)
+            {
+                return new Vector3f(0, 0, 0);
+            }
+            return GradientFrom(p, bestPoint, bestTriangle, bestFeature, std.sqrt(best),
+                                IsInside(p, bestPoint, bestTriangle, bestFeature, signMode));
         }
 
         public Vector3f Corner(int triangle, int corner)
@@ -682,9 +721,37 @@ namespace pbrt
 
         public override Float Evaluate(Vector3f p)
         {
+            Float best = Nearest(p, out int bestTriangle, out int bestFeature, out Vector3f bestPoint);
+            if (bestTriangle < 0)
+            {
+                return Float.MaxValue;
+            }
+            Float distance = std.sqrt(best);
+            if (side != 0)
+            {
+                return side * distance;
+            }
+            return mesh.IsInside(p, bestPoint, bestTriangle, bestFeature) ? -distance : distance;
+        }
+
+        public override Vector3f AnalyticGradient(Vector3f p, Float h)
+        {
+            Float best = Nearest(p, out int bestTriangle, out int bestFeature, out Vector3f bestPoint);
+            if (bestTriangle < 0)
+            {
+                return new Vector3f(0, 0, 0);
+            }
+            bool inside = side != 0 ? side < 0 : mesh.IsInside(p, bestPoint, bestTriangle, bestFeature);
+            return mesh.GradientFrom(p, bestPoint, bestTriangle, bestFeature, std.sqrt(best), inside);
+        }
+
+        // The squared distance from p to the triangles of the list, with the closest triangle, its closest feature and the point
+        private Float Nearest(Vector3f p, out int bestTriangle, out int bestFeature, out Vector3f bestPoint)
+        {
             Float best = Float.MaxValue;
-            int bestTriangle = -1, bestFeature = 0;
-            Vector3f bestPoint = new Vector3f(0, 0, 0);
+            bestTriangle = -1;
+            bestFeature = 0;
+            bestPoint = new Vector3f(0, 0, 0);
             for (int i = 0; i < triangles.Length; ++i)
             {
                 int t = triangles[i];
@@ -698,16 +765,7 @@ namespace pbrt
                     bestPoint = q;
                 }
             }
-            if (bestTriangle < 0)
-            {
-                return Float.MaxValue;
-            }
-            Float distance = std.sqrt(best);
-            if (side != 0)
-            {
-                return side * distance;
-            }
-            return mesh.IsInside(p, bestPoint, bestTriangle, bestFeature) ? -distance : distance;
+            return best;
         }
 
         public override bool IsRigorous()

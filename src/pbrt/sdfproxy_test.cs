@@ -30,6 +30,7 @@ namespace pbrt
             SdfNode compiled = SdfCompiledNode.Compile(proxied);
             RNG rng = new RNG(91);
             int otherSide = 0, above = 0, compiledDiffers = 0, replaced = 0;
+            bool fieldHasBox = plain.Bounds(out Vector3f fieldLower, out Vector3f fieldUpper, out bool fieldGrows);
             for (int i = 0; i < 200000; ++i)
             {
                 Vector3f p = new Vector3f(1.6f * (2 * rng.Uniform<Float>() - 1), 1.6f * (2 * rng.Uniform<Float>() - 1), 1.6f * (2 * rng.Uniform<Float>() - 1));
@@ -37,7 +38,9 @@ namespace pbrt
                 replaced += a != b ? 1 : 0;
                 otherSide += std.abs(a) > 1e-4f && (a < 0) != (b < 0) ? 1 : 0;
                 // The parts are exact distances outside and the proxies give distances to boxes around them
-                above += a > 0 && b > a + 1e-4f ? 1 : 0;
+                // (or the distance to the box of the whole field, which is a bound of the distance too: next to an edge of the box of an
+                // intersection it is above both of the operands)
+                above += a > 0 && b > std.max(a, fieldHasBox ? SdfExtent.Distance(p, fieldLower, fieldUpper) : 0) + 1e-4f ? 1 : 0;
                 compiledDiffers += std.abs(compiled.Evaluate(p) - b) > 1e-5f * std.max(1.0f, std.abs(b)) ? 1 : 0;
             }
             Point3f lower = new Point3f(-1.6f, -1.6f, -1.6f), upper = new Point3f(1.6f, 1.6f, 1.6f);
@@ -62,7 +65,7 @@ namespace pbrt
                 else if (ha.has_value())
                 {
                     ++hits;
-                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-5f || std.abs(ha.value().tHit - hc.value().tHit) > 1e-5f ? 1 : 0;
+                    apart += SdfTesting.HitsApart(ha.value(), hb.value(), ray.d, 1e-5f) || SdfTesting.HitsApart(ha.value(), hc.value(), ray.d, 1e-5f) ? 1 : 0;
                 }
             }
             Console.WriteLine("{0}...: {1} proxies; of 200000 points {2} get the box distance, {3} on the other side, {4} above the field, {5} compiled values differ; {6} hits, {7} hit by one only, {8} hits apart",

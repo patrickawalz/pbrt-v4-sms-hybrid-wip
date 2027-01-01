@@ -879,6 +879,12 @@ namespace pbrt
             return field.Lipschitz(p, r);
         }
 
+        // How near the surface a point of a ray has to come to be a hit: the epsilon of the options times the size of the box
+        public Float HitEpsilon()
+        {
+            return epsilon;
+        }
+
         // Two Newton steps along the ray from a point that is already within the tolerance of the surface
         private Float Polish(Vector3f o, Vector3f w, Float u, Float f)
         {

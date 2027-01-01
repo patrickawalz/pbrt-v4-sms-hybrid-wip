@@ -46,7 +46,7 @@ namespace pbrt
             {
                 SdfNode dini = SdfSurfaces.Dini(0.7f, 0.2f, 2, 0.03f, diniMode);
                 Float diniWorst = 0;
-                for (int i = 0; i < 300; ++i)
+                for (int i = 0; i < 3000; ++i)
                 {
                     Float u = 0.05f + 0.9f * rng.Uniform<Float>(), v = 0.1f + 0.8f * rng.Uniform<Float>();
                     Float angle = 2 * Pi * 2 * u, profile = 0.08f + (2.0f - 0.08f) * v;

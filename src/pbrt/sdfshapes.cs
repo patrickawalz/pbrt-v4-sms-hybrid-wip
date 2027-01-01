@@ -61,6 +61,8 @@ namespace pbrt
                 scale = std.max(scale, std.abs(d[i]) + rounding);
             }
             Float tolerance = 1e-5f * std.max(scale, 1e-5f);
+            // (how far a corner computed from three planes can be from a fourth it lies on: a few hundred roundings of the Float in use)
+            Float coincident = std.max((Float)1e-7, 512 * MachineEpsilon) * std.max(scale, 1e-5f);
             this.rounding = rounding;
 
             // The corners: the points where three planes meet that are behind all of the planes
@@ -89,7 +91,7 @@ namespace pbrt
                         bool known = false;
                         for (int m = 0; m < corners.Count && !known; ++m)
                         {
-                            known = Length(corners[m] - corner) < 1e-7f * std.max(scale, 1e-5f);
+                            known = Length(corners[m] - corner) < coincident;
                         }
                         if (behind && !known)
                         {
@@ -110,7 +112,7 @@ namespace pbrt
                 int on = 0;
                 foreach (Vector3f corner in corners)
                 {
-                    on += std.abs(nx[i] * corner.x + ny[i] * corner.y + nz[i] * corner.z - d[i]) <= 1e-7f * std.max(scale, 1e-5f) ? 1 : 0;
+                    on += std.abs(nx[i] * corner.x + ny[i] * corner.y + nz[i] * corner.z - d[i]) <= coincident ? 1 : 0;
                 }
                 if (on >= 3)
                 {
@@ -146,7 +148,7 @@ namespace pbrt
                 int on = 0;
                 foreach (Vector3f corner in corners)
                 {
-                    if (std.abs(normalX[i] * corner.x + normalY[i] * corner.y + normalZ[i] * corner.z - offset[i]) <= 1e-7f * std.max(scale, 1e-5f))
+                    if (std.abs(normalX[i] * corner.x + normalY[i] * corner.y + normalZ[i] * corner.z - offset[i]) <= coincident)
                     {
                         sum = sum + corner;
                         ++on;
@@ -163,7 +165,7 @@ namespace pbrt
                     {
                         Float tu = normalX[i] * corners[u].x + normalY[i] * corners[u].y + normalZ[i] * corners[u].z - offset[i];
                         Float tv = normalX[i] * corners[v].x + normalY[i] * corners[v].y + normalZ[i] * corners[v].z - offset[i];
-                        if (std.abs(tu) <= 1e-7f * std.max(scale, 1e-5f) && std.abs(tv) <= 1e-7f * std.max(scale, 1e-5f))
+                        if (std.abs(tu) <= coincident && std.abs(tv) <= coincident)
                         {
                             shared.Add(i);
                         }
@@ -852,7 +854,7 @@ namespace pbrt
         public override bool NativeUv(Vector3f p, out Float u, out Float v)
         {
             Nearest(p, out Float t);
-            Float h = step * 1e-3f;
+            Float h = std.max(step * 1e-3f, DerivativeStep);
             Vector3f c = curve(t), tangent = SafeNormalize(curve(t + h) - curve(t - h));
             Vector3f helper = std.abs(tangent.x) <= std.abs(tangent.y) && std.abs(tangent.x) <= std.abs(tangent.z) ? new Vector3f(1, 0, 0)
                              : (std.abs(tangent.y) <= std.abs(tangent.z) ? new Vector3f(0, 1, 0) : new Vector3f(0, 0, 1));
@@ -932,7 +934,7 @@ namespace pbrt
                     }
                 }
             }
-            Float h = step * 1e-3f;
+            Float h = std.max(step * 1e-3f, DerivativeStep);
             for (int iteration = 0; iteration < 8; ++iteration)
             {
                 Vector3f c = curve(t), ahead = curve(t + h), behind = curve(t - h);
@@ -950,7 +952,7 @@ namespace pbrt
                     break;
                 }
                 t += move;
-                if (std.abs(move) < 1e-7f * step)
+                if (std.abs(move) < std.max((Float)1e-7, 16 * MachineEpsilon) * step)
                 {
                     break;
                 }
@@ -964,6 +966,9 @@ namespace pbrt
         private readonly Float radius, step;
         private readonly int samples;
         private const int ChunkSize = 16;
+        // The least step of the differences of the curve: where Float is float a second difference over less than this is all
+        // rounding. (The foot is where the first difference is across the offset, so the step only costs the search its speed.)
+        private static readonly Float DerivativeStep = sizeof(Float) == sizeof(float) ? 4e-3f : 0;
         private readonly int chunks;
         private readonly Float[] pointX, pointY, pointZ, centerX, centerY, centerZ, chunkRadius;
         private readonly Vector3f lower, upper;
@@ -1524,7 +1529,7 @@ namespace pbrt
                 {
                     next = 0.5f * (low + high);
                 }
-                bool done = std.abs(next - y) <= 1e-7f * (1 + std.abs(y));
+                bool done = std.abs(next - y) <= std.max((Float)1e-7, 16 * MachineEpsilon) * (1 + std.abs(y));
                 y = next;
                 if (done)
                 {
@@ -1719,7 +1724,7 @@ namespace pbrt
                 previousSlope = currentSlope;
                 current = next;
                 currentSlope = Slope(p, current, out squared);
-                if (std.abs(current - previous) <= 1e-7f * step)
+                if (std.abs(current - previous) <= std.max((Float)1e-7, 16 * MachineEpsilon) * step)
                 {
                     break;
                 }
@@ -2010,7 +2015,7 @@ namespace pbrt
                     return lowerBound * lowerBound;
                 }
             }
-            Float best = Refine(p, uStep * nearestSample, feet[nearestSample], out bestU, out bestV);
+            Float best = RefineBothSides(p, uStep * nearestSample, feet[nearestSample], out bestU, out bestV);
             // (a sample is refined only if it is a least of the samples, less the error of the table that two of them can make, and it could
             // still be nearer than the best found)
             for (int i = 0; i < uSamples; ++i)
@@ -2024,7 +2029,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                Float refined = Refine(p, uStep * i, feet[i], out Float u, out Float v);
+                Float refined = RefineBothSides(p, uStep * i, feet[i], out Float u, out Float v);
                 if (refined < best)
                 {
                     best = refined;
@@ -2072,6 +2077,26 @@ namespace pbrt
         public Float Polish(Vector3f p, Float startU, Float startV, out Float foundU, out Float foundV)
         {
             return Refine(p, startU, startV, PolishSteps, 1e-5f, out foundU, out foundV);
+        }
+
+        // The descent from a sample of u and the foot of the table, and from the other point of the curve at the radius of the foot
+        // (v and pi - v are as far from the axis, so a point is about as near to both in the plane of the sample, and the table
+        // only keeps the nearer one, which is not always on the pass of the sheet that is nearest once u moves)
+        private Float RefineBothSides(Vector3f p, Float startU, Float startV, out Float foundU, out Float foundV)
+        {
+            Float best = Refine(p, startU, startV, out foundU, out foundV);
+            Float mirrored = Pi - startV;
+            if (mirrored >= LowestV && mirrored <= HighestV)
+            {
+                Float other = Refine(p, startU, mirrored, out Float u, out Float v);
+                if (other < best)
+                {
+                    best = other;
+                    foundU = u;
+                    foundV = v;
+                }
+            }
+            return best;
         }
 
         private Float Refine(Vector3f p, Float startU, Float startV, out Float foundU, out Float foundV)

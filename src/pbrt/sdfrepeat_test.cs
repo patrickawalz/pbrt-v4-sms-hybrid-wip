@@ -64,12 +64,12 @@ namespace pbrt
                 pstd.optional<ShapeIntersection> ha = first.Intersect(ray), hb = second.Intersect(ray);
                 if (ha.has_value() != hb.has_value())
                 {
-                    ++different;
+                    different += (ha.has_value() ? SdfTesting.OnlyTouches(first, b, ha.value()) : SdfTesting.OnlyTouches(second, a, hb.value())) ? 0 : 1;
                 }
                 else if (ha.has_value())
                 {
                     ++hits;
-                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-4f ? 1 : 0;
+                    apart += SdfTesting.HitsApart(ha.value(), hb.value(), ray.d, 1e-4f) ? 1 : 0;
                 }
             }
             Console.WriteLine("{0}: of 200000 points {1} too far (by up to {2:F3}), {3} on the other side of the surface, {4} compiled values differ; of {5} rays {6} hit, {7} hit one only, {8} hits apart",

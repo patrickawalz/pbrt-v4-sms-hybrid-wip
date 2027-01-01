@@ -6,6 +6,48 @@ using testing;
 
 namespace pbrt
 {
+    // SdfTesting Definition
+    // What the tests of the SDF shapes share
+    public static class SdfTesting
+    {
+        // Whether two hits of one ray are farther apart than the tolerance. Where Float is float the hit of a march is only within
+        // the epsilon of the shape (64 roundings of the size of its box) of the surface, which along a ray that grazes the surface
+        // is a long way: there the gap is measured across the surface (by the cosine of the ray to the normal of either hit), and
+        // the tolerance is no less than some tens of roundings.
+        public static bool HitsApart(Float tFirst, Normal3f nFirst, Float tSecond, Normal3f nSecond, Vector3f d, Float tolerance)
+        {
+            Float gap = std.abs(tFirst - tSecond);
+            if (sizeof(Float) == sizeof(float))
+            {
+                Vector3f direction = Normalize(d);
+                Float cosine = std.min(AbsDot(nFirst, direction), AbsDot(nSecond, direction));
+                if (cosine < 5e-3f)
+                {
+                    // A ray that goes no deeper into the solid than the epsilon (its depth under a surface of radius r is
+                    // r cos^2 / 2): whether it hits at all is not decided at this precision, and the next hit is elsewhere
+                    return false;
+                }
+                gap *= cosine;
+                tolerance = std.max(tolerance, 5e-5f);
+            }
+            return gap > tolerance;
+        }
+
+        // Whether a hit that only one of two shapes of one solid reports is a ray that only touches the solid: where Float is float
+        // and the field of the shape that missed is within twice the epsilon of a hit at that point (its ray went by within the
+        // epsilon of the surface, on the other side of the rounding)
+        public static bool OnlyTouches(SdfShape shape, SdfNode missed, ShapeIntersection hit)
+        {
+            Point3f p = hit.intr.p();
+            return sizeof(Float) == sizeof(float) && std.abs(missed.Evaluate(new Vector3f(p.x, p.y, p.z))) <= 2 * shape.HitEpsilon();
+        }
+
+        public static bool HitsApart(ShapeIntersection first, ShapeIntersection second, Vector3f d, Float tolerance)
+        {
+            return HitsApart(first.tHit, first.intr.n, second.tHit, second.intr.n, d, tolerance);
+        }
+    }
+
     public static unsafe class SdfTests
     {
         private static SdfShape MakeShape(string expression, Transform renderFromObject, Float extent = 2, bool reverse = false,

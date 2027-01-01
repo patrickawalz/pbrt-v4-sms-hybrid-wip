@@ -318,7 +318,7 @@ namespace pbrt
                 else if (ha.has_value())
                 {
                     ++hits;
-                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-5f ? 1 : 0;
+                    apart += SdfTesting.HitsApart(ha.value(), hb.value(), ray.d, 1e-5f) ? 1 : 0;
                 }
             }
             Console.WriteLine("{0}...: {1} nodes, {2} proxies, {3} fields of cells; {4} hits, {5} hit by one only, {6} hits apart",
