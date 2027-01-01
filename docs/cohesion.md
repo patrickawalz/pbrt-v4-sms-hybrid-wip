@@ -200,12 +200,3 @@ Tried and not yet carried through:
   light found by sampling the BxDF. The second term is removed (1 January 2027): the two albedos agree within 2.0 standard
   errors. The scenes with the transmission haze of the hazy gloss material render darker than before where they are lit by
   light sampling.
-
-## Energy preservation (Sforza and Pellacini 2022)
-
-`src/pbrt/energypreservation.cs`, `"string msmode" "energypreservation"` on `multiscatterconductor` and `multiscatterdielectric` (GGX only). Scenes in `scenes/energypreservation`.
-
-- The coefficients are those of the paper's code. They are of the GGX lobe with the separable masking G1(wo) G1(wi); the lobes of pbrt have the height correlated one, and with it a white conductor returned up to 1.20 at grazing angles. The scaled lobe carries the ratio of the two, so it is the lobe that was fitted.
-- Dielectrics: the tables of the paper's code hold the albedo in radiance (transmission with the square of the index on it), and to divide by it makes the albedo in radiance 1 where the walk gives 0.57 going into an index of 1.33. Two sets of coefficients were fitted with the `fit.py` of the paper's code to its own tables weighted back to energy; the scale is 1 over that.
-- An approximation, not the walk: the scale is for the direction of the eye alone, the fit has its error, an anisotropic distribution goes in by the geometric mean of its two alphas. Measured in `EnergyPreservation.*`.
-- The glossy fit is ported (`GlossyAlbedo`) and not used by a material.

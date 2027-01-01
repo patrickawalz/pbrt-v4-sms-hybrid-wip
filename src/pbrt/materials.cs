@@ -1144,9 +1144,6 @@ namespace pbrt
         public bool luxGgx = false;
         // (not in pbrt-v4) "msmode" "compensation": the analytic multiple scattering of SuperLuxCore in the place of the walk (luxmscompensation.cs)
         public bool analyticMultipleScattering = false;
-        // (not in pbrt-v4) "msmode" "energypreservation": the single scattering lobe scaled by the fitted directional albedo of Sforza and
-        // Pellacini 2022 in the place of the walk (energypreservation.cs)
-        public bool energyPreservation = false;
         // MicrosurfaceMaterial Public Methods
         public MicrosurfaceMaterial(MicrosurfaceKind kind, SpectrumTexture eta, SpectrumTexture k, SpectrumTexture reflectance, Spectrum dielectricEta,
                                     FloatTexture uRoughness, FloatTexture vRoughness, FloatTexture displacement, Image normalMap, bool remapRoughness,
@@ -1258,20 +1255,17 @@ namespace pbrt
             microsurface.dielectricEtaTexture = dielectricEtaTexture;
             microsurface.luxFresnel = parameters.GetOneBool("luxfresnel", false);
             microsurface.luxGgx = parameters.GetOneBool("luxggx", false);
-            // (not in pbrt-v4) "string msmode": "walk" (the random walk of Heitz et al. 2016, the default), "compensation" (the analytic
-            // multiple scattering of SuperLuxCore, luxmscompensation.cs) or "energypreservation" (the fitted directional albedo of Sforza and
-            // Pellacini 2022, energypreservation.cs); the last two only for a GGX conductor or dielectric
+            // (not in pbrt-v4) "string msmode": "walk" (the random walk of Heitz et al. 2016, the default) or "compensation" (the analytic
+            // multiple scattering of SuperLuxCore, luxmscompensation.cs: only for a GGX conductor or dielectric)
             string msMode = parameters.GetOneString("msmode", "walk");
-            if (msMode != "walk" && msMode != "compensation" && msMode != "energypreservation")
+            if (msMode != "walk" && msMode != "compensation")
             {
-                pbrt.ErrorExit(loc, "\"msmode\" must be \"walk\", \"compensation\" or \"energypreservation\"");
+                pbrt.ErrorExit(loc, "\"msmode\" must be \"walk\" or \"compensation\"");
             }
             microsurface.analyticMultipleScattering = msMode == "compensation";
-            microsurface.energyPreservation = msMode == "energypreservation";
-            if ((microsurface.analyticMultipleScattering || microsurface.energyPreservation) &&
-                (kind == MicrosurfaceKind.MultiScatterDiffuse || distribution != MicrofacetDistributionType.TrowbridgeReitz))
+            if (microsurface.analyticMultipleScattering && (kind == MicrosurfaceKind.MultiScatterDiffuse || distribution != MicrofacetDistributionType.TrowbridgeReitz))
             {
-                pbrt.ErrorExit(loc, "\"msmode\" \"" + msMode + "\" is for the GGX distribution of a conductor or of a dielectric");
+                pbrt.ErrorExit(loc, "\"msmode\" \"compensation\" is for the GGX distribution of a conductor or of a dielectric");
             }
             microsurface.blend = DistributionBlend.Parse(parameters, "", loc);
             if (microsurface.blend != null && microsurface.blend.layered)
@@ -1337,10 +1331,6 @@ namespace pbrt
                     higher.higherOrdersOnly = true;
                     return new GlintyMultiScatterBxDF(new DielectricBxDF(sampledEta, distrib), higher);
                 }
-                if (energyPreservation && distrib is TrowbridgeReitzDistribution preservedDielectric)
-                {
-                    return new EnergyPreservingBxDF(new DielectricBxDF(sampledEta, distrib), preservedDielectric);
-                }
                 if (analyticMultipleScattering && distrib is TrowbridgeReitzDistribution compensatedDielectric)
                 {
                     return new LuxCompensatedBxDF(new DielectricBxDF(sampledEta, distrib), compensatedDielectric.AlphaX(), compensatedDielectric.AlphaY());
@@ -1401,10 +1391,6 @@ namespace pbrt
                     MultiScatterConductorBxDF higher = new MultiScatterConductorBxDF(glintyConductor.Base(), height, etas, ks, depth);
                     higher.higherOrdersOnly = true;
                     return new GlintyMultiScatterBxDF(new ConductorBxDF(distrib, etas, ks), higher);
-                }
-                if (energyPreservation && distrib is TrowbridgeReitzDistribution preservedConductor)
-                {
-                    return new EnergyPreservingBxDF(new ConductorBxDF(distrib, etas, ks), preservedConductor);
                 }
                 if (analyticMultipleScattering && distrib is TrowbridgeReitzDistribution compensatedConductor)
                 {
