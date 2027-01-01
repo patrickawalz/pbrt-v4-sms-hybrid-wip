@@ -108,8 +108,8 @@ has a choice, the one that leaves fewer ties between an extension and anything b
      `PiecewiseLinear2D`, the MLT statistics, `DifferenceOfProducts` and the other error-free transformations) or belongs to
      something added to a pbrt class (the diced quadrics, the line and texture sampling of the area lights, the droplets of the
      cloud). One function of pbrt-v4 is replaced by another method: `Transform.Decompose` (the closest rotation in closed
-     form, in `double`, where pbrt-v4 iterates the polar decomposition in `Float` and exits on a singular matrix). It is left
-     until it is decided whether pbrt-v4's is wanted back.
+     form, in `double`, where pbrt-v4 iterates the polar decomposition in `Float` and exits on a singular matrix). It stays as
+     it is for now (decided 31 December 2026).
    * The added features, one at a time: `tools/cohesion/tofloat.py` on the files of the feature and its tests, the build, the
      tests before and after. Where a result moves by more than the rounding of `Float`, the formula that loses the digits is
      looked for and replaced by pbrt's robust form (`AngleBetween` for the angle of two nearly equal directions,
@@ -129,7 +129,12 @@ has a choice, the one that leaves fewer ties between an extension and anything b
 
 ## `double` that stays, and why
 
-(filled in during stage 2)
+* `linesampling.cs` (the line sampling of the area lights, Salesin and Jarosz 2019, with its occluders). Tried in `Float` on
+  1 January 2027. Without occluders it is as good as in `double`. With occluders the density that `Density` gives for a
+  sampled point is no longer the density of the sample: it differs by more than 1% for up to 4% of the samples (none in
+  `double`), the density integrates to 0.985..1.029 where it integrates to 1, and one visible solid angle came out 8% high
+  (`LineSampling.RotatedRectangle`). The ends of the visible intervals of a line behind the shadow triangles are where the
+  digits go. It stays in `double` until the intervals have a form that holds at 32 bits.
 
 ## Removed
 
