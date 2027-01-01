@@ -6,6 +6,7 @@ Copyright 2014 Disney Enterprises, Inc.  All rights reserved
 */
 
 using System;
+using static std;
 
 namespace Ptex
 {
@@ -44,7 +45,7 @@ namespace Ptex
         static float gaussian(float x_squared)
         {
             const float scale = -0.5f * (PtexGlobals.PtexTriangleKernelWidth * PtexGlobals.PtexTriangleKernelWidth);
-            return (float)std.exp(scale * x_squared);
+            return (float)exp(scale * x_squared);
         }
 
         // the ellipse equation, Q, is calculated via finite differences (Heckbert '89 pg 57)

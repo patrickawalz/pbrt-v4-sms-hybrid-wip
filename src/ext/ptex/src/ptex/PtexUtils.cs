@@ -269,6 +269,7 @@ namespace Ptex
         public static int max(int a, int b) { return a > b ? a : b; }
         public static float max(float a, float b) { return a > b ? a : b; }
         public static sbyte max(sbyte a, sbyte b) { return a > b ? a : b; }
+        public static long max(long a, long b) { return a > b ? a : b; }
 
         public static int clamp(int x, int lo, int hi) { return min(max(x, lo), hi); }
         public static float clamp(float x, float lo, float hi) { return min(max(x, lo), hi); }

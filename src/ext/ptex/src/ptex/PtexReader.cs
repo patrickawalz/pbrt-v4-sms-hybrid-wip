@@ -912,7 +912,7 @@ namespace Ptex
 
                 // edit data may not start immediately if additional sections have been added
                 // use value from extheader if present (and > pos)
-                _editdatapos = std.max((long)_extheader.editdatapos, pos);
+                _editdatapos = PtexUtils.max((long)_extheader.editdatapos, pos);
 
                 // read basic file info
                 readFaceInfo();

@@ -6,6 +6,7 @@ Copyright 2014 Disney Enterprises, Inc.  All rights reserved
 */
 
 using System;
+using static std;
 
 namespace Ptex
 {
@@ -266,7 +267,7 @@ namespace Ptex
 
         static float kernelFn(float x, float[] c)
         {
-            return (float)std.exp(-2.0f * x * x);
+            return (float)exp(-2.0f * x * x);
         }
     }
 
