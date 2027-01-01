@@ -235,7 +235,7 @@ namespace MaterialX
             float res = 0.0f;
             res += x * x;
             res += y * y;
-            return MathF.Sqrt(res);
+            return std.sqrt(res);
         }
 
         public Vector2 getNormalized()
@@ -490,7 +490,7 @@ namespace MaterialX
             res += x * x;
             res += y * y;
             res += z * z;
-            return MathF.Sqrt(res);
+            return std.sqrt(res);
         }
 
         public Vector3 getNormalized()
@@ -773,7 +773,7 @@ namespace MaterialX
             res += y * y;
             res += z * z;
             res += w * w;
-            return MathF.Sqrt(res);
+            return std.sqrt(res);
         }
 
         public Vector4 getNormalized()
@@ -1025,7 +1025,7 @@ namespace MaterialX
             res += r * r;
             res += g * g;
             res += b * b;
-            return MathF.Sqrt(res);
+            return std.sqrt(res);
         }
 
         public Color3 getNormalized()
@@ -1058,7 +1058,7 @@ namespace MaterialX
                 }
                 else
                 {
-                    res[i] = 1.055f * MathF.Pow(this[i], 1.0f / 2.4f) - 0.055f;
+                    res[i] = 1.055f * std.pow(this[i], 1.0f / 2.4f) - 0.055f;
                 }
             }
             return res;
@@ -1075,7 +1075,7 @@ namespace MaterialX
                 }
                 else
                 {
-                    res[i] = MathF.Pow((this[i] + 0.055f) / 1.055f, 2.4f);
+                    res[i] = std.pow((this[i] + 0.055f) / 1.055f, 2.4f);
                 }
             }
             return res;
@@ -1335,7 +1335,7 @@ namespace MaterialX
             res += g * g;
             res += b * b;
             res += a * a;
-            return MathF.Sqrt(res);
+            return std.sqrt(res);
         }
 
         public Color4 getNormalized()
@@ -1525,39 +1525,39 @@ namespace MaterialX
 
         public bool isEquivalent(Matrix33 rhs, float tolerance)
         {
-            if (MathF.Abs(m00 - rhs.m00) > tolerance)
+            if (std.abs(m00 - rhs.m00) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m01 - rhs.m01) > tolerance)
+            if (std.abs(m01 - rhs.m01) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m02 - rhs.m02) > tolerance)
+            if (std.abs(m02 - rhs.m02) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m10 - rhs.m10) > tolerance)
+            if (std.abs(m10 - rhs.m10) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m11 - rhs.m11) > tolerance)
+            if (std.abs(m11 - rhs.m11) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m12 - rhs.m12) > tolerance)
+            if (std.abs(m12 - rhs.m12) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m20 - rhs.m20) > tolerance)
+            if (std.abs(m20 - rhs.m20) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m21 - rhs.m21) > tolerance)
+            if (std.abs(m21 - rhs.m21) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m22 - rhs.m22) > tolerance)
+            if (std.abs(m22 - rhs.m22) > tolerance)
             {
                 return false;
             }
@@ -1751,8 +1751,8 @@ namespace MaterialX
 
         public static Matrix33 createRotation(float angle)
         {
-            float sin = MathF.Sin(angle);
-            float cos = MathF.Cos(angle);
+            float sin = std.sin(angle);
+            float cos = std.cos(angle);
 
             return new Matrix33( cos,  sin, 0.0f,
                             -sin,  cos, 0.0f,
@@ -1992,67 +1992,67 @@ namespace MaterialX
 
         public bool isEquivalent(Matrix44 rhs, float tolerance)
         {
-            if (MathF.Abs(m00 - rhs.m00) > tolerance)
+            if (std.abs(m00 - rhs.m00) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m01 - rhs.m01) > tolerance)
+            if (std.abs(m01 - rhs.m01) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m02 - rhs.m02) > tolerance)
+            if (std.abs(m02 - rhs.m02) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m03 - rhs.m03) > tolerance)
+            if (std.abs(m03 - rhs.m03) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m10 - rhs.m10) > tolerance)
+            if (std.abs(m10 - rhs.m10) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m11 - rhs.m11) > tolerance)
+            if (std.abs(m11 - rhs.m11) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m12 - rhs.m12) > tolerance)
+            if (std.abs(m12 - rhs.m12) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m13 - rhs.m13) > tolerance)
+            if (std.abs(m13 - rhs.m13) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m20 - rhs.m20) > tolerance)
+            if (std.abs(m20 - rhs.m20) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m21 - rhs.m21) > tolerance)
+            if (std.abs(m21 - rhs.m21) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m22 - rhs.m22) > tolerance)
+            if (std.abs(m22 - rhs.m22) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m23 - rhs.m23) > tolerance)
+            if (std.abs(m23 - rhs.m23) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m30 - rhs.m30) > tolerance)
+            if (std.abs(m30 - rhs.m30) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m31 - rhs.m31) > tolerance)
+            if (std.abs(m31 - rhs.m31) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m32 - rhs.m32) > tolerance)
+            if (std.abs(m32 - rhs.m32) > tolerance)
             {
                 return false;
             }
-            if (MathF.Abs(m33 - rhs.m33) > tolerance)
+            if (std.abs(m33 - rhs.m33) > tolerance)
             {
                 return false;
             }
@@ -2335,8 +2335,8 @@ namespace MaterialX
 
         public static Matrix44 createRotationX(float angle)
         {
-            float sin = MathF.Sin(angle);
-            float cos = MathF.Cos(angle);
+            float sin = std.sin(angle);
+            float cos = std.cos(angle);
 
             return new Matrix44(1.0f, 0.0f, 0.0f, 0.0f,
                             0.0f,  cos,  sin, 0.0f,
@@ -2346,8 +2346,8 @@ namespace MaterialX
 
         public static Matrix44 createRotationY(float angle)
         {
-            float sin = MathF.Sin(angle);
-            float cos = MathF.Cos(angle);
+            float sin = std.sin(angle);
+            float cos = std.cos(angle);
 
             return new Matrix44( cos, 0.0f, -sin, 0.0f,
                             0.0f, 1.0f, 0.0f, 0.0f,
@@ -2357,8 +2357,8 @@ namespace MaterialX
 
         public static Matrix44 createRotationZ(float angle)
         {
-            float sin = MathF.Sin(angle);
-            float cos = MathF.Cos(angle);
+            float sin = std.sin(angle);
+            float cos = std.cos(angle);
 
             return new Matrix44( cos,  sin, 0.0f, 0.0f,
                             -sin,  cos, 0.0f, 0.0f,

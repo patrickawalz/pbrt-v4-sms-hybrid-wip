@@ -14,7 +14,7 @@ using static MaterialXTest.Catch;
 public static class CoreTypesTests
 {
     private const float EPSILON = 1e-4f;
-    private static readonly float PI = MathF.Acos(-1.0f);
+    private static readonly float PI = std.acos(-1.0f);
 
     [TEST("Core", "Vectors")]
     public static void Core_Vectors()

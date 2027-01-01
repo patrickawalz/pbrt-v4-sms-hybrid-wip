@@ -84,7 +84,7 @@ namespace MaterialX
             {
                 return false;
             }
-            int minSize = Math.Min(_vec.Count, rhs._vec.Count);
+            int minSize = std.min(_vec.Count, rhs._vec.Count);
             for (int i = 0; i < minSize; i++)
             {
                 if (_vec[i] != rhs._vec[i])

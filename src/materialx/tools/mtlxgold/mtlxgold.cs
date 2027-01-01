@@ -165,7 +165,7 @@ public static class MtlxGold
     {
         string[] linesA = a.Split('\n');
         string[] linesB = b.Split('\n');
-        for (int i = 0; i < Math.Max(linesA.Length, linesB.Length); i++)
+        for (int i = 0; i < std.max(linesA.Length, linesB.Length); i++)
         {
             string la = i < linesA.Length ? linesA[i] : "<end>";
             string lb = i < linesB.Length ? linesB[i] : "<end>";

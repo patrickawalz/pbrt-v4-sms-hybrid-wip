@@ -438,7 +438,7 @@ namespace MaterialX
         internal static bool isEqual(float v1, float v2)
         {
             float EPSILON = 0.00001f;
-            return MathF.Abs(v1 - v2) < EPSILON;
+            return std.abs(v1 - v2) < EPSILON;
         }
 
         internal static bool isEqual(Value value, float f)

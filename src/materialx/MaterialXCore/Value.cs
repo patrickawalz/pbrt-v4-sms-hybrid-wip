@@ -1045,19 +1045,19 @@ namespace MaterialX
 
         private static string formatFixed(double v, int prec)
         {
-            string result = Math.Abs(v).ToString("F" + prec.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            string result = std.abs(v).ToString("F" + prec.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
             return (v < 0 || (v == 0.0 && 1.0 / v < 0) ? "-" : "") + result;
         }
 
         private static string twoDigitExponent(int x)
         {
-            int magnitude = Math.Abs(x);
+            int magnitude = std.abs(x);
             return "e" + (x < 0 ? "-" : "+") + (magnitude < 10 ? "0" : "") + magnitude.ToString(CultureInfo.InvariantCulture);
         }
 
         private static string formatScientific(double v, int prec)
         {
-            string es = Math.Abs(v).ToString("e" + prec.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            string es = std.abs(v).ToString("e" + prec.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
             int epos = es.IndexOf('e');
             int x = int.Parse(es.Substring(epos + 1), CultureInfo.InvariantCulture);
             return (v < 0 || (v == 0.0 && 1.0 / v < 0) ? "-" : "") + es.Substring(0, epos) + twoDigitExponent(x);
@@ -1088,7 +1088,7 @@ namespace MaterialX
             }
             else
             {
-                result = v.ToString("F" + Math.Max(0, prec - 1 - x).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+                result = v.ToString("F" + std.max(0, prec - 1 - x).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
                 if (result.Contains("."))
                 {
                     result = result.TrimEnd('0').TrimEnd('.');

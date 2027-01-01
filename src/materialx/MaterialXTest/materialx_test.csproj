@@ -6,6 +6,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>14.0</LangVersion>
     <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ImplicitUsings>disable</ImplicitUsings>
     <Optimize>true</Optimize>
     <InvariantGlobalization>true</InvariantGlobalization>
@@ -28,4 +29,5 @@
     <ProjectReference Include="../materialx_lib.csproj" />
   </ItemGroup>
 
+  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" />
 </Project>

@@ -81,7 +81,7 @@ public static class CoreTraversalTests
             {
                 nodeCount++;
             }
-            maxElementDepth = Math.Max(maxElementDepth, it.getElementDepth());
+            maxElementDepth = std.max(maxElementDepth, it.getElementDepth());
         }
         REQUIRE(nodeCount == 7);
         REQUIRE(maxElementDepth == 3);
@@ -137,8 +137,8 @@ public static class CoreTraversalTests
                     REQUIRE(connectingElem.isA<Input>());
                 }
             }
-            maxElementDepth = Math.Max(maxElementDepth, it.getElementDepth());
-            maxNodeDepth = Math.Max(maxNodeDepth, it.getNodeDepth());
+            maxElementDepth = std.max(maxElementDepth, it.getElementDepth());
+            maxNodeDepth = std.max(maxNodeDepth, it.getNodeDepth());
         }
         REQUIRE(nodeCount == 7);
         REQUIRE(maxElementDepth == 3);
