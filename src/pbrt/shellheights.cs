@@ -233,7 +233,7 @@ namespace pbrt
                 ushort[] quantized = new ushort[width * height];
                 for (int k = 0; k < quantized.Length; ++k)
                 {
-                    quantized[k] = (ushort)std.min(std.max(Math.Round(heights[k] * 65535.0), 0), 65535);
+                    quantized[k] = (ushort)std.min(std.max(std.rint(heights[k] * 65535.0), 0), 65535);
                 }
                 if (storage == ShellStorage.Fixed16)
                 {
@@ -370,8 +370,8 @@ namespace pbrt
                         levelPlanes[at] = slopeX;
                         levelPlanes[at + 1] = slopeY;
                         levelPlanes[at + 2] = centre;
-                        levelPlanes[at + 3] = MathF.BitDecrement((float)low);
-                        levelPlanes[at + 4] = MathF.BitIncrement((float)high);
+                        levelPlanes[at + 3] = std.nextafter((float)low, float.NegativeInfinity);
+                        levelPlanes[at + 4] = std.nextafter((float)high, float.PositiveInfinity);
                     }
                 });
             }
@@ -785,8 +785,8 @@ namespace pbrt
                     int q00 = At(values, width, height, x0, y0);
                     int q10 = At(values, width, height, x0 + BlockSize - 1, y0);
                     int q01 = At(values, width, height, x0, y0 + BlockSize - 1);
-                    int sx = (int)Math.Round((q10 - q00) * 256.0 / (BlockSize - 1));
-                    int sy = (int)Math.Round((q01 - q00) * 256.0 / (BlockSize - 1));
+                    int sx = (int)std.rint((q10 - q00) * 256.0 / (BlockSize - 1));
+                    int sy = (int)std.rint((q01 - q00) * 256.0 / (BlockSize - 1));
                     baseValue[block] = (ushort)q00;
                     slopeX[block] = sx;
                     slopeY[block] = sy;

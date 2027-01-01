@@ -255,17 +255,17 @@ namespace pbrt
                         y -= 0.5f;
                         if (std.abs(x) > std.abs(y))
                         {
-                            *gradientX = -2f * MathF.Sign(x);
+                            *gradientX = -2f * std.sign(x);
                         }
                         else
                         {
-                            *gradientY = -2f * MathF.Sign(y);
+                            *gradientY = -2f * std.sign(y);
                         }
                         break;
                     }
                 case Shape.Diagonal:
                     {
-                        float side = MathF.Sign(x - y);
+                        float side = std.sign(x - y);
                         *gradientX = -side;
                         *gradientY = side;
                         break;
@@ -284,7 +284,7 @@ namespace pbrt
                         {
                             scale = -scale;
                         }
-                        *gradientX = y * MathF.Sign(x) / lengthSquared * scale;
+                        *gradientX = y * std.sign(x) / lengthSquared * scale;
                         *gradientY = -std.abs(x) / lengthSquared * scale;
                         break;
                     }
@@ -311,7 +311,7 @@ namespace pbrt
                             break;
                         }
                         float scale = 2f / MathF.PI;
-                        *gradientX = y * MathF.Sign(x) / lengthSquared * scale;
+                        *gradientX = y * std.sign(x) / lengthSquared * scale;
                         *gradientY = -std.abs(x) / lengthSquared * scale;
                         break;
                     }
@@ -321,11 +321,11 @@ namespace pbrt
                         y -= 0.5f;
                         if (std.abs(x) < std.abs(y))
                         {
-                            *gradientX = -2f * MathF.Sign(x);
+                            *gradientX = -2f * std.sign(x);
                         }
                         else
                         {
-                            *gradientY = -2f * MathF.Sign(y);
+                            *gradientY = -2f * std.sign(y);
                         }
                         break;
                     }
@@ -353,15 +353,15 @@ namespace pbrt
                         float absoluteZ = std.abs(z);
                         if (absoluteX >= absoluteY && absoluteX >= absoluteZ)
                         {
-                            *gradientX = -2f * MathF.Sign(x);
+                            *gradientX = -2f * std.sign(x);
                         }
                         else if (absoluteY >= absoluteZ)
                         {
-                            *gradientY = -2f * MathF.Sign(y);
+                            *gradientY = -2f * std.sign(y);
                         }
                         else
                         {
-                            *gradientZ = -2f * MathF.Sign(z);
+                            *gradientZ = -2f * std.sign(z);
                         }
                         break;
                     }

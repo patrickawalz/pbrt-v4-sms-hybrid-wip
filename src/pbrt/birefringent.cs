@@ -234,7 +234,7 @@ namespace pbrt
                 UniaxialWave second = ExtraordinaryAt(kt, new Complex((-c1 - root) / (2 * c2), 0));
                 if (first.Propagating && second.Propagating)
                 {
-                    return Math.Sign(first.Direction[2]) == sigma ? first : second;
+                    return std.sign(first.Direction[2]) == sigma ? first : second;
                 }
                 // (a root at the edge, the wave goes along the surface: the one that is propagating, else the first)
                 return first.Propagating ? first : second;

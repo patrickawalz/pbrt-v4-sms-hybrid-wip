@@ -134,7 +134,7 @@ namespace pbrt
 
         public int Integer(string name)
         {
-            return (int)Math.Round(values[name]);
+            return (int)std.rint(values[name]);
         }
 
         public bool Boolean(string name)

@@ -567,7 +567,7 @@ namespace pbrt
                             continue;
                         }
                         double theta = (a[q, q] - a[p, p]) / (2 * a[p, q]);
-                        double t = Math.Sign(theta == 0 ? 1 : theta) / (std.abs(theta) + std.sqrt(theta * theta + 1));
+                        double t = std.sign(theta == 0 ? 1 : theta) / (std.abs(theta) + std.sqrt(theta * theta + 1));
                         double cosine = 1 / std.sqrt(t * t + 1);
                         double sine = t * cosine;
                         for (int r = 0; r < 3; ++r)

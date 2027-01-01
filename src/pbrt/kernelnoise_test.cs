@@ -43,8 +43,8 @@ namespace pbrt
                     if (i % 5 == 1)
                     {
                         // a ray that starts on the faces of the cells and runs backwards along two axes
-                        ox = Math.Round(ox * 3) / 3;
-                        oy = Math.Round(oy * 3) / 3;
+                        ox = std.rint(ox * 3) / 3;
+                        oy = std.rint(oy * 3) / 3;
                         dx = -std.abs(dx);
                         dy = -std.abs(dy);
                     }

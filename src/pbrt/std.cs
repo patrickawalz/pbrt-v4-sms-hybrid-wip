@@ -228,6 +228,14 @@ public static partial class std
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool isfinite(float x)  => float.IsFinite(x);
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool isfinite(double x) => double.IsFinite(x);
 
+    // ---- sign, sincos (not in <cmath>: the two calls of System.Math that the code uses and the C++ library has no function for) ----
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static int sign(float x)   => MathF.Sign(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static int sign(double x)  => Math.Sign(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static int sign(int x)     => Math.Sign(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static int sign(long x)    => Math.Sign(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static (float Sin, float Cos) sincos(float x)    => MathF.SinCos(x);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static (double Sin, double Cos) sincos(double x) => Math.SinCos(x);
+
     // ---- nextafter ------------------------------------------------------------
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float nextafter(float x, float y)
     {
@@ -364,11 +372,6 @@ public static partial class std
             return first + partition(new Span<T>(arr, first, last - first), pred);
         }
 
-        public static int partition<T>(pstd.span<T> s, Func<T, bool> pred)
-        {
-            return partition(s.AsSpan(), pred);
-        }
-
         // std::nth_element, following libstdc++'s introselect on an array range [first, last).
         // (If the depth limit is exhausted, the range is fully sorted instead of heap-selected.)
         public static void nth_element<T>(Span<T> a, int nth, Func<T, T, bool> comp)
@@ -429,10 +432,5 @@ public static partial class std
         public static void nth_element<T>(T[] a, int first, int nth, int last, Func<T, T, bool> comp)
         {
             nth_element(new Span<T>(a, first, last - first), nth - first, comp);
-        }
-
-        public static void nth_element<T>(pstd.span<T> s, int nth, Func<T, T, bool> comp)
-        {
-            nth_element(s.AsSpan(), nth, comp);
         }
 }

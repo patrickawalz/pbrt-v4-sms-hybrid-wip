@@ -598,7 +598,7 @@ namespace pbrt
                 for (int pixel = 0; pixel < pixelCount; ++pixel)
                 {
                     targetFloat[pixel] = (float)(error[pixel] / totalError * available - moments.SampleCounts[pixel]);
-                    target[pixel] = float.IsFinite(targetFloat[pixel]) ? std.max((int)MathF.Round(targetFloat[pixel]), 4) : 4;
+                    target[pixel] = float.IsFinite(targetFloat[pixel]) ? std.max((int)std.rint(targetFloat[pixel]), 4) : 4;
                 }
             }
             return target;

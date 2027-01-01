@@ -138,7 +138,7 @@ namespace pbrt
                     double r = re[source * PhiSize + p] / norm, i = im[source * PhiSize + p] / norm;
                     line[p] = 0.5 * (r * r + i * i);
                 }
-                int width = std.max(1, (int)Math.Round(1 / std.max(0.1, std.cos(theta))));
+                int width = std.max(1, (int)std.rint(1 / std.max(0.1, std.cos(theta))));
                 for (int p = 0; p < PhiSize; ++p)
                 {
                     double sum = 0;

@@ -196,7 +196,7 @@ namespace pbrt
             case "min": return Map2("in1", "in2", ctx, 0, 0, (Float x, Float y) => std.min(x, y));
             case "max": return Map2("in1", "in2", ctx, 0, 0, (Float x, Float y) => std.max(x, y));
             case "absval": return Map1(ctx, (Float x) => std.abs(x));
-            case "sign": return Map1(ctx, (Float x) => Math.Sign(x));
+            case "sign": return Map1(ctx, (Float x) => std.sign(x));
             case "sqrt": return Map1(ctx, (Float x) => (Float)std.sqrt(std.max(x, 0)));
             case "exp": return Map1(ctx, (Float x) => (Float)std.exp(x));
             case "ln": return Map1(ctx, (Float x) => (Float)std.log(std.max(x, 1e-30f)));
@@ -205,7 +205,7 @@ namespace pbrt
             case "tan": return Map1(ctx, (Float x) => (Float)std.tan(x));
             case "floor": return Map1(ctx, (Float x) => (Float)std.floor(x));
             case "ceil": return Map1(ctx, (Float x) => (Float)std.ceil(x));
-            case "round": return Map1(ctx, (Float x) => (Float)Math.Round(x));
+            case "round": return Map1(ctx, (Float x) => (Float)std.rint(x));
             case "fract": return Map1(ctx, (Float x) => x - (Float)std.floor(x));
             case "dot":
             case "normalmap":

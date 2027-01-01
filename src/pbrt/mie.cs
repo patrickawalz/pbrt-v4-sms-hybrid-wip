@@ -205,15 +205,15 @@ namespace pbrt
             System.Collections.Generic.SortedSet<double> degrees = new System.Collections.Generic.SortedSet<double>();
             foreach (double radian in DefaultAngles())
             {
-                degrees.Add(Math.Round(radian * 180.0 / Math.PI, 6));
+                degrees.Add(std.rint(radian * 180.0 / Math.PI * 1e6) / 1e6);
             }
             for (double d = 125.0; d <= 150.0 + 1e-9; d += 0.05)
             {
-                degrees.Add(Math.Round(d, 6));
+                degrees.Add(std.rint(d * 1e6) / 1e6);
             }
             for (double d = 164.0; d <= 180.0 + 1e-9; d += 0.1)
             {
-                degrees.Add(Math.Round(d, 6));
+                degrees.Add(std.rint(d * 1e6) / 1e6);
             }
             double[] radians = new double[degrees.Count];
             int i = 0;

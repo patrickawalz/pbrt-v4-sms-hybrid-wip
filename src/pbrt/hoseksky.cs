@@ -303,8 +303,8 @@ namespace pbrt
             if (mixture)
             {
                 // The nearest of the fitted skies, and the part of each Gaussian that is within its range
-                int turbidityIndex = std.min(std.max((int)Math.Round(turbidity) - HosekSamplingData.FirstTurbidity, 0), HosekSamplingData.Turbidities - 1);
-                int elevationIndex = std.min(std.max((int)Math.Round((elevation * 180 / Math.PI - HosekSamplingData.FirstElevation) /
+                int turbidityIndex = std.min(std.max((int)std.rint(turbidity) - HosekSamplingData.FirstTurbidity, 0), HosekSamplingData.Turbidities - 1);
+                int elevationIndex = std.min(std.max((int)std.rint((elevation * 180 / Math.PI - HosekSamplingData.FirstElevation) /
                                                                         HosekSamplingData.ElevationStep), 0), HosekSamplingData.Elevations - 1);
                 components = new double[HosekSamplingData.Components * 5];
                 Array.Copy(HosekSamplingData.mixtures, (turbidityIndex * HosekSamplingData.Elevations + elevationIndex) * components.Length,

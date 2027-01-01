@@ -276,14 +276,14 @@ namespace pbrt
                 // (the pitch of the middle of the zone, growing linearly from the top by the gradient)
                 double middle = (z + 0.5) / zoneCount;
                 double zonePitch = pitch * (1 + gradient * (middle - 0.5));
-                double count = z == zoneCount - 1 ? pitches - done : Math.Round(perUnit);
+                double count = z == zoneCount - 1 ? pitches - done : std.rint(perUnit);
                 done += count;
                 if (count <= 0)
                 {
                     continue;
                 }
                 int whole = (int)std.floor(count + 1e-9);
-                int rest = (int)Math.Round((count - whole) * sublayers);
+                int rest = (int)std.rint((count - whole) * sublayers);
                 Complex[] cell = BerremanStack.Identity();
                 Complex[] partial = BerremanStack.Identity();
                 double thickness = zonePitch / sublayers;
@@ -340,7 +340,7 @@ namespace pbrt
 
         private CholestericTable(CholestericStack stack)
         {
-            wavelengths = (int)Math.Round((LambdaMax - LambdaMin) / LambdaStep) + 1;
+            wavelengths = (int)std.rint((LambdaMax - LambdaMin) / LambdaStep) + 1;
             data = new float[Angles * wavelengths * 16];
             Parallel.For(0, Angles * wavelengths, index =>
             {

@@ -359,7 +359,7 @@ namespace pbrt
                             levelAffine[at + c] = stored;
                             levelAffine[at + 3 + c] = slopeX;
                             levelAffine[at + 6 + c] = slopeY;
-                            levelAffine[at + 9 + c] = MathF.BitIncrement((float)(error * (1 + 1e-6)));
+                            levelAffine[at + 9 + c] = std.nextafter((float)(error * (1 + 1e-6)), float.PositiveInfinity);
                         }
                     }
                 });
@@ -512,7 +512,7 @@ namespace pbrt
                 // off it by up to 1e-4 of a cell, which would leave a sliver between two faces whose tiles meet there. Snap it.
                 for (int k = 0; k < 6; ++k)
                 {
-                    double rounded = Math.Round(gridCorners[6 * t + k]);
+                    double rounded = std.rint(gridCorners[6 * t + k]);
                     if (std.abs(gridCorners[6 * t + k] - rounded) < 1e-3)
                     {
                         gridCorners[6 * t + k] = rounded;

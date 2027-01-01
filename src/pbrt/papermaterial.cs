@@ -88,7 +88,7 @@ namespace pbrt
 
         private static CoatBalance MeasureCoat(Float eta, Float alphaX, Float alphaY)
         {
-            long key = ((long)Math.Round(eta * 1000) << 40) ^ ((long)Math.Round(alphaX * 10000) << 20) ^ (long)Math.Round(alphaY * 10000);
+            long key = ((long)std.rint(eta * 1000) << 40) ^ ((long)std.rint(alphaX * 10000) << 20) ^ (long)std.rint(alphaY * 10000);
             return coatBalances.GetOrAdd(key, delegate (long unused)
             {
                 DielectricBxDF coat = new DielectricBxDF(eta, new TrowbridgeReitzDistribution(alphaX, alphaY));

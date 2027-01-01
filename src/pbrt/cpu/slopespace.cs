@@ -267,7 +267,7 @@ namespace pbrt
                     continue;
                 }
                 double turn = std.atan2(ty[i], tx[i]) - middle;
-                turn -= 2 * Math.PI * Math.Round(turn / (2 * Math.PI));
+                turn -= 2 * Math.PI * std.rint(turn / (2 * Math.PI));
                 low = std.min(low, turn);
                 high = std.max(high, turn);
             }

@@ -173,13 +173,13 @@ namespace pbrt
             if (settings.uSteps > 0)
             {
                 Float scaled = ctx.uv[0] * settings.uSteps;
-                Float du = std.abs(scaled - MathF.Round(scaled)) / settings.uSteps;
+                Float du = std.abs(scaled - std.rint(scaled)) / settings.uSteps;
                 distance = std.min(distance, ToLine(du, ctx.dudx, ctx.dudy, ctx.si != null ? pbrt.Length(ctx.si.dpdu) : 0, settings));
             }
             if (settings.vSteps > 0)
             {
                 Float scaled = ctx.uv[1] * settings.vSteps;
-                Float dv = std.abs(scaled - MathF.Round(scaled)) / settings.vSteps;
+                Float dv = std.abs(scaled - std.rint(scaled)) / settings.vSteps;
                 distance = std.min(distance, ToLine(dv, ctx.dvdx, ctx.dvdy, ctx.si != null ? pbrt.Length(ctx.si.dpdv) : 0, settings));
             }
             return distance;

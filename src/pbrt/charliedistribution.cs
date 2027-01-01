@@ -23,7 +23,7 @@ namespace pbrt
         public CharlieDistribution(Float alpha)
         {
             // The tables are kept by roughness, in steps of 1 / 512
-            int key = std.clamp((int)Math.Round(alpha * RoughnessSteps), RoughnessSteps / 20, RoughnessSteps);
+            int key = std.clamp((int)std.rint(alpha * RoughnessSteps), RoughnessSteps / 20, RoughnessSteps);
             this.alpha = (Float)key / RoughnessSteps;
             power = 1.0 / this.alpha;
             table = tables.GetOrAdd(key, BuildTable);

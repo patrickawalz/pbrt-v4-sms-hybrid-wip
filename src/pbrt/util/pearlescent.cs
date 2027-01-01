@@ -162,7 +162,7 @@ namespace pbrt
             double deviation = 2 * Math.PI * substrateEta * cosSubstrate.Real * stack.substrateDeviation / wavelength;
             // W(k) = u^k g^(k^2), and g^((k+1)^2) = g^(k^2) g^(2k+1)
             Complex* W = stackalloc Complex[MaxTerms + 1];
-            (double sinMean, double cosMean) = Math.SinCos(-2.0 * mean);
+            (double sinMean, double cosMean) = std.sincos(-2.0 * mean);
             Complex unit = new Complex(cosMean, sinMean), unitPower = 1.0;
             double gauss = std.exp(-2.0 * deviation * deviation), gaussSquared = gauss * gauss, gaussPower = 1, gaussStep = gauss;
             int termsS = Terms(cS, gauss), termsP = Terms(cP, gauss), terms = std.max(termsS, termsP);
@@ -217,7 +217,7 @@ namespace pbrt
             double mean = 2 * Math.PI * substrateEta * cosSubstrate.Real * stack.substrateThickness / wavelength;
             double deviation = 2 * Math.PI * substrateEta * cosSubstrate.Real * stack.substrateDeviation / wavelength;
             Complex* W = stackalloc Complex[MaxTerms + 1];
-            (double sinMean, double cosMean) = Math.SinCos(-2.0 * mean);
+            (double sinMean, double cosMean) = std.sincos(-2.0 * mean);
             Complex unit = new Complex(cosMean, sinMean), unitPower = 1.0;
             double gauss = std.exp(-2.0 * deviation * deviation), gaussSquared = gauss * gauss, gaussPower = 1, gaussStep = gauss;
             int termsS = Terms(cS, gauss), termsP = Terms(cP, gauss), terms = std.max(termsS, termsP);

@@ -711,9 +711,9 @@ namespace pbrt
                             break;
                         case NoiseParameters.WorleyDistance.Manhattan:
                             distance = std.abs(dx) + std.abs(dy) + std.abs(dz);
-                            slopeX = Math.Sign(dx);
-                            slopeY = Math.Sign(dy);
-                            slopeZ = Math.Sign(dz);
+                            slopeX = std.sign(dx);
+                            slopeY = std.sign(dy);
+                            slopeZ = std.sign(dz);
                             break;
                         case NoiseParameters.WorleyDistance.Chebychev:
                             {
@@ -724,15 +724,15 @@ namespace pbrt
                                 slopeZ = 0.0;
                                 if (std.abs(dz) > largestXY)
                                 {
-                                    slopeZ = Math.Sign(dz);
+                                    slopeZ = std.sign(dz);
                                 }
                                 else if (std.abs(dy) > std.abs(dx))
                                 {
-                                    slopeY = Math.Sign(dy);
+                                    slopeY = std.sign(dy);
                                 }
                                 else
                                 {
-                                    slopeX = Math.Sign(dx);
+                                    slopeX = std.sign(dx);
                                 }
                                 break;
                             }
@@ -740,9 +740,9 @@ namespace pbrt
                             {
                                 double sum = std.sqrt(std.abs(dx)) + std.sqrt(std.abs(dy)) + std.sqrt(std.abs(dz));
                                 distance = sum * sum;
-                                slopeX = dx != 0.0 ? sum * Math.Sign(dx) / std.sqrt(std.abs(dx)) : 0.0;
-                                slopeY = dy != 0.0 ? sum * Math.Sign(dy) / std.sqrt(std.abs(dy)) : 0.0;
-                                slopeZ = dz != 0.0 ? sum * Math.Sign(dz) / std.sqrt(std.abs(dz)) : 0.0;
+                                slopeX = dx != 0.0 ? sum * std.sign(dx) / std.sqrt(std.abs(dx)) : 0.0;
+                                slopeY = dy != 0.0 ? sum * std.sign(dy) / std.sqrt(std.abs(dy)) : 0.0;
+                                slopeZ = dz != 0.0 ? sum * std.sign(dz) / std.sqrt(std.abs(dz)) : 0.0;
                                 break;
                             }
                         default:
@@ -790,7 +790,7 @@ namespace pbrt
 
         private static NoisePoint AbsoluteNoiseDerivative(NoisePoint p, bool filtered, float footprint, NoiseParameters parameters)
         {
-            return NoiseDerivative(p, filtered, footprint, parameters) * (float)MathF.Sign(NoiseOf(p, filtered, footprint, parameters));
+            return NoiseDerivative(p, filtered, footprint, parameters) * (float)std.sign(NoiseOf(p, filtered, footprint, parameters));
         }
 
         // The sum of Noise(p f) / f over the frequencies f: the frequency cancels in the slope of each term
@@ -917,7 +917,7 @@ namespace pbrt
             float power = powerStep;
             float noise = NoiseOf(p, filtered, footprint, parameters);
             float ridge = parameters.offset - std.abs(noise);
-            NoisePoint signalDerivative = NoiseDerivative(p, filtered, footprint, parameters) * (-2f * ridge * MathF.Sign(noise));
+            NoisePoint signalDerivative = NoiseDerivative(p, filtered, footprint, parameters) * (-2f * ridge * std.sign(noise));
             float signal = ridge * ridge;
             NoisePoint sumDerivative = signalDerivative;
             float scale = 1f;
@@ -931,7 +931,7 @@ namespace pbrt
                 NoisePoint weightDerivative = (unclamped > 0f && unclamped < 1f) ? signalDerivative * parameters.gain : default;
                 noise = NoiseOf(p, filtered, footprint, parameters);
                 ridge = parameters.offset - std.abs(noise);
-                NoisePoint ridgeDerivative = NoiseDerivative(p, filtered, footprint, parameters) * (-2f * ridge * MathF.Sign(noise) * scale);
+                NoisePoint ridgeDerivative = NoiseDerivative(p, filtered, footprint, parameters) * (-2f * ridge * std.sign(noise) * scale);
                 float squared = ridge * ridge;
                 signalDerivative = ridgeDerivative * weight + weightDerivative * squared;
                 signal = squared * weight;

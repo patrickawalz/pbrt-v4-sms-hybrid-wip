@@ -175,7 +175,7 @@ namespace pbrt
         // side (in opposite directions, with round-off differences) get the same rate.
         private static int RateOf(double length, double edgeLength, int maxRate)
         {
-            double quotient = Math.Round(length / edgeLength * 1e4) / 1e4;
+            double quotient = std.rint(length / edgeLength * 1e4) / 1e4;
             double rate = std.ceil(quotient);
             if (!(rate >= 1))
             {

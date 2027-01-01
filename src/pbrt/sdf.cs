@@ -2557,7 +2557,7 @@ namespace pbrt
                 }
                 else if (std.abs(std.abs(m[i]) - 1) < 1e-6f)
                 {
-                    m[i] = Math.Sign(m[i]);
+                    m[i] = std.sign(m[i]);
                 }
             }
             this.translation = translation;

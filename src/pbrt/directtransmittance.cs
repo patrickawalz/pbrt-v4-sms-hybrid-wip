@@ -62,7 +62,7 @@ namespace pbrt
                 y = 2.0 * Uniform() - 1.0;
                 r = x * x + y * y;
             } while (r >= 1.0 || r == 0.0);
-            double z = Math.Sqrt(-2.0 * Math.Log(r) / r);
+            double z = std.sqrt(-2.0 * std.log(r) / r);
             spare = y * z;
             hasSpare = true;
             return x * z;
@@ -118,7 +118,7 @@ namespace pbrt
         // exp(x) - 1 without the cancellation at small x (std::expm1 of the source)
         private static double Expm1(double x)
         {
-            double u = Math.Exp(x);
+            double u = std.exp(x);
             if (u == 1.0)
             {
                 return x;
@@ -128,7 +128,7 @@ namespace pbrt
             {
                 return -1.0;
             }
-            return um1 * x / Math.Log(u);
+            return um1 * x / std.log(u);
         }
 
         // ---------------------------------------------------------------------------
@@ -152,7 +152,7 @@ namespace pbrt
             public Transition(double d)
             {
                 h = d;
-                decay = Math.Exp(-d);
+                decay = std.exp(-d);
                 // Normalized moments I_p = int_0^1 x^p exp(-2hx) dx. The power of h is divided out before the Cholesky
                 // factorization.
                 double u = 2.0 * d;
@@ -167,17 +167,17 @@ namespace pbrt
                 }
                 else
                 {
-                    double e = Math.Exp(-u);
+                    double e = std.exp(-u);
                     i0 = -Expm1(-u) / u;
                     i1 = (1 * i0 - e) / u;
                     i2 = (2 * i1 - e) / u;
                     i3 = (3 * i2 - e) / u;
                     i4 = (4 * i3 - e) / u;
                 }
-                double l00 = Math.Sqrt(i4), l10 = i3 / l00, l20 = i2 / l00;
-                double l11 = Math.Sqrt(i2 - l10 * l10), l21 = (i1 - l10 * l20) / l11;
-                double l22 = Math.Sqrt(i0 - l20 * l20 - l21 * l21);
-                double s = Math.Sqrt(16.0 * d / 3);
+                double l00 = std.sqrt(i4), l10 = i3 / l00, l20 = i2 / l00;
+                double l11 = std.sqrt(i2 - l10 * l10), l21 = (i1 - l10 * l20) / l11;
+                double l22 = std.sqrt(i0 - l20 * l20 - l21 * l21);
+                double s = std.sqrt(16.0 * d / 3);
                 q00 = s * d * d / 2 * l00;
                 q10 = s * d * l10;
                 q11 = s * d * l11;
@@ -227,12 +227,12 @@ namespace pbrt
                 double sum = 0.0;
                 if (lambda < 900.0)
                 {
-                    double weight = Math.Exp(-0.5 * lambda);
+                    double weight = std.exp(-0.5 * lambda);
                     for (int k = 0; ; ++k)
                     {
                         if (k > 0)
                         {
-                            weight *= t / Math.Sqrt((double)k);
+                            weight *= t / std.sqrt((double)k);
                         }
                         if (k >= first)
                         {
@@ -247,7 +247,7 @@ namespace pbrt
                 // The squared weights are Poisson probabilities with mean t^2. Start at the largest one, because the first ones
                 // underflow.
                 int peak = (int)lambda;
-                double top = Math.Exp(0.5 * (peak * Math.Log(lambda) - lambda - std.lgamma(peak + 1.0)));
+                double top = std.exp(0.5 * (peak * std.log(lambda) - lambda - std.lgamma(peak + 1.0)));
                 if (t < 0.0 && (peak & 1) != 0)
                 {
                     top = -top;
@@ -256,12 +256,12 @@ namespace pbrt
                 for (int k = peak; k >= first && w * w >= 1e-32; --k)
                 {
                     sum += w * Coefficient(k, ref rng);
-                    w *= Math.Sqrt((double)k) / t;
+                    w *= std.sqrt((double)k) / t;
                 }
                 w = top;
                 for (int k = peak + 1; ; ++k)
                 {
-                    w *= t / Math.Sqrt((double)k);
+                    w *= t / std.sqrt((double)k);
                     if (w * w < 1e-32)
                     {
                         return sum;
@@ -292,7 +292,7 @@ namespace pbrt
 
         private static double Correlation(DirectTransmittanceKernel kernel, double t)
         {
-            return kernel == DirectTransmittanceKernel.Matern52 ? (1 + t + t * t / 3) * Math.Exp(-t) : Math.Exp(-0.5 * t * t);
+            return kernel == DirectTransmittanceKernel.Matern52 ? (1 + t + t * t / 3) * std.exp(-t) : std.exp(-0.5 * t * t);
         }
 
         // 1 - r(t), without cancellation at small t
@@ -328,8 +328,8 @@ namespace pbrt
                     }
                     return InvSqrt3 * h * h * h * v;
                 }
-                double corr = (1 + h + h * h / 3) * Math.Exp(-h);
-                return h / Math.Sqrt(3.0) - Math.Acos(corr);
+                double corr = (1 + h + h * h / 3) * std.exp(-h);
+                return h / std.sqrt(3.0) - std.acos(corr);
             }
             if (h < 0.3)
             {
@@ -340,7 +340,7 @@ namespace pbrt
                 }
                 return h * h * h * v;
             }
-            return h - 2 * Math.Asin(Math.Sqrt(-0.5 * Expm1(-0.5 * h * h)));
+            return h - 2 * std.asin(std.sqrt(-0.5 * Expm1(-0.5 * h * h)));
         }
 
         private static double Angle(DirectTransmittanceKernel kernel, double h)
@@ -363,15 +363,15 @@ namespace pbrt
                 {
                     Transition one = new Transition(h);
                     rho = one.decay * (1 + h + h * h / 3);
-                    evenSd = std.hypot(one.decay * h * h * Math.Sqrt(2.0) / 3, one.q00 / Math.Sqrt(2.0));
-                    oddSd = std.hypot(one.decay * h * (1 + h) * InvSqrt3, one.q00 / Math.Sqrt(2.0));
+                    evenSd = std.hypot(one.decay * h * h * std.sqrt(2.0) / 3, one.q00 / std.sqrt(2.0));
+                    oddSd = std.hypot(one.decay * h * (1 + h) * InvSqrt3, one.q00 / std.sqrt(2.0));
                 }
                 else
                 {
                     // Sums of w_k(h)^2 over even k >= 2 and over odd k
-                    rho = Math.Exp(-0.5 * h * h);
+                    rho = std.exp(-0.5 * h * h);
                     evenSd = -InvSqrt2 * Expm1(-h * h);
-                    oddSd = Math.Sqrt(-0.5 * Expm1(-2 * h * h));
+                    oddSd = std.sqrt(-0.5 * Expm1(-2 * h * h));
                 }
             }
 
@@ -382,8 +382,8 @@ namespace pbrt
         private static State AlternatingTriple(in Level level, ref DirectTransmittanceRandom rng)
         {
             double a = level.rho / level.evenSd, b = level.oddSd / level.evenSd;
-            double floor = Math.Min(a, b);
-            double envelope = floor >= 1 ? Math.Min(3.0, 0.5 * Math.Pow(1 + Math.Sqrt(2.0) / floor, 2)) : 3.0;
+            double floor = std.min(a, b);
+            double envelope = floor >= 1 ? std.min(3.0, 0.5 * std.pow(1 + std.sqrt(2.0) / floor, 2)) : 3.0;
             double c, s, g, z;
             do
             {
@@ -401,9 +401,9 @@ namespace pbrt
                 }
             } while (true);
             double delta = rng.Uniform() / z / (z + g);
-            double side = Math.Sqrt(delta * (2 - delta));
+            double side = std.sqrt(delta * (2 - delta));
             double x = rng.Normal(), y = rng.Normal(), w = rng.Normal();
-            double radius = Math.Sqrt(x * x + y * y + w * w);
+            double radius = std.sqrt(x * x + y * y + w * w);
             return new State(-radius * side * c, radius * (1 - delta), ((rng.Bits() & 1) != 0 ? 1 : -1) * radius * side * s);
         }
 
@@ -417,7 +417,7 @@ namespace pbrt
             if (kernel == DirectTransmittanceKernel.Matern52)
             {
                 Transition t = new Transition(h), two = new Transition(2 * h);
-                double evenCoeff = t.decay * h * h * Math.Sqrt(2.0) / 3, oddCoeff = t.decay * h * (1 + h) * InvSqrt3;
+                double evenCoeff = t.decay * h * h * std.sqrt(2.0) / 3, oddCoeff = t.decay * h * (1 + h) * InvSqrt3;
                 double W = rng.Normal(), V = rng.Normal(), left0 = rng.Normal(), right0 = rng.Normal();
                 double ce = evenCoeff / level.evenSd, co = oddCoeff / level.oddSd;
                 double qe = 0.5 * t.q00 / level.evenSd, qo = 0.5 * t.q00 / level.oddSd;
@@ -432,7 +432,7 @@ namespace pbrt
                 for (int side = -1; side <= 1; side += 2)
                 {
                     double mid1 = z.x + side * InvSqrt3 * V;
-                    double mid2 = 2 * z.x / 3 + side * 2 * InvSqrt3 * V + (Math.Sqrt(8.0) / 3) * W;
+                    double mid2 = 2 * z.x / 3 + side * 2 * InvSqrt3 * V + (std.sqrt(8.0) / 3) * W;
                     double n0 = side < 0 ? left0 : right0, n1 = rng.Normal(), n2 = rng.Normal();
                     State st = new State(center + side * level.oddSd * z.w,
                                          t.decay * (mid1 + t.h * mid2) + t.q10 * n0 + t.q11 * n1,
@@ -466,10 +466,10 @@ namespace pbrt
             {
                 double sd = parity != 0 ? level.oddSd : level.evenSd, target = parity != 0 ? z.w : z.v;
                 List<double> weights = new List<double>();
-                double w = Math.Exp(-0.5 * h * h), dot = 0.0;
+                double w = std.exp(-0.5 * h * h), dot = 0.0;
                 for (int k = 1; ; ++k)
                 {
-                    w *= h / Math.Sqrt((double)k);
+                    w *= h / std.sqrt((double)k);
                     if ((k & 1) != parity)
                     {
                         continue;
@@ -521,8 +521,8 @@ namespace pbrt
                     {
                         Step(ref s, tr, ref rng);
                         double threshold = -s.x / Correlation(kernel, i * h);
-                        hi = Math.Max(hi, threshold);
-                        lo = Math.Min(lo, threshold);
+                        hi = std.max(hi, threshold);
+                        lo = std.min(lo, threshold);
                     }
                 }
             }
@@ -532,11 +532,11 @@ namespace pbrt
                 for (ulong i = 1; i <= n / 2; ++i)
                 {
                     double ahead = -series.Evaluate(i * h, 1, ref rng) / Correlation(kernel, i * h);
-                    hi = Math.Max(hi, ahead);
-                    lo = Math.Min(lo, ahead);
+                    hi = std.max(hi, ahead);
+                    lo = std.min(lo, ahead);
                     double behind = -series.Evaluate(-(i * h), 1, ref rng) / Correlation(kernel, i * h);
-                    hi = Math.Max(hi, behind);
-                    lo = Math.Min(lo, behind);
+                    hi = std.max(hi, behind);
+                    lo = std.min(lo, behind);
                 }
             }
             return Survival(hi) + Survival(-lo);
@@ -557,9 +557,9 @@ namespace pbrt
             {
                 return 2;
             }
-            double m = Math.Ceiling(length * v / (5 * InvSqrt3));
+            double m = std.ceil(length * v / (5 * InvSqrt3));
             double u0 = 1 - (2 * Angle(kernel, length / 2) + Angle(kernel, length)) / (2 * Math.PI);
-            double target = Math.Pow(2.0, 1 - m) * Math.Pow(ParityBound(kernel, length / m), m) * (1 - u0);
+            double target = std.pow(2.0, 1 - m) * std.pow(ParityBound(kernel, length / m), m) * (1 - u0);
             for (ulong n = 4; ; n *= 2)
             {
                 double b = n * AngleDefect(kernel, length / n) / (2 * Math.PI);
@@ -656,7 +656,7 @@ namespace pbrt
                 return 1.0;
             }
             // An even number of cells, so that the ray's midpoint is a site.
-            ulong cells = 2 * (ulong)Math.Max(1.0, Math.Ceiling(length / (2 * field.step)));
+            ulong cells = 2 * (ulong)std.max(1.0, std.ceil(length / (2 * field.step)));
             double[] baseMean = new double[cells + 1];
             if (field.mean != null)
             {
@@ -702,7 +702,7 @@ namespace pbrt
                 site = length < 4 ? cells / 2 : 0;
             }
 
-            double keep = Math.Pow(2.0, -CreasedExponent);
+            double keep = std.pow(2.0, -CreasedExponent);
             ulong fineCells = Refine(cells, keep, out double probability, ref rng);
             ulong perBase = fineCells / cells, center = site * perBase;
             double h = length / fineCells;
@@ -744,14 +744,14 @@ namespace pbrt
                     double r = Correlation(field.kernel, t);
                     double x = mean + (matern ? s.x : series.Evaluate(side * (k * h), 1, ref rng));
                     double threshold = r > 0 ? -x / r : (x > 0 ? double.NegativeInfinity : double.PositiveInfinity);
-                    fine = Math.Max(fine, threshold);
+                    fine = std.max(fine, threshold);
                     if (i % 2 == 0)
                     {
-                        coarse = Math.Max(coarse, threshold);
+                        coarse = std.max(coarse, threshold);
                     }
                     if (i % perBase == 0)
                     {
-                        baseThreshold = Math.Max(baseThreshold, threshold);
+                        baseThreshold = std.max(baseThreshold, threshold);
                     }
                     if (!(Survival(baseThreshold) > 0))
                     {
@@ -787,11 +787,11 @@ namespace pbrt
 
             // The grid t = split*u^p of the paper resolves the vertex on [0, split]. A uniform grid covers the rest of the ray,
             // where the threshold is smooth. Refinement bisects the cells of both parts.
-            double keep = Math.Pow(2.0, field.mean != null ? -CreasedExponent : -SmoothExponent);
-            double split = Math.Min(length, 1.0);
+            double keep = std.pow(2.0, field.mean != null ? -CreasedExponent : -SmoothExponent);
+            double split = std.min(length, 1.0);
             int power = slopeKnown ? 6 : 2;
-            ulong nearCells = (ulong)Math.Max(4.0, Math.Ceiling(power * split / field.step));
-            ulong farCells = (ulong)Math.Ceiling((length - split) / field.step), cells = nearCells + farCells;
+            ulong nearCells = (ulong)std.max(4.0, std.ceil(power * split / field.step));
+            ulong farCells = (ulong)std.ceil((length - split) / field.step), cells = nearCells + farCells;
             ulong perBase = Refine(1, keep, out double probability, ref rng), fineCells = cells * perBase;
 
             // X(t) = known(t) + loading(t) C + residual(t) with a standard normal C, which is the curvature given value and
@@ -814,7 +814,7 @@ namespace pbrt
                 {
                     t = split + (length - split) * (double)(i - nearCells * perBase) / (double)(farCells * perBase);
                 }
-                double decay = matern ? Math.Exp(-t) : Math.Exp(-0.5 * t * t);
+                double decay = matern ? std.exp(-t) : std.exp(-0.5 * t * t);
                 double slopeLoading = matern ? t * (1 + t) * decay : t * decay;
                 double meanRemainder = field.mean == null ? 0.0 : (t < Near ? parabola * t * t : field.mean(t) - mean0 - slope0 * t);
                 double known = value + meanRemainder - Decorrelation(field.kernel, t) * (value - mean0);
@@ -856,14 +856,14 @@ namespace pbrt
                 }
                 double x = known + residual;
                 double threshold = loading > 0 ? -x / loading : (x > 0 ? double.NegativeInfinity : double.PositiveInfinity);
-                fine = Math.Max(fine, threshold);
+                fine = std.max(fine, threshold);
                 if (i % 2 == 0)
                 {
-                    coarse = Math.Max(coarse, threshold);
+                    coarse = std.max(coarse, threshold);
                 }
                 if (i % perBase == 0)
                 {
-                    baseThreshold = Math.Max(baseThreshold, threshold);
+                    baseThreshold = std.max(baseThreshold, threshold);
                     if (Survival(baseThreshold) == 0)
                     {
                         return 0.0;

@@ -41,12 +41,12 @@ namespace pbrt
         {
             // (to two digits of the thickness, and to 0.05 of g)
             double scale = std.pow(10, std.floor(std.log10(std.max(thickness, 1e-6))) - 1);
-            long key = (long)Math.Round(thickness / scale) * 1000 + (long)std.floor(std.log10(std.max(thickness, 1e-6)) + 50) * 100000000L + (long)Math.Round(g * 20 + 20);
+            long key = (long)std.rint(thickness / scale) * 1000 + (long)std.floor(std.log10(std.max(thickness, 1e-6)) + 50) * 100000000L + (long)std.rint(g * 20 + 20);
             lock (tables)
             {
                 if (!tables.TryGetValue(key, out FurScatterTable table))
                 {
-                    table = new FurScatterTable(Math.Round(thickness / scale) * scale, Math.Round(g * 20) / 20.0);
+                    table = new FurScatterTable(std.rint(thickness / scale) * scale, std.rint(g * 20) / 20.0);
                     tables[key] = table;
                 }
                 return table;

@@ -334,7 +334,7 @@ namespace pbrt
                         double l = c.centre + k * step;
                         if (l > 360 && l < 830)
                         {
-                            grid.Add(Math.Round(l, 4));
+                            grid.Add(std.rint(l * 1e4) / 1e4);
                         }
                     }
                 }

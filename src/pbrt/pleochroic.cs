@@ -117,7 +117,7 @@ namespace pbrt
             }
             foreach (Float c in new Float[] { qx, qy, qz })
             {
-                h = (h ^ (ulong)(long)Math.Round(c / quantum)) * 1099511628211UL;
+                h = (h ^ (ulong)(long)std.rint(c / quantum)) * 1099511628211UL;
             }
             h ^= h >> 33;
             h *= 0xff51afd7ed558ccdUL;

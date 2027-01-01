@@ -94,7 +94,7 @@ namespace pbrt
             for (int c = 0; c < 3; ++c)
             {
                 double x = std.max(v[c], 1.17549435e-38);
-                v[c] = (Math.Log(x, 2.0) - minimum) / (maximum - minimum);
+                v[c] = (std.log2(x) - minimum) / (maximum - minimum);
             }
         }
 

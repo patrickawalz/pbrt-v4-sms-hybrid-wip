@@ -229,7 +229,7 @@ namespace pbrt
                 RNG rng = new RNG(seed);
                 // tau = 1 - exp(-density pi r^2)
                 double density = -std.log(1 - tau) / Math.PI;
-                int count = (int)Math.Round(density * size * size);
+                int count = (int)std.rint(density * size * size);
                 cx = new double[count];
                 cy = new double[count];
                 grid = new List<int>[cells * cells];
@@ -273,7 +273,7 @@ namespace pbrt
                     foreach (int s in list)
                     {
                         // the image of the grain that is nearest to the cell
-                        double sx = cx[s] + size * Math.Round((ix + 0.5 - cx[s]) / size), sy = cy[s] + size * Math.Round((iy + 0.5 - cy[s]) / size);
+                        double sx = cx[s] + size * std.rint((ix + 0.5 - cx[s]) / size), sy = cy[s] + size * std.rint((iy + 0.5 - cy[s]) / size);
                         double ox = px - sx, oy = py - sy;
                         double b = ox * dx + oy * dy + pz * dz, c = ox * ox + oy * oy + pz * pz - 1;
                         double disc = b * b - c;

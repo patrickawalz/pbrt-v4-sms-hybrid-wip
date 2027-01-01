@@ -123,7 +123,7 @@ namespace pbrt
                 radiusMinimum = rmode * std.exp(-4 * spread);
                 radiusMaximum = rmode * std.exp(4 * spread);
             }
-            int wavelengthCount = (int)Math.Round((830.0 - 360.0) / wavelengthStep) + 1;
+            int wavelengthCount = (int)std.rint((830.0 - 360.0) / wavelengthStep) + 1;
             double[] angles = angleMode == "fine" ? MieSpecies.FineAngles() : null;
             string key = "v1 " + distribution + " " + reff + " " + veff + " " + rmode + " " + sigma + " " + radiusCount + " " + wavelengthStep + " " + angleMode;
             MieSpecies species = MieSpecies.Cached(key, () =>
@@ -209,7 +209,7 @@ namespace pbrt
                 radiusMinimum = std.min(radiusMinimum, rmode2 * std.exp(-4 * std.log(sigma2)));
                 radiusMaximum = std.max(radiusMaximum, rmode2 * std.exp(4 * std.log(sigma2)));
             }
-            int wavelengthCount = (int)Math.Round((830.0 - 360.0) / wavelengthStep) + 1;
+            int wavelengthCount = (int)std.rint((830.0 - 360.0) / wavelengthStep) + 1;
             string angleMode = radiusMaximum > 3 ? "fine" : "default";
             double[] angles = angleMode == "fine" ? MieSpecies.FineAngles() : null;
             string key = "v1 colloid " + n + " " + k + " " + host + " " + rmode + " " + sigma + " " + rmode2 + " " + sigma2 + " " + fraction2 + " " + radiusCount + " " + wavelengthStep + " " + angleMode;
@@ -260,7 +260,7 @@ namespace pbrt
             {
                 ErrorExit(loc, "\"ocean\": the concentrations are not negative, \"relativeindex\" is above 1, \"junge\" above 2, there are 8 or more \"radii\" and the \"wavelengthstep\" is 2 nm or more.");
             }
-            int wavelengthCount = (int)Math.Round((830.0 - 360.0) / wavelengthStep) + 1;
+            int wavelengthCount = (int)std.rint((830.0 - 360.0) / wavelengthStep) + 1;
             const double host = 1.333, radiusMinimum = 0.05, radiusMaximum = 30.0;
             string key = "v1 ocean " + relativeIndex + " " + junge + " " + radiusCount + " " + wavelengthStep;
             MieSpecies species = MieSpecies.Cached(key, () =>

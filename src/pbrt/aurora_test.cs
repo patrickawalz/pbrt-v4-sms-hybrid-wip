@@ -151,7 +151,7 @@ namespace pbrt
         private static double Peak(AuroraFeature feature, double energyKeV)
         {
             double node = std.log(energyKeV / AuroraKinetics.LowestEnergy) / std.log(AuroraKinetics.HighestEnergy / AuroraKinetics.LowestEnergy) * (AuroraKinetics.EnergyNodes - 1);
-            int e = (int)Math.Round(node);
+            int e = (int)std.rint(node);
             double best = 0, at = 0;
             for (int i = 0; i < AuroraAtmosphere.Count; ++i)
             {

@@ -1211,7 +1211,7 @@ namespace pbrt
             }
             float sum = weight1 * distances.f1 + weight2 * distances.f2 + weight3 * distances.f3 + weight4 * distances.f4;
             NoisePoint gradient = slopes.f1 * weight1 + slopes.f2 * weight2 + slopes.f3 * weight3 + slopes.f4 * weight4;
-            return gradient * (weightSum * MathF.Sign(sum) * scale);
+            return gradient * (weightSum * std.sign(sum) * scale);
         }
 
         private float intensity, exponent, weight1, weight2, weight3, weight4, noiseSize;
@@ -1302,7 +1302,7 @@ namespace pbrt
             NoisePoint noiseGradient = BlenderNoise.NoiseDerivative(noiseSize, x, y, z, hard, basis);
             if (hard)
             {
-                noiseGradient = noiseGradient * (2f * MathF.Sign(2f * noise - 1f));
+                noiseGradient = noiseGradient * (2f * std.sign(2f * noise - 1f));
                 noise = std.abs(2f * noise - 1f);
             }
             NoisePoint angleGradient = ((type == WoodType.BandNoise) ? bandsGradient : ringsGradient) + noiseGradient * turbulence;

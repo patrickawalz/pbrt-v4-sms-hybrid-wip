@@ -310,7 +310,7 @@ namespace pbrt
         {
             for (int k = 0; k < count; ++k)
             {
-                (startSin[k], startCos[k]) = Math.SinCos(rayPhase[k] + rayRate[k] * t0);
+                (startSin[k], startCos[k]) = std.sincos(rayPhase[k] + rayRate[k] * t0);
             }
         }
 
@@ -323,7 +323,7 @@ namespace pbrt
             double g = offset;
             for (int k = 0; k < count; ++k)
             {
-                (s1[k], c1[k]) = Math.SinCos(a[k] + b[k] * t1);
+                (s1[k], c1[k]) = std.sincos(a[k] + b[k] * t1);
                 g += weight[k] * c1[k];
             }
             preparedField = g * g;

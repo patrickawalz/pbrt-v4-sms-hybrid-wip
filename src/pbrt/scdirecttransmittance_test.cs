@@ -40,7 +40,7 @@ namespace pbrt
                 }
             }
             marchTime.Stop();
-            double marched = (double)clear / marches, marchedError = Math.Sqrt(marched * (1 - marched) / marches);
+            double marched = (double)clear / marches, marchedError = std.sqrt(marched * (1 - marched) / marches);
             DirectTransmittanceRandom rng = new DirectTransmittanceRandom(99);
             double sum = 0, sumSquared = 0, lowest = double.PositiveInfinity, highest = double.NegativeInfinity;
             Stopwatch estimateTime = Stopwatch.StartNew();
@@ -49,17 +49,17 @@ namespace pbrt
                 double estimate = ScDirectShadow.Estimate(model, origin, direction, 0, length, fromVertex, gradient, ref rng);
                 sum += estimate;
                 sumSquared += estimate * estimate;
-                lowest = Math.Min(lowest, estimate);
-                highest = Math.Max(highest, estimate);
+                lowest = std.min(lowest, estimate);
+                highest = std.max(highest, estimate);
             }
             estimateTime.Stop();
-            double mean = sum / estimates, deviation = Math.Sqrt(Math.Max(0, sumSquared / estimates - mean * mean));
-            double error = deviation / Math.Sqrt(estimates);
+            double mean = sum / estimates, deviation = std.sqrt(std.max(0, sumSquared / estimates - mean * mean));
+            double error = deviation / std.sqrt(estimates);
             difference = mean - marched;
-            double z = difference / Math.Sqrt(error * error + marchedError * marchedError);
+            double z = difference / std.sqrt(error * error + marchedError * marchedError);
             Console.WriteLine("MEASURE {0}: march {1:F4} +- {2:F4} ({3:F1} us each), direct {4:F4} +- {5:F4} ({6:F1} us each, deviation of one {7:F3} against {8:F3}, " +
                               "range {9:F2} to {10:F2}), z {11:F2}", name, marched, marchedError, marchTime.Elapsed.TotalMilliseconds * 1000 / marches, mean, error,
-                              estimateTime.Elapsed.TotalMilliseconds * 1000 / estimates, deviation, Math.Sqrt(marched * (1 - marched)), lowest, highest, z);
+                              estimateTime.Elapsed.TotalMilliseconds * 1000 / estimates, deviation, std.sqrt(marched * (1 - marched)), lowest, highest, z);
             return z;
         }
 
@@ -94,7 +94,7 @@ namespace pbrt
             {
                 for (int j = 0; j <= i; ++j)
                 {
-                    double c = kernel.Covariance(stretch * Math.Abs(position[i] - position[j]));
+                    double c = kernel.Covariance(stretch * std.abs(position[i] - position[j]));
                     if (fromVertex)
                     {
                         c -= kernel.Covariance(stretch * position[i]) * kernel.Covariance(stretch * position[j]) +
@@ -109,7 +109,7 @@ namespace pbrt
                 {
                     factor[j, j] -= factor[j, k] * factor[j, k];
                 }
-                factor[j, j] = Math.Sqrt(Math.Max(factor[j, j], 1e-14));
+                factor[j, j] = std.sqrt(std.max(factor[j, j], 1e-14));
                 for (int i = j + 1; i < count; ++i)
                 {
                     for (int k = 0; k < j; ++k)
@@ -121,7 +121,7 @@ namespace pbrt
             }
             DirectTransmittanceRandom rng = new DirectTransmittanceRandom(2027);
             double[] normal = new double[count];
-            double side = fromVertex ? Math.Sign(Dot(gradient, direction)) : 0;
+            double side = fromVertex ? std.sign(Dot(gradient, direction)) : 0;
             int clear = 0;
             for (int sample = 0; sample < samples; ++sample)
             {
@@ -140,7 +140,7 @@ namespace pbrt
                     }
                     if (sign == 0)
                     {
-                        sign = Math.Sign(x);
+                        sign = std.sign(x);
                     }
                     crossed = x * sign <= 0;
                 }
@@ -150,7 +150,7 @@ namespace pbrt
                 }
             }
             double share = (double)clear / samples;
-            *error = Math.Sqrt(share * (1 - share) / samples);
+            *error = std.sqrt(share * (1 - share) / samples);
             return share;
         }
 
@@ -184,12 +184,12 @@ namespace pbrt
                         sum += estimate;
                         sumSquared += estimate * estimate;
                     }
-                    double mean = sum / estimates, error = Math.Sqrt(Math.Max(0, sumSquared / estimates - mean * mean) / estimates);
-                    double z = (mean - joint) / Math.Sqrt(error * error + jointError * jointError + 1e-12);
+                    double mean = sum / estimates, error = std.sqrt(std.max(0, sumSquared / estimates - mean * mean) / estimates);
+                    double z = (mean - joint) / std.sqrt(error * error + jointError * jointError + 1e-12);
                     Console.WriteLine("MEASURE {0}, {1}: the process {2:F4} +- {3:F4}, direct {4:F4} +- {5:F4}, z {6:F2}", matern ? "matern25" : "se", names[c], joint,
                                       jointError, mean, error, z);
                     // (the sites miss the pairs of zeros between two of them: a little above the probability)
-                    EXPECT_LT(Math.Abs(mean - joint), 4 * Math.Sqrt(error * error + jointError * jointError) + 0.004);
+                    EXPECT_LT(std.abs(mean - joint), 4 * std.sqrt(error * error + jointError * jointError) + 0.004);
                 }
             }
         }
@@ -218,22 +218,22 @@ namespace pbrt
                     // A ray that passes the sphere a third of sigma above it, its realization not conditioned
                     double z = Compare(name + ", grazing ray", model, new Vector3<double>(-0.7, 0.62, 0), new Vector3<double>(1, 0, 0), 1.4, false, default, marches, 40000,
                                        out difference);
-                    EXPECT_LT(Math.Abs(difference), bounds[setup]);
+                    EXPECT_LT(std.abs(difference), bounds[setup]);
                     // A ray that starts inside the sphere, where nearly every realization is below zero, and ends before the surface
                     Compare(name + ", ray inside", model, new Vector3<double>(0.1, 0, 0), new Vector3<double>(1, 0, 0), 0.42, false, default, marches, 40000,
                             out difference);
-                    EXPECT_LT(Math.Abs(difference), bounds[setup]);
+                    EXPECT_LT(std.abs(difference), bounds[setup]);
                     // Rays that leave a vertex of the surface with a gradient: along the surface outward, and into the side below
                     Vector3<double> vertex = new Vector3<double>(0.6, 0, 0), gradient = new Vector3<double>(0.9, 0.5, -0.2);
                     Vector3<double> outward = Normalize(new Vector3<double>(0.25, 1, 0.1)), inward = Normalize(new Vector3<double>(-1, 0.6, 0));
                     // (along the surface: the slope is a tenth of the gradient, and the mean is within sigma of zero for a third of the ray)
                     Compare(name + ", from a vertex along the surface", model, vertex, Normalize(new Vector3<double>(0.1, 1, 0)), 0.9, true, new Vector3<double>(1, 0, 0),
                             marches, 40000, out difference);
-                    EXPECT_LT(Math.Abs(difference), bounds[setup]);
+                    EXPECT_LT(std.abs(difference), bounds[setup]);
                     Compare(name + ", from a vertex outward", model, vertex, outward, 0.9, true, gradient, marches, 40000, out difference);
-                    EXPECT_LT(Math.Abs(difference), bounds[setup]);
+                    EXPECT_LT(std.abs(difference), bounds[setup]);
                     Compare(name + ", from a vertex inward", model, vertex, inward, 0.25, true, gradient, marches, 40000, out difference);
-                    EXPECT_LT(Math.Abs(difference), bounds[setup]);
+                    EXPECT_LT(std.abs(difference), bounds[setup]);
                 }
             }
         }

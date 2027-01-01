@@ -264,8 +264,8 @@ namespace pbrt
                         {
                             double angle = Math.PI / 6 + k * Math.PI / 3;
                             // integer key of the vertex (in units of width / 4, radius / 4)
-                            long kx = (long)Math.Round((cx + radius * std.cos(angle)) / (width / 2) * 2);
-                            long ky = (long)Math.Round((cy + radius * std.sin(angle)) / (radius / 2) * 2);
+                            long kx = (long)std.rint((cx + radius * std.cos(angle)) / (width / 2) * 2);
+                            long ky = (long)std.rint((cy + radius * std.sin(angle)) / (radius / 2) * 2);
                             long key = kx * 100003 + ky;
                             int index;
                             if (!lookup.TryGetValue(key, out index))

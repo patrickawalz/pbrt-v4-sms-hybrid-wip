@@ -652,7 +652,7 @@ namespace pbrt
             {
                 double d = rendered[i] - view.image[i];
                 l1 += std.abs(d);
-                imageGradient[i] = (float)(beta * (1.0 - lambda) * Math.Sign(d) / rendered.Length);
+                imageGradient[i] = (float)(beta * (1.0 - lambda) * std.sign(d) / rendered.Length);
             }
             l1 /= rendered.Length;
             double ssim = 0.0;
@@ -685,9 +685,9 @@ namespace pbrt
                         // dLoss / d probability: the radiance surface term and the image term
                         double dProbability = (1.0 - beta) * surfaceLoss / pixels + Dot(emission, upstream);
                         Vector3<double> dEmission = new Vector3<double>(
-                            (1.0 - beta) * hit.probability * Math.Sign(difference.x) / (3.0 * pixels) + hit.probability * upstream.x,
-                            (1.0 - beta) * hit.probability * Math.Sign(difference.y) / (3.0 * pixels) + hit.probability * upstream.y,
-                            (1.0 - beta) * hit.probability * Math.Sign(difference.z) / (3.0 * pixels) + hit.probability * upstream.z);
+                            (1.0 - beta) * hit.probability * std.sign(difference.x) / (3.0 * pixels) + hit.probability * upstream.x,
+                            (1.0 - beta) * hit.probability * std.sign(difference.y) / (3.0 * pixels) + hit.probability * upstream.y,
+                            (1.0 - beta) * hit.probability * std.sign(difference.z) / (3.0 * pixels) + hit.probability * upstream.z);
                         UgpRay segmentRay = rays[index];
                         int o = hit.primitive * stride;
                         model.Parameters(hit.primitive).StopProbability(segmentRay.origin, segmentRay.direction, hit.t0, hit.t1, g);

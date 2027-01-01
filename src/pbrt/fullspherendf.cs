@@ -166,10 +166,10 @@ namespace pbrt
             Line(wm, out a, out lineMean, out distance);
             // (b^2 + 2) phi(b) + b (b^2 + 3) Phi(b), the third moment of a unit Gaussian about -b over the positive half line: its two
             // terms cancel for a b far below 0, so it is summed in double
-            double b = (double)lineMean * Math.Sqrt(a);
-            double density = Math.Exp(-0.5 * b * b) / Math.Sqrt(2 * Math.PI), below = 0.5 * pbrt.Erfc(-b / Math.Sqrt(2.0));
-            double moment = Math.Max((b * b + 2) * density + b * (b * b + 3) * below, 0.0);
-            return (Float)(Math.Exp(-0.5 * distance) * moment / (2 * Math.PI * Math.Sqrt(determinant) * (double)a * a));
+            double b = (double)lineMean * std.sqrt(a);
+            double density = std.exp(-0.5 * b * b) / std.sqrt(2 * Math.PI), below = 0.5 * pbrt.Erfc(-b / std.sqrt(2.0));
+            double moment = std.max((b * b + 2) * density + b * (b * b + 3) * below, 0.0);
+            return (Float)(std.exp(-0.5 * distance) * moment / (2 * Math.PI * std.sqrt(determinant) * (double)a * a));
         }
 
         // Equation 30b
@@ -181,7 +181,7 @@ namespace pbrt
                 return std.max<Float>(along, 0);
             }
             double x = along / deviation;
-            return (Float)(deviation * Math.Exp(-0.5 * x * x) / Math.Sqrt(2 * Math.PI) + along * 0.5 * pbrt.Erfc(-x / Math.Sqrt(2.0)));
+            return (Float)(deviation * std.exp(-0.5 * x * x) / std.sqrt(2 * Math.PI) + along * 0.5 * pbrt.Erfc(-x / std.sqrt(2.0)));
         }
 
         // Algorithm 2: u = -g has the density u N(u; -mu, sigma^2) over u > 0

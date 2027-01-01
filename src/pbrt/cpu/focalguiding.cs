@@ -421,7 +421,7 @@ namespace pbrt
                     }
                     if (!(sample[dim] < 1))
                     {
-                        sample[dim] = MathF.BitDecrement(1.0f);
+                        sample[dim] = std.nextafter(1.0f, float.NegativeInfinity);
                     }
                     if (!(sample[dim] >= 0))
                     {

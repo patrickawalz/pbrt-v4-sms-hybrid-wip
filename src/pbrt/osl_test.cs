@@ -311,7 +311,7 @@ namespace pbrt
                 v = 0;
             }
             double s = v <= 0.0031308 ? 12.92 * v : 1.055 * std.pow(v, 1 / 2.4) - 0.055;
-            return (byte)std.max(0, std.min(255, (int)Math.Round(s * 255)));
+            return (byte)std.max(0, std.min(255, (int)std.rint(s * 255)));
         }
 
         private static uint[] crcTable = null;

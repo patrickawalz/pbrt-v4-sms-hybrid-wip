@@ -39,16 +39,16 @@ namespace pbrt
                 m += sum[b] / n;
                 s += square[b] / n;
             }
-            double variance = Math.Max(s - m * m, 0.0);
-            return new Estimate { mean = m, error = Math.Sqrt(variance / n), variance = variance };
+            double variance = std.max(s - m * m, 0.0);
+            return new Estimate { mean = m, error = std.sqrt(variance / n), variance = variance };
         }
 
         private static void Compare(string name, Estimate a, double reference, double referenceError)
         {
-            double z = (a.mean - reference) / Math.Sqrt(a.error * a.error + referenceError * referenceError + 1e-24);
+            double z = (a.mean - reference) / std.sqrt(a.error * a.error + referenceError * referenceError + 1e-24);
             Console.WriteLine("{0,-62} {1:F6} +- {2:F6}  reference {3:F6} +- {4:F6}  z {5,5:F2}  variance {6:E2}", name, a.mean, a.error,
                               reference, referenceError, z, a.variance);
-            EXPECT_LT(Math.Abs(z), 4.5, name);
+            EXPECT_LT(std.abs(z), 4.5, name);
         }
 
         private static DirectTransmittanceRayField Field(DirectTransmittanceKernel kernel, double length)
@@ -62,7 +62,7 @@ namespace pbrt
         [TEST("DirectTransmittance", "KnownValues")]
         public static void KnownValues()
         {
-            double v = 1 / Math.Sqrt(3.0);
+            double v = 1 / std.sqrt(3.0);
             DirectTransmittanceRayField field = Field(DirectTransmittanceKernel.Matern52, 2.0);
             // References: the table in the paper's appendix "Direct visibility at a surface vertex". Their standard errors are
             // at most 0.0003.
@@ -73,7 +73,7 @@ namespace pbrt
             Compare("Matern 5/2, zero with unit normal, c = 0.6, L = 2 (paper)", Average(800000, 2, (ref DirectTransmittanceRandom r) =>
             {
                 double x = r.Normal(), y = r.Normal(), z = r.Normal();
-                return DirectTransmittance.FromVertex(field, 0, true, 0.6 * v * Math.Sqrt(x * x + y * y + z * z), ref r);
+                return DirectTransmittance.FromVertex(field, 0, true, 0.6 * v * std.sqrt(x * x + y * y + z * z), ref r);
             }), 0.71991, 0.0003);
 
             foreach (DirectTransmittanceKernel kernel in new DirectTransmittanceKernel[] { DirectTransmittanceKernel.Matern52,
@@ -128,7 +128,7 @@ namespace pbrt
             {
                 const int Sites = 65;
                 double length = 3.0;
-                Func<double, double> mean = (double t) => 0.6 + 0.5 * Math.Sin(1.3 * t) - 0.25 * t;
+                Func<double, double> mean = (double t) => 0.6 + 0.5 * std.sin(1.3 * t) - 0.25 * t;
                 DirectTransmittanceRayField ray = Field(kernel, length);
                 ray.mean = mean;
                 Estimate direct = Average(400000, 7, (ref DirectTransmittanceRandom r) =>
@@ -142,14 +142,14 @@ namespace pbrt
                 {
                     for (int j = 0; j <= i; ++j)
                     {
-                        double t = length * Math.Abs(i - j) / (Sites - 1);
-                        double sum = (kernel == DirectTransmittanceKernel.Matern52 ? (1 + t + t * t / 3) * Math.Exp(-t) : Math.Exp(-0.5 * t * t)) +
+                        double t = length * std.abs(i - j) / (Sites - 1);
+                        double sum = (kernel == DirectTransmittanceKernel.Matern52 ? (1 + t + t * t / 3) * std.exp(-t) : std.exp(-0.5 * t * t)) +
                                      (i == j ? 1e-10 : 0);
                         for (int k = 0; k < j; ++k)
                         {
                             sum -= factor[i, k] * factor[j, k];
                         }
-                        factor[i, j] = i == j ? Math.Sqrt(Math.Max(sum, 1e-300)) : sum / factor[j, j];
+                        factor[i, j] = i == j ? std.sqrt(std.max(sum, 1e-300)) : sum / factor[j, j];
                     }
                 }
                 const int Batches = 32, PerBatch = 40000;
@@ -191,7 +191,7 @@ namespace pbrt
                 }
                 m /= n;
                 Compare((kernel == DirectTransmittanceKernel.Matern52 ? "Matern 5/2" : "Squared exp.") + ", varying mean, L = 3: against 65 sites",
-                        direct, m, Math.Sqrt(m * (1 - m) / n));
+                        direct, m, std.sqrt(m * (1 - m) / n));
             }
         }
     }

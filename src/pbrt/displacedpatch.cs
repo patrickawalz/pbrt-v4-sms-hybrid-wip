@@ -316,7 +316,7 @@ namespace pbrt
         {
             *gridX = (textureU - tileU) * field.cellsX;
             *gridY = (textureV - tileV) * field.cellsY;
-            double rx = Math.Round(*gridX), ry = Math.Round(*gridY);
+            double rx = std.rint(*gridX), ry = std.rint(*gridY);
             if (std.abs(*gridX - rx) < 1e-3)
             {
                 *gridX = rx;
@@ -387,7 +387,7 @@ namespace pbrt
                         double u = e == 0 ? t : e == 1 ? 1 : e == 2 ? t : 0, v = e == 0 ? 0 : e == 1 ? t : e == 2 ? 1 : t;
                         patch.surface.Evaluate(u, v, out Vector3<double> p, out Vector3<double> dpdu, out Vector3<double> dpdv, out Point2f uv, out Vector3<double> shading);
                         own[e][k] = patch.RawDisplaced(u, v) - p;
-                        string key = Math.Round(p.x * 1e5) + "," + Math.Round(p.y * 1e5) + "," + Math.Round(p.z * 1e5);
+                        string key = std.rint(p.x * 1e5) + "," + std.rint(p.y * 1e5) + "," + std.rint(p.z * 1e5);
                         if (!byPosition.TryGetValue(key, out List<int[]> list))
                         {
                             list = new List<int[]>();

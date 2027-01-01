@@ -354,7 +354,7 @@ namespace pbrt
                         double t = k / 64.0;
                         double u = e == 0 ? t : e == 1 ? 1 : e == 2 ? t : 0, v = e == 0 ? 0 : e == 1 ? t : e == 2 ? 1 : t;
                         surface.Evaluate(u, v, out Vector3<double> p, out Vector3<double> du, out Vector3<double> dv, out Point2f uv, out Vector3<double> ns);
-                        string key = Math.Round(p.x * 1e6) + "," + Math.Round(p.y * 1e6) + "," + Math.Round(p.z * 1e6);
+                        string key = std.rint(p.x * 1e6) + "," + std.rint(p.y * 1e6) + "," + std.rint(p.z * 1e6);
                         if (!byPosition.TryGetValue(key, out List<double[]> list))
                         {
                             list = new List<double[]>();

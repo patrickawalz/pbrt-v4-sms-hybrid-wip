@@ -82,7 +82,7 @@ namespace pbrt
             {
                 for (int x = 0; x < resolution.x; ++x)
                 {
-                    moments.SampleCounts[resolution.x * y + x] = (int)Math.Round(image.GetChannel(new Point2i(x, y), countOffset));
+                    moments.SampleCounts[resolution.x * y + x] = (int)std.rint(image.GetChannel(new Point2i(x, y), countOffset));
                 }
             }
             for (int transform = 0; transform < lambdas.Length; ++transform)

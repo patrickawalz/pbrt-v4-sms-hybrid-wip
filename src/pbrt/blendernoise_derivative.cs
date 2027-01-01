@@ -71,7 +71,7 @@ namespace pbrt
             {
                 // |2 n - 1| has the slope of 2 n with the sign of 2 n - 1
                 float noise = Basis(basis, BlenderNoiseForm.Unsigned, x, y, z);
-                gradient = gradient * (2f * MathF.Sign(2f * noise - 1f));
+                gradient = gradient * (2f * std.sign(2f * noise - 1f));
             }
             return gradient;
         }
@@ -104,7 +104,7 @@ namespace pbrt
                 if (hard)
                 {
                     float noise = Basis(basis, BlenderNoiseForm.Turbulence, frequency * x, frequency * y, frequency * z);
-                    gradient = gradient * (2f * MathF.Sign(2f * noise - 1f));
+                    gradient = gradient * (2f * std.sign(2f * noise - 1f));
                 }
                 sum = sum + gradient;
             }
@@ -254,7 +254,7 @@ namespace pbrt
 
             float noise = Basis(basis, BlenderNoiseForm.Signed, x, y, z);
             float ridge = offset - std.abs(noise);
-            NoisePoint signalDerivative = BasisDerivative(basis, BlenderNoiseForm.Signed, x, y, z) * (-2f * ridge * MathF.Sign(noise));
+            NoisePoint signalDerivative = BasisDerivative(basis, BlenderNoiseForm.Signed, x, y, z) * (-2f * ridge * std.sign(noise));
             float signal = ridge * ridge;
             NoisePoint resultDerivative = signalDerivative;
             float scale = 1f;
@@ -270,7 +270,7 @@ namespace pbrt
                 NoisePoint weightDerivative = (unclamped > 0f && unclamped < 1f) ? signalDerivative * gain : default;
                 noise = Basis(basis, BlenderNoiseForm.Signed, x, y, z);
                 ridge = offset - std.abs(noise);
-                NoisePoint ridgeDerivative = BasisDerivative(basis, BlenderNoiseForm.Signed, x, y, z) * (-2f * ridge * MathF.Sign(noise) * scale);
+                NoisePoint ridgeDerivative = BasisDerivative(basis, BlenderNoiseForm.Signed, x, y, z) * (-2f * ridge * std.sign(noise) * scale);
                 float squared = ridge * ridge;
                 signalDerivative = ridgeDerivative * weight + weightDerivative * squared;
                 signal = squared * weight;
@@ -383,7 +383,7 @@ namespace pbrt
         {
             const float period = 2f * MathF.PI;
             float periods = angle * (1f / period);
-            return 2f * MathF.Sign(std.floor(periods + 0.5f) - periods) / period;
+            return 2f * std.sign(std.floor(periods + 0.5f) - periods) / period;
         }
 
         // BlenderNoise Private Methods
@@ -432,28 +432,28 @@ namespace pbrt
                     return new NoisePoint(2f * x, 2f * y, 2f * z);
                 case VoronoiDistanceMetric.Manhattan:
                     distance = std.abs(x) + std.abs(y) + std.abs(z);
-                    return new NoisePoint(MathF.Sign(x), MathF.Sign(y), MathF.Sign(z));
+                    return new NoisePoint(std.sign(x), std.sign(y), std.sign(z));
                 case VoronoiDistanceMetric.Chebychev:
                     {
                         float largestXY = std.max(std.abs(x), std.abs(y));
                         distance = std.max(std.abs(z), largestXY);
                         if (std.abs(z) > largestXY)
                         {
-                            return new NoisePoint(0f, 0f, MathF.Sign(z));
+                            return new NoisePoint(0f, 0f, std.sign(z));
                         }
                         if (std.abs(y) > std.abs(x))
                         {
-                            return new NoisePoint(0f, MathF.Sign(y), 0f);
+                            return new NoisePoint(0f, std.sign(y), 0f);
                         }
-                        return new NoisePoint(MathF.Sign(x), 0f, 0f);
+                        return new NoisePoint(std.sign(x), 0f, 0f);
                     }
                 case VoronoiDistanceMetric.MinkowskiHalf:
                     {
                         float sum = std.sqrt(std.abs(x)) + std.sqrt(std.abs(y)) + std.sqrt(std.abs(z));
                         distance = sum * sum;
-                        return new NoisePoint(x != 0f ? sum * MathF.Sign(x) / std.sqrt(std.abs(x)) : 0f,
-                                              y != 0f ? sum * MathF.Sign(y) / std.sqrt(std.abs(y)) : 0f,
-                                              z != 0f ? sum * MathF.Sign(z) / std.sqrt(std.abs(z)) : 0f);
+                        return new NoisePoint(x != 0f ? sum * std.sign(x) / std.sqrt(std.abs(x)) : 0f,
+                                              y != 0f ? sum * std.sign(y) / std.sqrt(std.abs(y)) : 0f,
+                                              z != 0f ? sum * std.sign(z) / std.sqrt(std.abs(z)) : 0f);
                     }
                 case VoronoiDistanceMetric.MinkowskiFour:
                     {
@@ -472,9 +472,9 @@ namespace pbrt
                             return default;
                         }
                         float outer = std.pow(distance, 1f - exponent);
-                        return new NoisePoint(x != 0f ? std.pow(std.abs(x), exponent - 1f) * MathF.Sign(x) * outer : 0f,
-                                              y != 0f ? std.pow(std.abs(y), exponent - 1f) * MathF.Sign(y) * outer : 0f,
-                                              z != 0f ? std.pow(std.abs(z), exponent - 1f) * MathF.Sign(z) * outer : 0f);
+                        return new NoisePoint(x != 0f ? std.pow(std.abs(x), exponent - 1f) * std.sign(x) * outer : 0f,
+                                              y != 0f ? std.pow(std.abs(y), exponent - 1f) * std.sign(y) * outer : 0f,
+                                              z != 0f ? std.pow(std.abs(z), exponent - 1f) * std.sign(z) * outer : 0f);
                     }
                 default:
                     {

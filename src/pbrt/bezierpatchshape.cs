@@ -81,7 +81,7 @@ namespace pbrt
             if (settings.autoMaxLevel)
             {
                 double size = Length(high - low);
-                int needed = size > settings.epsilon && settings.epsilon > 0 ? (int)std.ceil(Math.Log(size / settings.epsilon, 2)) + 1 : 10;
+                int needed = size > settings.epsilon && settings.epsilon > 0 ? (int)std.ceil(std.log2(size / settings.epsilon)) + 1 : 10;
                 options.maxLevel = std.max(options.maxLevel, std.min(needed, 24));
             }
             intersection.Options = options;

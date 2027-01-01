@@ -1295,15 +1295,15 @@ namespace pbrt
             *w = (px * data[32 + child] + py * data[36 + child] + pz * data[40 + child] - data[44 + child]) * inverse;
             if (t == limit0)
             {
-                *u = (Float)Math.Round((double)(*u));
+                *u = (Float)std.rint((double)(*u));
             }
             if (t == limit1)
             {
-                *v = (Float)Math.Round((double)(*v));
+                *v = (Float)std.rint((double)(*v));
             }
             if (t == limit2)
             {
-                *w = (Float)Math.Round((double)(*w));
+                *w = (Float)std.rint((double)(*w));
             }
         }
 

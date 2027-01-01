@@ -802,7 +802,7 @@ namespace pbrt
                     epochStart = pass;
                     if (!endedEarly)
                     {
-                        plannedPasses = std.max(1, (int)Math.Round(plannedPasses * stageGrowth));
+                        plannedPasses = std.max(1, (int)std.rint(plannedPasses * stageGrowth));
                     }
                     epochPasses = plannedPasses;
                 }

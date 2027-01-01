@@ -115,10 +115,10 @@ namespace pbrt
                         int i1 = i + 1 == width ? 0 : i + 1;
                         int v00 = j * width + i, v10 = j * width + i1, v01 = j1 * width + i, v11 = j1 * width + i1;
                         int index = 4 * (j * width + i);
-                        cells[index] = MathF.BitDecrement(std.min(std.min(sx[v00], sx[v10]), std.min(sx[v01], sx[v11])));
-                        cells[index + 1] = MathF.BitDecrement(std.min(std.min(sy[v00], sy[v10]), std.min(sy[v01], sy[v11])));
-                        cells[index + 2] = MathF.BitIncrement(std.max(std.max(sx[v00], sx[v10]), std.max(sx[v01], sx[v11])));
-                        cells[index + 3] = MathF.BitIncrement(std.max(std.max(sy[v00], sy[v10]), std.max(sy[v01], sy[v11])));
+                        cells[index] = std.nextafter(std.min(std.min(sx[v00], sx[v10]), std.min(sx[v01], sx[v11])), float.NegativeInfinity);
+                        cells[index + 1] = std.nextafter(std.min(std.min(sy[v00], sy[v10]), std.min(sy[v01], sy[v11])), float.NegativeInfinity);
+                        cells[index + 2] = std.nextafter(std.max(std.max(sx[v00], sx[v10]), std.max(sx[v01], sx[v11])), float.PositiveInfinity);
+                        cells[index + 3] = std.nextafter(std.max(std.max(sy[v00], sy[v10]), std.max(sy[v01], sy[v11])), float.PositiveInfinity);
                     }
                 }
                 all[0] = cells;

@@ -518,7 +518,7 @@ namespace pbrt
                 OrientedTable table = new OrientedTable();
                 table.wavelengthStart = 360.0;
                 table.wavelengthStep = wavelengthStep;
-                table.wavelengthCount = (int)Math.Round((830.0 - 360.0) / wavelengthStep) + 1;
+                table.wavelengthCount = (int)std.rint((830.0 - 360.0) / wavelengthStep) + 1;
                 table.polarCells = setup.polarCells;
                 table.azimuthCells = setup.azimuthCells;
                 table.d0x = setup.d0x; table.d0y = setup.d0y; table.d0z = setup.d0z;
@@ -667,7 +667,7 @@ namespace pbrt
         {
             double binDegrees = 0.1;
             int binCount = 1800;
-            int wavelengthCount = (int)Math.Round((830.0 - 360.0) / wavelengthStep) + 1;
+            int wavelengthCount = (int)std.rint((830.0 - 360.0) / wavelengthStep) + 1;
             double[][] p11 = new double[wavelengthCount][], p12 = new double[wavelengthCount][], p33 = new double[wavelengthCount][], p34 = new double[wavelengthCount][];
             double[] angles = new double[binCount + 2];
             angles[0] = 0;

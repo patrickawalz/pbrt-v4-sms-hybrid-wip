@@ -729,7 +729,7 @@ namespace pbrt
 
         public static RetroBeadTable Get(Float eta, Float capDegrees)
         {
-            eta = (Float)Math.Round(eta / 0.005f) * 0.005f;
+            eta = (Float)std.rint(eta / 0.005f) * 0.005f;
             lock (cache)
             {
                 if (!cache.TryGetValue((eta, capDegrees), out RetroBeadTable table))

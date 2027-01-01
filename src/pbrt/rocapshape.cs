@@ -205,7 +205,7 @@ namespace pbrt
                 return 0;
             }
             double offset = angle - middle;
-            offset -= 2 * Math.PI * Math.Round(offset / (2 * Math.PI));
+            offset -= 2 * Math.PI * std.rint(offset / (2 * Math.PI));
             double areaPdf = tubeShare * ParameterDensity(table, weights, total, u) * AngleDensity(std.max(-halfArc, std.min(halfArc, offset)), halfArc, cosine, amplitude) / jacobian;
             return PatchSampling.AreaToSolidAngle(areaPdf, n, p, ctx, wi);
         }

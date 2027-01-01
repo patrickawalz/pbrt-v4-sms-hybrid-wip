@@ -736,7 +736,7 @@ namespace pbrt
         private static uint QuantizeUnorm(double x, uint levelsMinusOne)
         {
             x = std.min(std.max(x, 0.0), 1.0);
-            return (uint)Math.Round(x * levelsMinusOne, MidpointRounding.AwayFromZero);
+            return (uint)std.round(x * levelsMinusOne);
         }
 
         private static double DequantizeUnorm(uint q, uint levelsMinusOne)

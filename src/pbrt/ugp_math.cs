@@ -384,7 +384,7 @@ namespace pbrt
                             continue;
                         }
                         double theta = (m[q, q] - m[p, p]) / (2.0 * m[p, q]);
-                        double t = Math.Sign(theta == 0 ? 1.0 : theta) / (std.abs(theta) + std.sqrt(theta * theta + 1.0));
+                        double t = std.sign(theta == 0 ? 1.0 : theta) / (std.abs(theta) + std.sqrt(theta * theta + 1.0));
                         double c = 1.0 / std.sqrt(t * t + 1.0), s = t * c;
                         for (int k = 0; k < 3; ++k)
                         {

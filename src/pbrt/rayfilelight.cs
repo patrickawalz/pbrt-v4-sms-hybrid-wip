@@ -172,7 +172,7 @@ namespace pbrt
                     if (wavelengthHistogram != null)
                     {
                         double w = ray.radiantFlux;
-                        int bin = (int)Math.Round(ray.wavelength - header.minimumWavelength);
+                        int bin = (int)std.rint(ray.wavelength - header.minimumWavelength);
                         if (!(ray.wavelength > 0))
                             throw new Tm25FormatException("Ray " + raysRead + " has the wavelength " + ray.wavelength + ".");
                         if (bin < 0 || bin > 1000)

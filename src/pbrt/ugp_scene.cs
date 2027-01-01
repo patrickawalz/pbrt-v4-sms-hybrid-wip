@@ -396,7 +396,7 @@ namespace pbrt
             }
             if (maxDepth <= 0)
             {
-                maxDepth = (int)Math.Round(8 + 1.3 * std.floor(Math.Log(count, 2)));
+                maxDepth = (int)std.rint(8 + 1.3 * std.floor(std.log2(count)));
             }
             BoundEdge[][] edges = new BoundEdge[3][];
             for (int i = 0; i < 3; ++i)

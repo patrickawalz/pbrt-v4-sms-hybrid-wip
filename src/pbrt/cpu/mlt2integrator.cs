@@ -111,10 +111,10 @@ namespace pbrt
                 total += std.pow(stageGrowth, i);
             int before = 0;
             for (int i = 0; i < stage; ++i)
-                before += std.max(1, (int)Math.Round(mutationsPerPixel * std.pow(stageGrowth, i) / total));
+                before += std.max(1, (int)std.rint(mutationsPerPixel * std.pow(stageGrowth, i) / total));
             if (stage == stageCount - 1)
                 return mutationsPerPixel - before;
-            return std.max(1, (int)Math.Round(mutationsPerPixel * std.pow(stageGrowth, stage) / total));
+            return std.max(1, (int)std.rint(mutationsPerPixel * std.pow(stageGrowth, stage) / total));
         }
 
         // (not in pbrt-v4) L weight / importance, what a state adds to the film. pbrt-v4 writes L * (weight / importance); for a
@@ -883,7 +883,7 @@ namespace pbrt
                     epochStart = pass;
                     if (!endedEarly)
                     {
-                        plannedPasses = std.max(1, (int)Math.Round(plannedPasses * stageGrowth));
+                        plannedPasses = std.max(1, (int)std.rint(plannedPasses * stageGrowth));
                     }
                     epochPasses = plannedPasses;
                 }
@@ -1016,7 +1016,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    long candidates = std.max(1, (long)Math.Round(stageCandidates * share[depth] / shareSum));
+                    long candidates = std.max(1, (long)std.rint(stageCandidates * share[depth] / shareSum));
                     stageCandidateCount += candidates;
                     depthCandidates[depth] = candidates;
                     int depthIndex = depth;
@@ -1227,7 +1227,7 @@ namespace pbrt
                             seedTotal += seedList[i].importanceValue;
                         }
                         AliasTable seedTable = new AliasTable(new pstd.span<Float>(seedWeights));
-                        long chains = std.max(1, (long)Math.Round(mltRatio * sliceCount / chainLength));
+                        long chains = std.max(1, (long)std.rint(mltRatio * sliceCount / chainLength));
                         double stepScale = scale * seedTotal / ((double)chains * chainLength);
                         double stepScaleNoise = scaleNoise * seedTotal / ((double)chains * chainLength);
                         long chainOffset = nextIndex;

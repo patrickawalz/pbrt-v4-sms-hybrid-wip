@@ -206,6 +206,14 @@ Tried and not yet carried through:
   errors. The scenes with the transmission haze of the hazy gloss material render darker than before where they are lit by
   light sampling.
 
+## Math calls (1 January 2027)
+
+Rule: no call of `System.Math` or `System.MathF` outside the stub. A call that is found becomes a call of `std` (`std.max`, `std.sqrt`, ...), and a function that the stub does not have yet is added to it and called; nothing goes back from `std.x` to `Math.X`. A tool that compiles by itself includes `std.cs` (which needs nothing else of pbrt; the two overloads that take a `pstd::span` are in `std_span.cs`) or references `pbrt_lib`.
+
+Done in `src/pbrt` (sources, tests, tools): 436 calls in 69 files. `Math.Round(x)` is `std.rint(x)` (both round to even), `Math.Round(x, MidpointRounding.AwayFromZero)` is `std.round(x)`, `Math.Round(x, n)` is `std.rint(x * 1e n) / 1e n`, `Math.Log(x, 2)` is `std.log2(x)`, `BitIncrement` and `BitDecrement` are `std.nextafter`. Added to the stub for calls that `<cmath>` has no function for: `std.sign`, `std.sincos`. As in C++, a `float` argument now gives a `float` result where `Math.X` promoted it to `double`.
+
+Not done: the constants (`Math.PI` 1,284 times, `MathF.PI`, `Math.E`; pbrt-v4 has `Pi` as a `Float`, which is not the same value in `double` code), and the calls in the viewers and in `src/ext`, `src/osl`, `src/materialx`, `src/oidn`.
+
 ## Dead code pass (1 January 2027)
 
 What counts as dead: a method, a property or a field of `src/pbrt` that nothing refers to, in the library, in the tests, in the tools of `src/pbrt/cmd`, in the viewers or in a string (a name that is looked up by reflection). Found with the compiler's own binding of the library (every name of every file bound to its symbol), not by text.
@@ -216,7 +224,7 @@ What stays whatever it is used by:
 - the ported libraries and the ports of reference code (`src/ext`, `src/osl`, `src/materialx`, `src/oidn`, and in `src/pbrt`: `ugp*`, `directtransmittance`, `gaussianprocess`, `gpisshape`, `gpisraymarch`, `facetforge`, `lux*`, the Blender, Bercon, Cycles, simplex, psrd and cellular noises, `optimal_orders*`, `hosek*`, `prague*`, `macrofacet*`, `osl_*`, `materialx*`);
 - overrides, virtual and abstract members, the members of an interface, anything with an attribute, the fields of a struct, and a field whose initializer does something (the registrations of the statistics).
 
-Removed: 82 members in 57 files (447 lines), and a second pass found nothing that the first had orphaned. With the warnings that the projects silence turned on (unreachable code, locals and fields that are never used) the library had 14 in `src/pbrt`: the ones in our own code are gone (a local of `MISSum`, two of `openpbr.cs`, the `sizeof(Float)` branches of `cpu/ubvh.cs`, which now use `gamma(3)`, `MachineEpsilon`, `NextFloatUp` and `NextFloatDown`); the rest are in the ports above or are pbrt-v4's (`hasErrored`, `currentLightIndex`).
+(`ZeroMemory`, `TrackedMemoryResource.Allocated` and `Deallocated` of `util/memory.cs` were put back the same day: they will be needed.) Removed: 82 members in 57 files (447 lines), and a second pass found nothing that the first had orphaned. With the warnings that the projects silence turned on (unreachable code, locals and fields that are never used) the library had 14 in `src/pbrt`: the ones in our own code are gone (a local of `MISSum`, two of `openpbr.cs`, the `sizeof(Float)` branches of `cpu/ubvh.cs`, which now use `gamma(3)`, `MachineEpsilon`, `NextFloatUp` and `NextFloatDown`); the rest are in the ports above or are pbrt-v4's (`hasErrored`, `currentLightIndex`).
 
 Found on the way: `cmd/cyhair2pbrt.cs` did not build since the pass that moved `Math` to the `std` stub (the tool compiles its one file and has no stub); it builds again.
 

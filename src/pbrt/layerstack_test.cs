@@ -360,7 +360,7 @@ namespace pbrt
                         Elements(A, wo, bs.value().wi, out double m00, out double m10, out double m20);
                         first += weight * m00;
                         // (every sample is in the mirror direction: with the same frames, the element itself)
-                        part += weight * std.sqrt(m10 * m10 + m20 * m20) * Math.Sign(std.abs(m10) > std.abs(m20) ? m10 : m20);
+                        part += weight * std.sqrt(m10 * m10 + m20 * m20) * std.sign(std.abs(m10) > std.abs(m20) ? m10 : m20);
                     }
                 }
                 FrDielectricPolarised(cosine, 1.5f, out Float fs, out Float fp, out Float _, out Float _);

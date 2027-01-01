@@ -62,8 +62,8 @@ namespace pbrt
                 if (float.IsInfinity(f))
                     continue;
 
-                EXPECT_EQ(MathF.BitIncrement(f), NextFloatUp(f));
-                EXPECT_EQ(MathF.BitDecrement(f), NextFloatDown(f));
+                EXPECT_EQ(std.nextafter(f, float.PositiveInfinity), NextFloatUp(f));
+                EXPECT_EQ(std.nextafter(f, float.NegativeInfinity), NextFloatDown(f));
             }
         }
 
@@ -86,8 +86,8 @@ namespace pbrt
                 if (double.IsInfinity(d))
                     continue;
 
-                EXPECT_EQ(Math.BitIncrement(d), NextFloatUp(d));
-                EXPECT_EQ(Math.BitDecrement(d), NextFloatDown(d));
+                EXPECT_EQ(std.nextafter(d, double.PositiveInfinity), NextFloatUp(d));
+                EXPECT_EQ(std.nextafter(d, double.NegativeInfinity), NextFloatDown(d));
             }
         }
 

@@ -101,7 +101,7 @@ namespace pbrt
                         float* a = stackalloc float[4];
                         for (int i = 0; i < dimensions; i++)
                         {
-                            a[i] = e[i] == 0f ? 0f : MathF.Sign(e[i]) * std.pow(std.abs(e[i]), p - 1f);
+                            a[i] = e[i] == 0f ? 0f : std.sign(e[i]) * std.pow(std.abs(e[i]), p - 1f);
                             gradient[i] = std.pow(sum, 1f / p - 1f) * a[i];
                         }
                         if (hessian != null)

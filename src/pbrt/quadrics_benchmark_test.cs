@@ -39,7 +39,7 @@ namespace pbrt
             {
                 return -1;
             }
-            double q = -0.5 * (b + Math.Sign(b == 0 ? 1 : b) * std.sqrt(disc));
+            double q = -0.5 * (b + std.sign(b == 0 ? 1 : b) * std.sqrt(disc));
             double t0 = q / a, t1 = c / q;
             if (t0 > t1)
             {

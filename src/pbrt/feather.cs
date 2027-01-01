@@ -113,7 +113,7 @@ namespace pbrt
 
         private FeatherTable(FeatherStack stack)
         {
-            wavelengths = (int)Math.Round((LambdaMax - LambdaMin) / LambdaStep) + 1;
+            wavelengths = (int)std.rint((LambdaMax - LambdaMin) / LambdaStep) + 1;
             data = new float[Angles * Azimuths * wavelengths * 16];
             Parallel.For(0, Angles * Azimuths * wavelengths, index =>
             {

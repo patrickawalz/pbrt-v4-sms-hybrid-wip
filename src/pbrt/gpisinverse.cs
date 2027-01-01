@@ -41,7 +41,7 @@ namespace pbrt
             levels = new double[nx * ny * nz];
             for (int i = 0; i < levels.Length; ++i)
             {
-                levels[i] = sigma * VoidLevel(Math.Sqrt(2 * Math.PI) * scale * density[i] / gradientDeviation);
+                levels[i] = sigma * VoidLevel(std.sqrt(2 * Math.PI) * scale * density[i] / gradientDeviation);
             }
             outside = sigma * LargestLevel;
             // The largest slope of the interpolated mean: the largest difference of two neighbours along each axis, over the spacing
@@ -53,14 +53,14 @@ namespace pbrt
                     for (int x = -1; x < nx; ++x)
                     {
                         double here = Node(x, y, z);
-                        dx = Math.Max(dx, Math.Abs(Node(x + 1, y, z) - here));
-                        dy = Math.Max(dy, Math.Abs(Node(x, y + 1, z) - here));
-                        dz = Math.Max(dz, Math.Abs(Node(x, y, z + 1) - here));
+                        dx = std.max(dx, std.abs(Node(x + 1, y, z) - here));
+                        dy = std.max(dy, std.abs(Node(x, y + 1, z) - here));
+                        dz = std.max(dz, std.abs(Node(x, y, z + 1) - here));
                     }
                 }
             }
             Vector3<double> spacing = Spacing();
-            lipschitz = Math.Sqrt(dx * dx / (spacing.x * spacing.x) + dy * dy / (spacing.y * spacing.y) + dz * dz / (spacing.z * spacing.z));
+            lipschitz = std.sqrt(dx * dx / (spacing.x * spacing.x) + dy * dy / (spacing.y * spacing.y) + dz * dz / (spacing.z * spacing.z));
         }
 
         // The dense copy of a grid of a NanoVDB file over the box of its active voxels (x fastest), and that box: a voxel is a cell
@@ -83,8 +83,8 @@ namespace pbrt
             }
             nanovdb.Vec3<double> low = grid.indexToWorld(new nanovdb.Vec3<double>(box.min()[0] - 0.5, box.min()[1] - 0.5, box.min()[2] - 0.5));
             nanovdb.Vec3<double> high = grid.indexToWorld(new nanovdb.Vec3<double>(box.max()[0] + 0.5, box.max()[1] + 0.5, box.max()[2] + 0.5));
-            p0 = new Vector3<double>(Math.Min(low[0], high[0]), Math.Min(low[1], high[1]), Math.Min(low[2], high[2]));
-            p1 = new Vector3<double>(Math.Max(low[0], high[0]), Math.Max(low[1], high[1]), Math.Max(low[2], high[2]));
+            p0 = new Vector3<double>(std.min(low[0], high[0]), std.min(low[1], high[1]), std.min(low[2], high[2]));
+            p1 = new Vector3<double>(std.max(low[0], high[0]), std.max(low[1], high[1]), std.max(low[2], high[2]));
             Float[] values = new Float[nx * ny * nz];
             nanovdb.ReadAccessor<float> accessor = grid.getAccessor();
             for (int z = 0; z < nz; ++z)
@@ -171,7 +171,7 @@ namespace pbrt
                 {
                     for (int x = x0; x <= x1 + 1; ++x)
                     {
-                        lowest = Math.Min(lowest, Node(x, y, z));
+                        lowest = std.min(lowest, Node(x, y, z));
                     }
                 }
             }
@@ -194,21 +194,21 @@ namespace pbrt
                         double here = Node(x, y, z);
                         if (x <= x1)
                         {
-                            dx = Math.Max(dx, Math.Abs(Node(x + 1, y, z) - here));
+                            dx = std.max(dx, std.abs(Node(x + 1, y, z) - here));
                         }
                         if (y <= y1)
                         {
-                            dy = Math.Max(dy, Math.Abs(Node(x, y + 1, z) - here));
+                            dy = std.max(dy, std.abs(Node(x, y + 1, z) - here));
                         }
                         if (z <= z1)
                         {
-                            dz = Math.Max(dz, Math.Abs(Node(x, y, z + 1) - here));
+                            dz = std.max(dz, std.abs(Node(x, y, z + 1) - here));
                         }
                     }
                 }
             }
             Vector3<double> spacing = Spacing();
-            return Math.Sqrt(dx * dx / (spacing.x * spacing.x) + dy * dy / (spacing.y * spacing.y) + dz * dz / (spacing.z * spacing.z));
+            return std.sqrt(dx * dx / (spacing.x * spacing.x) + dy * dy / (spacing.y * spacing.y) + dz * dz / (spacing.z * spacing.z));
         }
 
         // GpDensityMean Private Methods
@@ -218,7 +218,7 @@ namespace pbrt
             {
                 return -v - 1 / v;
             }
-            return Math.Exp(-0.5 * v * v) / Math.Sqrt(2 * Math.PI) / (0.5 * pbrt.Erfc(-v / Math.Sqrt(2.0)));
+            return std.exp(-0.5 * v * v) / std.sqrt(2 * Math.PI) / (0.5 * pbrt.Erfc(-v / std.sqrt(2.0)));
         }
 
         private static double Lerp(double t, double a, double b)
@@ -245,11 +245,11 @@ namespace pbrt
         private void Cell(Vector3<double> p, out int x, out int y, out int z, out double fx, out double fy, out double fz)
         {
             Vector3<double> spacing = Spacing();
-            double gx = Math.Clamp((p.x - p0.x) / spacing.x - 0.5, -1.0, nx), gy = Math.Clamp((p.y - p0.y) / spacing.y - 0.5, -1.0, ny);
-            double gz = Math.Clamp((p.z - p0.z) / spacing.z - 0.5, -1.0, nz);
-            x = Math.Min((int)Math.Floor(gx), nx - 1);
-            y = Math.Min((int)Math.Floor(gy), ny - 1);
-            z = Math.Min((int)Math.Floor(gz), nz - 1);
+            double gx = std.clamp((p.x - p0.x) / spacing.x - 0.5, -1.0, nx), gy = std.clamp((p.y - p0.y) / spacing.y - 0.5, -1.0, ny);
+            double gz = std.clamp((p.z - p0.z) / spacing.z - 0.5, -1.0, nz);
+            x = std.min((int)std.floor(gx), nx - 1);
+            y = std.min((int)std.floor(gy), ny - 1);
+            z = std.min((int)std.floor(gz), nz - 1);
             fx = gx - x;
             fy = gy - y;
             fz = gz - z;

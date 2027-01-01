@@ -19,8 +19,8 @@ namespace pbrt
 
         private static Vector3f Direction(double cosine, double phi)
         {
-            double sine = Math.Sqrt(Math.Max(0, 1 - cosine * cosine));
-            return new Vector3f((Float)(sine * Math.Cos(phi)), (Float)(sine * Math.Sin(phi)), (Float)cosine);
+            double sine = std.sqrt(std.max(0, 1 - cosine * cosine));
+            return new Vector3f((Float)(sine * std.cos(phi)), (Float)(sine * std.sin(phi)), (Float)cosine);
         }
 
         // The integral of <w, n> D(n) over the sphere is the projected area, and (Beckmann) the integral of n D(n) is the mean
@@ -50,7 +50,7 @@ namespace pbrt
                             mz += n.z * d;
                             for (int v = 0; v < views.Length; ++v)
                             {
-                                sums[v] += Math.Max(pbrt.Dot(views[v], n), 0f) * d;
+                                sums[v] += std.max(pbrt.Dot(views[v], n), 0f) * d;
                             }
                         }
                     }
@@ -58,11 +58,11 @@ namespace pbrt
                     {
                         Float area = distribution.ProjectedArea(views[v]);
                         Console.WriteLine("MEASURE {0} mean {1}: projected area {2:F5}, integral {3:F5}", ggx ? "ggx" : "beckmann", mean, area, sums[v]);
-                        EXPECT_LT(Math.Abs(area - sums[v]), 2e-3 * Math.Max(1.0, area));
+                        EXPECT_LT(std.abs(area - sums[v]), 2e-3 * std.max(1.0, area));
                     }
                     if (!ggx)
                     {
-                        EXPECT_LT(Math.Abs(mx - mean.x) + Math.Abs(my - mean.y) + Math.Abs(mz - mean.z), 3e-3);
+                        EXPECT_LT(std.abs(mx - mean.x) + std.abs(my - mean.y) + std.abs(mz - mean.z), 3e-3);
                     }
                 }
             }
@@ -85,14 +85,14 @@ namespace pbrt
                 Vector3f n = Direction(-0.95 + 1.9 * i / 39, 0.7 + 0.31 * i);
                 double sx = 0.5 / (2 * Math.PI), sy = 0.3 / (2 * Math.PI), sz = 0.2 / (2 * Math.PI);
                 double quadratic = n.x * n.x / sx + n.y * n.y / sy + n.z * n.z / sz;
-                double sggx = 1 / (Math.PI * Math.Sqrt(sx * sy * sz) * quadratic * quadratic);
-                worstSggx = Math.Max(worstSggx, Math.Abs(centered.D(n) - sggx) / sggx);
+                double sggx = 1 / (Math.PI * std.sqrt(sx * sy * sz) * quadratic * quadratic);
+                worstSggx = std.max(worstSggx, std.abs(centered.D(n) - sggx) / sggx);
                 Vector3f up = Direction(0.35 + 0.64 * i / 39, 0.7 + 0.31 * i);
-                worstBeckmann = Math.Max(worstBeckmann, Math.Abs(beckmann.D(up) - classicBeckmann.D(up)) / Math.Max(classicBeckmann.D(up), 1e-3f));
-                worstGgx = Math.Max(worstGgx, Math.Abs(ggx.D(up) - classicGgx.D(up)) / Math.Max(classicGgx.D(up), 1e-3f));
+                worstBeckmann = std.max(worstBeckmann, std.abs(beckmann.D(up) - classicBeckmann.D(up)) / std.max(classicBeckmann.D(up), 1e-3f));
+                worstGgx = std.max(worstGgx, std.abs(ggx.D(up) - classicGgx.D(up)) / std.max(classicGgx.D(up), 1e-3f));
                 // (the projected area of the height field: cos / G1)
-                worstArea = Math.Max(worstArea, Math.Abs(ggx.ProjectedArea(up) - up.z / classicGgx.G1(up)) / up.z);
-                worstArea = Math.Max(worstArea, Math.Abs(beckmann.ProjectedArea(up) - up.z / classicBeckmann.G1(up)) / up.z);
+                worstArea = std.max(worstArea, std.abs(ggx.ProjectedArea(up) - up.z / classicGgx.G1(up)) / up.z);
+                worstArea = std.max(worstArea, std.abs(beckmann.ProjectedArea(up) - up.z / classicBeckmann.G1(up)) / up.z);
             }
             Console.WriteLine("MEASURE limits: SGGX {0:E2}, Beckmann {1:E2}, GGX {2:E2}, projected areas {3:E2}", worstSggx, worstBeckmann, worstGgx, worstArea);
             EXPECT_LT(worstSggx, 1e-4);
@@ -155,12 +155,12 @@ namespace pbrt
                         double worst = 0;
                         for (int f = 0; f < functions; ++f)
                         {
-                            double mean1 = sampled[f] / samples, deviation = Math.Sqrt(Math.Max(squares[f] / samples - mean1 * mean1, 0) / samples);
-                            worst = Math.Max(worst, Math.Abs(mean1 - expected[f]) / (deviation + 2e-3));
+                            double mean1 = sampled[f] / samples, deviation = std.sqrt(std.max(squares[f] / samples - mean1 * mean1, 0) / samples);
+                            worst = std.max(worst, std.abs(mean1 - expected[f]) / (deviation + 2e-3));
                         }
                         Console.WriteLine("MEASURE {0} mean {1} view {2}: integral of the visible normals {3:F4}, drawn {4} of {5}, worst z {6:F2}", ggx ? "ggx" : "beckmann",
                                           mean, w, total, drawn, samples, worst);
-                        EXPECT_LT(Math.Abs(total - 1), 5e-3);
+                        EXPECT_LT(std.abs(total - 1), 5e-3);
                         EXPECT_LT(worst, 4.5);
                     }
                 }

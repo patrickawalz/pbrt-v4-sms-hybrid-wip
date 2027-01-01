@@ -390,7 +390,7 @@ namespace pbrt
             }
             // panels [psi / 2^(k+1), psi / 2^k], more of them the closer the near singularity (at the distance of about sqrt(1 - a^2) / sqrt(a^2 - b^2)) is to 0
             double distance = std.sqrt((1.0 - a * a) / std.max(a * a - b * b, 1e-300));
-            int panels = distance < 1.0 ? std.min(40, (int)std.ceil(Math.Log(1.0 / std.max(distance, 1e-12), 2.0)) + 1) : 0;
+            int panels = distance < 1.0 ? std.min(40, (int)std.ceil(std.log2(1.0 / std.max(distance, 1e-12))) + 1) : 0;
             double sum = 0.0;
             double hi = psi;
             for (int k = 0; k < panels; ++k)

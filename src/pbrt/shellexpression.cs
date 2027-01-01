@@ -142,7 +142,7 @@ namespace pbrt
             }
             if (operation == ShellOperation.FractalBrownianMotion || operation == ShellOperation.Turbulence)
             {
-                octaves = (int)Math.Round(((ShellConstantNode)arguments[2]).value);
+                octaves = (int)std.rint(((ShellConstantNode)arguments[2]).value);
                 omega = ((ShellConstantNode)arguments[3]).value;
             }
         }
@@ -355,7 +355,7 @@ namespace pbrt
 
         private static double Power(double x, double exponent)
         {
-            if (exponent == Math.Round(exponent) && std.abs(exponent) < 64)
+            if (exponent == std.rint(exponent) && std.abs(exponent) < 64)
             {
                 return std.pow(x, exponent);
             }
@@ -450,7 +450,7 @@ namespace pbrt
         // x^exponent over [a0, a1]: an integer exponent is exact in the sign cases, any other exponent is of max(x, 0)
         public static void Power(double a0, double a1, double exponent, out double low, out double high)
         {
-            if (exponent == Math.Round(exponent) && std.abs(exponent) < 64)
+            if (exponent == std.rint(exponent) && std.abs(exponent) < 64)
             {
                 int n = (int)exponent;
                 if (n == 0)

@@ -100,7 +100,7 @@ namespace pbrt
                 {
                     double[] k = crystal.WaveVectorOfRay(ray, mode);
                     double[] kt = { k[0], k[1], 0 };
-                    UniaxialWave wave = crystal.CrystalWave(kt, Math.Sign(ray[2]), mode);
+                    UniaxialWave wave = crystal.CrystalWave(kt, std.sign(ray[2]), mode);
                     EXPECT_TRUE(wave.Propagating);
                     EXPECT_NEAR((float)wave.Direction[0], (float)ray[0], 1e-5f);
                     EXPECT_NEAR((float)wave.Direction[1], (float)ray[1], 1e-5f);

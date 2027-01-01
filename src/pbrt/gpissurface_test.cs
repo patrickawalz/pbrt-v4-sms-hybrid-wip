@@ -37,7 +37,7 @@ namespace pbrt
                     Vector3f wo = Direction(0.05f + 0.95f * rng.Uniform<Float>(), 2 * Pi * rng.Uniform<Float>());
                     Vector3f wi = Direction(0.05f + 0.95f * rng.Uniform<Float>(), 2 * Pi * rng.Uniform<Float>());
                     Float expected = conductor.f(wo, wi, TransportMode.Radiance)[0], value = surface.f(wo, wi, TransportMode.Radiance)[0];
-                    worst = Math.Max(worst, Math.Abs(value - expected) / Math.Max(expected, 1e-2f));
+                    worst = std.max(worst, std.abs(value - expected) / std.max(expected, 1e-2f));
                 }
                 Console.WriteLine("MEASURE {0}: single scattering against the conductor of the height field, worst relative difference {1:E2}", ggx ? "ggx" : "beckmann", worst);
                 EXPECT_LT(worst, 5e-3);
@@ -79,8 +79,8 @@ namespace pbrt
                         walked /= samples;
                         evaluated /= samples;
                         Console.WriteLine("MEASURE {0} depth {1} cos {2}: albedo of the walks {3:F4}, of f {4:F4}", ggx ? "ggx" : "beckmann", depth, cosine, walked, evaluated);
-                        EXPECT_LT(Math.Abs(walked - 1), 0.01);
-                        EXPECT_LT(Math.Abs(evaluated - 1), 0.03);
+                        EXPECT_LT(std.abs(walked - 1), 0.01);
+                        EXPECT_LT(std.abs(evaluated - 1), 0.03);
                     }
                     GpisSurfaceBxDF copper = new GpisSurfaceBxDF(distribution, S(0.2f), S(3.9f), 64);
                     BxDFCheckOptions options = new BxDFCheckOptions();
@@ -137,11 +137,11 @@ namespace pbrt
                                 }
                             }
                         }
-                        double error = Math.Sqrt((squares[0] + squares[1]) / samples) / Math.Sqrt(samples);
+                        double error = std.sqrt((squares[0] + squares[1]) / samples) / std.sqrt(samples);
                         Console.WriteLine("MEASURE {0} depth {1} cos {2}: albedo by the walks, gpissurface {3:F4} facet forge {4:F4}; by f, {5:F4} and {6:F4}", ggx ? "ggx" : "beckmann",
                                           depth, cosine, walked[0] / samples, walked[1] / samples, evaluated[0] / samples, evaluated[1] / samples);
-                        EXPECT_LT(Math.Abs(walked[0] - walked[1]) / samples, 4 * error + 2e-3);
-                        EXPECT_LT(Math.Abs(evaluated[0] - evaluated[1]) / samples, 0.03);
+                        EXPECT_LT(std.abs(walked[0] - walked[1]) / samples, 4 * error + 2e-3);
+                        EXPECT_LT(std.abs(evaluated[0] - evaluated[1]) / samples, 0.03);
                     }
                 }
             }
@@ -199,11 +199,11 @@ namespace pbrt
                             }
                         }
                     }
-                    double error = Math.Sqrt((squares[0] + squares[1]) / samples) / Math.Sqrt(samples);
+                    double error = std.sqrt((squares[0] + squares[1]) / samples) / std.sqrt(samples);
                     Console.WriteLine("MEASURE strata {0} cos {1}: albedo by the walks, full-sphere {2:F4} height fields {3:F4}; by f, {4:F4} and {5:F4}", ggx ? "ggx" : "beckmann",
                                       cosine, walked[0] / samples, walked[1] / samples, evaluated[0] / samples, evaluated[1] / samples);
-                    EXPECT_LT(Math.Abs(walked[0] - walked[1]) / samples, 4 * error + 2e-3);
-                    EXPECT_LT(Math.Abs(evaluated[0] - evaluated[1]) / samples, 0.03);
+                    EXPECT_LT(std.abs(walked[0] - walked[1]) / samples, 4 * error + 2e-3);
+                    EXPECT_LT(std.abs(evaluated[0] - evaluated[1]) / samples, 0.03);
                 }
             }
         }

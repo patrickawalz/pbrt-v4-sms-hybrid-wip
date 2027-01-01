@@ -292,7 +292,7 @@ public static class Rgb2SpecOpt
             imax = i;
 
             for (k = i; k < N; k++)
-                if ((absA = Math.Abs(A[k][i])) > maxA)
+                if ((absA = std.abs(A[k][i])) > maxA)
                 {
                     maxA = absA;
                     imax = k;
@@ -377,7 +377,7 @@ public static class Rgb2SpecOpt
 
     static double sigmoid(double x)
     {
-        return 0.5 * x / Math.Sqrt(1.0 + x * x) + 0.5;
+        return 0.5 * x / std.sqrt(1.0 + x * x) + 0.5;
     }
 
     static double smoothstep(double x)
@@ -394,7 +394,7 @@ public static class Rgb2SpecOpt
     {
         double delta = 6.0 / 29.0;
         if (t > delta * delta * delta)
-            return Math.Cbrt(t);
+            return std.cbrt(t);
         else
             return t / (delta * delta * 3.0) + (4.0 / 29.0);
     }
@@ -595,7 +595,7 @@ public static class Rgb2SpecOpt
                 coeffs[j] -= x[j];
                 r += residual[j] * residual[j];
             }
-            double max = Math.Max(Math.Max(coeffs[0], coeffs[1]), coeffs[2]);
+            double max = std.max(std.max(coeffs[0], coeffs[1]), coeffs[2]);
 
             if (max > 200)
             {
@@ -641,11 +641,11 @@ public static class Rgb2SpecOpt
         {
             string mant = e.Substring(0, ePos);
             if (mant.Contains('.')) mant = mant.TrimEnd('0').TrimEnd('.');
-            r = mant + "e" + (exp < 0 ? "-" : "+") + Math.Abs(exp).ToString("00", CultureInfo.InvariantCulture);
+            r = mant + "e" + (exp < 0 ? "-" : "+") + std.abs(exp).ToString("00", CultureInfo.InvariantCulture);
         }
         else
         {
-            r = v.ToString("F" + Math.Max(0, prec - 1 - exp), CultureInfo.InvariantCulture);
+            r = v.ToString("F" + std.max(0, prec - 1 - exp), CultureInfo.InvariantCulture);
             if (r.Contains('.')) r = r.TrimEnd('0').TrimEnd('.');
         }
         return r;
@@ -812,7 +812,7 @@ public static class Rgb2SpecOpt
             for (int i = 0; i < res; i += 8)
             {
                 sb.Append("            ");
-                for (int j = i; j < Math.Min(res, i + 8); ++j)
+                for (int j = i; j < std.min(res, i + 8); ++j)
                 {
                     if (j > i) sb.Append(' ');
                     sb.Append(G9f(scale[j])).Append(',');
@@ -824,7 +824,7 @@ public static class Rgb2SpecOpt
             for (long i = 0; i < bufsize; i += 12)
             {
                 sb.Append("            ");
-                for (long j = i; j < Math.Min(bufsize, i + 12); ++j)
+                for (long j = i; j < std.min(bufsize, i + 12); ++j)
                 {
                     if (j > i) sb.Append(' ');
                     sb.Append(G9f(outp[j])).Append(',');

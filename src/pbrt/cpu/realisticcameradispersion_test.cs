@@ -285,7 +285,7 @@ namespace pbrt
         static double RealisticCameraAsphericTestsSag(double r)
         {
             double radius = RealisticCameraPolarisedTests.doubleGauss[0] * 0.001;
-            return radius - Math.Sign(radius) * std.sqrt(radius * radius - r * r);
+            return radius - std.sign(radius) * std.sqrt(radius * radius - r * r);
         }
 
         [TEST("RealisticCameraDispersion", "BDPTMatchesVolPath")]

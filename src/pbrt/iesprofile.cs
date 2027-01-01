@@ -194,12 +194,12 @@ namespace pbrt
             string[] lines = SplitLines(text);
             if (lines.Length < 27)
                 Fail("not an EULUMDAT file (it has " + lines.Length + " lines)");
-            int symmetry = (int)Math.Round(EulumdatNumber(lines, 2, "the symmetry indicator", 0, true));
+            int symmetry = (int)std.rint(EulumdatNumber(lines, 2, "the symmetry indicator", 0, true));
             if (symmetry < 0 || symmetry > 4)
                 Fail("the EULUMDAT symmetry indicator is " + symmetry + " (0 to 4)");
-            int planeCount = (int)Math.Round(EulumdatNumber(lines, 3, "the number of C planes", 0, true));
+            int planeCount = (int)std.rint(EulumdatNumber(lines, 3, "the number of C planes", 0, true));
             double planeStep = EulumdatNumber(lines, 4, "the distance between the C planes", 0, false);
-            int gammaCount = (int)Math.Round(EulumdatNumber(lines, 5, "the number of gamma angles", 0, true));
+            int gammaCount = (int)std.rint(EulumdatNumber(lines, 5, "the number of gamma angles", 0, true));
             if (gammaCount < 1 || gammaCount > 100000)
                 Fail("the EULUMDAT file has " + gammaCount + " gamma angles");
             if (symmetry != 1 && (planeCount < 1 || planeCount > 100000))
@@ -225,7 +225,7 @@ namespace pbrt
             if (!(conversion > 0))
                 conversion = 1;
 
-            int setCount = (int)Math.Round(EulumdatNumber(lines, 25, "the number of lamp sets", 1, true));
+            int setCount = (int)std.rint(EulumdatNumber(lines, 25, "the number of lamp sets", 1, true));
             if (setCount < 1 || setCount > 20)
                 Fail("the EULUMDAT file has " + setCount + " lamp sets (1 to 20)");
             double totalFlux = 0;
@@ -241,7 +241,7 @@ namespace pbrt
                 if (flux > 0)
                     totalFlux += flux;
                 totalWatts += std.max(0, watts);
-                totalLamps += (int)Math.Round(std.max(1, lamps));
+                totalLamps += (int)std.rint(std.max(1, lamps));
                 line += 6;
             }
             // The ten direct ratios
@@ -487,13 +487,13 @@ namespace pbrt
             if (numbers.Count < 13)
                 Fail("the photometric header is incomplete");
 
-            lampCount = (int)Math.Round(numbers.Dequeue());
+            lampCount = (int)std.rint(numbers.Dequeue());
             lumensPerLamp = numbers.Dequeue();
             candelaMultiplier = numbers.Dequeue();
-            int verticalCount = (int)Math.Round(numbers.Dequeue());
-            int horizontalCount = (int)Math.Round(numbers.Dequeue());
-            int type = (int)Math.Round(numbers.Dequeue());
-            unitsType = (int)Math.Round(numbers.Dequeue());
+            int verticalCount = (int)std.rint(numbers.Dequeue());
+            int horizontalCount = (int)std.rint(numbers.Dequeue());
+            int type = (int)std.rint(numbers.Dequeue());
+            unitsType = (int)std.rint(numbers.Dequeue());
             width = numbers.Dequeue();
             length = numbers.Dequeue();
             height = numbers.Dequeue();
@@ -556,7 +556,7 @@ namespace pbrt
             if (numbers.Count < 2)
                 Fail("the tilt data is incomplete");
             numbers.Dequeue();
-            int count = (int)Math.Round(numbers.Dequeue());
+            int count = (int)std.rint(numbers.Dequeue());
             if (count < 0 || numbers.Count < 2L * count)
                 Fail("the tilt data is incomplete");
             for (int i = 0; i < 2 * count; ++i)

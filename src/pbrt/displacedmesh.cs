@@ -276,7 +276,7 @@ namespace pbrt
             List<int> first = new List<int>();
             for (int i = 0; i < vertexCount; ++i)
             {
-                (long, long, long) key = ((long)Math.Round(p[i].x / cell), (long)Math.Round(p[i].y / cell), (long)Math.Round(p[i].z / cell));
+                (long, long, long) key = ((long)std.rint(p[i].x / cell), (long)std.rint(p[i].y / cell), (long)std.rint(p[i].z / cell));
                 if (!groupOf.TryGetValue(key, out int id))
                 {
                     id = first.Count;

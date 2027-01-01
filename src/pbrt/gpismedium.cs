@@ -71,7 +71,7 @@ namespace pbrt
             this.amplitude = amplitude;
             this.lengthScale = lengthScale;
             varyingLengthScale = !(lengthScale is ScConstantField);
-            logBase = Math.Log(multiResolutionBase);
+            logBase = std.log(multiResolutionBase);
             albedoSpectrum = new DenselySampledSpectrum(albedo);
             // m^T Sigma m with m the linear part of the map of render space to the space of the medium (the gradient of a function of
             // the render space is m^T times that of the medium's)
@@ -108,7 +108,7 @@ namespace pbrt
             // projected area there, which is not above the deviation of the gradient along the direction times phi(0) (1 / sqrt 2 for
             // the heavy tail) plus the mean of the gradient along it. The deviation and the length scale are bounded over the cell.
             double sigmaSlope = sigma * amplitude.Lipschitz();
-            double deviationFactor = heavyTailed ? Math.Sqrt(0.5) : Math.Sqrt(0.5 / Math.PI);
+            double deviationFactor = heavyTailed ? std.sqrt(0.5) : std.sqrt(0.5 / Math.PI);
             double trace = render[0, 0] + render[1, 1] + render[2, 2];
             // (a length scale that varies: the largest factor of the blend of the two levels over 1 / lengthScale^2, and the largest factor
             // of the term of the gradient of the blend, over the position f of the length scale between the two levels)
@@ -119,8 +119,8 @@ namespace pbrt
                 {
                     double f = i / 4096.0, low, high, lowSlope, highSlope;
                     BlendWeights(f, &low, &high, &lowSlope, &highSlope);
-                    blendMaximum = Math.Max(blendMaximum, low * low * Math.Pow(multiResolutionBase, 2 * f) + high * high * Math.Pow(multiResolutionBase, 2 * f - 2));
-                    slopeMaximum = Math.Max(slopeMaximum, lowSlope * lowSlope + highSlope * highSlope);
+                    blendMaximum = std.max(blendMaximum, low * low * std.pow(multiResolutionBase, 2 * f) + high * high * std.pow(multiResolutionBase, 2 * f - 2));
+                    slopeMaximum = std.max(slopeMaximum, lowSlope * lowSlope + highSlope * highSlope);
                 }
                 blendMaximum *= 1 + 1e-6;
                 slopeMaximum *= 1 + 1e-6;
@@ -144,12 +144,12 @@ namespace pbrt
                         {
                             // (the mean of the gradient is grad mu - (mu / sigma) grad sigma: the size of mu over the cell from its
                             // value at the centre and its steepest slope)
-                            double size = Math.Abs(mean.Value(0.5 * (lower + upper))) + steepest * 0.5 * Length(upper - lower);
+                            double size = std.abs(mean.Value(0.5 * (lower + upper))) + steepest * 0.5 * Length(upper - lower);
                             gradient += size / lowestSigma * sigmaSlope;
                         }
                         double shortest = lengthScale.LowestIn(lower, upper);
                         double variance = trace * blendMaximum / (shortest * shortest) + slopeMaximum * frobenius * (scaleSlope / shortest) * (scaleSlope / shortest);
-                        double area = deviationFactor * highestSigma * Math.Sqrt(variance) + gradient * Math.Sqrt(frobenius);
+                        double area = deviationFactor * highestSigma * std.sqrt(variance) + gradient * std.sqrt(frobenius);
                         majorantGrid.Set(x, y, z, (Float)(Ratio(level) / lowestSigma * area * (1 + 1e-4)));
                     }
                 }
@@ -317,11 +317,11 @@ namespace pbrt
                 *e = new Vector3f(0, 0, 0);
                 return;
             }
-            double level = Math.Log(local) / logBase;
-            double floor = Math.Floor(level);
+            double level = std.log(local) / logBase;
+            double floor = std.floor(level);
             double low, high, lowSlope, highSlope;
             BlendWeights(level - floor, &low, &high, &lowSlope, &highSlope);
-            double scaleLow = Math.Exp(floor * logBase), scaleHigh = Math.Exp((floor + 1) * logBase);
+            double scaleLow = std.exp(floor * logBase), scaleHigh = std.exp((floor + 1) * logBase);
             *k = (Float)(deviation * deviation * (low * low / (scaleLow * scaleLow) + high * high / (scaleHigh * scaleHigh)));
             *slope = (Float)(deviation * deviation * (lowSlope * lowSlope + highSlope * highSlope));
             Vector3<double> fGradient = lengthScale.Gradient(position) / (local * logBase);
@@ -333,7 +333,7 @@ namespace pbrt
         // derivatives in f (as ScProcess.Noise has them)
         private static void BlendWeights(double f, double* low, double* high, double* lowSlope, double* highSlope)
         {
-            double norm = Math.Sqrt(1 - 2 * f + 2 * f * f);
+            double norm = std.sqrt(1 - 2 * f + 2 * f * f);
             *low = (1 - f) / norm;
             *high = f / norm;
             *lowSlope = -1 / norm - (1 - f) * (2 * f - 1) / (norm * norm * norm);
@@ -404,7 +404,7 @@ namespace pbrt
                 // (Phi(x) is phi(x) / -x (1 - 1 / x^2 + ...) there)
                 return -x - 1 / x;
             }
-            return Math.Exp(-0.5 * x * x) / Math.Sqrt(2 * Math.PI) / (0.5 * pbrt.Erfc(-x / Math.Sqrt(2.0)));
+            return std.exp(-0.5 * x * x) / std.sqrt(2 * Math.PI) / (0.5 * pbrt.Erfc(-x / std.sqrt(2.0)));
         }
 
         // GpisMedium Private Members

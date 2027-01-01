@@ -58,11 +58,11 @@ namespace pbrt
                         }
                         double length = field.length / rate;
                         double measured = sum / samples / length;
-                        double error = Math.Sqrt(Math.Max(sumSquared / samples - sum / samples * (sum / samples), 0) / samples) / length;
+                        double error = std.sqrt(std.max(sumSquared / samples - sum / samples * (sum / samples), 0) / samples) / length;
                         Console.WriteLine("MEASURE {0} mean {1} sigma, direction {2}: extinction {3:F4}, first crossings of the process {4:F4} +- {5:F4}",
                                           matern ? "matern25" : "se", level / sigma, direction, extinction, measured, error);
                         // (over a length that is not 0 the rate of the process is a little below its rate at the start)
-                        EXPECT_LT(Math.Abs(measured - extinction), 0.05 * extinction + 4 * error);
+                        EXPECT_LT(std.abs(measured - extinction), 0.05 * extinction + 4 * error);
                     }
                 }
             }
@@ -106,7 +106,7 @@ namespace pbrt
                             }
                             if (bound > 0)
                             {
-                                tightest = Math.Max(tightest, extinction / bound);
+                                tightest = std.max(tightest, extinction / bound);
                             }
                         }
                     }
@@ -129,7 +129,7 @@ namespace pbrt
                 foreach (double lengthScale in new double[] { 0.3, 0.03 })
                 {
                     ScSquaredExponentialKernel kernel = new ScSquaredExponentialKernel();
-                    double stretch = Math.Sqrt(2.0) / lengthScale;
+                    double stretch = std.sqrt(2.0) / lengthScale;
                     ScCovariance covariance = new ScCovariance(kernel, sigma, ScMatrix3.Diagonal(stretch, stretch, stretch), 4);
                     Float[] density = new Float[27];
                     for (int i = 0; i < density.Length; ++i)
@@ -137,7 +137,7 @@ namespace pbrt
                         density[i] = extinction;
                     }
                     GpDensityMean mean = new GpDensityMean(density, 3, 3, 3, new Vector3<double>(-1, -1, -1), new Vector3<double>(1, 1, 1), 1, sigma,
-                                                           Math.Sqrt(kernel.GradientVariance()) * stretch);
+                                                           std.sqrt(kernel.GradientVariance()) * stretch);
                     ScGpisModel model = new ScGpisModel();
                     model.lengthScale = lengthScale;
                     model.boxMin = new Vector3<double>(-1, -1, -1);
@@ -150,7 +150,7 @@ namespace pbrt
                     foreach (Vector3f direction in new Vector3f[] { new Vector3f(0, 0, 1), pbrt.Normalize(new Vector3f(1, -2, 0.5f)) })
                     {
                         double found = occupancy * distribution.ProjectedArea(direction);
-                        worst = Math.Max(worst, Math.Abs(found - extinction) / extinction);
+                        worst = std.max(worst, std.abs(found - extinction) / extinction);
                     }
                 }
             }
@@ -187,7 +187,7 @@ namespace pbrt
             Console.WriteLine("MEASURE the extinction of the process of a uniform grid against the grid: worst relative difference {0:E2}", worst);
             EXPECT_LT(worst, 1e-4);
             // (the level of an extinction and back)
-            EXPECT_LT(Math.Abs(GpDensityMean.VoidLevel(0.3989422804014327 / 0.5)), 1e-9);
+            EXPECT_LT(std.abs(GpDensityMean.VoidLevel(0.3989422804014327 / 0.5)), 1e-9);
         }
 
         // A mean over a field: the process of the mean mu and the amplitude a is the surface of the process of the mean mu / a and the
@@ -243,8 +243,8 @@ namespace pbrt
                 sggx.Statistics(new Point3f(0.2f, 0.1f, -0.3f), out occupancy, out distribution);
                 foreach (Vector3f w in directions)
                 {
-                    double area = Math.Sqrt(shape[0] * w.x * w.x + shape[3] * w.y * w.y + shape[5] * w.z * w.z + 2 * (shape[1] * w.x * w.y + shape[2] * w.x * w.z + shape[4] * w.y * w.z));
-                    worstSggx = Math.Max(worstSggx, Math.Abs(occupancy * distribution.ProjectedArea(w) - 3.0 * area) / (3.0 * area));
+                    double area = std.sqrt(shape[0] * w.x * w.x + shape[3] * w.y * w.y + shape[5] * w.z * w.z + 2 * (shape[1] * w.x * w.y + shape[2] * w.x * w.z + shape[4] * w.y * w.z));
+                    worstSggx = std.max(worstSggx, std.abs(occupancy * distribution.ProjectedArea(w) - 3.0 * area) / (3.0 * area));
                 }
             }
             // The normals of a mean and a covariance
@@ -258,18 +258,18 @@ namespace pbrt
                 Float occupancy;
                 FullSphereNormalDistribution distribution;
                 given.Statistics(new Point3f(0, 0, 0), out occupancy, out distribution);
-                double ratio = Math.Exp(-0.5 * 0.7 * 0.7) / Math.Sqrt(2 * Math.PI) / (0.5 * pbrt.Erfc(-0.7 / Math.Sqrt(2.0)));
+                double ratio = std.exp(-0.5 * 0.7 * 0.7) / std.sqrt(2 * Math.PI) / (0.5 * pbrt.Erfc(-0.7 / std.sqrt(2.0)));
                 foreach (Vector3f w in directions)
                 {
                     foreach (Vector3f n in directions)
                     {
                         if (pbrt.Dot(w, n) > 0)
                         {
-                            worstNormals = Math.Max(worstNormals, Math.Abs(distribution.VisibleD(w, n) - asked.VisibleD(w, n)) / Math.Max(asked.VisibleD(w, n), 1e-3f));
+                            worstNormals = std.max(worstNormals, std.abs(distribution.VisibleD(w, n) - asked.VisibleD(w, n)) / std.max(asked.VisibleD(w, n), 1e-3f));
                         }
                     }
                     double expected = ratio / 0.2 * asked.ProjectedArea(w);
-                    worstExtinction = Math.Max(worstExtinction, Math.Abs(occupancy * distribution.ProjectedArea(w) - expected) / expected);
+                    worstExtinction = std.max(worstExtinction, std.abs(occupancy * distribution.ProjectedArea(w) - expected) / expected);
                 }
             }
             // An amplitude that varies against the mean divided by it
@@ -292,10 +292,10 @@ namespace pbrt
                 varying.Statistics(p, out occupancyA, out a);
                 divided.Statistics(p, out occupancyB, out b);
                 double first = occupancyA * a.ProjectedArea(w), second = occupancyB * b.ProjectedArea(w);
-                worstAmplitude = Math.Max(worstAmplitude, Math.Abs(first - second) / Math.Max(second, 1e-3));
+                worstAmplitude = std.max(worstAmplitude, std.abs(first - second) / std.max(second, 1e-3));
                 if (pbrt.Dot(w, n) > 0)
                 {
-                    worstAmplitudeNormals = Math.Max(worstAmplitudeNormals, Math.Abs(a.VisibleD(w, n) - b.VisibleD(w, n)) / Math.Max(b.VisibleD(w, n), 1e-2f));
+                    worstAmplitudeNormals = std.max(worstAmplitudeNormals, std.abs(a.VisibleD(w, n) - b.VisibleD(w, n)) / std.max(b.VisibleD(w, n), 1e-2f));
                 }
             }
             Console.WriteLine("MEASURE given statistics: SGGX extinction {0:E2}; explicit normals {1:E2}, extinction {2:E2}; an amplitude against the divided mean, " +
@@ -345,7 +345,7 @@ namespace pbrt
                         }
                         if (bound > 0)
                         {
-                            tightest = Math.Max(tightest, extinction / bound);
+                            tightest = std.max(tightest, extinction / bound);
                         }
                     }
                 }
@@ -394,12 +394,12 @@ namespace pbrt
                 double[] expected = new double[] { k * unit[0] + slope * e.x * e.x, k * unit[1] + slope * e.y * e.y, k * unit[2] + slope * e.z * e.z };
                 for (int i = 0; i < 3; ++i)
                 {
-                    worst = Math.Max(worst, Math.Abs(square[i] / N / expected[i] - 1));
-                    worstCorrelation = Math.Max(worstCorrelation, Math.Abs(cross[i] / N) / Math.Sqrt(expected[i]));
+                    worst = std.max(worst, std.abs(square[i] / N / expected[i] - 1));
+                    worstCorrelation = std.max(worstCorrelation, std.abs(cross[i] / N) / std.sqrt(expected[i]));
                 }
                 // (the entry xy is of the term of the gradient of the blend alone: the unit covariance of this kernel is diagonal)
-                worstCorrelation = Math.Max(worstCorrelation, Math.Abs(xy / N - slope * e.x * e.y) / Math.Sqrt(expected[0] * expected[1]));
-                worstValue = Math.Max(worstValue, Math.Abs(value2 / N - 1));
+                worstCorrelation = std.max(worstCorrelation, std.abs(xy / N - slope * e.x * e.y) / std.sqrt(expected[0] * expected[1]));
+                worstValue = std.max(worstValue, std.abs(value2 / N - 1));
                 Console.WriteLine("MEASURE varying length scale at ({0}, {1}, {2}): k {3:E3}, slope term {4:E3} of {5:E3}", p.x, p.y, p.z, k, slope * e.x * e.x, expected[0]);
             }
             Console.WriteLine("MEASURE varying length scale: variance of the gradient off by at most {0:E2}, of the value {1:E2}, correlations {2:E2}", worst, worstValue,
@@ -443,15 +443,15 @@ namespace pbrt
                 {
                     for (int x = 0; x < 5; ++x)
                     {
-                        worst = Math.Max(worst, Math.Abs(read[x + nx * (y + ny * z)] - values[x, y, z]));
+                        worst = std.max(worst, std.abs(read[x + nx * (y + ny * z)] - values[x, y, z]));
                     }
                 }
             }
             Console.WriteLine("MEASURE NanoVDB density: box {0} {1} {2} to {3} {4} {5}, worst difference of a voxel {6:E2}", p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, worst);
             EXPECT_LT(worst, 1e-7);
             // (voxels of 0.25 with their centres at the index times 0.25: the box of the indices -2..2, 1..4, -3..2)
-            EXPECT_LT(Math.Abs(p0.x + 0.625) + Math.Abs(p0.y - 0.125) + Math.Abs(p0.z + 0.875), 1e-6);
-            EXPECT_LT(Math.Abs(p1.x - 0.625) + Math.Abs(p1.y - 1.125) + Math.Abs(p1.z - 0.625), 1e-6);
+            EXPECT_LT(std.abs(p0.x + 0.625) + std.abs(p0.y - 0.125) + std.abs(p0.z + 0.875), 1e-6);
+            EXPECT_LT(std.abs(p1.x - 0.625) + std.abs(p1.y - 1.125) + std.abs(p1.z - 0.625), 1e-6);
         }
     }
 }
