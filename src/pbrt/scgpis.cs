@@ -591,6 +591,13 @@ namespace pbrt
                 pbrt.ErrorExit(loc, "\"scgpis\": \"transmittance\" \"direct\" is the transmittance of a ray with a realization of its own: a renewal \"memory\".");
             }
             model.directTransmittance = transmittanceName == "direct";
+            if (model.directTransmittance && kernel is ScMaternKernel && process.impulses < 64)
+            {
+                // (ScDirectTransmittance.AgainstTheMarch: the estimators are those of the Gaussian process, and the noise of few impulses of this
+                // kernel is not Gaussian enough for the shadow rays and the other rays to have the same statistics)
+                pbrt.Warning(loc, "\"scgpis\": with \"transmittance\" \"direct\" the shadow rays have the statistics of the Gaussian process and the other rays those " +
+                                  "of the noise; for \"matern25\" the two are 0.05 apart in transmittance at 8 impulses and 0.025 at 64. Use \"integer impulses\" 64 or more.");
+            }
             string neeName = parameters.GetOneString("nee", "all");
             if (neeName == "all")
             {

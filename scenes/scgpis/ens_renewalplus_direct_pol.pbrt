@@ -1,0 +1,22 @@
+# The polarised twin of ens_renewalplus_direct.pbrt: the shadow rays of the Renewal+ ensemble with the direct transmittance estimators (control: ens_renewalplus_direct_pol.pbrt, the march)
+LookAt 0 -5 1.6  0 0 0.2  0 0 1
+Camera "perspective" "float fov" 30
+Sampler "independent" "integer pixelsamples" 32 "integer seed" 4
+Integrator "volpath" "string passorder" "scatter" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 6 "bool polarised" true
+Film "rgb"
+  "string aovs" ["albedo" "normal" "pixel_variance" "sample_heat" "variance" "firefly" "noise_importance" "tail_importance" "importance" "target_importance" "user_mask" "painted_mask" "stat_moments"] "integer xresolution" 160 "integer yresolution" 120 "string filename" "ens_renewalplus_direct_pol.exr"
+WorldBegin
+AttributeBegin
+AreaLightSource "diffuse" "rgb L" [60 60 60]
+Translate 2.2 -1.8 2.6
+Shape "sphere" "float radius" 0.25
+AttributeEnd
+LightSource "infinite" "rgb L" [0.02 0.025 0.035]
+AttributeBegin
+Material "diffuse" "rgb reflectance" [0.3 0.3 0.3]
+Shape "trianglemesh" "point3 P" [-20 -20 -1.2  20 -20 -1.2  20 20 -1.2  -20 20 -1.2] "integer indices" [0 1 2 0 2 3]
+AttributeEnd
+AttributeBegin
+Material "conductor" "float roughness" 0 "spectrum eta" "metal-Au-eta" "spectrum k" "metal-Au-k"
+Shape "scgpis" "string kernel" "se" "float sigma" 0.07 "float lengthscale" 0.3 "integer impulses" 16 "string mean" "sphere" "float radius" 1 "string memory" "renewalplus" "string transmittance" "direct" "string nee" "all"
+AttributeEnd

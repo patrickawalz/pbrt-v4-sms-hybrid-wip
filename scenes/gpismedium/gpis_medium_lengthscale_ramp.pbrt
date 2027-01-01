@@ -1,0 +1,24 @@
+# gpis_medium_lengthscale_ramp: the sphere of gpis_medium_beckmann.pbrt with a length scale that grows from the bottom to the top ("lengthscalefield" "ramp", as scgpis/sc_scale_ramp.pbrt): fine grain below, broad lobes above. The covariance of the gradient is that of the two blended levels of the noise of the shape (GpisMedium.LevelTerms)
+LookAt 0 -5 1.6  0 0 0.2  0 0 1
+Camera "perspective" "float fov" 30
+Sampler "independent" "integer pixelsamples" 64 "integer seed" 4
+Integrator "volpath" "string passorder" "scatter" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 40
+Film "rgb" "integer xresolution" 160 "integer yresolution" 120 "string filename" "gpis_medium_lengthscale_ramp.exr"
+WorldBegin
+MakeNamedMedium "gp" "string type" "gpis" "string gpkernel" "se" "float sigma" 0.07 "float lengthscale" 0.3 "string mean" "sphere" "float radius" 1 "string lengthscalefield" "ramp" "float scale0" 0.4 "float scale1" 2.0 "point3 rampstart" [0 0 -1] "point3 rampend" [0 0 1] "point3 boxmin" [-1.8 -1.8 -1.8] "point3 boxmax" [1.8 1.8 1.8]
+# (an area light in the place of a distant one: the mirror of the control has no path to a delta light)
+AttributeBegin
+AreaLightSource "diffuse" "rgb L" [76 76 76]
+Translate -8 -4 10
+Shape "sphere" "float radius" 1.5
+AttributeEnd
+LightSource "infinite" "rgb L" [0.25 0.3 0.4]
+AttributeBegin
+Material "diffuse" "rgb reflectance" [0.3 0.3 0.3]
+Shape "trianglemesh" "point3 P" [-20 -20 -1.2  20 -20 -1.2  20 20 -1.2  -20 20 -1.2] "integer indices" [0 1 2 0 2 3]
+AttributeEnd
+AttributeBegin
+MediumInterface "gp" ""
+Material "interface"
+Shape "sphere" "float radius" 1.75
+AttributeEnd

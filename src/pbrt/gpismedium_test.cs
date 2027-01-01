@@ -275,9 +275,9 @@ namespace pbrt
             // An amplitude that varies against the mean divided by it
             ScRampField ramp = new ScRampField(0.6, 1.8, new Vector3<double>(-1, -0.5, 0), new Vector3<double>(1, 0.4, 0.2), 2.0);
             GpMean sphere = new GpSphereMean(new Vector3<double>(0, 0, 0), 0.6);
-            GpisMedium varying = new GpisMedium(new Transform(), new ConstantSpectrum(1f), sphere, 0.07, ramp, new ScConstantField(1), Unit(), boxMin, boxMax, false, 8);
+            GpisMedium varying = new GpisMedium(new Transform(), new ConstantSpectrum(1f), sphere, 0.07, ramp, new ScConstantField(1), 2.5, Unit(), boxMin, boxMax, false, 8);
             GpisMedium divided = new GpisMedium(new Transform(), new ConstantSpectrum(1f), new DividedMean(sphere, ramp), 0.07, new ScConstantField(1),
-                                                new ScConstantField(1), Unit(), boxMin, boxMax, false, 8);
+                                                new ScConstantField(1), 2.5, Unit(), boxMin, boxMax, false, 8);
             RNG rng = new RNG(8);
             double worstAmplitude = 0, worstAmplitudeNormals = 0;
             for (int i = 0; i < 400; ++i)
@@ -314,7 +314,7 @@ namespace pbrt
             ScRampField amplitude = new ScRampField(0.6, 1.8, new Vector3<double>(-1, -0.5, 0), new Vector3<double>(1, 0.4, 0.2), 2.0);
             ScRampField lengthScale = new ScRampField(0.5, 2.0, new Vector3<double>(0, -1, 0), new Vector3<double>(0, 1, 0.3), 2.0);
             GpisMedium medium = new GpisMedium(pbrt.Translate(new Vector3f(0.1f, 0, -0.2f)) * pbrt.Scale(1.2f, 0.9f, 1f), new ConstantSpectrum(1f),
-                                               new GpSphereMean(new Vector3<double>(0, 0, 0), 0.7), 0.07, amplitude, lengthScale, Unit(), new Vector3<double>(-1.3, -1.3, -1.3),
+                                               new GpSphereMean(new Vector3<double>(0, 0, 0), 0.7), 0.07, amplitude, lengthScale, 2.5, Unit(), new Vector3<double>(-1.3, -1.3, -1.3),
                                                new Vector3<double>(1.3, 1.3, 1.3), false, 24);
             RNG rng = new RNG(3);
             SampledWavelengths lambda = SampledWavelengths.SampleUniform(0.5f);
@@ -353,6 +353,60 @@ namespace pbrt
             Console.WriteLine("MEASURE varying amplitude and length scale: {0} points, extinction over its bound at most {1:F3}, above it {2}", checkedPoints, tightest, violations);
             EXPECT_EQ(0, violations);
             EXPECT_GT(checkedPoints, 10000);
+        }
+
+        // A length scale that varies: the covariance of the gradient that the medium takes (GpisMedium.LevelTerms) is that of the noise of
+        // the shape at the point over its realizations, whose value has unit variance and no correlation with its gradient
+        [TEST("GpisMedium", "VaryingLengthScaleStatistics")]
+        public static void VaryingLengthScaleStatistics()
+        {
+            ScKernel kernel = new ScSquaredExponentialKernel();
+            ScGpisModel model = Model(kernel, new GpConstantMean(0), 1);
+            ScCovariance covariance = model.process.covariance;
+            covariance.lengthScaleField = new ScRampField(0.6, 2.2, new Vector3<double>(-1, 0, 0), new Vector3<double>(1, 0.2, 0), 2.0);
+            model.process = new ScProcess(new GpConstantMean(0), covariance, 16, ScWeights.Bernoulli);
+            GpisMedium medium = new GpisMedium(new Transform(), new ConstantSpectrum(1f), model, false, 4);
+            double g = kernel.GradientVariance();
+            double[] unit = new double[] { 25 * g, 16 * g, 36 * g };
+            double worst = 0, worstValue = 0, worstCorrelation = 0;
+            foreach (Vector3<double> p in new Vector3<double>[] { new Vector3<double>(-0.7, 0.1, 0.2), new Vector3<double>(-0.1, -0.3, 0.4), new Vector3<double>(0.55, 0.2, -0.1) })
+            {
+                const int N = 40000;
+                double value2 = 0;
+                double[] cross = new double[3], square = new double[3];
+                double xy = 0;
+                for (uint seed = 1; seed <= N; ++seed)
+                {
+                    Vector3<double> gradient;
+                    double n = model.process.Noise(p, seed * 2654435761u + 17, out gradient);
+                    value2 += n * n;
+                    cross[0] += n * gradient.x;
+                    cross[1] += n * gradient.y;
+                    cross[2] += n * gradient.z;
+                    square[0] += gradient.x * gradient.x;
+                    square[1] += gradient.y * gradient.y;
+                    square[2] += gradient.z * gradient.z;
+                    xy += gradient.x * gradient.y;
+                }
+                Float k, slope;
+                Vector3f e;
+                medium.LevelTerms(p, 1, out k, out slope, out e);
+                double[] expected = new double[] { k * unit[0] + slope * e.x * e.x, k * unit[1] + slope * e.y * e.y, k * unit[2] + slope * e.z * e.z };
+                for (int i = 0; i < 3; ++i)
+                {
+                    worst = Math.Max(worst, Math.Abs(square[i] / N / expected[i] - 1));
+                    worstCorrelation = Math.Max(worstCorrelation, Math.Abs(cross[i] / N) / Math.Sqrt(expected[i]));
+                }
+                // (the entry xy is of the term of the gradient of the blend alone: the unit covariance of this kernel is diagonal)
+                worstCorrelation = Math.Max(worstCorrelation, Math.Abs(xy / N - slope * e.x * e.y) / Math.Sqrt(expected[0] * expected[1]));
+                worstValue = Math.Max(worstValue, Math.Abs(value2 / N - 1));
+                Console.WriteLine("MEASURE varying length scale at ({0}, {1}, {2}): k {3:E3}, slope term {4:E3} of {5:E3}", p.x, p.y, p.z, k, slope * e.x * e.x, expected[0]);
+            }
+            Console.WriteLine("MEASURE varying length scale: variance of the gradient off by at most {0:E2}, of the value {1:E2}, correlations {2:E2}", worst, worstValue,
+                              worstCorrelation);
+            EXPECT_LT(worst, 0.04);
+            EXPECT_LT(worstValue, 0.04);
+            EXPECT_LT(worstCorrelation, 0.03);
         }
 
         // The grid of a NanoVDB file is the grid of the mean "density"
