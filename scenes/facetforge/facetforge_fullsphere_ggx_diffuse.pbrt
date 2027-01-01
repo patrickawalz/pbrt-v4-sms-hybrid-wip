@@ -1,0 +1,18 @@
+# facetforge_fullsphere_ggx_diffuse: a sphere of facet forge with diffuse facets on the full-sphere GGX distribution of Cui et al. 2026, anisotropic in and out of the plane
+LookAt 0 -4 1.2  0 0 0.2  0 0 1
+Camera "perspective" "float fov" 30
+Sampler "independent" "integer pixelsamples" 64 "integer seed" 4
+Integrator "volpath" "string passorder" "scatter" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 8
+Film "rgb"
+  "integer xresolution" 200 "integer yresolution" 200 "string filename" "facetforge_fullsphere_ggx_diffuse.exr"
+WorldBegin
+LightSource "distant" "point3 from" [-4 -3 5] "point3 to" [0 0 0] "rgb L" [3 3 3]
+LightSource "infinite" "rgb L" [0.3 0.35 0.45]
+AttributeBegin
+Material "diffuse" "rgb reflectance" [0.3 0.3 0.3]
+Shape "trianglemesh" "point3 P" [-20 -20 -1  20 -20 -1  20 20 -1  -20 20 -1] "integer indices" [0 1 2 0 2 3]
+AttributeEnd
+AttributeBegin
+Material "facetforge" "string ndf" "fullsphereggx" "float uroughness" 0.6 "float vroughness" 0.25 "float depth" 0.8 "float tiltx" 0.5 "string facet" "diffuse" "rgb reflectance" [0.7 0.35 0.2]
+Shape "sphere" "float radius" 1
+AttributeEnd

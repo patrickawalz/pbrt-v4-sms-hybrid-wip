@@ -90,5 +90,61 @@ namespace pbrt
                 }
             }
         }
+
+        // The full-sphere kinds of facet forge (util/facetforge.cs) are the same surface under the walk of facet forge: the albedo of
+        // copper by the walks of the two, and the mean of f over the directions of a cosine lobe
+        [TEST("GpisSurface", "FacetForgeKinds")]
+        public static void FacetForgeKinds()
+        {
+            foreach (bool ggx in new bool[] { false, true })
+            {
+                foreach (Float depth in new Float[] { 1e-4f, 0.8f })
+                {
+                    FullSphereNormalDistribution distribution = GpisSurfaceMaterial.Distribution(0.5f, 0.7f, depth, 0.3f, 0f, ggx);
+                    GpisSurfaceBxDF surface = new GpisSurfaceBxDF(distribution, S(0.2f), S(3.9f), 64);
+                    ff.Surface forged = new ff.Surface();
+                    forged.ndf.n = 1;
+                    forged.ndf.c[0].kind = ggx ? ff.Kind.FullSphereGGX : ff.Kind.FullSphereBeckmann;
+                    forged.ndf.c[0].full = distribution;
+                    forged.facet.kind = ff.FacetKind.Conductor;
+                    forged.facet.eta = S(0.2f);
+                    forged.facet.k = S(3.9f);
+                    FacetForgeBxDF forge = new FacetForgeBxDF(forged, null, 1.5f, false);
+                    foreach (Float cosine in new Float[] { 0.9f, 0.4f })
+                    {
+                        Vector3f wo = Direction(cosine, 0.4f);
+                        RNG rng = new RNG(23);
+                        int samples = 150000;
+                        double[] walked = new double[2], evaluated = new double[2], squares = new double[2];
+                        BxDF[] lobes = new BxDF[] { surface, forge };
+                        for (int i = 0; i < samples; ++i)
+                        {
+                            Float uc = rng.Uniform<Float>();
+                            Point2f u = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
+                            Vector3f wi = pbrt.SampleCosineHemisphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                            for (int b = 0; b < 2; ++b)
+                            {
+                                pstd.optional<BSDFSample> sampled = lobes[b].Sample_f(wo, uc, u, TransportMode.Radiance);
+                                if ((bool)sampled && sampled.value().pdf > 0)
+                                {
+                                    double weight = sampled.value().f[0] * pbrt.AbsCosTheta(sampled.value().wi) / sampled.value().pdf;
+                                    walked[b] += weight;
+                                    squares[b] += weight * weight;
+                                }
+                                if (wi.z > 0)
+                                {
+                                    evaluated[b] += lobes[b].f(wo, wi, TransportMode.Radiance)[0] * Pi;
+                                }
+                            }
+                        }
+                        double error = Math.Sqrt((squares[0] + squares[1]) / samples) / Math.Sqrt(samples);
+                        Console.WriteLine("MEASURE {0} depth {1} cos {2}: albedo by the walks, gpissurface {3:F4} facet forge {4:F4}; by f, {5:F4} and {6:F4}", ggx ? "ggx" : "beckmann",
+                                          depth, cosine, walked[0] / samples, walked[1] / samples, evaluated[0] / samples, evaluated[1] / samples);
+                        EXPECT_LT(Math.Abs(walked[0] - walked[1]) / samples, 4 * error + 2e-3);
+                        EXPECT_LT(Math.Abs(evaluated[0] - evaluated[1]) / samples, 0.03);
+                    }
+                }
+            }
+        }
     }
 }

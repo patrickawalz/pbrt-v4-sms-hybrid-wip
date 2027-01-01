@@ -448,6 +448,11 @@ namespace pbrt
     //     float alphaz[N]    gp only: the standard deviation of the heights of the Gaussian process (default 1e-4; "roughness" is
     //                        its slope roughness). "gp" is the normal distribution of a Gaussian process implicit surface
     //                        (Huang et al. 2026, macrofacet.cs), a full-sphere NDF like vmf: it has normals below the horizon
+    //                        "fullspherebeckmann", "fullsphereggx" (ours): the distributions of Cui et al. 2026 (fullspherendf.cs,
+    //                        gpissurface.cs), full-sphere NDFs with no table and no rejection; the roughness is textured and
+    //                        anisotropic as that of the height fields, with
+    //     float depth[N]     the spread of the gradient along the normal (default 0.3; 0 is the Beckmann or the GGX height field)
+    //     float tiltx[N], tilty[N]   its correlations with the gradient across the normal (default 0)
     //     float roughness[N] / uroughness[N] / vroughness[N]   alpha (default 0.5), used as is unless "remaproughness";
     //                        vmf/nullstudentt/gp: constant, isotropic
     //     float gamma[N]     Student-T shape, > 1.5 (default 3); nullstudentt needs >= 2
@@ -489,6 +494,9 @@ namespace pbrt
             public Float gamma = 3;
             public Float alpha = 1;    // null NDFs: constant roughness
             public ff.NullTable tab = null;
+            // (ours) the full-sphere kinds: the spread of the gradient along the normal and its correlations with the gradient across it
+            public FloatTexture depth;
+            public Float tiltX = 0, tiltY = 0;
             public Float[] transform = null;  // m00 m01 m10 m11
         }
 
@@ -574,10 +582,22 @@ namespace pbrt
                 CompSpec cs = ls.c[i];
                 ff.Comp c = s.ndf.c[i];
                 c.w = cs.weight;
+                c.full = null;
                 if (ff.IsNullKind(cs.kind))
                 {
                     c.kind = cs.kind;
                     c.tab = cs.tab;
+                }
+                else if (ff.IsFullSphereKind(cs.kind))
+                {
+                    Float ax = cs.u.Evaluate(ctx), ay = cs.v.Evaluate(ctx);
+                    if (remapRoughness)
+                    {
+                        ax = TrowbridgeReitzDistribution.RoughnessToAlpha(ax);
+                        ay = TrowbridgeReitzDistribution.RoughnessToAlpha(ay);
+                    }
+                    c.kind = cs.kind;
+                    c.full = GpisSurfaceMaterial.Distribution(ax, ay, cs.depth.Evaluate(ctx), cs.tiltX, cs.tiltY, cs.kind == ff.Kind.FullSphereGGX);
                 }
                 else
                 {
@@ -737,6 +757,17 @@ namespace pbrt
                 {
                     c.kind = ff.Kind.NullGP;
                 }
+                else if (tn == "fullspherebeckmann" || tn == "fullsphereggx")
+                {
+                    c.kind = tn == "fullsphereggx" ? ff.Kind.FullSphereGGX : ff.Kind.FullSphereBeckmann;
+                    c.depth = parameters.GetFloatTexture(pre + "depth" + sx, 0.3f);
+                    c.tiltX = parameters.GetOneFloat(pre + "tiltx" + sx, 0f);
+                    c.tiltY = parameters.GetOneFloat(pre + "tilty" + sx, 0f);
+                    if (!(c.tiltX * c.tiltX + c.tiltY * c.tiltY < 1))
+                    {
+                        ErrorExit(loc, "\"tiltx\" and \"tilty\" are correlations: the sum of their squares is below 1");
+                    }
+                }
                 else
                 {
                     ErrorExit(loc, StringPrintf("unknown ndf \"%s\"", tn));
@@ -883,7 +914,7 @@ namespace pbrt
             {
                 for (int i = 0; i < outer.n; ++i)
                 {
-                    if (ff.IsNullKind(outer.c[i].kind))
+                    if (ff.IsNullKind(outer.c[i].kind) || ff.IsFullSphereKind(outer.c[i].kind))
                     {
                         ErrorExit(loc, "\"layering\" \"asymmetric\" supports heightfield NDFs only");
                     }

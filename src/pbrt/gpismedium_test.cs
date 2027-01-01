@@ -154,6 +154,36 @@ namespace pbrt
                     }
                 }
             }
+            // The bounds that the mean of a grid gives of itself over a box: random grids, random boxes, random points in them
+            RNG rng = new RNG(41);
+            int below = 0, steeper = 0;
+            for (int trial = 0; trial < 200; ++trial)
+            {
+                Float[] values = new Float[5 * 4 * 6];
+                for (int i = 0; i < values.Length; ++i)
+                {
+                    values[i] = rng.Uniform<Float>() < 0.3f ? 0 : 20 * rng.Uniform<Float>();
+                }
+                GpDensityMean random = new GpDensityMean(values, 5, 4, 6, new Vector3<double>(-1, -1, -1), new Vector3<double>(1, 1, 1), 1, sigma, 5);
+                Vector3<double> a = new Vector3<double>(-1.3 + 2.6 * rng.Uniform<Float>(), -1.3 + 2.6 * rng.Uniform<Float>(), -1.3 + 2.6 * rng.Uniform<Float>());
+                Vector3<double> extent = new Vector3<double>(0.5 * rng.Uniform<Float>(), 0.5 * rng.Uniform<Float>(), 0.5 * rng.Uniform<Float>());
+                double lowest = random.LowestIn(a, a + extent), steepest = random.SteepestIn(a, a + extent);
+                for (int k = 0; k < 50; ++k)
+                {
+                    Vector3<double> p = a + new Vector3<double>(extent.x * rng.Uniform<Float>(), extent.y * rng.Uniform<Float>(), extent.z * rng.Uniform<Float>());
+                    if (random.Value(p) < lowest - 1e-9)
+                    {
+                        ++below;
+                    }
+                    if (Length(random.Gradient(p)) > steepest * (1 + 1e-9) + 1e-9)
+                    {
+                        ++steeper;
+                    }
+                }
+            }
+            Console.WriteLine("MEASURE the mean of a random grid: below its lowest of a box {0}, steeper than its steepest {1}, of 10000 points", below, steeper);
+            EXPECT_EQ(0, below);
+            EXPECT_EQ(0, steeper);
             Console.WriteLine("MEASURE the extinction of the process of a uniform grid against the grid: worst relative difference {0:E2}", worst);
             EXPECT_LT(worst, 1e-4);
             // (the level of an extinction and back)

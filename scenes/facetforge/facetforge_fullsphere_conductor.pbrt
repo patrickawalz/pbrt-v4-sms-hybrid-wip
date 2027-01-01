@@ -1,0 +1,18 @@
+# facetforge_fullsphere_conductor: a gold sphere of facet forge with the full-sphere Beckmann distribution of Cui et al. 2026 (fullspherendf.cs): a full-sphere NDF with no table and no rejection
+LookAt 0 -4 1.2  0 0 0.2  0 0 1
+Camera "perspective" "float fov" 30
+Sampler "independent" "integer pixelsamples" 64 "integer seed" 4
+Integrator "volpath" "string passorder" "scatter" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 8
+Film "rgb"
+  "integer xresolution" 200 "integer yresolution" 200 "string filename" "facetforge_fullsphere_conductor.exr"
+WorldBegin
+LightSource "distant" "point3 from" [-4 -3 5] "point3 to" [0 0 0] "rgb L" [3 3 3]
+LightSource "infinite" "rgb L" [0.3 0.35 0.45]
+AttributeBegin
+Material "diffuse" "rgb reflectance" [0.3 0.3 0.3]
+Shape "trianglemesh" "point3 P" [-20 -20 -1  20 -20 -1  20 20 -1  -20 20 -1] "integer indices" [0 1 2 0 2 3]
+AttributeEnd
+AttributeBegin
+Material "facetforge" "string ndf" "fullspherebeckmann" "float roughness" 0.5 "float depth" 0.8 "string facet" "conductor" "spectrum eta" "metal-Au-eta" "spectrum k" "metal-Au-k"
+Shape "sphere" "float radius" 1
+AttributeEnd

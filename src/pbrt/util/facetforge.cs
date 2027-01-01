@@ -252,7 +252,17 @@ namespace pbrt
             StudentT,
             VMF,
             NullStudentT,
-            NullGP
+            NullGP,
+            // (ours) The full-sphere Beckmann and GGX distributions of Cui et al. 2026 (fullspherendf.cs): normals over the whole
+            // sphere, as the null kinds have, with the projected area in closed form and the visible normals drawn exactly, so
+            // with no table and no rejection against a majorant
+            FullSphereBeckmann,
+            FullSphereGGX
+        }
+
+        public static bool IsFullSphereKind(Kind kind)
+        {
+            return kind == Kind.FullSphereBeckmann || kind == Kind.FullSphereGGX;
         }
 
         // The kinds that are normal distributions of the full sphere, tabulated (NullTable), not heightfield slope densities
@@ -800,6 +810,7 @@ namespace pbrt
             public double gamma = 2;             // Student-T shape
             public SlopeDist sd;                 // heightfield slope marginals
             public NullTable tab = null;         // null NDFs
+            public FullSphereNormalDistribution full = null;   // (ours) the full-sphere kinds
             // (ours) Microsurface transformation (Atanasov et al. 2022): the microsurface is mapped by the matrix
             // [m00 m01; m10 m11] of the tangent plane (the heights are kept)
             public bool transformed = false;
@@ -866,6 +877,10 @@ namespace pbrt
 
             private double OriginalD(V3 m)
             {
+                if (full != null)
+                {
+                    return full.D(new Vector3f((Float)m.x, (Float)m.y, (Float)m.z));
+                }
                 if (m.z <= 0 && !IsNull())
                 {
                     return 0;
@@ -904,6 +919,10 @@ namespace pbrt
 
             private double OriginalSigma(V3 wi)
             {
+                if (full != null)
+                {
+                    return full.ProjectedArea(new Vector3f((Float)wi.x, (Float)wi.y, (Float)wi.z));
+                }
                 if (IsNull())
                 {
                     return tab.Sigma(wi.z);
@@ -942,8 +961,25 @@ namespace pbrt
                 return ff.Normalize(new V3(i00 * u.x + i10 * u.y, i01 * u.x + i11 * u.y, u.z));
             }
 
+            // (ours) A normal of a full-sphere kind that wi sees
+            private V3 SampleFull(V3 wi, double u0, double u1)
+            {
+                Vector3f wm;
+                Float pdf;
+                if (!full.SampleNormal(new Vector3f((Float)wi.x, (Float)wi.y, (Float)wi.z), new Point2f((Float)std.min(u0, (double)OneMinusEpsilon),
+                                       (Float)std.min(u1, (double)OneMinusEpsilon)), out wm, out pdf))
+                {
+                    return wi;
+                }
+                return new V3(wm.x, wm.y, wm.z);
+            }
+
             private V3 OriginalSampleVisibleU(V3 wi, double u0, double u1)
             {
+                if (full != null)
+                {
+                    return SampleFull(wi, u0, u1);
+                }
                 V3 ws = ff.Normalize(new V3(ax * wi.x, ay * wi.y, wi.z));
                 double u = ws.z, s = std.sqrt(std.max(0.0, 1 - u * u));
                 double phi = std.atan2(ws.y, ws.x);
@@ -971,6 +1007,11 @@ namespace pbrt
 
             private V3 OriginalSampleVisible(V3 wi, Rnd rnd, bool paperSampler)
             {
+                if (full != null)
+                {
+                    double u0 = rnd.U(), u1 = rnd.U();
+                    return SampleFull(wi, u0, u1);
+                }
                 if (kind == Kind.VMF && tab.lobeSampler)
                 {
                     // (ours) a normal of the lobe, kept with the probability max(0, wi . m): the density D(m) max(0, wi . m) / sigma
