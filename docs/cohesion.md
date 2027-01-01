@@ -210,3 +210,15 @@ Tried and not yet carried through:
 - `ScDirectTransmittance.AgainstTheProcess`: against the Gaussian process of the shape drawn jointly at 160 sites of the ray, ten rays (free, inside, from a vertex), both kernels: |z| <= 1.4.
 - `ScDirectTransmittance.AgainstTheMarch`: the march is of the sparse convolution noise, which is not Gaussian with few impulses. Squared exponential: within 0.015 at 8 impulses. Matern 5/2: 0.053 at 8 impulses, 0.025 at 64. With "direct" the shadow rays have the statistics of the Gaussian process and the other rays those of the noise.
 - Measured on the scene at 12 spp: 147.5 s against 182.0 s of the march, image means 0.09% apart.
+
+### Left for later (direct transmittance and the renewal models)
+
+- The renewal memory models are defined along the direction of travel (a ray is conditioned on the vertex it left; the ensemble of a hit depends on the direction the ray came from), so they are not reciprocal. Only `"memory" "global"` is exact and the same in every integrator.
+- bdpt and the other integrators render a renewal `scgpis` with the global realization. A version for them needs a transmittance estimator with a vertex at both ends of a connection, which Seyb 2026 does not have, and a rule for which end a light subpath is conditioned on.
+- With `"direct"` the shadow rays have the statistics of the Gaussian process and the other rays those of the sparse convolution noise. For `matern25` the two are 0.053 apart at 8 impulses and 0.025 at 64: either more impulses, or a noise that is closer to Gaussian for the exponential splat (normal weights, more impulses near the centre).
+- The estimate of a ray can be negative. Not yet looked at: what the noise-aware pixel importance and the denoisers make of negative contributions.
+- `"direct"` is not used by `IntersectP` (only by the shadow rays of the volume path tracer, which are traced with `Intersect`), by the manifold next event estimation (`cpu/volumepathsupport_manifold.cs`), or with the plain `"renewal"` memory from a vertex (the realization is not conditioned there, as in the march).
+- Polarised renders with `"direct"` (`ens_renewalplus_all_pol.pbrt` has no direct twin) have not been rendered.
+- `DirectTransmittance.ForcedCrossing` (zero mean) is reached only by a ray whose mean is null; the shape always has a mean, so its rays go through `Pivot`.
+- klein and metaballs render 0.3 to 0.9% apart between the float and the double build of the SDF family: unexplained.
+- `Float` = double does not compile (538 errors outside the SDF family).
