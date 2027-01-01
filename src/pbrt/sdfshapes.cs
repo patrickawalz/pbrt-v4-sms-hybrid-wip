@@ -62,7 +62,7 @@ namespace pbrt
             }
             Float tolerance = 1e-5f * std.max(scale, 1e-5f);
             // (how far a corner computed from three planes can be from a fourth it lies on: a few hundred roundings of the Float in use)
-            Float coincident = std.max((Float)1e-7, 512 * MachineEpsilon) * std.max(scale, 1e-5f);
+            Float coincident = 512 * MachineEpsilon * std.max(scale, 1e-5f);
             this.rounding = rounding;
 
             // The corners: the points where three planes meet that are behind all of the planes
@@ -854,7 +854,7 @@ namespace pbrt
         public override bool NativeUv(Vector3f p, out Float u, out Float v)
         {
             Nearest(p, out Float t);
-            Float h = std.max(step * 1e-3f, DerivativeStep);
+            Float h = DerivativeStep;
             Vector3f c = curve(t), tangent = SafeNormalize(curve(t + h) - curve(t - h));
             Vector3f helper = std.abs(tangent.x) <= std.abs(tangent.y) && std.abs(tangent.x) <= std.abs(tangent.z) ? new Vector3f(1, 0, 0)
                              : (std.abs(tangent.y) <= std.abs(tangent.z) ? new Vector3f(0, 1, 0) : new Vector3f(0, 0, 1));
@@ -934,7 +934,7 @@ namespace pbrt
                     }
                 }
             }
-            Float h = std.max(step * 1e-3f, DerivativeStep);
+            Float h = DerivativeStep;
             for (int iteration = 0; iteration < 8; ++iteration)
             {
                 Vector3f c = curve(t), ahead = curve(t + h), behind = curve(t - h);
@@ -952,7 +952,7 @@ namespace pbrt
                     break;
                 }
                 t += move;
-                if (std.abs(move) < std.max((Float)1e-7, 16 * MachineEpsilon) * step)
+                if (std.abs(move) < 16 * MachineEpsilon * step)
                 {
                     break;
                 }
@@ -966,9 +966,10 @@ namespace pbrt
         private readonly Float radius, step;
         private readonly int samples;
         private const int ChunkSize = 16;
-        // The least step of the differences of the curve: where Float is float a second difference over less than this is all
-        // rounding. (The foot is where the first difference is across the offset, so the step only costs the search its speed.)
-        private static readonly Float DerivativeStep = sizeof(Float) == sizeof(float) ? 4e-3f : 0;
+        // The step of the differences of the curve: a second difference has the rounding of its three values over the square of
+        // the step, which is level with its own error where the step is the fourth root of the rounding. (The foot is where
+        // the first difference is across the offset, so the step only costs the search its speed.)
+        private static readonly Float DerivativeStep = std.sqrt(std.sqrt(MachineEpsilon)) / 3;
         private readonly int chunks;
         private readonly Float[] pointX, pointY, pointZ, centerX, centerY, centerZ, chunkRadius;
         private readonly Vector3f lower, upper;
@@ -1529,7 +1530,7 @@ namespace pbrt
                 {
                     next = 0.5f * (low + high);
                 }
-                bool done = std.abs(next - y) <= std.max((Float)1e-7, 16 * MachineEpsilon) * (1 + std.abs(y));
+                bool done = std.abs(next - y) <= 16 * MachineEpsilon * (1 + std.abs(y));
                 y = next;
                 if (done)
                 {
@@ -1724,7 +1725,7 @@ namespace pbrt
                 previousSlope = currentSlope;
                 current = next;
                 currentSlope = Slope(p, current, out squared);
-                if (std.abs(current - previous) <= std.max((Float)1e-7, 16 * MachineEpsilon) * step)
+                if (std.abs(current - previous) <= 16 * MachineEpsilon * step)
                 {
                     break;
                 }

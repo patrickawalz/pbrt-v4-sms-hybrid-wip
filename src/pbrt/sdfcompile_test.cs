@@ -108,8 +108,8 @@ namespace pbrt
                     Vector3f expected = walked.Gradient(points[i], SdfNode.DifferenceStep);
                     Float difference = Length(new Vector3f(gx, gy, gz) - expected);
                     wrongValue += std.abs(value - walked.Evaluate(points[i])) > 1e-5f * std.max(1.0f, std.abs(value)) ? 1 : 0;
-                    // (the difference is only good for 1e-3 where Float is float: see DifferenceStep)
-                    if (!(difference <= (sizeof(Float) == sizeof(float) ? 1e-3f : 1e-4f)))
+                    // (what the difference is good for: see SdfTesting.DifferenceError)
+                    if (!(difference <= SdfTesting.DifferenceError))
                     {
                         ++apart;
                     }

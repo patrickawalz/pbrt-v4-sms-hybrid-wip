@@ -70,8 +70,8 @@ namespace pbrt
     public sealed class SdfShapeOptions
     {
         // The distance from the surface at which a ray has arrived, relative to the size of the shape: what the values of the
-        // field can resolve at the precision of Float (1e-8 where Float is double)
-        public Float epsilon = std.max((Float)1e-8, 64 * MachineEpsilon);
+        // field can resolve at the precision of Float
+        public Float epsilon = 64 * MachineEpsilon;
         public int maxSteps = 32768;
         // The bisections that find the longest safe step of a local bound (SdfShape.StepBound)
         public int stepBisections = 5;

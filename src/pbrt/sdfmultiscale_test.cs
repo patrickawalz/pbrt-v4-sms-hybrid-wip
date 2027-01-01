@@ -25,11 +25,11 @@ namespace pbrt
                 Float h = (Float)std.pow(10, -4 + 3.5f * (Float)random.NextDouble());
                 Vector3f direction = SafeNormalize(new Vector3f((Float)random.NextDouble() - 0.5f, (Float)random.NextDouble() - 0.5f, (Float)random.NextDouble() - 0.5f));
                 Vector3f b = a + h * direction;
-                // (where Float is float: over the step the two points are apart once rounded, and less the rounding of the two values,
+                // (over the step the two points are apart once rounded, and less the rounding of the two values,
                 // which over the shortest of the steps is as much as a thousandth of the slope)
                 Float first = node.Evaluate(a), second = node.Evaluate(b);
-                Float rounding = sizeof(Float) == sizeof(float) ? 16 * MachineEpsilon * std.max(1.0f, std.abs(first)) : 0;
-                Float slope = std.max(std.abs(first - second) - rounding, 0) / (sizeof(Float) == sizeof(float) ? Length(b - a) : h);
+                Float rounding = 16 * MachineEpsilon * std.max(1.0f, std.abs(first));
+                Float slope = std.max(std.abs(first - second) - rounding, 0) / Length(b - a);
                 worst = std.max(worst, slope / node.Lipschitz());
             }
             return worst;

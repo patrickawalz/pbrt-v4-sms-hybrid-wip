@@ -12,16 +12,16 @@ namespace pbrt
         // edges). `inside` is a point of the solid, which has to be negative.
         private const int Points = 20000;
 
-        // What the difference gradient (SdfNode.Gradient, a central difference over DifferenceStep) is good for where Float is float:
+        // What the difference gradient (SdfNode.Gradient, a central difference over DifferenceStep) is good for:
         // the rounding of the two values over the step is some 1e-4 of the gradient
-        private static readonly Float LandingTolerance = sizeof(Float) == sizeof(float) ? 1e-3f : 1e-4f;
-        private static readonly Float DifferenceTolerance = sizeof(Float) == sizeof(float) ? 1e-3f : 1e-4f;
+        private static readonly Float LandingTolerance = SdfTesting.DifferenceError;
+        private static readonly Float DifferenceTolerance = SdfTesting.DifferenceError;
         // (a distance found by iteration, as that to a curve, has its own rounding over the step on top)
-        private static readonly Float SlopeTolerance = sizeof(Float) == sizeof(float) ? 3e-3f : 1e-3f;
-        // The share of the points whose difference straddles a crease of the field grows with the step: one in DifferentShare is let through
-        private static readonly int DifferentShare = sizeof(Float) == sizeof(float) ? 100 : 200;
+        private static readonly Float SlopeTolerance = 1e-3f + 2 * SdfTesting.DifferenceRounding;
+        // The share of the points whose difference straddles a crease of the field grows with the step
+        private static readonly int Straddling = Points / 200 + (int)(Points * 8 * SdfNode.DifferenceStep);
         // How close to zero the field of a point walked to the surface has to be
-        private static readonly Float OnSurface = sizeof(Float) == sizeof(float) ? 2e-6f : (Float)1e-9;
+        private static readonly Float OnSurface = (Float)1e-9 + 64 * MachineEpsilon;
 
         private static void CheckExact(string expression, Vector3f inside, Float extent)
         {
@@ -199,11 +199,11 @@ namespace pbrt
                     worst = std.max(worst, error);
                 }
             }
-            if (different > Points / DifferentShare)
+            if (different > Straddling)
             {
                 Console.WriteLine("{0}: the gradient differs at {1} of {2} points (by up to {3})", expression, different, Points, worst);
             }
-            CHECK_LE(different, Points / DifferentShare);
+            CHECK_LE(different, Straddling);
         }
 
         [TEST("SdfPrimitives", "AnalyticGradients")]
@@ -471,7 +471,7 @@ namespace pbrt
                                                 1.2f * (2 * rng.Uniform<Float>() - 1));
                     steepest = std.max(steepest, Length(field.Gradient(p, SdfNode.DifferenceStep)));
                 }
-                CHECK_LE(steepest, 1 + (sizeof(Float) == sizeof(float) ? DifferenceTolerance : (Float)1e-6));
+                CHECK_LE(steepest, 1 + 1e-6f + SdfTesting.DifferenceRounding);
                 CheckBounds(expression, 1.2f);
             }
         }

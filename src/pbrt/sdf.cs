@@ -174,32 +174,21 @@ namespace pbrt
             return analytic ? AnalyticGradient(p, h) : Gradient(p, h);
         }
 
-        // The step of a difference of the field for a point of a size near one. Where Float is float it is 5e-4: measured
-        // against gradients in double (docs/measurements/sdf-gradient-float.txt), the central difference is best between
-        // 3.5e-4 and 1e-3 (the rounding of the values shows below that, the curvature of a rounded edge above it). 1e-6 where
-        // Float is double, as before.
-        public static readonly Float DifferenceStep = sizeof(Float) == sizeof(float) ? 5e-4f : (Float)1e-6;
+        // The step of a difference of the field for a point of a size near one. The error of a central difference is the square
+        // of the step times the third derivative, plus the rounding of the two values over the step; the two are level where
+        // the step is the cube root of the rounding. A quarter of that: 7.7e-4 for a 32 bit Float, 1.2e-6 for a 64 bit one
+        // (measured against gradients in double, docs/measurements/sdf-gradient-float.txt: best between 3.5e-4 and 1e-3).
+        public static readonly Float DifferenceStep = std.cbrt(MachineEpsilon) / 4;
 
         // The gradient by differences; h is the offset of the samples. It is what a node without an analytic gradient falls
-        // back on. Where Float is double, the four samples at the corners of a tetrahedron (its error is of the first order in
-        // h, which is far below the rounding there). Where Float is float, the six samples of the central differences, whose
-        // error is of the second order, each divided by the step that the two rounded points really are apart (which a float
-        // holds exactly): that keeps the digits of a point far from the origin.
+        // back on: the central differences, each over the step that the two rounded points really are apart (which a Float
+        // holds exactly), so that a point far from the origin keeps its digits.
         public Vector3f Gradient(Vector3f p, Float h)
         {
-            if (sizeof(Float) == sizeof(float))
-            {
-                Float xAhead = p.x + h, xBehind = p.x - h, yAhead = p.y + h, yBehind = p.y - h, zAhead = p.z + h, zBehind = p.z - h;
-                return new Vector3f((Evaluate(new Vector3f(xAhead, p.y, p.z)) - Evaluate(new Vector3f(xBehind, p.y, p.z))) / (xAhead - xBehind),
-                                    (Evaluate(new Vector3f(p.x, yAhead, p.z)) - Evaluate(new Vector3f(p.x, yBehind, p.z))) / (yAhead - yBehind),
-                                    (Evaluate(new Vector3f(p.x, p.y, zAhead)) - Evaluate(new Vector3f(p.x, p.y, zBehind))) / (zAhead - zBehind));
-            }
-            Vector3f k0 = new Vector3f(1, -1, -1), k1 = new Vector3f(-1, -1, 1), k2 = new Vector3f(-1, 1, -1),
-                      k3 = new Vector3f(1, 1, 1);
-            Vector3f sum = k0 * Evaluate(p + h * k0) + k1 * Evaluate(p + h * k1) + k2 * Evaluate(p + h * k2) +
-                            k3 * Evaluate(p + h * k3);
-            // For f(p) = g . p the four samples add up to 4 h g
-            return sum / (4 * h);
+            Float xAhead = p.x + h, xBehind = p.x - h, yAhead = p.y + h, yBehind = p.y - h, zAhead = p.z + h, zBehind = p.z - h;
+            return new Vector3f((Evaluate(new Vector3f(xAhead, p.y, p.z)) - Evaluate(new Vector3f(xBehind, p.y, p.z))) / (xAhead - xBehind),
+                                (Evaluate(new Vector3f(p.x, yAhead, p.z)) - Evaluate(new Vector3f(p.x, yBehind, p.z))) / (yAhead - yBehind),
+                                (Evaluate(new Vector3f(p.x, p.y, zAhead)) - Evaluate(new Vector3f(p.x, p.y, zBehind))) / (zAhead - zBehind));
         }
     }
 

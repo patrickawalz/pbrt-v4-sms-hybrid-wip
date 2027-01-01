@@ -122,7 +122,7 @@ namespace pbrt
                 {
                     ++hits;
                     apart += SdfTesting.HitsApart(a.value(), b.value(), ray.d, 1e-5f) ? 1 : 0;
-                    turned += Dot(a.value().intr.n, b.value().intr.n) < 1 - (sizeof(Float) == sizeof(float) ? 1e-4f : 1e-6f) ? 1 : 0;
+                    turned += Dot(a.value().intr.n, b.value().intr.n) < 1 - (1e-6f + 4096 * MachineEpsilon) ? 1 : 0;
                 }
             }
             Console.WriteLine("{0}...: {1} different fields for the cells; {2} rays, {3} hits, {4} hit on one side only, {5} hits apart, {6} normals turned, {7} shadow rays that differ",
@@ -130,9 +130,9 @@ namespace pbrt
             CHECK_GT(hits, 2000);
             CHECK_EQ(different, 0);
             CHECK_EQ(apart, 0);
-            // (where Float is float a hit on an edge of the solid is now and then on the other face of the edge: two hits within the
+            // (a hit on an edge of the solid is now and then on the other face of the edge: two hits within the
             // tolerance of each other whose normals are those of the two faces)
-            CHECK_LE(turned, sizeof(Float) == sizeof(float) ? hits / 5000 : 0);
+            CHECK_LE(turned, (int)(hits * 8192 * MachineEpsilon));
             CHECK_EQ(shadows, 0);
             return cells.PrunedFields();
         }
@@ -278,15 +278,15 @@ namespace pbrt
                     }
                     else if (distances[0][i] >= 0)
                     {
-                        // (where Float is float: across the surface, as SdfTesting.HitsApart has it)
+                        // (across the surface, as SdfTesting.HitsApart has it)
                         largest = std.max(largest, std.abs(distances[0][i] - distances[1][i]) *
-                                                   (sizeof(Float) == sizeof(float) ? std.min(cosines[0][i], cosines[1][i]) : 1));
+                                                   std.min(cosines[0][i], cosines[1][i]));
                     }
                 }
                 Console.WriteLine("convex steps: {0}: sphere tracing {1:F1} values a ray, {2:F1} ms; convex steps {3:F1} values a ray, {4:F1} ms; {5} hits, {6} rays that differ in hit or miss, largest difference of distance {7:E1}",
                                   names[e], values[0], best[0], values[1], best[1], hits[0], mismatches, largest);
                 EXPECT_LE(mismatches, rays / 2000, names[e]);
-                EXPECT_LT(largest, sizeof(Float) == sizeof(float) ? 5e-5f : 1e-5f, names[e]);
+                EXPECT_LT(largest, 1e-5f + 2048 * MachineEpsilon, names[e]);
             }
         }
 

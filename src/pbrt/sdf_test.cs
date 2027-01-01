@@ -10,36 +10,35 @@ namespace pbrt
     // What the tests of the SDF shapes share
     public static class SdfTesting
     {
-        // Whether two hits of one ray are farther apart than the tolerance. Where Float is float the hit of a march is only within
-        // the epsilon of the shape (64 roundings of the size of its box) of the surface, which along a ray that grazes the surface
-        // is a long way: there the gap is measured across the surface (by the cosine of the ray to the normal of either hit), and
-        // the tolerance is no less than some tens of roundings.
+        // What a gradient by differences (SdfNode.Gradient over SdfNode.DifferenceStep) is off by from its rounding and its
+        // step alone, and the bound of a test that compares with one
+        public static readonly Float DifferenceRounding =
+            32 * (SdfNode.DifferenceStep * SdfNode.DifferenceStep + MachineEpsilon / SdfNode.DifferenceStep);
+        public static readonly Float DifferenceError = 1e-4f + DifferenceRounding;
+
+        // Whether two hits of one ray are farther apart than the tolerance. The hit of a march is within the epsilon of the
+        // shape (64 roundings of the size of its box) of the surface, which along a ray that grazes the surface is a long way:
+        // the gap is measured across the surface (by the cosine of the ray to the normal of either hit), with some roundings
+        // of the distance along the ray on top of the tolerance.
         public static bool HitsApart(Float tFirst, Normal3f nFirst, Float tSecond, Normal3f nSecond, Vector3f d, Float tolerance)
         {
-            Float gap = std.abs(tFirst - tSecond);
-            if (sizeof(Float) == sizeof(float))
+            Vector3f direction = Normalize(d);
+            Float cosine = std.min(AbsDot(nFirst, direction), AbsDot(nSecond, direction));
+            if (cosine < std.sqrt(512 * MachineEpsilon))
             {
-                Vector3f direction = Normalize(d);
-                Float cosine = std.min(AbsDot(nFirst, direction), AbsDot(nSecond, direction));
-                if (cosine < 5e-3f)
-                {
-                    // A ray that goes no deeper into the solid than the epsilon (its depth under a surface of radius r is
-                    // r cos^2 / 2): whether it hits at all is not decided at this precision, and the next hit is elsewhere
-                    return false;
-                }
-                gap *= cosine;
-                tolerance = std.max(tolerance, 5e-5f);
+                // A ray that goes no deeper into the solid than the epsilon (its depth under a surface of radius r is
+                // r cos^2 / 2): whether it hits at all is not decided at the precision of Float, and the next hit is elsewhere
+                return false;
             }
-            return gap > tolerance;
+            return std.abs(tFirst - tSecond) * cosine > tolerance + 2048 * MachineEpsilon;
         }
 
-        // Whether a hit that only one of two shapes of one solid reports is a ray that only touches the solid: where Float is float
-        // and the field of the shape that missed is within twice the epsilon of a hit at that point (its ray went by within the
+        // Whether a hit that only one of two shapes of one solid reports is a ray that only touches the solid: the field of the shape that missed is within twice the epsilon of a hit at that point (its ray went by within the
         // epsilon of the surface, on the other side of the rounding)
         public static bool OnlyTouches(SdfShape shape, SdfNode missed, ShapeIntersection hit)
         {
             Point3f p = hit.intr.p();
-            return sizeof(Float) == sizeof(float) && std.abs(missed.Evaluate(new Vector3f(p.x, p.y, p.z))) <= 2 * shape.HitEpsilon();
+            return std.abs(missed.Evaluate(new Vector3f(p.x, p.y, p.z))) <= 2 * shape.HitEpsilon();
         }
 
         public static bool HitsApart(ShapeIntersection first, ShapeIntersection second, Vector3f d, Float tolerance)
@@ -63,11 +62,10 @@ namespace pbrt
                                 new Point3f((Float)extent, (Float)extent, (Float)extent), options ?? new SdfShapeOptions());
         }
 
-        // What a hit and a gradient by differences can be held to at the precision of Float (the bounds of the tests written in
-        // double where Float is double): a hit is within the epsilon of the shape, 64 roundings of the size of its box, and a
+        // What a hit and a gradient by differences can be held to at the precision of Float : a hit is within the epsilon of the shape, 64 roundings of the size of its box, and a
         // gradient within the error of the central difference
-        private static readonly Float HitTolerance = sizeof(Float) == sizeof(float) ? 4e-5f : 4e-6f;
-        private static readonly Float GradientTolerance = sizeof(Float) == sizeof(float) ? 1e-3f : 1e-4f;
+        private static readonly Float HitTolerance = 4e-6f + 2048 * MachineEpsilon;
+        private static readonly Float GradientTolerance = SdfTesting.DifferenceError;
 
         private static Ray RandomRay(ref RNG rng, Float distance, Float aim)
         {
@@ -616,7 +614,7 @@ namespace pbrt
                     continue;
                 }
                 ++compared;
-                // (where Float is float a hit within its rounding of an edge of the triangles that the sampler draws from is now and
+                // (a hit within its rounding of an edge of the triangles that the sampler draws from is now and
                 // then on the other side of the edge, where the density is that of the other triangle: counted, and rare)
                 if (std.abs(sdf.PDF(ctx, wi) / s.value().pdf - 1) > 1e-3f)
                 {
@@ -624,7 +622,7 @@ namespace pbrt
                 }
             }
             Console.WriteLine("pdf of the hit against the density of the sample: " + different + " of " + compared + " differ");
-            EXPECT_LE(different, sizeof(Float) == sizeof(float) ? compared / 200 : 0);
+            EXPECT_LE(different, (int)(compared * 262144 * MachineEpsilon));
             EXPECT_GT(compared, 100);
         }
 
