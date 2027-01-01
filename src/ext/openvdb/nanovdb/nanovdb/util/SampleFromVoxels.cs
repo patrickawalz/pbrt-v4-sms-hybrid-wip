@@ -17,7 +17,7 @@ namespace nanovdb
         // redefines xyz as the fractional part, ie xyz-in = return-value + xyz-out
         public static Coord Floor(ref Vec3<float> xyz)
         {
-            float i0 = MathF.Floor(xyz[0]), i1 = MathF.Floor(xyz[1]), i2 = MathF.Floor(xyz[2]);
+            float i0 = std.floor(xyz[0]), i1 = std.floor(xyz[1]), i2 = std.floor(xyz[2]);
             xyz[0] -= i0;
             xyz[1] -= i1;
             xyz[2] -= i2;
@@ -25,7 +25,7 @@ namespace nanovdb
         }
         public static Coord Floor(ref Vec3<double> xyz)
         {
-            double i0 = Math.Floor(xyz[0]), i1 = Math.Floor(xyz[1]), i2 = Math.Floor(xyz[2]);
+            double i0 = std.floor(xyz[0]), i1 = std.floor(xyz[1]), i2 = std.floor(xyz[2]);
             xyz[0] -= i0;
             xyz[1] -= i1;
             xyz[2] -= i2;

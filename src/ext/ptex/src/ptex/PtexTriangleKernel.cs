@@ -44,7 +44,7 @@ namespace Ptex
         static float gaussian(float x_squared)
         {
             const float scale = -0.5f * (PtexGlobals.PtexTriangleKernelWidth * PtexGlobals.PtexTriangleKernelWidth);
-            return (float)MathF.Exp(scale * x_squared);
+            return (float)std.exp(scale * x_squared);
         }
 
         // the ellipse equation, Q, is calculated via finite differences (Heckbert '89 pg 57)

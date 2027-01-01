@@ -129,7 +129,7 @@ namespace openpgl
             const long block = 4 * 4096;
             Parallel.For(0, ((long)numSamples + block - 1) / block, (long b) =>
             {
-                ulong end = Math.Min(numSamples, (ulong)((b + 1) * block));
+                ulong end = std.min(numSamples, (ulong)((b + 1) * block));
                 for (ulong i = (ulong)(b * block); i < end; i++)
                 {
                     target[i] = samples.samples[i];
@@ -145,7 +145,7 @@ namespace openpgl
             ZeroValueSampleData[] zeroTarget = zeroValueSamples_.data();
             Parallel.For(0, ((long)numZeroValueSamples + block - 1) / block, (long b) =>
             {
-                ulong end = Math.Min(numZeroValueSamples, (ulong)((b + 1) * block));
+                ulong end = std.min(numZeroValueSamples, (ulong)((b + 1) * block));
                 for (ulong i = (ulong)(b * block); i < end; i++)
                 {
                     zeroTarget[i] = samples.zeroValueSamples[i];
@@ -471,7 +471,7 @@ namespace openpgl
                 Region region = regionStorage.first;
                 if (region.numSplits > 0)
                 {
-                    float splitDecay = MathF.Pow(this.m_decayOnSpatialSplit, (float)region.numSplits);
+                    float splitDecay = std.pow(this.m_decayOnSpatialSplit, (float)region.numSplits);
                     region.distribution.decay(splitDecay);
                     region.trainingStatistics.decay(splitDecay);
                     region.outRadianceHist.decay(splitDecay);
@@ -525,7 +525,7 @@ namespace openpgl
                 {
                     if (region.numSplits > 0)
                     {
-                        float splitDecay = MathF.Pow(this.m_decayOnSpatialSplit, (float)region.numSplits);
+                        float splitDecay = std.pow(this.m_decayOnSpatialSplit, (float)region.numSplits);
                         region.trainingStatistics.decay(splitDecay);
                         region.distribution.decay(splitDecay);
                         region.numSplits = 0;
@@ -654,14 +654,14 @@ namespace openpgl
             for (int i = 0; i < numDistributions; i++)
             {
                 int numDistributionComponents = (int)m_regionStorageContainer[(ulong)i].first.distribution.getNumComponents();
-                stats.directionalDistributionStatistics.minNumberOfComponents = MathF.Min(stats.directionalDistributionStatistics.minNumberOfComponents, (float)numDistributionComponents);
-                stats.directionalDistributionStatistics.maxNumberOfComponents = MathF.Max(stats.directionalDistributionStatistics.maxNumberOfComponents, (float)numDistributionComponents);
+                stats.directionalDistributionStatistics.minNumberOfComponents = std.min(stats.directionalDistributionStatistics.minNumberOfComponents, (float)numDistributionComponents);
+                stats.directionalDistributionStatistics.maxNumberOfComponents = std.max(stats.directionalDistributionStatistics.maxNumberOfComponents, (float)numDistributionComponents);
                 stats.directionalDistributionStatistics.averageNumberOfComponents += numDistributionComponents;
                 stats.directionalDistributionStatistics.secondMomentNumberOfComponents += numDistributionComponents * numDistributionComponents;
             }
             stats.directionalDistributionStatistics.averageNumberOfComponents /= (float)numDistributions;
             stats.directionalDistributionStatistics.secondMomentNumberOfComponents /= (float)numDistributions;
-            stats.directionalDistributionStatistics.secondMomentNumberOfComponents = MathF.Sqrt(stats.directionalDistributionStatistics.secondMomentNumberOfComponents);
+            stats.directionalDistributionStatistics.secondMomentNumberOfComponents = std.sqrt(stats.directionalDistributionStatistics.secondMomentNumberOfComponents);
             return stats;
         }
 

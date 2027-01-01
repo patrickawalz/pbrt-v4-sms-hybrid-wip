@@ -47,7 +47,7 @@ namespace openpgl
         public override void applyCosineProduct(Vector3 normal)
         {
             const float cosine_kappa = 2.18853f;
-            float cosine_normalization = 2.18853f / (2.0f * M_PI_F * (1.0f - MathF.Exp(-2.0f * 2.18853f)));
+            float cosine_normalization = 2.18853f / (2.0f * M_PI_F * (1.0f - std.exp(-2.0f * 2.18853f)));
             if (this.m_numDistributions > 0)
             {
                 this.m_productIntegral = this.m_distributions[0].product(1.0f, normal, cosine_kappa, cosine_normalization);

@@ -40,7 +40,7 @@ namespace openpgl
         // CDF of standard normal distribution
         public static float Phi(float x)
         {
-            return 0.5f * ((float)pbrt.pbrt.Erf(x / MathF.Sqrt(2)) + 1);
+            return 0.5f * ((float)pbrt.pbrt.Erf(x / std.sqrt(2)) + 1);
         }
 
         // y in (0, 1)
@@ -125,8 +125,8 @@ namespace openpgl
             float B_s2 = (B.totalWeight2 / B.numSamples - B_mean * B_mean) / B.numSamples;
             float wB_n = +(1 - T) * B.numSamples - A.numSamples, wD_n = +(1 - T) * D_numSamples;
             float wB_p = -(1 + T) * B.numSamples + A.numSamples, wD_p = -(1 + T) * D_numSamples;
-            float criterion_n = (wB_n * B_mean + wD_n * D_mean) / MathF.Sqrt(wB_n * wB_n * B_s2 + wD_n * wD_n * D_s2);
-            float criterion_p = (wB_p * B_mean + wD_p * D_mean) / MathF.Sqrt(wB_p * wB_p * B_s2 + wD_p * wD_p * D_s2);
+            float criterion_n = (wB_n * B_mean + wD_n * D_mean) / std.sqrt(wB_n * wB_n * B_s2 + wD_n * wD_n * D_s2);
+            float criterion_p = (wB_p * B_mean + wD_p * D_mean) / std.sqrt(wB_p * wB_p * B_s2 + wD_p * wD_p * D_s2);
             // (std::max(a, b) is a where the comparison with a NaN fails)
             return criterion_n < criterion_p ? criterion_p : criterion_n;
         }
@@ -134,7 +134,7 @@ namespace openpgl
         // Normalized mean direction
         public Vector3 getMeanDir()
         {
-            float norm = MathF.Sqrt(dirSumX * dirSumX + dirSumY * dirSumY + dirSumZ * dirSumZ);
+            float norm = std.sqrt(dirSumX * dirSumX + dirSumY * dirSumY + dirSumZ * dirSumZ);
             return norm == 0 ? new Vector3(0, 0, 0) : new Vector3(dirSumX / norm, dirSumY / norm, dirSumZ / norm);
         }
 
@@ -155,14 +155,14 @@ namespace openpgl
             float num = ((y + 1.69934861f) * y + 5.38753272f) * y + 9.85021305f;
             num = num * y - num;
             float den = (y + 0.67453491f) * y + 4.31180006f;
-            return MathF.Sqrt(num / den);
+            return std.sqrt(num / den);
         }
 
         // approximate 1 / sigma^2 without using Comoment
         public float getKappaEff()
         {
             float R2 = get_R_bar2();
-            float k_coth_k = R2 * (3 - R2) / MathF.Max(1.0f - R2, 1e-6f) * (totalWeight * totalWeight) / totalWeight2 + 1;
+            float k_coth_k = R2 * (3 - R2) / std.max(1.0f - R2, 1e-6f) * (totalWeight * totalWeight) / totalWeight2 + 1;
             return invert_x_coth_x(k_coth_k);
         }
 
@@ -176,7 +176,7 @@ namespace openpgl
         /// Interpolation is applied whenever possible
         static bool _getAngularSplitDecision(float[] lutStd, float[] lutCos, float k, float z)
         {
-            float std = 1.0f / MathF.Sqrt(k);
+            float std = 1.0f / global::std.sqrt(k);
             // Find i such that lut[i].first <= std < lut[i+1].first
             float position = (std - lutStd[0]) / (lutStd[LUTSIZE - 1] - lutStd[0]) * LUTSIZE;
             // (a NaN is no index; the C++ reads lut[i + 1] one past the table for i = LUTSIZE - 1: no split there)
@@ -198,7 +198,7 @@ namespace openpgl
             Signature a = A, b = B;
             Vector3 muA = a.getMeanDir(), muB = b.getMeanDir();
             float z = muA.x * muB.x + muA.y * muB.y + muA.z * muB.z;
-            z = Math.Clamp(z, -1.0f, 1.0f);
+            z = std.clamp(z, -1.0f, 1.0f);
             float kappaA = a.getKappaEff();
             float kappaB = b.getKappaEff();
             float kappa = kappaA * kappaB / (kappaA + kappaB);  // effective kappa

@@ -12,7 +12,7 @@ namespace openpgl
         // Calculating the Russian Roulette survival probability using the common throughput-based RR heuristic (Arvo and Kirk).
         public static float StandardThroughputBasedRussianRoulette(Vector3 throughput, float minSurvivalProbability = 0.0f, float maxSurvivalProbability = 1.0f)
         {
-            return MathF.Max(minSurvivalProbability, MathF.Min(maxSurvivalProbability, MathF.Max(throughput.x, MathF.Max(throughput.y, throughput.z))));
+            return std.max(minSurvivalProbability, std.min(maxSurvivalProbability, std.max(throughput.x, std.max(throughput.y, throughput.z))));
         }
 
         // Calculating the Russian Roulette survival probability using the Guided/Adjoint-driven RR strategy (Vorba and Krivanek 2016, Herholz
@@ -43,8 +43,8 @@ namespace openpgl
                 fmin = fmin > 0 ? fmin : fbeta;
                 survivalProb = fbeta / fmin;
             }
-            survivalProb = MathF.Max(minSurvivalProbability, survivalProb);
-            return MathF.Min(survivalProb, maxSurvivalProbability);
+            survivalProb = std.max(minSurvivalProbability, survivalProb);
+            return std.min(survivalProb, maxSurvivalProbability);
         }
     }
 }

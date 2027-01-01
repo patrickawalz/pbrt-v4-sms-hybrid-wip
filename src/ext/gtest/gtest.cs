@@ -159,9 +159,9 @@ namespace testing
         public static void EXPECT_DOUBLE_EQ(double a, double b, [CallerArgumentExpression("a")] string ea = "", [CallerArgumentExpression("b")] string eb = "", [CallerFilePath] string f = "", [CallerLineNumber] int l = 0)
         { if (!AlmostEqual(a, b)) Fail(false, f, l, "Expected equality of these values:\n  " + ea + "\n    Which is: " + Str(a) + "\n  " + eb + "\n    Which is: " + Str(b)); }
         public static void EXPECT_NEAR(double a, double b, double tol, [CallerArgumentExpression("a")] string ea = "", [CallerArgumentExpression("b")] string eb = "", [CallerFilePath] string f = "", [CallerLineNumber] int l = 0)
-        { if (!(Math.Abs(a - b) <= tol)) Fail(false, f, l, "The difference between " + ea + " and " + eb + " is " + Str(Math.Abs(a - b)) + ", which exceeds " + Str(tol) + ", where\n" + ea + " evaluates to " + Str(a) + ",\n" + eb + " evaluates to " + Str(b)); }
+        { if (!(std.abs(a - b) <= tol)) Fail(false, f, l, "The difference between " + ea + " and " + eb + " is " + Str(std.abs(a - b)) + ", which exceeds " + Str(tol) + ", where\n" + ea + " evaluates to " + Str(a) + ",\n" + eb + " evaluates to " + Str(b)); }
         public static void ASSERT_NEAR(double a, double b, double tol, [CallerArgumentExpression("a")] string ea = "", [CallerArgumentExpression("b")] string eb = "", [CallerFilePath] string f = "", [CallerLineNumber] int l = 0)
-        { if (!(Math.Abs(a - b) <= tol)) Fail(true, f, l, "The difference between " + ea + " and " + eb + " is " + Str(Math.Abs(a - b)) + ", which exceeds " + Str(tol)); }
+        { if (!(std.abs(a - b) <= tol)) Fail(true, f, l, "The difference between " + ea + " and " + eb + " is " + Str(std.abs(a - b)) + ", which exceeds " + Str(tol)); }
 
         public static void ADD_FAILURE(string msg = "", [CallerFilePath] string f = "", [CallerLineNumber] int l = 0) { Fail(false, f, l, msg); }
         public static void FAIL(string msg = "", [CallerFilePath] string f = "", [CallerLineNumber] int l = 0) { Fail(true, f, l, msg); }

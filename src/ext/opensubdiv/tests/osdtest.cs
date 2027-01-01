@@ -382,7 +382,7 @@ namespace OpenSubdiv
             double y;
             if (double.TryParse(a, NumberStyles.Float, inv, out x) && double.TryParse(b, NumberStyles.Float, inv, out y))
             {
-                return Math.Abs(x - y) <= 2e-6 + 2e-5 * Math.Max(Math.Abs(x), Math.Abs(y));
+                return std.abs(x - y) <= 2e-6 + 2e-5 * std.max(std.abs(x), std.abs(y));
             }
             return false;
         }
@@ -391,7 +391,7 @@ namespace OpenSubdiv
         {
             string[] a = actual.Split('\n');
             string[] e = expected.Split('\n');
-            int n = Math.Min(a.Length, e.Length);
+            int n = std.min(a.Length, e.Length);
             for (int i = 0; i < n; ++i)
             {
                 string[] ta = a[i].Split(' ', StringSplitOptions.RemoveEmptyEntries);

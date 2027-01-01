@@ -119,7 +119,7 @@ public static unsafe class WTest
         }
         int size = 0;
         for (int i = 0; i < nfaces; i++)
-            size = Math.Max(size, res[i].size());
+            size = std.max(size, res[i].size());
         size *= PtexGlobals.DataSize(dt) * nchan;
 
         byte* buff = (byte*)NativeMemory.Alloc((nuint)size);

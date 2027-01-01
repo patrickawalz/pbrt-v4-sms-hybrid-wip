@@ -20,11 +20,11 @@ namespace openpgl
 
         public static uint draw(ref float sample, uint size)
         {
-            size = Math.Min((uint)NUM_KNN, size);
+            size = std.min((uint)NUM_KNN, size);
             uint selected = (uint)(sample * size);
             sample = (sample - (float)selected / size) * size;
             OPENPGL_ASSERT(sample >= 0.0f && sample < 1.0f);
-            return Math.Min(selected, size - 1);
+            return std.min(selected, size - 1);
         }
 
         // RegionNeighbours<8>
@@ -83,14 +83,14 @@ namespace openpgl
                 Vec3v d = points - _p;
                 vfloat dist = Embree.dot(d, d);
                 float maxDist = Embree.reduce_max(dist);
-                float sigma = MathF.Sqrt(maxDist) / 4.0f;
+                float sigma = std.sqrt(maxDist) / 4.0f;
                 dist = Embree.fastapprox_exp(new vfloat(-0.5f) * dist / new vfloat(sigma * sigma));
                 vfloat cdfs = Embree.vinclusive_prefix_sum(dist);
                 float sumDist = cdfs[7];
                 float searched = sample * sumDist;
                 int idx = Embree.select_min(cdfs >= new vfloat(searched), cdfs);
                 float sumCDF = idx > 0 ? cdfs[idx - 1] : 0.0f;
-                sample = MathF.Min(1 - 1.1920929e-7f, (searched - sumCDF) / dist[idx]);
+                sample = std.min(1 - 1.1920929e-7f, (searched - sumCDF) / dist[idx]);
                 return ids.GetElement(idx);
             }
         }

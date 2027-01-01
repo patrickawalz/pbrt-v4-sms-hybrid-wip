@@ -422,7 +422,7 @@ namespace openpgl
                 Parallel.For(0, numPixels, (int pIdx) =>
                 {
                     float pVolEst = m_filteredPVolBuffer[pIdx];
-                    pVolEst = MathF.Max(0.0f, MathF.Min(1.0f, pVolEst));
+                    pVolEst = std.max(0.0f, std.min(1.0f, pVolEst));
                     Vector3 surfaceFiltered = m_surfaceContributionEstimateBuffers.filteredContribution[pIdx];
                     Vector3 volumeFiltered = m_volumeContributionEstimateBuffers.filteredContribution[pIdx];
                     Vector3 surfaceContribution, volumeContribution;
@@ -433,16 +433,16 @@ namespace openpgl
                     }
                     else
                     {
-                        surfaceContribution = new Vector3(surfaceFiltered.x > 0.0f ? (1.0f - pVolEst) * MathF.Sqrt(surfaceFiltered.x) : 0.0f,
-                                                          surfaceFiltered.y > 0.0f ? (1.0f - pVolEst) * MathF.Sqrt(surfaceFiltered.y) : 0.0f,
-                                                          surfaceFiltered.z > 0.0f ? (1.0f - pVolEst) * MathF.Sqrt(surfaceFiltered.z) : 0.0f);
-                        volumeContribution = new Vector3(volumeFiltered.x > 0.0f ? pVolEst * MathF.Sqrt(volumeFiltered.x) : 0.0f,
-                                                         volumeFiltered.y > 0.0f ? pVolEst * MathF.Sqrt(volumeFiltered.y) : 0.0f,
-                                                         volumeFiltered.z > 0.0f ? pVolEst * MathF.Sqrt(volumeFiltered.z) : 0.0f);
+                        surfaceContribution = new Vector3(surfaceFiltered.x > 0.0f ? (1.0f - pVolEst) * std.sqrt(surfaceFiltered.x) : 0.0f,
+                                                          surfaceFiltered.y > 0.0f ? (1.0f - pVolEst) * std.sqrt(surfaceFiltered.y) : 0.0f,
+                                                          surfaceFiltered.z > 0.0f ? (1.0f - pVolEst) * std.sqrt(surfaceFiltered.z) : 0.0f);
+                        volumeContribution = new Vector3(volumeFiltered.x > 0.0f ? pVolEst * std.sqrt(volumeFiltered.x) : 0.0f,
+                                                         volumeFiltered.y > 0.0f ? pVolEst * std.sqrt(volumeFiltered.y) : 0.0f,
+                                                         volumeFiltered.z > 0.0f ? pVolEst * std.sqrt(volumeFiltered.z) : 0.0f);
                     }
                     Vector3 contribution = surfaceContribution + volumeContribution;
-                    float contributionScalar = MathF.Max(contribution.x, MathF.Max(contribution.y, contribution.z));
-                    float volumeContributionScalar = MathF.Max(volumeContribution.x, MathF.Max(volumeContribution.y, volumeContribution.z));
+                    float contributionScalar = std.max(contribution.x, std.max(contribution.y, contribution.z));
+                    float volumeContributionScalar = std.max(volumeContribution.x, std.max(volumeContribution.y, volumeContribution.z));
                     m_vspContributionBuffer[pIdx] = contributionScalar > 0.0f ? volumeContributionScalar / (contributionScalar) : -1.0f;
                 });
             }

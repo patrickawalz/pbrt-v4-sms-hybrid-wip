@@ -73,7 +73,7 @@ namespace openpgl
         public static float OPENPGL_SPECTRUM_TO_FLOAT(Vector3 spectrum)
         {
             // return (spectrum[0] + spectrum[1] + spectrum[2] ) / 3.0f;
-            return MathF.Max(spectrum[0], MathF.Max(spectrum[1], spectrum[2]));
+            return std.max(spectrum[0], std.max(spectrum[1], spectrum[2]));
         }
 
         public static bool isValid(in PathSegmentData psd)

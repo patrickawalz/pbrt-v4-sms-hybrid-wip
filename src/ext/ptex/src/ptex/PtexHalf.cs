@@ -45,7 +45,7 @@ namespace Ptex
             {
                 // denormalized
                 float f = BitConverter.UInt32BitsToSingle(i);
-                return (ushort)(s | (uint)(int)(Math.Abs((double)f) * 1.6777216e7 + .5));
+                return (ushort)(s | (uint)(int)(std.abs((double)f) * 1.6777216e7 + .5));
             }
 
             if (e == 0x23c00)

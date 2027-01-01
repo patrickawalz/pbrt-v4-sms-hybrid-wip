@@ -389,7 +389,7 @@ namespace Ptex
             MetaEntry m = _metadata[index];
             m.key = key;
             m.datatype = t;
-            m.data = new byte[Math.Max(size, 0)];
+            m.data = new byte[std.max(size, 0)];
             if (size > 0) System.Runtime.InteropServices.Marshal.Copy((IntPtr)value, m.data, 0, size);
         }
 
@@ -476,7 +476,7 @@ namespace Ptex
                 int pos = 0;
                 while (pos < output.Length)
                 {
-                    int sizeval = Math.Min(PtexIO.BlockSize, output.Length - pos);
+                    int sizeval = std.min(PtexIO.BlockSize, output.Length - pos);
                     writeBlock(fp, op + pos, sizeval);
                     pos += sizeval;
                 }

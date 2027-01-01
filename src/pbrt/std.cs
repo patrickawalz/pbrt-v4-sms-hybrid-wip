@@ -228,6 +228,10 @@ public static partial class std
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool isfinite(float x)  => float.IsFinite(x);
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool isfinite(double x) => double.IsFinite(x);
 
+    // ---- the constants of <cmath> (M_PI and the others are macros in C and C++; here they are members of the stub) ----
+    public const double M_PI = 3.14159265358979323846;
+    public const double M_E  = 2.7182818284590452354;
+
     // ---- sign, sincos (not in <cmath>: the two calls of System.Math that the code uses and the C++ library has no function for) ----
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static int sign(float x)   => MathF.Sign(x);
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static int sign(double x)  => Math.Sign(x);

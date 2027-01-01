@@ -30,7 +30,7 @@ namespace openpgl
             }
             else
             {
-                m_numThreads = Math.Min(numThreads, (ulong)Environment.ProcessorCount);
+                m_numThreads = std.min(numThreads, (ulong)Environment.ProcessorCount);
             }
         }
 

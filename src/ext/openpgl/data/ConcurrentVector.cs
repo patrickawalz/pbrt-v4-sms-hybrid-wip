@@ -38,7 +38,7 @@ namespace openpgl
                 Type[][] chunks = m_chunks;
                 if (chunksNeeded > (ulong)chunks.Length)
                 {
-                    Type[][] grown = new Type[Math.Max((int)chunksNeeded, chunks.Length * 2)][];
+                    Type[][] grown = new Type[std.max((int)chunksNeeded, chunks.Length * 2)][];
                     Array.Copy(chunks, grown, m_numChunks);
                     chunks = grown;
                 }

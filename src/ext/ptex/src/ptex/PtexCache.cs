@@ -379,7 +379,7 @@ namespace Ptex
             if (amount != 0)
             {
                 ulong memUsed = PtexPlatform.AtomicAdd(ref _memUsed, amount);
-                _peakMemUsed = Math.Max(_peakMemUsed, memUsed);
+                _peakMemUsed = std.max(_peakMemUsed, memUsed);
             }
         }
 
@@ -388,7 +388,7 @@ namespace Ptex
             if (amount != 0)
             {
                 ulong filesOpen = PtexPlatform.AtomicAdd(ref _filesOpen, amount);
-                _peakFilesOpen = Math.Max(_peakFilesOpen, filesOpen);
+                _peakFilesOpen = std.max(_peakFilesOpen, filesOpen);
             }
         }
 

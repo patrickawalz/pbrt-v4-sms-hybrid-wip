@@ -266,7 +266,7 @@ namespace Ptex
 
         static float kernelFn(float x, float[] c)
         {
-            return (float)MathF.Exp(-2.0f * x * x);
+            return (float)std.exp(-2.0f * x * x);
         }
     }
 

@@ -75,11 +75,11 @@ namespace flip_detail
             {
                 string mant = e.Substring(0, ePos);
                 if (mant.Contains('.')) mant = mant.TrimEnd('0').TrimEnd('.');
-                r = mant + "e" + (exp < 0 ? "-" : "+") + Math.Abs(exp).ToString("00", CultureInfo.InvariantCulture);
+                r = mant + "e" + (exp < 0 ? "-" : "+") + std.abs(exp).ToString("00", CultureInfo.InvariantCulture);
             }
             else
             {
-                r = v.ToString("F" + Math.Max(0, prec - 1 - exp), CultureInfo.InvariantCulture);
+                r = v.ToString("F" + std.max(0, prec - 1 - exp), CultureInfo.InvariantCulture);
                 if (r.Contains('.')) r = r.TrimEnd('0').TrimEnd('.');
             }
             return r;
@@ -164,8 +164,8 @@ namespace flip_detail
             {
                 this.mvBuckets[bucketId] += amount;
                 this.mValueCount += amount;
-                this.mBucketIdRange[0] = Math.Min(this.mBucketIdRange[0], bucketId);
-                this.mBucketIdRange[1] = Math.Max(this.mBucketIdRange[1], bucketId);
+                this.mBucketIdRange[0] = std.min(this.mBucketIdRange[0], bucketId);
+                this.mBucketIdRange[1] = std.max(this.mBucketIdRange[1], bucketId);
             }
             else
             {
@@ -314,11 +314,11 @@ namespace flip_detail
         {
             bool isSampled = false;
             double variance = (mSquareValueSum - ((mValueSum * mValueSum) / mValueCount)) / (mValueCount - (ulong)(isSampled ? 1 : 0));
-            variance = Math.Max(0.0, variance);  //  negative not allowed, but can happen due to precision issues
+            variance = std.max(0.0, variance);  //  negative not allowed, but can happen due to precision issues
             return variance;
         }
 
-        public double getStdDev() { return Math.Sqrt(this.getVariance()); }
+        public double getStdDev() { return std.sqrt(this.getVariance()); }
 
         public double getCenterOfGravity()
         {
@@ -511,17 +511,17 @@ namespace flip_detail
 
         public static readonly color3 D65 = new color3(0.950428545377181f, 1.0f, 1.088900370798128f);
 
-        public void abs_() { x = MathF.Abs(x); y = MathF.Abs(y); z = MathF.Abs(z); }
-        public void max_(float value) { x = Math.Max(x, value); y = Math.Max(y, value); z = Math.Max(z, value); }
-        public void min_(float value) { x = Math.Min(x, value); y = Math.Min(y, value); z = Math.Min(z, value); }
-        public void min_(color3 value) { x = Math.Min(x, value.x); y = Math.Min(y, value.y); z = Math.Min(z, value.z); }
+        public void abs_() { x = std.abs(x); y = std.abs(y); z = std.abs(z); }
+        public void max_(float value) { x = std.max(x, value); y = std.max(y, value); z = std.max(z, value); }
+        public void min_(float value) { x = std.min(x, value); y = std.min(y, value); z = std.min(z, value); }
+        public void min_(color3 value) { x = std.min(x, value.x); y = std.min(y, value.y); z = std.min(z, value.z); }
 
         private static float sRGB2Linear(float sRGBColor)
         {
             if (sRGBColor <= 0.04045f)
                 return sRGBColor / 12.92f;
             else
-                return MathF.Pow((sRGBColor + 0.055f) / 1.055f, 2.4f);
+                return std.pow((sRGBColor + 0.055f) / 1.055f, 2.4f);
         }
 
         private static float Linear2sRGB(float linearColor)
@@ -529,7 +529,7 @@ namespace flip_detail
             if (linearColor <= 0.0031308f)
                 return linearColor * 12.92f;
             else
-                return 1.055f * MathF.Pow(linearColor, 1.0f / 2.4f) - 0.055f;
+                return 1.055f * std.pow(linearColor, 1.0f / 2.4f) - 0.055f;
         }
 
         public void sRGB2LinearRGB_()
@@ -624,9 +624,9 @@ namespace flip_detail
             xyz.x /= reference_illuminant.x;
             xyz.y /= reference_illuminant.y;
             xyz.z /= reference_illuminant.z;
-            xyz.x = xyz.x > 0.008856 ? MathF.Pow(xyz.x, 1.0f / 3.0f) : 7.787f * xyz.x + 16.0f / 116.0f;
-            xyz.y = xyz.y > 0.008856 ? MathF.Pow(xyz.y, 1.0f / 3.0f) : 7.787f * xyz.y + 16.0f / 116.0f;
-            xyz.z = xyz.z > 0.008856 ? MathF.Pow(xyz.z, 1.0f / 3.0f) : 7.787f * xyz.z + 16.0f / 116.0f;
+            xyz.x = xyz.x > 0.008856 ? std.pow(xyz.x, 1.0f / 3.0f) : 7.787f * xyz.x + 16.0f / 116.0f;
+            xyz.y = xyz.y > 0.008856 ? std.pow(xyz.y, 1.0f / 3.0f) : 7.787f * xyz.y + 16.0f / 116.0f;
+            xyz.z = xyz.z > 0.008856 ? std.pow(xyz.z, 1.0f / 3.0f) : 7.787f * xyz.z + 16.0f / 116.0f;
             x = 116.0f * xyz.y - 16.0f;
             y = 500.0f * (xyz.x - xyz.y);
             z = 200.0f * (xyz.y - xyz.z);
@@ -706,40 +706,40 @@ namespace flip_detail
         //  Pixels per degree (PPD)
         public static float calculatePPD(float dist, float resolutionX, float monitorWidth)
         {
-            return dist * (resolutionX / monitorWidth) * ((float)Math.PI / 180.0f);
+            return dist * (resolutionX / monitorWidth) * ((float)std.M_PI / 180.0f);
         }
 
         private static float HyAB(color3 refPixel, color3 testPixel)
         {
-            float cityBlockDistanceL = MathF.Abs(refPixel.x - testPixel.x);
-            float euclideanDistanceAB = MathF.Sqrt((refPixel.y - testPixel.y) * (refPixel.y - testPixel.y) + (refPixel.z - testPixel.z) * (refPixel.z - testPixel.z));
+            float cityBlockDistanceL = std.abs(refPixel.x - testPixel.x);
+            float euclideanDistanceAB = std.sqrt((refPixel.y - testPixel.y) * (refPixel.y - testPixel.y) + (refPixel.z - testPixel.z) * (refPixel.z - testPixel.z));
             return cityBlockDistanceL + euclideanDistanceAB;
         }
 
         private static float Gaussian(float x, float y, float sigma)
         {
-            return MathF.Exp(-(x * x + y * y) / (2.0f * sigma * sigma));
+            return std.exp(-(x * x + y * y) / (2.0f * sigma * sigma));
         }
 
         private static float GaussSum(float x2, float a1, float b1, float a2, float b2)
         {
-            float pi = (float)Math.PI;
-            float pi_sq = (float)(Math.PI * Math.PI);
-            return a1 * MathF.Sqrt(pi / b1) * MathF.Exp(-pi_sq * x2 / b1) + a2 * MathF.Sqrt(pi / b2) * MathF.Exp(-pi_sq * x2 / b2);
+            float pi = (float)std.M_PI;
+            float pi_sq = (float)(std.M_PI * std.M_PI);
+            return a1 * std.sqrt(pi / b1) * std.exp(-pi_sq * x2 / b1) + a2 * std.sqrt(pi / b2) * std.exp(-pi_sq * x2 / b2);
         }
 
         public void generateSpatialFilter(float ppd)
         {
             float deltaX = 1.0f / ppd;
-            float pi_sq = (float)(Math.PI * Math.PI);
+            float pi_sq = (float)(std.M_PI * std.M_PI);
             // constants for Gaussians -- see paper for details.
             color3 a1 = new color3(1.0f, 1.0f, 34.1f);
             color3 b1 = new color3(0.0047f, 0.0053f, 0.04f);
             color3 a2 = new color3(0.0f, 0.0f, 13.5f);
             color3 b2 = new color3(1.0e-5f, 1.0e-5f, 0.025f);
 
-            float maxScaleParameter = Math.Max(Math.Max(Math.Max(b1.x, b1.y), Math.Max(b1.z, b2.x)), Math.Max(b2.y, b2.z));
-            int radius = (int)MathF.Ceiling(3.0f * MathF.Sqrt(maxScaleParameter / (2.0f * pi_sq)) * ppd); // Set radius based on largest scale parameter
+            float maxScaleParameter = std.max(std.max(std.max(b1.x, b1.y), std.max(b1.z, b2.x)), std.max(b2.y, b2.z));
+            int radius = (int)std.ceil(3.0f * std.sqrt(maxScaleParameter / (2.0f * pi_sq)) * ppd); // Set radius based on largest scale parameter
 
             int width = 2 * radius + 1;
             allocate(width, width);
@@ -786,10 +786,10 @@ namespace flip_detail
                     // filter with the kernel
                     for (int iy = -halfFilterHeight; iy <= halfFilterHeight; iy++)
                     {
-                        int yy = Math.Min(Math.Max(0, y + iy), mHeight - 1);
+                        int yy = std.min(std.max(0, y + iy), mHeight - 1);
                         for (int ix = -halfFilterWidth; ix <= halfFilterWidth; ix++)
                         {
-                            int xx = Math.Min(Math.Max(0, x + ix), mWidth - 1);
+                            int xx = std.min(std.max(0, x + ix), mWidth - 1);
                             // read from unfilteredImage and sum into colorSum and weightSum
                             color3 weights = filter.get(ix + halfFilterWidth, iy + halfFilterHeight);
                             color3 srcColor = unfilteredImage.get(xx, yy);
@@ -838,7 +838,7 @@ namespace flip_detail
             color3 greenLabHunt = new color3(greenLab.x, Hunt(greenLab.x, greenLab.y), Hunt(greenLab.x, greenLab.z));
             color3 blueLabHunt = new color3(blueLab.x, Hunt(blueLab.x, blueLab.y), Hunt(blueLab.x, blueLab.z));
 
-            return MathF.Pow(HyAB(greenLabHunt, blueLabHunt), gqc);
+            return std.pow(HyAB(greenLabHunt, blueLabHunt), gqc);
         }
 
         public void computeColorDifference(image preprocessedReference, image preprocessedTest)
@@ -858,7 +858,7 @@ namespace flip_detail
                     color3 testPixel = preprocessedTest.get(x, y);
                     float error = HyAB(refPixel, testPixel);
 
-                    error = MathF.Pow(error, gqc);
+                    error = std.pow(error, gqc);
 
                     // Re-map error to the [0, 1] range. Values between 0 and pccmax are mapped to the range [0, gpt],
                     // while the rest are mapped to the range (gpt, 1]
@@ -879,7 +879,7 @@ namespace flip_detail
         public void generateDetectionFilters(float ppd, bool pointDetector)
         {
             float stdDev = 0.5f * gw * ppd;
-            int radius = (int)MathF.Ceiling(3.0f * stdDev);
+            int radius = (int)std.ceil(3.0f * stdDev);
             int width = 2 * radius + 1;
 
             this.allocate(width, width);
@@ -967,25 +967,25 @@ namespace flip_detail
             pointsReference.convolve(refGray, pointFilters);
             pointsTest.convolve(testGray, pointFilters);
 
-            float normalizationFactor = 1.0f / MathF.Sqrt(2.0f);
+            float normalizationFactor = 1.0f / std.sqrt(2.0f);
             color3 p;
             for (int y = 0; y < this.mHeight; y++)
             {
                 for (int x = 0; x < this.mWidth; x++)
                 {
                     p = edgesReference.get(x, y);
-                    float edgeValueRef = MathF.Sqrt(p.x * p.x + p.y * p.y);
+                    float edgeValueRef = std.sqrt(p.x * p.x + p.y * p.y);
                     p = edgesTest.get(x, y);
-                    float edgeValueTest = MathF.Sqrt(p.x * p.x + p.y * p.y);
+                    float edgeValueTest = std.sqrt(p.x * p.x + p.y * p.y);
                     p = pointsReference.get(x, y);
-                    float pointValueRef = MathF.Sqrt(p.x * p.x + p.y * p.y);
+                    float pointValueRef = std.sqrt(p.x * p.x + p.y * p.y);
                     p = pointsTest.get(x, y);
-                    float pointValueTest = MathF.Sqrt(p.x * p.x + p.y * p.y);
+                    float pointValueTest = std.sqrt(p.x * p.x + p.y * p.y);
 
-                    float edgeDifference = MathF.Abs(edgeValueRef - edgeValueTest);
-                    float pointDifference = MathF.Abs(pointValueRef - pointValueTest);
+                    float edgeDifference = std.abs(edgeValueRef - edgeValueTest);
+                    float pointDifference = std.abs(pointValueRef - pointValueTest);
 
-                    float featureDifference = MathF.Pow(normalizationFactor * Math.Max(edgeDifference, pointDifference), gqf);
+                    float featureDifference = std.pow(normalizationFactor * std.max(edgeDifference, pointDifference), gqf);
 
                     this.set(x, y, new color3(featureDifference, 0.0f, 0.0f));
                 }
@@ -1033,7 +1033,7 @@ namespace flip_detail
                 {
                     float cdiff = colorDifference.get(x, y).x;
                     float fdiff = featureDifference.get(x, y).x;
-                    float errorFLIP = MathF.Pow(cdiff, 1.0f - fdiff);
+                    float errorFLIP = std.pow(cdiff, 1.0f - fdiff);
                     this.set(x, y, new color3(errorFLIP, errorFLIP, errorFLIP));
                 }
             }
@@ -1123,7 +1123,7 @@ namespace flip_detail
         {
             for (int i = 0; i < mPixels.Length; ++i)
             {
-                int index = (int)(Math.Min(Math.Max(mPixels[i].x, 0.0f), 1.0f) * 255.0f);
+                int index = (int)(std.min(std.max(mPixels[i].x, 0.0f), 1.0f) * 255.0f);
                 mPixels[i] = magmaMap[index];
             }
         }

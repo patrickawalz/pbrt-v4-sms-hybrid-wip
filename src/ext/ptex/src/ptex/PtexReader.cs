@@ -29,7 +29,7 @@ namespace Ptex
         public static byte* NewBytes(int size)
         {
             // (zero-initialized so that uninitialized reads are deterministic)
-            return (byte*)NativeMemory.AllocZeroed((nuint)Math.Max(size, 1));
+            return (byte*)NativeMemory.AllocZeroed((nuint)std.max(size, 1));
         }
         public static void Delete(byte* p)
         {
@@ -912,7 +912,7 @@ namespace Ptex
 
                 // edit data may not start immediately if additional sections have been added
                 // use value from extheader if present (and > pos)
-                _editdatapos = Math.Max((long)_extheader.editdatapos, pos);
+                _editdatapos = std.max((long)_extheader.editdatapos, pos);
 
                 // read basic file info
                 readFaceInfo();
@@ -1748,7 +1748,7 @@ namespace Ptex
                 byte* dst = (byte*)bufferArg;
                 while (total < size)
                 {
-                    int n = fs.Read(new Span<byte>(dst + total, (int)Math.Min(size - total, 1UL << 30)));
+                    int n = fs.Read(new Span<byte>(dst + total, (int)std.min(size - total, 1UL << 30)));
                     if (n <= 0) return 0;  // fread(...) == 1 ? size : 0
                     total += (ulong)n;
                 }

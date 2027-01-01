@@ -749,7 +749,7 @@ namespace openpgl
                         {
                             float phi = 2.0f * M_PI_F * ((float)n / gr);
                             float z = 1.0f - ((2.0f * n + 1.0f) / (float)(l + 1));
-                            float theta = MathF.Acos(z);
+                            float theta = std.acos(z);
 
                             Vector3 mu = sphericalDirection(theta, phi);
                             directions.x[i] = mu[0];
@@ -848,13 +848,13 @@ namespace openpgl
                 // Checking of the fitting converged (i.e., the loglikelihood only changed minimally)
                 if (currentEMIteration > 1)
                 {
-                    float relLogLikelihoodDifference = MathF.Abs(logLikelihood - previousLogLikelihood) * inv_previousLogLikelihood;
+                    float relLogLikelihoodDifference = std.abs(logLikelihood - previousLogLikelihood) * inv_previousLogLikelihood;
                     if (relLogLikelihoodDifference < cfg.convergenceThreshold)
                     {
                         converged = true;
                     }
                     previousLogLikelihood = logLikelihood;
-                    inv_previousLogLikelihood = 1.0f / MathF.Abs(logLikelihood);
+                    inv_previousLogLikelihood = 1.0f / std.abs(logLikelihood);
                 }
             }
             // The merged sufficient stats from the last iteration are now the new previous/prior stats
@@ -909,13 +909,13 @@ namespace openpgl
                 // Checking of the fitting converged (i.e., the loglikelihood only changed minimally)
                 if (currentEMIteration > 1)
                 {
-                    float relLogLikelihoodDifference = MathF.Abs(logLikelihood - previousLogLikelihood) * inv_previousLogLikelihood;
+                    float relLogLikelihoodDifference = std.abs(logLikelihood - previousLogLikelihood) * inv_previousLogLikelihood;
                     if (relLogLikelihoodDifference < cfg.convergenceThreshold)
                     {
                         converged = true;
                     }
                     previousLogLikelihood = logLikelihood;
-                    inv_previousLogLikelihood = 1.0f / MathF.Abs(logLikelihood);
+                    inv_previousLogLikelihood = 1.0f / std.abs(logLikelihood);
                 }
             }
 
@@ -1053,7 +1053,7 @@ namespace openpgl
                 }
 
                 // Updating the sumed loglikelihood
-                summedWeightedLogLikelihood += sampleData.weight * MathF.Log(softAssign.pdf);
+                summedWeightedLogLikelihood += sampleData.weight * std.log(softAssign.pdf);
 
                 for (int k = 0; k < cnt; k++)
                 {
@@ -1163,7 +1163,7 @@ namespace openpgl
             {
                 return;
             }
-            float distance = MathF.Max(minDistance, sample.distance);
+            float distance = std.max(minDistance, sample.distance);
             Vector3 samplePosition = sample.position;
             Vector3 sampleDirection = sample.direction;
             Vector3 originPosition = samplePosition + sampleDirection * distance;
@@ -1181,9 +1181,9 @@ namespace openpgl
             {
                 Vector3 sampleVariance = sampleStatistics.variance;
                 float norm = sampleVariance.x * sampleVariance.x + sampleVariance.y * sampleVariance.y + sampleVariance.z * sampleVariance.z;
-                norm = MathF.Max(FLT_EPSILON, norm);
-                float minDistance = MathF.Sqrt(norm);
-                minDistance = 3.0f * 3.0f * MathF.Sqrt(minDistance);
+                norm = std.max(FLT_EPSILON, norm);
+                float minDistance = std.sqrt(norm);
+                minDistance = 3.0f * 3.0f * std.sqrt(minDistance);
                 OPENPGL_ASSERT(isvalid(sampleVariance));
                 OPENPGL_ASSERT(isvalid(minDistance));
                 for (int n = 0; n < samples.Length; n++)

@@ -63,7 +63,7 @@ namespace pbrt
                 if (f == null) return null;
                 byte[] b = new byte[f.Length];
                 for (int i = 0; i < f.Length; ++i)
-                    b[i] = (byte)Math.Clamp((int)(Math.Pow(f[i], 1.0f / 2.2f) * 255 + 0.5f), 0, 255);
+                    b[i] = (byte)std.clamp((int)(std.pow(f[i], 1.0f / 2.2f) * 255 + 0.5f), 0, 255);
                 return Convert(b, x, y, comp, req_comp);
             }
             {
@@ -138,7 +138,7 @@ namespace pbrt
             int bpp = BitConverter.ToInt16(d, 28);
             int compression = BitConverter.ToInt32(d, 30);
             if (compression != 0 && compression != 3) return Fail("BMP type not supported: compressed");
-            bool flip = h > 0; h = Math.Abs(h);
+            bool flip = h > 0; h = std.abs(h);
             if (bpp != 24 && bpp != 32 && bpp != 8) return Fail("BMP type not supported: bpp");
             int ncomp = bpp == 32 ? 4 : 3;
             byte[] pal = null;
@@ -268,7 +268,7 @@ namespace pbrt
         {
             if (rgbe[o + 3] != 0)
             {
-                float f1 = (float)Math.ScaleB(1.0, rgbe[o + 3] - (128 + 8));
+                float f1 = (float)std.scalbn(1.0, rgbe[o + 3] - (128 + 8));
                 outp[po] = rgbe[o] * f1; outp[po + 1] = rgbe[o + 1] * f1; outp[po + 2] = rgbe[o + 2] * f1;
             }
             else
@@ -358,7 +358,7 @@ namespace pbrt
             float[] f = new float[b.Length];
             int nc = comp;
             for (int i = 0; i < b.Length; ++i)
-                f[i] = ((i % nc) == 3 || (nc == 2 && (i % nc) == 1)) ? b[i] / 255.0f : (float)Math.Pow(b[i] / 255.0f, 2.2f);
+                f[i] = ((i % nc) == 3 || (nc == 2 && (i % nc) == 1)) ? b[i] / 255.0f : (float)std.pow(b[i] / 255.0f, 2.2f);
             return f;
         }
 

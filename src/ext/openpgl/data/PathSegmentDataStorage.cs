@@ -135,7 +135,7 @@ namespace openpgl
                 ref PathSegmentData currentPathSegment = ref m_segmentStorage[i];
                 float currentDistance = length(m_segmentStorage[i + 1].position - currentPathSegment.position);
                 // calcualte the distance to the source
-                float distance = MathF.Min(currentDistance + lastDistance, 2.0f * m_max_distance);
+                float distance = std.min(currentDistance + lastDistance, 2.0f * m_max_distance);
 
                 ////// Calculating/updating the distance to the source of the incident radiance for the next vertex
                 // if the current vertex is not a delta intercation or rough we reset the previous distacne
@@ -152,7 +152,7 @@ namespace openpgl
                     {
                         float cosThetaI = dot(currentPathSegment.normal, currentPathSegment.directionOut);
                         float cosThetaO = dot(currentPathSegment.normal, currentPathSegment.directionIn);
-                        lastDistance *= MathF.Abs(cosThetaI / (cosThetaO * currentPathSegment.eta));
+                        lastDistance *= std.abs(cosThetaI / (cosThetaO * currentPathSegment.eta));
                     }
                 }
 
@@ -170,7 +170,7 @@ namespace openpgl
                     Vector3 dirOut = currentPathSegment.directionOut;
                     Vector3 scatteringWeight = currentPathSegment.scatteringWeight;
                     Vector3 scatteredContribution = currentPathSegment.scatteredContribution;
-                    float pdf = MathF.Max(minPDF, currentPathSegment.pdfDirectionIn);
+                    float pdf = std.max(minPDF, currentPathSegment.pdfDirectionIn);
                     uint flags = 0;
                     bool insideVolume = currentPathSegment.volumeScatter;
                     if (insideVolume)

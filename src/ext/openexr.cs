@@ -209,7 +209,7 @@ namespace pbrt
                     BitConverter.TryWriteBytes(new Span<byte>(b, (int)p, 4), v);
                     break;
                 default:
-                    BitConverter.TryWriteBytes(new Span<byte>(b, (int)p, 4), (uint)Math.Max(0f, v));
+                    BitConverter.TryWriteBytes(new Span<byte>(b, (int)p, 4), (uint)std.max(0f, v));
                     break;
             }
         }
@@ -251,7 +251,7 @@ namespace pbrt
             byte[] raw = new byte[rawSize];
             if (len == rawSize || c == Compression.NO_COMPRESSION)
             {
-                Array.Copy(chunk, start, raw, 0, Math.Min(len, rawSize));
+                Array.Copy(chunk, start, raw, 0, std.min(len, rawSize));
                 return raw;
             }
             byte[] tmp = new byte[rawSize];
@@ -483,7 +483,7 @@ namespace pbrt
                     int y0 = BitConverter.ToInt32(file, p);
                     int size = BitConverter.ToInt32(file, p + 4);
                     p += 8;
-                    int nLines = Math.Min(linesPerBlock, dw.max.y - y0 + 1);
+                    int nLines = std.min(linesPerBlock, dw.max.y - y0 + 1);
                     if (y0 < dw.min.y || nLines <= 0) throw new Exception("Corrupt EXR scanline block");
                     int rawSize = lineBytes * nLines;
                     byte[] raw = Decompress(hdr.compression, file, p, size, rawSize);
@@ -635,7 +635,7 @@ namespace pbrt
                     for (int blk = 0; blk < nBlocks; ++blk)
                     {
                         int y0 = dw.min.y + blk * lpb;
-                        int nLines = Math.Min(lpb, dw.max.y - y0 + 1);
+                        int nLines = std.min(lpb, dw.max.y - y0 + 1);
                         int rawSize = lineBytes * nLines;
                         byte[] raw = new byte[rawSize];
                         int rp = 0;

@@ -86,7 +86,7 @@ namespace nanovdb
                             {
                                 while (numBytes < residual)
                                 {
-                                    int n = zs.Read(new Span<byte>(data + numBytes, (int)Math.Min(residual - numBytes, 1UL << 30)));
+                                    int n = zs.Read(new Span<byte>(data + numBytes, (int)std.min(residual - numBytes, 1UL << 30)));
                                     if (n <= 0) break;
                                     numBytes += (ulong)n;
                                 }
@@ -104,7 +104,7 @@ namespace nanovdb
                         bool ok = true;
                         while (residual > 0)
                         {
-                            int chunk = (int)Math.Min(residual, 1UL << 30);
+                            int chunk = (int)std.min(residual, 1UL << 30);
                             int n = @is.Read(new Span<byte>(data, chunk));
                             if (n <= 0) { ok = false; break; }
                             data += n;

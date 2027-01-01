@@ -390,8 +390,8 @@ namespace nanoflann
 
                 for (int i = 0; i < DIM; ++i)
                 {
-                    bbox.setLow(i, MathF.Min(left_bbox[i].low, right_bbox[i].low));
-                    bbox.setHigh(i, MathF.Max(left_bbox[i].high, right_bbox[i].high));
+                    bbox.setLow(i, std.min(left_bbox[i].low, right_bbox[i].low));
+                    bbox.setHigh(i, std.max(left_bbox[i].high, right_bbox[i].high));
                 }
             }
 

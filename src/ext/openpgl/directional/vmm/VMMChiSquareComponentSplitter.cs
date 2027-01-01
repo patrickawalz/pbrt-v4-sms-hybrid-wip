@@ -46,12 +46,12 @@ namespace openpgl
         public static Vector2 Map3DTo2D(Vector3 vec3D)
         {
             Vector2 vec2D = new Vector2(0.0f);
-            float cosTheta = MathF.Max(-1.0f, MathF.Min(1.0f, vec3D.z));
+            float cosTheta = std.max(-1.0f, std.min(1.0f, vec3D.z));
             float alpha = fastapprox_acos(cosTheta);
             OPENPGL_ASSERT(isvalid(alpha));
             float sinAlpha = fastapprox_sin(alpha);
             OPENPGL_ASSERT(isvalid(sinAlpha));
-            float inv_sinc = MathF.Abs(sinAlpha) > FLT_EPSILON ? alpha / sinAlpha : 0.0f;
+            float inv_sinc = std.abs(sinAlpha) > FLT_EPSILON ? alpha / sinAlpha : 0.0f;
             OPENPGL_ASSERT(isvalid(inv_sinc));
             vec2D.x = alpha > 0.0f ? vec3D.x * inv_sinc : vec2D.x;
             vec2D.y = alpha > 0.0f ? vec3D.y * inv_sinc : vec2D.y;
@@ -66,13 +66,13 @@ namespace openpgl
         {
             Vector3 vec3D = new Vector3(0.0f);
             float norm2 = vec2D.x * vec2D.x + vec2D.y * vec2D.y;
-            float length = norm2 > FLT_EPSILON ? MathF.Sqrt(norm2) : 0.0f;
+            float length = norm2 > FLT_EPSILON ? std.sqrt(norm2) : 0.0f;
             OPENPGL_ASSERT(length < M_PI_F);
             float sinc = length > FLT_EPSILON ? fastapprox_sin(length) / length : 0.0f;
 
             vec3D.x = length > 0.0f ? vec2D.x * sinc : vec3D.x;
             vec3D.y = length > 0.0f ? vec2D.y * sinc : vec3D.y;
-            vec3D.z = MathF.Cos(length);
+            vec3D.z = std.cos(length);
             return vec3D;
         }
 
@@ -566,7 +566,7 @@ namespace openpgl
             splitInfo.covariance.y = splitStats.splitWeightedSampleCovariances[quotK].y[remK] * inv_sumWeights;
             splitInfo.covariance.z = splitStats.splitWeightedSampleCovariances[quotK].z[remK] * inv_sumWeights;
 
-            float D = MathF.Sqrt((splitInfo.covariance.x - splitInfo.covariance.y) * (splitInfo.covariance.x - splitInfo.covariance.y) +
+            float D = std.sqrt((splitInfo.covariance.x - splitInfo.covariance.y) * (splitInfo.covariance.x - splitInfo.covariance.y) +
                                  (splitInfo.covariance.z * splitInfo.covariance.z * 4.0f)) *
                       0.5f;
 
@@ -617,14 +617,14 @@ namespace openpgl
             {
                 Vector2 meanDir2D0 = splitInfo.mean + (splitInfo.eigenVector0 * splitInfo.eigenValue0 * 0.5f);
                 meanDirection0 = mul(frame(meanDirection), Map2DTo3D(meanDir2D0));
-                newMeanCosine0 = meanCosine / MathF.Abs(dot(meanDirection, meanDirection0));
+                newMeanCosine0 = meanCosine / std.abs(dot(meanDirection, meanDirection0));
                 // TODO: further investigate:
                 // newMeanCosine0 = meanCosine / dot(meanDirection, meanDirection0);
                 OPENPGL_ASSERT(meanCosine >= 0.0f);
-                OPENPGL_ASSERT(MathF.Abs(dot(meanDirection, meanDirection0)) > 0.0f);
+                OPENPGL_ASSERT(std.abs(dot(meanDirection, meanDirection0)) > 0.0f);
                 OPENPGL_ASSERT(newMeanCosine0 >= 0.0f);
                 // ensure that the new mean cosine is in a valid range (i.e., < 1.0 and < the mean cosine of max kappa)
-                newMeanCosine0 = MathF.Min(newMeanCosine0, VMM.KappaToMeanCosine(ParallaxAwareVonMisesFisherWeightedEMFactory.OPENPGL_MAX_KAPPA));
+                newMeanCosine0 = std.min(newMeanCosine0, VMM.KappaToMeanCosine(ParallaxAwareVonMisesFisherWeightedEMFactory.OPENPGL_MAX_KAPPA));
                 newMeanCosine1 = newMeanCosine0;
 
                 Vector2 meanDir2D1 = splitInfo.mean - (splitInfo.eigenVector0 * splitInfo.eigenValue0 * 0.5f);
@@ -712,7 +712,7 @@ namespace openpgl
             splitInfo.covariance.y = covarianceStats.y / sumWeights - mean.y * mean.y;
             splitInfo.covariance.z = covarianceStats.z / sumWeights - mean.x * mean.y;
 
-            float D = MathF.Sqrt((splitInfo.covariance.x - splitInfo.covariance.y) * (splitInfo.covariance.x - splitInfo.covariance.y) +
+            float D = std.sqrt((splitInfo.covariance.x - splitInfo.covariance.y) * (splitInfo.covariance.x - splitInfo.covariance.y) +
                                  (splitInfo.covariance.z * splitInfo.covariance.z * 4.0f)) *
                       0.5f;
 

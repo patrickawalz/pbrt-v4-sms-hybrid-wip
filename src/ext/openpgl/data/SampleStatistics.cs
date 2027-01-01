@@ -108,13 +108,13 @@ namespace openpgl
             if (numSamples > 0.0f)
             {
                 float newVariance = variance[splitDim];
-                float stdDerivation = newVariance > 0.0f ? MathF.Sqrt(newVariance) : 0.0f;
+                float stdDerivation = newVariance > 0.0f ? std.sqrt(newVariance) : 0.0f;
                 newVariance = newVariance - newVariance / 4.0f;
                 variance[splitDim] = newVariance;
                 if (splitLower)
                 {
-                    sampleBounds.lower[splitDim] = MathF.Max(splitPos, sampleBounds.lower[splitDim]);
-                    mean[splitDim] = MathF.Min(sampleBounds.upper[splitDim], mean[splitDim] + stdDerivation / 2.0f);
+                    sampleBounds.lower[splitDim] = std.max(splitPos, sampleBounds.lower[splitDim]);
+                    mean[splitDim] = std.min(sampleBounds.upper[splitDim], mean[splitDim] + stdDerivation / 2.0f);
                     // TODO: there are rare ocasions where this can happen (boarder of the head scene)
                     // find a way to handle these
                     // OPENPGL_ASSERT(mean[splitDim] >= sampleBounds.lower[splitDim]);
@@ -122,8 +122,8 @@ namespace openpgl
                 }
                 else
                 {
-                    sampleBounds.upper[splitDim] = MathF.Min(splitPos, sampleBounds.upper[splitDim]);
-                    mean[splitDim] = MathF.Max(sampleBounds.lower[splitDim], mean[splitDim] - stdDerivation / 2.0f);
+                    sampleBounds.upper[splitDim] = std.min(splitPos, sampleBounds.upper[splitDim]);
+                    mean[splitDim] = std.max(sampleBounds.lower[splitDim], mean[splitDim] - stdDerivation / 2.0f);
                     // OPENPGL_ASSERT(mean[splitDim] <= sampleBounds.upper[splitDim]);
                     // mean[splitDim] -= stdDerivation / 2.0f;
                 }
@@ -383,24 +383,24 @@ namespace openpgl
                 sampleMean += sampleBoundsCenter;
 
                 // Ensuring that them sample mean position is inside the collected/measured sample bounds
-                sampleMean.x = sampleMean.x <= lowerCollectedSampleBound.x ? lowerCollectedSampleBound.x + MathF.Min(halfCollectedSampleBoundExtend.x, halfBinSize.x) : sampleMean.x;
-                sampleMean.y = sampleMean.y <= lowerCollectedSampleBound.y ? lowerCollectedSampleBound.y + MathF.Min(halfCollectedSampleBoundExtend.y, halfBinSize.y) : sampleMean.y;
-                sampleMean.z = sampleMean.z <= lowerCollectedSampleBound.z ? lowerCollectedSampleBound.z + MathF.Min(halfCollectedSampleBoundExtend.z, halfBinSize.z) : sampleMean.z;
+                sampleMean.x = sampleMean.x <= lowerCollectedSampleBound.x ? lowerCollectedSampleBound.x + std.min(halfCollectedSampleBoundExtend.x, halfBinSize.x) : sampleMean.x;
+                sampleMean.y = sampleMean.y <= lowerCollectedSampleBound.y ? lowerCollectedSampleBound.y + std.min(halfCollectedSampleBoundExtend.y, halfBinSize.y) : sampleMean.y;
+                sampleMean.z = sampleMean.z <= lowerCollectedSampleBound.z ? lowerCollectedSampleBound.z + std.min(halfCollectedSampleBoundExtend.z, halfBinSize.z) : sampleMean.z;
 
-                sampleMean.x = sampleMean.x >= upperCollectedSampleBound.x ? upperCollectedSampleBound.x - MathF.Min(halfCollectedSampleBoundExtend.x, halfBinSize.x) : sampleMean.x;
-                sampleMean.y = sampleMean.y >= upperCollectedSampleBound.y ? upperCollectedSampleBound.y - MathF.Min(halfCollectedSampleBoundExtend.y, halfBinSize.y) : sampleMean.y;
-                sampleMean.z = sampleMean.z >= upperCollectedSampleBound.z ? upperCollectedSampleBound.z - MathF.Min(halfCollectedSampleBoundExtend.z, halfBinSize.z) : sampleMean.z;
+                sampleMean.x = sampleMean.x >= upperCollectedSampleBound.x ? upperCollectedSampleBound.x - std.min(halfCollectedSampleBoundExtend.x, halfBinSize.x) : sampleMean.x;
+                sampleMean.y = sampleMean.y >= upperCollectedSampleBound.y ? upperCollectedSampleBound.y - std.min(halfCollectedSampleBoundExtend.y, halfBinSize.y) : sampleMean.y;
+                sampleMean.z = sampleMean.z >= upperCollectedSampleBound.z ? upperCollectedSampleBound.z - std.min(halfCollectedSampleBoundExtend.z, halfBinSize.z) : sampleMean.z;
 
                 Vector3 sampleVariance = (new Vector3(variance.x, variance.y, variance.z) / (INTEGER_BINS)) * invNumSamples;
                 sampleVariance = sampleVariance - sampleMeanBin * sampleMeanBin;
-                sampleVariance = new Vector3(MathF.Max(0.0f, sampleVariance.x), MathF.Max(0.0f, sampleVariance.y), MathF.Max(0.0f, sampleVariance.z));
+                sampleVariance = new Vector3(std.max(0.0f, sampleVariance.x), std.max(0.0f, sampleVariance.y), std.max(0.0f, sampleVariance.z));
                 // sampleVariance = Vector3(std::fabs(sampleVariance.x), std::fabs(sampleVariance.y), std::fabs(sampleVariance.z));
                 sampleVariance = sampleVariance * (sampleBoundsHalfExtend * sampleBoundsHalfExtend);
 
                 // Ensuring that the estimated variance is in the right bounds.
-                sampleVariance.x = MathF.Min(collectedSampleBoundExtend.x * collectedSampleBoundExtend.x, sampleVariance.x);
-                sampleVariance.y = MathF.Min(collectedSampleBoundExtend.y * collectedSampleBoundExtend.y, sampleVariance.y);
-                sampleVariance.z = MathF.Min(collectedSampleBoundExtend.z * collectedSampleBoundExtend.z, sampleVariance.z);
+                sampleVariance.x = std.min(collectedSampleBoundExtend.x * collectedSampleBoundExtend.x, sampleVariance.x);
+                sampleVariance.y = std.min(collectedSampleBoundExtend.y * collectedSampleBoundExtend.y, sampleVariance.y);
+                sampleVariance.z = std.min(collectedSampleBoundExtend.z * collectedSampleBoundExtend.z, sampleVariance.z);
 
                 sampleStats.mean = sampleMean;
                 sampleStats.numSamples = numSamples;

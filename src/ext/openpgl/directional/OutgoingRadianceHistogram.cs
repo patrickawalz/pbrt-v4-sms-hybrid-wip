@@ -34,7 +34,7 @@ namespace openpgl
         {
             Vector2 p = dirToCanonical(dir);
             const int res = OPENPGL_HISTOGRAM_RESOLUTION;
-            int histIdx = Math.Min((int)(p.x * res), res - 1) + Math.Min((int)(p.y * res), res - 1) * res;
+            int histIdx = std.min((int)(p.x * res), res - 1) + std.min((int)(p.y * res), res - 1) * res;
             return data[histIdx];
         }
 
@@ -42,7 +42,7 @@ namespace openpgl
         {
             Vector2 p = dirToCanonical(dir);
             const int res = OPENPGL_HISTOGRAM_RESOLUTION;
-            int histIdx = Math.Min((int)(p.x * res), res - 1) + Math.Min((int)(p.y * res), res - 1) * res;
+            int histIdx = std.min((int)(p.x * res), res - 1) + std.min((int)(p.y * res), res - 1) * res;
             numSamples[histIdx] += 1.0f;
             data[histIdx] += (sample - data[histIdx]) / numSamples[histIdx];
         }
@@ -51,7 +51,7 @@ namespace openpgl
         {
             Vector2 p = dirToCanonical(dir);
             const int res = OPENPGL_HISTOGRAM_RESOLUTION;
-            int histIdx = Math.Min((int)(p.x * res), res - 1) + Math.Min((int)(p.y * res), res - 1) * res;
+            int histIdx = std.min((int)(p.x * res), res - 1) + std.min((int)(p.y * res), res - 1) * res;
             numSamples[histIdx] += 1.0f;
             data[histIdx] -= data[histIdx] / numSamples[histIdx];
         }
@@ -71,8 +71,8 @@ namespace openpgl
                 return new Vector2(0, 0);
             }
 
-            float cosTheta = MathF.Min(MathF.Max(d.z, -1.0f), 1.0f);
-            float phi = MathF.Atan2(d.y, d.x);
+            float cosTheta = std.min(std.max(d.z, -1.0f), 1.0f);
+            float phi = std.atan2(d.y, d.x);
             while (phi < 0)
             {
                 phi += 2.0f * M_PI_F;

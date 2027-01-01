@@ -101,7 +101,7 @@ namespace Ptex
             // compute min blur for eccentricity clamping
             const float maxEcc = 15.0f;  // max eccentricity
             const float eccRatio = (maxEcc * maxEcc + 1.0f) / (maxEcc * maxEcc - 1.0f);
-            float X = MathF.Sqrt(squared(Ac - Cc) + squared(Bc));
+            float X = std.sqrt(squared(Ac - Cc) + squared(Bc));
             float b_e = 0.5f * (eccRatio * X - (Ac + Cc));
 
             // compute min blur for texel clamping
@@ -115,7 +115,7 @@ namespace Ptex
             Cc += b;
 
             // compute minor radius
-            float m = MathF.Sqrt(2.0f * (Ac * Cc - 0.25f * Bc * Bc) / (Ac + Cc + X));
+            float m = std.sqrt(2.0f * (Ac * Cc - 0.25f * Bc * Bc) / (Ac + Cc + X));
 
             // choose desired resolution
             int reslog2 = PtexUtils.max(0, PtexUtils.calcResFromWidth(2.0f * m));
@@ -132,9 +132,9 @@ namespace Ptex
             C *= scale;
 
             // find u,v,w extents
-            float uw = PtexUtils.min(MathF.Sqrt(C), 1.0f);
-            float vw = PtexUtils.min(MathF.Sqrt(A), 1.0f);
-            float ww = PtexUtils.min(MathF.Sqrt(A - B + C), 1.0f);
+            float uw = PtexUtils.min(std.sqrt(C), 1.0f);
+            float vw = PtexUtils.min(std.sqrt(A), 1.0f);
+            float ww = PtexUtils.min(std.sqrt(A - B + C), 1.0f);
 
             // init kernel
             float w = 1.0f - u - v;

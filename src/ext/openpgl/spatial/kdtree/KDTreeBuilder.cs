@@ -114,7 +114,7 @@ namespace openpgl
                     0, (n + 4095) / 4096, () => new IntegerSampleStatistics(bounds),
                     (long block, ParallelLoopState state, IntegerSampleStatistics stats) =>
                     {
-                        long end = Math.Min(n, (block + 1) * 4096);
+                        long end = std.min(n, (block + 1) * 4096);
                         for (long i = block * 4096; i < end; i++)
                         {
                             stats.addSample(data[i].position);

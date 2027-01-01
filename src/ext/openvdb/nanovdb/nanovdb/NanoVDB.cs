@@ -149,87 +149,87 @@ namespace nanovdb
         }
 
         // Floor/Ceil/Pow/Abs helpers used by the samplers
-        public static int Floor(float x) { return (int)MathF.Floor(x); }
-        public static int Floor(double x) { return (int)Math.Floor(x); }
-        public static int Ceil(float x) { return (int)MathF.Ceiling(x); }
-        public static int Ceil(double x) { return (int)Math.Ceiling(x); }
+        public static int Floor(float x) { return (int)std.floor(x); }
+        public static int Floor(double x) { return (int)std.floor(x); }
+        public static int Ceil(float x) { return (int)std.ceil(x); }
+        public static int Ceil(double x) { return (int)std.ceil(x); }
 
         // Round<Coord>(Vec3<float>): rintf
         public static Coord Round(Vec3<float> xyz)
         {
-            return new Coord((int)MathF.Round(xyz[0], MidpointRounding.ToEven), (int)MathF.Round(xyz[1], MidpointRounding.ToEven),
-                             (int)MathF.Round(xyz[2], MidpointRounding.ToEven));
+            return new Coord((int)std.rint(xyz[0]), (int)std.rint(xyz[1]),
+                             (int)std.rint(xyz[2]));
         }
         // Round<Coord>(Vec3<double>)
         public static Coord Round(Vec3<double> xyz)
         {
-            return new Coord((int)Math.Floor(xyz[0] + 0.5), (int)Math.Floor(xyz[1] + 0.5), (int)Math.Floor(xyz[2] + 0.5));
+            return new Coord((int)std.floor(xyz[0] + 0.5), (int)std.floor(xyz[1] + 0.5), (int)std.floor(xyz[2] + 0.5));
         }
 
         // matMult: float matrices (fmaf)
         public static Vec3<float> matMult(float* mat, Vec3<float> xyz)
         {
-            return new Vec3<float>(MathF.FusedMultiplyAdd(xyz[0], mat[0], MathF.FusedMultiplyAdd(xyz[1], mat[1], xyz[2] * mat[2])),
-                                   MathF.FusedMultiplyAdd(xyz[0], mat[3], MathF.FusedMultiplyAdd(xyz[1], mat[4], xyz[2] * mat[5])),
-                                   MathF.FusedMultiplyAdd(xyz[0], mat[6], MathF.FusedMultiplyAdd(xyz[1], mat[7], xyz[2] * mat[8])));
+            return new Vec3<float>(std.fma(xyz[0], mat[0], std.fma(xyz[1], mat[1], xyz[2] * mat[2])),
+                                   std.fma(xyz[0], mat[3], std.fma(xyz[1], mat[4], xyz[2] * mat[5])),
+                                   std.fma(xyz[0], mat[6], std.fma(xyz[1], mat[7], xyz[2] * mat[8])));
         }
         public static Vec3<double> matMult(float* mat, Vec3<double> xyz)
         {
             // Vec3T(fmaf(xyz[0], mat[0], ...)) with xyz[i] converted to float
             float x = (float)xyz[0], y = (float)xyz[1], z = (float)xyz[2];
-            return new Vec3<double>(MathF.FusedMultiplyAdd(x, mat[0], MathF.FusedMultiplyAdd(y, mat[1], z * mat[2])),
-                                    MathF.FusedMultiplyAdd(x, mat[3], MathF.FusedMultiplyAdd(y, mat[4], z * mat[5])),
-                                    MathF.FusedMultiplyAdd(x, mat[6], MathF.FusedMultiplyAdd(y, mat[7], z * mat[8])));
+            return new Vec3<double>(std.fma(x, mat[0], std.fma(y, mat[1], z * mat[2])),
+                                    std.fma(x, mat[3], std.fma(y, mat[4], z * mat[5])),
+                                    std.fma(x, mat[6], std.fma(y, mat[7], z * mat[8])));
         }
         public static Vec3<float> matMult(double* mat, Vec3<float> xyz)
         {
-            return new Vec3<float>((float)Math.FusedMultiplyAdd((double)xyz[0], mat[0], Math.FusedMultiplyAdd((double)xyz[1], mat[1], (double)xyz[2] * mat[2])),
-                                   (float)Math.FusedMultiplyAdd((double)xyz[0], mat[3], Math.FusedMultiplyAdd((double)xyz[1], mat[4], (double)xyz[2] * mat[5])),
-                                   (float)Math.FusedMultiplyAdd((double)xyz[0], mat[6], Math.FusedMultiplyAdd((double)xyz[1], mat[7], (double)xyz[2] * mat[8])));
+            return new Vec3<float>((float)std.fma((double)xyz[0], mat[0], std.fma((double)xyz[1], mat[1], (double)xyz[2] * mat[2])),
+                                   (float)std.fma((double)xyz[0], mat[3], std.fma((double)xyz[1], mat[4], (double)xyz[2] * mat[5])),
+                                   (float)std.fma((double)xyz[0], mat[6], std.fma((double)xyz[1], mat[7], (double)xyz[2] * mat[8])));
         }
         public static Vec3<double> matMult(double* mat, Vec3<double> xyz)
         {
-            return new Vec3<double>(Math.FusedMultiplyAdd(xyz[0], mat[0], Math.FusedMultiplyAdd(xyz[1], mat[1], xyz[2] * mat[2])),
-                                    Math.FusedMultiplyAdd(xyz[0], mat[3], Math.FusedMultiplyAdd(xyz[1], mat[4], xyz[2] * mat[5])),
-                                    Math.FusedMultiplyAdd(xyz[0], mat[6], Math.FusedMultiplyAdd(xyz[1], mat[7], xyz[2] * mat[8])));
+            return new Vec3<double>(std.fma(xyz[0], mat[0], std.fma(xyz[1], mat[1], xyz[2] * mat[2])),
+                                    std.fma(xyz[0], mat[3], std.fma(xyz[1], mat[4], xyz[2] * mat[5])),
+                                    std.fma(xyz[0], mat[6], std.fma(xyz[1], mat[7], xyz[2] * mat[8])));
         }
         public static Vec3<float> matMult(float* mat, float* vec, Vec3<float> xyz)
         {
-            return new Vec3<float>(MathF.FusedMultiplyAdd(xyz[0], mat[0], MathF.FusedMultiplyAdd(xyz[1], mat[1], MathF.FusedMultiplyAdd(xyz[2], mat[2], vec[0]))),
-                                   MathF.FusedMultiplyAdd(xyz[0], mat[3], MathF.FusedMultiplyAdd(xyz[1], mat[4], MathF.FusedMultiplyAdd(xyz[2], mat[5], vec[1]))),
-                                   MathF.FusedMultiplyAdd(xyz[0], mat[6], MathF.FusedMultiplyAdd(xyz[1], mat[7], MathF.FusedMultiplyAdd(xyz[2], mat[8], vec[2]))));
+            return new Vec3<float>(std.fma(xyz[0], mat[0], std.fma(xyz[1], mat[1], std.fma(xyz[2], mat[2], vec[0]))),
+                                   std.fma(xyz[0], mat[3], std.fma(xyz[1], mat[4], std.fma(xyz[2], mat[5], vec[1]))),
+                                   std.fma(xyz[0], mat[6], std.fma(xyz[1], mat[7], std.fma(xyz[2], mat[8], vec[2]))));
         }
         public static Vec3<double> matMult(float* mat, float* vec, Vec3<double> xyz)
         {
             float x = (float)xyz[0], y = (float)xyz[1], z = (float)xyz[2];
-            return new Vec3<double>(MathF.FusedMultiplyAdd(x, mat[0], MathF.FusedMultiplyAdd(y, mat[1], MathF.FusedMultiplyAdd(z, mat[2], vec[0]))),
-                                    MathF.FusedMultiplyAdd(x, mat[3], MathF.FusedMultiplyAdd(y, mat[4], MathF.FusedMultiplyAdd(z, mat[5], vec[1]))),
-                                    MathF.FusedMultiplyAdd(x, mat[6], MathF.FusedMultiplyAdd(y, mat[7], MathF.FusedMultiplyAdd(z, mat[8], vec[2]))));
+            return new Vec3<double>(std.fma(x, mat[0], std.fma(y, mat[1], std.fma(z, mat[2], vec[0]))),
+                                    std.fma(x, mat[3], std.fma(y, mat[4], std.fma(z, mat[5], vec[1]))),
+                                    std.fma(x, mat[6], std.fma(y, mat[7], std.fma(z, mat[8], vec[2]))));
         }
         public static Vec3<float> matMult(double* mat, double* vec, Vec3<float> xyz)
         {
-            return new Vec3<float>((float)Math.FusedMultiplyAdd((double)xyz[0], mat[0], Math.FusedMultiplyAdd((double)xyz[1], mat[1], Math.FusedMultiplyAdd((double)xyz[2], mat[2], vec[0]))),
-                                   (float)Math.FusedMultiplyAdd((double)xyz[0], mat[3], Math.FusedMultiplyAdd((double)xyz[1], mat[4], Math.FusedMultiplyAdd((double)xyz[2], mat[5], vec[1]))),
-                                   (float)Math.FusedMultiplyAdd((double)xyz[0], mat[6], Math.FusedMultiplyAdd((double)xyz[1], mat[7], Math.FusedMultiplyAdd((double)xyz[2], mat[8], vec[2]))));
+            return new Vec3<float>((float)std.fma((double)xyz[0], mat[0], std.fma((double)xyz[1], mat[1], std.fma((double)xyz[2], mat[2], vec[0]))),
+                                   (float)std.fma((double)xyz[0], mat[3], std.fma((double)xyz[1], mat[4], std.fma((double)xyz[2], mat[5], vec[1]))),
+                                   (float)std.fma((double)xyz[0], mat[6], std.fma((double)xyz[1], mat[7], std.fma((double)xyz[2], mat[8], vec[2]))));
         }
         public static Vec3<double> matMult(double* mat, double* vec, Vec3<double> xyz)
         {
-            return new Vec3<double>(Math.FusedMultiplyAdd(xyz[0], mat[0], Math.FusedMultiplyAdd(xyz[1], mat[1], Math.FusedMultiplyAdd(xyz[2], mat[2], vec[0]))),
-                                    Math.FusedMultiplyAdd(xyz[0], mat[3], Math.FusedMultiplyAdd(xyz[1], mat[4], Math.FusedMultiplyAdd(xyz[2], mat[5], vec[1]))),
-                                    Math.FusedMultiplyAdd(xyz[0], mat[6], Math.FusedMultiplyAdd(xyz[1], mat[7], Math.FusedMultiplyAdd(xyz[2], mat[8], vec[2]))));
+            return new Vec3<double>(std.fma(xyz[0], mat[0], std.fma(xyz[1], mat[1], std.fma(xyz[2], mat[2], vec[0]))),
+                                    std.fma(xyz[0], mat[3], std.fma(xyz[1], mat[4], std.fma(xyz[2], mat[5], vec[1]))),
+                                    std.fma(xyz[0], mat[6], std.fma(xyz[1], mat[7], std.fma(xyz[2], mat[8], vec[2]))));
         }
         // matMultT
         public static Vec3<float> matMultT(float* mat, Vec3<float> xyz)
         {
-            return new Vec3<float>(MathF.FusedMultiplyAdd(xyz[0], mat[0], MathF.FusedMultiplyAdd(xyz[1], mat[3], xyz[2] * mat[6])),
-                                   MathF.FusedMultiplyAdd(xyz[0], mat[1], MathF.FusedMultiplyAdd(xyz[1], mat[4], xyz[2] * mat[7])),
-                                   MathF.FusedMultiplyAdd(xyz[0], mat[2], MathF.FusedMultiplyAdd(xyz[1], mat[5], xyz[2] * mat[8])));
+            return new Vec3<float>(std.fma(xyz[0], mat[0], std.fma(xyz[1], mat[3], xyz[2] * mat[6])),
+                                   std.fma(xyz[0], mat[1], std.fma(xyz[1], mat[4], xyz[2] * mat[7])),
+                                   std.fma(xyz[0], mat[2], std.fma(xyz[1], mat[5], xyz[2] * mat[8])));
         }
         public static Vec3<double> matMultT(double* mat, Vec3<double> xyz)
         {
-            return new Vec3<double>(Math.FusedMultiplyAdd(xyz[0], mat[0], Math.FusedMultiplyAdd(xyz[1], mat[3], xyz[2] * mat[6])),
-                                    Math.FusedMultiplyAdd(xyz[0], mat[1], Math.FusedMultiplyAdd(xyz[1], mat[4], xyz[2] * mat[7])),
-                                    Math.FusedMultiplyAdd(xyz[0], mat[2], Math.FusedMultiplyAdd(xyz[1], mat[5], xyz[2] * mat[8])));
+            return new Vec3<double>(std.fma(xyz[0], mat[0], std.fma(xyz[1], mat[3], xyz[2] * mat[6])),
+                                    std.fma(xyz[0], mat[1], std.fma(xyz[1], mat[4], xyz[2] * mat[7])),
+                                    std.fma(xyz[0], mat[2], std.fma(xyz[1], mat[5], xyz[2] * mat[8])));
         }
     }
 
@@ -360,7 +360,7 @@ namespace nanovdb
         public T lengthSqr() { return v0 * v0 + v1 * v1 + v2 * v2; }
         public T length()
         {
-            return T.CreateTruncating(Math.Sqrt(double.CreateTruncating(lengthSqr())));
+            return T.CreateTruncating(std.sqrt(double.CreateTruncating(lengthSqr())));
         }
         public static Vec3<T> operator -(Vec3<T> a) { return new Vec3<T>(-a.v0, -a.v1, -a.v2); }
         public static Vec3<T> operator *(Vec3<T> a, Vec3<T> v) { return new Vec3<T>(a.v0 * v[0], a.v1 * v[1], a.v2 * v[2]); }

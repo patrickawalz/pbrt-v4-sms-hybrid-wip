@@ -40,10 +40,10 @@ namespace openpgl
 
         public static VMMPhaseFunctionRepresentation getPhaseFunctionRepresentation(float meanCosine)
         {
-            float absMeanCosine = MathF.Abs(meanCosine);
+            float absMeanCosine = std.abs(meanCosine);
             float stepSize = (maxMeanCosine - minMeanCosine) / (float)numRepresentations;
-            int idx = (int)MathF.Floor((absMeanCosine - minMeanCosine) / stepSize);
-            idx = Math.Min(idx, numRepresentations - 1);
+            int idx = (int)std.floor((absMeanCosine - minMeanCosine) / stepSize);
+            idx = std.min(idx, numRepresentations - 1);
             OPENPGL_ASSERT(idx >= 0);
             OPENPGL_ASSERT(idx < numRepresentations);
             return representations[idx];

@@ -85,10 +85,10 @@ namespace openpgl
 
             if (meanCosine > 0.0f)
             {
-                meanCosine = MathF.Sqrt(meanCosine);
+                meanCosine = std.sqrt(meanCosine);
                 kappa = VMM.MeanCosineToKappa(meanCosine);
                 kappa = kappa < 1e-3f ? 0.0f : kappa;
-                eMinus2Kappa = MathF.Exp(-2.0f * kappa);
+                eMinus2Kappa = std.exp(-2.0f * kappa);
                 normalization = kappa / (2.0f * M_PI_F * (1.0f - eMinus2Kappa));
                 meanDirection = meanDirection / meanCosine;
             }
@@ -236,12 +236,12 @@ namespace openpgl
         {
             Vector3 productMeanDirection = kappa0 * meanDirection0 + kappa1 * meanDirection1;
 
-            float productKappa = MathF.Sqrt(dot(productMeanDirection, productMeanDirection));
+            float productKappa = std.sqrt(dot(productMeanDirection, productMeanDirection));
             float productNormalization = 1.0f / (4.0f * M_PI_F);
             float productEMinus2Kappa = 1.0f;
             if (productKappa > 1e-3f)
             {
-                productEMinus2Kappa = MathF.Exp(-2.0f * productKappa);
+                productEMinus2Kappa = std.exp(-2.0f * productKappa);
                 productNormalization = productKappa / (2.0f * M_PI_F * (1.0f - productEMinus2Kappa));
                 productMeanDirection = productMeanDirection / productKappa;
             }
@@ -255,7 +255,7 @@ namespace openpgl
             float cosTheta0 = dot(meanDirection0, productMeanDirection);
             float cosTheta1 = dot(meanDirection1, productMeanDirection);
 
-            scale *= MathF.Exp(kappa0 * (cosTheta0 - 1.0f) + kappa1 * (cosTheta1 - 1.0f));
+            scale *= std.exp(kappa0 * (cosTheta0 - 1.0f) + kappa1 * (cosTheta1 - 1.0f));
 
             return scale;
         }
@@ -264,12 +264,12 @@ namespace openpgl
         {
             Vector3 productMeanDirection = kappa0 * meanDirection0 + kappa1 * meanDirection1;
 
-            float productKappa = MathF.Sqrt(dot(productMeanDirection, productMeanDirection));
+            float productKappa = std.sqrt(dot(productMeanDirection, productMeanDirection));
             float productNormalization = 1.0f / (4.0f * M_PI_F);
             float productEMinus2Kappa = 1.0f;
             if (productKappa > 1e-3f)
             {
-                productEMinus2Kappa = MathF.Exp(-2.0f * productKappa);
+                productEMinus2Kappa = std.exp(-2.0f * productKappa);
                 productNormalization = productKappa / (2.0f * M_PI_F * (1.0f - productEMinus2Kappa));
                 productMeanDirection = productMeanDirection / productKappa;
             }
@@ -284,7 +284,7 @@ namespace openpgl
             float cosTheta1 = dot(meanDirection1, productMeanDirection);
 
             scale *= (4.0f * M_PI_F * M_PI_F * (1.0f - eMinus2Kappa1)) / (kappa1 * kappa1);
-            scale *= MathF.Exp((kappa0 * (cosTheta0 - 1.0f) + kappa1 * (cosTheta1 - 1.0f)) + (2.0f * kappa1));
+            scale *= std.exp((kappa0 * (cosTheta0 - 1.0f) + kappa1 * (cosTheta1 - 1.0f)) + (2.0f * kappa1));
 
             return scale;
         }
@@ -294,12 +294,12 @@ namespace openpgl
         {
             productMeanDirection = kappa0 * meanDirection0 + kappa1 * meanDirection1;
 
-            productKappa = MathF.Sqrt(dot(productMeanDirection, productMeanDirection));
+            productKappa = std.sqrt(dot(productMeanDirection, productMeanDirection));
             productNormalization = 1.0f / (4.0f * M_PI_F);
             float productEMinus2Kappa = 1.0f;
             if (productKappa > 1e-3f)
             {
-                productEMinus2Kappa = MathF.Exp(-2.0f * productKappa);
+                productEMinus2Kappa = std.exp(-2.0f * productKappa);
                 productNormalization = productKappa / (2.0f * M_PI_F * (1.0f - productEMinus2Kappa));
                 productMeanDirection = productMeanDirection / productKappa;
             }
@@ -313,7 +313,7 @@ namespace openpgl
             float cosTheta0 = dot(meanDirection0, productMeanDirection);
             float cosTheta1 = dot(meanDirection1, productMeanDirection);
 
-            scale *= MathF.Exp(kappa0 * (cosTheta0 - 1.0f) + kappa1 * (cosTheta1 - 1.0f));
+            scale *= std.exp(kappa0 * (cosTheta0 - 1.0f) + kappa1 * (cosTheta1 - 1.0f));
 
             return scale;
         }

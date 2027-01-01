@@ -47,6 +47,7 @@ namespace pbrt
         private readonly double to;
         private readonly int step;
         private int done;
+        private int reported;
 
         public RowProgress(Func<double, bool> progress, int total, double from, double to)
         {
@@ -66,7 +67,15 @@ namespace pbrt
             int rows = System.Threading.Interlocked.Increment(ref done);
             if (rows % step == 0 || rows == total)
             {
-                progress(from + (to - from) * rows / total);
+                // (two threads can get here in either order: the fraction that is reported never goes back)
+                lock (this)
+                {
+                    if (rows > reported)
+                    {
+                        reported = rows;
+                        progress(from + (to - from) * rows / total);
+                    }
+                }
             }
         }
     }

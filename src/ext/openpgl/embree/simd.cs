@@ -492,7 +492,7 @@ namespace openpgl
                                              Sse.MultiplyScalar(Sse.MultiplyScalar(Sse.MultiplyScalar(a, Vector128.CreateScalar(-0.5f)), r), Sse.MultiplyScalar(r, r)))
                     .ToScalar();
             }
-            return 1.0f / MathF.Sqrt(x);
+            return 1.0f / std.sqrt(x);
         }
 
         // normalize of vec3.h: a * rsqrt(dot(a, a))
@@ -572,9 +572,9 @@ namespace openpgl
         // LinearSpace3 * vector of linearspace3.h
         public static Vector3 mul(LinearSpace3 a, Vector3 b)
         {
-            return new Vector3(MathF.FusedMultiplyAdd(b.x, a.vx.x, MathF.FusedMultiplyAdd(b.y, a.vy.x, b.z * a.vz.x)),
-                               MathF.FusedMultiplyAdd(b.x, a.vx.y, MathF.FusedMultiplyAdd(b.y, a.vy.y, b.z * a.vz.y)),
-                               MathF.FusedMultiplyAdd(b.x, a.vx.z, MathF.FusedMultiplyAdd(b.y, a.vy.z, b.z * a.vz.z)));
+            return new Vector3(std.fma(b.x, a.vx.x, std.fma(b.y, a.vy.x, b.z * a.vz.x)),
+                               std.fma(b.x, a.vx.y, std.fma(b.y, a.vy.y, b.z * a.vz.y)),
+                               std.fma(b.x, a.vx.z, std.fma(b.y, a.vy.z, b.z * a.vz.z)));
         }
 
         // vreduce_add: (v0 + v1) + (v2 + v3) of each half, then the halves
@@ -592,7 +592,7 @@ namespace openpgl
             float m = a[0];
             for (int i = 1; i < 8; i++)
             {
-                m = MathF.Max(m, a[i]);
+                m = std.max(m, a[i]);
             }
             return m;
         }
@@ -602,7 +602,7 @@ namespace openpgl
             float m = a[0];
             for (int i = 1; i < 8; i++)
             {
-                m = MathF.Min(m, a[i]);
+                m = std.min(m, a[i]);
             }
             return m;
         }
@@ -748,7 +748,7 @@ namespace openpgl
             const float oneOverLn2 = 1.44269502162933349609375f;
 
             float scaled = v * oneOverLn2;
-            float kReal = MathF.Floor(scaled);
+            float kReal = std.floor(scaled);
             int k = (int)kReal;
 
             float x = v - kReal * ln2Part1;
@@ -838,7 +838,7 @@ namespace openpgl
             const float piOverTwoVec = 1.57079637050628662109375f;
             const float twoOverPiVec = 0.636619746685028076171875f;
             float scaled = v * twoOverPiVec;
-            float kReal = MathF.Floor(scaled);
+            float kReal = std.floor(scaled);
             int k = (int)kReal;
 
             // Reduced range version of x
@@ -883,7 +883,7 @@ namespace openpgl
         public static float fastapprox_asin(float x0)
         {
             bool isneg = (x0 < 0.0f);
-            float x = MathF.Abs(x0);
+            float x = std.abs(x0);
             bool isnan = (x > 1.0f);
 
             // sollya
@@ -894,7 +894,7 @@ namespace openpgl
                       x * (-0.21450997889041900634765625f +
                            x * (8.78556668758392333984375e-2f + x * (-4.489909112453460693359375e-2f + x * (1.928029954433441162109375e-2f + x * (-4.3095736764371395111083984375e-3f)))));
 
-            v *= -MathF.Sqrt(1.0f - x);
+            v *= -std.sqrt(1.0f - x);
             v = v + 1.57079637050628662109375f;
 
             v = v < 0.0f ? 0.0f : v;

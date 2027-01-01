@@ -140,7 +140,7 @@ namespace pbrt
                    pow(solar_elevation, 5.0) * d[off + i + 45];
         }
 
-        static double pow(double x, double y) { return Math.Pow(x, y); }
+        static double pow(double x, double y) { return std.pow(x, y); }
 
         public static void ArHosekSkyModel_CookConfiguration(
                 double[] dataset,
@@ -248,12 +248,12 @@ namespace pbrt
                 double theta,
                 double gamma)
         {
-            double expM = Math.Exp(configuration[4] * gamma);
-            double rayM = Math.Cos(gamma) * Math.Cos(gamma);
-            double mieM = (1.0 + Math.Cos(gamma) * Math.Cos(gamma)) / pow((1.0 + configuration[8] * configuration[8] - 2.0 * configuration[8] * Math.Cos(gamma)), 1.5);
-            double zenith = Math.Sqrt(Math.Cos(theta));
+            double expM = std.exp(configuration[4] * gamma);
+            double rayM = std.cos(gamma) * std.cos(gamma);
+            double mieM = (1.0 + std.cos(gamma) * std.cos(gamma)) / pow((1.0 + configuration[8] * configuration[8] - 2.0 * configuration[8] * std.cos(gamma)), 1.5);
+            double zenith = std.sqrt(std.cos(theta));
 
-            return (1.0 + configuration[0] * Math.Exp(configuration[1] / (Math.Cos(theta) + 0.01))) *
+            return (1.0 + configuration[0] * std.exp(configuration[1] / (std.cos(theta) + 0.01))) *
                     (configuration[2] + configuration[3] * expM + configuration[5] * rayM + configuration[6] * mieM + configuration[7] * zenith);
         }
 
@@ -321,7 +321,7 @@ namespace pbrt
             double value;
 
             value = (c1 / (pow(lambda, 5.0)))
-                    * (1.0 / (Math.Exp(c2 / (lambda * temperature)) - 1.0));
+                    * (1.0 / (std.exp(c2 / (lambda * temperature)) - 1.0));
 
             return value;
         }
@@ -436,8 +436,8 @@ namespace pbrt
             //   to make the alien sun brighter or dimmer compared to our sun.
 
             state.solar_radius =
-                  (Math.Sqrt(solar_intensity) * TERRESTRIAL_SOLAR_RADIUS)
-                / Math.Sqrt(ratio);
+                  (std.sqrt(solar_intensity) * TERRESTRIAL_SOLAR_RADIUS)
+                / std.sqrt(ratio);
 
             //   Finally, we have to reduce the scaling factor of the sky by the
             //   ratio used to scale the solar disc size. The rationale behind this is
@@ -637,12 +637,12 @@ namespace pbrt
 
             // sun distance to diameter ratio, squared
 
-            double sol_rad_sin = Math.Sin(state.solar_radius);
+            double sol_rad_sin = std.sin(state.solar_radius);
             double ar2 = 1 / (sol_rad_sin * sol_rad_sin);
-            double singamma = Math.Sin(gamma);
+            double singamma = std.sin(gamma);
             double sc2 = 1.0 - ar2 * singamma * singamma;
             if (sc2 < 0.0) sc2 = 0.0;
-            double sampleCosine = Math.Sqrt(sc2);
+            double sampleCosine = std.sqrt(sc2);
             if (sampleCosine == 0.0) return 0.0;
 
             int turb_low = (int)state.turbidity - 1;

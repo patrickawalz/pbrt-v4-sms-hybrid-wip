@@ -170,7 +170,7 @@ namespace pbrt
         private static int Paeth(int a, int b, int c)
         {
             int p = a + b - c;
-            int pa = Math.Abs(p - a), pb = Math.Abs(p - b), pc = Math.Abs(p - c);
+            int pa = std.abs(p - a), pb = std.abs(p - b), pc = std.abs(p - c);
             if (pa <= pb && pa <= pc) return a;
             if (pb <= pc) return b;
             return c;
@@ -189,7 +189,7 @@ namespace pbrt
             int srcDepth = (int)state.info_png.color.bitdepth;
             int spp = SamplesPerPixel(srcType);
             int bppBits = spp * srcDepth;
-            int fbpp = Math.Max(1, bppBits / 8);
+            int fbpp = std.max(1, bppBits / 8);
 
             // Walk chunks
             MemoryStream idat = new MemoryStream();
@@ -307,7 +307,7 @@ namespace pbrt
                 return 62;
             int dstBytes = (int)(bitdepth / 8);
             outBuf = new byte[(long)width * height * dstSpp * dstBytes];
-            int hiMax = (1 << Math.Min(srcDepth, 16)) - 1;
+            int hiMax = (1 << std.min(srcDepth, 16)) - 1;
             long op = 0;
             for (long i = 0; i < (long)width * height; ++i)
             {

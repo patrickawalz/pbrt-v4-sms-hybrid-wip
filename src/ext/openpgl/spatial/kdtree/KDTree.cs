@@ -388,7 +388,7 @@ namespace openpgl
                 uint leftNodeId = node.getLeftChildIdx();
                 uint leftMaxNodeDepth = getMaxNodeDepth(m_nodes[leftNodeId]);
                 uint rightMaxNodeDepth = getMaxNodeDepth(m_nodes[leftNodeId + 1]);
-                return 1 + Math.Max(leftMaxNodeDepth, rightMaxNodeDepth);
+                return 1 + std.max(leftMaxNodeDepth, rightMaxNodeDepth);
             }
         }
 
@@ -593,7 +593,7 @@ namespace openpgl
                 int childIdxLeft = (int)node.getLeftChildIdx();
                 int depthLeft = calculateMaxDepth(m_nodes[(ulong)childIdxLeft]);
                 int depthRight = calculateMaxDepth(m_nodes[(ulong)childIdxLeft + 1]);
-                return 1 + Math.Max(depthLeft, depthRight);
+                return 1 + std.max(depthLeft, depthRight);
             }
         }
 

@@ -216,10 +216,10 @@ namespace openpgl
 
                 if (meanCosine > 0.0f)
                 {
-                    meanCosine = MathF.Sqrt(meanCosine);
+                    meanCosine = std.sqrt(meanCosine);
                     kappa = VMM.MeanCosineToKappa(meanCosine);
                     kappa = kappa < 1e-3f ? 0.0f : kappa;
-                    eMin2Kappa = MathF.Exp(-2.0f * kappa);
+                    eMin2Kappa = std.exp(-2.0f * kappa);
                     norm = kappa / (2.0f * M_PI_F * (1.0f - eMin2Kappa));
 
                     meanDirectionX /= meanCosine;
@@ -478,7 +478,7 @@ namespace openpgl
                 OPENPGL_ASSERT(valid);
 
                 valid = valid && isvalid(_normalizations[quot][rem]);
-                valid = valid && MathF.Abs(_normalizations[quot][rem] - ONE_OVER_FOUR_PI) < 1e-6f;
+                valid = valid && std.abs(_normalizations[quot][rem] - ONE_OVER_FOUR_PI) < 1e-6f;
                 OPENPGL_ASSERT(valid);
 
                 valid = valid && isvalid(_eMinus2Kappa[quot][rem]);
@@ -557,7 +557,7 @@ namespace openpgl
         {
             float _normalization = ONE_OVER_FOUR_PI;
             //  TODO: use faster exp
-            float _eMinus2Kappa = MathF.Exp(-2.0f * _kappa);
+            float _eMinus2Kappa = std.exp(-2.0f * _kappa);
             if (_kappa > 0.0f)
             {
                 _normalization = _kappa / (2.0f * M_PI_F * (1.0f - _eMinus2Kappa));
@@ -835,7 +835,7 @@ namespace openpgl
                 }
             }
 
-            _sample[1] = MathF.Min(1 - FLT_EPSILON, (searched - sumWeights) / cdf);
+            _sample[1] = std.min(1 - FLT_EPSILON, (searched - sumWeights) / cdf);
         }
 
         public void selectComponentSIMD(ref uint selectedVector, ref uint selectedComponent, ref Vector2 _sample)
@@ -868,12 +868,12 @@ namespace openpgl
             uint maxSelectedComponent = selectedVector == quot ? rem + 1 : VectorSize;
             cdfs[(int)selectedVector] += new vfloat(sumWeights);
             selectedComponent = (uint)select_min(cdfs[(int)selectedVector] >= new vfloat(searched), cdfs[(int)selectedVector]);
-            selectedComponent = Math.Min(selectedComponent, maxSelectedComponent - 1);
+            selectedComponent = std.min(selectedComponent, maxSelectedComponent - 1);
 
             sumWeights = selectedComponent > 0 ? cdfs[(int)selectedVector][(int)selectedComponent - 1] : sumWeights;
             cdf = _weights[(int)selectedVector][(int)selectedComponent];
-            cdf = MathF.Max(FLT_EPSILON, cdf);
-            _sample[1] = MathF.Min(1 - FLT_EPSILON, (searched - sumWeights) / cdf);
+            cdf = std.max(FLT_EPSILON, cdf);
+            _sample[1] = std.min(1 - FLT_EPSILON, (searched - sumWeights) / cdf);
         }
 
         public Vector3 sample(Vector2 sample)
@@ -900,9 +900,9 @@ namespace openpgl
                 float cosTheta = 1.0f + (fastapprox_log(1.0f + ((sEMinus2Kappa - 1.0f) * _sample[0]))) / sKappa;
 
                 // safeguard for numerical imprecisions (if sample[0] is 0.999999999)
-                cosTheta = MathF.Min(1.0f, MathF.Max(cosTheta, -1.0f));
+                cosTheta = std.min(1.0f, std.max(cosTheta, -1.0f));
 
-                float sinTheta = MathF.Sqrt(1.0f - cosTheta * cosTheta);
+                float sinTheta = std.sqrt(1.0f - cosTheta * cosTheta);
 
                 float phi = 2.0f * M_PI_F * _sample[1];
 
@@ -1040,7 +1040,7 @@ namespace openpgl
     {
         public static float KappaToMeanCosine(float kappa)
         {
-            float meanCosine = 1.0f / MathF.Tanh(kappa) - 1.0f / kappa;
+            float meanCosine = 1.0f / std.tanh(kappa) - 1.0f / kappa;
             return kappa > 0.0f ? meanCosine : 0.0f;
         }
 

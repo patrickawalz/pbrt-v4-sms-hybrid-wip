@@ -276,8 +276,8 @@ namespace Ptex
         public static float halve(float val) { return 0.5f * val; }
         public static float quarter(float val) { return 0.25f * val; }
 
-        public static float floor(float f) { return MathF.Floor(f); }
-        public static float ceil(float f) { return MathF.Ceiling(f); }
+        public static float floor(float f) { return std.floor(f); }
+        public static float ceil(float f) { return std.ceil(f); }
 
         public static bool isConstant(void* data, int stride, int ures, int vres, int pixelSize)
         {

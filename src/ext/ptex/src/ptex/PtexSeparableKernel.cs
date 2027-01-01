@@ -483,7 +483,7 @@ namespace Ptex
         // apply to nChan channels of data with pixel stride nTxChan
         void Apply<T, TR>(float* result, void* data, int nChan, int nTxChan) where T : unmanaged where TR : struct, IPtexPixel<T>
         {
-            float* rowResult = stackalloc float[Math.Max(nChan, 1)];
+            float* rowResult = stackalloc float[std.max(nChan, 1)];
             int rowlen = res.u() * nTxChan;
             int datalen = uw * nTxChan;
             int rowskip = rowlen - datalen;

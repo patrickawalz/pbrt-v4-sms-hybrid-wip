@@ -51,9 +51,9 @@ public static unsafe class HalfTest
     static int testround(float val)
     {
         int i = f2h(val);
-        float f = MathF.Abs(h2f((ushort)i) - val);
-        float f1 = MathF.Abs(h2f((ushort)(i - 1)) - val);
-        float f2 = MathF.Abs(h2f((ushort)(i + 1)) - val);
+        float f = std.abs(h2f((ushort)i) - val);
+        float f1 = std.abs(h2f((ushort)(i - 1)) - val);
+        float f2 = std.abs(h2f((ushort)(i + 1)) - val);
         if (f1 < f)
         {
             Console.Write("error: " + G(val) + "->0x" + i.ToString("x") + "->" + G(h2f((ushort)i)) + ", expected ->0x" + (i - 1).ToString("x") + "->" + G(h2f((ushort)(i - 1))) + "\n");
@@ -116,7 +116,7 @@ public static unsafe class HalfTest
     static int spotcheck(int i, float f)
     {
         float f2 = h2f((ushort)i);
-        if (MathF.Abs((f - f2) / f) > 1e-6)
+        if (std.abs((f - f2) / f) > 1e-6)
         {
             Console.Write("error: 0x" + i.ToString("x") + "->" + G(f2, 7) + ", expected ->" + G(f, 7) + ", \n");
             return 1;

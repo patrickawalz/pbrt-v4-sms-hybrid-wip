@@ -222,8 +222,8 @@ namespace openpgl
         // enlarge box by some scaling factor (it returns the enlarged box)
         public BBox enlarge_by(float a)
         {
-            return new BBox(lower - a * new Vector3(MathF.Abs(lower.x), MathF.Abs(lower.y), MathF.Abs(lower.z)),
-                            upper + a * new Vector3(MathF.Abs(upper.x), MathF.Abs(upper.y), MathF.Abs(upper.z)));
+            return new BBox(lower - a * new Vector3(std.abs(lower.x), std.abs(lower.y), std.abs(lower.z)),
+                            upper + a * new Vector3(std.abs(upper.x), std.abs(upper.y), std.abs(upper.z)));
         }
 
         // embree::empty
@@ -252,8 +252,8 @@ namespace openpgl
 
         public void extend(Vector3i other)
         {
-            lower = new Vector3i(Math.Min(lower.x, other.x), Math.Min(lower.y, other.y), Math.Min(lower.z, other.z));
-            upper = new Vector3i(Math.Max(upper.x, other.x), Math.Max(upper.y, other.y), Math.Max(upper.z, other.z));
+            lower = new Vector3i(std.min(lower.x, other.x), std.min(lower.y, other.y), std.min(lower.z, other.z));
+            upper = new Vector3i(std.max(upper.x, other.x), std.max(upper.y, other.y), std.max(upper.z, other.z));
         }
 
         public void extend(BBoxi other)
@@ -295,39 +295,39 @@ namespace openpgl
         public static float dot(Vector3 a, Vector3 b)
         {
             // (embree's vec3.h: madd(a.x, b.x, madd(a.y, b.y, a.z * b.z)), fused in the AVX2 build)
-            return MathF.FusedMultiplyAdd(a.x, b.x, MathF.FusedMultiplyAdd(a.y, b.y, a.z * b.z));
+            return std.fma(a.x, b.x, std.fma(a.y, b.y, a.z * b.z));
         }
 
         public static Vector3 cross(Vector3 a, Vector3 b)
         {
             // (embree's vec3.h: msub(a.y, b.z, a.z * b.y), ...)
-            return new Vector3(MathF.FusedMultiplyAdd(a.y, b.z, -(a.z * b.y)), MathF.FusedMultiplyAdd(a.z, b.x, -(a.x * b.z)), MathF.FusedMultiplyAdd(a.x, b.y, -(a.y * b.x)));
+            return new Vector3(std.fma(a.y, b.z, -(a.z * b.y)), std.fma(a.z, b.x, -(a.x * b.z)), std.fma(a.x, b.y, -(a.y * b.x)));
         }
 
         public static float length(Vector3 a)
         {
-            return MathF.Sqrt(dot(a, a));
+            return std.sqrt(dot(a, a));
         }
 
         public static Vector3 normalize(Vector3 a)
         {
-            return a * (1.0f / MathF.Sqrt(dot(a, a)));
+            return a * (1.0f / std.sqrt(dot(a, a)));
         }
 
         public static Vector3 min(Vector3 a, Vector3 b)
         {
-            return new Vector3(MathF.Min(a.x, b.x), MathF.Min(a.y, b.y), MathF.Min(a.z, b.z));
+            return new Vector3(std.min(a.x, b.x), std.min(a.y, b.y), std.min(a.z, b.z));
         }
 
         public static Vector3 max(Vector3 a, Vector3 b)
         {
-            return new Vector3(MathF.Max(a.x, b.x), MathF.Max(a.y, b.y), MathF.Max(a.z, b.z));
+            return new Vector3(std.max(a.x, b.x), std.max(a.y, b.y), std.max(a.z, b.z));
         }
 
         // embree::maxDim
         public static int maxDim(Vector3 a)
         {
-            Vector3 b = new Vector3(MathF.Abs(a.x), MathF.Abs(a.y), MathF.Abs(a.z));
+            Vector3 b = new Vector3(std.abs(a.x), std.abs(a.y), std.abs(a.z));
             if (b.x > b.y)
             {
                 if (b.x > b.z)
@@ -354,12 +354,12 @@ namespace openpgl
 
         public static void sincosf(float theta, out float sin, out float cos)
         {
-            (sin, cos) = MathF.SinCos(theta);
+            (sin, cos) = std.sincos(theta);
         }
 
         public static Vector2 toSphericalCoordinates(Vector3 v)
         {
-            Vector2 result = new Vector2(MathF.Acos(v.z), MathF.Atan2(v.y, v.x));
+            Vector2 result = new Vector2(std.acos(v.z), std.atan2(v.y, v.x));
             if (result.y < 0)
             {
                 result.y += 2.0f * M_PI_F;
@@ -374,17 +374,17 @@ namespace openpgl
 
         public static Vector3 sphericalDirection(float theta, float phi)
         {
-            float cosTheta = MathF.Cos(theta);
-            float sinTheta = MathF.Sin(theta);
-            float cosPhi = MathF.Cos(phi);
-            float sinPhi = MathF.Sin(phi);
+            float cosTheta = std.cos(theta);
+            float sinTheta = std.sin(theta);
+            float cosPhi = std.cos(phi);
+            float sinPhi = std.sin(phi);
             return sphericalDirection(cosTheta, sinTheta, cosPhi, sinPhi);
         }
 
         public static Vector3 squareToUniformSphere(Vector2 sample)
         {
             float z = 1.0f - 2.0f * sample.y;
-            float r = MathF.Sqrt(MathF.Max(0.0f, (1.0f - z * z)));
+            float r = std.sqrt(std.max(0.0f, (1.0f - z * z)));
             sincosf(2.0f * M_PI_F * sample.x, out float sinPhi, out float cosPhi);
             return new Vector3(r * cosPhi, r * sinPhi, z);
         }
