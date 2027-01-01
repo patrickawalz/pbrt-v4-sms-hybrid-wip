@@ -1,4 +1,4 @@
-// stdlib/cmath.cs
+// stdlib/libstdcxx/cmath.cs
 
 using System;
 using System.Runtime.CompilerServices;

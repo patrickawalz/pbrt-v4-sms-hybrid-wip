@@ -1,4 +1,4 @@
-// stdlib/stdint.cs
+// stdlib/libc/include/stdint.cs
 
 global using int8_t = System.SByte;
 global using int16_t = System.Int16;

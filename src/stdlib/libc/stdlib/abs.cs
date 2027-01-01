@@ -1,4 +1,4 @@
-// stdlib/abs.cs
+// stdlib/libc/stdlib/abs.cs
 
 using System;
 using System.Runtime.CompilerServices;

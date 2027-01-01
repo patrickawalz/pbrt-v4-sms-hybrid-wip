@@ -1,4 +1,4 @@
-// stdlib/libm/common/s_exp2.cs
+// stdlib/libm/math/w_exp2.cs
 
 using System;
 using System.Runtime.CompilerServices;

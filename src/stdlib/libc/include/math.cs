@@ -1,4 +1,4 @@
-// stdlib/math.cs
+// stdlib/libc/include/math.cs
 
 using System;
 

@@ -1,10 +1,135 @@
-// stdlib/algorithm.cs
+// stdlib/libstdcxx/algorithm.cs: <algorithm>
 
 using System;
 using System.Runtime.CompilerServices;
 
 static partial class std
 {
+    public static uint8_t max(uint8_t a, uint8_t b)
+    {
+        return (a >= b) ? a : b;
+    }
+
+    public static int8_t max(int8_t a, int8_t b)
+    {
+        return (a >= b) ? a : b;
+    }
+
+    public static int16_t max(int16_t a, int16_t b)
+    {
+        return (a >= b) ? a : b;
+    }
+
+    public static uint16_t max(uint16_t a, uint16_t b)
+    {
+        return (a >= b) ? a : b;
+    }
+
+    public static uint8_t min(uint8_t a, uint8_t b)
+    {
+        return (a <= b) ? a : b;
+    }
+
+    public static int8_t min(int8_t a, int8_t b)
+    {
+        return (a <= b) ? a : b;
+    }
+
+    public static int16_t min(int16_t a, int16_t b)
+    {
+        return (a <= b) ? a : b;
+    }
+
+    public static uint16_t min(uint16_t a, uint16_t b)
+    {
+        return (a <= b) ? a : b;
+    }
+
+    // C++ std::min/max return the first argument when equal/unordered: min(a,b) = (b < a) ? b : a
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static float min(float a, float b)
+    {
+        return (b < a) ? b : a;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double min(double a, double b)
+    {
+        return (b < a) ? b : a;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int min(int a, int b)
+    {
+        return (b < a) ? b : a;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static uint min(uint a, uint b)
+    {
+        return (b < a) ? b : a;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static long min(long a, long b)
+    {
+        return (b < a) ? b : a;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ulong min(ulong a, ulong b)
+    {
+        return (b < a) ? b : a;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T min<T>(T a, T b) where T : IComparable<T>
+    {
+        return (b.CompareTo(a) < 0) ? b : a;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static float max(float a, float b)
+    {
+        return (a < b) ? b : a;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double max(double a, double b)
+    {
+        return (a < b) ? b : a;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int max(int a, int b)
+    {
+        return (a < b) ? b : a;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static uint max(uint a, uint b)
+    {
+        return (a < b) ? b : a;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static long max(long a, long b)
+    {
+        return (a < b) ? b : a;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ulong max(ulong a, ulong b)
+    {
+        return (a < b) ? b : a;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T max<T>(T a, T b) where T : IComparable<T>
+    {
+        return (a.CompareTo(b) < 0) ? b : a;
+    }
+
     public static int partition<T>(Span<T> arr, Func<T, bool> pred)
         {
             int first = 0, last = arr.Length;
@@ -94,41 +219,6 @@ static partial class std
         {
             nth_element(new Span<T>(a, first, last - first), nth - first, comp);
         }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap(ref float a, ref float b)
-    {
-        float t = a;
-        a = b;
-        b = t;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap(ref double a, ref double b)
-    {
-        double t = a;
-        a = b;
-        b = t;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap(ref int a, ref int b)
-    {
-        int t = a;
-        a = b;
-        b = t;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap(ref uint a, ref uint b)
-    {
-        uint t = a;
-        a = b;
-        b = t;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap<T>(ref T a, ref T b)
-    {
-        T t = a;
-        a = b;
-        b = t;
-    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static float clamp(float v, float lo, float hi)

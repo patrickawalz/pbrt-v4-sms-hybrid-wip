@@ -37,6 +37,25 @@ piece of code does not meet yet is still the rule; `cohesion.md` lists what is n
 11a. Libraries to be ported in full, each as a project of its own that the others share where they use it: OpenImageIO
     (with OpenEXR), IlmBase/Imath (shared source), Embree (after the others).
 
+11a. Where a function of the stub lives is decided by the header that C or C++ code includes to get it, and inside
+    that by where the C library keeps its source:
+
+        src/stdlib/
+          std.cs                         the class, its accessibility, `global using static std;`
+          libc/include/                  the headers: math.cs (M_PI, FP_*, fpclassify), stdint.cs, stddef.cs, limits.cs
+                                         (INT_MAX ...), float.cs (FLT_EPSILON ...), stdlib.cs (_byteswap_*),
+                                         machine/endian.cs, machine/_default_types.cs
+          libc/stdlib/                   <stdlib.h>: abs.cs, labs.cs
+          libc/string/                   <string.h>: memcpy.cs, memmove.cs
+          libm/math/, libm/common/       <math.h> and <cmath>: one function per file, newlib's names (w_sqrt.cs for
+                                         double, wf_sqrt.cs for float with sqrtf; s_sin.cs, sf_sin.cs; e_exp.cs)
+          libstdcxx/                     the C++ headers: algorithm.cs (min, max, clamp, partition, nth_element),
+                                         utility.cs (swap, pair, make_pair), limits.cs (numeric_limits), cmath.cs (the
+                                         integer overloads of <cmath>)
+
+    The structure is loose (the library is a hybrid of newlib, musl and the GCC library): close to the originals so
+    that a file is found where one looks for it, not a copy of any one of them.
+
 ## 4. pbrt code and our own extensions
 
 11. `Float`, not `double`, wherever pbrt-v4 has `Float` and in our own extensions. No branch on what `Float` is, no

@@ -1,8 +1,4 @@
-// stdlib/stdlib.cs
-
-// The functions of the library can be called bare, as C calls them (sqrtf(x), pow(x, y)), in every project that
-// imports stdlib: std::sqrt(x) of C++ is still std.sqrt(x).
-global using static std;
+// stdlib/libc/include/stdlib.cs
 
 using System;
 
