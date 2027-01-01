@@ -88,7 +88,7 @@ namespace pbrt
         public bool importanceSampling = true;
         // Whether normals and the Newton polish use the closed-form gradients of the nodes (SdfNode.AnalyticGradient) instead of a
         // central difference of the whole field
-        public bool analyticGradient = false;
+        public bool analyticGradient = true;
         // The angle of a pixel in radians: the offset of the central difference of a normal is this times the distance of the hit
         // along its ray (0 keeps the fixed small offset)
         public Float normalFootprint = 0;

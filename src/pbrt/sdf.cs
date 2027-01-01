@@ -174,21 +174,25 @@ namespace pbrt
             return analytic ? AnalyticGradient(p, h) : Gradient(p, h);
         }
 
-        // The step of a difference of the field for a point of a size near one: where the error of the difference is least at the
-        // precision of Float (the cube root of its rounding for the central difference; 1e-6 where Float is double, as before)
-        public static readonly Float DifferenceStep = sizeof(Float) == sizeof(float) ? (Float)std.cbrt(2 * (double)MachineEpsilon) : (Float)1e-6;
+        // The step of a difference of the field for a point of a size near one. Where Float is float it is 5e-4: measured
+        // against gradients in double (docs/measurements/sdf-gradient-float.txt), the central difference is best between
+        // 3.5e-4 and 1e-3 (the rounding of the values shows below that, the curvature of a rounded edge above it). 1e-6 where
+        // Float is double, as before.
+        public static readonly Float DifferenceStep = sizeof(Float) == sizeof(float) ? 5e-4f : (Float)1e-6;
 
-        // The gradient by differences; h is the offset of the samples. Where Float is double, the four samples at the corners
-        // of a tetrahedron (its error is of the first order in h, which is far below the rounding there). Where Float is float,
-        // the six samples of the central differences: their error is of the second order, and h has to be some thousandths
-        // for the rounding of the values not to show.
+        // The gradient by differences; h is the offset of the samples. It is what a node without an analytic gradient falls
+        // back on. Where Float is double, the four samples at the corners of a tetrahedron (its error is of the first order in
+        // h, which is far below the rounding there). Where Float is float, the six samples of the central differences, whose
+        // error is of the second order, each divided by the step that the two rounded points really are apart (which a float
+        // holds exactly): that keeps the digits of a point far from the origin.
         public Vector3f Gradient(Vector3f p, Float h)
         {
             if (sizeof(Float) == sizeof(float))
             {
-                return new Vector3f(Evaluate(new Vector3f(p.x + h, p.y, p.z)) - Evaluate(new Vector3f(p.x - h, p.y, p.z)),
-                                    Evaluate(new Vector3f(p.x, p.y + h, p.z)) - Evaluate(new Vector3f(p.x, p.y - h, p.z)),
-                                    Evaluate(new Vector3f(p.x, p.y, p.z + h)) - Evaluate(new Vector3f(p.x, p.y, p.z - h))) / (2 * h);
+                Float xAhead = p.x + h, xBehind = p.x - h, yAhead = p.y + h, yBehind = p.y - h, zAhead = p.z + h, zBehind = p.z - h;
+                return new Vector3f((Evaluate(new Vector3f(xAhead, p.y, p.z)) - Evaluate(new Vector3f(xBehind, p.y, p.z))) / (xAhead - xBehind),
+                                    (Evaluate(new Vector3f(p.x, yAhead, p.z)) - Evaluate(new Vector3f(p.x, yBehind, p.z))) / (yAhead - yBehind),
+                                    (Evaluate(new Vector3f(p.x, p.y, zAhead)) - Evaluate(new Vector3f(p.x, p.y, zBehind))) / (zAhead - zBehind));
             }
             Vector3f k0 = new Vector3f(1, -1, -1), k1 = new Vector3f(-1, -1, 1), k2 = new Vector3f(-1, 1, -1),
                       k3 = new Vector3f(1, 1, 1);

@@ -319,7 +319,13 @@ namespace pbrt
                 }
                 if (first.Count > 0)
                 {
-                    Expression test = method.Name == "min" ? Expression.LessThan(a.primal, b.primal) : Expression.GreaterThan(a.primal, b.primal);
+                    // Where the two are equal the derivative is that of the first, unless the first is a constant: min(max(q), 0) on
+                    // the face of a box, where max(q) is exactly 0, has the derivative of max(q) and not that of the 0. (In Float a
+                    // point of a flat face is often exactly on it.)
+                    bool firstIsConstant = IsZero(a.d[0]) && IsZero(a.d[1]) && IsZero(a.d[2]);
+                    Expression test = method.Name == "min"
+                        ? (firstIsConstant ? Expression.LessThan(a.primal, b.primal) : Expression.LessThanOrEqual(a.primal, b.primal))
+                        : (firstIsConstant ? Expression.GreaterThan(a.primal, b.primal) : Expression.GreaterThanOrEqual(a.primal, b.primal));
                     output.statements.Add(Expression.IfThenElse(test, Expression.Block(first), Expression.Block(second)));
                 }
                 return value;
