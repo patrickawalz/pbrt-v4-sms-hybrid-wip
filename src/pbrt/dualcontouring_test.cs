@@ -21,9 +21,9 @@ namespace pbrt
             Vector3<double> upper = new Vector3<double>(extent, extent, extent);
             if (method == "carrera")
             {
-                return CarreraDualContouring.Extract((Vector3<double> p) => node.Evaluate(p), lower, upper, resolution, new CarreraOptions { maxOuter = 20 });
+                return CarreraDualContouring.Extract((Vector3<double> p) => node.Evaluate((Vector3f)p), lower, upper, resolution, new CarreraOptions { maxOuter = 20 });
             }
-            return OccupancyDualContouring.Extract((Vector3<double> p) => node.Evaluate(p) < 0, lower, upper, resolution, new OccupancyOptions());
+            return OccupancyDualContouring.Extract((Vector3<double> p) => node.Evaluate((Vector3f)p) < 0, lower, upper, resolution, new OccupancyOptions());
         }
 
         // The number of undirected edges that are not shared by exactly two triangles, and of those that two triangles traverse in the same direction

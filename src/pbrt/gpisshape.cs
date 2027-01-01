@@ -520,7 +520,7 @@ namespace pbrt
             else if (meanName == "sdf")
             {
                 // (the field of "string sdf", as the shape "sdf" reads it: negative inside; the box is its own, with the margin that the process needs)
-                SdfNode field = SdfExpression.Parse(parameters, loc, "gpis", out Vector3<double> fieldLower, out Vector3<double> fieldUpper);
+                SdfNode field = SdfExpression.Parse(parameters, loc, "gpis", out Vector3f fieldLower, out Vector3f fieldUpper);
                 if (parameters.GetOneBool("compile", true))
                 {
                     field = SdfCompiledNode.Compile(field);

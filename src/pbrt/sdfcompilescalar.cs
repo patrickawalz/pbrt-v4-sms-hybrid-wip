@@ -50,7 +50,7 @@ namespace pbrt
             this.expression = expression;
         }
 
-        public static SdfScalar Of(SdfCompileContext context, double value)
+        public static SdfScalar Of(SdfCompileContext context, Float value)
         {
             return new SdfScalar(context, context.Constant(value));
         }
@@ -60,7 +60,7 @@ namespace pbrt
             return new SdfScalar(context, context.Define(value));
         }
 
-        private SdfScalar Lift(double value)
+        private SdfScalar Lift(Float value)
         {
             return Of(context, value);
         }
@@ -70,12 +70,12 @@ namespace pbrt
             return a.Make(a.context.Add(a.expression, b.expression));
         }
 
-        public static SdfScalar operator +(SdfScalar a, double b)
+        public static SdfScalar operator +(SdfScalar a, Float b)
         {
             return a + a.Lift(b);
         }
 
-        public static SdfScalar operator +(double a, SdfScalar b)
+        public static SdfScalar operator +(Float a, SdfScalar b)
         {
             return b.Lift(a) + b;
         }
@@ -85,12 +85,12 @@ namespace pbrt
             return a.Make(a.context.Subtract(a.expression, b.expression));
         }
 
-        public static SdfScalar operator -(SdfScalar a, double b)
+        public static SdfScalar operator -(SdfScalar a, Float b)
         {
             return a - a.Lift(b);
         }
 
-        public static SdfScalar operator -(double a, SdfScalar b)
+        public static SdfScalar operator -(Float a, SdfScalar b)
         {
             return b.Lift(a) - b;
         }
@@ -105,12 +105,12 @@ namespace pbrt
             return a.Make(a.context.Multiply(a.expression, b.expression));
         }
 
-        public static SdfScalar operator *(SdfScalar a, double b)
+        public static SdfScalar operator *(SdfScalar a, Float b)
         {
             return a * a.Lift(b);
         }
 
-        public static SdfScalar operator *(double a, SdfScalar b)
+        public static SdfScalar operator *(Float a, SdfScalar b)
         {
             return b.Lift(a) * b;
         }
@@ -120,12 +120,12 @@ namespace pbrt
             return a.Make(a.context.Divide(a.expression, b.expression));
         }
 
-        public static SdfScalar operator /(SdfScalar a, double b)
+        public static SdfScalar operator /(SdfScalar a, Float b)
         {
             return a / a.Lift(b);
         }
 
-        public static SdfScalar operator /(double a, SdfScalar b)
+        public static SdfScalar operator /(Float a, SdfScalar b)
         {
             return b.Lift(a) / b;
         }
@@ -185,7 +185,7 @@ namespace pbrt
             return Make(context.Min(expression, other.expression));
         }
 
-        public SdfScalar Min(double other)
+        public SdfScalar Min(Float other)
         {
             return Min(Lift(other));
         }
@@ -195,17 +195,17 @@ namespace pbrt
             return Make(context.Max(expression, other.expression));
         }
 
-        public SdfScalar Max(double other)
+        public SdfScalar Max(Float other)
         {
             return Max(Lift(other));
         }
 
-        public SdfScalar Clamp(double lower, double upper)
+        public SdfScalar Clamp(Float lower, Float upper)
         {
             return Max(lower).Min(upper);
         }
 
-        public SdfScalar Pow(double exponent)
+        public SdfScalar Pow(Float exponent)
         {
             return Make(context.Pow(expression, context.Constant(exponent)));
         }
@@ -257,22 +257,22 @@ namespace pbrt
             return new SdfCondition(Expression.GreaterThanOrEqual(expression, other.expression));
         }
 
-        public SdfCondition Lt(double other)
+        public SdfCondition Lt(Float other)
         {
             return Lt(Lift(other));
         }
 
-        public SdfCondition Le(double other)
+        public SdfCondition Le(Float other)
         {
             return Le(Lift(other));
         }
 
-        public SdfCondition Gt(double other)
+        public SdfCondition Gt(Float other)
         {
             return Gt(Lift(other));
         }
 
-        public SdfCondition Ge(double other)
+        public SdfCondition Ge(Float other)
         {
             return Ge(Lift(other));
         }
@@ -283,12 +283,12 @@ namespace pbrt
             return ifTrue.Make(Expression.Condition(condition.expression, ifTrue.expression, ifFalse.expression));
         }
 
-        public static SdfScalar Select(SdfCondition condition, double ifTrue, SdfScalar ifFalse)
+        public static SdfScalar Select(SdfCondition condition, Float ifTrue, SdfScalar ifFalse)
         {
             return Select(condition, Of(ifFalse.context, ifTrue), ifFalse);
         }
 
-        public static SdfScalar Select(SdfCondition condition, SdfScalar ifTrue, double ifFalse)
+        public static SdfScalar Select(SdfCondition condition, SdfScalar ifTrue, Float ifFalse)
         {
             return Select(condition, ifTrue, Of(ifTrue.context, ifFalse));
         }
@@ -312,7 +312,7 @@ namespace pbrt
         }
 
         // The length of (x, y, z) in the norm of the given power, as SdfNorm.Length
-        public static SdfScalar NormLength(SdfScalar x, SdfScalar y, SdfScalar z, double power)
+        public static SdfScalar NormLength(SdfScalar x, SdfScalar y, SdfScalar z, Float power)
         {
             if (power == 2)
             {
@@ -321,7 +321,7 @@ namespace pbrt
             return (x.Abs().Pow(power) + y.Abs().Pow(power) + z.Abs().Pow(power)).Pow(1 / power);
         }
 
-        public static SdfScalar NormLength(SdfScalar x, SdfScalar y, double power)
+        public static SdfScalar NormLength(SdfScalar x, SdfScalar y, Float power)
         {
             if (power == 2)
             {
@@ -331,7 +331,7 @@ namespace pbrt
         }
 
         // The distance to the box with the half sizes (hx, hy) in the plane, as SdfOutline.Box
-        public static SdfScalar OutlineBox(SdfScalar px, SdfScalar py, double hx, double hy)
+        public static SdfScalar OutlineBox(SdfScalar px, SdfScalar py, Float hx, Float hy)
         {
             SdfScalar dx = px.Abs() - hx, dy = py.Abs() - hy;
             SdfScalar ox = dx.Max(0), oy = dy.Max(0);
@@ -340,9 +340,9 @@ namespace pbrt
 
         // The distance from p to the triangle a b c, as SdfTriangle.Distance: the closest point by the regions of its corners, edges
         // and face, chosen in the same order
-        public static SdfScalar TriangleDistance(SdfScalar px, SdfScalar py, SdfScalar pz, Vector3<double> a, Vector3<double> b, Vector3<double> c)
+        public static SdfScalar TriangleDistance(SdfScalar px, SdfScalar py, SdfScalar pz, Vector3f a, Vector3f b, Vector3f c)
         {
-            Vector3<double> ab = b - a, ac = c - a;
+            Vector3f ab = b - a, ac = c - a;
             SdfScalar apx = px - a.x, apy = py - a.y, apz = pz - a.z;
             SdfScalar d1 = apx * ab.x + apy * ab.y + apz * ab.z, d2 = apx * ac.x + apy * ac.y + apz * ac.z;
             SdfScalar r0 = (apx * apx + apy * apy + apz * apz).Sqrt();

@@ -13,12 +13,12 @@ namespace pbrt
             string field = "";
             for (int i = 0; i < count; ++i)
             {
-                double angle = 2 * Math.PI * i / count;
-                double x = std.cos(angle), y = 0.25 * std.sin(5 * angle), z = std.sin(angle);
+                Float angle = 2 * Pi * i / count;
+                Float x = std.cos(angle), y = 0.25f * std.sin(5 * angle), z = std.sin(angle);
                 string part = i % 3 == 0 ? "torus(0.12, 0.04)" : (i % 3 == 1 ? "sphere(0.1)" : "box(0.08, 0.06, 0.1, 0.01)");
                 if (turned)
                 {
-                    part = "rotate(" + part + ", " + (360 * rng.Uniform<double>()).ToString("F1") + ", " + (360 * rng.Uniform<double>()).ToString("F1") + ", 0)";
+                    part = "rotate(" + part + ", " + (360 * rng.Uniform<Float>()).ToString("F1") + ", " + (360 * rng.Uniform<Float>()).ToString("F1") + ", 0)";
                 }
                 part = "translate(" + part + ", " + x.ToString("F3") + ", " + y.ToString("F3") + ", " + z.ToString("F3") + ")";
                 field = i == 0 ? part : blend.Replace("A", field).Replace("B", part);
@@ -57,7 +57,7 @@ namespace pbrt
         public static void SdfCompile_SameValues()
         {
             string[] names = Names(), fields = Fields();
-            SdfTime.Current = 0.3;
+            SdfTime.Current = 0.3f;
             for (int f = 0; f < fields.Length; ++f)
             {
                 SdfNode walked = SdfParser.Parse(fields[f], new SdfParseContext());
@@ -65,13 +65,13 @@ namespace pbrt
                 CHECK(compiled is SdfCompiledNode);
                 RNG rng = new RNG(73);
                 int different = 0;
-                double worst = 0;
+                Float worst = 0;
                 for (int i = 0; i < 100000; ++i)
                 {
-                    Vector3<double> p = new Vector3<double>(1.3 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1));
-                    double expected = walked.Evaluate(p), value = compiled.Evaluate(p);
+                    Vector3f p = new Vector3f(1.3f * (2 * rng.Uniform<Float>() - 1), 1.3f * (2 * rng.Uniform<Float>() - 1), 1.3f * (2 * rng.Uniform<Float>() - 1));
+                    Float expected = walked.Evaluate(p), value = compiled.Evaluate(p);
                     worst = std.max(worst, std.abs(expected - value));
-                    different += std.abs(expected - value) > 1e-12 * std.max(1.0, std.abs(expected)) ? 1 : 0;
+                    different += std.abs(expected - value) > 1e-5f * std.max(1.0f, std.abs(expected)) ? 1 : 0;
                 }
                 Console.WriteLine("{0}: largest difference between the compiled and the walked value {1:E1}", names[f], worst);
                 CHECK_EQ(different, 0);
@@ -85,12 +85,12 @@ namespace pbrt
         public static void SdfCompile_Gradient()
         {
             string[] names = Names(), fields = Fields();
-            SdfTime.Current = 0.3;
+            SdfTime.Current = 0.3f;
             for (int f = 0; f < fields.Length; ++f)
             {
                 SdfNode walked = SdfParser.Parse(fields[f], new SdfParseContext());
                 SdfNode compiled = SdfCompiledNode.Compile(walked);
-                SdfGradientFunction function = SdfGradientCompiler.Compile(walked, 1e-6);
+                SdfGradientFunction function = SdfGradientCompiler.Compile(walked, SdfNode.DifferenceStep);
                 if (function == null)
                 {
                     // A field without a blend keeps the gradients of its nodes
@@ -99,16 +99,17 @@ namespace pbrt
                 }
                 RNG rng = new RNG(77);
                 int count = 100000, apart = 0, wrongValue = 0;
-                Vector3<double>[] points = new Vector3<double>[count];
-                double worst = 0;
+                Vector3f[] points = new Vector3f[count];
+                Float worst = 0;
                 for (int i = 0; i < count; ++i)
                 {
-                    points[i] = new Vector3<double>(1.3 * (2 * rng.Uniform<double>() - 1), 0.5 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1));
-                    double value = function(points[i].x, points[i].y, points[i].z, out double gx, out double gy, out double gz);
-                    Vector3<double> expected = walked.Gradient(points[i], 1e-6);
-                    double difference = Length(new Vector3<double>(gx, gy, gz) - expected);
-                    wrongValue += std.abs(value - walked.Evaluate(points[i])) > 1e-12 * std.max(1.0, std.abs(value)) ? 1 : 0;
-                    if (!(difference <= 1e-4))
+                    points[i] = new Vector3f(1.3f * (2 * rng.Uniform<Float>() - 1), 0.5f * (2 * rng.Uniform<Float>() - 1), 1.3f * (2 * rng.Uniform<Float>() - 1));
+                    Float value = function(points[i].x, points[i].y, points[i].z, out Float gx, out Float gy, out Float gz);
+                    Vector3f expected = walked.Gradient(points[i], SdfNode.DifferenceStep);
+                    Float difference = Length(new Vector3f(gx, gy, gz) - expected);
+                    wrongValue += std.abs(value - walked.Evaluate(points[i])) > 1e-5f * std.max(1.0f, std.abs(value)) ? 1 : 0;
+                    // (what the difference is good for: see SdfTesting.DifferenceError)
+                    if (!(difference <= SdfTesting.DifferenceError))
                     {
                         ++apart;
                     }
@@ -117,22 +118,22 @@ namespace pbrt
                         worst = std.max(worst, difference);
                     }
                 }
-                double[] best = { double.MaxValue, double.MaxValue };
-                double sum = 0;
+                Float[] best = { Float.MaxValue, Float.MaxValue };
+                Float sum = 0;
                 for (int round = 0; round < 5; ++round)
                 {
                     System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
                     for (int i = 0; i < count; ++i)
                     {
-                        sum += compiled.Gradient(points[i], 1e-6).x;
+                        sum += compiled.Gradient(points[i], SdfNode.DifferenceStep).x;
                     }
-                    best[0] = std.min(best[0], watch.Elapsed.TotalSeconds * 1e9 / count);
+                    best[0] = std.min(best[0], (Float)watch.Elapsed.TotalSeconds * 1e9f / count);
                     watch.Restart();
                     for (int i = 0; i < count; ++i)
                     {
-                        sum += function(points[i].x, points[i].y, points[i].z, out double gx, out double gy, out double gz) + gx;
+                        sum += function(points[i].x, points[i].y, points[i].z, out Float gx, out Float gy, out Float gz) + gx;
                     }
-                    best[1] = std.min(best[1], watch.Elapsed.TotalSeconds * 1e9 / count);
+                    best[1] = std.min(best[1], (Float)watch.Elapsed.TotalSeconds * 1e9f / count);
                 }
                 Console.WriteLine("{0}: {1} of {2} gradients more than 1e-4 from the difference (the others within {3:E1}); {4:F0} ns by four values, {5:F0} ns by the one function [{6:F2}]",
                                   names[f], apart, count, worst, best[0], best[1], sum);
@@ -146,21 +147,21 @@ namespace pbrt
         public static void SdfCompile_Speed()
         {
             string[] names = Names(), fields = Fields();
-            SdfTime.Current = 0.3;
+            SdfTime.Current = 0.3f;
             int count = 400000;
-            Vector3<double>[] points = new Vector3<double>[count];
+            Vector3f[] points = new Vector3f[count];
             RNG rng = new RNG(75);
             for (int i = 0; i < count; ++i)
             {
-                points[i] = new Vector3<double>(1.3 * (2 * rng.Uniform<double>() - 1), 0.5 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1));
+                points[i] = new Vector3f(1.3f * (2 * rng.Uniform<Float>() - 1), 0.5f * (2 * rng.Uniform<Float>() - 1), 1.3f * (2 * rng.Uniform<Float>() - 1));
             }
             for (int f = 0; f < fields.Length; ++f)
             {
                 SdfNode walked = SdfParser.Parse(fields[f], new SdfParseContext());
                 SdfNode compiled = SdfCompiledNode.Compile(walked);
                 SdfNode[] forms = { walked, compiled };
-                double[] best = { double.MaxValue, double.MaxValue };
-                double sum = 0;
+                Float[] best = { Float.MaxValue, Float.MaxValue };
+                Float sum = 0;
                 for (int round = 0; round < 7; ++round)
                 {
                     for (int which = 0; which < 2; ++which)
@@ -172,7 +173,7 @@ namespace pbrt
                         {
                             sum += field.Evaluate(points[i]);
                         }
-                        best[which] = std.min(best[which], watch.Elapsed.TotalSeconds * 1e9 / used);
+                        best[which] = std.min(best[which], (Float)watch.Elapsed.TotalSeconds * 1e9f / used);
                     }
                 }
                 Console.WriteLine("{0}: {1:F0} ns walked, {2:F0} ns compiled ({3:F2} times faster) [{4:F3}]", names[f], best[0], best[1], best[0] / best[1], sum);

@@ -1,0 +1,161 @@
+// (not in pbrt-v4) sdfgradientstudy_test.cs
+//
+// A measurement, not a check: the gradient of an SDF by the tetrahedral difference, by the central difference and by the
+// analytic form, against a reference written by the build in double (SdfGradientStudy.WriteReference), and what each costs.
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using testing;
+
+namespace pbrt
+{
+    public static unsafe class SdfGradientStudyTests
+    {
+        public static readonly string[] Expressions =
+        {
+            "sphere(1)",
+            "torus(0.8, 0.25)",
+            "box(0.6, 0.4, 0.5, 0.1)",
+            "smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3)",
+            "translate(sphere(1), 100, 0, 0)",
+            "translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70)"
+        };
+
+        public const string ReferencePath = "/tmp/sdfgradient_reference.txt";
+        public const int PointsPerExpression = 4000;
+
+        // The points near the surface of each field, rounded to float so that both builds take the same ones, and the gradient
+        // there in double by a central difference with the step 1e-5
+        [TEST("SdfGradientStudy", "WriteReference")]
+        public static void WriteReference()
+        {
+            if (sizeof(Float) != sizeof(double) && !ReferenceInDouble)
+            {
+                return;
+            }
+            using (StreamWriter writer = new StreamWriter(ReferencePath))
+            {
+                for (int e = 0; e < Expressions.Length; ++e)
+                {
+                    SdfNode field = SdfParser.Parse(Expressions[e], new SdfParseContext());
+                    field.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows);
+                    RNG rng = new RNG((ulong)(77 + e));
+                    int written = 0;
+                    while (written < PointsPerExpression)
+                    {
+                        Vector3<double> p = new Vector3<double>(lower.x + (upper.x - lower.x) * rng.Uniform<double>(), lower.y + (upper.y - lower.y) * rng.Uniform<double>(),
+                                                                lower.z + (upper.z - lower.z) * rng.Uniform<double>());
+                        bool ok = true;
+                        for (int i = 0; i < 12 && ok; ++i)
+                        {
+                            double f = field.Evaluate(p);
+                            Vector3<double> g = Central(field, p, 1e-5);
+                            double g2 = LengthSquared(g);
+                            ok = g2 > 1e-6;
+                            if (ok)
+                            {
+                                p = p - g * (f / g2);
+                            }
+                        }
+                        p = new Vector3<double>((float)p.x, (float)p.y, (float)p.z);
+                        if (!ok || std.abs(field.Evaluate(p)) > 1e-3)
+                        {
+                            continue;
+                        }
+                        Vector3<double> reference = Central(field, p, 1e-5);
+                        writer.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0} {1:R} {2:R} {3:R} {4:R} {5:R} {6:R}", e, (float)p.x, (float)p.y, (float)p.z,
+                                                       reference.x, reference.y, reference.z));
+                        ++written;
+                    }
+                }
+            }
+
+            // What the double build costs, for the comparison with the other build
+            foreach (string expression in Expressions)
+            {
+                SdfNode walked = SdfParser.Parse(expression, new SdfParseContext());
+                SdfNode compiled = SdfCompiledNode.Compile(walked);
+                walked.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows);
+                Vector3<double>[] points = new Vector3<double>[2000];
+                RNG rng = new RNG(5);
+                for (int i = 0; i < points.Length; ++i)
+                {
+                    points[i] = new Vector3<double>(lower.x + (upper.x - lower.x) * rng.Uniform<double>(), lower.y + (upper.y - lower.y) * rng.Uniform<double>(),
+                                                    lower.z + (upper.z - lower.z) * rng.Uniform<double>());
+                }
+                double sum = 0;
+                double valueWalked = Time(() => { for (int i = 0; i < points.Length; ++i) { sum += walked.Evaluate(points[i]); } }, points.Length);
+                double valueCompiled = Time(() => { for (int i = 0; i < points.Length; ++i) { sum += compiled.Evaluate(points[i]); } }, points.Length);
+                double tetra = Time(() => { for (int i = 0; i < points.Length; ++i) { sum += compiled.Gradient(points[i], 1e-6).x; } }, points.Length);
+                double analytic = Time(() => { for (int i = 0; i < points.Length; ++i) { sum += compiled.AnalyticGradient(points[i], 1e-6).x; } }, points.Length);
+                Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                                                "STUDY double {0}: value walked {1:F1} ns, compiled {2:F1} ns; gradient (compiled field) tetrahedral {3:F1} ns, analytic {4:F1} ns [{5:F3}]",
+                                                expression, valueWalked, valueCompiled, tetra, analytic, sum));
+            }
+
+            // Rays against the shape
+            foreach (string expression in new string[] { Expressions[0], Expressions[3] })
+            {
+                SdfParseContext context = new SdfParseContext();
+                context.domainRadius = 3 * std.sqrt(3.0);
+                SdfShapeOptions options = new SdfShapeOptions();
+                options.countEvaluations = true;
+                SdfShape shape = new SdfShape(new Transform(), new Transform(), false, SdfParser.Parse(expression, context), new Point3f(-3, -3, -3), new Point3f(3, 3, 3),
+                                              options);
+                TraceRays(shape, expression, "double");
+            }
+        }
+
+        public static bool ReferenceInDouble = true;
+
+        private static Vector3<double> Central(SdfNode field, Vector3<double> p, double h)
+        {
+            return new Vector3<double>(field.Evaluate(new Vector3<double>(p.x + h, p.y, p.z)) - field.Evaluate(new Vector3<double>(p.x - h, p.y, p.z)),
+                                       field.Evaluate(new Vector3<double>(p.x, p.y + h, p.z)) - field.Evaluate(new Vector3<double>(p.x, p.y - h, p.z)),
+                                       field.Evaluate(new Vector3<double>(p.x, p.y, p.z + h)) - field.Evaluate(new Vector3<double>(p.x, p.y, p.z - h))) / (2 * h);
+        }
+
+        public static double Time(Action action, int count)
+        {
+            double best = double.MaxValue;
+            for (int repeat = 0; repeat < 40; ++repeat)
+            {
+                Stopwatch watch = Stopwatch.StartNew();
+                action();
+                best = std.min(best, watch.Elapsed.TotalSeconds * 1e9 / count);
+            }
+            return best;
+        }
+
+        public static void TraceRays(SdfShape shape, string expression, string build)
+        {
+            int rays = 40000;
+            Ray[] ray = new Ray[rays];
+            RNG rng = new RNG(11);
+            for (int i = 0; i < rays; ++i)
+            {
+                Vector3f from = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                Vector3f jitter = new Vector3f(1.6f * (rng.Uniform<Float>() - .5f), 1.6f * (rng.Uniform<Float>() - .5f), 1.6f * (rng.Uniform<Float>() - .5f));
+                Point3f o = new Point3f(0, 0, 0) + 6 * from;
+                ray[i] = new Ray(o, Normalize(new Point3f(0, 0, 0) + jitter - o));
+            }
+            int hits = 0;
+            double best = double.MaxValue;
+            for (int repeat = 0; repeat < 5; ++repeat)
+            {
+                hits = 0;
+                Stopwatch watch = Stopwatch.StartNew();
+                for (int i = 0; i < rays; ++i)
+                {
+                    hits += shape.Intersect(ray[i]) ? 1 : 0;
+                }
+                best = std.min(best, watch.Elapsed.TotalSeconds * 1e9 / rays);
+            }
+            Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "STUDY {0} rays on {1}: {2:F0} ns a ray, {3} of {4} hit, {5:F1} values of the march a ray",
+                                            build, expression, best, hits, rays, shape.marchEvaluations / (5.0 * rays)));
+        }
+    }
+}

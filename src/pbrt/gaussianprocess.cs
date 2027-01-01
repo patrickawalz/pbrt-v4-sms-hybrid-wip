@@ -254,12 +254,12 @@ namespace pbrt
 
         public override double Value(Vector3<double> p)
         {
-            return scale * node.Evaluate(p);
+            return scale * node.Evaluate((Vector3f)p);
         }
 
         public override Vector3<double> Gradient(Vector3<double> p)
         {
-            return scale * node.AnalyticGradient(p, 1e-5);
+            return scale * new Vector3<double>(node.AnalyticGradient((Vector3f)p, SdfNode.DifferenceStep));
         }
 
         public override double Lipschitz()

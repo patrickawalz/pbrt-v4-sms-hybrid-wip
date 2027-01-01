@@ -123,6 +123,30 @@ has a choice, the one that leaves fewer ties between an extension and anything b
      that did the same are `AngleBetween` now (17234 against 17424 in `double`).
    * `Triangle.IntersectTriangle` (`shapes.cs`): **done**, the edge functions are pbrt-v4's again (`DifferenceOfProducts` in `Float`,
      the fall back to `double` only where one is zero).
+   * **The SDF family: done** (1 January 2027, 31 `sdf*.cs` files with the compiler of the fields and the tests). Nothing
+     in it asks the size of `Float`: the step of a difference is `cbrt(MachineEpsilon) / 4`, the epsilon of a hit
+     `64 MachineEpsilon` of the size of the box, the tolerances multiples of `MachineEpsilon`, the bounds of the tests a fixed
+     part plus a multiple of `MachineEpsilon`. What it took:
+     - the gradient is analytic by default (`SdfShapeOptions.analyticGradient`); the fall back is the central difference over
+       the step the two rounded points really are apart. Measured in `docs/measurements/sdf-gradient-float.txt`;
+     - the compiled gradient of `min` and `max` takes the operand that is not a constant where the two are equal (the flat
+       face of a box had a zero gradient);
+     - the mesh (`SdfMeshDistance`, `SdfMeshPart`) has an analytic gradient from the closest point: one search, not six values;
+     - the carving (`sdfcarving.cs`) with pbrt's compensated arithmetic: the points of three balls from `InnerProduct` and
+       `DifferenceOfProducts`; the convex hull asks the side of a point with `Orientation` (`TwoSum` differences, `TwoProd`
+       triple products, the plain value first where it is above its bound) and has no tolerance; a point next to one that is
+       there is the same point (cells of 4096 roundings), and the planes and the box are moved out by four cells. The
+       decomposition takes two to three times as long as it did in `double` (more facets);
+     - `SdfConvexPolyhedron` and `SdfCurveTube` had tolerances and steps below a rounding of float.
+     Run with `Float` = float: 86 + 59 tests of the SDF suites and of `DualContouring`, `GaussianProcess`, `Gpis`,
+     `Macrofacet` pass. Four scenes of `scenes/sdfshapes` against the build in `double` (12 or 24 spp, mean of the image):
+     roundedbox 0.57764 / 0.57763, metaballs 0.6104 / 0.6121, dini_search 0.6304 / 0.6263, klein 0.5048 / 0.5094; the normals
+     of the first hit differ at 0.00 to 0.32% of the pixels. The last two differences are above what two seeds of the build
+     in `double` differ by (0.0004, 0.0006) and are not explained yet (the Dini search was repaired, see below; klein is not).
+     Rays on a sphere 760 ns against 936 ns, on a blend 1800 against 2563 ns.
+   * The build with `Float` = double (`PBRT_FLOAT_AS_DOUBLE`) does not compile: 538 errors, nearly all outside the SDF
+     family (path guiding, OSL, `util/spectrum.cs`, `cpu/aggregates.cs`, ...; `util/noise.cs` has a `double` overload of
+     `Noise` beside the `Float` one, for `shellexpression.cs`). Not begun.
    * Still to compare with pbrt-v4, by their count of `double`: `util/spectrum.cs` (121), `util/math.cs` (106), `bxdfs.cs` (67),
      `cameras.cs` (62), `cpu/integrators.cs` (51), `film.cs` (39), `util/transform.cs` (39), `shapes.cs` (the diced quadrics),
      `util/sampling.cs` (26), `lights.cs` (15), `media.cs` (13), `samplers.cs` (8). Some of these are pbrt-v4's own.
@@ -138,17 +162,9 @@ has a choice, the one that leaves fewer ties between an extension and anything b
   `double`), the density integrates to 0.985..1.029 where it integrates to 1, and one visible solid angle came out 8% high
   (`LineSampling.RotatedRectangle`). The ends of the visible intervals of a line behind the shadow triangles are where the
   digits go. It stays in `double` until the intervals have a form that holds at 32 bits.
+
 Tried and not yet carried through:
 
-* The SDF family (`sdf*.cs`, 30 files, with its compiler), on the branch `float-sdf`, 31 December 2026. The SDF compiler calls
-  the `std` stub there in place of `System.Math`. Found so far, and changed on the branch: the hit distance of the tracer is 64
-  roundings of `Float` (1e-8 cannot be reached at 32 bits: the march ran to its last step); the step of the differences is
-  `SdfNode.DifferenceStep`, and the gradient is the central difference where `Float` is `float` (the tetrahedral difference
-  is of the first order in the step, which shows once the step is some thousandths); guards against underflow and paddings
-  of bounds. `Sdf.*` passes (33 tests). Of the other SDF suites 62 tests pass and 21 fail, most on counts against bounds
-  written for `double`; two are not yet explained (`ngonprism` against `hexprism` differ by more than 1e-4 at a quarter of
-  the points; surface points outside their box). `SdfCarving.Mesh` does not end in reasonable time: the half space of a cut
-  is a ball of 64 radii, and where it meets the other balls the digits are lost. Not merged until all of it passes.
 * To do in `Float` as well, by decision of 31 December 2026: the Gaussian process implicit surfaces (`gpis*.cs`,
   `gaussianprocess.cs`) and the micrograin and PolyGrain files (`util/micrograin.cs`: our own C++, not a port to keep in
   `double`), with pbrt's compensated arithmetic (`DifferenceOfProducts`, `SumOfProducts`, `TwoProd`, `CompensatedFloat`)
@@ -168,6 +184,14 @@ Tried and not yet carried through:
   shapes use are in `patchfit.cs`. No scene in `scenes/` used `curvedpatches`.
 
 ## Found on the way
+
+* 1 January 2027, `SdfDini` (`Shape "sdf"` `dini(..., "search")`): the search took the (u, v) of the other pass of the sheet,
+  0.03 away, for 64 of 30000 points of the surface (in `double`; the table of the profile keeps one foot, and v and pi - v
+  are as far from the axis). The descent starts from both now: 0 of 30000.
+* 1 January 2027, `SdfDda.TrianglesOfCells`: the tube of the test was wound inside out, so with the winding number its field
+  had no sign. Rewound.
+* 1 January 2027: the columns blend of hg_sdf (`SdfStepBlend`) jumps where one of the two fields crosses the width of the
+  blend, by as much as the radius of a column. Left as hg_sdf has it; its test lets a step across the jump through.
 
 * `HazyGloss.TransmissionHaze` failed, and failed in the repository as it was received (checked with the binaries built before
   any change). `HazyTransmissionBxDF` added to `f` and to `PDF` the light that crosses the interface and the layer without a

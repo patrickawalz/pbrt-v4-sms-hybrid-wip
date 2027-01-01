@@ -667,6 +667,13 @@ namespace pbrt
         {
             return v / Length(v);
         }
+        // (not in pbrt-v4) The unit vector of v, and the z axis for the vector of no length
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector3f SafeNormalize(Vector3f v)
+        {
+            Float length = Length(v);
+            return length > 0 ? new Vector3f(v.x / length, v.y / length, v.z / length) : new Vector3f(0, 0, 1);
+        }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Float Dot(Vector3f v, Vector3f w)
         {
@@ -1405,6 +1412,12 @@ namespace pbrt
         public static explicit operator Point3f(Vector3<T> v)
         {
             return new Point3f(Float.CreateTruncating(v.x), Float.CreateTruncating(v.y), Float.CreateTruncating(v.z));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static explicit operator Vector3f(Vector3<T> v)
+        {
+            return new Vector3f(Float.CreateTruncating(v.x), Float.CreateTruncating(v.y), Float.CreateTruncating(v.z));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

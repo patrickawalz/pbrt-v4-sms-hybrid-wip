@@ -21,18 +21,18 @@ namespace pbrt
 {
 
     // The value at (x, y, z), with the gradient in (gx, gy, gz)
-    public delegate double SdfGradientFunction(double x, double y, double z, out double gx, out double gy, out double gz);
+    public delegate Float SdfGradientFunction(Float x, Float y, Float z, out Float gx, out Float gy, out Float gz);
 
     // SdfGradientCompiler Definition
     public sealed class SdfGradientCompiler
     {
         // The function for a field, or null for a field without a compiled form or with one that is not taken. step is the
         // offset of the differences for what is called.
-        public static SdfGradientFunction Compile(SdfNode source, double step)
+        public static SdfGradientFunction Compile(SdfNode source, Float step)
         {
-            ParameterExpression x = Expression.Parameter(typeof(double), "x");
-            ParameterExpression y = Expression.Parameter(typeof(double), "y");
-            ParameterExpression z = Expression.Parameter(typeof(double), "z");
+            ParameterExpression x = Expression.Parameter(typeof(Float), "x");
+            ParameterExpression y = Expression.Parameter(typeof(Float), "y");
+            ParameterExpression z = Expression.Parameter(typeof(Float), "z");
             SdfCompileContext primal = new SdfCompileContext();
             Expression result = primal.Compile(source, x, y, z);
             // Without a blend the gradients of the nodes are the faster way: a union asks only the nearest operand for its
@@ -46,9 +46,9 @@ namespace pbrt
             compiler.partials[x] = new Expression[] { compiler.output.Constant(1), compiler.output.Constant(0), compiler.output.Constant(0) };
             compiler.partials[y] = new Expression[] { compiler.output.Constant(0), compiler.output.Constant(1), compiler.output.Constant(0) };
             compiler.partials[z] = new Expression[] { compiler.output.Constant(0), compiler.output.Constant(0), compiler.output.Constant(1) };
-            ParameterExpression gx = Expression.Parameter(typeof(double).MakeByRefType(), "gx");
-            ParameterExpression gy = Expression.Parameter(typeof(double).MakeByRefType(), "gy");
-            ParameterExpression gz = Expression.Parameter(typeof(double).MakeByRefType(), "gz");
+            ParameterExpression gx = Expression.Parameter(typeof(Float).MakeByRefType(), "gx");
+            ParameterExpression gy = Expression.Parameter(typeof(Float).MakeByRefType(), "gy");
+            ParameterExpression gz = Expression.Parameter(typeof(Float).MakeByRefType(), "gz");
             try
             {
                 foreach (Expression statement in primal.statements)
@@ -63,7 +63,7 @@ namespace pbrt
                 body.Add(value.primal);
                 List<ParameterExpression> variables = new List<ParameterExpression>(primal.variables);
                 variables.AddRange(compiler.output.variables);
-                return Expression.Lambda<SdfGradientFunction>(Expression.Block(typeof(double), variables, body), x, y, z, gx, gy, gz).Compile();
+                return Expression.Lambda<SdfGradientFunction>(Expression.Block(typeof(Float), variables, body), x, y, z, gx, gy, gz).Compile();
             }
             catch (NotSupportedException)
             {
@@ -72,13 +72,13 @@ namespace pbrt
         }
 
         // The gradient of a node that is called, for the compiled function
-        public static Vector3<double> NodeGradient(SdfNode node, double x, double y, double z, double step)
+        public static Vector3f NodeGradient(SdfNode node, Float x, Float y, Float z, Float step)
         {
-            return node.Gradient(new Vector3<double>(x, y, z), step, true);
+            return node.Gradient(new Vector3f(x, y, z), step, true);
         }
 
         // SdfGradientCompiler Private Methods
-        private SdfGradientCompiler(SdfCompileContext primal, double step)
+        private SdfGradientCompiler(SdfCompileContext primal, Float step)
         {
             this.primal = primal;
             this.step = step;
@@ -112,7 +112,7 @@ namespace pbrt
         // A statement of the compiled form, with the derivatives of what it sets
         private void Statement(Expression statement)
         {
-            if (statement is BinaryExpression && statement.NodeType == ExpressionType.Assign && ((BinaryExpression)statement).Left.Type == typeof(double))
+            if (statement is BinaryExpression && statement.NodeType == ExpressionType.Assign && ((BinaryExpression)statement).Left.Type == typeof(Float))
             {
                 BinaryExpression assign = (BinaryExpression)statement;
                 ParameterExpression variable = (ParameterExpression)assign.Left;
@@ -160,7 +160,7 @@ namespace pbrt
         {
             if (!partials.TryGetValue(variable, out Expression[] derivatives))
             {
-                derivatives = new Expression[] { output.Changing(typeof(double)), output.Changing(typeof(double)), output.Changing(typeof(double)) };
+                derivatives = new Expression[] { output.Changing(typeof(Float)), output.Changing(typeof(Float)), output.Changing(typeof(Float)) };
                 partials.Add(variable, derivatives);
             }
             return derivatives;
@@ -230,8 +230,8 @@ namespace pbrt
             {
                 // One of two values by a test: the value and the derivatives of the one that the test picks
                 ConditionalExpression choice = (ConditionalExpression)e;
-                ParameterExpression picked = output.Changing(typeof(double));
-                Expression[] derivatives = { output.Changing(typeof(double)), output.Changing(typeof(double)), output.Changing(typeof(double)) };
+                ParameterExpression picked = output.Changing(typeof(Float));
+                Expression[] derivatives = { output.Changing(typeof(Float)), output.Changing(typeof(Float)), output.Changing(typeof(Float)) };
                 Expression first = output.Scoped(() => Assign(picked, derivatives, Differentiate(choice.IfTrue)));
                 Expression second = output.Scoped(() => Assign(picked, derivatives, Differentiate(choice.IfFalse)));
                 output.statements.Add(Expression.IfThenElse(choice.Test, first, second));
@@ -266,43 +266,43 @@ namespace pbrt
         private Value Call(MethodCallExpression call)
         {
             MethodInfo method = call.Method;
-            if (method.DeclaringType == typeof(Math) && call.Arguments.Count == 1)
+            if (method.DeclaringType == typeof(std) && call.Arguments.Count == 1)
             {
                 Value a = Differentiate(call.Arguments[0]);
-                if (method.Name == "Sqrt")
+                if (method.Name == "sqrt")
                 {
                     // 1 / (2 sqrt), kept finite at 0, where the derivatives of what is under the root are 0 too (the length of
                     // the part of a point that is outside of a box, for a point inside it)
                     Expression root = output.Define(output.Sqrt(a.primal));
-                    return Chain(root, a, output.Divide(output.Constant(0.5), output.Max(root, output.Constant(1e-150))));
+                    return Chain(root, a, output.Divide(output.Constant(0.5f), output.Max(root, output.Constant(1e-6f))));
                 }
-                if (method.Name == "Abs")
+                if (method.Name == "abs")
                 {
                     return Chain(output.Abs(a.primal), a, Expression.Call(copySignMethod, output.Constant(1), a.primal));
                 }
-                if (method.Name == "Sin")
+                if (method.Name == "sin")
                 {
                     return Chain(output.Sin(a.primal), a, output.Cos(a.primal));
                 }
-                if (method.Name == "Cos")
+                if (method.Name == "cos")
                 {
                     return Chain(output.Cos(a.primal), a, output.Negate(output.Sin(a.primal)));
                 }
-                if (method.Name == "Floor")
+                if (method.Name == "floor")
                 {
                     return Constant(output.Define(output.Floor(a.primal)));
                 }
-                if (method.Name == "Round")
+                if (method.Name == "rint")
                 {
                     return Constant(output.Define(output.Round(a.primal)));
                 }
                 throw new NotSupportedException();
             }
-            if (method.DeclaringType == typeof(Math) && (method.Name == "Min" || method.Name == "Max"))
+            if (method.DeclaringType == typeof(std) && (method.Name == "min" || method.Name == "max"))
             {
                 Value a = Differentiate(call.Arguments[0]), b = Differentiate(call.Arguments[1]);
                 Value value = new Value();
-                value.primal = output.Define(method.Name == "Min" ? output.Min(a.primal, b.primal) : output.Max(a.primal, b.primal));
+                value.primal = output.Define(method.Name == "min" ? output.Min(a.primal, b.primal) : output.Max(a.primal, b.primal));
                 value.d = new Expression[3];
                 List<Expression> first = new List<Expression>(), second = new List<Expression>();
                 for (int i = 0; i < 3; ++i)
@@ -312,14 +312,20 @@ namespace pbrt
                         value.d[i] = a.d[i];
                         continue;
                     }
-                    ParameterExpression derivative = output.Changing(typeof(double));
+                    ParameterExpression derivative = output.Changing(typeof(Float));
                     value.d[i] = derivative;
                     first.Add(Expression.Assign(derivative, a.d[i]));
                     second.Add(Expression.Assign(derivative, b.d[i]));
                 }
                 if (first.Count > 0)
                 {
-                    Expression test = method.Name == "Min" ? Expression.LessThan(a.primal, b.primal) : Expression.GreaterThan(a.primal, b.primal);
+                    // Where the two are equal the derivative is that of the first, unless the first is a constant: min(max(q), 0) on
+                    // the face of a box, where max(q) is exactly 0, has the derivative of max(q) and not that of the 0. (In Float a
+                    // point of a flat face is often exactly on it.)
+                    bool firstIsConstant = IsZero(a.d[0]) && IsZero(a.d[1]) && IsZero(a.d[2]);
+                    Expression test = method.Name == "min"
+                        ? (firstIsConstant ? Expression.LessThan(a.primal, b.primal) : Expression.LessThanOrEqual(a.primal, b.primal))
+                        : (firstIsConstant ? Expression.GreaterThan(a.primal, b.primal) : Expression.GreaterThanOrEqual(a.primal, b.primal));
                     output.statements.Add(Expression.IfThenElse(test, Expression.Block(first), Expression.Block(second)));
                 }
                 return value;
@@ -331,13 +337,13 @@ namespace pbrt
             List<int> first3 = new List<int>();
             foreach (Expression argument in call.Arguments)
             {
-                if (argument.Type == typeof(double))
+                if (argument.Type == typeof(Float))
                 {
                     numbers.Add(Differentiate(argument));
                     arguments.Add(null);
                     first3.Add(-1);
                 }
-                else if (argument is NewExpression && argument.Type == typeof(Vector3<double>) && ((NewExpression)argument).Arguments.Count == 3)
+                else if (argument is NewExpression && argument.Type == typeof(Vector3f) && ((NewExpression)argument).Arguments.Count == 3)
                 {
                     first3.Add(numbers.Count);
                     foreach (Expression component in ((NewExpression)argument).Arguments)
@@ -360,13 +366,13 @@ namespace pbrt
             {
                 throw new NotSupportedException();
             }
-            Func<int, double, Expression> shifted = (int which, double by) =>
+            Func<int, Float, Expression> shifted = (int which, Float by) =>
             {
                 List<Expression> actual = new List<Expression>();
                 int number = 0;
                 for (int i = 0; i < call.Arguments.Count; ++i)
                 {
-                    if (call.Arguments[i].Type == typeof(double))
+                    if (call.Arguments[i].Type == typeof(Float))
                     {
                         actual.Add(number == which ? output.Add(numbers[number].primal, output.Constant(by)) : numbers[number].primal);
                         ++number;
@@ -411,7 +417,7 @@ namespace pbrt
                     // The gradient of the node, asked once for its three numbers
                     if (gradient == null)
                     {
-                        ParameterExpression stored = Expression.Variable(typeof(Vector3<double>));
+                        ParameterExpression stored = Expression.Variable(typeof(Vector3f));
                         output.variables.Add(stored);
                         output.statements.Add(Expression.Assign(stored, Expression.Call(nodeGradientMethod, Expression.Constant(((ConstantExpression)call.Object).Value, typeof(SdfNode)),
                                                                                          numbers[0].primal, numbers[1].primal, numbers[2].primal, Expression.Constant(step))));
@@ -421,7 +427,7 @@ namespace pbrt
                 }
                 else
                 {
-                    slope = output.Define(output.Multiply(output.Subtract(shifted(s, step), shifted(s, -step)), output.Constant(0.5 / step)));
+                    slope = output.Define(output.Multiply(output.Subtract(shifted(s, step), shifted(s, -step)), output.Constant(0.5f / step)));
                 }
                 for (int i = 0; i < 3; ++i)
                 {
@@ -434,14 +440,14 @@ namespace pbrt
 
         private static bool IsZero(Expression e)
         {
-            return e is ConstantExpression && ((ConstantExpression)e).Value is double && (double)((ConstantExpression)e).Value == 0;
+            return e is ConstantExpression && ((ConstantExpression)e).Value is Float && (Float)((ConstantExpression)e).Value == 0;
         }
 
         // SdfGradientCompiler Private Members
         private readonly SdfCompileContext primal, output;
-        private readonly double step;
+        private readonly Float step;
         private readonly Dictionary<ParameterExpression, Expression[]> partials;
-        private static readonly MethodInfo copySignMethod = typeof(Math).GetMethod("CopySign", new Type[] { typeof(double), typeof(double) });
+        private static readonly MethodInfo copySignMethod = typeof(std).GetMethod("copysign", new Type[] { typeof(Float), typeof(Float) });
         private static readonly MethodInfo nodeGradientMethod = typeof(SdfGradientCompiler).GetMethod("NodeGradient");
     }
 }

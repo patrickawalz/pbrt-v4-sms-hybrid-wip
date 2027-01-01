@@ -15,7 +15,7 @@ namespace pbrt
     public static class SdfExpression
     {
         // The field and its box (the one given, else the field's own, else the default box of the shape "sdf")
-        public static SdfNode Parse(ParameterDictionary parameters, FileLoc loc, string owner, out Vector3<double> lower, out Vector3<double> upper)
+        public static SdfNode Parse(ParameterDictionary parameters, FileLoc loc, string owner, out Vector3f lower, out Vector3f upper)
         {
             string expression = parameters.GetOneString("sdf", "");
             if (expression.Length == 0)
@@ -25,14 +25,14 @@ namespace pbrt
             Point3f givenLower = parameters.GetOnePoint3f("pmin", new Point3f(-1.5f, -1.5f, -1.5f));
             Point3f givenUpper = parameters.GetOnePoint3f("pmax", new Point3f(1.5f, 1.5f, 1.5f));
             bool boxGiven = parameters.GetPoint3fArray("pmin").Count > 0 || parameters.GetPoint3fArray("pmax").Count > 0;
-            lower = new Vector3<double>(givenLower.x, givenLower.y, givenLower.z);
-            upper = new Vector3<double>(givenUpper.x, givenUpper.y, givenUpper.z);
+            lower = new Vector3f(givenLower.x, givenLower.y, givenLower.z);
+            upper = new Vector3f(givenUpper.x, givenUpper.y, givenUpper.z);
             Dictionary<string, SdfNode> loaded = new Dictionary<string, SdfNode>();
             SdfParseContext context = new SdfParseContext();
             context.legacyPhases = parameters.GetOneBool("legacyphases", false);
             context.domainRadius = std.sqrt(std.max(lower.x * lower.x, upper.x * upper.x) + std.max(lower.y * lower.y, upper.y * upper.y) +
                                              std.max(lower.z * lower.z, upper.z * upper.z));
-            context.meshLoader = (string file, int resolution, double padding, string sign) =>
+            context.meshLoader = (string file, int resolution, Float padding, string sign) =>
             {
                 string key = "mesh|" + file + "|" + resolution + "|" + padding + "|" + sign;
                 if (!loaded.TryGetValue(key, out SdfNode node))
@@ -53,11 +53,11 @@ namespace pbrt
                 return node;
             };
             SdfNode field = SdfParser.Parse(expression, context);
-            if (!boxGiven && field.Bounds(out Vector3<double> fieldLower, out Vector3<double> fieldUpper, out bool grows))
+            if (!boxGiven && field.Bounds(out Vector3f fieldLower, out Vector3f fieldUpper, out bool grows))
             {
-                double margin = 0.02 * std.max(fieldUpper.x - fieldLower.x, std.max(fieldUpper.y - fieldLower.y, fieldUpper.z - fieldLower.z)) + 1e-6;
-                lower = new Vector3<double>(fieldLower.x - margin, fieldLower.y - margin, fieldLower.z - margin);
-                upper = new Vector3<double>(fieldUpper.x + margin, fieldUpper.y + margin, fieldUpper.z + margin);
+                Float margin = 0.02f * std.max(fieldUpper.x - fieldLower.x, std.max(fieldUpper.y - fieldLower.y, fieldUpper.z - fieldLower.z)) + 1e-6f;
+                lower = new Vector3f(fieldLower.x - margin, fieldLower.y - margin, fieldLower.z - margin);
+                upper = new Vector3f(fieldUpper.x + margin, fieldUpper.y + margin, fieldUpper.z + margin);
             }
             return field;
         }

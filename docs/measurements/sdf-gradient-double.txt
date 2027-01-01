@@ -1,0 +1,8 @@
+double sphere(1): value walked 15.1 ns, compiled 15.2 ns; gradient (compiled field) tetrahedral 205.8 ns, analytic 22.1 ns
+double torus(0.8, 0.25): value walked 14.8 ns, compiled 14.8 ns; gradient (compiled field) tetrahedral 179.3 ns, analytic 50.2 ns
+double box(0.6, 0.4, 0.5, 0.1): value walked 41.0 ns, compiled 38.5 ns; gradient (compiled field) tetrahedral 209.9 ns, analytic 59.8 ns
+double smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3): value walked 123.1 ns, compiled 14.6 ns; gradient (compiled field) tetrahedral 200.7 ns, analytic 43.0 ns
+double translate(sphere(1), 100, 0, 0): value walked 54.1 ns, compiled 10.9 ns; gradient (compiled field) tetrahedral 150.7 ns, analytic 103.2 ns
+double translate(smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3), 100, 50, -70): value walked 160.1 ns, compiled 15.6 ns; gradient (compiled field) tetrahedral 209.3 ns, analytic 45.0 ns
+double rays on sphere(1): 936 ns a ray, 37901 of 40000 hit, 6.0 values of the march a ray
+double rays on smoothunion(sphere(1), translate(box(.6,.6,.6), 1, 0, 0), .3): 2563 ns a ray, 38505 of 40000 hit, 17.0 values of the march a ray

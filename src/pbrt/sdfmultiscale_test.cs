@@ -15,17 +15,21 @@ namespace pbrt
         }
 
         // The largest ratio |f(a) - f(b)| / |a - b| over random pairs, divided by the bound that the field states
-        private static double LipschitzRatio(SdfNode node, double extent, int pairs, int seed)
+        private static Float LipschitzRatio(SdfNode node, Float extent, int pairs, int seed)
         {
             Random random = new Random(seed);
-            double worst = 0;
+            Float worst = 0;
             for (int i = 0; i < pairs; ++i)
             {
-                Vector3<double> a = new Vector3<double>((random.NextDouble() * 2 - 1) * extent, (random.NextDouble() * 2 - 1) * extent, (random.NextDouble() * 2 - 1) * extent);
-                double h = std.pow(10, -4 + 3.5 * random.NextDouble());
-                Vector3<double> direction = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
-                Vector3<double> b = a + h * direction;
-                double slope = std.abs(node.Evaluate(a) - node.Evaluate(b)) / h;
+                Vector3f a = new Vector3f(((Float)random.NextDouble() * 2 - 1) * extent, ((Float)random.NextDouble() * 2 - 1) * extent, ((Float)random.NextDouble() * 2 - 1) * extent);
+                Float h = (Float)std.pow(10, -4 + 3.5f * (Float)random.NextDouble());
+                Vector3f direction = SafeNormalize(new Vector3f((Float)random.NextDouble() - 0.5f, (Float)random.NextDouble() - 0.5f, (Float)random.NextDouble() - 0.5f));
+                Vector3f b = a + h * direction;
+                // (over the step the two points are apart once rounded, and less the rounding of the two values,
+                // which over the shortest of the steps is as much as a thousandth of the slope)
+                Float first = node.Evaluate(a), second = node.Evaluate(b);
+                Float rounding = 16 * MachineEpsilon * std.max(1.0f, std.abs(first));
+                Float slope = std.max(std.abs(first - second) - rounding, 0) / Length(b - a);
                 worst = std.max(worst, slope / node.Lipschitz());
             }
             return worst;
@@ -62,13 +66,13 @@ namespace pbrt
             Random random = new Random(2);
             for (int i = 0; i < 100; ++i)
             {
-                double x = random.NextDouble() * 6, y = random.NextDouble() * 6, z = random.NextDouble() * 6;
-                double expected = std.abs(std.sin(x) * std.cos(y) + std.sin(y) * std.cos(z) + std.sin(z) * std.cos(x)) / 6 - 0.1;
-                EXPECT_TRUE(std.abs(formula.Evaluate(new Vector3<double>(x, y, z)) - expected) < 1e-12);
+                Float x = (Float)random.NextDouble() * 6, y = (Float)random.NextDouble() * 6, z = (Float)random.NextDouble() * 6;
+                Float expected = std.abs(std.sin(x) * std.cos(y) + std.sin(y) * std.cos(z) + std.sin(z) * std.cos(x)) / 6 - 0.1f;
+                EXPECT_TRUE(std.abs(formula.Evaluate(new Vector3f(x, y, z)) - expected) < 1e-5f);
             }
             // The bound is a bound and not far off for the gyroid (the gradient of the sum has a norm of at most sqrt(6)... the sum rule gives 6 / 6)
-            EXPECT_TRUE(LipschitzRatio(formula, 6, 20000, 1) <= 1.0000001);
-            EXPECT_TRUE(LipschitzRatio(formula, 6, 20000, 1) > 0.1);
+            EXPECT_TRUE(LipschitzRatio(formula, 6, 20000, 1) <= 1.0000001f);
+            EXPECT_TRUE(LipschitzRatio(formula, 6, 20000, 1) > 0.1f);
         }
 
         [TEST("SdfMultiscale", "LipschitzBounds")]
@@ -90,9 +94,9 @@ namespace pbrt
             };
             for (int i = 0; i < fields.Length; ++i)
             {
-                double ratio = LipschitzRatio(Make(fields[i]), 2, 30000, 7 + i);
+                Float ratio = LipschitzRatio(Make(fields[i]), 2, 30000, 7 + i);
                 Console.WriteLine(fields[i] + ": largest slope / bound = " + ratio.ToString("F3"));
-                EXPECT_TRUE(ratio <= 1.0000001);
+                EXPECT_TRUE(ratio <= 1.0000001f);
             }
         }
 
@@ -100,7 +104,7 @@ namespace pbrt
         public static void EightCellsAreEnough()
         {
             string[] options = { "", "size=normal:0.4,0.1 reject=prob:0.6 seed=5", "shapes=box:1 reject=modular:4" };
-            double smax = 0.9;
+            Float smax = 0.9f;
             for (int o = 0; o < options.Length; ++o)
             {
                 SdfParticleCloud cloud = (SdfParticleCloud)Make("particles(0.5, 0.1, " + smax + ", \"" + options[o] + "\")");
@@ -108,17 +112,17 @@ namespace pbrt
                 int checkedPoints = 0, notAbove = 0, tight = 0;
                 for (int i = 0; i < 20000; ++i)
                 {
-                    Vector3<double> p = new Vector3<double>(random.NextDouble() * 4 - 2, random.NextDouble() * 4 - 2, random.NextDouble() * 4 - 2);
-                    double f = cloud.Evaluate(p);
-                    double reference = cloud.ReferenceDistance(p, 3);
+                    Vector3f p = new Vector3f((Float)random.NextDouble() * 4 - 2, (Float)random.NextDouble() * 4 - 2, (Float)random.NextDouble() * 4 - 2);
+                    Float f = cloud.Evaluate(p);
+                    Float reference = cloud.ReferenceDistance(p, 3);
                     ++checkedPoints;
                     // never above the distance to the nearest particle of the cells within 3 (what a lower bound must be)
-                    if (f <= reference + 1e-12)
+                    if (f <= reference + 1e-5f)
                     {
                         ++notAbove;
                     }
                     // and equal to it unless the bound of the cells outside is the smaller one
-                    if (std.abs(f - reference) < 1e-12 || f < reference)
+                    if (std.abs(f - reference) < 1e-5f || f < reference)
                     {
                         ++tight;
                     }
@@ -137,12 +141,12 @@ namespace pbrt
             int notAbove = 0, total = 0;
             for (int i = 0; i < 20000; ++i)
             {
-                Vector3<double> p = new Vector3<double>(random.NextDouble() * 6 - 3, random.NextDouble() * 6 - 3, random.NextDouble() * 6 - 3);
-                double f = lattice.Evaluate(p);
+                Vector3f p = new Vector3f((Float)random.NextDouble() * 6 - 3, (Float)random.NextDouble() * 6 - 3, (Float)random.NextDouble() * 6 - 3);
+                Float f = lattice.Evaluate(p);
                 // Brute force over the cells within 5 (jittered centres within 0.3 of the cell centre)
-                Vector3<double> pw = p / 0.5;
+                Vector3f pw = p / 0.5f;
                 long qx = (long)std.floor(pw.x), qy = (long)std.floor(pw.y), qz = (long)std.floor(pw.z);
-                double best = double.PositiveInfinity;
+                Float best = Float.PositiveInfinity;
                 for (long z = qz - 5; z <= qz + 5; ++z)
                 {
                     for (long y = qy - 5; y <= qy + 5; ++y)
@@ -154,14 +158,14 @@ namespace pbrt
                                 continue;
                             }
                             ulong state = SdfCellRandom.Seed(x, y, z, 2, 3);
-                            Vector3<double> centre = new Vector3<double>(x + 0.5, y + 0.5, z + 0.5) +
-                                               0.6 * new Vector3<double>(SdfCellRandom.Next(ref state) - 0.5, SdfCellRandom.Next(ref state) - 0.5, SdfCellRandom.Next(ref state) - 0.5);
-                            best = std.min(best, Length(pw - centre) - 0.8);
+                            Vector3f centre = new Vector3f(x + 0.5f, y + 0.5f, z + 0.5f) +
+                                               0.6f * new Vector3f(SdfCellRandom.Next(ref state) - 0.5f, SdfCellRandom.Next(ref state) - 0.5f, SdfCellRandom.Next(ref state) - 0.5f);
+                            best = std.min(best, Length(pw - centre) - 0.8f);
                         }
                     }
                 }
                 ++total;
-                if (f <= 0.5 * best + 1e-12)
+                if (f <= 0.5f * best + 1e-5f)
                 {
                     ++notAbove;
                 }
@@ -175,9 +179,9 @@ namespace pbrt
             // Without deformation the lattice of spheres of radius half a cell: spheres touch but the field is zero only at the contacts and
             // positive between the spheres
             SdfNode piling = Make("piling(1, 0.5, \"\")");
-            EXPECT_TRUE(std.abs(piling.Evaluate(new Vector3<double>(1, 0.5, 0.5))) < 1e-12);
-            EXPECT_TRUE(piling.Evaluate(new Vector3<double>(0.5, 0.5, 0.5)) < -0.49);
-            EXPECT_TRUE(piling.Evaluate(new Vector3<double>(1, 1, 0.5)) > 0.2);
+            EXPECT_TRUE(std.abs(piling.Evaluate(new Vector3f(1, 0.5f, 0.5f))) < 1e-5f);
+            EXPECT_TRUE(piling.Evaluate(new Vector3f(0.5f, 0.5f, 0.5f)) < -0.49f);
+            EXPECT_TRUE(piling.Evaluate(new Vector3f(1, 1, 0.5f)) > 0.2f);
         }
 
         [TEST("SdfMultiscale", "FormulaGradientBoundHolds")]
@@ -190,24 +194,24 @@ namespace pbrt
             {
                 SdfNode node = Make(text);
                 Random random = new Random(7);
-                double worst = 0;
+                Float worst = 0;
                 for (int i = 0; i < 4000; ++i)
                 {
-                    Vector3<double> c = new Vector3<double>(random.NextDouble() * 2 - 1, random.NextDouble() * 2 - 1, random.NextDouble() * 2 - 1);
-                    double r = std.pow(10, -3 + 3 * random.NextDouble());
-                    Vector3<double> d = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
-                    Vector3<double> a = c + r * random.NextDouble() * d;
-                    Vector3<double> e = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
-                    Vector3<double> b = c + r * random.NextDouble() * e;
-                    double length = Length(a - b);
-                    if (length < 1e-9)
+                    Vector3f c = new Vector3f((Float)random.NextDouble() * 2 - 1, (Float)random.NextDouble() * 2 - 1, (Float)random.NextDouble() * 2 - 1);
+                    Float r = (Float)std.pow(10, -3 + 3 * (Float)random.NextDouble());
+                    Vector3f d = SafeNormalize(new Vector3f((Float)random.NextDouble() - 0.5f, (Float)random.NextDouble() - 0.5f, (Float)random.NextDouble() - 0.5f));
+                    Vector3f a = c + r * (Float)random.NextDouble() * d;
+                    Vector3f e = SafeNormalize(new Vector3f((Float)random.NextDouble() - 0.5f, (Float)random.NextDouble() - 0.5f, (Float)random.NextDouble() - 0.5f));
+                    Vector3f b = c + r * (Float)random.NextDouble() * e;
+                    Float length = Length(a - b);
+                    if (length < 1e-4f)
                     {
                         continue;
                     }
-                    double slope = std.abs(node.Evaluate(a) - node.Evaluate(b)) / length;
+                    Float slope = std.abs(node.Evaluate(a) - node.Evaluate(b)) / length;
                     worst = std.max(worst, slope / node.Lipschitz(c, r));
                 }
-                EXPECT_TRUE(worst <= 1 + 1e-6);
+                EXPECT_TRUE(worst <= 1 + 1e-6f);
             }
         }
     }

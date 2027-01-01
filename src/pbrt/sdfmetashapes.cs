@@ -31,10 +31,10 @@ namespace pbrt
     public sealed class SdfMetaShapes : SdfNode
     {
         // The largest slope of the kernel (1 - s^2)^3 as a function of s: 6 s (1 - s^2)^2 at s = 1 / sqrt(5), 96 / (25 sqrt(5))
-        private const double KernelSlope = 1.7175;
+        private const Float KernelSlope = 1.7175f;
 
         // SdfMetaShapes Public Methods
-        public SdfMetaShapes(double threshold, double falloff, SdfNode[] children, double[] strengths)
+        public SdfMetaShapes(Float threshold, Float falloff, SdfNode[] children, Float[] strengths)
         {
             if (children.Length == 0 || children.Length != strengths.Length)
             {
@@ -51,8 +51,8 @@ namespace pbrt
             this.threshold = threshold;
             this.falloff = falloff;
             this.children = (SdfNode[])children.Clone();
-            this.strengths = (double[])strengths.Clone();
-            double total = 0, slope = 0;
+            this.strengths = (Float[])strengths.Clone();
+            Float total = 0, slope = 0;
             for (int i = 0; i < children.Length; ++i)
             {
                 if (!(strengths[i] > 0))
@@ -62,28 +62,28 @@ namespace pbrt
                 total += strengths[i];
                 slope += strengths[i] * KernelSlope * children[i].Lipschitz() / falloff;
             }
-            inverseSlope = 1 / std.max(slope, 1e-12);
+            inverseSlope = 1 / std.max(slope, 1e-5f);
             inverseFalloff = 1 / falloff;
             // A point of the surface has a kernel of at least threshold / total strength, so it is within reach of some child
-            double share = threshold / total;
-            reach = share >= 1 ? 0 : falloff * std.sqrt(1 - std.pow(share, 1.0 / 3.0));
+            Float share = threshold / total;
+            reach = share >= 1 ? 0 : falloff * std.sqrt(1 - std.pow(share, 1.0f / 3.0f));
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            double sum = 0, nearest = double.PositiveInfinity;
+            Float sum = 0, nearest = Float.PositiveInfinity;
             for (int i = 0; i < children.Length; ++i)
             {
-                double distance = children[i].Evaluate(p);
+                Float distance = children[i].Evaluate(p);
                 nearest = std.min(nearest, distance);
                 if (distance < falloff)
                 {
-                    double s = std.max(distance, 0) * inverseFalloff;
-                    double kernel = std.max(1 - s * s, 0);
+                    Float s = std.max(distance, 0) * inverseFalloff;
+                    Float kernel = std.max(1 - s * s, 0);
                     sum += strengths[i] * kernel * kernel * kernel;
                 }
             }
-            double blob = (threshold - sum) * inverseSlope;
+            Float blob = (threshold - sum) * inverseSlope;
             return blob > 0 ? std.max(blob, nearest - reach) : blob;
         }
 
@@ -106,11 +106,11 @@ namespace pbrt
             return Expression.Condition(Expression.GreaterThan(blob, zero), context.Max(blob, far), blob);
         }
 
-        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
+        public override Vector3f AnalyticGradient(Vector3f p, Float h)
         {
-            double sum = 0, nearest = double.PositiveInfinity;
+            Float sum = 0, nearest = Float.PositiveInfinity;
             int nearestChild = 0;
-            double[] distances = new double[children.Length];
+            Float[] distances = new Float[children.Length];
             for (int i = 0; i < children.Length; ++i)
             {
                 distances[i] = children[i].Evaluate(p);
@@ -121,23 +121,23 @@ namespace pbrt
                 }
                 if (distances[i] < falloff)
                 {
-                    double s = std.max(distances[i], 0) * inverseFalloff;
-                    double kernel = std.max(1 - s * s, 0);
+                    Float s = std.max(distances[i], 0) * inverseFalloff;
+                    Float kernel = std.max(1 - s * s, 0);
                     sum += strengths[i] * kernel * kernel * kernel;
                 }
             }
-            double blob = (threshold - sum) * inverseSlope;
+            Float blob = (threshold - sum) * inverseSlope;
             if (blob > 0 && nearest - reach > blob)
             {
                 return children[nearestChild].AnalyticGradient(p, h);
             }
-            Vector3<double> gradient = new Vector3<double>(0, 0, 0);
+            Vector3f gradient = new Vector3f(0, 0, 0);
             for (int i = 0; i < children.Length; ++i)
             {
                 if (distances[i] > 0 && distances[i] < falloff)
                 {
-                    double s = distances[i] * inverseFalloff;
-                    double slope = 6 * s * (1 - s * s) * (1 - s * s) * inverseFalloff;
+                    Float s = distances[i] * inverseFalloff;
+                    Float slope = 6 * s * (1 - s * s) * (1 - s * s) * inverseFalloff;
                     // The value falls where the sum rises
                     gradient += children[i].AnalyticGradient(p, h) * (strengths[i] * slope * inverseSlope);
                 }
@@ -146,21 +146,21 @@ namespace pbrt
         }
 
         // The box of the children, and the reach beyond them that the surface can have
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
-            double minX = double.PositiveInfinity, minY = double.PositiveInfinity, minZ = double.PositiveInfinity;
-            double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity, maxZ = double.NegativeInfinity;
+            Float minX = Float.PositiveInfinity, minY = Float.PositiveInfinity, minZ = Float.PositiveInfinity;
+            Float maxX = Float.NegativeInfinity, maxY = Float.NegativeInfinity, maxZ = Float.NegativeInfinity;
             for (int i = 0; i < children.Length; ++i)
             {
-                if (!children[i].Bounds(out Vector3<double> childLower, out Vector3<double> childUpper, out bool childGrows))
+                if (!children[i].Bounds(out Vector3f childLower, out Vector3f childUpper, out bool childGrows))
                 {
                     return SdfExtent.None(out lower, out upper, out grows);
                 }
                 minX = std.min(minX, childLower.x); minY = std.min(minY, childLower.y); minZ = std.min(minZ, childLower.z);
                 maxX = std.max(maxX, childUpper.x); maxY = std.max(maxY, childUpper.y); maxZ = std.max(maxZ, childUpper.z);
             }
-            lower = new Vector3<double>(minX, minY, minZ);
-            upper = new Vector3<double>(maxX, maxY, maxZ);
+            lower = new Vector3f(minX, minY, minZ);
+            upper = new Vector3f(maxX, maxY, maxZ);
             SdfExtent.Expand(ref lower, ref upper, reach);
             grows = false;
             return true;
@@ -189,14 +189,14 @@ namespace pbrt
         }
 
         // The share of a labelled child in the material at p is its share in the sum of the kernels
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
-            double[] contributions = new double[children.Length];
-            double sum = 0, nearest = double.PositiveInfinity;
+            Float[] contributions = new Float[children.Length];
+            Float sum = 0, nearest = Float.PositiveInfinity;
             int nearestChild = 0;
             for (int i = 0; i < children.Length; ++i)
             {
-                double distance = children[i].Evaluate(p);
+                Float distance = children[i].Evaluate(p);
                 if (distance < nearest)
                 {
                     nearest = distance;
@@ -204,8 +204,8 @@ namespace pbrt
                 }
                 if (distance < falloff)
                 {
-                    double s = std.max(distance, 0) * inverseFalloff;
-                    double kernel = std.max(1 - s * s, 0);
+                    Float s = std.max(distance, 0) * inverseFalloff;
+                    Float kernel = std.max(1 - s * s, 0);
                     contributions[i] = strengths[i] * kernel * kernel * kernel;
                     sum += contributions[i];
                 }
@@ -224,9 +224,9 @@ namespace pbrt
             }
         }
 
-        private readonly double threshold, falloff, inverseFalloff, inverseSlope, reach;
+        private readonly Float threshold, falloff, inverseFalloff, inverseSlope, reach;
         private readonly SdfNode[] children;
-        private readonly double[] strengths;
+        private readonly Float[] strengths;
     }
 
 }

@@ -57,7 +57,7 @@ namespace pbrt
         public const int MaxPhases = 8;
 
         // The values of the phases at p, MaxPhases of them; a phase that the field does not have is at plus infinity
-        public abstract void Phases(Vector3<double> p, Span<double> values);
+        public abstract void Phases(Vector3f p, Span<Float> values);
 
         // The compiled form: the value of each phase as an expression, null for a phase that the field does not have. Which
         // phases a field has is known when it is compiled, so only those are computed.
@@ -66,7 +66,7 @@ namespace pbrt
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
         {
             Expression smallest = Smallest(context, CompilePhases(context, x, y, z), -1);
-            return smallest ?? context.Constant(double.PositiveInfinity);
+            return smallest ?? context.Constant(Float.PositiveInfinity);
         }
 
         // The smallest of the phases but for one (-1 for all of them); null if there is none
@@ -84,11 +84,11 @@ namespace pbrt
         }
 
         // The union of the phases
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            Span<double> values = stackalloc double[MaxPhases];
+            Span<Float> values = stackalloc Float[MaxPhases];
             Phases(p, values);
-            double smallest = values[0];
+            Float smallest = values[0];
             for (int i = 1; i < MaxPhases; ++i)
             {
                 smallest = std.min(smallest, values[i]);
@@ -97,9 +97,9 @@ namespace pbrt
         }
 
         // The phase at p: that of the smallest value
-        public int PhaseAt(Vector3<double> p)
+        public int PhaseAt(Vector3f p)
         {
-            Span<double> values = stackalloc double[MaxPhases];
+            Span<Float> values = stackalloc Float[MaxPhases];
             Phases(p, values);
             int phase = 0;
             for (int i = 1; i < MaxPhases; ++i)
@@ -112,16 +112,16 @@ namespace pbrt
             return phase;
         }
 
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
             w.Add(PhaseAt(p), weight);
         }
 
-        protected static void Clear(Span<double> values)
+        protected static void Clear(Span<Float> values)
         {
             for (int i = 0; i < MaxPhases; ++i)
             {
-                values[i] = double.PositiveInfinity;
+                values[i] = Float.PositiveInfinity;
             }
         }
     }
@@ -142,23 +142,23 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(Vector3<double> p, Span<double> values)
+        public override void Phases(Vector3f p, Span<Float> values)
         {
             Clear(values);
             values[phase] = child.Evaluate(p);
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
             return child.Evaluate(p);
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             return child.Bounds(out lower, out upper, out grows);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return child.Lipschitz();
         }
@@ -199,9 +199,9 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(Vector3<double> p, Span<double> values)
+        public override void Phases(Vector3f p, Span<Float> values)
         {
-            Span<double> va = stackalloc double[MaxPhases];
+            Span<Float> va = stackalloc Float[MaxPhases];
             a.Phases(p, va);
             b.Phases(p, values);
             // The smallest value of a and the smallest of its others give the union of the other phases for every phase
@@ -213,7 +213,7 @@ namespace pbrt
                     least = i;
                 }
             }
-            double second = double.PositiveInfinity;
+            Float second = Float.PositiveInfinity;
             for (int i = 0; i < MaxPhases; ++i)
             {
                 if (i != least)
@@ -227,12 +227,12 @@ namespace pbrt
             }
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             return SdfExtent.Merge(a, b, out lower, out upper, out grows);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return std.max(a.Lipschitz(), b.Lipschitz());
         }
@@ -250,7 +250,7 @@ namespace pbrt
     // union u of a and b.
     public sealed class SdfPhaseContact : SdfPhaseNode
     {
-        public SdfPhaseContact(SdfNode a, SdfNode b, int phaseA, int phaseB, double alpha, double radius)
+        public SdfPhaseContact(SdfNode a, SdfNode b, int phaseA, int phaseB, Float alpha, Float radius)
         {
             this.a = a;
             this.b = b;
@@ -280,15 +280,15 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(Vector3<double> p, Span<double> values)
+        public override void Phases(Vector3f p, Span<Float> values)
         {
-            double da = a.Evaluate(p), db = b.Evaluate(p);
-            double separation = alpha * da - (1 - alpha) * db;
+            Float da = a.Evaluate(p), db = b.Evaluate(p);
+            Float separation = alpha * da - (1 - alpha) * db;
             Clear(values);
             if (radius > 0)
             {
                 // The smooth union of the authors' code: the cubic blend over six times the radius, which dips by the radius at most
-                double union = SdfBlend.SmoothMin(da, db, 6 * radius, SdfBlendKind.Cubic);
+                Float union = SdfBlend.SmoothMin(da, db, 6 * radius, SdfBlendKind.Cubic);
                 values[phaseA] = std.max(union, separation);
                 values[phaseB] = std.max(union, -separation);
             }
@@ -299,7 +299,7 @@ namespace pbrt
             }
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             if (!SdfExtent.Merge(a, b, out lower, out upper, out grows))
             {
@@ -317,7 +317,7 @@ namespace pbrt
             return true;
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return std.max(a.Lipschitz(), b.Lipschitz());
         }
@@ -329,14 +329,14 @@ namespace pbrt
 
         private readonly SdfNode a, b;
         private readonly int phaseA, phaseB;
-        private readonly double alpha, radius;
+        private readonly Float alpha, radius;
     }
 
     // SdfPhaseLayer Definition: a coat of a thickness around a multiphase field as a new phase. With f the union of the
     // phases, the coat is the union grown by the thickness less the union itself: max(f - thickness, -f).
     public sealed class SdfPhaseLayer : SdfPhaseNode
     {
-        public SdfPhaseLayer(SdfPhaseNode child, int phase, double thickness)
+        public SdfPhaseLayer(SdfPhaseNode child, int phase, Float thickness)
         {
             this.child = child;
             this.phase = phase;
@@ -357,10 +357,10 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(Vector3<double> p, Span<double> values)
+        public override void Phases(Vector3f p, Span<Float> values)
         {
             child.Phases(p, values);
-            double union = double.PositiveInfinity;
+            Float union = Float.PositiveInfinity;
             for (int i = 0; i < MaxPhases; ++i)
             {
                 if (i != phase)
@@ -372,7 +372,7 @@ namespace pbrt
             values[phase] = std.min(values[phase], std.max(union - thickness, -union));
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             if (!child.Bounds(out lower, out upper, out grows) || !grows)
             {
@@ -382,7 +382,7 @@ namespace pbrt
             return true;
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return child.Lipschitz();
         }
@@ -394,7 +394,7 @@ namespace pbrt
 
         private readonly SdfPhaseNode child;
         private readonly int phase;
-        private readonly double thickness;
+        private readonly Float thickness;
     }
 
     // SdfPhaseCut Definition: a multiphase field cut by an ordinary one: every phase is intersected with it, or with its
@@ -426,17 +426,17 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(Vector3<double> p, Span<double> values)
+        public override void Phases(Vector3f p, Span<Float> values)
         {
             child.Phases(p, values);
-            double cut = subtract ? -cutter.Evaluate(p) : cutter.Evaluate(p);
+            Float cut = subtract ? -cutter.Evaluate(p) : cutter.Evaluate(p);
             for (int i = 0; i < MaxPhases; ++i)
             {
                 values[i] = std.max(values[i], cut);
             }
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             if (subtract)
             {
@@ -445,7 +445,7 @@ namespace pbrt
             return SdfExtent.Overlap(child, cutter, out lower, out upper, out grows);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return std.max(child.Lipschitz(), cutter.Lipschitz());
         }
@@ -487,11 +487,11 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(Vector3<double> p, Span<double> values)
+        public override void Phases(Vector3f p, Span<Float> values)
         {
             child.Phases(p, values);
-            double inside = region.Evaluate(p), before = values[from];
-            if (double.IsPositiveInfinity(before))
+            Float inside = region.Evaluate(p), before = values[from];
+            if (Float.IsPositiveInfinity(before))
             {
                 return;
             }
@@ -499,12 +499,12 @@ namespace pbrt
             values[to] = std.min(values[to], std.max(before, inside));
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             return child.Bounds(out lower, out upper, out grows);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return std.max(child.Lipschitz(), region.Lipschitz());
         }
@@ -523,7 +523,7 @@ namespace pbrt
     // distance
     public sealed class SdfPhaseAdjust : SdfPhaseNode
     {
-        public SdfPhaseAdjust(SdfPhaseNode child, int removed, double inward)
+        public SdfPhaseAdjust(SdfPhaseNode child, int removed, Float inward)
         {
             this.child = child;
             this.removed = removed;
@@ -547,12 +547,12 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(Vector3<double> p, Span<double> values)
+        public override void Phases(Vector3f p, Span<Float> values)
         {
             child.Phases(p, values);
             if (removed >= 0)
             {
-                values[removed] = double.PositiveInfinity;
+                values[removed] = Float.PositiveInfinity;
             }
             for (int i = 0; i < MaxPhases; ++i)
             {
@@ -560,7 +560,7 @@ namespace pbrt
             }
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             if (!child.Bounds(out lower, out upper, out grows))
             {
@@ -578,7 +578,7 @@ namespace pbrt
             return true;
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return child.Lipschitz();
         }
@@ -590,14 +590,14 @@ namespace pbrt
 
         private readonly SdfPhaseNode child;
         private readonly int removed;
-        private readonly double inward;
+        private readonly Float inward;
     }
 
     // SdfPhaseChecker Definition: cubes of a size that alternate between two phases, without end. The value is the distance to
     // the closest face of the cube of the point, negative for the phase of the cube.
     public sealed class SdfPhaseChecker : SdfPhaseNode
     {
-        public SdfPhaseChecker(int phaseA, int phaseB, double size)
+        public SdfPhaseChecker(int phaseA, int phaseB, Float size)
         {
             this.phaseA = phaseA;
             this.phaseB = phaseB;
@@ -618,7 +618,7 @@ namespace pbrt
             Expression distance = context.Define(context.Multiply(nearest, context.Constant(size)));
             // 0 for an even cube, 1 for an odd one: the sum of the three whole numbers less twice the floor of its half
             Expression sum = context.Define(context.Add(context.Add(fx, fy), fz));
-            Expression odd = context.Subtract(sum, context.Multiply(context.Constant(2), context.Floor(context.Multiply(sum, context.Constant(0.5)))));
+            Expression odd = context.Subtract(sum, context.Multiply(context.Constant(2), context.Floor(context.Multiply(sum, context.Constant(0.5f)))));
             // -distance in an even cube, +distance in an odd one
             Expression first = context.Define(context.Multiply(context.Subtract(context.Multiply(context.Constant(2), odd), one), distance));
             Expression[] values = new Expression[MaxPhases];
@@ -627,12 +627,12 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(Vector3<double> p, Span<double> values)
+        public override void Phases(Vector3f p, Span<Float> values)
         {
-            double x = p.x / size, y = p.y / size, z = p.z / size;
-            double fx = std.floor(x), fy = std.floor(y), fz = std.floor(z);
-            double qx = x - fx, qy = y - fy, qz = z - fz;
-            double distance = std.min(std.min(std.min(qx, 1 - qx), std.min(qy, 1 - qy)), std.min(qz, 1 - qz)) * size;
+            Float x = p.x / size, y = p.y / size, z = p.z / size;
+            Float fx = std.floor(x), fy = std.floor(y), fz = std.floor(z);
+            Float qx = x - fx, qy = y - fy, qz = z - fz;
+            Float distance = std.min(std.min(std.min(qx, 1 - qx), std.min(qy, 1 - qy)), std.min(qz, 1 - qz)) * size;
             bool even = (((long)fx + (long)fy + (long)fz) & 1) == 0;
             Clear(values);
             values[phaseA] = even ? -distance : distance;
@@ -640,7 +640,7 @@ namespace pbrt
         }
 
         private readonly int phaseA, phaseB;
-        private readonly double size;
+        private readonly Float size;
     }
 
     // SdfPhaseMerge Definition: the union of some of the phases of a multiphase field as an ordinary field; one phase alone is
@@ -664,14 +664,14 @@ namespace pbrt
                     smallest = smallest == null ? values[i] : context.Min(smallest, values[i]);
                 }
             }
-            return smallest ?? context.Constant(double.PositiveInfinity);
+            return smallest ?? context.Constant(Float.PositiveInfinity);
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            Span<double> values = stackalloc double[SdfPhaseNode.MaxPhases];
+            Span<Float> values = stackalloc Float[SdfPhaseNode.MaxPhases];
             child.Phases(p, values);
-            double smallest = double.PositiveInfinity;
+            Float smallest = Float.PositiveInfinity;
             for (int i = 0; i < SdfPhaseNode.MaxPhases; ++i)
             {
                 if (chosen[i])
@@ -682,13 +682,13 @@ namespace pbrt
             return smallest;
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             // The box of all of the phases holds some of them; their field is not below that of all of them
             return child.Bounds(out lower, out upper, out grows);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return child.Lipschitz();
         }
@@ -708,7 +708,7 @@ namespace pbrt
     // (a liquid in a glass) needs to have the right material on either part.
     public sealed class SdfTouchTexture : FloatTexture
     {
-        public SdfTouchTexture(Transform renderFromTexture, SdfNode field, double tolerance)
+        public SdfTouchTexture(Transform renderFromTexture, SdfNode field, Float tolerance)
         {
             this.renderFromTexture = renderFromTexture;
             this.field = field;
@@ -718,7 +718,7 @@ namespace pbrt
         public override Float Evaluate(TextureEvalContext ctx)
         {
             Point3f p = renderFromTexture.ApplyInverse(ctx.p);
-            return std.abs(field.Evaluate(new Vector3<double>(p.x, p.y, p.z))) <= tolerance ? 1 : 0;
+            return std.abs(field.Evaluate(new Vector3f(p.x, p.y, p.z))) <= tolerance ? 1 : 0;
         }
 
         public override Float MinValue()
@@ -758,6 +758,6 @@ namespace pbrt
 
         private readonly Transform renderFromTexture;
         private readonly SdfNode field;
-        private readonly double tolerance;
+        private readonly Float tolerance;
     }
 }

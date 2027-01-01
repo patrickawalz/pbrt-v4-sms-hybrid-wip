@@ -9,7 +9,7 @@ namespace pbrt
     {
         // A repeat of a child against the union of the copies written out one by one: the repeat must not say that the surface
         // is farther than it is (a ray would step past it), must be the same solid, and must be hit by the same rays
-        private static void Compare(string child, double period, int count, bool alongY, bool alongZ, double jitter)
+        private static void Compare(string child, Float period, int count, bool alongY, bool alongZ, Float jitter)
         {
             string repeat = "repeat(" + child + ", " + period + ", " + (alongY ? period : 0) + ", " + (alongZ ? period : 0) + ", " + count + ", " + jitter + ", 5)";
             SdfRepeat cells = (SdfRepeat)SdfParser.Parse(repeat, new SdfParseContext());
@@ -29,21 +29,21 @@ namespace pbrt
             }
             SdfNode a = SdfParser.Parse(repeat, new SdfParseContext()), b = SdfParser.Parse(union, new SdfParseContext());
             SdfNode compiled = SdfCompiledNode.Compile(a);
-            double extent = (count + 1) * period + jitter;
+            Float extent = (count + 1) * period + jitter;
             RNG rng = new RNG(81);
             int tooFar = 0, otherSide = 0, compiledDiffers = 0;
-            double worst = 0;
+            Float worst = 0;
             for (int i = 0; i < 200000; ++i)
             {
-                Vector3<double> p = new Vector3<double>(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
-                                            extent * (2 * rng.Uniform<double>() - 1));
-                double va = a.Evaluate(p), vb = b.Evaluate(p);
-                compiledDiffers += std.abs(compiled.Evaluate(p) - va) > 1e-12 ? 1 : 0;
-                if (std.abs(vb) > 1e-9 && (va < 0) != (vb < 0))
+                Vector3f p = new Vector3f(extent * (2 * rng.Uniform<Float>() - 1), extent * (2 * rng.Uniform<Float>() - 1),
+                                            extent * (2 * rng.Uniform<Float>() - 1));
+                Float va = a.Evaluate(p), vb = b.Evaluate(p);
+                compiledDiffers += std.abs(compiled.Evaluate(p) - va) > 1e-5f ? 1 : 0;
+                if (std.abs(vb) > 1e-4f && (va < 0) != (vb < 0))
                 {
                     ++otherSide;
                 }
-                else if (vb > 0 && va > vb + 1e-9)
+                else if (vb > 0 && va > vb + 1e-4f)
                 {
                     ++tooFar;
                     worst = std.max(worst, va - vb);
@@ -55,21 +55,21 @@ namespace pbrt
             int rays = 40000, hits = 0, different = 0, apart = 0;
             for (int i = 0; i < rays; ++i)
             {
-                Vector3f from = Normalize(new Vector3f((Float)(2 * rng.Uniform<double>() - 1), (Float)(2 * rng.Uniform<double>() - 1),
-                                                       (Float)(2 * rng.Uniform<double>() - 1)));
-                Point3f target = new Point3f((Float)(extent * (2 * rng.Uniform<double>() - 1)), (Float)(extent * (2 * rng.Uniform<double>() - 1)),
-                                             (Float)(extent * (2 * rng.Uniform<double>() - 1)));
+                Vector3f from = Normalize(new Vector3f((Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1),
+                                                       (Float)(2 * rng.Uniform<Float>() - 1)));
+                Point3f target = new Point3f((Float)(extent * (2 * rng.Uniform<Float>() - 1)), (Float)(extent * (2 * rng.Uniform<Float>() - 1)),
+                                             (Float)(extent * (2 * rng.Uniform<Float>() - 1)));
                 Point3f o = new Point3f((Float)(4 * extent * from.x), (Float)(4 * extent * from.y), (Float)(4 * extent * from.z));
                 Ray ray = new Ray(o, Normalize(target - o));
                 pstd.optional<ShapeIntersection> ha = first.Intersect(ray), hb = second.Intersect(ray);
                 if (ha.has_value() != hb.has_value())
                 {
-                    ++different;
+                    different += (ha.has_value() ? SdfTesting.OnlyTouches(first, b, ha.value()) : SdfTesting.OnlyTouches(second, a, hb.value())) ? 0 : 1;
                 }
                 else if (ha.has_value())
                 {
                     ++hits;
-                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-4 ? 1 : 0;
+                    apart += SdfTesting.HitsApart(ha.value(), hb.value(), ray.d, 1e-4f) ? 1 : 0;
                 }
             }
             Console.WriteLine("{0}: of 200000 points {1} too far (by up to {2:F3}), {3} on the other side of the surface, {4} compiled values differ; of {5} rays {6} hit, {7} hit one only, {8} hits apart",
@@ -85,16 +85,16 @@ namespace pbrt
         public static void SdfRepeat_IsTheUnionOfItsCopies()
         {
             // A child at the middle of its cell, one off the middle, one that reaches into the next cell, one longer than a cell
-            Compare("sphere(0.2)", 0.6, 1, true, true, 0);
-            Compare("translate(sphere(0.1), 0.15, 0.1, 0)", 0.6, 1, true, true, 0);
-            Compare("translate(sphere(0.2), 0.25, 0, 0)", 0.6, 1, true, true, 0);
-            Compare("rotate(box(0.5, 0.05, 0.05), 0, 0, 30)", 0.6, 2, true, false, 0);
-            Compare("translate(torus(0.25, 0.06), 0, 0.1, 0)", 0.5, 2, false, false, 0);
+            Compare("sphere(0.2)", 0.6f, 1, true, true, 0);
+            Compare("translate(sphere(0.1), 0.15, 0.1, 0)", 0.6f, 1, true, true, 0);
+            Compare("translate(sphere(0.2), 0.25, 0, 0)", 0.6f, 1, true, true, 0);
+            Compare("rotate(box(0.5, 0.05, 0.05), 0, 0, 30)", 0.6f, 2, true, false, 0);
+            Compare("translate(torus(0.25, 0.06), 0, 0.1, 0)", 0.5f, 2, false, false, 0);
             // With a jitter: a small one, one that lets copies touch, one larger than a cell
-            Compare("sphere(0.15)", 0.6, 2, true, true, 0.1);
-            Compare("sphere(0.2)", 0.6, 1, true, true, 0.25);
-            Compare("rotate(box(0.3, 0.05, 0.05), 0, 0, 30)", 0.5, 2, true, false, 0.7);
-            Compare("translate(torus(0.2, 0.05), 0.1, 0, 0)", 0.5, 3, false, false, 0.3);
+            Compare("sphere(0.15)", 0.6f, 2, true, true, 0.1f);
+            Compare("sphere(0.2)", 0.6f, 1, true, true, 0.25f);
+            Compare("rotate(box(0.3, 0.05, 0.05), 0, 0, 30)", 0.5f, 2, true, false, 0.7f);
+            Compare("translate(torus(0.2, 0.05), 0.1, 0, 0)", 0.5f, 3, false, false, 0.3f);
         }
     }
 }

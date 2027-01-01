@@ -43,29 +43,29 @@ namespace pbrt
     // border between two phases in contact, and the border between a phase and the nearest of the others
     public sealed class SdfPhaseSeparation : SdfNode
     {
-        public SdfPhaseSeparation(SdfNode a, SdfNode b, double alpha)
+        public SdfPhaseSeparation(SdfNode a, SdfNode b, Float alpha)
         {
             this.a = a;
             this.b = b;
             this.alpha = alpha;
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
             return alpha * a.Evaluate(p) - (1 - alpha) * b.Evaluate(p);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return alpha * a.Lipschitz() + (1 - alpha) * b.Lipschitz();
         }
 
-        public override double Lipschitz(Vector3<double> center, double radius)
+        public override Float Lipschitz(Vector3f center, Float radius)
         {
             return alpha * a.Lipschitz(center, radius) + (1 - alpha) * b.Lipschitz(center, radius);
         }
 
-        public override double RayLipschitz(Vector3<double> from, Vector3<double> to)
+        public override Float RayLipschitz(Vector3f from, Vector3f to)
         {
             return alpha * a.RayLipschitz(from, to) + (1 - alpha) * b.RayLipschitz(from, to);
         }
@@ -80,14 +80,14 @@ namespace pbrt
             return a.IsRigorous() && b.IsRigorous();
         }
 
-        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
+        public override Vector3f AnalyticGradient(Vector3f p, Float h)
         {
             return a.AnalyticGradient(p, h) * alpha - b.AnalyticGradient(p, h) * (1 - alpha);
         }
 
-        public override SdfNode Prune(Vector3<double> center, double radius, out double lower, out double upper)
+        public override SdfNode Prune(Vector3f center, Float radius, out Float lower, out Float upper)
         {
-            SdfNode pa = a.Prune(center, radius, out double la, out double ua), pb = b.Prune(center, radius, out double lb, out double ub);
+            SdfNode pa = a.Prune(center, radius, out Float la, out Float ua), pb = b.Prune(center, radius, out Float lb, out Float ub);
             lower = alpha * la - (1 - alpha) * ub;
             upper = alpha * ua - (1 - alpha) * lb;
             return pa == a && pb == b ? this : new SdfPhaseSeparation(pa, pb, alpha);
@@ -114,7 +114,7 @@ namespace pbrt
         }
 
         private readonly SdfNode a, b;
-        private readonly double alpha;
+        private readonly Float alpha;
     }
 
     // SdfPhaseTree Definition: a multiphase field as the field of its solid and a field for each phase. As an ordinary field
@@ -176,22 +176,22 @@ namespace pbrt
                             others = others == null ? fields[i] : new SdfUnion(others, fields[i]);
                         }
                     }
-                    phases[phase] = others == null ? solid : new SdfIntersection(solid, new SdfPhaseSeparation(fields[phase], others, 0.5));
+                    phases[phase] = others == null ? solid : new SdfIntersection(solid, new SdfPhaseSeparation(fields[phase], others, 0.5f));
                 }
                 return phases[phase];
             }
         }
 
         // The phase at p: that of the smallest field
-        public int PhaseAt(Vector3<double> p)
+        public int PhaseAt(Vector3f p)
         {
             int phase = 0;
-            double smallest = double.PositiveInfinity;
+            Float smallest = Float.PositiveInfinity;
             for (int i = 0; i < fields.Length; ++i)
             {
                 if (fields[i] != null)
                 {
-                    double value = fields[i].Evaluate(p);
+                    Float value = fields[i].Evaluate(p);
                     if (value < smallest)
                     {
                         smallest = value;
@@ -202,12 +202,12 @@ namespace pbrt
             return phase;
         }
 
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
             w.Add(PhaseAt(p), weight);
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
             return solid.Evaluate(p);
         }
@@ -217,17 +217,17 @@ namespace pbrt
             return context.Compile(solid, x, y, z);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return solid.Lipschitz();
         }
 
-        public override double Lipschitz(Vector3<double> center, double radius)
+        public override Float Lipschitz(Vector3f center, Float radius)
         {
             return solid.Lipschitz(center, radius);
         }
 
-        public override double RayLipschitz(Vector3<double> from, Vector3<double> to)
+        public override Float RayLipschitz(Vector3f from, Vector3f to)
         {
             return solid.RayLipschitz(from, to);
         }
@@ -252,18 +252,18 @@ namespace pbrt
             return solid.IsExactInside();
         }
 
-        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
+        public override Vector3f AnalyticGradient(Vector3f p, Float h)
         {
             return solid.AnalyticGradient(p, h);
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             return solid.Bounds(out lower, out upper, out grows);
         }
 
         // The field of a cell is that of the solid: the phases are asked of the whole field
-        public override SdfNode Prune(Vector3<double> center, double radius, out double lower, out double upper)
+        public override SdfNode Prune(Vector3f center, Float radius, out Float lower, out Float upper)
         {
             return solid.Prune(center, radius, out lower, out upper);
         }
@@ -278,7 +278,7 @@ namespace pbrt
             return solid.NodeCount();
         }
 
-        public override SdfNode WithProxies(int threshold, double blend)
+        public override SdfNode WithProxies(int threshold, Float blend)
         {
             SdfNode proxied = solid.WithProxies(threshold, blend);
             return proxied == solid ? this : new SdfPhaseTree(proxied, fields, partitioned);
@@ -340,7 +340,7 @@ namespace pbrt
                     {
                         Count(a, name, 2, 3, fail);
                         int phaseA = Index(a, 0, name, fail), phaseB = Index(a, 1, name, fail);
-                        double size = a.Count > 2 ? Number(a, 2, name, fail) : 1;
+                        Float size = a.Count > 2 ? Number(a, 2, name, fail) : 1;
                         if (phaseA == phaseB || size <= 0)
                         {
                             fail("checker: two different phases and a size above 0");
@@ -475,8 +475,8 @@ namespace pbrt
             Count(a, name, smooth ? 5 : 4, smooth ? 7 : 5, fail);
             SdfNode first = Shape(a, 0, name, fail), second = Shape(a, 1, name, fail);
             int phaseA = Index(a, 2, name, fail), phaseB = Index(a, 3, name, fail);
-            double radius = smooth ? Number(a, 4, name, fail) : 0;
-            double alpha = a.Count > (smooth ? 5 : 4) ? Number(a, smooth ? 5 : 4, name, fail) : 0.5;
+            Float radius = smooth ? Number(a, 4, name, fail) : 0;
+            Float alpha = a.Count > (smooth ? 5 : 4) ? Number(a, smooth ? 5 : 4, name, fail) : 0.5f;
             if (alpha < 0 || alpha > 1 || phaseA == phaseB || (smooth && radius <= 0))
             {
                 fail(name + ": two different phases" + (smooth ? ", a radius above 0" : "") + " and an alpha from 0 to 1");
@@ -498,7 +498,7 @@ namespace pbrt
         }
 
         // A coat of a thickness around the other phases as the phase `phase`: those phases grown by the thickness, less themselves
-        private static SdfPhaseTree Layer(SdfPhaseTree tree, int phase, double thickness)
+        private static SdfPhaseTree Layer(SdfPhaseTree tree, int phase, Float thickness)
         {
             SdfNode[] fields = new SdfNode[std.max(tree.Count(), phase + 1)];
             SdfNode others = null;
@@ -546,7 +546,7 @@ namespace pbrt
         }
 
         // The field without one of its phases (removed >= 0), with every phase moved in by a distance
-        private static SdfPhaseTree Adjust(SdfPhaseTree tree, int removed, double inward, Action<string> fail)
+        private static SdfPhaseTree Adjust(SdfPhaseTree tree, int removed, Float inward, Action<string> fail)
         {
             SdfNode[] fields = new SdfNode[tree.Count()];
             SdfNode solid = null;
@@ -646,18 +646,18 @@ namespace pbrt
             }
         }
 
-        private static double Number(List<object> a, int index, string name, Action<string> fail)
+        private static Float Number(List<object> a, int index, string name, Action<string> fail)
         {
-            if (index >= a.Count || !(a[index] is double))
+            if (index >= a.Count || !(a[index] is Float))
             {
                 fail(name + ": argument " + (index + 1) + " must be a number");
             }
-            return (double)a[index];
+            return (Float)a[index];
         }
 
         private static int Index(List<object> a, int index, string name, Action<string> fail)
         {
-            double value = Number(a, index, name, fail);
+            Float value = Number(a, index, name, fail);
             if (value != std.floor(value) || value < 0 || value > 4095)
             {
                 fail(name + ": a phase is a whole number from 0 up");
