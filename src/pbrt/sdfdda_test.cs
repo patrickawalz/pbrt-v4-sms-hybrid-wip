@@ -19,13 +19,13 @@ namespace pbrt
             SdfShape cells = new SdfShape(new Transform(), new Transform(), false, field, lower, upper, with);
             RNG rng = new RNG(71);
             int rays = 0, onlyPlain = 0, onlyCells = 0, apart = 0, shadows = 0;
-            double worst = 0;
+            Float worst = 0;
             for (int i = 0; i < 300000; ++i)
             {
-                Point3f o = new Point3f((Float)(1.2 * (2 * rng.Uniform<double>() - 1)), (Float)(1.2 * (2 * rng.Uniform<double>() - 1)),
-                                        (Float)(1.2 * (2 * rng.Uniform<double>() - 1)));
-                Vector3f d = Normalize(new Vector3f((Float)(2 * rng.Uniform<double>() - 1), (Float)(2 * rng.Uniform<double>() - 1),
-                                                    (Float)(2 * rng.Uniform<double>() - 1)));
+                Point3f o = new Point3f((Float)(1.2f * (2 * rng.Uniform<Float>() - 1)), (Float)(1.2f * (2 * rng.Uniform<Float>() - 1)),
+                                        (Float)(1.2f * (2 * rng.Uniform<Float>() - 1)));
+                Vector3f d = Normalize(new Vector3f((Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1),
+                                                    (Float)(2 * rng.Uniform<Float>() - 1)));
                 if (i % 3 == 2)
                 {
                     // From a point of the surface: the hit of another ray, as a bounce starts
@@ -35,8 +35,8 @@ namespace pbrt
                         continue;
                     }
                     o = first.value().intr.p();
-                    d = Normalize(new Vector3f((Float)(2 * rng.Uniform<double>() - 1), (Float)(2 * rng.Uniform<double>() - 1),
-                                               (Float)(2 * rng.Uniform<double>() - 1)));
+                    d = Normalize(new Vector3f((Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1),
+                                               (Float)(2 * rng.Uniform<Float>() - 1)));
                 }
                 Ray ray = new Ray(o, d);
                 ++rays;
@@ -49,10 +49,10 @@ namespace pbrt
                         ++onlyPlain;
                         if (onlyPlain <= 3)
                         {
-                            double t = a.value().tHit;
-                            Vector3<double> p = new Vector3<double>(o.x + t * d.x, o.y + t * d.y, o.z + t * d.z);
+                            Float t = a.value().tHit;
+                            Vector3f p = new Vector3f(o.x + t * d.x, o.y + t * d.y, o.z + t * d.z);
                             Console.WriteLine("  only without the grid: start value {0:E3}, hit at {1:E6}, value there {2:E3}",
-                                              field.Evaluate(new Vector3<double>(o.x, o.y, o.z)), t, field.Evaluate(p));
+                                              field.Evaluate(new Vector3f(o.x, o.y, o.z)), t, field.Evaluate(p));
                         }
                     }
                     else
@@ -60,23 +60,23 @@ namespace pbrt
                         ++onlyCells;
                         if (onlyCells <= 3)
                         {
-                            double t = b.value().tHit;
-                            Vector3<double> p = new Vector3<double>(o.x + t * d.x, o.y + t * d.y, o.z + t * d.z);
+                            Float t = b.value().tHit;
+                            Vector3f p = new Vector3f(o.x + t * d.x, o.y + t * d.y, o.z + t * d.z);
                             Console.WriteLine("  only with the grid: start value {0:E3}, hit at {1:E6}, value there {2:E3}",
-                                              field.Evaluate(new Vector3<double>(o.x, o.y, o.z)), t, field.Evaluate(p));
+                                              field.Evaluate(new Vector3f(o.x, o.y, o.z)), t, field.Evaluate(p));
                         }
                     }
                 }
                 else if (a.has_value())
                 {
-                    double gap = std.abs(a.value().tHit - b.value().tHit);
+                    Float gap = std.abs(a.value().tHit - b.value().tHit);
                     worst = std.max(worst, gap);
-                    if (gap > 1e-5)
+                    if (gap > 1e-5f)
                     {
                         ++apart;
                         if (apart <= 3)
                         {
-                            Console.WriteLine("  hits apart: start value {0:E3}, without {1:E6}, with {2:E6}", field.Evaluate(new Vector3<double>(o.x, o.y, o.z)),
+                            Console.WriteLine("  hits apart: start value {0:E3}, without {1:E6}, with {2:E6}", field.Evaluate(new Vector3f(o.x, o.y, o.z)),
                                               a.value().tHit, b.value().tHit);
                         }
                     }
@@ -105,10 +105,10 @@ namespace pbrt
             int rays = 0, hits = 0, different = 0, apart = 0, turned = 0, shadows = 0;
             for (int i = 0; i < 150000; ++i)
             {
-                Point3f o = new Point3f((Float)(1.6 * (2 * rng.Uniform<double>() - 1)), (Float)(1.6 * (2 * rng.Uniform<double>() - 1)),
-                                        (Float)(1.6 * (2 * rng.Uniform<double>() - 1)));
-                Vector3f d = Normalize(new Vector3f((Float)(2 * rng.Uniform<double>() - 1), (Float)(2 * rng.Uniform<double>() - 1),
-                                                    (Float)(2 * rng.Uniform<double>() - 1)));
+                Point3f o = new Point3f((Float)(1.6f * (2 * rng.Uniform<Float>() - 1)), (Float)(1.6f * (2 * rng.Uniform<Float>() - 1)),
+                                        (Float)(1.6f * (2 * rng.Uniform<Float>() - 1)));
+                Vector3f d = Normalize(new Vector3f((Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1),
+                                                    (Float)(2 * rng.Uniform<Float>() - 1)));
                 Ray ray = new Ray(o, d);
                 ++rays;
                 pstd.optional<ShapeIntersection> a = plain.Intersect(ray), b = cells.Intersect(ray);
@@ -121,8 +121,8 @@ namespace pbrt
                 if (a.has_value())
                 {
                     ++hits;
-                    apart += std.abs(a.value().tHit - b.value().tHit) > 1e-5 ? 1 : 0;
-                    turned += Dot(a.value().intr.n, b.value().intr.n) < 1 - 1e-6 ? 1 : 0;
+                    apart += std.abs(a.value().tHit - b.value().tHit) > 1e-5f ? 1 : 0;
+                    turned += Dot(a.value().intr.n, b.value().intr.n) < 1 - 1e-6f ? 1 : 0;
                 }
             }
             Console.WriteLine("{0}...: {1} different fields for the cells; {2} rays, {3} hits, {4} hit on one side only, {5} hits apart, {6} normals turned, {7} shadow rays that differ",
@@ -145,7 +145,7 @@ namespace pbrt
                 string chain = "";
                 for (int i = 0; i < 40; ++i)
                 {
-                    double x = 2 * rng.Uniform<double>() - 1, y = 2 * rng.Uniform<double>() - 1, z = 2 * rng.Uniform<double>() - 1;
+                    Float x = 2 * rng.Uniform<Float>() - 1, y = 2 * rng.Uniform<Float>() - 1, z = 2 * rng.Uniform<Float>() - 1;
                     string part = i % 3 == 0 ? "torus(0.15, 0.05)" : (i % 3 == 1 ? "box(0.1, 0.06, 0.08)" : "sphere(0.12)");
                     part = "translate(" + part + ", " + x.ToString("F3") + ", " + y.ToString("F3") + ", " + z.ToString("F3") + ")";
                     chain = i == 0 ? part : kind.Replace("A", chain).Replace("B", part);
@@ -169,12 +169,12 @@ namespace pbrt
                 this.source = source;
             }
 
-            public override double Evaluate(Vector3<double> p)
+            public override Float Evaluate(Vector3f p)
             {
                 return source.Evaluate(p);
             }
 
-            public override double Lipschitz()
+            public override Float Lipschitz()
             {
                 return source.Lipschitz();
             }
@@ -183,7 +183,7 @@ namespace pbrt
         }
 
         // The values of the field that marching asks for per ray, for rays aimed at the box from outside
-        private static double Evaluations(SdfNode field, SdfShapeOptions options, Point3f lower, Point3f upper, out int hits)
+        private static Float Evaluations(SdfNode field, SdfShapeOptions options, Point3f lower, Point3f upper, out int hits)
         {
             options.countEvaluations = true;
             SdfShape shape = new SdfShape(new Transform(), new Transform(), false, field, lower, upper, options);
@@ -192,14 +192,14 @@ namespace pbrt
             int rays = 60000;
             for (int i = 0; i < rays; ++i)
             {
-                Vector3f from = Normalize(new Vector3f((Float)(2 * rng.Uniform<double>() - 1), (Float)(2 * rng.Uniform<double>() - 1),
-                                                       (Float)(2 * rng.Uniform<double>() - 1)));
-                Point3f target = new Point3f((Float)(lower.x + (upper.x - lower.x) * rng.Uniform<double>()), (Float)(lower.y + (upper.y - lower.y) * rng.Uniform<double>()),
-                                             (Float)(lower.z + (upper.z - lower.z) * rng.Uniform<double>()));
+                Vector3f from = Normalize(new Vector3f((Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1),
+                                                       (Float)(2 * rng.Uniform<Float>() - 1)));
+                Point3f target = new Point3f((Float)(lower.x + (upper.x - lower.x) * rng.Uniform<Float>()), (Float)(lower.y + (upper.y - lower.y) * rng.Uniform<Float>()),
+                                             (Float)(lower.z + (upper.z - lower.z) * rng.Uniform<Float>()));
                 Point3f o = new Point3f(4 * from.x, 4 * from.y, 4 * from.z);
                 hits += shape.Intersect(new Ray(o, Normalize(target - o))).has_value() ? 1 : 0;
             }
-            return shape.marchEvaluations / (double)rays;
+            return shape.marchEvaluations / (Float)rays;
         }
 
         // The steps of MarchConvex on convex solids and unions of them against sphere tracing: the same hits at the same distances, and
@@ -213,8 +213,8 @@ namespace pbrt
             for (int i = 0; i < clusterParts; ++i)
             {
                 string part = i % 3 == 0 ? "box(0.25, 0.18, 0.22, 0.03)" : (i % 3 == 1 ? "sphere(0.24)" : "capsule(-0.2, 0, 0, 0.2, 0.1, 0, 0.12)");
-                part = "translate(" + part + ", " + (1.6 * layout.Uniform<double>() - 0.8).ToString("F3") + ", " + (1.6 * layout.Uniform<double>() - 0.8).ToString("F3") + ", " +
-                       (1.6 * layout.Uniform<double>() - 0.8).ToString("F3") + ")";
+                part = "translate(" + part + ", " + (1.6f * layout.Uniform<Float>() - 0.8f).ToString("F3") + ", " + (1.6f * layout.Uniform<Float>() - 0.8f).ToString("F3") + ", " +
+                       (1.6f * layout.Uniform<Float>() - 0.8f).ToString("F3") + ")";
                 cluster = i == 0 ? part : "union(" + cluster + ", " + part + ")";
             }
             string[] names = { "sphere(0.8)", "box(0.7, 0.4, 0.5, 0.05)", "cylinder(0.5, 0.7)", "intersect(box(0.6, 0.6, 0.6), sphere(0.8))",
@@ -225,13 +225,13 @@ namespace pbrt
             {
                 SdfParseContext context = new SdfParseContext();
                 SdfNode parsed = SdfParser.Parse(expressions[e], context);
-                parsed.Bounds(out Vector3<double> lo, out Vector3<double> up, out bool grows);
-                Point3f lower = new Point3f((Float)(lo.x - 0.05), (Float)(lo.y - 0.05), (Float)(lo.z - 0.05));
-                Point3f upper = new Point3f((Float)(up.x + 0.05), (Float)(up.y + 0.05), (Float)(up.z + 0.05));
+                parsed.Bounds(out Vector3f lo, out Vector3f up, out bool grows);
+                Point3f lower = new Point3f((Float)(lo.x - 0.05f), (Float)(lo.y - 0.05f), (Float)(lo.z - 0.05f));
+                Point3f upper = new Point3f((Float)(up.x + 0.05f), (Float)(up.y + 0.05f), (Float)(up.z + 0.05f));
                 SdfNode field = SdfCompiledNode.Compile(parsed);
                 EXPECT_GT(field.ConvexParts(), 0, names[e] + " is a union of convex fields");
-                double[][] distances = new double[2][];
-                double[] values = new double[2], best = { double.MaxValue, double.MaxValue };
+                Float[][] distances = new Float[2][];
+                Float[] values = new Float[2], best = { Float.MaxValue, Float.MaxValue };
                 int[] hits = new int[2];
                 const int rays = 40000;
                 for (int repeat = 0; repeat < 3; ++repeat)
@@ -243,27 +243,27 @@ namespace pbrt
                         options.countEvaluations = true;
                         SdfShape shape = new SdfShape(new Transform(), new Transform(), false, field, lower, upper, options);
                         RNG rng = new RNG(77);
-                        distances[c] = new double[rays];
+                        distances[c] = new Float[rays];
                         hits[c] = 0;
                         System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
                         for (int i = 0; i < rays; ++i)
                         {
-                            Vector3f from = Normalize(new Vector3f((Float)(2 * rng.Uniform<double>() - 1), (Float)(2 * rng.Uniform<double>() - 1),
-                                                                   (Float)(2 * rng.Uniform<double>() - 1)));
-                            Point3f target = new Point3f((Float)(lower.x + (upper.x - lower.x) * rng.Uniform<double>()),
-                                                         (Float)(lower.y + (upper.y - lower.y) * rng.Uniform<double>()),
-                                                         (Float)(lower.z + (upper.z - lower.z) * rng.Uniform<double>()));
+                            Vector3f from = Normalize(new Vector3f((Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1),
+                                                                   (Float)(2 * rng.Uniform<Float>() - 1)));
+                            Point3f target = new Point3f((Float)(lower.x + (upper.x - lower.x) * rng.Uniform<Float>()),
+                                                         (Float)(lower.y + (upper.y - lower.y) * rng.Uniform<Float>()),
+                                                         (Float)(lower.z + (upper.z - lower.z) * rng.Uniform<Float>()));
                             Point3f o = new Point3f(4 * from.x, 4 * from.y, 4 * from.z);
                             pstd.optional<ShapeIntersection> si = shape.Intersect(new Ray(o, Normalize(target - o)));
                             distances[c][i] = si.has_value() ? si.value().tHit : -1;
                             hits[c] += si.has_value() ? 1 : 0;
                         }
-                        best[c] = std.min(best[c], watch.Elapsed.TotalMilliseconds);
-                        values[c] = shape.marchEvaluations / (double)rays;
+                        best[c] = std.min(best[c], (Float)watch.Elapsed.TotalMilliseconds);
+                        values[c] = shape.marchEvaluations / (Float)rays;
                     }
                 }
                 int mismatches = 0;
-                double largest = 0;
+                Float largest = 0;
                 for (int i = 0; i < rays; ++i)
                 {
                     if ((distances[0][i] >= 0) != (distances[1][i] >= 0))
@@ -278,7 +278,7 @@ namespace pbrt
                 Console.WriteLine("convex steps: {0}: sphere tracing {1:F1} values a ray, {2:F1} ms; convex steps {3:F1} values a ray, {4:F1} ms; {5} hits, {6} rays that differ in hit or miss, largest difference of distance {7:E1}",
                                   names[e], values[0], best[0], values[1], best[1], hits[0], mismatches, largest);
                 EXPECT_LE(mismatches, rays / 2000, names[e]);
-                EXPECT_LT(largest, 1e-5, names[e]);
+                EXPECT_LT(largest, 1e-5f, names[e]);
             }
         }
 
@@ -290,10 +290,10 @@ namespace pbrt
             string chain = "";
             for (int i = 0; i < 36; ++i)
             {
-                double angle = 2 * Math.PI * i / 36;
+                Float angle = 2 * Pi * i / 36;
                 string part = (i % 3 == 0 ? "torus(0.16, 0.05)" : "sphere(0.14)");
-                part = "translate(" + part + ", " + (1.1 * std.cos(angle)).ToString("F3") + ", " + (0.25 * std.sin(3 * angle)).ToString("F3") + ", " +
-                       (1.1 * std.sin(angle)).ToString("F3") + ")";
+                part = "translate(" + part + ", " + (1.1f * std.cos(angle)).ToString("F3") + ", " + (0.25f * std.sin(3 * angle)).ToString("F3") + ", " +
+                       (1.1f * std.sin(angle)).ToString("F3") + ")";
                 chain = i == 0 ? part : "smoothunion(" + chain + ", " + part + ", 0.08)";
             }
             string[] names = { "twist(box(0.5, 1.0, 0.25, 0.05), 1.2)", "bend(box(1.0, 0.2, 0.3), 0.8)", "ring of 36 blended parts",
@@ -303,9 +303,9 @@ namespace pbrt
             {
                 SdfParseContext context = new SdfParseContext();
                 SdfNode parsed = SdfParser.Parse(expressions[e], context);
-                parsed.Bounds(out Vector3<double> lo, out Vector3<double> up, out bool grows);
-                Point3f lower = new Point3f((Float)(lo.x - 0.05), (Float)(lo.y - 0.05), (Float)(lo.z - 0.05));
-                Point3f upper = new Point3f((Float)(up.x + 0.05), (Float)(up.y + 0.05), (Float)(up.z + 0.05));
+                parsed.Bounds(out Vector3f lo, out Vector3f up, out bool grows);
+                Point3f lower = new Point3f((Float)(lo.x - 0.05f), (Float)(lo.y - 0.05f), (Float)(lo.z - 0.05f));
+                Point3f upper = new Point3f((Float)(up.x + 0.05f), (Float)(up.y + 0.05f), (Float)(up.z + 0.05f));
                 context = new SdfParseContext();
                 context.domainRadius = std.max(Length(lo), Length(up));
                 SdfLocalBounds.warps = true;
@@ -316,27 +316,27 @@ namespace pbrt
                 SdfShapeOptions none = new SdfShapeOptions();
                 none.relaxation = 1;
                 SdfShapeOptions fixed16 = new SdfShapeOptions();
-                fixed16.relaxation = 1.6;
+                fixed16.relaxation = 1.6f;
                 SdfShapeOptions slope2 = new SdfShapeOptions();
                 slope2.slopeRelaxation = true;
                 slope2.relaxation = 2;
                 SdfShapeOptions slope3 = new SdfShapeOptions();
                 slope3.slopeRelaxation = true;
                 slope3.relaxation = 3;
-                double global = Evaluations(new GlobalOnly(field), plain, lower, upper, out int h0);
-                double standard = Evaluations(field, plain, lower, upper, out int h1);
-                double unrelaxed = Evaluations(field, none, lower, upper, out int h2);
-                double wide = Evaluations(field, fixed16, lower, upper, out int h3);
-                double two = Evaluations(field, slope2, lower, upper, out int h4);
-                double three = Evaluations(field, slope3, lower, upper, out int h5);
+                Float global = Evaluations(new GlobalOnly(field), plain, lower, upper, out int h0);
+                Float standard = Evaluations(field, plain, lower, upper, out int h1);
+                Float unrelaxed = Evaluations(field, none, lower, upper, out int h2);
+                Float wide = Evaluations(field, fixed16, lower, upper, out int h3);
+                Float two = Evaluations(field, slope2, lower, upper, out int h4);
+                Float three = Evaluations(field, slope3, lower, upper, out int h5);
                 SdfShapeOptions along = new SdfShapeOptions();
                 along.rayBounds = true;
-                double ray = Evaluations(field, along, lower, upper, out int h6);
+                Float ray = Evaluations(field, along, lower, upper, out int h6);
                 SdfShapeOptions alongSlope = new SdfShapeOptions();
                 alongSlope.rayBounds = true;
                 alongSlope.slopeRelaxation = true;
                 alongSlope.relaxation = 2;
-                double raySlope = Evaluations(field, alongSlope, lower, upper, out int h7);
+                Float raySlope = Evaluations(field, alongSlope, lower, upper, out int h7);
                 Console.WriteLine("  {0}: with the bound along the ray {1:F1}, with it and the slope relaxation {2:F1}; hits {3} {4}", names[e], ray, raySlope, h6, h7);
                 CHECK(h6 == h1 && h7 == h1);
                 Console.WriteLine("{0}: values per ray: no relaxation {1:F1}, fixed 1.2 {2:F1} (without local bounds {3:F1}), fixed 1.6 {4:F1}, slope up to 2 {5:F1}, slope up to 3 {6:F1}; hits {7} {8} {9} {10} {11} {12}",
@@ -346,7 +346,7 @@ namespace pbrt
         }
 
         // Rays against two shapes of one field: the number that hit both, hit one only, and hit at different distances
-        private static void CompareShapes(SdfShape first, SdfShape second, double extent, out int hits, out int different, out int apart)
+        private static void CompareShapes(SdfShape first, SdfShape second, Float extent, out int hits, out int different, out int apart)
         {
             RNG rng = new RNG(83);
             hits = 0;
@@ -354,9 +354,9 @@ namespace pbrt
             apart = 0;
             for (int i = 0; i < 40000; ++i)
             {
-                Vector3f from = Normalize(new Vector3f((Float)(2 * rng.Uniform<double>() - 1), (Float)(2 * rng.Uniform<double>() - 1), (Float)(2 * rng.Uniform<double>() - 1)));
-                Point3f target = new Point3f((Float)(extent * (2 * rng.Uniform<double>() - 1)), (Float)(extent * (2 * rng.Uniform<double>() - 1)),
-                                             (Float)(extent * (2 * rng.Uniform<double>() - 1)));
+                Vector3f from = Normalize(new Vector3f((Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1)));
+                Point3f target = new Point3f((Float)(extent * (2 * rng.Uniform<Float>() - 1)), (Float)(extent * (2 * rng.Uniform<Float>() - 1)),
+                                             (Float)(extent * (2 * rng.Uniform<Float>() - 1)));
                 Point3f o = new Point3f(5 * from.x, 5 * from.y, 5 * from.z);
                 Ray ray = new Ray(o, Normalize(target - o));
                 pstd.optional<ShapeIntersection> ha = first.Intersect(ray), hb = second.Intersect(ray);
@@ -367,7 +367,7 @@ namespace pbrt
                 else if (ha.has_value())
                 {
                     ++hits;
-                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-5 ? 1 : 0;
+                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-5f ? 1 : 0;
                 }
             }
         }
@@ -387,9 +387,9 @@ namespace pbrt
                     string field = "";
                     for (int i = 0; i < count; ++i)
                     {
-                        double angle = 2 * Math.PI * i / count, turns = 7 * angle;
-                        double x = (1.0 + 0.25 * std.cos(turns)) * std.cos(angle), y = 0.25 * std.sin(turns), z = (1.0 + 0.25 * std.cos(turns)) * std.sin(angle);
-                        string part = "translate(" + (i % 3 == 0 ? "torus(0.05, 0.015)" : "sphere(" + (0.02 + 0.03 * rng.Uniform<double>()).ToString("F3") + ")") + ", " +
+                        Float angle = 2 * Pi * i / count, turns = 7 * angle;
+                        Float x = (1.0f + 0.25f * std.cos(turns)) * std.cos(angle), y = 0.25f * std.sin(turns), z = (1.0f + 0.25f * std.cos(turns)) * std.sin(angle);
+                        string part = "translate(" + (i % 3 == 0 ? "torus(0.05, 0.015)" : "sphere(" + (0.02f + 0.03f * rng.Uniform<Float>()).ToString("F3") + ")") + ", " +
                                       x.ToString("F3") + ", " + y.ToString("F3") + ", " + z.ToString("F3") + ")";
                         field = i == 0 ? part : (smooth == 1 ? "smoothunion(" + field + ", " + part + ", 0.02)" : "union(" + field + ", " + part + ")");
                     }
@@ -404,11 +404,11 @@ namespace pbrt
                     blocks.prune = true;
                     System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
                     SdfShape first = new SdfShape(new Transform(), new Transform(), false, compiled, lower, upper, flat);
-                    double flatSeconds = watch.Elapsed.TotalSeconds;
+                    Float flatSeconds = (Float)watch.Elapsed.TotalSeconds;
                     watch.Restart();
                     SdfShape second = new SdfShape(new Transform(), new Transform(), false, compiled, lower, upper, blocks);
-                    double blockSeconds = watch.Elapsed.TotalSeconds;
-                    CompareShapes(first, second, 1.2, out int hits, out int different, out int apart);
+                    Float blockSeconds = (Float)watch.Elapsed.TotalSeconds;
+                    CompareShapes(first, second, 1.2f, out int hits, out int different, out int apart);
                     SdfShapeOptions walkedFlat = new SdfShapeOptions(), walkedBlocks = new SdfShapeOptions();
                     walkedFlat.ddaResolution = walkedBlocks.ddaResolution = 64;
                     walkedFlat.prune = walkedBlocks.prune = true;
@@ -416,10 +416,10 @@ namespace pbrt
                     walkedFlat.pruneHierarchy = false;
                     watch.Restart();
                     new SdfShape(new Transform(), new Transform(), false, compiled, lower, upper, walkedFlat);
-                    double flatCut = watch.Elapsed.TotalSeconds;
+                    Float flatCut = (Float)watch.Elapsed.TotalSeconds;
                     watch.Restart();
                     new SdfShape(new Transform(), new Transform(), false, compiled, lower, upper, walkedBlocks);
-                    Console.WriteLine("  of which finding and cutting down the cells, without compiling: {0:F2} s from the whole field, {1:F2} s level by level", flatCut, watch.Elapsed.TotalSeconds);
+                    Console.WriteLine("  of which finding and cutting down the cells, without compiling: {0:F2} s from the whole field, {1:F2} s level by level", flatCut, (Float)watch.Elapsed.TotalSeconds);
                     Console.WriteLine("{0} parts in a {1}: cells set up in {2:F2} s from the whole field ({3} fields), {4:F2} s level by level ({5} fields); {6} hits, {7} hit by one only, {8} apart",
                                       count, smooth == 1 ? "blend" : "union", flatSeconds, first.PrunedFields(), blockSeconds, second.PrunedFields(), hits, different, apart);
                     CHECK_GT(hits, 500);
@@ -436,17 +436,17 @@ namespace pbrt
         {
             // A knotted tube: a torus knot swept by a circle
             int around = 240, across = 12;
-            Vector3<double>[] vertices = new Vector3<double>[around * across];
+            Vector3f[] vertices = new Vector3f[around * across];
             int[] indices = new int[around * across * 6];
             for (int i = 0; i < around; ++i)
             {
-                double t = 2 * Math.PI * i / around, h = 1e-4;
-                Vector3<double> center = Knot(t), tangent = SafeNormalize(Knot(t + h) - Knot(t - h));
-                Vector3<double> side = SafeNormalize(Cross(tangent, new Vector3<double>(0, 1, 0))), up = Cross(side, tangent);
+                Float t = 2 * Pi * i / around, h = 1e-4f;
+                Vector3f center = Knot(t), tangent = SafeNormalize(Knot(t + h) - Knot(t - h));
+                Vector3f side = SafeNormalize(Cross(tangent, new Vector3f(0, 1, 0))), up = Cross(side, tangent);
                 for (int j = 0; j < across; ++j)
                 {
-                    double a = 2 * Math.PI * j / across;
-                    vertices[i * across + j] = center + side * (0.12 * std.cos(a)) + up * (0.12 * std.sin(a));
+                    Float a = 2 * Pi * j / across;
+                    vertices[i * across + j] = center + side * (0.12f * std.cos(a)) + up * (0.12f * std.sin(a));
                     int i1 = (i + 1) % around, j1 = (j + 1) % across, at = 6 * (i * across + j);
                     indices[at] = i * across + j;
                     indices[at + 1] = i * across + j1;
@@ -464,25 +464,25 @@ namespace pbrt
                 int lists = 0, wrong = 0, triedPoints = 0;
                 for (int i = 0; i < 3000; ++i)
                 {
-                    Vector3<double> center = new Vector3<double>(1.2 * (2 * rng.Uniform<double>() - 1), 0.5 * (2 * rng.Uniform<double>() - 1), 1.2 * (2 * rng.Uniform<double>() - 1));
-                    double radius = 0.01 + 0.05 * rng.Uniform<double>();
-                    SdfNode part = mesh.Prune(center, radius, out double least, out double most);
+                    Vector3f center = new Vector3f(1.2f * (2 * rng.Uniform<Float>() - 1), 0.5f * (2 * rng.Uniform<Float>() - 1), 1.2f * (2 * rng.Uniform<Float>() - 1));
+                    Float radius = 0.01f + 0.05f * rng.Uniform<Float>();
+                    SdfNode part = mesh.Prune(center, radius, out Float least, out Float most);
                     // A smaller ball inside it, from the list
-                    Vector3<double> inner = center + new Vector3<double>(0.3 * radius, -0.2 * radius, 0.1 * radius);
-                    SdfNode smaller = part.Prune(inner, 0.5 * radius, out double innerLeast, out double innerMost);
+                    Vector3f inner = center + new Vector3f(0.3f * radius, -0.2f * radius, 0.1f * radius);
+                    SdfNode smaller = part.Prune(inner, 0.5f * radius, out Float innerLeast, out Float innerMost);
                     lists += part is SdfMeshPart ? 1 : 0;
                     for (int k = 0; k < 20; ++k)
                     {
-                        Vector3<double> offset = new Vector3<double>(2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1);
+                        Vector3f offset = new Vector3f(2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1);
                         if (Length(offset) > 1)
                         {
                             continue;
                         }
-                        Vector3<double> p = center + offset * radius, q = inner + offset * (0.5 * radius);
-                        double expected = mesh.Evaluate(p), value = part.Evaluate(p);
+                        Vector3f p = center + offset * radius, q = inner + offset * (0.5f * radius);
+                        Float expected = mesh.Evaluate(p), value = part.Evaluate(p);
                         ++triedPoints;
-                        wrong += std.abs(value - expected) > 1e-12 || expected < least - 1e-12 || expected > most + 1e-12 ? 1 : 0;
-                        wrong += std.abs(smaller.Evaluate(q) - mesh.Evaluate(q)) > 1e-12 ? 1 : 0;
+                        wrong += std.abs(value - expected) > 1e-5f || expected < least - 1e-5f || expected > most + 1e-5f ? 1 : 0;
+                        wrong += std.abs(smaller.Evaluate(q) - mesh.Evaluate(q)) > 1e-5f ? 1 : 0;
                     }
                 }
                 Point3f lower = new Point3f(-1.3f, -0.6f, -1.3f), upper = new Point3f(1.3f, 0.6f, 1.3f);
@@ -491,7 +491,7 @@ namespace pbrt
                 cells.prune = true;
                 SdfShape first = new SdfShape(new Transform(), new Transform(), false, mesh, lower, upper, new SdfShapeOptions());
                 SdfShape second = new SdfShape(new Transform(), new Transform(), false, mesh, lower, upper, cells);
-                CompareShapes(first, second, 1.1, out int hits, out int different, out int apart);
+                CompareShapes(first, second, 1.1f, out int hits, out int different, out int apart);
                 Console.WriteLine("mesh of {0} triangles, sign by {1}: {2} of 3000 balls got a list, {3} of {4} values wrong; {5} fields of cells; {6} hits, {7} hit by one only, {8} apart",
                                   indices.Length / 3, sign, lists, wrong, triedPoints, second.PrunedFields(), hits, different, apart);
                 CHECK_GT(lists, 1000);
@@ -502,10 +502,10 @@ namespace pbrt
             }
         }
 
-        private static Vector3<double> Knot(double t)
+        private static Vector3f Knot(Float t)
         {
-            double r = 0.8 + 0.3 * std.cos(3 * t);
-            return new Vector3<double>(r * std.cos(2 * t), 0.3 * std.sin(3 * t), r * std.sin(2 * t));
+            Float r = 0.8f + 0.3f * std.cos(3 * t);
+            return new Vector3f(r * std.cos(2 * t), 0.3f * std.sin(3 * t), r * std.sin(2 * t));
         }
 
         [TEST("SdfDda", "SameHits")]

@@ -35,23 +35,23 @@ namespace pbrt
     public sealed unsafe class SdfFloatTexture : FloatTexture
     {
         // SdfFloatTexture Public Methods
-        public SdfFloatTexture(Transform renderFromTexture, SdfNode field, SdfDensityMode mode, double blur, double falloff,
-                               double thickness, double depth, bool trustBounds = false)
+        public SdfFloatTexture(Transform renderFromTexture, SdfNode field, SdfDensityMode mode, Float blur, Float falloff,
+                               Float thickness, Float depth, bool trustBounds = false)
         {
             this.renderFromTexture = renderFromTexture;
             this.field = field;
             this.mode = mode;
             this.blur = std.max(blur, 0);
-            this.falloff = std.max(falloff, 1e-30);
+            this.falloff = std.max(falloff, 1e-30f);
             this.thickness = thickness;
-            this.depth = std.max(depth, 1e-30);
+            this.depth = std.max(depth, 1e-30f);
             lipschitz = field.Lipschitz();
             // The bounds over a box rely on the Lipschitz bound; a fractal distance estimate does not have a proven one
             useBounds = field.IsRigorous() || trustBounds;
         }
 
         // The value for a signed distance (a shell uses the absolute distance)
-        public double Value(double distance)
+        public Float Value(Float distance)
         {
             switch (mode)
             {
@@ -60,14 +60,14 @@ namespace pbrt
                 case SdfDensityMode.Exponential:
                     return distance <= 0 ? 1 : std.exp(-distance / falloff);
                 case SdfDensityMode.Shell:
-                    return Transition(std.abs(distance) - 0.5 * thickness);
+                    return Transition(std.abs(distance) - 0.5f * thickness);
                 default:
                     return std.min(std.max(-distance / depth, 0), 1);
             }
         }
 
         // 1 below -blur, 0 above blur, a smooth step between
-        private double Transition(double distance)
+        private Float Transition(Float distance)
         {
             if (blur == 0)
             {
@@ -81,14 +81,14 @@ namespace pbrt
             {
                 return 0;
             }
-            double t = (blur - distance) / (2 * blur);
+            Float t = (blur - distance) / (2 * blur);
             return t * t * (3 - 2 * t);
         }
 
         public override Float Evaluate(TextureEvalContext ctx)
         {
             Point3f p = renderFromTexture.ApplyInverse(ctx.p);
-            return (Float)Value(field.Evaluate(new Vector3<double>(p.x, p.y, p.z)));
+            return (Float)Value(field.Evaluate(new Vector3f(p.x, p.y, p.z)));
         }
 
         public override Float MinValue()
@@ -116,18 +116,18 @@ namespace pbrt
                 Point3f corner = renderFromTexture.ApplyInverse(region.Corner(i));
                 box = i == 0 ? new Bounds3f(corner) : pbrt.Union(box, corner);
             }
-            Vector3<double> center = new Vector3<double>(0.5 * ((double)box.pMin.x + box.pMax.x), 0.5 * ((double)box.pMin.y + box.pMax.y),
-                                             0.5 * ((double)box.pMin.z + box.pMax.z));
-            Vector3<double> half = new Vector3<double>(0.5 * ((double)box.pMax.x - box.pMin.x), 0.5 * ((double)box.pMax.y - box.pMin.y),
-                                           0.5 * ((double)box.pMax.z - box.pMin.z));
-            double reach = field.Lipschitz(center, Length(half)) * Length(half);
-            double centerDistance = field.Evaluate(center);
-            double nearest = centerDistance - reach, farthest = centerDistance + reach;
-            double high, low;
+            Vector3f center = new Vector3f(0.5f * ((Float)box.pMin.x + box.pMax.x), 0.5f * ((Float)box.pMin.y + box.pMax.y),
+                                             0.5f * ((Float)box.pMin.z + box.pMax.z));
+            Vector3f half = new Vector3f(0.5f * ((Float)box.pMax.x - box.pMin.x), 0.5f * ((Float)box.pMax.y - box.pMin.y),
+                                           0.5f * ((Float)box.pMax.z - box.pMin.z));
+            Float reach = field.Lipschitz(center, Length(half)) * Length(half);
+            Float centerDistance = field.Evaluate(center);
+            Float nearest = centerDistance - reach, farthest = centerDistance + reach;
+            Float high, low;
             if (mode == SdfDensityMode.Shell)
             {
-                double smallestAbsolute = nearest <= 0 && farthest >= 0 ? 0 : std.min(std.abs(nearest), std.abs(farthest));
-                double largestAbsolute = std.max(std.abs(nearest), std.abs(farthest));
+                Float smallestAbsolute = nearest <= 0 && farthest >= 0 ? 0 : std.min(std.abs(nearest), std.abs(farthest));
+                Float largestAbsolute = std.max(std.abs(nearest), std.abs(farthest));
                 high = Value(smallestAbsolute);
                 low = Value(largestAbsolute);
             }
@@ -138,8 +138,8 @@ namespace pbrt
                 low = Value(farthest);
             }
             // Round outward by one part in a million so that float rounding cannot put a value outside its bounds
-            lo = (Float)std.max(low - 1e-6, 0);
-            hi = (Float)std.min(high + 1e-6, 1);
+            lo = (Float)std.max(low - 1e-6f, 0);
+            hi = (Float)std.min(high + 1e-6f, 1);
         }
 
         public override string ToString()
@@ -203,7 +203,7 @@ namespace pbrt
         private readonly Transform renderFromTexture;
         private readonly SdfNode field;
         private readonly SdfDensityMode mode;
-        private readonly double blur, falloff, thickness, depth, lipschitz;
+        private readonly Float blur, falloff, thickness, depth, lipschitz;
         private readonly bool useBounds;
     }
 

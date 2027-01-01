@@ -17,8 +17,8 @@ namespace pbrt
     public sealed class SdfSurfaceSampler
     {
         // renderFromObject is the 3x4 matrix (row major, 12 values) that takes object space to the space the area is measured in
-        public SdfSurfaceSampler(SdfNode field, double lipschitz, Vector3<double> lower, Vector3<double> upper, double[] renderFromObject,
-                                 int resolution, int subdivisions, double gradientStep, bool analyticGradient = false)
+        public SdfSurfaceSampler(SdfNode field, Float lipschitz, Vector3f lower, Vector3f upper, Float[] renderFromObject,
+                                 int resolution, int subdivisions, Float gradientStep, bool analyticGradient = false)
         {
             this.field = field;
             this.lipschitz = lipschitz;
@@ -33,7 +33,7 @@ namespace pbrt
             BuildLightTree();
         }
 
-        public double Area()
+        public Float Area()
         {
             return totalArea;
         }
@@ -44,31 +44,31 @@ namespace pbrt
         }
 
         // The triangles, nine object space coordinates each
-        public double[] TriangleVertices()
+        public Float[] TriangleVertices()
         {
             return triangles;
         }
 
-        private Vector3<double> ToRender(Vector3<double> p)
+        private Vector3f ToRender(Vector3f p)
         {
-            double[] m = renderFromObject;
-            return new Vector3<double>(m[0] * p.x + m[1] * p.y + m[2] * p.z + m[3], m[4] * p.x + m[5] * p.y + m[6] * p.z + m[7],
+            Float[] m = renderFromObject;
+            return new Vector3f(m[0] * p.x + m[1] * p.y + m[2] * p.z + m[3], m[4] * p.x + m[5] * p.y + m[6] * p.z + m[7],
                                  m[8] * p.x + m[9] * p.y + m[10] * p.z + m[11]);
         }
 
         // Moves p onto the surface by Newton steps along the gradient
-        public Vector3<double> Project(Vector3<double> p)
+        public Vector3f Project(Vector3f p)
         {
-            double tolerance = 1e-12 * domainScale;
+            Float tolerance = 1e-5f * domainScale;
             for (int i = 0; i < 6; ++i)
             {
-                double f = field.Evaluate(p);
+                Float f = field.Evaluate(p);
                 if (std.abs(f) < tolerance)
                 {
                     break;
                 }
-                Vector3<double> g = field.Gradient(p, gradientStep, analyticGradient);
-                double lengthSquared = LengthSquared(g);
+                Vector3f g = field.Gradient(p, gradientStep, analyticGradient);
+                Float lengthSquared = LengthSquared(g);
                 if (lengthSquared == 0)
                 {
                     break;
@@ -79,18 +79,18 @@ namespace pbrt
         }
 
         // The point where the field vanishes between a (value fa) and b (value fb) of opposite signs (Illinois regula falsi)
-        private Vector3<double> Crossing(Vector3<double> a, double fa, Vector3<double> b, double fb)
+        private Vector3f Crossing(Vector3f a, Float fa, Vector3f b, Float fb)
         {
-            double tolerance = 1e-13 * domainScale;
-            double ta = 0, tb = 1;
-            double fl = fa, fr = fb;
+            Float tolerance = 1e-6f * domainScale;
+            Float ta = 0, tb = 1;
+            Float fl = fa, fr = fb;
             int side = 0;
-            double t = 0.5;
+            Float t = 0.5f;
             for (int i = 0; i < 60; ++i)
             {
                 t = (fl * tb - fr * ta) / (fl - fr);
-                Vector3<double> p = a + (b - a) * t;
-                double f = field.Evaluate(p);
+                Vector3f p = a + (b - a) * t;
+                Float f = field.Evaluate(p);
                 if (std.abs(f) < tolerance)
                 {
                     return p;
@@ -101,7 +101,7 @@ namespace pbrt
                     fr = f;
                     if (side == -1)
                     {
-                        fl *= 0.5;
+                        fl *= 0.5f;
                     }
                     side = -1;
                 }
@@ -111,7 +111,7 @@ namespace pbrt
                     fl = f;
                     if (side == 1)
                     {
-                        fr *= 0.5;
+                        fr *= 0.5f;
                     }
                     side = 1;
                 }
@@ -132,13 +132,13 @@ namespace pbrt
 
         private void Tessellate(int resolution)
         {
-            double longest = std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
+            Float longest = std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
             domainScale = longest;
-            double h = longest / resolution;
-            int nx = std.max(1, (int)Math.Round((upper.x - lower.x) / h));
-            int ny = std.max(1, (int)Math.Round((upper.y - lower.y) / h));
-            int nz = std.max(1, (int)Math.Round((upper.z - lower.z) / h));
-            double hx = (upper.x - lower.x) / nx, hy = (upper.y - lower.y) / ny, hz = (upper.z - lower.z) / nz;
+            Float h = longest / resolution;
+            int nx = std.max(1, (int)std.rint((upper.x - lower.x) / h));
+            int ny = std.max(1, (int)std.rint((upper.y - lower.y) / h));
+            int nz = std.max(1, (int)std.rint((upper.z - lower.z) / h));
+            Float hx = (upper.x - lower.x) / nx, hy = (upper.y - lower.y) / ny, hz = (upper.z - lower.z) / nz;
 
             // Collect the cells the surface can reach by an octree descent over index ranges, culled by the Lipschitz bound
             List<Cell> cells = new List<Cell>();
@@ -147,11 +147,11 @@ namespace pbrt
             while (work.Count > 0)
             {
                 int[] r = work.Pop();
-                double wx = (r[1] - r[0]) * hx, wy = (r[3] - r[2]) * hy, wz = (r[5] - r[4]) * hz;
-                Vector3<double> center = new Vector3<double>(lower.x + r[0] * hx + 0.5 * wx, lower.y + r[2] * hy + 0.5 * wy,
-                                                 lower.z + r[4] * hz + 0.5 * wz);
-                double radius = 0.5 * std.sqrt(wx * wx + wy * wy + wz * wz);
-                if (std.abs(field.Evaluate(center)) > lipschitz * radius * 1.0000001)
+                Float wx = (r[1] - r[0]) * hx, wy = (r[3] - r[2]) * hy, wz = (r[5] - r[4]) * hz;
+                Vector3f center = new Vector3f(lower.x + r[0] * hx + 0.5f * wx, lower.y + r[2] * hy + 0.5f * wy,
+                                                 lower.z + r[4] * hz + 0.5f * wz);
+                Float radius = 0.5f * std.sqrt(wx * wx + wy * wy + wz * wz);
+                if (std.abs(field.Evaluate(center)) > lipschitz * radius * 1.0000001f)
                 {
                     continue;
                 }
@@ -182,27 +182,27 @@ namespace pbrt
             // them, is the same whichever thread ends first)
             int chunk = 64;
             int chunks = (cells.Count + chunk - 1) / chunk;
-            double[][] pieces = new double[chunks][];
-            Vector3<double> cellSize = new Vector3<double>((upper.x - lower.x) / nx, (upper.y - lower.y) / ny, (upper.z - lower.z) / nz);
+            Float[][] pieces = new Float[chunks][];
+            Vector3f cellSize = new Vector3f((upper.x - lower.x) / nx, (upper.y - lower.y) / ny, (upper.z - lower.z) / nz);
             pbrt.ParallelFor(0, chunks, (int c) =>
             {
-                List<double> output = new List<double>();
+                List<Float> output = new List<Float>();
                 for (int i = c * chunk; i < std.min(cells.Count, (c + 1) * chunk); ++i)
                 {
                     Cell cell = cells[i];
-                    ProcessCell(new Vector3<double>(lower.x + cell.x * cellSize.x, lower.y + cell.y * cellSize.y, lower.z + cell.z * cellSize.z),
+                    ProcessCell(new Vector3f(lower.x + cell.x * cellSize.x, lower.y + cell.y * cellSize.y, lower.z + cell.z * cellSize.z),
                                 cellSize, 0, output);
                 }
                 pieces[c] = output.ToArray();
             });
             int total = 0;
-            foreach (double[] piece in pieces)
+            foreach (Float[] piece in pieces)
             {
                 total += piece.Length;
             }
-            triangles = new double[total];
+            triangles = new Float[total];
             int offset = 0;
-            foreach (double[] piece in pieces)
+            foreach (Float[] piece in pieces)
             {
                 Array.Copy(piece, 0, triangles, offset, piece.Length);
                 offset += piece.Length;
@@ -214,16 +214,16 @@ namespace pbrt
         }
 
         private const int AdaptiveDepth = 3;
-        private const double FlatnessCosine = 0.995;
+        private const Float FlatnessCosine = 0.995f;
 
-        private void ProcessCell(Vector3<double> origin, Vector3<double> size, int depth, List<double> output)
+        private void ProcessCell(Vector3f origin, Vector3f size, int depth, List<Float> output)
         {
-            Vector3<double>[] corner = new Vector3<double>[8];
-            double[] value = new double[8];
+            Vector3f[] corner = new Vector3f[8];
+            Float[] value = new Float[8];
             bool anyInside = false, anyOutside = false;
             for (int k = 0; k < 8; ++k)
             {
-                corner[k] = new Vector3<double>(origin.x + (k & 1) * size.x, origin.y + ((k >> 1) & 1) * size.y, origin.z + ((k >> 2) & 1) * size.z);
+                corner[k] = new Vector3f(origin.x + (k & 1) * size.x, origin.y + ((k >> 1) & 1) * size.y, origin.z + ((k >> 2) & 1) * size.z);
                 value[k] = field.Evaluate(corner[k]);
                 if (value[k] < 0)
                 {
@@ -234,9 +234,9 @@ namespace pbrt
                     anyOutside = true;
                 }
             }
-            Vector3<double> center = origin + size * 0.5;
-            double centerValue = field.Evaluate(center);
-            if (std.abs(centerValue) > lipschitz * 0.5 * Length(size) * 1.0000001)
+            Vector3f center = origin + size * 0.5f;
+            Float centerValue = field.Evaluate(center);
+            if (std.abs(centerValue) > lipschitz * 0.5f * Length(size) * 1.0000001f)
             {
                 return;
             }
@@ -254,10 +254,10 @@ namespace pbrt
             }
             if (depth < AdaptiveDepth && !IsFlat(corner))
             {
-                Vector3<double> half = size * 0.5;
+                Vector3f half = size * 0.5f;
                 for (int k = 0; k < 8; ++k)
                 {
-                    ProcessCell(new Vector3<double>(origin.x + (k & 1) * half.x, origin.y + ((k >> 1) & 1) * half.y, origin.z + ((k >> 2) & 1) * half.z),
+                    ProcessCell(new Vector3f(origin.x + (k & 1) * half.x, origin.y + ((k >> 1) & 1) * half.y, origin.z + ((k >> 2) & 1) * half.z),
                                 half, depth + 1, output);
                 }
                 return;
@@ -269,16 +269,16 @@ namespace pbrt
         }
 
         // Whether the normals of the field at the corners of a cell stay within a few degrees of their mean
-        private bool IsFlat(Vector3<double>[] corner)
+        private bool IsFlat(Vector3f[] corner)
         {
-            Vector3<double>[] normal = new Vector3<double>[8];
-            Vector3<double> sum = new Vector3<double>(0, 0, 0);
+            Vector3f[] normal = new Vector3f[8];
+            Vector3f sum = new Vector3f(0, 0, 0);
             for (int k = 0; k < 8; ++k)
             {
                 normal[k] = SafeNormalize(field.Gradient(corner[k], gradientStep, analyticGradient));
                 sum = sum + normal[k];
             }
-            Vector3<double> mean = SafeNormalize(sum);
+            Vector3f mean = SafeNormalize(sum);
             for (int k = 0; k < 8; ++k)
             {
                 if (Dot(normal[k], mean) < FlatnessCosine)
@@ -289,7 +289,7 @@ namespace pbrt
             return true;
         }
 
-        private void EmitTetrahedron(int[] vertex, Vector3<double>[] corner, double[] value, List<double> output)
+        private void EmitTetrahedron(int[] vertex, Vector3f[] corner, Float[] value, List<Float> output)
         {
             int insideCount = 0;
             for (int i = 0; i < 4; ++i)
@@ -315,7 +315,7 @@ namespace pbrt
                         lone = i;
                     }
                 }
-                Vector3<double>[] points = new Vector3<double>[3];
+                Vector3f[] points = new Vector3f[3];
                 int n = 0;
                 for (int i = 0; i < 4; ++i)
                 {
@@ -341,24 +341,24 @@ namespace pbrt
                     outside[b++] = vertex[i];
                 }
             }
-            Vector3<double> p00 = Crossing(corner[inside[0]], value[inside[0]], corner[outside[0]], value[outside[0]]);
-            Vector3<double> p01 = Crossing(corner[inside[0]], value[inside[0]], corner[outside[1]], value[outside[1]]);
-            Vector3<double> p11 = Crossing(corner[inside[1]], value[inside[1]], corner[outside[1]], value[outside[1]]);
-            Vector3<double> p10 = Crossing(corner[inside[1]], value[inside[1]], corner[outside[0]], value[outside[0]]);
+            Vector3f p00 = Crossing(corner[inside[0]], value[inside[0]], corner[outside[0]], value[outside[0]]);
+            Vector3f p01 = Crossing(corner[inside[0]], value[inside[0]], corner[outside[1]], value[outside[1]]);
+            Vector3f p11 = Crossing(corner[inside[1]], value[inside[1]], corner[outside[1]], value[outside[1]]);
+            Vector3f p10 = Crossing(corner[inside[1]], value[inside[1]], corner[outside[0]], value[outside[0]]);
             Append(output, p00, p01, p11);
             Append(output, p00, p11, p10);
         }
 
-        private static void Append(List<double> output, Vector3<double> a, Vector3<double> b, Vector3<double> c)
+        private static void Append(List<Float> output, Vector3f a, Vector3f b, Vector3f c)
         {
             output.Add(a.x); output.Add(a.y); output.Add(a.z);
             output.Add(b.x); output.Add(b.y); output.Add(b.z);
             output.Add(c.x); output.Add(c.y); output.Add(c.z);
         }
 
-        private Vector3<double> Vertex(int triangle, int corner)
+        private Vector3f Vertex(int triangle, int corner)
         {
-            return new Vector3<double>(triangles[9 * triangle + 3 * corner], triangles[9 * triangle + 3 * corner + 1],
+            return new Vector3f(triangles[9 * triangle + 3 * corner], triangles[9 * triangle + 3 * corner + 1],
                                  triangles[9 * triangle + 3 * corner + 2]);
         }
 
@@ -366,20 +366,20 @@ namespace pbrt
         private void MeasureAreas()
         {
             int count = triangles.Length / 9;
-            triangleAreas = new double[count];
+            triangleAreas = new Float[count];
             int k = subdivisions;
             pbrt.ParallelFor(0, count, (int t) =>
             {
-                Vector3<double> a = Vertex(t, 0), b = Vertex(t, 1), c = Vertex(t, 2);
-                Vector3<double>[] row = new Vector3<double>[k + 1], next = new Vector3<double>[k + 1];
-                double area = 0;
+                Vector3f a = Vertex(t, 0), b = Vertex(t, 1), c = Vertex(t, 2);
+                Vector3f[] row = new Vector3f[k + 1], next = new Vector3f[k + 1];
+                Float area = 0;
                 for (int j = 0; j <= k; ++j)
                 {
                     // Points (i, j) of the row j with i = 0 .. k - j
                     for (int i = 0; i <= k - j; ++i)
                     {
-                        double u = (double)i / k, v = (double)j / k;
-                        Vector3<double> p = a + (b - a) * u + (c - a) * v;
+                        Float u = (Float)i / k, v = (Float)j / k;
+                        Vector3f p = a + (b - a) * u + (c - a) * v;
                         bool corner = (i == 0 && j == 0) || (i == k && j == 0) || (i == 0 && j == k);
                         next[i] = ToRender(corner ? p : Project(p));
                     }
@@ -394,14 +394,14 @@ namespace pbrt
                             }
                         }
                     }
-                    Vector3<double>[] swap = row;
+                    Vector3f[] swap = row;
                     row = next;
                     next = swap;
                 }
                 triangleAreas[t] = area;
             });
-            cumulativeAreas = new double[count];
-            double sum = 0;
+            cumulativeAreas = new Float[count];
+            Float sum = 0;
             for (int t = 0; t < count; ++t)
             {
                 sum += triangleAreas[t];
@@ -410,15 +410,15 @@ namespace pbrt
             totalArea = sum;
         }
 
-        private static double TriangleArea(Vector3<double> a, Vector3<double> b, Vector3<double> c)
+        private static Float TriangleArea(Vector3f a, Vector3f b, Vector3f c)
         {
-            return 0.5 * Length(Cross(b - a, c - a));
+            return 0.5f * Length(Cross(b - a, c - a));
         }
 
         // A point of the surface (object space) uniform by the area measured in render space, from two random numbers in [0, 1)
-        public Vector3<double> Sample(double u0, double u1)
+        public Vector3f Sample(Float u0, Float u1)
         {
-            double target = u0 * totalArea;
+            Float target = u0 * totalArea;
             int low = 0, high = cumulativeAreas.Length - 1;
             while (low < high)
             {
@@ -432,12 +432,12 @@ namespace pbrt
                     high = middle;
                 }
             }
-            double begin = low > 0 ? cumulativeAreas[low - 1] : 0;
-            double remapped = triangleAreas[low] > 0 ? std.min((target - begin) / triangleAreas[low], 1 - 1e-12) : 0;
+            Float begin = low > 0 ? cumulativeAreas[low - 1] : 0;
+            Float remapped = triangleAreas[low] > 0 ? std.min((target - begin) / triangleAreas[low], 1 - 1e-5f) : 0;
             // Uniform in the triangle
-            double root = std.sqrt(remapped);
-            double b0 = 1 - root, b1 = u1 * root;
-            Vector3<double> p = Vertex(low, 0) * b0 + Vertex(low, 1) * b1 + Vertex(low, 2) * (1 - b0 - b1);
+            Float root = std.sqrt(remapped);
+            Float b0 = 1 - root, b1 = u1 * root;
+            Vector3f p = Vertex(low, 0) * b0 + Vertex(low, 1) * b1 + Vertex(low, 2) * (1 - b0 - b1);
             return Project(p);
         }
 
@@ -445,20 +445,20 @@ namespace pbrt
         private void BuildLightTree()
         {
             int count = triangleAreas.Length;
-            double[] renderVertices = new double[9 * count];
-            double[] renderNormals = new double[3 * count];
-            double[] m = renderFromObject;
-            double determinant = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) +
+            Float[] renderVertices = new Float[9 * count];
+            Float[] renderNormals = new Float[3 * count];
+            Float[] m = renderFromObject;
+            Float determinant = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) +
                                  m[2] * (m[4] * m[9] - m[5] * m[8]);
-            double handedness = determinant < 0 ? -1 : 1;
+            Float handedness = determinant < 0 ? -1 : 1;
             pbrt.ParallelFor(0, count, (int t) =>
             {
-                Vector3<double> a = Vertex(t, 0), b = Vertex(t, 1), c = Vertex(t, 2);
+                Vector3f a = Vertex(t, 0), b = Vertex(t, 1), c = Vertex(t, 2);
                 // The side of the triangle that the gradient points to is the outside
-                Vector3<double> gradient = field.Gradient(Project((a + b + c) / 3.0), gradientStep, analyticGradient);
-                double orientation = Dot(Cross(b - a, c - a), gradient) >= 0 ? 1 : -1;
-                Vector3<double> ra = ToRender(a), rb = ToRender(b), rc = ToRender(c);
-                Vector3<double> normal = SafeNormalize(Cross(rb - ra, rc - ra)) * (orientation * handedness);
+                Vector3f gradient = field.Gradient(Project((a + b + c) / 3.0f), gradientStep, analyticGradient);
+                Float orientation = Dot(Cross(b - a, c - a), gradient) >= 0 ? 1 : -1;
+                Vector3f ra = ToRender(a), rb = ToRender(b), rc = ToRender(c);
+                Vector3f normal = SafeNormalize(Cross(rb - ra, rc - ra)) * (orientation * handedness);
                 renderVertices[9 * t] = ra.x;
                 renderVertices[9 * t + 1] = ra.y;
                 renderVertices[9 * t + 2] = ra.z;
@@ -477,18 +477,18 @@ namespace pbrt
 
         // A point of the surface (object space) chosen for the receiving point (render space) in proportion to the importance of the
         // triangles; areaDensity is the density per unit of area (render space) of the point
-        public Vector3<double> SampleFrom(Vector3<double> receiver, double u0, double u1, out double areaDensity)
+        public Vector3f SampleFrom(Vector3f receiver, Float u0, Float u1, out Float areaDensity)
         {
-            int t = lightTree.Sample(receiver, u0, out double probability, out double remainder);
-            double root = std.sqrt(remainder);
-            double b0 = 1 - root, b1 = u1 * root;
-            Vector3<double> p = Vertex(t, 0) * b0 + Vertex(t, 1) * b1 + Vertex(t, 2) * (1 - b0 - b1);
+            int t = lightTree.Sample(receiver, u0, out Float probability, out Float remainder);
+            Float root = std.sqrt(remainder);
+            Float b0 = 1 - root, b1 = u1 * root;
+            Vector3f p = Vertex(t, 0) * b0 + Vertex(t, 1) * b1 + Vertex(t, 2) * (1 - b0 - b1);
             areaDensity = triangleAreas[t] > 0 ? probability / triangleAreas[t] : 0;
             return Project(p);
         }
 
         // The density per unit of area of SampleFrom at a point of the surface (render space): that of the triangle closest to it
-        public double DensityFrom(Vector3<double> receiver, Vector3<double> renderPoint)
+        public Float DensityFrom(Vector3f receiver, Vector3f renderPoint)
         {
             int t = lightTree.Closest(renderPoint);
             return triangleAreas[t] > 0 ? lightTree.Probability(receiver, t) / triangleAreas[t] : 0;
@@ -496,14 +496,14 @@ namespace pbrt
 
         private readonly SdfNode field;
         private SdfLightTree lightTree;
-        private readonly double lipschitz, gradientStep;
+        private readonly Float lipschitz, gradientStep;
         private readonly bool analyticGradient;
-        private readonly Vector3<double> lower, upper;
-        private readonly double[] renderFromObject;
+        private readonly Vector3f lower, upper;
+        private readonly Float[] renderFromObject;
         private readonly int subdivisions;
-        private double domainScale;
-        private double[] triangles, triangleAreas, cumulativeAreas;
-        private double totalArea;
+        private Float domainScale;
+        private Float[] triangles, triangleAreas, cumulativeAreas;
+        private Float totalArea;
     }
 
 }  // namespace pbrt

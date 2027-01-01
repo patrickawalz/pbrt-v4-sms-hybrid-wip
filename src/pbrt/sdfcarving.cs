@@ -27,12 +27,12 @@ namespace pbrt
 
         // Carves from the sphere V0 of the given center and radius, which has to hold the object. threshold is the radius below
         // which a point gets no ball (tau in the paper); the spheres and the rounds are limited.
-        public SdfCarving(SdfNode field, Vector3<double> center, double radius, double threshold, int maxSpheres, int maxIterations)
+        public SdfCarving(SdfNode field, Vector3f center, Float radius, Float threshold, int maxSpheres, int maxIterations)
         {
             this.field = field;
             this.center = center;
             this.radius = radius;
-            lipschitz = std.max(field.Lipschitz(), 1e-30);
+            lipschitz = std.max(field.Lipschitz(), 1e-30f);
             valid = Initialize(maxSpheres);
             if (!valid)
             {
@@ -74,44 +74,44 @@ namespace pbrt
             return pointCount;
         }
 
-        public Vector3<double> Point(int index)
+        public Vector3f Point(int index)
         {
-            return new Vector3<double>(pointX[index], pointY[index], pointZ[index]);
+            return new Vector3f(pointX[index], pointY[index], pointZ[index]);
         }
 
         // The volume of the convex hull of the points
-        public double Volume()
+        public Float Volume()
         {
             return HullVolume(pointX, pointY, pointZ, pointCount, radius);
         }
 
         // The box of the points
-        public void Bounds(out Vector3<double> lower, out Vector3<double> upper)
+        public void Bounds(out Vector3f lower, out Vector3f upper)
         {
-            double minX = double.PositiveInfinity, minY = double.PositiveInfinity, minZ = double.PositiveInfinity;
-            double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity, maxZ = double.NegativeInfinity;
+            Float minX = Float.PositiveInfinity, minY = Float.PositiveInfinity, minZ = Float.PositiveInfinity;
+            Float maxX = Float.NegativeInfinity, maxY = Float.NegativeInfinity, maxZ = Float.NegativeInfinity;
             for (int i = 0; i < pointCount; ++i)
             {
                 minX = std.min(minX, pointX[i]); minY = std.min(minY, pointY[i]); minZ = std.min(minZ, pointZ[i]);
                 maxX = std.max(maxX, pointX[i]); maxY = std.max(maxY, pointY[i]); maxZ = std.max(maxZ, pointZ[i]);
             }
-            lower = new Vector3<double>(minX, minY, minZ);
-            upper = new Vector3<double>(maxX, maxY, maxZ);
+            lower = new Vector3f(minX, minY, minZ);
+            upper = new Vector3f(maxX, maxY, maxZ);
         }
 
         // The planes of a convex volume around the points, four numbers each (the unit normal and the offset: a point p is inside
         // where n . p <= offset for every plane): the six sides of the box of the points, and up to `count` faces of the convex
         // hull of the points chosen by a k-means over the directions of the faces. Every offset is the largest n . p over the
         // points, so the planes hold all of the points whatever the precision of the hull.
-        public double[] Planes(int count)
+        public Float[] Planes(int count)
         {
-            List<double> planes = new List<double>();
+            List<Float> planes = new List<Float>();
             for (int axis = 0; axis < 3; ++axis)
             {
                 AddPlane(planes, axis == 0 ? 1 : 0, axis == 1 ? 1 : 0, axis == 2 ? 1 : 0);
                 AddPlane(planes, axis == 0 ? -1 : 0, axis == 1 ? -1 : 0, axis == 2 ? -1 : 0);
             }
-            List<double> normals = HullNormals();
+            List<Float> normals = HullNormals();
             int faces = normals.Count / 3;
             if (faces == 0 || count <= 0)
             {
@@ -119,11 +119,11 @@ namespace pbrt
             }
             // The first centers: the face directions that are farthest from the centers so far
             int clusters = std.min(count, faces);
-            double[] centers = new double[3 * clusters];
-            double[] farthest = new double[faces];
+            Float[] centers = new Float[3 * clusters];
+            Float[] farthest = new Float[faces];
             for (int i = 0; i < faces; ++i)
             {
-                farthest[i] = double.PositiveInfinity;
+                farthest[i] = Float.PositiveInfinity;
             }
             int pick = 0;
             for (int c = 0; c < clusters; ++c)
@@ -131,10 +131,10 @@ namespace pbrt
                 centers[3 * c] = normals[3 * pick];
                 centers[3 * c + 1] = normals[3 * pick + 1];
                 centers[3 * c + 2] = normals[3 * pick + 2];
-                double best = -1;
+                Float best = -1;
                 for (int i = 0; i < faces; ++i)
                 {
-                    double dot = normals[3 * i] * centers[3 * c] + normals[3 * i + 1] * centers[3 * c + 1] + normals[3 * i + 2] * centers[3 * c + 2];
+                    Float dot = normals[3 * i] * centers[3 * c] + normals[3 * i + 1] * centers[3 * c + 1] + normals[3 * i + 2] * centers[3 * c + 2];
                     farthest[i] = std.min(farthest[i], 1 - dot);
                     if (farthest[i] > best)
                     {
@@ -147,7 +147,7 @@ namespace pbrt
             for (int round = 0; round < 16; ++round)
             {
                 Assign(normals, centers, clusters, owner);
-                double[] sums = new double[3 * clusters];
+                Float[] sums = new Float[3 * clusters];
                 for (int i = 0; i < faces; ++i)
                 {
                     sums[3 * owner[i]] += normals[3 * i];
@@ -156,7 +156,7 @@ namespace pbrt
                 }
                 for (int c = 0; c < clusters; ++c)
                 {
-                    double length = std.sqrt(sums[3 * c] * sums[3 * c] + sums[3 * c + 1] * sums[3 * c + 1] + sums[3 * c + 2] * sums[3 * c + 2]);
+                    Float length = std.sqrt(sums[3 * c] * sums[3 * c] + sums[3 * c + 1] * sums[3 * c + 1] + sums[3 * c + 2] * sums[3 * c + 2]);
                     if (length > 0)
                     {
                         centers[3 * c] = sums[3 * c] / length;
@@ -169,10 +169,10 @@ namespace pbrt
             for (int c = 0; c < clusters; ++c)
             {
                 int closest = -1;
-                double best = -2;
+                Float best = -2;
                 for (int i = 0; i < faces; ++i)
                 {
-                    double dot = normals[3 * i] * centers[3 * c] + normals[3 * i + 1] * centers[3 * c + 1] + normals[3 * i + 2] * centers[3 * c + 2];
+                    Float dot = normals[3 * i] * centers[3 * c] + normals[3 * i + 1] * centers[3 * c + 1] + normals[3 * i + 2] * centers[3 * c + 2];
                     if (dot > best)
                     {
                         best = dot;
@@ -185,14 +185,14 @@ namespace pbrt
         }
 
         // SdfCarving Private Methods
-        private static void Assign(List<double> normals, double[] centers, int clusters, int[] owner)
+        private static void Assign(List<Float> normals, Float[] centers, int clusters, int[] owner)
         {
             for (int i = 0; i < owner.Length; ++i)
             {
-                double best = -2;
+                Float best = -2;
                 for (int c = 0; c < clusters; ++c)
                 {
-                    double dot = normals[3 * i] * centers[3 * c] + normals[3 * i + 1] * centers[3 * c + 1] + normals[3 * i + 2] * centers[3 * c + 2];
+                    Float dot = normals[3 * i] * centers[3 * c] + normals[3 * i + 1] * centers[3 * c + 1] + normals[3 * i + 2] * centers[3 * c + 2];
                     if (dot > best)
                     {
                         best = dot;
@@ -202,9 +202,9 @@ namespace pbrt
             }
         }
 
-        private void AddPlane(List<double> planes, double nx, double ny, double nz)
+        private void AddPlane(List<Float> planes, Float nx, Float ny, Float nz)
         {
-            double offset = double.NegativeInfinity;
+            Float offset = Float.NegativeInfinity;
             for (int i = 0; i < pointCount; ++i)
             {
                 offset = std.max(offset, nx * pointX[i] + ny * pointY[i] + nz * pointZ[i]);
@@ -219,11 +219,11 @@ namespace pbrt
         // the triangle (section 4.1: the first balls have to cover all of V0, or the carving could leave a part of the object out)
         private bool Initialize(int maxSpheres)
         {
-            double t = 0.5 * (1 + std.sqrt(5));
-            List<Vector3<double>> corners = new List<Vector3<double>> {
-                new Vector3<double>(-1, t, 0), new Vector3<double>(1, t, 0), new Vector3<double>(-1, -t, 0), new Vector3<double>(1, -t, 0),
-                new Vector3<double>(0, -1, t), new Vector3<double>(0, 1, t), new Vector3<double>(0, -1, -t), new Vector3<double>(0, 1, -t),
-                new Vector3<double>(t, 0, -1), new Vector3<double>(t, 0, 1), new Vector3<double>(-t, 0, -1), new Vector3<double>(-t, 0, 1) };
+            Float t = 0.5f * (1 + std.sqrt(5f));
+            List<Vector3f> corners = new List<Vector3f> {
+                new Vector3f(-1, t, 0), new Vector3f(1, t, 0), new Vector3f(-1, -t, 0), new Vector3f(1, -t, 0),
+                new Vector3f(0, -1, t), new Vector3f(0, 1, t), new Vector3f(0, -1, -t), new Vector3f(0, 1, -t),
+                new Vector3f(t, 0, -1), new Vector3f(t, 0, 1), new Vector3f(-t, 0, -1), new Vector3f(-t, 0, 1) };
             List<int> triangles = new List<int> {
                 0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
                 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1 };
@@ -237,7 +237,7 @@ namespace pbrt
                 {
                     return false;
                 }
-                double[] radii = new double[corners.Count];
+                Float[] radii = new Float[corners.Count];
                 bool positive = true;
                 for (int i = 0; i < corners.Count; ++i)
                 {
@@ -253,11 +253,11 @@ namespace pbrt
                 bool covered = true;
                 for (int i = 0; i < triangles.Count && covered; i += 3)
                 {
-                    Vector3<double> a = corners[triangles[i]], b = corners[triangles[i + 1]], c = corners[triangles[i + 2]];
-                    Vector3<double> middle = SafeNormalize(a + b + c);
-                    covered = Length(middle - a) * radius < 0.95 * radii[triangles[i]] ||
-                              Length(middle - b) * radius < 0.95 * radii[triangles[i + 1]] ||
-                              Length(middle - c) * radius < 0.95 * radii[triangles[i + 2]];
+                    Vector3f a = corners[triangles[i]], b = corners[triangles[i + 1]], c = corners[triangles[i + 2]];
+                    Vector3f middle = SafeNormalize(a + b + c);
+                    covered = Length(middle - a) * radius < 0.95f * radii[triangles[i]] ||
+                              Length(middle - b) * radius < 0.95f * radii[triangles[i + 1]] ||
+                              Length(middle - c) * radius < 0.95f * radii[triangles[i + 2]];
                 }
                 if (covered)
                 {
@@ -282,7 +282,7 @@ namespace pbrt
             return false;
         }
 
-        private static int Middle(List<Vector3<double>> corners, Dictionary<long, int> middles, int a, int b)
+        private static int Middle(List<Vector3f> corners, Dictionary<long, int> middles, int a, int b)
         {
             long key = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
             if (!middles.TryGetValue(key, out int index))
@@ -299,25 +299,25 @@ namespace pbrt
         // a round here only places the balls of at least half the radius of the largest one that is waiting: a large ball
         // often carves away the points of the small ones next to it, which a field with a Lipschitz bound above 1 (whose balls
         // are small) would otherwise pay for by the thousand. The others wait for a later round with their value kept.
-        private bool Iterate(double threshold, int maxSpheres)
+        private bool Iterate(Float threshold, int maxSpheres)
         {
             int first = sphereCount;
-            double largest = 0;
+            Float largest = 0;
             for (int i = 0; i < pointCount; ++i)
             {
                 if (!pointEvaluated[i])
                 {
                     pointEvaluated[i] = true;
-                    pointValue[i] = field.Evaluate(new Vector3<double>(pointX[i], pointY[i], pointZ[i])) / lipschitz;
+                    pointValue[i] = field.Evaluate(new Vector3f(pointX[i], pointY[i], pointZ[i])) / lipschitz;
                     ++evaluations;
                 }
                 largest = std.max(largest, pointValue[i]);
             }
             for (int i = 0; i < pointCount && sphereCount < maxSpheres; ++i)
             {
-                if (pointValue[i] > threshold && pointValue[i] >= 0.5 * largest)
+                if (pointValue[i] > threshold && pointValue[i] >= 0.5f * largest)
                 {
-                    AddSphere(new Vector3<double>(pointX[i], pointY[i], pointZ[i]), pointValue[i]);
+                    AddSphere(new Vector3f(pointX[i], pointY[i], pointZ[i]), pointValue[i]);
                     // The point is inside its own ball and goes with the carved ones below
                 }
             }
@@ -354,7 +354,7 @@ namespace pbrt
             return true;
         }
 
-        private void AddSphere(Vector3<double> c, double r)
+        private void AddSphere(Vector3f c, Float r)
         {
             if (sphereCount == sphereX.Length)
             {
@@ -370,7 +370,7 @@ namespace pbrt
             ++sphereCount;
         }
 
-        private void AddPoint(double x, double y, double z)
+        private void AddPoint(Float x, Float y, Float z)
         {
             if (pointCount == pointX.Length)
             {
@@ -389,17 +389,17 @@ namespace pbrt
         }
 
         // Strictly inside the ball s (a point on a ball is on the border of what is left)
-        private bool Inside(int s, double x, double y, double z)
+        private bool Inside(int s, Float x, Float y, Float z)
         {
-            double dx = x - sphereX[s], dy = y - sphereY[s], dz = z - sphereZ[s];
-            double reach = sphereR[s] - 1e-9 * radius;
+            Float dx = x - sphereX[s], dy = y - sphereY[s], dz = z - sphereZ[s];
+            Float reach = sphereR[s] - 1e-5f * radius;
             return reach > 0 && dx * dx + dy * dy + dz * dz < reach * reach;
         }
 
         private bool Meet(int a, int b)
         {
-            double dx = sphereX[a] - sphereX[b], dy = sphereY[a] - sphereY[b], dz = sphereZ[a] - sphereZ[b];
-            double distance = std.sqrt(dx * dx + dy * dy + dz * dz);
+            Float dx = sphereX[a] - sphereX[b], dy = sphereY[a] - sphereY[b], dz = sphereZ[a] - sphereZ[b];
+            Float distance = std.sqrt(dx * dx + dy * dy + dz * dz);
             return distance < sphereR[a] + sphereR[b] && distance > std.abs(sphereR[a] - sphereR[b]);
         }
 
@@ -418,8 +418,8 @@ namespace pbrt
                     {
                         continue;
                     }
-                    double dx = sphereX[s] - sphereX[k], dy = sphereY[s] - sphereY[k], dz = sphereZ[s] - sphereZ[k];
-                    double reach = sphereR[s] + sphereR[k];
+                    Float dx = sphereX[s] - sphereX[k], dy = sphereY[s] - sphereY[k], dz = sphereZ[s] - sphereZ[k];
+                    Float reach = sphereR[s] + sphereR[k];
                     if (dx * dx + dy * dy + dz * dz < reach * reach)
                     {
                         touching.Add(s);
@@ -446,34 +446,34 @@ namespace pbrt
         // The two points on the three spheres (the appendix A.2 of the paper), each kept if it is on the border of what is left
         private void Trilaterate(int i, int j, int k, List<int> touching)
         {
-            Vector3<double> c1 = new Vector3<double>(sphereX[i], sphereY[i], sphereZ[i]), c2 = new Vector3<double>(sphereX[j], sphereY[j], sphereZ[j]);
-            Vector3<double> c3 = new Vector3<double>(sphereX[k], sphereY[k], sphereZ[k]);
-            double r1 = sphereR[i], r2 = sphereR[j], r3 = sphereR[k];
-            Vector3<double> toSecond = c2 - c1, toThird = c3 - c1;
-            double d = Length(toSecond);
-            if (d < 1e-12 * radius)
+            Vector3f c1 = new Vector3f(sphereX[i], sphereY[i], sphereZ[i]), c2 = new Vector3f(sphereX[j], sphereY[j], sphereZ[j]);
+            Vector3f c3 = new Vector3f(sphereX[k], sphereY[k], sphereZ[k]);
+            Float r1 = sphereR[i], r2 = sphereR[j], r3 = sphereR[k];
+            Vector3f toSecond = c2 - c1, toThird = c3 - c1;
+            Float d = Length(toSecond);
+            if (d < 1e-5f * radius)
             {
                 return;
             }
-            Vector3<double> ex = toSecond / d;
-            double along = Dot(ex, toThird);
-            Vector3<double> across = toThird - ex * along;
-            double j2 = Length(across);
-            if (j2 < 1e-9 * radius)
+            Vector3f ex = toSecond / d;
+            Float along = Dot(ex, toThird);
+            Vector3f across = toThird - ex * along;
+            Float j2 = Length(across);
+            if (j2 < 1e-5f * radius)
             {
                 // The three centers on a line
                 return;
             }
-            Vector3<double> ey = across / j2, ez = Cross(ex, ey);
-            double x = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
-            double y = (r1 * r1 - r3 * r3 + along * along + j2 * j2) / (2 * j2) - along * x / j2;
-            double squared = r1 * r1 - x * x - y * y;
+            Vector3f ey = across / j2, ez = Cross(ex, ey);
+            Float x = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
+            Float y = (r1 * r1 - r3 * r3 + along * along + j2 * j2) / (2 * j2) - along * x / j2;
+            Float squared = r1 * r1 - x * x - y * y;
             if (squared < 0)
             {
                 return;
             }
-            double z = std.sqrt(squared);
-            Vector3<double> foot = c1 + ex * x + ey * y;
+            Float z = std.sqrt(squared);
+            Vector3f foot = c1 + ex * x + ey * y;
             Candidate(foot + ez * z, i, j, touching);
             if (z > 0)
             {
@@ -481,7 +481,7 @@ namespace pbrt
             }
         }
 
-        private void Candidate(Vector3<double> p, int i, int j, List<int> touching)
+        private void Candidate(Vector3f p, int i, int j, List<int> touching)
         {
             if (LengthSquared(p - center) > radius * radius)
             {
@@ -503,23 +503,23 @@ namespace pbrt
         }
 
         // The cell of a point in a grid of the size below which two points are the same
-        private (long, long, long) Cell(double x, double y, double z)
+        private (long, long, long) Cell(Float x, Float y, Float z)
         {
-            double size = 1e-5 * radius;
-            return ((long)Math.Round((x - center.x) / size), (long)Math.Round((y - center.y) / size), (long)Math.Round((z - center.z) / size));
+            Float size = 1e-5f * radius;
+            return ((long)std.rint((x - center.x) / size), (long)std.rint((y - center.y) / size), (long)std.rint((z - center.z) / size));
         }
 
         // The unit normals of the faces of the convex hull of the points, three numbers each. Empty for points in a plane.
-        private List<double> HullNormals()
+        private List<Float> HullNormals()
         {
-            List<double> normals = new List<double>();
+            List<Float> normals = new List<Float>();
             List<int> faces = HullFaces(pointX, pointY, pointZ, pointCount, radius);
             for (int f = 0; f < faces.Count; f += 3)
             {
-                Vector3<double> fa = Point(faces[f]);
-                Vector3<double> fn = Cross(Point(faces[f + 1]) - fa, Point(faces[f + 2]) - fa);
-                double length = Length(fn);
-                if (length > 1e-14 * radius * radius)
+                Vector3f fa = Point(faces[f]);
+                Vector3f fn = Cross(Point(faces[f + 1]) - fa, Point(faces[f + 2]) - fa);
+                Float length = Length(fn);
+                if (length > 1e-6f * radius * radius)
                 {
                     normals.Add(fn.x / length);
                     normals.Add(fn.y / length);
@@ -530,20 +530,20 @@ namespace pbrt
         }
 
         // The volume of the convex hull of `count` points
-        private static double HullVolume(double[] x, double[] y, double[] z, int count, double scale)
+        private static Float HullVolume(Float[] x, Float[] y, Float[] z, int count, Float scale)
         {
             List<int> faces = HullFaces(x, y, z, count, scale);
             if (faces.Count == 0)
             {
                 return 0;
             }
-            Vector3<double> origin = new Vector3<double>(x[faces[0]], y[faces[0]], z[faces[0]]);
-            double volume = 0;
+            Vector3f origin = new Vector3f(x[faces[0]], y[faces[0]], z[faces[0]]);
+            Float volume = 0;
             for (int f = 0; f < faces.Count; f += 3)
             {
-                Vector3<double> a = new Vector3<double>(x[faces[f]], y[faces[f]], z[faces[f]]) - origin;
-                Vector3<double> b = new Vector3<double>(x[faces[f + 1]], y[faces[f + 1]], z[faces[f + 1]]) - origin;
-                Vector3<double> c = new Vector3<double>(x[faces[f + 2]], y[faces[f + 2]], z[faces[f + 2]]) - origin;
+                Vector3f a = new Vector3f(x[faces[f]], y[faces[f]], z[faces[f]]) - origin;
+                Vector3f b = new Vector3f(x[faces[f + 1]], y[faces[f + 1]], z[faces[f + 1]]) - origin;
+                Vector3f c = new Vector3f(x[faces[f + 2]], y[faces[f + 2]], z[faces[f + 2]]) - origin;
                 volume += Dot(a, Cross(b, c));
             }
             return std.abs(volume) / 6;
@@ -552,7 +552,7 @@ namespace pbrt
         // The faces of the convex hull of `count` points, three indices each with the normal outward: the hull is built one point
         // at a time, each point replacing the faces that see it by a cone from the point to their border. Empty for points in a
         // plane. scale is the size that the tolerances are relative to.
-        private static List<int> HullFaces(double[] x, double[] y, double[] z, int count, double scale)
+        private static List<int> HullFaces(Float[] x, Float[] y, Float[] z, int count, Float scale)
         {
             List<int> faces = new List<int>();
             if (count < 4)
@@ -566,12 +566,12 @@ namespace pbrt
                 if (x[i] < x[p0]) p0 = i;
                 if (x[i] > x[p1]) p1 = i;
             }
-            Vector3<double> a = new Vector3<double>(x[p0], y[p0], z[p0]), ab = new Vector3<double>(x[p1], y[p1], z[p1]) - a;
+            Vector3f a = new Vector3f(x[p0], y[p0], z[p0]), ab = new Vector3f(x[p1], y[p1], z[p1]) - a;
             int p2 = -1, p3 = -1;
-            double best = 1e-18 * scale * scale * scale * scale;
+            Float best = 1e-18f * scale * scale * scale * scale;
             for (int i = 0; i < count; ++i)
             {
-                double area = LengthSquared(Cross(ab, new Vector3<double>(x[i], y[i], z[i]) - a));
+                Float area = LengthSquared(Cross(ab, new Vector3f(x[i], y[i], z[i]) - a));
                 if (area > best)
                 {
                     best = area;
@@ -582,11 +582,11 @@ namespace pbrt
             {
                 return faces;
             }
-            Vector3<double> normal = SafeNormalize(Cross(ab, new Vector3<double>(x[p2], y[p2], z[p2]) - a));
-            best = 1e-9 * scale;
+            Vector3f normal = SafeNormalize(Cross(ab, new Vector3f(x[p2], y[p2], z[p2]) - a));
+            best = 1e-5f * scale;
             for (int i = 0; i < count; ++i)
             {
-                double height = std.abs(Dot(normal, new Vector3<double>(x[i], y[i], z[i]) - a));
+                Float height = std.abs(Dot(normal, new Vector3f(x[i], y[i], z[i]) - a));
                 if (height > best)
                 {
                     best = height;
@@ -597,12 +597,12 @@ namespace pbrt
             {
                 return faces;
             }
-            Vector3<double> inner = (a + new Vector3<double>(x[p1], y[p1], z[p1]) + new Vector3<double>(x[p2], y[p2], z[p2]) + new Vector3<double>(x[p3], y[p3], z[p3])) / 4;
+            Vector3f inner = (a + new Vector3f(x[p1], y[p1], z[p1]) + new Vector3f(x[p2], y[p2], z[p2]) + new Vector3f(x[p3], y[p3], z[p3])) / 4;
             AddFace(faces, x, y, z, p0, p1, p2, inner);
             AddFace(faces, x, y, z, p0, p1, p3, inner);
             AddFace(faces, x, y, z, p0, p2, p3, inner);
             AddFace(faces, x, y, z, p1, p2, p3, inner);
-            double tolerance = 1e-10 * scale;
+            Float tolerance = 1e-5f * scale;
             HashSet<long> edges = new HashSet<long>();
             List<int> visible = new List<int>();
             for (int i = 0; i < count; ++i)
@@ -611,15 +611,15 @@ namespace pbrt
                 {
                     continue;
                 }
-                Vector3<double> p = new Vector3<double>(x[i], y[i], z[i]);
+                Vector3f p = new Vector3f(x[i], y[i], z[i]);
                 visible.Clear();
                 edges.Clear();
                 for (int f = 0; f < faces.Count; f += 3)
                 {
-                    Vector3<double> fa = new Vector3<double>(x[faces[f]], y[faces[f]], z[faces[f]]);
-                    Vector3<double> fn = Cross(new Vector3<double>(x[faces[f + 1]], y[faces[f + 1]], z[faces[f + 1]]) - fa,
-                                                   new Vector3<double>(x[faces[f + 2]], y[faces[f + 2]], z[faces[f + 2]]) - fa);
-                    double length = Length(fn);
+                    Vector3f fa = new Vector3f(x[faces[f]], y[faces[f]], z[faces[f]]);
+                    Vector3f fn = Cross(new Vector3f(x[faces[f + 1]], y[faces[f + 1]], z[faces[f + 1]]) - fa,
+                                                   new Vector3f(x[faces[f + 2]], y[faces[f + 2]], z[faces[f + 2]]) - fa);
+                    Float length = Length(fn);
                     if (length > 0 && Dot(fn, p - fa) > tolerance * length)
                     {
                         visible.Add(f);
@@ -662,10 +662,10 @@ namespace pbrt
         }
 
         // A face with its normal away from the inner point
-        private static void AddFace(List<int> faces, double[] x, double[] y, double[] z, int a, int b, int c, Vector3<double> inner)
+        private static void AddFace(List<int> faces, Float[] x, Float[] y, Float[] z, int a, int b, int c, Vector3f inner)
         {
-            Vector3<double> pa = new Vector3<double>(x[a], y[a], z[a]);
-            Vector3<double> pb = new Vector3<double>(x[b], y[b], z[b]), pc = new Vector3<double>(x[c], y[c], z[c]);
+            Vector3f pa = new Vector3f(x[a], y[a], z[a]);
+            Vector3f pb = new Vector3f(x[b], y[b], z[b]), pc = new Vector3f(x[c], y[c], z[c]);
             bool outward = Dot(Cross(pb - pa, pc - pa), inner - pa) < 0;
             faces.Add(a);
             faces.Add(outward ? b : c);
@@ -681,7 +681,7 @@ namespace pbrt
         public SdfCarving[] Decompose(int parts)
         {
             List<SdfCarving> pieces = new List<SdfCarving> { this };
-            List<double> volumes = new List<double> { HullVolume(pointX, pointY, pointZ, pointCount, radius) };
+            List<Float> volumes = new List<Float> { HullVolume(pointX, pointY, pointZ, pointCount, radius) };
             List<bool> whole = new List<bool> { false };
             while (pieces.Count < parts)
             {
@@ -699,13 +699,13 @@ namespace pbrt
                 }
                 SdfCarving piece = pieces[largest];
                 SdfCarving left = null, right = null;
-                if (!double.IsInfinity(piece.BestCut(out Vector3<double> normal, out double offset)))
+                if (!Float.IsInfinity(piece.BestCut(out Vector3f normal, out Float offset)))
                 {
                     left = new SdfCarving(piece, normal, offset);
                     right = new SdfCarving(piece, -normal, -offset);
                 }
-                double leftVolume = left != null && left.valid ? HullVolume(left.pointX, left.pointY, left.pointZ, left.pointCount, radius) : 0;
-                double rightVolume = right != null && right.valid ? HullVolume(right.pointX, right.pointY, right.pointZ, right.pointCount, radius) : 0;
+                Float leftVolume = left != null && left.valid ? HullVolume(left.pointX, left.pointY, left.pointZ, left.pointCount, radius) : 0;
+                Float rightVolume = right != null && right.valid ? HullVolume(right.pointX, right.pointY, right.pointZ, right.pointCount, radius) : 0;
                 if (leftVolume <= 0 || rightVolume <= 0)
                 {
                     // No cut of this part leaves two solid halves
@@ -718,12 +718,12 @@ namespace pbrt
                 volumes.Add(rightVolume);
                 whole.Add(false);
             }
-            double together = 0;
+            Float together = 0;
             for (int i = 0; i < pieces.Count; ++i)
             {
                 together += volumes[i];
             }
-            if (together >= 0.9 * HullVolume(pointX, pointY, pointZ, pointCount, radius))
+            if (together >= 0.9f * HullVolume(pointX, pointY, pointZ, pointCount, radius))
             {
                 return new SdfCarving[] { this };
             }
@@ -733,7 +733,7 @@ namespace pbrt
         // The side n . p < offset of a carving: its balls and a very large ball that touches the plane from the other side, with
         // the points where three of them meet. The ball stands for the half space (the paper sets its radius to that of V0; a
         // larger one bulges less across the plane, so the two sides overlap less).
-        private SdfCarving(SdfCarving source, Vector3<double> normal, double offset)
+        private SdfCarving(SdfCarving source, Vector3f normal, Float offset)
         {
             field = source.field;
             center = source.center;
@@ -741,10 +741,10 @@ namespace pbrt
             lipschitz = source.lipschitz;
             for (int s = 0; s < source.sphereCount; ++s)
             {
-                AddSphere(new Vector3<double>(source.sphereX[s], source.sphereY[s], source.sphereZ[s]), source.sphereR[s]);
+                AddSphere(new Vector3f(source.sphereX[s], source.sphereY[s], source.sphereZ[s]), source.sphereR[s]);
             }
             // The ball touches the plane below the middle of the points of this side
-            Vector3<double> middle = new Vector3<double>(0, 0, 0);
+            Vector3f middle = new Vector3f(0, 0, 0);
             int count = 0;
             for (int i = 0; i < source.pointCount; ++i)
             {
@@ -760,19 +760,19 @@ namespace pbrt
                 return;
             }
             middle = middle / count;
-            Vector3<double> foot = middle + normal * (offset - Dot(normal, middle));
-            double large = 64 * radius;
+            Vector3f foot = middle + normal * (offset - Dot(normal, middle));
+            Float large = 64 * radius;
             AddSphere(foot + normal * large, large);
             Intersections(0);
             valid = pointCount >= 4;
         }
 
         // The cut of the points with the smallest volume of the hulls of its two halves: the volume, and the plane n . p = offset
-        private double BestCut(out Vector3<double> normal, out double offset)
+        private Float BestCut(out Vector3f normal, out Float offset)
         {
             // A share of the points is enough to compare cuts
             int stride = std.max(1, pointCount / 400), count = 0;
-            double[] x = new double[pointCount / stride + 1], y = new double[pointCount / stride + 1], z = new double[pointCount / stride + 1];
+            Float[] x = new Float[pointCount / stride + 1], y = new Float[pointCount / stride + 1], z = new Float[pointCount / stride + 1];
             for (int i = 0; i < pointCount; i += stride)
             {
                 x[count] = pointX[i];
@@ -780,25 +780,25 @@ namespace pbrt
                 z[count] = pointZ[i];
                 ++count;
             }
-            double[] lx = new double[count], ly = new double[count], lz = new double[count];
-            double[] rx = new double[count], ry = new double[count], rz = new double[count];
-            double[] along = new double[count], sorted = new double[count];
-            double best = double.PositiveInfinity;
-            normal = new Vector3<double>(1, 0, 0);
+            Float[] lx = new Float[count], ly = new Float[count], lz = new Float[count];
+            Float[] rx = new Float[count], ry = new Float[count], rz = new Float[count];
+            Float[] along = new Float[count], sorted = new Float[count];
+            Float best = Float.PositiveInfinity;
+            normal = new Vector3f(1, 0, 0);
             offset = 0;
             // The three axes and directions spread over the half sphere, eight cuts each at even shares of the points
             const int directions = 32;
             for (int d = 0; d < directions + 3; ++d)
             {
-                Vector3<double> n;
+                Vector3f n;
                 if (d < 3)
                 {
-                    n = new Vector3<double>(d == 0 ? 1 : 0, d == 1 ? 1 : 0, d == 2 ? 1 : 0);
+                    n = new Vector3f(d == 0 ? 1 : 0, d == 1 ? 1 : 0, d == 2 ? 1 : 0);
                 }
                 else
                 {
-                    double height = (d - 3 + 0.5) / directions, turn = 2.39996322972865332 * (d - 3), ring = std.sqrt(1 - height * height);
-                    n = new Vector3<double>(ring * std.cos(turn), ring * std.sin(turn), height);
+                    Float height = (d - 3 + 0.5f) / directions, turn = 2.39996322972865332f * (d - 3), ring = std.sqrt(1 - height * height);
+                    n = new Vector3f(ring * std.cos(turn), ring * std.sin(turn), height);
                 }
                 for (int i = 0; i < count; ++i)
                 {
@@ -808,7 +808,7 @@ namespace pbrt
                 Array.Sort(sorted);
                 for (int cut = 1; cut <= 8; ++cut)
                 {
-                    double at = sorted[std.min(count - 1, cut * count / 9)];
+                    Float at = sorted[std.min(count - 1, cut * count / 9)];
                     int left = 0, right = 0;
                     for (int i = 0; i < count; ++i)
                     {
@@ -827,7 +827,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    double volume = HullVolume(lx, ly, lz, left, radius) + HullVolume(rx, ry, rz, right, radius);
+                    Float volume = HullVolume(lx, ly, lz, left, radius) + HullVolume(rx, ry, rz, right, radius);
                     if (volume > 0 && volume < best)
                     {
                         best = volume;
@@ -843,8 +843,8 @@ namespace pbrt
         // above 1 is carved from the smaller sphere of `closer` times the radius instead. The field is parsed for the reach of
         // V0 with a context from newContext, since the bound of a twist or a bend only holds within the radius that it was made
         // for. null if the field is not a proven bound of the distance or the carving did not start.
-        public static SdfCarving FromExpression(string expression, Func<SdfParseContext> newContext, Vector3<double> center, double radius,
-                                                double closer, double threshold, int maxSpheres)
+        public static SdfCarving FromExpression(string expression, Func<SdfParseContext> newContext, Vector3f center, Float radius,
+                                                Float closer, Float threshold, int maxSpheres)
         {
             for (int attempt = 0; attempt < 2; ++attempt)
             {
@@ -857,7 +857,7 @@ namespace pbrt
                     return null;
                 }
                 field = SdfCompiledNode.Compile(field);
-                if (attempt == 0 && closer < 1 && field.Lipschitz() > 1.0001)
+                if (attempt == 0 && closer < 1 && field.Lipschitz() > 1.0001f)
                 {
                     radius *= closer;
                     continue;
@@ -876,12 +876,12 @@ namespace pbrt
 
         // SdfCarving Private Members
         private readonly SdfNode field;
-        private readonly Vector3<double> center;
-        private readonly double radius, lipschitz;
-        private double[] sphereX = new double[64], sphereY = new double[64], sphereZ = new double[64], sphereR = new double[64];
-        private double[] pointX = new double[256], pointY = new double[256], pointZ = new double[256];
+        private readonly Vector3f center;
+        private readonly Float radius, lipschitz;
+        private Float[] sphereX = new Float[64], sphereY = new Float[64], sphereZ = new Float[64], sphereR = new Float[64];
+        private Float[] pointX = new Float[256], pointY = new Float[256], pointZ = new Float[256];
         private bool[] pointEvaluated = new bool[256];
-        private double[] pointValue = new double[256];
+        private Float[] pointValue = new Float[256];
         private readonly HashSet<(long, long, long)> taken = new HashSet<(long, long, long)>();
         private int sphereCount, pointCount, evaluations, iterations;
         private bool valid;
@@ -892,13 +892,13 @@ namespace pbrt
     public static class SdfCarvedHulls
     {
         // A lower bound of the distance of p to the union of the volumes (negative inside one of them)
-        public static double Beyond(double[][] hulls, Vector3<double> p)
+        public static Float Beyond(Float[][] hulls, Vector3f p)
         {
-            double smallest = double.PositiveInfinity;
+            Float smallest = Float.PositiveInfinity;
             for (int h = 0; h < hulls.Length; ++h)
             {
-                double[] planes = hulls[h];
-                double largest = double.NegativeInfinity;
+                Float[] planes = hulls[h];
+                Float largest = Float.NegativeInfinity;
                 for (int i = 0; i < planes.Length; i += 4)
                 {
                     largest = std.max(largest, planes[i] * p.x + planes[i + 1] * p.y + planes[i + 2] * p.z - planes[i + 3]);
@@ -910,10 +910,10 @@ namespace pbrt
 
         // The planes of the parts of a carving cut into up to `parts` convex pieces, `planes` planes each besides the six sides
         // of the box of the piece
-        public static double[][] FromCarving(SdfCarving carving, int parts, int planes)
+        public static Float[][] FromCarving(SdfCarving carving, int parts, int planes)
         {
             SdfCarving[] pieces = parts > 1 ? carving.Decompose(parts) : new SdfCarving[] { carving };
-            double[][] hulls = new double[pieces.Length][];
+            Float[][] hulls = new Float[pieces.Length][];
             for (int i = 0; i < pieces.Length; ++i)
             {
                 hulls[i] = pieces[i].Planes(planes);
@@ -927,7 +927,7 @@ namespace pbrt
     // tracer divides by it), which is a lower bound of the distance to the object inside them; elsewhere it is the field.
     public sealed class SdfCarvedField : SdfNode
     {
-        public SdfCarvedField(SdfNode source, double[][] hulls, double epsilon)
+        public SdfCarvedField(SdfNode source, Float[][] hulls, Float epsilon)
         {
             this.source = source;
             this.hulls = hulls;
@@ -937,23 +937,23 @@ namespace pbrt
 
         // For each convex volume the largest signed distance to a plane (at most the distance to the volume, negative inside
         // it), and the smallest of these over the volumes: at most the distance to all of them
-        private double Beyond(Vector3<double> p)
+        private Float Beyond(Vector3f p)
         {
             return SdfCarvedHulls.Beyond(hulls, p);
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            double beyond = Beyond(p);
+            Float beyond = Beyond(p);
             return beyond > epsilon ? beyond * lipschitz : source.Evaluate(p);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return lipschitz;
         }
 
-        public override double Lipschitz(Vector3<double> center, double radius)
+        public override Float Lipschitz(Vector3f center, Float radius)
         {
             // The local bound of the field only where the whole ball is on the side of the field
             return Beyond(center) + radius <= epsilon ? source.Lipschitz(center, radius) : lipschitz;
@@ -974,23 +974,23 @@ namespace pbrt
             return source.IsExactInside();
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             return source.Bounds(out lower, out upper, out grows);
         }
 
-        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
+        public override Vector3f AnalyticGradient(Vector3f p, Float h)
         {
             return source.AnalyticGradient(p, h);
         }
 
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
             source.Weights(p, w, weight);
         }
 
         private readonly SdfNode source;
-        private readonly double[][] hulls;
-        private readonly double epsilon, lipschitz;
+        private readonly Float[][] hulls;
+        private readonly Float epsilon, lipschitz;
     }
 }

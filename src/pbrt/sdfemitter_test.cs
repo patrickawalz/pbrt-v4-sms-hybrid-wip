@@ -59,27 +59,27 @@ namespace pbrt
         public static void IntervalsOfLines()
         {
             SdfEmitterMedium sphere = Make("sphere(1)", "rejection", 1);
-            List<double> pairs = new List<double>();
+            List<Float> pairs = new List<Float>();
             // A line through the centre from 3 away: inside from 2 to 4
-            int count = sphere.InteriorIntervals(new Point3f(-3, 0, 0), new Vector3f(1, 0, 0), double.PositiveInfinity, pairs);
+            int count = sphere.InteriorIntervals(new Point3f(-3, 0, 0), new Vector3f(1, 0, 0), Float.PositiveInfinity, pairs);
             EXPECT_EQ(1, count);
-            EXPECT_TRUE(std.abs(pairs[0] - 2) < 1e-5);
-            EXPECT_TRUE(std.abs(pairs[1] - 4) < 1e-5);
+            EXPECT_TRUE(std.abs(pairs[0] - 2) < 1e-5f);
+            EXPECT_TRUE(std.abs(pairs[1] - 4) < 1e-5f);
             // A line that misses
-            EXPECT_EQ(0, sphere.InteriorIntervals(new Point3f(-3, 1.5f, 0), new Vector3f(1, 0, 0), double.PositiveInfinity, pairs));
+            EXPECT_EQ(0, sphere.InteriorIntervals(new Point3f(-3, 1.5f, 0), new Vector3f(1, 0, 0), Float.PositiveInfinity, pairs));
             // From inside: the first interval starts at 0
-            count = sphere.InteriorIntervals(new Point3f(0, 0, 0), new Vector3f(0, 0, 1), double.PositiveInfinity, pairs);
+            count = sphere.InteriorIntervals(new Point3f(0, 0, 0), new Vector3f(0, 0, 1), Float.PositiveInfinity, pairs);
             EXPECT_EQ(1, count);
-            EXPECT_TRUE(std.abs(pairs[0]) < 1e-9);
-            EXPECT_TRUE(std.abs(pairs[1] - 1) < 1e-5);
+            EXPECT_TRUE(std.abs(pairs[0]) < 1e-4f);
+            EXPECT_TRUE(std.abs(pairs[1] - 1) < 1e-5f);
             // A torus of R = 1, r = 0.25 along the x axis from outside: two chords, [R - r, R + r] on each side
             SdfEmitterMedium torus = Make("torus(1, 0.25)", "rejection", 1);
-            count = torus.InteriorIntervals(new Point3f(-3, 0, 0), new Vector3f(1, 0, 0), double.PositiveInfinity, pairs);
+            count = torus.InteriorIntervals(new Point3f(-3, 0, 0), new Vector3f(1, 0, 0), Float.PositiveInfinity, pairs);
             EXPECT_EQ(2, count);
-            EXPECT_TRUE(std.abs(pairs[0] - 1.75) < 1e-5);
-            EXPECT_TRUE(std.abs(pairs[1] - 2.25) < 1e-5);
-            EXPECT_TRUE(std.abs(pairs[2] - 3.75) < 1e-5);
-            EXPECT_TRUE(std.abs(pairs[3] - 4.25) < 1e-5);
+            EXPECT_TRUE(std.abs(pairs[0] - 1.75f) < 1e-5f);
+            EXPECT_TRUE(std.abs(pairs[1] - 2.25f) < 1e-5f);
+            EXPECT_TRUE(std.abs(pairs[2] - 3.75f) < 1e-5f);
+            EXPECT_TRUE(std.abs(pairs[3] - 4.25f) < 1e-5f);
         }
 
         // The density of the directions integrates over the sphere to the share of the points of the region that are inside, whichever way the
@@ -94,28 +94,28 @@ namespace pbrt
             // The share of the candidate points that are inside, from the samples of the light
             int draws = 400000;
             int kept = 0;
-            double sum = 0;
+            Float sum = 0;
             for (int i = 0; i < draws; ++i)
             {
                 Vector3f w;
                 Float pdf;
-                if (light.SampleDirection(x, new Point2f((Float)random.NextDouble(), (Float)random.NextDouble()), (Float)random.NextDouble(), 0, out w, out pdf))
+                if (light.SampleDirection(x, new Point2f((Float)(Float)random.NextDouble(), (Float)(Float)random.NextDouble()), (Float)(Float)random.NextDouble(), 0, out w, out pdf))
                 {
                     ++kept;
                 }
             }
-            double share = (double)kept / draws;
+            Float share = (Float)kept / draws;
             // The integral of the density of the directions over the sphere, by uniform directions
             int directions = 400000;
             for (int i = 0; i < directions; ++i)
             {
-                Vector3f w = pbrt.SampleUniformSphere(new Point2f((Float)random.NextDouble(), (Float)random.NextDouble()));
+                Vector3f w = pbrt.SampleUniformSphere(new Point2f((Float)(Float)random.NextDouble(), (Float)(Float)random.NextDouble()));
                 sum += light.PdfDirection(x, w, 0);
             }
-            double integral = 4 * Math.PI * sum / directions;
-            double sigma = std.sqrt(share * (1 - share) / draws);
+            Float integral = 4 * Pi * sum / directions;
+            Float sigma = std.sqrt(share * (1 - share) / draws);
             // (the integral is itself an estimate, with a spread of its own: a few percent of it)
-            EXPECT_TRUE(std.abs(integral - share) < 4 * sigma + 0.03 * share);
+            EXPECT_TRUE(std.abs(integral - share) < 4 * sigma + 0.03f * share);
         }
 
         [TEST("SdfEmitter", "DensityRejectionTorus")]
@@ -143,7 +143,7 @@ namespace pbrt
             string[] names = { "boxframe(0.9, 0.9, 0.9, 0.05)", "torus(0.8, 0.15)", "intersect(sphere(1), gyroid(0.9, 0.03))", "sphere(0.8)" };
             for (int s = 0; s < names.Length; ++s)
             {
-                double[] rates = new double[2];
+                Float[] rates = new Float[2];
                 for (int mode = 0; mode < 2; ++mode)
                 {
                     SdfEmitterMedium emitter = Make(names[s], mode == 0 ? "rejection" : "stratified", 16);
@@ -151,12 +151,12 @@ namespace pbrt
                     Random random = new Random(5);
                     for (int i = 0; i < 200000; ++i)
                     {
-                        light.SampleDirection(new Point3f(3, 3, 3), new Point2f((Float)random.NextDouble(), (Float)random.NextDouble()), (Float)random.NextDouble(), 0, out Vector3f w, out Float pdf);
+                        light.SampleDirection(new Point3f(3, 3, 3), new Point2f((Float)(Float)random.NextDouble(), (Float)(Float)random.NextDouble()), (Float)(Float)random.NextDouble(), 0, out Vector3f w, out Float pdf);
                     }
                     rates[mode] = light.Acceptance();
                 }
                 Console.WriteLine(names[s] + ": acceptance rejection " + rates[0].ToString("F4") + ", stratified " + rates[1].ToString("F4"));
-                EXPECT_TRUE(rates[1] >= rates[0] * 0.999);
+                EXPECT_TRUE(rates[1] >= rates[0] * 0.999f);
             }
         }
     }

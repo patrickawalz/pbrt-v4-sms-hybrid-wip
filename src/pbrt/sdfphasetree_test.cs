@@ -9,10 +9,10 @@ namespace pbrt
     {
         private const int Points = 40000;
 
-        private static Vector3<double> Random(ref RNG rng, double extent)
+        private static Vector3f Random(ref RNG rng, Float extent)
         {
-            return new Vector3<double>(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
-                                 extent * (2 * rng.Uniform<double>() - 1));
+            return new Vector3f(extent * (2 * rng.Uniform<Float>() - 1), extent * (2 * rng.Uniform<Float>() - 1),
+                                 extent * (2 * rng.Uniform<Float>() - 1));
         }
 
         private static SdfNode Parse(string expression, bool legacy)
@@ -31,9 +31,9 @@ namespace pbrt
             int different = 0;
             for (int i = 0; i < Points; ++i)
             {
-                Vector3<double> p = Random(ref rng, 1.5);
-                double va = a.Evaluate(p), vb = b.Evaluate(p);
-                different += std.abs(va) > 1e-9 && std.abs(vb) > 1e-9 && (va < 0) != (vb < 0) ? 1 : 0;
+                Vector3f p = Random(ref rng, 1.5f);
+                Float va = a.Evaluate(p), vb = b.Evaluate(p);
+                different += std.abs(va) > 1e-4f && std.abs(vb) > 1e-4f && (va < 0) != (vb < 0) ? 1 : 0;
             }
             if (different > 0)
             {
@@ -65,7 +65,7 @@ namespace pbrt
             int overlaps = 0, steep = 0, wrongPhase = 0, wrongSolid = 0, inside = 0, compiledDiffers = 0;
             for (int i = 0; i < Points; ++i)
             {
-                Vector3<double> p = Random(ref rng, 1.5), q = p + Random(ref rng, 0.02);
+                Vector3f p = Random(ref rng, 1.5f), q = p + Random(ref rng, 0.02f);
                 int negative = 0, which = -1;
                 bool near = false;
                 for (int k = 0; k < phases.Length; ++k)
@@ -74,19 +74,19 @@ namespace pbrt
                     {
                         continue;
                     }
-                    double value = phases[k].Evaluate(p);
-                    near |= std.abs(value) < 1e-9;
+                    Float value = phases[k].Evaluate(p);
+                    near |= std.abs(value) < 1e-4f;
                     if (value < 0)
                     {
                         ++negative;
                         which = k;
                     }
-                    steep += slopes && std.abs(value - phases[k].Evaluate(q)) > phases[k].Lipschitz() * Length(p - q) * (1 + 1e-9) + 1e-12 ? 1 : 0;
-                    compiledDiffers += std.abs(compiled[k].Evaluate(p) - value) > 1e-12 * std.max(1.0, std.abs(value)) ? 1 : 0;
+                    steep += slopes && std.abs(value - phases[k].Evaluate(q)) > phases[k].Lipschitz() * Length(p - q) * (1 + 1e-4f) + 1e-5f ? 1 : 0;
+                    compiledDiffers += std.abs(compiled[k].Evaluate(p) - value) > 1e-5f * std.max(1.0f, std.abs(value)) ? 1 : 0;
                 }
-                double whole = tree.Evaluate(p);
-                compiledDiffers += std.abs(solid.Evaluate(p) - whole) > 1e-12 * std.max(1.0, std.abs(whole)) ? 1 : 0;
-                if (near || std.abs(whole) < 1e-9)
+                Float whole = tree.Evaluate(p);
+                compiledDiffers += std.abs(solid.Evaluate(p) - whole) > 1e-5f * std.max(1.0f, std.abs(whole)) ? 1 : 0;
+                if (near || std.abs(whole) < 1e-4f)
                 {
                     continue;
                 }
@@ -116,19 +116,19 @@ namespace pbrt
         {
             SdfPhaseNode old = (SdfPhaseNode)Parse(expression, true);
             SdfPhaseTree tree = (SdfPhaseTree)Parse(expression, false);
-            Span<double> values = stackalloc double[SdfPhaseNode.MaxPhases];
+            Span<Float> values = stackalloc Float[SdfPhaseNode.MaxPhases];
             RNG rng = new RNG(59);
             int different = 0, inside = 0;
             for (int i = 0; i < Points; ++i)
             {
-                Vector3<double> p = Random(ref rng, 1.5);
+                Vector3f p = Random(ref rng, 1.5f);
                 old.Phases(p, values);
                 bool near = false;
                 for (int k = 0; k < SdfPhaseNode.MaxPhases; ++k)
                 {
                     SdfNode phase = tree.Phase(k);
-                    double value = phase == null ? double.PositiveInfinity : phase.Evaluate(p);
-                    near |= std.abs(value) < 1e-9 || std.abs(values[k]) < 1e-9;
+                    Float value = phase == null ? Float.PositiveInfinity : phase.Evaluate(p);
+                    near |= std.abs(value) < 1e-4f || std.abs(values[k]) < 1e-4f;
                 }
                 if (near)
                 {
@@ -271,19 +271,19 @@ namespace pbrt
             // The phase of a point is its label, and the solid has a box
             SdfPhaseTree tree = (SdfPhaseTree)Parse("twist(" + a + ", 0.5)", false);
             SdfWeights weights = new SdfWeights();
-            tree.Weights(new Vector3<double>(0.9, 0.1, 0), weights, 1);
+            tree.Weights(new Vector3f(0.9f, 0.1f, 0), weights, 1);
             CHECK_EQ(weights.Get(1), 1);
-            CHECK(Parse(a, false).Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows));
-            CHECK(lower.x <= -0.7 && upper.x >= 1.0 && grows);
+            CHECK(Parse(a, false).Bounds(out Vector3f lower, out Vector3f upper, out bool grows));
+            CHECK(lower.x <= -0.7f && upper.x >= 1.0f && grows);
         }
 
         // A cluster of blended parts about a center
-        private static string Cluster(ref RNG rng, double cx, double cy, double cz, int parts)
+        private static string Cluster(ref RNG rng, Float cx, Float cy, Float cz, int parts)
         {
             string cluster = "";
             for (int i = 0; i < parts; ++i)
             {
-                double x = cx + 0.25 * (2 * rng.Uniform<double>() - 1), y = cy + 0.25 * (2 * rng.Uniform<double>() - 1), z = cz + 0.25 * (2 * rng.Uniform<double>() - 1);
+                Float x = cx + 0.25f * (2 * rng.Uniform<Float>() - 1), y = cy + 0.25f * (2 * rng.Uniform<Float>() - 1), z = cz + 0.25f * (2 * rng.Uniform<Float>() - 1);
                 string part = "translate(" + (i % 2 == 0 ? "sphere(0.1)" : "torus(0.12, 0.04)") + ", " + x.ToString("F3") + ", " + y.ToString("F3") + ", " + z.ToString("F3") + ")";
                 cluster = i == 0 ? part : "smoothunion(" + cluster + ", " + part + ", 0.06)";
             }
@@ -306,8 +306,8 @@ namespace pbrt
             int hits = 0, different = 0, apart = 0;
             for (int i = 0; i < 30000; ++i)
             {
-                Vector3f from = Normalize(new Vector3f((Float)(2 * rng.Uniform<double>() - 1), (Float)(2 * rng.Uniform<double>() - 1), (Float)(2 * rng.Uniform<double>() - 1)));
-                Point3f target = new Point3f((Float)(1.4 * (2 * rng.Uniform<double>() - 1)), (Float)(1.4 * (2 * rng.Uniform<double>() - 1)), (Float)(1.4 * (2 * rng.Uniform<double>() - 1)));
+                Vector3f from = Normalize(new Vector3f((Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1)));
+                Point3f target = new Point3f((Float)(1.4f * (2 * rng.Uniform<Float>() - 1)), (Float)(1.4f * (2 * rng.Uniform<Float>() - 1)), (Float)(1.4f * (2 * rng.Uniform<Float>() - 1)));
                 Point3f o = new Point3f(5 * from.x, 5 * from.y, 5 * from.z);
                 Ray ray = new Ray(o, Normalize(target - o));
                 pstd.optional<ShapeIntersection> ha = first.Intersect(ray), hb = second.Intersect(ray);
@@ -318,7 +318,7 @@ namespace pbrt
                 else if (ha.has_value())
                 {
                     ++hits;
-                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-5 ? 1 : 0;
+                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-5f ? 1 : 0;
                 }
             }
             Console.WriteLine("{0}...: {1} nodes, {2} proxies, {3} fields of cells; {4} hits, {5} hit by one only, {6} hits apart",
@@ -335,8 +335,8 @@ namespace pbrt
         public static void SdfPhaseTree_Accelerated()
         {
             RNG rng = new RNG(63);
-            string a = Cluster(ref rng, -0.6, -0.4, 0, 8), b = Cluster(ref rng, 0.5, -0.3, 0.3, 8), c = Cluster(ref rng, 0, 0.5, -0.4, 8);
-            string d = Cluster(ref rng, -0.3, 0.2, 0.5, 8);
+            string a = Cluster(ref rng, -0.6f, -0.4f, 0, 8), b = Cluster(ref rng, 0.5f, -0.3f, 0.3f, 8), c = Cluster(ref rng, 0, 0.5f, -0.4f, 8);
+            string d = Cluster(ref rng, -0.3f, 0.2f, 0.5f, 8);
             string tree = "under(under(under(phase(" + a + ", 0), phase(" + b + ", 1)), phase(" + c + ", 2)), phase(" + d + ", 1))";
             CheckAccelerated(tree);
             CheckAccelerated("merge(" + tree + ", 1)");

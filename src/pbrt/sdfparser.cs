@@ -57,9 +57,9 @@ namespace pbrt
     public sealed class SdfParseContext
     {
         // The largest distance from the origin of the object that the field is evaluated at (bounds the twist and bend)
-        public double domainRadius = 2;
+        public Float domainRadius = 2;
         // Called to make a field from a mesh file (name, resolution, padding); set by the code that knows how to read meshes
-        public Func<string, int, double, string, SdfNode> meshLoader;
+        public Func<string, int, Float, string, SdfNode> meshLoader;
         public Func<string, string, SdfNode> vdbLoader;
         // No warnings: for a parse whose result is only asked for its extent
         public bool quiet = false;
@@ -84,7 +84,7 @@ namespace pbrt
         {
             public TokenKind kind;
             public string text;
-            public double number;
+            public Float number;
         }
 
         public static SdfNode Parse(string source, SdfParseContext context)
@@ -160,7 +160,7 @@ namespace pbrt
                         }
                     }
                     string text = source.Substring(start, i - start);
-                    if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+                    if (!Float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out Float value))
                     {
                         Fail("bad number \"" + text + "\"");
                     }
@@ -301,23 +301,23 @@ namespace pbrt
             }
             if (tokens[look].kind == TokenKind.Number || (tokens[look].kind == TokenKind.Identifier && tokens[look].text == "pi"))
             {
-                double value = tokens[look].kind == TokenKind.Number ? tokens[look].number : Math.PI;
+                Float value = tokens[look].kind == TokenKind.Number ? tokens[look].number : Pi;
                 position = look + 1;
                 return negative ? -value : value;
             }
             return ParseUnion();
         }
 
-        private static double Number(List<object> arguments, int index, string function, SdfParser parser)
+        private static Float Number(List<object> arguments, int index, string function, SdfParser parser)
         {
-            if (index >= arguments.Count || !(arguments[index] is double))
+            if (index >= arguments.Count || !(arguments[index] is Float))
             {
                 parser.Fail(function + ": argument " + (index + 1) + " must be a number");
             }
-            return (double)arguments[index];
+            return (Float)arguments[index];
         }
 
-        private double Number(List<object> arguments, int index, double fallback, string function)
+        private Float Number(List<object> arguments, int index, Float fallback, string function)
         {
             return index < arguments.Count ? Number(arguments, index, function, this) : fallback;
         }
@@ -363,7 +363,7 @@ namespace pbrt
         // The number of a phase
         private int PhaseIndex(List<object> arguments, int index, string function)
         {
-            double value = Number(arguments, index, function, this);
+            Float value = Number(arguments, index, function, this);
             if (value != std.floor(value) || value < 0 || value >= SdfPhaseNode.MaxPhases)
             {
                 Fail(function + ": a phase is a whole number from 0 to " + (SdfPhaseNode.MaxPhases - 1));
@@ -472,20 +472,20 @@ namespace pbrt
             return SdfBlendKind.Polynomial;
         }
 
-        private static double[] Rotation(double rx, double ry, double rz)
+        private static Float[] Rotation(Float rx, Float ry, Float rz)
         {
             // The field is rotated by rx about x, then ry about y, then rz about z; the matrix applied to the point is the inverse
-            double a = rx * Math.PI / 180, b = ry * Math.PI / 180, c = rz * Math.PI / 180;
-            double[] mx = { 1, 0, 0, 0, std.cos(a), -std.sin(a), 0, std.sin(a), std.cos(a) };
-            double[] my = { std.cos(b), 0, std.sin(b), 0, 1, 0, -std.sin(b), 0, std.cos(b) };
-            double[] mz = { std.cos(c), -std.sin(c), 0, std.sin(c), std.cos(c), 0, 0, 0, 1 };
-            double[] forward = Multiply(mz, Multiply(my, mx));
+            Float a = rx * Pi / 180, b = ry * Pi / 180, c = rz * Pi / 180;
+            Float[] mx = { 1, 0, 0, 0, std.cos(a), -std.sin(a), 0, std.sin(a), std.cos(a) };
+            Float[] my = { std.cos(b), 0, std.sin(b), 0, 1, 0, -std.sin(b), 0, std.cos(b) };
+            Float[] mz = { std.cos(c), -std.sin(c), 0, std.sin(c), std.cos(c), 0, 0, 0, 1 };
+            Float[] forward = Multiply(mz, Multiply(my, mx));
             return Transpose(forward);
         }
 
-        private static double[] Multiply(double[] a, double[] b)
+        private static Float[] Multiply(Float[] a, Float[] b)
         {
-            double[] r = new double[9];
+            Float[] r = new Float[9];
             for (int i = 0; i < 3; ++i)
             {
                 for (int j = 0; j < 3; ++j)
@@ -496,16 +496,16 @@ namespace pbrt
             return r;
         }
 
-        private static double[] Transpose(double[] a)
+        private static Float[] Transpose(Float[] a)
         {
-            return new double[] { a[0], a[3], a[6], a[1], a[4], a[7], a[2], a[5], a[8] };
+            return new Float[] { a[0], a[3], a[6], a[1], a[4], a[7], a[2], a[5], a[8] };
         }
 
-        private static double[] AxisRotation(Vector3<double> axis, double degrees)
+        private static Float[] AxisRotation(Vector3f axis, Float degrees)
         {
-            Vector3<double> k = SafeNormalize(axis);
-            double t = degrees * Math.PI / 180, c = std.cos(t), s = std.sin(t), v = 1 - c;
-            double[] forward = {
+            Vector3f k = SafeNormalize(axis);
+            Float t = degrees * Pi / 180, c = std.cos(t), s = std.sin(t), v = 1 - c;
+            Float[] forward = {
                 c + k.x * k.x * v, k.x * k.y * v - k.z * s, k.x * k.z * v + k.y * s,
                 k.y * k.x * v + k.z * s, c + k.y * k.y * v, k.y * k.z * v - k.x * s,
                 k.z * k.x * v - k.y * s, k.z * k.y * v + k.x * s, c + k.z * k.z * v };
@@ -537,7 +537,7 @@ namespace pbrt
                     return phased;
                 }
             }
-            double[] identity = { 1, 0, 0, 0, 1, 0, 0, 0, 1 };
+            Float[] identity = { 1, 0, 0, 0, 1, 0, 0, 0, 1 };
             switch (name)
             {
                 case "sphere":
@@ -555,15 +555,15 @@ namespace pbrt
                     return new SdfCylinder(Number(a, 0, name, this), Number(a, 1, name, this));
                 case "capsule":
                     Count(a, name, 7, 7);
-                    return new SdfCapsule(new Vector3<double>(Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this)),
-                                          new Vector3<double>(Number(a, 3, name, this), Number(a, 4, name, this), Number(a, 5, name, this)),
+                    return new SdfCapsule(new Vector3f(Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this)),
+                                          new Vector3f(Number(a, 3, name, this), Number(a, 4, name, this), Number(a, 5, name, this)),
                                           Number(a, 6, name, this));
                 case "cone":
                     Count(a, name, 2, 2);
                     return new SdfCone(Number(a, 0, name, this), Number(a, 1, name, this));
                 case "plane":
                     Count(a, name, 4, 4);
-                    return new SdfPlane(new Vector3<double>(Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this)),
+                    return new SdfPlane(new Vector3f(Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this)),
                                         Number(a, 3, name, this));
                 case "ellipsoid":
                     Count(a, name, 3, 3);
@@ -595,7 +595,7 @@ namespace pbrt
                     Count(a, name, 1, 2);
                     return Checked(name, () =>
                     {
-                        double radius = Number(a, 0, name, this), rounding = Number(a, 1, 0, name);
+                        Float radius = Number(a, 0, name, this), rounding = Number(a, 1, 0, name);
                         return name == "tetrahedron" ? (SdfNode)SdfPolyhedra.Tetrahedron(radius, rounding) :
                                (name == "dodecahedron" ? (SdfNode)SdfPolyhedra.Dodecahedron(radius, rounding) : SdfPolyhedra.Icosahedron(radius, rounding));
                     });
@@ -606,7 +606,7 @@ namespace pbrt
                     }
                     return Checked(name, () =>
                     {
-                        double[] planes = new double[a.Count - 1];
+                        Float[] planes = new Float[a.Count - 1];
                         for (int i = 0; i < planes.Length; ++i)
                         {
                             planes[i] = Number(a, i + 1, name, this);
@@ -615,7 +615,7 @@ namespace pbrt
                     });
                 case "ngonprism":
                     Count(a, name, 3, 5);
-                    return Checked(name, () => SdfPolyhedra.NgonPrism((int)Math.Round(Number(a, 0, name, this)), Number(a, 1, name, this),
+                    return Checked(name, () => SdfPolyhedra.NgonPrism((int)std.rint(Number(a, 0, name, this)), Number(a, 1, name, this),
                                                                       Number(a, 2, name, this), Number(a, 3, 0, name), Number(a, 4, 0, name)));
                 case "roundedpyramid":
                     Count(a, name, 3, 3);
@@ -623,15 +623,15 @@ namespace pbrt
                 case "roundedbox":
                     Count(a, name, 7, 8);
                     return Checked(name, () => new SdfRoundedBox(Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this),
-                                                                 new double[] { Number(a, 3, name, this), Number(a, 4, name, this), Number(a, 5, name, this),
+                                                                 new Float[] { Number(a, 3, name, this), Number(a, 4, name, this), Number(a, 5, name, this),
                                                                                 Number(a, 6, name, this) }, Number(a, 7, 0, name)));
                 case "cappedconeab":
                 case "roundconeab":
                     Count(a, name, 8, 8);
                     return Checked(name, () =>
                     {
-                        Vector3<double> from = new Vector3<double>(Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this));
-                        Vector3<double> to = new Vector3<double>(Number(a, 3, name, this), Number(a, 4, name, this), Number(a, 5, name, this));
+                        Vector3f from = new Vector3f(Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this));
+                        Vector3f to = new Vector3f(Number(a, 3, name, this), Number(a, 4, name, this), Number(a, 5, name, this));
                         return name == "cappedconeab" ? SdfFrame.CappedCone(from, to, Number(a, 6, name, this), Number(a, 7, name, this)) :
                                                          SdfFrame.RoundCone(from, to, Number(a, 6, name, this), Number(a, 7, name, this));
                     });
@@ -645,7 +645,7 @@ namespace pbrt
                     Count(a, name, 14, 2 + 3 * 64);
                     return Checked(name, () =>
                     {
-                        double[] coordinates = new double[a.Count - 2];
+                        Float[] coordinates = new Float[a.Count - 2];
                         for (int i = 2; i < a.Count; ++i)
                         {
                             coordinates[i - 2] = Number(a, i, name, this);
@@ -655,12 +655,12 @@ namespace pbrt
                 case "lissajous":
                     Count(a, name, 8, 8);
                     return Checked(name, () => SdfSurfaces.Lissajous(Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this),
-                                                                     (int)Math.Round(Number(a, 3, name, this)), (int)Math.Round(Number(a, 4, name, this)),
-                                                                     (int)Math.Round(Number(a, 5, name, this)), Number(a, 6, name, this) * Math.PI / 180,
+                                                                     (int)std.rint(Number(a, 3, name, this)), (int)std.rint(Number(a, 4, name, this)),
+                                                                     (int)std.rint(Number(a, 5, name, this)), Number(a, 6, name, this) * Pi / 180,
                                                                      Number(a, 7, name, this)));
                 case "torusknot":
                     Count(a, name, 5, 5);
-                    return Checked(name, () => SdfSurfaces.TorusKnot((int)Math.Round(Number(a, 0, name, this)), (int)Math.Round(Number(a, 1, name, this)),
+                    return Checked(name, () => SdfSurfaces.TorusKnot((int)std.rint(Number(a, 0, name, this)), (int)std.rint(Number(a, 1, name, this)),
                                                                      Number(a, 2, name, this), Number(a, 3, name, this), Number(a, 4, name, this)));
                 case "supershape":
                     Count(a, name, 8, 9);
@@ -716,15 +716,15 @@ namespace pbrt
                     return new SdfPyramid(Number(a, 0, name, this));
                 case "triangle":
                     Count(a, name, 10, 10);
-                    return new SdfTriangle(new Vector3<double>(Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this)),
-                                           new Vector3<double>(Number(a, 3, name, this), Number(a, 4, name, this), Number(a, 5, name, this)),
-                                           new Vector3<double>(Number(a, 6, name, this), Number(a, 7, name, this), Number(a, 8, name, this)), Number(a, 9, name, this));
+                    return new SdfTriangle(new Vector3f(Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this)),
+                                           new Vector3f(Number(a, 3, name, this), Number(a, 4, name, this), Number(a, 5, name, this)),
+                                           new Vector3f(Number(a, 6, name, this), Number(a, 7, name, this), Number(a, 8, name, this)), Number(a, 9, name, this));
                 case "quad":
                     Count(a, name, 13, 13);
-                    return new SdfQuad(new Vector3<double>(Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this)),
-                                       new Vector3<double>(Number(a, 3, name, this), Number(a, 4, name, this), Number(a, 5, name, this)),
-                                       new Vector3<double>(Number(a, 6, name, this), Number(a, 7, name, this), Number(a, 8, name, this)),
-                                       new Vector3<double>(Number(a, 9, name, this), Number(a, 10, name, this), Number(a, 11, name, this)), Number(a, 12, name, this));
+                    return new SdfQuad(new Vector3f(Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this)),
+                                       new Vector3f(Number(a, 3, name, this), Number(a, 4, name, this), Number(a, 5, name, this)),
+                                       new Vector3f(Number(a, 6, name, this), Number(a, 7, name, this), Number(a, 8, name, this)),
+                                       new Vector3f(Number(a, 9, name, this), Number(a, 10, name, this), Number(a, 11, name, this)), Number(a, 12, name, this));
                 case "infinitecylinder":
                     Count(a, name, 1, 1);
                     return new SdfInfiniteCylinder(Number(a, 0, name, this));
@@ -734,7 +734,7 @@ namespace pbrt
                 case "mandelbulb":
                     Count(a, name, 0, 4);
                     return new SdfMandelbulb(Number(a, 0, 8, name), (int)Number(a, 1, 12, name), Number(a, 2, 4, name),
-                                             Number(a, 3, 0.6, name));
+                                             Number(a, 3, 0.6f, name));
                 case "menger":
                     Count(a, name, 0, 1);
                     return new SdfMengerSponge((int)Number(a, 0, 4, name));
@@ -747,7 +747,7 @@ namespace pbrt
                     {
                         Fail("mesh: no mesh loader available here");
                     }
-                    return context.meshLoader(Text(a, 0, name), (int)Number(a, 1, 64, name), Number(a, 2, 0.05, name),
+                    return context.meshLoader(Text(a, 0, name), (int)Number(a, 1, 64, name), Number(a, 2, 0.05f, name),
                                               a.Count > 3 ? Text(a, 3, name) : "auto");
                 case "vdb":
                     Count(a, name, 1, 2);
@@ -779,7 +779,7 @@ namespace pbrt
                         {
                             Fail("polygon takes the x and y of three or more points");
                         }
-                        double[] coordinates = new double[a.Count];
+                        Float[] coordinates = new Float[a.Count];
                         for (int i = 0; i < a.Count; ++i)
                         {
                             coordinates[i] = Number(a, i, name, this);
@@ -801,14 +801,14 @@ namespace pbrt
                     return new SdfOutlineNode(SdfShapes2D.Cross(Number(a, 0, name, this), Number(a, 1, name, this)));
                 case "pie":
                     Count(a, name, 2, 2);
-                    return new SdfOutlineNode(SdfShapes2D.Pie(Number(a, 0, name, this) * Math.PI / 180, Number(a, 1, name, this)));
+                    return new SdfOutlineNode(SdfShapes2D.Pie(Number(a, 0, name, this) * Pi / 180, Number(a, 1, name, this)));
                 case "arc":
                     Count(a, name, 3, 3);
-                    return new SdfOutlineNode(SdfShapes2D.Arc(Number(a, 0, name, this) * Math.PI / 180, Number(a, 1, name, this),
+                    return new SdfOutlineNode(SdfShapes2D.Arc(Number(a, 0, name, this) * Pi / 180, Number(a, 1, name, this),
                                                               Number(a, 2, name, this)));
                 case "horseshoe":
                     Count(a, name, 4, 4);
-                    return new SdfOutlineNode(SdfShapes2D.Horseshoe(Number(a, 0, name, this) * Math.PI / 180, Number(a, 1, name, this),
+                    return new SdfOutlineNode(SdfShapes2D.Horseshoe(Number(a, 0, name, this) * Pi / 180, Number(a, 1, name, this),
                                                                     Number(a, 2, name, this), Number(a, 3, name, this)));
                 case "vesica":
                     Count(a, name, 2, 2);
@@ -822,7 +822,7 @@ namespace pbrt
                     return new SdfOutlineNode(Outline(a, 0, name, false).Transformed(0, Number(a, 1, name, this), Number(a, 2, name, this)));
                 case "rotate2":
                     Count(a, name, 2, 2);
-                    return new SdfOutlineNode(Outline(a, 0, name, false).Transformed(Number(a, 1, name, this) * Math.PI / 180, 0, 0));
+                    return new SdfOutlineNode(Outline(a, 0, name, false).Transformed(Number(a, 1, name, this) * Pi / 180, 0, 0));
                 case "offset2":
                     Count(a, name, 2, 2);
                     return new SdfOutlineNode(Outline(a, 0, name, false).Grown(Number(a, 1, name, this)));
@@ -868,7 +868,7 @@ namespace pbrt
                 case "contact":
                     {
                         Count(a, name, 4, 5);
-                        double alpha = Number(a, 4, 0.5, name);
+                        Float alpha = Number(a, 4, 0.5f, name);
                         if (alpha < 0 || alpha > 1 || PhaseIndex(a, 2, name) == PhaseIndex(a, 3, name))
                         {
                             Fail("contact: two different phases and an alpha from 0 to 1");
@@ -878,7 +878,7 @@ namespace pbrt
                 case "contactsmooth":
                     {
                         Count(a, name, 5, 6);
-                        double alpha = Number(a, 5, 0.5, name);
+                        Float alpha = Number(a, 5, 0.5f, name);
                         if (alpha < 0 || alpha > 1 || PhaseIndex(a, 2, name) == PhaseIndex(a, 3, name) || Number(a, 4, name, this) <= 0)
                         {
                             Fail("contactsmooth: two different phases, a radius above 0 and an alpha from 0 to 1");
@@ -930,7 +930,7 @@ namespace pbrt
                     {
                         Count(a, name, 1, 1);
                         SdfNode part = Node(a, 0, name);
-                        if (!part.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows))
+                        if (!part.Bounds(out Vector3f lower, out Vector3f upper, out bool grows))
                         {
                             Fail("proxy: the field has no box of its own (it has a part without end)");
                         }
@@ -942,38 +942,38 @@ namespace pbrt
                 case "innerproxy":
                     {
                         Count(a, name, 5, 6);
-                        Vector3<double> center = new Vector3<double>(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this));
-                        double epsilon = a.Count > 5 ? Number(a, 5, name, this) : -1;
+                        Vector3f center = new Vector3f(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this));
+                        Float epsilon = a.Count > 5 ? Number(a, 5, name, this) : -1;
                         return new SdfConservativeProxy(Node(a, 0, name), new SdfSphereVolume(center, Number(a, 4, name, this)), name == "innerproxy", epsilon);
                     }
                 case "boxproxy":
                     {
                         Count(a, name, 7, 8);
-                        Vector3<double> lower = new Vector3<double>(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this));
-                        Vector3<double> upper = new Vector3<double>(Number(a, 4, name, this), Number(a, 5, name, this), Number(a, 6, name, this));
-                        double epsilon = a.Count > 7 ? Number(a, 7, name, this) : -1;
+                        Vector3f lower = new Vector3f(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this));
+                        Vector3f upper = new Vector3f(Number(a, 4, name, this), Number(a, 5, name, this), Number(a, 6, name, this));
+                        Float epsilon = a.Count > 7 ? Number(a, 7, name, this) : -1;
                         return new SdfConservativeProxy(Node(a, 0, name), new SdfBoxVolume(lower, upper), false, epsilon);
                     }
                 // "lipschitzproxy"(f, cx, cy, cz, radius, deltar [, smooth]) and "lipschitzboxproxy"(f, x0, y0, z0, x1, y1, z1, deltar [, smooth]): the 1-Lipschitz proxy node C
                 case "lipschitzproxy":
                     {
                         Count(a, name, 6, 7);
-                        Vector3<double> center = new Vector3<double>(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this));
+                        Vector3f center = new Vector3f(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this));
                         return new SdfLipschitzProxy(Node(a, 0, name), new SdfSphereVolume(center, Number(a, 4, name, this)), Number(a, 5, name, this),
                                                      a.Count > 6 && Number(a, 6, name, this) != 0);
                     }
                 case "lipschitzboxproxy":
                     {
                         Count(a, name, 8, 9);
-                        Vector3<double> lower = new Vector3<double>(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this));
-                        Vector3<double> upper = new Vector3<double>(Number(a, 4, name, this), Number(a, 5, name, this), Number(a, 6, name, this));
+                        Vector3f lower = new Vector3f(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this));
+                        Vector3f upper = new Vector3f(Number(a, 4, name, this), Number(a, 5, name, this), Number(a, 6, name, this));
                         return new SdfLipschitzProxy(Node(a, 0, name), new SdfBoxVolume(lower, upper), Number(a, 7, name, this), a.Count > 8 && Number(a, 8, name, this) != 0);
                     }
                 // "lod"(high, low, ex, ey, ez, r, deltar [, deviation]): the continuous level of detail node about the viewer e
                 case "lod":
                     {
                         Count(a, name, 7, 8);
-                        Vector3<double> viewer = new Vector3<double>(Number(a, 2, name, this), Number(a, 3, name, this), Number(a, 4, name, this));
+                        Vector3f viewer = new Vector3f(Number(a, 2, name, this), Number(a, 3, name, this), Number(a, 4, name, this));
                         return new SdfLevelOfDetail(Node(a, 0, name), Node(a, 1, name), viewer, Number(a, 5, name, this), Number(a, 6, name, this),
                                                     a.Count > 7 ? Number(a, 7, name, this) : -1);
                     }
@@ -1018,12 +1018,12 @@ namespace pbrt
                     return new SdfRamp(Node(a, 0, name), Number(a, 1, name, this), Number(a, 2, name, this));
                 case "noiseweight":
                     Count(a, name, 1, 3);
-                    return new SdfNoiseWeight(Number(a, 0, name, this), (int)Number(a, 1, 3, name), Number(a, 2, 0.5, name));
+                    return new SdfNoiseWeight(Number(a, 0, name, this), (int)Number(a, 1, 3, name), Number(a, 2, 0.5f, name));
                 case "offset":
                     Count(a, name, 2, 2);
                     {
                         SdfNode child = Node(a, 0, name);
-                        double amount = Number(a, 1, name, this);
+                        Float amount = Number(a, 1, name, this);
                         if (amount < 0 && !child.IsExactInside())
                         {
                             Inexact("offset by a negative amount", "inside");
@@ -1044,22 +1044,22 @@ namespace pbrt
                     Count(a, name, 4, 4);
                     // f(p - t) is f(p + (-t))
                     return new SdfAffine(Node(a, 0, name), identity,
-                                         new Vector3<double>(-Number(a, 1, name, this), -Number(a, 2, name, this), -Number(a, 3, name, this)));
+                                         new Vector3f(-Number(a, 1, name, this), -Number(a, 2, name, this), -Number(a, 3, name, this)));
                 case "rotate":
                     Count(a, name, 4, 4);
                     return new SdfAffine(Node(a, 0, name), Rotation(Number(a, 1, name, this), Number(a, 2, name, this),
-                                                                     Number(a, 3, name, this)), new Vector3<double>(0, 0, 0));
+                                                                     Number(a, 3, name, this)), new Vector3f(0, 0, 0));
                 case "rotateaxis":
                     Count(a, name, 5, 5);
                     return new SdfAffine(Node(a, 0, name),
-                                         AxisRotation(new Vector3<double>(Number(a, 1, name, this), Number(a, 2, name, this),
+                                         AxisRotation(new Vector3f(Number(a, 1, name, this), Number(a, 2, name, this),
                                                                     Number(a, 3, name, this)), Number(a, 4, name, this)),
-                                         new Vector3<double>(0, 0, 0));
+                                         new Vector3f(0, 0, 0));
                 case "scale":
                     Count(a, name, 2, 4);
                     if (a.Count == 2)
                     {
-                        double s = Number(a, 1, name, this);
+                        Float s = Number(a, 1, name, this);
                         return new SdfScale(Node(a, 0, name), s, s, s);
                     }
                     Count(a, name, 4, 4);
@@ -1073,7 +1073,7 @@ namespace pbrt
                 case "repeat":
                     Count(a, name, 4, 7);
                     return new SdfRepeat(Node(a, 0, name),
-                                         new Vector3<double>(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this)),
+                                         new Vector3f(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this)),
                                          (int)Number(a, 4, 0, name), Number(a, 5, 0, name), (int)Number(a, 6, 0, name));
                 case "shear":
                     Count(a, name, 1, 7);
@@ -1086,7 +1086,7 @@ namespace pbrt
                 case "invert":
                     Count(a, name, 1, 5);
                     return Checked(name, () => new SdfInversion(Node(a, 0, name), Number(a, 1, 1, name),
-                                                                new Vector3<double>(Number(a, 2, 0, name), Number(a, 3, 0, name), Number(a, 4, 0, name)), context.domainRadius));
+                                                                new Vector3f(Number(a, 2, 0, name), Number(a, 3, 0, name), Number(a, 4, 0, name)), context.domainRadius));
                 case "swirl":
                     Count(a, name, 3, 3);
                     return Checked(name, () => new SdfSwirl(Node(a, 0, name), Number(a, 1, name, this), Number(a, 2, name, this)));
@@ -1103,8 +1103,8 @@ namespace pbrt
                     Count(a, name, 2, 3);
                     return Checked(name, () =>
                     {
-                        double slope = Number(a, 1, name, this);
-                        return new SdfTaper(Node(a, 0, name), slope, a.Count > 2 ? Number(a, 2, name, this) : 0.5 / std.max(std.abs(slope), 1e-12));
+                        Float slope = Number(a, 1, name, this);
+                        return new SdfTaper(Node(a, 0, name), slope, a.Count > 2 ? Number(a, 2, name, this) : 0.5f / std.max(std.abs(slope), 1e-5f));
                     });
                 case "tpms":
                     Count(a, name, 3, 3);
@@ -1112,13 +1112,13 @@ namespace pbrt
                 case "mandelbox":
                     Count(a, name, 3, 7);
                     return Checked(name, () => new SdfMandelbox(Number(a, 0, name, this), (int)Number(a, 1, name, this), Number(a, 2, name, this),
-                                                                Number(a, 3, 0.5, name), Number(a, 4, 1.0, name), Number(a, 5, 1.0, name), Number(a, 6, 0.6, name)));
+                                                                Number(a, 3, 0.5f, name), Number(a, 4, 1.0f, name), Number(a, 5, 1.0f, name), Number(a, 6, 0.6f, name)));
                 case "apollonian":
                     Count(a, name, 3, 4);
-                    return Checked(name, () => new SdfApollonian((int)Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, 0.6, name)));
+                    return Checked(name, () => new SdfApollonian((int)Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, 0.6f, name)));
                 case "sierpinski":
                     Count(a, name, 1, 2);
-                    return Checked(name, () => new SdfSierpinski((int)Number(a, 0, name, this), Number(a, 1, 2.0, name)));
+                    return Checked(name, () => new SdfSierpinski((int)Number(a, 0, name, this), Number(a, 1, 2.0f, name)));
                 case "stairsunion":
                 case "stairsintersect":
                 case "stairssubtract":
@@ -1131,7 +1131,7 @@ namespace pbrt
                 case "mirrorrepeat":
                     Count(a, name, 4, 4);
                     return Checked(name, () => new SdfMirrorRepeat(Node(a, 0, name),
-                                                                   new Vector3<double>(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this))));
+                                                                   new Vector3f(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this))));
                 case "lattice":
                     // Two functions share this name. The copies of a shape on a lattice (sdfwarps.cs) start with the shape; the lattice of
                     // particles of the multiscale surfaces (sdfmultiscale.cs) starts with the width of its cells, a number.
@@ -1142,9 +1142,9 @@ namespace pbrt
                     Count(a, name, 13, 13);
                     return Checked(name, () => new SdfLattice(Node(a, 0, name), (int)Number(a, 1, name, this), (int)Number(a, 2, name, this),
                                                               (int)Number(a, 3, name, this),
-                                                              new Vector3<double>(Number(a, 4, name, this), Number(a, 5, name, this), Number(a, 6, name, this)),
-                                                              new Vector3<double>(Number(a, 7, name, this), Number(a, 8, name, this), Number(a, 9, name, this)),
-                                                              new Vector3<double>(Number(a, 10, name, this), Number(a, 11, name, this), Number(a, 12, name, this))));
+                                                              new Vector3f(Number(a, 4, name, this), Number(a, 5, name, this), Number(a, 6, name, this)),
+                                                              new Vector3f(Number(a, 7, name, this), Number(a, 8, name, this), Number(a, 9, name, this)),
+                                                              new Vector3f(Number(a, 10, name, this), Number(a, 11, name, this), Number(a, 12, name, this))));
                 case "mirror":
                     Count(a, name, 2, 2);
                     string axis = Text(a, 1, name);
@@ -1156,11 +1156,11 @@ namespace pbrt
                 case "elongate":
                     Count(a, name, 4, 4);
                     return new SdfElongate(Node(a, 0, name),
-                                           new Vector3<double>(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this)));
+                                           new Vector3f(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this)));
                 case "displace":
                     Count(a, name, 3, 5);
                     return new SdfNoiseDisplacement(Node(a, 0, name), Number(a, 1, name, this), Number(a, 2, name, this),
-                                                    (int)Number(a, 3, 1, name), Number(a, 4, 0.5, name));
+                                                    (int)Number(a, 3, 1, name), Number(a, 4, 0.5f, name));
                 case "inset":
                     Count(a, name, 3, 4);
                     {
@@ -1169,25 +1169,25 @@ namespace pbrt
                         {
                             Inexact("inset", "inside its second argument");
                         }
-                        return new SdfInset(Node(a, 0, name), region, Number(a, 2, name, this), Number(a, 3, 0.05, name));
+                        return new SdfInset(Node(a, 0, name), region, Number(a, 2, name, this), Number(a, 3, 0.05f, name));
                     }
                 case "ink":
                     Count(a, name, 3, 3);
                     return new SdfInk(Node(a, 0, name), Node(a, 1, name), Number(a, 2, name, this));
                 case "clip":
                     Count(a, name, 2, 3);
-                    return new SdfClip(Node(a, 0, name), Node(a, 1, name), Number(a, 2, 0.01, name));
+                    return new SdfClip(Node(a, 0, name), Node(a, 1, name), Number(a, 2, 0.01f, name));
                 case "julia":
                     Count(a, name, 4, 8);
                     return new SdfJulia(Number(a, 0, name, this), Number(a, 1, name, this), Number(a, 2, name, this),
                                         Number(a, 3, name, this), (int)Number(a, 4, 12, name), Number(a, 5, 4, name),
-                                        Number(a, 6, 0, name), Number(a, 7, 0.5, name));
+                                        Number(a, 6, 0, name), Number(a, 7, 0.5f, name));
                 case "metaballs":
                     if (a.Count < 6 || (a.Count - 1) % 5 != 0)
                     {
                         Fail("metaballs takes a threshold and then groups of x, y, z, radius, strength");
                     }
-                    double[] balls = new double[a.Count - 1];
+                    Float[] balls = new Float[a.Count - 1];
                     for (int i = 1; i < a.Count; ++i)
                     {
                         balls[i - 1] = Number(a, i, name, this);
@@ -1200,15 +1200,15 @@ namespace pbrt
                             Fail("metashapes takes a threshold, a falloff and then shapes, each with an optional strength after it");
                         }
                         List<SdfNode> blobs = new List<SdfNode>();
-                        List<double> blobStrengths = new List<double>();
+                        List<Float> blobStrengths = new List<Float>();
                         int argument = 2;
                         while (argument < a.Count)
                         {
                             blobs.Add(Node(a, argument, name));
                             ++argument;
-                            if (argument < a.Count && a[argument] is double)
+                            if (argument < a.Count && a[argument] is Float)
                             {
-                                blobStrengths.Add((double)a[argument]);
+                                blobStrengths.Add((Float)a[argument]);
                                 ++argument;
                             }
                             else
@@ -1216,7 +1216,7 @@ namespace pbrt
                                 blobStrengths.Add(1);
                             }
                         }
-                        double blobThreshold = Number(a, 0, name, this), blobFalloff = Number(a, 1, name, this);
+                        Float blobThreshold = Number(a, 0, name, this), blobFalloff = Number(a, 1, name, this);
                         return Checked(name, () => new SdfMetaShapes(blobThreshold, blobFalloff, blobs.ToArray(), blobStrengths.ToArray()));
                     }
                 case "texdisplace":
@@ -1236,18 +1236,18 @@ namespace pbrt
                 case "translate_t":
                     Count(a, name, 4, 4);
                     return new SdfTimeTranslate(Node(a, 0, name),
-                                                new Vector3<double>(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this)));
+                                                new Vector3f(Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this)));
                 case "rotate_t":
                     Count(a, name, 4, 4);
                     return new SdfTimeRotate(Node(a, 0, name), Number(a, 1, name, this), Number(a, 2, name, this), Number(a, 3, name, this));
                 case "displace_t":
                     Count(a, name, 4, 6);
                     return new SdfTimeDisplacement(Node(a, 0, name), Number(a, 1, name, this), Number(a, 2, name, this),
-                                                   Number(a, 3, name, this), (int)Number(a, 4, 1, name), Number(a, 5, 0.5, name));
+                                                   Number(a, 3, name, this), (int)Number(a, 4, 1, name), Number(a, 5, 0.5f, name));
                 case "mandelbulbt":
                     Count(a, name, 2, 5);
                     return new SdfTimeMandelbulb(Number(a, 0, name, this), Number(a, 1, name, this), (int)Number(a, 2, 12, name),
-                                                 Number(a, 3, 4, name), Number(a, 4, 0.6, name));
+                                                 Number(a, 3, 4, name), Number(a, 4, 0.6f, name));
                 default:
                     try
                     {

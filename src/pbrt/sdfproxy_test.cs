@@ -8,12 +8,12 @@ namespace pbrt
     public static unsafe class SdfProxyTests
     {
         // A cluster of blended parts about a center
-        private static string Cluster(ref RNG rng, double cx, double cy, double cz, int parts)
+        private static string Cluster(ref RNG rng, Float cx, Float cy, Float cz, int parts)
         {
             string cluster = "";
             for (int i = 0; i < parts; ++i)
             {
-                double x = cx + 0.25 * (2 * rng.Uniform<double>() - 1), y = cy + 0.25 * (2 * rng.Uniform<double>() - 1), z = cz + 0.25 * (2 * rng.Uniform<double>() - 1);
+                Float x = cx + 0.25f * (2 * rng.Uniform<Float>() - 1), y = cy + 0.25f * (2 * rng.Uniform<Float>() - 1), z = cz + 0.25f * (2 * rng.Uniform<Float>() - 1);
                 string part = "translate(" + (i % 2 == 0 ? "sphere(0.1)" : "torus(0.12, 0.04)") + ", " + x.ToString("F3") + ", " + y.ToString("F3") + ", " + z.ToString("F3") + ")";
                 cluster = i == 0 ? part : "smoothunion(" + cluster + ", " + part + ", 0.06)";
             }
@@ -32,13 +32,13 @@ namespace pbrt
             int otherSide = 0, above = 0, compiledDiffers = 0, replaced = 0;
             for (int i = 0; i < 200000; ++i)
             {
-                Vector3<double> p = new Vector3<double>(1.6 * (2 * rng.Uniform<double>() - 1), 1.6 * (2 * rng.Uniform<double>() - 1), 1.6 * (2 * rng.Uniform<double>() - 1));
-                double a = plain.Evaluate(p), b = proxied.Evaluate(p);
+                Vector3f p = new Vector3f(1.6f * (2 * rng.Uniform<Float>() - 1), 1.6f * (2 * rng.Uniform<Float>() - 1), 1.6f * (2 * rng.Uniform<Float>() - 1));
+                Float a = plain.Evaluate(p), b = proxied.Evaluate(p);
                 replaced += a != b ? 1 : 0;
-                otherSide += std.abs(a) > 1e-9 && (a < 0) != (b < 0) ? 1 : 0;
+                otherSide += std.abs(a) > 1e-4f && (a < 0) != (b < 0) ? 1 : 0;
                 // The parts are exact distances outside and the proxies give distances to boxes around them
-                above += a > 0 && b > a + 1e-9 ? 1 : 0;
-                compiledDiffers += std.abs(compiled.Evaluate(p) - b) > 1e-12 * std.max(1.0, std.abs(b)) ? 1 : 0;
+                above += a > 0 && b > a + 1e-4f ? 1 : 0;
+                compiledDiffers += std.abs(compiled.Evaluate(p) - b) > 1e-5f * std.max(1.0f, std.abs(b)) ? 1 : 0;
             }
             Point3f lower = new Point3f(-1.6f, -1.6f, -1.6f), upper = new Point3f(1.6f, 1.6f, 1.6f);
             SdfShape first = new SdfShape(new Transform(), new Transform(), false, SdfCompiledNode.Compile(plain), lower, upper, new SdfShapeOptions());
@@ -50,8 +50,8 @@ namespace pbrt
             int hits = 0, different = 0, apart = 0;
             for (int i = 0; i < 40000; ++i)
             {
-                Vector3f from = Normalize(new Vector3f((Float)(2 * rng.Uniform<double>() - 1), (Float)(2 * rng.Uniform<double>() - 1), (Float)(2 * rng.Uniform<double>() - 1)));
-                Point3f target = new Point3f((Float)(1.4 * (2 * rng.Uniform<double>() - 1)), (Float)(1.4 * (2 * rng.Uniform<double>() - 1)), (Float)(1.4 * (2 * rng.Uniform<double>() - 1)));
+                Vector3f from = Normalize(new Vector3f((Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1)));
+                Point3f target = new Point3f((Float)(1.4f * (2 * rng.Uniform<Float>() - 1)), (Float)(1.4f * (2 * rng.Uniform<Float>() - 1)), (Float)(1.4f * (2 * rng.Uniform<Float>() - 1)));
                 Point3f o = new Point3f(5 * from.x, 5 * from.y, 5 * from.z);
                 Ray ray = new Ray(o, Normalize(target - o));
                 pstd.optional<ShapeIntersection> ha = first.Intersect(ray), hb = second.Intersect(ray), hc = third.Intersect(ray);
@@ -62,7 +62,7 @@ namespace pbrt
                 else if (ha.has_value())
                 {
                     ++hits;
-                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-5 || std.abs(ha.value().tHit - hc.value().tHit) > 1e-5 ? 1 : 0;
+                    apart += std.abs(ha.value().tHit - hb.value().tHit) > 1e-5f || std.abs(ha.value().tHit - hc.value().tHit) > 1e-5f ? 1 : 0;
                 }
             }
             Console.WriteLine("{0}...: {1} proxies; of 200000 points {2} get the box distance, {3} on the other side, {4} above the field, {5} compiled values differ; {6} hits, {7} hit by one only, {8} hits apart",
@@ -83,24 +83,24 @@ namespace pbrt
             string all = "";
             for (int c = 0; c < 8; ++c)
             {
-                double angle = 2 * Math.PI * c / 8;
-                string cluster = Cluster(ref rng, 1.1 * std.cos(angle), 0.3 * std.sin(2 * angle), 1.1 * std.sin(angle), 25);
+                Float angle = 2 * Pi * c / 8;
+                string cluster = Cluster(ref rng, 1.1f * std.cos(angle), 0.3f * std.sin(2 * angle), 1.1f * std.sin(angle), 25);
                 all = c == 0 ? cluster : "union(" + all + ", " + cluster + ")";
             }
             SdfNode plain = SdfParser.Parse(all, new SdfParseContext());
             SdfNode[] fields = { SdfCompiledNode.Compile(plain), SdfCompiledNode.Compile(plain.WithProxies(6, 0)) };
-            double[] seconds = new double[2];
+            Float[] seconds = new Float[2];
             for (int f = 0; f < 2; ++f)
             {
                 RNG points = new RNG(97);
-                double sum = 0;
+                Float sum = 0;
                 System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
                 for (int i = 0; i < 2000000; ++i)
                 {
-                    sum += fields[f].Evaluate(new Vector3<double>(1.6 * (2 * points.Uniform<double>() - 1), 0.8 * (2 * points.Uniform<double>() - 1),
-                                                            1.6 * (2 * points.Uniform<double>() - 1)));
+                    sum += fields[f].Evaluate(new Vector3f(1.6f * (2 * points.Uniform<Float>() - 1), 0.8f * (2 * points.Uniform<Float>() - 1),
+                                                            1.6f * (2 * points.Uniform<Float>() - 1)));
                 }
-                seconds[f] = watch.Elapsed.TotalSeconds;
+                seconds[f] = (Float)watch.Elapsed.TotalSeconds;
             }
             Console.WriteLine("8 clusters of 25 parts, 2 million values: {0:F2} s without proxies, {1:F2} s with ({2:F1} times faster)", seconds[0], seconds[1],
                               seconds[0] / seconds[1]);
@@ -110,18 +110,18 @@ namespace pbrt
         public static void SdfProxy_SameSolid()
         {
             RNG rng = new RNG(93);
-            string a = Cluster(ref rng, -0.8, -0.6, 0, 8), b = Cluster(ref rng, 0.7, -0.5, 0.3, 8), c = Cluster(ref rng, 0, 0.7, -0.5, 8);
-            string d = Cluster(ref rng, -0.6, 0.6, 0.6, 8), e = Cluster(ref rng, 0.7, 0.6, 0.6, 8);
+            string a = Cluster(ref rng, -0.8f, -0.6f, 0, 8), b = Cluster(ref rng, 0.7f, -0.5f, 0.3f, 8), c = Cluster(ref rng, 0, 0.7f, -0.5f, 8);
+            string d = Cluster(ref rng, -0.6f, 0.6f, 0.6f, 8), e = Cluster(ref rng, 0.7f, 0.6f, 0.6f, 8);
             string all = "union(union(union(union(" + a + ", " + b + "), " + c + "), " + d + "), " + e + ")";
             Compare(all, 5);
-            Compare("subtract(intersect(" + all + ", box(1.2, 1.0, 1.2)), " + Cluster(ref rng, 0.6, 0.5, 0.5, 8) + ")", 5);
+            Compare("subtract(intersect(" + all + ", box(1.2, 1.0, 1.2)), " + Cluster(ref rng, 0.6f, 0.5f, 0.5f, 8) + ")", 5);
             Compare("rotate(label(union(" + a + ", translate(" + b + ", 0.1, 0.2, 0)), 1), 10, 20, 30)", 2);
             // Below blends: the proxies keep the field out to the widths of the blends above them
             Compare("smoothunion(" + a + ", " + b + ", 0.1)", 2);
             Compare("smoothunion(smoothunion(union(" + a + ", " + c + "), " + b + ", 0.1), union(" + d + ", " + e + "), 0.15)", 4);
             Compare("smoothunion(" + a + ", " + b + ", 0.1, \"cubic\")", 2);
             Compare("smoothintersect(union(" + all + ", sphere(0.3)), box(1.2, 1.0, 1.2), 0.1)", 5);
-            Compare("smoothsubtract(smoothunion(" + a + ", translate(" + b + ", -1.2, 0.2, -0.2), 0.1), " + Cluster(ref rng, -0.6, -0.5, 0.1, 8) + ", 0.08)", 2);
+            Compare("smoothsubtract(smoothunion(" + a + ", translate(" + b + ", -1.2, 0.2, -0.2), 0.1), " + Cluster(ref rng, -0.6f, -0.5f, 0.1f, 8) + ", 0.08)", 2);
             Compare("rotate(smoothunion(intersect(" + a + ", sphere(1.5)), translate(" + d + ", 0, -1, -0.5), 0.12), 10, 20, 30)", 2);
             // No proxy below an offset or a shell
             SdfNode blended = SdfParser.Parse("offset(smoothunion(" + a + ", " + b + ", 0.1), 0.02)", new SdfParseContext());

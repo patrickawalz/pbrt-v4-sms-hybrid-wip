@@ -21,13 +21,13 @@ namespace pbrt
     public sealed class SdfScrew : SdfNode
     {
         // The native (u, v) of the child in the frame of the copy that the point is nearest to
-        public override bool NativeUv(Vector3<double> p, out double u, out double v)
+        public override bool NativeUv(Vector3f p, out Float u, out Float v)
         {
             int nearest = 0;
-            double least = double.PositiveInfinity;
+            Float least = Float.PositiveInfinity;
             for (int k = 0; k < count; ++k)
             {
-                double value = fast.Evaluate(Read(k, p));
+                Float value = fast.Evaluate(Read(k, p));
                 if (value < least)
                 {
                     least = value;
@@ -39,7 +39,7 @@ namespace pbrt
 
         private const int MaximumCopies = 512;
 
-        public SdfScrew(SdfNode child, int count, double degrees, double rise)
+        public SdfScrew(SdfNode child, int count, Float degrees, Float rise)
         {
             if (count < 1 || count > MaximumCopies)
             {
@@ -49,42 +49,42 @@ namespace pbrt
             this.count = count;
             this.rise = rise;
             fast = SdfCompiledNode.Compile(child);
-            cosines = new double[count];
-            sines = new double[count];
+            cosines = new Float[count];
+            sines = new Float[count];
             for (int k = 0; k < count; ++k)
             {
-                double angle = degrees * k * Math.PI / 180;
+                Float angle = degrees * k * Pi / 180;
                 cosines[k] = std.cos(angle);
                 sines[k] = std.sin(angle);
             }
-            prunable = SdfWarpMath.BallOf(child, out Vector3<double> ballCenter, out ballRadius);
-            centers = new Vector3<double>[count];
+            prunable = SdfWarpMath.BallOf(child, out Vector3f ballCenter, out ballRadius);
+            centers = new Vector3f[count];
             for (int k = 0; k < count; ++k)
             {
                 // The copy k is the child turned by the angle (x' = c x + s z, z' = c z - s x) and lifted
-                centers[k] = new Vector3<double>(cosines[k] * ballCenter.x + sines[k] * ballCenter.z, ballCenter.y + k * rise, cosines[k] * ballCenter.z - sines[k] * ballCenter.x);
+                centers[k] = new Vector3f(cosines[k] * ballCenter.x + sines[k] * ballCenter.z, ballCenter.y + k * rise, cosines[k] * ballCenter.z - sines[k] * ballCenter.x);
             }
         }
 
-        private Vector3<double> Read(int k, Vector3<double> p)
+        private Vector3f Read(int k, Vector3f p)
         {
             // The point in the frame of the copy: lowered, then turned back
-            double y = p.y - k * rise;
-            return new Vector3<double>(cosines[k] * p.x - sines[k] * p.z, y, sines[k] * p.x + cosines[k] * p.z);
+            Float y = p.y - k * rise;
+            return new Vector3f(cosines[k] * p.x - sines[k] * p.z, y, sines[k] * p.x + cosines[k] * p.z);
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
             if (!prunable)
             {
-                double least = double.PositiveInfinity;
+                Float least = Float.PositiveInfinity;
                 for (int k = 0; k < count; ++k)
                 {
                     least = std.min(least, fast.Evaluate(Read(k, p)));
                 }
                 return least;
             }
-            Span<double> gaps = stackalloc double[count];
+            Span<Float> gaps = stackalloc Float[count];
             int nearest = 0;
             for (int k = 0; k < count; ++k)
             {
@@ -94,7 +94,7 @@ namespace pbrt
                     nearest = k;
                 }
             }
-            double best = fast.Evaluate(Read(nearest, p));
+            Float best = fast.Evaluate(Read(nearest, p));
             for (int k = 0; k < count; ++k)
             {
                 if (k != nearest && gaps[k] < best)
@@ -105,7 +105,7 @@ namespace pbrt
             return best;
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return child.Lipschitz();
         }
@@ -120,13 +120,13 @@ namespace pbrt
             return 1 + child.NodeCount();
         }
 
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
             int nearest = 0;
-            double best = double.PositiveInfinity;
+            Float best = Float.PositiveInfinity;
             for (int k = 0; k < count; ++k)
             {
-                double value = child.Evaluate(Read(k, p));
+                Float value = child.Evaluate(Read(k, p));
                 if (value < best)
                 {
                     best = value;
@@ -136,37 +136,37 @@ namespace pbrt
             child.Weights(Read(nearest, p), w, weight);
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             if (!child.Bounds(out lower, out upper, out grows))
             {
                 return SdfExtent.None(out lower, out upper, out grows);
             }
-            double reach = std.sqrt(std.max(lower.x * lower.x, upper.x * upper.x) + std.max(lower.z * lower.z, upper.z * upper.z));
-            double lift = (count - 1) * rise;
-            lower = new Vector3<double>(-reach, lower.y + std.min(0, lift), -reach);
-            upper = new Vector3<double>(reach, upper.y + std.max(0, lift), reach);
+            Float reach = std.sqrt(std.max(lower.x * lower.x, upper.x * upper.x) + std.max(lower.z * lower.z, upper.z * upper.z));
+            Float lift = (count - 1) * rise;
+            lower = new Vector3f(-reach, lower.y + std.min(0, lift), -reach);
+            upper = new Vector3f(reach, upper.y + std.max(0, lift), reach);
             return true;
         }
 
         private readonly SdfNode child, fast;
         private readonly int count;
-        private readonly double rise, ballRadius;
+        private readonly Float rise, ballRadius;
         private readonly bool prunable;
-        private readonly double[] cosines, sines;
-        private readonly Vector3<double>[] centers;
+        private readonly Float[] cosines, sines;
+        private readonly Vector3f[] centers;
     }
 
     // SdfTaper Definition: x and z of the shape are multiplied by s(y) = 1 + k y, so the field reads the child at (x / s, y, z / s)
     public sealed class SdfTaper : SdfNode
     {
-        public override bool NativeUv(Vector3<double> p, out double u, out double v)
+        public override bool NativeUv(Vector3f p, out Float u, out Float v)
         {
-            double s = std.max(1 + k * p.y, floor);
-            return child.NativeUv(new Vector3<double>(p.x / s, p.y, p.z / s), out u, out v);
+            Float s = std.max(1 + k * p.y, floor);
+            return child.NativeUv(new Vector3f(p.x / s, p.y, p.z / s), out u, out v);
         }
 
-        public SdfTaper(SdfNode child, double k, double domainRadius)
+        public SdfTaper(SdfNode child, Float k, Float domainRadius)
         {
             if (std.abs(k) * domainRadius >= 1)
             {
@@ -174,18 +174,18 @@ namespace pbrt
             }
             this.child = child;
             this.k = k;
-            double smallest = 1 - std.abs(k) * domainRadius;
+            Float smallest = 1 - std.abs(k) * domainRadius;
             floor = smallest;
             // The derivative of the read point: 1 / s along x and z, and -k x / s^2 (and -k z / s^2) with y
-            double side = std.abs(k) * domainRadius / (smallest * smallest);
-            double[] bound = { 1 / smallest, side, 0, 0, 1, 0, 0, side, 1 / smallest };
+            Float side = std.abs(k) * domainRadius / (smallest * smallest);
+            Float[] bound = { 1 / smallest, side, 0, 0, 1, 0, 0, side, 1 / smallest };
             lipschitz = child.Lipschitz() * SdfWarpMath.StretchBound(bound);
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            double s = std.max(1 + k * p.y, floor);
-            return child.Evaluate(new Vector3<double>(p.x / s, p.y, p.z / s));
+            Float s = std.max(1 + k * p.y, floor);
+            return child.Evaluate(new Vector3f(p.x / s, p.y, p.z / s));
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -194,7 +194,7 @@ namespace pbrt
             return context.Compile(child, context.Define(context.Divide(x, s)), y, context.Define(context.Divide(z, s)));
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return lipschitz;
         }
@@ -209,37 +209,37 @@ namespace pbrt
             return 1 + child.NodeCount();
         }
 
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
-            double s = std.max(1 + k * p.y, floor);
-            child.Weights(new Vector3<double>(p.x / s, p.y, p.z / s), w, weight);
+            Float s = std.max(1 + k * p.y, floor);
+            child.Weights(new Vector3f(p.x / s, p.y, p.z / s), w, weight);
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             if (!child.Bounds(out lower, out upper, out grows))
             {
                 return SdfExtent.None(out lower, out upper, out grows);
             }
-            double atLower = std.max(1 + k * lower.y, floor), atUpper = std.max(1 + k * upper.y, floor);
-            double minX = std.min(std.min(lower.x * atLower, lower.x * atUpper), std.min(upper.x * atLower, upper.x * atUpper));
-            double maxX = std.max(std.max(lower.x * atLower, lower.x * atUpper), std.max(upper.x * atLower, upper.x * atUpper));
-            double minZ = std.min(std.min(lower.z * atLower, lower.z * atUpper), std.min(upper.z * atLower, upper.z * atUpper));
-            double maxZ = std.max(std.max(lower.z * atLower, lower.z * atUpper), std.max(upper.z * atLower, upper.z * atUpper));
-            lower = new Vector3<double>(minX, lower.y, minZ);
-            upper = new Vector3<double>(maxX, upper.y, maxZ);
+            Float atLower = std.max(1 + k * lower.y, floor), atUpper = std.max(1 + k * upper.y, floor);
+            Float minX = std.min(std.min(lower.x * atLower, lower.x * atUpper), std.min(upper.x * atLower, upper.x * atUpper));
+            Float maxX = std.max(std.max(lower.x * atLower, lower.x * atUpper), std.max(upper.x * atLower, upper.x * atUpper));
+            Float minZ = std.min(std.min(lower.z * atLower, lower.z * atUpper), std.min(upper.z * atLower, upper.z * atUpper));
+            Float maxZ = std.max(std.max(lower.z * atLower, lower.z * atUpper), std.max(upper.z * atLower, upper.z * atUpper));
+            lower = new Vector3f(minX, lower.y, minZ);
+            upper = new Vector3f(maxX, upper.y, maxZ);
             grows = false;
             return true;
         }
 
         private readonly SdfNode child;
-        private readonly double k, lipschitz, floor;
+        private readonly Float k, lipschitz, floor;
     }
 
     // SdfTpms Definition: the sheet |f| = t of a triply periodic minimal surface, with the gradient of f bounded in closed form
     public sealed class SdfTpms : SdfNode
     {
-        public SdfTpms(string kind, double period, double thickness)
+        public SdfTpms(string kind, Float period, Float thickness)
         {
             if (!(period > 0))
             {
@@ -250,45 +250,45 @@ namespace pbrt
                 case "p":
                     this.kind = 0;
                     // |grad f|^2 = sin^2 x + sin^2 y + sin^2 z
-                    gradientBound = std.sqrt(3);
+                    gradientBound = std.sqrt(3f);
                     break;
                 case "d":
                     this.kind = 1;
                     // Each partial derivative is cos x cos(y - z) - sin x sin(y + z), at most sqrt(2)
-                    gradientBound = std.sqrt(6);
+                    gradientBound = std.sqrt(6f);
                     break;
                 case "neovius":
                     this.kind = 2;
                     // Each partial derivative is -sin x (3 + 4 cos y cos z), at most 7
-                    gradientBound = 7 * std.sqrt(3);
+                    gradientBound = 7 * std.sqrt(3f);
                     break;
                 case "iwp":
                     this.kind = 3;
                     // Each partial derivative is 2 sin x (2 cos x - cos y - cos z), at most 8
-                    gradientBound = 8 * std.sqrt(3);
+                    gradientBound = 8 * std.sqrt(3f);
                     break;
                 default:
                     throw new ArgumentException("the kind is \"p\", \"d\", \"neovius\" or \"iwp\"");
             }
-            frequency = 2 * Math.PI / period;
+            frequency = 2 * Pi / period;
             this.thickness = thickness;
             // The thickness is measured with the typical slope of f on the sheet (the root mean square of its gradient over the points
             // of the period with a small value), and the field says its true slope bound to the tracer: the sheet is as thick as asked
             // and no step of a ray is longer than the field allows
-            double sum = 0, count = 0, step = 2 * Math.PI / 24, h = 1e-5;
+            Float sum = 0, count = 0, step = 2 * Pi / 24, h = 1e-5f;
             for (int i = 0; i < 24; ++i)
             {
                 for (int j = 0; j < 24; ++j)
                 {
                     for (int k = 0; k < 24; ++k)
                     {
-                        double x = (i + 0.5) * step, y = (j + 0.5) * step, z = (k + 0.5) * step;
-                        double f = Function(x, y, z);
-                        if (std.abs(f) < 0.08 * RangeOf(this.kind))
+                        Float x = (i + 0.5f) * step, y = (j + 0.5f) * step, z = (k + 0.5f) * step;
+                        Float f = Function(x, y, z);
+                        if (std.abs(f) < 0.08f * RangeOf(this.kind))
                         {
-                            double gx = (Function(x + h, y, z) - Function(x - h, y, z)) / (2 * h);
-                            double gy = (Function(x, y + h, z) - Function(x, y - h, z)) / (2 * h);
-                            double gz = (Function(x, y, z + h) - Function(x, y, z - h)) / (2 * h);
+                            Float gx = (Function(x + h, y, z) - Function(x - h, y, z)) / (2 * h);
+                            Float gy = (Function(x, y + h, z) - Function(x, y - h, z)) / (2 * h);
+                            Float gz = (Function(x, y, z + h) - Function(x, y, z - h)) / (2 * h);
                             sum += gx * gx + gy * gy + gz * gz;
                             count += 1;
                         }
@@ -301,7 +301,7 @@ namespace pbrt
         }
 
         // The largest value of |f| of each surface (p: 3, d: 4/sqrt(3)... taken from the formulas at the extremes)
-        private static double RangeOf(int kind)
+        private static Float RangeOf(int kind)
         {
             switch (kind)
             {
@@ -316,21 +316,21 @@ namespace pbrt
             }
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return lipschitz;
         }
 
-        private double Function(double x, double y, double z)
+        private Float Function(Float x, Float y, Float z)
         {
-            double cx = std.cos(x), cy = std.cos(y), cz = std.cos(z);
+            Float cx = std.cos(x), cy = std.cos(y), cz = std.cos(z);
             switch (kind)
             {
                 case 0:
                     return cx + cy + cz;
                 case 1:
                     {
-                        double sx = std.sin(x), sy = std.sin(y), sz = std.sin(z);
+                        Float sx = std.sin(x), sy = std.sin(y), sz = std.sin(z);
                         return sx * sy * sz + sx * cy * cz + cx * sy * cz + cx * cy * sz;
                     }
                 case 2:
@@ -340,7 +340,7 @@ namespace pbrt
             }
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
             return std.abs(Function(p.x * frequency, p.y * frequency, p.z * frequency)) * inverseScale - thickness;
         }
@@ -380,13 +380,13 @@ namespace pbrt
         }
 
         private readonly int kind;
-        private readonly double frequency, thickness, gradientBound, inverseScale, typicalSlope, lipschitz;
+        private readonly Float frequency, thickness, gradientBound, inverseScale, typicalSlope, lipschitz;
     }
 
     // SdfMandelbox Definition: the box fold and the ball fold of the Mandelbox (Tom Lowe), with the distance estimate of Rrrola, (length(v) - |scale - 1|) / |dr| - |scale|^(1 - iterations)
     public sealed class SdfMandelbox : SdfNode
     {
-        public SdfMandelbox(double scale, int iterations, double extent, double minimumRadius, double fixedRadius, double foldingLimit, double safety)
+        public SdfMandelbox(Float scale, int iterations, Float extent, Float minimumRadius, Float fixedRadius, Float foldingLimit, Float safety)
         {
             if (iterations < 1 || !(extent > 0) || !(minimumRadius > 0) || !(fixedRadius >= minimumRadius) || !(foldingLimit > 0) || !(safety > 0))
             {
@@ -412,38 +412,38 @@ namespace pbrt
                 SdfScalar wy = vy.Clamp(-foldingLimit, foldingLimit) * 2 - vy;
                 SdfScalar wz = vz.Clamp(-foldingLimit, foldingLimit) * 2 - vz;
                 SdfScalar r2 = wx * wx + wy * wy + wz * wz;
-                double ratio = fixedSquared / minimumSquared;
+                Float ratio = fixedSquared / minimumSquared;
                 SdfScalar t = SdfScalar.Select(r2.Lt(minimumSquared), SdfScalar.Of(context, ratio), SdfScalar.Select(r2.Lt(fixedSquared), fixedSquared / r2, SdfScalar.Of(context, 1)));
                 SdfScalar nx = scale * (wx * t) + px, ny = scale * (wy * t) + py, nz = scale * (wz * t) + pz;
                 SdfScalar nd = dr * t * std.abs(scale) + 1;
-                SdfCondition running = active.Gt(0.5);
+                SdfCondition running = active.Gt(0.5f);
                 vx = SdfScalar.Select(running, nx, vx);
                 vy = SdfScalar.Select(running, ny, vy);
                 vz = SdfScalar.Select(running, nz, vz);
                 dr = SdfScalar.Select(running, nd, dr);
-                active = SdfScalar.Select(running & (nx * nx + ny * ny + nz * nz).Gt(1e8), 0, active);
+                active = SdfScalar.Select(running & (nx * nx + ny * ny + nz * nz).Gt(1e8f), 0, active);
             }
-            return (((vx * vx + vy * vy + vz * vz).Sqrt() - std.abs(scale - 1)) / dr.Abs() - std.pow(std.abs(scale), 1 - iterations)).expression;
+            return (((vx * vx + vy * vy + vz * vz).Sqrt() - std.abs(scale - 1)) / dr.Abs() - (Float)std.pow(std.abs(scale), 1 - iterations)).expression;
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            double vx = p.x, vy = p.y, vz = p.z, dr = 1;
+            Float vx = p.x, vy = p.y, vz = p.z, dr = 1;
             for (int i = 0; i < iterations; ++i)
             {
                 vx = std.min(std.max(vx, -foldingLimit), foldingLimit) * 2 - vx;
                 vy = std.min(std.max(vy, -foldingLimit), foldingLimit) * 2 - vy;
                 vz = std.min(std.max(vz, -foldingLimit), foldingLimit) * 2 - vz;
-                double r2 = vx * vx + vy * vy + vz * vz;
+                Float r2 = vx * vx + vy * vy + vz * vz;
                 if (r2 < minimumSquared)
                 {
-                    double t = fixedSquared / minimumSquared;
+                    Float t = fixedSquared / minimumSquared;
                     vx *= t; vy *= t; vz *= t;
                     dr *= t;
                 }
                 else if (r2 < fixedSquared)
                 {
-                    double t = fixedSquared / r2;
+                    Float t = fixedSquared / r2;
                     vx *= t; vy *= t; vz *= t;
                     dr *= t;
                 }
@@ -451,17 +451,17 @@ namespace pbrt
                 vy = scale * vy + p.y;
                 vz = scale * vz + p.z;
                 dr = dr * std.abs(scale) + 1;
-                if (vx * vx + vy * vy + vz * vz > 1e8)
+                if (vx * vx + vy * vy + vz * vz > 1e8f)
                 {
                     break;
                 }
             }
             // The estimate of Rrrola: the distance of the last point from the ball that the folds keep it in, over the derivative, less the
             // size that the last iteration cannot resolve; it is negative inside the set after a finite number of iterations
-            return (std.sqrt(vx * vx + vy * vy + vz * vz) - std.abs(scale - 1)) / std.abs(dr) - std.pow(std.abs(scale), 1 - iterations);
+            return (std.sqrt(vx * vx + vy * vy + vz * vz) - std.abs(scale - 1)) / std.abs(dr) - (Float)std.pow(std.abs(scale), 1 - iterations);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return 1 / safety;
         }
@@ -471,15 +471,15 @@ namespace pbrt
             return false;
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
-            lower = new Vector3<double>(-extent, -extent, -extent);
-            upper = new Vector3<double>(extent, extent, extent);
+            lower = new Vector3f(-extent, -extent, -extent);
+            upper = new Vector3f(extent, extent, extent);
             grows = false;
             return true;
         }
 
-        private readonly double scale, extent, minimumSquared, fixedSquared, foldingLimit, safety;
+        private readonly Float scale, extent, minimumSquared, fixedSquared, foldingLimit, safety;
         private readonly int iterations;
     }
 
@@ -489,7 +489,7 @@ namespace pbrt
     // divided by the factor of the depth: folds do not stretch and each scaling stretches by the factor, so the field is 1-Lipschitz.
     public sealed class SdfSierpinski : SdfNode
     {
-        public SdfSierpinski(int iterations, double scale)
+        public SdfSierpinski(int iterations, Float scale)
         {
             if (iterations < 0 || iterations > 24 || !(scale > 1))
             {
@@ -497,7 +497,7 @@ namespace pbrt
             }
             this.iterations = iterations;
             this.scale = scale;
-            inverseScale = std.pow(scale, -iterations);
+            inverseScale = (Float)std.pow(scale, -iterations);
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -516,15 +516,15 @@ namespace pbrt
                 pz = z3 * scale - (scale - 1);
             }
             SdfScalar d = (-px - py - pz).Max(px + py - pz).Max((-px + py + pz).Max(px - py + pz)) - 1;
-            return (d * 0.57735026918962576451 * inverseScale).expression;
+            return (d * 0.57735026918962576451f * inverseScale).expression;
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            double x = p.x, y = p.y, z = p.z;
+            Float x = p.x, y = p.y, z = p.z;
             for (int i = 0; i < iterations; ++i)
             {
-                double t;
+                Float t;
                 if (x + y < 0)
                 {
                     t = -y;
@@ -548,27 +548,27 @@ namespace pbrt
                 z = z * scale - (scale - 1);
             }
             // The distance to the tetrahedron from the faces: the planes (+-x +-y +-z = 1) with an odd number of minus signs
-            double d = std.max(std.max(-x - y - z, x + y - z), std.max(-x + y + z, x - y + z)) - 1;
-            return d * 0.57735026918962576451 * inverseScale;
+            Float d = std.max(std.max(-x - y - z, x + y - z), std.max(-x + y + z, x - y + z)) - 1;
+            return d * 0.57735026918962576451f * inverseScale;
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
-            lower = new Vector3<double>(-1, -1, -1);
-            upper = new Vector3<double>(1, 1, 1);
+            lower = new Vector3f(-1, -1, -1);
+            upper = new Vector3f(1, 1, 1);
             grows = false;
             return true;
         }
 
         private readonly int iterations;
-        private readonly double scale, inverseScale;
+        private readonly Float scale, inverseScale;
     }
 
     // SdfStepBlend Definition: the stairs and the columns of hg_sdf (Mercury) over the width r with n steps or columns. The
     // intersection and the difference are the union of the negated fields, as for every blend of the system.
     public sealed class SdfStepBlend : SdfNode
     {
-        public SdfStepBlend(SdfNode a, SdfNode b, double width, int steps, bool columns, int operation)
+        public SdfStepBlend(SdfNode a, SdfNode b, Float width, int steps, bool columns, int operation)
         {
             if (!(width > 0) || steps < 1)
             {
@@ -582,68 +582,68 @@ namespace pbrt
             this.operation = operation;
         }
 
-        private static double Modulo(double x, double y)
+        private static Float Modulo(Float x, Float y)
         {
             return x - y * std.floor(x / y);
         }
 
-        private static double StairsUnion(double a, double b, double r, double n)
+        private static Float StairsUnion(Float a, Float b, Float r, Float n)
         {
-            double s = r / n, u = b - r;
-            return std.min(std.min(a, b), 0.5 * (u + a + std.abs(Modulo(u - a + s, 2 * s) - s)));
+            Float s = r / n, u = b - r;
+            return std.min(std.min(a, b), 0.5f * (u + a + std.abs(Modulo(u - a + s, 2 * s) - s)));
         }
 
-        private static double ColumnsUnion(double a, double b, double r, double n)
+        private static Float ColumnsUnion(Float a, Float b, Float r, Float n)
         {
             if (!(a < r && b < r))
             {
                 return std.min(a, b);
             }
-            double columnRadius = r * std.sqrt(2) / ((n - 1) * 2 + std.sqrt(2));
+            Float columnRadius = r * std.sqrt(2f) / ((n - 1) * 2 + std.sqrt(2f));
             // A turn of 45 degrees, then to the diagonal that the columns stand on
-            double px = (a + b) * std.sqrt(0.5), py = (b - a) * std.sqrt(0.5);
-            px -= std.sqrt(2) / 2 * r;
-            px += columnRadius * std.sqrt(2);
+            Float px = (a + b) * std.sqrt(0.5f), py = (b - a) * std.sqrt(0.5f);
+            px -= std.sqrt(2f) / 2 * r;
+            px += columnRadius * std.sqrt(2f);
             if (n % 2 == 1)
             {
                 py += columnRadius;
             }
-            double half = columnRadius;
+            Float half = columnRadius;
             py = Modulo(py + half, columnRadius * 2) - half;
-            double result = std.sqrt(px * px + py * py) - columnRadius;
+            Float result = std.sqrt(px * px + py * py) - columnRadius;
             result = std.min(result, px);
             result = std.min(result, a);
             return std.min(result, b);
         }
 
-        private double Union(double da, double db)
+        private Float Union(Float da, Float db)
         {
             return columns ? ColumnsUnion(da, db, width, steps) : StairsUnion(da, db, width, steps);
         }
 
-        private static SdfScalar Floored(SdfScalar x, double y)
+        private static SdfScalar Floored(SdfScalar x, Float y)
         {
             return x - y * (x / y).Floor();
         }
 
-        private static SdfScalar StairsUnionCompiled(SdfScalar a, SdfScalar b, double r, double n)
+        private static SdfScalar StairsUnionCompiled(SdfScalar a, SdfScalar b, Float r, Float n)
         {
-            double s = r / n;
+            Float s = r / n;
             SdfScalar u = b - r;
-            return a.Min(b).Min(0.5 * (u + a + (Floored(u - a + s, 2 * s) - s).Abs()));
+            return a.Min(b).Min(0.5f * (u + a + (Floored(u - a + s, 2 * s) - s).Abs()));
         }
 
-        private static SdfScalar ColumnsUnionCompiled(SdfScalar a, SdfScalar b, double r, double n)
+        private static SdfScalar ColumnsUnionCompiled(SdfScalar a, SdfScalar b, Float r, Float n)
         {
-            double columnRadius = r * std.sqrt(2) / ((n - 1) * 2 + std.sqrt(2));
-            SdfScalar px = (a + b) * std.sqrt(0.5), py = (b - a) * std.sqrt(0.5);
-            px = px - std.sqrt(2) / 2 * r;
-            px = px + columnRadius * std.sqrt(2);
+            Float columnRadius = r * std.sqrt(2f) / ((n - 1) * 2 + std.sqrt(2f));
+            SdfScalar px = (a + b) * std.sqrt(0.5f), py = (b - a) * std.sqrt(0.5f);
+            px = px - std.sqrt(2f) / 2 * r;
+            px = px + columnRadius * std.sqrt(2f);
             if (n % 2 == 1)
             {
                 py = py + columnRadius;
             }
-            double half = columnRadius;
+            Float half = columnRadius;
             py = Floored(py + half, columnRadius * 2) - half;
             SdfScalar result = (px * px + py * py).Sqrt() - columnRadius;
             result = result.Min(px).Min(a).Min(b);
@@ -670,9 +670,9 @@ namespace pbrt
             return (-UnionCompiled(-da, db)).expression;
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            double da = a.Evaluate(p), db = b.Evaluate(p);
+            Float da = a.Evaluate(p), db = b.Evaluate(p);
             if (operation == 0)
             {
                 return Union(da, db);
@@ -685,9 +685,9 @@ namespace pbrt
         }
 
         // The slope: the stairs add half of one operand to the other, the columns turn the pair by 45 degrees
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
-            return std.max(a.Lipschitz(), b.Lipschitz()) * 1.5;
+            return std.max(a.Lipschitz(), b.Lipschitz()) * 1.5f;
         }
 
         public override bool IsRigorous()
@@ -700,9 +700,9 @@ namespace pbrt
             return 1 + a.NodeCount() + b.NodeCount();
         }
 
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
-            double da = a.Evaluate(p), db = operation == 2 ? -b.Evaluate(p) : b.Evaluate(p);
+            Float da = a.Evaluate(p), db = operation == 2 ? -b.Evaluate(p) : b.Evaluate(p);
             if (operation == 1 ? da >= db : da <= db)
             {
                 a.Weights(p, w, weight);
@@ -714,7 +714,7 @@ namespace pbrt
         }
 
         // The union is below the minimum by less than the width; the intersection above the maximum; the difference keeps a
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             if (operation == 1)
             {
@@ -734,7 +734,7 @@ namespace pbrt
         }
 
         private readonly SdfNode a, b;
-        private readonly double width;
+        private readonly Float width;
         private readonly int steps, operation;
         private readonly bool columns;
     }
@@ -745,7 +745,7 @@ namespace pbrt
     // field repeats with the period 2 along every axis, so it is used inside a bounding shape (intersect it with a sphere).
     public sealed class SdfApollonian : SdfNode
     {
-        public SdfApollonian(int iterations, double inversionScale, double thickness, double safety)
+        public SdfApollonian(int iterations, Float inversionScale, Float thickness, Float safety)
         {
             if (iterations < 1 || !(inversionScale > 0) || !(safety > 0))
             {
@@ -763,42 +763,42 @@ namespace pbrt
             SdfScalar scale = SdfScalar.Of(context, 1);
             for (int i = 0; i < iterations; ++i)
             {
-                SdfScalar ux = 0.5 * px + 0.5, uy = 0.5 * py + 0.5, uz = 0.5 * pz + 0.5;
+                SdfScalar ux = 0.5f * px + 0.5f, uy = 0.5f * py + 0.5f, uz = 0.5f * pz + 0.5f;
                 px = -1 + 2 * (ux - ux.Floor());
                 py = -1 + 2 * (uy - uy.Floor());
                 pz = -1 + 2 * (uz - uz.Floor());
-                SdfScalar k = inversionScale / (px * px + py * py + pz * pz).Max(1e-300);
+                SdfScalar k = inversionScale / (px * px + py * py + pz * pz).Max(1e-30f);
                 px = px * k;
                 py = py * k;
                 pz = pz * k;
                 scale = scale * k;
             }
-            return (0.25 * py.Abs() / scale - thickness).expression;
+            return (0.25f * py.Abs() / scale - thickness).expression;
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            double x = p.x, y = p.y, z = p.z, scale = 1;
+            Float x = p.x, y = p.y, z = p.z, scale = 1;
             for (int i = 0; i < iterations; ++i)
             {
-                x = -1 + 2 * Fraction(0.5 * x + 0.5);
-                y = -1 + 2 * Fraction(0.5 * y + 0.5);
-                z = -1 + 2 * Fraction(0.5 * z + 0.5);
-                double k = inversionScale / std.max(x * x + y * y + z * z, 1e-300);
+                x = -1 + 2 * Fraction(0.5f * x + 0.5f);
+                y = -1 + 2 * Fraction(0.5f * y + 0.5f);
+                z = -1 + 2 * Fraction(0.5f * z + 0.5f);
+                Float k = inversionScale / std.max(x * x + y * y + z * z, 1e-30f);
                 x *= k;
                 y *= k;
                 z *= k;
                 scale *= k;
             }
-            return 0.25 * std.abs(y) / scale - thickness;
+            return 0.25f * std.abs(y) / scale - thickness;
         }
 
-        private static double Fraction(double v)
+        private static Float Fraction(Float v)
         {
             return v - std.floor(v);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return 1 / safety;
         }
@@ -809,7 +809,7 @@ namespace pbrt
         }
 
         private readonly int iterations;
-        private readonly double inversionScale, thickness, safety;
+        private readonly Float inversionScale, thickness, safety;
     }
 
 }

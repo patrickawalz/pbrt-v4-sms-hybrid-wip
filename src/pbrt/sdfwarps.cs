@@ -28,45 +28,45 @@ namespace pbrt
     // Small helpers of the nodes below
     public static class SdfWarpMath
     {
-        public static double Component(Vector3<double> p, int axis)
+        public static Float Component(Vector3f p, int axis)
         {
             return axis == 0 ? p.x : (axis == 1 ? p.y : p.z);
         }
 
-        public static Vector3<double> With(Vector3<double> p, int axis, double value)
+        public static Vector3f With(Vector3f p, int axis, Float value)
         {
-            return axis == 0 ? new Vector3<double>(value, p.y, p.z) : (axis == 1 ? new Vector3<double>(p.x, value, p.z) : new Vector3<double>(p.x, p.y, value));
+            return axis == 0 ? new Vector3f(value, p.y, p.z) : (axis == 1 ? new Vector3f(p.x, value, p.z) : new Vector3f(p.x, p.y, value));
         }
 
-        public static Vector3<double> Apply(double[] m, Vector3<double> p)
+        public static Vector3f Apply(Float[] m, Vector3f p)
         {
-            return new Vector3<double>(m[0] * p.x + m[1] * p.y + m[2] * p.z, m[3] * p.x + m[4] * p.y + m[5] * p.z, m[6] * p.x + m[7] * p.y + m[8] * p.z);
+            return new Vector3f(m[0] * p.x + m[1] * p.y + m[2] * p.z, m[3] * p.x + m[4] * p.y + m[5] * p.z, m[6] * p.x + m[7] * p.y + m[8] * p.z);
         }
 
-        public static Vector3<double> ApplyTransposed(double[] m, Vector3<double> p)
+        public static Vector3f ApplyTransposed(Float[] m, Vector3f p)
         {
-            return new Vector3<double>(m[0] * p.x + m[3] * p.y + m[6] * p.z, m[1] * p.x + m[4] * p.y + m[7] * p.z, m[2] * p.x + m[5] * p.y + m[8] * p.z);
+            return new Vector3f(m[0] * p.x + m[3] * p.y + m[6] * p.z, m[1] * p.x + m[4] * p.y + m[7] * p.z, m[2] * p.x + m[5] * p.y + m[8] * p.z);
         }
 
-        public static double Determinant(double[] m)
+        public static Float Determinant(Float[] m)
         {
             return m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]);
         }
 
         // The inverse of a matrix of 9 numbers (row by row); the matrix must have a determinant
-        public static double[] Invert(double[] m)
+        public static Float[] Invert(Float[] m)
         {
-            double determinant = Determinant(m);
-            return new double[] {
+            Float determinant = Determinant(m);
+            return new Float[] {
                 (m[4] * m[8] - m[5] * m[7]) / determinant, (m[2] * m[7] - m[1] * m[8]) / determinant, (m[1] * m[5] - m[2] * m[4]) / determinant,
                 (m[5] * m[6] - m[3] * m[8]) / determinant, (m[0] * m[8] - m[2] * m[6]) / determinant, (m[2] * m[3] - m[0] * m[5]) / determinant,
                 (m[3] * m[7] - m[4] * m[6]) / determinant, (m[1] * m[6] - m[0] * m[7]) / determinant, (m[0] * m[4] - m[1] * m[3]) / determinant };
         }
 
         // An upper bound of the largest stretch of a matrix: sqrt(largest sum of a row * largest sum of a column) of the absolute values
-        public static double StretchBound(double[] m)
+        public static Float StretchBound(Float[] m)
         {
-            double row = 0, column = 0;
+            Float row = 0, column = 0;
             for (int i = 0; i < 3; ++i)
             {
                 row = std.max(row, std.abs(m[3 * i]) + std.abs(m[3 * i + 1]) + std.abs(m[3 * i + 2]));
@@ -77,40 +77,40 @@ namespace pbrt
 
         // The largest stretch of [[1, 0], [s, 1]]: how much a field can be stretched by a map whose derivative is the identity
         // plus s in one place off the diagonal
-        public static double ShearStretch(double s)
+        public static Float ShearStretch(Float s)
         {
             s = std.abs(s);
-            return 0.5 * (s + std.sqrt(s * s + 4));
+            return 0.5f * (s + std.sqrt(s * s + 4));
         }
 
         // The box that holds the eight corners of the box mapped by a matrix
-        public static void MappedBox(double[] m, Vector3<double> lower, Vector3<double> upper, out Vector3<double> mappedLower, out Vector3<double> mappedUpper)
+        public static void MappedBox(Float[] m, Vector3f lower, Vector3f upper, out Vector3f mappedLower, out Vector3f mappedUpper)
         {
-            double minX = double.PositiveInfinity, minY = double.PositiveInfinity, minZ = double.PositiveInfinity;
-            double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity, maxZ = double.NegativeInfinity;
+            Float minX = Float.PositiveInfinity, minY = Float.PositiveInfinity, minZ = Float.PositiveInfinity;
+            Float maxX = Float.NegativeInfinity, maxY = Float.NegativeInfinity, maxZ = Float.NegativeInfinity;
             for (int corner = 0; corner < 8; ++corner)
             {
-                Vector3<double> point = Apply(m, new Vector3<double>((corner & 1) != 0 ? upper.x : lower.x, (corner & 2) != 0 ? upper.y : lower.y,
+                Vector3f point = Apply(m, new Vector3f((corner & 1) != 0 ? upper.x : lower.x, (corner & 2) != 0 ? upper.y : lower.y,
                                                           (corner & 4) != 0 ? upper.z : lower.z));
                 minX = std.min(minX, point.x); minY = std.min(minY, point.y); minZ = std.min(minZ, point.z);
                 maxX = std.max(maxX, point.x); maxY = std.max(maxY, point.y); maxZ = std.max(maxZ, point.z);
             }
-            mappedLower = new Vector3<double>(minX, minY, minZ);
-            mappedUpper = new Vector3<double>(maxX, maxY, maxZ);
+            mappedLower = new Vector3f(minX, minY, minZ);
+            mappedUpper = new Vector3f(maxX, maxY, maxZ);
         }
 
         // The ball that holds the box of a field whose value is at least the distance to that box outside it (the value, less the
         // radius, then bounds the distance to the copies of the field that are moved by isometries from below): false for a field
         // that does not have such a box
-        public static bool BallOf(SdfNode child, out Vector3<double> center, out double radius)
+        public static bool BallOf(SdfNode child, out Vector3f center, out Float radius)
         {
-            if (child.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows) && grows)
+            if (child.Bounds(out Vector3f lower, out Vector3f upper, out bool grows) && grows)
             {
-                center = new Vector3<double>(0.5 * (lower.x + upper.x), 0.5 * (lower.y + upper.y), 0.5 * (lower.z + upper.z));
-                radius = 0.5 * Length(upper - lower) * (1 + 1e-12) + 1e-12;
+                center = new Vector3f(0.5f * (lower.x + upper.x), 0.5f * (lower.y + upper.y), 0.5f * (lower.z + upper.z));
+                radius = 0.5f * Length(upper - lower) * (1 + 1e-5f) + 1e-5f;
                 return true;
             }
-            center = new Vector3<double>(0, 0, 0);
+            center = new Vector3f(0, 0, 0);
             radius = 0;
             return false;
         }
@@ -119,11 +119,11 @@ namespace pbrt
     // SdfShear Definition
     public sealed class SdfShear : SdfNode
     {
-        public SdfShear(SdfNode child, double xy, double xz, double yx, double yz, double zx, double zy)
+        public SdfShear(SdfNode child, Float xy, Float xz, Float yx, Float yz, Float zx, Float zy)
         {
             this.child = child;
-            forward = new double[] { 1, xy, xz, yx, 1, yz, zx, zy, 1 };
-            if (!(std.abs(SdfWarpMath.Determinant(forward)) > 1e-6))
+            forward = new Float[] { 1, xy, xz, yx, 1, yz, zx, zy, 1 };
+            if (!(std.abs(SdfWarpMath.Determinant(forward)) > 1e-6f))
             {
                 throw new ArgumentException("the shear folds space flat");
             }
@@ -132,12 +132,12 @@ namespace pbrt
             stretch = SdfWarpMath.StretchBound(inverse);
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
             return child.Evaluate(SdfWarpMath.Apply(inverse, p));
         }
 
-        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
+        public override Vector3f AnalyticGradient(Vector3f p, Float h)
         {
             return SdfWarpMath.ApplyTransposed(inverse, child.AnalyticGradient(SdfWarpMath.Apply(inverse, p), h));
         }
@@ -154,12 +154,12 @@ namespace pbrt
             return context.Compile(child, mapped[0], mapped[1], mapped[2]);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return child.Lipschitz() * stretch;
         }
 
-        public override double Lipschitz(Vector3<double> center, double radius)
+        public override Float Lipschitz(Vector3f center, Float radius)
         {
             return std.min(child.Lipschitz(SdfWarpMath.Apply(inverse, center), radius * stretch) * stretch, Lipschitz());
         }
@@ -179,14 +179,14 @@ namespace pbrt
             return 1 + child.NodeCount();
         }
 
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
             child.Weights(SdfWarpMath.Apply(inverse, p), w, weight);
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
-            if (!child.Bounds(out Vector3<double> childLower, out Vector3<double> childUpper, out bool childGrows))
+            if (!child.Bounds(out Vector3f childLower, out Vector3f childUpper, out bool childGrows))
             {
                 return SdfExtent.None(out lower, out upper, out grows);
             }
@@ -196,14 +196,14 @@ namespace pbrt
         }
 
         private readonly SdfNode child;
-        private readonly double[] forward, inverse;
-        private readonly double stretch;
+        private readonly Float[] forward, inverse;
+        private readonly Float stretch;
     }
 
     // SdfWave Definition
     public sealed class SdfWave : SdfNode
     {
-        public SdfWave(SdfNode child, int displaced, int along, double amplitude, double wavelength, double phaseDegrees)
+        public SdfWave(SdfNode child, int displaced, int along, Float amplitude, Float wavelength, Float phaseDegrees)
         {
             if (displaced == along)
             {
@@ -217,22 +217,22 @@ namespace pbrt
             this.displaced = displaced;
             this.along = along;
             this.amplitude = amplitude;
-            frequency = 2 * Math.PI / wavelength;
-            phase = phaseDegrees * Math.PI / 180;
+            frequency = 2 * Pi / wavelength;
+            phase = phaseDegrees * Pi / 180;
             stretch = SdfWarpMath.ShearStretch(amplitude * frequency);
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            double t = SdfWarpMath.Component(p, along);
+            Float t = SdfWarpMath.Component(p, along);
             return child.Evaluate(SdfWarpMath.With(p, displaced, SdfWarpMath.Component(p, displaced) - amplitude * std.sin(frequency * t + phase)));
         }
 
-        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
+        public override Vector3f AnalyticGradient(Vector3f p, Float h)
         {
-            double t = SdfWarpMath.Component(p, along);
-            Vector3<double> q = SdfWarpMath.With(p, displaced, SdfWarpMath.Component(p, displaced) - amplitude * std.sin(frequency * t + phase));
-            Vector3<double> g = child.AnalyticGradient(q, h);
+            Float t = SdfWarpMath.Component(p, along);
+            Vector3f q = SdfWarpMath.With(p, displaced, SdfWarpMath.Component(p, displaced) - amplitude * std.sin(frequency * t + phase));
+            Vector3f g = child.AnalyticGradient(q, h);
             return SdfWarpMath.With(g, along, SdfWarpMath.Component(g, along) -
                                     SdfWarpMath.Component(g, displaced) * amplitude * frequency * std.cos(frequency * t + phase));
         }
@@ -245,7 +245,7 @@ namespace pbrt
             return context.Compile(child, point[0], point[1], point[2]);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return child.Lipschitz() * stretch;
         }
@@ -260,19 +260,19 @@ namespace pbrt
             return 1 + child.NodeCount();
         }
 
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
-            double t = SdfWarpMath.Component(p, along);
+            Float t = SdfWarpMath.Component(p, along);
             child.Weights(SdfWarpMath.With(p, displaced, SdfWarpMath.Component(p, displaced) - amplitude * std.sin(frequency * t + phase)), w, weight);
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             if (!child.Bounds(out lower, out upper, out grows))
             {
                 return false;
             }
-            double reach = std.abs(amplitude);
+            Float reach = std.abs(amplitude);
             lower = SdfWarpMath.With(lower, displaced, SdfWarpMath.Component(lower, displaced) - reach);
             upper = SdfWarpMath.With(upper, displaced, SdfWarpMath.Component(upper, displaced) + reach);
             grows = false;
@@ -281,7 +281,7 @@ namespace pbrt
 
         private readonly SdfNode child;
         private readonly int displaced, along;
-        private readonly double amplitude, frequency, phase, stretch;
+        private readonly Float amplitude, frequency, phase, stretch;
     }
 
     // SdfInversion Definition: the inversion of a shape in a sphere, p -> c + R^2 (p - c) / |p - c|^2. A conformal map stretches
@@ -291,9 +291,9 @@ namespace pbrt
     // slope of the child, as in Lipschitz().
     public sealed class SdfInversion : SdfNode
     {
-        private const double TinySquared = 1e-24;
+        private const Float TinySquared = 1e-24f;
 
-        public SdfInversion(SdfNode child, double radius, Vector3<double> center, double domainRadius)
+        public SdfInversion(SdfNode child, Float radius, Vector3f center, Float domainRadius)
         {
             if (!(radius > 0))
             {
@@ -305,21 +305,21 @@ namespace pbrt
             this.center = center;
             this.domainRadius = domainRadius;
             // The reference point of the bound of the child: the center of its box, or the center of the inversion
-            Vector3<double> reference = center;
-            if (child.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows))
+            Vector3f reference = center;
+            if (child.Bounds(out Vector3f lower, out Vector3f upper, out bool grows))
             {
-                reference = new Vector3<double>(0.5 * (lower.x + upper.x), 0.5 * (lower.y + upper.y), 0.5 * (lower.z + upper.z));
+                reference = new Vector3f(0.5f * (lower.x + upper.x), 0.5f * (lower.y + upper.y), 0.5f * (lower.z + upper.z));
             }
             referenceValue = std.abs(child.Evaluate(reference));
             referenceDistance = Length(center - reference);
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            Vector3<double> d = p - center;
-            double squared = std.max(d.x * d.x + d.y * d.y + d.z * d.z, TinySquared);
-            double scale = radiusSquared / squared;
-            return child.Evaluate(new Vector3<double>(center.x + d.x * scale, center.y + d.y * scale, center.z + d.z * scale)) * (squared * inverseRadiusSquared);
+            Vector3f d = p - center;
+            Float squared = std.max(d.x * d.x + d.y * d.y + d.z * d.z, TinySquared);
+            Float scale = radiusSquared / squared;
+            return child.Evaluate(new Vector3f(center.x + d.x * scale, center.y + d.y * scale, center.z + d.z * scale)) * (squared * inverseRadiusSquared);
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -337,23 +337,23 @@ namespace pbrt
         }
 
         // |grad f| <= L + 2 rho |g(p')| / R^2, with |g(p')| <= |g(b)| + L (R^2 / rho + |c - b|) for the child's slope L and its value at b
-        private double Slope(double nearest, double farthest)
+        private Float Slope(Float nearest, Float farthest)
         {
-            double lipschitz = child.Lipschitz();
+            Float lipschitz = child.Lipschitz();
             return lipschitz + 2 * farthest * (referenceValue + lipschitz * (radiusSquared / nearest + referenceDistance)) * inverseRadiusSquared;
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
-            double lipschitz = child.Lipschitz();
+            Float lipschitz = child.Lipschitz();
             // rho |g(p')| stays below domainRadius (|g(b)| + L |c - b|) + L R^2 however near the center is
             return lipschitz + 2 * (domainRadius * (referenceValue + lipschitz * referenceDistance) + lipschitz * radiusSquared) * inverseRadiusSquared;
         }
 
-        public override double Lipschitz(Vector3<double> p, double ball)
+        public override Float Lipschitz(Vector3f p, Float ball)
         {
-            double rho = Length(p - center);
-            if (rho - ball <= 1e-9)
+            Float rho = Length(p - center);
+            if (rho - ball <= 1e-5f)
             {
                 return Lipschitz();
             }
@@ -375,66 +375,66 @@ namespace pbrt
             return 1 + child.NodeCount();
         }
 
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
-            Vector3<double> d = p - center;
-            double squared = std.max(d.x * d.x + d.y * d.y + d.z * d.z, TinySquared);
+            Vector3f d = p - center;
+            Float squared = std.max(d.x * d.x + d.y * d.y + d.z * d.z, TinySquared);
             child.Weights(center + d * (radiusSquared / squared), w, weight);
         }
 
         // The image of the ball about the box of the child, which is a ball again when the center of the inversion is outside it
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
-            if (!child.Bounds(out Vector3<double> childLower, out Vector3<double> childUpper, out bool childGrows))
+            if (!child.Bounds(out Vector3f childLower, out Vector3f childUpper, out bool childGrows))
             {
                 return SdfExtent.None(out lower, out upper, out grows);
             }
-            Vector3<double> middle = new Vector3<double>(0.5 * (childLower.x + childUpper.x), 0.5 * (childLower.y + childUpper.y), 0.5 * (childLower.z + childUpper.z));
-            double ball = 0.5 * Length(childUpper - childLower) * (1 + 1e-12);
-            double distance = Length(middle - center);
-            if (!(distance > ball * (1 + 1e-9)))
+            Vector3f middle = new Vector3f(0.5f * (childLower.x + childUpper.x), 0.5f * (childLower.y + childUpper.y), 0.5f * (childLower.z + childUpper.z));
+            Float ball = 0.5f * Length(childUpper - childLower) * (1 + 1e-5f);
+            Float distance = Length(middle - center);
+            if (!(distance > ball * (1 + 1e-5f)))
             {
                 return SdfExtent.None(out lower, out upper, out grows);
             }
-            double denominator = distance * distance - ball * ball;
-            Vector3<double> imageCenter = center + (middle - center) * (radiusSquared / denominator);
-            double imageRadius = radiusSquared * ball / denominator;
-            lower = new Vector3<double>(imageCenter.x - imageRadius, imageCenter.y - imageRadius, imageCenter.z - imageRadius);
-            upper = new Vector3<double>(imageCenter.x + imageRadius, imageCenter.y + imageRadius, imageCenter.z + imageRadius);
+            Float denominator = distance * distance - ball * ball;
+            Vector3f imageCenter = center + (middle - center) * (radiusSquared / denominator);
+            Float imageRadius = radiusSquared * ball / denominator;
+            lower = new Vector3f(imageCenter.x - imageRadius, imageCenter.y - imageRadius, imageCenter.z - imageRadius);
+            upper = new Vector3f(imageCenter.x + imageRadius, imageCenter.y + imageRadius, imageCenter.z + imageRadius);
             grows = false;
             return true;
         }
 
         private readonly SdfNode child;
-        private readonly double radiusSquared, inverseRadiusSquared, domainRadius, referenceValue, referenceDistance;
-        private readonly Vector3<double> center;
+        private readonly Float radiusSquared, inverseRadiusSquared, domainRadius, referenceValue, referenceDistance;
+        private readonly Vector3f center;
     }
 
     // SdfSwirl Definition
     public sealed class SdfSwirl : SdfNode
     {
-        public SdfSwirl(SdfNode child, double degrees, double radius)
+        public SdfSwirl(SdfNode child, Float degrees, Float radius)
         {
             if (!(radius > 0))
             {
                 throw new ArgumentException("the radius must be above 0");
             }
             this.child = child;
-            turn = degrees * Math.PI / 180;
+            turn = degrees * Pi / 180;
             this.radius = radius;
             inverseRadius = 1 / radius;
             // The angle falls as turn (1 - r / R)^2, so the part of the map across the circles has the slope r times its derivative,
             // 2 turn r (1 - r / R) / R, which is at most turn / 2 (at r = R / 2)
-            stretch = SdfWarpMath.ShearStretch(0.5 * turn);
+            stretch = SdfWarpMath.ShearStretch(0.5f * turn);
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            double r = std.sqrt(p.x * p.x + p.z * p.z);
-            double t = std.max(1 - r * inverseRadius, 0);
-            double angle = -turn * t * t;
-            double c = std.cos(angle), s = std.sin(angle);
-            return child.Evaluate(new Vector3<double>(c * p.x + s * p.z, p.y, c * p.z - s * p.x));
+            Float r = std.sqrt(p.x * p.x + p.z * p.z);
+            Float t = std.max(1 - r * inverseRadius, 0);
+            Float angle = -turn * t * t;
+            Float c = std.cos(angle), s = std.sin(angle);
+            return child.Evaluate(new Vector3f(c * p.x + s * p.z, p.y, c * p.z - s * p.x));
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -449,7 +449,7 @@ namespace pbrt
             return context.Compile(child, nx, y, nz);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return child.Lipschitz() * stretch;
         }
@@ -464,31 +464,31 @@ namespace pbrt
             return 1 + child.NodeCount();
         }
 
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
-            double r = std.sqrt(p.x * p.x + p.z * p.z);
-            double t = std.max(1 - r * inverseRadius, 0);
-            double angle = -turn * t * t;
-            double c = std.cos(angle), s = std.sin(angle);
-            child.Weights(new Vector3<double>(c * p.x + s * p.z, p.y, c * p.z - s * p.x), w, weight);
+            Float r = std.sqrt(p.x * p.x + p.z * p.z);
+            Float t = std.max(1 - r * inverseRadius, 0);
+            Float angle = -turn * t * t;
+            Float c = std.cos(angle), s = std.sin(angle);
+            child.Weights(new Vector3f(c * p.x + s * p.z, p.y, c * p.z - s * p.x), w, weight);
         }
 
         // A turn about y keeps the height and the distance from the axis
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             if (!child.Bounds(out lower, out upper, out grows))
             {
                 return false;
             }
-            double reach = SdfExtent.Reach(lower.x, upper.x, lower.z, upper.z);
-            lower = new Vector3<double>(-reach, lower.y, -reach);
-            upper = new Vector3<double>(reach, upper.y, reach);
+            Float reach = SdfExtent.Reach(lower.x, upper.x, lower.z, upper.z);
+            lower = new Vector3f(-reach, lower.y, -reach);
+            upper = new Vector3f(reach, upper.y, reach);
             grows = false;
             return true;
         }
 
         private readonly SdfNode child;
-        private readonly double turn, radius, inverseRadius, stretch;
+        private readonly Float turn, radius, inverseRadius, stretch;
     }
 
     // SdfPolarSymmetry Definition: the union of the copies of a shape that a group of rotations about the y axis (and, for
@@ -510,12 +510,12 @@ namespace pbrt
             this.mirrored = mirrored;
             fast = SdfCompiledNode.Compile(child);
             count = mirrored ? 2 * sides : sides;
-            matrices = new double[9 * count];
+            matrices = new Float[9 * count];
             for (int i = 0; i < sides; ++i)
             {
-                double angle = 2 * Math.PI * i / sides, c = std.cos(angle), s = std.sin(angle);
+                Float angle = 2 * Pi * i / sides, c = std.cos(angle), s = std.sin(angle);
                 // Turn about y, then (for the second half) a reflection of z before it
-                double[] turn = { c, 0, s, 0, 1, 0, -s, 0, c };
+                Float[] turn = { c, 0, s, 0, 1, 0, -s, 0, c };
                 for (int j = 0; j < 9; ++j)
                 {
                     matrices[9 * i + j] = turn[j];
@@ -530,8 +530,8 @@ namespace pbrt
                     }
                 }
             }
-            prunable = SdfWarpMath.BallOf(child, out Vector3<double> ballCenter, out ballRadius);
-            centers = new Vector3<double>[count];
+            prunable = SdfWarpMath.BallOf(child, out Vector3f ballCenter, out ballRadius);
+            centers = new Vector3f[count];
             for (int i = 0; i < count; ++i)
             {
                 // The copy that the image i of the point is looked up in lies where the matrix takes it back from
@@ -539,34 +539,34 @@ namespace pbrt
             }
         }
 
-        private Vector3<double> Transposed(int index, Vector3<double> v)
+        private Vector3f Transposed(int index, Vector3f v)
         {
             int o = 9 * index;
-            return new Vector3<double>(matrices[o] * v.x + matrices[o + 3] * v.y + matrices[o + 6] * v.z,
+            return new Vector3f(matrices[o] * v.x + matrices[o + 3] * v.y + matrices[o + 6] * v.z,
                                  matrices[o + 1] * v.x + matrices[o + 4] * v.y + matrices[o + 7] * v.z,
                                  matrices[o + 2] * v.x + matrices[o + 5] * v.y + matrices[o + 8] * v.z);
         }
 
-        private Vector3<double> Image(int index, Vector3<double> p)
+        private Vector3f Image(int index, Vector3f p)
         {
             int o = 9 * index;
-            return new Vector3<double>(matrices[o] * p.x + matrices[o + 1] * p.y + matrices[o + 2] * p.z,
+            return new Vector3f(matrices[o] * p.x + matrices[o + 1] * p.y + matrices[o + 2] * p.z,
                                  matrices[o + 3] * p.x + matrices[o + 4] * p.y + matrices[o + 5] * p.z,
                                  matrices[o + 6] * p.x + matrices[o + 7] * p.y + matrices[o + 8] * p.z);
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
             if (!prunable)
             {
-                double least = double.PositiveInfinity;
+                Float least = Float.PositiveInfinity;
                 for (int i = 0; i < count; ++i)
                 {
                     least = std.min(least, fast.Evaluate(Image(i, p)));
                 }
                 return least;
             }
-            Span<double> gaps = stackalloc double[count];
+            Span<Float> gaps = stackalloc Float[count];
             int nearest = 0;
             for (int i = 0; i < count; ++i)
             {
@@ -576,7 +576,7 @@ namespace pbrt
                     nearest = i;
                 }
             }
-            double best = fast.Evaluate(Image(nearest, p));
+            Float best = fast.Evaluate(Image(nearest, p));
             for (int i = 0; i < count; ++i)
             {
                 if (i != nearest && gaps[i] < best)
@@ -587,7 +587,7 @@ namespace pbrt
             return best;
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return child.Lipschitz();
         }
@@ -602,13 +602,13 @@ namespace pbrt
             return 1 + child.NodeCount();
         }
 
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
             int nearest = 0;
-            double best = double.PositiveInfinity;
+            Float best = Float.PositiveInfinity;
             for (int i = 0; i < count; ++i)
             {
-                double value = child.Evaluate(Image(i, p));
+                Float value = child.Evaluate(Image(i, p));
                 if (value < best)
                 {
                     best = value;
@@ -619,24 +619,24 @@ namespace pbrt
         }
 
         // The copies are the child turned about y: the distance from the axis and the heights stay
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             if (!child.Bounds(out lower, out upper, out grows))
             {
                 return false;
             }
-            double reach = SdfExtent.Reach(lower.x, upper.x, lower.z, upper.z);
-            lower = new Vector3<double>(-reach, lower.y, -reach);
-            upper = new Vector3<double>(reach, upper.y, reach);
+            Float reach = SdfExtent.Reach(lower.x, upper.x, lower.z, upper.z);
+            lower = new Vector3f(-reach, lower.y, -reach);
+            upper = new Vector3f(reach, upper.y, reach);
             return true;
         }
 
         private readonly SdfNode child, fast;
         private readonly int sides, count;
         private readonly bool mirrored, prunable;
-        private readonly double[] matrices;
-        private readonly Vector3<double>[] centers;
-        private readonly double ballRadius;
+        private readonly Float[] matrices;
+        private readonly Vector3f[] centers;
+        private readonly Float ballRadius;
     }
 
     // SdfMirrorRepeat Definition: the copies of the child that the reflections in the walls of the cells of a grid make of it.
@@ -648,10 +648,10 @@ namespace pbrt
     {
         private const int MaximumImages = 24;
 
-        public SdfMirrorRepeat(SdfNode child, Vector3<double> period)
+        public SdfMirrorRepeat(SdfNode child, Vector3f period)
         {
             this.child = child;
-            this.period = new double[] { std.max(period.x, 0), std.max(period.y, 0), std.max(period.z, 0) };
+            this.period = new Float[] { std.max(period.x, 0), std.max(period.y, 0), std.max(period.z, 0) };
             fast = SdfCompiledNode.Compile(child);
             bool repeated = this.period[0] > 0 || this.period[1] > 0 || this.period[2] > 0;
             bool boxed = child.Bounds(out boxLower, out boxUpper, out grows);
@@ -659,8 +659,8 @@ namespace pbrt
             {
                 throw new ArgumentException("the shape needs a box to be repeated by reflection");
             }
-            reach = new double[3];
-            cap = double.PositiveInfinity;
+            reach = new Float[3];
+            cap = Float.PositiveInfinity;
             for (int axis = 0; axis < 3; ++axis)
             {
                 if (this.period[axis] > 0)
@@ -668,7 +668,7 @@ namespace pbrt
                     // With a field that is at least the distance to its box outside it, the copies whose box is farther than a period
                     // are left out and the value is capped at a period; any other field needs a wider look and has no cap
                     reach[axis] = grows ? this.period[axis] : 2 * this.period[axis];
-                    double count = ((SdfWarpMath.Component(boxUpper, axis) - SdfWarpMath.Component(boxLower, axis)) + 2 * reach[axis]) / this.period[axis];
+                    Float count = ((SdfWarpMath.Component(boxUpper, axis) - SdfWarpMath.Component(boxLower, axis)) + 2 * reach[axis]) / this.period[axis];
                     if (count + 2 > MaximumImages)
                     {
                         throw new ArgumentException("the period is too small for the shape (it would look at more than " + MaximumImages + " copies along an axis)");
@@ -681,23 +681,23 @@ namespace pbrt
             }
         }
 
-        private double Fold(double value, double length)
+        private Float Fold(Float value, Float length)
         {
-            double t = value + 0.5 * length;
-            double w = t - 2 * length * std.floor(t / (2 * length));
-            return (w <= length ? w : 2 * length - w) - 0.5 * length;
+            Float t = value + 0.5f * length;
+            Float w = t - 2 * length * std.floor(t / (2 * length));
+            return (w <= length ? w : 2 * length - w) - 0.5f * length;
         }
 
         // The points of an axis that the child is asked at: the folded coordinate moved by 2 m P, and its reflection moved by (2 m + 1) P
-        private int Candidates(int axis, double q, Span<double> points)
+        private int Candidates(int axis, Float q, Span<Float> points)
         {
-            double length = period[axis];
+            Float length = period[axis];
             if (length <= 0)
             {
                 points[0] = q;
                 return 1;
             }
-            double lower = SdfWarpMath.Component(boxLower, axis) - reach[axis], upper = SdfWarpMath.Component(boxUpper, axis) + reach[axis];
+            Float lower = SdfWarpMath.Component(boxLower, axis) - reach[axis], upper = SdfWarpMath.Component(boxUpper, axis) + reach[axis];
             int n = 0;
             int first = (int)std.ceil((lower - q) / (2 * length)), last = (int)std.floor((upper - q) / (2 * length));
             for (int m = first; m <= last && n < points.Length; ++m)
@@ -713,17 +713,17 @@ namespace pbrt
             return n;
         }
 
-        private double Gap(int axis, double u)
+        private Float Gap(int axis, Float u)
         {
             return std.max(std.max(SdfWarpMath.Component(boxLower, axis) - u, u - SdfWarpMath.Component(boxUpper, axis)), 0);
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            double qx = period[0] > 0 ? Fold(p.x, period[0]) : p.x;
-            double qy = period[1] > 0 ? Fold(p.y, period[1]) : p.y;
-            double qz = period[2] > 0 ? Fold(p.z, period[2]) : p.z;
-            Span<double> xs = stackalloc double[2 * MaximumImages], ys = stackalloc double[2 * MaximumImages], zs = stackalloc double[2 * MaximumImages];
+            Float qx = period[0] > 0 ? Fold(p.x, period[0]) : p.x;
+            Float qy = period[1] > 0 ? Fold(p.y, period[1]) : p.y;
+            Float qz = period[2] > 0 ? Fold(p.z, period[2]) : p.z;
+            Span<Float> xs = stackalloc Float[2 * MaximumImages], ys = stackalloc Float[2 * MaximumImages], zs = stackalloc Float[2 * MaximumImages];
             int nx = Candidates(0, qx, xs), ny = Candidates(1, qy, ys), nz = Candidates(2, qz, zs);
             if (nx == 0 || ny == 0 || nz == 0)
             {
@@ -743,32 +743,32 @@ namespace pbrt
             {
                 bz = Gap(2, zs[i]) < Gap(2, zs[bz]) ? i : bz;
             }
-            double best = fast.Evaluate(new Vector3<double>(xs[bx], ys[by], zs[bz]));
+            Float best = fast.Evaluate(new Vector3f(xs[bx], ys[by], zs[bz]));
             for (int i = 0; i < nx; ++i)
             {
-                double gx = grows ? Gap(0, xs[i]) : 0;
+                Float gx = grows ? Gap(0, xs[i]) : 0;
                 for (int j = 0; j < ny; ++j)
                 {
-                    double gy = grows ? Gap(1, ys[j]) : 0;
+                    Float gy = grows ? Gap(1, ys[j]) : 0;
                     for (int k = 0; k < nz; ++k)
                     {
                         if (i == bx && j == by && k == bz)
                         {
                             continue;
                         }
-                        double gz = grows ? Gap(2, zs[k]) : 0;
+                        Float gz = grows ? Gap(2, zs[k]) : 0;
                         if (grows && gx * gx + gy * gy + gz * gz >= best * best && best > 0)
                         {
                             continue;
                         }
-                        best = std.min(best, fast.Evaluate(new Vector3<double>(xs[i], ys[j], zs[k])));
+                        best = std.min(best, fast.Evaluate(new Vector3f(xs[i], ys[j], zs[k])));
                     }
                 }
             }
             return std.min(best, cap);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return child.Lipschitz();
         }
@@ -783,17 +783,17 @@ namespace pbrt
             return 1 + child.NodeCount();
         }
 
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
-            child.Weights(new Vector3<double>(period[0] > 0 ? Fold(p.x, period[0]) : p.x, period[1] > 0 ? Fold(p.y, period[1]) : p.y,
+            child.Weights(new Vector3f(period[0] > 0 ? Fold(p.x, period[0]) : p.x, period[1] > 0 ? Fold(p.y, period[1]) : p.y,
                                         period[2] > 0 ? Fold(p.z, period[2]) : p.z), w, weight);
         }
 
         private readonly SdfNode child, fast;
-        private readonly double[] period, reach;
-        private readonly Vector3<double> boxLower, boxUpper;
+        private readonly Float[] period, reach;
+        private readonly Vector3f boxLower, boxUpper;
         private readonly bool grows;
-        private readonly double cap;
+        private readonly Float cap;
     }
 
     // SdfLattice Definition: nx ny nz copies of a child, the copy i, j, k moved by i A + j B + k C. A point is turned into the
@@ -805,7 +805,7 @@ namespace pbrt
     {
         private const int MaximumCellsWithoutBox = 4096;
 
-        public SdfLattice(SdfNode child, int nx, int ny, int nz, Vector3<double> a, Vector3<double> b, Vector3<double> c)
+        public SdfLattice(SdfNode child, int nx, int ny, int nz, Vector3f a, Vector3f b, Vector3f c)
         {
             if (nx < 1 || ny < 1 || nz < 1)
             {
@@ -814,13 +814,13 @@ namespace pbrt
             this.child = child;
             counts = new int[] { nx, ny, nz };
             fast = SdfCompiledNode.Compile(child);
-            Vector3<double>[] columns = { a, b, c };
+            Vector3f[] columns = { a, b, c };
             // An axis of one copy has no use for its vector: it gets one across the others, so that the lattice has an inverse
             for (int axis = 0; axis < 3; ++axis)
             {
                 if (counts[axis] == 1)
                 {
-                    columns[axis] = new Vector3<double>(0, 0, 0);
+                    columns[axis] = new Vector3f(0, 0, 0);
                 }
             }
             for (int axis = 0; axis < 3; ++axis)
@@ -829,14 +829,14 @@ namespace pbrt
                 {
                     continue;
                 }
-                Vector3<double> best = new Vector3<double>(0, 0, 0);
-                double bestLength = -1;
+                Vector3f best = new Vector3f(0, 0, 0);
+                Float bestLength = -1;
                 for (int e = 0; e < 3; ++e)
                 {
-                    Vector3<double> candidate = new Vector3<double>(e == 0 ? 1 : 0, e == 1 ? 1 : 0, e == 2 ? 1 : 0);
+                    Vector3f candidate = new Vector3f(e == 0 ? 1 : 0, e == 1 ? 1 : 0, e == 2 ? 1 : 0);
                     for (int other = 0; other < 3; ++other)
                     {
-                        double length = Length(columns[other]);
+                        Float length = Length(columns[other]);
                         if (other != axis && length > 0)
                         {
                             candidate = candidate - columns[other] * (Dot(candidate, columns[other]) / (length * length));
@@ -850,22 +850,22 @@ namespace pbrt
                 }
                 columns[axis] = SafeNormalize(best);
             }
-            double[] lattice = { columns[0].x, columns[1].x, columns[2].x, columns[0].y, columns[1].y, columns[2].y, columns[0].z, columns[1].z, columns[2].z };
-            if (!(std.abs(SdfWarpMath.Determinant(lattice)) > 1e-9))
+            Float[] lattice = { columns[0].x, columns[1].x, columns[2].x, columns[0].y, columns[1].y, columns[2].y, columns[0].z, columns[1].z, columns[2].z };
+            if (!(std.abs(SdfWarpMath.Determinant(lattice)) > 1e-5f))
             {
                 throw new ArgumentException("the vectors of the lattice do not span space");
             }
             this.columns = columns;
             inverse = SdfWarpMath.Invert(lattice);
-            spacing = new double[3];
+            spacing = new Float[3];
             for (int axis = 0; axis < 3; ++axis)
             {
                 spacing[axis] = 1 / std.sqrt(inverse[3 * axis] * inverse[3 * axis] + inverse[3 * axis + 1] * inverse[3 * axis + 1] + inverse[3 * axis + 2] * inverse[3 * axis + 2]);
             }
             prunable = SdfWarpMath.BallOf(child, out ballCenter, out ballRadius);
             window = new int[3];
-            cap = double.PositiveInfinity;
-            double narrowest = double.PositiveInfinity;
+            cap = Float.PositiveInfinity;
+            Float narrowest = Float.PositiveInfinity;
             for (int axis = 0; axis < 3; ++axis)
             {
                 if (counts[axis] > 1)
@@ -873,8 +873,8 @@ namespace pbrt
                     narrowest = std.min(narrowest, spacing[axis]);
                 }
             }
-            double margin = 0.5 * narrowest;
-            Vector3<double> ballFraction = SdfWarpMath.Apply(inverse, ballCenter);
+            Float margin = 0.5f * narrowest;
+            Vector3f ballFraction = SdfWarpMath.Apply(inverse, ballCenter);
             long cells = (long)nx * ny * nz;
             for (int axis = 0; axis < 3; ++axis)
             {
@@ -888,12 +888,12 @@ namespace pbrt
                     window[axis] = counts[axis] - 1;
                     continue;
                 }
-                double offset = std.abs(SdfWarpMath.Component(ballFraction, axis));
-                int needed = (int)std.ceil((margin + ballRadius) / spacing[axis] - 0.5 + offset);
+                Float offset = std.abs(SdfWarpMath.Component(ballFraction, axis));
+                int needed = (int)std.ceil((margin + ballRadius) / spacing[axis] - 0.5f + offset);
                 window[axis] = std.min(counts[axis] - 1, std.max(1, needed));
                 if (window[axis] < counts[axis] - 1)
                 {
-                    cap = std.min(cap, (window[axis] + 0.5 - offset) * spacing[axis] - ballRadius);
+                    cap = std.min(cap, (window[axis] + 0.5f - offset) * spacing[axis] - ballRadius);
                 }
             }
             if (!prunable && cells > MaximumCellsWithoutBox)
@@ -902,23 +902,23 @@ namespace pbrt
             }
         }
 
-        private Vector3<double> Cell(int i, int j, int k)
+        private Vector3f Cell(int i, int j, int k)
         {
             return columns[0] * i + columns[1] * j + columns[2] * k;
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            Vector3<double> u = SdfWarpMath.Apply(inverse, p);
+            Vector3f u = SdfWarpMath.Apply(inverse, p);
             Span<int> first = stackalloc int[3], last = stackalloc int[3], middle = stackalloc int[3];
             for (int axis = 0; axis < 3; ++axis)
             {
-                int index = (int)Math.Round(SdfWarpMath.Component(u, axis));
+                int index = (int)std.rint(SdfWarpMath.Component(u, axis));
                 middle[axis] = std.min(std.max(index, 0), counts[axis] - 1);
                 first[axis] = std.max(0, middle[axis] - window[axis]);
                 last[axis] = std.min(counts[axis] - 1, middle[axis] + window[axis]);
             }
-            double best = fast.Evaluate(p - Cell(middle[0], middle[1], middle[2]));
+            Float best = fast.Evaluate(p - Cell(middle[0], middle[1], middle[2]));
             for (int i = first[0]; i <= last[0]; ++i)
             {
                 for (int j = first[1]; j <= last[1]; ++j)
@@ -929,7 +929,7 @@ namespace pbrt
                         {
                             continue;
                         }
-                        Vector3<double> cell = Cell(i, j, k);
+                        Vector3f cell = Cell(i, j, k);
                         if (prunable && Length(p - cell - ballCenter) - ballRadius >= best && best > 0)
                         {
                             continue;
@@ -941,7 +941,7 @@ namespace pbrt
             return std.min(best, cap);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return child.Lipschitz();
         }
@@ -956,44 +956,44 @@ namespace pbrt
             return 1 + child.NodeCount();
         }
 
-        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
+        public override void Weights(Vector3f p, SdfWeights w, Float weight)
         {
-            Vector3<double> u = SdfWarpMath.Apply(inverse, p);
+            Vector3f u = SdfWarpMath.Apply(inverse, p);
             int[] nearest = new int[3];
             for (int axis = 0; axis < 3; ++axis)
             {
-                nearest[axis] = std.min(std.max((int)Math.Round(SdfWarpMath.Component(u, axis)), 0), counts[axis] - 1);
+                nearest[axis] = std.min(std.max((int)std.rint(SdfWarpMath.Component(u, axis)), 0), counts[axis] - 1);
             }
             child.Weights(p - Cell(nearest[0], nearest[1], nearest[2]), w, weight);
         }
 
         // The box of the copies at the corners of the lattice holds all the others
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
-            if (!child.Bounds(out Vector3<double> childLower, out Vector3<double> childUpper, out grows))
+            if (!child.Bounds(out Vector3f childLower, out Vector3f childUpper, out grows))
             {
                 return SdfExtent.None(out lower, out upper, out grows);
             }
-            double minX = double.PositiveInfinity, minY = double.PositiveInfinity, minZ = double.PositiveInfinity;
-            double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity, maxZ = double.NegativeInfinity;
+            Float minX = Float.PositiveInfinity, minY = Float.PositiveInfinity, minZ = Float.PositiveInfinity;
+            Float maxX = Float.NegativeInfinity, maxY = Float.NegativeInfinity, maxZ = Float.NegativeInfinity;
             for (int corner = 0; corner < 8; ++corner)
             {
-                Vector3<double> shift = Cell((corner & 1) != 0 ? counts[0] - 1 : 0, (corner & 2) != 0 ? counts[1] - 1 : 0, (corner & 4) != 0 ? counts[2] - 1 : 0);
+                Vector3f shift = Cell((corner & 1) != 0 ? counts[0] - 1 : 0, (corner & 2) != 0 ? counts[1] - 1 : 0, (corner & 4) != 0 ? counts[2] - 1 : 0);
                 minX = std.min(minX, childLower.x + shift.x); minY = std.min(minY, childLower.y + shift.y); minZ = std.min(minZ, childLower.z + shift.z);
                 maxX = std.max(maxX, childUpper.x + shift.x); maxY = std.max(maxY, childUpper.y + shift.y); maxZ = std.max(maxZ, childUpper.z + shift.z);
             }
-            lower = new Vector3<double>(minX, minY, minZ);
-            upper = new Vector3<double>(maxX, maxY, maxZ);
+            lower = new Vector3f(minX, minY, minZ);
+            upper = new Vector3f(maxX, maxY, maxZ);
             return true;
         }
 
         private readonly SdfNode child, fast;
         private readonly int[] counts, window;
-        private readonly Vector3<double>[] columns;
-        private readonly double[] inverse, spacing;
-        private readonly Vector3<double> ballCenter;
+        private readonly Vector3f[] columns;
+        private readonly Float[] inverse, spacing;
+        private readonly Vector3f ballCenter;
         private readonly bool prunable;
-        private readonly double ballRadius, cap;
+        private readonly Float ballRadius, cap;
     }
 
 }

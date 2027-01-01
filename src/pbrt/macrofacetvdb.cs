@@ -511,7 +511,12 @@ namespace pbrt
             {
                 indices[n] = mesh.triIndices[n];
             }
-            SdfMeshDistance distance = new SdfMeshDistance(vertices, indices, SdfMeshSign.Winding);
+            Vector3f[] distanceVertices = new Vector3f[vertices.Length];
+            for (int v = 0; v < vertices.Length; ++v)
+            {
+                distanceVertices[v] = (Vector3f)vertices[v];
+            }
+            SdfMeshDistance distance = new SdfMeshDistance(distanceVertices, indices, SdfMeshSign.Winding);
             // The box of the mesh padded by three sigma, and the voxel size that gives its smallest side the resolution
             double offset = 3.0 * sigma;
             minX -= offset;
@@ -536,8 +541,8 @@ namespace pbrt
                     for (int k = firstK; k <= lastK; ++k)
                     {
                         Vector3<double> p = new Vector3<double>(i * dx, j * dx, k * dx);
-                        double unsignedDistance = distance.UnsignedDistance(p);
-                        double winding = distance.WindingNumber(p);
+                        double unsignedDistance = distance.UnsignedDistance((Vector3f)p);
+                        double winding = distance.WindingNumber((Vector3f)p);
                         float signedDistance = (float)(unsignedDistance * (1.0 - 2.0 * std.abs(winding)));
                         if (-3f * sigma < signedDistance && signedDistance < 3f * sigma)
                         {

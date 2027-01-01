@@ -62,7 +62,7 @@ namespace pbrt
                 Expression point = Expression.New(vectorConstructor, x, y, z);
                 // By the node's own class: a call to a sealed class needs no look-up of the method, and can be put in line
                 Type type = node.GetType();
-                value = Define(Expression.Call(Expression.Constant(node, type), type.GetMethod("Evaluate", new Type[] { typeof(Vector3<double>) }), point));
+                value = Define(Expression.Call(Expression.Constant(node, type), type.GetMethod("Evaluate", new Type[] { typeof(Vector3f) }), point));
             }
             scope[key] = value;
             return value;
@@ -90,7 +90,7 @@ namespace pbrt
                     }
                 }
             }
-            ParameterExpression variable = Expression.Variable(typeof(double));
+            ParameterExpression variable = Expression.Variable(typeof(Float));
             variables.Add(variable);
             stored.Add(variable);
             statements.Add(Expression.Assign(variable, value));
@@ -165,22 +165,22 @@ namespace pbrt
         }
 
         // One constant for one value
-        public Expression Constant(double value)
+        public Expression Constant(Float value)
         {
             long bits = BitConverter.DoubleToInt64Bits(value);
             if (!constants.TryGetValue(bits, out Expression constant))
             {
-                constant = Expression.Constant(value, typeof(double));
+                constant = Expression.Constant(value, typeof(Float));
                 constants.Add(bits, constant);
             }
             return constant;
         }
 
-        private static bool IsConstant(Expression a, out double value)
+        private static bool IsConstant(Expression a, out Float value)
         {
-            if (a is ConstantExpression && ((ConstantExpression)a).Value is double)
+            if (a is ConstantExpression && ((ConstantExpression)a).Value is Float)
             {
-                value = (double)((ConstantExpression)a).Value;
+                value = (Float)((ConstantExpression)a).Value;
                 return true;
             }
             value = 0;
@@ -205,7 +205,7 @@ namespace pbrt
         // additions and not the nine multiplications and nine additions of a matrix with ones and zeros in it.
         public Expression Add(Expression a, Expression b)
         {
-            bool ca = IsConstant(a, out double va), cb = IsConstant(b, out double vb);
+            bool ca = IsConstant(a, out Float va), cb = IsConstant(b, out Float vb);
             if (ca && cb)
             {
                 return Constant(va + vb);
@@ -223,7 +223,7 @@ namespace pbrt
 
         public Expression Subtract(Expression a, Expression b)
         {
-            bool ca = IsConstant(a, out double va), cb = IsConstant(b, out double vb);
+            bool ca = IsConstant(a, out Float va), cb = IsConstant(b, out Float vb);
             if (ca && cb)
             {
                 return Constant(va - vb);
@@ -241,7 +241,7 @@ namespace pbrt
 
         public Expression Multiply(Expression a, Expression b)
         {
-            bool ca = IsConstant(a, out double va), cb = IsConstant(b, out double vb);
+            bool ca = IsConstant(a, out Float va), cb = IsConstant(b, out Float vb);
             if (ca && cb)
             {
                 return Constant(va * vb);
@@ -272,7 +272,7 @@ namespace pbrt
         // A division by a constant is a multiplication by its inverse, which can differ from the division in the last place
         public Expression Divide(Expression a, Expression b)
         {
-            bool ca = IsConstant(a, out double va), cb = IsConstant(b, out double vb);
+            bool ca = IsConstant(a, out Float va), cb = IsConstant(b, out Float vb);
             if (ca && cb)
             {
                 return Constant(va / vb);
@@ -286,7 +286,7 @@ namespace pbrt
 
         public Expression Negate(Expression a)
         {
-            if (IsConstant(a, out double va))
+            if (IsConstant(a, out Float va))
             {
                 return Constant(-va);
             }
@@ -299,28 +299,28 @@ namespace pbrt
 
         public Expression Sqrt(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(std.sqrt(va)) : Built("sqrt", a, null, () => Expression.Call(sqrtMethod, a));
+            return IsConstant(a, out Float va) ? Constant(std.sqrt(va)) : Built("sqrt", a, null, () => Expression.Call(sqrtMethod, a));
         }
 
         public Expression Abs(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(std.abs(va)) : Built("abs", a, null, () => Expression.Call(absMethod, a));
+            return IsConstant(a, out Float va) ? Constant(std.abs(va)) : Built("abs", a, null, () => Expression.Call(absMethod, a));
         }
 
         // (A comparison in the place of Math.Min and Math.Max was tried: it was slower in every field that was timed, by a
         // third for a union of 200 parts and by more for small fields.)
         public Expression Min(Expression a, Expression b)
         {
-            bool ca = IsConstant(a, out double va), cb = IsConstant(b, out double vb);
+            bool ca = IsConstant(a, out Float va), cb = IsConstant(b, out Float vb);
             if (ca && cb)
             {
                 return Constant(std.min(va, vb));
             }
-            if (a == b || (cb && double.IsPositiveInfinity(vb)))
+            if (a == b || (cb && Float.IsPositiveInfinity(vb)))
             {
                 return a;
             }
-            if (ca && double.IsPositiveInfinity(va))
+            if (ca && Float.IsPositiveInfinity(va))
             {
                 return b;
             }
@@ -329,16 +329,16 @@ namespace pbrt
 
         public Expression Max(Expression a, Expression b)
         {
-            bool ca = IsConstant(a, out double va), cb = IsConstant(b, out double vb);
+            bool ca = IsConstant(a, out Float va), cb = IsConstant(b, out Float vb);
             if (ca && cb)
             {
                 return Constant(std.max(va, vb));
             }
-            if (a == b || (cb && double.IsNegativeInfinity(vb)))
+            if (a == b || (cb && Float.IsNegativeInfinity(vb)))
             {
                 return a;
             }
-            if (ca && double.IsNegativeInfinity(va))
+            if (ca && Float.IsNegativeInfinity(va))
             {
                 return b;
             }
@@ -353,22 +353,22 @@ namespace pbrt
 
         public Expression Sin(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(std.sin(va)) : Built("sin", a, null, () => Expression.Call(sinMethod, a));
+            return IsConstant(a, out Float va) ? Constant(std.sin(va)) : Built("sin", a, null, () => Expression.Call(sinMethod, a));
         }
 
         public Expression Cos(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(std.cos(va)) : Built("cos", a, null, () => Expression.Call(cosMethod, a));
+            return IsConstant(a, out Float va) ? Constant(std.cos(va)) : Built("cos", a, null, () => Expression.Call(cosMethod, a));
         }
 
         public Expression Pow(Expression a, Expression b)
         {
-            if (IsConstant(a, out double va) && IsConstant(b, out double vb))
+            if (IsConstant(a, out Float va) && IsConstant(b, out Float vb))
             {
                 return Constant(std.pow(va, vb));
             }
             // (the exponents that are worked out without the general power)
-            if (IsConstant(b, out double exponent))
+            if (IsConstant(b, out Float exponent))
             {
                 if (exponent == 1)
                 {
@@ -379,7 +379,7 @@ namespace pbrt
                     Expression once = Simple(a);
                     return Multiply(once, once);
                 }
-                if (exponent == 0.5)
+                if (exponent == 0.5f)
                 {
                     return Sqrt(a);
                 }
@@ -393,36 +393,36 @@ namespace pbrt
 
         public Expression Atan2(Expression y, Expression x)
         {
-            return IsConstant(y, out double vy) && IsConstant(x, out double vx) ? Constant(std.atan2(vy, vx)) : Built("atan2", y, x, () => Expression.Call(atan2Method, y, x));
+            return IsConstant(y, out Float vy) && IsConstant(x, out Float vx) ? Constant(std.atan2(vy, vx)) : Built("atan2", y, x, () => Expression.Call(atan2Method, y, x));
         }
 
         public Expression Log(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(std.log(va)) : Built("log", a, null, () => Expression.Call(logMethod, a));
+            return IsConstant(a, out Float va) ? Constant(std.log(va)) : Built("log", a, null, () => Expression.Call(logMethod, a));
         }
 
         public Expression Acos(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(std.acos(va)) : Built("acos", a, null, () => Expression.Call(acosMethod, a));
+            return IsConstant(a, out Float va) ? Constant(std.acos(va)) : Built("acos", a, null, () => Expression.Call(acosMethod, a));
         }
 
         public Expression Cbrt(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(std.cbrt(va)) : Built("cbrt", a, null, () => Expression.Call(cbrtMethod, a));
+            return IsConstant(a, out Float va) ? Constant(std.cbrt(va)) : Built("cbrt", a, null, () => Expression.Call(cbrtMethod, a));
         }
 
         public Expression Floor(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(std.floor(va)) : Built("floor", a, null, () => Expression.Call(floorMethod, a));
+            return IsConstant(a, out Float va) ? Constant(std.floor(va)) : Built("floor", a, null, () => Expression.Call(floorMethod, a));
         }
 
         public Expression Round(Expression a)
         {
-            return IsConstant(a, out double va) ? Constant(Math.Round(va)) : Built("round", a, null, () => Expression.Call(roundMethod, a));
+            return IsConstant(a, out Float va) ? Constant(std.rint(va)) : Built("round", a, null, () => Expression.Call(roundMethod, a));
         }
 
         // min(max(value, lower), upper)
-        public Expression Clamp(Expression value, double lower, double upper)
+        public Expression Clamp(Expression value, Float lower, Float upper)
         {
             return Min(Max(value, Constant(lower)), Constant(upper));
         }
@@ -449,8 +449,8 @@ namespace pbrt
             {
                 return null;
             }
-            ParameterExpression result = Changing(typeof(double));
-            statements.Add(Expression.Assign(result, Constant(double.PositiveInfinity)));
+            ParameterExpression result = Changing(typeof(Float));
+            statements.Add(Expression.Assign(result, Constant(Float.PositiveInfinity)));
             // The operands without a box are always asked
             foreach (SdfNode operand in open)
             {
@@ -462,7 +462,7 @@ namespace pbrt
 
         private static void Sort(SdfNode operand, List<SdfNode> boxed, List<SdfNode> open)
         {
-            if (operand.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows) && grows)
+            if (operand.Bounds(out Vector3f lower, out Vector3f upper, out bool grows) && grows)
             {
                 boxed.Add(operand);
             }
@@ -473,22 +473,22 @@ namespace pbrt
         }
 
         // The box of some operands
-        private static void Box(List<SdfNode> operands, out Vector3<double> lower, out Vector3<double> upper)
+        private static void Box(List<SdfNode> operands, out Vector3f lower, out Vector3f upper)
         {
-            double lx = double.PositiveInfinity, ly = double.PositiveInfinity, lz = double.PositiveInfinity;
-            double ux = double.NegativeInfinity, uy = double.NegativeInfinity, uz = double.NegativeInfinity;
+            Float lx = Float.PositiveInfinity, ly = Float.PositiveInfinity, lz = Float.PositiveInfinity;
+            Float ux = Float.NegativeInfinity, uy = Float.NegativeInfinity, uz = Float.NegativeInfinity;
             foreach (SdfNode operand in operands)
             {
-                operand.Bounds(out Vector3<double> l, out Vector3<double> u, out bool grows);
+                operand.Bounds(out Vector3f l, out Vector3f u, out bool grows);
                 lx = std.min(lx, l.x); ly = std.min(ly, l.y); lz = std.min(lz, l.z);
                 ux = std.max(ux, u.x); uy = std.max(uy, u.y); uz = std.max(uz, u.z);
             }
-            lower = new Vector3<double>(lx, ly, lz);
-            upper = new Vector3<double>(ux, uy, uz);
+            lower = new Vector3f(lx, ly, lz);
+            upper = new Vector3f(ux, uy, uz);
         }
 
         // The squared distance of the point to a box
-        public Expression BoxDistance(Vector3<double> lower, Vector3<double> upper, Expression x, Expression y, Expression z)
+        public Expression BoxDistance(Vector3f lower, Vector3f upper, Expression x, Expression y, Expression z)
         {
             Expression dx = Max(Max(Subtract(Constant(lower.x), x), Subtract(x, Constant(upper.x))), Constant(0));
             Expression dy = Max(Max(Subtract(Constant(lower.y), y), Subtract(y, Constant(upper.y))), Constant(0));
@@ -506,11 +506,11 @@ namespace pbrt
         }
 
         // A proxy (SdfProxy): the distance to the box beyond the margin, the field only inside it
-        public Expression Proxy(SdfNode child, Vector3<double> lower, Vector3<double> upper, double margin, double lipschitz, Expression x, Expression y,
+        public Expression Proxy(SdfNode child, Vector3f lower, Vector3f upper, Float margin, Float lipschitz, Expression x, Expression y,
                                 Expression z)
         {
             Expression squared = BoxDistance(lower, upper, x, y, z);
-            ParameterExpression result = Changing(typeof(double));
+            ParameterExpression result = Changing(typeof(Float));
             Expression inside = Scoped(() => statements.Add(Expression.Assign(result, Compile(child, x, y, z))));
             statements.Add(Expression.IfThenElse(Expression.GreaterThan(squared, Constant(margin * margin)),
                                                  Expression.Assign(result, Multiply(Sqrt(squared), Constant(lipschitz))), inside));
@@ -542,17 +542,17 @@ namespace pbrt
                 statements.Add(Expression.Assign(result, Min(result, Compile(operands[0], x, y, z))));
                 return;
             }
-            double lx = double.PositiveInfinity, ly = double.PositiveInfinity, lz = double.PositiveInfinity;
-            double ux = double.NegativeInfinity, uy = double.NegativeInfinity, uz = double.NegativeInfinity;
-            double[] cx = new double[operands.Count], cy = new double[operands.Count], cz = new double[operands.Count];
+            Float lx = Float.PositiveInfinity, ly = Float.PositiveInfinity, lz = Float.PositiveInfinity;
+            Float ux = Float.NegativeInfinity, uy = Float.NegativeInfinity, uz = Float.NegativeInfinity;
+            Float[] cx = new Float[operands.Count], cy = new Float[operands.Count], cz = new Float[operands.Count];
             for (int i = 0; i < operands.Count; ++i)
             {
-                operands[i].Bounds(out Vector3<double> l, out Vector3<double> u, out bool grows);
-                cx[i] = 0.5 * (l.x + u.x); cy[i] = 0.5 * (l.y + u.y); cz[i] = 0.5 * (l.z + u.z);
+                operands[i].Bounds(out Vector3f l, out Vector3f u, out bool grows);
+                cx[i] = 0.5f * (l.x + u.x); cy[i] = 0.5f * (l.y + u.y); cz[i] = 0.5f * (l.z + u.z);
                 lx = std.min(lx, cx[i]); ly = std.min(ly, cy[i]); lz = std.min(lz, cz[i]);
                 ux = std.max(ux, cx[i]); uy = std.max(uy, cy[i]); uz = std.max(uz, cz[i]);
             }
-            double[] keys = ux - lx >= uy - ly && ux - lx >= uz - lz ? cx : (uy - ly >= uz - lz ? cy : cz);
+            Float[] keys = ux - lx >= uy - ly && ux - lx >= uz - lz ? cx : (uy - ly >= uz - lz ? cy : cz);
             SdfNode[] sorted = operands.ToArray();
             Array.Sort(keys, sorted);
             int half = sorted.Length / 2;
@@ -561,8 +561,8 @@ namespace pbrt
             {
                 (i < half ? left : right).Add(sorted[i]);
             }
-            Box(left, out Vector3<double> leftLower, out Vector3<double> leftUpper);
-            Box(right, out Vector3<double> rightLower, out Vector3<double> rightUpper);
+            Box(left, out Vector3f leftLower, out Vector3f leftUpper);
+            Box(right, out Vector3f rightLower, out Vector3f rightUpper);
             Expression leftSquared = BoxDistance(leftLower, leftUpper, x, y, z);
             Expression rightSquared = BoxDistance(rightLower, rightUpper, x, y, z);
             ParameterExpression leftFirst = Changing(typeof(bool)), pass = Changing(typeof(int));
@@ -582,25 +582,25 @@ namespace pbrt
         }
 
         // The smooth minimum of SdfBlend.SmoothMin for a width k > 0
-        public Expression SmoothMin(Expression first, Expression second, double k, SdfBlendKind kind)
+        public Expression SmoothMin(Expression first, Expression second, Float k, SdfBlendKind kind)
         {
             ++blends;
             Expression a = Simple(first), b = Simple(second);
             if (kind == SdfBlendKind.Polynomial)
             {
                 Expression h = Define(Divide(Max(Subtract(Constant(k), Abs(Subtract(a, b))), Constant(0)), Constant(k)));
-                return Subtract(Min(a, b), Multiply(Multiply(h, h), Constant(k * 0.25)));
+                return Subtract(Min(a, b), Multiply(Multiply(h, h), Constant(k * 0.25f)));
             }
             if (kind == SdfBlendKind.Cubic)
             {
                 Expression h = Define(Divide(Max(Subtract(Constant(k), Abs(Subtract(a, b))), Constant(0)), Constant(k)));
-                return Subtract(Min(a, b), Multiply(Multiply(Multiply(h, h), h), Constant(k * (1.0 / 6.0))));
+                return Subtract(Min(a, b), Multiply(Multiply(Multiply(h, h), h), Constant(k * (1.0f / 6.0f))));
             }
             if (kind == SdfBlendKind.Root)
             {
                 Expression difference = Subtract(a, b);
                 Expression root = Sqrt(Add(Multiply(difference, difference), Constant(k * k)));
-                return Multiply(Constant(0.5), Subtract(Add(a, b), root));
+                return Multiply(Constant(0.5f), Subtract(Add(a, b), root));
             }
             if (kind == SdfBlendKind.Circular)
             {
@@ -610,12 +610,12 @@ namespace pbrt
             }
             if (kind == SdfBlendKind.Chamfer)
             {
-                return Min(Min(a, b), Multiply(Subtract(Add(a, b), Constant(k)), Constant(0.70710678118654752440)));
+                return Min(Min(a, b), Multiply(Subtract(Add(a, b), Constant(k)), Constant(0.70710678118654752440f)));
             }
             return Expression.Call(smoothMinMethod, a, b, Constant(k), Expression.Constant(kind));
         }
 
-        public Expression SmoothMax(Expression a, Expression b, double k, SdfBlendKind kind)
+        public Expression SmoothMax(Expression a, Expression b, Float k, SdfBlendKind kind)
         {
             return Negate(SmoothMin(Negate(a), Negate(b), k, kind));
         }
@@ -636,21 +636,21 @@ namespace pbrt
 
         // SdfCompileContext Private Members
         private static readonly ConstructorInfo vectorConstructor =
-            typeof(Vector3<double>).GetConstructor(new Type[] { typeof(double), typeof(double), typeof(double) });
+            typeof(Vector3f).GetConstructor(new Type[] { typeof(Float), typeof(Float), typeof(Float) });
         private static readonly MethodInfo evaluateMethod = typeof(SdfNode).GetMethod("Evaluate");
-        private static readonly MethodInfo sqrtMethod = typeof(Math).GetMethod("Sqrt", new Type[] { typeof(double) });
-        private static readonly MethodInfo absMethod = typeof(Math).GetMethod("Abs", new Type[] { typeof(double) });
-        private static readonly MethodInfo minMethod = typeof(Math).GetMethod("Min", new Type[] { typeof(double), typeof(double) });
-        private static readonly MethodInfo maxMethod = typeof(Math).GetMethod("Max", new Type[] { typeof(double), typeof(double) });
-        private static readonly MethodInfo powMethod = typeof(Math).GetMethod("Pow", new Type[] { typeof(double), typeof(double) });
-        private static readonly MethodInfo atan2Method = typeof(Math).GetMethod("Atan2", new Type[] { typeof(double), typeof(double) });
-        private static readonly MethodInfo acosMethod = typeof(Math).GetMethod("Acos", new Type[] { typeof(double) });
-        private static readonly MethodInfo cbrtMethod = typeof(Math).GetMethod("Cbrt", new Type[] { typeof(double) });
-        private static readonly MethodInfo logMethod = typeof(Math).GetMethod("Log", new Type[] { typeof(double) });
-        private static readonly MethodInfo sinMethod = typeof(Math).GetMethod("Sin", new Type[] { typeof(double) });
-        private static readonly MethodInfo cosMethod = typeof(Math).GetMethod("Cos", new Type[] { typeof(double) });
-        private static readonly MethodInfo floorMethod = typeof(Math).GetMethod("Floor", new Type[] { typeof(double) });
-        private static readonly MethodInfo roundMethod = typeof(Math).GetMethod("Round", new Type[] { typeof(double) });
+        private static readonly MethodInfo sqrtMethod = typeof(std).GetMethod("sqrt", new Type[] { typeof(Float) });
+        private static readonly MethodInfo absMethod = typeof(std).GetMethod("abs", new Type[] { typeof(Float) });
+        private static readonly MethodInfo minMethod = typeof(std).GetMethod("min", new Type[] { typeof(Float), typeof(Float) });
+        private static readonly MethodInfo maxMethod = typeof(std).GetMethod("max", new Type[] { typeof(Float), typeof(Float) });
+        private static readonly MethodInfo powMethod = typeof(std).GetMethod("pow", new Type[] { typeof(Float), typeof(Float) });
+        private static readonly MethodInfo atan2Method = typeof(std).GetMethod("atan2", new Type[] { typeof(Float), typeof(Float) });
+        private static readonly MethodInfo acosMethod = typeof(std).GetMethod("acos", new Type[] { typeof(Float) });
+        private static readonly MethodInfo cbrtMethod = typeof(std).GetMethod("cbrt", new Type[] { typeof(Float) });
+        private static readonly MethodInfo logMethod = typeof(std).GetMethod("log", new Type[] { typeof(Float) });
+        private static readonly MethodInfo sinMethod = typeof(std).GetMethod("sin", new Type[] { typeof(Float) });
+        private static readonly MethodInfo cosMethod = typeof(std).GetMethod("cos", new Type[] { typeof(Float) });
+        private static readonly MethodInfo floorMethod = typeof(std).GetMethod("floor", new Type[] { typeof(Float) });
+        private static readonly MethodInfo roundMethod = typeof(std).GetMethod("rint", new Type[] { typeof(Float) });
         private static readonly MethodInfo smoothMinMethod = typeof(SdfBlend).GetMethod("SmoothMin");
     }
 
@@ -658,7 +658,7 @@ namespace pbrt
     public sealed class SdfCompiledNode : SdfNode
     {
         // SdfCompiledNode Public Methods
-        public SdfCompiledNode(SdfNode source, Func<double, double, double, double> function, int nativeNodes)
+        public SdfCompiledNode(SdfNode source, Func<Float, Float, Float, Float> function, int nativeNodes)
         {
             this.source = source;
             this.function = function;
@@ -672,9 +672,9 @@ namespace pbrt
         // slow down) is returned as it is
         public static SdfNode Compile(SdfNode source, bool cull = false)
         {
-            ParameterExpression x = Expression.Parameter(typeof(double), "x");
-            ParameterExpression y = Expression.Parameter(typeof(double), "y");
-            ParameterExpression z = Expression.Parameter(typeof(double), "z");
+            ParameterExpression x = Expression.Parameter(typeof(Float), "x");
+            ParameterExpression y = Expression.Parameter(typeof(Float), "y");
+            ParameterExpression z = Expression.Parameter(typeof(Float), "z");
             SdfCompileContext context = new SdfCompileContext();
             context.cull = cull;
             Expression result = context.Compile(source, x, y, z);
@@ -684,8 +684,8 @@ namespace pbrt
             }
             List<Expression> body = new List<Expression>(context.statements);
             body.Add(result);
-            Expression<Func<double, double, double, double>> lambda =
-                Expression.Lambda<Func<double, double, double, double>>(Expression.Block(typeof(double), context.variables, body), x, y, z);
+            Expression<Func<Float, Float, Float, Float>> lambda =
+                Expression.Lambda<Func<Float, Float, Float, Float>>(Expression.Block(typeof(Float), context.variables, body), x, y, z);
             return new SdfCompiledNode(source, lambda.Compile(), context.nativeNodes);
         }
 
@@ -699,17 +699,17 @@ namespace pbrt
             return source.IsExactInside();
         }
 
-        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
+        public override bool Bounds(out Vector3f lower, out Vector3f upper, out bool grows)
         {
             return source.Bounds(out lower, out upper, out grows);
         }
 
-        public override SdfNode Prune(Vector3<double> center, double radius, out double lower, out double upper)
+        public override SdfNode Prune(Vector3f center, Float radius, out Float lower, out Float upper)
         {
             return source.Prune(center, radius, out lower, out upper);
         }
 
-        public override double RayLipschitz(Vector3<double> a, Vector3<double> b)
+        public override Float RayLipschitz(Vector3f a, Vector3f b)
         {
             return source.RayLipschitz(a, b);
         }
@@ -734,7 +734,7 @@ namespace pbrt
 
         // The gradient from one compiled function with the value (sdfgradient.cs), made when it is first asked for; the
         // gradients of the nodes if there is none
-        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
+        public override Vector3f AnalyticGradient(Vector3f p, Float h)
         {
             if (!gradientTried)
             {
@@ -749,23 +749,23 @@ namespace pbrt
             }
             if (gradient != null)
             {
-                gradient(p.x, p.y, p.z, out double gx, out double gy, out double gz);
-                return new Vector3<double>(gx, gy, gz);
+                gradient(p.x, p.y, p.z, out Float gx, out Float gy, out Float gz);
+                return new Vector3f(gx, gy, gz);
             }
             return source.AnalyticGradient(p, h);
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
             return function(p.x, p.y, p.z);
         }
 
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
             return lipschitz;
         }
 
-        public override double Lipschitz(Vector3<double> center, double radius)
+        public override Float Lipschitz(Vector3f center, Float radius)
         {
             return source.Lipschitz(center, radius);
         }
@@ -785,11 +785,11 @@ namespace pbrt
 
         // SdfCompiledNode Private Members
         private readonly SdfNode source;
-        private readonly Func<double, double, double, double> function;
+        private readonly Func<Float, Float, Float, Float> function;
         private SdfGradientFunction gradient;
         private volatile bool gradientTried;
         private readonly object gradientLock = new object();
-        private readonly double lipschitz;
+        private readonly Float lipschitz;
         private readonly bool rigorous, localBounds;
     }
 

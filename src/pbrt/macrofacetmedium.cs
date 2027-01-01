@@ -311,21 +311,19 @@ namespace pbrt
             {
                 pbrt.ErrorExit(loc, "\"sdfmacrofacet\": \"sigma\" must be positive.");
             }
-            SdfNode field = SdfExpression.Parse(parameters, loc, "sdfmacrofacet", out Vector3<double> lower, out Vector3<double> upper);
+            SdfNode field = SdfExpression.Parse(parameters, loc, "sdfmacrofacet", out Vector3f lower, out Vector3f upper);
             field = SdfCompiledNode.Compile(field);
             return new SdfMacrofacetMedium(renderFromMedium, albedo, k, sigma, field, ParseNormalDistribution(parameters, loc));
         }
 
         protected override Float Distance(Point3f p)
         {
-            return (Float)field.Evaluate(new Vector3<double>(p.x, p.y, p.z));
+            return field.Evaluate(new Vector3f(p.x, p.y, p.z));
         }
 
         protected override Vector3f NormalAt(Point3f p)
         {
-            Vector3<double> g = field.AnalyticGradient(new Vector3<double>(p.x, p.y, p.z), 1e-4);
-            double length = Length(g);
-            return length > 0 ? new Vector3f((Float)(g.x / length), (Float)(g.y / length), (Float)(g.z / length)) : new Vector3f(0, 0, 1);
+            return SafeNormalize(field.AnalyticGradient(new Vector3f(p.x, p.y, p.z), SdfNode.DifferenceStep));
         }
 
         public override string ToString()

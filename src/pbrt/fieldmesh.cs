@@ -230,8 +230,10 @@ namespace pbrt
             Vector3<double> lower, upper;
             if (fieldName == "sdf")
             {
-                SdfNode node = SdfExpression.Parse(parameters, loc, "fieldmesh", out lower, out upper);
-                field = (Vector3<double> p) => node.Evaluate(p);
+                SdfNode node = SdfExpression.Parse(parameters, loc, "fieldmesh", out Vector3f nodeLower, out Vector3f nodeUpper);
+                lower = new Vector3<double>(nodeLower);
+                upper = new Vector3<double>(nodeUpper);
+                field = (Vector3<double> p) => node.Evaluate((Vector3f)p);
             }
             else if (fieldName == "scgpis")
             {

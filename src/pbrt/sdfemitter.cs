@@ -51,20 +51,20 @@ namespace pbrt
     public sealed unsafe class SdfEmitterMedium : Medium
     {
         private readonly SdfNode field;
-        private readonly Vector3<double> lower, upper;
+        private readonly Vector3f lower, upper;
         private readonly Bounds3f bounds;
         private readonly Transform renderFromMedium;
         private readonly DenselySampledSpectrum sigma_a_spec, sigma_s_spec, Le_spec;
         private readonly HGPhaseFunction phase;
         private readonly bool depthProfile;
-        private readonly double depthScale;
-        private readonly double lipschitzFactor;
-        private readonly double tolerance;
+        private readonly Float depthScale;
+        private readonly Float lipschitzFactor;
+        private readonly Float tolerance;
         private readonly bool rejection;
         private readonly Float extraMajorant;
 
-        public SdfEmitterMedium(SdfNode field, Vector3<double> lower, Vector3<double> upper, Transform renderFromMedium, Spectrum sigma_a, Spectrum sigma_s, Float g,
-                                Spectrum Le, Float LeScale, bool depthProfile, double depthScale, double lipschitzFactor, bool rejection, Float extraMajorant)
+        public SdfEmitterMedium(SdfNode field, Vector3f lower, Vector3f upper, Transform renderFromMedium, Spectrum sigma_a, Spectrum sigma_s, Float g,
+                                Spectrum Le, Float LeScale, bool depthProfile, Float depthScale, Float lipschitzFactor, bool rejection, Float extraMajorant)
         {
             this.field = field;
             this.lower = lower;
@@ -81,7 +81,7 @@ namespace pbrt
             this.lipschitzFactor = lipschitzFactor;
             this.rejection = rejection;
             this.extraMajorant = extraMajorant;
-            tolerance = 1e-8 * std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
+            tolerance = 1e-5f * std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
         }
 
         public override string ToString()
@@ -95,10 +95,10 @@ namespace pbrt
         }
 
         // The value of the field at a point of the render space
-        private double FieldAt(Point3f pRender)
+        private Float FieldAt(Point3f pRender)
         {
             Point3f p = renderFromMedium.ApplyInverse(pRender);
-            return field.Evaluate(new Vector3<double>(p.x, p.y, p.z));
+            return field.Evaluate(new Vector3f(p.x, p.y, p.z));
         }
 
         public bool Inside(Point3f pRender)
@@ -108,12 +108,12 @@ namespace pbrt
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {
-            double f = FieldAt(p);
+            Float f = FieldAt(p);
             if (!(f < 0))
             {
                 return new MediumProperties { sigma_a = new SampledSpectrum(0f), sigma_s = new SampledSpectrum(0f), phase = phase, Le = new SampledSpectrum(0f) };
             }
-            Float profile = depthProfile ? (Float)std.min(1.0, -f / depthScale) : 1f;
+            Float profile = depthProfile ? (Float)std.min(1.0f, -f / depthScale) : 1f;
             return new MediumProperties { sigma_a = sigma_a_spec.Sample(lambda), sigma_s = sigma_s_spec.Sample(lambda), phase = phase,
                                           Le = profile * Le_spec.Sample(lambda) };
         }
@@ -140,9 +140,9 @@ namespace pbrt
         public override Float EmissionBoundUnit(Bounds3f unitBox)
         {
             Point3f a = bounds.Lerp(unitBox.pMin), b = bounds.Lerp(unitBox.pMax);
-            Vector3<double> center = new Vector3<double>(0.5 * ((double)a.x + b.x), 0.5 * ((double)a.y + b.y), 0.5 * ((double)a.z + b.z));
-            double radius = 0.5 * std.sqrt(std.pow((double)b.x - a.x, 2) + std.pow((double)b.y - a.y, 2) + std.pow((double)b.z - a.z, 2));
-            double lip = lipschitzFactor * field.Lipschitz(center, radius);
+            Vector3f center = new Vector3f(0.5f * ((Float)a.x + b.x), 0.5f * ((Float)a.y + b.y), 0.5f * ((Float)a.z + b.z));
+            Float radius = 0.5f * std.sqrt((Float)std.pow((Float)b.x - a.x, 2) + (Float)std.pow((Float)b.y - a.y, 2) + (Float)std.pow((Float)b.z - a.z, 2));
+            Float lip = lipschitzFactor * field.Lipschitz(center, radius);
             if (field.Evaluate(center) - lip * radius > 0)
             {
                 return 0;
@@ -162,23 +162,23 @@ namespace pbrt
 
         // The parts of the line from x along w (a unit vector of the render space) that are inside of the field, as pairs of distances along
         // it, up to maxDistance. The steps are the safe ones, |f| over the Lipschitz bound of the field along the line.
-        public int InteriorIntervals(Point3f x, Vector3f w, double maxDistance, List<double> pairs)
+        public int InteriorIntervals(Point3f x, Vector3f w, Float maxDistance, List<Float> pairs)
         {
             pairs.Clear();
             Point3f om = renderFromMedium.ApplyInverse(x);
             Vector3f dm = renderFromMedium.ApplyInverse(w);
-            double scale = std.sqrt((double)dm.x * dm.x + (double)dm.y * dm.y + (double)dm.z * dm.z);
+            Float scale = std.sqrt((Float)dm.x * dm.x + (Float)dm.y * dm.y + (Float)dm.z * dm.z);
             if (!(scale > 0))
             {
                 return 0;
             }
-            Vector3<double> origin = new Vector3<double>(om.x, om.y, om.z);
-            Vector3<double> direction = new Vector3<double>(dm.x / scale, dm.y / scale, dm.z / scale);
-            double a = 0, b = double.IsInfinity(maxDistance) ? double.PositiveInfinity : maxDistance * scale;
+            Vector3f origin = new Vector3f(om.x, om.y, om.z);
+            Vector3f direction = new Vector3f(dm.x / scale, dm.y / scale, dm.z / scale);
+            Float a = 0, b = Float.IsInfinity(maxDistance) ? Float.PositiveInfinity : maxDistance * scale;
             for (int axis = 0; axis < 3; ++axis)
             {
-                double d = direction[axis], o = origin[axis], lo = lower[axis], hi = upper[axis];
-                if (std.abs(d) < 1e-300)
+                Float d = direction[axis], o = origin[axis], lo = lower[axis], hi = upper[axis];
+                if (std.abs(d) < 1e-30f)
                 {
                     if (o < lo || o > hi)
                     {
@@ -186,10 +186,10 @@ namespace pbrt
                     }
                     continue;
                 }
-                double t0 = (lo - o) / d, t1 = (hi - o) / d;
+                Float t0 = (lo - o) / d, t1 = (hi - o) / d;
                 if (t0 > t1)
                 {
-                    double swap = t0;
+                    Float swap = t0;
                     t0 = t1;
                     t1 = swap;
                 }
@@ -200,18 +200,18 @@ namespace pbrt
                     return 0;
                 }
             }
-            double lip = lipschitzFactor * field.RayLipschitz(origin + a * direction, origin + b * direction);
+            Float lip = lipschitzFactor * field.RayLipschitz(origin + a * direction, origin + b * direction);
             if (!(lip > 0))
             {
                 lip = lipschitzFactor * field.Lipschitz();
             }
-            double t = a;
-            double f = field.Evaluate(origin + t * direction);
+            Float t = a;
+            Float f = field.Evaluate(origin + t * direction);
             bool inside = f < 0;
-            double enter = a;
+            Float enter = a;
             for (int iteration = 0; iteration < 200000 && t < b; ++iteration)
             {
-                double distance = std.abs(f) / lip;
+                Float distance = std.abs(f) / lip;
                 if (distance > tolerance)
                 {
                     t += distance;
@@ -223,7 +223,7 @@ namespace pbrt
                     continue;
                 }
                 // On the surface: cross it, and find the side that the line is on after it
-                double crossing = t;
+                Float crossing = t;
                 t += 3 * tolerance;
                 if (t >= b)
                 {
@@ -255,7 +255,7 @@ namespace pbrt
 
         public static SdfEmitterMedium Create(ParameterDictionary parameters, Transform renderFromMedium, FileLoc loc)
         {
-            SdfNode field = SdfExpression.Parse(parameters, loc, "sdfemitter", out Vector3<double> lower, out Vector3<double> upper);
+            SdfNode field = SdfExpression.Parse(parameters, loc, "sdfemitter", out Vector3f lower, out Vector3f upper);
             if (parameters.GetOneBool("compile", true))
             {
                 field = SdfCompiledNode.Compile(field);
@@ -290,7 +290,7 @@ namespace pbrt
             {
                 pbrt.ErrorExit(loc, "\"sdfemitter\": \"profile\" is \"uniform\" or \"depth\".");
             }
-            double depthScale = parameters.GetOneFloat("depthscale", 0.2f);
+            Float depthScale = parameters.GetOneFloat("depthscale", 0.2f);
             string sampling = parameters.GetOneString("sampling", "rejection");
             if (sampling != "stratified" && sampling != "rejection")
             {
@@ -300,7 +300,7 @@ namespace pbrt
             // meets a collision once in a thousand units and then takes all of the emission of a thousand units at once, which is noise for every
             // path that is not sampled from the emitter. Each collision of a majorant m takes sigma_a Le / m instead. The default is eight over the
             // diagonal of the box, so that a ray through the emitter meets several.
-            double diagonal = std.sqrt((upper.x - lower.x) * (upper.x - lower.x) + (upper.y - lower.y) * (upper.y - lower.y) + (upper.z - lower.z) * (upper.z - lower.z));
+            Float diagonal = std.sqrt((upper.x - lower.x) * (upper.x - lower.x) + (upper.y - lower.y) * (upper.y - lower.y) + (upper.z - lower.z) * (upper.z - lower.z));
             Float majorant = parameters.GetOneFloat("majorant", (Float)(8 / diagonal));
             return new SdfEmitterMedium(field, lower, upper, renderFromMedium, sigma_a, sigma_s, parameters.GetOneFloat("g", 0f), Le, LeScale,
                                         profile == "depth", depthScale, parameters.GetOneFloat("lipschitz", 1f), sampling == "rejection", majorant);
@@ -312,7 +312,7 @@ namespace pbrt
     {
         private readonly SdfEmitterMedium emitter;
         private long tried, kept;
-        [ThreadStatic] private static List<double> intervals;
+        [ThreadStatic] private static List<Float> intervals;
 
         public SdfEmitterLight(SdfEmitterMedium emitter, int res) : base(emitter, res)
         {
@@ -320,10 +320,10 @@ namespace pbrt
         }
 
         // The fraction of the points that were drawn that were inside of the field, since the last Reset
-        public double Acceptance()
+        public Float Acceptance()
         {
             long n = Interlocked.Read(ref tried);
-            return n > 0 ? (double)Interlocked.Read(ref kept) / n : 0;
+            return n > 0 ? (Float)Interlocked.Read(ref kept) / n : 0;
         }
 
         public void ResetStatistics()
@@ -364,20 +364,20 @@ namespace pbrt
         {
             if (intervals == null)
             {
-                intervals = new List<double>();
+                intervals = new List<Float>();
             }
-            int count = emitter.InteriorIntervals(x, w, double.PositiveInfinity, intervals);
+            int count = emitter.InteriorIntervals(x, w, Float.PositiveInfinity, intervals);
             if (count == 0)
             {
                 return 0;
             }
-            double sum = 0;
+            Float sum = 0;
             for (int i = 0; i < count; ++i)
             {
-                double near = intervals[2 * i], far = intervals[2 * i + 1];
+                Float near = intervals[2 * i], far = intervals[2 * i + 1];
                 sum += (far * far * far - near * near * near) / 3;
             }
-            double volume = CandidateVolume(time);
+            Float volume = CandidateVolume(time);
             return volume > 0 ? (Float)(sum / volume) : 0;
         }
     }

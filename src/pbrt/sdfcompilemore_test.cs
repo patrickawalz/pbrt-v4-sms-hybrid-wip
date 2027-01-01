@@ -34,25 +34,25 @@ namespace pbrt
         public static void SdfCompileMore_CompiledValues()
         {
             int failures = 0;
-            SdfTime.Current = 0.37;
+            SdfTime.Current = 0.37f;
             foreach (string field in Fields)
             {
                 SdfNode walked = SdfWarpsTests.Parse("union(" + field + ", translate(sphere(0.05), 9, 9, 9))");
                 SdfNode compiled = SdfCompiledNode.Compile(walked);
                 CHECK(compiled is SdfCompiledNode);
                 RNG rng = new RNG(29);
-                Vector3<double>[] points = new Vector3<double>[100000];
+                Vector3f[] points = new Vector3f[100000];
                 for (int i = 0; i < points.Length; ++i)
                 {
-                    points[i] = SdfWarpsTests.Random(ref rng, 1.2);
+                    points[i] = SdfWarpsTests.Random(ref rng, 1.2f);
                 }
                 int different = 0;
                 for (int i = 0; i < 20000; ++i)
                 {
-                    double expected = walked.Evaluate(points[i]), value = compiled.Evaluate(points[i]);
-                    different += std.abs(expected - value) > 1e-9 * std.max(1.0, std.abs(expected)) ? 1 : 0;
+                    Float expected = walked.Evaluate(points[i]), value = compiled.Evaluate(points[i]);
+                    different += std.abs(expected - value) > 1e-4f * std.max(1.0f, std.abs(expected)) ? 1 : 0;
                 }
-                double sum = 0;
+                Float sum = 0;
                 System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
                 for (int pass = 0; pass < 3; ++pass)
                 {
@@ -61,7 +61,7 @@ namespace pbrt
                         sum += walked.Evaluate(points[i]);
                     }
                 }
-                double walkedTime = watch.Elapsed.TotalMilliseconds * 1000 / (3 * points.Length);
+                Float walkedTime = (Float)watch.Elapsed.TotalMilliseconds * 1000 / (3 * points.Length);
                 watch.Restart();
                 for (int pass = 0; pass < 3; ++pass)
                 {
@@ -70,7 +70,7 @@ namespace pbrt
                         sum += compiled.Evaluate(points[i]);
                     }
                 }
-                double compiledTime = watch.Elapsed.TotalMilliseconds * 1000 / (3 * points.Length);
+                Float compiledTime = (Float)watch.Elapsed.TotalMilliseconds * 1000 / (3 * points.Length);
                 Console.WriteLine("BENCH {0,-62} differ {1,5}  interpreted {2:F3} us  compiled {3:F3} us  {4:F2}x{5}", field.Length > 62 ? field.Substring(0, 62) : field, different, walkedTime, compiledTime, walkedTime / compiledTime, sum > 0 ? "" : " ");
                 failures += different > 0 ? 1 : 0;
             }

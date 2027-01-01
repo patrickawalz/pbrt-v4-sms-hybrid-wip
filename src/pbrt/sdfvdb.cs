@@ -23,30 +23,30 @@ namespace pbrt
             grid = handle.grid<float>();
             background = grid.tree().background();
             nanovdb.BBox<double> box = grid.worldBBox();
-            lower = new Vector3<double>(box.min()[0], box.min()[1], box.min()[2]);
-            upper = new Vector3<double>(box.max()[0], box.max()[1], box.max()[2]);
+            lower = new Vector3f((Float)box.min()[0], (Float)box.min()[1], (Float)box.min()[2]);
+            upper = new Vector3f((Float)box.max()[0], (Float)box.max()[1], (Float)box.max()[2]);
         }
 
         // The bounds of the active voxels in world space
-        public void WorldBounds(out Vector3<double> lowerBound, out Vector3<double> upperBound)
+        public void WorldBounds(out Vector3f lowerBound, out Vector3f upperBound)
         {
             lowerBound = lower;
             upperBound = upper;
         }
 
-        public double VoxelSize()
+        public Float VoxelSize()
         {
-            return grid.voxelSize()[0];
+            return (Float)grid.voxelSize()[0];
         }
 
-        public override double Evaluate(Vector3<double> p)
+        public override Float Evaluate(Vector3f p)
         {
-            double cx = std.min(std.max(p.x, lower.x), upper.x);
-            double cy = std.min(std.max(p.y, lower.y), upper.y);
-            double cz = std.min(std.max(p.z, lower.z), upper.z);
-            double outside = Length(new Vector3<double>(p.x - cx, p.y - cy, p.z - cz));
-            nanovdb.Vec3<double> index = grid.worldToIndexF(new nanovdb.Vec3<double>(cx, cy, cz));
-            double value = new nanovdb.SampleFromVoxels<nanovdb.NanoTree<float>, float>(grid.tree()).Apply(index);
+            Float cx = std.min(std.max(p.x, lower.x), upper.x);
+            Float cy = std.min(std.max(p.y, lower.y), upper.y);
+            Float cz = std.min(std.max(p.z, lower.z), upper.z);
+            Float outside = Length(new Vector3f(p.x - cx, p.y - cy, p.z - cz));
+            nanovdb.Vec3<Float> index = grid.worldToIndexF(new nanovdb.Vec3<Float>(cx, cy, cz));
+            Float value = new nanovdb.SampleFromVoxels<nanovdb.NanoTree<float>, float>(grid.tree()).Apply(index);
             // At least sqrt(outside^2 + value^2) outside the box (see SdfGrid.Evaluate)
             if (outside == 0)
             {
@@ -55,7 +55,7 @@ namespace pbrt
             return value > 0 ? std.sqrt(outside * outside + value * value) : value + outside;
         }
 
-        public override bool Bounds(out Vector3<double> lowerBound, out Vector3<double> upperBound, out bool grows)
+        public override bool Bounds(out Vector3f lowerBound, out Vector3f upperBound, out bool grows)
         {
             lowerBound = lower;
             upperBound = upper;
@@ -64,16 +64,16 @@ namespace pbrt
         }
 
         // Trilinear interpolation of the distances of a level set can overshoot the distance a little
-        public override double Lipschitz()
+        public override Float Lipschitz()
         {
-            return 1.25;
+            return 1.25f;
         }
 
         // SdfVdbGrid Private Members
         private readonly nanovdb.GridHandle<NanoVDBBuffer> handle;
         private readonly nanovdb.NanoGrid<float> grid;
         private readonly float background;
-        private readonly Vector3<double> lower, upper;
+        private readonly Vector3f lower, upper;
     }
 
     // SdfVdbLoader Definition

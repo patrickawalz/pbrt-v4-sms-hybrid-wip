@@ -21,18 +21,18 @@ namespace pbrt
         // SdfLightTree Public Methods
 
         // vertices holds the nine render space coordinates of each triangle, normals the three of its outward unit normal
-        public SdfLightTree(double[] vertices, double[] areas, double[] normals)
+        public SdfLightTree(Float[] vertices, Float[] areas, Float[] normals)
         {
             this.vertices = vertices;
             this.areas = areas;
             this.normals = normals;
             int count = areas.Length;
             order = new int[count];
-            Vector3<double>[] centers = new Vector3<double>[count];
+            Vector3f[] centers = new Vector3f[count];
             for (int t = 0; t < count; ++t)
             {
                 order[t] = t;
-                centers[t] = (Vertex(t, 0) + Vertex(t, 1) + Vertex(t, 2)) / 3.0;
+                centers[t] = (Vertex(t, 0) + Vertex(t, 1) + Vertex(t, 2)) / 3.0f;
             }
             leafOfTriangle = new int[count];
             nodes = new List<TreeNode>(2 * count);
@@ -40,16 +40,16 @@ namespace pbrt
         }
 
         // Picks a triangle for the receiving point p from u in [0, 1): its probability, and the rest of u, again uniform in [0, 1)
-        public int Sample(Vector3<double> p, double u, out double probability, out double remainder)
+        public int Sample(Vector3f p, Float u, out Float probability, out Float remainder)
         {
             probability = 1;
             int index = 0;
             while (nodes[index].triangle < 0)
             {
                 TreeNode node = nodes[index];
-                double left = Importance(nodes[node.left], p), right = Importance(nodes[node.right], p);
-                double sum = left + right;
-                double chooseLeft = sum > 0 && !double.IsInfinity(sum) && !double.IsNaN(sum) ? left / sum : 0.5;
+                Float left = Importance(nodes[node.left], p), right = Importance(nodes[node.right], p);
+                Float sum = left + right;
+                Float chooseLeft = sum > 0 && !Float.IsInfinity(sum) && !Float.IsNaN(sum) ? left / sum : 0.5f;
                 if (u < chooseLeft)
                 {
                     u = chooseLeft > 0 ? u / chooseLeft : 0;
@@ -62,23 +62,23 @@ namespace pbrt
                     probability *= 1 - chooseLeft;
                     index = node.right;
                 }
-                u = std.min(std.max(u, 0), 1 - 1e-12);
+                u = std.min(std.max(u, 0), 1 - 1e-5f);
             }
             remainder = u;
             return nodes[index].triangle;
         }
 
         // The probability that Sample picks the triangle for the receiving point p
-        public double Probability(Vector3<double> p, int triangle)
+        public Float Probability(Vector3f p, int triangle)
         {
-            double probability = 1;
+            Float probability = 1;
             int index = leafOfTriangle[triangle];
             while (nodes[index].parent >= 0)
             {
                 TreeNode parent = nodes[nodes[index].parent];
-                double left = Importance(nodes[parent.left], p), right = Importance(nodes[parent.right], p);
-                double sum = left + right;
-                double chooseLeft = sum > 0 && !double.IsInfinity(sum) && !double.IsNaN(sum) ? left / sum : 0.5;
+                Float left = Importance(nodes[parent.left], p), right = Importance(nodes[parent.right], p);
+                Float sum = left + right;
+                Float chooseLeft = sum > 0 && !Float.IsInfinity(sum) && !Float.IsNaN(sum) ? left / sum : 0.5f;
                 probability *= parent.left == index ? chooseLeft : 1 - chooseLeft;
                 index = nodes[index].parent;
             }
@@ -86,9 +86,9 @@ namespace pbrt
         }
 
         // The triangle closest to the point x
-        public int Closest(Vector3<double> x)
+        public int Closest(Vector3f x)
         {
-            double best = double.MaxValue;
+            Float best = Float.MaxValue;
             int bestTriangle = 0;
             Span<int> stack = stackalloc int[128];
             int stackSize = 0;
@@ -103,9 +103,9 @@ namespace pbrt
                 }
                 if (node.triangle >= 0)
                 {
-                    Vector3<double> q = SdfMeshDistance.ClosestOnTriangle(x, Vertex(node.triangle, 0), Vertex(node.triangle, 1),
+                    Vector3f q = SdfMeshDistance.ClosestOnTriangle(x, Vertex(node.triangle, 0), Vertex(node.triangle, 1),
                                                                     Vertex(node.triangle, 2), out int feature);
-                    double distanceSquared = LengthSquared(q - x);
+                    Float distanceSquared = LengthSquared(q - x);
                     if (distanceSquared < best)
                     {
                         best = distanceSquared;
@@ -130,33 +130,33 @@ namespace pbrt
         // SdfLightTree Private Methods
         private struct TreeNode
         {
-            public double x0, y0, z0, x1, y1, z1;
-            public double ax, ay, az, coneAngle, area;
+            public Float x0, y0, z0, x1, y1, z1;
+            public Float ax, ay, az, coneAngle, area;
             public int left, right, parent, triangle;
         }
 
-        private Vector3<double> Vertex(int triangle, int corner)
+        private Vector3f Vertex(int triangle, int corner)
         {
-            return new Vector3<double>(vertices[9 * triangle + 3 * corner], vertices[9 * triangle + 3 * corner + 1],
+            return new Vector3f(vertices[9 * triangle + 3 * corner], vertices[9 * triangle + 3 * corner + 1],
                                  vertices[9 * triangle + 3 * corner + 2]);
         }
 
-        private int Build(int begin, int end, Vector3<double>[] centers, int parent)
+        private int Build(int begin, int end, Vector3f[] centers, int parent)
         {
             int index = nodes.Count;
             TreeNode node = new TreeNode();
             node.parent = parent;
             node.triangle = -1;
-            node.x0 = node.y0 = node.z0 = double.MaxValue;
-            node.x1 = node.y1 = node.z1 = double.MinValue;
-            double cx0 = double.MaxValue, cy0 = double.MaxValue, cz0 = double.MaxValue;
-            double cx1 = double.MinValue, cy1 = double.MinValue, cz1 = double.MinValue;
+            node.x0 = node.y0 = node.z0 = Float.MaxValue;
+            node.x1 = node.y1 = node.z1 = Float.MinValue;
+            Float cx0 = Float.MaxValue, cy0 = Float.MaxValue, cz0 = Float.MaxValue;
+            Float cx1 = Float.MinValue, cy1 = Float.MinValue, cz1 = Float.MinValue;
             for (int i = begin; i < end; ++i)
             {
                 int t = order[i];
                 for (int k = 0; k < 3; ++k)
                 {
-                    Vector3<double> v = Vertex(t, k);
+                    Vector3f v = Vertex(t, k);
                     node.x0 = std.min(node.x0, v.x);
                     node.y0 = std.min(node.y0, v.y);
                     node.z0 = std.min(node.z0, v.z);
@@ -185,7 +185,7 @@ namespace pbrt
                 leafOfTriangle[t] = index;
                 return index;
             }
-            double ex = cx1 - cx0, ey = cy1 - cy0, ez = cz1 - cz0;
+            Float ex = cx1 - cx0, ey = cy1 - cy0, ez = cz1 - cz0;
             int axis = ex >= ey && ex >= ez ? 0 : (ey >= ez ? 1 : 2);
             Array.Sort(order, begin, end - begin, Comparer<int>.Create((int a, int b) =>
             {
@@ -197,7 +197,7 @@ namespace pbrt
             TreeNode left = nodes[node.left], right = nodes[node.right];
             node.area = left.area + right.area;
             // The mean normal and the cone that holds the normals of both children
-            Vector3<double> mean = new Vector3<double>(left.area * left.ax + right.area * right.ax, left.area * left.ay + right.area * right.ay,
+            Vector3f mean = new Vector3f(left.area * left.ax + right.area * right.ax, left.area * left.ay + right.area * right.ay,
                                            left.area * left.az + right.area * right.az);
             if (LengthSquared(mean) > 0)
             {
@@ -205,40 +205,40 @@ namespace pbrt
             }
             else
             {
-                mean = new Vector3<double>(left.ax, left.ay, left.az);
+                mean = new Vector3f(left.ax, left.ay, left.az);
             }
             node.ax = mean.x;
             node.ay = mean.y;
             node.az = mean.z;
-            double angleLeft = AngleBetween(mean, new Vector3<double>(left.ax, left.ay, left.az)) + left.coneAngle;
-            double angleRight = AngleBetween(mean, new Vector3<double>(right.ax, right.ay, right.az)) + right.coneAngle;
-            node.coneAngle = std.min(std.max(angleLeft, angleRight), Math.PI);
+            Float angleLeft = AngleBetween(mean, new Vector3f(left.ax, left.ay, left.az)) + left.coneAngle;
+            Float angleRight = AngleBetween(mean, new Vector3f(right.ax, right.ay, right.az)) + right.coneAngle;
+            node.coneAngle = std.min(std.max(angleLeft, angleRight), Pi);
             nodes[index] = node;
             return index;
         }
 
-        private static double AngleBetween(Vector3<double> a, Vector3<double> b)
+        private static Float AngleBetween(Vector3f a, Vector3f b)
         {
             return std.acos(std.min(std.max(Dot(a, b), -1), 1));
         }
 
-        private static double BoxDistanceSquared(TreeNode node, Vector3<double> p)
+        private static Float BoxDistanceSquared(TreeNode node, Vector3f p)
         {
-            double dx = std.max(std.max(node.x0 - p.x, 0), p.x - node.x1);
-            double dy = std.max(std.max(node.y0 - p.y, 0), p.y - node.y1);
-            double dz = std.max(std.max(node.z0 - p.z, 0), p.z - node.z1);
+            Float dx = std.max(std.max(node.x0 - p.x, 0), p.x - node.x1);
+            Float dy = std.max(std.max(node.y0 - p.y, 0), p.y - node.y1);
+            Float dz = std.max(std.max(node.z0 - p.z, 0), p.z - node.z1);
             return dx * dx + dy * dy + dz * dz;
         }
 
         // The importance of a node for the receiving point p
-        private static double Importance(TreeNode node, Vector3<double> p)
+        private static Float Importance(TreeNode node, Vector3f p)
         {
-            Vector3<double> center = new Vector3<double>(0.5 * (node.x0 + node.x1), 0.5 * (node.y0 + node.y1), 0.5 * (node.z0 + node.z1));
-            double halfDiagonal = 0.5 * Length(new Vector3<double>(node.x1 - node.x0, node.y1 - node.y0, node.z1 - node.z0));
-            double distanceSquared = std.max(BoxDistanceSquared(node, p), 0.0625 * 4 * halfDiagonal * halfDiagonal);
-            Vector3<double> toPoint = p - center;
-            double distanceToCenter = Length(toPoint);
-            double cosine;
+            Vector3f center = new Vector3f(0.5f * (node.x0 + node.x1), 0.5f * (node.y0 + node.y1), 0.5f * (node.z0 + node.z1));
+            Float halfDiagonal = 0.5f * Length(new Vector3f(node.x1 - node.x0, node.y1 - node.y0, node.z1 - node.z0));
+            Float distanceSquared = std.max(BoxDistanceSquared(node, p), 0.0625f * 4 * halfDiagonal * halfDiagonal);
+            Vector3f toPoint = p - center;
+            Float distanceToCenter = Length(toPoint);
+            Float cosine;
             if (distanceToCenter <= halfDiagonal || distanceToCenter == 0)
             {
                 // The point is inside the bounds: any direction is possible
@@ -246,20 +246,20 @@ namespace pbrt
             }
             else
             {
-                Vector3<double> axis = new Vector3<double>(node.ax, node.ay, node.az);
-                double theta = AngleBetween(axis, toPoint / distanceToCenter);
+                Vector3f axis = new Vector3f(node.ax, node.ay, node.az);
+                Float theta = AngleBetween(axis, toPoint / distanceToCenter);
                 // Either side of the surface can emit
-                double folded = std.min(theta, Math.PI - theta);
-                double boundsAngle = std.asin(std.min(halfDiagonal / distanceToCenter, 1));
-                double reduced = std.max(0, folded - node.coneAngle - boundsAngle);
+                Float folded = std.min(theta, Pi - theta);
+                Float boundsAngle = std.asin(std.min(halfDiagonal / distanceToCenter, 1));
+                Float reduced = std.max(0, folded - node.coneAngle - boundsAngle);
                 // Keep a little probability for grazing directions
-                cosine = std.max(std.cos(reduced), 0.01);
+                cosine = std.max(std.cos(reduced), 0.01f);
             }
             return node.area * cosine / distanceSquared;
         }
 
         // SdfLightTree Private Members
-        private readonly double[] vertices, areas, normals;
+        private readonly Float[] vertices, areas, normals;
         private readonly int[] order, leafOfTriangle;
         private readonly List<TreeNode> nodes;
     }
