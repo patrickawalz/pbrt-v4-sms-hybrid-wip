@@ -12,17 +12,7 @@ global using Float = System.Single;
 global using FloatBits = System.UInt32;
 #endif
 
-global using int8_t = System.SByte;
-global using uint8_t = System.Byte;
-global using int16_t = System.Int16;
-global using uint16_t = System.UInt16;
-global using int32_t = System.Int32;
-global using uint32_t = System.UInt32;
-global using int64_t = System.Int64;
-global using uint64_t = System.UInt64;
-global using size_t = System.UInt64;
-global using ptrdiff_t = System.Int64;
-global using uintptr_t = System.UInt64;
+// (int8_t .. uint64_t, size_t, ptrdiff_t and uintptr_t are the aliases of stdlib: stdint.cs, stddef.cs)
 
 global using static global::pbrt.pbrt;
 
