@@ -112,8 +112,8 @@ namespace pbrt
             }
             {
                 Ray r = new Ray(new Point3f(-5.5f, 2.75f, 0f), new Vector3f(1.0f, -8.75f, 2.25f), 0.25f);
-                EXPECT_EQ("[ o: [ -5.5, 2.75, 0 ] d: [ 1, -8.75, 2.25 ] time: 0.25, " +
-                          "medium: (nullptr) ]",
+                // (the Ray of Magi has no medium: the media of a ray are in its BoundaryStack)
+                EXPECT_EQ("[ o: [ -5.5, 2.75, 0 ] d: [ 1, -8.75, 2.25 ] time: 0.25 ]",
                           r.ToString());
             }
             {
