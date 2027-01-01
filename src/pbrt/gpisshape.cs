@@ -495,7 +495,10 @@ namespace pbrt
         }
 
         // The mean of a shape with a surface of a process, with the box that holds its surface: "sphere", "plane", "sdf" or "constant" (null after an error)
-        public static GpMean ParseMean(ParameterDictionary parameters, FileLoc loc, string shapeName, double sigma, out Vector3<double> boxMin, out Vector3<double> boxMax)
+        // gradientDeviation: the deviation of the gradient of an isotropic stationary process over that of its value (1 / its correlation
+        // length), for the mean "density" (gpisinverse.cs); 0 where the process of the caller has none to give
+        public static GpMean ParseMean(ParameterDictionary parameters, FileLoc loc, string shapeName, double sigma, out Vector3<double> boxMin, out Vector3<double> boxMax,
+                                       double meanSigma = 0, double gradientDeviation = 0)
         {
             GpMean mean;
             string meanName = parameters.GetOneString("mean", "sphere");
@@ -540,9 +543,27 @@ namespace pbrt
                 boxMin = new Vector3<double>(-1, -1, -1);
                 boxMax = new Vector3<double>(1, 1, 1);
             }
+            else if (meanName == "density")
+            {
+                // (the mean whose process is a medium of the extinction of a grid, under the local-conditioning approximation)
+                if (!(gradientDeviation > 0))
+                {
+                    pbrt.ErrorExit(loc, "\"" + shapeName + "\": the mean \"density\" is for an isotropic stationary kernel (\"scgpis\" and the medium \"gpis\", \"aniso\" [1 1 1]).");
+                }
+                Float[] density = parameters.GetFloatArray("density").ToArray();
+                int nx = parameters.GetOneInt("nx", 1), ny = parameters.GetOneInt("ny", 1), nz = parameters.GetOneInt("nz", 1);
+                if (density.Length == 0 || density.Length != nx * ny * nz)
+                {
+                    pbrt.ErrorExit(loc, "\"" + shapeName + "\": \"density\" has nx ny nz values.");
+                }
+                Point3f p0 = parameters.GetOnePoint3f("p0", new Point3f(-1, -1, -1)), p1 = parameters.GetOnePoint3f("p1", new Point3f(1, 1, 1));
+                boxMin = new Vector3<double>(p0.x, p0.y, p0.z);
+                boxMax = new Vector3<double>(p1.x, p1.y, p1.z);
+                mean = new GpDensityMean(density, nx, ny, nz, boxMin, boxMax, parameters.GetOneFloat("densityscale", 1f), meanSigma, gradientDeviation);
+            }
             else
             {
-                pbrt.ErrorExit(loc, "\"" + shapeName + "\": \"mean\" is \"sphere\", \"plane\", \"sdf\" or \"constant\".");
+                pbrt.ErrorExit(loc, "\"" + shapeName + "\": \"mean\" is \"sphere\", \"plane\", \"sdf\", \"constant\" or \"density\".");
                 boxMin = default;
                 boxMax = default;
                 return null;

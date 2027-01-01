@@ -36,6 +36,13 @@ has a choice, the one that leaves fewer ties between an extension and anything b
   `base/microfacetdistribution.cs` (with `beckmanndistribution.cs`, `studenttdistribution.cs`, `charliedistribution.cs`;
   `TrowbridgeReitzDistribution` stays in `util/scattering.cs`, where pbrt-v4 has it) and `base/spectrum.cs` (pbrt-v4 has the
   `Spectrum` interface in `util/spectrum.h`; its own spectra stay in `util/spectrum.cs`).
+* Pointers where pbrt-v4 has them (1 January 2027): a struct that a function fills or changes is passed by pointer (`Float *pdf`,
+  `Vector3f *wi`), not by `ref`, `out` or `in`, in pbrt-v4's own code and in the extensions, and in the other ports where their
+  originals use pointers. What cannot be pointed to (a class, an array, a struct that holds a reference) stays as it is. Counted
+  in `src/pbrt` on that day: 4,309 `out`, 687 `ref`, 310 `in` parameters. Not begun; the files written on that day
+  (`fullspherendf.cs`, `gpismedium.cs`, `gpissurface.cs`, `gpisinverse.cs`, `scdirecttransmittance.cs`, `directtransmittance.cs`) use `out` and `ref` and are part of it.
+* No dead code in `src/pbrt` (1 January 2027; the ported libraries are not part of this): a pass to find and remove what nothing
+  calls. Not begun.
 * Each stage keeps the build and the tests passing and is committed to `master` on its own.
 
 ## What the survey found (31 December 2026)
@@ -230,4 +237,6 @@ Tried and not yet carried through:
 - It is the local-conditioning approximation of the transport of the process: the rate of the first crossing of a ray from empty space is exact (`GpisMedium.InitialCrossingRate`, within 0.6%), what follows a crossing is not. It is a medium class of its own and shares nothing with the realizations of `gpis` and `scgpis`.
 - Measured at 160x120: 16 spp in 10.5 s against 167.8 s of the realizations; at equal time (256 spp, 166.5 s) the noise measure is 0.036 against 0.98. Image means 0.0517 / 0.0545 / 0.0600 against 0.0469 / 0.0494 / 0.0540 of the control at 16 spp, whose highlight is a few bright pixels: not a converged comparison.
 - `src/pbrt/gpissurface.cs`: `Material "gpissurface"`, the surface BRDF of section 5 with its single scattering in closed form (equation 42) and the other orders by the walk of Algorithm 4, polarised as the multiple-scattering conductor is. `GpisSurface.*`: with no depth it is the Beckmann and the GGX conductor to 2e-6; a surface of mirrors returns 1.0000 at every depth; at 64 spp the height field scene has the mean of the walk of `multiscatterconductor` to 0.03% (124 s against 76 s). Scenes in `scenes/gpissurface`.
-- Not yet: the inverse conversion (section 8), a varying amplitude or length scale, the volumes of the bidirectional integrators (as the macrofacet media, the extinction is one-sided), the full-sphere families as kinds of FacetForge.
+- `src/pbrt/gpisinverse.cs`: the inverse conversion of sections 8.2 and 8.3, `"string mean" "density"` with a grid of extinctions (one value: a homogeneous medium), for the medium `gpis` and for the shape `scgpis`. `GpisMedium.InverseOfADensity`: the extinction of a uniform grid comes back to 1e-7. Scenes in `scenes/gpisinverse`: a puff of smoke as `uniformgrid` and as the process at the correlation lengths 0.2, 0.05, 0.01; MSE against the target 3.0e-3, 3.1e-4, 2.6e-4 at 64 spp (the last two at the noise of the renders), 46 to 58 s against 41 s.
+- The bound of a cell of the medium is from `GpMean.LowestIn` and `SteepestIn` (the Lipschitz constant by default, the cells of the grid for the mean `density`): with the Lipschitz constant alone the smoke took more than four times as long.
+- Not yet: a NanoVDB file as the grid of the mean `density`, the SGGX target of section 8.2 (an anisotropic covariance from a shape matrix), the asymmetric constructions of section 8.3, a varying amplitude or length scale, the volumes of the bidirectional integrators (as the macrofacet media, the extinction is one-sided), the full-sphere families as kinds of FacetForge.

@@ -25,9 +25,9 @@
 // transform of the medium, where the directions are.
 //
 // The extinction is one-sided, as that of the macrofacet media: it is of the way the light travels (MacrofacetOrientation).
-// The bound of a cell of the grid is the occupancy at the lowest mean that the cell can have (its centre less the Lipschitz constant
-// of the mean times half its diagonal) times a bound of the projected area over the directions; the tracking is null-collision
-// tracking under it, with no step size.
+// The bound of a cell of the grid is the occupancy at the lowest mean that the cell can have times a bound of the projected area over
+// the directions there (GpMean.LowestIn and SteepestIn: from the Lipschitz constant of the mean, or from the mean itself where it
+// knows better); the tracking is null-collision tracking under it, with no step size.
 
 using System;
 
@@ -76,22 +76,23 @@ namespace pbrt
             gradientFromMedium0 = new Vector3f((Float)inverse[0][0], (Float)inverse[1][0], (Float)inverse[2][0]);
             gradientFromMedium1 = new Vector3f((Float)inverse[0][1], (Float)inverse[1][1], (Float)inverse[2][1]);
             gradientFromMedium2 = new Vector3f((Float)inverse[0][2], (Float)inverse[1][2], (Float)inverse[2][2]);
-            // a <= the deviation along the direction times phi(0) (1 / sqrt 2 for the heavy tail) + the mean along it
-            Float deviationBound = std.sqrt(xx + yy + zz);
-            projectedAreaBound = deviationBound * (heavyTailed ? std.sqrt(0.5f) : std.sqrt(Inv2Pi)) + (Float)(mean.Lipschitz() * Math.Sqrt(frobenius));
+            // The bound of a cell: the occupancy at the lowest mean of the cell, times a bound of the projected area there, which is not
+            // above the deviation of the gradient along the direction times phi(0) (1 / sqrt 2 for the heavy tail) plus its mean along it
+            Float deviationBound = std.sqrt(xx + yy + zz) * (heavyTailed ? std.sqrt(0.5f) : std.sqrt(Inv2Pi));
             bounds = new Bounds3f(new Point3f((Float)model.boxMin.x, (Float)model.boxMin.y, (Float)model.boxMin.z),
                                   new Point3f((Float)model.boxMax.x, (Float)model.boxMax.y, (Float)model.boxMax.z));
             majorantGrid = new MajorantGrid(bounds, new Point3i(resolution, resolution, resolution));
-            Vector3f diagonal = bounds.Diagonal() / resolution;
-            double reach = mean.Lipschitz() * 0.5 * pbrt.Length(diagonal);
             for (int z = 0; z < resolution; ++z)
             {
                 for (int y = 0; y < resolution; ++y)
                 {
                     for (int x = 0; x < resolution; ++x)
                     {
-                        Point3f p = bounds.Lerp(new Point3f((x + 0.5f) / resolution, (y + 0.5f) / resolution, (z + 0.5f) / resolution));
-                        majorantGrid.Set(x, y, z, Occupancy(mean.Value(new Vector3<double>(p.x, p.y, p.z)) - reach));
+                        Point3f low = bounds.Lerp(new Point3f((Float)x / resolution, (Float)y / resolution, (Float)z / resolution));
+                        Point3f high = bounds.Lerp(new Point3f((Float)(x + 1) / resolution, (Float)(y + 1) / resolution, (Float)(z + 1) / resolution));
+                        Vector3<double> lower = new Vector3<double>(low.x, low.y, low.z), upper = new Vector3<double>(high.x, high.y, high.z);
+                        Float area = deviationBound + (Float)(mean.SteepestIn(lower, upper) * Math.Sqrt(frobenius));
+                        majorantGrid.Set(x, y, z, Occupancy(mean.LowestIn(lower, upper)) * area * (1 + 1e-4f));
                     }
                 }
             }
@@ -198,7 +199,7 @@ namespace pbrt
             {
                 return new DDAMajorantIterator();
             }
-            return new DDAMajorantIterator(ray, tMin, tMax, majorantGrid, new SampledSpectrum(projectedAreaBound));
+            return new DDAMajorantIterator(ray, tMin, tMax, majorantGrid, new SampledSpectrum(1f));
         }
 
         public override string ToString()
@@ -227,7 +228,7 @@ namespace pbrt
         private Transform renderFromMedium;
         private GpMean mean;
         private bool heavyTailed;
-        private Float sigma, xx, xy, xz, yy, yz, zz, projectedAreaBound;
+        private Float sigma, xx, xy, xz, yy, yz, zz;
         private Vector3f gradientFromMedium0, gradientFromMedium1, gradientFromMedium2;
         private Bounds3f bounds;
         private MajorantGrid majorantGrid;

@@ -532,7 +532,15 @@ namespace pbrt
             covariance.amplitudeField = ParseField(parameters, loc, "amplitudefield", "amplitude0", "amplitude1");
 
             Vector3<double> boxMin, boxMin2, boxMax, boxMax2;
-            GpMean mean = Gpis.ParseMean(parameters, loc, "scgpis", sigma * covariance.amplitudeField.Maximum() * 1.5, out boxMin, out boxMax);
+            // (for the mean "density": the deviation of the gradient over that of the value, where the kernel is isotropic and stationary)
+            double gradientDeviation = 0;
+            double gradientVariance = kernel.GradientVariance();
+            if (aniso.x == aniso.y && aniso.y == aniso.z && covariance.IsStationary && !double.IsNaN(gradientVariance) && !double.IsInfinity(gradientVariance))
+            {
+                gradientDeviation = std.sqrt(gradientVariance) * Length(map.Multiply(new Vector3<double>(1, 0, 0))) / covariance.lengthScaleField.At(new Vector3<double>(0, 0, 0));
+            }
+            GpMean mean = Gpis.ParseMean(parameters, loc, "scgpis", sigma * covariance.amplitudeField.Maximum() * 1.5, out boxMin, out boxMax,
+                                         covariance.AmplitudeAt(new Vector3<double>(0, 0, 0)), gradientDeviation);
             if (mean == null)
             {
                 return null;

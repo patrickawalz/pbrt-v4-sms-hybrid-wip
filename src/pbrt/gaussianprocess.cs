@@ -136,6 +136,18 @@ namespace pbrt
         {
             return o.derivative ? Dot(Gradient(o.p), o.direction) : Value(o.p);
         }
+
+        // A value that the mean is not below anywhere in the box [lower, upper], and a bound of the length of its gradient there (the
+        // bounds of the extinction of the medium "gpis", gpismedium.cs): from the Lipschitz constant, unless the mean knows better
+        public virtual double LowestIn(Vector3<double> lower, Vector3<double> upper)
+        {
+            return Value(0.5 * (lower + upper)) - Lipschitz() * 0.5 * Length(upper - lower);
+        }
+
+        public virtual double SteepestIn(Vector3<double> lower, Vector3<double> upper)
+        {
+            return Lipschitz();
+        }
     }
 
     public sealed class GpConstantMean : GpMean

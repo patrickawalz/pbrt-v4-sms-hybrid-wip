@@ -117,5 +117,47 @@ namespace pbrt
                 EXPECT_GT(checkedPoints, 10000);
             }
         }
+
+        // The process of a grid of extinctions (gpisinverse.cs) has those extinctions where the grid does not change, in every direction
+        [TEST("GpisMedium", "InverseOfADensity")]
+        public static void InverseOfADensity()
+        {
+            Float sigma = 0.05f;
+            double worst = 0;
+            foreach (Float extinction in new Float[] { 0.01f, 0.5f, 4f, 60f })
+            {
+                foreach (double lengthScale in new double[] { 0.3, 0.03 })
+                {
+                    ScSquaredExponentialKernel kernel = new ScSquaredExponentialKernel();
+                    double stretch = Math.Sqrt(2.0) / lengthScale;
+                    ScCovariance covariance = new ScCovariance(kernel, sigma, ScMatrix3.Diagonal(stretch, stretch, stretch), 4);
+                    Float[] density = new Float[27];
+                    for (int i = 0; i < density.Length; ++i)
+                    {
+                        density[i] = extinction;
+                    }
+                    GpDensityMean mean = new GpDensityMean(density, 3, 3, 3, new Vector3<double>(-1, -1, -1), new Vector3<double>(1, 1, 1), 1, sigma,
+                                                           Math.Sqrt(kernel.GradientVariance()) * stretch);
+                    ScGpisModel model = new ScGpisModel();
+                    model.lengthScale = lengthScale;
+                    model.boxMin = new Vector3<double>(-1, -1, -1);
+                    model.boxMax = new Vector3<double>(1, 1, 1);
+                    model.process = new ScProcess(mean, covariance, 8, ScWeights.Bernoulli);
+                    GpisMedium medium = new GpisMedium(new Transform(), new ConstantSpectrum(1f), model, false, 4);
+                    Float occupancy;
+                    FullSphereNormalDistribution distribution;
+                    medium.Statistics(new Point3f(0.1f, -0.05f, 0.2f), out occupancy, out distribution);
+                    foreach (Vector3f direction in new Vector3f[] { new Vector3f(0, 0, 1), pbrt.Normalize(new Vector3f(1, -2, 0.5f)) })
+                    {
+                        double found = occupancy * distribution.ProjectedArea(direction);
+                        worst = Math.Max(worst, Math.Abs(found - extinction) / extinction);
+                    }
+                }
+            }
+            Console.WriteLine("MEASURE the extinction of the process of a uniform grid against the grid: worst relative difference {0:E2}", worst);
+            EXPECT_LT(worst, 1e-4);
+            // (the level of an extinction and back)
+            EXPECT_LT(Math.Abs(GpDensityMean.VoidLevel(0.3989422804014327 / 0.5)), 1e-9);
+        }
     }
 }
