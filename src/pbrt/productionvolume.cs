@@ -436,10 +436,16 @@ namespace pbrt
             return emissionPoint == null ? 1 : emissionPoint.OfRay(p, sigma_t);
         }
 
-        public void SetP(Point3f p) { P = p; }
+        public void SetP(Point3f p)
+        {
+            P = p;
+        }
 
         // (not in pbrt-v4) A copy of the state at a point, for the light that a path gathers there later (lightsegments "path")
-        public VolumeContext Copy() { return (VolumeContext)MemberwiseClone(); }
+        public VolumeContext Copy()
+        {
+            return (VolumeContext)MemberwiseClone();
+        }
     }
 
     // (not in the course) The parts of a segment of a ray that a point is seen from, for the line equiangular sampling of Cheng, "Line sampling in participating
@@ -945,7 +951,10 @@ namespace pbrt
         // sampled so.
         // Whether an emission is sampled at points of its volume: such a sample needs the direction from the phase function
         // beside it (VolumeEmissionShare)
-        public virtual bool EmissionSampledAtPoints() { return false; }
+        public virtual bool EmissionSampledAtPoints()
+        {
+            return false;
+        }
 
         public virtual bool SampleEmission(VolumeContext ctx, MediumInteraction point, PhaseFunction phase, SampledSpectrum r, bool weighted,
                                            out SampledSpectrum emitted)
@@ -1513,7 +1522,10 @@ namespace pbrt
             // (the volume of the points on the path's side of a surface, with the stack of the volumes there)
             public VolumePlace place;
 
-            public Point3f P() { return point.p(); }
+            public Point3f P()
+            {
+                return point.p();
+            }
 
             public SampledSpectrum f(Vector3f w)
             {
@@ -2522,7 +2534,9 @@ namespace pbrt
     // EmptyVolume Definition (the course, listing 2): the next hit, nothing gathered, nothing lost
     public sealed unsafe class EmptyVolume : Volume
     {
-        public EmptyVolume(VolumeContext ctx, Medium medium) : base(ctx, medium) { }
+        public EmptyVolume(VolumeContext ctx, Medium medium) : base(ctx, medium)
+        {
+        }
 
         public override bool Integrate(VolumeServices rs, Ray wi, out SampledSpectrum L, out SampledSpectrum transmittance, out SampledSpectrum weight,
                                        out Point3f P, out Ray wo, out VolumeGeometry g)
@@ -2557,7 +2571,9 @@ namespace pbrt
     // as anything gets through; any other medium without an extent is then tracked for its transmittance and scatters nothing.
     public sealed unsafe class SingleScatterPDFVolume : Volume
     {
-        public SingleScatterPDFVolume(VolumeContext ctx, Medium medium) : base(ctx, medium) { }
+        public SingleScatterPDFVolume(VolumeContext ctx, Medium medium) : base(ctx, medium)
+        {
+        }
 
         private int Steps(Float length, out Float step)
         {
@@ -2768,7 +2784,9 @@ namespace pbrt
     // BeersLawVolume Definition (the course, listing "Beer's law")
     public sealed unsafe class BeersLawVolume : Volume
     {
-        public BeersLawVolume(VolumeContext ctx, Medium medium) : base(ctx, medium) { }
+        public BeersLawVolume(VolumeContext ctx, Medium medium) : base(ctx, medium)
+        {
+        }
 
         public override bool Integrate(VolumeServices rs, Ray wi, out SampledSpectrum L, out SampledSpectrum transmittance, out SampledSpectrum weight,
                                        out Point3f P, out Ray wo, out VolumeGeometry g)
@@ -2799,7 +2817,9 @@ namespace pbrt
     // BeersLawHeterogeneousVolume Definition
     public sealed unsafe class BeersLawHeterogeneousVolume : Volume
     {
-        public BeersLawHeterogeneousVolume(VolumeContext ctx, Medium medium) : base(ctx, medium) { }
+        public BeersLawHeterogeneousVolume(VolumeContext ctx, Medium medium) : base(ctx, medium)
+        {
+        }
 
         public override bool Integrate(VolumeServices rs, Ray wi, out SampledSpectrum L, out SampledSpectrum transmittance, out SampledSpectrum weight,
                                        out Point3f P, out Ray wo, out VolumeGeometry g)
@@ -2871,7 +2891,9 @@ namespace pbrt
     // ("distancesampling"); "lightsamples" points are lit.
     public sealed unsafe class SingleScatterHomogeneousVolume : Volume
     {
-        public SingleScatterHomogeneousVolume(VolumeContext ctx, Medium medium) : base(ctx, medium) { }
+        public SingleScatterHomogeneousVolume(VolumeContext ctx, Medium medium) : base(ctx, medium)
+        {
+        }
 
         // sigma exp(-sigma t) / (1 - exp(-sigma d)), by wavelength
         private static SampledSpectrum TransmittanceDensity(SampledSpectrum sigma_t, Float distance, Float t)
@@ -2993,7 +3015,9 @@ namespace pbrt
     // tracked, add up to one at every point all the same, and each estimate keeps its own weighing over the wavelengths.
     public sealed unsafe class SingleScatterHeterogeneousVolume : Volume
     {
-        public SingleScatterHeterogeneousVolume(VolumeContext ctx, Medium medium) : base(ctx, medium) { }
+        public SingleScatterHeterogeneousVolume(VolumeContext ctx, Medium medium) : base(ctx, medium)
+        {
+        }
 
         public override bool Integrate(VolumeServices rs, Ray wi, out SampledSpectrum L, out SampledSpectrum transmittance, out SampledSpectrum weight,
                                        out Point3f P, out Ray wo, out VolumeGeometry g)
@@ -3182,7 +3206,9 @@ namespace pbrt
     // and the geometry returned is the point with its phase function); beyond it, the ray reaches the surface
     public sealed unsafe class MultiScatterHomogeneousVolume : Volume
     {
-        public MultiScatterHomogeneousVolume(VolumeContext ctx, Medium medium) : base(ctx, medium) { }
+        public MultiScatterHomogeneousVolume(VolumeContext ctx, Medium medium) : base(ctx, medium)
+        {
+        }
 
         public override bool Integrate(VolumeServices rs, Ray wi, out SampledSpectrum L, out SampledSpectrum transmittance, out SampledSpectrum weight,
                                        out Point3f P, out Ray wo, out VolumeGeometry g)
@@ -3312,7 +3338,9 @@ namespace pbrt
     // collision is an absorption (the path ends), a scattering or a null collision, as in pbrt-v4.
     public sealed unsafe class MultiScatterHeterogeneousVolume : Volume
     {
-        public MultiScatterHeterogeneousVolume(VolumeContext ctx, Medium medium) : base(ctx, medium) { }
+        public MultiScatterHeterogeneousVolume(VolumeContext ctx, Medium medium) : base(ctx, medium)
+        {
+        }
 
         public override bool Integrate(VolumeServices rs, Ray wi, out SampledSpectrum L, out SampledSpectrum transmittance, out SampledSpectrum weight,
                                        out Point3f P, out Ray wo, out VolumeGeometry g)

@@ -34,7 +34,9 @@ namespace pbrt
 {
     public sealed unsafe class BirefringentCrystalBxDF : BxDF
     {
-        public BirefringentCrystalBxDF() { }
+        public BirefringentCrystalBxDF()
+        {
+        }
 
         public BirefringentCrystalBxDF(Float outside, Float ordinary, Float extraordinary, Vector3f axis, Frame shading)
         {
@@ -46,15 +48,29 @@ namespace pbrt
             interfaceOfTheCrystal = new UniaxialInterface(outside, ordinary, extraordinary, new double[] { a.x, a.y, a.z });
         }
 
-        public static string Name() { return "BirefringentCrystalBxDF"; }
+        public static string Name()
+        {
+            return "BirefringentCrystalBxDF";
+        }
 
-        public override string ToString() { return StringPrintf("[ BirefringentCrystalBxDF ordinary: %f extraordinary: %f ]", ordinary, extraordinary); }
+        public override string ToString()
+        {
+            return StringPrintf("[ BirefringentCrystalBxDF ordinary: %f extraordinary: %f ]", ordinary, extraordinary);
+        }
 
-        public override BxDFFlags Flags() { return BxDFFlags.Reflection | BxDFFlags.Transmission | BxDFFlags.Specular; }
+        public override BxDFFlags Flags()
+        {
+            return BxDFFlags.Reflection | BxDFFlags.Transmission | BxDFFlags.Specular;
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         // ---- the modes of the rays that go into the crystal, per thread ----
         private struct Token
@@ -368,9 +384,15 @@ namespace pbrt
             return first;
         }
 
-        public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode) { return new SampledSpectrum(0f); }
+        public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
+        {
+            return new SampledSpectrum(0f);
+        }
 
-        public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags) { return 0; }
+        public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)
+        {
+            return 0;
+        }
 
         public override SampledSpectrum f(BSDF bsdf, Vector3f wo, Vector3f wi, TransportMode mode, out bool polarised, out Attenuation matrix)
         {
@@ -521,18 +543,35 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public static string Name() { return "BirefringentCrystalMaterial"; }
+        public static string Name()
+        {
+            return "BirefringentCrystalMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return "[ BirefringentCrystalMaterial ]"; }
+        public override string ToString()
+        {
+            return "[ BirefringentCrystalMaterial ]";
+        }
 
         public static BirefringentCrystalMaterial Create(TextureParameterDictionary parameters, Image normalMap, FileLoc loc)
         {

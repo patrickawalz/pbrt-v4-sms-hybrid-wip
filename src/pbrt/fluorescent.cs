@@ -170,7 +170,10 @@ namespace pbrt
             return s;
         }
 
-        public override string ToString() { return "[ GaussianSumSpectrum ]"; }
+        public override string ToString()
+        {
+            return "[ GaussianSumSpectrum ]";
+        }
 
         private readonly Float[] terms;
     }
@@ -392,7 +395,10 @@ namespace pbrt
             return bsdf ? bsdf.GetBxDF() as FluorescentBxDF : null;
         }
 
-        public override BxDFFlags Flags() { return BxDFFlags.DiffuseReflection; }
+        public override BxDFFlags Flags()
+        {
+            return BxDFFlags.DiffuseReflection;
+        }
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
         {
@@ -428,9 +434,14 @@ namespace pbrt
             return CosineHemispherePDF(AbsCosTheta(wi));
         }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public override string ToString() { return StringPrintf("[ FluorescentBxDF matrix: %s ]", matrix); }
+        public override string ToString()
+        {
+            return StringPrintf("[ FluorescentBxDF matrix: %s ]", matrix);
+        }
     }
 
     // FluorescentMaterial Definition
@@ -448,16 +459,30 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return "[ FluorescentMaterial ]"; }
+        public override string ToString()
+        {
+            return "[ FluorescentMaterial ]";
+        }
 
         public static FluorescentMaterial Create(TextureParameterDictionary parameters, Image normalMap, FileLoc loc, bool phosphor = false)
         {

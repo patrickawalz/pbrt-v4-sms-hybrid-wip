@@ -16,7 +16,9 @@ namespace pbrt
     public unsafe class Interaction
     {
         // Interaction Public Methods
-        public Interaction() { }
+        public Interaction()
+        {
+        }
 
         public Interaction(Point3fi pi, Normal3f n, Point2f uv, Vector3f wo, Float time)
         {
@@ -84,10 +86,20 @@ namespace pbrt
             this.mediumInterface = mediumInterface;
         }
 
-        public Point3f p() { return (Point3f)pi; }
+        public Point3f p()
+        {
+            return (Point3f)pi;
+        }
 
-        public bool IsSurfaceInteraction() { return n != new Normal3f(0, 0, 0); }
-        public bool IsMediumInteraction() { return !IsSurfaceInteraction(); }
+        public bool IsSurfaceInteraction()
+        {
+            return n != new Normal3f(0, 0, 0);
+        }
+
+        public bool IsMediumInteraction()
+        {
+            return !IsSurfaceInteraction();
+        }
 
         public MediumInteraction AsMedium()
         {
@@ -95,12 +107,21 @@ namespace pbrt
             return (MediumInteraction)this;
         }
 
-        public Point3f OffsetRayOrigin(Vector3f w) { return pbrt.OffsetRayOrigin(pi, n, w); }
+        public Point3f OffsetRayOrigin(Vector3f w)
+        {
+            return pbrt.OffsetRayOrigin(pi, n, w);
+        }
 
         // (C++ copies Interaction objects by value)
-        public Interaction Clone() { return (Interaction)MemberwiseClone(); }
+        public Interaction Clone()
+        {
+            return (Interaction)MemberwiseClone();
+        }
 
-        public Point3f OffsetRayOrigin(Point3f pt) { return OffsetRayOrigin(pt - p()); }
+        public Point3f OffsetRayOrigin(Point3f pt)
+        {
+            return OffsetRayOrigin(pt - p());
+        }
 
         public RayDifferential SpawnRay(Vector3f d)
         {
@@ -154,7 +175,11 @@ namespace pbrt
     public unsafe class MediumInteraction : Interaction
     {
         // MediumInteraction Public Methods
-        public MediumInteraction() { phase = null; }
+        public MediumInteraction()
+        {
+            phase = null;
+        }
+
         public MediumInteraction(Point3f p, Vector3f wo, Float time, Medium medium, PhaseFunction phase)
             : base(p, wo, time, medium)
         {
@@ -202,7 +227,9 @@ namespace pbrt
         }
 
         // SurfaceInteraction Public Methods
-        public SurfaceInteraction() { }
+        public SurfaceInteraction()
+        {
+        }
 
         public SurfaceInteraction(Point3fi pi, Point2f uv, Vector3f wo, Vector3f dpdu, Vector3f dpdv, Normal3f dndu,
                                   Normal3f dndv, Float time, bool flipNormal)
@@ -648,7 +675,10 @@ namespace pbrt
         }
 
         // (C++ copies SurfaceInteraction objects by value)
-        public new SurfaceInteraction Clone() { return (SurfaceInteraction)MemberwiseClone(); }
+        public new SurfaceInteraction Clone()
+        {
+            return (SurfaceInteraction)MemberwiseClone();
+        }
 
         // (not in pbrt-v4) The texture coordinates of a channel of the mesh (see uvchannels.cs) at the hit, and where
         // a pointer is given its tangents: the change of the point per unit of that channel's u and v. The channel is

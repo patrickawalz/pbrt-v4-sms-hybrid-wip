@@ -55,8 +55,15 @@ namespace pbrt
         public SampledSpectrum flakeK;
 
         // The SGGX matrix is across (I - axis axis^T) + along axis axis^T
-        private Float Across() { return kind == FlakeKind.Surface ? alpha * alpha : 1; }
-        private Float Along() { return kind == FlakeKind.Surface ? 1 : alpha * alpha; }
+        private Float Across()
+        {
+            return kind == FlakeKind.Surface ? alpha * alpha : 1;
+        }
+
+        private Float Along()
+        {
+            return kind == FlakeKind.Surface ? 1 : alpha * alpha;
+        }
 
         // S v
         private Vector3f Times(Vector3f v)
@@ -156,7 +163,9 @@ namespace pbrt
     // SpongeCakeBxDF Definition
     public sealed unsafe class SpongeCakeBxDF : BxDF
     {
-        public SpongeCakeBxDF() { }
+        public SpongeCakeBxDF()
+        {
+        }
 
         // layers[0] is the top; substrate: what is under the layers (null: nothing, and the layers let light through);
         // single: the first scattering only; delta: with the light that meets no flake
@@ -188,7 +197,10 @@ namespace pbrt
             return flags;
         }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         public override void Regularize()
         {
@@ -417,7 +429,11 @@ namespace pbrt
             // flake or a reflection of the substrate)
             SampledSpectrum more = new SampledSpectrum(0f);
             RNG rng = new RNG(Hash(GetOptions().seed, wo), Hash(wi));
-            Float r() { return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon); }
+            Float r()
+            {
+                return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon);
+            }
+
             for (int s = 0; s < nSamples; ++s)
             {
                 Vector3f w = -wo;
@@ -619,7 +635,11 @@ namespace pbrt
             int count = layers.Length;
             bool fromTop = wo.z > 0;
             RNG rng = new RNG(Hash(GetOptions().seed, wo), Hash(uc, u));
-            Float r() { return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon); }
+            Float r()
+            {
+                return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon);
+            }
+
             Vector3f w = -wo;
             int k = fromTop ? 0 : count - 1;
             Float depth = fromTop ? 0 : layers[k].thickness;
@@ -979,11 +999,25 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, cake);
         }
 
-        public static string Name() { return "SpongeCakeMaterial"; }
+        public static string Name()
+        {
+            return "SpongeCakeMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)

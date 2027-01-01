@@ -218,7 +218,10 @@ namespace pbrt
             return (1 - grainValue) * colour + grainValue * grainColour;
         }
 
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         // The blend of the ring colours by the rings, and of that by the grain: the slope of each weight times what it blends, and the
         // slopes of the colours by their weights
@@ -308,7 +311,10 @@ namespace pbrt
             return (1 - grainValue) * colour + grainValue * grainColour;
         }
 
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)

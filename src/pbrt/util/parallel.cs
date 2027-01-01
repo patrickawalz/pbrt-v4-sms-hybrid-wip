@@ -15,15 +15,30 @@ public static partial class std
 {
     public sealed class mutex
     {
-        public void @lock() { Monitor.Enter(sync); }
-        public bool try_lock() { return Monitor.TryEnter(sync); }
-        public void unlock() { Monitor.Exit(sync); }
+        public void @lock()
+        {
+            Monitor.Enter(sync);
+        }
+
+        public bool try_lock()
+        {
+            return Monitor.TryEnter(sync);
+        }
+
+        public void unlock()
+        {
+            Monitor.Exit(sync);
+        }
+
         internal readonly object sync = new object();
     }
 
     public sealed class unique_lock
     {
-        public unique_lock() { }
+        public unique_lock()
+        {
+        }
+
         public unique_lock(mutex m)
         {
             this.m = m;
@@ -39,7 +54,10 @@ public static partial class std
             m.unlock();
             owns = false;
         }
-        public bool owns_lock() { return owns; }
+        public bool owns_lock()
+        {
+            return owns;
+        }
         // (std::unique_lock's move assignment)
         public void Assign(unique_lock o)
         {
@@ -94,7 +112,11 @@ public static partial class std
             this.m = m;
             m.@lock();
         }
-        public void Dispose() { m.unlock(); }
+        public void Dispose()
+        {
+            m.unlock();
+        }
+
         private mutex m;
     }
 }
@@ -352,11 +374,20 @@ namespace pbrt
     public struct AtomicFloat
     {
         // AtomicFloat Public Methods
-        public AtomicFloat(float v = 0) { bits = FloatToBits(v); }
+        public AtomicFloat(float v = 0)
+        {
+            bits = FloatToBits(v);
+        }
 
-        public static implicit operator float(AtomicFloat a) { return BitsToFloat(Volatile.Read(ref a.bits)); }
+        public static implicit operator float(AtomicFloat a)
+        {
+            return BitsToFloat(Volatile.Read(ref a.bits));
+        }
 
-        public float Get() { return BitsToFloat(Volatile.Read(ref bits)); }
+        public float Get()
+        {
+            return BitsToFloat(Volatile.Read(ref bits));
+        }
 
         public float Set(float v)  // operator=
         {
@@ -376,7 +407,10 @@ namespace pbrt
             }
         }
 
-        public override string ToString() { return $"{Get()}"; }
+        public override string ToString()
+        {
+            return $"{Get()}";
+        }
 
         // AtomicFloat Private Members
         private uint bits;
@@ -386,11 +420,20 @@ namespace pbrt
     public struct AtomicDouble
     {
         // AtomicDouble Public Methods
-        public AtomicDouble(double v = 0) { bits = FloatToBits(v); }
+        public AtomicDouble(double v = 0)
+        {
+            bits = FloatToBits(v);
+        }
 
-        public static implicit operator double(AtomicDouble a) { return BitsToFloat(Volatile.Read(ref a.bits)); }
+        public static implicit operator double(AtomicDouble a)
+        {
+            return BitsToFloat(Volatile.Read(ref a.bits));
+        }
 
-        public double Get() { return BitsToFloat(Volatile.Read(ref bits)); }
+        public double Get()
+        {
+            return BitsToFloat(Volatile.Read(ref bits));
+        }
 
         public double Set(double v)  // operator=
         {
@@ -410,7 +453,10 @@ namespace pbrt
             }
         }
 
-        public override string ToString() { return $"{Get()}"; }
+        public override string ToString()
+        {
+            return $"{Get()}";
+        }
 
         // AtomicDouble Private Members
         private ulong bits;
@@ -420,7 +466,11 @@ namespace pbrt
     public class Barrier
     {
         // Barrier Public Methods
-        public Barrier(int n) { numToBlock = n; numToExit = n; }
+        public Barrier(int n)
+        {
+            numToBlock = n;
+            numToExit = n;
+        }
 
         // All block. Returns true to only one thread (which should delete the
         // barrier).
@@ -453,7 +503,11 @@ namespace pbrt
         // (virtual ~ParallelJob() { DCHECK(removed); } has no C# equivalent)
         public abstract bool HaveWork();
         public abstract void RunStep(std.unique_lock lk);
-        public bool Finished() { return !HaveWork() && activeWorkers == 0; }
+        public bool Finished()
+        {
+            return !HaveWork() && activeWorkers == 0;
+        }
+
         public abstract override string ToString();
 
         // ParallelJob Public Members
@@ -497,7 +551,10 @@ namespace pbrt
         }
 
         // (the number of threads at work beside the calling thread: those that are not parked)
-        public long size() { return Volatile.Read(ref activeThreads); }
+        public long size()
+        {
+            return Volatile.Read(ref activeThreads);
+        }
         // ThreadPool Method Definitions
         public ThreadPool(int nThreads)
         {
@@ -848,7 +905,10 @@ namespace pbrt
             }
         }
 
-        public override bool HaveWork() { return Volatile.Read(ref unstarted) > 0; }
+        public override bool HaveWork()
+        {
+            return Volatile.Read(ref unstarted) > 0;
+        }
 
         public override void RunStep(std.unique_lock lk)
         {
@@ -1012,9 +1072,15 @@ namespace pbrt
     public class AsyncJob<T> : ParallelJob
     {
         // AsyncJob Public Methods
-        public AsyncJob(Func<T> w) { func = w; }
+        public AsyncJob(Func<T> w)
+        {
+            func = w;
+        }
 
-        public override bool HaveWork() { return !started; }
+        public override bool HaveWork()
+        {
+            return !started;
+        }
 
         public override void RunStep(std.unique_lock lk)
         {

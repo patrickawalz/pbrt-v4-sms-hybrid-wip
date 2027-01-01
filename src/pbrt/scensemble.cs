@@ -594,7 +594,10 @@ namespace pbrt
         {
         }
 
-        public static string Name() { return "ScEnsembleBxDF"; }
+        public static string Name()
+        {
+            return "ScEnsembleBxDF";
+        }
 
         public override string ToString()
         {

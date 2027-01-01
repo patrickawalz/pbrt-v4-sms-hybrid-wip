@@ -43,7 +43,9 @@ namespace pbrt
     // stack at the angle to this normal; what it does not reflect goes straight on.
     public sealed unsafe class OpalDomainBxDF : BxDF
     {
-        public OpalDomainBxDF() { }
+        public OpalDomainBxDF()
+        {
+        }
 
         // `films`: the mirrors of the domain, one behind the other (the spheres of a domain differ a little in size from one end to the other, so the
         // spacing of the planes does: the mirrors reflect the light in turn, each what the ones before it let through)
@@ -55,17 +57,34 @@ namespace pbrt
             this.weight = weight;
         }
 
-        public override BxDFFlags Flags() { return BxDFFlags.SpecularReflection | BxDFFlags.SpecularTransmission; }
+        public override BxDFFlags Flags()
+        {
+            return BxDFFlags.SpecularReflection | BxDFFlags.SpecularTransmission;
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public override string ToString() { return StringPrintf("[ OpalDomainBxDF eta: %f weight: %f ]", hostEta, weight); }
+        public override string ToString()
+        {
+            return StringPrintf("[ OpalDomainBxDF eta: %f weight: %f ]", hostEta, weight);
+        }
 
-        public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode) { return new SampledSpectrum(0f); }
+        public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
+        {
+            return new SampledSpectrum(0f);
+        }
 
-        public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags) { return 0; }
+        public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)
+        {
+            return 0;
+        }
 
         // The mirror of the ray about the planes; false where it leaves the side of the ray
         private bool Mirror(Vector3f wo, Vector3f* wr, Float* cosine)
@@ -289,18 +308,35 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, stack);
         }
 
-        public static string Name() { return "OpalMaterial"; }
+        public static string Name()
+        {
+            return "OpalMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return StringPrintf("[ OpalMaterial diameter: %f nm cells: %d ]", sphereDiameter, cells); }
+        public override string ToString()
+        {
+            return StringPrintf("[ OpalMaterial diameter: %f nm cells: %d ]", sphereDiameter, cells);
+        }
 
         public static OpalMaterial Create(TextureParameterDictionary parameters, Image normalMap, FileLoc loc)
         {

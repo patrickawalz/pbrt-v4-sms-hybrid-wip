@@ -115,12 +115,32 @@ namespace pbrt
 
         private sealed class ConstantTemperature : FloatTexture
         {
-            public ConstantTemperature(Float lo, Float hi) { this.lo = lo; this.hi = hi; }
-            public override string ToString() { return "[ ConstantTemperature ]"; }
-            public override Float MinValue() { return lo; }
-            public override Float MaxValue() { return hi; }
+            public ConstantTemperature(Float lo, Float hi)
+            {
+                this.lo = lo;
+                this.hi = hi;
+            }
+
+            public override string ToString()
+            {
+                return "[ ConstantTemperature ]";
+            }
+
+            public override Float MinValue()
+            {
+                return lo;
+            }
+
+            public override Float MaxValue()
+            {
+                return hi;
+            }
             // Varies with x between lo and hi
-            public override Float Evaluate(TextureEvalContext ctx) { return lo + (hi - lo) * pbrt.Clamp(ctx.p.x, 0, 1); }
+            public override Float Evaluate(TextureEvalContext ctx)
+            {
+                return lo + (hi - lo) * pbrt.Clamp(ctx.p.x, 0, 1);
+            }
+
             public override void RegionBounds(Bounds3f region, out Float rlo, out Float rhi)
             {
                 rlo = lo + (hi - lo) * pbrt.Clamp(region.pMin.x, 0, 1);

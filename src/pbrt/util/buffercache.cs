@@ -86,7 +86,10 @@ namespace pbrt
             return LookupOrAdd(new pstd.span<T>(buf.ToArray()));
         }
 
-        public size_t BytesUsed() { return (size_t)Interlocked.Read(ref bytesUsed); }
+        public size_t BytesUsed()
+        {
+            return (size_t)Interlocked.Read(ref bytesUsed);
+        }
 
         // BufferCache::Buffer Definition
         private sealed class Buffer : IEquatable<Buffer>
@@ -107,8 +110,15 @@ namespace pbrt
                        MemoryMarshal.AsBytes(new ReadOnlySpan<T>(arr, offset, size))
                            .SequenceEqual(MemoryMarshal.AsBytes(new ReadOnlySpan<T>(b.arr, b.offset, b.size)));
             }
-            public override bool Equals(object o) { return o is Buffer b && Equals(b); }
-            public override int GetHashCode() { return (int)hash; }
+            public override bool Equals(object o)
+            {
+                return o is Buffer b && Equals(b);
+            }
+
+            public override int GetHashCode()
+            {
+                return (int)hash;
+            }
 
             public T[] arr;
             public int offset;

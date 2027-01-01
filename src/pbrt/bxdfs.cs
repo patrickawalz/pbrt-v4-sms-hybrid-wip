@@ -20,14 +20,26 @@ namespace pbrt
     public sealed unsafe class DiffuseBxDF : BxDF
     {
         // (pathguiding.cs: the value and the density of a sample are in closed form)
-        public override bool SamplesInClosedForm() { return true; }
+        public override bool SamplesInClosedForm()
+        {
+            return true;
+        }
 
         // DiffuseBxDF Public Methods
-        public DiffuseBxDF() { }
-        public DiffuseBxDF(SampledSpectrum R) { this.R = R; }
+        public DiffuseBxDF()
+        {
+        }
+
+        public DiffuseBxDF(SampledSpectrum R)
+        {
+            this.R = R;
+        }
 
         // (not in pbrt-v4) For the lobes of a stack of layers (layerstack.cs)
-        public SampledSpectrum Reflectance() { return R; }
+        public SampledSpectrum Reflectance()
+        {
+            return R;
+        }
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
         {
@@ -67,9 +79,14 @@ namespace pbrt
             return bs;
         }
 
-        public static string Name() { return "DiffuseBxDF"; }
+        public static string Name()
+        {
+            return "DiffuseBxDF";
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
         public override BxDFFlags Flags()
         {
@@ -91,7 +108,10 @@ namespace pbrt
     public sealed unsafe class EonDiffuseBxDF : BxDF
     {
         // EonDiffuseBxDF Public Methods
-        public EonDiffuseBxDF() { }
+        public EonDiffuseBxDF()
+        {
+        }
+
         public EonDiffuseBxDF(SampledSpectrum R, Float roughness)
         {
             this.R = R;
@@ -148,9 +168,14 @@ namespace pbrt
             return Pdf(flip ? -wo : wo, flip ? -wi : wi);
         }
 
-        public static string Name() { return "EonDiffuseBxDF"; }
+        public static string Name()
+        {
+            return "EonDiffuseBxDF";
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
         public override BxDFFlags Flags()
         {
@@ -167,8 +192,15 @@ namespace pbrt
         private const Float K1 = 0.5f - 2f / (3f * Pi);
         private const Float K2 = 2f / 3f - 28f / (15f * Pi);
 
-        private Float AF() { return 1 / (1 + K1 * roughness); }
-        private Float Avg() { return AF() * (1 + K2 * roughness); }
+        private Float AF()
+        {
+            return 1 / (1 + K1 * roughness);
+        }
+
+        private Float Avg()
+        {
+            return AF() * (1 + K2 * roughness);
+        }
         // Directional albedo of the single-scattering (FON) lobe for rho = 1 (quartic fit, error < 0.1%).
         private Float FonAlbedo(Float mu)
         {
@@ -276,7 +308,10 @@ namespace pbrt
     public sealed unsafe class VmfDiffuseBxDF : BxDF
     {
         // VmfDiffuseBxDF Public Methods
-        public VmfDiffuseBxDF() { }
+        public VmfDiffuseBxDF()
+        {
+        }
+
         public VmfDiffuseBxDF(SampledSpectrum R, Float roughness)
         {
             this.R = R;
@@ -325,9 +360,14 @@ namespace pbrt
             return CosineHemispherePDF(AbsCosTheta(wi));
         }
 
-        public static string Name() { return "VmfDiffuseBxDF"; }
+        public static string Name()
+        {
+            return "VmfDiffuseBxDF";
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
         public override BxDFFlags Flags()
         {
@@ -689,7 +729,10 @@ namespace pbrt
             }
         }
 
-        public int Layers() { return layerEta.Length; }
+        public int Layers()
+        {
+            return layerEta.Length;
+        }
 
         // On a conductor, for light from the ambient medium with the cosine `cosine`
         public void Conductor(Float cosine, SampledSpectrum eta, SampledSpectrum k, out SampledSpectrum Fs, out SampledSpectrum Fp,
@@ -744,7 +787,10 @@ namespace pbrt
     public sealed unsafe class MultiScatterConductorBxDF : BxDF
     {
         // MultiScatterConductorBxDF Public Methods
-        public MultiScatterConductorBxDF() { }
+        public MultiScatterConductorBxDF()
+        {
+        }
+
         public MultiScatterConductorBxDF(MicrofacetDistribution mfDistrib, MicrosurfaceHeight height, SampledSpectrum eta, SampledSpectrum k,
                                          int maxOrder)
         {
@@ -756,9 +802,20 @@ namespace pbrt
         }
 
         // For the lobes of a stack of layers (layerstack.cs)
-        public SampledSpectrum Eta() { return eta; }
-        public SampledSpectrum K() { return k; }
-        public MicrofacetDistribution Distribution() { return mfDistrib; }
+        public SampledSpectrum Eta()
+        {
+            return eta;
+        }
+
+        public SampledSpectrum K()
+        {
+            return k;
+        }
+
+        public MicrofacetDistribution Distribution()
+        {
+            return mfDistrib;
+        }
 
         // The same microsurface with thin films on its microfacets
         public MultiScatterConductorBxDF(MicrofacetDistribution mfDistrib, MicrosurfaceHeight height, SampledSpectrum eta, SampledSpectrum k,
@@ -953,9 +1010,15 @@ namespace pbrt
             return scalar / wi.z;
         }
 
-        public static string Name() { return "MultiScatterConductorBxDF"; }
+        public static string Name()
+        {
+            return "MultiScatterConductorBxDF";
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         // (not in pbrt-v4, "opsr") The roughness of the distribution, and this BxDF with the accumulated roughness of the path
         public override Vector2f OpsrRoughness(int layer)
@@ -1071,7 +1134,10 @@ namespace pbrt
     public sealed unsafe class MultiScatterDiffuseBxDF : BxDF
     {
         // MultiScatterDiffuseBxDF Public Methods
-        public MultiScatterDiffuseBxDF() { }
+        public MultiScatterDiffuseBxDF()
+        {
+        }
+
         public MultiScatterDiffuseBxDF(MicrofacetDistribution mfDistrib, MicrosurfaceHeight height, SampledSpectrum R, int maxOrder)
         {
             this.mfDistrib = mfDistrib;
@@ -1176,9 +1242,14 @@ namespace pbrt
             return std.max<Float>(density, 1e-6f);
         }
 
-        public static string Name() { return "MultiScatterDiffuseBxDF"; }
+        public static string Name()
+        {
+            return "MultiScatterDiffuseBxDF";
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
         public override string ToString()
         {
@@ -1244,7 +1315,10 @@ namespace pbrt
     public sealed unsafe class PearlescentBxDF : BxDF
     {
         // PearlescentBxDF Public Methods
-        public PearlescentBxDF() { }
+        public PearlescentBxDF()
+        {
+        }
+
         public PearlescentBxDF(PearlescentStack stack, SampledSpectrum wavelengths, Float kappa, Float alphaX, Float alphaY, SampledSpectrum baseAlbedo,
                                int quadrature, int maxEvents)
         {
@@ -1378,11 +1452,19 @@ namespace pbrt
             return std.max<Float>(0.3f * wi.z * InvPi + 0.7f * glossy, 1e-6f);
         }
 
-        public static string Name() { return "PearlescentBxDF"; }
+        public static string Name()
+        {
+            return "PearlescentBxDF";
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
         public override string ToString()
         {
@@ -1972,7 +2054,10 @@ namespace pbrt
     public sealed unsafe class MultiScatterDielectricBxDF : BxDF
     {
         // MultiScatterDielectricBxDF Public Methods
-        public MultiScatterDielectricBxDF() { }
+        public MultiScatterDielectricBxDF()
+        {
+        }
+
         public MultiScatterDielectricBxDF(MicrofacetDistribution mfDistrib, MicrosurfaceHeight height, Float eta, int maxOrder)
         {
             this.mfDistrib = mfDistrib;
@@ -1982,8 +2067,15 @@ namespace pbrt
         }
 
         // For the lobes of a stack of layers (layerstack.cs)
-        public Float Eta() { return eta; }
-        public MicrofacetDistribution Distribution() { return mfDistrib; }
+        public Float Eta()
+        {
+            return eta;
+        }
+
+        public MicrofacetDistribution Distribution()
+        {
+            return mfDistrib;
+        }
 
         // The same microsurface with thin films on its microfacets: the reflectance of a microfacet then depends on the
         // wavelength, the walk chooses between reflection and transmission by its average, and carries the rest as a weight
@@ -2136,9 +2228,15 @@ namespace pbrt
             return std.max<Float>(density, 1e-6f);
         }
 
-        public static string Name() { return "MultiScatterDielectricBxDF"; }
+        public static string Name()
+        {
+            return "MultiScatterDielectricBxDF";
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         // (not in pbrt-v4, "opsr") The roughness of the distribution, and this BxDF with the accumulated roughness of the path
         public override Vector2f OpsrRoughness(int layer)
@@ -2459,11 +2557,21 @@ namespace pbrt
     public sealed unsafe class DiffuseTransmissionBxDF : BxDF
     {
         // (pathguiding.cs: the value and the density of a sample are in closed form)
-        public override bool SamplesInClosedForm() { return true; }
+        public override bool SamplesInClosedForm()
+        {
+            return true;
+        }
 
         // DiffuseTransmissionBxDF Public Methods
-        public DiffuseTransmissionBxDF() { }
-        public DiffuseTransmissionBxDF(SampledSpectrum R, SampledSpectrum T) { this.R = R; this.T = T; }
+        public DiffuseTransmissionBxDF()
+        {
+        }
+
+        public DiffuseTransmissionBxDF(SampledSpectrum R, SampledSpectrum T)
+        {
+            this.R = R;
+            this.T = T;
+        }
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
         {
@@ -2537,9 +2645,14 @@ namespace pbrt
                 return pt / (pr + pt) * CosineHemispherePDF(AbsCosTheta(wi));
         }
 
-        public static string Name() { return "DiffuseTransmissionBxDF"; }
+        public static string Name()
+        {
+            return "DiffuseTransmissionBxDF";
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
         public override BxDFFlags Flags()
         {
@@ -2560,10 +2673,16 @@ namespace pbrt
     public sealed unsafe class DielectricBxDF : BxDF
     {
         // (pathguiding.cs: the value and the density of a sample are in closed form)
-        public override bool SamplesInClosedForm() { return true; }
+        public override bool SamplesInClosedForm()
+        {
+            return true;
+        }
 
         // DielectricBxDF Public Methods
-        public DielectricBxDF() { }
+        public DielectricBxDF()
+        {
+        }
+
         public DielectricBxDF(Float eta, MicrofacetDistribution mfDistrib)
         {
             this.eta = eta;
@@ -2585,12 +2704,21 @@ namespace pbrt
         }
 
         // (not in pbrt-v4) For the polarised integrator: the interface that scatters specularly
-        public bool IsSpecular() { return eta == 1 || mfDistrib.EffectivelySmooth(); }
+        public bool IsSpecular()
+        {
+            return eta == 1 || mfDistrib.EffectivelySmooth();
+        }
 
-        public Float Eta() { return eta; }
+        public Float Eta()
+        {
+            return eta;
+        }
 
         // (not in pbrt-v4) For the lobes that are made of this one
-        public MicrofacetDistribution Distribution() { return mfDistrib; }
+        public MicrofacetDistribution Distribution()
+        {
+            return mfDistrib;
+        }
 
         public override BxDFFlags Flags()
         {
@@ -2615,7 +2743,10 @@ namespace pbrt
             return roughened;
         }
 
-        public override void Regularize() { mfDistrib.Regularize(); }
+        public override void Regularize()
+        {
+            mfDistrib.Regularize();
+        }
 
         public override pstd.optional<BSDFSample> Sample_f(Vector3f wo, Float uc, Point2f u, TransportMode mode,
                                                            BxDFReflTransFlags sampleFlags)
@@ -2802,7 +2933,10 @@ namespace pbrt
             return pdf;
         }
 
-        public static string Name() { return "DielectricBxDF"; }
+        public static string Name()
+        {
+            return "DielectricBxDF";
+        }
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
         {
@@ -2868,11 +3002,19 @@ namespace pbrt
     public sealed unsafe class ThinDielectricBxDF : BxDF
     {
         // ThinDielectricBxDF Public Methods
-        public ThinDielectricBxDF() { }
+        public ThinDielectricBxDF()
+        {
+        }
         // (not in pbrt-v4) For the polarised integrator
-        public Float Eta() { return eta; }
+        public Float Eta()
+        {
+            return eta;
+        }
 
-        public ThinDielectricBxDF(Float eta) { this.eta = eta; }
+        public ThinDielectricBxDF(Float eta)
+        {
+            this.eta = eta;
+        }
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
         {
@@ -2920,7 +3062,10 @@ namespace pbrt
             return 0;
         }
 
-        public static string Name() { return "ThinDielectricBxDF"; }
+        public static string Name()
+        {
+            return "ThinDielectricBxDF";
+        }
 
         public override void Regularize() { /* TODO */ }
 
@@ -2943,11 +3088,20 @@ namespace pbrt
     public sealed unsafe class ThinCoatBxDF : BxDF
     {
         // ThinCoatBxDF Public Methods
-        public ThinCoatBxDF() { }
-        public ThinCoatBxDF(Float eta) { this.eta = eta; }
+        public ThinCoatBxDF()
+        {
+        }
+
+        public ThinCoatBxDF(Float eta)
+        {
+            this.eta = eta;
+        }
 
         // (not in pbrt-v4) For the polarised integrators
-        public Float Eta() { return eta; }
+        public Float Eta()
+        {
+            return eta;
+        }
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
         {
@@ -2968,9 +3122,14 @@ namespace pbrt
             return 0;
         }
 
-        public static string Name() { return "ThinCoatBxDF"; }
+        public static string Name()
+        {
+            return "ThinCoatBxDF";
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
         public override BxDFFlags Flags()
         {
@@ -2994,7 +3153,10 @@ namespace pbrt
     public sealed unsafe class ThinFilmBxDF : BxDF
     {
         // ThinFilmBxDF Public Methods
-        public ThinFilmBxDF() { }
+        public ThinFilmBxDF()
+        {
+        }
+
         public ThinFilmBxDF(SampledWavelengths lambda, Float[] layerEta, Float[] layerThickness, Float substrateEta,
                             SampledSpectrum conductorEta, SampledSpectrum conductorK, bool conductor, MicrofacetDistribution mfDistrib)
         {
@@ -3015,7 +3177,10 @@ namespace pbrt
         }
 
         // A dielectric substrate of index 1 does not bend the light: there is no microfacet normal for a transmission
-        public bool IsSpecular() { return mfDistrib.EffectivelySmooth() || (!conductor && substrateEta == 1); }
+        public bool IsSpecular()
+        {
+            return mfDistrib.EffectivelySmooth() || (!conductor && substrateEta == 1);
+        }
 
         // The reflectance of the stack for light that arrives with the (signed) cosine cosTheta, and the phases of what goes
         // through (DsT, DpT) and its transmittances (Ts, Tp: 1 - Fs and 1 - Fp unless the films absorb). False when the light
@@ -3268,11 +3433,20 @@ namespace pbrt
             return mfDistrib.PDF(wo, wm) * dwm_dwi * pt / (pr + pt);
         }
 
-        public static string Name() { return "ThinFilmBxDF"; }
+        public static string Name()
+        {
+            return "ThinFilmBxDF";
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
-        public override void Regularize() { mfDistrib.Regularize(); }
+        public override void Regularize()
+        {
+            mfDistrib.Regularize();
+        }
 
         public override BxDFFlags Flags()
         {
@@ -3332,10 +3506,16 @@ namespace pbrt
     public sealed unsafe class ConductorBxDF : BxDF
     {
         // (pathguiding.cs: the value and the density of a sample are in closed form)
-        public override bool SamplesInClosedForm() { return true; }
+        public override bool SamplesInClosedForm()
+        {
+            return true;
+        }
 
         // ConductorBxDF Public Methods
-        public ConductorBxDF() { }
+        public ConductorBxDF()
+        {
+        }
+
         public ConductorBxDF(MicrofacetDistribution mfDistrib, SampledSpectrum eta, SampledSpectrum k)
         {
             this.mfDistrib = mfDistrib;
@@ -3344,13 +3524,25 @@ namespace pbrt
         }
 
         // (not in pbrt-v4) For the polarised integrator: the interface that scatters specularly
-        public bool IsSpecular() { return mfDistrib.EffectivelySmooth(); }
+        public bool IsSpecular()
+        {
+            return mfDistrib.EffectivelySmooth();
+        }
 
-        public SampledSpectrum Eta() { return eta; }
+        public SampledSpectrum Eta()
+        {
+            return eta;
+        }
 
-        public SampledSpectrum K() { return k; }
+        public SampledSpectrum K()
+        {
+            return k;
+        }
 
-        public MicrofacetDistribution Distribution() { return mfDistrib; }
+        public MicrofacetDistribution Distribution()
+        {
+            return mfDistrib;
+        }
 
         public override BxDFFlags Flags()
         {
@@ -3449,7 +3641,10 @@ namespace pbrt
             return bs;
         }
 
-        public static string Name() { return "ConductorBxDF"; }
+        public static string Name()
+        {
+            return "ConductorBxDF";
+        }
 
         // (not in pbrt-v4, "opsr") The roughness of the distribution, and this BxDF with the accumulated roughness of the path
         public override Vector2f OpsrRoughness(int layer)
@@ -3468,7 +3663,10 @@ namespace pbrt
             return roughened;
         }
 
-        public override void Regularize() { mfDistrib.Regularize(); }
+        public override void Regularize()
+        {
+            mfDistrib.Regularize();
+        }
 
         public override string ToString()
         {
@@ -3526,7 +3724,10 @@ namespace pbrt
 
         // (not in pbrt-v4, "opsr") The roughness of the path is accumulated on its own for each of the two layers (the supplement of Weier et al.
         // 2021, "Multi-layered Materials")
-        public override int OpsrLayers() { return 2; }
+        public override int OpsrLayers()
+        {
+            return 2;
+        }
 
         public override Vector2f OpsrRoughness(int layer)
         {
@@ -3553,7 +3754,10 @@ namespace pbrt
             return roughened;
         }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         public override BxDFFlags Flags()
         {
@@ -3729,7 +3933,10 @@ namespace pbrt
 
             // Declare _RNG_ for layered BSDF evaluation
             RNG rng = new RNG(Hash(GetOptions().seed, wo), Hash(wi));
-            Float r() { return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon); }
+            Float r()
+            {
+                return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon);
+            }
 
             for (int s = 0; s < nSamples; ++s)
             {
@@ -4045,7 +4252,10 @@ namespace pbrt
 
             // Declare _RNG_ for layered BSDF sampling
             RNG rng = new RNG(Hash(GetOptions().seed, wo), Hash(uc, u));
-            Float r() { return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon); }
+            Float r()
+            {
+                return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon);
+            }
 
             // Declare common variables for layered BSDF sampling
             SampledSpectrum f = bs.f * AbsCosTheta(bs.wi);
@@ -4442,7 +4652,10 @@ namespace pbrt
 
             // Declare _RNG_ for layered PDF evaluation
             RNG rng = new RNG(Hash(GetOptions().seed, wi), Hash(wo));
-            Float r() { return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon); }
+            Float r()
+            {
+                return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon);
+            }
 
             // Update _pdfSum_ for reflection at the entrance layer
             bool enteredTop = twoSided || wo.z > 0;
@@ -4572,13 +4785,40 @@ namespace pbrt
         }
 
         // (not in pbrt-v4) The layers, for the same material as one flat stack (layerstack.cs)
-        public TopBxDF TopLayer() { return top; }
-        public BottomBxDF BottomLayer() { return bottom; }
-        public Float Thickness() { return thickness; }
-        public SampledSpectrum Albedo() { return albedo; }
-        public Float G() { return g; }
-        public int MaxDepth() { return maxDepth; }
-        public int NSamples() { return nSamples; }
+        public TopBxDF TopLayer()
+        {
+            return top;
+        }
+
+        public BottomBxDF BottomLayer()
+        {
+            return bottom;
+        }
+
+        public Float Thickness()
+        {
+            return thickness;
+        }
+
+        public SampledSpectrum Albedo()
+        {
+            return albedo;
+        }
+
+        public Float G()
+        {
+            return g;
+        }
+
+        public int MaxDepth()
+        {
+            return maxDepth;
+        }
+
+        public int NSamples()
+        {
+            return nSamples;
+        }
 
         // LayeredBxDF Private Members
         private readonly bool twoSided;
@@ -4593,45 +4833,74 @@ namespace pbrt
     public sealed unsafe class CoatedDiffuseBxDF : LayeredBxDF<DielectricBxDF, DiffuseBxDF>
     {
         // CoatedDiffuseBxDF Public Methods
-        public CoatedDiffuseBxDF() : base(true) { }
+        public CoatedDiffuseBxDF() : base(true)
+        {
+        }
+
         public CoatedDiffuseBxDF(DielectricBxDF top, DiffuseBxDF bottom, Float thickness, SampledSpectrum albedo, Float g,
                                  int maxDepth, int nSamples)
             : base(top, bottom, thickness, albedo, g, maxDepth, nSamples, true)
-        { }
-        public static string Name() { return "CoatedDiffuseBxDF"; }
+        {
+        }
+
+        public static string Name()
+        {
+            return "CoatedDiffuseBxDF";
+        }
     }
 
     // MultiScatterCoatedDiffuseBxDF Definition
     // (not in pbrt-v4) The coated diffuse of pbrt with a coat whose microsurface is walked (every reflection on it)
     public sealed unsafe class MultiScatterCoatedDiffuseBxDF : LayeredBxDF<MultiScatterDielectricBxDF, DiffuseBxDF>
     {
-        public MultiScatterCoatedDiffuseBxDF() : base(true) { }
+        public MultiScatterCoatedDiffuseBxDF() : base(true)
+        {
+        }
+
         public MultiScatterCoatedDiffuseBxDF(MultiScatterDielectricBxDF top, DiffuseBxDF bottom, Float thickness, SampledSpectrum albedo, Float g,
                                              int maxDepth, int nSamples)
             : base(top, bottom, thickness, albedo, g, maxDepth, nSamples, true)
-        { }
-        public static string Name() { return "MultiScatterCoatedDiffuseBxDF"; }
+        {
+        }
+
+        public static string Name()
+        {
+            return "MultiScatterCoatedDiffuseBxDF";
+        }
     }
 
     // CoatedConductorBxDF Definition
     public sealed unsafe class CoatedConductorBxDF : LayeredBxDF<DielectricBxDF, ConductorBxDF>
     {
         // CoatedConductorBxDF Public Methods
-        public CoatedConductorBxDF() : base(true) { }
+        public CoatedConductorBxDF() : base(true)
+        {
+        }
+
         public CoatedConductorBxDF(DielectricBxDF top, ConductorBxDF bottom, Float thickness, SampledSpectrum albedo,
                                    Float g, int maxDepth, int nSamples)
             : base(top, bottom, thickness, albedo, g, maxDepth, nSamples, true)
-        { }
-        public static string Name() { return "CoatedConductorBxDF"; }
+        {
+        }
+
+        public static string Name()
+        {
+            return "CoatedConductorBxDF";
+        }
     }
 
     // HairBxDF Definition
     public sealed unsafe class HairBxDF : BxDF
     {
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public override BxDFFlags Flags() { return BxDFFlags.GlossyReflection; }
+        public override BxDFFlags Flags()
+        {
+            return BxDFFlags.GlossyReflection;
+        }
 
         // HairBxDF Private Methods
         internal static Float Mp(Float cosTheta_i, Float cosTheta_o, Float sinTheta_i, Float sinTheta_o, Float v)
@@ -4732,7 +5001,10 @@ namespace pbrt
             return 2 * p * gamma_t - 2 * gamma_o + p * Pi;
         }
 
-        public static string Name() { return "HairBxDF"; }
+        public static string Name()
+        {
+            return "HairBxDF";
+        }
 
         private static Float Np(Float phi, int p, Float s, Float gamma_o, Float gamma_t)
         {
@@ -4746,7 +5018,9 @@ namespace pbrt
             return TrimmedLogistic(dphi, s, -Pi, Pi);
         }
         // HairBxDF Public Methods
-        public HairBxDF() { }
+        public HairBxDF()
+        {
+        }
 
         public HairBxDF(Float h, Float eta, SampledSpectrum sigma_a, Float beta_m, Float beta_n, Float alpha)
         {
@@ -5242,9 +5516,15 @@ namespace pbrt
         }
 
         /// Return the total size of the tensor's data
-        public size_t size() { return m_size; }
+        public size_t size()
+        {
+            return m_size;
+        }
 
-        public string filename() { return m_filename; }
+        public string filename()
+        {
+            return m_filename;
+        }
 
         private Dictionary<string, Field> m_fields = new Dictionary<string, Field>();
         private string m_filename;
@@ -5400,7 +5680,10 @@ namespace pbrt
     public sealed unsafe class MeasuredBxDF : BxDF
     {
         // MeasuredBxDF Public Methods
-        public MeasuredBxDF() { }
+        public MeasuredBxDF()
+        {
+        }
+
         public MeasuredBxDF(MeasuredBxDFData brdf, SampledWavelengths lambda)
         {
             this.brdf = brdf;
@@ -5409,12 +5692,20 @@ namespace pbrt
 
         private static readonly Dictionary<string, MeasuredBxDFData> loadedData = new Dictionary<string, MeasuredBxDFData>();
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public override BxDFFlags Flags() { return (BxDFFlags.Reflection | BxDFFlags.Glossy); }
+        public override BxDFFlags Flags()
+        {
+            return (BxDFFlags.Reflection | BxDFFlags.Glossy);
+        }
 
         // MeasuredBxDF Private Methods
-        private static Float theta2u(Float theta) { return std.sqrt(theta * (2 / Pi)); }
+        private static Float theta2u(Float theta)
+        {
+            return std.sqrt(theta * (2 / Pi));
+        }
 
         public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)
         {
@@ -5450,12 +5741,25 @@ namespace pbrt
             Float jacobian = 4f * Dot(wo, wm) * std.max<Float>(2 * Sqr(Pi) * u_wm.x * sinTheta_m, 1e-6f);
             return vndfPDF * pdf / jacobian;
         }
-        private static Float phi2u(Float phi) { return phi * (1 / (2 * Pi)) + .5f; }
+        private static Float phi2u(Float phi)
+        {
+            return phi * (1 / (2 * Pi)) + .5f;
+        }
 
-        public static string Name() { return "MeasuredBxDF"; }
+        public static string Name()
+        {
+            return "MeasuredBxDF";
+        }
 
-        private static Float u2theta(Float u) { return Sqr(u) * (Pi / 2f); }
-        private static Float u2phi(Float u) { return (2f * u - 1f) * Pi; }
+        private static Float u2theta(Float u)
+        {
+            return Sqr(u) * (Pi / 2f);
+        }
+
+        private static Float u2phi(Float u)
+        {
+            return (2f * u - 1f) * Pi;
+        }
 
         public static MeasuredBxDFData BRDFDataFromFile(string filename)
         {
@@ -5569,8 +5873,14 @@ namespace pbrt
     public sealed unsafe class NormalizedFresnelBxDF : BxDF
     {
         // NormalizedFresnelBxDF Public Methods
-        public NormalizedFresnelBxDF() { }
-        public NormalizedFresnelBxDF(Float eta) { this.eta = eta; }
+        public NormalizedFresnelBxDF()
+        {
+        }
+
+        public NormalizedFresnelBxDF(Float eta)
+        {
+            this.eta = eta;
+        }
 
         public override pstd.optional<BSDFSample> Sample_f(Vector3f wo, Float uc, Point2f u, TransportMode mode,
                                                            BxDFReflTransFlags sampleFlags)
@@ -5603,9 +5913,14 @@ namespace pbrt
             return SameHemisphere(wo, wi) ? AbsCosTheta(wi) * InvPi : 0;
         }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public static string Name() { return "NormalizedFresnelBxDF"; }
+        public static string Name()
+        {
+            return "NormalizedFresnelBxDF";
+        }
 
         public override BxDFFlags Flags()
         {

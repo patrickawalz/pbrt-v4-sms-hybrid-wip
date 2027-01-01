@@ -53,9 +53,20 @@ namespace pbrt
             }
         }
 
-        public int Count() { return parts.Length; }
-        public MicrofacetDistribution Part(int i) { return parts[i]; }
-        public double Share(int i) { return shares[i]; }
+        public int Count()
+        {
+            return parts.Length;
+        }
+
+        public MicrofacetDistribution Part(int i)
+        {
+            return parts[i];
+        }
+
+        public double Share(int i)
+        {
+            return shares[i];
+        }
 
         public override Float D(Vector3f wm)
         {
@@ -257,10 +268,25 @@ namespace pbrt
         }
 
         // (the V-cavity masking is written for the slopes of one distribution)
-        public override double UnitSlopeCdf(double x) { throw new NotSupportedException("LayeredDistribution has no V-cavity form"); }
-        public override double UnitSlopeDensity(double x) { throw new NotSupportedException("LayeredDistribution has no V-cavity form"); }
-        public override double UnitSlopeMoment(double x) { throw new NotSupportedException("LayeredDistribution has no V-cavity form"); }
-        public override double SampleUnitSlopeAcross(double x, double u) { throw new NotSupportedException("LayeredDistribution has no V-cavity form"); }
+        public override double UnitSlopeCdf(double x)
+        {
+            throw new NotSupportedException("LayeredDistribution has no V-cavity form");
+        }
+
+        public override double UnitSlopeDensity(double x)
+        {
+            throw new NotSupportedException("LayeredDistribution has no V-cavity form");
+        }
+
+        public override double UnitSlopeMoment(double x)
+        {
+            throw new NotSupportedException("LayeredDistribution has no V-cavity form");
+        }
+
+        public override double SampleUnitSlopeAcross(double x, double u)
+        {
+            throw new NotSupportedException("LayeredDistribution has no V-cavity form");
+        }
 
         public override string ToString()
         {

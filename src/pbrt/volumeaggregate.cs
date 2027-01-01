@@ -375,15 +375,35 @@ namespace pbrt
                 return true;
             }
 
-            public Float Start() { return start; }
-            public Float End() { return end; }
-            public int[] Volumes() { return node.volumes; }
+            public Float Start()
+            {
+                return start;
+            }
+
+            public Float End()
+            {
+                return end;
+            }
+
+            public int[] Volumes()
+            {
+                return node.volumes;
+            }
             // The largest density of the k-th volume of the node over the node
-            public Float MaxDensity(int k) { return node.maxDensity[k]; }
+            public Float MaxDensity(int k)
+            {
+                return node.maxDensity[k];
+            }
             // The smallest density of the k-th volume of the node over the node (zero where it is not known)
-            public Float MinDensity(int k) { return node.minDensity[k]; }
+            public Float MinDensity(int k)
+            {
+                return node.minDensity[k];
+            }
             // The mean density of the k-th volume of the node over the node (between the two; zero where it is not known)
-            public Float MeanDensity(int k) { return node.meanDensity[k]; }
+            public Float MeanDensity(int k)
+            {
+                return node.meanDensity[k];
+            }
 
             private VolumeAggregate aggregate;
             private Point3f o;
@@ -407,11 +427,30 @@ namespace pbrt
             return nodes[Leaf(p)].volumes;
         }
 
-        public AggregateMember Member(int index) { return members[index]; }
-        public int MemberCount() { return members.Count; }
-        public int NodeCount() { return nodes.Count; }
-        public int LeafCount() { return leaves; }
-        public int Depth() { return deepest; }
+        public AggregateMember Member(int index)
+        {
+            return members[index];
+        }
+
+        public int MemberCount()
+        {
+            return members.Count;
+        }
+
+        public int NodeCount()
+        {
+            return nodes.Count;
+        }
+
+        public int LeafCount()
+        {
+            return leaves;
+        }
+
+        public int Depth()
+        {
+            return deepest;
+        }
 
         private List<AggregateMember> members = new List<AggregateMember>();
         private List<Node> nodes = new List<Node>();
@@ -429,9 +468,15 @@ namespace pbrt
             volumeIntegrator = member.medium.volumeIntegrator;
         }
 
-        public override string ToString() { return StringPrintf("[ BoundedMedium medium: %s ]", member.medium); }
+        public override string ToString()
+        {
+            return StringPrintf("[ BoundedMedium medium: %s ]", member.medium);
+        }
 
-        public override bool IsEmissive() { return member.medium.IsEmissive(); }
+        public override bool IsEmissive()
+        {
+            return member.medium.IsEmissive();
+        }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {
@@ -510,9 +555,15 @@ namespace pbrt
                                 aggregate.LeafCount(), aggregate.Depth());
         }
 
-        public override bool IsEmissive() { return emissive; }
+        public override bool IsEmissive()
+        {
+            return emissive;
+        }
 
-        public VolumeAggregate Aggregate() { return aggregate; }
+        public VolumeAggregate Aggregate()
+        {
+            return aggregate;
+        }
 
         // The emission of the aggregate as one light (media_emission_light.cs): the box of its members in render space, and
         // over a box of it the sum of what the members say of their own

@@ -25,7 +25,10 @@ namespace pbrt
         public static PBRTOptions Options;
 
         // Options Inline Functions
-        public static BasicPBRTOptions GetOptions() { return Options; }
+        public static BasicPBRTOptions GetOptions()
+        {
+            return Options;
+        }
     }
 
     // RenderingCoordinateSystem Definition

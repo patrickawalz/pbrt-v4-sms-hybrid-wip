@@ -60,7 +60,9 @@ namespace pbrt
     // it loses the light that the shadowing takes, and it is not polarised.
     public sealed unsafe class BraggLayerBxDF : BxDF
     {
-        public BraggLayerBxDF() { }
+        public BraggLayerBxDF()
+        {
+        }
 
         public BraggLayerBxDF(ThinFilmStack film, Float hostEta, MicrofacetDistribution mfDistrib, bool single = false, int maxOrder = 64)
         {
@@ -85,7 +87,10 @@ namespace pbrt
             return BxDFFlags.GlossyReflection | BxDFFlags.GlossyTransmission | BxDFFlags.SpecularTransmission;
         }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         // The reflectance R and the transmittance T of a facet for unpolarised light that meets it with the cosine `cosine`
         // (positive) from above the layer or from below: their sum is one unless the films absorb. Returns the probability
@@ -711,7 +716,10 @@ namespace pbrt
             return new BSDFSample(T * (shadowing / AbsCosTheta(wo)), -wo, pt / (pr + pt), BxDFFlags.SpecularTransmission);
         }
 
-        public override void Regularize() { mfDistrib.Regularize(); }
+        public override void Regularize()
+        {
+            mfDistrib.Regularize();
+        }
 
         public override string ToString()
         {
@@ -817,11 +825,25 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, stack);
         }
 
-        public static string Name() { return "BraggMaterial"; }
+        public static string Name()
+        {
+            return "BraggMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)

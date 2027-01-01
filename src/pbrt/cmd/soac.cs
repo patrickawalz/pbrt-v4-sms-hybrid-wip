@@ -24,10 +24,21 @@ using System.Text;
 
 public sealed class OptionalString
 {
-    public OptionalString() { }
-    public OptionalString(string s) { this.s = s; set = true; }
+    public OptionalString()
+    {
+    }
 
-    public static implicit operator bool(OptionalString o) { return o.set; }
+    public OptionalString(string s)
+    {
+        this.s = s;
+        set = true;
+    }
+
+    public static implicit operator bool(OptionalString o)
+    {
+        return o.set;
+    }
+
     public static implicit operator string(OptionalString o)
     {
         Debug.Assert(o.set);
@@ -43,8 +54,15 @@ public sealed class OptionalString
         Debug.Assert(o.set);
         return o.s != str;
     }
-    public override bool Equals(object obj) { return base.Equals(obj); }
-    public override int GetHashCode() { return base.GetHashCode(); }
+    public override bool Equals(object obj)
+    {
+        return base.Equals(obj);
+    }
+
+    public override int GetHashCode()
+    {
+        return base.GetHashCode();
+    }
 
     public string s = "";
     public bool set = false;
@@ -115,14 +133,29 @@ public static class SoacMain
         stdout.Append(Format(fmt, args));
     }
 
-    static bool isspace(char c) { return c == ' ' || (c >= '\t' && c <= '\r'); }
-    static bool isalpha(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
-    static bool isalnum(char c) { return isalpha(c) || (c >= '0' && c <= '9'); }
+    static bool isspace(char c)
+    {
+        return c == ' ' || (c >= '\t' && c <= '\r');
+    }
+
+    static bool isalpha(char c)
+    {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+    }
+
+    static bool isalnum(char c)
+    {
+        return isalpha(c) || (c >= '0' && c <= '9');
+    }
 
     static string fileContents;
     static int pos = 0;
 
-    static bool eof() { return pos == fileContents.Length; }
+    static bool eof()
+    {
+        return pos == fileContents.Length;
+    }
+
     static char getc()
     {
         Debug.Assert(!eof());

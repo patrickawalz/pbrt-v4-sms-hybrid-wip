@@ -42,11 +42,20 @@ namespace pbrt
     public sealed unsafe class HaltonSampler : Sampler
     {
 
-        public override int SamplesPerPixel() { return samplesPerPixel; }
+        public override int SamplesPerPixel()
+        {
+            return samplesPerPixel;
+        }
 
-        public static string Name() { return "HaltonSampler"; }
+        public static string Name()
+        {
+            return "HaltonSampler";
+        }
 
-        public RandomizeStrategy GetRandomizeStrategy() { return randomize; }
+        public RandomizeStrategy GetRandomizeStrategy()
+        {
+            return randomize;
+        }
 
         public override void StartPixelSample(Point2i p, int sampleIndex, int dim = 0)
         {
@@ -211,7 +220,10 @@ namespace pbrt
     public sealed unsafe class PaddedSobolSampler : Sampler
     {
         // PaddedSobolSampler Public Methods
-        public static string Name() { return "PaddedSobolSampler"; }
+        public static string Name()
+        {
+            return "PaddedSobolSampler";
+        }
 
         public PaddedSobolSampler(int samplesPerPixel, RandomizeStrategy randomizer, int seed = 0)
         {
@@ -224,7 +236,10 @@ namespace pbrt
                     samplesPerPixel));
         }
 
-        public override int SamplesPerPixel() { return samplesPerPixel; }
+        public override int SamplesPerPixel()
+        {
+            return samplesPerPixel;
+        }
 
         public override void StartPixelSample(Point2i p, int index, int dim = 0)
         {
@@ -257,9 +272,15 @@ namespace pbrt
                                SampleDimension(1, (uint32_t)index, (uint32_t)(hash >> 32)));
         }
 
-        public override Point2f GetPixel2D() { return Get2D(); }
+        public override Point2f GetPixel2D()
+        {
+            return Get2D();
+        }
 
-        public RandomizeStrategy GetRandomizeStrategy() { return randomize; }
+        public RandomizeStrategy GetRandomizeStrategy()
+        {
+            return randomize;
+        }
 
         // PaddedSobolSampler Private Methods
         Float SampleDimension(int dimension, uint32_t a, uint32_t hash)
@@ -336,9 +357,15 @@ namespace pbrt
             nBase4Digits = Log2Int(res) + log4SamplesPerPixel;
         }
 
-        public static string Name() { return "ZSobolSampler"; }
+        public static string Name()
+        {
+            return "ZSobolSampler";
+        }
 
-        public override int SamplesPerPixel() { return 1 << log2SamplesPerPixel; }
+        public override int SamplesPerPixel()
+        {
+            return 1 << log2SamplesPerPixel;
+        }
 
         public override void StartPixelSample(Point2i p, int index, int dim = 0)
         {
@@ -384,7 +411,10 @@ namespace pbrt
                                    SobolSample(si, 1, new OwenScrambler(sampleHash1)));
         }
 
-        public override Point2f GetPixel2D() { return Get2D(); }
+        public override Point2f GetPixel2D()
+        {
+            return Get2D();
+        }
 
         public uint64_t GetSampleIndex()
         {
@@ -494,9 +524,15 @@ namespace pbrt
     public sealed unsafe class PMJ02BNSampler : Sampler
     {
 
-        public override int SamplesPerPixel() { return samplesPerPixel; }
+        public override int SamplesPerPixel()
+        {
+            return samplesPerPixel;
+        }
 
-        public static string Name() { return "PMJ02BNSampler"; }
+        public static string Name()
+        {
+            return "PMJ02BNSampler";
+        }
 
         public override void StartPixelSample(Point2i p, int index, int dim = 0)
         {
@@ -627,8 +663,15 @@ namespace pbrt
             this.seed = seed;
         }
 
-        public override int SamplesPerPixel() { return samplesPerPixel; }
-        public static string Name() { return "IndependentSampler"; }
+        public override int SamplesPerPixel()
+        {
+            return samplesPerPixel;
+        }
+
+        public static string Name()
+        {
+            return "IndependentSampler";
+        }
 
         public override void StartPixelSample(Point2i p, int sampleIndex, int dimension = 0)
         {
@@ -636,9 +679,22 @@ namespace pbrt
             rng.Advance((long)((uint64_t)sampleIndex * 65536ul + (uint64_t)dimension));
         }
 
-        public override Float Get1D() { return rng.Uniform<Float>(); }
-        public override Point2f Get2D() { Float a = rng.Uniform<Float>(); Float b = rng.Uniform<Float>(); return new Point2f(a, b); }
-        public override Point2f GetPixel2D() { return Get2D(); }
+        public override Float Get1D()
+        {
+            return rng.Uniform<Float>();
+        }
+
+        public override Point2f Get2D()
+        {
+            Float a = rng.Uniform<Float>();
+            Float b = rng.Uniform<Float>();
+            return new Point2f(a, b);
+        }
+
+        public override Point2f GetPixel2D()
+        {
+            return Get2D();
+        }
 
         public override string ToString()
         {
@@ -681,9 +737,15 @@ namespace pbrt
             scale = RoundUpPow2(std.max(fullResolution.x, fullResolution.y));
         }
 
-        public static string Name() { return "SobolSampler"; }
+        public static string Name()
+        {
+            return "SobolSampler";
+        }
 
-        public override int SamplesPerPixel() { return samplesPerPixel; }
+        public override int SamplesPerPixel()
+        {
+            return samplesPerPixel;
+        }
 
         public override void StartPixelSample(Point2i p, int sampleIndex, int dim = 0)
         {
@@ -798,8 +860,15 @@ namespace pbrt
             this.jitter = jitter;
         }
 
-        public override int SamplesPerPixel() { return xPixelSamples * yPixelSamples; }
-        public static string Name() { return "StratifiedSampler"; }
+        public override int SamplesPerPixel()
+        {
+            return xPixelSamples * yPixelSamples;
+        }
+
+        public static string Name()
+        {
+            return "StratifiedSampler";
+        }
 
         public override void StartPixelSample(Point2i p, int index, int dim = 0)
         {
@@ -834,7 +903,10 @@ namespace pbrt
             return new Point2f((x + dx) / xPixelSamples, (y + dy) / yPixelSamples);
         }
 
-        public override Point2f GetPixel2D() { return Get2D(); }
+        public override Point2f GetPixel2D()
+        {
+            return Get2D();
+        }
 
         public override string ToString()
         {
@@ -898,9 +970,15 @@ namespace pbrt
             this.X = new pstd.vector<PrimarySample>();
         }
 
-        public int GetNextIndex() { return streamIndex + streamCount * sampleIndex++; }
+        public int GetNextIndex()
+        {
+            return streamIndex + streamCount * sampleIndex++;
+        }
 
-        public override int SamplesPerPixel() { return mutationsPerPixel; }
+        public override int SamplesPerPixel()
+        {
+            return mutationsPerPixel;
+        }
 
         public override void StartPixelSample(Point2i p, int sampleIndex, int dim = 0)
         {
@@ -1185,9 +1263,17 @@ namespace pbrt
             return u[index];
         }
 
-        public override Point2f Get2D() { Float a = Get1D(); Float b = Get1D(); return new Point2f(a, b); }
+        public override Point2f Get2D()
+        {
+            Float a = Get1D();
+            Float b = Get1D();
+            return new Point2f(a, b);
+        }
 
-        public override Point2f GetPixel2D() { return Get2D(); }
+        public override Point2f GetPixel2D()
+        {
+            return Get2D();
+        }
 
         public override string ToString()
         {
@@ -1207,7 +1293,9 @@ namespace pbrt
             return ds;
         }
 
-        DebugMLTSampler(int nSampleStreams) : base(1, 0, 0.5f, 0.5f, nSampleStreams) { }
+        DebugMLTSampler(int nSampleStreams) : base(1, 0, 0.5f, 0.5f, nSampleStreams)
+        {
+        }
 
         List<Float> u = new List<Float>();
     }

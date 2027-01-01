@@ -333,9 +333,20 @@ namespace pbrt
         // The pyramid of the gradients of the height map, set by Attach
         public LeanMap heights;
 
-        public override FloatTexture GetDisplacement() { return null; }
-        public override Image GetNormalMap() { return null; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return null;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return null;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)

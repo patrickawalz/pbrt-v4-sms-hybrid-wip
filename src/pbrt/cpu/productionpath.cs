@@ -49,7 +49,10 @@ namespace pbrt
         {
         }
 
-        protected override bool RecordsAovs() { return true; }
+        protected override bool RecordsAovs()
+        {
+            return true;
+        }
 
         public override SampledSpectrum Li(RayDifferential ray, ref SampledWavelengths lambda, Sampler sampler, VisibleSurface visibleSurf)
         {
@@ -825,7 +828,10 @@ namespace pbrt
             return L;
         }
 
-        public override string ToString() { return StringPrintf("[ ProductionPathIntegrator maxDepth: %d lightSampler: %s ]", maxDepth, lightSampler); }
+        public override string ToString()
+        {
+            return StringPrintf("[ ProductionPathIntegrator maxDepth: %d lightSampler: %s ]", maxDepth, lightSampler);
+        }
 
         public static ProductionPathIntegrator Create(ParameterDictionary parameters, Camera camera, Sampler sampler, Primitive aggregate, List<Light> lights,
                                                       FileLoc loc)

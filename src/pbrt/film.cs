@@ -511,7 +511,10 @@ namespace pbrt
     public sealed unsafe class VisibleSurface
     {
 
-        public static implicit operator bool(VisibleSurface v) { return v != null && v.set; }
+        public static implicit operator bool(VisibleSurface v)
+        {
+            return v != null && v.set;
+        }
         // VisibleSurface Public Methods
         public VisibleSurface(SurfaceInteraction si, SampledSpectrum albedo, SampledWavelengths lambda)
         {
@@ -529,7 +532,9 @@ namespace pbrt
             material = si.material;
         }
 
-        public VisibleSurface() { }
+        public VisibleSurface()
+        {
+        }
 
         public override string ToString()
         {
@@ -750,12 +755,35 @@ namespace pbrt
             pbrt.LOG_VERBOSE("Created film with full resolution %s, pixelBounds %s", fullResolution, pixelBounds);
         }
 
-        public override Point2i FullResolution() { return fullResolution; }
-        public override Bounds2i PixelBounds() { return pixelBounds; }
-        public override Float Diagonal() { return diagonal; }
-        public override Filter GetFilter() { return filter; }
-        public override PixelSensor GetPixelSensor() { return sensor; }
-        public override string GetFilename() { return filename; }
+        public override Point2i FullResolution()
+        {
+            return fullResolution;
+        }
+
+        public override Bounds2i PixelBounds()
+        {
+            return pixelBounds;
+        }
+
+        public override Float Diagonal()
+        {
+            return diagonal;
+        }
+
+        public override Filter GetFilter()
+        {
+            return filter;
+        }
+
+        public override PixelSensor GetPixelSensor()
+        {
+            return sensor;
+        }
+
+        public override string GetFilename()
+        {
+            return filename;
+        }
 
         public override SampledWavelengths SampleWavelengths(Float u)
         {
@@ -825,7 +853,10 @@ namespace pbrt
         }
 
         // RGBFilm Public Methods
-        public override bool UsesVisibleSurface() { return aovBuffer != null; }
+        public override bool UsesVisibleSurface()
+        {
+            return aovBuffer != null;
+        }
 
         public bool premultiplyAlpha;
 
@@ -1591,7 +1622,10 @@ namespace pbrt
             return outputRGBFromSensorRGB * cameraRGB;
         }
 
-        public override bool UsesVisibleSurface() { return true; }
+        public override bool UsesVisibleSurface()
+        {
+            return true;
+        }
 
         public override RGB GetPixelRGB(Point2i p, Float splatScale = 1)
         {
@@ -1911,7 +1945,10 @@ namespace pbrt
         }
 
         // SpectralFilm Public Methods
-        public override bool UsesVisibleSurface() { return aovBuffer != null; }
+        public override bool UsesVisibleSurface()
+        {
+            return aovBuffer != null;
+        }
 
         public override SampledWavelengths SampleWavelengths(Float u)
         {

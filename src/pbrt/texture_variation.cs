@@ -117,7 +117,10 @@ namespace pbrt
             return pbrt.RGBSpectrumBound(spectrumType, colorSpace, m);
         }
 
-        public override string ToString() { return pbrt.StringPrintf("[ SpectrumVariationTexture hue: %f saturation: %f value: %f seed: %d ]", hue, saturation, value, seed); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ SpectrumVariationTexture hue: %f saturation: %f value: %f seed: %d ]", hue, saturation, value, seed);
+        }
 
         // "texture tex" (the base color: an "imagemap", "strandcolor" or another "variation"; absent: "rgb base", white by default), "float hue" (the range of the shift in
         // degrees, +-), "float saturation" and "float value" (the ranges, as fractions of the base: 0.2 is +-20%), "integer seed"

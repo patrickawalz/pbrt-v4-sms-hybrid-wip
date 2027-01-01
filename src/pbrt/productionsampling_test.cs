@@ -32,7 +32,10 @@ namespace pbrt
             public SampledSpectrum sigma_t;
             protected RNG own;
 
-            public override Float GenerateRandomNumber() { return own.Uniform<Float>(); }
+            public override Float GenerateRandomNumber()
+            {
+                return own.Uniform<Float>();
+            }
         }
 
         sealed class Fog : Known
@@ -723,9 +726,21 @@ namespace pbrt
         // A smooth density for a texture medium: 0.6 + 0.5 sin(...), never below 0.1
         private class WaveTexture : FloatTexture
         {
-            public override string ToString() { return "[ WaveTexture ]"; }
-            public override Float MinValue() { return -.5f; }
-            public override Float MaxValue() { return .5f; }
+            public override string ToString()
+            {
+                return "[ WaveTexture ]";
+            }
+
+            public override Float MinValue()
+            {
+                return -.5f;
+            }
+
+            public override Float MaxValue()
+            {
+                return .5f;
+            }
+
             public override Float Evaluate(TextureEvalContext ctx)
             {
                 ++evaluations;

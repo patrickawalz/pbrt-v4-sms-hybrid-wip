@@ -18,7 +18,10 @@ namespace pbrt
 {
     public sealed unsafe partial class FloatCloudTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {

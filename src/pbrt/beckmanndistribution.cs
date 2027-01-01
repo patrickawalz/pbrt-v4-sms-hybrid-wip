@@ -40,7 +40,10 @@ namespace pbrt
             return std.exp(-e) / (Pi * alpha_x * alpha_y * cos4Theta);
         }
 
-        public override bool EffectivelySmooth() { return std.max(alpha_x, alpha_y) < 1e-3f; }
+        public override bool EffectivelySmooth()
+        {
+            return std.max(alpha_x, alpha_y) < 1e-3f;
+        }
 
         // (erf(a) - 1) / 2 + exp(-a^2) / (2 a sqrt(pi)), a = 1 / (alpha |tan(theta)|)
         public override Float Lambda(Vector3f w)
@@ -161,8 +164,15 @@ namespace pbrt
 
         // BeckmannDistribution V-Cavity Methods
         // The slopes of the unit distribution: P2(x) = exp(-x^2) / sqrt(pi)
-        public override Float AlphaX() { return alpha_x; }
-        public override Float AlphaY() { return alpha_y; }
+        public override Float AlphaX()
+        {
+            return alpha_x;
+        }
+
+        public override Float AlphaY()
+        {
+            return alpha_y;
+        }
 
         public override double UnitSlopeCdf(double x)
         {

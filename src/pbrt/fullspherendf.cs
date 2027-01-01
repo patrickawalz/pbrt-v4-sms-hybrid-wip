@@ -52,7 +52,10 @@ namespace pbrt
             }
         }
 
-        public Vector3f Mean() { return mean; }
+        public Vector3f Mean()
+        {
+            return mean;
+        }
 
         public override Float VisibleD(Vector3f w, Vector3f wm)
         {

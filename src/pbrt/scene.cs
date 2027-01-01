@@ -17,7 +17,12 @@ namespace pbrt
     public unsafe class SceneEntity
     {
         // SceneEntity Public Methods
-        public SceneEntity() { parameters = new ParameterDictionary(); loc = new FileLoc(); }
+        public SceneEntity()
+        {
+            parameters = new ParameterDictionary();
+            loc = new FileLoc();
+        }
+
         public SceneEntity(string name, ParameterDictionary parameters, FileLoc loc)
         {
             this.name = name;
@@ -38,7 +43,11 @@ namespace pbrt
 
     public unsafe class TransformedSceneEntity : SceneEntity
     {
-        public TransformedSceneEntity() { renderFromObject = new AnimatedTransform(); }
+        public TransformedSceneEntity()
+        {
+            renderFromObject = new AnimatedTransform();
+        }
+
         public TransformedSceneEntity(string name, ParameterDictionary parameters, FileLoc loc,
                                       AnimatedTransform renderFromObject)
             : base(name, parameters, loc)
@@ -59,7 +68,10 @@ namespace pbrt
     public unsafe class CameraSceneEntity : SceneEntity
     {
         // CameraSceneEntity Public Methods
-        public CameraSceneEntity() { }
+        public CameraSceneEntity()
+        {
+        }
+
         public CameraSceneEntity(string name, ParameterDictionary parameters, FileLoc loc,
                                  CameraTransform cameraTransform, string medium)
             : base(name, parameters, loc)
@@ -74,7 +86,10 @@ namespace pbrt
 
     public unsafe class ShapeSceneEntity : SceneEntity
     {
-        public ShapeSceneEntity() { }
+        public ShapeSceneEntity()
+        {
+        }
+
         public ShapeSceneEntity(string name, ParameterDictionary parameters, FileLoc loc,
                                 Transform renderFromObject, Transform objectFromRender,
                                 bool reverseOrientation, int materialIndex, string materialName,
@@ -101,7 +116,10 @@ namespace pbrt
 
     public unsafe class AnimatedShapeSceneEntity : TransformedSceneEntity
     {
-        public AnimatedShapeSceneEntity() { }
+        public AnimatedShapeSceneEntity()
+        {
+        }
+
         public AnimatedShapeSceneEntity(string name, ParameterDictionary parameters, FileLoc loc,
                                         AnimatedTransform renderFromObject, Transform identity,
                                         bool reverseOrientation, int materialIndex, string materialName,
@@ -127,7 +145,10 @@ namespace pbrt
 
     public unsafe class InstanceDefinitionSceneEntity
     {
-        public InstanceDefinitionSceneEntity() { }
+        public InstanceDefinitionSceneEntity()
+        {
+        }
+
         public InstanceDefinitionSceneEntity(string name, FileLoc loc)
         {
             this.name = name;
@@ -144,7 +165,10 @@ namespace pbrt
 
     public unsafe class LightSceneEntity : TransformedSceneEntity
     {
-        public LightSceneEntity() { }
+        public LightSceneEntity()
+        {
+        }
+
         public LightSceneEntity(string name, ParameterDictionary parameters, FileLoc loc,
                                 AnimatedTransform renderFromLight, string medium)
             : base(name, parameters, loc, renderFromLight)
@@ -157,7 +181,10 @@ namespace pbrt
 
     public unsafe class InstanceSceneEntity
     {
-        public InstanceSceneEntity() { }
+        public InstanceSceneEntity()
+        {
+        }
+
         public InstanceSceneEntity(string n, FileLoc loc, AnimatedTransform renderFromInstanceAnim)
         {
             name = n;
@@ -1440,7 +1467,10 @@ namespace pbrt
                 return g;
             }
             // GraphicsState Public Methods
-            public GraphicsState() { currentMaterialIndex = 0; }
+            public GraphicsState()
+            {
+                currentMaterialIndex = 0;
+            }
 
             // GraphicsState Public Members
             public string currentInsideMedium = "", currentOutsideMedium = "";
@@ -1472,7 +1502,10 @@ namespace pbrt
 
         sealed class ActiveInstanceDefinition
         {
-            public ActiveInstanceDefinition(string name, FileLoc loc) { entity = new InstanceDefinitionSceneEntity(name, loc); }
+            public ActiveInstanceDefinition(string name, FileLoc loc)
+            {
+                entity = new InstanceDefinitionSceneEntity(name, loc);
+            }
 
             public object mutex = new object();
             public int activeImports = 1;
@@ -1534,7 +1567,10 @@ namespace pbrt
             return MakeAnimated(graphicsState.ctm, (int i) => RenderFromObject(i));
         }
 
-        bool CTMIsAnimated() { return graphicsState.ctm.IsAnimated(); }
+        bool CTMIsAnimated()
+        {
+            return graphicsState.ctm.IsAnimated();
+        }
 
         public override string ToString()
         {

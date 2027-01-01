@@ -184,7 +184,9 @@ namespace pbrt
     // A rough or smooth barbule surface whose facets reflect as the stack of rods does (the colour depends on the angle between the rods and the plane of incidence), with its Mueller matrix
     public sealed unsafe class FeatherBxDF : BxDF
     {
-        public FeatherBxDF() { }
+        public FeatherBxDF()
+        {
+        }
 
         public FeatherBxDF(FeatherTable table, SampledWavelengths lambda, MicrofacetDistribution mfDistrib, Float rodAngle)
         {
@@ -194,17 +196,35 @@ namespace pbrt
             this.mfDistrib = mfDistrib;
         }
 
-        public bool IsSpecular() { return mfDistrib.EffectivelySmooth(); }
+        public bool IsSpecular()
+        {
+            return mfDistrib.EffectivelySmooth();
+        }
 
-        public static string Name() { return "FeatherBxDF"; }
+        public static string Name()
+        {
+            return "FeatherBxDF";
+        }
 
-        public override string ToString() { return StringPrintf("[ FeatherBxDF mfDistrib: %s ]", mfDistrib); }
+        public override string ToString()
+        {
+            return StringPrintf("[ FeatherBxDF mfDistrib: %s ]", mfDistrib);
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
-        public override BxDFFlags Flags() { return mfDistrib.EffectivelySmooth() ? BxDFFlags.SpecularReflection : BxDFFlags.GlossyReflection; }
+        public override BxDFFlags Flags()
+        {
+            return mfDistrib.EffectivelySmooth() ? BxDFFlags.SpecularReflection : BxDFFlags.GlossyReflection;
+        }
 
-        public override void Regularize() { mfDistrib.Regularize(); }
+        public override void Regularize()
+        {
+            mfDistrib.Regularize();
+        }
 
         // The angle between the rods and the plane of incidence on the facet of the normal wm: the rods go along the angle rodAngle of the
         // surface, both are taken in the plane of the facet
@@ -416,18 +436,35 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public static string Name() { return "FeatherMaterial"; }
+        public static string Name()
+        {
+            return "FeatherMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return "[ FeatherMaterial ]"; }
+        public override string ToString()
+        {
+            return "[ FeatherMaterial ]";
+        }
 
         public static FeatherMaterial Create(TextureParameterDictionary parameters, Image normalMap, FileLoc loc)
         {

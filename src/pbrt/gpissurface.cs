@@ -174,9 +174,15 @@ namespace pbrt
             return scalar / wi.z;
         }
 
-        public static string Name() { return "GpisSurfaceBxDF"; }
+        public static string Name()
+        {
+            return "GpisSurfaceBxDF";
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         public override void Regularize()
         {
@@ -434,11 +440,20 @@ namespace pbrt
             return null;
         }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
 
-        public override Image GetNormalMap() { return normalMap; }
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
 
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override string ToString()
         {

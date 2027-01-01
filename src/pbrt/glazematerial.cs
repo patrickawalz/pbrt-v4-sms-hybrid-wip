@@ -34,9 +34,15 @@ namespace pbrt
             this.crackColor = crackColor;
         }
 
-        public static string Name() { return "GlazeMaterial"; }
+        public static string Name()
+        {
+            return "GlazeMaterial";
+        }
 
-        protected override Material VolumeSource() { return film; }
+        protected override Material VolumeSource()
+        {
+            return film;
+        }
 
         // A hash of two cell indices and the seed to [0, 1)
         private static Float Hash(int x, int y, uint salt)
@@ -98,7 +104,10 @@ namespace pbrt
             return film.GetBSDF(ctx, ref lambda);
         }
 
-        public override string ToString() { return "[ GlazeMaterial ]"; }
+        public override string ToString()
+        {
+            return "[ GlazeMaterial ]";
+        }
 
         public static GlazeMaterial Create(System.Collections.Generic.IDictionary<string, Material> namedMaterials, TextureParameterDictionary parameters, Image normalMap,
                                            FileLoc loc)

@@ -68,7 +68,10 @@ namespace pbrt
             }
         }
 
-        private static SampledSpectrum S(float v) { return new SampledSpectrum(v); }
+        private static SampledSpectrum S(float v)
+        {
+            return new SampledSpectrum(v);
+        }
 
         private static OpticalSlabBxDF Slab(float thickness, float rotationDegrees, float a1, float a2, float dichroism, float axisDegrees)
         {

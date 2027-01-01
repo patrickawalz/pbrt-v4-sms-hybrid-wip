@@ -203,7 +203,10 @@ namespace pbrt
             return Clamp(fresnel.Average(), 0, 1);
         }
 
-        private static Vector3f V(Vector3<double> v) { return new Vector3f((Float)v.x, (Float)v.y, (Float)v.z); }
+        private static Vector3f V(Vector3<double> v)
+        {
+            return new Vector3f((Float)v.x, (Float)v.y, (Float)v.z);
+        }
 
         // One walk from wo. With `connect`, what each event sends to wi is added to `sum` (times |cos wi|: a density when the
         // weights are those of `unit`); the events of the first scattering are left out unless `first`. Returns whether the

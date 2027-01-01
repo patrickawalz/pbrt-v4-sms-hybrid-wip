@@ -72,9 +72,20 @@ namespace pbrt
             if (maxAnisotropy != o.maxAnisotropy) return maxAnisotropy < o.maxAnisotropy ? -1 : 1;
             return 0;
         }
-        public bool Equals(MIPMapFilterOptions o) { return CompareTo(o) == 0; }
-        public override bool Equals(object obj) { return obj is MIPMapFilterOptions o && Equals(o); }
-        public override int GetHashCode() { return HashCode.Combine(filter, maxAnisotropy); }
+        public bool Equals(MIPMapFilterOptions o)
+        {
+            return CompareTo(o) == 0;
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is MIPMapFilterOptions o && Equals(o);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(filter, maxAnisotropy);
+        }
 
         public override string ToString()
         {
@@ -133,7 +144,10 @@ namespace pbrt
             CHECK(level >= 0 && level < (int)pyramid.size());
             return pyramid[level].Resolution();
         }
-        public int Levels() { return (int)pyramid.size(); }
+        public int Levels()
+        {
+            return (int)pyramid.size();
+        }
 
         // MIPMap Method Definitions
         public MIPMap(Image image, RGBColorSpace colorSpace, WrapMode wrapMode, MIPMapFilterOptions options)
@@ -157,10 +171,20 @@ namespace pbrt
             for (int i = 0; i < (int)pyramid.size(); ++i)
                 imageMapBytes += (long)pyramid[i].BytesUsed();
         }
-        public RGBColorSpace GetRGBColorSpace() { return colorSpace; }
-        public Image GetLevel(int level) { return pyramid[level]; }
+        public RGBColorSpace GetRGBColorSpace()
+        {
+            return colorSpace;
+        }
+
+        public Image GetLevel(int level)
+        {
+            return pyramid[level];
+        }
         // (not in pbrt-v4)
-        public WrapMode GetWrapMode() { return wrapMode; }
+        public WrapMode GetWrapMode()
+        {
+            return wrapMode;
+        }
 
         // T is Float or RGB
         public T Filter<T>(Point2f st, Vector2f dst0, Vector2f dst1) where T : struct

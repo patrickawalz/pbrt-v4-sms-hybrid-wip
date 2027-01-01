@@ -355,8 +355,17 @@ namespace pbrt
         private static long nextId = 0;
 
         // SDVertex Constructor
-        public SDVertex() { p = new Point3f(0, 0, 0); id = nextId++; }
-        public SDVertex(Point3f p) { this.p = p; id = nextId++; }
+        public SDVertex()
+        {
+            p = new Point3f(0, 0, 0);
+            id = nextId++;
+        }
+
+        public SDVertex(Point3f p)
+        {
+            this.p = p;
+            id = nextId++;
+        }
 
         // SDVertex Methods
         public int valence()
@@ -421,8 +430,15 @@ namespace pbrt
     internal unsafe class SDFace
     {
         // LoopSubdiv Macros
-        public static int NEXT(int i) { return (i + 1) % 3; }
-        public static int PREV(int i) { return (i + 2) % 3; }
+        public static int NEXT(int i)
+        {
+            return (i + 1) % 3;
+        }
+
+        public static int PREV(int i)
+        {
+            return (i + 2) % 3;
+        }
 
         // SDFace Constructor
         public SDFace()
@@ -445,10 +461,26 @@ namespace pbrt
             pbrt.LOG_FATAL("Basic logic error in SDFace::vnum()");
             return -1;
         }
-        public SDFace nextFace(SDVertex vert) { return f[vnum(vert)]; }
-        public SDFace prevFace(SDVertex vert) { return f[PREV(vnum(vert))]; }
-        public SDVertex nextVert(SDVertex vert) { return v[NEXT(vnum(vert))]; }
-        public SDVertex prevVert(SDVertex vert) { return v[PREV(vnum(vert))]; }
+        public SDFace nextFace(SDVertex vert)
+        {
+            return f[vnum(vert)];
+        }
+
+        public SDFace prevFace(SDVertex vert)
+        {
+            return f[PREV(vnum(vert))];
+        }
+
+        public SDVertex nextVert(SDVertex vert)
+        {
+            return v[NEXT(vnum(vert))];
+        }
+
+        public SDVertex prevVert(SDVertex vert)
+        {
+            return v[PREV(vnum(vert))];
+        }
+
         public SDVertex otherVert(SDVertex v0, SDVertex v1)
         {
             for (int i = 0; i < 3; ++i)

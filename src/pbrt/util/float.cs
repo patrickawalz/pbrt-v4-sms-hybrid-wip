@@ -26,52 +26,149 @@ namespace pbrt
         public const float OneMinusEpsilon = FloatOneMinusEpsilon;
 #endif
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsNaN(float v) { return float.IsNaN(v); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsNaN(double v) { return double.IsNaN(v); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsNaN(int v) { return false; }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsNaN(uint v) { return false; }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsNaN(long v) { return false; }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsNaN(ulong v) { return false; }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsNaN(float v)
+        {
+            return float.IsNaN(v);
+        }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsInf(float v) { return float.IsInfinity(v); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsInf(double v) { return double.IsInfinity(v); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsInf(int v) { return false; }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsInf(uint v) { return false; }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsInf(long v) { return false; }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsInf(ulong v) { return false; }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsNaN(double v)
+        {
+            return double.IsNaN(v);
+        }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsFinite(float v) { return float.IsFinite(v); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsFinite(double v) { return double.IsFinite(v); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsFinite(int v) { return true; }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsFinite(uint v) { return true; }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsFinite(long v) { return true; }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsFinite(ulong v) { return true; }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsNaN(int v)
+        {
+            return false;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsNaN(uint v)
+        {
+            return false;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsNaN(long v)
+        {
+            return false;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsNaN(ulong v)
+        {
+            return false;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsInf(float v)
+        {
+            return float.IsInfinity(v);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsInf(double v)
+        {
+            return double.IsInfinity(v);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsInf(int v)
+        {
+            return false;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsInf(uint v)
+        {
+            return false;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsInf(long v)
+        {
+            return false;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsInf(ulong v)
+        {
+            return false;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsFinite(float v)
+        {
+            return float.IsFinite(v);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsFinite(double v)
+        {
+            return double.IsFinite(v);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsFinite(int v)
+        {
+            return true;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsFinite(uint v)
+        {
+            return true;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsFinite(long v)
+        {
+            return true;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool IsFinite(ulong v)
+        {
+            return true;
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float FMA(float a, float b, float c) { return std.fma(a, b, c); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double FMA(double a, double b, double c) { return std.fma(a, b, c); }
+        public static float FMA(float a, float b, float c)
+        {
+            return std.fma(a, b, c);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint32_t FloatToBits(float f) { return BitConverter.SingleToUInt32Bits(f); }
+        public static double FMA(double a, double b, double c)
+        {
+            return std.fma(a, b, c);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float BitsToFloat(uint32_t ui) { return BitConverter.UInt32BitsToSingle(ui); }
+        public static uint32_t FloatToBits(float f)
+        {
+            return BitConverter.SingleToUInt32Bits(f);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int Exponent(float v) { return (int)(FloatToBits(v) >> 23) - 127; }
+        public static float BitsToFloat(uint32_t ui)
+        {
+            return BitConverter.UInt32BitsToSingle(ui);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int Significand(float v) { return (int)(FloatToBits(v) & ((1 << 23) - 1)); }
+        public static int Exponent(float v)
+        {
+            return (int)(FloatToBits(v) >> 23) - 127;
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint32_t SignBit(float v) { return FloatToBits(v) & 0x80000000; }
+        public static int Significand(float v)
+        {
+            return (int)(FloatToBits(v) & ((1 << 23) - 1));
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint64_t FloatToBits(double f) { return BitConverter.DoubleToUInt64Bits(f); }
+        public static uint32_t SignBit(float v)
+        {
+            return FloatToBits(v) & 0x80000000;
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double BitsToFloat(uint64_t ui) { return BitConverter.UInt64BitsToDouble(ui); }
+        public static uint64_t FloatToBits(double f)
+        {
+            return BitConverter.DoubleToUInt64Bits(f);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static double BitsToFloat(uint64_t ui)
+        {
+            return BitConverter.UInt64BitsToDouble(ui);
+        }
 
         public static float NextFloatUp(float v)
         {
@@ -112,34 +209,76 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Float AddRoundUp(Float a, Float b) { return NextFloatUp(a + b); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Float AddRoundDown(Float a, Float b) { return NextFloatDown(a + b); }
+        public static Float AddRoundUp(Float a, Float b)
+        {
+            return NextFloatUp(a + b);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Float SubRoundUp(Float a, Float b) { return AddRoundUp(a, -b); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Float SubRoundDown(Float a, Float b) { return AddRoundDown(a, -b); }
+        public static Float AddRoundDown(Float a, Float b)
+        {
+            return NextFloatDown(a + b);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Float MulRoundUp(Float a, Float b) { return NextFloatUp(a * b); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Float MulRoundDown(Float a, Float b) { return NextFloatDown(a * b); }
+        public static Float SubRoundUp(Float a, Float b)
+        {
+            return AddRoundUp(a, -b);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Float DivRoundUp(Float a, Float b) { return NextFloatUp(a / b); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Float DivRoundDown(Float a, Float b) { return NextFloatDown(a / b); }
+        public static Float SubRoundDown(Float a, Float b)
+        {
+            return AddRoundDown(a, -b);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Float SqrtRoundUp(Float a) { return NextFloatUp(std.sqrt(a)); }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Float SqrtRoundDown(Float a) { return std.max<Float>(0, NextFloatDown(std.sqrt(a))); }
+        public static Float MulRoundUp(Float a, Float b)
+        {
+            return NextFloatUp(a * b);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Float FMARoundUp(Float a, Float b, Float c) { return NextFloatUp(FMA(a, b, c)); }
+        public static Float MulRoundDown(Float a, Float b)
+        {
+            return NextFloatDown(a * b);
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Float FMARoundDown(Float a, Float b, Float c) { return NextFloatDown(FMA(a, b, c)); }
+        public static Float DivRoundUp(Float a, Float b)
+        {
+            return NextFloatUp(a / b);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Float DivRoundDown(Float a, Float b)
+        {
+            return NextFloatDown(a / b);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Float SqrtRoundUp(Float a)
+        {
+            return NextFloatUp(std.sqrt(a));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Float SqrtRoundDown(Float a)
+        {
+            return std.max<Float>(0, NextFloatDown(std.sqrt(a)));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Float FMARoundUp(Float a, Float b, Float c)
+        {
+            return NextFloatUp(FMA(a, b, c));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Float FMARoundDown(Float a, Float b, Float c)
+        {
+            return NextFloatDown(FMA(a, b, c));
+        }
 
         public static double NextFloatUp(double v)
         {
@@ -170,16 +309,28 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int Exponent(double d) { return (int)(FloatToBits(d) >> 52) - 1023; }
+        public static int Exponent(double d)
+        {
+            return (int)(FloatToBits(d) >> 52) - 1023;
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint64_t Significand(double d) { return FloatToBits(d) & ((1ul << 52) - 1); }
+        public static uint64_t Significand(double d)
+        {
+            return FloatToBits(d) & ((1ul << 52) - 1);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint64_t SignBit(double v) { return FloatToBits(v) & 0x8000000000000000; }
+        public static uint64_t SignBit(double v)
+        {
+            return FloatToBits(v) & 0x8000000000000000;
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double FlipSign(double a, double b) { return BitsToFloat(FloatToBits(a) ^ SignBit(b)); }
+        public static double FlipSign(double a, double b)
+        {
+            return BitsToFloat(FloatToBits(a) ^ SignBit(b));
+        }
 
         // Half-precision constants
         public const int HalfExponentMask = 0b0111110000000000;
@@ -195,7 +346,12 @@ namespace pbrt
     public unsafe struct Half : IEquatable<Half>
     {
         // Half Public Methods
-        public static Half FromBits(uint16_t v) { Half r = new Half(); r.h = v; return r; }
+        public static Half FromBits(uint16_t v)
+        {
+            Half r = new Half();
+            r.h = v;
+            return r;
+        }
 
         public Half(float ff)
         {
@@ -246,7 +402,9 @@ namespace pbrt
             h = (ushort)o_u;
         }
 
-        public Half(double d) : this((float)d) { }
+        public Half(double d) : this((float)d)
+        {
+        }
 
         public static explicit operator float(Half hh)
         {
@@ -273,7 +431,10 @@ namespace pbrt
             return BitConverter.UInt32BitsToSingle(o_u);
         }
 
-        public static explicit operator double(Half hh) { return (float)hh; }
+        public static explicit operator double(Half hh)
+        {
+            return (float)hh;
+        }
 
         public static bool operator ==(Half a, Half v)
         {
@@ -283,18 +444,45 @@ namespace pbrt
             return ((a.Bits() == HalfNegativeZero && v.Bits() == HalfPositiveZero) ||
                     (a.Bits() == HalfPositiveZero && v.Bits() == HalfNegativeZero));
         }
-        public static bool operator !=(Half a, Half v) { return !(a == v); }
-        public bool Equals(Half o) { return this == o; }
-        public override bool Equals(object o) { return o is Half hh && this == hh; }
-        public override int GetHashCode() { return h; }
+        public static bool operator !=(Half a, Half v)
+        {
+            return !(a == v);
+        }
 
-        public static Half operator -(Half a) { return FromBits((uint16_t)(a.h ^ (1 << 15))); }
+        public bool Equals(Half o)
+        {
+            return this == o;
+        }
 
-        public uint16_t Bits() { return h; }
+        public override bool Equals(object o)
+        {
+            return o is Half hh && this == hh;
+        }
 
-        public int Sign() { return (h >> 15) != 0 ? -1 : 1; }
+        public override int GetHashCode()
+        {
+            return h;
+        }
 
-        public bool IsInf() { return h == HalfPositiveInfinity || h == HalfNegativeInfinity; }
+        public static Half operator -(Half a)
+        {
+            return FromBits((uint16_t)(a.h ^ (1 << 15)));
+        }
+
+        public uint16_t Bits()
+        {
+            return h;
+        }
+
+        public int Sign()
+        {
+            return (h >> 15) != 0 ? -1 : 1;
+        }
+
+        public bool IsInf()
+        {
+            return h == HalfPositiveInfinity || h == HalfNegativeInfinity;
+        }
 
         public bool IsNaN()
         {
@@ -333,7 +521,10 @@ namespace pbrt
             return down;
         }
 
-        public override string ToString() { return ((float)this).ToString("F6"); }
+        public override string ToString()
+        {
+            return ((float)this).ToString("F6");
+        }
 
         // Half Private Members
         private uint16_t h;

@@ -389,9 +389,14 @@ namespace pbrt
 
         // CHECK_RARE / DCHECK_RARE: statistics-based; the check itself is a no-op here.
         [Conditional("PBRT_DEBUG_BUILD")]
-        public static void CHECK_RARE(double freq, bool condition) { }
+        public static void CHECK_RARE(double freq, bool condition)
+        {
+        }
+
         [Conditional("PBRT_DEBUG_BUILD")]
-        public static void DCHECK_RARE(double freq, bool condition) { }
+        public static void DCHECK_RARE(double freq, bool condition)
+        {
+        }
 
         public static void PrintStackTrace()
         {

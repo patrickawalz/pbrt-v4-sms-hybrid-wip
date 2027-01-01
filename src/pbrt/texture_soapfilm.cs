@@ -45,7 +45,10 @@ namespace pbrt
             this.minimum = minimum;
         }
 
-        public override Float MinValue() { return minimum / 100; }
+        public override Float MinValue()
+        {
+            return minimum / 100;
+        }
 
         public override Float MaxValue()
         {
@@ -88,7 +91,10 @@ namespace pbrt
                                             parameters.GetOneFloat("minimum", 2f));
         }
 
-        public override string ToString() { return StringPrintf("[ FloatSoapFilmTexture time: %f drainage: %f ]", time, drainage); }
+        public override string ToString()
+        {
+            return StringPrintf("[ FloatSoapFilmTexture time: %f drainage: %f ]", time, drainage);
+        }
 
         private TextureMapping3D mapping;
         private Float time, drainage, top, marangoni, swirl, frequency, minimum;

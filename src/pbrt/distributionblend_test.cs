@@ -36,7 +36,10 @@ namespace pbrt
             return new MicrofacetDistribution[] { new BeckmannDistribution(0.5f, 0.5f), new TrowbridgeReitzDistribution(0.12f, 0.2f), new StudentTDistribution(0.3f, 0.3f, 3) };
         }
 
-        static Float[] Shares() { return new Float[] { 0.3f, 0.5f, 0.2f }; }
+        static Float[] Shares()
+        {
+            return new Float[] { 0.3f, 0.5f, 0.2f };
+        }
 
         static double Worst(BxDF a, BxDF b, bool through, ulong seed, int* count)
         {

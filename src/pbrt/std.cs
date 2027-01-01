@@ -42,11 +42,40 @@ public static partial class std
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double clamp(double v, double lo, double hi) => (v < lo) ? lo : (hi < v) ? hi : v;
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static int    clamp(int v, int lo, int hi)          => (v < lo) ? lo : (hi < v) ? hi : v;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap(ref float a, ref float b)   { float t = a; a = b; b = t; }
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap(ref double a, ref double b) { double t = a; a = b; b = t; }
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap(ref int a, ref int b)       { int t = a; a = b; b = t; }
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap(ref uint a, ref uint b)     { uint t = a; a = b; b = t; }
-    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap<T>(ref T a, ref T b)        { T t = a; a = b; b = t; }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap(ref float a, ref float b)
+    {
+        float t = a;
+        a = b;
+        b = t;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap(ref double a, ref double b)
+    {
+        double t = a;
+        a = b;
+        b = t;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap(ref int a, ref int b)
+    {
+        int t = a;
+        a = b;
+        b = t;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap(ref uint a, ref uint b)
+    {
+        uint t = a;
+        a = b;
+        b = t;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static void swap<T>(ref T a, ref T b)
+    {
+        T t = a;
+        a = b;
+        b = t;
+    }
 
     // ---- roots / powers -------------------------------------------------------
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float  sqrt(float x)  => MathF.Sqrt(x);
@@ -232,7 +261,10 @@ public static partial class std
         for (int j = 1; j < 15; ++j) ser += lgammaCoef[j] / ++y;
         return tmp + Math.Log(2.5066282746310005 * ser / x);
     }
-    public static float lgamma(float x) { return (float)lgamma((double)x); }
+    public static float lgamma(float x)
+    {
+        return (float)lgamma((double)x);
+    }
 
     // ---- erf / erfc / gamma-free special functions ----------------------------
     // erf via Taylor series for |x| < 3 and a continued fraction for erfc beyond.
@@ -257,9 +289,21 @@ public static partial class std
         double e = erfc_cf(ax);
         return x > 0 ? 1.0 - e : e - 1.0;
     }
-    public static float erf(float x) { return (float)erf((double)x); }
-    public static double erfc(double x) { return x >= 3.0 ? erfc_cf(x) : 1.0 - erf(x); }
-    public static float erfc(float x) { return (float)erfc((double)x); }
+    public static float erf(float x)
+    {
+        return (float)erf((double)x);
+    }
+
+    public static double erfc(double x)
+    {
+        return x >= 3.0 ? erfc_cf(x) : 1.0 - erf(x);
+    }
+
+    public static float erfc(float x)
+    {
+        return (float)erfc((double)x);
+    }
+
     private static double erfc_cf(double x)
     {
         // erfc(x) = exp(-x^2)/sqrt(pi) / (x + (1/2)/(x + (2/2)/(x + (3/2)/(x + ...)))), x >= 3

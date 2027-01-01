@@ -161,7 +161,10 @@ public static unsafe partial class ImgToolMain
         return true;
     }
 
-    static pstd.span<Float> S(params Float[] v) { return new pstd.span<Float>(v); }
+    static pstd.span<Float> S(params Float[] v)
+    {
+        return new pstd.span<Float>(v);
+    }
 
     static int makesky(List<string> args)
     {

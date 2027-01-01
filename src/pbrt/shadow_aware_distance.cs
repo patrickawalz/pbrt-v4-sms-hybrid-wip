@@ -69,7 +69,10 @@ namespace pbrt
             return scratch;
         }
 
-        public int Pieces() { return count; }
+        public int Pieces()
+        {
+            return count;
+        }
 
         // The ends of the interval of the ray [0, tMax] that is in the planet's shadow, for the direction toward the light, in
         // double precision relative to the centre of the planet. False if the ray is lit all along or shadowed all along.

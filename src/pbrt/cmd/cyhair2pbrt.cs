@@ -46,15 +46,49 @@ namespace cyhair
 {
     public struct real3
     {
-        public real3(float v) { x = v; y = v; z = v; }
-        public real3(float xx, float yy, float zz) { x = xx; y = yy; z = zz; }
+        public real3(float v)
+        {
+            x = v;
+            y = v;
+            z = v;
+        }
 
-        public static real3 operator +(real3 a, real3 f2) { return new real3(a.x + f2.x, a.y + f2.y, a.z + f2.z); }
-        public static real3 operator *(real3 a, real3 f2) { return new real3(a.x * f2.x, a.y * f2.y, a.z * f2.z); }
-        public static real3 operator /(real3 a, real3 f2) { return new real3(a.x / f2.x, a.y / f2.y, a.z / f2.z); }
-        public static real3 operator /(real3 a, float f) { return new real3(a.x / f, a.y / f, a.z / f); }
-        public static real3 operator *(float f, real3 v) { return new real3(v.x * f, v.y * f, v.z * f); }
-        public static real3 operator *(real3 v, float f) { return new real3(v.x * f, v.y * f, v.z * f); }
+        public real3(float xx, float yy, float zz)
+        {
+            x = xx;
+            y = yy;
+            z = zz;
+        }
+
+        public static real3 operator +(real3 a, real3 f2)
+        {
+            return new real3(a.x + f2.x, a.y + f2.y, a.z + f2.z);
+        }
+
+        public static real3 operator *(real3 a, real3 f2)
+        {
+            return new real3(a.x * f2.x, a.y * f2.y, a.z * f2.z);
+        }
+
+        public static real3 operator /(real3 a, real3 f2)
+        {
+            return new real3(a.x / f2.x, a.y / f2.y, a.z / f2.z);
+        }
+
+        public static real3 operator /(real3 a, float f)
+        {
+            return new real3(a.x / f, a.y / f, a.z / f);
+        }
+
+        public static real3 operator *(float f, real3 v)
+        {
+            return new real3(v.x * f, v.y * f, v.z * f);
+        }
+
+        public static real3 operator *(real3 v, float f)
+        {
+            return new real3(v.x * f, v.y * f, v.z * f);
+        }
 
         public float x, y, z;
     }
@@ -401,7 +435,10 @@ namespace cyhair
 
 public static class Cyhair2PbrtMain
 {
-    static string F(double v) { return v.ToString("F6", CultureInfo.InvariantCulture); }
+    static string F(double v)
+    {
+        return v.ToString("F6", CultureInfo.InvariantCulture);
+    }
 
     public static int Main(string[] argv)
     {

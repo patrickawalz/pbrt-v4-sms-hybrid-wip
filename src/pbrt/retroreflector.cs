@@ -285,7 +285,9 @@ namespace pbrt
     // The sheet of cube corners
     public sealed unsafe class RetroPrismBxDF : BxDF
     {
-        public RetroPrismBxDF() { }
+        public RetroPrismBxDF()
+        {
+        }
 
         public RetroPrismBxDF(CubeCornerGeometry geometry, Float eta, Float sigma, bool metal, SampledSpectrum metalEta, SampledSpectrum metalK, bool shortPaths,
                               SampledSpectrum absorption, Float depth)
@@ -301,15 +303,29 @@ namespace pbrt
             this.metalK = metalK;
         }
 
-        public static string Name() { return "RetroPrismBxDF"; }
+        public static string Name()
+        {
+            return "RetroPrismBxDF";
+        }
 
-        public override string ToString() { return StringPrintf("[ RetroPrismBxDF eta: %f sigma: %f ]", eta, sigma); }
+        public override string ToString()
+        {
+            return StringPrintf("[ RetroPrismBxDF eta: %f sigma: %f ]", eta, sigma);
+        }
 
-        public override BxDFFlags Flags() { return BxDFFlags.Reflection | BxDFFlags.Glossy | BxDFFlags.Specular; }
+        public override BxDFFlags Flags()
+        {
+            return BxDFFlags.Reflection | BxDFFlags.Glossy | BxDFFlags.Specular;
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         // The lobes of the light from the direction w: for each of the six orders the weight (the shares of the sheet by the Fresnel terms of the
         // refraction in, the three faces and the refraction out), the centre of the lobe and the direction in the plastic
@@ -810,7 +826,9 @@ namespace pbrt
     // The sheet of glass beads over a binder
     public sealed unsafe class RetroBeadBxDF : BxDF
     {
-        public RetroBeadBxDF() { }
+        public RetroBeadBxDF()
+        {
+        }
 
         public RetroBeadBxDF(Float eta, Float coverage, Float capDegrees, SampledSpectrum metalEta, SampledSpectrum metalK, SampledSpectrum baseReflectance, SampledSpectrum tint)
         {
@@ -823,17 +841,34 @@ namespace pbrt
             table = RetroBeadTable.Get(eta, capDegrees);
         }
 
-        public static string Name() { return "RetroBeadBxDF"; }
+        public static string Name()
+        {
+            return "RetroBeadBxDF";
+        }
 
-        public override string ToString() { return StringPrintf("[ RetroBeadBxDF eta: %f tau: %f ]", eta, tau); }
+        public override string ToString()
+        {
+            return StringPrintf("[ RetroBeadBxDF eta: %f tau: %f ]", eta, tau);
+        }
 
-        public override BxDFFlags Flags() { return BxDFFlags.Reflection | BxDFFlags.Glossy | BxDFFlags.Diffuse; }
+        public override BxDFFlags Flags()
+        {
+            return BxDFFlags.Reflection | BxDFFlags.Glossy | BxDFFlags.Diffuse;
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
-        private Float Covered(Float cosine) { return 1 - (Float)std.exp(-tau / std.max(cosine, 0.05f)); }
+        private Float Covered(Float cosine)
+        {
+            return 1 - (Float)std.exp(-tau / std.max(cosine, 0.05f));
+        }
 
         // The reflection of the mirror of the bead (a metal in the glass) for the two polarisations
         private void Mirror(Float cosine, out SampledSpectrum Rs, out SampledSpectrum Rp, out SampledSpectrum Ds, out SampledSpectrum Dp)
@@ -1050,18 +1085,35 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public static string Name() { return "RetroPrismMaterial"; }
+        public static string Name()
+        {
+            return "RetroPrismMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return "[ RetroPrismMaterial ]"; }
+        public override string ToString()
+        {
+            return "[ RetroPrismMaterial ]";
+        }
 
         public static RetroPrismMaterial Create(TextureParameterDictionary parameters, Image normalMap, FileLoc loc)
         {
@@ -1116,18 +1168,35 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public static string Name() { return "RetroBeadMaterial"; }
+        public static string Name()
+        {
+            return "RetroBeadMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return "[ RetroBeadMaterial ]"; }
+        public override string ToString()
+        {
+            return "[ RetroBeadMaterial ]";
+        }
 
         public static RetroBeadMaterial Create(TextureParameterDictionary parameters, Image normalMap, FileLoc loc)
         {

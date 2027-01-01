@@ -37,7 +37,9 @@ namespace pbrt
 {
     public sealed class Tm25FormatException : Exception
     {
-        public Tm25FormatException(string message) : base(message) { }
+        public Tm25FormatException(string message) : base(message)
+        {
+        }
     }
 
     public enum Tm25SpectralKind

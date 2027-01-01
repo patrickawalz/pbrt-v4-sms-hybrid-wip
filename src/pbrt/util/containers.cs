@@ -19,7 +19,9 @@ namespace pbrt
     public class Array2D<T> : IEnumerable<T>
     {
         // Array2D Public Methods
-        public Array2D() : this(new Bounds2i(new Point2i(0, 0), new Point2i(0, 0))) { }
+        public Array2D() : this(new Bounds2i(new Point2i(0, 0), new Point2i(0, 0)))
+        {
+        }
 
         public Array2D(Bounds2i extent)
         {
@@ -43,14 +45,20 @@ namespace pbrt
         }
 
         public Array2D(int nx, int ny)
-            : this(new Bounds2i(new Point2i(0, 0), new Point2i(nx, ny))) { }
+            : this(new Bounds2i(new Point2i(0, 0), new Point2i(nx, ny)))
+        {
+        }
 
         public Array2D(int nx, int ny, T def)
-            : this(new Bounds2i(new Point2i(0, 0), new Point2i(nx, ny)), def) { }
+            : this(new Bounds2i(new Point2i(0, 0), new Point2i(nx, ny)), def)
+        {
+        }
 
         // Array2D(const Array2D &a)
         public Array2D(Array2D<T> a)
-            : this(a.values, a.XSize(), a.YSize()) { }
+            : this(a.values, a.XSize(), a.YSize())
+        {
+        }
 
         // T &operator[](Point2i p)
         public ref T this[Point2i p]
@@ -70,11 +78,25 @@ namespace pbrt
             get { return ref this[new Point2i(x, y)]; }
         }
 
-        public int size() { return extent.Area(); }
-        public int XSize() { return extent.pMax.x - extent.pMin.x; }
-        public int YSize() { return extent.pMax.y - extent.pMin.y; }
+        public int size()
+        {
+            return extent.Area();
+        }
 
-        public T[] data() { return values; }
+        public int XSize()
+        {
+            return extent.pMax.x - extent.pMin.x;
+        }
+
+        public int YSize()
+        {
+            return extent.pMax.y - extent.pMin.y;
+        }
+
+        public T[] data()
+        {
+            return values;
+        }
 
         public IEnumerator<T> GetEnumerator()
         {
@@ -82,7 +104,10 @@ namespace pbrt
             for (int i = 0; i < n; ++i)
                 yield return values[i];
         }
-        IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
 
         public static implicit operator pstd.span<T>(Array2D<T> a)
         {
@@ -116,17 +141,34 @@ namespace pbrt
     public class HashMap<Key, Value>
     {
 
-        public size_t size() { return (size_t)dict.Count; }
-        public size_t capacity() { return (size_t)std.max(8, dict.EnsureCapacity(0)); }
-        public void Clear() { dict.Clear(); }
-        public HashMap() { }
+        public size_t size()
+        {
+            return (size_t)dict.Count;
+        }
+
+        public size_t capacity()
+        {
+            return (size_t)std.max(8, dict.EnsureCapacity(0));
+        }
+
+        public void Clear()
+        {
+            dict.Clear();
+        }
+
+        public HashMap()
+        {
+        }
 
         public void Insert(Key key, Value value)
         {
             dict[key] = value;
         }
 
-        public bool HasKey(Key key) { return dict.ContainsKey(key); }
+        public bool HasKey(Key key)
+        {
+            return dict.ContainsKey(key);
+        }
 
         public Value this[Key key]
         {
@@ -139,7 +181,10 @@ namespace pbrt
             }
         }
 
-        public IEnumerator<KeyValuePair<Key, Value>> GetEnumerator() { return dict.GetEnumerator(); }
+        public IEnumerator<KeyValuePair<Key, Value>> GetEnumerator()
+        {
+            return dict.GetEnumerator();
+        }
 
         private readonly Dictionary<Key, Value> dict = new Dictionary<Key, Value>();
     }
@@ -514,7 +559,9 @@ namespace pbrt
     // InternCache Definition: returns a canonical reference for each distinct item.
     public class InternCache<T> where T : class, IEquatable<T>
     {
-        public InternCache() { }
+        public InternCache()
+        {
+        }
 
         public T Lookup(T item)
         {
@@ -534,8 +581,15 @@ namespace pbrt
             }
         }
 
-        public size_t size() { lock (sync) { return (size_t)table.Count; } }
-        public size_t capacity() { lock (sync) { return (size_t)std.max(256, table.Count * 4); } }
+        public size_t size()
+        {
+            lock (sync) { return (size_t)table.Count; }
+        }
+
+        public size_t capacity()
+        {
+            lock (sync) { return (size_t)std.max(256, table.Count * 4); }
+        }
 
         private readonly object sync = new object();
         private readonly Dictionary<T, T> table = new Dictionary<T, T>();

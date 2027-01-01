@@ -57,7 +57,9 @@ namespace pbrt
     // LayerStackBxDF Definition
     public sealed unsafe class LayerStackBxDF : BxDF
     {
-        public LayerStackBxDF() { }
+        public LayerStackBxDF()
+        {
+        }
 
         // interfaces[0] is the top. twoSided: the same stack from below (an opaque base).
         public LayerStackBxDF(BxDF[] interfaces, LayerMedium[] media, int maxDepth, int nSamples, bool twoSided)
@@ -161,7 +163,10 @@ namespace pbrt
             return Exp(-(medium.sigmaA + new SampledSpectrum(medium.sigmaS)) * length);
         }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         // As a layer of another BxDF, and for its own layers (LayeredBxDF.carried, carriedPolarised): what the path carries at
         // each wavelength and, with polarisation, the frame of the surface and the matrix of the path that led here. A mirror
@@ -415,7 +420,10 @@ namespace pbrt
             }
             // (a stream of its own: an interface that walks, such as the layers of flakes, seeds its stream with the same directions)
             RNG rng = new RNG(Hash(GetOptions().seed, wo, 0x6c737461636bUL), Hash(wi));
-            Float r() { return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon); }
+            Float r()
+            {
+                return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon);
+            }
 
             // The chain: its segments, each in a medium, with the direction of the chain there (away from wi), its weight when it
             // enters the segment and, with polarisation, the matrix of the chain from the segment to wi, in the order of the walk
@@ -833,7 +841,10 @@ namespace pbrt
 
             // (a stream of its own: the first interface is given the same numbers, and one that walks would seed its stream as this one)
             RNG rng = new RNG(Hash(GetOptions().seed, wo, 0x6c737461636bUL), Hash(uc, u));
-            Float r() { return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon); }
+            Float r()
+            {
+                return std.min<Float>(rng.Uniform<Float>(), OneMinusEpsilon);
+            }
 
             // (the weight of the walk is all that the sample is used for: pdfIsProportional)
             SampledSpectrum beta = bs.f * AbsCosTheta(bs.wi) / bs.pdf;
@@ -1275,11 +1286,25 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, stack);
         }
 
-        public static string Name() { return "CoatedDiffuse2Material"; }
+        public static string Name()
+        {
+            return "CoatedDiffuse2Material";
+        }
 
-        public override FloatTexture GetDisplacement() { return coated.GetDisplacement(); }
-        public override Image GetNormalMap() { return coated.GetNormalMap(); }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return coated.GetDisplacement();
+        }
+
+        public override Image GetNormalMap()
+        {
+            return coated.GetNormalMap();
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -1321,11 +1346,25 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, stack);
         }
 
-        public static string Name() { return "CoatedConductor2Material"; }
+        public static string Name()
+        {
+            return "CoatedConductor2Material";
+        }
 
-        public override FloatTexture GetDisplacement() { return coated.GetDisplacement(); }
-        public override Image GetNormalMap() { return coated.GetNormalMap(); }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return coated.GetDisplacement();
+        }
+
+        public override Image GetNormalMap()
+        {
+            return coated.GetNormalMap();
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -1469,11 +1508,25 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, stack);
         }
 
-        public static string Name() { return "LayeredMaterial"; }
+        public static string Name()
+        {
+            return "LayeredMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)

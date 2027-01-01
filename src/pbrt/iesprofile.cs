@@ -40,7 +40,9 @@ namespace pbrt
 
     public sealed class IesFormatException : Exception
     {
-        public IesFormatException(string message) : base(message) { }
+        public IesFormatException(string message) : base(message)
+        {
+        }
     }
 
     public sealed partial class IesProfile

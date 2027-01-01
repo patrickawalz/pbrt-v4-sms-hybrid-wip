@@ -707,12 +707,35 @@ namespace pbrt
     // ConstantSpectrum Definition
     public sealed class ConstantSpectrum : Spectrum
     {
-        public ConstantSpectrum(Float c) { this.c = c; }
-        public override Float Evaluate(Float lambda) { return c; }
-        public override Float MaxValue() { return c; }
-        public override SampledSpectrum Sample(SampledWavelengths w) { return new SampledSpectrum(c); }
-        public override Float Integral(Float lambdaMin, Float lambdaMax) { return (Float)((double)c * ((double)lambdaMax - lambdaMin)); }
-        public override string ToString() { return $"[ ConstantSpectrum c: {c:F6} ]"; }
+        public ConstantSpectrum(Float c)
+        {
+            this.c = c;
+        }
+
+        public override Float Evaluate(Float lambda)
+        {
+            return c;
+        }
+
+        public override Float MaxValue()
+        {
+            return c;
+        }
+
+        public override SampledSpectrum Sample(SampledWavelengths w)
+        {
+            return new SampledSpectrum(c);
+        }
+
+        public override Float Integral(Float lambdaMin, Float lambdaMax)
+        {
+            return (Float)((double)c * ((double)lambdaMax - lambdaMin));
+        }
+
+        public override string ToString()
+        {
+            return $"[ ConstantSpectrum c: {c:F6} ]";
+        }
 
         private Float c;
     }
@@ -730,7 +753,9 @@ namespace pbrt
         }
 
         public DenselySampledSpectrum(Spectrum s)
-            : this(s, (int)Lambda_min, (int)Lambda_max) { }
+            : this(s, (int)Lambda_min, (int)Lambda_max)
+        {
+        }
 
         public DenselySampledSpectrum(DenselySampledSpectrum s)
         {
@@ -853,7 +878,11 @@ namespace pbrt
                     return false;
             return true;
         }
-        public override bool Equals(object o) { return o is DenselySampledSpectrum d && Equals(d); }
+        public override bool Equals(object o)
+        {
+            return o is DenselySampledSpectrum d && Equals(d);
+        }
+
         public override int GetHashCode()
         {
             fixed (Float* p = values)
@@ -893,7 +922,11 @@ namespace pbrt
             return m;
         }
         // PiecewiseLinearSpectrum Public Methods
-        public PiecewiseLinearSpectrum() { lambdas = new List<Float>(); values = new List<Float>(); }
+        public PiecewiseLinearSpectrum()
+        {
+            lambdas = new List<Float>();
+            values = new List<Float>();
+        }
 
         public override Float Evaluate(Float lambda)
         {
@@ -944,10 +977,14 @@ namespace pbrt
         }
 
         public PiecewiseLinearSpectrum(Float[] l, Float[] v)
-            : this(new pstd.span<Float>(l), new pstd.span<Float>(v)) { }
+            : this(new pstd.span<Float>(l), new pstd.span<Float>(v))
+        {
+        }
 
         public PiecewiseLinearSpectrum(List<Float> l, List<Float> v)
-            : this(l.ToArray(), v.ToArray()) { }
+            : this(l.ToArray(), v.ToArray())
+        {
+        }
 
         public override string ToString()
         {
@@ -1042,7 +1079,10 @@ namespace pbrt
             normalizationFactor = 1 / Blackbody(lambdaMax * 1e9f, T);
         }
 
-        public override Float Evaluate(Float lambda) { return Blackbody(lambda, T) * normalizationFactor; }
+        public override Float Evaluate(Float lambda)
+        {
+            return Blackbody(lambda, T) * normalizationFactor;
+        }
 
         public override SampledSpectrum Sample(SampledWavelengths lambda)
         {
@@ -1052,7 +1092,10 @@ namespace pbrt
             return s;
         }
 
-        public override Float MaxValue() { return 1f; }
+        public override Float MaxValue()
+        {
+            return 1f;
+        }
 
         // Exact (a series): with x = hc / (lambda k T) the radiance is 2 k^4 T^4 / (h^3 c^2) x^3 / (e^x - 1) dx, and the integral of the
         // last factor between two x is a sum of exponentials (the polylogarithms of the order 1 to 4)
@@ -1126,7 +1169,10 @@ namespace pbrt
             return sum;
         }
 
-        public override string ToString() { return $"[ BlackbodySpectrum T: {T:F6} ]"; }
+        public override string ToString()
+        {
+            return $"[ BlackbodySpectrum T: {T:F6} ]";
+        }
 
         // BlackbodySpectrum Private Members
         private Float T;
@@ -1136,8 +1182,15 @@ namespace pbrt
     // RGBAlbedoSpectrum Definition
     public sealed class RGBAlbedoSpectrum : Spectrum
     {
-        public override Float Evaluate(Float lambda) { return rsp.Evaluate(lambda); }
-        public override Float MaxValue() { return rsp.MaxValue(); }
+        public override Float Evaluate(Float lambda)
+        {
+            return rsp.Evaluate(lambda);
+        }
+
+        public override Float MaxValue()
+        {
+            return rsp.MaxValue();
+        }
 
         public override SampledSpectrum Sample(SampledWavelengths lambda)
         {
@@ -1151,7 +1204,10 @@ namespace pbrt
             rsp = cs.ToRGBCoeffs(rgb);
         }
 
-        public override string ToString() { return $"[ RGBAlbedoSpectrum rsp: {rsp} ]"; }
+        public override string ToString()
+        {
+            return $"[ RGBAlbedoSpectrum rsp: {rsp} ]";
+        }
 
         private RGBSigmoidPolynomial rsp;
     }
@@ -1159,8 +1215,15 @@ namespace pbrt
     // RGBUnboundedSpectrum Definition
     public sealed class RGBUnboundedSpectrum : Spectrum
     {
-        public override Float Evaluate(Float lambda) { return scale * rsp.Evaluate(lambda); }
-        public override Float MaxValue() { return scale * rsp.MaxValue(); }
+        public override Float Evaluate(Float lambda)
+        {
+            return scale * rsp.Evaluate(lambda);
+        }
+
+        public override Float MaxValue()
+        {
+            return scale * rsp.MaxValue();
+        }
 
         public RGBUnboundedSpectrum(RGBColorSpace cs, RGB rgb)
         {
@@ -1180,7 +1243,10 @@ namespace pbrt
             return new SampledSpectrum(SpectrumVectors.Create(scale) * rsp.Evaluate(lambda.Lambda));
         }
 
-        public override string ToString() { return $"[ RGBUnboundedSpectrum rsp: {rsp} ]"; }
+        public override string ToString()
+        {
+            return $"[ RGBUnboundedSpectrum rsp: {rsp} ]";
+        }
 
         private Float scale = 1;
         private RGBSigmoidPolynomial rsp;
@@ -1211,9 +1277,14 @@ namespace pbrt
                 return 0;
             return scale * rsp.Evaluate(lambda) * illuminant.Evaluate(lambda);
         }
-        public RGBIlluminantSpectrum() { }
+        public RGBIlluminantSpectrum()
+        {
+        }
 
-        public DenselySampledSpectrum Illuminant() { return illuminant; }
+        public DenselySampledSpectrum Illuminant()
+        {
+            return illuminant;
+        }
 
         public RGBIlluminantSpectrum(RGBColorSpace cs, RGB rgb)
         {
@@ -2266,9 +2337,20 @@ namespace pbrt
         internal static DenselySampledSpectrum x, y, z;
         internal static Dictionary<string, Spectrum> namedSpectra = new Dictionary<string, Spectrum>();
 
-        public static DenselySampledSpectrum X() { return x; }
-        public static DenselySampledSpectrum Y() { return y; }
-        public static DenselySampledSpectrum Z() { return z; }
+        public static DenselySampledSpectrum X()
+        {
+            return x;
+        }
+
+        public static DenselySampledSpectrum Y()
+        {
+            return y;
+        }
+
+        public static DenselySampledSpectrum Z()
+        {
+            return z;
+        }
 
         public static void Init()
         {

@@ -55,8 +55,15 @@ namespace pbrt
         public OnlinePoolEntry this[int i] { get { return entries[i]; } }
 
         // The number of entries of a depth, and of those that came from the bootstrap
-        public long DepthEntries(int depth) { return depthEntries[depth]; }
-        public long DepthBootstrapEntries(int depth) { return depthBootstrapEntries[depth]; }
+        public long DepthEntries(int depth)
+        {
+            return depthEntries[depth];
+        }
+
+        public long DepthBootstrapEntries(int depth)
+        {
+            return depthBootstrapEntries[depth];
+        }
 
         // (after a pass) The large steps that the chains proposed join the pool, in the order of the chains; above the capacity the pool is
         // thinned by half, at random (by the seed of an entry), which leaves the entries uniform samples
@@ -323,8 +330,15 @@ namespace pbrt
 
         const int geometryAovSamples = 8;
 
-        static Float c(SampledSpectrum L, SampledWavelengths lambda) { return L.y(lambda); }
-        static Point2i PI2(Point2f p) { return new Point2i((int)p.x, (int)p.y); }
+        static Float c(SampledSpectrum L, SampledWavelengths lambda)
+        {
+            return L.y(lambda);
+        }
+
+        static Point2i PI2(Point2f p)
+        {
+            return new Point2i((int)p.x, (int)p.y);
+        }
 
 
         // OnlineMLTIntegrator Method Definitions

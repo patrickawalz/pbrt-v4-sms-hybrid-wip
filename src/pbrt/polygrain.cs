@@ -42,7 +42,9 @@ namespace pbrt
     {
         public const int kMaxTypes = mg.PolyGrain.kMaxTypes;
 
-        public PolyGrainBxDF() { }
+        public PolyGrainBxDF()
+        {
+        }
 
         public PolyGrainBxDF(mg.PolyGrain dist, int nSamples)
         {
@@ -50,7 +52,10 @@ namespace pbrt
             this.nSamples = nSamples;
         }
 
-        public static string Name() { return "PolyGrainBxDF"; }
+        public static string Name()
+        {
+            return "PolyGrainBxDF";
+        }
 
         public override string ToString()
         {
@@ -276,7 +281,10 @@ namespace pbrt
             return pdf;
         }
 
-        private static Vector3<double> V3(Vector3f v) { return new Vector3<double>(v.x, v.y, v.z); }
+        private static Vector3<double> V3(Vector3f v)
+        {
+            return new Vector3<double>(v.x, v.y, v.z);
+        }
 
         // ---- pore visibility and bulk selection probability (Eq. 15, 18)
         private Float BulkVis(Vector3f wo, Vector3f wi)
@@ -488,11 +496,25 @@ namespace pbrt
             }
         }
 
-        public static string Name() { return "PolyGrainMaterial"; }
+        public static string Name()
+        {
+            return "PolyGrainMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {

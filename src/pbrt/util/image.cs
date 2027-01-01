@@ -14,9 +14,20 @@ namespace pbrt
     public static unsafe partial class pbrt
     {
         // PixelFormat Inline Functions
-        public static bool Is8Bit(PixelFormat format) { return format == PixelFormat.U256; }
-        public static bool Is16Bit(PixelFormat format) { return format == PixelFormat.Half; }
-        public static bool Is32Bit(PixelFormat format) { return format == PixelFormat.Float; }
+        public static bool Is8Bit(PixelFormat format)
+        {
+            return format == PixelFormat.U256;
+        }
+
+        public static bool Is16Bit(PixelFormat format)
+        {
+            return format == PixelFormat.Half;
+        }
+
+        public static bool Is32Bit(PixelFormat format)
+        {
+            return format == PixelFormat.Float;
+        }
 
         public static string ToString(PixelFormat format)
         {
@@ -164,9 +175,20 @@ namespace pbrt
 
     public unsafe struct WrapMode2D
     {
-        public WrapMode2D(WrapMode w) { wrap = new pstd.array2<WrapMode>(w, w); }
-        public WrapMode2D(WrapMode x, WrapMode y) { wrap = new pstd.array2<WrapMode>(x, y); }
-        public static implicit operator WrapMode2D(WrapMode w) { return new WrapMode2D(w); }
+        public WrapMode2D(WrapMode w)
+        {
+            wrap = new pstd.array2<WrapMode>(w, w);
+        }
+
+        public WrapMode2D(WrapMode x, WrapMode y)
+        {
+            wrap = new pstd.array2<WrapMode>(x, y);
+        }
+
+        public static implicit operator WrapMode2D(WrapMode w)
+        {
+            return new WrapMode2D(w);
+        }
 
         public pstd.array2<WrapMode> wrap;
     }
@@ -198,7 +220,10 @@ namespace pbrt
             return RGBColorSpace.sRGB;
         }
 
-        private static string Str<T>(pstd.optional<T> o) { return o ? o.value().ToString() : "(unset)"; }
+        private static string Str<T>(pstd.optional<T> o)
+        {
+            return o ? o.value().ToString() : "(unset)";
+        }
 
         // ImageMetadata Public Members
         public pstd.optional<float> renderTimeSeconds;
@@ -216,9 +241,16 @@ namespace pbrt
     // ImageChannelDesc Definition
     public unsafe class ImageChannelDesc
     {
-        public static implicit operator bool(ImageChannelDesc d) { return d.size() > 0; }
+        public static implicit operator bool(ImageChannelDesc d)
+        {
+            return d.size() > 0;
+        }
 
-        public size_t size() { return (size_t)offset.Count; }
+        public size_t size()
+        {
+            return (size_t)offset.Count;
+        }
+
         public bool IsIdentity()
         {
             for (int i = 0; i < offset.Count; ++i)
@@ -243,7 +275,10 @@ namespace pbrt
                 Add(v);
         }
 
-        public size_t size() { return (size_t)Count; }
+        public size_t size()
+        {
+            return (size_t)Count;
+        }
 
         public static implicit operator Float(ImageChannelValues v)
         {
@@ -282,19 +317,41 @@ namespace pbrt
     {
         public Image image;
         public ImageMetadata metadata;
-        public ImageAndMetadata(Image image, ImageMetadata metadata) { this.image = image; this.metadata = metadata; }
+        public ImageAndMetadata(Image image, ImageMetadata metadata)
+        {
+            this.image = image;
+            this.metadata = metadata;
+        }
     }
 
     // Image Definition
     public unsafe class Image : IDisposable
     {
 
-        public PixelFormat Format() { return format; }
-        public Point2i Resolution() { return resolution; }
-        public int NChannels() { return (int)channelNames.size(); }
-        public ColorEncoding Encoding() { return encoding; }
+        public PixelFormat Format()
+        {
+            return format;
+        }
 
-        public static implicit operator bool(Image im) { return im.resolution.x > 0 && im.resolution.y > 0; }
+        public Point2i Resolution()
+        {
+            return resolution;
+        }
+
+        public int NChannels()
+        {
+            return (int)channelNames.size();
+        }
+
+        public ColorEncoding Encoding()
+        {
+            return encoding;
+        }
+
+        public static implicit operator bool(Image im)
+        {
+            return im.resolution.x > 0 && im.resolution.y > 0;
+        }
 
         // C++ copy construction / assignment
         public Image Clone()

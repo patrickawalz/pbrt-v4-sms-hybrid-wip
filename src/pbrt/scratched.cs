@@ -88,7 +88,9 @@ namespace pbrt
 
     public sealed unsafe class ScratchedBxDF : BxDF
     {
-        public ScratchedBxDF() { }
+        public ScratchedBxDF()
+        {
+        }
 
         public ScratchedBxDF(SampledWavelengths lambda, SampledSpectrum eta, SampledSpectrum k, ScratchClasses classes)
         {
@@ -98,17 +100,34 @@ namespace pbrt
             this.classes = classes;
         }
 
-        public static string Name() { return "ScratchedBxDF"; }
+        public static string Name()
+        {
+            return "ScratchedBxDF";
+        }
 
-        public override string ToString() { return "[ ScratchedBxDF ]"; }
+        public override string ToString()
+        {
+            return "[ ScratchedBxDF ]";
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
-        public override BxDFFlags Flags() { return BxDFFlags.Reflection | BxDFFlags.Specular | BxDFFlags.Glossy; }
+        public override BxDFFlags Flags()
+        {
+            return BxDFFlags.Reflection | BxDFFlags.Specular | BxDFFlags.Glossy;
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        private double Wavenumber(int c) { return 2 * Math.PI / lambda[c]; }
+        private double Wavenumber(int c)
+        {
+            return 2 * Math.PI / lambda[c];
+        }
 
         // The wrapped Gaussian of the brush: the density of the angle across the period pi
         private double Brush(double angle)
@@ -405,18 +424,35 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public static string Name() { return "ScratchedMaterial"; }
+        public static string Name()
+        {
+            return "ScratchedMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return "[ ScratchedMaterial ]"; }
+        public override string ToString()
+        {
+            return "[ ScratchedMaterial ]";
+        }
 
         public static ScratchedMaterial Create(TextureParameterDictionary parameters, Image normalMap, FileLoc loc)
         {

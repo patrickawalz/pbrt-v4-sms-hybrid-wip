@@ -118,9 +118,20 @@ namespace pbrt
             }
         }
 
-        public int Count() { return parts.Length; }
-        public MicrofacetDistribution Part(int i) { return parts[i]; }
-        public Float Share(int i) { return shares[i]; }
+        public int Count()
+        {
+            return parts.Length;
+        }
+
+        public MicrofacetDistribution Part(int i)
+        {
+            return parts[i];
+        }
+
+        public Float Share(int i)
+        {
+            return shares[i];
+        }
 
         public override Float D(Vector3f wm)
         {
@@ -230,10 +241,25 @@ namespace pbrt
         }
 
         // (the V-cavity masking is written for the slopes of one distribution)
-        public override double UnitSlopeCdf(double x) { throw new NotSupportedException("MixtureDistribution has no V-cavity form"); }
-        public override double UnitSlopeDensity(double x) { throw new NotSupportedException("MixtureDistribution has no V-cavity form"); }
-        public override double UnitSlopeMoment(double x) { throw new NotSupportedException("MixtureDistribution has no V-cavity form"); }
-        public override double SampleUnitSlopeAcross(double x, double u) { throw new NotSupportedException("MixtureDistribution has no V-cavity form"); }
+        public override double UnitSlopeCdf(double x)
+        {
+            throw new NotSupportedException("MixtureDistribution has no V-cavity form");
+        }
+
+        public override double UnitSlopeDensity(double x)
+        {
+            throw new NotSupportedException("MixtureDistribution has no V-cavity form");
+        }
+
+        public override double UnitSlopeMoment(double x)
+        {
+            throw new NotSupportedException("MixtureDistribution has no V-cavity form");
+        }
+
+        public override double SampleUnitSlopeAcross(double x, double u)
+        {
+            throw new NotSupportedException("MixtureDistribution has no V-cavity form");
+        }
 
         public override string ToString()
         {
@@ -262,9 +288,15 @@ namespace pbrt
             this.beta = Clamp(beta, 0, 1);
         }
 
-        public static string Name() { return "HazyGlossBxDF"; }
+        public static string Name()
+        {
+            return "HazyGlossBxDF";
+        }
 
-        public Float Beta() { return beta; }
+        public Float Beta()
+        {
+            return beta;
+        }
 
         public override string ToString()
         {
@@ -416,7 +448,10 @@ namespace pbrt
         }
 
         // Each lobe keeps its Mueller matrix for its share of the light; the base depolarises
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         public override SampledSpectrum f(BSDF bsdf, Vector3f wo, Vector3f wi, TransportMode mode, out bool polarised,
                                           out PolarisedLightSystem.Attenuation matrix)
@@ -546,7 +581,9 @@ namespace pbrt
     // a wide transmission that is not add up to more than one).
     public sealed unsafe class HazyDielectricBxDF : BxDF
     {
-        public HazyDielectricBxDF() { }
+        public HazyDielectricBxDF()
+        {
+        }
 
         public HazyDielectricBxDF(Float etaGeometry, Float etaFresnel, MicrofacetDistribution narrow, MicrofacetDistribution wide, Float beta)
         {
@@ -557,10 +594,20 @@ namespace pbrt
             this.beta = Clamp(beta, 0, 1);
         }
 
-        public static string Name() { return "HazyDielectricBxDF"; }
+        public static string Name()
+        {
+            return "HazyDielectricBxDF";
+        }
 
-        public Float EtaGeometry() { return etaGeometry; }
-        public Float EtaFresnel() { return etaFresnel; }
+        public Float EtaGeometry()
+        {
+            return etaGeometry;
+        }
+
+        public Float EtaFresnel()
+        {
+            return etaFresnel;
+        }
 
         public override string ToString()
         {
@@ -748,14 +795,19 @@ namespace pbrt
     // other, flat one without a scattering (pbrt connects to a flat exit only from a scattering), and that term is added here.
     public sealed unsafe class HazyTransmissionBxDF : LayeredBxDF<HazyDielectricBxDF, DielectricBxDF>
     {
-        public HazyTransmissionBxDF() : base(false) { }
+        public HazyTransmissionBxDF() : base(false)
+        {
+        }
 
         public HazyTransmissionBxDF(HazyDielectricBxDF top, Float tau, Float g, int maxDepth, int nSamples)
             : base(top, new DielectricBxDF(1, new TrowbridgeReitzDistribution(0, 0)), tau, new SampledSpectrum(1f), g, maxDepth, nSamples, false)
         {
         }
 
-        public static string Name() { return "HazyTransmissionBxDF"; }
+        public static string Name()
+        {
+            return "HazyTransmissionBxDF";
+        }
 
         // The share of the transmitted light that the layer scatters at normal incidence, to its optical thickness
         public static Float OpticalThickness(Float haziness)
@@ -764,7 +816,10 @@ namespace pbrt
         }
 
         // (the Mueller matrices of the layers are written for the interfaces of pbrt)
-        public override bool HasMuellerMatrix() { return false; }
+        public override bool HasMuellerMatrix()
+        {
+            return false;
+        }
 
         // (The light that crosses the interface and the layer without a scattering in it is in f and PDF of LayeredBxDF, which
         // has a term for it. It was added here a second time until 31 December 2026, and f integrated to up to 1.67.)
@@ -860,11 +915,25 @@ namespace pbrt
         public MicrofacetDistributionType distribution = MicrofacetDistributionType.TrowbridgeReitz;
         public Float gamma = 2;
 
-        public static string Name() { return "HazyGlossMaterial"; }
+        public static string Name()
+        {
+            return "HazyGlossMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {

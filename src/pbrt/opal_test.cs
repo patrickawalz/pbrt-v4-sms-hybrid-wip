@@ -10,9 +10,20 @@ namespace pbrt
 {
     public static unsafe class OpalTests
     {
-        private static Float NA() { return (Float)std.sqrt(0.90 * 1.46 * 1.46 + 0.10 * 1.33 * 1.33); }
-        private static Float NB() { return (Float)std.sqrt(0.58 * 1.46 * 1.46 + 0.42 * 1.33 * 1.33); }
-        private static Float Host() { return (Float)std.sqrt(0.74 * 1.46 * 1.46 + 0.26 * 1.33 * 1.33); }
+        private static Float NA()
+        {
+            return (Float)std.sqrt(0.90 * 1.46 * 1.46 + 0.10 * 1.33 * 1.33);
+        }
+
+        private static Float NB()
+        {
+            return (Float)std.sqrt(0.58 * 1.46 * 1.46 + 0.42 * 1.33 * 1.33);
+        }
+
+        private static Float Host()
+        {
+            return (Float)std.sqrt(0.74 * 1.46 * 1.46 + 0.26 * 1.33 * 1.33);
+        }
 
         private static ThinFilmStack Film(SampledWavelengths lambda, Float diameter, int cells)
         {

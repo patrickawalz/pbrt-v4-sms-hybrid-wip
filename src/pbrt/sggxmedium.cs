@@ -154,7 +154,10 @@ namespace pbrt
             this.flakeK = flakeK;
         }
 
-        public SGGXMatrix Matrix() { return S; }
+        public SGGXMatrix Matrix()
+        {
+            return S;
+        }
 
         // The distribution of the normals of the flakes: 1 / (pi sqrt(det S) (m^T S^-1 m)^2)
         public Float D(Vector3f m)
@@ -211,7 +214,10 @@ namespace pbrt
             return sample;
         }
 
-        public override bool DependsOnAngleOnly() { return false; }
+        public override bool DependsOnAngleOnly()
+        {
+            return false;
+        }
 
         public override Float PDF(Vector3f wo, Vector3f wi)
         {
@@ -312,7 +318,10 @@ namespace pbrt
             return sample;
         }
 
-        public override bool DependsOnAngleOnly() { return false; }
+        public override bool DependsOnAngleOnly()
+        {
+            return false;
+        }
 
         public override Float PDF(Vector3f wo, Vector3f wi)
         {
@@ -345,16 +354,25 @@ namespace pbrt
             volumeIntegrator = medium.volumeIntegrator;
         }
 
-        public Medium Inner() { return medium; }
+        public Medium Inner()
+        {
+            return medium;
+        }
 
-        public SGGXMatrix Matrix() { return S; }
+        public SGGXMatrix Matrix()
+        {
+            return S;
+        }
 
         public override string ToString()
         {
             return pbrt.StringPrintf("[ SGGXMedium phase: %s medium: %s ]", phase, medium);
         }
 
-        public override bool IsEmissive() { return medium.IsEmissive(); }
+        public override bool IsEmissive()
+        {
+            return medium.IsEmissive();
+        }
 
         // What the medium inside emits is absorbed, and so emitted, by the flakes: its bound times their largest area
         public override bool EmissionRegion(out Bounds3f mediumBounds, out Transform renderFromMedium)

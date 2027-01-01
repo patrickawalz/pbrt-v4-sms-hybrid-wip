@@ -121,7 +121,10 @@ namespace pbrt
             return s;
         }
 
-        public override Float MaxValue() { return maxValue; }
+        public override Float MaxValue()
+        {
+            return maxValue;
+        }
 
         public override string ToString()
         {

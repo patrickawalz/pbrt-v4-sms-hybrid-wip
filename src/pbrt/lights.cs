@@ -90,7 +90,10 @@ namespace pbrt
             pbrt.CHECK(this.intr.value().n != new Normal3f(0, 0, 0));
         }
 
-        public Float AbsCosTheta(Vector3f w) { return intr ? pbrt.AbsDot(w, intr.value().n) : 1; }
+        public Float AbsCosTheta(Vector3f w)
+        {
+            return intr ? pbrt.AbsDot(w, intr.value().n) : 1;
+        }
 
         public override string ToString()
         {
@@ -130,7 +133,10 @@ namespace pbrt
             this.pi = pi; this.n = n; this.ns = ns; this.time = time;
         }
 
-        public Point3f p() { return (Point3f)pi; }
+        public Point3f p()
+        {
+            return (Point3f)pi;
+        }
 
         public Point3fi pi;
         public Normal3f n, ns;
@@ -142,7 +148,10 @@ namespace pbrt
     public unsafe struct LightBounds
     {
 
-        public Point3f Centroid() { return (bounds.pMin + bounds.pMax) / 2; }
+        public Point3f Centroid()
+        {
+            return (bounds.pMin + bounds.pMax) / 2;
+        }
         // LightBounds Public Methods
         public LightBounds(Bounds3f b, Vector3f w, Float phi, Float cosTheta_o, Float cosTheta_e, bool twoSided)
         {
@@ -252,7 +261,10 @@ namespace pbrt
             imageBytes = 0;
         });
 
-        public override LightType Type() { return type; }
+        public override LightType Type()
+        {
+            return type;
+        }
 
         public override SampledSpectrum Le(Ray ray, SampledWavelengths lambda)
         {
@@ -274,7 +286,9 @@ namespace pbrt
         }
 
         // (C++ repeats these two in every non-area light class.)
-        public override void Preprocess(Bounds3f sceneBounds) { }
+        public override void Preprocess(Bounds3f sceneBounds)
+        {
+        }
 
         public override void PDF_Le(Interaction intr, Vector3f w, Float* pdfPos, Float* pdfDir)
         {
@@ -419,9 +433,15 @@ namespace pbrt
             return new LightLiSample(Li, wi, 1, new Interaction(p, ctx.time, mediumInterface));
         }
 
-        public override Float PDF_Li(LightSampleContext ctx, Vector3f wi, bool allowIncompletePDF = false) { return 0; }
+        public override Float PDF_Li(LightSampleContext ctx, Vector3f wi, bool allowIncompletePDF = false)
+        {
+            return 0;
+        }
 
-        public override SampledSpectrum Phi(SampledWavelengths lambda) { return 4 * Pi * scale * I.Sample(lambda); }
+        public override SampledSpectrum Phi(SampledWavelengths lambda)
+        {
+            return 4 * Pi * scale * I.Sample(lambda);
+        }
 
         public override pstd.optional<LightBounds> Bounds()
         {
@@ -479,7 +499,10 @@ namespace pbrt
             this.scale = scale;
         }
 
-        public override Float PDF_Li(LightSampleContext ctx, Vector3f wi, bool allowIncompletePDF = false) { return 0; }
+        public override Float PDF_Li(LightSampleContext ctx, Vector3f wi, bool allowIncompletePDF = false)
+        {
+            return 0;
+        }
 
         public override void PDF_Le(Ray ray, Float* pdfPos, Float* pdfDir)
         {
@@ -487,7 +510,10 @@ namespace pbrt
             *pdfDir = 0;
         }
 
-        public override pstd.optional<LightBounds> Bounds() { return default; }
+        public override pstd.optional<LightBounds> Bounds()
+        {
+            return default;
+        }
 
         public override void Preprocess(Bounds3f sceneBounds)
         {
@@ -672,7 +698,10 @@ namespace pbrt
             *pdfDir = HalfSine2(-ray.d) < sinHalfAlpha2 ? 1 / solidAngle : 0;
         }
 
-        public override pstd.optional<LightBounds> Bounds() { return default; }
+        public override pstd.optional<LightBounds> Bounds()
+        {
+            return default;
+        }
 
         public override void Preprocess(Bounds3f sceneBounds)
         {
@@ -1811,7 +1840,10 @@ namespace pbrt
                 scale /= presence;
         }
 
-        public Float Presence() { return presence; }
+        public Float Presence()
+        {
+            return presence;
+        }
 
         public override pstd.optional<LightBounds> Bounds()
         {
@@ -2395,7 +2427,10 @@ namespace pbrt
             *pdfPos = 1 / (Pi * pbrt.Sqr(sceneRadius));
         }
 
-        public override pstd.optional<LightBounds> Bounds() { return default; }
+        public override pstd.optional<LightBounds> Bounds()
+        {
+            return default;
+        }
         // UniformInfiniteLight Method Definitions
         public UniformInfiniteLight(Transform renderFromLight, Spectrum Lemit, Float scale)
             : base(LightType.Infinite, renderFromLight, new MediumInterface())
@@ -2404,7 +2439,10 @@ namespace pbrt
             this.scale = scale;
         }
 
-        public override SampledSpectrum Le(Ray ray, SampledWavelengths lambda) { return scale * Lemit.Sample(lambda); }
+        public override SampledSpectrum Le(Ray ray, SampledWavelengths lambda)
+        {
+            return scale * Lemit.Sample(lambda);
+        }
 
         public override pstd.optional<LightLiSample> SampleLi(LightSampleContext ctx, Point2f u,
                                                               SampledWavelengths lambda,
@@ -2513,7 +2551,10 @@ namespace pbrt
                                      new Interaction(ctx.p() + wi * (2 * sceneRadius), mediumInterface));
         }
 
-        public override pstd.optional<LightBounds> Bounds() { return default; }
+        public override pstd.optional<LightBounds> Bounds()
+        {
+            return default;
+        }
 
         // ImageInfiniteLight Private Methods
         SampledSpectrum ImageLe(Point2f uv, SampledWavelengths lambda)
@@ -2670,7 +2711,10 @@ namespace pbrt
             *pdfDir = pdf / duv_dw;
         }
 
-        public override pstd.optional<LightBounds> Bounds() { return default; }
+        public override pstd.optional<LightBounds> Bounds()
+        {
+            return default;
+        }
 
         // PortalImageInfiniteLight Private Methods
         pstd.optional<Point2f> ImageFromRender(Vector3f wRender, Float* duv_dw = null)
@@ -3162,7 +3206,10 @@ namespace pbrt
             pbrt.CHECK_LE(falloffStart, totalWidth);
         }
 
-        public override Float PDF_Li(LightSampleContext ctx, Vector3f wi, bool allowIncompletePDF = false) { return 0.0f; }
+        public override Float PDF_Li(LightSampleContext ctx, Vector3f wi, bool allowIncompletePDF = false)
+        {
+            return 0.0f;
+        }
 
         public override SampledSpectrum Phi(SampledWavelengths lambda)
         {

@@ -104,7 +104,10 @@ namespace pbrt
     //   Sample_f = the walk itself: nothing is lost with a white albedo.
     public sealed unsafe class SGGXSheenBxDF : BxDF
     {
-        public SGGXSheenBxDF() { }
+        public SGGXSheenBxDF()
+        {
+        }
+
         public SGGXSheenBxDF(SampledSpectrum color, Float alpha, Float thickness, int maxDepth)
         {
             this.color = color;
@@ -118,9 +121,14 @@ namespace pbrt
             return BxDFFlags.GlossyReflection | BxDFFlags.GlossyTransmission | BxDFFlags.SpecularTransmission;
         }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public static string Name() { return "SGGXSheenBxDF"; }
+        public static string Name()
+        {
+            return "SGGXSheenBxDF";
+        }
 
         public override string ToString()
         {
@@ -320,7 +328,10 @@ namespace pbrt
         }
 
         // The slab polarises nothing that it scatters (mirror flakes without a Fresnel term), and leaves alone what it passes
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         public override pstd.optional<BSDFSample> Sample_f(BSDF bsdf, Vector3f wo, Float uc, Point2f u, TransportMode mode,
                                                            BxDFReflTransFlags sampleFlags, out bool polarised,
@@ -368,13 +379,25 @@ namespace pbrt
             this.rho = Clamp(rho, 0, 1);
         }
 
-        public static Vector3f RetroView(Vector3f wo) { return new Vector3f(-wo.x, -wo.y, wo.z); }
+        public static Vector3f RetroView(Vector3f wo)
+        {
+            return new Vector3f(-wo.x, -wo.y, wo.z);
+        }
 
-        public override BxDFFlags Flags() { return lobe.Flags(); }
+        public override BxDFFlags Flags()
+        {
+            return lobe.Flags();
+        }
 
-        public override void Regularize() { lobe.Regularize(); }
+        public override void Regularize()
+        {
+            lobe.Regularize();
+        }
 
-        public static string Name() { return "RetroreflectiveBxDF"; }
+        public static string Name()
+        {
+            return "RetroreflectiveBxDF";
+        }
 
         public override string ToString()
         {
@@ -546,7 +569,10 @@ namespace pbrt
 
         // The lobe keeps its Mueller matrix for its share of the light; the retroreflected share is taken as depolarising (the
         // model says where that light goes, not by what reflections)
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         public override SampledSpectrum f(BSDF bsdf, Vector3f wo, Vector3f wi, TransportMode mode, out bool polarised,
                                           out PolarisedLightSystem.Attenuation matrix)
@@ -642,11 +668,25 @@ namespace pbrt
             this.normalMap = normalMap;
         }
 
-        public static string Name() { return "SheenMaterial"; }
+        public static string Name()
+        {
+            return "SheenMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {

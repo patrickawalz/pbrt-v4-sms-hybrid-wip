@@ -45,15 +45,21 @@ namespace pbrt
 
         // (not in pbrt-v4) The triangles that surely stop a shadow ray, for the visibility of lines (linesampling.cs): what is not collected is
         // not known to the lines, which only makes their visible parts longer. Nothing by default.
-        public virtual void CollectLineOccluders(LineOccluderBuilder builder) { }
+        public virtual void CollectLineOccluders(LineOccluderBuilder builder)
+        {
+        }
 
         // (not in pbrt-v4, "sms") The bounds of the surfaces of every object (the material and the area light that the specular manifold solver compares), in
         // render space: where the seeds of specular manifold sampling look for the caster (specularmanifoldsampling.cs). Nothing by default.
-        public virtual void CollectCasterBounds(CasterBoundsBuilder builder) { }
+        public virtual void CollectCasterBounds(CasterBoundsBuilder builder)
+        {
+        }
 
         // (not in pbrt-v4) The shapes that the geometry sampler can take a point on (geometrysampling.cs): those with a material and no alpha
         // texture, that are not instanced and do not move
-        public virtual void CollectGeometry(GeometryCollector collector) { }
+        public virtual void CollectGeometry(GeometryCollector collector)
+        {
+        }
 
         // (not in pbrt-v4) The triangle of a primitive that the unified BVH (ubvh.cs) can keep as a leaf: a triangle that does not deform and has no
         // alpha texture. The primitive is then fully described by the triangle and what it does after the intersection (IntersectionFromTriangle).
@@ -369,7 +375,10 @@ namespace pbrt
             instanceId = ObjectIds.Mix(ObjectIds.Mix(BitConverter.SingleToInt32Bits(origin.x), BitConverter.SingleToInt32Bits(origin.y)), BitConverter.SingleToInt32Bits(origin.z));
         }
 
-        public override Bounds3f Bounds() { return renderFromPrimitive.Apply(primitive.Bounds()); }
+        public override Bounds3f Bounds()
+        {
+            return renderFromPrimitive.Apply(primitive.Bounds());
+        }
 
         public override pstd.optional<ShapeIntersection> Intersect(Ray r, Float tMax = Infinity)
         {

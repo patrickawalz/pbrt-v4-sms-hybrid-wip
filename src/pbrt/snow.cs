@@ -232,12 +232,21 @@ namespace pbrt
             return pdf;
         }
 
-        public override void Regularize() { facets.Regularize(); }
+        public override void Regularize()
+        {
+            facets.Regularize();
+        }
 
-        public override string ToString() { return StringPrintf("[ SnowBxDF sparkle: %f ]", sparkle); }
+        public override string ToString()
+        {
+            return StringPrintf("[ SnowBxDF sparkle: %f ]", sparkle);
+        }
 
         // (polarised) The facets carry the Fresnel Mueller matrix of the reflection, the body depolarises
-        public override bool HasMuellerMatrix() { return sparkle > 0; }
+        public override bool HasMuellerMatrix()
+        {
+            return sparkle > 0;
+        }
 
         public override SampledSpectrum f(BSDF bsdf, Vector3f wo, Vector3f wi, TransportMode mode, out bool polarised, out Attenuation matrix)
         {
@@ -359,16 +368,30 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return "[ SnowMaterial ]"; }
+        public override string ToString()
+        {
+            return "[ SnowMaterial ]";
+        }
 
         public static SnowMaterial Create(TextureParameterDictionary parameters, Image normalMap, FileLoc loc)
         {

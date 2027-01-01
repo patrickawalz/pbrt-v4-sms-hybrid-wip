@@ -32,7 +32,10 @@ namespace pbrt
         // The extinction coefficients of films that absorb, as spectra: null if none does (ReadExtinction())
         public Spectrum[] extinction = null;
 
-        public int Count() { return eta.Length; }
+        public int Count()
+        {
+            return eta.Length;
+        }
 
         public static ThinFilmLayers Create(TextureParameterDictionary parameters, FileLoc loc)
         {

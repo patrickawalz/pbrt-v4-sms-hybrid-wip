@@ -46,7 +46,10 @@ namespace pbrt
         {
         }
 
-        protected override bool RecordsAovs() { return true; }
+        protected override bool RecordsAovs()
+        {
+            return true;
+        }
 
         // (not in pbrt-v4, pathguiding.cs) Path guiding with the port of Open PGL: null where it is off
         private PathGuiding guiding;

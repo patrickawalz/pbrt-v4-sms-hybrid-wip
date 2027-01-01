@@ -142,11 +142,20 @@ namespace pbrt
         }
 
         // The number density (m^-3) of N2 (0), O2 (1) or O (2) at an altitude (m)
-        public double Density(int species, double z) { return LogLookup(density[species], z); }
+        public double Density(int species, double z)
+        {
+            return LogLookup(density[species], z);
+        }
 
-        public double MassDensity(double z) { return LogLookup(massDensity, z); }
+        public double MassDensity(double z)
+        {
+            return LogLookup(massDensity, z);
+        }
 
-        public double ColumnMass(double z) { return LogLookup(columnMass, z); }
+        public double ColumnMass(double z)
+        {
+            return LogLookup(columnMass, z);
+        }
 
         private double exosphericTemperature, planetRadius;
         private double[][] density;
@@ -293,14 +302,48 @@ namespace pbrt
         private struct V
         {
             public double x, y, z;
-            public V(double x, double y, double z) { this.x = x; this.y = y; this.z = z; }
-            public static V operator +(V a, V b) { return new V(a.x + b.x, a.y + b.y, a.z + b.z); }
-            public static V operator -(V a, V b) { return new V(a.x - b.x, a.y - b.y, a.z - b.z); }
-            public static V operator *(double s, V a) { return new V(s * a.x, s * a.y, s * a.z); }
-            public double Dot(V b) { return x * b.x + y * b.y + z * b.z; }
-            public V Cross(V b) { return new V(y * b.z - z * b.y, z * b.x - x * b.z, x * b.y - y * b.x); }
-            public double Length() { return std.sqrt(x * x + y * y + z * z); }
-            public V Unit() { double l = Length(); return new V(x / l, y / l, z / l); }
+            public V(double x, double y, double z)
+            {
+                this.x = x;
+                this.y = y;
+                this.z = z;
+            }
+
+            public static V operator +(V a, V b)
+            {
+                return new V(a.x + b.x, a.y + b.y, a.z + b.z);
+            }
+
+            public static V operator -(V a, V b)
+            {
+                return new V(a.x - b.x, a.y - b.y, a.z - b.z);
+            }
+
+            public static V operator *(double s, V a)
+            {
+                return new V(s * a.x, s * a.y, s * a.z);
+            }
+
+            public double Dot(V b)
+            {
+                return x * b.x + y * b.y + z * b.z;
+            }
+
+            public V Cross(V b)
+            {
+                return new V(y * b.z - z * b.y, z * b.x - x * b.z, x * b.y - y * b.x);
+            }
+
+            public double Length()
+            {
+                return std.sqrt(x * x + y * y + z * z);
+            }
+
+            public V Unit()
+            {
+                double l = Length();
+                return new V(x / l, y / l, z / l);
+            }
         }
 
         public override string ToString()
@@ -651,7 +694,10 @@ namespace pbrt
         }
 
         // Medium Interface
-        public override bool IsEmissive() { return true; }
+        public override bool IsEmissive()
+        {
+            return true;
+        }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {
@@ -1121,10 +1167,16 @@ namespace pbrt
 
         public int FeatureCount { get { return features.Length; } }
 
-        public AuroraFeature Feature(int k) { return features[k]; }
+        public AuroraFeature Feature(int k)
+        {
+            return features[k];
+        }
 
         // The radiant power (W) of each feature, estimated from the middles of the voxels of the grid of majorants
-        public double[] FeaturePower() { return featurePower; }
+        public double[] FeaturePower()
+        {
+            return featurePower;
+        }
 
         // Whether the grid of majorants is on at a point of the space of the medium
         public bool MajorantOn(Point3f local)

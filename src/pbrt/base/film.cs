@@ -33,7 +33,10 @@ namespace pbrt
 
         // (not in pbrt-v4) The arbitrary output variables of the film (aov.cs), null where the film has none
         public AovBuffer aovBuffer;
-        public AovBuffer GetAovBuffer() { return aovBuffer; }
+        public AovBuffer GetAovBuffer()
+        {
+            return aovBuffer;
+        }
     }
 
 }  // namespace pbrt

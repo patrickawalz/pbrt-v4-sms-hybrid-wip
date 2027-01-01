@@ -42,12 +42,21 @@ namespace pbrt
             this.ng = new Normal3f(0, 0, 1);
         }
 
-        public static implicit operator bool(BSDF b) { return b.bxdf != null; }
+        public static implicit operator bool(BSDF b)
+        {
+            return b.bxdf != null;
+        }
 
-        public BxDFFlags Flags() { return bxdf.Flags(); }
+        public BxDFFlags Flags()
+        {
+            return bxdf.Flags();
+        }
 
         // (not in pbrt-v4) For the polarised integrator
-        public BxDF GetBxDF() { return bxdf; }
+        public BxDF GetBxDF()
+        {
+            return bxdf;
+        }
 
         // (not in pbrt-v4) The same frame around another BxDF: a BxDF that wraps another asks for the matrices of the one inside
         public BSDF WithBxDF(BxDF other)
@@ -60,11 +69,25 @@ namespace pbrt
         }
 
         // (not in pbrt-v4) The geometric normal in render space, and in the shading frame (where the shading normal is +z)
-        public Normal3f GeometricNormal() { return ng; }
-        public Vector3f LocalGeometricNormal() { return shadingFrame.ToLocal((Vector3f)ng); }
+        public Normal3f GeometricNormal()
+        {
+            return ng;
+        }
 
-        public Vector3f RenderToLocal(Vector3f v) { return shadingFrame.ToLocal(v); }
-        public Vector3f LocalToRender(Vector3f v) { return shadingFrame.FromLocal(v); }
+        public Vector3f LocalGeometricNormal()
+        {
+            return shadingFrame.ToLocal((Vector3f)ng);
+        }
+
+        public Vector3f RenderToLocal(Vector3f v)
+        {
+            return shadingFrame.ToLocal(v);
+        }
+
+        public Vector3f LocalToRender(Vector3f v)
+        {
+            return shadingFrame.FromLocal(v);
+        }
 
         // (not in pbrt-v4) The same BSDF with its frame turned over (every axis negated), for a BxDF that is evaluated from the
         // other side of the surface: LocalToRender(v) of the result is LocalToRender(-v) of this
@@ -540,7 +563,10 @@ namespace pbrt
             return bxdf.rho(wo, uc, u);
         }
 
-        public void Regularize() { bxdf.Regularize(); }
+        public void Regularize()
+        {
+            bxdf.Regularize();
+        }
 
         public override string ToString()
         {

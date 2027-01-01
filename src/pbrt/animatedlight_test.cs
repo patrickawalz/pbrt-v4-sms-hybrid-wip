@@ -316,10 +316,25 @@ namespace pbrt
 
         private sealed class UvAlpha : FloatTexture
         {
-            public override string ToString() { return "[ UvAlpha ]"; }
-            public override Float MinValue() { return 0; }
-            public override Float MaxValue() { return 1; }
-            public override Float Evaluate(TextureEvalContext ctx) { return ctx.uv.x < 0.5f ? 0 : 1; }
+            public override string ToString()
+            {
+                return "[ UvAlpha ]";
+            }
+
+            public override Float MinValue()
+            {
+                return 0;
+            }
+
+            public override Float MaxValue()
+            {
+                return 1;
+            }
+
+            public override Float Evaluate(TextureEvalContext ctx)
+            {
+                return ctx.uv.x < 0.5f ? 0 : 1;
+            }
         }
 
         private static string F(double v)

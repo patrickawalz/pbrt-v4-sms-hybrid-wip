@@ -692,7 +692,9 @@ namespace pbrt
         // RayIntegrator Public Methods
         public RayIntegrator(Camera camera, Sampler sampler, Primitive aggregate,
                              List<Light> lights)
-            : base(camera, sampler, aggregate, lights) { }
+            : base(camera, sampler, aggregate, lights)
+        {
+        }
 
         public sealed override void EvaluatePixelSample(Point2i pPixel, int sampleIndex, Sampler sampler)
         {
@@ -862,7 +864,10 @@ namespace pbrt
         // (not in pbrt-v4) Whether Li records the arbitrary output variables of the film (aov.cs) itself: the geometry of the first
         // visible surface, the light paths and the Stokes vector. The integrators that do not get the geometry and S0 from
         // RecordFirstSurface.
-        protected virtual bool RecordsAovs() { return false; }
+        protected virtual bool RecordsAovs()
+        {
+            return false;
+        }
 
         // (not in pbrt-v4) Finds the first visible surface of a camera ray for the AOVs (the materials that bound a medium are
         // skipped), with a sampler of its own so that the samples of the integrator are not used
@@ -1006,7 +1011,10 @@ namespace pbrt
         public Light light;
 
         // EndpointInteraction Public Methods
-        public EndpointInteraction() : base() { light = null; }
+        public EndpointInteraction() : base()
+        {
+            light = null;
+        }
 
         void CopyFrom(Interaction it)
         {
@@ -1127,7 +1135,10 @@ namespace pbrt
         public bool reflectOnly = false;
 
         // Vertex Public Methods
-        public Vertex() { ei = new EndpointInteraction(); }
+        public Vertex()
+        {
+            ei = new EndpointInteraction();
+        }
 
         public Vertex(VertexType type, EndpointInteraction ei, SampledSpectrum beta)
         {
@@ -1156,7 +1167,12 @@ namespace pbrt
             rProd = v.rProd; gathering = v.gathering; direct = v.direct; misSum = v.misSum; footprintOff = v.footprintOff; manifoldSlot = v.manifoldSlot; smsActive = v.smsActive; smsChooser = v.smsChooser; smsCaster = v.smsCaster; smsEndpoint = v.smsEndpoint; smsFound = v.smsFound; cameraSlot = v.cameraSlot; subsurfaceExit = v.subsurfaceExit; reflectOnly = v.reflectOnly;
         }
 
-        public Vertex Clone() { Vertex v = new Vertex(); v.Assign(this); return v; }
+        public Vertex Clone()
+        {
+            Vertex v = new Vertex();
+            v.Assign(this);
+            return v;
+        }
 
         // (not in pbrt-v4, fluorescence) The matrix of the camera subpath at the vertex
         public void StoreFluorescence(PathState st)
@@ -1232,10 +1248,21 @@ namespace pbrt
             }
         }
 
-        public Point3f p() { return GetInteraction().p(); }
+        public Point3f p()
+        {
+            return GetInteraction().p();
+        }
 
-        public Float time() { return GetInteraction().time; }
-        public Normal3f ng() { return GetInteraction().n; }
+        public Float time()
+        {
+            return GetInteraction().time;
+        }
+
+        public Normal3f ng()
+        {
+            return GetInteraction().n;
+        }
+
         public Normal3f ns()
         {
             if (type == VertexType.Surface)
@@ -1244,7 +1271,10 @@ namespace pbrt
                 return GetInteraction().n;
         }
 
-        public bool IsOnSurface() { return ng() != new Normal3f(); }
+        public bool IsOnSurface()
+        {
+            return ng() != new Normal3f();
+        }
 
         public SampledSpectrum f(Vertex next, TransportMode mode)
         {
@@ -1863,8 +1893,15 @@ namespace pbrt
                 }
             }
 
-            public override int Depth() { return bounces; }
-            public override int MaxDepth() { return maxDepth; }
+            public override int Depth()
+            {
+                return bounces;
+            }
+
+            public override int MaxDepth()
+            {
+                return maxDepth;
+            }
 
             // (prodbidir) What the volume gathered along the segment of a camera subpath is a path of its own: the throughput so far, the
             // volume's light (as polarised light through the Mueller matrix of the subpath so far)
@@ -2078,7 +2115,10 @@ namespace pbrt
             return g;
         }
 
-        static Float remap0(Float f) { return f != 0 ? f : 1; }
+        static Float remap0(Float f)
+        {
+            return f != 0 ? f : 1;
+        }
 
         // (not in pbrt-v4, prodbidir) Whether a vertex of the path is a point of a volume that gathers light by itself (the vertices of the
         // camera subpath up to t and of the light subpath up to s; the vertex that a strategy samples is never one)
@@ -3781,8 +3821,15 @@ namespace pbrt
 
         const int geometryAovSamples = 8;
 
-        static Float c(SampledSpectrum L, SampledWavelengths lambda) { return L.y(lambda); }
-        static Point2i PI2(Point2f p) { return new Point2i((int)p.x, (int)p.y); }
+        static Float c(SampledSpectrum L, SampledWavelengths lambda)
+        {
+            return L.y(lambda);
+        }
+
+        static Point2i PI2(Point2f p)
+        {
+            return new Point2i((int)p.x, (int)p.y);
+        }
 
         public override void Render()
         {

@@ -73,7 +73,10 @@ namespace pbrt
             }
         }
 
-        public Point2i Resolution() { return resolution; }
+        public Point2i Resolution()
+        {
+            return resolution;
+        }
 
         // Min and max of the texels in the inclusive rectangle [x0,x1] x [y0,y1], which must lie inside the image.
         // The rectangle is covered by at most 2 x 2 cells of one pyramid level, so the result can be looser than the

@@ -354,7 +354,10 @@ namespace pbrt
             return pbrt.StringPrintf("[ CompositeMedium children: %d ]", children.Length);
         }
 
-        public override bool IsEmissive() { return emissive; }
+        public override bool IsEmissive()
+        {
+            return emissive;
+        }
 
         // The holdouts of the volumes that overlap add up, as their extinctions do
         public override bool HasHoldout()
@@ -378,9 +381,15 @@ namespace pbrt
             return sum;
         }
 
-        public Medium[] Children() { return children; }
+        public Medium[] Children()
+        {
+            return children;
+        }
 
-        public int[] OverlapPriorities() { return overlapPriorities; }
+        public int[] OverlapPriorities()
+        {
+            return overlapPriorities;
+        }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {

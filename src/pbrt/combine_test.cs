@@ -15,7 +15,10 @@ namespace pbrt
 {
     public static unsafe class CombineTests
     {
-        static SampledSpectrum S(Float v) { return new SampledSpectrum(v); }
+        static SampledSpectrum S(Float v)
+        {
+            return new SampledSpectrum(v);
+        }
 
         internal static void Albedo(BxDF bxdf, Vector3f wo, int count, ref RNG rng, out double albedo, out double error)
         {

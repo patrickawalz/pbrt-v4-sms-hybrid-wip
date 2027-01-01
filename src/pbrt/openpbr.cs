@@ -150,16 +150,34 @@ namespace pbrt
         // The lobes of the thin-walled mode: those of section 7 of the paper (thinwall.cs), or the ones before them
         public bool thinWalledLegacy = false;
 
-        public override FloatTexture GetOpacity() { return opacityTraced ? opacity : null; }
+        public override FloatTexture GetOpacity()
+        {
+            return opacityTraced ? opacity : null;
+        }
+
         public int roughnessMapping = 0;  // 0 OpenPBR, 1 pbrt, 2 alpha
         public FloatTexture displacement;
         public Image normalMap;
 
-        public static string Name() { return "OpenPBRMaterial"; }
+        public static string Name()
+        {
+            return "OpenPBRMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
@@ -317,7 +335,10 @@ namespace pbrt
             return core;
         }
 
-        private static SampledSpectrum White() { return new SampledSpectrum(1f); }
+        private static SampledSpectrum White()
+        {
+            return new SampledSpectrum(1f);
+        }
 
         // The albedo of the medium whose surface has this colour (the fit to van de Hulst that the specification uses)
         public static SampledSpectrum SubsurfaceAlbedo(SampledSpectrum colour)
@@ -334,7 +355,11 @@ namespace pbrt
 
         public BxDF GetBxDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
-            Float F(FloatTexture t, Float fallback) { return t != null ? t.Evaluate(ctx) : fallback; }
+            Float F(FloatTexture t, Float fallback)
+            {
+                return t != null ? t.Evaluate(ctx) : fallback;
+            }
+
             SampledWavelengths wavelengths = lambda;
             SampledSpectrum S(SpectrumTexture t, Float fallback)
             {
@@ -535,7 +560,11 @@ namespace pbrt
         public static OpenPBRMaterial Create(TextureParameterDictionary parameters, Image normalMap, FileLoc loc)
         {
             OpenPBRMaterial m = new OpenPBRMaterial();
-            SpectrumTexture Colour(string name) { return parameters.GetSpectrumTextureOrNull(name, SpectrumType.Albedo); }
+            SpectrumTexture Colour(string name)
+            {
+                return parameters.GetSpectrumTextureOrNull(name, SpectrumType.Albedo);
+            }
+
             m.baseWeight = parameters.GetFloatTextureOrNull("base_weight");
             m.baseColor = Colour("base_color");
             m.baseDiffuseRoughness = parameters.GetFloatTextureOrNull("base_diffuse_roughness");

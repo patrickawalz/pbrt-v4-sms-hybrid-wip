@@ -36,9 +36,14 @@ namespace pbrt
         }
 
         // It has no smooth limit: a small roughness puts every normal at the horizon
-        public override bool EffectivelySmooth() { return false; }
+        public override bool EffectivelySmooth()
+        {
+            return false;
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
         public override Float Lambda(Vector3f w)
         {
@@ -145,12 +150,35 @@ namespace pbrt
         }
 
         // It is not a distribution of slopes stretched by a roughness: the V-cavity functions of the base class do not apply
-        public override double UnitSlopeCdf(double x) { throw new NotSupportedException("CharlieDistribution has no V-cavity form."); }
-        public override double UnitSlopeDensity(double x) { throw new NotSupportedException("CharlieDistribution has no V-cavity form."); }
-        public override double UnitSlopeMoment(double x) { throw new NotSupportedException("CharlieDistribution has no V-cavity form."); }
-        public override double SampleUnitSlopeAcross(double x, double u) { throw new NotSupportedException("CharlieDistribution has no V-cavity form."); }
-        public override Float AlphaX() { return alpha; }
-        public override Float AlphaY() { return alpha; }
+        public override double UnitSlopeCdf(double x)
+        {
+            throw new NotSupportedException("CharlieDistribution has no V-cavity form.");
+        }
+
+        public override double UnitSlopeDensity(double x)
+        {
+            throw new NotSupportedException("CharlieDistribution has no V-cavity form.");
+        }
+
+        public override double UnitSlopeMoment(double x)
+        {
+            throw new NotSupportedException("CharlieDistribution has no V-cavity form.");
+        }
+
+        public override double SampleUnitSlopeAcross(double x, double u)
+        {
+            throw new NotSupportedException("CharlieDistribution has no V-cavity form.");
+        }
+
+        public override Float AlphaX()
+        {
+            return alpha;
+        }
+
+        public override Float AlphaY()
+        {
+            return alpha;
+        }
 
         // CharlieDistribution Private Methods
         private sealed class Table

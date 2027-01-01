@@ -92,13 +92,19 @@ namespace pbrt
         private sealed class Constant : Node
         {
             public long value;
-            public override long Eval(long qx, long qy, long qz) { return value; }
+            public override long Eval(long qx, long qy, long qz)
+            {
+                return value;
+            }
         }
 
         private sealed class Variable : Node
         {
             public int axis;
-            public override long Eval(long qx, long qy, long qz) { return axis == 0 ? qx : (axis == 1 ? qy : qz); }
+            public override long Eval(long qx, long qy, long qz)
+            {
+                return axis == 0 ? qx : (axis == 1 ? qy : qz);
+            }
         }
 
         private sealed class Unary : Node
@@ -446,14 +452,26 @@ namespace pbrt
         private sealed class Number : Term
         {
             public Float value;
-            public override Expression Build(Expression x, Expression y, Expression z) { return Expression.Constant(value); }
-            public override Float Eval(Float x, Float y, Float z) { return value; }
+            public override Expression Build(Expression x, Expression y, Expression z)
+            {
+                return Expression.Constant(value);
+            }
+
+            public override Float Eval(Float x, Float y, Float z)
+            {
+                return value;
+            }
+
             public override void Bound(Vector3f lo, Vector3f hi, out Float low, out Float high, out Float lipschitz)
             {
                 low = high = value;
                 lipschitz = 0;
             }
-            public override Float Second(Vector3f lo, Vector3f hi) { return 0; }
+            public override Float Second(Vector3f lo, Vector3f hi)
+            {
+                return 0;
+            }
+
             public override bool Smooth { get { return true; } }
             public override void Gradient(GradientContext context, Expression x, Expression y, Expression z, out Expression value,
                                           out Expression gx, out Expression gy, out Expression gz)
@@ -466,15 +484,27 @@ namespace pbrt
         private sealed class Axis : Term
         {
             public int axis;
-            public override Expression Build(Expression x, Expression y, Expression z) { return axis == 0 ? x : (axis == 1 ? y : z); }
-            public override Float Eval(Float x, Float y, Float z) { return axis == 0 ? x : (axis == 1 ? y : z); }
+            public override Expression Build(Expression x, Expression y, Expression z)
+            {
+                return axis == 0 ? x : (axis == 1 ? y : z);
+            }
+
+            public override Float Eval(Float x, Float y, Float z)
+            {
+                return axis == 0 ? x : (axis == 1 ? y : z);
+            }
+
             public override void Bound(Vector3f lo, Vector3f hi, out Float low, out Float high, out Float lipschitz)
             {
                 low = lo[axis];
                 high = hi[axis];
                 lipschitz = 1;
             }
-            public override Float Second(Vector3f lo, Vector3f hi) { return 0; }
+            public override Float Second(Vector3f lo, Vector3f hi)
+            {
+                return 0;
+            }
+
             public override bool Smooth { get { return true; } }
             public override void Gradient(GradientContext context, Expression x, Expression y, Expression z, out Expression value,
                                           out Expression gx, out Expression gy, out Expression gz)
@@ -489,15 +519,27 @@ namespace pbrt
         private sealed class Negate : Term
         {
             public Term a;
-            public override Expression Build(Expression x, Expression y, Expression z) { return Expression.Negate(a.Build(x, y, z)); }
-            public override Float Eval(Float x, Float y, Float z) { return -a.Eval(x, y, z); }
+            public override Expression Build(Expression x, Expression y, Expression z)
+            {
+                return Expression.Negate(a.Build(x, y, z));
+            }
+
+            public override Float Eval(Float x, Float y, Float z)
+            {
+                return -a.Eval(x, y, z);
+            }
+
             public override void Bound(Vector3f lo, Vector3f hi, out Float low, out Float high, out Float lipschitz)
             {
                 a.Bound(lo, hi, out Float l, out Float h, out lipschitz);
                 low = -h;
                 high = -l;
             }
-            public override Float Second(Vector3f lo, Vector3f hi) { return a.Second(lo, hi); }
+            public override Float Second(Vector3f lo, Vector3f hi)
+            {
+                return a.Second(lo, hi);
+            }
+
             public override bool Smooth { get { return a.Smooth; } }
             public override void Gradient(GradientContext context, Expression x, Expression y, Expression z, out Expression value,
                                           out Expression gx, out Expression gy, out Expression gz)
@@ -518,7 +560,11 @@ namespace pbrt
             {
                 return sign > 0 ? Expression.Add(a.Build(x, y, z), b.Build(x, y, z)) : Expression.Subtract(a.Build(x, y, z), b.Build(x, y, z));
             }
-            public override Float Eval(Float x, Float y, Float z) { return a.Eval(x, y, z) + sign * b.Eval(x, y, z); }
+            public override Float Eval(Float x, Float y, Float z)
+            {
+                return a.Eval(x, y, z) + sign * b.Eval(x, y, z);
+            }
+
             public override void Bound(Vector3f lo, Vector3f hi, out Float low, out Float high, out Float lipschitz)
             {
                 a.Bound(lo, hi, out Float al, out Float ah, out Float an);
@@ -535,7 +581,11 @@ namespace pbrt
                 }
                 lipschitz = an + bn;
             }
-            public override Float Second(Vector3f lo, Vector3f hi) { return a.Second(lo, hi) + b.Second(lo, hi); }
+            public override Float Second(Vector3f lo, Vector3f hi)
+            {
+                return a.Second(lo, hi) + b.Second(lo, hi);
+            }
+
             public override bool Smooth { get { return a.Smooth && b.Smooth; } }
             public override void Gradient(GradientContext context, Expression x, Expression y, Expression z, out Expression value,
                                           out Expression gx, out Expression gy, out Expression gz)
@@ -562,8 +612,16 @@ namespace pbrt
         private sealed class Times : Term
         {
             public Term a, b;
-            public override Expression Build(Expression x, Expression y, Expression z) { return Expression.Multiply(a.Build(x, y, z), b.Build(x, y, z)); }
-            public override Float Eval(Float x, Float y, Float z) { return a.Eval(x, y, z) * b.Eval(x, y, z); }
+            public override Expression Build(Expression x, Expression y, Expression z)
+            {
+                return Expression.Multiply(a.Build(x, y, z), b.Build(x, y, z));
+            }
+
+            public override Float Eval(Float x, Float y, Float z)
+            {
+                return a.Eval(x, y, z) * b.Eval(x, y, z);
+            }
+
             public override void Bound(Vector3f lo, Vector3f hi, out Float low, out Float high, out Float lipschitz)
             {
                 a.Bound(lo, hi, out Float al, out Float ah, out Float an);

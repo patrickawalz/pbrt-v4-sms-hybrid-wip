@@ -38,18 +38,31 @@ namespace pbrt
         // (not in pbrt-v4) A phase function that is not the same at every wavelength (the atmosphere mixes the phase functions of the air and of
         // the aerosols with weights that depend on the wavelength). p() and PDF() are then those of the hero wavelength, which sample the
         // direction, and pSpectral() is the value at each wavelength of the sample; the weight of a path is pSpectral() / PDF().
-        public virtual bool WavelengthDependent() { return false; }
-        public virtual SampledSpectrum pSpectral(Vector3f wo, Vector3f wi) { return new SampledSpectrum(p(wo, wi)); }
+        public virtual bool WavelengthDependent()
+        {
+            return false;
+        }
+
+        public virtual SampledSpectrum pSpectral(Vector3f wo, Vector3f wi)
+        {
+            return new SampledSpectrum(p(wo, wi));
+        }
 
         // (not in pbrt-v4) Whether the phase function depends only on the angle between the two directions. That of
         // microflakes (sggxmedium.cs) does not: what draws an angle alone from a phase function asks (OnceMoreScattering).
-        public virtual bool DependsOnAngleOnly() { return true; }
+        public virtual bool DependsOnAngleOnly()
+        {
+            return true;
+        }
 
         // (not in pbrt-v4) The factor of the extinction at the point that depends on the way the light travels, for the media whose
         // extinction is one-sided (macrofacet.cs); one for the others. A walk reaches a point of such a medium with a density that has
         // this factor for the way its photon travels, which is not the same for a walk from the camera and for a walk from a light, so
         // the densities of the vertices of the bidirectional integrators carry it (Vertex.ConvertDensity).
-        public virtual Float DirectionalExtinction(Vector3f photonDirection) { return 1; }
+        public virtual Float DirectionalExtinction(Vector3f photonDirection)
+        {
+            return 1;
+        }
     }
 
     // RayMajorantSegment Definition
@@ -134,9 +147,21 @@ namespace pbrt
                                         outside != null ? outside.ToString() : "(nullptr)");
         }
 
-        public MediumInterface() { }
-        public MediumInterface(Medium medium) { inside = medium; outside = medium; }
-        public MediumInterface(Medium inside, Medium outside) { this.inside = inside; this.outside = outside; }
+        public MediumInterface()
+        {
+        }
+
+        public MediumInterface(Medium medium)
+        {
+            inside = medium;
+            outside = medium;
+        }
+
+        public MediumInterface(Medium inside, Medium outside)
+        {
+            this.inside = inside;
+            this.outside = outside;
+        }
 
         // (not in pbrt-v4) A shape with a priority is a volume boundary (Fong et al., section 3.9): crossing it into the
         // shape enters the inside medium and crossing it out leaves it, whatever medium surrounds the shape, and the medium
@@ -160,9 +185,15 @@ namespace pbrt
             this.overlapPriority = overlapPriority;
         }
 
-        public bool IsMediumTransition() { return inside != outside; }
+        public bool IsMediumTransition()
+        {
+            return inside != outside;
+        }
 
-        public bool HasPriority() { return priority != noPriority; }
+        public bool HasPriority()
+        {
+            return priority != noPriority;
+        }
 
         // MediumInterface Public Members
         public const int noPriority = int.MinValue;

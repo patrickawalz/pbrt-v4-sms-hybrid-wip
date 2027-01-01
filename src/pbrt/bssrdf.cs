@@ -9,7 +9,10 @@ namespace pbrt
 {
     public static unsafe partial class pbrt
     {
-        internal static pstd.span<Float> pstdspan(pstd.vector<Float> v) { return new pstd.span<Float>(v.data(), 0, (int)v.size()); }
+        internal static pstd.span<Float> pstdspan(pstd.vector<Float> v)
+        {
+            return new pstd.span<Float>(v.data(), 0, (int)v.size());
+        }
 
         // BSSRDF Inline Functions
         public static void SubsurfaceFromDiffuse(BSSRDFTable t, SampledSpectrum rhoEff, SampledSpectrum mfp,
@@ -143,7 +146,10 @@ namespace pbrt
     public unsafe class SubsurfaceInteraction
     {
         // SubsurfaceInteraction Public Methods
-        public SubsurfaceInteraction() { }
+        public SubsurfaceInteraction()
+        {
+        }
+
         public SubsurfaceInteraction(SurfaceInteraction si)
         {
             pi = si.pi;
@@ -168,7 +174,10 @@ namespace pbrt
             return si;
         }
 
-        public Point3f p() { return (Point3f)pi; }
+        public Point3f p()
+        {
+            return (Point3f)pi;
+        }
 
         // SubsurfaceInteraction Public Members
         public Point3fi pi;
@@ -213,7 +222,12 @@ namespace pbrt
     public struct BSSRDFProbeSegment
     {
         // BSSRDFProbeSegment Public Methods
-        public BSSRDFProbeSegment(Point3f p0, Point3f p1) { this.p0 = p0; this.p1 = p1; }
+        public BSSRDFProbeSegment(Point3f p0, Point3f p1)
+        {
+            this.p0 = p0;
+            this.p1 = p1;
+        }
+
         public Point3f p0, p1;
     }
 
@@ -221,7 +235,10 @@ namespace pbrt
     public sealed unsafe class TabulatedBSSRDF : BSSRDF
     {
         // TabulatedBSSRDF Public Methods
-        public TabulatedBSSRDF() { }
+        public TabulatedBSSRDF()
+        {
+        }
+
         public TabulatedBSSRDF(Point3f po, Normal3f ns, Vector3f wo, Float eta, SampledSpectrum sigma_a, SampledSpectrum sigma_s,
                                BSSRDFTable table)
         {
@@ -230,7 +247,10 @@ namespace pbrt
             rho = pbrt.SafeDiv(sigma_s, sigma_t);
         }
 
-        public SampledSpectrum Sp(Point3f pi) { return Sr(pbrt.Distance(po, pi)); }
+        public SampledSpectrum Sp(Point3f pi)
+        {
+            return Sr(pbrt.Distance(po, pi));
+        }
 
         public SampledSpectrum Sr(Float r)
         {

@@ -24,7 +24,9 @@ namespace pbrt
     // GeneralizedSchlickBxDF Definition
     public sealed unsafe class GeneralizedSchlickBxDF : BxDF
     {
-        public GeneralizedSchlickBxDF() { }
+        public GeneralizedSchlickBxDF()
+        {
+        }
 
         public GeneralizedSchlickBxDF(MicrofacetDistribution mfDistrib, SampledSpectrum color0, SampledSpectrum color90, Float exponent, Float curveEta)
         {
@@ -121,9 +123,15 @@ namespace pbrt
             return mfDistrib.PDF(wo, wm) / (4 * AbsDot(wo, wm));
         }
 
-        public static string Name() { return "GeneralizedSchlickBxDF"; }
+        public static string Name()
+        {
+            return "GeneralizedSchlickBxDF";
+        }
 
-        public override void Regularize() { mfDistrib.Regularize(); }
+        public override void Regularize()
+        {
+            mfDistrib.Regularize();
+        }
 
         public override string ToString()
         {
@@ -138,7 +146,9 @@ namespace pbrt
     // VelvetBxDF Definition
     public sealed unsafe class VelvetBxDF : BxDF
     {
-        public VelvetBxDF() { }
+        public VelvetBxDF()
+        {
+        }
 
         public VelvetBxDF(SampledSpectrum color, Float alpha)
         {
@@ -146,7 +156,10 @@ namespace pbrt
             this.alpha = Clamp(alpha, 0.02f, 1);
         }
 
-        public override BxDFFlags Flags() { return BxDFFlags.DiffuseReflection; }
+        public override BxDFFlags Flags()
+        {
+            return BxDFFlags.DiffuseReflection;
+        }
 
         public static Float D(Float cosine, Float alpha)
         {
@@ -205,11 +218,19 @@ namespace pbrt
             return 0.5f * AbsCosTheta(wi) * InvPi + 0.5f * Inv2Pi;
         }
 
-        public static string Name() { return "VelvetBxDF"; }
+        public static string Name()
+        {
+            return "VelvetBxDF";
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public override string ToString() { return StringPrintf("[ VelvetBxDF color: %s alpha: %f ]", color, alpha); }
+        public override string ToString()
+        {
+            return StringPrintf("[ VelvetBxDF color: %s alpha: %f ]", color, alpha);
+        }
 
         private SampledSpectrum color;
         private Float alpha = 0.5f;

@@ -394,7 +394,9 @@ namespace pbrt
     // A rough or smooth surface whose facets reflect as the stack does, with its Mueller matrix; the light that the stack does not reflect is absorbed
     public sealed unsafe class CholestericBxDF : BxDF
     {
-        public CholestericBxDF() { }
+        public CholestericBxDF()
+        {
+        }
 
         public CholestericBxDF(CholestericTable table, SampledWavelengths lambda, MicrofacetDistribution mfDistrib)
         {
@@ -403,17 +405,35 @@ namespace pbrt
             this.mfDistrib = mfDistrib;
         }
 
-        public bool IsSpecular() { return mfDistrib.EffectivelySmooth(); }
+        public bool IsSpecular()
+        {
+            return mfDistrib.EffectivelySmooth();
+        }
 
-        public static string Name() { return "CholestericBxDF"; }
+        public static string Name()
+        {
+            return "CholestericBxDF";
+        }
 
-        public override string ToString() { return StringPrintf("[ CholestericBxDF mfDistrib: %s ]", mfDistrib); }
+        public override string ToString()
+        {
+            return StringPrintf("[ CholestericBxDF mfDistrib: %s ]", mfDistrib);
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
-        public override BxDFFlags Flags() { return mfDistrib.EffectivelySmooth() ? BxDFFlags.SpecularReflection : BxDFFlags.GlossyReflection; }
+        public override BxDFFlags Flags()
+        {
+            return mfDistrib.EffectivelySmooth() ? BxDFFlags.SpecularReflection : BxDFFlags.GlossyReflection;
+        }
 
-        public override void Regularize() { mfDistrib.Regularize(); }
+        public override void Regularize()
+        {
+            mfDistrib.Regularize();
+        }
 
         // The reflectance for each wavelength and the matrices of the facet whose normal makes the cosine cosine with the direction
         private SampledSpectrum Facet(Float cosine, double[][] matrices)
@@ -588,18 +608,35 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public static string Name() { return "CholestericMaterial"; }
+        public static string Name()
+        {
+            return "CholestericMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return "[ CholestericMaterial ]"; }
+        public override string ToString()
+        {
+            return "[ CholestericMaterial ]";
+        }
 
         public static CholestericMaterial Create(TextureParameterDictionary parameters, Image normalMap, FileLoc loc)
         {

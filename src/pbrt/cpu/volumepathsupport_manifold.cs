@@ -151,9 +151,15 @@ namespace pbrt
         readonly Integrator integrator;
         SampledWavelengths lambdaPath, lambdaWork;
 
-        public override SampledWavelengths PathWavelengths() { return lambdaPath; }
+        public override SampledWavelengths PathWavelengths()
+        {
+            return lambdaPath;
+        }
 
-        public override SampledWavelengths WorkingWavelengths() { return lambdaWork; }
+        public override SampledWavelengths WorkingWavelengths()
+        {
+            return lambdaWork;
+        }
 
         public override bool Trace(Ray ray, Float tMax, out SurfaceInteraction intr, out BSDF bsdf)
         {

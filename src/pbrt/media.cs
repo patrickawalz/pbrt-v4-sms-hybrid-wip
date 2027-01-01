@@ -229,8 +229,14 @@ namespace pbrt
     public sealed unsafe class HGPhaseFunction : PhaseFunction
     {
         // HGPhaseFunction Public Methods
-        public HGPhaseFunction() { }
-        public HGPhaseFunction(Float g) { this.g = g; }
+        public HGPhaseFunction()
+        {
+        }
+
+        public HGPhaseFunction(Float g)
+        {
+            this.g = g;
+        }
 
         // (not in pbrt-v4) A part of the scattering can be Rayleigh scattering, the part that polarises the light (the "rayleigh"
         // parameter of the media: the fraction of the phase function, as the Rayleigh coefficient of PolarisedUPBP next to
@@ -244,11 +250,20 @@ namespace pbrt
         // The media that are being created take this fraction of Rayleigh scattering for their phase function
         [ThreadStatic] public static Float creationRayleigh;
 
-        public Float Rayleigh() { return rayleigh; }
+        public Float Rayleigh()
+        {
+            return rayleigh;
+        }
 
-        public Float G() { return g; }
+        public Float G()
+        {
+            return g;
+        }
 
-        public static Float RayleighPhase(Float cosTheta) { return 3 / (16 * Pi) * (1 + Sqr(cosTheta)); }
+        public static Float RayleighPhase(Float cosTheta)
+        {
+            return 3 / (16 * Pi) * (1 + Sqr(cosTheta));
+        }
 
         public override Float p(Vector3f wo, Vector3f wi)
         {
@@ -287,9 +302,15 @@ namespace pbrt
             return s;
         }
 
-        public override Float PDF(Vector3f wo, Vector3f wi) { return p(wo, wi); }
+        public override Float PDF(Vector3f wo, Vector3f wi)
+        {
+            return p(wo, wi);
+        }
 
-        public static string Name() { return "Henyey-Greenstein"; }
+        public static string Name()
+        {
+            return "Henyey-Greenstein";
+        }
 
         public override string ToString()
         {
@@ -316,7 +337,11 @@ namespace pbrt
     public sealed unsafe class HomogeneousMajorantIterator : RayMajorantIterator
     {
         // HomogeneousMajorantIterator Public Methods
-        public HomogeneousMajorantIterator() { called = true; }
+        public HomogeneousMajorantIterator()
+        {
+            called = true;
+        }
+
         public HomogeneousMajorantIterator(Float tMin, Float tMax, SampledSpectrum sigma_maj)
         {
             seg = new RayMajorantSegment { tMin = tMin, tMax = tMax, sigma_maj = sigma_maj };
@@ -344,7 +369,10 @@ namespace pbrt
     public unsafe class MajorantGrid
     {
         // MajorantGrid Public Methods
-        public MajorantGrid() { }
+        public MajorantGrid()
+        {
+        }
+
         public MajorantGrid(Bounds3f bounds, Point3i res)
         {
             this.bounds = bounds;
@@ -415,7 +443,10 @@ namespace pbrt
     public sealed unsafe class DDAMajorantIterator : RayMajorantIterator
     {
         // DDAMajorantIterator Public Methods
-        public DDAMajorantIterator() { }
+        public DDAMajorantIterator()
+        {
+        }
+
         public DDAMajorantIterator(Ray ray, Float tMin, Float tMax, MajorantGrid grid, SampledSpectrum sigma_t)
         {
             Initialize(ray, tMin, tMax, grid, sigma_t);
@@ -592,10 +623,16 @@ namespace pbrt
             Le_spec.Scale(LeScale);
         }
 
-        public override bool IsEmissive() { return Le_spec.MaxValue() > 0; }
+        public override bool IsEmissive()
+        {
+            return Le_spec.MaxValue() > 0;
+        }
 
         // (not in pbrt-v4) Whether the medium has a fluorophore (fluorescent_medium.cs)
-        public bool IsFluorescent() { return fluorescent != null; }
+        public bool IsFluorescent()
+        {
+            return fluorescent != null;
+        }
 
         // (not in pbrt-v4) What a volume aggregate asks (Medium.AggregateRegion, Medium.AggregateExtinction): a box that the medium
         // is given ("point3 p0", "p1"); without one it cannot be a member
@@ -793,7 +830,10 @@ namespace pbrt
             volumeGridBytes = 0;
         });
 
-        public override bool IsEmissive() { return isEmissive; }
+        public override bool IsEmissive()
+        {
+            return isEmissive;
+        }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {
@@ -931,7 +971,10 @@ namespace pbrt
             return node;
         }
 
-        public bool HasHierarchy() { return majorantNodes != null; }
+        public bool HasHierarchy()
+        {
+            return majorantNodes != null;
+        }
 
         // Whether the walk of a path (the default tracking of the collisions and ratio tracking, which ask the medium by
         // its type) also goes through the refined majorants ("bool adaptivewalk"). Off, it keeps the 16^3 grid, whose
@@ -1146,7 +1189,10 @@ namespace pbrt
     public sealed unsafe class RGBGridMedium : Medium
     {
         // (the iterator of "adaptivergbgrid", for the tracking that asks the medium by its type)
-        public override bool IsEmissive() { return LeGrid && LeScale > 0; }
+        public override bool IsEmissive()
+        {
+            return LeGrid && LeScale > 0;
+        }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {
@@ -1271,7 +1317,10 @@ namespace pbrt
             return node;
         }
 
-        public bool HasHierarchy() { return majorantNodes != null; }
+        public bool HasHierarchy()
+        {
+            return majorantNodes != null;
+        }
 
         // Whether the walk of a path also goes through the refined majorants ("bool adaptivewalk"), see GridMedium
         public bool adaptiveWalk;
@@ -1478,7 +1527,10 @@ namespace pbrt
             this.frequency = frequency;
         }
 
-        public override bool IsEmissive() { return false; }
+        public override bool IsEmissive()
+        {
+            return false;
+        }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {
@@ -1637,12 +1689,18 @@ namespace pbrt
                 LOG_ERROR(StringPrintf("%p: %s (%s:%d)", (IntPtr)ptr, msg, file, line));
         }
 
-        public NanoVDBBuffer() { }
+        public NanoVDBBuffer()
+        {
+        }
+
         public NanoVDBBuffer(ulong size)
         {
             init(size);
         }
-        ~NanoVDBBuffer() { clear(); }
+        ~NanoVDBBuffer()
+        {
+            clear();
+        }
 
         public void init(ulong size)
         {
@@ -1656,9 +1714,20 @@ namespace pbrt
             ptr = (byte*)System.Runtime.InteropServices.NativeMemory.AlignedAlloc((nuint)bytesAllocated, 128);
         }
 
-        public byte* data() { return ptr; }
-        public ulong size() { return bytesAllocated; }
-        public bool empty() { return size() == 0; }
+        public byte* data()
+        {
+            return ptr;
+        }
+
+        public ulong size()
+        {
+            return bytesAllocated;
+        }
+
+        public bool empty()
+        {
+            return size() == 0;
+        }
 
         public void clear()
         {
@@ -1706,7 +1775,10 @@ namespace pbrt
             return grid;
         }
 
-        public override bool IsEmissive() { return !temperatureFloatGrid.IsNull && LeScale > 0; }
+        public override bool IsEmissive()
+        {
+            return !temperatureFloatGrid.IsNull && LeScale > 0;
+        }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {
@@ -1854,7 +1926,11 @@ namespace pbrt
             return node;
         }
 
-        public bool HasHierarchy() { return majorantNodes != null; }
+        public bool HasHierarchy()
+        {
+            return majorantNodes != null;
+        }
+
         public bool adaptiveWalk;
         public long adaptiveVoxels;
         public int adaptiveLevels;
@@ -2114,7 +2190,10 @@ namespace pbrt
         // VolumeHoldout): the image itself is not changed.
         public Float holdout;
 
-        public virtual bool HasHoldout() { return holdout > 0; }
+        public virtual bool HasHoldout()
+        {
+            return holdout > 0;
+        }
 
         // The holdout coefficient sigma_h at a point, in the units of sigma_t
         public virtual SampledSpectrum HoldoutCoefficient(Point3f p, Vector3f w, SampledWavelengths lambda, Float time)
@@ -2183,7 +2262,10 @@ namespace pbrt
         // The light of the emission, where the medium asks for one ("bool emission_nee"); null otherwise
         public VolumeEmissionLight emissionLight;
 
-        public VolumeEmissionLight EmissionLight() { return emissionLight; }
+        public VolumeEmissionLight EmissionLight()
+        {
+            return emissionLight;
+        }
 
         // Next event estimation of the emission: the light that samples it, added to the lights of the scene by the integrators
         public void EnableEmissionSampling(int res, bool fnee)
@@ -2247,10 +2329,16 @@ namespace pbrt
 
         // Whether a medium of the scene emits and is not sampled as a light: what it emits is found only by a ray that
         // passes through it (a volume that lights points of its own then follows a direction from each for it)
-        public static bool AnyUnsampledEmission() { return unsampledEmission; }
+        public static bool AnyUnsampledEmission()
+        {
+            return unsampledEmission;
+        }
 
         // Whether any medium of the scene emits, sampled as a light or not (a scene with no light but glowing media is not black)
-        public static bool AnyEmission() { return unsampledEmission || emissionLights.Count > 0; }
+        public static bool AnyEmission()
+        {
+            return unsampledEmission || emissionLights.Count > 0;
+        }
 
         private static bool unsampledEmission;
 

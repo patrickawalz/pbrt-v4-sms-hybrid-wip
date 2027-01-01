@@ -56,7 +56,10 @@ namespace pbrt
             return s;
         }
 
-        public override Float MaxValue() { return maxValue; }
+        public override Float MaxValue()
+        {
+            return maxValue;
+        }
 
         // Exact: the wavelength is in micrometres in the formula, so the antiderivative of A + B / l^2 + C / l^4 is A l - B / l - C / (3 l^3)
         public override Float Integral(Float lambdaMin, Float lambdaMax)
@@ -73,7 +76,10 @@ namespace pbrt
             return (Float)(antiderivative(lambdaMax) - antiderivative(lambdaMin));
         }
 
-        public override string ToString() { return pbrt.StringPrintf("[ CauchySpectrum A: %f B: %f C: %f ]", A, B, C); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ CauchySpectrum A: %f B: %f C: %f ]", A, B, C);
+        }
 
         private Float A, B, C, maxValue;
     }
@@ -118,7 +124,10 @@ namespace pbrt
             return s;
         }
 
-        public override Float MaxValue() { return maxValue; }
+        public override Float MaxValue()
+        {
+            return maxValue;
+        }
 
         public override string ToString()
         {
@@ -163,7 +172,10 @@ namespace pbrt
         }
 
         // The Gaussian is at most 1: the largest value is at its peak if it adds, far from it if it takes away
-        public override Float MaxValue() { return baseline + std.max<Float>(scale, 0); }
+        public override Float MaxValue()
+        {
+            return baseline + std.max<Float>(scale, 0);
+        }
 
         // Exact: the baseline, and the Gaussian by the error function
         public override Float Integral(Float lambdaMin, Float lambdaMax)
@@ -212,7 +224,10 @@ namespace pbrt
             return s;
         }
 
-        public override Float MaxValue() { return std.max<Float>(scale, 0); }
+        public override Float MaxValue()
+        {
+            return std.max<Float>(scale, 0);
+        }
 
         // Exact: the integral of scale (sin(frequency lambda + phase) + 1) / 2 is scale / 2 (lambda - cos(frequency lambda + phase) / frequency),
         // and for a frequency of 0 the spectrum is the constant scale (sin(phase) + 1) / 2
@@ -273,7 +288,10 @@ namespace pbrt
             return s;
         }
 
-        public override Float MaxValue() { return std.max(low, high); }
+        public override Float MaxValue()
+        {
+            return std.max(low, high);
+        }
 
         // Exact: the integral of the logistic curve is the softplus, (softness / 4) ln(1 + e^(4 (lambda - edge) / softness))
         public override Float Integral(Float lambdaMin, Float lambdaMax)

@@ -174,10 +174,25 @@ namespace pbrt
     
         private sealed class SineSpectrum : Spectrum
         {
-            public override Float Evaluate(Float lambda) { return (Float)(1.5 + std.sin(lambda * 0.05)); }
-            public override Float MaxValue() { return 2.5f; }
-            public override SampledSpectrum Sample(SampledWavelengths lambda) { return new SampledSpectrum(0); }
-            public override string ToString() { return "sine"; }
+            public override Float Evaluate(Float lambda)
+            {
+                return (Float)(1.5 + std.sin(lambda * 0.05));
+            }
+
+            public override Float MaxValue()
+            {
+                return 2.5f;
+            }
+
+            public override SampledSpectrum Sample(SampledWavelengths lambda)
+            {
+                return new SampledSpectrum(0);
+            }
+
+            public override string ToString()
+            {
+                return "sine";
+            }
         }
 
         private static double Reference(Spectrum spec, double a, double b)

@@ -14,10 +14,25 @@ namespace pbrt
     {
         private sealed class CutoutTexture : FloatTexture
         {
-            public override string ToString() { return "[ CutoutTexture ]"; }
-            public override Float Evaluate(TextureEvalContext ctx) { return ctx.uv.x < 0.5f ? 0.0f : 1.0f; }
-            public override Float MinValue() { return 0; }
-            public override Float MaxValue() { return 1; }
+            public override string ToString()
+            {
+                return "[ CutoutTexture ]";
+            }
+
+            public override Float Evaluate(TextureEvalContext ctx)
+            {
+                return ctx.uv.x < 0.5f ? 0.0f : 1.0f;
+            }
+
+            public override Float MinValue()
+            {
+                return 0;
+            }
+
+            public override Float MaxValue()
+            {
+                return 1;
+            }
         }
 
         [TEST("QuadricAlpha", "CutoutByRenderManU")]

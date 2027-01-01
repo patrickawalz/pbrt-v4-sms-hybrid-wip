@@ -34,7 +34,10 @@ namespace pbrt
                                 new Point3f((Float)(cx + radius), (Float)(cy + radius), (Float)(cz + radius)));
         }
 
-        public override DirectionCone NormalBounds() { return DirectionCone.EntireSphere(); }
+        public override DirectionCone NormalBounds()
+        {
+            return DirectionCone.EntireSphere();
+        }
 
         // The nearest ray parameter t in (0, tMax] of the sphere, in double precision; false if there is none
         bool Solve(Ray r, Float tMax, double* tHit)
@@ -128,15 +131,30 @@ namespace pbrt
             return Solve(ray, tMax, &t);
         }
 
-        public override Float Area() { return (Float)(4 * Math.PI * radius * radius); }
+        public override Float Area()
+        {
+            return (Float)(4 * Math.PI * radius * radius);
+        }
 
-        public override pstd.optional<ShapeSample> Sample(Point2f u) { return default; }
+        public override pstd.optional<ShapeSample> Sample(Point2f u)
+        {
+            return default;
+        }
 
-        public override Float PDF(Interaction intr) { return 0; }
+        public override Float PDF(Interaction intr)
+        {
+            return 0;
+        }
 
-        public override pstd.optional<ShapeSample> Sample(ShapeSampleContext ctx, Point2f u) { return default; }
+        public override pstd.optional<ShapeSample> Sample(ShapeSampleContext ctx, Point2f u)
+        {
+            return default;
+        }
 
-        public override Float PDF(ShapeSampleContext ctx, Vector3f wi) { return 0; }
+        public override Float PDF(ShapeSampleContext ctx, Vector3f wi)
+        {
+            return 0;
+        }
 
         public static PlanetShape Create(Transform renderFromObject, bool reverseOrientation, ParameterDictionary parameters, FileLoc loc)
         {

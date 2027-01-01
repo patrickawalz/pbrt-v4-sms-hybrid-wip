@@ -142,7 +142,10 @@ namespace pbrt
             return pbrt.RGBSpectrumBound(spectrumType, colorSpace, m);
         }
 
-        public override string ToString() { return pbrt.StringPrintf("[ SpectrumStrandColorTexture global: %s local: %s ]", global != null, local); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ SpectrumStrandColorTexture global: %s local: %s ]", global != null, local);
+        }
 
         // "rgb Cs" (the global colors: one for each control point of the strand), "string basis" ("bspline2" for ribbon, the default, or "bezier3" for rocap),
         // "bool local" (the colors of the shape of the hit, "rgb Cs" of "ribbon" or "rocap"; the default when the texture has no "Cs"; with both, the product)

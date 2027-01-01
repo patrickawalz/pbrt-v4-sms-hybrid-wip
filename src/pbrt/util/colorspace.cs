@@ -50,9 +50,20 @@ namespace pbrt
             return (a.r == cs.r && a.g == cs.g && a.b == cs.b && a.w == cs.w &&
                     a.rgbToSpectrumTable == cs.rgbToSpectrumTable);
         }
-        public static bool operator !=(RGBColorSpace a, RGBColorSpace cs) { return !(a == cs); }
-        public override bool Equals(object o) { return o is RGBColorSpace cs && this == cs; }
-        public override int GetHashCode() { return HashCode.Combine(r, g, b, w); }
+        public static bool operator !=(RGBColorSpace a, RGBColorSpace cs)
+        {
+            return !(a == cs);
+        }
+
+        public override bool Equals(object o)
+        {
+            return o is RGBColorSpace cs && this == cs;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(r, g, b, w);
+        }
         // RGBColorSpace Public Methods
         public RGBColorSpace(Point2f r, Point2f g, Point2f b, Spectrum illuminant,
                              RGBToSpectrumTable rgbToSpec)

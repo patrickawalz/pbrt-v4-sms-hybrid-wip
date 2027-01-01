@@ -81,18 +81,35 @@ namespace pbrt
         public FloatTexture displacement;
         public Image normalMap;
 
-        public static string Name() { return "MaxwellMaterial"; }
+        public static string Name()
+        {
+            return "MaxwellMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return StringPrintf("[ MaxwellMaterial layers: %d ]", layers.Count); }
+        public override string ToString()
+        {
+            return StringPrintf("[ MaxwellMaterial layers: %d ]", layers.Count);
+        }
 
         private BxDF Lobe(MaxwellBsdf b, MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {

@@ -48,8 +48,15 @@ namespace pbrt
         public abstract bool BeginIteration(WalkContext ctx);
 
         // (prodbidir) The scatterings that the walk has made, and its limit
-        public virtual int Depth() { return 0; }
-        public virtual int MaxDepth() { return int.MaxValue; }
+        public virtual int Depth()
+        {
+            return 0;
+        }
+
+        public virtual int MaxDepth()
+        {
+            return int.MaxValue;
+        }
 
         // (prodbidir) What the volume that the walk went through gathered along the segment by itself (single scattering, the light that
         // it draws points for, emission): for a camera subpath with the throughput before the segment

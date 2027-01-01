@@ -276,20 +276,66 @@ namespace pbrt
             return (Float)(filter * smooth);
         }
 
-        public override Float Lambda(Vector3f w) { return baseDistribution.Lambda(w); }
-        public override Float Sigma(Vector3f w) { return baseDistribution.Sigma(w); }
-        public override Vector3f Sample_wm_SingleSided(Vector3f w, Point2f u) { return baseDistribution.Sample_wm_SingleSided(w, u); }
-        public override bool EffectivelySmooth() { return baseDistribution.EffectivelySmooth(); }
-        public override void Regularize() { baseDistribution.Regularize(); }
-        public override Float AlphaX() { return baseDistribution.AlphaX(); }
-        public override Float AlphaY() { return baseDistribution.AlphaY(); }
-        public override double UnitSlopeCdf(double x) { return baseDistribution.UnitSlopeCdf(x); }
-        public override double UnitSlopeDensity(double x) { return baseDistribution.UnitSlopeDensity(x); }
-        public override double UnitSlopeMoment(double x) { return baseDistribution.UnitSlopeMoment(x); }
-        public override double SampleUnitSlopeAcross(double x, double u) { return baseDistribution.SampleUnitSlopeAcross(x, u); }
+        public override Float Lambda(Vector3f w)
+        {
+            return baseDistribution.Lambda(w);
+        }
+
+        public override Float Sigma(Vector3f w)
+        {
+            return baseDistribution.Sigma(w);
+        }
+
+        public override Vector3f Sample_wm_SingleSided(Vector3f w, Point2f u)
+        {
+            return baseDistribution.Sample_wm_SingleSided(w, u);
+        }
+
+        public override bool EffectivelySmooth()
+        {
+            return baseDistribution.EffectivelySmooth();
+        }
+
+        public override void Regularize()
+        {
+            baseDistribution.Regularize();
+        }
+
+        public override Float AlphaX()
+        {
+            return baseDistribution.AlphaX();
+        }
+
+        public override Float AlphaY()
+        {
+            return baseDistribution.AlphaY();
+        }
+
+        public override double UnitSlopeCdf(double x)
+        {
+            return baseDistribution.UnitSlopeCdf(x);
+        }
+
+        public override double UnitSlopeDensity(double x)
+        {
+            return baseDistribution.UnitSlopeDensity(x);
+        }
+
+        public override double UnitSlopeMoment(double x)
+        {
+            return baseDistribution.UnitSlopeMoment(x);
+        }
+
+        public override double SampleUnitSlopeAcross(double x, double u)
+        {
+            return baseDistribution.SampleUnitSlopeAcross(x, u);
+        }
 
         // The smooth distribution, which the masking and the sampling of the visible normals of the facets fall back on
-        public MicrofacetDistribution Base() { return baseDistribution; }
+        public MicrofacetDistribution Base()
+        {
+            return baseDistribution;
+        }
 
         // A normal: from the facets of the footprint (the share of the glint sampling), else a visible normal of the smooth
         // distribution

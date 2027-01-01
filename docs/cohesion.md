@@ -39,10 +39,8 @@ has a choice, the one that leaves fewer ties between an extension and anything b
 * Pointers where pbrt-v4 has them (1 January 2027): a struct that a function fills or changes is passed by pointer (`Float *pdf`,
   `Vector3f *wi`), not by `ref`, `out` or `in`, in pbrt-v4's own code and in the extensions, and in the other ports where their
   originals use pointers. What cannot be pointed to (a class, an array, a struct that holds a reference) stays as it is. Counted
-  in `src/pbrt` on that day: 4,309 `out`, 687 `ref`, 310 `in` parameters. Not begun; the files written on that day
-  (`fullspherendf.cs`, `gpismedium.cs`, `gpissurface.cs`, `gpisinverse.cs`, `scdirecttransmittance.cs`, `directtransmittance.cs`) use `out` and `ref` and are part of it.
-* No dead code in `src/pbrt` (1 January 2027; the ported libraries are not part of this): a pass to find and remove what nothing
-  calls. Not begun.
+  in `src/pbrt` on that day: 4,309 `out`, 687 `ref`, 310 `in` parameters. First pass done on that day: see "Pointer pass" below.
+* No dead code in `src/pbrt` (1 January 2027; the ported libraries are not part of this): see "Dead code pass" below.
 * Each stage keeps the build and the tests passing and is committed to `master` on its own.
 
 ## What the survey found (31 December 2026)
@@ -221,6 +219,19 @@ What stays whatever it is used by:
 Removed: 82 members in 57 files (447 lines), and a second pass found nothing that the first had orphaned. With the warnings that the projects silence turned on (unreachable code, locals and fields that are never used) the library had 14 in `src/pbrt`: the ones in our own code are gone (a local of `MISSum`, two of `openpbr.cs`, the `sizeof(Float)` branches of `cpu/ubvh.cs`, which now use `gamma(3)`, `MachineEpsilon`, `NextFloatUp` and `NextFloatDown`); the rest are in the ports above or are pbrt-v4's (`hasErrored`, `currentLightIndex`).
 
 Found on the way: `cmd/cyhair2pbrt.cs` did not build since the pass that moved `Math` to the `std` stub (the tool compiles its one file and has no stub); it builds again.
+
+## Pointer pass (1 January 2027)
+
+A `ref` or `out` parameter of a struct that can be pointed to becomes a pointer, as pbrt-v4 passes what a function fills (`Float *pdf`): `T* x` in the signature, `*x` and `x->f` in the body, `&local` at the call, and a declaration in the argument (`out Float t`) becomes a declaration before the statement. Done by a tool that binds every call of the library and of the tests (Roslyn), so a method and all of its callers change together.
+
+- Converted: 1,116 parameters, in 292 files (the library, the tests).
+- Kept as `ref`, as pbrt-v4 has a reference there: `SampledWavelengths &lambda` everywhere, and the 119 function and parameter pairs that pbrt-v4 declares `Type &name`.
+- Not touched by the pass: `in` parameters (pbrt-v4's `const Type &`); parameters of a class, an array, a type parameter or a struct that holds a reference (no pointer to those); virtual, abstract and overriding methods and the members of interfaces (a hierarchy has to change as one); methods that a tool of `cmd` or a viewer names; the reference ports listed under the dead code pass.
+- Left for the next pass, 467 parameters of methods that qualify (`/home/claude/work/ptr/left.txt` of the session lists each with its reason): 345 because a caller passes something whose address needs a `fixed` block (an element of an array, a field of a class, a local that a lambda captures) or declares the variable in a loop condition or an `else if`; 67 because another parameter of the same method stays (a method is converted whole or not at all); 49 because they are passed on from a parameter that stays; 6 because the method is used as a delegate.
+
+## One-line bodies (1 January 2027)
+
+The bodies of methods, constructors, operators and local functions that were on one line have their braces on their own lines: 1,845 bodies in 188 files of `src/pbrt` (one with a comment inside is left). Property accessors (`get { return x; }`) are as they were. The reference ports and the files of tables are not touched.
 
 ## Direct transmittance of the shadow rays of "scgpis" (Seyb 2026)
 

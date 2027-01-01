@@ -15,12 +15,35 @@ namespace pbrt
     public static unsafe partial class pbrt
     {
         // BxDFFlags Inline Functions
-        public static bool IsReflective(BxDFFlags f) { return (f & BxDFFlags.Reflection) != 0; }
-        public static bool IsTransmissive(BxDFFlags f) { return (f & BxDFFlags.Transmission) != 0; }
-        public static bool IsDiffuse(BxDFFlags f) { return (f & BxDFFlags.Diffuse) != 0; }
-        public static bool IsGlossy(BxDFFlags f) { return (f & BxDFFlags.Glossy) != 0; }
-        public static bool IsSpecular(BxDFFlags f) { return (f & BxDFFlags.Specular) != 0; }
-        public static bool IsNonSpecular(BxDFFlags f) { return (f & (BxDFFlags.Diffuse | BxDFFlags.Glossy)) != 0; }
+        public static bool IsReflective(BxDFFlags f)
+        {
+            return (f & BxDFFlags.Reflection) != 0;
+        }
+
+        public static bool IsTransmissive(BxDFFlags f)
+        {
+            return (f & BxDFFlags.Transmission) != 0;
+        }
+
+        public static bool IsDiffuse(BxDFFlags f)
+        {
+            return (f & BxDFFlags.Diffuse) != 0;
+        }
+
+        public static bool IsGlossy(BxDFFlags f)
+        {
+            return (f & BxDFFlags.Glossy) != 0;
+        }
+
+        public static bool IsSpecular(BxDFFlags f)
+        {
+            return (f & BxDFFlags.Specular) != 0;
+        }
+
+        public static bool IsNonSpecular(BxDFFlags f)
+        {
+            return (f & (BxDFFlags.Diffuse | BxDFFlags.Glossy)) != 0;
+        }
     }
 
 
@@ -28,7 +51,10 @@ namespace pbrt
     public struct BxDFReflTransFlags : IEquatable<BxDFReflTransFlags>
     {
         public int value;
-        public BxDFReflTransFlags(int v) { value = v; }
+        public BxDFReflTransFlags(int v)
+        {
+            value = v;
+        }
 
         public static readonly BxDFReflTransFlags Unset = new BxDFReflTransFlags(0);
         public static readonly BxDFReflTransFlags Reflection = new BxDFReflTransFlags(1 << 0);
@@ -44,12 +70,35 @@ namespace pbrt
         {
             return new BxDFReflTransFlags(a.value | b.value);
         }
-        public static int operator &(BxDFReflTransFlags a, BxDFReflTransFlags b) { return a.value & b.value; }
-        public static bool operator ==(BxDFReflTransFlags a, BxDFReflTransFlags b) { return a.value == b.value; }
-        public static bool operator !=(BxDFReflTransFlags a, BxDFReflTransFlags b) { return a.value != b.value; }
-        public bool Equals(BxDFReflTransFlags o) { return value == o.value; }
-        public override bool Equals(object o) { return o is BxDFReflTransFlags f && f.value == value; }
-        public override int GetHashCode() { return value; }
+        public static int operator &(BxDFReflTransFlags a, BxDFReflTransFlags b)
+        {
+            return a.value & b.value;
+        }
+
+        public static bool operator ==(BxDFReflTransFlags a, BxDFReflTransFlags b)
+        {
+            return a.value == b.value;
+        }
+
+        public static bool operator !=(BxDFReflTransFlags a, BxDFReflTransFlags b)
+        {
+            return a.value != b.value;
+        }
+
+        public bool Equals(BxDFReflTransFlags o)
+        {
+            return value == o.value;
+        }
+
+        public override bool Equals(object o)
+        {
+            return o is BxDFReflTransFlags f && f.value == value;
+        }
+
+        public override int GetHashCode()
+        {
+            return value;
+        }
 
         public override string ToString()
         {
@@ -68,7 +117,10 @@ namespace pbrt
     public struct BxDFFlags : IEquatable<BxDFFlags>
     {
         public int value;
-        public BxDFFlags(int v) { value = v; }
+        public BxDFFlags(int v)
+        {
+            value = v;
+        }
 
         public static readonly BxDFFlags Unset = new BxDFFlags(0);
         public static readonly BxDFFlags Reflection = new BxDFFlags(1 << 0);
@@ -90,14 +142,45 @@ namespace pbrt
             this = this | b;
         }
 
-        public static BxDFFlags operator |(BxDFFlags a, BxDFFlags b) { return new BxDFFlags(a.value | b.value); }
-        public static int operator &(BxDFFlags a, BxDFFlags b) { return a.value & b.value; }
-        public static int operator &(BxDFFlags a, BxDFReflTransFlags b) { return a.value & b.value; }
-        public static bool operator ==(BxDFFlags a, BxDFFlags b) { return a.value == b.value; }
-        public static bool operator !=(BxDFFlags a, BxDFFlags b) { return a.value != b.value; }
-        public bool Equals(BxDFFlags o) { return value == o.value; }
-        public override bool Equals(object o) { return o is BxDFFlags f && f.value == value; }
-        public override int GetHashCode() { return value; }
+        public static BxDFFlags operator |(BxDFFlags a, BxDFFlags b)
+        {
+            return new BxDFFlags(a.value | b.value);
+        }
+
+        public static int operator &(BxDFFlags a, BxDFFlags b)
+        {
+            return a.value & b.value;
+        }
+
+        public static int operator &(BxDFFlags a, BxDFReflTransFlags b)
+        {
+            return a.value & b.value;
+        }
+
+        public static bool operator ==(BxDFFlags a, BxDFFlags b)
+        {
+            return a.value == b.value;
+        }
+
+        public static bool operator !=(BxDFFlags a, BxDFFlags b)
+        {
+            return a.value != b.value;
+        }
+
+        public bool Equals(BxDFFlags o)
+        {
+            return value == o.value;
+        }
+
+        public override bool Equals(object o)
+        {
+            return o is BxDFFlags f && f.value == value;
+        }
+
+        public override int GetHashCode()
+        {
+            return value;
+        }
 
         public override string ToString()
         {
@@ -122,7 +205,10 @@ namespace pbrt
     public readonly struct TransportMode : IEquatable<TransportMode>
     {
         public readonly int value;
-        private TransportMode(int v) { value = v; }
+        private TransportMode(int v)
+        {
+            value = v;
+        }
 
         public static readonly TransportMode Radiance = new TransportMode(0);
         public static readonly TransportMode Importance = new TransportMode(1);
@@ -131,11 +217,30 @@ namespace pbrt
         {
             return (mode == Radiance) ? Importance : Radiance;
         }
-        public static bool operator ==(TransportMode a, TransportMode b) { return a.value == b.value; }
-        public static bool operator !=(TransportMode a, TransportMode b) { return a.value != b.value; }
-        public bool Equals(TransportMode o) { return value == o.value; }
-        public override bool Equals(object o) { return o is TransportMode m && m.value == value; }
-        public override int GetHashCode() { return value; }
+        public static bool operator ==(TransportMode a, TransportMode b)
+        {
+            return a.value == b.value;
+        }
+
+        public static bool operator !=(TransportMode a, TransportMode b)
+        {
+            return a.value != b.value;
+        }
+
+        public bool Equals(TransportMode o)
+        {
+            return value == o.value;
+        }
+
+        public override bool Equals(object o)
+        {
+            return o is TransportMode m && m.value == value;
+        }
+
+        public override int GetHashCode()
+        {
+            return value;
+        }
 
         public override string ToString()
         {
@@ -167,11 +272,30 @@ namespace pbrt
             this.pdfIsProportional = pdfIsProportional;
         }
 
-        public bool IsReflection() { return pbrt.IsReflective(flags); }
-        public bool IsTransmission() { return pbrt.IsTransmissive(flags); }
-        public bool IsDiffuse() { return pbrt.IsDiffuse(flags); }
-        public bool IsGlossy() { return pbrt.IsGlossy(flags); }
-        public bool IsSpecular() { return pbrt.IsSpecular(flags); }
+        public bool IsReflection()
+        {
+            return pbrt.IsReflective(flags);
+        }
+
+        public bool IsTransmission()
+        {
+            return pbrt.IsTransmissive(flags);
+        }
+
+        public bool IsDiffuse()
+        {
+            return pbrt.IsDiffuse(flags);
+        }
+
+        public bool IsGlossy()
+        {
+            return pbrt.IsGlossy(flags);
+        }
+
+        public bool IsSpecular()
+        {
+            return pbrt.IsSpecular(flags);
+        }
 
         public override string ToString()
         {
@@ -258,7 +382,10 @@ namespace pbrt
         }
 
         // (not in pbrt-v4) Whether the f below builds a Mueller matrix: asked before f is evaluated only for its matrix
-        public virtual bool HasMuellerMatrix() { return false; }
+        public virtual bool HasMuellerMatrix()
+        {
+            return false;
+        }
 
         // (not in pbrt-v4) The same value with the Mueller matrix of the scattering, from the one evaluation: for a BxDF whose
         // f is a random walk, the walk is made once. The matrix has the weight of one: times a scalar weight of the
@@ -291,12 +418,18 @@ namespace pbrt
 
         // (not in pbrt-v4, pathguiding.cs) True for a BxDF whose samples have its value and its density in closed form (never a ratio of
         // estimates, pdfIsProportional): what resampled importance sampling between this BxDF and a guiding distribution needs
-        public virtual bool SamplesInClosedForm() { return false; }
+        public virtual bool SamplesInClosedForm()
+        {
+            return false;
+        }
 
         // (not in pbrt-v4, "opsr") Optimised Path Space Regularisation (Weier et al. 2021, opsr.cs). The number of layers whose roughness is
         // accumulated on its own along the path (the supplement, "Multi-layered Materials"): one, and two for a layered BxDF (the top and
         // the bottom)
-        public virtual int OpsrLayers() { return 1; }
+        public virtual int OpsrLayers()
+        {
+            return 1;
+        }
 
         // The roughness alpha (x, y) of a layer. A BxDF without a microfacet distribution is diffuse (the roughness of one, as the paper takes
         // a Lambertian surface) or, where it scatters in no diffuse way, has none: a vertex of that kind adds nothing to the roughness.

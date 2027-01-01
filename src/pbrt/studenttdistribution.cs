@@ -58,7 +58,10 @@ namespace pbrt
             return (Float)(std.pow(1 + e / (gamma - 1), -gamma) / (Math.PI * alpha_x * alpha_y * cos2Theta * cos2Theta));
         }
 
-        public override bool EffectivelySmooth() { return std.max(alpha_x, alpha_y) < 1e-3f; }
+        public override bool EffectivelySmooth()
+        {
+            return std.max(alpha_x, alpha_y) < 1e-3f;
+        }
 
         public override Float Lambda(Vector3f w)
         {
@@ -233,8 +236,15 @@ namespace pbrt
         }
 
         // The slopes of the unit distribution: P2(x) = c (1 + x^2 / (gamma - 1))^(1/2 - gamma)
-        public override Float AlphaX() { return alpha_x; }
-        public override Float AlphaY() { return alpha_y; }
+        public override Float AlphaX()
+        {
+            return alpha_x;
+        }
+
+        public override Float AlphaY()
+        {
+            return alpha_y;
+        }
 
         public override double UnitSlopeCdf(double x)
         {

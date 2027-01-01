@@ -54,9 +54,15 @@ namespace pbrt
             return value;
         }
 
-        public override Float MaxValue() { return baseline + std.max<Float>(scale.MaxValue(), 0); }
+        public override Float MaxValue()
+        {
+            return baseline + std.max<Float>(scale.MaxValue(), 0);
+        }
 
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)
@@ -126,9 +132,15 @@ namespace pbrt
             return value;
         }
 
-        public override Float MaxValue() { return std.max<Float>(scale.MaxValue(), 0); }
+        public override Float MaxValue()
+        {
+            return std.max<Float>(scale.MaxValue(), 0);
+        }
 
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)
@@ -201,7 +213,10 @@ namespace pbrt
             return A.MaxValue() + std.max(b / shortest, b / longest) + std.max(c / Sqr(shortest), c / Sqr(longest));
         }
 
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)
@@ -294,7 +309,10 @@ namespace pbrt
             return std.sqrt(n2);
         }
 
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)
@@ -370,9 +388,15 @@ namespace pbrt
             return value;
         }
 
-        public override Float MaxValue() { return std.max(low.MaxValue(), high.MaxValue()); }
+        public override Float MaxValue()
+        {
+            return std.max(low.MaxValue(), high.MaxValue());
+        }
 
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)

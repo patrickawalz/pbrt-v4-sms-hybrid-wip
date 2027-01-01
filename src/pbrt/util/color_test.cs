@@ -65,13 +65,22 @@ namespace pbrt
         }
 
         [TEST("RGBColorSpace", "StdIllumWhitesRGB")]
-        public static void RGBColorSpace_StdIllumWhitesRGB() { CheckWhite(RGBColorSpace.sRGB); }
+        public static void RGBColorSpace_StdIllumWhitesRGB()
+        {
+            CheckWhite(RGBColorSpace.sRGB);
+        }
 
         [TEST("RGBColorSpace", "StdIllumWhiteRec2020")]
-        public static void RGBColorSpace_StdIllumWhiteRec2020() { CheckWhite(RGBColorSpace.Rec2020); }
+        public static void RGBColorSpace_StdIllumWhiteRec2020()
+        {
+            CheckWhite(RGBColorSpace.Rec2020);
+        }
 
         [TEST("RGBColorSpace", "StdIllumWhiteACES2065_1")]
-        public static void RGBColorSpace_StdIllumWhiteACES2065_1() { CheckWhite(RGBColorSpace.ACES2065_1); }
+        public static void RGBColorSpace_StdIllumWhiteACES2065_1()
+        {
+            CheckWhite(RGBColorSpace.ACES2065_1);
+        }
 
         [TEST("RGBUnboundedSpectrum", "MaxValue")]
         public static void RGBUnboundedSpectrum_MaxValue()
@@ -141,13 +150,22 @@ namespace pbrt
         }
 
         [TEST("RGBAlbedoSpectrum", "RoundTripsRGB")]
-        public static void RGBAlbedoSpectrum_RoundTripsRGB() { RoundTripAlbedo(RGBColorSpace.sRGB, 0, 1); }
+        public static void RGBAlbedoSpectrum_RoundTripsRGB()
+        {
+            RoundTripAlbedo(RGBColorSpace.sRGB, 0, 1);
+        }
 
         [TEST("RGBAlbedoSpectrum", "RoundTripRec2020")]
-        public static void RGBAlbedoSpectrum_RoundTripRec2020() { RoundTripAlbedo(RGBColorSpace.Rec2020, .1f, .7f); }
+        public static void RGBAlbedoSpectrum_RoundTripRec2020()
+        {
+            RoundTripAlbedo(RGBColorSpace.Rec2020, .1f, .7f);
+        }
 
         [TEST("RGBAlbedoSpectrum", "RoundTripACES")]
-        public static void RGBAlbedoSpectrum_RoundTripACES() { RoundTripAlbedo(RGBColorSpace.ACES2065_1, .3f, .4f); }
+        public static void RGBAlbedoSpectrum_RoundTripACES()
+        {
+            RoundTripAlbedo(RGBColorSpace.ACES2065_1, .3f, .4f);
+        }
 
         private static void RoundTripIlluminant(RGBColorSpace cs, Float offset, Float scale)
         {
@@ -170,13 +188,22 @@ namespace pbrt
         }
 
         [TEST("RGBIlluminantSpectrum", "RoundTripsRGB")]
-        public static void RGBIlluminantSpectrum_RoundTripsRGB() { RoundTripIlluminant(RGBColorSpace.sRGB, 0, 1); }
+        public static void RGBIlluminantSpectrum_RoundTripsRGB()
+        {
+            RoundTripIlluminant(RGBColorSpace.sRGB, 0, 1);
+        }
 
         [TEST("RGBIlluminantSpectrum", "RoundTripRec2020")]
-        public static void RGBIlluminantSpectrum_RoundTripRec2020() { RoundTripIlluminant(RGBColorSpace.Rec2020, .1f, .7f); }
+        public static void RGBIlluminantSpectrum_RoundTripRec2020()
+        {
+            RoundTripIlluminant(RGBColorSpace.Rec2020, .1f, .7f);
+        }
 
         [TEST("RGBIlluminantSpectrum", "RoundTripACES")]
-        public static void RGBIlluminantSpectrum_RoundTripACES() { RoundTripIlluminant(RGBColorSpace.ACES2065_1, .3f, .4f); }
+        public static void RGBIlluminantSpectrum_RoundTripACES()
+        {
+            RoundTripIlluminant(RGBColorSpace.ACES2065_1, .3f, .4f);
+        }
 
         [TEST("sRGB", "Conversion")]
         public static void sRGB_Conversion()

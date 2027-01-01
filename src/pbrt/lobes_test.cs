@@ -17,7 +17,10 @@ namespace pbrt
 {
     public static unsafe class LobesTests
     {
-        static SampledSpectrum S(Float v) { return new SampledSpectrum(v); }
+        static SampledSpectrum S(Float v)
+        {
+            return new SampledSpectrum(v);
+        }
 
         [TEST("Lobes", "GeneralizedSchlick")]
         public static void GeneralizedSchlick()

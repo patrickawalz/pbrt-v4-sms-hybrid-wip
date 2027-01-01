@@ -160,7 +160,10 @@ namespace pbrt
             return 1 / (Pi * alpha_x * alpha_y * cos4Theta * Sqr(1 + e));
         }
 
-        public override bool EffectivelySmooth() { return std.max(alpha_x, alpha_y) < 1e-3f; }
+        public override bool EffectivelySmooth()
+        {
+            return std.max(alpha_x, alpha_y) < 1e-3f;
+        }
 
         public override Float Lambda(Vector3f w)
         {
@@ -215,7 +218,10 @@ namespace pbrt
         // time after pbrt-v4 shipped: https://github.com/mmp/pbrt-v4/issues/479.
         // therefore, we will leave it as is so that the rendered results with
         // existing pbrt-v4 scenes doesn't change unexpectedly.
-        public static Float RoughnessToAlpha(Float roughness) { return std.sqrt(roughness); }
+        public static Float RoughnessToAlpha(Float roughness)
+        {
+            return std.sqrt(roughness);
+        }
 
         public override void Regularize()
         {
@@ -236,8 +242,15 @@ namespace pbrt
         }
 
         // The slopes of the unit distribution: P2(x) = (1 + x^2)^(-3/2) / 2
-        public override Float AlphaX() { return alpha_x; }
-        public override Float AlphaY() { return alpha_y; }
+        public override Float AlphaX()
+        {
+            return alpha_x;
+        }
+
+        public override Float AlphaY()
+        {
+            return alpha_y;
+        }
 
         public override double UnitSlopeCdf(double x)
         {

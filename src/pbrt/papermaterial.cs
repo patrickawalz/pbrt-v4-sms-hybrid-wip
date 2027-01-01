@@ -41,7 +41,10 @@ namespace pbrt
             this.nSamples = nSamples;
         }
 
-        public static string Name() { return "PaperMaterial"; }
+        public static string Name()
+        {
+            return "PaperMaterial";
+        }
 
         public override BSDF GetBSDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
@@ -163,7 +166,10 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, stack);
         }
 
-        public override string ToString() { return "[ PaperMaterial ]"; }
+        public override string ToString()
+        {
+            return "[ PaperMaterial ]";
+        }
 
         public static PaperMaterial Create(TextureParameterDictionary parameters, Image normalMap, FileLoc loc)
         {

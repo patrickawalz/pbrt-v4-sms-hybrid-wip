@@ -62,7 +62,10 @@ namespace pbrt
             nrm = n;
         }
 
-        public override bool WavelengthDependent() { return true; }
+        public override bool WavelengthDependent()
+        {
+            return true;
+        }
 
         // The values of the hero-wavelength interface: the mean over the wavelengths, which is what the directions are
         // sampled with

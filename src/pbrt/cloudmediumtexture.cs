@@ -42,8 +42,15 @@ namespace pbrt
             this.uniform = uniform;
         }
 
-        public override Float MinValue() { return 0; }
-        public override Float MaxValue() { return 1; }
+        public override Float MinValue()
+        {
+            return 0;
+        }
+
+        public override Float MaxValue()
+        {
+            return 1;
+        }
 
         public override Float Evaluate(TextureEvalContext ctx)
         {

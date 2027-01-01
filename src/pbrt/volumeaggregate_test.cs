@@ -32,7 +32,10 @@ namespace pbrt
                 return true;
             }
 
-            public override Float GenerateRandomNumber() { return own.Uniform<Float>(); }
+            public override Float GenerateRandomNumber()
+            {
+                return own.Uniform<Float>();
+            }
 
             public override bool GenerateLightSample(VolumeContext ctx, MediumInteraction point, PhaseFunction phase, out Vector3f wi, out SampledSpectrum L,
                                                      out SampledSpectrum beamTransmittance, out SampledSpectrum beamR)

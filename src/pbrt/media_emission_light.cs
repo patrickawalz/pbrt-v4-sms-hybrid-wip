@@ -36,7 +36,10 @@ namespace pbrt
             this.res = std.max(res, 1);
         }
 
-        public Medium Medium() { return medium; }
+        public Medium Medium()
+        {
+            return medium;
+        }
 
         // The transformation of the medium at a time (only the texture medium moves)
         private Transform RenderFromMedium(Float time)
@@ -44,7 +47,10 @@ namespace pbrt
             return moving != null ? moving.RenderFromMedium(time) : renderFromMedium;
         }
 
-        private bool IsAnimated() { return moving != null && moving.IsAnimated(); }
+        private bool IsAnimated()
+        {
+            return moving != null && moving.IsAnimated();
+        }
 
         // Emitted radiance per length at the render-space point p along w (either way): sigma_a Le. The absorption of a
         // medium of microflakes, and so what it emits, depends on the direction.
@@ -66,8 +72,15 @@ namespace pbrt
         }
 
         // Whether the volumetric path tracer samples the emission along lines (see PdfDirection) and not at points
-        public bool UsesFnee() { return fnee; }
-        public void SetFnee(bool fnee) { this.fnee = fnee; }
+        public bool UsesFnee()
+        {
+            return fnee;
+        }
+
+        public void SetFnee(bool fnee)
+        {
+            this.fnee = fnee;
+        }
 
         // The grid is built when the light is first used, because the textures of a medium are resolved after it is created
         private void EnsureBuilt()
@@ -113,7 +126,11 @@ namespace pbrt
             }
         }
 
-        public bool HasEmission() { EnsureBuilt(); return totalWeight > 0; }
+        public bool HasEmission()
+        {
+            EnsureBuilt();
+            return totalWeight > 0;
+        }
 
         // The box in render space that holds all of the emission (the voxels that may emit), over the whole shutter for a
         // medium that moves
@@ -340,7 +357,10 @@ namespace pbrt
         }
 
         // The emission is found by volume sampling only
-        public override Float PDF_Li(LightSampleContext ctx, Vector3f wi, bool allowIncompletePDF = false) { return 0; }
+        public override Float PDF_Li(LightSampleContext ctx, Vector3f wi, bool allowIncompletePDF = false)
+        {
+            return 0;
+        }
 
         public override SampledSpectrum Phi(SampledWavelengths lambda)
         {
@@ -406,9 +426,15 @@ namespace pbrt
             *pdfDir = pbrt.UniformSpherePDF();
         }
 
-        public override string ToString() { return pbrt.StringPrintf("[ VolumeEmissionLight res: %d ]", res); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ VolumeEmissionLight res: %d ]", res);
+        }
 
-        private Float StartTime() { return moving != null ? moving.StartTime() : 0; }
+        private Float StartTime()
+        {
+            return moving != null ? moving.StartTime() : 0;
+        }
 
         // The volume, in render space, of the cells that may emit (the region that the points are drawn from)
         protected Float CandidateVolume(Float time)

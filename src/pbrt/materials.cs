@@ -83,7 +83,10 @@ namespace pbrt
             this.si = si;
         }
 
-        public static implicit operator MaterialEvalContext(SurfaceInteraction si) { return new MaterialEvalContext(si); }
+        public static implicit operator MaterialEvalContext(SurfaceInteraction si)
+        {
+            return new MaterialEvalContext(si);
+        }
 
         public static implicit operator TextureEvalContext(MaterialEvalContext c)
         {
@@ -200,13 +203,27 @@ namespace pbrt
             this.remapRoughness = remapRoughness;
         }
 
-        public static string Name() { return "DielectricMaterial"; }
+        public static string Name()
+        {
+            return "DielectricMaterial";
+        }
         // (not in pbrt-v4) The other distributions of a blend ("distribution1", ...: distributionblend.cs), null without
         public DistributionBlend blend;
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override string ToString()
         {
@@ -353,7 +370,10 @@ namespace pbrt
             return R;
         }
 
-        public Float Eta() { return eta; }
+        public Float Eta()
+        {
+            return eta;
+        }
 
         // Whether the ray or shadow ray that arrives with direction w goes through the coat at this point
         public bool PassesThrough(SurfaceInteraction intr, Vector3f w)
@@ -385,11 +405,25 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, new ThinCoatBxDF(eta));
         }
 
-        public static string Name() { return "ThinCoatMaterial"; }
+        public static string Name()
+        {
+            return "ThinCoatMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -459,13 +493,27 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, new ThinFilmBxDF(layers.Stack(ctx, lambda), sampledEta, etas, ks, conductor, distrib));
         }
 
-        public static string Name() { return "ThinFilmMaterial"; }
+        public static string Name()
+        {
+            return "ThinFilmMaterial";
+        }
         // (not in pbrt-v4) The other distributions of a blend ("distribution1", ...: distributionblend.cs), null without
         public DistributionBlend blend;
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -473,7 +521,10 @@ namespace pbrt
             return null;
         }
 
-        public ThinFilmLayers Layers() { return layers; }
+        public ThinFilmLayers Layers()
+        {
+            return layers;
+        }
 
         public override string ToString()
         {
@@ -551,11 +602,25 @@ namespace pbrt
             return default;
         }
 
-        public static string Name() { return "InterfaceMaterial"; }
+        public static string Name()
+        {
+            return "InterfaceMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return null; }
-        public override Image GetNormalMap() { return null; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return null;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return null;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -563,7 +628,10 @@ namespace pbrt
             return null;
         }
 
-        public override string ToString() { return "[ InterfaceMaterial ]"; }
+        public override string ToString()
+        {
+            return "[ InterfaceMaterial ]";
+        }
     }
 
     // ThinDielectricMaterial Definition
@@ -594,11 +662,25 @@ namespace pbrt
             this.displacement = displacement; this.normalMap = normalMap; this.eta = eta;
         }
 
-        public static string Name() { return "ThinDielectricMaterial"; }
+        public static string Name()
+        {
+            return "ThinDielectricMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -670,11 +752,25 @@ namespace pbrt
             return rng.Uniform<Float>() < transmission;
         }
 
-        public static string Name() { return "ArchGlassMaterial"; }
+        public static string Name()
+        {
+            return "ArchGlassMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -735,10 +831,20 @@ namespace pbrt
             return (amt < u) ? materials[0] : materials[1];
         }
 
-        public Material GetMaterial(int i) { return materials[i]; }
-        public FloatTexture GetAmount() { return amount; }
+        public Material GetMaterial(int i)
+        {
+            return materials[i];
+        }
 
-        public static string Name() { return "MixMaterial"; }
+        public FloatTexture GetAmount()
+        {
+            return amount;
+        }
+
+        public static string Name()
+        {
+            return "MixMaterial";
+        }
 
         public override FloatTexture GetDisplacement()
         {
@@ -751,7 +857,10 @@ namespace pbrt
             pbrt.LOG_FATAL("Shouldn't be called");
             return null;
         }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -796,7 +905,10 @@ namespace pbrt
             this.eta = eta; this.beta_m = beta_m; this.beta_n = beta_n; this.alpha = alpha;
         }
 
-        public static string Name() { return "HairMaterial"; }
+        public static string Name()
+        {
+            return "HairMaterial";
+        }
 
         public HairBxDF GetBxDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
@@ -834,9 +946,20 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public override FloatTexture GetDisplacement() { return null; }
-        public override bool HasSubsurfaceScattering() { return false; }
-        public override Image GetNormalMap() { return null; }
+        public override FloatTexture GetDisplacement()
+        {
+            return null;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return null;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -908,11 +1031,25 @@ namespace pbrt
     public sealed unsafe class DiffuseMaterial : Material
     {
         // DiffuseMaterial Public Methods
-        public static string Name() { return "DiffuseMaterial"; }
+        public static string Name()
+        {
+            return "DiffuseMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -970,11 +1107,25 @@ namespace pbrt
     public sealed unsafe class EonDiffuseMaterial : Material
     {
         // EonDiffuseMaterial Public Methods
-        public static string Name() { return "EonDiffuseMaterial"; }
+        public static string Name()
+        {
+            return "EonDiffuseMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -1044,11 +1195,25 @@ namespace pbrt
     public sealed unsafe class VmfDiffuseMaterial : Material
     {
         // VmfDiffuseMaterial Public Methods
-        public static string Name() { return "VmfDiffuseMaterial"; }
+        public static string Name()
+        {
+            return "VmfDiffuseMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -1165,13 +1330,27 @@ namespace pbrt
             this.depth = depth;
         }
 
-        public static string Name() { return "MicrosurfaceMaterial"; }
+        public static string Name()
+        {
+            return "MicrosurfaceMaterial";
+        }
         // (not in pbrt-v4) The other distributions of a blend ("distribution1", ...: distributionblend.cs), null without
         public DistributionBlend blend;
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -1514,13 +1693,27 @@ namespace pbrt
             this.quadrature = quadrature;
         }
 
-        public static string Name() { return "PearlescentMaterial"; }
+        public static string Name()
+        {
+            return "PearlescentMaterial";
+        }
         // (not in pbrt-v4) The other distributions of a blend ("distribution1", ...: distributionblend.cs), null without
         public DistributionBlend blend;
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -1706,13 +1899,27 @@ namespace pbrt
             this.gamma = gamma;
         }
 
-        public static string Name() { return "ConductorMaterial"; }
+        public static string Name()
+        {
+            return "ConductorMaterial";
+        }
         // (not in pbrt-v4) The other distributions of a blend ("distribution1", ...: distributionblend.cs), null without
         public DistributionBlend blend;
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -1792,7 +1999,10 @@ namespace pbrt
             this.maxDepth = maxDepth; this.nSamples = nSamples;
         }
 
-        public static string Name() { return "CoatedDiffuseMaterial"; }
+        public static string Name()
+        {
+            return "CoatedDiffuseMaterial";
+        }
         // (not in pbrt-v4) The other distributions of a blend ("distribution1", ...: distributionblend.cs), null without
         public DistributionBlend blend;
         public MicrofacetDistributionType distribution = MicrofacetDistributionType.TrowbridgeReitz;
@@ -1866,15 +2076,25 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
         {
             return null;
         }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override string ToString()
         {
@@ -1963,7 +2183,10 @@ namespace pbrt
             this.remapRoughness = remapRoughness; this.maxDepth = maxDepth; this.nSamples = nSamples;
         }
 
-        public static string Name() { return "CoatedConductorMaterial"; }
+        public static string Name()
+        {
+            return "CoatedConductorMaterial";
+        }
         // (not in pbrt-v4) The other distributions of a blend ("distribution1", ...: distributionblend.cs), null without
         public DistributionBlend blend;
         public DistributionBlend conductorBlend;
@@ -2028,15 +2251,25 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
         {
             return null;
         }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override string ToString()
         {
@@ -2146,7 +2379,10 @@ namespace pbrt
             pbrt.ComputeBeamDiffusionBSSRDF(g, eta, table);
         }
 
-        public static string Name() { return "SubsurfaceMaterial"; }
+        public static string Name()
+        {
+            return "SubsurfaceMaterial";
+        }
 
         public DielectricBxDF GetBxDF(MaterialEvalContext ctx,
                                                         ref SampledWavelengths lambda)
@@ -2198,10 +2434,20 @@ namespace pbrt
             return bssrdf;
         }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
 
-        public override bool HasSubsurfaceScattering() { return true; }
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return true;
+        }
 
         public override string ToString()
         {
@@ -2300,7 +2546,10 @@ namespace pbrt
             this.transmittance = transmittance; this.scale = scale;
         }
 
-        public static string Name() { return "DiffuseTransmissionMaterial"; }
+        public static string Name()
+        {
+            return "DiffuseTransmissionMaterial";
+        }
 
         public DiffuseTransmissionBxDF GetBxDF(MaterialEvalContext ctx,
                                                                  ref SampledWavelengths lambda)
@@ -2317,9 +2566,20 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -2372,12 +2632,25 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
 
-        public static string Name() { return "MeasuredMaterial"; }
+        public static string Name()
+        {
+            return "MeasuredMaterial";
+        }
 
-        public override bool HasSubsurfaceScattering() { return false; }
-        public override Image GetNormalMap() { return normalMap; }
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
 
         public MeasuredMaterial(string filename, FloatTexture displacement, Image normalMap)
         {
@@ -2443,9 +2716,15 @@ namespace pbrt
         }
 
         // (not in pbrt-v4) The material whose volume this one takes when it has none, or null
-        protected virtual Material VolumeSource() { return null; }
+        protected virtual Material VolumeSource()
+        {
+            return null;
+        }
 
-        public bool HasVolume() { return volumeName.Length != 0 || ownVolume != null; }
+        public bool HasVolume()
+        {
+            return volumeName.Length != 0 || ownVolume != null;
+        }
 
         // (not in pbrt-v4) The identity of the material that is the same in every run: the hash of the place of its definition in the scene file
         // (see ObjectIds.Hash). What chooses between the two materials of a mix is hashed with it.
@@ -2453,7 +2732,10 @@ namespace pbrt
 
         // A volume that the material makes from its own parameters (the depth and the colour of the transmission of OpenPBR, the
         // attenuation of a Maxwell BSDF), where the scene names none
-        public void SetOwnVolume(Medium medium) { ownVolume = medium; }
+        public void SetOwnVolume(Medium medium)
+        {
+            ownVolume = medium;
+        }
 
         // The homogeneous medium of the coefficients given as functions of the wavelength, with the integrator named
         // ("multiple", "single", "singlepdf", "absorption", "none": productionvolume.cs)
@@ -2489,14 +2771,23 @@ namespace pbrt
             return medium;
         }
 
-        public int VolumePriority() { return volumePriority; }
+        public int VolumePriority()
+        {
+            return volumePriority;
+        }
 
         // Fong et al., section 3.9: whether the volume adds up with the volumes it overlaps ("bool overlap"; a volume that does
         // not, like the absorbing medium of a glass object that smoke cannot enter, hides them), and the rank of its integrator
         // ("integer overlappriority"; the volume that integrates the combination is the one of the highest rank)
-        public bool CanOverlap() { return HasVolume() && canOverlap; }
+        public bool CanOverlap()
+        {
+            return HasVolume() && canOverlap;
+        }
 
-        public int OverlapPriority() { return overlapPriority; }
+        public int OverlapPriority()
+        {
+            return overlapPriority;
+        }
 
         // The volume of the material, found by name among the media of the scene
         public Medium ResolveVolume(Func<string, FileLoc, Medium> findMedium, FileLoc loc)
@@ -2508,7 +2799,10 @@ namespace pbrt
         // Fong et al., listing 1, Material::CreateVolume(ShadingContext), named GetVolume here after pbrt-v4's GetBSDF: a material with a "volumescale" texture creates the
         // volume for the point where the path enters it, the medium with its coefficients scaled by the texture there. Any
         // other material has the one volume of the scene.
-        public bool CreatesVolumePerEntry() { return HasVolume() && volumeScale != null; }
+        public bool CreatesVolumePerEntry()
+        {
+            return HasVolume() && volumeScale != null;
+        }
 
         public Medium GetVolume(Interaction ctx)
         {

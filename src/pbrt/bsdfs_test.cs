@@ -253,7 +253,10 @@ namespace pbrt
             }
         }
 
-        private static string F(Float v) { return v.ToString("G6", CultureInfo.InvariantCulture); }
+        private static string F(Float v)
+        {
+            return v.ToString("G6", CultureInfo.InvariantCulture);
+        }
 
         /// Write the frequency tables to disk in a format that is nicely plottable by
         /// Octave and MATLAB

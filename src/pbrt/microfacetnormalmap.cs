@@ -135,7 +135,10 @@ namespace pbrt
             return v * cp + Cross(k, v) * kl + k * (Dot(k, v) * (1 - cp));
         }
 
-        public bool Valid() { return valid; }
+        public bool Valid()
+        {
+            return valid;
+        }
 
         public override BxDFFlags Flags()
         {
@@ -186,7 +189,10 @@ namespace pbrt
             return pdf;
         }
 
-        public override void Regularize() { bxdf.Regularize(); }
+        public override void Regularize()
+        {
+            bxdf.Regularize();
+        }
 
         public override string ToString()
         {
@@ -329,7 +335,10 @@ namespace pbrt
         }
 
         // ---- polarisation (the analytic model) ----
-        public override bool HasMuellerMatrix() { return parameters.model == NormalMapModel.Default || transmissive; }
+        public override bool HasMuellerMatrix()
+        {
+            return parameters.model == NormalMapModel.Default || transmissive;
+        }
 
         // The matrix of the BxDF inside for a pair of directions, with a first element of 1 and its frames
         private PolarisedLightSystem.Attenuation NestedMatrix(BSDF bsdf, Vector3f a, Vector3f b, TransportMode mode)
@@ -492,7 +501,10 @@ namespace pbrt
         }
 
         // ---- geometry helpers (p-frame) ----
-        private static Float PDot(Vector3f a, Vector3f b) { return std.max<Float>(0, Dot(a, b)); }
+        private static Float PDot(Vector3f a, Vector3f b)
+        {
+            return std.max<Float>(0, Dot(a, b));
+        }
 
         private Float G1(Vector3f w)
         {
@@ -512,7 +524,10 @@ namespace pbrt
         }
 
         // Reflection of a direction across the plane of the tangent facet.
-        private Vector3f PlaneReflect(Vector3f v) { return v - 2 * Dot(v, t) * t; }
+        private Vector3f PlaneReflect(Vector3f v)
+        {
+            return v - 2 * Dot(v, t) * t;
+        }
 
         private Vector3f ToFacet(int m, Vector3f v)
         {
@@ -746,7 +761,10 @@ namespace pbrt
             return false;
         }
 
-        private bool Continue(int i) { return i < order || (i == order && hasFrac); }
+        private bool Continue(int i)
+        {
+            return i < order || (i == order && hasFrac);
+        }
 
         private SampledSpectrum EvalSame(Vector3f wi, Vector3f wo, TransportMode mode, RNG* rng)
         {

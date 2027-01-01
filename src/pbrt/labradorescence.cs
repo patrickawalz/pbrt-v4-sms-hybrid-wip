@@ -132,7 +132,10 @@ namespace pbrt
     // reflectance of the lamellae is kept to 1 minus that of the body, and the two lobes together never return more than they get.
     public sealed unsafe class LamellaBottomBxDF : BxDF
     {
-        public LamellaBottomBxDF() { }
+        public LamellaBottomBxDF()
+        {
+        }
+
         public LamellaBottomBxDF(MicrofacetDistribution mfDistrib, SampledSpectrum wavelengths, LamellaParameters parameters, Vector3f normal,
                                  SampledSpectrum body, bool sggx = false, Float sggxAlpha = 0)
         {
@@ -399,7 +402,10 @@ namespace pbrt
         // For the polarised integrators: both lobes depolarise, which is what a BxDF with no Mueller matrix of its own gets
         // (StackBxDF.EventMatrix); and the light that the surface reflects keeps the matrix of its Fresnel reflection
 
-        public override void Regularize() { mfDistrib.Regularize(); }
+        public override void Regularize()
+        {
+            mfDistrib.Regularize();
+        }
 
         public override string ToString()
         {
@@ -485,11 +491,25 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, stack);
         }
 
-        public static string Name() { return "LabradorescenceMaterial"; }
+        public static string Name()
+        {
+            return "LabradorescenceMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)
@@ -587,8 +607,15 @@ namespace pbrt
             }
         }
 
-        public override Float MinValue() { return lowest; }
-        public override Float MaxValue() { return highest; }
+        public override Float MinValue()
+        {
+            return lowest;
+        }
+
+        public override Float MaxValue()
+        {
+            return highest;
+        }
 
         public override Float Evaluate(TextureEvalContext ctx)
         {

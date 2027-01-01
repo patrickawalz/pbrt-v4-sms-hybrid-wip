@@ -49,7 +49,9 @@ namespace pbrt
             return phase.PDF(wo, wi);
         }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
         public override string ToString()
         {

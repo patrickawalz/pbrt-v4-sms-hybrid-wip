@@ -1057,9 +1057,21 @@ namespace pbrt
             S += delta * delta2;
         }
 
-        public TF Mean() { return mean; }
-        public TF Variance() { return (n > 1) ? S / TF.CreateChecked(n - 1) : TF.Zero; }
-        public int64_t Count() { return n; }
+        public TF Mean()
+        {
+            return mean;
+        }
+
+        public TF Variance()
+        {
+            return (n > 1) ? S / TF.CreateChecked(n - 1) : TF.Zero;
+        }
+
+        public int64_t Count()
+        {
+            return n;
+        }
+
         public TF RelativeVariance()
         {
             return (n < 1 || mean == TF.Zero) ? TF.Zero : Variance() / Mean();
@@ -1092,7 +1104,10 @@ namespace pbrt
             reservoir = default;
         }
 
-        public void Seed(uint64_t seed) { rng.SetSequence(seed); }
+        public void Seed(uint64_t seed)
+        {
+            rng.SetSequence(seed);
+        }
 
         public bool Add(T sample, Float weight)
         {
@@ -1131,12 +1146,30 @@ namespace pbrt
             reservoirWeight = wrs.reservoirWeight;
         }
 
-        public int HasSample() { return weightSum > 0 ? 1 : 0; }
-        public T GetSample() { return reservoir; }
-        public Float SampleProbability() { return reservoirWeight / weightSum; }
-        public Float WeightSum() { return weightSum; }
+        public int HasSample()
+        {
+            return weightSum > 0 ? 1 : 0;
+        }
 
-        public void Reset() { reservoirWeight = weightSum = 0; }
+        public T GetSample()
+        {
+            return reservoir;
+        }
+
+        public Float SampleProbability()
+        {
+            return reservoirWeight / weightSum;
+        }
+
+        public Float WeightSum()
+        {
+            return weightSum;
+        }
+
+        public void Reset()
+        {
+            reservoirWeight = weightSum = 0;
+        }
 
         public void Merge(WeightedReservoirSampler<T> wrs)
         {
@@ -1171,9 +1204,16 @@ namespace pbrt
             return $"[ PiecewiseConstant1D min: {min} max: {max} funcInt: {funcInt} ]";
         }
 
-        public PiecewiseConstant1D() { func = new pstd.vector<Float>(); cdf = new pstd.vector<Float>(); }
+        public PiecewiseConstant1D()
+        {
+            func = new pstd.vector<Float>();
+            cdf = new pstd.vector<Float>();
+        }
+
         public PiecewiseConstant1D(pstd.span<Float> f)
-            : this(f, 0.0f, 1.0f) { }
+            : this(f, 0.0f, 1.0f)
+        {
+        }
 
         public PiecewiseConstant1D(pstd.span<Float> f, Float min, Float max)
         {
@@ -1205,8 +1245,15 @@ namespace pbrt
                     cdf[i] /= funcInt;
         }
 
-        public Float Integral() { return funcInt; }
-        public size_t size() { return func.size(); }
+        public Float Integral()
+        {
+            return funcInt;
+        }
+
+        public size_t size()
+        {
+            return func.size();
+        }
 
         public Float Sample(Float u, Float* pdf = null, int* offset = null)
         {
@@ -1273,11 +1320,19 @@ namespace pbrt
             pMarginal = new PiecewiseConstant1D();
         }
         public PiecewiseConstant2D(pstd.span<Float> data, int nx, int ny)
-            : this(data, nx, ny, new Bounds2f(new Point2f(0, 0), new Point2f(1, 1))) { }
+            : this(data, nx, ny, new Bounds2f(new Point2f(0, 0), new Point2f(1, 1)))
+        {
+        }
+
         public PiecewiseConstant2D(Array2D<Float> data)
-            : this((pstd.span<Float>)data, data.XSize(), data.YSize()) { }
+            : this((pstd.span<Float>)data, data.XSize(), data.YSize())
+        {
+        }
+
         public PiecewiseConstant2D(Array2D<Float> data, Bounds2f domain)
-            : this((pstd.span<Float>)data, data.XSize(), data.YSize(), domain) { }
+            : this((pstd.span<Float>)data, data.XSize(), data.YSize(), domain)
+        {
+        }
 
         public PiecewiseConstant2D(pstd.span<Float> func, int nu, int nv, Bounds2f domain)
         {
@@ -1306,7 +1361,10 @@ namespace pbrt
                    pMarginal.BytesUsed();
         }
 
-        public Bounds2f Domain() { return domain; }
+        public Bounds2f Domain()
+        {
+            return domain;
+        }
 
         public Point2i Resolution()
         {
@@ -1318,7 +1376,10 @@ namespace pbrt
             return $"[ PiecewiseConstant2D domain: {domain} pMarginal: {pMarginal} ]";
         }
 
-        public Float Integral() { return pMarginal.Integral(); }
+        public Float Integral()
+        {
+            return pMarginal.Integral();
+        }
 
         public Point2f Sample(Point2f u, Float* pdf = null, Point2i* offset = null)
         {
@@ -1379,7 +1440,10 @@ namespace pbrt
     public unsafe class AliasTable
     {
         // AliasTable Public Methods
-        public AliasTable() { bins = new pstd.vector<Bin>(); }
+        public AliasTable()
+        {
+            bins = new pstd.vector<Bin>();
+        }
 
         // AliasTable Method Definitions
         public AliasTable(pstd.span<Float> weights)
@@ -1443,7 +1507,10 @@ namespace pbrt
             }
         }
 
-        public size_t size() { return bins.size(); }
+        public size_t size()
+        {
+            return bins.size();
+        }
 
         public int Sample(Float u, Float* pmf = null, Float* uRemapped = null)
         {
@@ -1493,7 +1560,10 @@ namespace pbrt
                 s += $"[ Bin q: {bins[i].q} p: {bins[i].p} alias: {bins[i].alias} ] ";
             return s + "] ]";
         }
-        public Float PMF(int index) { return bins[index].p; }
+        public Float PMF(int index)
+        {
+            return bins[index].p;
+        }
 
         private struct Outcome
         {
@@ -1514,7 +1584,11 @@ namespace pbrt
     public unsafe class SummedAreaTable
     {
         // SummedAreaTable Public Methods
-        public SummedAreaTable() { sum = new Array2D<double>(); }
+        public SummedAreaTable()
+        {
+            sum = new Array2D<double>();
+        }
+
         public SummedAreaTable(Array2D<Float> values)
         {
             sum = new Array2D<double>(values.XSize(), values.YSize());
@@ -1720,8 +1794,15 @@ namespace pbrt
             {
                 this.n = n;
             }
-            public Iterator begin() { return MakeIterator(0); }
-            public Iterator end() { return MakeIterator(n); }
+            public Iterator begin()
+            {
+                return MakeIterator(0);
+            }
+
+            public Iterator end()
+            {
+                return MakeIterator(n);
+            }
 
             protected abstract Iterator MakeIterator(int i);
 
@@ -1757,77 +1838,137 @@ namespace pbrt
     public unsafe class Uniform1D : detail.RNGGenerator<Uniform1D, detail.Uniform1DIter>, IEnumerable<Float>
     {
         public Uniform1D(int n, uint64_t sequenceIndex = 0, uint64_t seed = PCG32_DEFAULT_STATE)
-            : base(n, sequenceIndex, seed) { }
-        protected override detail.Uniform1DIter MakeIterator(int i) { return new detail.Uniform1DIter(i, n, this); }
+            : base(n, sequenceIndex, seed)
+        {
+        }
+
+        protected override detail.Uniform1DIter MakeIterator(int i)
+        {
+            return new detail.Uniform1DIter(i, n, this);
+        }
+
         public IEnumerator<Float> GetEnumerator()
         {
             for (detail.Uniform1DIter it = begin(), e = end(); it != e; it.Increment())
                 yield return it.Deref();
         }
-        IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 
     public unsafe class Uniform2D : detail.RNGGenerator<Uniform2D, detail.Uniform2DIter>, IEnumerable<Point2f>
     {
         public Uniform2D(int n, uint64_t sequenceIndex = 0, uint64_t seed = PCG32_DEFAULT_STATE)
-            : base(n, sequenceIndex, seed) { }
-        protected override detail.Uniform2DIter MakeIterator(int i) { return new detail.Uniform2DIter(i, n, this); }
+            : base(n, sequenceIndex, seed)
+        {
+        }
+
+        protected override detail.Uniform2DIter MakeIterator(int i)
+        {
+            return new detail.Uniform2DIter(i, n, this);
+        }
+
         public IEnumerator<Point2f> GetEnumerator()
         {
             for (detail.Uniform2DIter it = begin(), e = end(); it != e; it.Increment())
                 yield return it.Deref();
         }
-        IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 
     public unsafe class Uniform3D : detail.RNGGenerator<Uniform3D, detail.Uniform3DIter>, IEnumerable<Point3f>
     {
         public Uniform3D(int n, uint64_t sequenceIndex = 0, uint64_t seed = PCG32_DEFAULT_STATE)
-            : base(n, sequenceIndex, seed) { }
-        protected override detail.Uniform3DIter MakeIterator(int i) { return new detail.Uniform3DIter(i, n, this); }
+            : base(n, sequenceIndex, seed)
+        {
+        }
+
+        protected override detail.Uniform3DIter MakeIterator(int i)
+        {
+            return new detail.Uniform3DIter(i, n, this);
+        }
+
         public IEnumerator<Point3f> GetEnumerator()
         {
             for (detail.Uniform3DIter it = begin(), e = end(); it != e; it.Increment())
                 yield return it.Deref();
         }
-        IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 
     public unsafe class Hammersley2D : detail.IndexingGenerator<Hammersley2D, detail.Hammersley2DIter>, IEnumerable<Point2f>
     {
-        public Hammersley2D(int n) : base(n) { }
-        protected override detail.Hammersley2DIter MakeIterator(int i) { return new detail.Hammersley2DIter(i, n, this); }
+        public Hammersley2D(int n) : base(n)
+        {
+        }
+
+        protected override detail.Hammersley2DIter MakeIterator(int i)
+        {
+            return new detail.Hammersley2DIter(i, n, this);
+        }
+
         public IEnumerator<Point2f> GetEnumerator()
         {
             for (detail.Hammersley2DIter it = begin(), e = end(); it != e; it.Increment())
                 yield return it.Deref();
         }
-        IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 
     public unsafe class Hammersley3D : detail.IndexingGenerator<Hammersley3D, detail.Hammersley3DIter>, IEnumerable<Point3f>
     {
-        public Hammersley3D(int n) : base(n) { }
-        protected override detail.Hammersley3DIter MakeIterator(int i) { return new detail.Hammersley3DIter(i, n, this); }
+        public Hammersley3D(int n) : base(n)
+        {
+        }
+
+        protected override detail.Hammersley3DIter MakeIterator(int i)
+        {
+            return new detail.Hammersley3DIter(i, n, this);
+        }
+
         public IEnumerator<Point3f> GetEnumerator()
         {
             for (detail.Hammersley3DIter it = begin(), e = end(); it != e; it.Increment())
                 yield return it.Deref();
         }
-        IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 
     public unsafe class Stratified1D : detail.RNGGenerator<Stratified1D, detail.Stratified1DIter>, IEnumerable<Float>
     {
         public Stratified1D(int n, uint64_t sequenceIndex = 0, uint64_t seed = PCG32_DEFAULT_STATE)
-            : base(n, sequenceIndex, seed) { }
-        protected override detail.Stratified1DIter MakeIterator(int i) { return new detail.Stratified1DIter(i, n, this); }
+            : base(n, sequenceIndex, seed)
+        {
+        }
+
+        protected override detail.Stratified1DIter MakeIterator(int i)
+        {
+            return new detail.Stratified1DIter(i, n, this);
+        }
+
         public IEnumerator<Float> GetEnumerator()
         {
             for (detail.Stratified1DIter it = begin(), e = end(); it != e; it.Increment())
                 yield return it.Deref();
         }
-        IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
     }
 
     public unsafe class Stratified2D : detail.RNGGenerator<Stratified2D, detail.Stratified2DIter>, IEnumerable<Point2f>
@@ -1838,13 +1979,20 @@ namespace pbrt
             this.nx = nx;
             this.ny = ny;
         }
-        protected override detail.Stratified2DIter MakeIterator(int i) { return new detail.Stratified2DIter(i, n, this); }
+        protected override detail.Stratified2DIter MakeIterator(int i)
+        {
+            return new detail.Stratified2DIter(i, n, this);
+        }
+
         public IEnumerator<Point2f> GetEnumerator()
         {
             for (detail.Stratified2DIter it = begin(), e = end(); it != e; it.Increment())
                 yield return it.Deref();
         }
-        IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
 
         // (private with friend detail::Stratified2DIter in C++)
         internal int nx, ny;
@@ -1859,13 +2007,20 @@ namespace pbrt
             this.ny = ny;
             this.nz = nz;
         }
-        protected override detail.Stratified3DIter MakeIterator(int i) { return new detail.Stratified3DIter(i, n, this); }
+        protected override detail.Stratified3DIter MakeIterator(int i)
+        {
+            return new detail.Stratified3DIter(i, n, this);
+        }
+
         public IEnumerator<Point3f> GetEnumerator()
         {
             for (detail.Stratified3DIter it = begin(), e = end(); it != e; it.Increment())
                 yield return it.Deref();
         }
-        IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
 
         // (private with friend detail::Stratified3DIter in C++)
         internal int nx, ny, nz;
@@ -1875,14 +2030,22 @@ namespace pbrt
     {
         public unsafe class Uniform1DIter : RNGIterator<Uniform1DIter>
         {
-            public Uniform1DIter(int i, int n, Uniform1D generator) : base(i, n, generator.sequenceIndex) { }
+            public Uniform1DIter(int i, int n, Uniform1D generator) : base(i, n, generator.sequenceIndex)
+            {
+            }
             // operator*()
-            public Float Deref() { return rng.Uniform<Float>(); }
+            public Float Deref()
+            {
+                return rng.Uniform<Float>();
+            }
         }
 
         public unsafe class Uniform2DIter : RNGIterator<Uniform2DIter>
         {
-            public Uniform2DIter(int i, int n, Uniform2D generator) : base(i, n, generator.sequenceIndex) { }
+            public Uniform2DIter(int i, int n, Uniform2D generator) : base(i, n, generator.sequenceIndex)
+            {
+            }
+
             public Point2f Deref()
             {
                 // braced-init-list: evaluated left to right
@@ -1894,7 +2057,10 @@ namespace pbrt
 
         public unsafe class Uniform3DIter : RNGIterator<Uniform3DIter>
         {
-            public Uniform3DIter(int i, int n, Uniform3D generator) : base(i, n, generator.sequenceIndex) { }
+            public Uniform3DIter(int i, int n, Uniform3D generator) : base(i, n, generator.sequenceIndex)
+            {
+            }
+
             public Point3f Deref()
             {
                 Float x = rng.Uniform<Float>();
@@ -1906,8 +2072,14 @@ namespace pbrt
 
         public unsafe class Stratified1DIter : RNGIterator<Stratified1DIter>
         {
-            public Stratified1DIter(int i, int n, Stratified1D generator) : base(i, n, generator.sequenceIndex) { }
-            public Float Deref() { return (i + rng.Uniform<Float>()) / n; }
+            public Stratified1DIter(int i, int n, Stratified1D generator) : base(i, n, generator.sequenceIndex)
+            {
+            }
+
+            public Float Deref()
+            {
+                return (i + rng.Uniform<Float>()) / n;
+            }
         }
 
         public unsafe class Stratified2DIter : RNGIterator<Stratified2DIter>
@@ -1956,13 +2128,22 @@ namespace pbrt
 
         public unsafe class Hammersley2DIter : IndexingIterator<Hammersley2DIter>
         {
-            public Hammersley2DIter(int i, int n, Hammersley2D generator) : base(i, n) { }
-            public Point2f Deref() { return new Point2f((Float)i / (Float)n, pbrt.RadicalInverse(0, (uint64_t)i)); }
+            public Hammersley2DIter(int i, int n, Hammersley2D generator) : base(i, n)
+            {
+            }
+
+            public Point2f Deref()
+            {
+                return new Point2f((Float)i / (Float)n, pbrt.RadicalInverse(0, (uint64_t)i));
+            }
         }
 
         public unsafe class Hammersley3DIter : IndexingIterator<Hammersley3DIter>
         {
-            public Hammersley3DIter(int i, int n, Hammersley3D generator) : base(i, n) { }
+            public Hammersley3DIter(int i, int n, Hammersley3D generator) : base(i, n)
+            {
+            }
+
             public Point3f Deref()
             {
                 return new Point3f((Float)i / (Float)n, pbrt.RadicalInverse(0, (uint64_t)i),

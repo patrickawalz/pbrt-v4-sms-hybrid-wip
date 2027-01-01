@@ -54,7 +54,10 @@ namespace pbrt
     public sealed unsafe class Rectangle2 : Shape
     {
         // Rectangle2 Public Methods
-        public Rectangle2() { }
+        public Rectangle2()
+        {
+        }
+
         public Rectangle2(int meshIndex, int rectangleIndex)
         {
             this.meshIndex = meshIndex;

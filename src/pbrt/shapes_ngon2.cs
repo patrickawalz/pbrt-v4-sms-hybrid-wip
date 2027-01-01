@@ -81,7 +81,10 @@ namespace pbrt
     public sealed unsafe class Ngon2 : Shape
     {
         // Ngon2 Public Methods
-        public Ngon2() { }
+        public Ngon2()
+        {
+        }
+
         public Ngon2(int meshIndex, int polygonIndex)
         {
             this.meshIndex = meshIndex;

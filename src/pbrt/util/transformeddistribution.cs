@@ -109,10 +109,25 @@ namespace pbrt
             return std.sqrt(Sqr(i01 * original.AlphaX()) + Sqr(i11 * original.AlphaY()));
         }
 
-        public override double UnitSlopeCdf(double x) { throw new NotSupportedException("TransformedDistribution has no V-cavity form"); }
-        public override double UnitSlopeDensity(double x) { throw new NotSupportedException("TransformedDistribution has no V-cavity form"); }
-        public override double UnitSlopeMoment(double x) { throw new NotSupportedException("TransformedDistribution has no V-cavity form"); }
-        public override double SampleUnitSlopeAcross(double x, double u) { throw new NotSupportedException("TransformedDistribution has no V-cavity form"); }
+        public override double UnitSlopeCdf(double x)
+        {
+            throw new NotSupportedException("TransformedDistribution has no V-cavity form");
+        }
+
+        public override double UnitSlopeDensity(double x)
+        {
+            throw new NotSupportedException("TransformedDistribution has no V-cavity form");
+        }
+
+        public override double UnitSlopeMoment(double x)
+        {
+            throw new NotSupportedException("TransformedDistribution has no V-cavity form");
+        }
+
+        public override double SampleUnitSlopeAcross(double x, double u)
+        {
+            throw new NotSupportedException("TransformedDistribution has no V-cavity form");
+        }
 
         // M^-1 v, normalised
         private Vector3f ToOriginal(Vector3f v, Float* length)

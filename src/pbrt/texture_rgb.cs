@@ -212,9 +212,20 @@ namespace pbrt
                 this.owner = owner;
             }
 
-            public override RGBColorSpace ColorSpace() { return RGBColorSpace.sRGB; }
-            public override bool HasAnalyticDerivatives() { return true; }
-            public override string ToString() { return "[ MarbleRGB ]"; }
+            public override RGBColorSpace ColorSpace()
+            {
+                return RGBColorSpace.sRGB;
+            }
+
+            public override bool HasAnalyticDerivatives()
+            {
+                return true;
+            }
+
+            public override string ToString()
+            {
+                return "[ MarbleRGB ]";
+            }
 
             public override RGB Evaluate(TextureEvalContext ctx)
             {
@@ -278,9 +289,20 @@ namespace pbrt
                 this.owner = owner;
             }
 
-            public override RGBColorSpace ColorSpace() { return owner.colorSpace; }
-            public override bool HasAnalyticDerivatives() { return true; }
-            public override string ToString() { return "[ RampRGB ]"; }
+            public override RGBColorSpace ColorSpace()
+            {
+                return owner.colorSpace;
+            }
+
+            public override bool HasAnalyticDerivatives()
+            {
+                return true;
+            }
+
+            public override string ToString()
+            {
+                return "[ RampRGB ]";
+            }
 
             public override RGB Evaluate(TextureEvalContext ctx)
             {
@@ -338,8 +360,15 @@ namespace pbrt
             this.colorSpace = colorSpace;
         }
 
-        public override RGBColorSpace ColorSpace() { return colorSpace; }
-        public override string ToString() { return "[ SourceRGB ]"; }
+        public override RGBColorSpace ColorSpace()
+        {
+            return colorSpace;
+        }
+
+        public override string ToString()
+        {
+            return "[ SourceRGB ]";
+        }
 
         public override RGB Evaluate(TextureEvalContext ctx)
         {
@@ -361,9 +390,20 @@ namespace pbrt
                 this.owner = owner;
             }
 
-            public override RGBColorSpace ColorSpace() { return owner.mipmap.GetRGBColorSpace(); }
-            public override bool HasAnalyticDerivatives() { return owner.mipmap.FilterSlope(new Point2f(0, 0), default, default, (RGB*)null, null); }
-            public override string ToString() { return "[ ImageRGB ]"; }
+            public override RGBColorSpace ColorSpace()
+            {
+                return owner.mipmap.GetRGBColorSpace();
+            }
+
+            public override bool HasAnalyticDerivatives()
+            {
+                return owner.mipmap.FilterSlope(new Point2f(0, 0), default, default, (RGB*)null, null);
+            }
+
+            public override string ToString()
+            {
+                return "[ ImageRGB ]";
+            }
 
             public override RGB Evaluate(TextureEvalContext ctx)
             {
@@ -415,7 +455,10 @@ namespace pbrt
 
     public sealed unsafe partial class FloatImageTexture
     {
-        public override bool HasAnalyticDerivatives() { return mipmap.FilterSlope(new Point2f(0, 0), default, default, (Float*)null, null); }
+        public override bool HasAnalyticDerivatives()
+        {
+            return mipmap.FilterSlope(new Point2f(0, 0), default, default, (Float*)null, null);
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -448,7 +491,10 @@ namespace pbrt
     public sealed unsafe partial class FloatGridTexture
     {
         // Voxel values: the trilinear interpolation, a polynomial of the point (grids of nodes take the difference)
-        public override bool HasAnalyticDerivatives() { return !nodes; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return !nodes;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -489,8 +535,15 @@ namespace pbrt
                 this.owner = owner;
             }
 
-            public override RGBColorSpace ColorSpace() { return owner.colorSpace; }
-            public override string ToString() { return "[ GridRGB ]"; }
+            public override RGBColorSpace ColorSpace()
+            {
+                return owner.colorSpace;
+            }
+
+            public override string ToString()
+            {
+                return "[ GridRGB ]";
+            }
 
             public override bool HasAnalyticDerivatives()
             {
@@ -531,7 +584,10 @@ namespace pbrt
     // Planck's law at the temperature that a float texture gives: its change with the temperature in closed form
     public sealed unsafe partial class SpectrumBlackbodyTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)

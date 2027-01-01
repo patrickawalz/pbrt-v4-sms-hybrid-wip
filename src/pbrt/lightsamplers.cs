@@ -40,9 +40,15 @@ namespace pbrt
             return Sample(u);
         }
 
-        public override Float PMF(LightSampleContext ctx, Light light) { return PMF(light); }
+        public override Float PMF(LightSampleContext ctx, Light light)
+        {
+            return PMF(light);
+        }
 
-        public override string ToString() { return "UniformLightSampler"; }
+        public override string ToString()
+        {
+            return "UniformLightSampler";
+        }
 
         // UniformLightSampler Private Members
         pstd.vector<Light> lights;
@@ -105,7 +111,10 @@ namespace pbrt
             aliasTable = new AliasTable(new pstd.span<Float>(lightPower));
         }
 
-        public override Float PMF(LightSampleContext ctx, Light light) { return PMF(light); }
+        public override Float PMF(LightSampleContext ctx, Light light)
+        {
+            return PMF(light);
+        }
 
         public override string ToString()
         {
@@ -137,9 +146,20 @@ namespace pbrt
             }
         }
 
-        public bool TwoSided() { return twoSided != 0; }
-        public Float CosTheta_o() { return 2 * (qCosTheta_o / 32767.0f) - 1; }
-        public Float CosTheta_e() { return 2 * (qCosTheta_e / 32767.0f) - 1; }
+        public bool TwoSided()
+        {
+            return twoSided != 0;
+        }
+
+        public Float CosTheta_o()
+        {
+            return 2 * (qCosTheta_o / 32767.0f) - 1;
+        }
+
+        public Float CosTheta_e()
+        {
+            return 2 * (qCosTheta_e / 32767.0f) - 1;
+        }
 
         public Bounds3f Bounds(Bounds3f allb)
         {

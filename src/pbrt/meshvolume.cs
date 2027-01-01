@@ -138,9 +138,15 @@ namespace pbrt
             return new MeshMaskedMedium(medium, region);
         }
 
-        public override string ToString() { return pbrt.StringPrintf("[ MeshMaskedMedium medium: %s ]", inner); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ MeshMaskedMedium medium: %s ]", inner);
+        }
 
-        public override bool IsEmissive() { return false; }
+        public override bool IsEmissive()
+        {
+            return false;
+        }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {
@@ -199,7 +205,10 @@ namespace pbrt
             this.intervals = intervals;
         }
 
-        public override string ToString() { return "[ MeshMaskedIterator ]"; }
+        public override string ToString()
+        {
+            return "[ MeshMaskedIterator ]";
+        }
 
         public override pstd.optional<RayMajorantSegment> Next()
         {

@@ -13,7 +13,10 @@ namespace pbrt
 {
     public static unsafe partial class pbrt
     {
-        private static bool IsNaN(Interval fi) { return IsNaN((Float)fi); }
+        private static bool IsNaN(Interval fi)
+        {
+            return IsNaN((Float)fi);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vector2f Abs(Vector2f t)
@@ -750,7 +753,11 @@ namespace pbrt
             *v3 = new Vector3f(b, sign + Sqr(v1.y) * a, -v1.y);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Float Distance(Point3i p1, Point3i p2) { return Length(new Vector3f((Float)(p1.x - p2.x), (Float)(p1.y - p2.y), (Float)(p1.z - p2.z))); }
+        public static Float Distance(Point3i p1, Point3i p2)
+        {
+            return Length(new Vector3f((Float)(p1.x - p2.x), (Float)(p1.y - p2.y), (Float)(p1.z - p2.z)));
+        }
+
         public static Float Distance(Point3f p1, Point3f p2)
         {
             return Length(p1 - p2);
@@ -4783,8 +4790,16 @@ namespace pbrt
     public unsafe struct Quaternion
     {
         // Quaternion Public Methods
-        public Quaternion(Vector3f v, Float w) { this.v = v; this.w = w; }
-        public static Quaternion Identity() { return new Quaternion(new Vector3f(), 1); }
+        public Quaternion(Vector3f v, Float w)
+        {
+            this.v = v;
+            this.w = w;
+        }
+
+        public static Quaternion Identity()
+        {
+            return new Quaternion(new Vector3f(), 1);
+        }
 
         public void operator +=(Quaternion q)
         {
@@ -4811,18 +4826,41 @@ namespace pbrt
             w /= f;
         }
 
-        public static Quaternion operator +(Quaternion a, Quaternion q) { return new Quaternion(a.v + q.v, a.w + q.w); }
-        public static Quaternion operator -(Quaternion a) { return new Quaternion(-a.v, -a.w); }
-        public static Quaternion operator -(Quaternion a, Quaternion q) { return new Quaternion(a.v - q.v, a.w - q.w); }
-        public static Quaternion operator *(Quaternion a, Float f) { return new Quaternion(a.v * f, a.w * f); }
-        public static Quaternion operator *(Float f, Quaternion q) { return q * f; }
+        public static Quaternion operator +(Quaternion a, Quaternion q)
+        {
+            return new Quaternion(a.v + q.v, a.w + q.w);
+        }
+
+        public static Quaternion operator -(Quaternion a)
+        {
+            return new Quaternion(-a.v, -a.w);
+        }
+
+        public static Quaternion operator -(Quaternion a, Quaternion q)
+        {
+            return new Quaternion(a.v - q.v, a.w - q.w);
+        }
+
+        public static Quaternion operator *(Quaternion a, Float f)
+        {
+            return new Quaternion(a.v * f, a.w * f);
+        }
+
+        public static Quaternion operator *(Float f, Quaternion q)
+        {
+            return q * f;
+        }
+
         public static Quaternion operator /(Quaternion a, Float f)
         {
             DCHECK_NE(0, f);
             return new Quaternion(a.v / f, a.w / f);
         }
 
-        public override string ToString() { return $"[ {v.x}, {v.y}, {v.z}, {w} ]"; }
+        public override string ToString()
+        {
+            return $"[ {v.x}, {v.y}, {v.z}, {w} ]";
+        }
 
         // Quaternion Public Members
         public Vector3f v;
@@ -4840,10 +4878,22 @@ namespace pbrt
             pMin = new Point2f(maxNum, maxNum);
             pMax = new Point2f(minNum, minNum);
         }
-        public Bounds2f(Point2f p) { pMin = p; pMax = p; }
-        public Bounds2f(Point2f p1, Point2f p2) { pMin = Min(p1, p2); pMax = Max(p1, p2); }
+        public Bounds2f(Point2f p)
+        {
+            pMin = p;
+            pMax = p;
+        }
 
-        public Vector2f Diagonal() { return pMax - pMin; }
+        public Bounds2f(Point2f p1, Point2f p2)
+        {
+            pMin = Min(p1, p2);
+            pMax = Max(p1, p2);
+        }
+
+        public Vector2f Diagonal()
+        {
+            return pMax - pMin;
+        }
 
         public Float Area()
         {
@@ -4851,9 +4901,15 @@ namespace pbrt
             return d.x * d.y;
         }
 
-        public bool IsEmpty() { return pMin.x >= pMax.x || pMin.y >= pMax.y; }
+        public bool IsEmpty()
+        {
+            return pMin.x >= pMax.x || pMin.y >= pMax.y;
+        }
 
-        public bool IsDegenerate() { return pMin.x > pMax.x || pMin.y > pMax.y; }
+        public bool IsDegenerate()
+        {
+            return pMin.x > pMax.x || pMin.y > pMax.y;
+        }
 
         public int MaxDimension()
         {
@@ -4870,11 +4926,30 @@ namespace pbrt
             set { DCHECK(i == 0 || i == 1); if (i == 0) pMin = value; else pMax = value; }
         }
 
-        public static bool operator ==(Bounds2f a, Bounds2f b) { return b.pMin == a.pMin && b.pMax == a.pMax; }
-        public static bool operator !=(Bounds2f a, Bounds2f b) { return b.pMin != a.pMin || b.pMax != a.pMax; }
-        public bool Equals(Bounds2f b) { return this == b; }
-        public override bool Equals(object o) { return o is Bounds2f b && this == b; }
-        public override int GetHashCode() { return HashCode.Combine(pMin, pMax); }
+        public static bool operator ==(Bounds2f a, Bounds2f b)
+        {
+            return b.pMin == a.pMin && b.pMax == a.pMax;
+        }
+
+        public static bool operator !=(Bounds2f a, Bounds2f b)
+        {
+            return b.pMin != a.pMin || b.pMax != a.pMax;
+        }
+
+        public bool Equals(Bounds2f b)
+        {
+            return this == b;
+        }
+
+        public override bool Equals(object o)
+        {
+            return o is Bounds2f b && this == b;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(pMin, pMax);
+        }
 
         public Point2f Corner(int corner)
         {
@@ -4903,7 +4978,10 @@ namespace pbrt
             *rad = Inside(*c, this) ? Distance(*c, pMax) : 0;
         }
 
-        public override string ToString() { return $"[ {pMin} - {pMax} ]"; }
+        public override string ToString()
+        {
+            return $"[ {pMin} - {pMax} ]";
+        }
 
         // Bounds2f Public Members
         public Point2f pMin, pMax;
@@ -4920,10 +4998,22 @@ namespace pbrt
             pMin = new Point2i(maxNum, maxNum);
             pMax = new Point2i(minNum, minNum);
         }
-        public Bounds2i(Point2i p) { pMin = p; pMax = p; }
-        public Bounds2i(Point2i p1, Point2i p2) { pMin = Min(p1, p2); pMax = Max(p1, p2); }
+        public Bounds2i(Point2i p)
+        {
+            pMin = p;
+            pMax = p;
+        }
 
-        public Vector2i Diagonal() { return pMax - pMin; }
+        public Bounds2i(Point2i p1, Point2i p2)
+        {
+            pMin = Min(p1, p2);
+            pMax = Max(p1, p2);
+        }
+
+        public Vector2i Diagonal()
+        {
+            return pMax - pMin;
+        }
 
         public int Area()
         {
@@ -4931,9 +5021,15 @@ namespace pbrt
             return d.x * d.y;
         }
 
-        public bool IsEmpty() { return pMin.x >= pMax.x || pMin.y >= pMax.y; }
+        public bool IsEmpty()
+        {
+            return pMin.x >= pMax.x || pMin.y >= pMax.y;
+        }
 
-        public bool IsDegenerate() { return pMin.x > pMax.x || pMin.y > pMax.y; }
+        public bool IsDegenerate()
+        {
+            return pMin.x > pMax.x || pMin.y > pMax.y;
+        }
 
         public int MaxDimension()
         {
@@ -4950,11 +5046,30 @@ namespace pbrt
             set { DCHECK(i == 0 || i == 1); if (i == 0) pMin = value; else pMax = value; }
         }
 
-        public static bool operator ==(Bounds2i a, Bounds2i b) { return b.pMin == a.pMin && b.pMax == a.pMax; }
-        public static bool operator !=(Bounds2i a, Bounds2i b) { return b.pMin != a.pMin || b.pMax != a.pMax; }
-        public bool Equals(Bounds2i b) { return this == b; }
-        public override bool Equals(object o) { return o is Bounds2i b && this == b; }
-        public override int GetHashCode() { return HashCode.Combine(pMin, pMax); }
+        public static bool operator ==(Bounds2i a, Bounds2i b)
+        {
+            return b.pMin == a.pMin && b.pMax == a.pMax;
+        }
+
+        public static bool operator !=(Bounds2i a, Bounds2i b)
+        {
+            return b.pMin != a.pMin || b.pMax != a.pMax;
+        }
+
+        public bool Equals(Bounds2i b)
+        {
+            return this == b;
+        }
+
+        public override bool Equals(object o)
+        {
+            return o is Bounds2i b && this == b;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(pMin, pMax);
+        }
 
         public Point2i Corner(int corner)
         {
@@ -4983,10 +5098,16 @@ namespace pbrt
             *rad = Inside(*c, this) ? Distance(*c, pMax) : 0;
         }
 
-        public override string ToString() { return $"[ {pMin} - {pMax} ]"; }
+        public override string ToString()
+        {
+            return $"[ {pMin} - {pMax} ]";
+        }
 
         // range-for support: foreach (Point2i p in bounds)
-        public Bounds2iEnumerator GetEnumerator() { return new Bounds2iEnumerator(this); }
+        public Bounds2iEnumerator GetEnumerator()
+        {
+            return new Bounds2iEnumerator(this);
+        }
 
         // Bounds2i Public Members
         public Point2i pMin, pMax;
@@ -5004,9 +5125,17 @@ namespace pbrt
             pMax = new Point3f(minNum, minNum, minNum);
         }
 
-        public Bounds3f(Point3f p) { pMin = p; pMax = p; }
+        public Bounds3f(Point3f p)
+        {
+            pMin = p;
+            pMax = p;
+        }
 
-        public Bounds3f(Point3f p1, Point3f p2) { pMin = Min(p1, p2); pMax = Max(p1, p2); }
+        public Bounds3f(Point3f p1, Point3f p2)
+        {
+            pMin = Min(p1, p2);
+            pMax = Max(p1, p2);
+        }
 
         public Point3f this[int i]
         {
@@ -5020,7 +5149,10 @@ namespace pbrt
             return new Point3f(this[(corner & 1)].x, this[(corner & 2) != 0 ? 1 : 0].y, this[(corner & 4) != 0 ? 1 : 0].z);
         }
 
-        public Vector3f Diagonal() { return pMax - pMin; }
+        public Vector3f Diagonal()
+        {
+            return pMax - pMin;
+        }
 
         public Float SurfaceArea()
         {
@@ -5069,14 +5201,40 @@ namespace pbrt
             *radius = Inside(*center, this) ? Distance(*center, pMax) : 0;
         }
 
-        public bool IsEmpty() { return pMin.x >= pMax.x || pMin.y >= pMax.y || pMin.z >= pMax.z; }
-        public bool IsDegenerate() { return pMin.x > pMax.x || pMin.y > pMax.y || pMin.z > pMax.z; }
+        public bool IsEmpty()
+        {
+            return pMin.x >= pMax.x || pMin.y >= pMax.y || pMin.z >= pMax.z;
+        }
 
-        public static bool operator ==(Bounds3f a, Bounds3f b) { return b.pMin == a.pMin && b.pMax == a.pMax; }
-        public static bool operator !=(Bounds3f a, Bounds3f b) { return b.pMin != a.pMin || b.pMax != a.pMax; }
-        public bool Equals(Bounds3f b) { return this == b; }
-        public override bool Equals(object o) { return o is Bounds3f b && this == b; }
-        public override int GetHashCode() { return HashCode.Combine(pMin, pMax); }
+        public bool IsDegenerate()
+        {
+            return pMin.x > pMax.x || pMin.y > pMax.y || pMin.z > pMax.z;
+        }
+
+        public static bool operator ==(Bounds3f a, Bounds3f b)
+        {
+            return b.pMin == a.pMin && b.pMax == a.pMax;
+        }
+
+        public static bool operator !=(Bounds3f a, Bounds3f b)
+        {
+            return b.pMin != a.pMin || b.pMax != a.pMax;
+        }
+
+        public bool Equals(Bounds3f b)
+        {
+            return this == b;
+        }
+
+        public override bool Equals(object o)
+        {
+            return o is Bounds3f b && this == b;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(pMin, pMax);
+        }
 
         public bool IntersectP(Point3f o, Vector3f d, Float tMax = Infinity, Float* hitt0 = null, Float* hitt1 = null)
         {
@@ -5140,7 +5298,10 @@ namespace pbrt
             return (tMin < raytMax) && (tMax > 0);
         }
 
-        public override string ToString() { return $"[ {pMin} - {pMax} ]"; }
+        public override string ToString()
+        {
+            return $"[ {pMin} - {pMax} ]";
+        }
 
         // Bounds3f Public Members
         public Point3f pMin, pMax;
@@ -5158,9 +5319,17 @@ namespace pbrt
             pMax = new Point3i(minNum, minNum, minNum);
         }
 
-        public Bounds3i(Point3i p) { pMin = p; pMax = p; }
+        public Bounds3i(Point3i p)
+        {
+            pMin = p;
+            pMax = p;
+        }
 
-        public Bounds3i(Point3i p1, Point3i p2) { pMin = Min(p1, p2); pMax = Max(p1, p2); }
+        public Bounds3i(Point3i p1, Point3i p2)
+        {
+            pMin = Min(p1, p2);
+            pMax = Max(p1, p2);
+        }
 
         public Point3i this[int i]
         {
@@ -5174,7 +5343,10 @@ namespace pbrt
             return new Point3i(this[(corner & 1)].x, this[(corner & 2) != 0 ? 1 : 0].y, this[(corner & 4) != 0 ? 1 : 0].z);
         }
 
-        public Vector3i Diagonal() { return pMax - pMin; }
+        public Vector3i Diagonal()
+        {
+            return pMax - pMin;
+        }
 
         public int SurfaceArea()
         {
@@ -5223,16 +5395,45 @@ namespace pbrt
             *radius = Inside(*center, this) ? Distance(*center, pMax) : 0;
         }
 
-        public bool IsEmpty() { return pMin.x >= pMax.x || pMin.y >= pMax.y || pMin.z >= pMax.z; }
-        public bool IsDegenerate() { return pMin.x > pMax.x || pMin.y > pMax.y || pMin.z > pMax.z; }
+        public bool IsEmpty()
+        {
+            return pMin.x >= pMax.x || pMin.y >= pMax.y || pMin.z >= pMax.z;
+        }
 
-        public static bool operator ==(Bounds3i a, Bounds3i b) { return b.pMin == a.pMin && b.pMax == a.pMax; }
-        public static bool operator !=(Bounds3i a, Bounds3i b) { return b.pMin != a.pMin || b.pMax != a.pMax; }
-        public bool Equals(Bounds3i b) { return this == b; }
-        public override bool Equals(object o) { return o is Bounds3i b && this == b; }
-        public override int GetHashCode() { return HashCode.Combine(pMin, pMax); }
+        public bool IsDegenerate()
+        {
+            return pMin.x > pMax.x || pMin.y > pMax.y || pMin.z > pMax.z;
+        }
 
-        public override string ToString() { return $"[ {pMin} - {pMax} ]"; }
+        public static bool operator ==(Bounds3i a, Bounds3i b)
+        {
+            return b.pMin == a.pMin && b.pMax == a.pMax;
+        }
+
+        public static bool operator !=(Bounds3i a, Bounds3i b)
+        {
+            return b.pMin != a.pMin || b.pMax != a.pMax;
+        }
+
+        public bool Equals(Bounds3i b)
+        {
+            return this == b;
+        }
+
+        public override bool Equals(object o)
+        {
+            return o is Bounds3i b && this == b;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(pMin, pMax);
+        }
+
+        public override string ToString()
+        {
+            return $"[ {pMin} - {pMax} ]";
+        }
 
         // Bounds3i Public Members
         public Point3i pMin, pMax;
@@ -5241,7 +5442,12 @@ namespace pbrt
     // Bounds2iIterator Definition
     public unsafe struct Bounds2iIterator
     {
-        public Bounds2iIterator(Bounds2i b, Point2i pt) { p = pt; bounds = b; }
+        public Bounds2iIterator(Bounds2i b, Point2i pt)
+        {
+            p = pt;
+            bounds = b;
+        }
+
         public void advance()
         {
             ++p.x;
@@ -5251,11 +5457,32 @@ namespace pbrt
                 ++p.y;
             }
         }
-        public static Bounds2iIterator operator ++(Bounds2iIterator it) { it.advance(); return it; }
-        public static bool operator ==(Bounds2iIterator a, Bounds2iIterator bi) { return a.p == bi.p && a.bounds == bi.bounds; }
-        public static bool operator !=(Bounds2iIterator a, Bounds2iIterator bi) { return a.p != bi.p || a.bounds != bi.bounds; }
-        public override bool Equals(object o) { return o is Bounds2iIterator it && this == it; }
-        public override int GetHashCode() { return p.GetHashCode(); }
+        public static Bounds2iIterator operator ++(Bounds2iIterator it)
+        {
+            it.advance();
+            return it;
+        }
+
+        public static bool operator ==(Bounds2iIterator a, Bounds2iIterator bi)
+        {
+            return a.p == bi.p && a.bounds == bi.bounds;
+        }
+
+        public static bool operator !=(Bounds2iIterator a, Bounds2iIterator bi)
+        {
+            return a.p != bi.p || a.bounds != bi.bounds;
+        }
+
+        public override bool Equals(object o)
+        {
+            return o is Bounds2iIterator it && this == it;
+        }
+
+        public override int GetHashCode()
+        {
+            return p.GetHashCode();
+        }
+
         public Point2i Current { get { return p; } }
         public Point2i p;
         private Bounds2i bounds;
@@ -5265,7 +5492,13 @@ namespace pbrt
     {
         private Bounds2iIterator it, end;
         private bool started;
-        public Bounds2iEnumerator(Bounds2i b) { it = pbrt.begin(b); end = pbrt.end(b); started = false; }
+        public Bounds2iEnumerator(Bounds2i b)
+        {
+            it = pbrt.begin(b);
+            end = pbrt.end(b);
+            started = false;
+        }
+
         public bool MoveNext()
         {
             if (started) it.advance(); else started = true;
@@ -5313,10 +5546,16 @@ namespace pbrt
             return Normalize(v);
         }
 
-        public override string ToString() { return $"[ OctahedralVector x: {x} y: {y} ]"; }
+        public override string ToString()
+        {
+            return $"[ OctahedralVector x: {x} y: {y} ]";
+        }
 
         // OctahedralVector Private Methods
-        private static Float Sign(Float v) { return pstd.copysign((Float)1, v); }
+        private static Float Sign(Float v)
+        {
+            return pstd.copysign((Float)1, v);
+        }
 
         private static uint16_t Encode(Float f)
         {
@@ -5331,14 +5570,32 @@ namespace pbrt
     public unsafe struct DirectionCone
     {
         // DirectionCone Public Methods
-        public DirectionCone(Vector3f w, Float cosTheta) { this.w = Normalize(w); this.cosTheta = cosTheta; }
-        public DirectionCone(Vector3f w) : this(w, 1) { }
+        public DirectionCone(Vector3f w, Float cosTheta)
+        {
+            this.w = Normalize(w);
+            this.cosTheta = cosTheta;
+        }
 
-        public bool IsEmpty() { return cosTheta == Infinity; }
+        public DirectionCone(Vector3f w) : this(w, 1)
+        {
+        }
 
-        public static DirectionCone Empty() { DirectionCone d = new DirectionCone(); d.cosTheta = Infinity; return d; }
+        public bool IsEmpty()
+        {
+            return cosTheta == Infinity;
+        }
 
-        public static DirectionCone EntireSphere() { return new DirectionCone(new Vector3f(0, 0, 1), -1); }
+        public static DirectionCone Empty()
+        {
+            DirectionCone d = new DirectionCone();
+            d.cosTheta = Infinity;
+            return d;
+        }
+
+        public static DirectionCone EntireSphere()
+        {
+            return new DirectionCone(new Vector3f(0, 0, 1), -1);
+        }
 
         public Vector3f ClosestVectorInCone(Vector3f wp)
         {
@@ -5358,7 +5615,10 @@ namespace pbrt
                                     w.z * (wp.x * w.x + wp.y * w.y) - wp.z * (Sqr(w.x) + Sqr(w.y)));
         }
 
-        public override string ToString() { return $"[ DirectionCone w: {w} cosTheta: {cosTheta} ]"; }
+        public override string ToString()
+        {
+            return $"[ DirectionCone w: {w} cosTheta: {cosTheta} ]";
+        }
 
         // DirectionCone Public Members
         public Vector3f w;
@@ -5387,8 +5647,15 @@ namespace pbrt
             DCHECK_LT(std.abs(Dot(z, x)), (Float)1e-4);
         }
 
-        public static Frame FromXZ(Vector3f x, Vector3f z) { return new Frame(x, Cross(z, x), z); }
-        public static Frame FromXY(Vector3f x, Vector3f y) { return new Frame(x, y, Cross(x, y)); }
+        public static Frame FromXZ(Vector3f x, Vector3f z)
+        {
+            return new Frame(x, Cross(z, x), z);
+        }
+
+        public static Frame FromXY(Vector3f x, Vector3f y)
+        {
+            return new Frame(x, y, Cross(x, y));
+        }
 
         public static Frame FromZ(Vector3f z)
         {
@@ -5397,7 +5664,10 @@ namespace pbrt
             return new Frame(x, y, z);
         }
 
-        public static Frame FromZ(Normal3f z) { return FromZ((Vector3f)z); }
+        public static Frame FromZ(Normal3f z)
+        {
+            return FromZ((Vector3f)z);
+        }
 
         public static Frame FromX(Vector3f x)
         {
@@ -5427,15 +5697,30 @@ namespace pbrt
             return new Frame(x, (Vector3f)y, z);
         }
 
-        public Vector3f ToLocal(Vector3f v) { return new Vector3f(Dot(v, x), Dot(v, y), Dot(v, z)); }
+        public Vector3f ToLocal(Vector3f v)
+        {
+            return new Vector3f(Dot(v, x), Dot(v, y), Dot(v, z));
+        }
 
-        public Normal3f ToLocal(Normal3f n) { return new Normal3f(Dot(n, x), Dot(n, y), Dot(n, z)); }
+        public Normal3f ToLocal(Normal3f n)
+        {
+            return new Normal3f(Dot(n, x), Dot(n, y), Dot(n, z));
+        }
 
-        public Vector3f FromLocal(Vector3f v) { return v.x * x + v.y * y + v.z * z; }
+        public Vector3f FromLocal(Vector3f v)
+        {
+            return v.x * x + v.y * y + v.z * z;
+        }
 
-        public Normal3f FromLocal(Normal3f n) { return (Normal3f)(n.x * x + n.y * y + n.z * z); }
+        public Normal3f FromLocal(Normal3f n)
+        {
+            return (Normal3f)(n.x * x + n.y * y + n.z * z);
+        }
 
-        public override string ToString() { return $"[ Frame x: {x} y: {y} z: {z} ]"; }
+        public override string ToString()
+        {
+            return $"[ Frame x: {x} y: {y} z: {z} ]";
+        }
 
         // Frame Public Members
         public Vector3f x, y, z;

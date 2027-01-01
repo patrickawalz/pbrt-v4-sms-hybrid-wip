@@ -536,18 +536,29 @@ namespace pbrt
             return flags;
         }
 
-        public static string Name() { return "GlintBxDF"; }
+        public static string Name()
+        {
+            return "GlintBxDF";
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
         public override string ToString()
         {
             return StringPrintf("[ GlintBxDF dielectric: %s eta: %s k: %s etaBelow: %f maxBounces: %d ]", dielectric, eta, k, etaBelow, maxBounces);
         }
 
-        private static Vector3f Mirrored(Vector3f m) { return new Vector3f(-m.x, -m.y, m.z); }
+        private static Vector3f Mirrored(Vector3f m)
+        {
+            return new Vector3f(-m.x, -m.y, m.z);
+        }
 
-        private static Vector3f FlipZ(Vector3f w) { return new Vector3f(w.x, w.y, -w.z); }
+        private static Vector3f FlipZ(Vector3f w)
+        {
+            return new Vector3f(w.x, w.y, -w.z);
+        }
 
         // The distribution of the facets at the normal m (above the surface)
         private Float D(Vector3f m)
@@ -1029,7 +1040,10 @@ namespace pbrt
             ++walkCount;
         }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         // The matrix of one facet with a first element of 1, and false if the facet sends no light that way
         private bool Facet(BSDF bsdf, Vector3f a, Vector3f b, Vector3f m, Float cosine, Float etaRelative, bool reflected, bool fromCamera,
@@ -1212,14 +1226,26 @@ namespace pbrt
             this.displacement = displacement;
         }
 
-        public static string Name() { return "GlintMaterial"; }
+        public static string Name()
+        {
+            return "GlintMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
 
         // (the map is the microsurface of the material, not a change of the shading normal)
-        public override Image GetNormalMap() { return null; }
+        public override Image GetNormalMap()
+        {
+            return null;
+        }
 
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)

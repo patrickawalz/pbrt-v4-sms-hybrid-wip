@@ -34,7 +34,9 @@ namespace pbrt
 {
     public sealed unsafe class PhotoelasticBxDF : BxDF
     {
-        public PhotoelasticBxDF() { }
+        public PhotoelasticBxDF()
+        {
+        }
 
         // retardation: the nm of path difference between the slow and the fast axis at normal incidence (negative: the axes are exchanged);
         // wavelengths: nm, for each wavelength of the path; axis: the angle of the fast axis from the tangent, in radians
@@ -46,15 +48,29 @@ namespace pbrt
             this.axis = axis;
         }
 
-        public static string Name() { return "PhotoelasticBxDF"; }
+        public static string Name()
+        {
+            return "PhotoelasticBxDF";
+        }
 
-        public override string ToString() { return StringPrintf("[ PhotoelasticBxDF eta: %f retardation: %f nm ]", eta, retardation); }
+        public override string ToString()
+        {
+            return StringPrintf("[ PhotoelasticBxDF eta: %f retardation: %f nm ]", eta, retardation);
+        }
 
-        public override BxDFFlags Flags() { return BxDFFlags.Reflection | BxDFFlags.Transmission | BxDFFlags.Specular; }
+        public override BxDFFlags Flags()
+        {
+            return BxDFFlags.Reflection | BxDFFlags.Transmission | BxDFFlags.Specular;
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         // The enter end of the light that goes through: its direction of propagation and the normal on that side, as the frames of the
         // polarised integrator have them (Attenuation.Scattered)
@@ -281,18 +297,35 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public static string Name() { return "PhotoelasticMaterial"; }
+        public static string Name()
+        {
+            return "PhotoelasticMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return StringPrintf("[ PhotoelasticMaterial thickness: %f mm C: %f B ]", thickness, coefficient); }
+        public override string ToString()
+        {
+            return StringPrintf("[ PhotoelasticMaterial thickness: %f mm C: %f B ]", thickness, coefficient);
+        }
 
         public static PhotoelasticMaterial Create(TextureParameterDictionary parameters, Image normalMap, FileLoc loc)
         {

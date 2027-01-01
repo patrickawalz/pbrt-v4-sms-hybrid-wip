@@ -437,10 +437,16 @@ namespace pbrt
         }
 
         [TEST("Progressive", "JrltUntilStopped")]
-        public static void JrltUntilStopped() { RedistributionUntilStopped("jrlt", ""); }
+        public static void JrltUntilStopped()
+        {
+            RedistributionUntilStopped("jrlt", "");
+        }
 
         [TEST("Progressive", "JrltNoiseUntilStopped")]
-        public static void JrltNoiseUntilStopped() { RedistributionUntilStopped("jrlt", "\"string importance\" \"noise\" \"integer stages\" 2"); }
+        public static void JrltNoiseUntilStopped()
+        {
+            RedistributionUntilStopped("jrlt", "\"string importance\" \"noise\" \"integer stages\" 2");
+        }
 
         
         

@@ -32,7 +32,9 @@ namespace pbrt
 
     public sealed unsafe class DichroicBxDF : BxDF
     {
-        public DichroicBxDF() { }
+        public DichroicBxDF()
+        {
+        }
 
         public DichroicBxDF(SampledWavelengths lambda, Float[] layerEta, Float[] layerThickness, int repeat, Float glassEta, Float glassThickness, SampledSpectrum glassAbsorption, bool coatBoth)
         {
@@ -46,15 +48,29 @@ namespace pbrt
             this.coatBoth = coatBoth;
         }
 
-        public static string Name() { return "DichroicBxDF"; }
+        public static string Name()
+        {
+            return "DichroicBxDF";
+        }
 
-        public override string ToString() { return StringPrintf("[ DichroicBxDF glass: %f cells: %d ]", glassEta, repeat); }
+        public override string ToString()
+        {
+            return StringPrintf("[ DichroicBxDF glass: %f cells: %d ]", glassEta, repeat);
+        }
 
-        public override BxDFFlags Flags() { return BxDFFlags.Reflection | BxDFFlags.Transmission | BxDFFlags.Specular; }
+        public override BxDFFlags Flags()
+        {
+            return BxDFFlags.Reflection | BxDFFlags.Transmission | BxDFFlags.Specular;
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         // The terms of the plate for the light that arrives from the side of wo: for each wavelength, the reflected and the transmitted
         // fractions of each polarisation (Rs, Rp, Ts, Tp), the coating's first reflection (its reflectance and phases) and the phases of what the coating transmits
@@ -285,18 +301,35 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public static string Name() { return "DichroicMaterial"; }
+        public static string Name()
+        {
+            return "DichroicMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return "[ DichroicMaterial ]"; }
+        public override string ToString()
+        {
+            return "[ DichroicMaterial ]";
+        }
 
         public static DichroicMaterial Create(TextureParameterDictionary parameters, Image normalMap, FileLoc loc)
         {

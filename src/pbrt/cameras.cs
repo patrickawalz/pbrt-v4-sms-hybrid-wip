@@ -13,34 +13,79 @@ namespace pbrt
     public unsafe class CameraTransform
     {
 
-        public Point3f RenderFromCamera(Point3f p, Float time) { return renderFromCamera.Apply(p, time); }
+        public Point3f RenderFromCamera(Point3f p, Float time)
+        {
+            return renderFromCamera.Apply(p, time);
+        }
 
-        public Vector3f RenderFromCamera(Vector3f v, Float time) { return renderFromCamera.Apply(v, time); }
+        public Vector3f RenderFromCamera(Vector3f v, Float time)
+        {
+            return renderFromCamera.Apply(v, time);
+        }
 
-        public Normal3f RenderFromCamera(Normal3f n, Float time) { return renderFromCamera.Apply(n, time); }
+        public Normal3f RenderFromCamera(Normal3f n, Float time)
+        {
+            return renderFromCamera.Apply(n, time);
+        }
 
-        public Ray RenderFromCamera(Ray r) { return renderFromCamera.Apply(r); }
+        public Ray RenderFromCamera(Ray r)
+        {
+            return renderFromCamera.Apply(r);
+        }
 
-        public RayDifferential RenderFromCamera(RayDifferential r) { return renderFromCamera.Apply(r); }
+        public RayDifferential RenderFromCamera(RayDifferential r)
+        {
+            return renderFromCamera.Apply(r);
+        }
 
-        public AnimatedTransform RenderFromCamera() { return renderFromCamera; }
-        public Point3f CameraFromRender(Point3f p, Float time) { return renderFromCamera.ApplyInverse(p, time); }
-        public Transform CameraFromRender(Float time) { return pbrt.Inverse(renderFromCamera.Interpolate(time)); }
+        public AnimatedTransform RenderFromCamera()
+        {
+            return renderFromCamera;
+        }
 
-        public Vector3f CameraFromRender(Vector3f v, Float time) { return renderFromCamera.ApplyInverse(v, time); }
+        public Point3f CameraFromRender(Point3f p, Float time)
+        {
+            return renderFromCamera.ApplyInverse(p, time);
+        }
 
-        public Normal3f CameraFromRender(Normal3f v, Float time) { return renderFromCamera.ApplyInverse(v, time); }
-        public Point3f RenderFromWorld(Point3f p) { return worldFromRender.ApplyInverse(p); }
+        public Transform CameraFromRender(Float time)
+        {
+            return pbrt.Inverse(renderFromCamera.Interpolate(time));
+        }
 
-        public Transform RenderFromWorld() { return pbrt.Inverse(worldFromRender); }
+        public Vector3f CameraFromRender(Vector3f v, Float time)
+        {
+            return renderFromCamera.ApplyInverse(v, time);
+        }
+
+        public Normal3f CameraFromRender(Normal3f v, Float time)
+        {
+            return renderFromCamera.ApplyInverse(v, time);
+        }
+
+        public Point3f RenderFromWorld(Point3f p)
+        {
+            return worldFromRender.ApplyInverse(p);
+        }
+
+        public Transform RenderFromWorld()
+        {
+            return pbrt.Inverse(worldFromRender);
+        }
+
         public Transform CameraFromWorld(Float time)
         {
             return pbrt.Inverse(worldFromRender * renderFromCamera.Interpolate(time));
         }
 
-        public bool CameraFromRenderHasScale() { return renderFromCamera.HasScale(); }
+        public bool CameraFromRenderHasScale()
+        {
+            return renderFromCamera.HasScale();
+        }
         // CameraTransform Public Methods
-        public CameraTransform() { }
+        public CameraTransform()
+        {
+        }
 
         // CameraTransform Method Definitions
         public CameraTransform(AnimatedTransform worldFromCamera)
@@ -79,7 +124,10 @@ namespace pbrt
             renderFromCamera = worldFromCamera.PreMultiply(renderFromWorld);
         }
 
-        public Transform WorldFromRender() { return worldFromRender; }
+        public Transform WorldFromRender()
+        {
+            return worldFromRender;
+        }
 
         public override string ToString()
         {
@@ -112,8 +160,19 @@ namespace pbrt
     // CameraRay Definition
     public unsafe struct CameraRay
     {
-        public CameraRay(Ray ray) { ray.cameraRay = true; this.ray = ray; this.weight = new SampledSpectrum(1); }
-        public CameraRay(Ray ray, SampledSpectrum weight) { ray.cameraRay = true; this.ray = ray; this.weight = weight; }
+        public CameraRay(Ray ray)
+        {
+            ray.cameraRay = true;
+            this.ray = ray;
+            this.weight = new SampledSpectrum(1);
+        }
+
+        public CameraRay(Ray ray, SampledSpectrum weight)
+        {
+            ray.cameraRay = true;
+            this.ray = ray;
+            this.weight = weight;
+        }
 
         public Ray ray;
         public SampledSpectrum weight;  // = SampledSpectrum(1)
@@ -122,8 +181,19 @@ namespace pbrt
     // CameraRayDifferential Definition
     public unsafe struct CameraRayDifferential
     {
-        public CameraRayDifferential(RayDifferential ray) { ray.cameraRay = true; this.ray = ray; this.weight = new SampledSpectrum(1); }
-        public CameraRayDifferential(RayDifferential ray, SampledSpectrum weight) { ray.cameraRay = true; this.ray = ray; this.weight = weight; }
+        public CameraRayDifferential(RayDifferential ray)
+        {
+            ray.cameraRay = true;
+            this.ray = ray;
+            this.weight = new SampledSpectrum(1);
+        }
+
+        public CameraRayDifferential(RayDifferential ray, SampledSpectrum weight)
+        {
+            ray.cameraRay = true;
+            this.ray = ray;
+            this.weight = weight;
+        }
 
         public RayDifferential ray;
         public SampledSpectrum weight;  // = SampledSpectrum(1)
@@ -159,11 +229,25 @@ namespace pbrt
     public abstract unsafe class CameraBase : Camera
     {
         // CameraBase Public Methods
-        public override Film GetFilm() { return film; }
-        public override Medium GetMedium() { return medium; }
-        public override CameraTransform GetCameraTransform() { return cameraTransform; }
+        public override Film GetFilm()
+        {
+            return film;
+        }
 
-        public override Float SampleTime(Float u) { return pbrt.Lerp(u, shutterOpen, shutterClose); }
+        public override Medium GetMedium()
+        {
+            return medium;
+        }
+
+        public override CameraTransform GetCameraTransform()
+        {
+            return cameraTransform;
+        }
+
+        public override Float SampleTime(Float u)
+        {
+            return pbrt.Lerp(u, shutterOpen, shutterClose);
+        }
 
         public override void Approximate_dp_dxy(Point3f p, Normal3f n, Float time, int samplesPerPixel,
                                                 Vector3f* dpdx, Vector3f* dpdy)
@@ -193,9 +277,15 @@ namespace pbrt
             *dpdy = sppScale * RenderFromCamera(DownZFromCamera.ApplyInverse(py - pDownZ), time);
         }
 
-        protected Ray RenderFromCamera(Ray r) { return cameraTransform.RenderFromCamera(r); }
+        protected Ray RenderFromCamera(Ray r)
+        {
+            return cameraTransform.RenderFromCamera(r);
+        }
 
-        protected RayDifferential RenderFromCamera(RayDifferential r) { return cameraTransform.RenderFromCamera(r); }
+        protected RayDifferential RenderFromCamera(RayDifferential r)
+        {
+            return cameraTransform.RenderFromCamera(r);
+        }
 
         // CameraBase Protected Members
         protected CameraTransform cameraTransform;
@@ -205,20 +295,40 @@ namespace pbrt
         protected Vector3f minPosDifferentialX, minPosDifferentialY;
         protected Vector3f minDirDifferentialX, minDirDifferentialY;
 
-        protected Vector3f RenderFromCamera(Vector3f v, Float time) { return cameraTransform.RenderFromCamera(v, time); }
+        protected Vector3f RenderFromCamera(Vector3f v, Float time)
+        {
+            return cameraTransform.RenderFromCamera(v, time);
+        }
 
-        protected Normal3f RenderFromCamera(Normal3f v, Float time) { return cameraTransform.RenderFromCamera(v, time); }
+        protected Normal3f RenderFromCamera(Normal3f v, Float time)
+        {
+            return cameraTransform.RenderFromCamera(v, time);
+        }
 
-        protected Point3f RenderFromCamera(Point3f p, Float time) { return cameraTransform.RenderFromCamera(p, time); }
+        protected Point3f RenderFromCamera(Point3f p, Float time)
+        {
+            return cameraTransform.RenderFromCamera(p, time);
+        }
 
-        protected Vector3f CameraFromRender(Vector3f v, Float time) { return cameraTransform.CameraFromRender(v, time); }
+        protected Vector3f CameraFromRender(Vector3f v, Float time)
+        {
+            return cameraTransform.CameraFromRender(v, time);
+        }
 
-        protected Normal3f CameraFromRender(Normal3f v, Float time) { return cameraTransform.CameraFromRender(v, time); }
+        protected Normal3f CameraFromRender(Normal3f v, Float time)
+        {
+            return cameraTransform.CameraFromRender(v, time);
+        }
 
-        protected Point3f CameraFromRender(Point3f p, Float time) { return cameraTransform.CameraFromRender(p, time); }
+        protected Point3f CameraFromRender(Point3f p, Float time)
+        {
+            return cameraTransform.CameraFromRender(p, time);
+        }
 
         // CameraBase Protected Methods
-        protected CameraBase() { }
+        protected CameraBase()
+        {
+        }
 
         protected CameraBase(CameraBaseParameters p)
         {
@@ -351,7 +461,9 @@ namespace pbrt
     public abstract unsafe class ProjectiveCamera : CameraBase
     {
         // ProjectiveCamera Public Methods
-        protected ProjectiveCamera() { }
+        protected ProjectiveCamera()
+        {
+        }
 
         protected ProjectiveCamera(CameraBaseParameters baseParameters, Transform screenFromCamera, Bounds2f screenWindow,
                                    Float lensRadius, Float focalDistance)
@@ -1429,7 +1541,10 @@ namespace pbrt
         }
 
         // RealisticCamera Private Methods
-        Float LensRearZ() { return elementInterfaces.back().thickness; }
+        Float LensRearZ()
+        {
+            return elementInterfaces.back().thickness;
+        }
 
         Float LensFrontZ()
         {
@@ -1439,7 +1554,10 @@ namespace pbrt
             return zSum;
         }
 
-        Float RearElementRadius() { return elementInterfaces.back().apertureRadius; }
+        Float RearElementRadius()
+        {
+            return elementInterfaces.back().apertureRadius;
+        }
 
         static bool IntersectSphericalElement(Float radius, Float zCenter, Ray ray, Float* t, Normal3f* n)
         {

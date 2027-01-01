@@ -36,8 +36,15 @@ namespace pbrt
             }
         }
 
-        public override Float MinValue() { return lo; }
-        public override Float MaxValue() { return hi; }
+        public override Float MinValue()
+        {
+            return lo;
+        }
+
+        public override Float MaxValue()
+        {
+            return hi;
+        }
 
         // The sample at a grid index, following the wrap mode
         private Float Lookup(int x, int y, int z)
@@ -239,9 +246,15 @@ namespace pbrt
         }
 
         // LuxCore's Spectrum::Y()
-        public static Float Luminance(Float r, Float g, Float b) { return 0.212671f * r + 0.715160f * g + 0.072169f * b; }
+        public static Float Luminance(Float r, Float g, Float b)
+        {
+            return 0.212671f * r + 0.715160f * g + 0.072169f * b;
+        }
 
-        private static Float Lerp(Float t, Float a, Float b) { return (1 - t) * a + t * b; }
+        private static Float Lerp(Float t, Float a, Float b)
+        {
+            return (1 - t) * a + t * b;
+        }
 
         private TextureMapping3D mapping;
         private int nx, ny, nz;
@@ -282,7 +295,10 @@ namespace pbrt
             return pbrt.RGBSpectrumBound(spectrumType, colorSpace, m);
         }
 
-        public override string ToString() { return "[ SpectrumGridTexture ]"; }
+        public override string ToString()
+        {
+            return "[ SpectrumGridTexture ]";
+        }
 
         public static SpectrumGridTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters,
                                                  SpectrumType spectrumType, FileLoc loc)

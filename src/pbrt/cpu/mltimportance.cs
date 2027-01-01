@@ -669,12 +669,21 @@ namespace pbrt
 
 
         // The weight of the noise and the tail maps of a pixel (for the tests and the maps that are written)
-        public Float NoiseWeight(int x, int y) { return noiseWeights[y * width + x]; }
+        public Float NoiseWeight(int x, int y)
+        {
+            return noiseWeights[y * width + x];
+        }
 
-        public Float TailWeight(int x, int y) { return tailWeights[y * width + x]; }
+        public Float TailWeight(int x, int y)
+        {
+            return tailWeights[y * width + x];
+        }
 
         // (not in pbrt-v4) The weight of a pixel that is visited by itself: the standard deviation of its relative error per visit (one on average)
-        public Float VisitWeight(int x, int y) { return visitWeights[y * width + x]; }
+        public Float VisitWeight(int x, int y)
+        {
+            return visitWeights[y * width + x];
+        }
 
         // (not in pbrt-v4) The same for the pixels of the tail stage: the standard deviation of the plain variance, which has the fireflies in it
         // The standard deviation to the power of the exponent of a smoothed plain variance, which is not a number where a pixel has no luminance
@@ -684,7 +693,10 @@ namespace pbrt
             return double.IsFinite(value) ? value : 0;
         }
 
-        public Float TailVisitWeight(int x, int y) { return tailVisitWeights[y * width + x]; }
+        public Float TailVisitWeight(int x, int y)
+        {
+            return tailVisitWeights[y * width + x];
+        }
 
         // The weight of a pixel that is visited by itself under the mixture of the stages: the pilot (the flat importance with the user's mask), the noise
         // stage and the tail stage, in the shares that they have (they do not have to add up to one)
@@ -871,21 +883,33 @@ namespace pbrt
         // The visits of a group to a pixel (only when the estimate was made to track them)
         public bool TracksGroupVisits { get { return groupVisits != null; } }
 
-        public double GroupVisits(int group, int pixel) { return groupVisits[group][pixel]; }
+        public double GroupVisits(int group, int pixel)
+        {
+            return groupVisits[group][pixel];
+        }
 
         public int Groups { get { return groups; } }
 
         // Whether a path that the path space detector found to be an outlier landed in the pixel during the stage
-        public bool Outlier(int pixel) { return outliers[pixel] != 0; }
+        public bool Outlier(int pixel)
+        {
+            return outliers[pixel] != 0;
+        }
 
         public void AddOutlier(int pixelX, int pixelY)
         {
             outliers[std.clamp(pixelY, 0, height - 1) * width + std.clamp(pixelX, 0, width - 1)] = 1;
         }
 
-        public double Sum(int group, int pixel) { return sums[group][pixel]; }
+        public double Sum(int group, int pixel)
+        {
+            return sums[group][pixel];
+        }
 
-        public double Visits(int pixel) { return visits[pixel]; }
+        public double Visits(int pixel)
+        {
+            return visits[pixel];
+        }
 
         public int PixelCount { get { return width * height; } }
 

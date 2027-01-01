@@ -21,7 +21,10 @@ namespace pbrt
             public Vector3f toLight = new Vector3f(0, 0, 1);
             public SampledSpectrum sigma_t;
 
-            public Slab(ulong seed) { rng = new RNG(seed); }
+            public Slab(ulong seed)
+            {
+                rng = new RNG(seed);
+            }
 
             public override bool GetNearestHit(Ray ray, out Point3f P, out Float distance, out VolumeGeometry g)
             {
@@ -32,7 +35,10 @@ namespace pbrt
                 return !Float.IsInfinity(distance);
             }
 
-            public override Float GenerateRandomNumber() { return rng.Uniform<Float>(); }
+            public override Float GenerateRandomNumber()
+            {
+                return rng.Uniform<Float>();
+            }
 
             public override bool GenerateLightSample(VolumeContext ctx, MediumInteraction point, PhaseFunction phase, out Vector3f wi, out SampledSpectrum L,
                                                      out SampledSpectrum beamTransmittance, out SampledSpectrum beamR)

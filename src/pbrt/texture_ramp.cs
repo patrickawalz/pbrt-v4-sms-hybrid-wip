@@ -99,9 +99,15 @@ namespace pbrt
             pbrt.RampBounds(positions, values, step, tlo, thi, out lo, out hi);
         }
 
-        public override Float Evaluate(TextureEvalContext ctx) { return pbrt.RampEvaluate(positions, values, step, tex.Evaluate(ctx)); }
+        public override Float Evaluate(TextureEvalContext ctx)
+        {
+            return pbrt.RampEvaluate(positions, values, step, tex.Evaluate(ctx));
+        }
 
-        public override string ToString() { return pbrt.StringPrintf("[ FloatRampTexture tex: %s stops: %d ]", tex, positions.Length); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ FloatRampTexture tex: %s stops: %d ]", tex, positions.Length);
+        }
 
         public static FloatRampTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters, FileLoc loc)
         {
@@ -153,7 +159,10 @@ namespace pbrt
             return pbrt.RGBSpectrumBound(spectrumType, colorSpace, m);
         }
 
-        public override Float MaxValue() { return MaxComponent(tex.MinValue(), tex.MaxValue()); }
+        public override Float MaxValue()
+        {
+            return MaxComponent(tex.MinValue(), tex.MaxValue());
+        }
 
         public override Float RegionMax(Bounds3f region)
         {
@@ -161,7 +170,10 @@ namespace pbrt
             return MaxComponent(lo, hi);
         }
 
-        public override string ToString() { return pbrt.StringPrintf("[ SpectrumRampTexture tex: %s stops: %d ]", tex, positions.Length); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ SpectrumRampTexture tex: %s stops: %d ]", tex, positions.Length);
+        }
 
         public static SpectrumRampTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters,
                                                  SpectrumType spectrumType, FileLoc loc)
@@ -208,7 +220,10 @@ namespace pbrt
             return pbrt.Blackbody(2.8977721e-3f / T * 1e9f, T);
         }
 
-        private Float Temperature(Float value) { return (value - temperatureOffset) * temperatureScale; }
+        private Float Temperature(Float value)
+        {
+            return (value - temperatureOffset) * temperatureScale;
+        }
 
         // The largest value any wavelength can take for a temperature of at most T
         private Float Bound(Float T)

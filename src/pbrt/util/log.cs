@@ -30,7 +30,10 @@ namespace pbrt
             else return LogLevel.Invalid;
         }
 
-        public static void ShutdownLogging() { logging.Flush(); }
+        public static void ShutdownLogging()
+        {
+            logging.Flush();
+        }
 
         public static void InitLogging(LogLevel level, string logFile, bool logUtilization, bool useGPU)
         {
@@ -99,7 +102,9 @@ namespace pbrt
 
     public unsafe class FatalException : Exception
     {
-        public FatalException(string s) : base(s) { }
+        public FatalException(string s) : base(s)
+        {
+        }
     }
 
     public static unsafe class logging
@@ -107,6 +112,9 @@ namespace pbrt
         public static LogLevel logLevel = LogLevel.Error;
         public static StreamWriter logFile = null;
         public static readonly object mutex = new object();
-        public static void Flush() { if (logFile != null) logFile.Flush(); }
+        public static void Flush()
+        {
+            if (logFile != null) logFile.Flush();
+        }
     }
 }

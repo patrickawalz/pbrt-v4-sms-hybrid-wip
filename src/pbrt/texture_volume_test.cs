@@ -171,7 +171,11 @@ namespace pbrt
         public static void FloatMathTextures_LuxCoreValues()
         {
             TextureEvalContext ctx = new TextureEvalContext();
-            FloatTexture Const(Float v) { return new FloatConstantTexture(v); }
+            FloatTexture Const(Float v)
+            {
+                return new FloatConstantTexture(v);
+            }
+
             EXPECT_EQ(new FloatDivideTexture(Const(3f), Const(0f)).Evaluate(ctx), 0f);
             EXPECT_EQ(new FloatDivideTexture(Const(3f), Const(2f)).Evaluate(ctx), 1.5f);
             EXPECT_EQ(new FloatPowerTexture(Const(-2f), Const(.5f)).Evaluate(ctx), 0f);
@@ -332,8 +336,16 @@ namespace pbrt
         // A spectrum texture that varies in space, for the textured-coefficient test
         private sealed class WaveSpectrumTexture : SpectrumTexture
         {
-            public override string ToString() { return "[ WaveSpectrumTexture ]"; }
-            public override Float MaxValue() { return 1.5f; }
+            public override string ToString()
+            {
+                return "[ WaveSpectrumTexture ]";
+            }
+
+            public override Float MaxValue()
+            {
+                return 1.5f;
+            }
+
             public override SampledSpectrum Evaluate(TextureEvalContext ctx, SampledWavelengths lambda)
             {
                 Float v = .75f + .75f * (Float)std.sin(7 * ctx.p.x + 3 * ctx.p.y - 5 * ctx.p.z);
@@ -343,10 +355,25 @@ namespace pbrt
 
         private sealed class WaveFloatTexture : FloatTexture
         {
-            public override string ToString() { return "[ WaveFloatTexture ]"; }
-            public override Float MinValue() { return -.5f; }
-            public override Float MaxValue() { return .5f; }
-            public override Float Evaluate(TextureEvalContext ctx) { return .5f * (Float)std.sin(4 * ctx.p.x - 2 * ctx.p.z); }
+            public override string ToString()
+            {
+                return "[ WaveFloatTexture ]";
+            }
+
+            public override Float MinValue()
+            {
+                return -.5f;
+            }
+
+            public override Float MaxValue()
+            {
+                return .5f;
+            }
+
+            public override Float Evaluate(TextureEvalContext ctx)
+            {
+                return .5f * (Float)std.sin(4 * ctx.p.x - 2 * ctx.p.z);
+            }
         }
     }
 }

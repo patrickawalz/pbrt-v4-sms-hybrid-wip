@@ -192,9 +192,15 @@ namespace pbrt
             return elements[size - 1 - index];
         }
 
-        public int Size() { return size; }
+        public int Size()
+        {
+            return size;
+        }
 
-        public bool IsEmpty() { return size == 0; }
+        public bool IsEmpty()
+        {
+            return size == 0;
+        }
 
         // BoundaryStack Private Members
         BoundaryStackStorage elements;

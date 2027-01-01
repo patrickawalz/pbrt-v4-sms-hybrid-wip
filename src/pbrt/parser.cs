@@ -17,7 +17,10 @@ namespace pbrt
 {
     public static unsafe partial class pbrt
     {
-        static string toString(string s) { return s; }
+        static string toString(string s)
+        {
+            return s;
+        }
 
         static int parseInt(Token t)
         {
@@ -1004,8 +1007,16 @@ namespace pbrt
     // Token Definition
     public sealed unsafe class Token
     {
-        public Token() { }
-        public Token(string token, FileLoc loc) { this.token = token; this.loc = loc; }
+        public Token()
+        {
+        }
+
+        public Token(string token, FileLoc loc)
+        {
+            this.token = token;
+            this.loc = loc;
+        }
+
         public override string ToString()
         {
             return pbrt.StringPrintf("[ Token token: %s loc: %s ]", token, loc);
@@ -2296,7 +2307,9 @@ namespace pbrt
                 Printf("%sObjectInstance \"%s\"\n", indent(), name);
         }
 
-        public override void EndOfFiles() { }
+        public override void EndOfFiles()
+        {
+        }
 
         int catIndentCount = 0;
         bool toPly, upgrade;

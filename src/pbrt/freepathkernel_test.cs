@@ -67,7 +67,10 @@ namespace pbrt
 
         sealed class Draws : VolumeServices
         {
-            public Draws(ulong seed) { rng = new RNG(seed); }
+            public Draws(ulong seed)
+            {
+                rng = new RNG(seed);
+            }
 
             public override bool GetNearestHit(Ray ray, out Point3f P, out Float distance, out VolumeGeometry g)
             {
@@ -77,7 +80,10 @@ namespace pbrt
                 return false;
             }
 
-            public override Float GenerateRandomNumber() { return rng.Uniform<Float>(); }
+            public override Float GenerateRandomNumber()
+            {
+                return rng.Uniform<Float>();
+            }
 
             public override bool GenerateLightSample(VolumeContext ctx, MediumInteraction point, PhaseFunction phase, out Vector3f wi, out SampledSpectrum L,
                                                      out SampledSpectrum beamTransmittance, out SampledSpectrum beamR)

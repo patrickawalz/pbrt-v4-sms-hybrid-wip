@@ -50,9 +50,15 @@ namespace pbrt
             this.nSamples = nSamples;
         }
 
-        public static string Name() { return "WetMaterial"; }
+        public static string Name()
+        {
+            return "WetMaterial";
+        }
 
-        protected override Material VolumeSource() { return baseMaterial; }
+        protected override Material VolumeSource()
+        {
+            return baseMaterial;
+        }
 
         public override BSDF GetBSDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {

@@ -107,7 +107,9 @@ namespace pbrt
 
     public sealed unsafe class OpticalSlabBxDF : BxDF
     {
-        public OpticalSlabBxDF() { }
+        public OpticalSlabBxDF()
+        {
+        }
 
         // rotation: radians per mm; absorption1, absorption2, dichroism: 1 / mm, for each wavelength of the path
         public OpticalSlabBxDF(Float eta, Float thickness, SampledSpectrum rotation, SampledSpectrum absorption1, SampledSpectrum absorption2, SampledSpectrum dichroism, Float axis,
@@ -123,15 +125,29 @@ namespace pbrt
             this.axis = axis;
         }
 
-        public static string Name() { return "OpticalSlabBxDF"; }
+        public static string Name()
+        {
+            return "OpticalSlabBxDF";
+        }
 
-        public override string ToString() { return StringPrintf("[ OpticalSlabBxDF eta: %f thickness: %f mm ]", eta, thickness); }
+        public override string ToString()
+        {
+            return StringPrintf("[ OpticalSlabBxDF eta: %f thickness: %f mm ]", eta, thickness);
+        }
 
-        public override BxDFFlags Flags() { return BxDFFlags.Reflection | BxDFFlags.Transmission | BxDFFlags.Specular; }
+        public override BxDFFlags Flags()
+        {
+            return BxDFFlags.Reflection | BxDFFlags.Transmission | BxDFFlags.Specular;
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         // The enter end of the light that goes through: its direction of propagation and the normal on that side, as the frames of the
         // polarised integrator have them (Attenuation.Scattered)
@@ -383,18 +399,35 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public static string Name() { return "OpticalSlabMaterial"; }
+        public static string Name()
+        {
+            return "OpticalSlabMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return StringPrintf("[ OpticalSlabMaterial thickness: %f mm ]", thickness); }
+        public override string ToString()
+        {
+            return StringPrintf("[ OpticalSlabMaterial thickness: %f mm ]", thickness);
+        }
 
         private static Spectrum Coefficient(TextureParameterDictionary parameters, string name)
         {

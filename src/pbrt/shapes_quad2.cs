@@ -135,7 +135,10 @@ namespace pbrt
     public sealed unsafe class Quad2 : Shape
     {
         // Quad2 Public Methods
-        public Quad2() { }
+        public Quad2()
+        {
+        }
+
         public Quad2(int meshIndex, int quadIndex)
         {
             this.meshIndex = meshIndex;

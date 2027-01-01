@@ -11,8 +11,13 @@ namespace pbrt
     public unsafe class LegacyAnimatedTransform
     {
         // AnimatedTransform Public Methods
-        public LegacyAnimatedTransform() { }
-        public LegacyAnimatedTransform(Transform t) : this(t, 0, t, 1) { }
+        public LegacyAnimatedTransform()
+        {
+        }
+
+        public LegacyAnimatedTransform(Transform t) : this(t, 0, t, 1)
+        {
+        }
 
         public LegacyAnimatedTransform(Transform startTransform, Float startTime,
                                  Transform endTransform, Float endTime)
@@ -615,7 +620,10 @@ namespace pbrt
         }
 
         // AnimatedTransform Public Methods
-        public bool IsAnimated() { return actuallyAnimated; }
+        public bool IsAnimated()
+        {
+            return actuallyAnimated;
+        }
 
         public unsafe Ray Apply(Ray r, Float* tMax = null)
         {
@@ -739,7 +747,10 @@ namespace pbrt
             return t.ApplyInverse(it);
         }
 
-        public bool HasScale() { return startTransform.HasScale() || endTransform.HasScale(); }
+        public bool HasScale()
+        {
+            return startTransform.HasScale() || endTransform.HasScale();
+        }
 
         public override string ToString()
         {
@@ -874,9 +885,19 @@ namespace pbrt
 
         private struct DerivativeTerm
         {
-            public DerivativeTerm(Float c, Float x, Float y, Float z) { kc = c; kx = x; ky = y; kz = z; }
+            public DerivativeTerm(Float c, Float x, Float y, Float z)
+            {
+                kc = c;
+                kx = x;
+                ky = y;
+                kz = z;
+            }
+
             public Float kc, kx, ky, kz;
-            public Float Eval(Point3f p) { return kc + kx * p.x + ky * p.y + kz * p.z; }
+            public Float Eval(Point3f p)
+            {
+                return kc + kx * p.x + ky * p.y + kz * p.z;
+            }
         }
         private DerivativeTerm[] c1 = new DerivativeTerm[3], c2 = new DerivativeTerm[3],
                                  c3 = new DerivativeTerm[3], c4 = new DerivativeTerm[3],

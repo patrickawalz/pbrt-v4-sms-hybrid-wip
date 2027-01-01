@@ -220,7 +220,10 @@ namespace pbrt
             }
         }
 
-        public unsafe Transform(Float[,] mat) : this(MakeMatrix(mat)) { }
+        public unsafe Transform(Float[,] mat) : this(MakeMatrix(mat))
+        {
+        }
+
         private static SquareMatrix4 MakeMatrix(Float[,] mat)
         {
             SquareMatrix4 r = new SquareMatrix4();
@@ -236,19 +239,42 @@ namespace pbrt
             this.mInv = mInv;
         }
 
-        public SquareMatrix4 GetMatrix() { return m; }
-        public SquareMatrix4 GetInverseMatrix() { return mInv; }
+        public SquareMatrix4 GetMatrix()
+        {
+            return m;
+        }
 
-        public static bool operator ==(Transform a, Transform t) { return t.m == a.m; }
-        public static bool operator !=(Transform a, Transform t) { return t.m != a.m; }
-        public override bool Equals(object o) { return o is Transform t && this == t; }
-        public override int GetHashCode() { return m.GetHashCode(); }
+        public SquareMatrix4 GetInverseMatrix()
+        {
+            return mInv;
+        }
+
+        public static bool operator ==(Transform a, Transform t)
+        {
+            return t.m == a.m;
+        }
+
+        public static bool operator !=(Transform a, Transform t)
+        {
+            return t.m != a.m;
+        }
+
+        public override bool Equals(object o)
+        {
+            return o is Transform t && this == t;
+        }
+
+        public override int GetHashCode()
+        {
+            return m.GetHashCode();
+        }
 
         public Transform(Frame frame)
             : this(new SquareMatrix4(frame.x.x, frame.x.y, frame.x.z, 0, frame.y.x, frame.y.y,
                                      frame.y.z, 0, frame.z.x, frame.z.y, frame.z.z, 0, 0, 0, 0,
                                      1))
-        { }
+        {
+        }
 
         public Transform(Quaternion q)
         {
@@ -345,7 +371,10 @@ namespace pbrt
             return new Transform(t1.m * t2.m, t2.mInv * t1.mInv);
         }
 
-        public bool IsIdentity() { return m.IsIdentity(); }
+        public bool IsIdentity()
+        {
+            return m.IsIdentity();
+        }
 
         public bool HasScale(Float tolerance = 1e-3f)
         {

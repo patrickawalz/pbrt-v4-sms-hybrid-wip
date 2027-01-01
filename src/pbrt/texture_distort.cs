@@ -170,7 +170,10 @@ namespace pbrt
             return tex.Evaluate(offset.Move(ctx));
         }
 
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -223,7 +226,10 @@ namespace pbrt
             return tex.Evaluate(offset.Move(ctx), lambda);
         }
 
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)

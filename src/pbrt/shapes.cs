@@ -197,7 +197,12 @@ namespace pbrt
     // ShapeSample Definition
     public unsafe struct ShapeSample
     {
-        public ShapeSample(Interaction intr, Float pdf) { this.intr = intr; this.pdf = pdf; }
+        public ShapeSample(Interaction intr, Float pdf)
+        {
+            this.intr = intr;
+            this.pdf = pdf;
+        }
+
         public override string ToString()
         {
             return pbrt.StringPrintf("[ ShapeSample intr: %s pdf: %f ]", intr, pdf);
@@ -224,7 +229,10 @@ namespace pbrt
             pi = mi.pi; n = default; ns = default; time = mi.time;
         }
 
-        public Point3f p() { return (Point3f)pi; }
+        public Point3f p()
+        {
+            return (Point3f)pi;
+        }
 
         // ShapeSampleContext Inline Methods
         public Point3f OffsetRayOrigin(Vector3f w)
@@ -248,7 +256,10 @@ namespace pbrt
             return po;
         }
 
-        public Point3f OffsetRayOrigin(Point3f pt) { return OffsetRayOrigin(pt - p()); }
+        public Point3f OffsetRayOrigin(Point3f pt)
+        {
+            return OffsetRayOrigin(pt - p());
+        }
 
         public Ray SpawnRay(Vector3f w)
         {
@@ -265,7 +276,12 @@ namespace pbrt
     // ShapeIntersection Definition
     public unsafe struct ShapeIntersection
     {
-        public ShapeIntersection(SurfaceInteraction intr, Float tHit) { this.intr = intr; this.tHit = tHit; }
+        public ShapeIntersection(SurfaceInteraction intr, Float tHit)
+        {
+            this.intr = intr;
+            this.tHit = tHit;
+        }
+
         public override string ToString()
         {
             return pbrt.StringPrintf("[ ShapeIntersection intr: %s tHit: %f ]", intr, tHit);
@@ -278,7 +294,13 @@ namespace pbrt
     // QuadricIntersection Definition
     public unsafe struct QuadricIntersection
     {
-        public QuadricIntersection(Float tHit, Point3f pObj, Float phi) { this.tHit = tHit; this.pObj = pObj; this.phi = phi; }
+        public QuadricIntersection(Float tHit, Point3f pObj, Float phi)
+        {
+            this.tHit = tHit;
+            this.pObj = pObj;
+            this.phi = phi;
+        }
+
         public Float tHit;
         public Point3f pObj;
         public Float phi;
@@ -334,7 +356,10 @@ namespace pbrt
             return true;
         }
 
-        public override DirectionCone NormalBounds() { return DirectionCone.EntireSphere(); }
+        public override DirectionCone NormalBounds()
+        {
+            return DirectionCone.EntireSphere();
+        }
 
         protected override void EvaluateDiced(double u, double v, out Vector3<double> p, out Vector3<double> n)
         {
@@ -461,7 +486,10 @@ namespace pbrt
             return made;
         }
 
-        protected override Float ComputeObjectArea() { return phiMax * radius * (zMax - zMin); }
+        protected override Float ComputeObjectArea()
+        {
+            return phiMax * radius * (zMax - zMin);
+        }
 
         // Sampled uniformly by area: z is uniform on the sphere (Archimedes) and phi is uniform, so the partial sphere is sampled
         // without rejection
@@ -478,7 +506,10 @@ namespace pbrt
             uv = new Point2f(u[1], (theta - thetaZMin) / (thetaZMax - thetaZMin));
         }
 
-        protected override Vector3f ObjectNormal(Point3f pObj) { return new Vector3f(pObj.x, pObj.y, pObj.z); }
+        protected override Vector3f ObjectNormal(Point3f pObj)
+        {
+            return new Vector3f(pObj.x, pObj.y, pObj.z);
+        }
 
         public override pstd.optional<ShapeSample> Sample(ShapeSampleContext ctx, Point2f u)
         {
@@ -801,7 +832,10 @@ namespace pbrt
             return isect ? (Float)(1.0 / sampler.SolidAngle) : 0;
         }
 
-        protected override Float ComputeObjectArea() { return phiMax * 0.5f * (Sqr(radius) - Sqr(innerRadius)); }
+        protected override Float ComputeObjectArea()
+        {
+            return phiMax * 0.5f * (Sqr(radius) - Sqr(innerRadius));
+        }
 
         protected override void EvaluateDiced(double u, double v, out Vector3<double> p, out Vector3<double> n)
         {
@@ -863,7 +897,10 @@ namespace pbrt
             return made;
         }
 
-        protected override Vector3f ObjectPError(Point3f pObj) { return new Vector3f(0, 0, 0); }
+        protected override Vector3f ObjectPError(Point3f pObj)
+        {
+            return new Vector3f(0, 0, 0);
+        }
 
         // A whole disk is sampled with the concentric map; an annulus or a sector uniformly in r^2 and phi
         protected override void SampleObject(Point2f u, out Point3f pObj, out Vector3f nObj, out Point2f uv)
@@ -890,7 +927,10 @@ namespace pbrt
             uv = new Point2f(phi / phiMax, (radius - radiusSample) / (radius - innerRadius));
         }
 
-        protected override Vector3f ObjectNormal(Point3f pObj) { return new Vector3f(0, 0, 1); }
+        protected override Vector3f ObjectNormal(Point3f pObj)
+        {
+            return new Vector3f(0, 0, 1);
+        }
 
         protected override Bounds3f ObjectBounds()
         {
@@ -1005,7 +1045,10 @@ namespace pbrt
             return (Float)sampler.Pdf(wObj.x, wObj.y, wObj.z);
         }
 
-        protected override Float ComputeObjectArea() { return (zMax - zMin) * radius * phiMax; }
+        protected override Float ComputeObjectArea()
+        {
+            return (zMax - zMin) * radius * phiMax;
+        }
 
         public override pstd.optional<QuadricIntersection> BasicIntersect(Ray r, Float tMax)
         {
@@ -1121,7 +1164,10 @@ namespace pbrt
             return made;
         }
 
-        protected override Vector3f ObjectPError(Point3f pObj) { return gamma(3) * Abs(new Vector3f(pObj.x, pObj.y, 0)); }
+        protected override Vector3f ObjectPError(Point3f pObj)
+        {
+            return gamma(3) * Abs(new Vector3f(pObj.x, pObj.y, 0));
+        }
 
         protected override void SampleObject(Point2f u, out Point3f pObj, out Vector3f nObj, out Point2f uv)
         {
@@ -1138,7 +1184,10 @@ namespace pbrt
             uv = new Point2f(u[1], (pObj.z - zMin) / (zMax - zMin));
         }
 
-        protected override Vector3f ObjectNormal(Point3f pObj) { return new Vector3f(pObj.x, pObj.y, 0); }
+        protected override Vector3f ObjectNormal(Point3f pObj)
+        {
+            return new Vector3f(pObj.x, pObj.y, 0);
+        }
 
         // (not in pbrt-v4, "sms") The cylinder in render space where specular manifold sampling can solve a mirror on it exactly (analyticmirror.cs): a whole
         // turn under a similarity
@@ -1228,7 +1277,14 @@ namespace pbrt
     // TriangleIntersection Definition
     public unsafe struct TriangleIntersection
     {
-        public TriangleIntersection(Float b0, Float b1, Float b2, Float t) { this.b0 = b0; this.b1 = b1; this.b2 = b2; this.t = t; }
+        public TriangleIntersection(Float b0, Float b1, Float b2, Float t)
+        {
+            this.b0 = b0;
+            this.b1 = b1;
+            this.b2 = b2;
+            this.t = t;
+        }
+
         public override string ToString()
         {
             return pbrt.StringPrintf("[ TriangleIntersection b0: %f b1: %f b2: %f t: %f ]", b0, b1, b2, t);
@@ -1242,8 +1298,15 @@ namespace pbrt
     public sealed unsafe class Triangle : Shape
     {
         // Triangle Public Methods
-        public Triangle() { }
-        public Triangle(int meshIndex, int triIndex) { this.meshIndex = meshIndex; this.triIndex = triIndex; }
+        public Triangle()
+        {
+        }
+
+        public Triangle(int meshIndex, int triIndex)
+        {
+            this.meshIndex = meshIndex;
+            this.triIndex = triIndex;
+        }
 
         // STAT_PIXEL_RATIO("Intersections/Ray-Triangle intersection tests", nTriHits, nTriTests);
         [ThreadStatic] static long nTriHits, nTriTests;
@@ -1922,7 +1985,10 @@ namespace pbrt
                                         triIndex, p0, p1, p2);
         }
 
-        public override Float PDF(Interaction intr) { return 1 / Area(intr.time); }
+        public override Float PDF(Interaction intr)
+        {
+            return 1 / Area(intr.time);
+        }
 
         public static TriangleMesh CreateMesh(Transform renderFromObject, bool reverseOrientation,
                                               ParameterDictionary parameters, FileLoc loc)
@@ -2143,7 +2209,10 @@ namespace pbrt
         }
 
         // Triangle Private Methods
-        TriangleMesh GetMesh() { return allMeshes[meshIndex]; }
+        TriangleMesh GetMesh()
+        {
+            return allMeshes[meshIndex];
+        }
 
         // (not in pbrt-v4) The mesh and the index of a triangle that does not deform: what the unified BVH (ubvh.cs) keeps as a leaf
         public bool IsStatic(out TriangleMesh mesh, out int index)
@@ -2383,7 +2452,10 @@ namespace pbrt
             return segments;
         }
 
-        public override DirectionCone NormalBounds() { return DirectionCone.EntireSphere(); }
+        public override DirectionCone NormalBounds()
+        {
+            return DirectionCone.EntireSphere();
+        }
 
         public override Bounds3f Bounds()
         {
@@ -2416,7 +2488,10 @@ namespace pbrt
             return si;
         }
 
-        public override bool IntersectP(Ray ray, Float tMax = Infinity) { return IntersectRay(ray, tMax, null); }
+        public override bool IntersectP(Ray ray, Float tMax = Infinity)
+        {
+            return IntersectRay(ray, tMax, null);
+        }
 
         // Curve Private Methods
         bool IntersectRay(Ray r, Float tMax, pstd.optional<ShapeIntersection>* si)
@@ -2856,7 +2931,12 @@ namespace pbrt
     // BilinearIntersection Definition
     public unsafe struct BilinearIntersection
     {
-        public BilinearIntersection(Point2f uv, Float t) { this.uv = uv; this.t = t; }
+        public BilinearIntersection(Point2f uv, Float t)
+        {
+            this.uv = uv;
+            this.t = t;
+        }
+
         public override string ToString()
         {
             return pbrt.StringPrintf("[ BilinearIntersection uv: %s t: %f", uv, t);
@@ -2884,7 +2964,10 @@ namespace pbrt
         static readonly object allMeshesLock = new object();
         const Float MinSphericalSampleArea = 1e-4f;
 
-        public override Float Area() { return area; }
+        public override Float Area()
+        {
+            return area;
+        }
 
         public static SurfaceInteraction InteractionFromIntersection(BilinearPatchMesh mesh, int blpIndex, Point2f uv,
                                                                      Float time, Vector3f wo)
@@ -3636,7 +3719,10 @@ namespace pbrt
         }
 
         // BilinearPatch Private Methods
-        BilinearPatchMesh GetMesh() { return allMeshes[meshIndex]; }
+        BilinearPatchMesh GetMesh()
+        {
+            return allMeshes[meshIndex];
+        }
 
         // (not in pbrt-v4, "sms") The plane of the patch in render space where its four corners are in one plane (a point of it, the mean of the corners, and
         // the unit normal); false where the patch is curved or deforms

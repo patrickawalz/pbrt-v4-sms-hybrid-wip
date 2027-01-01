@@ -29,7 +29,10 @@ namespace pbrt
             return new RGB(std.max(a.r, b.r), std.max(a.g, b.g), std.max(a.b, b.b));
         }
 
-        public static RGB Lerp(Float t, RGB s1, RGB s2) { return (1 - t) * s1 + t * s2; }
+        public static RGB Lerp(Float t, RGB s1, RGB s2)
+        {
+            return (1 - t) * s1 + t * s2;
+        }
 
         public static RGB Clamp(RGB rgb, Float min, Float max)
         {
@@ -51,7 +54,10 @@ namespace pbrt
             return new XYZ(std.max<Float>(0, xyz.X), std.max<Float>(0, xyz.Y), std.max<Float>(0, xyz.Z));
         }
 
-        public static XYZ Lerp(Float t, XYZ s1, XYZ s2) { return (1 - t) * s1 + t * s2; }
+        public static XYZ Lerp(Float t, XYZ s1, XYZ s2)
+        {
+            return (1 - t) * s1 + t * s2;
+        }
 
         public static Float LinearToSRGB(Float value)
         {
@@ -136,7 +142,10 @@ namespace pbrt
             0.9734454751f, 0.9822505713f, 0.9911022186f, 1.0000000000f
         };
 
-        public static Float SRGB8ToLinear(byte value) { return SRGBToLinearLUT[value]; }
+        public static Float SRGB8ToLinear(byte value)
+        {
+            return SRGBToLinearLUT[value];
+        }
 
         public static readonly SquareMatrix3 LMSFromXYZ = new SquareMatrix3(0.8951f, 0.2664f, -0.1614f,
                                                                            -0.7502f, 1.7135f, 0.0367f,
@@ -163,7 +172,12 @@ namespace pbrt
     public struct RGB
     {
         // RGB Public Methods
-        public RGB(Float r, Float g, Float b) { this.r = r; this.g = g; this.b = b; }
+        public RGB(Float r, Float g, Float b)
+        {
+            this.r = r;
+            this.g = g;
+            this.b = b;
+        }
 
         public void operator +=(RGB s)
         {
@@ -210,31 +224,76 @@ namespace pbrt
             b /= a;
         }
 
-        public static RGB operator +(RGB a, RGB s) { return new RGB(a.r + s.r, a.g + s.g, a.b + s.b); }
-        public static RGB operator -(RGB a, RGB s) { return new RGB(a.r - s.r, a.g - s.g, a.b - s.b); }
-        public static RGB operator -(Float a, RGB s) { return new RGB(a - s.r, a - s.g, a - s.b); }
-        public static RGB operator *(RGB a, RGB s) { return new RGB(a.r * s.r, a.g * s.g, a.b * s.b); }
+        public static RGB operator +(RGB a, RGB s)
+        {
+            return new RGB(a.r + s.r, a.g + s.g, a.b + s.b);
+        }
+
+        public static RGB operator -(RGB a, RGB s)
+        {
+            return new RGB(a.r - s.r, a.g - s.g, a.b - s.b);
+        }
+
+        public static RGB operator -(Float a, RGB s)
+        {
+            return new RGB(a - s.r, a - s.g, a - s.b);
+        }
+
+        public static RGB operator *(RGB a, RGB s)
+        {
+            return new RGB(a.r * s.r, a.g * s.g, a.b * s.b);
+        }
+
         public static RGB operator *(RGB s, Float a)
         {
             DCHECK(!IsNaN(a));
             return new RGB(a * s.r, a * s.g, a * s.b);
         }
-        public static RGB operator *(Float a, RGB s) { return s * a; }
-        public static RGB operator /(RGB a, RGB s) { return new RGB(a.r / s.r, a.g / s.g, a.b / s.b); }
+        public static RGB operator *(Float a, RGB s)
+        {
+            return s * a;
+        }
+
+        public static RGB operator /(RGB a, RGB s)
+        {
+            return new RGB(a.r / s.r, a.g / s.g, a.b / s.b);
+        }
+
         public static RGB operator /(RGB s, Float a)
         {
             DCHECK(!IsNaN(a));
             DCHECK_NE(a, 0);
             return new RGB(s.r / a, s.g / a, s.b / a);
         }
-        public static RGB operator -(RGB a) { return new RGB(-a.r, -a.g, -a.b); }
+        public static RGB operator -(RGB a)
+        {
+            return new RGB(-a.r, -a.g, -a.b);
+        }
 
-        public Float Average() { return (r + g + b) / 3; }
+        public Float Average()
+        {
+            return (r + g + b) / 3;
+        }
 
-        public static bool operator ==(RGB a, RGB s) { return a.r == s.r && a.g == s.g && a.b == s.b; }
-        public static bool operator !=(RGB a, RGB s) { return a.r != s.r || a.g != s.g || a.b != s.b; }
-        public override bool Equals(object o) { return o is RGB s && this == s; }
-        public override int GetHashCode() { return HashCode.Combine(r, g, b); }
+        public static bool operator ==(RGB a, RGB s)
+        {
+            return a.r == s.r && a.g == s.g && a.b == s.b;
+        }
+
+        public static bool operator !=(RGB a, RGB s)
+        {
+            return a.r != s.r || a.g != s.g || a.b != s.b;
+        }
+
+        public override bool Equals(object o)
+        {
+            return o is RGB s && this == s;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(r, g, b);
+        }
 
         public unsafe ref Float this[int c]
         {
@@ -258,11 +317,22 @@ namespace pbrt
     public struct XYZ
     {
         // XYZ Public Methods
-        public XYZ(Float X, Float Y, Float Z) { this.X = X; this.Y = Y; this.Z = Z; }
+        public XYZ(Float X, Float Y, Float Z)
+        {
+            this.X = X;
+            this.Y = Y;
+            this.Z = Z;
+        }
 
-        public Float Average() { return (X + Y + Z) / 3; }
+        public Float Average()
+        {
+            return (X + Y + Z) / 3;
+        }
 
-        public Point2f xy() { return new Point2f(X / (X + Y + Z), Y / (X + Y + Z)); }
+        public Point2f xy()
+        {
+            return new Point2f(X / (X + Y + Z), Y / (X + Y + Z));
+        }
 
         public static XYZ FromxyY(Point2f xy, Float Y = 1)
         {
@@ -316,29 +386,71 @@ namespace pbrt
             Z /= a;
         }
 
-        public static XYZ operator +(XYZ a, XYZ s) { return new XYZ(a.X + s.X, a.Y + s.Y, a.Z + s.Z); }
-        public static XYZ operator -(XYZ a, XYZ s) { return new XYZ(a.X - s.X, a.Y - s.Y, a.Z - s.Z); }
-        public static XYZ operator -(Float a, XYZ s) { return new XYZ(a - s.X, a - s.Y, a - s.Z); }
-        public static XYZ operator *(XYZ a, XYZ s) { return new XYZ(a.X * s.X, a.Y * s.Y, a.Z * s.Z); }
+        public static XYZ operator +(XYZ a, XYZ s)
+        {
+            return new XYZ(a.X + s.X, a.Y + s.Y, a.Z + s.Z);
+        }
+
+        public static XYZ operator -(XYZ a, XYZ s)
+        {
+            return new XYZ(a.X - s.X, a.Y - s.Y, a.Z - s.Z);
+        }
+
+        public static XYZ operator -(Float a, XYZ s)
+        {
+            return new XYZ(a - s.X, a - s.Y, a - s.Z);
+        }
+
+        public static XYZ operator *(XYZ a, XYZ s)
+        {
+            return new XYZ(a.X * s.X, a.Y * s.Y, a.Z * s.Z);
+        }
+
         public static XYZ operator *(XYZ s, Float a)
         {
             DCHECK(!IsNaN(a));
             return new XYZ(a * s.X, a * s.Y, a * s.Z);
         }
-        public static XYZ operator *(Float a, XYZ s) { return s * a; }
-        public static XYZ operator /(XYZ a, XYZ s) { return new XYZ(a.X / s.X, a.Y / s.Y, a.Z / s.Z); }
+        public static XYZ operator *(Float a, XYZ s)
+        {
+            return s * a;
+        }
+
+        public static XYZ operator /(XYZ a, XYZ s)
+        {
+            return new XYZ(a.X / s.X, a.Y / s.Y, a.Z / s.Z);
+        }
+
         public static XYZ operator /(XYZ s, Float a)
         {
             DCHECK(!IsNaN(a));
             DCHECK_NE(a, 0);
             return new XYZ(s.X / a, s.Y / a, s.Z / a);
         }
-        public static XYZ operator -(XYZ a) { return new XYZ(-a.X, -a.Y, -a.Z); }
+        public static XYZ operator -(XYZ a)
+        {
+            return new XYZ(-a.X, -a.Y, -a.Z);
+        }
 
-        public static bool operator ==(XYZ a, XYZ s) { return a.X == s.X && a.Y == s.Y && a.Z == s.Z; }
-        public static bool operator !=(XYZ a, XYZ s) { return a.X != s.X || a.Y != s.Y || a.Z != s.Z; }
-        public override bool Equals(object o) { return o is XYZ s && this == s; }
-        public override int GetHashCode() { return HashCode.Combine(X, Y, Z); }
+        public static bool operator ==(XYZ a, XYZ s)
+        {
+            return a.X == s.X && a.Y == s.Y && a.Z == s.Z;
+        }
+
+        public static bool operator !=(XYZ a, XYZ s)
+        {
+            return a.X != s.X || a.Y != s.Y || a.Z != s.Z;
+        }
+
+        public override bool Equals(object o)
+        {
+            return o is XYZ s && this == s;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(X, Y, Z);
+        }
 
         public unsafe ref Float this[int c]
         {
@@ -362,7 +474,12 @@ namespace pbrt
     public struct RGBSigmoidPolynomial
     {
         // RGBSigmoidPolynomial Public Methods
-        public RGBSigmoidPolynomial(Float c0, Float c1, Float c2) { this.c0 = c0; this.c1 = c1; this.c2 = c2; }
+        public RGBSigmoidPolynomial(Float c0, Float c1, Float c2)
+        {
+            this.c0 = c0;
+            this.c1 = c1;
+            this.c2 = c2;
+        }
 
         public Float MaxValue()
         {
@@ -647,9 +764,20 @@ namespace pbrt
                 vout[i] = vin[i] / 255f;
         }
 
-        public override Float ToFloatLinear(Float v) { return v; }
-        public override Float ToLinearByte(byte v) { return v / 255f; }
-        public override byte FromLinearByte(Float v) { return (byte)Clamp(v * 255f + 0.5f, 0, 255); }
+        public override Float ToFloatLinear(Float v)
+        {
+            return v;
+        }
+
+        public override Float ToLinearByte(byte v)
+        {
+            return v / 255f;
+        }
+
+        public override byte FromLinearByte(Float v)
+        {
+            return (byte)Clamp(v * 255f + 0.5f, 0, 255);
+        }
 
         public override void FromLinear(pstd.span<Float> vin, pstd.span<byte> vout)
         {
@@ -658,14 +786,21 @@ namespace pbrt
                 vout[i] = (byte)Clamp(vin[i] * 255f + 0.5f, 0, 255);
         }
 
-        public override string ToString() { return "[ LinearColorEncoding ]"; }
+        public override string ToString()
+        {
+            return "[ LinearColorEncoding ]";
+        }
     }
 
     // sRGBColorEncoding Definition
     public sealed class sRGBColorEncoding : ColorEncoding
     {
 
-        public override string ToString() { return "[ sRGBColorEncoding ]"; }
+        public override string ToString()
+        {
+            return "[ sRGBColorEncoding ]";
+        }
+
         public override void FromLinear(pstd.span<Float> vin, pstd.span<byte> vout)
         {
             DCHECK_EQ(vin.size(), vout.size());
@@ -679,10 +814,20 @@ namespace pbrt
             for (size_t i = 0; i < vin.size(); ++i)
                 vout[i] = SRGB8ToLinear(vin[i]);
         }
-        public override Float ToLinearByte(byte v) { return SRGB8ToLinear(v); }
-        public override byte FromLinearByte(Float v) { return LinearToSRGB8(v); }
+        public override Float ToLinearByte(byte v)
+        {
+            return SRGB8ToLinear(v);
+        }
 
-        public override Float ToFloatLinear(Float v) { return SRGBToLinear(v); }
+        public override byte FromLinearByte(Float v)
+        {
+            return LinearToSRGB8(v);
+        }
+
+        public override Float ToFloatLinear(Float v)
+        {
+            return SRGBToLinear(v);
+        }
     }
 
     // GammaColorEncoding Definition
@@ -713,8 +858,15 @@ namespace pbrt
                 vout[i] = applyLUT[vin[i]];
         }
 
-        public override Float ToFloatLinear(Float v) { return std.pow(v, gamma); }
-        public override Float ToLinearByte(byte v) { return applyLUT[v]; }
+        public override Float ToFloatLinear(Float v)
+        {
+            return std.pow(v, gamma);
+        }
+
+        public override Float ToLinearByte(byte v)
+        {
+            return applyLUT[v];
+        }
 
         public override void FromLinear(pstd.span<Float> vin, pstd.span<byte> vout)
         {
@@ -723,7 +875,10 @@ namespace pbrt
                 vout[i] = (byte)inverseLUT[(int)Clamp(vin[i] * (inverseLUT.Length - 1), 0, inverseLUT.Length - 1)];
         }
 
-        public override string ToString() { return $"[ GammaColorEncoding gamma: {gamma:F6} ]"; }
+        public override string ToString()
+        {
+            return $"[ GammaColorEncoding gamma: {gamma:F6} ]";
+        }
 
         private Float gamma;
         private Float[] applyLUT;

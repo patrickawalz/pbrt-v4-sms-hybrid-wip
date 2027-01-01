@@ -59,10 +59,21 @@ namespace pbrt
     // FloatAddTexture Definition
     public sealed unsafe partial class FloatAddTexture : FloatTexture
     {
-        public FloatAddTexture(FloatTexture tex1, FloatTexture tex2) { this.tex1 = tex1; this.tex2 = tex2; }
+        public FloatAddTexture(FloatTexture tex1, FloatTexture tex2)
+        {
+            this.tex1 = tex1;
+            this.tex2 = tex2;
+        }
 
-        public override Float MinValue() { return tex1.MinValue() + tex2.MinValue(); }
-        public override Float MaxValue() { return tex1.MaxValue() + tex2.MaxValue(); }
+        public override Float MinValue()
+        {
+            return tex1.MinValue() + tex2.MinValue();
+        }
+
+        public override Float MaxValue()
+        {
+            return tex1.MaxValue() + tex2.MaxValue();
+        }
 
         public override void RegionBounds(Bounds3f region, out Float lo, out Float hi)
         {
@@ -72,9 +83,15 @@ namespace pbrt
             hi = hi1 + hi2;
         }
 
-        public override Float Evaluate(TextureEvalContext ctx) { return tex1.Evaluate(ctx) + tex2.Evaluate(ctx); }
+        public override Float Evaluate(TextureEvalContext ctx)
+        {
+            return tex1.Evaluate(ctx) + tex2.Evaluate(ctx);
+        }
 
-        public override string ToString() { return pbrt.StringPrintf("[ FloatAddTexture tex1: %s tex2: %s ]", tex1, tex2); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ FloatAddTexture tex1: %s tex2: %s ]", tex1, tex2);
+        }
 
         public static FloatAddTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters, FileLoc loc)
         {
@@ -88,10 +105,21 @@ namespace pbrt
     // FloatSubtractTexture Definition
     public sealed unsafe partial class FloatSubtractTexture : FloatTexture
     {
-        public FloatSubtractTexture(FloatTexture tex1, FloatTexture tex2) { this.tex1 = tex1; this.tex2 = tex2; }
+        public FloatSubtractTexture(FloatTexture tex1, FloatTexture tex2)
+        {
+            this.tex1 = tex1;
+            this.tex2 = tex2;
+        }
 
-        public override Float MinValue() { return tex1.MinValue() - tex2.MaxValue(); }
-        public override Float MaxValue() { return tex1.MaxValue() - tex2.MinValue(); }
+        public override Float MinValue()
+        {
+            return tex1.MinValue() - tex2.MaxValue();
+        }
+
+        public override Float MaxValue()
+        {
+            return tex1.MaxValue() - tex2.MinValue();
+        }
 
         public override void RegionBounds(Bounds3f region, out Float lo, out Float hi)
         {
@@ -101,9 +129,15 @@ namespace pbrt
             hi = hi1 - lo2;
         }
 
-        public override Float Evaluate(TextureEvalContext ctx) { return tex1.Evaluate(ctx) - tex2.Evaluate(ctx); }
+        public override Float Evaluate(TextureEvalContext ctx)
+        {
+            return tex1.Evaluate(ctx) - tex2.Evaluate(ctx);
+        }
 
-        public override string ToString() { return pbrt.StringPrintf("[ FloatSubtractTexture tex1: %s tex2: %s ]", tex1, tex2); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ FloatSubtractTexture tex1: %s tex2: %s ]", tex1, tex2);
+        }
 
         public static FloatSubtractTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters,
                                                   FileLoc loc)
@@ -118,7 +152,10 @@ namespace pbrt
     // FloatAbsTexture Definition
     public sealed unsafe partial class FloatAbsTexture : FloatTexture
     {
-        public FloatAbsTexture(FloatTexture tex) { this.tex = tex; }
+        public FloatAbsTexture(FloatTexture tex)
+        {
+            this.tex = tex;
+        }
 
         private static void Bounds(Float lo, Float hi, out Float absLo, out Float absHi)
         {
@@ -139,8 +176,17 @@ namespace pbrt
             }
         }
 
-        public override Float MinValue() { Bounds(tex.MinValue(), tex.MaxValue(), out Float lo, out Float hi); return lo; }
-        public override Float MaxValue() { Bounds(tex.MinValue(), tex.MaxValue(), out Float lo, out Float hi); return hi; }
+        public override Float MinValue()
+        {
+            Bounds(tex.MinValue(), tex.MaxValue(), out Float lo, out Float hi);
+            return lo;
+        }
+
+        public override Float MaxValue()
+        {
+            Bounds(tex.MinValue(), tex.MaxValue(), out Float lo, out Float hi);
+            return hi;
+        }
 
         public override void RegionBounds(Bounds3f region, out Float lo, out Float hi)
         {
@@ -148,9 +194,15 @@ namespace pbrt
             Bounds(tlo, thi, out lo, out hi);
         }
 
-        public override Float Evaluate(TextureEvalContext ctx) { return std.abs(tex.Evaluate(ctx)); }
+        public override Float Evaluate(TextureEvalContext ctx)
+        {
+            return std.abs(tex.Evaluate(ctx));
+        }
 
-        public override string ToString() { return pbrt.StringPrintf("[ FloatAbsTexture tex: %s ]", tex); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ FloatAbsTexture tex: %s ]", tex);
+        }
 
         public static FloatAbsTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters, FileLoc loc)
         {
@@ -170,8 +222,15 @@ namespace pbrt
             this.maxValue = maxValue;
         }
 
-        public override Float MinValue() { return pbrt.Clamp(tex.MinValue(), minValue, maxValue); }
-        public override Float MaxValue() { return pbrt.Clamp(tex.MaxValue(), minValue, maxValue); }
+        public override Float MinValue()
+        {
+            return pbrt.Clamp(tex.MinValue(), minValue, maxValue);
+        }
+
+        public override Float MaxValue()
+        {
+            return pbrt.Clamp(tex.MaxValue(), minValue, maxValue);
+        }
 
         public override void RegionBounds(Bounds3f region, out Float lo, out Float hi)
         {
@@ -180,7 +239,10 @@ namespace pbrt
             hi = pbrt.Clamp(thi, minValue, maxValue);
         }
 
-        public override Float Evaluate(TextureEvalContext ctx) { return pbrt.Clamp(tex.Evaluate(ctx), minValue, maxValue); }
+        public override Float Evaluate(TextureEvalContext ctx)
+        {
+            return pbrt.Clamp(tex.Evaluate(ctx), minValue, maxValue);
+        }
 
         public override string ToString()
         {
@@ -201,7 +263,11 @@ namespace pbrt
     // FloatDivideTexture Definition
     public sealed unsafe partial class FloatDivideTexture : FloatTexture
     {
-        public FloatDivideTexture(FloatTexture tex1, FloatTexture tex2) { this.tex1 = tex1; this.tex2 = tex2; }
+        public FloatDivideTexture(FloatTexture tex1, FloatTexture tex2)
+        {
+            this.tex1 = tex1;
+            this.tex2 = tex2;
+        }
 
         public override Float MinValue()
         {
@@ -231,7 +297,10 @@ namespace pbrt
             return tex1.Evaluate(ctx) / value2;
         }
 
-        public override string ToString() { return pbrt.StringPrintf("[ FloatDivideTexture tex1: %s tex2: %s ]", tex1, tex2); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ FloatDivideTexture tex1: %s tex2: %s ]", tex1, tex2);
+        }
 
         public static FloatDivideTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters, FileLoc loc)
         {
@@ -312,8 +381,15 @@ namespace pbrt
         }
 
         // The result is a clamped blend of the target limits, so it lies between their extremes
-        public override Float MinValue() { return std.min(targetMin.MinValue(), targetMax.MinValue()); }
-        public override Float MaxValue() { return std.max(targetMin.MaxValue(), targetMax.MaxValue()); }
+        public override Float MinValue()
+        {
+            return std.min(targetMin.MinValue(), targetMax.MinValue());
+        }
+
+        public override Float MaxValue()
+        {
+            return std.max(targetMin.MaxValue(), targetMax.MaxValue());
+        }
 
         public override void RegionBounds(Bounds3f region, out Float lo, out Float hi)
         {
@@ -329,7 +405,10 @@ namespace pbrt
                                 targetMax.Evaluate(ctx));
         }
 
-        public override string ToString() { return pbrt.StringPrintf("[ FloatRemapTexture value: %s ]", value); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ FloatRemapTexture value: %s ]", value);
+        }
 
         public static FloatRemapTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters, FileLoc loc)
         {
@@ -347,7 +426,11 @@ namespace pbrt
     // Rounds the value to the nearest multiple of the increment
     public sealed unsafe partial class FloatRoundingTexture : FloatTexture
     {
-        public FloatRoundingTexture(FloatTexture tex, FloatTexture increment) { this.tex = tex; this.increment = increment; }
+        public FloatRoundingTexture(FloatTexture tex, FloatTexture increment)
+        {
+            this.tex = tex;
+            this.increment = increment;
+        }
 
         public static Float Round(Float value, Float increment)
         {
@@ -359,10 +442,20 @@ namespace pbrt
         }
 
         // The rounded value is within one increment of the value
-        private Float Slack(Float incrementLo, Float incrementHi) { return std.max(std.abs(incrementLo), std.abs(incrementHi)); }
+        private Float Slack(Float incrementLo, Float incrementHi)
+        {
+            return std.max(std.abs(incrementLo), std.abs(incrementHi));
+        }
 
-        public override Float MinValue() { return tex.MinValue() - Slack(increment.MinValue(), increment.MaxValue()); }
-        public override Float MaxValue() { return tex.MaxValue() + Slack(increment.MinValue(), increment.MaxValue()); }
+        public override Float MinValue()
+        {
+            return tex.MinValue() - Slack(increment.MinValue(), increment.MaxValue());
+        }
+
+        public override Float MaxValue()
+        {
+            return tex.MaxValue() + Slack(increment.MinValue(), increment.MaxValue());
+        }
 
         public override void RegionBounds(Bounds3f region, out Float lo, out Float hi)
         {
@@ -372,9 +465,15 @@ namespace pbrt
             hi = thi + Slack(ilo, ihi);
         }
 
-        public override Float Evaluate(TextureEvalContext ctx) { return Round(tex.Evaluate(ctx), increment.Evaluate(ctx)); }
+        public override Float Evaluate(TextureEvalContext ctx)
+        {
+            return Round(tex.Evaluate(ctx), increment.Evaluate(ctx));
+        }
 
-        public override string ToString() { return pbrt.StringPrintf("[ FloatRoundingTexture tex: %s increment: %s ]", tex, increment); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ FloatRoundingTexture tex: %s increment: %s ]", tex, increment);
+        }
 
         public static FloatRoundingTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters,
                                                   FileLoc loc)
@@ -389,7 +488,11 @@ namespace pbrt
     // FloatModuloTexture Definition
     public sealed unsafe partial class FloatModuloTexture : FloatTexture
     {
-        public FloatModuloTexture(FloatTexture tex, FloatTexture modulo) { this.tex = tex; this.modulo = modulo; }
+        public FloatModuloTexture(FloatTexture tex, FloatTexture modulo)
+        {
+            this.tex = tex;
+            this.modulo = modulo;
+        }
 
         // fmod keeps the sign of the value and is smaller than both the value and the modulus in magnitude
         private static void Bounds(Float lo1, Float hi1, Float lo2, Float hi2, out Float lo, out Float hi)
@@ -399,8 +502,17 @@ namespace pbrt
             hi = (hi1 <= 0) ? 0 : std.min(hi1, m);
         }
 
-        public override Float MinValue() { Bounds(tex.MinValue(), tex.MaxValue(), modulo.MinValue(), modulo.MaxValue(), out Float lo, out Float hi); return lo; }
-        public override Float MaxValue() { Bounds(tex.MinValue(), tex.MaxValue(), modulo.MinValue(), modulo.MaxValue(), out Float lo, out Float hi); return hi; }
+        public override Float MinValue()
+        {
+            Bounds(tex.MinValue(), tex.MaxValue(), modulo.MinValue(), modulo.MaxValue(), out Float lo, out Float hi);
+            return lo;
+        }
+
+        public override Float MaxValue()
+        {
+            Bounds(tex.MinValue(), tex.MaxValue(), modulo.MinValue(), modulo.MaxValue(), out Float lo, out Float hi);
+            return hi;
+        }
 
         public override void RegionBounds(Bounds3f region, out Float lo, out Float hi)
         {
@@ -418,7 +530,10 @@ namespace pbrt
             return (Float)(tex.Evaluate(ctx) % modulus);
         }
 
-        public override string ToString() { return pbrt.StringPrintf("[ FloatModuloTexture tex: %s modulo: %s ]", tex, modulo); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ FloatModuloTexture tex: %s modulo: %s ]", tex, modulo);
+        }
 
         public static FloatModuloTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters, FileLoc loc)
         {
@@ -449,8 +564,17 @@ namespace pbrt
             hi = alwaysFalse ? 0 : 1;
         }
 
-        public override Float MinValue() { Bounds(tex1.MinValue(), tex1.MaxValue(), tex2.MinValue(), tex2.MaxValue(), out Float lo, out Float hi); return lo; }
-        public override Float MaxValue() { Bounds(tex1.MinValue(), tex1.MaxValue(), tex2.MinValue(), tex2.MaxValue(), out Float lo, out Float hi); return hi; }
+        public override Float MinValue()
+        {
+            Bounds(tex1.MinValue(), tex1.MaxValue(), tex2.MinValue(), tex2.MaxValue(), out Float lo, out Float hi);
+            return lo;
+        }
+
+        public override Float MaxValue()
+        {
+            Bounds(tex1.MinValue(), tex1.MaxValue(), tex2.MinValue(), tex2.MaxValue(), out Float lo, out Float hi);
+            return hi;
+        }
 
         public override void RegionBounds(Bounds3f region, out Float lo, out Float hi)
         {
@@ -531,8 +655,15 @@ namespace pbrt
             return (Float)(rng->Uniform<uint>() % (uint)resolution) / resolution;
         }
 
-        public override Float MinValue() { return 0; }
-        public override Float MaxValue() { return 1; }
+        public override Float MinValue()
+        {
+            return 0;
+        }
+
+        public override Float MaxValue()
+        {
+            return 1;
+        }
 
         private Float CloudNoise(Point3f p, Float omegaValue, int octaves)
         {
@@ -601,7 +732,10 @@ namespace pbrt
             return std.min(finalValue, 1);
         }
 
-        public override string ToString() { return pbrt.StringPrintf("[ FloatCloudTexture radius: %f ]", radius); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ FloatCloudTexture radius: %f ]", radius);
+        }
 
         public static FloatCloudTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters, FileLoc loc)
         {

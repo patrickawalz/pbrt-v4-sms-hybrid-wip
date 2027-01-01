@@ -13,7 +13,10 @@ namespace pbrt
     // Timer Definition
     public class Timer
     {
-        public Timer() { start = Stopwatch.GetTimestamp(); }
+        public Timer()
+        {
+            start = Stopwatch.GetTimestamp();
+        }
 
         public double ElapsedSeconds()
         {
@@ -49,7 +52,10 @@ namespace pbrt
             Interlocked.Add(ref workDone, num);
         }
         // ProgressReporter Public Methods
-        public ProgressReporter() { quiet = true; }
+        public ProgressReporter()
+        {
+            quiet = true;
+        }
 
         public ProgressReporter(long totalWork, string title, bool quiet, bool gpu = false)
         {

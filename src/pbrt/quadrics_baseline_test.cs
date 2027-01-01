@@ -27,7 +27,10 @@ namespace pbrt
             this.phiMax = pbrt.Radians(pbrt.Clamp(phiMax, 0, 360));
         }
 
-        public override DirectionCone NormalBounds() { return DirectionCone.EntireSphere(); }
+        public override DirectionCone NormalBounds()
+        {
+            return DirectionCone.EntireSphere();
+        }
 
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
         {
@@ -125,7 +128,10 @@ namespace pbrt
             return new QuadricIntersection((Float)tShapeHit, pHit, phi);
         }
 
-        public override bool IntersectP(Ray r, Float tMax = Infinity) { return BasicIntersect(r, tMax); }
+        public override bool IntersectP(Ray r, Float tMax = Infinity)
+        {
+            return BasicIntersect(r, tMax);
+        }
 
         public SurfaceInteraction InteractionFromIntersection(QuadricIntersection isect, Vector3f wo, Float time)
         {
@@ -169,7 +175,10 @@ namespace pbrt
                                                                  woObject, dpdu, dpdv, dndu, dndv, time, flipNormal));
         }
 
-        public override Float Area() { return phiMax * radius * (zMax - zMin); }
+        public override Float Area()
+        {
+            return phiMax * radius * (zMax - zMin);
+        }
 
         public override pstd.optional<ShapeSample> Sample(Point2f u)
         {
@@ -285,7 +294,10 @@ namespace pbrt
                                         thetaZMax, phiMax);
         }
 
-        public override Float PDF(Interaction intr) { return 1 / Area(); }
+        public override Float PDF(Interaction intr)
+        {
+            return 1 / Area();
+        }
 
         public static BaselineSphere Create(Transform renderFromObject, Transform objectFromRender, bool reverseOrientation,
                                     ParameterDictionary parameters, FileLoc loc)
@@ -355,7 +367,10 @@ namespace pbrt
             this.phiMax = pbrt.Radians(pbrt.Clamp(phiMax, 0, 360));
         }
 
-        public override Float Area() { return phiMax * 0.5f * (pbrt.Sqr(radius) - pbrt.Sqr(innerRadius)); }
+        public override Float Area()
+        {
+            return phiMax * 0.5f * (pbrt.Sqr(radius) - pbrt.Sqr(innerRadius));
+        }
 
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
         {
@@ -422,7 +437,10 @@ namespace pbrt
                                                                  woObject, dpdu, dpdv, dndu, dndv, time, flipNormal));
         }
 
-        public override bool IntersectP(Ray r, Float tMax = Infinity) { return BasicIntersect(r, tMax); }
+        public override bool IntersectP(Ray r, Float tMax = Infinity)
+        {
+            return BasicIntersect(r, tMax);
+        }
 
         public override pstd.optional<ShapeSample> Sample(Point2f u)
         {
@@ -485,7 +503,10 @@ namespace pbrt
                 transformSwapsHandedness, height, radius, innerRadius, phiMax);
         }
 
-        public override Float PDF(Interaction intr) { return 1 / Area(); }
+        public override Float PDF(Interaction intr)
+        {
+            return 1 / Area();
+        }
 
         public static BaselineDisk Create(Transform renderFromObject, Transform objectFromRender, bool reverseOrientation,
                                   ParameterDictionary parameters, FileLoc loc)
@@ -524,9 +545,15 @@ namespace pbrt
     public sealed unsafe class BaselineCylinder : Shape
     {
 
-        public override Float Area() { return (zMax - zMin) * radius * phiMax; }
+        public override Float Area()
+        {
+            return (zMax - zMin) * radius * phiMax;
+        }
 
-        public override DirectionCone NormalBounds() { return DirectionCone.EntireSphere(); }
+        public override DirectionCone NormalBounds()
+        {
+            return DirectionCone.EntireSphere();
+        }
 
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
         {
@@ -624,7 +651,10 @@ namespace pbrt
             return new QuadricIntersection((Float)tShapeHit, pHit, phi);
         }
 
-        public override bool IntersectP(Ray r, Float tMax = Infinity) { return BasicIntersect(r, tMax); }
+        public override bool IntersectP(Ray r, Float tMax = Infinity)
+        {
+            return BasicIntersect(r, tMax);
+        }
 
         public SurfaceInteraction InteractionFromIntersection(QuadricIntersection isect, Vector3f wo, Float time)
         {
@@ -730,7 +760,10 @@ namespace pbrt
                                         transformSwapsHandedness, radius, zMin, zMax, phiMax);
         }
 
-        public override Float PDF(Interaction intr) { return 1 / Area(); }
+        public override Float PDF(Interaction intr)
+        {
+            return 1 / Area();
+        }
 
         public static BaselineCylinder Create(Transform renderFromObject, Transform objectFromRender, bool reverseOrientation,
                                       ParameterDictionary parameters, FileLoc loc)

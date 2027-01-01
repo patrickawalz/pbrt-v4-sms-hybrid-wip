@@ -151,7 +151,10 @@ namespace pbrt
         }
 
         // Medium Interface
-        public override bool IsEmissive() { return true; }
+        public override bool IsEmissive()
+        {
+            return true;
+        }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {
@@ -237,7 +240,10 @@ namespace pbrt
 
         public int LayerCount { get { return layers.Length; } }
 
-        public Layer GetLayer(int k) { return layers[k]; }
+        public Layer GetLayer(int k)
+        {
+            return layers[k];
+        }
 
         // Whether the grid of majorants is on at a point of the space of the medium
         public bool MajorantOn(Point3f local)

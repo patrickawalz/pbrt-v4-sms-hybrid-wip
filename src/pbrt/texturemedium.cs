@@ -201,9 +201,15 @@ namespace pbrt
             }
         }
 
-        public bool IsProgressive() { return progressive; }
+        public bool IsProgressive()
+        {
+            return progressive;
+        }
 
-        public bool LearnsControl() { return learnControl; }
+        public bool LearnsControl()
+        {
+            return learnControl;
+        }
 
         // (EscalatedWalk) The factor of the escalation of the majorant of a transmittance walk, 0: none
         public Float MajorantBump = 0;
@@ -576,7 +582,10 @@ namespace pbrt
             return std.max<Float>(0, densityOffset + densityScale * texture.Evaluate(ctx));
         }
 
-        public override bool IsEmissive() { return emissionTextureName.Length != 0 || emissionTexture != null; }
+        public override bool IsEmissive()
+        {
+            return emissionTextureName.Length != 0 || emissionTexture != null;
+        }
 
         // Emitted radiance per length at the render-space point p (the emission texture times sigma_a, as in pbrt-v4's media)
         public SampledSpectrum EmissionAt(Point3f p, SampledWavelengths lambda, Float time = 0)
@@ -632,7 +641,10 @@ namespace pbrt
             return true;
         }
 
-        public bool HasHierarchy() { return topNodes != null; }
+        public bool HasHierarchy()
+        {
+            return topNodes != null;
+        }
 
         // The smallest density inside the bounds, from the bounds that the texture gives for the whole region
         private Float minDensity = -1;

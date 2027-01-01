@@ -57,7 +57,10 @@ namespace pbrt
     // It reflects only, and is evaluated for the light on the side of the surface that wo is.
     public sealed unsafe class ChatoyantBottomBxDF : BxDF
     {
-        public ChatoyantBottomBxDF() { }
+        public ChatoyantBottomBxDF()
+        {
+        }
+
         public ChatoyantBottomBxDF(Vector3f axis, Float fibreRoughness, SampledSpectrum fibres, SampledSpectrum body)
             : this(new Vector3f[] { axis }, new Float[] { 1f }, fibreRoughness, fibres, body)
         {
@@ -271,7 +274,9 @@ namespace pbrt
             return pdf;
         }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
         public override string ToString()
         {
@@ -358,11 +363,25 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, stack);
         }
 
-        public static string Name() { return "ChatoyantMaterial"; }
+        public static string Name()
+        {
+            return "ChatoyantMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx,
                                                            ref SampledWavelengths lambda)

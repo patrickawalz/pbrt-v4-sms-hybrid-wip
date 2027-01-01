@@ -468,8 +468,14 @@ namespace pbrt
             return 0.5f * tree.PMF(ctx, light) + 0.5f * CachePMF(ctx, light);
         }
 
-        public override pstd.optional<SampledLight> Sample(Float u) { return tree.Sample(u); }
+        public override pstd.optional<SampledLight> Sample(Float u)
+        {
+            return tree.Sample(u);
+        }
 
-        public override Float PMF(Light light) { return tree.PMF(light); }
+        public override Float PMF(Light light)
+        {
+            return tree.PMF(light);
+        }
     }
 }

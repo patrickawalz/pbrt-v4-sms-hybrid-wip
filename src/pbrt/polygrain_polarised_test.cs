@@ -15,7 +15,10 @@ namespace pbrt
 {
     public static unsafe class PolyGrainPolarisedTests
     {
-        static SampledSpectrum S(Float v) { return new SampledSpectrum(v); }
+        static SampledSpectrum S(Float v)
+        {
+            return new SampledSpectrum(v);
+        }
 
         [TEST("PolyGrainPolarised", "OneScatteringIsAMirrorOfTheMetal")]
         public static void OneScatteringIsAMirrorOfTheMetal()

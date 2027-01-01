@@ -202,9 +202,15 @@ namespace pbrt
             return StringPrintf("[ AggregateMedium members: %d leaves: %d ]", aggregate.MemberCount(), aggregate.LeafCount());
         }
 
-        public override bool IsEmissive() { return inner.IsEmissive(); }
+        public override bool IsEmissive()
+        {
+            return inner.IsEmissive();
+        }
 
-        public VolumeAggregate Aggregate() { return aggregate; }
+        public VolumeAggregate Aggregate()
+        {
+            return aggregate;
+        }
 
         public override bool EmissionRegion(out Bounds3f mediumBounds, out Transform renderFromMedium)
         {

@@ -28,9 +28,13 @@ namespace pbrt
         // AnimatedTransform Public Methods
 
         // A transformation that does not move (no keys)
-        public AnimatedTransform() { }
+        public AnimatedTransform()
+        {
+        }
 
-        public AnimatedTransform(Transform t) : this(t, 0, t, 1) { }
+        public AnimatedTransform(Transform t) : this(t, 0, t, 1)
+        {
+        }
 
         // pbrt-v4's two keys
         public AnimatedTransform(Transform startTransform, Float startTime, Transform endTransform, Float endTime)
@@ -126,7 +130,10 @@ namespace pbrt
             }
         }
 
-        public bool IsAnimated() { return actuallyAnimated; }
+        public bool IsAnimated()
+        {
+            return actuallyAnimated;
+        }
 
         public bool HasScale()
         {
@@ -434,9 +441,19 @@ namespace pbrt
         // The terms of the motion derivative of a point in one segment
         internal struct DerivativeTerm
         {
-            public DerivativeTerm(Float c, Float x, Float y, Float z) { kc = c; kx = x; ky = y; kz = z; }
+            public DerivativeTerm(Float c, Float x, Float y, Float z)
+            {
+                kc = c;
+                kx = x;
+                ky = y;
+                kz = z;
+            }
+
             public Float kc, kx, ky, kz;
-            public Float Eval(Point3f p) { return kc + kx * p.x + ky * p.y + kz * p.z; }
+            public Float Eval(Point3f p)
+            {
+                return kc + kx * p.x + ky * p.y + kz * p.z;
+            }
         }
 
         internal sealed class MotionSegment

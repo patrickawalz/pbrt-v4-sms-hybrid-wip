@@ -1300,7 +1300,10 @@ namespace pbrt
         }
 
         // Medium Interface
-        public override bool IsEmissive() { return true; }
+        public override bool IsEmissive()
+        {
+            return true;
+        }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {
@@ -1443,9 +1446,15 @@ namespace pbrt
         }
 
         // The emission coefficient per unit of the source and of the line spectrum
-        public double EmissionScale() { return emission; }
+        public double EmissionScale()
+        {
+            return emission;
+        }
 
-        public LineSpectrum Lines() { return spectrum; }
+        public LineSpectrum Lines()
+        {
+            return spectrum;
+        }
 
         // Catmull-Rom curve through the points, `subdivide` segments to a span (zero: the polyline of the points)
         public static Point3f[] CentreLine(List<Point3f> given, int subdivide)

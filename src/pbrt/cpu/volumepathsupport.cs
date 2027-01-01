@@ -500,7 +500,10 @@ namespace pbrt
                 return true;
             }
 
-            public override Float GenerateRandomNumber() { return sampler != null ? sampler.Get1D() : rng.Uniform<Float>(); }
+            public override Float GenerateRandomNumber()
+            {
+                return sampler != null ? sampler.Get1D() : rng.Uniform<Float>();
+            }
 
             // The light and the point on it of the light sample that is returned, for the polarisation of what it emits
             // (PolarisedGather.emitter)
@@ -1263,8 +1266,16 @@ namespace pbrt
 
         protected struct SavedStack
         {
-            public SavedStack(BoundaryStack stack) { this.stack = stack; }
-            public void Restore(ref BoundaryStack into) { into = stack; }
+            public SavedStack(BoundaryStack stack)
+            {
+                this.stack = stack;
+            }
+
+            public void Restore(ref BoundaryStack into)
+            {
+                into = stack;
+            }
+
             private BoundaryStack stack;
         }
 

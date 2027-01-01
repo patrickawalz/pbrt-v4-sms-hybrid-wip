@@ -58,7 +58,10 @@ namespace pbrt
     public unsafe struct Ray
     {
         // Ray Public Methods
-        public bool HasNaN() { return (o.HasNaN() || d.HasNaN()); }
+        public bool HasNaN()
+        {
+            return (o.HasNaN() || d.HasNaN());
+        }
 
         public Ray(Point3f o, Vector3f d, Float time = 0f)
         {
@@ -68,7 +71,10 @@ namespace pbrt
             cameraRay = false;
         }
 
-        public Point3f Apply(Float t) { return o + d * t; }
+        public Point3f Apply(Float t)
+        {
+            return o + d * t;
+        }
 
         public Ray(RayDifferential r)
         {
@@ -113,9 +119,15 @@ namespace pbrt
             cameraRay = ray.cameraRay;
         }
 
-        public static implicit operator Ray(RayDifferential r) { return new Ray(r); }
+        public static implicit operator Ray(RayDifferential r)
+        {
+            return new Ray(r);
+        }
 
-        public Point3f Apply(Float t) { return o + d * t; }
+        public Point3f Apply(Float t)
+        {
+            return o + d * t;
+        }
 
         public void ScaleDifferentials(Float s)
         {

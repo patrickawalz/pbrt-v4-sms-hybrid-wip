@@ -200,7 +200,10 @@ namespace pbrt
     public unsafe class DigitPermutation
     {
         // DigitPermutation Public Methods
-        public DigitPermutation() { }
+        public DigitPermutation()
+        {
+        }
+
         public DigitPermutation(int base_, uint32_t seed)
         {
             this.base_ = base_;
@@ -266,21 +269,35 @@ namespace pbrt
     // NoRandomizer Definition
     public struct NoRandomizer : IRandomizer
     {
-        public uint32_t Apply(uint32_t v) { return v; }
+        public uint32_t Apply(uint32_t v)
+        {
+            return v;
+        }
     }
 
     // BinaryPermuteScrambler Definition
     public struct BinaryPermuteScrambler : IRandomizer
     {
-        public BinaryPermuteScrambler(uint32_t perm) { permutation = perm; }
-        public uint32_t Apply(uint32_t v) { return permutation ^ v; }
+        public BinaryPermuteScrambler(uint32_t perm)
+        {
+            permutation = perm;
+        }
+
+        public uint32_t Apply(uint32_t v)
+        {
+            return permutation ^ v;
+        }
+
         public uint32_t permutation;
     }
 
     // FastOwenScrambler Definition
     public struct FastOwenScrambler : IRandomizer
     {
-        public FastOwenScrambler(uint32_t seed) { this.seed = seed; }
+        public FastOwenScrambler(uint32_t seed)
+        {
+            this.seed = seed;
+        }
         // FastOwenScrambler Public Methods
         public uint32_t Apply(uint32_t v)
         {
@@ -299,7 +316,10 @@ namespace pbrt
     // OwenScrambler Definition
     public struct OwenScrambler : IRandomizer
     {
-        public OwenScrambler(uint32_t seed) { this.seed = seed; }
+        public OwenScrambler(uint32_t seed)
+        {
+            this.seed = seed;
+        }
         // OwenScrambler Public Methods
         public uint32_t Apply(uint32_t v)
         {

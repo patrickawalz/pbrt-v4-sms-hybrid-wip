@@ -106,7 +106,10 @@ namespace pbrt
             public size_t primitiveIndex;
             public Bounds3f bounds;
             // BVHPrimitive Public Methods
-            public Point3f Centroid() { return .5f * bounds.pMin + .5f * bounds.pMax; }
+            public Point3f Centroid()
+            {
+                return .5f * bounds.pMin + .5f * bounds.pMax;
+            }
         }
 
         // BVHBuildNode Definition
@@ -157,8 +160,15 @@ namespace pbrt
         sealed class AtomicInt
         {
             public int v;
-            public int fetch_add(int n) { return Interlocked.Add(ref v, n) - n; }
-            public int load() { return Volatile.Read(ref v); }
+            public int fetch_add(int n)
+            {
+                return Interlocked.Add(ref v, n) - n;
+            }
+
+            public int load()
+            {
+                return Volatile.Read(ref v);
+            }
         }
 
         // BVHAggregate Public Types
@@ -1558,11 +1568,30 @@ namespace pbrt
                 flags = (uint32_t)(axis | (aboveChild << 2));
             }
 
-            public Float SplitPos() { return split; }
-            public int nPrimitives() { return (int)(flags >> 2); }
-            public int SplitAxis() { return (int)(flags & 3); }
-            public bool IsLeaf() { return (flags & 3) == 3; }
-            public int AboveChild() { return (int)(flags >> 2); }
+            public Float SplitPos()
+            {
+                return split;
+            }
+
+            public int nPrimitives()
+            {
+                return (int)(flags >> 2);
+            }
+
+            public int SplitAxis()
+            {
+                return (int)(flags & 3);
+            }
+
+            public bool IsLeaf()
+            {
+                return (flags & 3) == 3;
+            }
+
+            public int AboveChild()
+            {
+                return (int)(flags >> 2);
+            }
 
             // union {
             public Float split;                 // Interior
@@ -1609,7 +1638,10 @@ namespace pbrt
                 kdNodesVisited = 0;
             });
 
-        public override Bounds3f Bounds() { return bounds; }
+        public override Bounds3f Bounds()
+        {
+            return bounds;
+        }
 
         public override void CollectLineOccluders(LineOccluderBuilder builder)
         {

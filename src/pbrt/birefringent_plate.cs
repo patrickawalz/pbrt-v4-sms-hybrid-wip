@@ -22,7 +22,9 @@ namespace pbrt
 {
     public sealed unsafe class BirefringentPlateBxDF : BxDF
     {
-        public BirefringentPlateBxDF() { }
+        public BirefringentPlateBxDF()
+        {
+        }
 
         // outside: the index of the medium; no, ne: the indices for each wavelength of the path; wavelengths in nm; axis: the unit vector in the local frame;
         // thickness in mm; absorption of each mode in 1/mm
@@ -39,15 +41,29 @@ namespace pbrt
             this.absorptionExtraordinary = absorptionExtraordinary;
         }
 
-        public static string Name() { return "BirefringentPlateBxDF"; }
+        public static string Name()
+        {
+            return "BirefringentPlateBxDF";
+        }
 
-        public override string ToString() { return StringPrintf("[ BirefringentPlateBxDF thickness: %f mm ]", thickness); }
+        public override string ToString()
+        {
+            return StringPrintf("[ BirefringentPlateBxDF thickness: %f mm ]", thickness);
+        }
 
-        public override BxDFFlags Flags() { return BxDFFlags.Reflection | BxDFFlags.Transmission | BxDFFlags.Specular; }
+        public override BxDFFlags Flags()
+        {
+            return BxDFFlags.Reflection | BxDFFlags.Transmission | BxDFFlags.Specular;
+        }
 
-        public override void Regularize() { }
+        public override void Regularize()
+        {
+        }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         // ---- helpers ----
         private static Vector3f StokesAxis(Vector3f normal, Vector3f direction)
@@ -345,9 +361,15 @@ namespace pbrt
             return !matrix.HasNaNs();
         }
 
-        public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode) { return new SampledSpectrum(0f); }
+        public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
+        {
+            return new SampledSpectrum(0f);
+        }
 
-        public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags) { return 0; }
+        public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)
+        {
+            return 0;
+        }
 
         public override SampledSpectrum f(BSDF bsdf, Vector3f wo, Vector3f wi, TransportMode mode, out bool polarised, out Attenuation matrix)
         {
@@ -473,18 +495,35 @@ namespace pbrt
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);
         }
 
-        public static string Name() { return "BirefringentPlateMaterial"; }
+        public static string Name()
+        {
+            return "BirefringentPlateMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return displacement; }
-        public override Image GetNormalMap() { return normalMap; }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return displacement;
+        }
+
+        public override Image GetNormalMap()
+        {
+            return normalMap;
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return StringPrintf("[ BirefringentPlateMaterial thickness: %f mm ]", thickness); }
+        public override string ToString()
+        {
+            return StringPrintf("[ BirefringentPlateMaterial thickness: %f mm ]", thickness);
+        }
 
         public static Spectrum Coefficient(TextureParameterDictionary parameters, string name)
         {

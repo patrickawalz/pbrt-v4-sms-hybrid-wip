@@ -25,7 +25,10 @@ namespace pbrt
 
         // The tracker for the walks that estimate a transmittance (a tracker that makes collisions without a lookup would
         // give them nothing or everything there)
-        public virtual VolumeTracker ForTransmittance() { return this; }
+        public virtual VolumeTracker ForTransmittance()
+        {
+            return this;
+        }
     }
 
     // Decomposition tracking (Kutz, Habel, Li and Novak, "Spectral and Decomposition Tracking for Rendering Heterogeneous
@@ -43,9 +46,15 @@ namespace pbrt
     // coefficients are without a lookup (Medium.ControlProperties) are tracked as by "majorant".
     public sealed unsafe class DecompositionTracker : VolumeTracker
     {
-        public override string Name() { return "decomposition"; }
+        public override string Name()
+        {
+            return "decomposition";
+        }
 
-        public override VolumeTracker ForTransmittance() { return plain; }
+        public override VolumeTracker ForTransmittance()
+        {
+            return plain;
+        }
 
         public override SampledSpectrum SampleT_maj(Ray ray, Medium medium, Float tMax, Float u, ref RNG rng, SampledWavelengths lambda,
                                                     Func<Point3f, MediumProperties, SampledSpectrum, SampledSpectrum, bool> callback)
@@ -232,7 +241,10 @@ namespace pbrt
     // pbrt-v4's majorant iteration: follows the medium's own majorant segments (grid DDA, homogeneous, ...)
     public sealed unsafe class MajorantTracker : VolumeTracker
     {
-        public override string Name() { return "majorant"; }
+        public override string Name()
+        {
+            return "majorant";
+        }
 
         public override SampledSpectrum SampleT_maj(Ray ray, Medium medium, Float tMax, Float u, ref RNG rng, SampledWavelengths lambda,
                                                     Func<Point3f, MediumProperties, SampledSpectrum, SampledSpectrum, bool> callback)
@@ -245,7 +257,10 @@ namespace pbrt
     // Needs no per-segment bookkeeping, at the price of more null collisions in a medium whose density varies.
     public sealed unsafe class GlobalMajorantTracker : VolumeTracker
     {
-        public override string Name() { return "global"; }
+        public override string Name()
+        {
+            return "global";
+        }
 
         public override SampledSpectrum SampleT_maj(Ray ray, Medium medium, Float tMax, Float u, ref RNG rng, SampledWavelengths lambda,
                                                     Func<Point3f, MediumProperties, SampledSpectrum, SampledSpectrum, bool> callback)
@@ -329,7 +344,10 @@ namespace pbrt
     // Ratio tracking (Novak et al. 2014), as pbrt-v4 does
     public unsafe class RatioTrackingEstimator : TransmittanceEstimator
     {
-        public override string Name() { return "ratio"; }
+        public override string Name()
+        {
+            return "ratio";
+        }
 
         public override void Step(ref SampledSpectrum T_ray, ref SampledSpectrum r_l, ref SampledSpectrum r_u,
                                   SampledSpectrum T_maj, SampledSpectrum sigma_maj, SampledSpectrum sigma_n, ref RNG rng)
@@ -346,7 +364,10 @@ namespace pbrt
     // Beer-Lambert in closed form for a homogeneous medium; every other medium falls back to ratio tracking
     public sealed unsafe class AnalyticTransmittanceEstimator : RatioTrackingEstimator
     {
-        public override string Name() { return "analytic"; }
+        public override string Name()
+        {
+            return "analytic";
+        }
 
         public override bool TryClosedForm(Ray ray, Medium medium, Float tMax, SampledWavelengths lambda, out SampledSpectrum T)
         {
@@ -368,7 +389,10 @@ namespace pbrt
     // medium, and a segment the medium cannot do, falls back to ratio tracking
     public sealed unsafe class ClosedFormEstimator : RatioTrackingEstimator
     {
-        public override string Name() { return "closedform"; }
+        public override string Name()
+        {
+            return "closedform";
+        }
 
         public override bool TryEstimate(Ray ray, Medium medium, Float tMax, ref RNG rng, SampledWavelengths lambda,
                                          ref SampledSpectrum T_ray, ref SampledSpectrum r_l, ref SampledSpectrum r_u)
@@ -388,7 +412,10 @@ namespace pbrt
     // Cheap per sample and binary, so it suits thin or bright-to-dark media better than dense ones.
     public sealed unsafe class TrackLengthEstimator : RatioTrackingEstimator
     {
-        public override string Name() { return "tracklength"; }
+        public override string Name()
+        {
+            return "tracklength";
+        }
 
         public override void Step(ref SampledSpectrum T_ray, ref SampledSpectrum r_l, ref SampledSpectrum r_u,
                                   SampledSpectrum T_maj, SampledSpectrum sigma_maj, SampledSpectrum sigma_n, ref RNG rng)
@@ -419,7 +446,10 @@ namespace pbrt
     // sigma_maj - sigma_c. A medium without a control, or an empty one, is ratio tracked as usual.
     public sealed unsafe class ResidualRatioEstimator : RatioTrackingEstimator
     {
-        public override string Name() { return "residual"; }
+        public override string Name()
+        {
+            return "residual";
+        }
 
         public override bool TryEstimate(Ray ray, Medium medium, Float tMax, ref RNG rng, SampledWavelengths lambda,
                                          ref SampledSpectrum T_ray, ref SampledSpectrum r_l, ref SampledSpectrum r_u)
@@ -511,7 +541,10 @@ namespace pbrt
     // correction terms are taken it may lie a little outside, on either side.
     public sealed unsafe class RayMarchingEstimator : RatioTrackingEstimator
     {
-        public override string Name() { return "raymarching"; }
+        public override string Name()
+        {
+            return "raymarching";
+        }
 
         // Algorithm 4: the number of lookups of one estimate, for the optical depth of the majorant
         public static int TupleSize(double tauMajorant)
@@ -852,7 +885,10 @@ namespace pbrt
             this.binary = binary;
         }
 
-        public override string Name() { return binary ? "residualtracking" : "residuallocal"; }
+        public override string Name()
+        {
+            return binary ? "residualtracking" : "residuallocal";
+        }
 
         public override bool TryEstimate(Ray ray, Medium medium, Float tMax, ref RNG rng, SampledWavelengths lambda,
                                          ref SampledSpectrum T_ray, ref SampledSpectrum r_l, ref SampledSpectrum r_u)
@@ -1040,7 +1076,10 @@ namespace pbrt
             this.cmf = cmf;
         }
 
-        public override string Name() { return cmf ? "pseriescmf" : "pseriescumulative"; }
+        public override string Name()
+        {
+            return cmf ? "pseriescmf" : "pseriescumulative";
+        }
 
         public override bool TryEstimate(Ray ray, Medium medium, Float tMax, ref RNG rng, SampledWavelengths lambda,
                                          ref SampledSpectrum T_ray, ref SampledSpectrum r_l, ref SampledSpectrum r_u)
@@ -1160,7 +1199,10 @@ namespace pbrt
     // the majorant is 1 whatever it is along the ray. Twice the lookups of ratio tracking, and the pairs of the two walks.
     public sealed unsafe class BidirectionalEstimator : RatioTrackingEstimator
     {
-        public override string Name() { return "bidirectional"; }
+        public override string Name()
+        {
+            return "bidirectional";
+        }
 
         public override bool TryEstimate(Ray ray, Medium medium, Float tMax, ref RNG rng, SampledWavelengths lambda,
                                          ref SampledSpectrum T_ray, ref SampledSpectrum r_l, ref SampledSpectrum r_u)
@@ -1313,7 +1355,11 @@ namespace pbrt
         private static readonly DecompositionTracker decompositionTracker = new DecompositionTracker();
 
         // The tracker of Kutz et al. 2017, for a medium made in code
-        public static VolumeTracker Decomposition() { return decompositionTracker; }
+        public static VolumeTracker Decomposition()
+        {
+            return decompositionTracker;
+        }
+
         private static readonly RatioTrackingEstimator ratioEstimator = new RatioTrackingEstimator();
         private static readonly AnalyticTransmittanceEstimator analyticEstimator = new AnalyticTransmittanceEstimator();
         private static readonly ClosedFormEstimator closedFormEstimator = new ClosedFormEstimator();
@@ -1370,7 +1416,10 @@ namespace pbrt
         }
 
         // The estimator of Kettunen et al. 2021, for a medium made in code
-        public static TransmittanceEstimator RayMarching() { return rayMarchingEstimator; }
+        public static TransmittanceEstimator RayMarching()
+        {
+            return rayMarchingEstimator;
+        }
 
         public static readonly VolumeIntegrator Default = new VolumeIntegrator(majorantTracker, ratioEstimator);
 

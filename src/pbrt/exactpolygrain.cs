@@ -73,7 +73,9 @@ namespace pbrt
             public List<Segment> free = new List<Segment>();
         }
 
-        public ExactPolyGrainBxDF() { }
+        public ExactPolyGrainBxDF()
+        {
+        }
 
         public ExactPolyGrainBxDF(PolyGrainBxDF paper, int maxOrder, bool closedFirst)
         {
@@ -96,13 +98,25 @@ namespace pbrt
             top *= 1 + 1e-9;
         }
 
-        public static string Name() { return "ExactPolyGrainBxDF"; }
+        public static string Name()
+        {
+            return "ExactPolyGrainBxDF";
+        }
 
-        public override string ToString() { return StringPrintf("[ ExactPolyGrainBxDF types: %d maxOrder: %d closedFirst: %s ]", dist.n, maxOrder, closedFirst); }
+        public override string ToString()
+        {
+            return StringPrintf("[ ExactPolyGrainBxDF types: %d maxOrder: %d closedFirst: %s ]", dist.n, maxOrder, closedFirst);
+        }
 
-        public override BxDFFlags Flags() { return paper.Flags(); }
+        public override BxDFFlags Flags()
+        {
+            return paper.Flags();
+        }
 
-        public override void Regularize() { bulk.Regularize(); }
+        public override void Regularize()
+        {
+            bulk.Regularize();
+        }
 
         // The parameters along the ray o + t d where it enters and leaves the ellipsoid of a grain
         private bool Roots(Grain g, Vector3<double> o, Vector3<double> d, double* t0, double* t1)
@@ -276,9 +290,20 @@ namespace pbrt
             return OnGrain;
         }
 
-        private static Vector3<double> V3(Vector3f v) { return new Vector3<double>(v.x, v.y, v.z); }
-        private static Vector3f F3(Vector3<double> v) { return new Vector3f((Float)v.x, (Float)v.y, (Float)v.z); }
-        private static Vector3<double> Along(Vector3<double> o, Vector3<double> d, double t) { return new Vector3<double>(o.x + t * d.x, o.y + t * d.y, o.z + t * d.z); }
+        private static Vector3<double> V3(Vector3f v)
+        {
+            return new Vector3<double>(v.x, v.y, v.z);
+        }
+
+        private static Vector3f F3(Vector3<double> v)
+        {
+            return new Vector3f((Float)v.x, (Float)v.y, (Float)v.z);
+        }
+
+        private static Vector3<double> Along(Vector3<double> o, Vector3<double> d, double t)
+        {
+            return new Vector3<double>(o.x + t * d.x, o.y + t * d.y, o.z + t * d.z);
+        }
 
         // Whether a ray from o leaves the layer upwards (a shadow ray: the grains it draws are not kept)
         private bool Leaves(Field field, Vector3<double> o, Vector3<double> d, int own, ref RNG rng)
@@ -1663,18 +1688,35 @@ namespace pbrt
         public bool closedFirst = true;
         public bool chains = true;
 
-        public static string Name() { return "ExactPolyGrainMaterial"; }
+        public static string Name()
+        {
+            return "ExactPolyGrainMaterial";
+        }
 
-        public override FloatTexture GetDisplacement() { return grains.GetDisplacement(); }
-        public override Image GetNormalMap() { return grains.GetNormalMap(); }
-        public override bool HasSubsurfaceScattering() { return false; }
+        public override FloatTexture GetDisplacement()
+        {
+            return grains.GetDisplacement();
+        }
+
+        public override Image GetNormalMap()
+        {
+            return grains.GetNormalMap();
+        }
+
+        public override bool HasSubsurfaceScattering()
+        {
+            return false;
+        }
 
         public override BSSRDF GetBSSRDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             return null;
         }
 
-        public override string ToString() { return StringPrintf("[ ExactPolyGrainMaterial scatterDepth: %d grains: %s ]", scatterDepth, grains); }
+        public override string ToString()
+        {
+            return StringPrintf("[ ExactPolyGrainMaterial scatterDepth: %d grains: %s ]", scatterDepth, grains);
+        }
 
         public ExactPolyGrainBxDF GetBxDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {

@@ -95,7 +95,10 @@ public static class Rgb2SpecOpt
         0.000000000000, 0.000000000000, 0.000000000000, 0.000000000000, 0.000000000000,
         0.000000000000, 0.000000000000, 0.000000000000, 0.000000000000, 0.000000000000};
 
-    static double N65(double x) { return (x / 10566.864005283874576); }
+    static double N65(double x)
+    {
+        return (x / 10566.864005283874576);
+    }
 
     static readonly double[] cie_d65 = {
         N65(46.6383), N65(49.3637), N65(52.0891), N65(51.0323), N65(49.9755), N65(52.3118), N65(54.6482),
@@ -114,7 +117,11 @@ public static class Rgb2SpecOpt
         N65(54.6998), N65(57.4406), N65(58.8765), N65(60.3125)};
 
 
-    static double NE(double x) { return (x / 106.8); }
+    static double NE(double x)
+    {
+        return (x / 106.8);
+    }
+
     static readonly double[] cie_e = {
         NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0),
         NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0),
@@ -127,7 +134,10 @@ public static class Rgb2SpecOpt
         NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0),
         NE(1.0), NE(1.0), NE(1.0), NE(1.0), NE(1.0)};
 
-    static double N50(double x) { return (x / 10503.2); }
+    static double N50(double x)
+    {
+        return (x / 10503.2);
+    }
 
     static readonly double[] cie_d50 = {
         N50(23.942000),  N50(25.451000),  N50(26.961000),  N50(25.724000),  N50(24.488000),
@@ -151,7 +161,10 @@ public static class Rgb2SpecOpt
         N50(0),          N50(0),          N50(0),          N50(0)};
 
 
-    static double N60(double x) { return (x / 10536.3); }
+    static double N60(double x)
+    {
+        return (x / 10536.3);
+    }
 
     static readonly double[] cie_d60 = {
         N60(38.683115),  N60(41.014457),  N60(42.717548),  N60(42.264182),  N60(41.454941),
@@ -638,7 +651,10 @@ public static class Rgb2SpecOpt
         return r;
     }
 
-    static string G9f(float v) { return G((double)v, 9) + "f"; }
+    static string G9f(float v)
+    {
+        return G((double)v, 9) + "f";
+    }
 
     static int atoi(string s)
     {

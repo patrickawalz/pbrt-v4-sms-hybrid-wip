@@ -13,7 +13,11 @@ namespace pbrt
     {
         public Point2f p;
         public Float weight;
-        public FilterSample(Point2f p, Float weight) { this.p = p; this.weight = weight; }
+        public FilterSample(Point2f p, Float weight)
+        {
+            this.p = p;
+            this.weight = weight;
+        }
     }
 
     public sealed unsafe class FilterSampler
@@ -59,10 +63,19 @@ namespace pbrt
     public sealed unsafe class BoxFilter : Filter
     {
         // BoxFilter Public Methods
-        public BoxFilter(Vector2f radius) { this.radius = radius; }
-        public BoxFilter() : this(new Vector2f(0.5f, 0.5f)) { }
+        public BoxFilter(Vector2f radius)
+        {
+            this.radius = radius;
+        }
 
-        public override Vector2f Radius() { return radius; }
+        public BoxFilter() : this(new Vector2f(0.5f, 0.5f))
+        {
+        }
+
+        public override Vector2f Radius()
+        {
+            return radius;
+        }
 
         public override Float Evaluate(Point2f p)
         {
@@ -75,9 +88,15 @@ namespace pbrt
             return new FilterSample(p, (Float)1);
         }
 
-        public override Float Integral() { return 2 * radius.x * 2 * radius.y; }
+        public override Float Integral()
+        {
+            return 2 * radius.x * 2 * radius.y;
+        }
 
-        public override string ToString() { return pbrt.StringPrintf("[ BoxFilter radius: %s ]", radius); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ BoxFilter radius: %s ]", radius);
+        }
 
         public static BoxFilter Create(ParameterDictionary parameters, FileLoc loc)
         {
@@ -102,7 +121,10 @@ namespace pbrt
             sampler = new FilterSampler(this);
         }
 
-        public override Vector2f Radius() { return radius; }
+        public override Vector2f Radius()
+        {
+            return radius;
+        }
 
         public override Float Evaluate(Point2f p)
         {
@@ -116,7 +138,10 @@ namespace pbrt
                     (pbrt.GaussianIntegral(-radius.y, radius.y, 0, sigma) - 2 * radius.y * expY));
         }
 
-        public override FilterSample Sample(Point2f u) { return sampler.Sample(u); }
+        public override FilterSample Sample(Point2f u)
+        {
+            return sampler.Sample(u);
+        }
 
         public override string ToString()
         {
@@ -149,16 +174,25 @@ namespace pbrt
             sampler = new FilterSampler(this);
         }
 
-        public override Vector2f Radius() { return radius; }
+        public override Vector2f Radius()
+        {
+            return radius;
+        }
 
         public override Float Evaluate(Point2f p)
         {
             return Mitchell1D(2 * p.x / radius.x) * Mitchell1D(2 * p.y / radius.y);
         }
 
-        public override FilterSample Sample(Point2f u) { return sampler.Sample(u); }
+        public override FilterSample Sample(Point2f u)
+        {
+            return sampler.Sample(u);
+        }
 
-        public override Float Integral() { return radius.x * radius.y / 4; }
+        public override Float Integral()
+        {
+            return radius.x * radius.y / 4;
+        }
 
         // MitchellFilter Private Methods
         private Float Mitchell1D(Float x)
@@ -204,14 +238,20 @@ namespace pbrt
             sampler = new FilterSampler(this);
         }
 
-        public override Vector2f Radius() { return radius; }
+        public override Vector2f Radius()
+        {
+            return radius;
+        }
 
         public override Float Evaluate(Point2f p)
         {
             return pbrt.WindowedSinc(p.x, radius.x, tau) * pbrt.WindowedSinc(p.y, radius.y, tau);
         }
 
-        public override FilterSample Sample(Point2f u) { return sampler.Sample(u); }
+        public override FilterSample Sample(Point2f u)
+        {
+            return sampler.Sample(u);
+        }
 
         // Sinc Filter Method Definitions
         public override Float Integral()
@@ -256,9 +296,15 @@ namespace pbrt
     public sealed unsafe class TriangleFilter : Filter
     {
         // TriangleFilter Public Methods
-        public TriangleFilter(Vector2f radius) { this.radius = radius; }
+        public TriangleFilter(Vector2f radius)
+        {
+            this.radius = radius;
+        }
 
-        public override Vector2f Radius() { return radius; }
+        public override Vector2f Radius()
+        {
+            return radius;
+        }
 
         public override Float Evaluate(Point2f p)
         {
@@ -270,9 +316,15 @@ namespace pbrt
             return new FilterSample(new Point2f(pbrt.SampleTent(u[0], radius.x), pbrt.SampleTent(u[1], radius.y)), (Float)1);
         }
 
-        public override Float Integral() { return pbrt.Sqr(radius.x) * pbrt.Sqr(radius.y); }
+        public override Float Integral()
+        {
+            return pbrt.Sqr(radius.x) * pbrt.Sqr(radius.y);
+        }
 
-        public override string ToString() { return pbrt.StringPrintf("[ TriangleFilter radius: %s ]", radius); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ TriangleFilter radius: %s ]", radius);
+        }
 
         public static TriangleFilter Create(ParameterDictionary parameters, FileLoc loc)
         {

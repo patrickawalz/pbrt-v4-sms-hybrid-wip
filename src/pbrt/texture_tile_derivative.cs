@@ -521,7 +521,10 @@ namespace pbrt
 
     public sealed unsafe partial class FloatBerconTileTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         // What the tile is: the weight of the tile times the texture of the tile, and the rest of it by the texture toward the edge
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
@@ -596,7 +599,10 @@ namespace pbrt
 
     public sealed unsafe partial class SpectrumBerconTileTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)

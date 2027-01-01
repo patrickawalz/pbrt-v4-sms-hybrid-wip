@@ -91,9 +91,23 @@ Options:
     {
         Stream s;
         int peeked = -2;
-        public CharStream(Stream s) { this.s = new BufferedStream(s); }
-        public int Peek() { if (peeked == -2) peeked = s.ReadByte(); return peeked; }
-        public int Get() { int c = Peek(); peeked = -2; return c; }
+        public CharStream(Stream s)
+        {
+            this.s = new BufferedStream(s);
+        }
+
+        public int Peek()
+        {
+            if (peeked == -2) peeked = s.ReadByte();
+            return peeked;
+        }
+
+        public int Get()
+        {
+            int c = Peek();
+            peeked = -2;
+            return c;
+        }
 
         // Returns true and sets v if a float could be scanned.
         public bool ScanFloat(out float v)

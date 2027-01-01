@@ -187,8 +187,15 @@ namespace pbrt
         const int geometryAovSamples = 8;
 
         // the absolute luminance: the contribution of a path can be negative (a signed null coefficient), the chains follow its size and the splat carries its sign
-        static Float c(SampledSpectrum L, SampledWavelengths lambda) { return std.abs(L.y(lambda)); }
-        static Point2i PI2(Point2f p) { return new Point2i((int)p.x, (int)p.y); }
+        static Float c(SampledSpectrum L, SampledWavelengths lambda)
+        {
+            return std.abs(L.y(lambda));
+        }
+
+        static Point2i PI2(Point2f p)
+        {
+            return new Point2i((int)p.x, (int)p.y);
+        }
 
         public override void Render()
         {

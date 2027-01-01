@@ -221,20 +221,65 @@ namespace pbrt
     public unsafe struct InternedString : IEquatable<InternedString>
     {
         // InternedString Public Methods
-        public InternedString(string str) { this.str = str; }
-        public static implicit operator string(InternedString s) { return s.str; }
+        public InternedString(string str)
+        {
+            this.str = str;
+        }
 
-        public static bool operator ==(InternedString a, string s) { return a.str == s; }
-        public static bool operator !=(InternedString a, string s) { return a.str != s; }
-        public static bool operator ==(InternedString a, InternedString b) { return a.str == b.str; }
-        public static bool operator !=(InternedString a, InternedString b) { return a.str != b.str; }
-        public static bool operator <(InternedString a, string s) { return string.CompareOrdinal(a.str, s) < 0; }
-        public static bool operator >(InternedString a, string s) { return string.CompareOrdinal(a.str, s) > 0; }
-        public bool Equals(InternedString o) { return str == o.str; }
-        public override bool Equals(object o) { return o is InternedString i && i.str == str; }
-        public override int GetHashCode() { return str == null ? 0 : str.GetHashCode(); }
+        public static implicit operator string(InternedString s)
+        {
+            return s.str;
+        }
 
-        public override string ToString() { return str; }
+        public static bool operator ==(InternedString a, string s)
+        {
+            return a.str == s;
+        }
+
+        public static bool operator !=(InternedString a, string s)
+        {
+            return a.str != s;
+        }
+
+        public static bool operator ==(InternedString a, InternedString b)
+        {
+            return a.str == b.str;
+        }
+
+        public static bool operator !=(InternedString a, InternedString b)
+        {
+            return a.str != b.str;
+        }
+
+        public static bool operator <(InternedString a, string s)
+        {
+            return string.CompareOrdinal(a.str, s) < 0;
+        }
+
+        public static bool operator >(InternedString a, string s)
+        {
+            return string.CompareOrdinal(a.str, s) > 0;
+        }
+
+        public bool Equals(InternedString o)
+        {
+            return str == o.str;
+        }
+
+        public override bool Equals(object o)
+        {
+            return o is InternedString i && i.str == str;
+        }
+
+        public override int GetHashCode()
+        {
+            return str == null ? 0 : str.GetHashCode();
+        }
+
+        public override string ToString()
+        {
+            return str;
+        }
 
         private string str;
     }

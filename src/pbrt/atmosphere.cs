@@ -265,12 +265,21 @@ namespace pbrt
         }
 
         // The Rayleigh share of the scattering and the depolarised share of the Rayleigh phase function at each wavelength
-        public SampledSpectrum RayleighShare() { return rayleighShare; }
+        public SampledSpectrum RayleighShare()
+        {
+            return rayleighShare;
+        }
 
         // The share of each aerosol species in the aerosol scattering at each wavelength
-        public SampledSpectrum[] SpeciesWeights() { return speciesWeights; }
+        public SampledSpectrum[] SpeciesWeights()
+        {
+            return speciesWeights;
+        }
 
-        public override bool WavelengthDependent() { return true; }
+        public override bool WavelengthDependent()
+        {
+            return true;
+        }
 
         // The cosine of the scattering angle (the angle between the direction of travel before and after the scattering) from pbrt's wo and wi
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -307,7 +316,10 @@ namespace pbrt
             return (Float)Value(0, cosineScatter, cell, fraction);
         }
 
-        public override Float PDF(Vector3f wo, Vector3f wi) { return p(wo, wi); }
+        public override Float PDF(Vector3f wo, Vector3f wi)
+        {
+            return p(wo, wi);
+        }
 
         public override SampledSpectrum pSpectral(Vector3f wo, Vector3f wi)
         {
@@ -835,7 +847,10 @@ namespace pbrt
             }
         }
 
-        public MieSpecies[] AerosolSpecies() { return species; }
+        public MieSpecies[] AerosolSpecies()
+        {
+            return species;
+        }
 
         // The temperature in K and the number densities in 1/m^3 of NO2 and O2 at the altitude h (m)
         double Temperature(double h)
@@ -952,14 +967,35 @@ namespace pbrt
                                 (Float)topAltitudeMeters, shellRadius.Length - 1);
         }
 
-        public override bool IsEmissive() { return false; }
+        public override bool IsEmissive()
+        {
+            return false;
+        }
 
-        public double CenterX() { return cx; }
-        public double CenterY() { return cy; }
-        public double CenterZ() { return cz; }
+        public double CenterX()
+        {
+            return cx;
+        }
+
+        public double CenterY()
+        {
+            return cy;
+        }
+
+        public double CenterZ()
+        {
+            return cz;
+        }
         // The radius of the planet in scene units, for the shadow it casts
-        public double PlanetRadiusUnits() { return planetRadiusUnits; }
-        public double[] ShellRadii() { return shellRadius; }
+        public double PlanetRadiusUnits()
+        {
+            return planetRadiusUnits;
+        }
+
+        public double[] ShellRadii()
+        {
+            return shellRadius;
+        }
 
         // The altitude above the planet in metres of a point of the scene
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

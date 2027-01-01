@@ -14,7 +14,10 @@ namespace pbrt
         private static bool suppressErrorMessages = false;
         private static readonly object errorMutex = new object();
 
-        public static void SuppressErrorMessages() { suppressErrorMessages = true; }
+        public static void SuppressErrorMessages()
+        {
+            suppressErrorMessages = true;
+        }
 
         private static string FormatLocation(FileLoc loc, string prefix, string message)
         {
@@ -29,7 +32,10 @@ namespace pbrt
             lock (errorMutex) Console.Error.WriteLine(FormatLocation(loc, "Warning: ", message));
         }
 
-        public static void Warning(string message) { Warning((FileLoc)null, message); }
+        public static void Warning(string message)
+        {
+            Warning((FileLoc)null, message);
+        }
 
         public static void Error(FileLoc loc, string message)
         {
@@ -38,7 +44,10 @@ namespace pbrt
             lock (errorMutex) Console.Error.WriteLine(FormatLocation(loc, "Error: ", message));
         }
 
-        public static void Error(string message) { Error((FileLoc)null, message); }
+        public static void Error(string message)
+        {
+            Error((FileLoc)null, message);
+        }
 
         public static void ErrorExit(FileLoc loc, string message)
         {
@@ -46,14 +55,27 @@ namespace pbrt
             throw new FatalException(message);
         }
 
-        public static void ErrorExit(string message) { ErrorExit((FileLoc)null, message); }
+        public static void ErrorExit(string message)
+        {
+            ErrorExit((FileLoc)null, message);
+        }
     }
 
     public unsafe class FileLoc
     {
-        public FileLoc() { }
-        public FileLoc(string filename) { this.filename = filename; }
-        public override string ToString() { return $"{filename}:{line}:{column}"; }
+        public FileLoc()
+        {
+        }
+
+        public FileLoc(string filename)
+        {
+            this.filename = filename;
+        }
+
+        public override string ToString()
+        {
+            return $"{filename}:{line}:{column}";
+        }
 
         public string filename;
         public int line = 1, column = 0;

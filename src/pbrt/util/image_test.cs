@@ -8,7 +8,10 @@ namespace pbrt
 {
     public static unsafe class ImageTests
     {
-        private static string[] Names(params string[] n) { return n; }
+        private static string[] Names(params string[] n)
+        {
+            return n;
+        }
 
         [TEST("Image", "Basics")]
         public static void Image_Basics()
@@ -738,7 +741,10 @@ namespace pbrt
 
         ///////////////////////////////////////////////////////////////////////////
 
-        private static string inTestDir(string path) { return path; }
+        private static string inTestDir(string path)
+        {
+            return path;
+        }
 
         private static void TestRoundTrip(string fn)
         {
@@ -803,15 +809,27 @@ namespace pbrt
         }
 
         [TEST("ImageIO", "RoundTripEXR")]
-        public static void ImageIO_RoundTripEXR() { TestRoundTrip("out.exr"); }
+        public static void ImageIO_RoundTripEXR()
+        {
+            TestRoundTrip("out.exr");
+        }
 
         [TEST("ImageIO", "RoundTripPFM")]
-        public static void ImageIO_RoundTripPFM() { TestRoundTrip("out.pfm"); }
+        public static void ImageIO_RoundTripPFM()
+        {
+            TestRoundTrip("out.pfm");
+        }
 
         [TEST("ImageIO", "RoundTripPNG")]
-        public static void ImageIO_RoundTripPNG() { TestRoundTrip("out.png"); }
+        public static void ImageIO_RoundTripPNG()
+        {
+            TestRoundTrip("out.png");
+        }
 
         [TEST("ImageIO", "RoundTripQOI")]
-        public static void ImageIO_RoundTripQOI() { TestRoundTrip("out.qoi"); }
+        public static void ImageIO_RoundTripQOI()
+        {
+            TestRoundTrip("out.qoi");
+        }
     }
 }

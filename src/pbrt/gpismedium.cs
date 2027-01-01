@@ -340,7 +340,10 @@ namespace pbrt
             *highSlope = 1 / norm - f * (2 * f - 1) / (norm * norm * norm);
         }
 
-        public override bool IsEmissive() { return false; }
+        public override bool IsEmissive()
+        {
+            return false;
+        }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {

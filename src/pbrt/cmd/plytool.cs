@@ -336,7 +336,10 @@ options:
         return 0;
     }
 
-    static pstd.span<T> Sp<T>(pstd.vector<T> v) { return new pstd.span<T>(v.data(), 0, (int)v.size()); }
+    static pstd.span<T> Sp<T>(pstd.vector<T> v)
+    {
+        return new pstd.span<T>(v.data(), 0, (int)v.size());
+    }
 
     static int displace(List<string> args)
     {

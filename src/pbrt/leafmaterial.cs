@@ -44,7 +44,10 @@ namespace pbrt
             this.nSamples = nSamples;
         }
 
-        public static string Name() { return "LeafMaterial"; }
+        public static string Name()
+        {
+            return "LeafMaterial";
+        }
 
         // The absorption coefficient per unit of thickness of the pigments at the wavelength, for the pigment contents
         public static Float Absorption(Float lambda, Float chlorophyll, Float carotenoid, Float anthocyanin)

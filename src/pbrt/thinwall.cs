@@ -29,7 +29,9 @@ namespace pbrt
     // angle to the microfacet.
     public sealed unsafe class ThinSheetBxDF : BxDF
     {
-        public ThinSheetBxDF() { }
+        public ThinSheetBxDF()
+        {
+        }
 
         public ThinSheetBxDF(Float eta, Float alphaX, Float alphaY, SampledSpectrum colour)
         {
@@ -40,9 +42,15 @@ namespace pbrt
             transmitted = new TrowbridgeReitzDistribution(alphaX * through, alphaY * through);
         }
 
-        public static string Name() { return "ThinSheetBxDF"; }
+        public static string Name()
+        {
+            return "ThinSheetBxDF";
+        }
 
-        public override string ToString() { return StringPrintf("[ ThinSheetBxDF eta: %f colour: %s ]", eta, colour); }
+        public override string ToString()
+        {
+            return StringPrintf("[ ThinSheetBxDF eta: %f colour: %s ]", eta, colour);
+        }
 
         public override BxDFFlags Flags()
         {
@@ -138,7 +146,10 @@ namespace pbrt
             return !matrix.HasNaNs();
         }
 
-        public override bool HasMuellerMatrix() { return true; }
+        public override bool HasMuellerMatrix()
+        {
+            return true;
+        }
 
         public override SampledSpectrum f(BSDF bsdf, Vector3f wo, Vector3f wi, TransportMode mode, out bool polarised, out Attenuation matrix)
         {
@@ -173,7 +184,10 @@ namespace pbrt
             pt = (sampleFlags & BxDFReflTransFlags.Transmission) != 0 ? T.Average() : 0;
         }
 
-        private static Vector3f Above(Vector3f w) { return new Vector3f(w.x, w.y, std.abs(w.z)); }
+        private static Vector3f Above(Vector3f w)
+        {
+            return new Vector3f(w.x, w.y, std.abs(w.z));
+        }
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
         {
@@ -286,7 +300,9 @@ namespace pbrt
     // given, the transmitted one below the sheet.
     public sealed unsafe class TranslucentEonBxDF : BxDF
     {
-        public TranslucentEonBxDF() { }
+        public TranslucentEonBxDF()
+        {
+        }
 
         public TranslucentEonBxDF(SampledSpectrum S, Float g, Float roughness)
         {
@@ -294,9 +310,15 @@ namespace pbrt
             lobe = new EonDiffuseBxDF(S, roughness);
         }
 
-        public static string Name() { return "TranslucentEonBxDF"; }
+        public static string Name()
+        {
+            return "TranslucentEonBxDF";
+        }
 
-        public override string ToString() { return StringPrintf("[ TranslucentEonBxDF reflected: %f of: %s ]", back, lobe); }
+        public override string ToString()
+        {
+            return StringPrintf("[ TranslucentEonBxDF reflected: %f of: %s ]", back, lobe);
+        }
 
         public override BxDFFlags Flags()
         {
@@ -307,7 +329,10 @@ namespace pbrt
         {
         }
 
-        private static Vector3f Above(Vector3f w) { return new Vector3f(w.x, w.y, std.abs(w.z)); }
+        private static Vector3f Above(Vector3f w)
+        {
+            return new Vector3f(w.x, w.y, std.abs(w.z));
+        }
 
         private Float Share(bool reflect, BxDFReflTransFlags sampleFlags)
         {
@@ -370,7 +395,9 @@ namespace pbrt
     // of the relative indices of the interfaces above. (wo above: the path of radiance goes down through the base.)
     public sealed unsafe class LeavingBxDF : BxDF
     {
-        public LeavingBxDF() { }
+        public LeavingBxDF()
+        {
+        }
 
         public LeavingBxDF(BxDF inner, Float eta)
         {
@@ -378,11 +405,25 @@ namespace pbrt
             this.eta = eta;
         }
 
-        public static string Name() { return "LeavingBxDF"; }
+        public static string Name()
+        {
+            return "LeavingBxDF";
+        }
 
-        public override string ToString() { return StringPrintf("[ LeavingBxDF eta: %f of: %s ]", eta, inner); }
-        public override BxDFFlags Flags() { return inner.Flags(); }
-        public override void Regularize() { inner.Regularize(); }
+        public override string ToString()
+        {
+            return StringPrintf("[ LeavingBxDF eta: %f of: %s ]", eta, inner);
+        }
+
+        public override BxDFFlags Flags()
+        {
+            return inner.Flags();
+        }
+
+        public override void Regularize()
+        {
+            inner.Regularize();
+        }
 
         private Float Scale(Vector3f wo, Vector3f wi, TransportMode mode)
         {
@@ -395,7 +436,10 @@ namespace pbrt
             return wo.z > 0 ? eta * eta : 1 / (eta * eta);
         }
 
-        public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode) { return inner.f(wo, wi, mode) * Scale(wo, wi, mode); }
+        public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
+        {
+            return inner.f(wo, wi, mode) * Scale(wo, wi, mode);
+        }
 
         public override SampledSpectrum DiffusePart(Vector3f wo, Vector3f wi, TransportMode mode, SampledSpectrum f)
         {
@@ -419,7 +463,10 @@ namespace pbrt
             return inner.PDF(wo, wi, mode, sampleFlags);
         }
 
-        public override bool HasMuellerMatrix() { return LobeMatrices.Has(inner); }
+        public override bool HasMuellerMatrix()
+        {
+            return LobeMatrices.Has(inner);
+        }
 
         public override SampledSpectrum f(BSDF bsdf, Vector3f wo, Vector3f wi, TransportMode mode, out bool polarised, out Attenuation matrix)
         {
@@ -450,16 +497,39 @@ namespace pbrt
     // layers on the side of wo only).
     public sealed unsafe class OrientedBxDF : BxDF
     {
-        public OrientedBxDF() { }
-        public OrientedBxDF(BxDF inner) { this.inner = inner; }
+        public OrientedBxDF()
+        {
+        }
 
-        public static string Name() { return "OrientedBxDF"; }
+        public OrientedBxDF(BxDF inner)
+        {
+            this.inner = inner;
+        }
 
-        public override string ToString() { return StringPrintf("[ OrientedBxDF of: %s ]", inner); }
-        public override BxDFFlags Flags() { return inner.Flags(); }
-        public override void Regularize() { inner.Regularize(); }
+        public static string Name()
+        {
+            return "OrientedBxDF";
+        }
 
-        private static Vector3f Mirror(Vector3f w) { return new Vector3f(w.x, w.y, -w.z); }
+        public override string ToString()
+        {
+            return StringPrintf("[ OrientedBxDF of: %s ]", inner);
+        }
+
+        public override BxDFFlags Flags()
+        {
+            return inner.Flags();
+        }
+
+        public override void Regularize()
+        {
+            inner.Regularize();
+        }
+
+        private static Vector3f Mirror(Vector3f w)
+        {
+            return new Vector3f(w.x, w.y, -w.z);
+        }
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
         {
@@ -499,7 +569,10 @@ namespace pbrt
 
         // The matrices of the lobe: with the directions mirrored it is given the frame of the surface mirrored too, so that the
         // frames of its matrices are those of the directions as they are
-        public override bool HasMuellerMatrix() { return LobeMatrices.Has(inner); }
+        public override bool HasMuellerMatrix()
+        {
+            return LobeMatrices.Has(inner);
+        }
 
         public override SampledSpectrum f(BSDF bsdf, Vector3f wo, Vector3f wi, TransportMode mode, out bool polarised, out Attenuation matrix)
         {

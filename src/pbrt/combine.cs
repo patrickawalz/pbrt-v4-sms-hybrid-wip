@@ -21,9 +21,15 @@ namespace pbrt
     // at the normal that sends one direction to the other.
     public static unsafe class LobeMatrices
     {
-        public static bool Stock(BxDF lobe) { return lobe is ConductorBxDF || lobe is DielectricBxDF; }
+        public static bool Stock(BxDF lobe)
+        {
+            return lobe is ConductorBxDF || lobe is DielectricBxDF;
+        }
 
-        public static bool Has(BxDF lobe) { return Stock(lobe) || lobe is ThinDielectricBxDF || lobe.HasMuellerMatrix(); }
+        public static bool Has(BxDF lobe)
+        {
+            return Stock(lobe) || lobe is ThinDielectricBxDF || lobe.HasMuellerMatrix();
+        }
 
         public static SampledSpectrum f(BxDF lobe, BSDF bsdf, Vector3f wo, Vector3f wi, TransportMode mode, out bool polarised, out Attenuation matrix)
         {
@@ -82,15 +88,40 @@ namespace pbrt
     // AnyBxDF Definition
     public sealed unsafe class AnyBxDF : BxDF
     {
-        public AnyBxDF() { inner = new DiffuseBxDF(new SampledSpectrum(0f)); }
-        public AnyBxDF(BxDF inner) { this.inner = inner; }
+        public AnyBxDF()
+        {
+            inner = new DiffuseBxDF(new SampledSpectrum(0f));
+        }
 
-        public override BxDFFlags Flags() { return inner.Flags(); }
-        public override string ToString() { return inner.ToString(); }
-        public override void Regularize() { inner.Regularize(); }
-        public override bool HasMuellerMatrix() { return inner.HasMuellerMatrix(); }
+        public AnyBxDF(BxDF inner)
+        {
+            this.inner = inner;
+        }
 
-        public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode) { return inner.f(wo, wi, mode); }
+        public override BxDFFlags Flags()
+        {
+            return inner.Flags();
+        }
+
+        public override string ToString()
+        {
+            return inner.ToString();
+        }
+
+        public override void Regularize()
+        {
+            inner.Regularize();
+        }
+
+        public override bool HasMuellerMatrix()
+        {
+            return inner.HasMuellerMatrix();
+        }
+
+        public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
+        {
+            return inner.f(wo, wi, mode);
+        }
 
         public override SampledSpectrum DiffusePart(Vector3f wo, Vector3f wi, TransportMode mode, SampledSpectrum f)
         {
@@ -139,16 +170,40 @@ namespace pbrt
             this.transmission = transmission;
         }
 
-        public override BxDFFlags Flags() { return inner.Flags(); }
-        public override string ToString() { return StringPrintf("[ TintedBxDF reflection: %s transmission: %s of: %s ]", reflection, transmission, inner); }
-        public override void Regularize() { inner.Regularize(); }
-        public override bool HasMuellerMatrix() { return LobeMatrices.Has(inner); }
+        public override BxDFFlags Flags()
+        {
+            return inner.Flags();
+        }
 
-        public BxDF Inner() { return inner; }
+        public override string ToString()
+        {
+            return StringPrintf("[ TintedBxDF reflection: %s transmission: %s of: %s ]", reflection, transmission, inner);
+        }
 
-        private SampledSpectrum Tint(Vector3f wo, Vector3f wi) { return wo.z * wi.z > 0 ? reflection : transmission; }
+        public override void Regularize()
+        {
+            inner.Regularize();
+        }
 
-        public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode) { return inner.f(wo, wi, mode) * Tint(wo, wi); }
+        public override bool HasMuellerMatrix()
+        {
+            return LobeMatrices.Has(inner);
+        }
+
+        public BxDF Inner()
+        {
+            return inner;
+        }
+
+        private SampledSpectrum Tint(Vector3f wo, Vector3f wi)
+        {
+            return wo.z * wi.z > 0 ? reflection : transmission;
+        }
+
+        public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
+        {
+            return inner.f(wo, wi, mode) * Tint(wo, wi);
+        }
 
         public override SampledSpectrum DiffusePart(Vector3f wo, Vector3f wi, TransportMode mode, SampledSpectrum f)
         {
@@ -257,7 +312,10 @@ namespace pbrt
                    lobe is DielectricBxDF || lobe is LuxCompensatedBxDF;
         }
 
-        public bool IsExact() { return exact; }
+        public bool IsExact()
+        {
+            return exact;
+        }
 
         // The mix of two: `second` with the weight w, `first` with 1 - w (either alone at the ends: no mix is built)
         public static BxDF Of(BxDF first, BxDF second, Float w)
@@ -274,8 +332,15 @@ namespace pbrt
             return new MixBxDF(new BxDF[] { first, second }, new Float[] { 1 - w, w });
         }
 
-        public int Count() { return parts.Length; }
-        public BxDF Part(int i) { return parts[i]; }
+        public int Count()
+        {
+            return parts.Length;
+        }
+
+        public BxDF Part(int i)
+        {
+            return parts[i];
+        }
 
         public override BxDFFlags Flags()
         {
@@ -497,7 +562,9 @@ namespace pbrt
     // StackBxDF Definition
     public sealed unsafe class StackBxDF : LayeredBxDF<AnyBxDF, AnyBxDF>
     {
-        public StackBxDF() : base(true) { }
+        public StackBxDF() : base(true)
+        {
+        }
 
         // top over bottom. thickness, albedo and g are those of the medium between them as pbrt has them (extinction 1 for the
         // unit of thickness); a medium that only absorbs is given by its optical depth by wavelength along the normal instead
@@ -516,10 +583,20 @@ namespace pbrt
             return stack;
         }
 
-        public static string Name() { return "StackBxDF"; }
+        public static string Name()
+        {
+            return "StackBxDF";
+        }
 
-        public BxDF Top() { return top.inner; }
-        public BxDF Bottom() { return bottom.inner; }
+        public BxDF Top()
+        {
+            return top.inner;
+        }
+
+        public BxDF Bottom()
+        {
+            return bottom.inner;
+        }
 
         // Every stack under the BxDF given evaluated from both directions (LayeredBxDF.reciprocal)
         public static void SetReciprocal(BxDF lobe, bool on)

@@ -44,9 +44,15 @@ namespace pbrt
             return "[ OrientedCrystalPhase ]";
         }
 
-        public override bool WavelengthDependent() { return true; }
+        public override bool WavelengthDependent()
+        {
+            return true;
+        }
 
-        public override bool DependsOnAngleOnly() { return false; }
+        public override bool DependsOnAngleOnly()
+        {
+            return false;
+        }
 
         // Whether one of the directions is that of the sunlight, and the direction of travel of the other light
         bool Sun(Vector3f wo, Vector3f wi, double* x, double* y, double* z)

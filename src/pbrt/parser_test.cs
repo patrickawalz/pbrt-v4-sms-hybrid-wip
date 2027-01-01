@@ -8,7 +8,10 @@ namespace pbrt
 {
     public static unsafe class ParserTests
     {
-        private static string inTestDir(string path) { return path; }
+        private static string inTestDir(string path)
+        {
+            return path;
+        }
 
         private static List<string> extract(Tokenizer t)
         {

@@ -224,7 +224,10 @@ namespace pbrt
         }
 
         // Medium Interface
-        public override bool IsEmissive() { return true; }
+        public override bool IsEmissive()
+        {
+            return true;
+        }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {

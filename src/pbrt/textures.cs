@@ -66,7 +66,10 @@ namespace pbrt
         // struct : public PtexErrorHandler { void reportError(const char *error) override { Error("%s", error); } } errorHandler;
         private sealed class PtexErrorHandlerImpl : Ptex.PtexErrorHandler
         {
-            public override void reportError(string error) { pbrt.Error(error); }
+            public override void reportError(string error)
+            {
+                pbrt.Error(error);
+            }
         }
         internal static readonly Ptex.PtexErrorHandler ptexErrorHandler = new PtexErrorHandlerImpl();
 
@@ -372,7 +375,10 @@ namespace pbrt
     public sealed unsafe class SphericalMapping : TextureMapping2D
     {
         // SphericalMapping Public Methods
-        public SphericalMapping(Transform textureFromRender) { this.textureFromRender = textureFromRender; }
+        public SphericalMapping(Transform textureFromRender)
+        {
+            this.textureFromRender = textureFromRender;
+        }
 
         public override TexCoord2D Map(TextureEvalContext ctx)
         {
@@ -432,7 +438,10 @@ namespace pbrt
     public sealed unsafe class CylindricalMapping : TextureMapping2D
     {
         // CylindricalMapping Public Methods
-        public CylindricalMapping(Transform textureFromRender) { this.textureFromRender = textureFromRender; }
+        public CylindricalMapping(Transform textureFromRender)
+        {
+            this.textureFromRender = textureFromRender;
+        }
 
         public override TexCoord2D Map(TextureEvalContext ctx)
         {
@@ -554,7 +563,10 @@ namespace pbrt
     public sealed unsafe class PointTransformMapping : TextureMapping3D
     {
         // PointTransformMapping Public Methods
-        public PointTransformMapping(Transform textureFromRender) { this.textureFromRender = textureFromRender; }
+        public PointTransformMapping(Transform textureFromRender)
+        {
+            this.textureFromRender = textureFromRender;
+        }
 
         public override TexCoord3D Map(TextureEvalContext ctx)
         {
@@ -573,13 +585,35 @@ namespace pbrt
     // FloatConstantTexture Definition
     public sealed unsafe partial class FloatConstantTexture : FloatTexture
     {
-        public FloatConstantTexture(Float value) { this.value = value; }
-        public override Float Evaluate(TextureEvalContext ctx) { return value; }
-        public override Float MinValue() { return value; }
-        public override Float MaxValue() { return value; }
-        public override Float RegionMean(Bounds3f region) { return value; }
+        public FloatConstantTexture(Float value)
+        {
+            this.value = value;
+        }
 
-        public override string ToString() { return pbrt.StringPrintf("[ FloatConstantTexture value: %f ]", value); }
+        public override Float Evaluate(TextureEvalContext ctx)
+        {
+            return value;
+        }
+
+        public override Float MinValue()
+        {
+            return value;
+        }
+
+        public override Float MaxValue()
+        {
+            return value;
+        }
+
+        public override Float RegionMean(Bounds3f region)
+        {
+            return value;
+        }
+
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ FloatConstantTexture value: %f ]", value);
+        }
         // FloatConstantTexture Public Methods
         public static FloatConstantTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters,
                                                   FileLoc loc)
@@ -594,15 +628,24 @@ namespace pbrt
     public sealed unsafe partial class SpectrumConstantTexture : SpectrumTexture
     {
         // SpectrumConstantTexture Public Methods
-        public SpectrumConstantTexture(Spectrum value) { this.value = value; }
+        public SpectrumConstantTexture(Spectrum value)
+        {
+            this.value = value;
+        }
 
-        public override Float MaxValue() { return value.MaxValue(); }
+        public override Float MaxValue()
+        {
+            return value.MaxValue();
+        }
 
         public override SampledSpectrum Evaluate(TextureEvalContext ctx, SampledWavelengths lambda)
         {
             return value.Sample(lambda);
         }
-        public override string ToString() { return pbrt.StringPrintf("[ SpectrumConstantTexture value: %s ]", value); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ SpectrumConstantTexture value: %s ]", value);
+        }
 
         public static SpectrumConstantTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters,
                                                      SpectrumType spectrumType, FileLoc loc)
@@ -784,7 +827,10 @@ namespace pbrt
             this.map2D = map2D; this.map3D = map3D; tex = new SpectrumTexture[] { tex1, tex2 };
         }
 
-        public override Float MaxValue() { return std.max(tex[0].MaxValue(), tex[1].MaxValue()); }
+        public override Float MaxValue()
+        {
+            return std.max(tex[0].MaxValue(), tex[1].MaxValue());
+        }
 
         public override SampledSpectrum Evaluate(TextureEvalContext ctx, SampledWavelengths lambda)
         {
@@ -893,7 +939,10 @@ namespace pbrt
             this.mapping = mapping; this.outsideDot = outsideDot; this.insideDot = insideDot;
         }
 
-        public override Float MaxValue() { return std.max(insideDot.MaxValue(), outsideDot.MaxValue()); }
+        public override Float MaxValue()
+        {
+            return std.max(insideDot.MaxValue(), outsideDot.MaxValue());
+        }
 
         public override SampledSpectrum Evaluate(TextureEvalContext ctx, SampledWavelengths lambda)
         {
@@ -933,8 +982,15 @@ namespace pbrt
             this.mapping = mapping; this.omega = omega; this.octaves = octaves;
         }
 
-        public override Float MinValue() { return -pbrt.FBmBound(omega, octaves); }
-        public override Float MaxValue() { return pbrt.FBmBound(omega, octaves); }
+        public override Float MinValue()
+        {
+            return -pbrt.FBmBound(omega, octaves);
+        }
+
+        public override Float MaxValue()
+        {
+            return pbrt.FBmBound(omega, octaves);
+        }
 
         public override void RegionBounds(Bounds3f region, out Float lo, out Float hi)
         {
@@ -991,7 +1047,11 @@ namespace pbrt
             return t != null && filename == t.filename && filterOptions.Equals(t.filterOptions) &&
                    ReferenceEquals(encoding, t.encoding) && wrapMode == t.wrapMode;
         }
-        public override bool Equals(object o) { return Equals(o as TexInfo); }
+        public override bool Equals(object o)
+        {
+            return Equals(o as TexInfo);
+        }
+
         public override int GetHashCode()
         {
             return HashCode.Combine(filename, filterOptions, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(encoding), wrapMode);
@@ -1040,11 +1100,20 @@ namespace pbrt
             }
         }
 
-        public MIPMap GetMIPMap() { return mipmap; }
+        public MIPMap GetMIPMap()
+        {
+            return mipmap;
+        }
 
-        public static void ClearCache() { lock (textureCacheMutex) { textureCache.Clear(); } }
+        public static void ClearCache()
+        {
+            lock (textureCacheMutex) { textureCache.Clear(); }
+        }
 
-        public void MultiplyScale(Float s) { scale *= s; }
+        public void MultiplyScale(Float s)
+        {
+            scale *= s;
+        }
 
         // ImageTextureBase Protected Members
         protected TextureMapping2D mapping;
@@ -1158,8 +1227,15 @@ namespace pbrt
             return std.max(a, b);
         }
 
-        public void MultiplyScale(Float s) { scale *= s; }
-        public FloatImageTexture Clone() { return (FloatImageTexture)MemberwiseClone(); }
+        public void MultiplyScale(Float s)
+        {
+            scale *= s;
+        }
+
+        public FloatImageTexture Clone()
+        {
+            return (FloatImageTexture)MemberwiseClone();
+        }
 
         // (not in pbrt-v4) Bounds of the texels a lookup in the region can read, from a min/max pyramid
         public override void RegionBounds(Bounds3f region, out Float lo, out Float hi)
@@ -1269,7 +1345,11 @@ namespace pbrt
             rgbTexture = new ImageRGB(this);
         }
 
-        public void MultiplyScale(Float s) { scale *= s; }
+        public void MultiplyScale(Float s)
+        {
+            scale *= s;
+        }
+
         public SpectrumImageTexture Clone()
         {
             SpectrumImageTexture clone = (SpectrumImageTexture)MemberwiseClone();
@@ -1355,7 +1435,10 @@ namespace pbrt
         };
 
         // the result is an RGBAlbedoSpectrum, which is <= 1
-        public override Float MaxValue() { return 1; }
+        public override Float MaxValue()
+        {
+            return 1;
+        }
 
         public override string ToString()
         {
@@ -1536,7 +1619,10 @@ namespace pbrt
             this.tex1 = tex1; this.tex2 = tex2; this.dir = dir;
         }
 
-        public override Float MaxValue() { return std.max(tex1.MaxValue(), tex2.MaxValue()); }
+        public override Float MaxValue()
+        {
+            return std.max(tex1.MaxValue(), tex2.MaxValue());
+        }
 
         public override SampledSpectrum Evaluate(TextureEvalContext ctx, SampledWavelengths lambda)
         {
@@ -1668,7 +1754,10 @@ namespace pbrt
         {
             return pbrt.StringPrintf("valid: %s filename: %s encoding: %s scale: %f", valid, filename, encoding, scale);
         }
-        internal string BaseToStringInternal() { return BaseToString(); }
+        internal string BaseToStringInternal()
+        {
+            return BaseToString();
+        }
 
         private bool valid;
         private string filename;
@@ -1683,10 +1772,20 @@ namespace pbrt
         {
             b = new PtexTextureBase(filename, encoding, scale);
         }
-        public override string ToString() { return pbrt.StringPrintf("[ FloatPtexTexture %s ]", BaseToStringPublic()); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ FloatPtexTexture %s ]", BaseToStringPublic());
+        }
         // Ptex face data can't be bounded without reading the whole file
-        public override Float MinValue() { return -pbrt.Infinity; }
-        public override Float MaxValue() { return pbrt.Infinity; }
+        public override Float MinValue()
+        {
+            return -pbrt.Infinity;
+        }
+
+        public override Float MaxValue()
+        {
+            return pbrt.Infinity;
+        }
 
         public override Float Evaluate(TextureEvalContext ctx)
         {
@@ -1705,7 +1804,10 @@ namespace pbrt
             Float scale = parameters.GetOneFloat("scale", 1f);
             return new FloatPtexTexture(filename, encoding, scale);
         }
-        private string BaseToStringPublic() { return b.BaseToStringInternal(); }
+        private string BaseToStringPublic()
+        {
+            return b.BaseToStringInternal();
+        }
     }
 
     public sealed unsafe partial class SpectrumPtexTexture : SpectrumTexture
@@ -1717,8 +1819,15 @@ namespace pbrt
             b = new PtexTextureBase(filename, encoding, scale);
             this.spectrumType = spectrumType;
         }
-        public override string ToString() { return pbrt.StringPrintf("[ SpectrumPtexTexture %s ]", b.BaseToStringInternal()); }
-        public override Float MaxValue() { return pbrt.Infinity; }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ SpectrumPtexTexture %s ]", b.BaseToStringInternal());
+        }
+
+        public override Float MaxValue()
+        {
+            return pbrt.Infinity;
+        }
 
         public override SampledSpectrum Evaluate(TextureEvalContext ctx, SampledWavelengths lambda)
         {
@@ -1750,7 +1859,11 @@ namespace pbrt
     public sealed unsafe partial class FloatScaledTexture : FloatTexture
     {
         // FloatScaledTexture Public Methods
-        public FloatScaledTexture(FloatTexture tex, FloatTexture scale) { this.tex = tex; this.scale = scale; }
+        public FloatScaledTexture(FloatTexture tex, FloatTexture scale)
+        {
+            this.tex = tex;
+            this.scale = scale;
+        }
 
         public override Float MinValue()
         {
@@ -1821,9 +1934,16 @@ namespace pbrt
     public sealed unsafe partial class SpectrumScaledTexture : SpectrumTexture
     {
         // SpectrumScaledTexture Public Methods
-        public SpectrumScaledTexture(SpectrumTexture tex, FloatTexture scale) { this.tex = tex; this.scale = scale; }
+        public SpectrumScaledTexture(SpectrumTexture tex, FloatTexture scale)
+        {
+            this.tex = tex;
+            this.scale = scale;
+        }
 
-        public override Float MaxValue() { return tex.MaxValue() * std.max<Float>(0, scale.MaxValue()); }
+        public override Float MaxValue()
+        {
+            return tex.MaxValue() * std.max<Float>(0, scale.MaxValue());
+        }
 
         public override SampledSpectrum Evaluate(TextureEvalContext ctx, SampledWavelengths lambda)
         {
@@ -1871,9 +1991,15 @@ namespace pbrt
     public sealed unsafe partial class WindyTexture : FloatTexture
     {
         // WindyTexture Public Methods
-        public WindyTexture(TextureMapping3D mapping) { this.mapping = mapping; }
+        public WindyTexture(TextureMapping3D mapping)
+        {
+            this.mapping = mapping;
+        }
 
-        public override Float MinValue() { return -MaxValue(); }
+        public override Float MinValue()
+        {
+            return -MaxValue();
+        }
 
         public override Float MaxValue()
         {
@@ -1888,7 +2014,10 @@ namespace pbrt
             return std.abs(windStrength) * waveHeight;
         }
 
-        public override string ToString() { return pbrt.StringPrintf("[ WindyTexture mapping: %s ]", mapping); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ WindyTexture mapping: %s ]", mapping);
+        }
 
         public static WindyTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters, FileLoc loc)
         {
@@ -1914,7 +2043,10 @@ namespace pbrt
             return omega >= 0 ? 0 : -MaxValue();
         }
 
-        public override Float MaxValue() { return pbrt.TurbulenceBound(omega, octaves); }
+        public override Float MaxValue()
+        {
+            return pbrt.TurbulenceBound(omega, octaves);
+        }
 
         public override Float Evaluate(TextureEvalContext ctx)
         {

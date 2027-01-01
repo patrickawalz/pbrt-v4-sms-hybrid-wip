@@ -186,8 +186,15 @@ namespace pbrt
 
         const int geometryAovSamples = 8;
 
-        static Float c(SampledSpectrum L, SampledWavelengths lambda) { return L.y(lambda); }
-        static Point2i PI2(Point2f p) { return new Point2i((int)p.x, (int)p.y); }
+        static Float c(SampledSpectrum L, SampledWavelengths lambda)
+        {
+            return L.y(lambda);
+        }
+
+        static Point2i PI2(Point2f p)
+        {
+            return new Point2i((int)p.x, (int)p.y);
+        }
 
         public override void Render()
         {

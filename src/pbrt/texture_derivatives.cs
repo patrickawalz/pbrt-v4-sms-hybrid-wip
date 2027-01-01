@@ -20,7 +20,10 @@ namespace pbrt
 
     public sealed unsafe partial class FloatConstantTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -43,7 +46,10 @@ namespace pbrt
 
     public sealed unsafe partial class SpectrumConstantTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)
@@ -68,7 +74,10 @@ namespace pbrt
 
     public sealed unsafe partial class FloatBilerpTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -92,7 +101,10 @@ namespace pbrt
 
     public sealed unsafe partial class SpectrumBilerpTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)
@@ -197,7 +209,10 @@ namespace pbrt
 
     public sealed unsafe partial class FloatCheckerboardTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -227,7 +242,10 @@ namespace pbrt
 
     public sealed unsafe partial class SpectrumCheckerboardTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)
@@ -260,7 +278,10 @@ namespace pbrt
     // The dots: the texture of the side of the edge that the point is on (the edge itself is a step: no slope)
     public sealed unsafe partial class FloatDotsTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -284,7 +305,10 @@ namespace pbrt
 
     public sealed unsafe partial class SpectrumDotsTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)
@@ -297,7 +321,10 @@ namespace pbrt
 
     public sealed unsafe partial class FBmTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -319,7 +346,10 @@ namespace pbrt
 
     public sealed unsafe partial class WrinkledTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -342,7 +372,10 @@ namespace pbrt
     // |strength| height: strength = FBm(0.1 p) and height = FBm(p)
     public sealed unsafe partial class WindyTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -367,7 +400,10 @@ namespace pbrt
     // (1 - amount) tex1 + amount tex2
     public sealed unsafe partial class FloatMixTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -397,7 +433,10 @@ namespace pbrt
 
     public sealed unsafe partial class SpectrumMixTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)
@@ -430,7 +469,10 @@ namespace pbrt
     // amount tex1 + (1 - amount) tex2, the amount from the normal of the context, which does not move with the point
     public sealed unsafe partial class FloatDirectionMixTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -459,7 +501,10 @@ namespace pbrt
 
     public sealed unsafe partial class SpectrumDirectionMixTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)
@@ -490,7 +535,10 @@ namespace pbrt
     // tex scale
     public sealed unsafe partial class FloatScaledTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -515,7 +563,10 @@ namespace pbrt
 
     public sealed unsafe partial class SpectrumScaledTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override SampledSpectrum ValueAndDerivatives(TextureEvalContext ctx, SampledWavelengths lambda, TextureDirections directions,
                                                                SampledSpectrum* dfdu, SampledSpectrum* dfdv)
@@ -542,7 +593,10 @@ namespace pbrt
 
     public sealed unsafe partial class FloatAddTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -578,7 +632,10 @@ namespace pbrt
 
     public sealed unsafe partial class FloatSubtractTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -614,7 +671,10 @@ namespace pbrt
 
     public sealed unsafe partial class FloatAbsTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -636,7 +696,10 @@ namespace pbrt
 
     public sealed unsafe partial class FloatClampTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -660,7 +723,10 @@ namespace pbrt
     // tex1 / tex2, and 0 where tex2 is 0
     public sealed unsafe partial class FloatDivideTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -694,7 +760,10 @@ namespace pbrt
     // base^exponent, and 0 for a negative base with an exponent that is not whole
     public sealed unsafe partial class FloatPowerTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -723,7 +792,10 @@ namespace pbrt
     // The value held between the source limits, then mapped linearly from the source range to the target range
     public sealed unsafe partial class FloatRemapTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -779,7 +851,10 @@ namespace pbrt
     // The nearest multiple of the increment: a whole number of increments, which moves only as the increment does
     public sealed unsafe partial class FloatRoundingTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -815,7 +890,10 @@ namespace pbrt
     // tex - trunc(tex / modulo) modulo, and 0 where modulo is 0
     public sealed unsafe partial class FloatModuloTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -850,7 +928,10 @@ namespace pbrt
     // 0 or 1: flat on both sides of where the two textures cross
     public sealed unsafe partial class FloatCompareTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
@@ -875,7 +956,10 @@ namespace pbrt
     // none beyond the ends)
     public sealed unsafe partial class FloatRampTexture
     {
-        public override bool HasAnalyticDerivatives() { return true; }
+        public override bool HasAnalyticDerivatives()
+        {
+            return true;
+        }
 
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {

@@ -294,7 +294,11 @@ namespace pbrt
                 new SortedDictionary<string, (int64_t, int64_t)>(StringComparer.Ordinal);
             public class RareCheck
             {
-                public RareCheck(Float f = 0) { maxFrequency = f; }
+                public RareCheck(Float f = 0)
+                {
+                    maxFrequency = f;
+                }
+
                 public Float maxFrequency;
                 public int64_t numTrue = 0, total = 0;
             }

@@ -22,9 +22,20 @@ namespace pbrt
             {
                 return std.sin(1.3f * ctx.p.x + 0.4f * ctx.p.z) * (0.5f + 0.25f * ctx.uv[0]) + 0.2f * ctx.uv[1] * ctx.p.y;
             }
-            public override Float MinValue() { return -Infinity; }
-            public override Float MaxValue() { return Infinity; }
-            public override string ToString() { return "[ Plain ]"; }
+            public override Float MinValue()
+            {
+                return -Infinity;
+            }
+
+            public override Float MaxValue()
+            {
+                return Infinity;
+            }
+
+            public override string ToString()
+            {
+                return "[ Plain ]";
+            }
         }
 
         static TextureEvalContext Context(ref RNG rng, bool footprint)
@@ -205,9 +216,20 @@ namespace pbrt
                 Float s = std.sin(1.3f * p.x + 0.4f * p.z), c = std.cos(1.3f * p.x + 0.4f * p.z);
                 return new Vector3f(1.3f * c * std.cos(0.7f * p.y), -0.7f * s * std.sin(0.7f * p.y), 0.4f * c * std.cos(0.7f * p.y));
             }
-            public override Float MinValue() { return -1; }
-            public override Float MaxValue() { return 1; }
-            public override string ToString() { return "[ Solid ]"; }
+            public override Float MinValue()
+            {
+                return -1;
+            }
+
+            public override Float MaxValue()
+            {
+                return 1;
+            }
+
+            public override string ToString()
+            {
+                return "[ Solid ]";
+            }
         }
 
         // "string derivatives" "world": differences along the axes of space, laid on the directions of the surface

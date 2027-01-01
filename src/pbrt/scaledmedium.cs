@@ -76,9 +76,15 @@ namespace pbrt
             return pbrt.StringPrintf("[ ScaledMedium scale: %f medium: %s ]", scale, medium);
         }
 
-        public override bool IsEmissive() { return medium.IsEmissive(); }
+        public override bool IsEmissive()
+        {
+            return medium.IsEmissive();
+        }
 
-        public Medium Inner() { return medium; }
+        public Medium Inner()
+        {
+            return medium;
+        }
 
         public override MediumProperties SamplePoint(Point3f p, SampledWavelengths lambda)
         {

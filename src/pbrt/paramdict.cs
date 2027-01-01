@@ -34,7 +34,10 @@ namespace pbrt
     public sealed unsafe partial class ParsedParameter
     {
         // ParsedParameter Public Methods
-        public ParsedParameter(FileLoc loc) { this.loc = loc; }
+        public ParsedParameter(FileLoc loc)
+        {
+            this.loc = loc;
+        }
 
         // ParsedParameter Public Members
         public string type, name;
@@ -137,7 +140,10 @@ namespace pbrt
         };
 
         // ParameterDictionary Public Methods
-        public ParameterDictionary() { }
+        public ParameterDictionary()
+        {
+        }
+
         public ParameterDictionary(List<ParsedParameter> p, RGBColorSpace colorSpace)
         {
             @params = new List<ParsedParameter>(p);
@@ -191,7 +197,10 @@ namespace pbrt
                     pbrt.ErrorExit(p.loc, pbrt.StringPrintf("\"%s\": unknown parameter type", p.type));
             }
         }
-        public Point3f GetOnePoint3f(string name, Point3f def) { return lookupSingle(name, def, Point3fTraits); }
+        public Point3f GetOnePoint3f(string name, Point3f def)
+        {
+            return lookupSingle(name, def, Point3fTraits);
+        }
 
         public void FreeParameters()
         {
@@ -199,17 +208,40 @@ namespace pbrt
             @params.Clear();
         }
 
-        public Float GetOneFloat(string name, Float def) { return lookupSingle(name, def, FloatTraits); }
-        public int GetOneInt(string name, int def) { return lookupSingle(name, def, IntegerTraits); }
+        public Float GetOneFloat(string name, Float def)
+        {
+            return lookupSingle(name, def, FloatTraits);
+        }
+
+        public int GetOneInt(string name, int def)
+        {
+            return lookupSingle(name, def, IntegerTraits);
+        }
+
         public bool GetOneBool(string name, bool def)
         {
             return lookupSingle(name, (byte)(def ? 1 : 0), BooleanTraits) != 0;
         }
 
-        public Point2f GetOnePoint2f(string name, Point2f def) { return lookupSingle(name, def, Point2fTraits); }
-        public Vector2f GetOneVector2f(string name, Vector2f def) { return lookupSingle(name, def, Vector2fTraits); }
-        public Vector3f GetOneVector3f(string name, Vector3f def) { return lookupSingle(name, def, Vector3fTraits); }
-        public Normal3f GetOneNormal3f(string name, Normal3f def) { return lookupSingle(name, def, Normal3fTraits); }
+        public Point2f GetOnePoint2f(string name, Point2f def)
+        {
+            return lookupSingle(name, def, Point2fTraits);
+        }
+
+        public Vector2f GetOneVector2f(string name, Vector2f def)
+        {
+            return lookupSingle(name, def, Vector2fTraits);
+        }
+
+        public Vector3f GetOneVector3f(string name, Vector3f def)
+        {
+            return lookupSingle(name, def, Vector3fTraits);
+        }
+
+        public Normal3f GetOneNormal3f(string name, Normal3f def)
+        {
+            return lookupSingle(name, def, Normal3fTraits);
+        }
 
         public Spectrum GetOneSpectrum(string name, Spectrum defaultValue, SpectrumType spectrumType)
         {
@@ -228,19 +260,55 @@ namespace pbrt
             }
             return defaultValue;
         }
-        public string GetOneString(string name, string def) { return lookupSingle(name, def, StringTraits); }
+        public string GetOneString(string name, string def)
+        {
+            return lookupSingle(name, def, StringTraits);
+        }
 
-        public List<Float> GetFloatArray(string name) { return lookupArray(name, FloatTraits); }
-        public List<int> GetIntArray(string name) { return lookupArray(name, IntegerTraits); }
-        public List<byte> GetBoolArray(string name) { return lookupArray(name, BooleanTraits); }
+        public List<Float> GetFloatArray(string name)
+        {
+            return lookupArray(name, FloatTraits);
+        }
 
-        public List<Point2f> GetPoint2fArray(string name) { return lookupArray(name, Point2fTraits); }
-        public List<Vector2f> GetVector2fArray(string name) { return lookupArray(name, Vector2fTraits); }
+        public List<int> GetIntArray(string name)
+        {
+            return lookupArray(name, IntegerTraits);
+        }
 
-        public RGBColorSpace ColorSpace() { return colorSpace; }
-        public List<Point3f> GetPoint3fArray(string name) { return lookupArray(name, Point3fTraits); }
-        public List<Vector3f> GetVector3fArray(string name) { return lookupArray(name, Vector3fTraits); }
-        public List<Normal3f> GetNormal3fArray(string name) { return lookupArray(name, Normal3fTraits); }
+        public List<byte> GetBoolArray(string name)
+        {
+            return lookupArray(name, BooleanTraits);
+        }
+
+        public List<Point2f> GetPoint2fArray(string name)
+        {
+            return lookupArray(name, Point2fTraits);
+        }
+
+        public List<Vector2f> GetVector2fArray(string name)
+        {
+            return lookupArray(name, Vector2fTraits);
+        }
+
+        public RGBColorSpace ColorSpace()
+        {
+            return colorSpace;
+        }
+
+        public List<Point3f> GetPoint3fArray(string name)
+        {
+            return lookupArray(name, Point3fTraits);
+        }
+
+        public List<Vector3f> GetVector3fArray(string name)
+        {
+            return lookupArray(name, Vector3fTraits);
+        }
+
+        public List<Normal3f> GetNormal3fArray(string name)
+        {
+            return lookupArray(name, Normal3fTraits);
+        }
 
         private List<Spectrum> extractSpectrumArray(ParsedParameter param, SpectrumType spectrumType)
         {
@@ -376,7 +444,11 @@ namespace pbrt
             return new List<Spectrum>();
         }
 
-        public List<ParsedParameter> GetParameterVector() { return @params; }
+        public List<ParsedParameter> GetParameterVector()
+        {
+            return @params;
+        }
+
         public List<Spectrum> GetSpectrumArray(string name, SpectrumType spectrumType)
         {
             foreach (ParsedParameter p in @params)
@@ -390,7 +462,10 @@ namespace pbrt
             }
             return new List<Spectrum>();
         }
-        public List<string> GetStringArray(string name) { return lookupArray(name, StringTraits); }
+        public List<string> GetStringArray(string name)
+        {
+            return lookupArray(name, StringTraits);
+        }
 
         public string GetTexture(string name)
         {
@@ -471,16 +546,56 @@ namespace pbrt
                 }
         }
 
-        public void RemoveFloat(string name) { remove(name, FloatTraits.typeName); }
-        public void RemoveInt(string name) { remove(name, IntegerTraits.typeName); }
-        public void RemoveBool(string name) { remove(name, BooleanTraits.typeName); }
-        public void RemovePoint2f(string name) { remove(name, Point2fTraits.typeName); }
-        public void RemoveVector2f(string name) { remove(name, Vector2fTraits.typeName); }
-        public void RemovePoint3f(string name) { remove(name, Point3fTraits.typeName); }
-        public void RemoveVector3f(string name) { remove(name, Vector3fTraits.typeName); }
-        public void RemoveNormal3f(string name) { remove(name, Normal3fTraits.typeName); }
-        public void RemoveString(string name) { remove(name, StringTraits.typeName); }
-        public void RemoveTexture(string name) { remove(name, "texture"); }
+        public void RemoveFloat(string name)
+        {
+            remove(name, FloatTraits.typeName);
+        }
+
+        public void RemoveInt(string name)
+        {
+            remove(name, IntegerTraits.typeName);
+        }
+
+        public void RemoveBool(string name)
+        {
+            remove(name, BooleanTraits.typeName);
+        }
+
+        public void RemovePoint2f(string name)
+        {
+            remove(name, Point2fTraits.typeName);
+        }
+
+        public void RemoveVector2f(string name)
+        {
+            remove(name, Vector2fTraits.typeName);
+        }
+
+        public void RemovePoint3f(string name)
+        {
+            remove(name, Point3fTraits.typeName);
+        }
+
+        public void RemoveVector3f(string name)
+        {
+            remove(name, Vector3fTraits.typeName);
+        }
+
+        public void RemoveNormal3f(string name)
+        {
+            remove(name, Normal3fTraits.typeName);
+        }
+
+        public void RemoveString(string name)
+        {
+            remove(name, StringTraits.typeName);
+        }
+
+        public void RemoveTexture(string name)
+        {
+            remove(name, "texture");
+        }
+
         public void RemoveSpectrum(string name)
         {
             remove(name, "spectrum");
@@ -691,39 +806,119 @@ namespace pbrt
             this.textures = textures;
         }
 
-        public static implicit operator ParameterDictionary(TextureParameterDictionary t) { return t.dict; }
+        public static implicit operator ParameterDictionary(TextureParameterDictionary t)
+        {
+            return t.dict;
+        }
 
         // (not in pbrt-v4) the named textures, for the "osl" material that connects textures to shader parameters
-        public NamedTextures Textures() { return textures; }
+        public NamedTextures Textures()
+        {
+            return textures;
+        }
 
-        public Float GetOneFloat(string name, Float def) { return dict.GetOneFloat(name, def); }
-        public int GetOneInt(string name, int def) { return dict.GetOneInt(name, def); }
-        public bool GetOneBool(string name, bool def) { return dict.GetOneBool(name, def); }
-        public Point2f GetOnePoint2f(string name, Point2f def) { return dict.GetOnePoint2f(name, def); }
-        public Vector2f GetOneVector2f(string name, Vector2f def) { return dict.GetOneVector2f(name, def); }
-        public Point3f GetOnePoint3f(string name, Point3f def) { return dict.GetOnePoint3f(name, def); }
-        public Vector3f GetOneVector3f(string name, Vector3f def) { return dict.GetOneVector3f(name, def); }
-        public Normal3f GetOneNormal3f(string name, Normal3f def) { return dict.GetOneNormal3f(name, def); }
+        public Float GetOneFloat(string name, Float def)
+        {
+            return dict.GetOneFloat(name, def);
+        }
+
+        public int GetOneInt(string name, int def)
+        {
+            return dict.GetOneInt(name, def);
+        }
+
+        public bool GetOneBool(string name, bool def)
+        {
+            return dict.GetOneBool(name, def);
+        }
+
+        public Point2f GetOnePoint2f(string name, Point2f def)
+        {
+            return dict.GetOnePoint2f(name, def);
+        }
+
+        public Vector2f GetOneVector2f(string name, Vector2f def)
+        {
+            return dict.GetOneVector2f(name, def);
+        }
+
+        public Point3f GetOnePoint3f(string name, Point3f def)
+        {
+            return dict.GetOnePoint3f(name, def);
+        }
+
+        public Vector3f GetOneVector3f(string name, Vector3f def)
+        {
+            return dict.GetOneVector3f(name, def);
+        }
+
+        public Normal3f GetOneNormal3f(string name, Normal3f def)
+        {
+            return dict.GetOneNormal3f(name, def);
+        }
+
         public Spectrum GetOneSpectrum(string name, Spectrum def, SpectrumType spectrumType)
         {
             return dict.GetOneSpectrum(name, def, spectrumType);
         }
-        public string GetOneString(string name, string def) { return dict.GetOneString(name, def); }
+        public string GetOneString(string name, string def)
+        {
+            return dict.GetOneString(name, def);
+        }
 
-        public List<Float> GetFloatArray(string name) { return dict.GetFloatArray(name); }
-        public List<RGB> GetRGBArray(string name) { return dict.GetRGBArray(name); }
-        public List<int> GetIntArray(string name) { return dict.GetIntArray(name); }
-        public List<byte> GetBoolArray(string name) { return dict.GetBoolArray(name); }
-        public List<Point2f> GetPoint2fArray(string name) { return dict.GetPoint2fArray(name); }
-        public List<Vector2f> GetVector2fArray(string name) { return dict.GetVector2fArray(name); }
-        public List<Point3f> GetPoint3fArray(string name) { return dict.GetPoint3fArray(name); }
-        public List<Vector3f> GetVector3fArray(string name) { return dict.GetVector3fArray(name); }
-        public List<Normal3f> GetNormal3fArray(string name) { return dict.GetNormal3fArray(name); }
+        public List<Float> GetFloatArray(string name)
+        {
+            return dict.GetFloatArray(name);
+        }
+
+        public List<RGB> GetRGBArray(string name)
+        {
+            return dict.GetRGBArray(name);
+        }
+
+        public List<int> GetIntArray(string name)
+        {
+            return dict.GetIntArray(name);
+        }
+
+        public List<byte> GetBoolArray(string name)
+        {
+            return dict.GetBoolArray(name);
+        }
+
+        public List<Point2f> GetPoint2fArray(string name)
+        {
+            return dict.GetPoint2fArray(name);
+        }
+
+        public List<Vector2f> GetVector2fArray(string name)
+        {
+            return dict.GetVector2fArray(name);
+        }
+
+        public List<Point3f> GetPoint3fArray(string name)
+        {
+            return dict.GetPoint3fArray(name);
+        }
+
+        public List<Vector3f> GetVector3fArray(string name)
+        {
+            return dict.GetVector3fArray(name);
+        }
+
+        public List<Normal3f> GetNormal3fArray(string name)
+        {
+            return dict.GetNormal3fArray(name);
+        }
+
         public List<Spectrum> GetSpectrumArray(string name, SpectrumType spectrumType)
         {
             return dict.GetSpectrumArray(name, spectrumType);
         }
-        public List<string> GetStringArray(string name) { return dict.GetStringArray(name); }
+        public List<string> GetStringArray(string name)
+        {
+            return dict.GetStringArray(name);
+        }
 
         public SpectrumTexture GetSpectrumTexture(string name, Spectrum defaultValue, SpectrumType spectrumType)
         {
@@ -834,7 +1029,10 @@ namespace pbrt
             return null;
         }
 
-        public void ReportUnused() { dict.ReportUnused(); }
+        public void ReportUnused()
+        {
+            dict.ReportUnused();
+        }
 
         // TextureParameterDictionary Private Members
         private ParameterDictionary dict;

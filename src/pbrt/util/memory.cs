@@ -41,8 +41,15 @@ namespace pbrt
     // TrackedMemoryResource: tracks allocation totals reported by callers.
     public class TrackedMemoryResource
     {
-        public size_t CurrentAllocatedBytes() { return (size_t)Interlocked.Read(ref allocatedBytes); }
-        public size_t MaxAllocatedBytes() { return (size_t)Interlocked.Read(ref maxAllocatedBytes); }
+        public size_t CurrentAllocatedBytes()
+        {
+            return (size_t)Interlocked.Read(ref allocatedBytes);
+        }
+
+        public size_t MaxAllocatedBytes()
+        {
+            return (size_t)Interlocked.Read(ref maxAllocatedBytes);
+        }
 
         private long allocatedBytes, maxAllocatedBytes;
     }

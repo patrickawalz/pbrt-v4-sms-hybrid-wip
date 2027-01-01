@@ -10,10 +10,25 @@ namespace pbrt
         // A smooth texture without an analytic gradient, and the same with one
         private class WaveTexture : FloatTexture
         {
-            public override string ToString() { return "[ WaveTexture ]"; }
-            public override Float MinValue() { return -.5f; }
-            public override Float MaxValue() { return .5f; }
-            public override Float Evaluate(TextureEvalContext ctx) { return .5f * (Float)std.sin(4 * ctx.p.x - 2 * ctx.p.z); }
+            public override string ToString()
+            {
+                return "[ WaveTexture ]";
+            }
+
+            public override Float MinValue()
+            {
+                return -.5f;
+            }
+
+            public override Float MaxValue()
+            {
+                return .5f;
+            }
+
+            public override Float Evaluate(TextureEvalContext ctx)
+            {
+                return .5f * (Float)std.sin(4 * ctx.p.x - 2 * ctx.p.z);
+            }
         }
 
         private class WaveTextureWithGradient : WaveTexture
@@ -99,9 +114,21 @@ namespace pbrt
         // A narrow peak on a low base: the densities of the lookups are far over a majorant that starts from a few scouting lookups
         private class PeakTexture : FloatTexture
         {
-            public override string ToString() { return "[ PeakTexture ]"; }
-            public override Float MinValue() { return 0; }
-            public override Float MaxValue() { return 12; }
+            public override string ToString()
+            {
+                return "[ PeakTexture ]";
+            }
+
+            public override Float MinValue()
+            {
+                return 0;
+            }
+
+            public override Float MaxValue()
+            {
+                return 12;
+            }
+
             public override Float Evaluate(TextureEvalContext ctx)
             {
                 Float x = ctx.p.x - .13f, y = ctx.p.y - 1.1f, z = ctx.p.z + .07f;
@@ -470,7 +497,10 @@ namespace pbrt
             TextureMedium.ClearProgressive();
         }
 
-        private static Vector3f Normalize(Vector3f v) { return pbrt.Normalize(v); }
+        private static Vector3f Normalize(Vector3f v)
+        {
+            return pbrt.Normalize(v);
+        }
 
         private static void RatioTrackingMatchesQuadrature(int hierarchyDepth)
         {
@@ -510,6 +540,9 @@ namespace pbrt
             EXPECT_LT(reference, 0.95);  // the ray goes through enough medium to matter
         }
 
-        private static double Length(Vector3f v) { return std.sqrt((double)(v.x * v.x + v.y * v.y + v.z * v.z)); }
+        private static double Length(Vector3f v)
+        {
+            return std.sqrt((double)(v.x * v.x + v.y * v.y + v.z * v.z));
+        }
     }
 }

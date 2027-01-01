@@ -39,18 +39,45 @@ namespace pbrt
 
         private class FieldTexture : FloatTexture
         {
-            public override string ToString() { return "[ FieldTexture ]"; }
-            public override Float MinValue() { return 0; }
-            public override Float MaxValue() { return 1.6f; }
-            public override Float Evaluate(TextureEvalContext ctx) { return Field(ctx.p.x, ctx.p.y, ctx.p.z); }
+            public override string ToString()
+            {
+                return "[ FieldTexture ]";
+            }
+
+            public override Float MinValue()
+            {
+                return 0;
+            }
+
+            public override Float MaxValue()
+            {
+                return 1.6f;
+            }
+
+            public override Float Evaluate(TextureEvalContext ctx)
+            {
+                return Field(ctx.p.x, ctx.p.y, ctx.p.z);
+            }
         }
 
         // Eight octaves of a rough field, in the range 0 to 1 (the noise textures of the scenes are of this kind: the density changes at every scale)
         private class RoughTexture : FloatTexture
         {
-            public override string ToString() { return "[ RoughTexture ]"; }
-            public override Float MinValue() { return 0; }
-            public override Float MaxValue() { return 1; }
+            public override string ToString()
+            {
+                return "[ RoughTexture ]";
+            }
+
+            public override Float MinValue()
+            {
+                return 0;
+            }
+
+            public override Float MaxValue()
+            {
+                return 1;
+            }
+
             public override Float Evaluate(TextureEvalContext ctx)
             {
                 double sum = 0, amplitudes = 0, amplitude = 1, frequency = 1.7;

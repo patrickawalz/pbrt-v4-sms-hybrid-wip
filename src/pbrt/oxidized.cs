@@ -72,7 +72,10 @@ namespace pbrt
             return OxideGrowth.SteelThickness(temperature.MaxValue(), seconds, thickness230, activation);
         }
 
-        public override string ToString() { return pbrt.StringPrintf("[ FloatOxideGrowthTexture seconds: %f ]", seconds); }
+        public override string ToString()
+        {
+            return pbrt.StringPrintf("[ FloatOxideGrowthTexture seconds: %f ]", seconds);
+        }
 
         private FloatTexture temperature;
         private Float seconds, thickness230, activation;
