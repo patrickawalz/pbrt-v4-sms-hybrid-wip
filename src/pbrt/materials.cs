@@ -2679,6 +2679,11 @@ namespace pbrt
                 material = FabricMaterial.Create(parameters, loc);
             else if (name == "conductor")
                 material = ConductorMaterial.Create(parameters, normalMap, loc);
+            else if (name == "gpissurface")
+            {
+                // (not in pbrt-v4) The surface scattering of a Gaussian process implicit surface (Cui et al. 2026, gpissurface.cs)
+                material = GpisSurfaceMaterial.Create(parameters, normalMap, loc);
+            }
             else if (name == "measured")
                 material = MeasuredMaterial.Create(parameters, normalMap, loc);
             else if (name == "subsurface")
