@@ -254,7 +254,7 @@ namespace pbrt
                 return false;
             }
             return lobe is DiffuseBxDF || lobe is EonDiffuseBxDF || lobe is DiffuseTransmissionBxDF || lobe is ConductorBxDF ||
-                   lobe is DielectricBxDF || lobe is LuxCompensatedBxDF;
+                   lobe is DielectricBxDF || lobe is LuxCompensatedBxDF || lobe is EnergyPreservingBxDF;
         }
 
         public bool IsExact() { return exact; }
