@@ -550,15 +550,28 @@ namespace pbrt
                 {
                     pbrt.ErrorExit(loc, "\"" + shapeName + "\": the mean \"density\" is for an isotropic stationary kernel (\"scgpis\" and the medium \"gpis\", \"aniso\" [1 1 1]).");
                 }
-                Float[] density = parameters.GetFloatArray("density").ToArray();
-                int nx = parameters.GetOneInt("nx", 1), ny = parameters.GetOneInt("ny", 1), nz = parameters.GetOneInt("nz", 1);
-                if (density.Length == 0 || density.Length != nx * ny * nz)
+                Float[] density;
+                int nx, ny, nz;
+                string filename = parameters.GetOneString("filename", "");
+                if (filename.Length != 0)
                 {
-                    pbrt.ErrorExit(loc, "\"" + shapeName + "\": \"density\" has nx ny nz values.");
+                    density = GpDensityMean.ReadNanoVdb(pbrt.ResolveFilename(filename), parameters.GetOneString("gridname", "density"), loc, out nx, out ny, out nz,
+                                                        out boxMin, out boxMax);
                 }
-                Point3f p0 = parameters.GetOnePoint3f("p0", new Point3f(-1, -1, -1)), p1 = parameters.GetOnePoint3f("p1", new Point3f(1, 1, 1));
-                boxMin = new Vector3<double>(p0.x, p0.y, p0.z);
-                boxMax = new Vector3<double>(p1.x, p1.y, p1.z);
+                else
+                {
+                    density = parameters.GetFloatArray("density").ToArray();
+                    nx = parameters.GetOneInt("nx", 1);
+                    ny = parameters.GetOneInt("ny", 1);
+                    nz = parameters.GetOneInt("nz", 1);
+                    if (density.Length == 0 || density.Length != nx * ny * nz)
+                    {
+                        pbrt.ErrorExit(loc, "\"" + shapeName + "\": \"density\" has nx ny nz values.");
+                    }
+                    Point3f p0 = parameters.GetOnePoint3f("p0", new Point3f(-1, -1, -1)), p1 = parameters.GetOnePoint3f("p1", new Point3f(1, 1, 1));
+                    boxMin = new Vector3<double>(p0.x, p0.y, p0.z);
+                    boxMax = new Vector3<double>(p1.x, p1.y, p1.z);
+                }
                 mean = new GpDensityMean(density, nx, ny, nz, boxMin, boxMax, parameters.GetOneFloat("densityscale", 1f), meanSigma, gradientDeviation);
             }
             else

@@ -1,0 +1,19 @@
+# gpis_inverse_vdb: the grid of the NanoVDB file smoke.nvdb (plytool densityvdb, the puff of the other scenes) as a Gaussian process implicit surface (Cui et al. 2026, section 8.3, gpisinverse.cs), correlation length 0.05, rendered as the medium "gpis"
+LookAt 0 -5 1.6  0 0 0.1  0 0 1
+Camera "perspective" "float fov" 30
+Sampler "independent" "integer pixelsamples" 64 "integer seed" 4
+Integrator "volpath" "string passorder" "scatter" "string pixelimportance" "noise" "integer updateinterval" 4 "integer maxdepth" 40
+Film "rgb" "integer xresolution" 240 "integer yresolution" 180 "string filename" "gpis_inverse_vdb.exr"
+WorldBegin
+MakeNamedMedium "m" "string type" "gpis" "string gpkernel" "se" "float sigma" 0.05 "float lengthscale" 0.05 "string mean" "density" "string filename" "smoke.nvdb" "string ndf" "beckmann"
+LightSource "distant" "point3 from" [-4 -2 5] "point3 to" [0 0 0] "rgb L" [3 3 3]
+LightSource "infinite" "rgb L" [0.25 0.3 0.4]
+AttributeBegin
+Material "diffuse" "rgb reflectance" [0.3 0.3 0.3]
+Shape "trianglemesh" "point3 P" [-20 -20 -1.2  20 -20 -1.2  20 20 -1.2  -20 20 -1.2] "integer indices" [0 1 2 0 2 3]
+AttributeEnd
+AttributeBegin
+MediumInterface "m" ""
+Material "interface"
+Shape "sphere" "float radius" 1.75
+AttributeEnd

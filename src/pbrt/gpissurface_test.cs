@@ -146,5 +146,66 @@ namespace pbrt
                 }
             }
         }
+
+        // Strata ("layering" "asymmetric") of full-sphere kinds: with no depth they are the strata of the height fields of the same alphas
+        [TEST("GpisSurface", "FacetForgeStrata")]
+        public static void FacetForgeStrata()
+        {
+            foreach (bool ggx in new bool[] { false, true })
+            {
+                ff.Surface full = new ff.Surface(), heights = new ff.Surface();
+                foreach (ff.Surface surface in new ff.Surface[] { full, heights })
+                {
+                    surface.ndf.n = 2;
+                    surface.ndf.layered = true;
+                    surface.ndf.c[0].w = 0.4;
+                    surface.ndf.c[1].w = 0.6;
+                    surface.facet.kind = ff.FacetKind.Conductor;
+                    surface.facet.eta = S(0.2f);
+                    surface.facet.k = S(3.9f);
+                }
+                Float[] alphas = new Float[] { 0.25f, 0.7f };
+                for (int i = 0; i < 2; ++i)
+                {
+                    full.ndf.c[i].kind = ggx ? ff.Kind.FullSphereGGX : ff.Kind.FullSphereBeckmann;
+                    full.ndf.c[i].full = GpisSurfaceMaterial.Distribution(alphas[i], alphas[i], 1e-4f, 0, 0, ggx);
+                    heights.ndf.c[i].InitHeightfield(ggx ? ff.Kind.GGX : ff.Kind.Beckmann, alphas[i], alphas[i], 2);
+                }
+                FacetForgeBxDF a = new FacetForgeBxDF(full, null, 1.5f, false), b = new FacetForgeBxDF(heights, null, 1.5f, false);
+                foreach (Float cosine in new Float[] { 0.9f, 0.4f })
+                {
+                    Vector3f wo = Direction(cosine, 0.4f);
+                    RNG rng = new RNG(29);
+                    int samples = 150000;
+                    double[] walked = new double[2], squares = new double[2], evaluated = new double[2];
+                    BxDF[] lobes = new BxDF[] { a, b };
+                    for (int i = 0; i < samples; ++i)
+                    {
+                        Float uc = rng.Uniform<Float>();
+                        Point2f u = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
+                        Vector3f wi = pbrt.SampleCosineHemisphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                        for (int k = 0; k < 2; ++k)
+                        {
+                            pstd.optional<BSDFSample> sampled = lobes[k].Sample_f(wo, uc, u, TransportMode.Radiance);
+                            if ((bool)sampled && sampled.value().pdf > 0)
+                            {
+                                double weight = sampled.value().f[0] * pbrt.AbsCosTheta(sampled.value().wi) / sampled.value().pdf;
+                                walked[k] += weight;
+                                squares[k] += weight * weight;
+                            }
+                            if (wi.z > 0)
+                            {
+                                evaluated[k] += lobes[k].f(wo, wi, TransportMode.Radiance)[0] * Pi;
+                            }
+                        }
+                    }
+                    double error = Math.Sqrt((squares[0] + squares[1]) / samples) / Math.Sqrt(samples);
+                    Console.WriteLine("MEASURE strata {0} cos {1}: albedo by the walks, full-sphere {2:F4} height fields {3:F4}; by f, {4:F4} and {5:F4}", ggx ? "ggx" : "beckmann",
+                                      cosine, walked[0] / samples, walked[1] / samples, evaluated[0] / samples, evaluated[1] / samples);
+                    EXPECT_LT(Math.Abs(walked[0] - walked[1]) / samples, 4 * error + 2e-3);
+                    EXPECT_LT(Math.Abs(evaluated[0] - evaluated[1]) / samples, 0.03);
+                }
+            }
+        }
     }
 }

@@ -914,9 +914,11 @@ namespace pbrt
             {
                 for (int i = 0; i < outer.n; ++i)
                 {
-                    if (ff.IsNullKind(outer.c[i].kind) || ff.IsFullSphereKind(outer.c[i].kind))
+                    // (the full-sphere kinds of fullspherendf.cs are strata as the height fields are: a stratum asks its component for its
+                    // projected area and its visible normals only)
+                    if (ff.IsNullKind(outer.c[i].kind))
                     {
-                        ErrorExit(loc, "\"layering\" \"asymmetric\" supports heightfield NDFs only");
+                        ErrorExit(loc, "\"layering\" \"asymmetric\" supports heightfield NDFs and the full-sphere kinds \"fullspherebeckmann\" and \"fullsphereggx\"");
                     }
                 }
             }

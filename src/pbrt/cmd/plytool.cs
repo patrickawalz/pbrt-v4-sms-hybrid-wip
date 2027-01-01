@@ -30,6 +30,8 @@ displace: Apply displacement mapping to a mesh.
 
 info: Print general information about the mesh.
 
+densityvdb: Make a NanoVDB file with a ""density"" grid from a text file of values.
+
 macrofacetvdb: Make the NanoVDB file of a ""macrofacetvdb"" medium (Macrofacet) from a mesh.
 
 split: Split the mesh into multiple PLY files.
@@ -84,6 +86,22 @@ options:
   --outfile <name>  Filename name for emitted PLY file.
 ");
             }
+            else if (cmd == "densityvdb")
+            {
+                Console.Write(@"usage: plytool densityvdb [options] <filename>
+
+The file has nx ny nz numbers separated by white space, x fastest. Zeros are not stored.
+
+options:
+  --x <n>           Number of values along x,
+  --y <n>           y and z.
+  --z <n>           (Default: 1 each)
+  --voxel <size>    Size of a voxel. (Default: 1)
+  --outfile <name>  Filename for the NanoVDB file with the grid ""density"". The voxel
+                    (i, j, k) of the file is the value (i + nx/2, j + ny/2, k + nz/2).
+                    (Default: out.nvdb)
+");
+            }
             else if (cmd == "macrofacetvdb")
             {
                 Console.Write(@"usage: plytool macrofacetvdb [options] <filename>
@@ -119,6 +137,72 @@ options:
             }
         }
 
+        return 0;
+    }
+
+    static int densityvdb(List<string> args)
+    {
+        string filename = "";
+        string outfile = "out.nvdb";
+        double voxel = 1;
+        int xRes = 1, yRes = 1, zRes = 1;
+        for (int i = 0; i < args.Count; ++i)
+        {
+            string a = args[i];
+            if (a == "--x" && i + 1 < args.Count)
+            {
+                xRes = int.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture);
+            }
+            else if (a == "--y" && i + 1 < args.Count)
+            {
+                yRes = int.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture);
+            }
+            else if (a == "--z" && i + 1 < args.Count)
+            {
+                zRes = int.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture);
+            }
+            else if (a == "--voxel" && i + 1 < args.Count)
+            {
+                voxel = double.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture);
+            }
+            else if (a == "--outfile" && i + 1 < args.Count)
+            {
+                outfile = args[++i];
+            }
+            else if (filename.Length == 0)
+            {
+                filename = a;
+            }
+            else
+            {
+                usage(StringPrintf("%s: unexpected argument", a));
+            }
+        }
+        if (filename.Length == 0)
+        {
+            usage("densityvdb: no file of values given");
+        }
+        string[] tokens = System.IO.File.ReadAllText(filename).Split(new char[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        if (tokens.Length != xRes * yRes * zRes)
+        {
+            usage(StringPrintf("densityvdb: %d values for a grid of %d", tokens.Length, xRes * yRes * zRes));
+        }
+        NanoVdbFloatGrid grid = new NanoVdbFloatGrid("density", voxel);
+        for (int k = 0; k < zRes; ++k)
+        {
+            for (int j = 0; j < yRes; ++j)
+            {
+                for (int i = 0; i < xRes; ++i)
+                {
+                    float value = float.Parse(tokens[i + xRes * (j + yRes * k)], System.Globalization.CultureInfo.InvariantCulture);
+                    if (value != 0)
+                    {
+                        grid.Set(i - xRes / 2, j - yRes / 2, k - zRes / 2, value);
+                    }
+                }
+            }
+        }
+        NanoVdbWriter.Write(outfile, new List<NanoVdbFloatGrid> { grid });
         return 0;
     }
 
@@ -430,6 +514,8 @@ options:
             ret = info(args);
         else if (cmd == "split")
             ret = split(args);
+        else if (cmd == "densityvdb")
+            ret = densityvdb(args);
         else if (cmd == "macrofacetvdb")
             ret = macrofacetvdb(args);
         else

@@ -16,6 +16,8 @@
 //
 //   "string mean" "density"  "float density" [ nx ny nz values, x fastest ]  "integer nx" "integer ny" "integer nz"
 //        "point3 p0" "point3 p1" (the box of the grid: the values are at the centres of its cells)  "float densityscale" 1
+//   or a NanoVDB file: "string filename", "string gridname" "density" (the box is that of its active voxels; the map of the grid
+//        is taken to be a scale and a translation)
 //   One value is a homogeneous medium (section 8.2). The extinction is 0 outside of the box.
 //
 // An extinction of 0 has no finite void level: the level is not taken above 6 (an extinction of 6e-9 / (sqrt(2 pi) l)).
@@ -59,6 +61,43 @@ namespace pbrt
             }
             Vector3<double> spacing = Spacing();
             lipschitz = Math.Sqrt(dx * dx / (spacing.x * spacing.x) + dy * dy / (spacing.y * spacing.y) + dz * dz / (spacing.z * spacing.z));
+        }
+
+        // The dense copy of a grid of a NanoVDB file over the box of its active voxels (x fastest), and that box: a voxel is a cell
+        public static Float[] ReadNanoVdb(string filename, string gridName, FileLoc loc, out int nx, out int ny, out int nz, out Vector3<double> p0,
+                                          out Vector3<double> p1)
+        {
+            nanovdb.GridHandle<NanoVDBBuffer> handle = nanovdb.io.IO.readGrid<NanoVDBBuffer>(filename, gridName, 0, new NanoVDBBuffer());
+            if (!handle || handle.grid<float>().IsNull)
+            {
+                pbrt.ErrorExit(loc, "\"" + filename + "\": no grid of floats \"" + gridName + "\".");
+            }
+            nanovdb.NanoGrid<float> grid = handle.grid<float>();
+            nanovdb.CoordBBox box = grid.indexBBox();
+            nx = box.max()[0] - box.min()[0] + 1;
+            ny = box.max()[1] - box.min()[1] + 1;
+            nz = box.max()[2] - box.min()[2] + 1;
+            if ((long)nx * ny * nz > int.MaxValue / 4)
+            {
+                pbrt.ErrorExit(loc, "\"" + filename + "\": the box of the grid has too many voxels for a dense copy.");
+            }
+            nanovdb.Vec3<double> low = grid.indexToWorld(new nanovdb.Vec3<double>(box.min()[0] - 0.5, box.min()[1] - 0.5, box.min()[2] - 0.5));
+            nanovdb.Vec3<double> high = grid.indexToWorld(new nanovdb.Vec3<double>(box.max()[0] + 0.5, box.max()[1] + 0.5, box.max()[2] + 0.5));
+            p0 = new Vector3<double>(Math.Min(low[0], high[0]), Math.Min(low[1], high[1]), Math.Min(low[2], high[2]));
+            p1 = new Vector3<double>(Math.Max(low[0], high[0]), Math.Max(low[1], high[1]), Math.Max(low[2], high[2]));
+            Float[] values = new Float[nx * ny * nz];
+            nanovdb.ReadAccessor<float> accessor = grid.getAccessor();
+            for (int z = 0; z < nz; ++z)
+            {
+                for (int y = 0; y < ny; ++y)
+                {
+                    for (int x = 0; x < nx; ++x)
+                    {
+                        values[x + nx * (y + ny * z)] = accessor.getValue(new nanovdb.Coord(box.min()[0] + x, box.min()[1] + y, box.min()[2] + z));
+                    }
+                }
+            }
+            return values;
         }
 
         // The v of phi(v) / Phi(v) = target (equation 57), by bisection: the ratio falls as v rises

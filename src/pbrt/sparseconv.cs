@@ -752,6 +752,18 @@ namespace pbrt
         // A bound of the length of the gradient
         public abstract double Lipschitz();
 
+        // Bounds of the field over the box [lower, upper] (the bounds of the extinction of the medium "gpis", gpismedium.cs): those of the
+        // whole field, unless the field knows better
+        public virtual double LowestIn(Vector3<double> lower, Vector3<double> upper)
+        {
+            return Minimum();
+        }
+
+        public virtual double HighestIn(Vector3<double> lower, Vector3<double> upper)
+        {
+            return Maximum();
+        }
+
         // The gradient (the central differences of the value where the field has no closed form)
         public virtual Vector3<double> Gradient(Vector3<double> p)
         {
@@ -834,6 +846,23 @@ namespace pbrt
         {
             double t = Dot(direction, p - origin) / length;
             return t > 0 && t < 1 ? ((b - a) / length) * direction : new Vector3<double>(0, 0, 0);
+        }
+
+        // (the ramp at the two corners of the box that are the first and the last along its direction)
+        public override double LowestIn(Vector3<double> lower, Vector3<double> upper)
+        {
+            return std.min(At(Corner(lower, upper, false)), At(Corner(lower, upper, true)));
+        }
+
+        public override double HighestIn(Vector3<double> lower, Vector3<double> upper)
+        {
+            return std.max(At(Corner(lower, upper, false)), At(Corner(lower, upper, true)));
+        }
+
+        private Vector3<double> Corner(Vector3<double> lower, Vector3<double> upper, bool last)
+        {
+            return new Vector3<double>((direction.x > 0) == last ? upper.x : lower.x, (direction.y > 0) == last ? upper.y : lower.y,
+                                       (direction.z > 0) == last ? upper.z : lower.z);
         }
 
         private readonly double a, b, length;

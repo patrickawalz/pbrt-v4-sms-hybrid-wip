@@ -189,5 +189,215 @@ namespace pbrt
             // (the level of an extinction and back)
             EXPECT_LT(Math.Abs(GpDensityMean.VoidLevel(0.3989422804014327 / 0.5)), 1e-9);
         }
+
+        // A mean over a field: the process of the mean mu and the amplitude a is the surface of the process of the mean mu / a and the
+        // amplitude 1 (a positive factor of the field changes nothing of its zeros)
+        private sealed class DividedMean : GpMean
+        {
+            public DividedMean(GpMean mean, ScField field)
+            {
+                this.mean = mean;
+                this.field = field;
+            }
+
+            public override double Value(Vector3<double> p)
+            {
+                return mean.Value(p) / field.At(p);
+            }
+
+            public override Vector3<double> Gradient(Vector3<double> p)
+            {
+                double a = field.At(p);
+                return mean.Gradient(p) / a - (mean.Value(p) / (a * a)) * field.Gradient(p);
+            }
+
+            public override double Lipschitz()
+            {
+                return mean.Lipschitz() / field.Minimum() + 2 * field.Lipschitz() / (field.Minimum() * field.Minimum());
+            }
+
+            private readonly GpMean mean;
+            private readonly ScField field;
+        }
+
+        private static double[] Unit()
+        {
+            return new double[] { 9, 1, -0.5, 6, 0.8, 12 };
+        }
+
+        // The statistics that are given: an SGGX medium has its density times the projected area of its flakes, the normals of a mean
+        // and a covariance are those normals, and an amplitude that varies is the process that it is a factor of
+        [TEST("GpisMedium", "GivenStatistics")]
+        public static void GivenStatistics()
+        {
+            Vector3<double> boxMin = new Vector3<double>(-1, -1, -1), boxMax = new Vector3<double>(1, 1, 1);
+            Vector3f[] directions = new Vector3f[] { new Vector3f(0, 0, 1), pbrt.Normalize(new Vector3f(1, -2, 0.5f)), pbrt.Normalize(new Vector3f(-0.3f, 0.2f, -1)) };
+            // SGGX
+            Float[] shape = new Float[] { 0.5f, 0.1f, -0.05f, 0.3f, 0.08f, 0.2f };
+            double worstSggx = 0;
+            foreach (double level in new double[] { -0.5, 1.0, 2.5 })
+            {
+                GpisMedium sggx = GpisMedium.Sggx(new Transform(), new ConstantSpectrum(1f), shape, 3.0, level, boxMin, boxMax, false, 2);
+                Float occupancy;
+                FullSphereNormalDistribution distribution;
+                sggx.Statistics(new Point3f(0.2f, 0.1f, -0.3f), out occupancy, out distribution);
+                foreach (Vector3f w in directions)
+                {
+                    double area = Math.Sqrt(shape[0] * w.x * w.x + shape[3] * w.y * w.y + shape[5] * w.z * w.z + 2 * (shape[1] * w.x * w.y + shape[2] * w.x * w.z + shape[4] * w.y * w.z));
+                    worstSggx = Math.Max(worstSggx, Math.Abs(occupancy * distribution.ProjectedArea(w) - 3.0 * area) / (3.0 * area));
+                }
+            }
+            // The normals of a mean and a covariance
+            Float[] covariance = new Float[] { 0.4f, 0.05f, 0.02f, 0.3f, -0.04f, 0.1f };
+            Vector3<double> c = new Vector3<double>(0.3, -0.2, 1.7);
+            GpisMedium given = GpisMedium.Explicit(new Transform(), new ConstantSpectrum(1f), c, covariance, 0.2, 0.7, boxMin, boxMax, false, 2);
+            FullSphereBeckmannDistribution asked = new FullSphereBeckmannDistribution(new Vector3f((Float)c.x, (Float)c.y, (Float)c.z), covariance[0], covariance[1],
+                                                                                    covariance[2], covariance[3], covariance[4], covariance[5]);
+            double worstNormals = 0, worstExtinction = 0;
+            {
+                Float occupancy;
+                FullSphereNormalDistribution distribution;
+                given.Statistics(new Point3f(0, 0, 0), out occupancy, out distribution);
+                double ratio = Math.Exp(-0.5 * 0.7 * 0.7) / Math.Sqrt(2 * Math.PI) / (0.5 * pbrt.Erfc(-0.7 / Math.Sqrt(2.0)));
+                foreach (Vector3f w in directions)
+                {
+                    foreach (Vector3f n in directions)
+                    {
+                        if (pbrt.Dot(w, n) > 0)
+                        {
+                            worstNormals = Math.Max(worstNormals, Math.Abs(distribution.VisibleD(w, n) - asked.VisibleD(w, n)) / Math.Max(asked.VisibleD(w, n), 1e-3f));
+                        }
+                    }
+                    double expected = ratio / 0.2 * asked.ProjectedArea(w);
+                    worstExtinction = Math.Max(worstExtinction, Math.Abs(occupancy * distribution.ProjectedArea(w) - expected) / expected);
+                }
+            }
+            // An amplitude that varies against the mean divided by it
+            ScRampField ramp = new ScRampField(0.6, 1.8, new Vector3<double>(-1, -0.5, 0), new Vector3<double>(1, 0.4, 0.2), 2.0);
+            GpMean sphere = new GpSphereMean(new Vector3<double>(0, 0, 0), 0.6);
+            GpisMedium varying = new GpisMedium(new Transform(), new ConstantSpectrum(1f), sphere, 0.07, ramp, new ScConstantField(1), Unit(), boxMin, boxMax, false, 8);
+            GpisMedium divided = new GpisMedium(new Transform(), new ConstantSpectrum(1f), new DividedMean(sphere, ramp), 0.07, new ScConstantField(1),
+                                                new ScConstantField(1), Unit(), boxMin, boxMax, false, 8);
+            RNG rng = new RNG(8);
+            double worstAmplitude = 0, worstAmplitudeNormals = 0;
+            for (int i = 0; i < 400; ++i)
+            {
+                // (points near the surface, where the extinction is not 0)
+                Vector3f onSphere = pbrt.SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                Point3f p = (Point3f)((0.5f + 0.25f * rng.Uniform<Float>()) * onSphere);
+                Vector3f w = pbrt.SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                Vector3f n = pbrt.SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                Float occupancyA, occupancyB;
+                FullSphereNormalDistribution a, b;
+                varying.Statistics(p, out occupancyA, out a);
+                divided.Statistics(p, out occupancyB, out b);
+                double first = occupancyA * a.ProjectedArea(w), second = occupancyB * b.ProjectedArea(w);
+                worstAmplitude = Math.Max(worstAmplitude, Math.Abs(first - second) / Math.Max(second, 1e-3));
+                if (pbrt.Dot(w, n) > 0)
+                {
+                    worstAmplitudeNormals = Math.Max(worstAmplitudeNormals, Math.Abs(a.VisibleD(w, n) - b.VisibleD(w, n)) / Math.Max(b.VisibleD(w, n), 1e-2f));
+                }
+            }
+            Console.WriteLine("MEASURE given statistics: SGGX extinction {0:E2}; explicit normals {1:E2}, extinction {2:E2}; an amplitude against the divided mean, " +
+                              "extinction {3:E2}, normals {4:E2}", worstSggx, worstNormals, worstExtinction, worstAmplitude, worstAmplitudeNormals);
+            EXPECT_LT(worstSggx, 1e-4);
+            EXPECT_LT(worstNormals, 1e-3);
+            EXPECT_LT(worstExtinction, 1e-4);
+            EXPECT_LT(worstAmplitude, 2e-3);
+            EXPECT_LT(worstAmplitudeNormals, 2e-3);
+        }
+
+        // The bounds of the cells with an amplitude and a length scale that vary
+        [TEST("GpisMedium", "MajorantOfVaryingFields")]
+        public static void MajorantOfVaryingFields()
+        {
+            ScRampField amplitude = new ScRampField(0.6, 1.8, new Vector3<double>(-1, -0.5, 0), new Vector3<double>(1, 0.4, 0.2), 2.0);
+            ScRampField lengthScale = new ScRampField(0.5, 2.0, new Vector3<double>(0, -1, 0), new Vector3<double>(0, 1, 0.3), 2.0);
+            GpisMedium medium = new GpisMedium(pbrt.Translate(new Vector3f(0.1f, 0, -0.2f)) * pbrt.Scale(1.2f, 0.9f, 1f), new ConstantSpectrum(1f),
+                                               new GpSphereMean(new Vector3<double>(0, 0, 0), 0.7), 0.07, amplitude, lengthScale, Unit(), new Vector3<double>(-1.3, -1.3, -1.3),
+                                               new Vector3<double>(1.3, 1.3, 1.3), false, 24);
+            RNG rng = new RNG(3);
+            SampledWavelengths lambda = SampledWavelengths.SampleUniform(0.5f);
+            int violations = 0, checkedPoints = 0;
+            double tightest = 0;
+            for (int trial = 0; trial < 4000; ++trial)
+            {
+                Point3f origin = new Point3f(-3 + 6 * rng.Uniform<Float>(), -3 + 6 * rng.Uniform<Float>(), -3 + 6 * rng.Uniform<Float>());
+                Vector3f direction = pbrt.SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                Ray ray = new Ray(origin, direction);
+                RayMajorantIterator iterator = medium.SampleRay(ray, 6, lambda);
+                while (true)
+                {
+                    pstd.optional<RayMajorantSegment> segment = iterator.Next();
+                    if (!(bool)segment)
+                    {
+                        break;
+                    }
+                    for (int k = 0; k < 4; ++k)
+                    {
+                        Float t = pbrt.Lerp(rng.Uniform<Float>(), segment.value().tMin, segment.value().tMax);
+                        MediumProperties properties = medium.SamplePoint(ray.Apply(t), direction, lambda, 0);
+                        ++checkedPoints;
+                        double extinction = properties.sigma_s[0], bound = segment.value().sigma_maj[0];
+                        if (double.IsNaN(extinction) || extinction > 1.0001 * bound)
+                        {
+                            ++violations;
+                        }
+                        if (bound > 0)
+                        {
+                            tightest = Math.Max(tightest, extinction / bound);
+                        }
+                    }
+                }
+            }
+            Console.WriteLine("MEASURE varying amplitude and length scale: {0} points, extinction over its bound at most {1:F3}, above it {2}", checkedPoints, tightest, violations);
+            EXPECT_EQ(0, violations);
+            EXPECT_GT(checkedPoints, 10000);
+        }
+
+        // The grid of a NanoVDB file is the grid of the mean "density"
+        [TEST("GpisMedium", "NanoVdbDensity")]
+        public static void NanoVdbDensity()
+        {
+            NanoVdbFloatGrid written = new NanoVdbFloatGrid("density", 0.25);
+            RNG rng = new RNG(12);
+            float[,,] values = new float[5, 4, 6];
+            for (int z = 0; z < 6; ++z)
+            {
+                for (int y = 0; y < 4; ++y)
+                {
+                    for (int x = 0; x < 5; ++x)
+                    {
+                        values[x, y, z] = 0.5f + 3 * rng.Uniform<Float>();
+                        written.Set(x - 2, y + 1, z - 3, values[x, y, z]);
+                    }
+                }
+            }
+            string filename = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gpis_density_test.nvdb");
+            NanoVdbWriter.Write(filename, new System.Collections.Generic.List<NanoVdbFloatGrid> { written });
+            int nx, ny, nz;
+            Vector3<double> p0, p1;
+            Float[] read = GpDensityMean.ReadNanoVdb(filename, "density", default, out nx, out ny, out nz, out p0, out p1);
+            System.IO.File.Delete(filename);
+            EXPECT_EQ(5, nx);
+            EXPECT_EQ(4, ny);
+            EXPECT_EQ(6, nz);
+            double worst = 0;
+            for (int z = 0; z < 6; ++z)
+            {
+                for (int y = 0; y < 4; ++y)
+                {
+                    for (int x = 0; x < 5; ++x)
+                    {
+                        worst = Math.Max(worst, Math.Abs(read[x + nx * (y + ny * z)] - values[x, y, z]));
+                    }
+                }
+            }
+            Console.WriteLine("MEASURE NanoVDB density: box {0} {1} {2} to {3} {4} {5}, worst difference of a voxel {6:E2}", p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, worst);
+            EXPECT_LT(worst, 1e-7);
+            // (voxels of 0.25 with their centres at the index times 0.25: the box of the indices -2..2, 1..4, -3..2)
+            EXPECT_LT(Math.Abs(p0.x + 0.625) + Math.Abs(p0.y - 0.125) + Math.Abs(p0.z + 0.875), 1e-6);
+            EXPECT_LT(Math.Abs(p1.x - 0.625) + Math.Abs(p1.y - 1.125) + Math.Abs(p1.z - 0.625), 1e-6);
+        }
     }
 }

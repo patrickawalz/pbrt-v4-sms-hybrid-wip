@@ -14,15 +14,25 @@
 //
 //   MakeNamedMedium "name" "string type" "gpis"
 //        the process, as the shape "scgpis" has it (scgpis.cs): "string gpkernel" "se" or "matern25" (its "kernel"; that name is the transport kernel of a medium), "float sigma", "float lengthscale",
-//        "vector3 aniso", "string mean" with its parameters, "point3 boxmin" "point3 boxmax". The kernel is stationary: the
-//        fields of the length scale and of the amplitude of the shape are not taken.
+//        "vector3 aniso", "string mean" with its parameters, "point3 boxmin" "point3 boxmax", and the fields of the length scale and
+//        of the amplitude ("lengthscalefield", "amplitudefield").
+//   or the statistics themselves, in the place of a process (section 8):
+//        "string statistics" "sggx"      an SGGX medium: "float sggx" [ xx xy xz yy yz zz ] (its shape matrix S), "float density",
+//                                        "float voidlevel" 1 (which of the processes that are this medium: the deviation follows)
+//        "string statistics" "explicit"  normals of a given mean and covariance everywhere: "vector3 meangradient",
+//                                        "float covariance" [ xx xy xz yy yz zz ], "float sigma", "float voidlevel" (at the origin)
+//        with "point3 boxmin" "point3 boxmax" (-1 and 1)
 //        "string ndf" "beckmann"     the normals of the Gaussian gradient, or "ggx": the heavy-tailed family of section 4.8
 //        "spectrum albedo" 1, "spectrum flakek"   the facets, as those of the macrofacet media (macrofacetmedium.cs)
 //        "integer majorantgrid" 32   the cells along each axis of the grid of the bounds of the extinction
 //
-// The statistics of the gradient given a zero of the field are mu_g = grad mu and Sigma_g = sigma^2 g M^T M for a stationary kernel
-// (M the map of the space to that of the kernel, g the variance of the gradient of the kernel), taken to render space by the
-// transform of the medium, where the directions are.
+// The statistics of the gradient given a zero of the field (their equation 5) are mu_g = sigma grad(mu / sigma) and
+// Sigma_g = (sigma / s)^2 g M^T M (M the map of the space to that of the kernel, g the variance of the gradient of the kernel, s the
+// factor of the length scale), taken to render space by the transform of the medium, where the directions are. With an amplitude
+// that varies this is exact (the term of its gradient in the covariance of the gradient is the one that the conditioning on a zero
+// takes away). With a length scale that varies it is the covariance of the stationary kernel of the length scale of the point: the
+// terms of the gradient of the length scale, which depend on how the noise of the shape is blended between its levels, are left
+// out, so there the medium is the process only as far as the length scale changes slowly over itself.
 //
 // The extinction is one-sided, as that of the macrofacet media: it is of the way the light travels (MacrofacetOrientation).
 // The bound of a cell of the grid is the occupancy at the lowest mean that the cell can have times a bound of the projected area over
@@ -37,19 +47,28 @@ namespace pbrt
     public sealed unsafe class GpisMedium : Medium
     {
         // GpisMedium Public Methods
+        // The process of the shape "scgpis"
         public GpisMedium(Transform renderFromMedium, Spectrum albedo, ScGpisModel model, bool heavyTailed, int resolution)
+            : this(renderFromMedium, albedo, model.process.mean, model.process.covariance.sigma, model.process.covariance.amplitudeField,
+                   model.process.covariance.lengthScaleField, UnitCovariance(model.process.covariance), model.boxMin, model.boxMax, heavyTailed, resolution)
+        {
+        }
+
+        // The statistics themselves: the mean, the deviation sigma amplitude(x) of the field, and the covariance of the gradient given a
+        // zero of the field, (sigma amplitude(x) / lengthScale(x))^2 times `unit` (its six entries xx, xy, xz, yy, yz, zz in the space of
+        // the medium)
+        public GpisMedium(Transform renderFromMedium, Spectrum albedo, GpMean mean, double sigma, ScField amplitude, ScField lengthScale, double[] unit,
+                          Vector3<double> boxMin, Vector3<double> boxMax, bool heavyTailed, int resolution)
         {
             this.renderFromMedium = renderFromMedium;
             this.heavyTailed = heavyTailed;
+            this.mean = mean;
+            this.sigma = sigma;
+            this.amplitude = amplitude;
+            this.lengthScale = lengthScale;
             albedoSpectrum = new DenselySampledSpectrum(albedo);
-            mean = model.process.mean;
-            ScCovariance covariance = model.process.covariance;
-            Vector3<double> centre = 0.5 * (model.boxMin + model.boxMax);
-            sigma = (Float)covariance.AmplitudeAt(centre);
-            // Sigma_g = sigma^2 g M^T M in the space of the medium, then m^T Sigma_g m with m the linear part of the map of render space
-            // to the space of the medium (the gradient of a function of the render space is m^T times that of the medium's)
-            ScMatrix3 map = covariance.worldToKernel.Scaled(1 / covariance.lengthScaleField.At(centre));
-            double scale = (double)sigma * sigma * covariance.kernel.GradientVariance();
+            // m^T Sigma m with m the linear part of the map of render space to the space of the medium (the gradient of a function of
+            // the render space is m^T times that of the medium's)
             SquareMatrix4 inverse = renderFromMedium.GetInverseMatrix();
             Vector3<double>[] columns = new Vector3<double>[3];
             double frobenius = 0;
@@ -61,7 +80,9 @@ namespace pbrt
             double[,] render = new double[3, 3];
             for (int j = 0; j < 3; ++j)
             {
-                Vector3<double> along = scale * map.MultiplyTranspose(map.Multiply(columns[j]));
+                Vector3<double> c = columns[j];
+                Vector3<double> along = new Vector3<double>(unit[0] * c.x + unit[1] * c.y + unit[2] * c.z, unit[1] * c.x + unit[3] * c.y + unit[4] * c.z,
+                                                            unit[2] * c.x + unit[4] * c.y + unit[5] * c.z);
                 for (int i = 0; i < 3; ++i)
                 {
                     render[i, j] = Dot(columns[i], along);
@@ -76,11 +97,12 @@ namespace pbrt
             gradientFromMedium0 = new Vector3f((Float)inverse[0][0], (Float)inverse[1][0], (Float)inverse[2][0]);
             gradientFromMedium1 = new Vector3f((Float)inverse[0][1], (Float)inverse[1][1], (Float)inverse[2][1]);
             gradientFromMedium2 = new Vector3f((Float)inverse[0][2], (Float)inverse[1][2], (Float)inverse[2][2]);
-            // The bound of a cell: the occupancy at the lowest mean of the cell, times a bound of the projected area there, which is not
-            // above the deviation of the gradient along the direction times phi(0) (1 / sqrt 2 for the heavy tail) plus its mean along it
-            Float deviationBound = std.sqrt(xx + yy + zz) * (heavyTailed ? std.sqrt(0.5f) : std.sqrt(Inv2Pi));
-            bounds = new Bounds3f(new Point3f((Float)model.boxMin.x, (Float)model.boxMin.y, (Float)model.boxMin.z),
-                                  new Point3f((Float)model.boxMax.x, (Float)model.boxMax.y, (Float)model.boxMax.z));
+            bounds = new Bounds3f(new Point3f((Float)boxMin.x, (Float)boxMin.y, (Float)boxMin.z), new Point3f((Float)boxMax.x, (Float)boxMax.y, (Float)boxMax.z));
+            // The bound of a cell: the occupancy at the lowest mean of the cell over the smallest deviation, times a bound of the
+            // projected area there, which is not above the deviation of the gradient along the direction times phi(0) (1 / sqrt 2 for
+            // the heavy tail) plus the mean of the gradient along it. The deviation and the length scale are bounded over the cell.
+            double sigmaSlope = sigma * amplitude.Lipschitz();
+            double gradientDeviation = Math.Sqrt(render[0, 0] + render[1, 1] + render[2, 2]) * (heavyTailed ? Math.Sqrt(0.5) : Math.Sqrt(0.5 / Math.PI));
             majorantGrid = new MajorantGrid(bounds, new Point3i(resolution, resolution, resolution));
             for (int z = 0; z < resolution; ++z)
             {
@@ -91,26 +113,36 @@ namespace pbrt
                         Point3f low = bounds.Lerp(new Point3f((Float)x / resolution, (Float)y / resolution, (Float)z / resolution));
                         Point3f high = bounds.Lerp(new Point3f((Float)(x + 1) / resolution, (Float)(y + 1) / resolution, (Float)(z + 1) / resolution));
                         Vector3<double> lower = new Vector3<double>(low.x, low.y, low.z), upper = new Vector3<double>(high.x, high.y, high.z);
-                        Float area = deviationBound + (Float)(mean.SteepestIn(lower, upper) * Math.Sqrt(frobenius));
-                        majorantGrid.Set(x, y, z, Occupancy(mean.LowestIn(lower, upper)) * area * (1 + 1e-4f));
+                        double lowestSigma = sigma * amplitude.LowestIn(lower, upper), highestSigma = sigma * amplitude.HighestIn(lower, upper);
+                        double lowest = mean.LowestIn(lower, upper), steepest = mean.SteepestIn(lower, upper);
+                        double level = lowest >= 0 ? lowest / highestSigma : lowest / lowestSigma;
+                        double gradient = steepest;
+                        if (sigmaSlope > 0)
+                        {
+                            // (the mean of the gradient is grad mu - (mu / sigma) grad sigma: the size of mu over the cell from its
+                            // value at the centre and its steepest slope)
+                            double size = Math.Abs(mean.Value(0.5 * (lower + upper))) + steepest * 0.5 * Length(upper - lower);
+                            gradient += size / lowestSigma * sigmaSlope;
+                        }
+                        double area = gradientDeviation * highestSigma / lengthScale.LowestIn(lower, upper) + gradient * Math.Sqrt(frobenius);
+                        majorantGrid.Set(x, y, z, (Float)(Ratio(level) / lowestSigma * area * (1 + 1e-4)));
                     }
                 }
             }
         }
 
+        // g M^T M: the covariance of the gradient of a stationary kernel of unit deviation and unit length scale factor
+        private static double[] UnitCovariance(ScCovariance covariance)
+        {
+            double g = covariance.kernel.GradientVariance();
+            Vector3<double> x = g * covariance.worldToKernel.MultiplyTranspose(covariance.worldToKernel.Multiply(new Vector3<double>(1, 0, 0)));
+            Vector3<double> y = g * covariance.worldToKernel.MultiplyTranspose(covariance.worldToKernel.Multiply(new Vector3<double>(0, 1, 0)));
+            Vector3<double> z = g * covariance.worldToKernel.MultiplyTranspose(covariance.worldToKernel.Multiply(new Vector3<double>(0, 0, 1)));
+            return new double[] { x.x, x.y, x.z, y.y, y.z, z.z };
+        }
+
         public static GpisMedium Create(ParameterDictionary parameters, Transform renderFromMedium, FileLoc loc)
         {
-            ScGpisModel model = ScGpis.CreateModel(parameters, loc, true);
-            if (model == null)
-            {
-                return null;
-            }
-            ScCovariance covariance = model.process.covariance;
-            double variance = covariance.kernel.GradientVariance();
-            if (!covariance.IsStationary || double.IsNaN(variance) || double.IsInfinity(variance))
-            {
-                pbrt.ErrorExit(loc, "\"gpis\" medium: the kernel is stationary with a gradient of finite variance (\"se\", \"matern25\", the Gabor kernels).");
-            }
             string ndf = parameters.GetOneString("ndf", "beckmann");
             if (ndf != "beckmann" && ndf != "ggx")
             {
@@ -126,7 +158,89 @@ namespace pbrt
             {
                 albedo = new ConstantSpectrum(1f);
             }
-            return new GpisMedium(renderFromMedium, albedo, model, ndf == "ggx", resolution);
+            string statistics = parameters.GetOneString("statistics", "process");
+            if (statistics == "process")
+            {
+                ScGpisModel model = ScGpis.CreateModel(parameters, loc, true);
+                if (model == null)
+                {
+                    return null;
+                }
+                double variance = model.process.covariance.kernel.GradientVariance();
+                if (double.IsNaN(variance) || double.IsInfinity(variance))
+                {
+                    pbrt.ErrorExit(loc, "\"gpis\" medium: the kernel has a gradient of finite variance (\"se\", \"matern25\", the Gabor kernels).");
+                }
+                return new GpisMedium(renderFromMedium, albedo, model, ndf == "ggx", resolution);
+            }
+            if (statistics != "sggx" && statistics != "explicit")
+            {
+                pbrt.ErrorExit(loc, "\"gpis\" medium: \"statistics\" is \"process\", \"sggx\" or \"explicit\".");
+            }
+            Point3f low = parameters.GetOnePoint3f("boxmin", new Point3f(-1, -1, -1)), high = parameters.GetOnePoint3f("boxmax", new Point3f(1, 1, 1));
+            Vector3<double> boxMin = new Vector3<double>(low.x, low.y, low.z), boxMax = new Vector3<double>(high.x, high.y, high.z);
+            double level = parameters.GetOneFloat("voidlevel", 1f);
+            Float[] entries = parameters.GetFloatArray(statistics == "sggx" ? "sggx" : "covariance").ToArray();
+            if (entries.Length != 6)
+            {
+                pbrt.ErrorExit(loc, "\"gpis\" medium: the matrix has the six entries xx xy xz yy yz zz.");
+            }
+            if (statistics == "sggx")
+            {
+                double density = parameters.GetOneFloat("density", 1f);
+                if (!(density > 0))
+                {
+                    pbrt.ErrorExit(loc, "\"gpis\" medium: \"density\" is positive.");
+                }
+                return Sggx(renderFromMedium, albedo, entries, density, level, boxMin, boxMax, ndf == "ggx", resolution);
+            }
+            double sigma = parameters.GetOneFloat("sigma", 0.05f);
+            if (!(sigma > 0))
+            {
+                pbrt.ErrorExit(loc, "\"gpis\" medium: \"sigma\" is positive.");
+            }
+            Vector3f c = parameters.GetOneVector3f("meangradient", new Vector3f(0, 0, 0));
+            return Explicit(renderFromMedium, albedo, new Vector3<double>(c.x, c.y, c.z), entries, sigma, level, boxMin, boxMax, ndf == "ggx", resolution);
+        }
+
+        // Section 8.2: an SGGX medium of the density rho and the shape S (its six entries). Sigma = 2 pi S, no mean of the gradient, and
+        // the deviation that gives the density at the void level that was chosen (equation 58)
+        public static GpisMedium Sggx(Transform renderFromMedium, Spectrum albedo, Float[] shape, double density, double level, Vector3<double> boxMin,
+                                      Vector3<double> boxMax, bool heavyTailed, int resolution)
+        {
+            double sigma = Ratio(level) / density;
+            double[] unit = new double[6];
+            for (int i = 0; i < 6; ++i)
+            {
+                unit[i] = 2 * Math.PI * shape[i] / (sigma * sigma);
+            }
+            return new GpisMedium(renderFromMedium, albedo, new GpConstantMean(sigma * level), sigma, new ScConstantField(1), new ScConstantField(1), unit, boxMin,
+                                  boxMax, heavyTailed, resolution);
+        }
+
+        // Section 8.3: the normals of a given mean c and covariance of the gradient, everywhere. The mean of the field is linear,
+        // sigma v + c . x (v the void level at the origin of the medium). The field over |c| is the same surface (a positive factor of
+        // the field changes nothing of it), with a mean of unit slope.
+        public static GpisMedium Explicit(Transform renderFromMedium, Spectrum albedo, Vector3<double> c, Float[] covariance, double sigma, double level,
+                                          Vector3<double> boxMin, Vector3<double> boxMax, bool heavyTailed, int resolution)
+        {
+            double[] unit = new double[6];
+            for (int i = 0; i < 6; ++i)
+            {
+                unit[i] = covariance[i] / (sigma * sigma);
+            }
+            double slope = Length(c);
+            GpMean mean;
+            if (slope > 0)
+            {
+                mean = new GpLinearMean(c / slope, sigma * level / slope);
+                sigma /= slope;
+            }
+            else
+            {
+                mean = new GpConstantMean(sigma * level);
+            }
+            return new GpisMedium(renderFromMedium, albedo, mean, sigma, new ScConstantField(1), new ScConstantField(1), unit, boxMin, boxMax, heavyTailed, resolution);
         }
 
         // "spectrum flakek" (polarisation only): the extinction coefficient of the conductor that the facets are mirrors of
@@ -136,22 +250,27 @@ namespace pbrt
         }
 
         // The statistics of the process at a point of render space: the occupancy phi(mu / sigma) / (sigma Phi(mu / sigma)) and the
-        // distribution of the normals
+        // distribution of the normals, of the mean sigma grad(mu / sigma) and the covariance of the gradient given a zero of the field
+        // (their equation 5)
         public void Statistics(Point3f p, out Float occupancy, out FullSphereNormalDistribution distribution)
         {
             Point3f pMedium = renderFromMedium.ApplyInverse(p);
             Vector3<double> position = new Vector3<double>(pMedium.x, pMedium.y, pMedium.z);
-            occupancy = Occupancy(mean.Value(position));
-            Vector3<double> gradient = mean.Gradient(position);
+            double deviation = sigma * amplitude.At(position);
+            double fieldMean = mean.Value(position);
+            occupancy = (Float)(Ratio(fieldMean / deviation) / deviation);
+            Vector3<double> gradient = mean.Gradient(position) - (fieldMean / deviation * sigma) * amplitude.Gradient(position);
             Vector3f g = new Vector3f((Float)gradient.x, (Float)gradient.y, (Float)gradient.z);
             Vector3f meanGradient = new Vector3f(pbrt.Dot(gradientFromMedium0, g), pbrt.Dot(gradientFromMedium1, g), pbrt.Dot(gradientFromMedium2, g));
+            double scale = deviation / lengthScale.At(position);
+            Float k = (Float)(scale * scale);
             if (heavyTailed)
             {
-                distribution = new FullSphereGGXDistribution(meanGradient, xx, xy, xz, yy, yz, zz);
+                distribution = new FullSphereGGXDistribution(meanGradient, k * xx, k * xy, k * xz, k * yy, k * yz, k * zz);
             }
             else
             {
-                distribution = new FullSphereBeckmannDistribution(meanGradient, xx, xy, xz, yy, yz, zz);
+                distribution = new FullSphereBeckmannDistribution(meanGradient, k * xx, k * xy, k * xz, k * yy, k * yz, k * zz);
             }
         }
 
@@ -204,20 +323,19 @@ namespace pbrt
 
         public override string ToString()
         {
-            return pbrt.StringPrintf("[ GpisMedium sigma: %f ndf: %s bounds: %s ]", sigma, heavyTailed ? "ggx" : "beckmann", bounds);
+            return pbrt.StringPrintf("[ GpisMedium sigma: %f ndf: %s bounds: %s ]", (Float)sigma, heavyTailed ? "ggx" : "beckmann", bounds);
         }
 
         // GpisMedium Private Methods
-        // phi(x) / (sigma Phi(x)) for x = mu / sigma: it falls as the mean rises, and grows as -x / sigma inside of the solid
-        private Float Occupancy(double fieldMean)
+        // phi(x) / Phi(x): it falls as x rises, and grows as -x far below 0
+        private static double Ratio(double x)
         {
-            double x = fieldMean / sigma;
             if (x < -30)
             {
                 // (Phi(x) is phi(x) / -x (1 - 1 / x^2 + ...) there)
-                return (Float)((-x - 1 / x) / sigma);
+                return -x - 1 / x;
             }
-            return (Float)(Math.Exp(-0.5 * x * x) / Math.Sqrt(2 * Math.PI) / (0.5 * pbrt.Erfc(-x / Math.Sqrt(2.0))) / sigma);
+            return Math.Exp(-0.5 * x * x) / Math.Sqrt(2 * Math.PI) / (0.5 * pbrt.Erfc(-x / Math.Sqrt(2.0)));
         }
 
         // GpisMedium Private Members
@@ -227,8 +345,11 @@ namespace pbrt
 
         private Transform renderFromMedium;
         private GpMean mean;
+        private ScField amplitude, lengthScale;
         private bool heavyTailed;
-        private Float sigma, xx, xy, xz, yy, yz, zz;
+        private double sigma;
+        // (the covariance of the gradient in render space, for a unit deviation and a unit factor of the length scale)
+        private Float xx, xy, xz, yy, yz, zz;
         private Vector3f gradientFromMedium0, gradientFromMedium1, gradientFromMedium2;
         private Bounds3f bounds;
         private MajorantGrid majorantGrid;
