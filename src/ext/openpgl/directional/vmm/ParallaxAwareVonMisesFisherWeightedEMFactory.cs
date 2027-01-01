@@ -7,7 +7,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using static openpgl.Common;
-using static openpgl.Embree;
+using static openpgl.embree;
 
 namespace openpgl
 {
@@ -171,7 +171,7 @@ namespace openpgl
 
             public bool get(ulong idx)
             {
-                return Embree.get(mask[(int)idx / VectorSize], (int)idx % VectorSize);
+                return embree.get(mask[(int)idx / VectorSize], (int)idx % VectorSize);
             }
 
             public string toString()
@@ -507,12 +507,12 @@ namespace openpgl
                 for (int k = 0; k < cnt; k++)
                 {
                     Vec3v suffDirections = sumOfWeightedDirections[k];
-                    vfloat suffMeanCosines = Embree.length(suffDirections);
+                    vfloat suffMeanCosines = embree.length(suffDirections);
                     suffDirections /= suffMeanCosines;
                     suffDirections *= vmm._distances[k];
                     suffDirections += new Vec3v(shift);
 
-                    vfloat length = Embree.length(suffDirections);
+                    vfloat length = embree.length(suffDirections);
                     suffDirections /= length;
                     suffDirections *= suffMeanCosines;
 
@@ -848,13 +848,13 @@ namespace openpgl
                 // Checking of the fitting converged (i.e., the loglikelihood only changed minimally)
                 if (currentEMIteration > 1)
                 {
-                    float relLogLikelihoodDifference = std.abs(logLikelihood - previousLogLikelihood) * inv_previousLogLikelihood;
+                    float relLogLikelihoodDifference = std.fabs(logLikelihood - previousLogLikelihood) * inv_previousLogLikelihood;
                     if (relLogLikelihoodDifference < cfg.convergenceThreshold)
                     {
                         converged = true;
                     }
                     previousLogLikelihood = logLikelihood;
-                    inv_previousLogLikelihood = 1.0f / std.abs(logLikelihood);
+                    inv_previousLogLikelihood = 1.0f / std.fabs(logLikelihood);
                 }
             }
             // The merged sufficient stats from the last iteration are now the new previous/prior stats
@@ -909,13 +909,13 @@ namespace openpgl
                 // Checking of the fitting converged (i.e., the loglikelihood only changed minimally)
                 if (currentEMIteration > 1)
                 {
-                    float relLogLikelihoodDifference = std.abs(logLikelihood - previousLogLikelihood) * inv_previousLogLikelihood;
+                    float relLogLikelihoodDifference = std.fabs(logLikelihood - previousLogLikelihood) * inv_previousLogLikelihood;
                     if (relLogLikelihoodDifference < cfg.convergenceThreshold)
                     {
                         converged = true;
                     }
                     previousLogLikelihood = logLikelihood;
-                    inv_previousLogLikelihood = 1.0f / std.abs(logLikelihood);
+                    inv_previousLogLikelihood = 1.0f / std.fabs(logLikelihood);
                 }
             }
 
@@ -1053,7 +1053,7 @@ namespace openpgl
                 }
 
                 // Updating the sumed loglikelihood
-                summedWeightedLogLikelihood += sampleData.weight * std.log(softAssign.pdf);
+                summedWeightedLogLikelihood += sampleData.weight * embree.log(softAssign.pdf);
 
                 for (int k = 0; k < cnt; k++)
                 {
@@ -1110,7 +1110,7 @@ namespace openpgl
                 meanDirection.y = select(currentStats.sumOfWeightedStats[k] > zeros, currentStats.sumOfWeightedDirections[k].y / currentStats.sumOfWeightedStats[k], zeros);
                 meanDirection.z = select(currentStats.sumOfWeightedStats[k] > zeros, currentStats.sumOfWeightedDirections[k].z / currentStats.sumOfWeightedStats[k], zeros);
 
-                vfloat meanCosine = Embree.length(meanDirection);
+                vfloat meanCosine = embree.length(meanDirection);
 
                 vmm._meanDirections[k].x = select(meanCosine > zeros, meanDirection.x / meanCosine, vmm._meanDirections[k].x);
                 vmm._meanDirections[k].y = select(meanCosine > zeros, meanDirection.y / meanCosine, vmm._meanDirections[k].y);

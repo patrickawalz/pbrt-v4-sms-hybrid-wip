@@ -671,7 +671,7 @@ namespace pbrt
         }
 
 #if !PBRT_FLOAT_AS_DOUBLE
-        // (not in pbrt-v4) The 4-wide BVH, in the manner of Embree: the binary tree is collapsed so that a node holds the bounds of up to four children (the
+        // (not in pbrt-v4) The 4-wide BVH, in the manner of embree: the binary tree is collapsed so that a node holds the bounds of up to four children (the
         // two children of a binary node, and, as long as there are fewer than four, the two children of the child with the largest surface), in the structure of
         // arrays that one SIMD test of the ray against four boxes reads. A node is 128 bytes (two lines of the cache), in floats:
         //   0..3 minimum x, 4..7 minimum y, 8..11 minimum z, 12..15 maximum x, 16..19 maximum y, 20..23 maximum z,

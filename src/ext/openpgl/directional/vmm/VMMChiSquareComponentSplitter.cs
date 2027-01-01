@@ -12,7 +12,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using static openpgl.Common;
-using static openpgl.Embree;
+using static openpgl.embree;
 
 namespace openpgl
 {
@@ -51,7 +51,7 @@ namespace openpgl
             OPENPGL_ASSERT(isvalid(alpha));
             float sinAlpha = fastapprox_sin(alpha);
             OPENPGL_ASSERT(isvalid(sinAlpha));
-            float inv_sinc = std.abs(sinAlpha) > FLT_EPSILON ? alpha / sinAlpha : 0.0f;
+            float inv_sinc = std.fabs(sinAlpha) > FLT_EPSILON ? alpha / sinAlpha : 0.0f;
             OPENPGL_ASSERT(isvalid(inv_sinc));
             vec2D.x = alpha > 0.0f ? vec3D.x * inv_sinc : vec2D.x;
             vec2D.y = alpha > 0.0f ? vec3D.y * inv_sinc : vec2D.y;
@@ -66,13 +66,13 @@ namespace openpgl
         {
             Vector3 vec3D = new Vector3(0.0f);
             float norm2 = vec2D.x * vec2D.x + vec2D.y * vec2D.y;
-            float length = norm2 > FLT_EPSILON ? std.sqrt(norm2) : 0.0f;
+            float length = norm2 > FLT_EPSILON ? embree.sqrt(norm2) : 0.0f;
             OPENPGL_ASSERT(length < M_PI_F);
             float sinc = length > FLT_EPSILON ? fastapprox_sin(length) / length : 0.0f;
 
             vec3D.x = length > 0.0f ? vec2D.x * sinc : vec3D.x;
             vec3D.y = length > 0.0f ? vec2D.y * sinc : vec3D.y;
-            vec3D.z = std.cos(length);
+            vec3D.z = embree.cos(length);
             return vec3D;
         }
 
@@ -566,7 +566,7 @@ namespace openpgl
             splitInfo.covariance.y = splitStats.splitWeightedSampleCovariances[quotK].y[remK] * inv_sumWeights;
             splitInfo.covariance.z = splitStats.splitWeightedSampleCovariances[quotK].z[remK] * inv_sumWeights;
 
-            float D = std.sqrt((splitInfo.covariance.x - splitInfo.covariance.y) * (splitInfo.covariance.x - splitInfo.covariance.y) +
+            float D = embree.sqrt((splitInfo.covariance.x - splitInfo.covariance.y) * (splitInfo.covariance.x - splitInfo.covariance.y) +
                                  (splitInfo.covariance.z * splitInfo.covariance.z * 4.0f)) *
                       0.5f;
 
@@ -712,7 +712,7 @@ namespace openpgl
             splitInfo.covariance.y = covarianceStats.y / sumWeights - mean.y * mean.y;
             splitInfo.covariance.z = covarianceStats.z / sumWeights - mean.x * mean.y;
 
-            float D = std.sqrt((splitInfo.covariance.x - splitInfo.covariance.y) * (splitInfo.covariance.x - splitInfo.covariance.y) +
+            float D = embree.sqrt((splitInfo.covariance.x - splitInfo.covariance.y) * (splitInfo.covariance.x - splitInfo.covariance.y) +
                                  (splitInfo.covariance.z * splitInfo.covariance.z * 4.0f)) *
                       0.5f;
 

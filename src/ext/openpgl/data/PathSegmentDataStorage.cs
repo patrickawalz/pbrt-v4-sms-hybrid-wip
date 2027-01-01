@@ -152,7 +152,7 @@ namespace openpgl
                     {
                         float cosThetaI = dot(currentPathSegment.normal, currentPathSegment.directionOut);
                         float cosThetaO = dot(currentPathSegment.normal, currentPathSegment.directionIn);
-                        lastDistance *= std.abs(cosThetaI / (cosThetaO * currentPathSegment.eta));
+                        lastDistance *= std.fabs(cosThetaI / (cosThetaO * currentPathSegment.eta));
                     }
                 }
 

@@ -3,7 +3,7 @@
 // volume sampling distributions are compared. The reference values below are the output of the C++ run (src/ext/openpgl/check/driver.cpp) with the
 // library built with -ffp-contract=off: the fits are iterative and sensitive to the last bit, and the default build of the C++ (the compiler fuses
 // multiplications and additions where it likes) differs from its own -ffp-contract=off build in 67 of the 648 values by more than a thousandth. The
-// port fuses only where Embree does by hand (madd, msub), as the -ffp-contract=off build does, and differs from it in 14 values by more than a
+// port fuses only where embree does by hand (madd, msub), as the -ffp-contract=off build does, and differs from it in 14 values by more than a
 // thousandth, none by more than 2% of the value plus 1e-4.
 
 using System;

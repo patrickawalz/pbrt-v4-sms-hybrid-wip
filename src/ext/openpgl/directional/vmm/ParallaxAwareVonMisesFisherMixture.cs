@@ -7,7 +7,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using static openpgl.Common;
-using static openpgl.Embree;
+using static openpgl.embree;
 
 namespace openpgl
 {
@@ -219,7 +219,7 @@ namespace openpgl
                     meanCosine = std.sqrt(meanCosine);
                     kappa = VMM.MeanCosineToKappa(meanCosine);
                     kappa = kappa < 1e-3f ? 0.0f : kappa;
-                    eMin2Kappa = std.exp(-2.0f * kappa);
+                    eMin2Kappa = embree.exp(-2.0f * kappa);
                     norm = kappa / (2.0f * M_PI_F * (1.0f - eMin2Kappa));
 
                     meanDirectionX /= meanCosine;
@@ -478,7 +478,7 @@ namespace openpgl
                 OPENPGL_ASSERT(valid);
 
                 valid = valid && isvalid(_normalizations[quot][rem]);
-                valid = valid && std.abs(_normalizations[quot][rem] - ONE_OVER_FOUR_PI) < 1e-6f;
+                valid = valid && std.fabs(_normalizations[quot][rem] - ONE_OVER_FOUR_PI) < 1e-6f;
                 OPENPGL_ASSERT(valid);
 
                 valid = valid && isvalid(_eMinus2Kappa[quot][rem]);
@@ -931,7 +931,7 @@ namespace openpgl
             for (int k = 0; k < cnt; k++)
             {
                 parallaxCorrectedMeanDirections = _meanDirections[k] * _distances[k] + shiftDirectionVec;
-                lengths = Embree.length(parallaxCorrectedMeanDirections);
+                lengths = embree.length(parallaxCorrectedMeanDirections);
                 parallaxCorrectedMeanDirections /= lengths;
 
                 vbool use = (_distances[k] > zeros) & (lengths > epsilon) & isfinite(_distances[k]);

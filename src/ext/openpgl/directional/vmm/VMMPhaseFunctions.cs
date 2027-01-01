@@ -40,7 +40,7 @@ namespace openpgl
 
         public static VMMPhaseFunctionRepresentation getPhaseFunctionRepresentation(float meanCosine)
         {
-            float absMeanCosine = std.abs(meanCosine);
+            float absMeanCosine = std.fabs(meanCosine);
             float stepSize = (maxMeanCosine - minMeanCosine) / (float)numRepresentations;
             int idx = (int)std.floor((absMeanCosine - minMeanCosine) / stepSize);
             idx = std.min(idx, numRepresentations - 1);

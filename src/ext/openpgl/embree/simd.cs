@@ -1,12 +1,13 @@
-// The parts of Embree's common/simd (vfloat8_avx.h, vboolf8_avx.h, simd.h), common/math (vec2.h, vec3.h, linearspace3.h, transcendental.h) that Open PGL
+// The parts of embree's common/simd (vfloat8_avx.h, vboolf8_avx.h, simd.h), common/math (vec2.h, vec3.h, linearspace3.h, transcendental.h) that Open PGL
 // uses, for the vector width 8 (embree::vfloat<8>, embree::vbool<8>), and the vector helpers of openpgl/openpgl_common.h.
 // Copyright 2009-2021 Intel Corporation
 // SPDX-License-Identifier: Apache-2.0
 //
-// The transcendental functions (embree::fastapprox) are, as in Embree, those of "ispc" (https://github.com/ispc/ispc/), most of which come from Solomon
+// The transcendental functions (embree::fastapprox) are, as in embree, those of "ispc" (https://github.com/ispc/ispc/), most of which come from Solomon
 // Boulos's "syrah" (https://github.com/boulos/syrah/).
 
 using System;
+using static std;
 using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.X86;
@@ -346,7 +347,7 @@ namespace openpgl
         }
     }
 
-    public static class Embree
+    public static class embree
     {
         static readonly Vector256<float> One = Vector256.Create(1.0f);
 
@@ -465,6 +466,31 @@ namespace openpgl
                 return new vfloat(Fma.MultiplyAdd(Vector256.Create(1.5f), r, ((a.v * Vector256.Create(-0.5f)) * r) * (r * r)));
             }
             return new vfloat(One / Vector256.Sqrt(a.v));
+        }
+
+        // sqrt, exp, log and cos of emath.h for a float: ::sqrtf, ::expf, ::logf, ::cosf
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float sqrt(float x)
+        {
+            return sqrtf(x);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float exp(float x)
+        {
+            return expf(x);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float log(float x)
+        {
+            return logf(x);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float cos(float x)
+        {
+            return cosf(x);
         }
 
         // rcp of emath.h for a float (the AVX2 path: _mm_rcp_ss and one Newton-Raphson step)

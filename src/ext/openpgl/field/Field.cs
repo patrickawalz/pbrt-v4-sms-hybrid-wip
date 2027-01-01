@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using static std;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -471,7 +472,7 @@ namespace openpgl
                 Region region = regionStorage.first;
                 if (region.numSplits > 0)
                 {
-                    float splitDecay = std.pow(this.m_decayOnSpatialSplit, (float)region.numSplits);
+                    float splitDecay = powf(this.m_decayOnSpatialSplit, (float)region.numSplits);
                     region.distribution.decay(splitDecay);
                     region.trainingStatistics.decay(splitDecay);
                     region.outRadianceHist.decay(splitDecay);
@@ -525,7 +526,7 @@ namespace openpgl
                 {
                     if (region.numSplits > 0)
                     {
-                        float splitDecay = std.pow(this.m_decayOnSpatialSplit, (float)region.numSplits);
+                        float splitDecay = powf(this.m_decayOnSpatialSplit, (float)region.numSplits);
                         region.trainingStatistics.decay(splitDecay);
                         region.distribution.decay(splitDecay);
                         region.numSplits = 0;

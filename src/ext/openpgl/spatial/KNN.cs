@@ -53,7 +53,7 @@ namespace openpgl
 
                 Vec3v _p = new Vec3v(new vfloat(p[0]), new vfloat(p[1]), new vfloat(p[2]));
                 Vec3v d = points - _p;
-                vfloat distances = Embree.dot(d, d);
+                vfloat distances = embree.dot(d, d);
                 // distances = distances & mask | ids; (the three least significant bits of the mantissa store the array ids)
                 // distances = select(this->ids != ~0, distances, inf); distances = sort_ascending(distances);
                 float* sorted = stackalloc float[8];
@@ -81,14 +81,14 @@ namespace openpgl
             {
                 Vec3v _p = new Vec3v(new vfloat(p[0]), new vfloat(p[1]), new vfloat(p[2]));
                 Vec3v d = points - _p;
-                vfloat dist = Embree.dot(d, d);
-                float maxDist = Embree.reduce_max(dist);
+                vfloat dist = embree.dot(d, d);
+                float maxDist = embree.reduce_max(dist);
                 float sigma = std.sqrt(maxDist) / 4.0f;
-                dist = Embree.fastapprox_exp(new vfloat(-0.5f) * dist / new vfloat(sigma * sigma));
-                vfloat cdfs = Embree.vinclusive_prefix_sum(dist);
+                dist = embree.fastapprox_exp(new vfloat(-0.5f) * dist / new vfloat(sigma * sigma));
+                vfloat cdfs = embree.vinclusive_prefix_sum(dist);
                 float sumDist = cdfs[7];
                 float searched = sample * sumDist;
-                int idx = Embree.select_min(cdfs >= new vfloat(searched), cdfs);
+                int idx = embree.select_min(cdfs >= new vfloat(searched), cdfs);
                 float sumCDF = idx > 0 ? cdfs[idx - 1] : 0.0f;
                 sample = std.min(1 - 1.1920929e-7f, (searched - sumCDF) / dist[idx]);
                 return ids.GetElement(idx);
