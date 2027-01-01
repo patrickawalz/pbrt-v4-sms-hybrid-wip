@@ -151,7 +151,10 @@ namespace pbrt
                 far = 1.7 * meanDistance;
             }
             UgpAsset asset = new UgpAsset();
-            object gate = new object();
+            // (what a view finds is kept in the place of the view and gathered in the order of the views, so that the asset is the
+            // same whichever thread ends first)
+            List<UgpGaussian>[] gaussiansOfView = new List<UgpGaussian>[count];
+            List<Vector3<double>>[] coloursOfView = new List<Vector3<double>>[count];
             Parallel.For(0, count, reference =>
             {
                 UgpView view = views[reference];
@@ -323,17 +326,23 @@ namespace pbrt
                     colours.Add(new Vector3<double>(view.image[pixel], view.image[pixel + 1], view.image[pixel + 2]));
                     ++accepted;
                 }
-                lock (gate)
-                {
-                    for (int i = 0; i < gaussians.Count; ++i)
-                    {
-                        asset.gaussians.Add(gaussians[i]);
-                        UgpClosure closure = new UgpClosure();
-                        closure.emissive = colours[i];
-                        asset.materials.Add(new UgpMaterial(UgpSggx.Default(), closure));
-                    }
-                }
+                gaussiansOfView[reference] = gaussians;
+                coloursOfView[reference] = colours;
             });
+            for (int reference = 0; reference < count; ++reference)
+            {
+                if (gaussiansOfView[reference] == null)
+                {
+                    continue;
+                }
+                for (int i = 0; i < gaussiansOfView[reference].Count; ++i)
+                {
+                    asset.gaussians.Add(gaussiansOfView[reference][i]);
+                    UgpClosure closure = new UgpClosure();
+                    closure.emissive = coloursOfView[reference][i];
+                    asset.materials.Add(new UgpMaterial(UgpSggx.Default(), closure));
+                }
+            }
             return asset;
         }
 

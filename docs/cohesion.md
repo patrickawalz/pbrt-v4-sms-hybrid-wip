@@ -76,9 +76,19 @@ has a choice, the one that leaves fewer ties between an extension and anything b
      process shapes no longer seed a generator from `Environment.TickCount` for the rays traced outside of a sample: the
      realization of such a ray is a sequence of the hash of the ray (`gpisshape.cs`, `scgpis.cs`). Left: the tests (233 uses)
      and `UgpRandom` (`ugp_math.cs`), a second PCG32 with 24-bit doubles.
-   * f. Determinism: the area sampler of the SDF shapes (`sdfsampling.cs`) gathered its triangles in the order in which the
-     threads ended, so `Sdf.Importance*` printed other numbers in every run; the chunks keep their places now. The other
-     163 `lock` blocks outside the tests have not been read for the same mistake yet.
+   * f. Determinism: **begun**. Fixed: the area sampler of the SDF shapes (`sdfsampling.cs`) gathered its triangles in the
+     order in which the threads ended, so `Sdf.Importance*` printed other numbers in every run, and the dense initialization
+     of the Gaussian primitives (`ugp_denseinit.cs`) gathered the primitives of the views the same way; both keep the order of
+     the work now. The `lock` blocks outside the tests were read for lists filled and sums added in the order of the threads.
+     Still dependent on it:
+     - built before rendering, so a render differs in its last digits from run to run: the ply table of the fabric
+       (`fabricplysim.cs`), the contributions of the proxy tracing subspaces (`cpu/proxytracing.cs`), the areas of the OSL scene
+       (`osl_scene.cs`), the order of the emission lights of the media (`media.cs`, the order in which the media are made), and
+       the seeds of the MLT bootstrap, kept in a `ConcurrentBag` (`cpu/integrators.cs`, `mlt2`, `emlt`, `emlt2`);
+     - the optimizer of the Gaussian primitives (`ugp_reconstruct.cs`): the loss and the gradient are added by thread, so two
+       runs part after a few iterations; it needs a fixed partition of the rows with one accumulator each, added in order;
+     - drawn lazily while rendering, by whichever thread asks first: the realization of `fieldmesh.cs`;
+     - learned while rendering, as in Open PGL: EARS (`cpu/ears.cs`), lens guiding, photon guiding.
 2. **`Float`**: pbrt-v4's own code back to pbrt-v4's types first (triangle mesh, shapes, cameras, lights), then each added feature.
    * `Triangle.IntersectTriangle` (`shapes.cs`): **done**, the edge functions are pbrt-v4's again (`DifferenceOfProducts` in `Float`,
      the fall back to `double` only where one is zero).
