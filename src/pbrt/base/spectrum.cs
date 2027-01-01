@@ -22,26 +22,25 @@ namespace pbrt
         public abstract SampledSpectrum Sample(SampledWavelengths lambda);
         public abstract override string ToString();
 
-        // (not in pbrt-v4) The integral of the spectrum over [lambdaMin, lambdaMax] (nm), 0 if lambdaMax <= lambdaMin. The spectra that
-        // have a closed form override it with that. Unless overridden, it is as in Mitsuba (ContinuousSpectrum::average): adaptive
-        // Gauss-Lobatto quadrature over regions of about 50 nm
+        // (not in pbrt-v4) The integral of the spectrum over [lambdaMin, lambdaMax] (nm), 0 if lambdaMax <= lambdaMin. The spectra
+        // that have a closed form override it with that. Unless overridden, it is as in Mitsuba (ContinuousSpectrum::average,
+        // with its Epsilon of 1e-4): adaptive Gauss-Lobatto quadrature (util/quad.cs) over regions of about 50 nm
         public virtual double Integral(Float lambdaMin, Float lambdaMax)
         {
             if (lambdaMax <= lambdaMin)
             {
                 return 0;
             }
-            double a = lambdaMin, b = lambdaMax;
-            int steps = std.max(1, (int)std.ceil((b - a) / 50));
-            double stepSize = (b - a) / steps;
-            double position = a;
-            double integral = 0;
-            for (int i = 0; i < steps; ++i)
+            GaussLobattoIntegrator integrator = new GaussLobattoIntegrator(10000, 1e-4f, 1e-4f, false, false);
+            int nSteps = std.max(1, (int)std.ceil((lambdaMax - lambdaMin) / 50));
+            Float stepSize = (lambdaMax - lambdaMin) / nSteps, pos = lambdaMin;
+            Float sum = 0;
+            for (int i = 0; i < nSteps; ++i)
             {
-                integral += GaussLobattoIntegrator.Integrate((double lambda) => Evaluate((Float)lambda), position, position + stepSize);
-                position += stepSize;
+                sum += integrator.integrate(Evaluate, pos, pos + stepSize);
+                pos += stepSize;
             }
-            return integral;
+            return sum;
         }
     }
 

@@ -114,6 +114,9 @@ has a choice, the one that leaves fewer ties between an extension and anything b
      tests before and after. Where a result moves by more than the rounding of `Float`, the formula that loses the digits is
      looked for and replaced by pbrt's robust form (`AngleBetween` for the angle of two nearly equal directions,
      `DifferenceOfProducts`, `SafeSqrt`), and only what still fails stays in `double`, listed below.
+   * `GaussLobattoIntegrator` (what `Spectrum.Integral` uses) is Mitsuba's class again, in `util/quad.cs` as in Mitsuba's
+     `quad.h` and `quad.cpp`: in `Float`, with its constructor and its convergence estimate, the members in the order of the
+     header and with their names. It had been cut down to a static function in `double` inside `util/spectrum.cs`.
    * Done: the retroreflectors (`retroreflector.cs`; 16 tests pass as before; the values agree to 5 or 6 digits). The table of
      the glass beads took the angle of the returned ray as `acos` of a cosine next to 1, which put the rays of its first bins
      in the wrong bins at 32 bits (the value toward the source 2.5 times too large); it and the three places of the BxDF
