@@ -92,11 +92,12 @@ has a choice, the one that leaves fewer ties between an extension and anything b
      order in which the threads ended, so `Sdf.Importance*` printed other numbers in every run, and the dense initialization
      of the Gaussian primitives (`ugp_denseinit.cs`) gathered the primitives of the views the same way; both keep the order of
      the work now. The `lock` blocks outside the tests were read for lists filled and sums added in the order of the threads.
-     Still dependent on it:
-     - built before rendering, so a render differs in its last digits from run to run: the ply table of the fabric
-       (`fabricplysim.cs`), the contributions of the proxy tracing subspaces (`cpu/proxytracing.cs`), the areas of the OSL scene
-       (`osl_scene.cs`), the order of the emission lights of the media (`media.cs`, the order in which the media are made), and
-       the seeds of the MLT bootstrap, kept in a `ConcurrentBag` (`cpu/integrators.cs`, `mlt2`, `emlt`, `emlt2`);
+     Then fixed (1 January 2027): the ply table of the fabric (`fabricplysim.cs`, the instances in at most 64 groups added in
+     order), the contributions of the proxy tracing subspaces (`cpu/proxytracing.cs`, added in the order of the eye points),
+     and the seeds of the MLT bootstrap (`cpu/integrators.cs`, `mlt2`, `emlt`, `emlt2`: the bag sorted by index).
+     Still dependent on the threads:
+     - built before rendering: the areas of the OSL objects (`osl_scene.cs`, last digits only) and the order of the emission
+       lights of the media (`media.cs`: the media are made in parallel and have no key to sort by there);
      - the optimizer of the Gaussian primitives (`ugp_reconstruct.cs`): the loss and the gradient are added by thread, so two
        runs part after a few iterations; it needs a fixed partition of the rows with one accumulator each, added in order;
      - drawn lazily while rendering, by whichever thread asks first: the realization of `fieldmesh.cs`;

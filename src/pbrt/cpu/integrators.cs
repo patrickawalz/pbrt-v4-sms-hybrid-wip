@@ -4785,6 +4785,9 @@ namespace pbrt
                         // The Metropolis part of smmc: seeds in proportion to I from the candidates; the integral of I is their sum over
                         // the candidates, and every step of a chain deposits L w / I times it
                         (int index, Float importanceValue)[] seedList = seeds.ToArray();
+                        // (the bag gives them in the order of the threads: in the order of their indices, so that the chains
+                        // start from the same seeds in every run)
+                        Array.Sort(seedList, ((int index, Float importanceValue) a, (int index, Float importanceValue) b) => a.index.CompareTo(b.index));
                         Float[] seedWeights = new Float[seedList.Length];
                         double seedTotal = 0;
                         for (int i = 0; i < seedList.Length; ++i)

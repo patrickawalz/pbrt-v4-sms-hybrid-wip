@@ -70,6 +70,9 @@ namespace pbrt
     public static class PlySimulator
     {
 
+        // The most sets of sums that Run keeps at a time
+        private const int MaxInstanceGroups = 64;
+
         // PlySimulator Public Methods
         public static PlyScatteringTable Run(PlyDescription ply, PlySimulationSettings settings, Action<string> log)
         {
@@ -88,41 +91,61 @@ namespace pbrt
                 double[] lostSum = new double[hCount];
                 double[] reflSum = new double[hCount * bins];
                 double[] highSum = new double[hCount * sigmaCount * bins];
-                object gate = new object();
                 int incident = m;
-                Parallel.For(0, settings.instances, delegate (int instance)
+                // The instances are in groups (of one instance up to MaxInstanceGroups instances), each with sums of its own that
+                // take its instances in their order, and the groups are added in their order: the table is the same whichever
+                // thread ends first
+                int instancesPerGroup = std.max(1, (settings.instances + MaxInstanceGroups - 1) / MaxInstanceGroups);
+                int groupCount = (settings.instances + instancesPerGroup - 1) / instancesPerGroup;
+                double[][] groupMiss = new double[groupCount][];
+                double[][] groupLost = new double[groupCount][];
+                double[][] groupRefl = new double[groupCount][];
+                double[][] groupHigh = new double[groupCount][];
+                Parallel.For(0, groupCount, delegate (int group)
                 {
                     double[] localMiss = new double[hCount];
                     double[] localLost = new double[hCount];
                     double[] localRefl = new double[hCount * bins];
                     double[] localHigh = new double[hCount * sigmaCount * bins];
-                    SimRng rng = new SimRng(Hash(settings.seed, incident, instance));
-                    PlyInstance geometry = PlyInstance.Create(ply, theta, ref rng);
-                    for (int n = 0; n < hCount; ++n)
+                    int last = std.min(settings.instances, (group + 1) * instancesPerGroup);
+                    for (int instance = group * instancesPerGroup; instance < last; ++instance)
                     {
-                        double h = table.Position(n);
-                        for (int r = 0; r < settings.raysPerInstance; ++r)
+                        SimRng rng = new SimRng(Hash(settings.seed, incident, instance));
+                        PlyInstance geometry = PlyInstance.Create(ply, theta, ref rng);
+                        for (int n = 0; n < hCount; ++n)
                         {
-                            TraceBeamRay(ply, settings, geometry, theta, h, ref rng, n, localMiss, localLost, localRefl, localHigh, bins);
+                            double h = table.Position(n);
+                            for (int r = 0; r < settings.raysPerInstance; ++r)
+                            {
+                                TraceBeamRay(ply, settings, geometry, theta, h, ref rng, n, localMiss, localLost, localRefl, localHigh, bins);
+                            }
                         }
                     }
-                    lock (gate)
-                    {
-                        for (int i = 0; i < hCount; ++i)
-                        {
-                            missSum[i] += localMiss[i];
-                            lostSum[i] += localLost[i];
-                        }
-                        for (int i = 0; i < localRefl.Length; ++i)
-                        {
-                            reflSum[i] += localRefl[i];
-                        }
-                        for (int i = 0; i < localHigh.Length; ++i)
-                        {
-                            highSum[i] += localHigh[i];
-                        }
-                    }
+                    groupMiss[group] = localMiss;
+                    groupLost[group] = localLost;
+                    groupRefl[group] = localRefl;
+                    groupHigh[group] = localHigh;
                 });
+                for (int group = 0; group < groupCount; ++group)
+                {
+                    for (int i = 0; i < hCount; ++i)
+                    {
+                        missSum[i] += groupMiss[group][i];
+                        lostSum[i] += groupLost[group][i];
+                    }
+                    for (int i = 0; i < reflSum.Length; ++i)
+                    {
+                        reflSum[i] += groupRefl[group][i];
+                    }
+                    for (int i = 0; i < highSum.Length; ++i)
+                    {
+                        highSum[i] += groupHigh[group][i];
+                    }
+                    groupMiss[group] = null;
+                    groupLost[group] = null;
+                    groupRefl[group] = null;
+                    groupHigh[group] = null;
+                }
                 for (int n = 0; n < hCount; ++n)
                 {
                     table.rd[m * hCount + n] = (float)(missSum[n] / rayTotal);

@@ -985,6 +985,9 @@ namespace pbrt
             // that of the vertices S and z (that of the retrace times 1 / P(S)) that the pair has
             double[] contributionOfMember = new double[all.Count];
             double[] contributionOfPoint = new double[eyePoints.Count];
+            // (what a point finds is kept in the place of the point and added in the order of the points, so that the sums are
+            // the same whichever thread ends first)
+            List<(int member, double value)>[] foundOfPoint = new List<(int member, double value)>[eyePoints.Count];
             ParallelFor(0, eyePoints.Count, (int index) =>
             {
                 IndependentSampler sampler = new IndependentSampler(1, 51001 + index);
@@ -1010,15 +1013,16 @@ namespace pbrt
                         }
                     }
                 }
-                lock (contributionOfMember)
-                {
-                    foreach ((int member, double value) in found)
-                    {
-                        contributionOfMember[member] += value;
-                    }
-                    contributionOfPoint[index] += total;
-                }
+                foundOfPoint[index] = found;
+                contributionOfPoint[index] += total;
             });
+            for (int index = 0; index < eyePoints.Count; ++index)
+            {
+                foreach ((int member, double value) in foundOfPoint[index])
+                {
+                    contributionOfMember[member] += value;
+                }
+            }
             RNG centroidRandom = new RNG(2468);
             int[] specularCentroids = PickCentroids(contributionOfMember, specularSubspaces, ref centroidRandom);
             int[] eyeCentroids = PickCentroids(contributionOfPoint, eyeSubspaces, ref centroidRandom);
