@@ -121,10 +121,12 @@ has a choice, the one that leaves fewer ties between an extension and anything b
   `Shape "curvedpatches"`). The Gregory patches are `Shape "gregorypatches"` in `gregorypatch.cs`; the helpers the other patch
   shapes use are in `patchfit.cs`. No scene in `scenes/` used `curvedpatches`.
 
-## Found and not yet resolved
+## Found on the way
 
-* `HazyGloss.TransmissionHaze` fails, and failed in the repository as it was received (checked with the binaries built before
-  any change): for `HazyTransmissionBxDF` the albedo by `Sample_f` and the albedo by integrating `f` over uniform directions
-  differ by 12.0 standard errors at haziness 0.3 (40% relative) and 5.2 at 0.8, its PDF integrates to 0.88..2.43, and the
-  reciprocity check is at 6.0 standard errors. `f` and `PDF` are stochastic there, as in pbrt's `LayeredBxDF`, so the check may
-  be too strict for it, or the BxDF may be biased; it has not been looked into.
+* `HazyGloss.TransmissionHaze` failed, and failed in the repository as it was received (checked with the binaries built before
+  any change). `HazyTransmissionBxDF` added to `f` and to `PDF` the light that crosses the interface and the layer without a
+  scattering, which `LayeredBxDF` already has a term for: the transmission by `f` was up to 1.7 times that by `Sample_f` (the
+  albedo by `f` up to 1.67), so the light found by light sampling through the material was too bright and disagreed with the
+  light found by sampling the BxDF. The second term is removed (1 January 2027): the two albedos agree within 2.0 standard
+  errors. The scenes with the transmission haze of the hazy gloss material render darker than before where they are lit by
+  light sampling.

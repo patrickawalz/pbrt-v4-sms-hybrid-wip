@@ -753,8 +753,6 @@ namespace pbrt
         public HazyTransmissionBxDF(HazyDielectricBxDF top, Float tau, Float g, int maxDepth, int nSamples)
             : base(top, new DielectricBxDF(1, new TrowbridgeReitzDistribution(0, 0)), tau, new SampledSpectrum(1f), g, maxDepth, nSamples, false)
         {
-            this.tau = tau;
-            this.samples = nSamples;
         }
 
         public static string Name() { return "HazyTransmissionBxDF"; }
@@ -768,39 +766,8 @@ namespace pbrt
         // (the Mueller matrices of the layers are written for the interfaces of pbrt)
         public override bool HasMuellerMatrix() { return false; }
 
-        // What crosses the interface and the layer without a scattering in it: the interface, times what the layer lets through
-        // along the direction on the side of the glass
-        private Float Straight(Vector3f wo, Vector3f wi)
-        {
-            if (SameHemisphere(wo, wi) || wo.z == 0 || wi.z == 0)
-            {
-                return 0;
-            }
-            Vector3f inside = wo.z < 0 ? wo : wi;
-            return std.exp(-tau / std.abs(inside.z));
-        }
-
-        public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
-        {
-            SampledSpectrum value = base.f(wo, wi, mode);
-            Float straight = Straight(wo, wi);
-            if (straight > 0)
-            {
-                value += straight * top.f(wo, wi, mode);
-            }
-            return value;
-        }
-
-        public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)
-        {
-            Float pdf = base.PDF(wo, wi, mode, sampleFlags);
-            Float straight = Straight(wo, wi);
-            if (straight > 0)
-            {
-                pdf += straight * top.PDF(wo, wi, mode, sampleFlags);
-            }
-            return pdf;
-        }
+        // (The light that crosses the interface and the layer without a scattering in it is in f and PDF of LayeredBxDF, which
+        // has a term for it. It was added here a second time until 31 December 2026, and f integrated to up to 1.67.)
 
         // The walk multiplies the values and the densities of its interface events apart from each other; under a nearly
         // smooth interface each is large, and a long walk can take both past what a float holds. Such a sample is dropped.
@@ -813,9 +780,6 @@ namespace pbrt
             }
             return bs;
         }
-
-        private Float tau;
-        private int samples;
     }
 
     public enum HazyGlossMode
