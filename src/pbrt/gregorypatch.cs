@@ -15,23 +15,23 @@ namespace pbrt
     // A Gregory quad: 20 control points, 5 per corner (P, Ep, Em, Fp, Fm), evaluated with the Gregory basis of OpenSubdiv
     public sealed class GregoryQuadSurface : PatchSurface
     {
-        public GregoryQuadSurface(SdfVector[] control, PatchTextureMap texture, int faceIndex)
+        public GregoryQuadSurface(Vector3<double>[] control, PatchTextureMap texture, int faceIndex)
         {
             this.control = control;
             this.texture = texture;
             this.faceIndex = faceIndex;
         }
 
-        public override void Evaluate(double u, double v, out SdfVector p, out SdfVector dpdu, out SdfVector dpdv, out Point2f uv, out SdfVector shadingNormal)
+        public override void Evaluate(double u, double v, out Vector3<double> p, out Vector3<double> dpdu, out Vector3<double> dpdv, out Point2f uv, out Vector3<double> shadingNormal)
         {
             double[] wp = new double[20];
             double[] wu = new double[20];
             double[] wv = new double[20];
             PatchParam param = default;
             PatchBasis.EvaluatePatchBasisNormalized((int)PatchDescriptor.Type.GREGORY_BASIS, param, u, v, wp, wu, wv);
-            p = new SdfVector(0, 0, 0);
-            SdfVector du = new SdfVector(0, 0, 0);
-            SdfVector dv = new SdfVector(0, 0, 0);
+            p = new Vector3<double>(0, 0, 0);
+            Vector3<double> du = new Vector3<double>(0, 0, 0);
+            Vector3<double> dv = new Vector3<double>(0, 0, 0);
             for (int i = 0; i < 20; ++i)
             {
                 p += wp[i] * control[i];
@@ -39,7 +39,7 @@ namespace pbrt
                 dv += wv[i] * control[i];
             }
             texture.Convert(u, v, du, dv, out uv, out dpdu, out dpdv);
-            shadingNormal = new SdfVector(0, 0, 0);
+            shadingNormal = new Vector3<double>(0, 0, 0);
         }
 
         public override int FaceIndex()
@@ -47,7 +47,7 @@ namespace pbrt
             return faceIndex;
         }
 
-        private readonly SdfVector[] control;
+        private readonly Vector3<double>[] control;
         private readonly PatchTextureMap texture;
         private readonly int faceIndex;
     }
@@ -55,7 +55,7 @@ namespace pbrt
     // One of the three quads of a Gregory triangle (18 control points)
     public sealed class GregoryTriangleSurface : PatchSurface
     {
-        public GregoryTriangleSurface(SdfVector[] control, TriangleQuadMap map, PatchTextureMap texture, int faceIndex)
+        public GregoryTriangleSurface(Vector3<double>[] control, TriangleQuadMap map, PatchTextureMap texture, int faceIndex)
         {
             this.control = control;
             this.map = map;
@@ -64,9 +64,9 @@ namespace pbrt
         }
 
         // The Bezier triangle (15 control points) with the averaged inner points that bounds a Gregory triangle
-        public static SdfVector[] ToBezierTriangle(SdfVector[] g)
+        public static Vector3<double>[] ToBezierTriangle(Vector3<double>[] g)
         {
-            SdfVector[] b = new SdfVector[15];
+            Vector3<double>[] b = new Vector3<double>[15];
             b[0] = g[0];
             b[1] = g[1];
             b[5] = g[2];
@@ -85,11 +85,11 @@ namespace pbrt
             return b;
         }
 
-        public static SdfVector BezierTrianglePosition(SdfVector[] bezier, double s, double t)
+        public static Vector3<double> BezierTrianglePosition(Vector3<double>[] bezier, double s, double t)
         {
             double[] w = new double[15];
             PatchBasis.evalBezierTriDerivWeights(s, t, 0, 0, w);
-            SdfVector p = new SdfVector(0, 0, 0);
+            Vector3<double> p = new Vector3<double>(0, 0, 0);
             for (int i = 0; i < 15; ++i)
             {
                 p += w[i] * bezier[i];
@@ -97,7 +97,7 @@ namespace pbrt
             return p;
         }
 
-        public override void Evaluate(double u, double v, out SdfVector p, out SdfVector dpdu, out SdfVector dpdv, out Point2f uv, out SdfVector shadingNormal)
+        public override void Evaluate(double u, double v, out Vector3<double> p, out Vector3<double> dpdu, out Vector3<double> dpdv, out Point2f uv, out Vector3<double> shadingNormal)
         {
             map.Evaluate(u, v, out double s, out double t);
             map.Derivatives(u, v, out double dsdu, out double dsdv, out double dtdu, out double dtdv);
@@ -105,19 +105,19 @@ namespace pbrt
             double[] ws = new double[18];
             double[] wt = new double[18];
             PatchBasis.EvalBasisGregoryTri(s, t, wp, ws, wt);
-            p = new SdfVector(0, 0, 0);
-            SdfVector ps = new SdfVector(0, 0, 0);
-            SdfVector pt = new SdfVector(0, 0, 0);
+            p = new Vector3<double>(0, 0, 0);
+            Vector3<double> ps = new Vector3<double>(0, 0, 0);
+            Vector3<double> pt = new Vector3<double>(0, 0, 0);
             for (int i = 0; i < 18; ++i)
             {
                 p += wp[i] * control[i];
                 ps += ws[i] * control[i];
                 pt += wt[i] * control[i];
             }
-            SdfVector du = dsdu * ps + dtdu * pt;
-            SdfVector dv = dsdv * ps + dtdv * pt;
+            Vector3<double> du = dsdu * ps + dtdu * pt;
+            Vector3<double> dv = dsdv * ps + dtdv * pt;
             texture.Convert(u, v, du, dv, out uv, out dpdu, out dpdv);
-            shadingNormal = new SdfVector(0, 0, 0);
+            shadingNormal = new Vector3<double>(0, 0, 0);
         }
 
         public override int FaceIndex()
@@ -125,7 +125,7 @@ namespace pbrt
             return faceIndex;
         }
 
-        private readonly SdfVector[] control;
+        private readonly Vector3<double>[] control;
         private readonly TriangleQuadMap map;
         private readonly PatchTextureMap texture;
         private readonly int faceIndex;
@@ -134,17 +134,17 @@ namespace pbrt
     // The shapes of the Gregory patches
     public static class GregoryPatches
     {
-        public static void AddGregoryQuad(pstd.vector<Shape> shapes, BezierSurfaceSettings settings, SdfVector[] control, double[] cornerUv, int faceIndex)
+        public static void AddGregoryQuad(pstd.vector<Shape> shapes, BezierSurfaceSettings settings, Vector3<double>[] control, double[] cornerUv, int faceIndex)
         {
             BezierPatch4 patch = SubdivisionSurface.GregoryToBezier(control);
             PatchTextureMap texture = cornerUv != null ? new PatchTextureMap(cornerUv) : PatchTextureMap.Default();
             shapes.push_back(new BezierClipPatchShape(settings, patch, new GregoryQuadSurface(control, texture, faceIndex), false));
         }
 
-        public static void AddGregoryTriangle(pstd.vector<Shape> shapes, BezierSurfaceSettings settings, SdfVector[] control, double[] vertexUv,
+        public static void AddGregoryTriangle(pstd.vector<Shape> shapes, BezierSurfaceSettings settings, Vector3<double>[] control, double[] vertexUv,
                                               int faceIndex)
         {
-            SdfVector[] bezier = GregoryTriangleSurface.ToBezierTriangle(control);
+            Vector3<double>[] bezier = GregoryTriangleSurface.ToBezierTriangle(control);
             double[] uv = vertexUv != null ? vertexUv : new double[] { 0, 0, 1, 0, 1, 1 };
             for (int quad = 0; quad < 3; ++quad)
             {
@@ -168,16 +168,16 @@ namespace pbrt
             List<int> countList = parameters.GetIntArray("faceVertexCounts");
             List<Point2f> uvList = parameters.GetPoint2fArray("uv");
 
-            SdfVector[] points = new SdfVector[pointList.Count];
-            SdfVector minimum = new SdfVector(double.MaxValue, double.MaxValue, double.MaxValue);
-            SdfVector maximum = new SdfVector(-double.MaxValue, -double.MaxValue, -double.MaxValue);
+            Vector3<double>[] points = new Vector3<double>[pointList.Count];
+            Vector3<double> minimum = new Vector3<double>(double.MaxValue, double.MaxValue, double.MaxValue);
+            Vector3<double> maximum = new Vector3<double>(-double.MaxValue, -double.MaxValue, -double.MaxValue);
             for (int i = 0; i < points.Length; ++i)
             {
-                points[i] = new SdfVector(pointList[i].x, pointList[i].y, pointList[i].z);
-                minimum = new SdfVector(std.min(minimum.x, points[i].x), std.min(minimum.y, points[i].y), std.min(minimum.z, points[i].z));
-                maximum = new SdfVector(std.max(maximum.x, points[i].x), std.max(maximum.y, points[i].y), std.max(maximum.z, points[i].z));
+                points[i] = new Vector3<double>(pointList[i].x, pointList[i].y, pointList[i].z);
+                minimum = new Vector3<double>(std.min(minimum.x, points[i].x), std.min(minimum.y, points[i].y), std.min(minimum.z, points[i].z));
+                maximum = new Vector3<double>(std.max(maximum.x, points[i].x), std.max(maximum.y, points[i].y), std.max(maximum.z, points[i].z));
             }
-            double diagonal = points.Length != 0 ? (maximum - minimum).Length() : 1;
+            double diagonal = points.Length != 0 ? Length(maximum - minimum) : 1;
 
             BezierSurfaceSettings settings = new BezierSurfaceSettings();
             settings.renderFromObject = renderFromObject;
@@ -205,7 +205,7 @@ namespace pbrt
                 {
                     ErrorExit(loc, "gregorypatches: the patches need 18 (triangle) or 20 (quad) points each");
                 }
-                SdfVector[] control = new SdfVector[size];
+                Vector3<double>[] control = new Vector3<double>[size];
                 Array.Copy(points, offset, control, 0, size);
                 offset += size;
                 double[] uv = null;

@@ -72,9 +72,9 @@ namespace pbrt
         }
 
         // The gradient of a node that is called, for the compiled function
-        public static SdfVector NodeGradient(SdfNode node, double x, double y, double z, double step)
+        public static Vector3<double> NodeGradient(SdfNode node, double x, double y, double z, double step)
         {
-            return node.Gradient(new SdfVector(x, y, z), step, true);
+            return node.Gradient(new Vector3<double>(x, y, z), step, true);
         }
 
         // SdfGradientCompiler Private Methods
@@ -337,7 +337,7 @@ namespace pbrt
                     arguments.Add(null);
                     first3.Add(-1);
                 }
-                else if (argument is NewExpression && argument.Type == typeof(SdfVector) && ((NewExpression)argument).Arguments.Count == 3)
+                else if (argument is NewExpression && argument.Type == typeof(Vector3<double>) && ((NewExpression)argument).Arguments.Count == 3)
                 {
                     first3.Add(numbers.Count);
                     foreach (Expression component in ((NewExpression)argument).Arguments)
@@ -411,7 +411,7 @@ namespace pbrt
                     // The gradient of the node, asked once for its three numbers
                     if (gradient == null)
                     {
-                        ParameterExpression stored = Expression.Variable(typeof(SdfVector));
+                        ParameterExpression stored = Expression.Variable(typeof(Vector3<double>));
                         output.variables.Add(stored);
                         output.statements.Add(Expression.Assign(stored, Expression.Call(nodeGradientMethod, Expression.Constant(((ConstantExpression)call.Object).Value, typeof(SdfNode)),
                                                                                          numbers[0].primal, numbers[1].primal, numbers[2].primal, Expression.Constant(step))));

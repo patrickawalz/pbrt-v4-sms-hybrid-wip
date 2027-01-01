@@ -122,14 +122,14 @@ namespace pbrt
             return DicedShapes.SurfaceOf(exact, identity);
         }
 
-        private static SdfVector P(DicedMesh mesh, int i)
+        private static Vector3<double> P(DicedMesh mesh, int i)
         {
-            return new SdfVector(mesh.p[i].x, mesh.p[i].y, mesh.p[i].z);
+            return new Vector3<double>(mesh.p[i].x, mesh.p[i].y, mesh.p[i].z);
         }
 
         private static double TriangleArea(DicedMesh mesh, int t)
         {
-            return 0.5 * SdfVector.Cross(P(mesh, mesh.indices[3 * t + 1]) - P(mesh, mesh.indices[3 * t]), P(mesh, mesh.indices[3 * t + 2]) - P(mesh, mesh.indices[3 * t])).Length();
+            return 0.5 * Length(Cross(P(mesh, mesh.indices[3 * t + 1]) - P(mesh, mesh.indices[3 * t]), P(mesh, mesh.indices[3 * t + 2]) - P(mesh, mesh.indices[3 * t])));
         }
 
         private static double TotalArea(DicedMesh mesh)
@@ -160,7 +160,7 @@ namespace pbrt
             return counts;
         }
 
-        private static SdfVector RandomOnTriangle(DicedMesh mesh, int t, Random random)
+        private static Vector3<double> RandomOnTriangle(DicedMesh mesh, int t, Random random)
         {
             double a = random.NextDouble(), b = random.NextDouble();
             if (a + b > 1)
@@ -168,12 +168,12 @@ namespace pbrt
                 a = 1 - a;
                 b = 1 - b;
             }
-            SdfVector p0 = P(mesh, mesh.indices[3 * t]), p1 = P(mesh, mesh.indices[3 * t + 1]), p2 = P(mesh, mesh.indices[3 * t + 2]);
+            Vector3<double> p0 = P(mesh, mesh.indices[3 * t]), p1 = P(mesh, mesh.indices[3 * t + 1]), p2 = P(mesh, mesh.indices[3 * t + 2]);
             return p0 + a * (p1 - p0) + b * (p2 - p0);
         }
 
         // The largest distance from the surface of random points of the triangles
-        private static double WorstDistance(DicedMesh mesh, Func<SdfVector, double> distance, int perTriangle, int seed)
+        private static double WorstDistance(DicedMesh mesh, Func<Vector3<double>, double> distance, int perTriangle, int seed)
         {
             Random random = new Random(seed);
             double worst = 0;
@@ -196,7 +196,7 @@ namespace pbrt
             {
                 double edge = 0.4 / (1 << level);
                 DicedMesh mesh = Dicer.Dice(sphere, Settings(Constant(0), edge));
-                double worst = WorstDistance(mesh, (SdfVector p) => p.Length() - 1.5, 4, 1);
+                double worst = WorstDistance(mesh, (Vector3<double> p) => Length(p) - 1.5, 4, 1);
                 // the triangle with legs h (a half cell) has the circumradius h / sqrt(2): the sagitta there is h^2 / (4 r)
                 EXPECT_LT(worst, 1.1 * edge * edge / (4 * 1.5) + 1e-6);
                 if (level > 0)
@@ -218,7 +218,7 @@ namespace pbrt
             {
                 double edge = 0.5 / (1 << level);
                 DicedMesh mesh = Dicer.Dice(torus, Settings(Constant(0), edge));
-                double worst = WorstDistance(mesh, (SdfVector p) =>
+                double worst = WorstDistance(mesh, (Vector3<double> p) =>
                 {
                     double rho = std.sqrt(p.x * p.x + p.y * p.y);
                     return std.sqrt((rho - 2) * (rho - 2) + p.z * p.z) - 0.5;
@@ -247,10 +247,10 @@ namespace pbrt
                 double worstRadius = 0, worstNormal = 0;
                 for (int i = 0; i < mesh.p.Length; ++i)
                 {
-                    SdfVector p = P(mesh, i);
-                    worstRadius = std.max(worstRadius, std.abs(p.Length() - radius));
-                    SdfVector n = new SdfVector(mesh.n[i].x, mesh.n[i].y, mesh.n[i].z);
-                    worstNormal = std.max(worstNormal, (n - p.Normalized()).Length());
+                    Vector3<double> p = P(mesh, i);
+                    worstRadius = std.max(worstRadius, std.abs(Length(p) - radius));
+                    Vector3<double> n = new Vector3<double>(mesh.n[i].x, mesh.n[i].y, mesh.n[i].z);
+                    worstNormal = std.max(worstNormal, Length(n - SafeNormalize(p)));
                 }
                 EXPECT_LT(worstRadius, 2e-5);
                 // the normals come from the faces: an angle of the order of the angle between two vertices
@@ -260,7 +260,7 @@ namespace pbrt
                 double volume = 0;
                 for (int t = 0; t < mesh.TriangleCount; ++t)
                 {
-                    volume += SdfVector.Dot(P(mesh, mesh.indices[3 * t]), SdfVector.Cross(P(mesh, mesh.indices[3 * t + 1]), P(mesh, mesh.indices[3 * t + 2]))) / 6;
+                    volume += Dot(P(mesh, mesh.indices[3 * t]), Cross(P(mesh, mesh.indices[3 * t + 1]), P(mesh, mesh.indices[3 * t + 2]))) / 6;
                 }
                 EXPECT_LT(std.abs(volume / (4.0 / 3 * Math.PI * radius * radius * radius) - 1), 0.006);
                 Console.WriteLine("constant displacement reverse " + reverse + ": radius error " + worstRadius + " normal error " + worstNormal + " area ratio " +
@@ -279,7 +279,7 @@ namespace pbrt
             // 2 * 0.5 - 0.25
             for (int i = 0; i < mesh.p.Length; ++i)
             {
-                EXPECT_NEAR(P(mesh, i).Length(), 1.75, 1e-5);
+                EXPECT_NEAR(Length(P(mesh, i)), 1.75, 1e-5);
             }
             EXPECT_NEAR(mesh.maxDisplacement, 0.75, 1e-6);
         }
@@ -298,9 +298,9 @@ namespace pbrt
             {
                 for (int k = 0; k < 3; ++k)
                 {
-                    SdfVector a = P(stretched, stretched.indices[3 * t + k]), b = P(stretched, stretched.indices[3 * t + (k + 1) % 3]);
-                    SdfVector d = b - a;
-                    worst = std.max(worst, new SdfVector(6 * d.x, d.y, d.z).Length());
+                    Vector3<double> a = P(stretched, stretched.indices[3 * t + k]), b = P(stretched, stretched.indices[3 * t + (k + 1) % 3]);
+                    Vector3<double> d = b - a;
+                    worst = std.max(worst, Length(new Vector3<double>(6 * d.x, d.y, d.z)));
                 }
             }
             Console.WriteLine("stretched sphere: triangles " + stretched.TriangleCount + " vs " + uniform.TriangleCount + ", longest edge in render space " + worst);
@@ -630,9 +630,9 @@ namespace pbrt
                 for (int k = 0; k < 400 && mesh.TriangleCount > 0; ++k)
                 {
                     int t = random.Next(mesh.TriangleCount);
-                    SdfVector q = RandomOnTriangle(mesh, t, random);
-                    SdfVector fn = SdfVector.Cross(P(mesh, mesh.indices[3 * t + 1]) - P(mesh, mesh.indices[3 * t]), P(mesh, mesh.indices[3 * t + 2]) - P(mesh, mesh.indices[3 * t])).Normalized();
-                    SdfVector o = q + 0.02 * fn;
+                    Vector3<double> q = RandomOnTriangle(mesh, t, random);
+                    Vector3<double> fn = SafeNormalize(Cross(P(mesh, mesh.indices[3 * t + 1]) - P(mesh, mesh.indices[3 * t]), P(mesh, mesh.indices[3 * t + 2]) - P(mesh, mesh.indices[3 * t])));
+                    Vector3<double> o = q + 0.02 * fn;
                     Ray ray = new Ray(new Point3f((Float)o.x, (Float)o.y, (Float)o.z), new Vector3f((Float)(-fn.x), (Float)(-fn.y), (Float)(-fn.z)));
                     ++tried;
                     for (ulong s = 0; s < exact.size(); ++s)

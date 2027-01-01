@@ -68,7 +68,7 @@ namespace pbrt
                 double worst = 0;
                 for (int i = 0; i < 100000; ++i)
                 {
-                    SdfVector p = new SdfVector(1.3 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1));
+                    Vector3<double> p = new Vector3<double>(1.3 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1));
                     double expected = walked.Evaluate(p), value = compiled.Evaluate(p);
                     worst = std.max(worst, std.abs(expected - value));
                     different += std.abs(expected - value) > 1e-12 * std.max(1.0, std.abs(expected)) ? 1 : 0;
@@ -99,14 +99,14 @@ namespace pbrt
                 }
                 RNG rng = new RNG(77);
                 int count = 100000, apart = 0, wrongValue = 0;
-                SdfVector[] points = new SdfVector[count];
+                Vector3<double>[] points = new Vector3<double>[count];
                 double worst = 0;
                 for (int i = 0; i < count; ++i)
                 {
-                    points[i] = new SdfVector(1.3 * (2 * rng.Uniform<double>() - 1), 0.5 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1));
+                    points[i] = new Vector3<double>(1.3 * (2 * rng.Uniform<double>() - 1), 0.5 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1));
                     double value = function(points[i].x, points[i].y, points[i].z, out double gx, out double gy, out double gz);
-                    SdfVector expected = walked.Gradient(points[i], 1e-6);
-                    double difference = (new SdfVector(gx, gy, gz) - expected).Length();
+                    Vector3<double> expected = walked.Gradient(points[i], 1e-6);
+                    double difference = Length(new Vector3<double>(gx, gy, gz) - expected);
                     wrongValue += std.abs(value - walked.Evaluate(points[i])) > 1e-12 * std.max(1.0, std.abs(value)) ? 1 : 0;
                     if (!(difference <= 1e-4))
                     {
@@ -148,11 +148,11 @@ namespace pbrt
             string[] names = Names(), fields = Fields();
             SdfTime.Current = 0.3;
             int count = 400000;
-            SdfVector[] points = new SdfVector[count];
+            Vector3<double>[] points = new Vector3<double>[count];
             RNG rng = new RNG(75);
             for (int i = 0; i < count; ++i)
             {
-                points[i] = new SdfVector(1.3 * (2 * rng.Uniform<double>() - 1), 0.5 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1));
+                points[i] = new Vector3<double>(1.3 * (2 * rng.Uniform<double>() - 1), 0.5 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1));
             }
             for (int f = 0; f < fields.Length; ++f)
             {

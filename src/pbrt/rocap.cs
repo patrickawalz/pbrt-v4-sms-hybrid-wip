@@ -27,9 +27,9 @@ namespace pbrt
     public sealed unsafe class RocapSegment
     {
         // point[0..3]: the control points of the curve; radius[0..3]: the control values of the radius
-        public RocapSegment(SdfVector[] point, double[] radius, int index, int count)
+        public RocapSegment(Vector3<double>[] point, double[] radius, int index, int count)
         {
-            this.point = (SdfVector[])point.Clone();
+            this.point = (Vector3<double>[])point.Clone();
             this.radius = (double[])radius.Clone();
             this.index = index;
             this.count = count;
@@ -44,21 +44,21 @@ namespace pbrt
             {
                 averageRadius = sum / 4;
             }
-            SdfVector d0 = 3 * (point[1] - point[0]), d1 = 3 * (point[2] - point[1]), d2 = 3 * (point[3] - point[2]);
-            maxSpeed = std.max(d0.Length(), std.max(d1.Length(), d2.Length()));
-            SdfVector a0 = 6 * (point[2] - 2 * point[1] + point[0]), a1 = 6 * (point[3] - 2 * point[2] + point[1]);
-            maxAcceleration = std.max(a0.Length(), a1.Length());
+            Vector3<double> d0 = 3 * (point[1] - point[0]), d1 = 3 * (point[2] - point[1]), d2 = 3 * (point[3] - point[2]);
+            maxSpeed = std.max(Length(d0), std.max(Length(d1), Length(d2)));
+            Vector3<double> a0 = 6 * (point[2] - 2 * point[1] + point[0]), a1 = 6 * (point[3] - 2 * point[2] + point[1]);
+            maxAcceleration = std.max(Length(a0), Length(a1));
             // Where the radius begins or stops changing faster than the centerline moves (|r'| = |q'|, the roots of a polynomial
             // of degree 4): between two of them each sphere is inside the next, there is no envelope, and the surface is the
             // sphere at the end of that part
-            SdfVector c1 = (point[1] - point[0]) * 3, c2 = (point[0] - 2 * point[1] + point[2]) * 3, c3 = point[3] - 3 * point[2] + 3 * point[1] - point[0];
+            Vector3<double> c1 = (point[1] - point[0]) * 3, c2 = (point[0] - 2 * point[1] + point[2]) * 3, c3 = point[3] - 3 * point[2] + 3 * point[1] - point[0];
             double r1 = 3 * (radius[1] - radius[0]), r2 = 3 * (radius[0] - 2 * radius[1] + radius[2]), r3 = radius[3] - 3 * radius[2] + 3 * radius[1] - radius[0];
             double* excess = stackalloc double[5];
-            excess[0] = SdfVector.Dot(c1, c1) - r1 * r1;
-            excess[1] = 4 * (SdfVector.Dot(c1, c2) - r1 * r2);
-            excess[2] = 6 * (SdfVector.Dot(c1, c3) - r1 * r3) + 4 * (SdfVector.Dot(c2, c2) - r2 * r2);
-            excess[3] = 12 * (SdfVector.Dot(c2, c3) - r2 * r3);
-            excess[4] = 9 * (SdfVector.Dot(c3, c3) - r3 * r3);
+            excess[0] = Dot(c1, c1) - r1 * r1;
+            excess[1] = 4 * (Dot(c1, c2) - r1 * r2);
+            excess[2] = 6 * (Dot(c1, c3) - r1 * r3) + 4 * (Dot(c2, c2) - r2 * r2);
+            excess[3] = 12 * (Dot(c2, c3) - r2 * r3);
+            excess[4] = 9 * (Dot(c3, c3) - r3 * r3);
             double* turns = stackalloc double[4];
             int turnCount = PolynomialRoots(excess, 4, 0, 1, 1e-12, turns);
             envelopeEnds = turnCount == 0 ? Array.Empty<double>() : new double[turnCount];
@@ -95,7 +95,7 @@ namespace pbrt
 
         public readonly int index, count;
 
-        public SdfVector[] ControlPoints
+        public Vector3<double>[] ControlPoints
         {
             get { return point; }
         }
@@ -105,19 +105,19 @@ namespace pbrt
             get { return radius; }
         }
 
-        public SdfVector Position(double u)
+        public Vector3<double> Position(double u)
         {
             double v = 1 - u;
             return point[0] * (v * v * v) + point[1] * (3 * u * v * v) + point[2] * (3 * u * u * v) + point[3] * (u * u * u);
         }
 
-        public SdfVector Velocity(double u)
+        public Vector3<double> Velocity(double u)
         {
             double v = 1 - u;
             return (point[1] - point[0]) * (3 * v * v) + (point[2] - point[1]) * (6 * u * v) + (point[3] - point[2]) * (3 * u * u);
         }
 
-        public SdfVector Acceleration(double u)
+        public Vector3<double> Acceleration(double u)
         {
             return (point[2] - 2 * point[1] + point[0]) * (6 * (1 - u)) + (point[3] - 2 * point[2] + point[1]) * (6 * u);
         }
@@ -135,7 +135,7 @@ namespace pbrt
         }
 
         // The axis aligned box of the strand: the cubic extrema of q . axis +- r (Section 4.5), with the spheres at the ends
-        public void Bounds(out SdfVector low, out SdfVector high)
+        public void Bounds(out Vector3<double> low, out Vector3<double> high)
         {
             double* lo = stackalloc double[3];
             double* hi = stackalloc double[3];
@@ -168,30 +168,30 @@ namespace pbrt
                     }
                 }
             }
-            low = new SdfVector(lo[0], lo[1], lo[2]);
-            high = new SdfVector(hi[0], hi[1], hi[2]);
+            low = new Vector3<double>(lo[0], lo[1], lo[2]);
+            high = new Vector3<double>(hi[0], hi[1], hi[2]);
         }
 
         // The nearest hit of the ray o + t d (d of unit length) with t in (tMin, tMax): the distance, the parameter of the curve and the unit normal
-        public bool Intersect(SdfVector o, SdfVector d, double tMin, double tMax, out double t, out double u, out SdfVector normal)
+        public bool Intersect(Vector3<double> o, Vector3<double> d, double tMin, double tMax, out double t, out double u, out Vector3<double> normal)
         {
             // The ray is taken from its point nearest the middle of the strand: the squares of the distances from the origin of a
             // ray that starts far away would take the digits that tell a thin strand from nothing (b^2 - |c|^2 + r^2 with b and
             // |c| a million times r), as for the sphere of pbrt-v4
-            double shift = SdfVector.Dot(Position(0.5) - o, d);
+            double shift = Dot(Position(0.5) - o, d);
             bool found = IntersectNear(o + d * shift, d, tMin - shift, tMax - shift, out t, out u, out normal);
             t += shift;
             return found;
         }
 
-        private bool IntersectNear(SdfVector o, SdfVector d, double tMin, double tMax, out double t, out double u, out SdfVector normal)
+        private bool IntersectNear(Vector3<double> o, Vector3<double> d, double tMin, double tMax, out double t, out double u, out Vector3<double> normal)
         {
             t = tMax;
             u = 0;
-            normal = new SdfVector(0, 0, 1);
+            normal = new Vector3<double>(0, 0, 1);
             bool found = false;
             double slabLow = double.MinValue, slabHigh = double.MaxValue;
-            SdfVector slabNormal = default;
+            Vector3<double> slabNormal = default;
             int slabPlane = -1;
             if (FlatCaps && !Disks)
             {
@@ -203,18 +203,18 @@ namespace pbrt
             }
 
             // The ray at the origin: the control points relative to it (more accurate for rays that start far away, Section 4)
-            SdfVector q0 = point[0] - o, q1 = point[1] - o, q2 = point[2] - o, q3 = point[3] - o;
+            Vector3<double> q0 = point[0] - o, q1 = point[1] - o, q2 = point[2] - o, q3 = point[3] - o;
             double* gPlus = stackalloc double[4];
             double* gMinus = stackalloc double[4];
             // p: perpendicular to the ray and to the tangent in the middle of the curve (the plane of the ray and that tangent separates the strand best)
-            SdfVector tangent = Velocity(0.5);
-            SdfVector p = SdfVector.Cross(tangent, d);
-            if (p.LengthSquared() < 1e-24 * std.max(1, tangent.LengthSquared()))
+            Vector3<double> tangent = Velocity(0.5);
+            Vector3<double> p = Cross(tangent, d);
+            if (LengthSquared(p) < 1e-24 * std.max(1, LengthSquared(tangent)))
             {
                 p = Perpendicular(d);
             }
-            p = p.Normalized();
-            double s0 = SdfVector.Dot(q0, p), s1 = SdfVector.Dot(q1, p), s2 = SdfVector.Dot(q2, p), s3 = SdfVector.Dot(q3, p);
+            p = SafeNormalize(p);
+            double s0 = Dot(q0, p), s1 = Dot(q1, p), s2 = Dot(q2, p), s3 = Dot(q3, p);
             gPlus[0] = s0 - radius[0];
             gPlus[1] = s1 - radius[1];
             gPlus[2] = s2 - radius[2];
@@ -247,13 +247,13 @@ namespace pbrt
                 double ue = std.min(1, us + step);
                 double sagitta = maxAcceleration * (ue - us) * (ue - us) / 8;
                 double ra = std.max(0, Radius(us)) + sagitta, rb = std.max(0, Radius(ue)) + sagitta;
-                SdfVector a = Position(us) - o, b = Position(ue) - o;
+                Vector3<double> a = Position(us) - o, b = Position(ue) - o;
                 if (Capsule(a, b, ra, rb, d, tMin, t, out double capsuleT, out double fraction))
                 {
                     // Move the hit onto the swept surface
                     double hitU = us + fraction * (ue - us);
                     double refinedT = capsuleT;
-                    SdfVector refinedNormal = default;
+                    Vector3<double> refinedNormal = default;
                     bool ok = Scan(o, d, us, ue, tMin, slabLow, slabHigh, slabNormal, ref hitU, ref refinedT, out refinedNormal);
                     if (!ok)
                     {
@@ -288,7 +288,7 @@ namespace pbrt
 
         // The ends, nearer than t. Of the swept disks: the disk of an end, half a sphere beyond it, or the whole sphere. Of the
         // swept spheres: the spheres of the two ends, and those where the envelope ends within the segment.
-        private bool Ends(SdfVector o, SdfVector d, double tMin, ref double t, ref double u, ref SdfVector normal)
+        private bool Ends(Vector3<double> o, Vector3<double> d, double tMin, ref double t, ref double u, ref Vector3<double> normal)
         {
             bool found = false;
             if (!Disks)
@@ -303,14 +303,14 @@ namespace pbrt
                     {
                         continue;
                     }
-                    SdfVector along = Velocity(end);
-                    if (kind == RocylinderEnd.Join || !(along.LengthSquared() > 0))
+                    Vector3<double> along = Velocity(end);
+                    if (kind == RocylinderEnd.Join || !(LengthSquared(along) > 0))
                     {
                         found |= Sphere(o, d, end, default, 0, tMin, ref t, ref u, ref normal);
                         continue;
                     }
-                    double lean = Radius(end) * RadiusDerivative(end) / along.Length();
-                    found |= Sphere(o, d, end, end == 0 ? -1 * along.Normalized() : along.Normalized(), end == 0 ? lean : -lean, tMin, ref t, ref u, ref normal);
+                    double lean = Radius(end) * RadiusDerivative(end) / Length(along);
+                    found |= Sphere(o, d, end, end == 0 ? -1 * SafeNormalize(along) : SafeNormalize(along), end == 0 ? lean : -lean, tMin, ref t, ref u, ref normal);
                 }
                 for (int i = 0; i < envelopeEnds.Length; ++i)
                 {
@@ -330,28 +330,28 @@ namespace pbrt
                     found |= Sphere(o, d, end, default, 0, tMin, ref t, ref u, ref normal);
                     continue;
                 }
-                SdfVector axis = Velocity(end);
+                Vector3<double> axis = Velocity(end);
                 double r = Radius(end);
-                if (!(r > 0) || !(axis.LengthSquared() > 0))
+                if (!(r > 0) || !(LengthSquared(axis) > 0))
                 {
                     continue;
                 }
                 // (out of the strand)
-                SdfVector outward = end == 0 ? -1 * axis.Normalized() : axis.Normalized();
+                Vector3<double> outward = end == 0 ? -1 * SafeNormalize(axis) : SafeNormalize(axis);
                 if (kind == RocylinderEnd.Round)
                 {
                     found |= Sphere(o, d, end, outward, 0, tMin, ref t, ref u, ref normal);
                     continue;
                 }
-                SdfVector c = Position(end) - o;
-                double slope = SdfVector.Dot(d, outward);
+                Vector3<double> c = Position(end) - o;
+                double slope = Dot(d, outward);
                 // (into the strand only)
                 if (!(slope < 0))
                 {
                     continue;
                 }
-                double hit = SdfVector.Dot(c, outward) / slope;
-                if (!(hit > tMin) || !(hit < t) || (d * hit - c).LengthSquared() > r * r)
+                double hit = Dot(c, outward) / slope;
+                if (!(hit > tMin) || !(hit < t) || LengthSquared(d * hit - c) > r * r)
                 {
                     continue;
                 }
@@ -365,16 +365,16 @@ namespace pbrt
 
         // The sphere of the parameter `at`, or the part of it farther than `beyond` along `outward` from its center (the zero
         // vector: all of it), where the ray goes into it, nearer than t
-        private bool Sphere(SdfVector o, SdfVector d, double at, SdfVector outward, double beyond, double tMin, ref double t, ref double u, ref SdfVector normal)
+        private bool Sphere(Vector3<double> o, Vector3<double> d, double at, Vector3<double> outward, double beyond, double tMin, ref double t, ref double u, ref Vector3<double> normal)
         {
-            SdfVector c = Position(at) - o;
+            Vector3<double> c = Position(at) - o;
             double r = Radius(at);
             if (!(r > 0))
             {
                 return false;
             }
-            double along = SdfVector.Dot(c, d);
-            double h = along * along - SdfVector.Dot(c, c) + r * r;
+            double along = Dot(c, d);
+            double h = along * along - Dot(c, c) + r * r;
             if (h < 0)
             {
                 return false;
@@ -385,8 +385,8 @@ namespace pbrt
             {
                 return false;
             }
-            SdfVector radial = d * hit - c;
-            if (outward.LengthSquared() > 0 && SdfVector.Dot(radial, outward) < beyond)
+            Vector3<double> radial = d * hit - c;
+            if (LengthSquared(outward) > 0 && Dot(radial, outward) < beyond)
             {
                 return false;
             }
@@ -397,7 +397,7 @@ namespace pbrt
         }
 
         // The interval of the ray inside the slab between the planes of the ends (flat caps), and the plane (0: start, 1: end) that bounds it from below
-        private void Slab(SdfVector o, SdfVector d, out double low, out double high, out int lowPlane, out SdfVector lowNormal, out bool empty)
+        private void Slab(Vector3<double> o, Vector3<double> d, out double low, out double high, out int lowPlane, out Vector3<double> lowNormal, out bool empty)
         {
             low = double.MinValue;
             high = double.MaxValue;
@@ -406,16 +406,16 @@ namespace pbrt
             empty = false;
             for (int end = 0; end <= 1; ++end)
             {
-                SdfVector axis = Velocity(end);
-                if (!(axis.LengthSquared() > 0))
+                Vector3<double> axis = Velocity(end);
+                if (!(LengthSquared(axis) > 0))
                 {
                     continue;
                 }
-                axis = axis.Normalized();
+                axis = SafeNormalize(axis);
                 // inside the slab: (p - q0) . axis >= 0 at the start, (p - q1) . axis <= 0 at the end; outward = -axis at the start and +axis at the end
-                SdfVector outward = end == 0 ? -axis : axis;
-                double slope = SdfVector.Dot(d, outward);
-                double offset = SdfVector.Dot(Position(end) - o, outward);
+                Vector3<double> outward = end == 0 ? -axis : axis;
+                double slope = Dot(d, outward);
+                double offset = Dot(Position(end) - o, outward);
                 // inside: t * slope <= offset
                 if (slope > 0)
                 {
@@ -491,22 +491,22 @@ namespace pbrt
 
         // The nearest entry of the ray (the origin at zero, d of unit length) into the union of the spheres (A, ra), (B, rb) and the cone that is tangent to
         // both (Inigo Quilez's solution of the capsule of two radii): the distance and the position along the axis in [0, 1]
-        private static bool Capsule(SdfVector pa, SdfVector pb, double ra, double rb, SdfVector rd, double tMin, double tMax, out double t, out double fraction)
+        private static bool Capsule(Vector3<double> pa, Vector3<double> pb, double ra, double rb, Vector3<double> rd, double tMin, double tMax, out double t, out double fraction)
         {
             t = 0;
             fraction = 0;
-            SdfVector ro = new SdfVector(0, 0, 0);
-            SdfVector ba = pb - pa;
-            SdfVector oa = ro - pa;
-            SdfVector ob = ro - pb;
+            Vector3<double> ro = new Vector3<double>(0, 0, 0);
+            Vector3<double> ba = pb - pa;
+            Vector3<double> oa = ro - pa;
+            Vector3<double> ob = ro - pb;
             double rr = ra - rb;
-            double m0 = SdfVector.Dot(ba, ba);
-            double m1 = SdfVector.Dot(ba, oa);
-            double m2 = SdfVector.Dot(ba, rd);
-            double m3 = SdfVector.Dot(rd, oa);
-            double m5 = SdfVector.Dot(oa, oa);
-            double m6 = SdfVector.Dot(ob, rd);
-            double m7 = SdfVector.Dot(ob, ob);
+            double m0 = Dot(ba, ba);
+            double m1 = Dot(ba, oa);
+            double m2 = Dot(ba, rd);
+            double m3 = Dot(rd, oa);
+            double m5 = Dot(oa, oa);
+            double m6 = Dot(ob, rd);
+            double m7 = Dot(ob, ob);
             double d2 = m0 - rr * rr;
 
             double best = double.MaxValue;
@@ -560,14 +560,14 @@ namespace pbrt
 
         // The clamped entry of the ray into the sphere (q(u), r(u)): the entry, moved to the start of the slab (flat caps) when the ray is already inside the sphere there,
         // or double.MaxValue when the ray leaves the sphere before the slab or misses it
-        private double ClampedEntry(SdfVector o, SdfVector d, double u, double tMin, double slabLow, double slabHigh, out bool onPlane, out SdfVector v)
+        private double ClampedEntry(Vector3<double> o, Vector3<double> d, double u, double tMin, double slabLow, double slabHigh, out bool onPlane, out Vector3<double> v)
         {
             onPlane = false;
             v = default;
-            SdfVector c = Position(u) - o;
+            Vector3<double> c = Position(u) - o;
             double r = Radius(u);
-            double b = SdfVector.Dot(c, d);
-            double h = b * b - SdfVector.Dot(c, c) + r * r;
+            double b = Dot(c, d);
+            double h = b * b - Dot(c, c) + r * r;
             if (h < 0)
             {
                 return double.MaxValue;
@@ -588,17 +588,17 @@ namespace pbrt
         // h = b^2 - |C - o|^2 + r^2: b' - h' / (2 sqrt(h)). At an end of the spheres that the ray hits h is 0, and the entry
         // falls (at the first of them) or rises (at the last) without bound: -infinity or +infinity by the sign of h', and
         // `outside` (the value for an end of the range) where the ray misses the sphere.
-        private double EntrySlope(SdfVector o, SdfVector d, double u, double outside)
+        private double EntrySlope(Vector3<double> o, Vector3<double> d, double u, double outside)
         {
-            SdfVector c = Position(u) - o, velocity = Velocity(u);
-            double r = Radius(u), along = SdfVector.Dot(c, d);
-            double h = along * along - SdfVector.Dot(c, c) + r * r;
+            Vector3<double> c = Position(u) - o, velocity = Velocity(u);
+            double r = Radius(u), along = Dot(c, d);
+            double h = along * along - Dot(c, c) + r * r;
             if (h < 0)
             {
                 return outside;
             }
-            double alongSlope = SdfVector.Dot(velocity, d);
-            double hSlope = 2 * along * alongSlope - 2 * SdfVector.Dot(c, velocity) + 2 * r * RadiusDerivative(u);
+            double alongSlope = Dot(velocity, d);
+            double hSlope = 2 * along * alongSlope - 2 * Dot(c, velocity) + 2 * r * RadiusDerivative(u);
             if (h == 0)
             {
                 return hSlope > 0 ? double.NegativeInfinity : hSlope < 0 ? double.PositiveInfinity : alongSlope;
@@ -611,7 +611,7 @@ namespace pbrt
         // the root of the slope by the secant of the two ends of the part that holds it, with a step to the middle whenever
         // the secant did not halve the part (the slope is without bound at the ends of the spheres that are hit, where the
         // secant alone would creep).
-        private double SlopeRoot(SdfVector o, SdfVector d, double a, double b)
+        private double SlopeRoot(Vector3<double> o, Vector3<double> d, double a, double b)
         {
             double sa = EntrySlope(o, d, a, double.NegativeInfinity), sb = EntrySlope(o, d, b, double.PositiveInfinity);
             if (!(sa < 0))
@@ -659,11 +659,11 @@ namespace pbrt
         // The swept disks. The point of the ray that enters (side -1) or leaves (side +1) the sphere of u is on the circle of the
         // disk of u where it is in the plane of the disk: F(u) = (p - q) . q' = t (d . q') - (q - o) . q' = 0. F and the
         // distance t; false where the ray misses the sphere.
-        private bool DiskCondition(SdfVector o, SdfVector d, double u, int side, out double f, out double t)
+        private bool DiskCondition(Vector3<double> o, Vector3<double> d, double u, int side, out double f, out double t)
         {
-            SdfVector c = Position(u) - o, velocity = Velocity(u);
-            double r = Radius(u), along = SdfVector.Dot(c, d);
-            double h = along * along - SdfVector.Dot(c, c) + r * r;
+            Vector3<double> c = Position(u) - o, velocity = Velocity(u);
+            double r = Radius(u), along = Dot(c, d);
+            double h = along * along - Dot(c, c) + r * r;
             if (h < 0)
             {
                 // (within the rounding of an end of the spheres that are hit)
@@ -676,7 +676,7 @@ namespace pbrt
                 h = 0;
             }
             t = along + side * std.sqrt(h);
-            f = t * SdfVector.Dot(d, velocity) - SdfVector.Dot(c, velocity);
+            f = t * Dot(d, velocity) - Dot(c, velocity);
             if (!Disks)
             {
                 // (the circle where the sphere touches the envelope: (p - q) . q' = -r r')
@@ -689,7 +689,7 @@ namespace pbrt
         // spheres: the roots of F on the side of the spheres that the ray enters and on the side that it leaves (the two meet
         // at the ends of the spheres that are hit), found between samples of F with different signs. The normal is that of the
         // surface of the circles: (p - q) (|q'|^2 - (p - q) . q'') - r r' q'.
-        private bool DiskRoots(SdfVector o, SdfVector d, double lo, double hi, double tMin, ref double u, ref double t, out SdfVector normal)
+        private bool DiskRoots(Vector3<double> o, Vector3<double> d, double lo, double hi, double tMin, ref double u, ref double t, out Vector3<double> normal)
         {
             normal = default;
             const int samples = 8;
@@ -700,11 +700,11 @@ namespace pbrt
             for (int i = 0; i <= samples; ++i)
             {
                 double parameter = lo + (hi - lo) * i / samples;
-                SdfVector c = Position(parameter) - o, tangent = Velocity(parameter);
-                double r = Radius(parameter), along = SdfVector.Dot(c, d);
-                double h = along * along - SdfVector.Dot(c, c) + r * r;
+                Vector3<double> c = Position(parameter) - o, tangent = Velocity(parameter);
+                double r = Radius(parameter), along = Dot(c, d);
+                double h = along * along - Dot(c, c) + r * r;
                 valid[i] = h >= -1e-9 * r * r;
-                double root = std.sqrt(std.max(0, h)), slope = SdfVector.Dot(d, tangent), offset = SdfVector.Dot(c, tangent);
+                double root = std.sqrt(std.max(0, h)), slope = Dot(d, tangent), offset = Dot(c, tangent);
                 entry[i] = (along - root) * slope - offset;
                 leave[i] = (along + root) * slope - offset;
             }
@@ -777,7 +777,7 @@ namespace pbrt
 
         // The root of the condition of the circle on one side of the spheres (DiskCondition) nearest u, by steps of the secant:
         // u and the distance there; true where the steps came to a stop at a root (u and t are left as they were otherwise)
-        private bool Refine(SdfVector o, SdfVector d, int side, ref double u, ref double t)
+        private bool Refine(Vector3<double> o, Vector3<double> d, int side, ref double u, ref double t)
         {
             if (!DiskCondition(o, d, u, side, out double condition, out double distance))
             {
@@ -816,40 +816,40 @@ namespace pbrt
         // is met from outside only, as it always was by the search of the swept spheres: a ray that starts in it (the light
         // that a fiber sends on through itself starts just under its surface) does not meet its far side, where a fiber
         // would scatter it a second time.
-        private bool Enters(SdfVector o, SdfVector d, double t, double u)
+        private bool Enters(Vector3<double> o, Vector3<double> d, double t, double u)
         {
-            SdfVector p = o + d * t;
-            return SdfVector.Dot(d, Disks ? DiskNormal(p, u) : p - Position(u)) < 0;
+            Vector3<double> p = o + d * t;
+            return Dot(d, Disks ? DiskNormal(p, u) : p - Position(u)) < 0;
         }
 
         // The normal of the surface of the circles at the point p of the circle of u: (p - q) (|q'|^2 - (p - q) . q'') - r r' q'
-        private SdfVector DiskNormal(SdfVector p, double u)
+        private Vector3<double> DiskNormal(Vector3<double> p, double u)
         {
-            SdfVector radial = p - Position(u), velocity = Velocity(u);
-            SdfVector outward = radial * (velocity.LengthSquared() - SdfVector.Dot(radial, Acceleration(u))) - velocity * (Radius(u) * RadiusDerivative(u));
-            return outward.LengthSquared() > 0 ? outward.Normalized() : Unit(radial, Radius(u));
+            Vector3<double> radial = p - Position(u), velocity = Velocity(u);
+            Vector3<double> outward = radial * (LengthSquared(velocity) - Dot(radial, Acceleration(u))) - velocity * (Radius(u) * RadiusDerivative(u));
+            return LengthSquared(outward) > 0 ? SafeNormalize(outward) : Unit(radial, Radius(u));
         }
 
         // The nearest point of the ray on the circles of the parameters in [from, 1], by the roots of the polynomial G, of the
         // centerline across the ray only (e = q - (q . d) d, whose square S does not have the distance along the ray in it).
         // At a root the distance is that of the side of the sphere of u which meets the condition of the circle.
-        private bool PolynomialSweep(SdfVector o, SdfVector d, double from, double tMin, ref double t, ref double u, ref SdfVector normal)
+        private bool PolynomialSweep(Vector3<double> o, Vector3<double> d, double from, double tMin, ref double t, ref double u, ref Vector3<double> normal)
         {
             // The centerline in powers of u, and across the ray
-            SdfVector c0 = point[0] - o, c1 = (point[1] - point[0]) * 3, c2 = (point[0] - 2 * point[1] + point[2]) * 3;
-            SdfVector c3 = point[3] - 3 * point[2] + 3 * point[1] - point[0];
-            SdfVector e0 = c0 - d * SdfVector.Dot(c0, d), e1 = c1 - d * SdfVector.Dot(c1, d), e2 = c2 - d * SdfVector.Dot(c2, d), e3 = c3 - d * SdfVector.Dot(c3, d);
+            Vector3<double> c0 = point[0] - o, c1 = (point[1] - point[0]) * 3, c2 = (point[0] - 2 * point[1] + point[2]) * 3;
+            Vector3<double> c3 = point[3] - 3 * point[2] + 3 * point[1] - point[0];
+            Vector3<double> e0 = c0 - d * Dot(c0, d), e1 = c1 - d * Dot(c1, d), e2 = c2 - d * Dot(c2, d), e3 = c3 - d * Dot(c3, d);
             double r0 = radius[0], r1 = 3 * (radius[1] - radius[0]), r2 = 3 * (radius[0] - 2 * radius[1] + radius[2]);
             double r3 = radius[3] - 3 * radius[2] + 3 * radius[1] - radius[0];
             // S = |e|^2, and W = S - r^2
             double* s = stackalloc double[7];
-            s[0] = SdfVector.Dot(e0, e0);
-            s[1] = 2 * SdfVector.Dot(e0, e1);
-            s[2] = 2 * SdfVector.Dot(e0, e2) + SdfVector.Dot(e1, e1);
-            s[3] = 2 * (SdfVector.Dot(e0, e3) + SdfVector.Dot(e1, e2));
-            s[4] = 2 * SdfVector.Dot(e1, e3) + SdfVector.Dot(e2, e2);
-            s[5] = 2 * SdfVector.Dot(e2, e3);
-            s[6] = SdfVector.Dot(e3, e3);
+            s[0] = Dot(e0, e0);
+            s[1] = 2 * Dot(e0, e1);
+            s[2] = 2 * Dot(e0, e2) + Dot(e1, e1);
+            s[3] = 2 * (Dot(e0, e3) + Dot(e1, e2));
+            s[4] = 2 * Dot(e1, e3) + Dot(e2, e2);
+            s[5] = 2 * Dot(e2, e3);
+            s[6] = Dot(e3, e3);
             double* w = stackalloc double[7];
             w[0] = s[0] - r0 * r0;
             w[1] = s[1] - 2 * r0 * r1;
@@ -885,7 +885,7 @@ namespace pbrt
                 m[4] -= 5 * r2 * r3;
                 m[5] -= 3 * r3 * r3;
             }
-            double d0 = SdfVector.Dot(d, c1), d1 = 2 * SdfVector.Dot(d, c2), d2 = 3 * SdfVector.Dot(d, c3);
+            double d0 = Dot(d, c1), d1 = 2 * Dot(d, c2), d2 = 3 * Dot(d, c3);
             double* squared = stackalloc double[5];
             squared[0] = d0 * d0;
             squared[1] = 2 * d0 * d1;
@@ -980,15 +980,15 @@ namespace pbrt
         }
 
         // How far the ray goes into the sphere of the parameter u: the square of half the chord (negative: the ray misses it)
-        private double Depth(SdfVector o, SdfVector d, double u)
+        private double Depth(Vector3<double> o, Vector3<double> d, double u)
         {
-            SdfVector c = Position(u) - o;
-            double r = Radius(u), along = SdfVector.Dot(c, d);
-            return along * along - SdfVector.Dot(c, c) + r * r;
+            Vector3<double> c = Position(u) - o;
+            double r = Radius(u), along = Dot(c, d);
+            return along * along - Dot(c, c) + r * r;
         }
 
         // The end of the parameters whose spheres the ray hits, between `outside` (missed) and `inside` (hit)
-        private double EndOfHits(SdfVector o, SdfVector d, double outside, double inside)
+        private double EndOfHits(Vector3<double> o, Vector3<double> d, double outside, double inside)
         {
             for (int i = 0; i < 24; ++i)
             {
@@ -1010,8 +1010,8 @@ namespace pbrt
         // the entry over [lo, hi] step over (the strand then shows as a string of beads, the more the longer the capsule: a straight strand most of all).
         // So first the sphere that the ray goes into the deepest is found (the depth is defined for every sphere, hit or not: a scan and the golden section
         // search), then the range of the spheres that are hit around it, and then the nearest entry within that range (a scan and the golden section search).
-        private bool Scan(SdfVector o, SdfVector d, double lo, double hi, double tMin, double slabLow, double slabHigh, SdfVector slabNormal, ref double u, ref double t,
-                          out SdfVector normal)
+        private bool Scan(Vector3<double> o, Vector3<double> d, double lo, double hi, double tMin, double slabLow, double slabHigh, Vector3<double> slabNormal, ref double u, ref double t,
+                          out Vector3<double> normal)
         {
             normal = default;
             const int samples = 12;
@@ -1061,7 +1061,7 @@ namespace pbrt
             for (int i = 0; i <= samples; ++i)
             {
                 double w = lo + (hi - lo) * i / samples;
-                double ts = ClampedEntry(o, d, w, tMin, slabLow, slabHigh, out bool planeSample, out SdfVector vs);
+                double ts = ClampedEntry(o, d, w, tMin, slabLow, slabHigh, out bool planeSample, out Vector3<double> vs);
                 if (ts < bestT)
                 {
                     bestT = ts;
@@ -1083,8 +1083,8 @@ namespace pbrt
                 for (int i = 0; i < 34; ++i)
                 {
                     double c1 = b - phi * (b - a), c2 = a + phi * (b - a);
-                    double f1 = ClampedEntry(o, d, c1, tMin, slabLow, slabHigh, out bool p1, out SdfVector v1);
-                    double f2 = ClampedEntry(o, d, c2, tMin, slabLow, slabHigh, out bool p2, out SdfVector v2);
+                    double f1 = ClampedEntry(o, d, c1, tMin, slabLow, slabHigh, out bool p1, out Vector3<double> v1);
+                    double f2 = ClampedEntry(o, d, c2, tMin, slabLow, slabHigh, out bool p2, out Vector3<double> v2);
                     if (f1 < f2)
                     {
                         b = c2;
@@ -1096,7 +1096,7 @@ namespace pbrt
                 }
                 best = 0.5 * (a + b);
             }
-            double tb = ClampedEntry(o, d, best, tMin, slabLow, slabHigh, out bool onPlane, out SdfVector vb);
+            double tb = ClampedEntry(o, d, best, tMin, slabLow, slabHigh, out bool onPlane, out Vector3<double> vb);
             if (!(tb <= bestT))
             {
                 best = bestU;
@@ -1108,20 +1108,20 @@ namespace pbrt
             return true;
         }
 
-        private static SdfVector Unit(SdfVector v, double r)
+        private static Vector3<double> Unit(Vector3<double> v, double r)
         {
-            double length = v.Length();
+            double length = Length(v);
             return length > 0 ? v / length : v;
         }
 
-        private static SdfVector Perpendicular(SdfVector d)
+        private static Vector3<double> Perpendicular(Vector3<double> d)
         {
             double ax = std.abs(d.x), ay = std.abs(d.y), az = std.abs(d.z);
-            SdfVector axis = ax <= ay && ax <= az ? new SdfVector(1, 0, 0) : ay <= az ? new SdfVector(0, 1, 0) : new SdfVector(0, 0, 1);
-            return SdfVector.Cross(d, axis);
+            Vector3<double> axis = ax <= ay && ax <= az ? new Vector3<double>(1, 0, 0) : ay <= az ? new Vector3<double>(0, 1, 0) : new Vector3<double>(0, 0, 1);
+            return Cross(d, axis);
         }
 
-        private static double Component(SdfVector p, int axis)
+        private static double Component(Vector3<double> p, int axis)
         {
             return axis == 0 ? p.x : axis == 1 ? p.y : p.z;
         }
@@ -1138,7 +1138,7 @@ namespace pbrt
             }
         }
 
-        private readonly SdfVector[] point;
+        private readonly Vector3<double>[] point;
         private readonly double[] radius;
         private readonly double averageRadius, maxSpeed, maxAcceleration;
     }

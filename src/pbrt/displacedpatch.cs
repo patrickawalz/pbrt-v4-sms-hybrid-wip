@@ -164,7 +164,7 @@ namespace pbrt
             double[] corner = new double[8];
             for (int c = 0; c < 4; ++c)
             {
-                surface.Evaluate(c & 1, (c >> 1) & 1, out SdfVector p, out SdfVector du, out SdfVector dv, out Point2f uv, out SdfVector ns);
+                surface.Evaluate(c & 1, (c >> 1) & 1, out Vector3<double> p, out Vector3<double> du, out Vector3<double> dv, out Point2f uv, out Vector3<double> ns);
                 corner[2 * c] = uv.x;
                 corner[2 * c + 1] = uv.y;
             }
@@ -172,7 +172,7 @@ namespace pbrt
             tileU = std.floor((corner[0] + corner[2] + corner[4] + corner[6]) / 4);
             tileV = std.floor((corner[1] + corner[3] + corner[5] + corner[7]) / 4);
             GridFootprintBound(0, 1, 0, 1, out rootLow, out rootHigh);
-            patch.GetMinMax(out SdfVector low, out SdfVector high, 0);
+            patch.GetMinMax(out Vector3<double> low, out Vector3<double> high, 0);
             Grow(ref low, ref high, rootLow, rootHigh);
             Bounds3f result = new Bounds3f();
             for (int c = 0; c < 8; ++c)
@@ -218,9 +218,9 @@ namespace pbrt
             {
                 result = new PatchAreaSampler((double u, double v) =>
                 {
-                    SdfVector p = Displaced(u, v);
+                    Vector3<double> p = Displaced(u, v);
                     Point3f q = settings.renderFromObject.Apply(new Point3f((Float)p.x, (Float)p.y, (Float)p.z));
-                    return new SdfVector(q.x, q.y, q.z);
+                    return new Vector3<double>(q.x, q.y, q.z);
                 }, 32);
                 sampler = result;
             }
@@ -236,9 +236,9 @@ namespace pbrt
         private Interaction InteractionAt(double u, double v)
         {
             PatchAreaSampler areaSampler = Sampler();
-            SdfVector p = Displaced(u, v);
-            areaSampler.Differences(u, v, out SdfVector dpdu, out SdfVector dpdv);
-            texture.Convert(u, v, dpdu, dpdv, out Point2f uv, out SdfVector pu, out SdfVector pv);
+            Vector3<double> p = Displaced(u, v);
+            areaSampler.Differences(u, v, out Vector3<double> dpdu, out Vector3<double> dpdv);
+            texture.Convert(u, v, dpdu, dpdv, out Point2f uv, out Vector3<double> pu, out Vector3<double> pv);
             Point3f pr = settings.renderFromObject.Apply(new Point3f((Float)p.x, (Float)p.y, (Float)p.z));
             Normal3f n = pbrt.Normalize(new Normal3f((Float)(pu.y * pv.z - pu.z * pv.y), (Float)(pu.z * pv.x - pu.x * pv.z), (Float)(pu.x * pv.y - pu.y * pv.x)));
             if (settings.reverseOrientation ^ settings.transformSwapsHandedness)
@@ -328,17 +328,17 @@ namespace pbrt
         }
 
         // The displaced point at the parameters (u, v) of the patch, with the correction of the seams
-        private SdfVector Displaced(double u, double v)
+        private Vector3<double> Displaced(double u, double v)
         {
-            SdfVector point = RawDisplaced(u, v);
+            Vector3<double> point = RawDisplaced(u, v);
             return edgeCorrection == null ? point : point + SeamCorrection(u, v);
         }
 
         // The correction of the offset along the four borders (the welded offset minus the own one at the border), fading out over one cell
-        private SdfVector SeamCorrection(double u, double v)
+        private Vector3<double> SeamCorrection(double u, double v)
         {
             double cells = edgeCorrection[0].Length - 1;
-            SdfVector sum = new SdfVector(0, 0, 0);
+            Vector3<double> sum = new Vector3<double>(0, 0, 0);
             double weights = 0;
             for (int e = 0; e < 4; ++e)
             {
@@ -372,20 +372,20 @@ namespace pbrt
                 }
             }
             Dictionary<string, List<int[]>> byPosition = new Dictionary<string, List<int[]>>();
-            List<SdfVector[][]> offsets = new List<SdfVector[][]>();
+            List<Vector3<double>[][]> offsets = new List<Vector3<double>[][]>();
             for (int a = 0; a < patches.Count; ++a)
             {
                 DisplacedPatchShape patch = patches[a];
                 int cells = std.max(1, std.max(patch.field.cellsX, patch.field.cellsY));
-                SdfVector[][] own = new SdfVector[4][];
+                Vector3<double>[][] own = new Vector3<double>[4][];
                 for (int e = 0; e < 4; ++e)
                 {
-                    own[e] = new SdfVector[cells + 1];
+                    own[e] = new Vector3<double>[cells + 1];
                     for (int k = 0; k <= cells; ++k)
                     {
                         double t = (double)k / cells;
                         double u = e == 0 ? t : e == 1 ? 1 : e == 2 ? t : 0, v = e == 0 ? 0 : e == 1 ? t : e == 2 ? 1 : t;
-                        patch.surface.Evaluate(u, v, out SdfVector p, out SdfVector dpdu, out SdfVector dpdv, out Point2f uv, out SdfVector shading);
+                        patch.surface.Evaluate(u, v, out Vector3<double> p, out Vector3<double> dpdu, out Vector3<double> dpdv, out Point2f uv, out Vector3<double> shading);
                         own[e][k] = patch.RawDisplaced(u, v) - p;
                         string key = Math.Round(p.x * 1e5) + "," + Math.Round(p.y * 1e5) + "," + Math.Round(p.z * 1e5);
                         if (!byPosition.TryGetValue(key, out List<int[]> list))
@@ -398,20 +398,20 @@ namespace pbrt
                 }
                 offsets.Add(own);
             }
-            SdfVector[][][] correction = new SdfVector[patches.Count][][];
+            Vector3<double>[][][] correction = new Vector3<double>[patches.Count][][];
             double[] pad = new double[patches.Count];
             for (int a = 0; a < patches.Count; ++a)
             {
-                correction[a] = new SdfVector[4][];
+                correction[a] = new Vector3<double>[4][];
                 for (int e = 0; e < 4; ++e)
                 {
-                    correction[a][e] = new SdfVector[offsets[a][e].Length];
+                    correction[a][e] = new Vector3<double>[offsets[a][e].Length];
                 }
             }
             foreach (List<int[]> list in byPosition.Values)
             {
                 // One offset per patch, whichever border or corner of it the point is on
-                Dictionary<int, SdfVector> perPatch = new Dictionary<int, SdfVector>();
+                Dictionary<int, Vector3<double>> perPatch = new Dictionary<int, Vector3<double>>();
                 foreach (int[] entry in list)
                 {
                     if (!perPatch.ContainsKey(entry[0]))
@@ -423,17 +423,17 @@ namespace pbrt
                 {
                     continue;
                 }
-                SdfVector average = new SdfVector(0, 0, 0);
-                foreach (SdfVector offset in perPatch.Values)
+                Vector3<double> average = new Vector3<double>(0, 0, 0);
+                foreach (Vector3<double> offset in perPatch.Values)
                 {
                     average = average + offset;
                 }
                 average = average / perPatch.Count;
                 foreach (int[] entry in list)
                 {
-                    SdfVector delta = average - offsets[entry[0]][entry[1]][entry[2]];
+                    Vector3<double> delta = average - offsets[entry[0]][entry[1]][entry[2]];
                     correction[entry[0]][entry[1]][entry[2]] = delta;
-                    pad[entry[0]] = std.max(pad[entry[0]], delta.Length());
+                    pad[entry[0]] = std.max(pad[entry[0]], Length(delta));
                 }
             }
             for (int a = 0; a < patches.Count; ++a)
@@ -458,36 +458,36 @@ namespace pbrt
         }
 
         // The displaced point at the parameters (u, v) of the patch, as the field gives it
-        private SdfVector RawDisplaced(double u, double v)
+        private Vector3<double> RawDisplaced(double u, double v)
         {
-            surface.Evaluate(u, v, out SdfVector p, out SdfVector dpdu, out SdfVector dpdv, out Point2f uv, out SdfVector shading);
+            surface.Evaluate(u, v, out Vector3<double> p, out Vector3<double> dpdu, out Vector3<double> dpdv, out Point2f uv, out Vector3<double> shading);
             // At a degenerate point (a corner at an extraordinary vertex) the frame is that of a point nearby
             for (int attempt = 0; attempt < 4; ++attempt)
             {
-                double lu = dpdu.LengthSquared(), lv = dpdv.LengthSquared();
-                if (lu > 0 && lv > 0 && SdfVector.Cross(dpdu, dpdv).LengthSquared() > 1e-18 * lu * lv)
+                double lu = LengthSquared(dpdu), lv = LengthSquared(dpdv);
+                if (lu > 0 && lv > 0 && LengthSquared(Cross(dpdu, dpdv)) > 1e-18 * lu * lv)
                 {
                     break;
                 }
                 double shrink = 1e-3 * (attempt + 1);
-                surface.Evaluate(u + (0.5 - u) * shrink, v + (0.5 - v) * shrink, out SdfVector p2, out dpdu, out dpdv, out Point2f uv2, out shading);
+                surface.Evaluate(u + (0.5 - u) * shrink, v + (0.5 - v) * shrink, out Vector3<double> p2, out dpdu, out dpdv, out Point2f uv2, out shading);
             }
             texture.Evaluate(u, v, out double textureU, out double textureV);
             GridPoint(textureU, textureV, out double gridX, out double gridY);
             Vector(gridX, gridY, out double vx, out double vy, out double vz);
             if (!displacement.tangentSpace)
             {
-                return p + new SdfVector(vx, vy, vz);
+                return p + new Vector3<double>(vx, vy, vz);
             }
-            SdfVector n = shading.LengthSquared() > 0 ? shading.Normalized() : SdfVector.Cross(dpdu, dpdv).Normalized();
-            SdfVector t = dpdu - SdfVector.Dot(dpdu, n) * n;
-            t = t.LengthSquared() > 0 ? t.Normalized() : SdfVector.Cross(n, std.abs(n.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0)).Normalized();
-            SdfVector b = SdfVector.Cross(n, t);
+            Vector3<double> n = LengthSquared(shading) > 0 ? SafeNormalize(shading) : SafeNormalize(Cross(dpdu, dpdv));
+            Vector3<double> t = dpdu - Dot(dpdu, n) * n;
+            t = LengthSquared(t) > 0 ? SafeNormalize(t) : SafeNormalize(Cross(n, std.abs(n.x) < 0.9 ? new Vector3<double>(1, 0, 0) : new Vector3<double>(0, 1, 0)));
+            Vector3<double> b = Cross(n, t);
             return p + vx * t + vy * b + vz * n;
         }
 
         // The bound of the displacement under a rectangle of the parameters: the box of the vectors of the grid under its footprint
-        private void GridFootprintBound(double u0, double u1, double v0, double v1, out SdfVector low, out SdfVector high)
+        private void GridFootprintBound(double u0, double u1, double v0, double v1, out Vector3<double> low, out Vector3<double> high)
         {
             double minX = double.MaxValue, minY = double.MaxValue, maxX = -double.MaxValue, maxY = -double.MaxValue;
             for (int c = 0; c < 4; ++c)
@@ -530,17 +530,17 @@ namespace pbrt
                     }
                 }
             }
-            low = new SdfVector(sum[0], sum[1], sum[2]);
-            high = new SdfVector(sum[3], sum[4], sum[5]);
+            low = new Vector3<double>(sum[0], sum[1], sum[2]);
+            high = new Vector3<double>(sum[3], sum[4], sum[5]);
         }
 
         // low and high grown by the displacement bounded by [displacementLow, displacementHigh]
-        private void Grow(ref SdfVector low, ref SdfVector high, SdfVector displacementLow, SdfVector displacementHigh)
+        private void Grow(ref Vector3<double> low, ref Vector3<double> high, Vector3<double> displacementLow, Vector3<double> displacementHigh)
         {
             if (weldPad > 0)
             {
-                low = low - new SdfVector(weldPad, weldPad, weldPad);
-                high = high + new SdfVector(weldPad, weldPad, weldPad);
+                low = low - new Vector3<double>(weldPad, weldPad, weldPad);
+                high = high + new Vector3<double>(weldPad, weldPad, weldPad);
             }
             if (displacement.tangentSpace)
             {
@@ -548,8 +548,8 @@ namespace pbrt
                 double y = std.max(std.abs(displacementLow.y), std.abs(displacementHigh.y));
                 double z = std.max(std.abs(displacementLow.z), std.abs(displacementHigh.z));
                 double radius = std.sqrt(x * x + y * y + z * z);
-                low = low - new SdfVector(radius, radius, radius);
-                high = high + new SdfVector(radius, radius, radius);
+                low = low - new Vector3<double>(radius, radius, radius);
+                high = high + new Vector3<double>(radius, radius, radius);
             }
             else
             {
@@ -573,19 +573,19 @@ namespace pbrt
             {
                 return false;
             }
-            SdfVector origin = new SdfVector(o.x, o.y, o.z);
-            SdfVector direction = new SdfVector(d.x / length, d.y / length, d.z / length);
+            Vector3<double> origin = new Vector3<double>(o.x, o.y, o.z);
+            Vector3<double> direction = new Vector3<double>(d.x / length, d.y / length, d.z / length);
             hit.t = float.IsPositiveInfinity(tMax) ? 1e30 : tMax * length;
             bool found = Visit(patch, 0, 1, 0, 1, 0, origin, direction, anyHit, ref hit);
             return found;
         }
 
-        private bool Visit(in BezierPatch4 node, double u0, double u1, double v0, double v1, int depth, SdfVector origin, SdfVector direction,
+        private bool Visit(in BezierPatch4 node, double u0, double u1, double v0, double v1, int depth, Vector3<double> origin, Vector3<double> direction,
                            bool anyHit, ref Hit hit)
         {
-            SdfVector low, high;
+            Vector3<double> low, high;
             node.GetMinMax(out low, out high, 0);
-            SdfVector boundLow, boundHigh;
+            Vector3<double> boundLow, boundHigh;
             GridFootprintBound(u0, u1, v0, v1, out boundLow, out boundHigh);
             Grow(ref low, ref high, boundLow, boundHigh);
             if (!SlabTest(origin, direction, low, high, hit.t, out double entry))
@@ -625,7 +625,7 @@ namespace pbrt
             int* index = stackalloc int[4];
             for (int k = 0; k < 4; ++k)
             {
-                children[k].GetMinMax(out SdfVector cl, out SdfVector ch, 0);
+                children[k].GetMinMax(out Vector3<double> cl, out Vector3<double> ch, 0);
                 Grow(ref cl, ref ch, boundLow, boundHigh);
                 order[k] = SlabTest(origin, direction, cl, ch, hit.t, out double e) ? e : double.MaxValue;
                 int position = k;
@@ -656,7 +656,7 @@ namespace pbrt
             return found;
         }
 
-        private static bool SlabTest(SdfVector origin, SdfVector direction, SdfVector low, SdfVector high, double tMax, out double entry)
+        private static bool SlabTest(Vector3<double> origin, Vector3<double> direction, Vector3<double> low, Vector3<double> high, double tMax, out double entry)
         {
             double t0 = 0, t1 = tMax;
             for (int axis = 0; axis < 3; ++axis)
@@ -684,9 +684,9 @@ namespace pbrt
         }
 
         // The two triangles of the displaced leaf
-        private bool TestLeaf(double u0, double u1, double v0, double v1, SdfVector origin, SdfVector direction, ref Hit hit)
+        private bool TestLeaf(double u0, double u1, double v0, double v1, Vector3<double> origin, Vector3<double> direction, ref Hit hit)
         {
-            SdfVector p00 = Displaced(u0, v0), p10 = Displaced(u1, v0), p01 = Displaced(u0, v1), p11 = Displaced(u1, v1);
+            Vector3<double> p00 = Displaced(u0, v0), p10 = Displaced(u1, v0), p01 = Displaced(u0, v1), p11 = Displaced(u1, v1);
             bool found = false;
             if (Moeller(origin, direction, p00, p10, p01, hit.t, out double t, out double a, out double b))
             {
@@ -714,40 +714,40 @@ namespace pbrt
             return found;
         }
 
-        private static bool Moeller(SdfVector o, SdfVector d, SdfVector p0, SdfVector p1, SdfVector p2, double tMax, out double t, out double a, out double b)
+        private static bool Moeller(Vector3<double> o, Vector3<double> d, Vector3<double> p0, Vector3<double> p1, Vector3<double> p2, double tMax, out double t, out double a, out double b)
         {
             t = 0;
             a = 0;
             b = 0;
-            SdfVector e1 = p1 - p0, e2 = p2 - p0;
-            SdfVector pv = SdfVector.Cross(d, e2);
-            double det = SdfVector.Dot(e1, pv);
+            Vector3<double> e1 = p1 - p0, e2 = p2 - p0;
+            Vector3<double> pv = Cross(d, e2);
+            double det = Dot(e1, pv);
             if (std.abs(det) < 1e-300)
             {
                 return false;
             }
-            SdfVector s = o - p0;
+            Vector3<double> s = o - p0;
             const double tolerance = 1e-9;
-            a = SdfVector.Dot(s, pv) / det;
+            a = Dot(s, pv) / det;
             if (a < -tolerance || a > 1 + tolerance)
             {
                 return false;
             }
-            SdfVector q = SdfVector.Cross(s, e1);
-            b = SdfVector.Dot(d, q) / det;
+            Vector3<double> q = Cross(s, e1);
+            b = Dot(d, q) / det;
             if (b < -tolerance || a + b > 1 + tolerance)
             {
                 return false;
             }
-            t = SdfVector.Dot(e2, q) / det;
+            t = Dot(e2, q) / det;
             return t > 0 && t < tMax;
         }
 
         private SurfaceInteraction InteractionFromHit(Ray ray, Hit hit)
         {
             double du = hit.u1 - hit.u0, dv = hit.v1 - hit.v0;
-            SdfVector p00 = Displaced(hit.u0, hit.v0), p10 = Displaced(hit.u1, hit.v0), p01 = Displaced(hit.u0, hit.v1), p11 = Displaced(hit.u1, hit.v1);
-            SdfVector dpdu, dpdv;
+            Vector3<double> p00 = Displaced(hit.u0, hit.v0), p10 = Displaced(hit.u1, hit.v0), p01 = Displaced(hit.u0, hit.v1), p11 = Displaced(hit.u1, hit.v1);
+            Vector3<double> dpdu, dpdv;
             if (!hit.upper)
             {
                 dpdu = (p10 - p00) / du;
@@ -758,26 +758,26 @@ namespace pbrt
                 dpdu = (p11 - p01) / du;
                 dpdv = (p11 - p10) / dv;
             }
-            SdfVector position = ray_o(ray) + ray_d(ray) * hit.t;
+            Vector3<double> position = ray_o(ray) + ray_d(ray) * hit.t;
             texture.Evaluate(hit.u, hit.v, out double textureU, out double textureV);
-            texture.Convert(hit.u, hit.v, dpdu, dpdv, out Point2f uv, out SdfVector pu, out SdfVector pv);
+            texture.Convert(hit.u, hit.v, dpdu, dpdv, out Point2f uv, out Vector3<double> pu, out Vector3<double> pv);
 
-            SdfVector shading = new SdfVector(0, 0, 0);
+            Vector3<double> shading = new Vector3<double>(0, 0, 0);
             if (displacement.smoothNormals)
             {
-                SdfVector[] cornerNormal = new SdfVector[4];
+                Vector3<double>[] cornerNormal = new Vector3<double>[4];
                 for (int c = 0; c < 4; ++c)
                 {
                     double cu = (c & 1) != 0 ? hit.u1 : hit.u0, cv = (c & 2) != 0 ? hit.v1 : hit.v0;
                     double ua = std.max(0, cu - du), ub = std.min(1, cu + du), va = std.max(0, cv - dv), vb = std.min(1, cv + dv);
-                    SdfVector tu = Displaced(ub, cv) - Displaced(ua, cv);
-                    SdfVector tv = Displaced(cu, vb) - Displaced(cu, va);
-                    cornerNormal[c] = SdfVector.Cross(tu, tv);
+                    Vector3<double> tu = Displaced(ub, cv) - Displaced(ua, cv);
+                    Vector3<double> tv = Displaced(cu, vb) - Displaced(cu, va);
+                    cornerNormal[c] = Cross(tu, tv);
                 }
                 double lu = (hit.u - hit.u0) / du, lv = (hit.v - hit.v0) / dv;
                 shading = (1 - lu) * (1 - lv) * cornerNormal[0] + lu * (1 - lv) * cornerNormal[1] + (1 - lu) * lv * cornerNormal[2] + lu * lv * cornerNormal[3];
-                SdfVector geometric = SdfVector.Cross(pu, pv);
-                if (shading.LengthSquared() > 0 && SdfVector.Dot(shading, geometric) < 0)
+                Vector3<double> geometric = Cross(pu, pv);
+                if (LengthSquared(shading) > 0 && Dot(shading, geometric) < 0)
                 {
                     shading = -shading;
                 }
@@ -791,7 +791,7 @@ namespace pbrt
             Vector3f pError = pbrt.gamma(8) * pbrt.Abs(new Vector3f(pr.x, pr.y, pr.z));
             SurfaceInteraction si = new SurfaceInteraction(new Point3fi(pr, pError), uv, -ray.d, pur, pvr, new Normal3f(0, 0, 0), new Normal3f(0, 0, 0),
                                                            ray.time, flipNormal, surface.FaceIndex());
-            if (shading.LengthSquared() > 0)
+            if (LengthSquared(shading) > 0)
             {
                 Normal3f ns = pbrt.Normalize(renderFromObject.Apply(new Normal3f((Float)shading.x, (Float)shading.y, (Float)shading.z)));
                 if (settings.reverseOrientation)
@@ -803,21 +803,21 @@ namespace pbrt
             return si;
         }
 
-        private SdfVector ray_o(Ray ray)
+        private Vector3<double> ray_o(Ray ray)
         {
             Point3f o = settings.objectFromRender.Apply(ray.o);
-            return new SdfVector(o.x, o.y, o.z);
+            return new Vector3<double>(o.x, o.y, o.z);
         }
 
-        private SdfVector ray_d(Ray ray)
+        private Vector3<double> ray_d(Ray ray)
         {
             Vector3f d = settings.objectFromRender.Apply(ray.d);
             double length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
-            return new SdfVector(d.x / length, d.y / length, d.z / length);
+            return new Vector3<double>(d.x / length, d.y / length, d.z / length);
         }
 
         private PatchAreaSampler sampler;
-        private SdfVector[][] edgeCorrection;
+        private Vector3<double>[][] edgeCorrection;
         private double weldPad;
         private readonly BezierSurfaceSettings settings;
         private readonly PatchSurface surface;
@@ -826,7 +826,7 @@ namespace pbrt
         private readonly ShellVectorField field;
         private readonly PatchTextureMap texture;
         private readonly double tileU, tileV;
-        private readonly SdfVector rootLow, rootHigh;
+        private readonly Vector3<double> rootLow, rootHigh;
         private Bounds3f bounds;
     }
 }

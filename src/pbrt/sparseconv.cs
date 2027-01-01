@@ -62,14 +62,14 @@ namespace pbrt
             return new ScMatrix3(x, 0, 0, 0, y, 0, 0, 0, z);
         }
 
-        public SdfVector Multiply(SdfVector v)
+        public Vector3<double> Multiply(Vector3<double> v)
         {
-            return new SdfVector(m00 * v.x + m01 * v.y + m02 * v.z, m10 * v.x + m11 * v.y + m12 * v.z, m20 * v.x + m21 * v.y + m22 * v.z);
+            return new Vector3<double>(m00 * v.x + m01 * v.y + m02 * v.z, m10 * v.x + m11 * v.y + m12 * v.z, m20 * v.x + m21 * v.y + m22 * v.z);
         }
 
-        public SdfVector MultiplyTranspose(SdfVector v)
+        public Vector3<double> MultiplyTranspose(Vector3<double> v)
         {
-            return new SdfVector(m00 * v.x + m10 * v.y + m20 * v.z, m01 * v.x + m11 * v.y + m21 * v.z, m02 * v.x + m12 * v.y + m22 * v.z);
+            return new Vector3<double>(m00 * v.x + m10 * v.y + m20 * v.z, m01 * v.x + m11 * v.y + m21 * v.z, m02 * v.x + m12 * v.y + m22 * v.z);
         }
 
         public ScMatrix3 Transpose()
@@ -184,9 +184,9 @@ namespace pbrt
     // ScKernel Definition: the splatting kernel h of a covariance, in the space where it is isotropic. Value and Gradient are those of h at the offset x.
     public abstract class ScKernel
     {
-        public abstract double Value(SdfVector x);
+        public abstract double Value(Vector3<double> x);
 
-        public abstract SdfVector Gradient(SdfVector x);
+        public abstract Vector3<double> Gradient(Vector3<double> x);
 
         // The integral of h^2 over the space (the normalisation of the noise)
         public abstract double IntegralSquared();
@@ -274,14 +274,14 @@ namespace pbrt
     // sqrt(2) after the isotropic space has been scaled by the length scale over sqrt(2)
     public sealed class ScSquaredExponentialKernel : ScKernel
     {
-        public override double Value(SdfVector x)
+        public override double Value(Vector3<double> x)
         {
-            return std.exp(-0.5 * x.LengthSquared());
+            return std.exp(-0.5 * LengthSquared(x));
         }
 
-        public override SdfVector Gradient(SdfVector x)
+        public override Vector3<double> Gradient(Vector3<double> x)
         {
-            return -std.exp(-0.5 * x.LengthSquared()) * x;
+            return -std.exp(-0.5 * LengthSquared(x)) * x;
         }
 
         public override double IntegralSquared()
@@ -373,9 +373,9 @@ namespace pbrt
 
         public double LengthScale { get { return lengthScale; } }
 
-        public override double Value(SdfVector x)
+        public override double Value(Vector3<double> x)
         {
-            double r = x.Length();
+            double r = Length(x);
             if (order == 0.5)
             {
                 return std.exp(-rate * r) / r;
@@ -387,12 +387,12 @@ namespace pbrt
             return std.exp(-rate * r);
         }
 
-        public override SdfVector Gradient(SdfVector x)
+        public override Vector3<double> Gradient(Vector3<double> x)
         {
-            double r = x.Length();
+            double r = Length(x);
             if (!(r > 0))
             {
-                return new SdfVector(0, 0, 0);
+                return new Vector3<double>(0, 0, 0);
             }
             double radial;
             if (order == 0.5)
@@ -537,22 +537,22 @@ namespace pbrt
     // exp(-pi a^2 |x|^2) cos(2 pi f omega . x) (Gabor noise, anisotropic: the frequency has a direction)
     public sealed class ScGaborAnisotropicKernel : ScKernel
     {
-        public ScGaborAnisotropicKernel(double a, double frequency, SdfVector direction)
+        public ScGaborAnisotropicKernel(double a, double frequency, Vector3<double> direction)
         {
             this.a = a;
             this.frequency = frequency;
-            omega = direction.Normalized();
+            omega = SafeNormalize(direction);
         }
 
-        public override double Value(SdfVector x)
+        public override double Value(Vector3<double> x)
         {
-            return std.exp(-Math.PI * a * a * x.LengthSquared()) * std.cos(2 * Math.PI * frequency * SdfVector.Dot(omega, x));
+            return std.exp(-Math.PI * a * a * LengthSquared(x)) * std.cos(2 * Math.PI * frequency * Dot(omega, x));
         }
 
-        public override SdfVector Gradient(SdfVector x)
+        public override Vector3<double> Gradient(Vector3<double> x)
         {
-            double envelope = std.exp(-Math.PI * a * a * x.LengthSquared());
-            double phase = 2 * Math.PI * frequency * SdfVector.Dot(omega, x);
+            double envelope = std.exp(-Math.PI * a * a * LengthSquared(x));
+            double phase = 2 * Math.PI * frequency * Dot(omega, x);
             return (-envelope * std.sin(phase) * 2 * Math.PI * frequency) * omega + (-std.cos(phase) * envelope * 2 * Math.PI * a * a) * x;
         }
 
@@ -609,7 +609,7 @@ namespace pbrt
         }
 
         private readonly double a, frequency;
-        private readonly SdfVector omega;
+        private readonly Vector3<double> omega;
     }
 
     // exp(-pi a^2 r^2) 2 f sin(2 pi f r) / r (Gabor noise, isotropic: the sinc of a shell of frequencies)
@@ -621,9 +621,9 @@ namespace pbrt
             this.frequency = frequency;
         }
 
-        public override double Value(SdfVector x)
+        public override double Value(Vector3<double> x)
         {
-            double r = x.Length();
+            double r = Length(x);
             if (r < 1e-9)
             {
                 return 4 * Math.PI * frequency * frequency;
@@ -631,12 +631,12 @@ namespace pbrt
             return std.exp(-Math.PI * a * a * r * r) * 2 * frequency / r * std.sin(2 * Math.PI * frequency * r);
         }
 
-        public override SdfVector Gradient(SdfVector x)
+        public override Vector3<double> Gradient(Vector3<double> x)
         {
-            double r = x.Length();
+            double r = Length(x);
             if (r < 1e-9)
             {
-                return new SdfVector(0, 0, 0);
+                return new Vector3<double>(0, 0, 0);
             }
             double envelope = std.exp(-Math.PI * a * a * r * r);
             double sine = std.sin(2 * Math.PI * frequency * r), cosine = std.cos(2 * Math.PI * frequency * r);
@@ -652,7 +652,7 @@ namespace pbrt
         public override double MaximumGradient()
         {
             double radius = Radius(3);
-            return RadialMaximum(r => new ScGaborIsotropicKernel(a, frequency).Gradient(new SdfVector(std.max(r, 1e-7), 0, 0)).Length(), radius);
+            return RadialMaximum(r => Length(new ScGaborIsotropicKernel(a, frequency).Gradient(new Vector3<double>(std.max(r, 1e-7), 0, 0))), radius);
         }
 
         public override double MaximumHessian()
@@ -663,7 +663,7 @@ namespace pbrt
             return RadialMaximum(r =>
             {
                 double x = std.max(r, 2 * h);
-                return (self.Gradient(new SdfVector(x + h, 0, 0)).x - self.Gradient(new SdfVector(x - h, 0, 0)).x) / (2 * h);
+                return (self.Gradient(new Vector3<double>(x + h, 0, 0)).x - self.Gradient(new Vector3<double>(x - h, 0, 0)).x) / (2 * h);
             }, radius) * 1.5;
         }
 
@@ -742,7 +742,7 @@ namespace pbrt
     // ScField Definition: a scalar function of the position (the length scale, the amplitude of a non-stationary process)
     public abstract class ScField
     {
-        public abstract double At(SdfVector p);
+        public abstract double At(Vector3<double> p);
 
         // A bound of its maximum over the box of the process
         public abstract double Maximum();
@@ -753,12 +753,12 @@ namespace pbrt
         public abstract double Lipschitz();
 
         // The gradient (the central differences of the value where the field has no closed form)
-        public virtual SdfVector Gradient(SdfVector p)
+        public virtual Vector3<double> Gradient(Vector3<double> p)
         {
             double h = 1e-5;
-            return new SdfVector((At(p + new SdfVector(h, 0, 0)) - At(p - new SdfVector(h, 0, 0))) / (2 * h),
-                                 (At(p + new SdfVector(0, h, 0)) - At(p - new SdfVector(0, h, 0))) / (2 * h),
-                                 (At(p + new SdfVector(0, 0, h)) - At(p - new SdfVector(0, 0, h))) / (2 * h));
+            return new Vector3<double>((At(p + new Vector3<double>(h, 0, 0)) - At(p - new Vector3<double>(h, 0, 0))) / (2 * h),
+                                 (At(p + new Vector3<double>(0, h, 0)) - At(p - new Vector3<double>(0, h, 0))) / (2 * h),
+                                 (At(p + new Vector3<double>(0, 0, h)) - At(p - new Vector3<double>(0, 0, h))) / (2 * h));
         }
     }
 
@@ -769,7 +769,7 @@ namespace pbrt
             this.value = value;
         }
 
-        public override double At(SdfVector p)
+        public override double At(Vector3<double> p)
         {
             return value;
         }
@@ -789,9 +789,9 @@ namespace pbrt
             return 0;
         }
 
-        public override SdfVector Gradient(SdfVector p)
+        public override Vector3<double> Gradient(Vector3<double> p)
         {
-            return new SdfVector(0, 0, 0);
+            return new Vector3<double>(0, 0, 0);
         }
 
         private readonly double value;
@@ -800,18 +800,18 @@ namespace pbrt
     // a + (b - a) clamp(dot(direction, p - origin) / length, 0, 1)
     public sealed class ScRampField : ScField
     {
-        public ScRampField(double a, double b, SdfVector origin, SdfVector direction, double length)
+        public ScRampField(double a, double b, Vector3<double> origin, Vector3<double> direction, double length)
         {
             this.a = a;
             this.b = b;
             this.origin = origin;
-            this.direction = direction.Normalized();
+            this.direction = SafeNormalize(direction);
             this.length = length;
         }
 
-        public override double At(SdfVector p)
+        public override double At(Vector3<double> p)
         {
-            double t = std.min(1, std.max(0, SdfVector.Dot(direction, p - origin) / length));
+            double t = std.min(1, std.max(0, Dot(direction, p - origin) / length));
             return a + (b - a) * t;
         }
 
@@ -830,20 +830,20 @@ namespace pbrt
             return std.abs(b - a) / length;
         }
 
-        public override SdfVector Gradient(SdfVector p)
+        public override Vector3<double> Gradient(Vector3<double> p)
         {
-            double t = SdfVector.Dot(direction, p - origin) / length;
-            return t > 0 && t < 1 ? ((b - a) / length) * direction : new SdfVector(0, 0, 0);
+            double t = Dot(direction, p - origin) / length;
+            return t > 0 && t < 1 ? ((b - a) / length) * direction : new Vector3<double>(0, 0, 0);
         }
 
         private readonly double a, b, length;
-        private readonly SdfVector origin, direction;
+        private readonly Vector3<double> origin, direction;
     }
 
     // A regular grid of values over a box, trilinearly interpolated (outside the box the nearest value)
     public sealed class ScGridField : ScField
     {
-        public ScGridField(double[] values, int nx, int ny, int nz, SdfVector lower, SdfVector upper)
+        public ScGridField(double[] values, int nx, int ny, int nz, Vector3<double> lower, Vector3<double> upper)
         {
             this.values = values;
             this.nx = nx;
@@ -886,7 +886,7 @@ namespace pbrt
             lipschitz = std.sqrt(gx * gx + gy * gy + gz * gz);
         }
 
-        public override double At(SdfVector p)
+        public override double At(Vector3<double> p)
         {
             double fx = Coordinate(p.x, lower.x, upper.x, nx), fy = Coordinate(p.y, lower.y, upper.y, ny), fz = Coordinate(p.z, lower.z, upper.z, nz);
             int ix = std.min((int)fx, nx - 2), iy = std.min((int)fy, ny - 2), iz = std.min((int)fz, nz - 2);
@@ -917,7 +917,7 @@ namespace pbrt
 
         private readonly double[] values;
         private readonly int nx, ny, nz;
-        private readonly SdfVector lower, upper;
+        private readonly Vector3<double> lower, upper;
         public override double Minimum()
         {
             return minimum;
@@ -966,7 +966,7 @@ namespace pbrt
         }
 
         // The covariance of the process of the stationary squared exponential kernel at a world distance along the direction that is mapped to unit length
-        public double AmplitudeAt(SdfVector p)
+        public double AmplitudeAt(Vector3<double> p)
         {
             return sigma * amplitudeField.At(p);
         }

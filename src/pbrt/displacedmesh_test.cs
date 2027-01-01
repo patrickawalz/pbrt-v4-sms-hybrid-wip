@@ -112,7 +112,7 @@ namespace pbrt
             {
                 for (int i = 0; i + 1 < resolution; ++i)
                 {
-                    SdfVector c00 = Corner(i, j, resolution, z), c10 = Corner(i + 1, j, resolution, z), c01 = Corner(i, j + 1, resolution, z),
+                    Vector3<double> c00 = Corner(i, j, resolution, z), c10 = Corner(i + 1, j, resolution, z), c01 = Corner(i, j + 1, resolution, z),
                               c11 = Corner(i + 1, j + 1, resolution, z);
                     best = std.min(best, TriangleHit(o, d, c00, c10, c11));
                     best = std.min(best, TriangleHit(o, d, c00, c11, c01));
@@ -121,26 +121,26 @@ namespace pbrt
             return best;
         }
 
-        private static SdfVector Corner(int i, int j, int resolution, double[] z)
+        private static Vector3<double> Corner(int i, int j, int resolution, double[] z)
         {
-            return new SdfVector(-1 + 2.0 * i / (resolution - 1), -1 + 2.0 * j / (resolution - 1), z[j * resolution + i]);
+            return new Vector3<double>(-1 + 2.0 * i / (resolution - 1), -1 + 2.0 * j / (resolution - 1), z[j * resolution + i]);
         }
 
-        private static double TriangleHit(Point3f o, Vector3f d, SdfVector a, SdfVector b, SdfVector c)
+        private static double TriangleHit(Point3f o, Vector3f d, Vector3<double> a, Vector3<double> b, Vector3<double> c)
         {
-            SdfVector origin = new SdfVector(o.x, o.y, o.z), direction = new SdfVector(d.x, d.y, d.z);
-            SdfVector e1 = b - a, e2 = c - a;
-            SdfVector pvec = SdfVector.Cross(direction, e2);
-            double det = SdfVector.Dot(e1, pvec);
+            Vector3<double> origin = new Vector3<double>(o.x, o.y, o.z), direction = new Vector3<double>(d.x, d.y, d.z);
+            Vector3<double> e1 = b - a, e2 = c - a;
+            Vector3<double> pvec = Cross(direction, e2);
+            double det = Dot(e1, pvec);
             if (std.abs(det) < 1e-300)
             {
                 return double.MaxValue;
             }
-            SdfVector tvec = origin - a;
-            double u = SdfVector.Dot(tvec, pvec) / det;
-            SdfVector qvec = SdfVector.Cross(tvec, e1);
-            double v = SdfVector.Dot(direction, qvec) / det;
-            double t = SdfVector.Dot(e2, qvec) / det;
+            Vector3<double> tvec = origin - a;
+            double u = Dot(tvec, pvec) / det;
+            Vector3<double> qvec = Cross(tvec, e1);
+            double v = Dot(direction, qvec) / det;
+            double t = Dot(e2, qvec) / det;
             if (u < 0 || v < 0 || u + v > 1 || t <= 0)
             {
                 return double.MaxValue;
@@ -229,7 +229,7 @@ namespace pbrt
         }
 
         // Whether a point is below the displaced surface of the mesh (inside the material), found with the inverse shell map
-        private static bool Below(DisplacedMesh mesh, SdfVector q, ShellPrism prism, double[] heights, double[] alphas, double[] betas)
+        private static bool Below(DisplacedMesh mesh, Vector3<double> q, ShellPrism prism, double[] heights, double[] alphas, double[] betas)
         {
             for (int t = 0; t < mesh.TriangleCount(); ++t)
             {
@@ -258,7 +258,7 @@ namespace pbrt
             Func<double, double, double> height = (double u, double v) => 0.5 + 0.4 * std.sin(9 * u) * std.cos(7 * v);
             DisplacedMesh mesh = MakeMesh(p, indices, uv, n, height, 40, 0.0, 0.12);
             List<DisplacedTriangle> triangles = Triangles(mesh);
-            ShellPrism prism = new ShellPrism(new SdfVector[3], new SdfVector[3]);
+            ShellPrism prism = new ShellPrism(new Vector3<double>[3], new Vector3<double>[3]);
             double[] heights = new double[3], alphas = new double[3], betas = new double[3];
             RNG rng = new RNG(4);
             int compared = 0, missed = 0, wrong = 0, spurious = 0;
@@ -276,7 +276,7 @@ namespace pbrt
                 for (int s = 0; s <= steps; ++s)
                 {
                     double t = 2.0 * s / steps;
-                    SdfVector q = new SdfVector(o.x + t * direction.x, o.y + t * direction.y, o.z + t * direction.z);
+                    Vector3<double> q = new Vector3<double>(o.x + t * direction.x, o.y + t * direction.y, o.z + t * direction.z);
                     bool below = Below(mesh, q, prism, heights, alphas, betas);
                     if (below && !previousBelow && s > 0)
                     {
@@ -284,7 +284,7 @@ namespace pbrt
                         for (int b = 0; b < 40; ++b)
                         {
                             double mid = 0.5 * (lo + hi);
-                            SdfVector qm = new SdfVector(o.x + mid * direction.x, o.y + mid * direction.y, o.z + mid * direction.z);
+                            Vector3<double> qm = new Vector3<double>(o.x + mid * direction.x, o.y + mid * direction.y, o.z + mid * direction.z);
                             if (Below(mesh, qm, prism, heights, alphas, betas))
                             {
                                 hi = mid;

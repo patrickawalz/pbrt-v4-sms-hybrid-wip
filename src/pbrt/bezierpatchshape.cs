@@ -14,8 +14,8 @@ namespace pbrt
     {
         // The position, the partial derivatives (with respect to the texture coordinates uv), the texture coordinates, and a shading normal
         // (zero when the normal is the cross product of the derivatives)
-        public abstract void Evaluate(double u, double v, out SdfVector p, out SdfVector dpdu, out SdfVector dpdv, out Point2f uv,
-                                      out SdfVector shadingNormal);
+        public abstract void Evaluate(double u, double v, out Vector3<double> p, out Vector3<double> dpdu, out Vector3<double> dpdv, out Point2f uv,
+                                      out Vector3<double> shadingNormal);
 
         // The index of the face of the patch (ptex face id)
         public virtual int FaceIndex()
@@ -77,10 +77,10 @@ namespace pbrt
             intersection = new BezierPatchIntersection(patch);
             BezierClipOptions options = settings.clip;
             options.conservative = options.conservative || conservative;
-            SdfVector low = intersection.BoundsMin, high = intersection.BoundsMax;
+            Vector3<double> low = intersection.BoundsMin, high = intersection.BoundsMax;
             if (settings.autoMaxLevel)
             {
-                double size = (high - low).Length();
+                double size = Length(high - low);
                 int needed = size > settings.epsilon && settings.epsilon > 0 ? (int)std.ceil(Math.Log(size / settings.epsilon, 2)) + 1 : 10;
                 options.maxLevel = std.max(options.maxLevel, std.min(needed, 24));
             }
@@ -136,9 +136,9 @@ namespace pbrt
             {
                 result = new PatchAreaSampler((double u, double v) =>
                 {
-                    surface.Evaluate(u, v, out SdfVector p, out SdfVector dpdu, out SdfVector dpdv, out Point2f uv, out SdfVector shading);
+                    surface.Evaluate(u, v, out Vector3<double> p, out Vector3<double> dpdu, out Vector3<double> dpdv, out Point2f uv, out Vector3<double> shading);
                     Point3f q = settings.renderFromObject.Apply(new Point3f((Float)p.x, (Float)p.y, (Float)p.z));
-                    return new SdfVector(q.x, q.y, q.z);
+                    return new Vector3<double>(q.x, q.y, q.z);
                 }, settings.sampleResolution);
                 sampler = result;
             }
@@ -148,7 +148,7 @@ namespace pbrt
         // The point of the surface at the parameters (u, v), with its normal as the intersection gives it
         private Interaction InteractionAt(double u, double v)
         {
-            surface.Evaluate(u, v, out SdfVector p, out SdfVector dpdu, out SdfVector dpdv, out Point2f uv, out SdfVector shading);
+            surface.Evaluate(u, v, out Vector3<double> p, out Vector3<double> dpdu, out Vector3<double> dpdv, out Point2f uv, out Vector3<double> shading);
             Transform renderFromObject = settings.renderFromObject;
             Point3f pr = renderFromObject.Apply(new Point3f((Float)p.x, (Float)p.y, (Float)p.z));
             Vector3f pu = renderFromObject.Apply(new Vector3f((Float)dpdu.x, (Float)dpdu.y, (Float)dpdu.z));
@@ -158,7 +158,7 @@ namespace pbrt
             {
                 n = -n;
             }
-            if (shading.LengthSquared() > 0)
+            if (LengthSquared(shading) > 0)
             {
                 Normal3f ns = pbrt.Normalize(renderFromObject.Apply(new Normal3f((Float)shading.x, (Float)shading.y, (Float)shading.z)));
                 if (settings.reverseOrientation)
@@ -189,7 +189,7 @@ namespace pbrt
         {
             PatchAreaSampler areaSampler = Sampler();
             Point3f p = intr.p();
-            double distance = areaSampler.Locate(new SdfVector(p.x, p.y, p.z), out double u, out double v);
+            double distance = areaSampler.Locate(new Vector3<double>(p.x, p.y, p.z), out double u, out double v);
             Bounds3f box = Bounds();
             if (distance > 1e-3 * pbrt.Length(box.pMax - box.pMin))
             {
@@ -241,10 +241,10 @@ namespace pbrt
             {
                 return false;
             }
-            SdfVector origin = new SdfVector(o.x, o.y, o.z);
-            SdfVector direction = new SdfVector(d.x / length, d.y / length, d.z / length);
+            Vector3<double> origin = new Vector3<double>(o.x, o.y, o.z);
+            Vector3<double> direction = new Vector3<double>(d.x / length, d.y / length, d.z / length);
             double tMaxObject = float.IsPositiveInfinity(tMax) ? 1e30 : tMax * length;
-            double eps = BezierPatchIntersection.ComputeEpsilon((center - origin).Length(), settings.pixelSpread, settings.epsilon);
+            double eps = BezierPatchIntersection.ComputeEpsilon(Length(center - origin), settings.pixelSpread, settings.epsilon);
             // The hit is found on a leaf of the size eps, so a ray that leaves the surface (a shadow or a bounce ray) must not find its own origin again
             return intersection.Test(origin, direction, 2 * eps, tMaxObject, eps, out hit);
         }
@@ -252,19 +252,19 @@ namespace pbrt
         private SurfaceInteraction InteractionFromHit(Ray ray, BezierClipHit hit)
         {
             double u = hit.u, v = hit.v;
-            surface.Evaluate(u, v, out SdfVector p, out SdfVector dpdu, out SdfVector dpdv, out Point2f uv, out SdfVector shading);
+            surface.Evaluate(u, v, out Vector3<double> p, out Vector3<double> dpdu, out Vector3<double> dpdv, out Point2f uv, out Vector3<double> shading);
             // At a degenerate point (a corner of a patch at an extraordinary vertex) the derivatives vanish: use a point closer to the center
             for (int attempt = 0; attempt < 4; ++attempt)
             {
-                double lu = dpdu.LengthSquared(), lv = dpdv.LengthSquared();
-                if (SdfVector.Cross(dpdu, dpdv).LengthSquared() > 1e-18 * lu * lv && lu > 0 && lv > 0)
+                double lu = LengthSquared(dpdu), lv = LengthSquared(dpdv);
+                if (LengthSquared(Cross(dpdu, dpdv)) > 1e-18 * lu * lv && lu > 0 && lv > 0)
                 {
                     break;
                 }
                 double shrink = 1e-3 * (attempt + 1);
                 u += (0.5 - u) * shrink;
                 v += (0.5 - v) * shrink;
-                surface.Evaluate(u, v, out SdfVector p2, out dpdu, out dpdv, out Point2f uv2, out SdfVector shading2);
+                surface.Evaluate(u, v, out Vector3<double> p2, out dpdu, out dpdv, out Point2f uv2, out Vector3<double> shading2);
             }
 
             Transform renderFromObject = settings.renderFromObject;
@@ -275,23 +275,23 @@ namespace pbrt
             Vector3f pError = pbrt.gamma(8) * pbrt.Abs(new Vector3f(pr.x, pr.y, pr.z));
             SurfaceInteraction si = new SurfaceInteraction(new Point3fi(pr, pError), uv, -ray.d, pu, pv, new Normal3f(0, 0, 0), new Normal3f(0, 0, 0),
                                                            ray.time, flipNormal, surface.FaceIndex());
-            if (shading.LengthSquared() > 0)
+            if (LengthSquared(shading) > 0)
             {
                 // Where the interpolated normal and the surface normal differ much (a PN patch with normals far from those of its surface), a view
                 // that sees the surface from the front of its normal but from the back of the interpolated one would shade it black: use the surface
                 // normal there, as the rule of Ogaki and Tokuyoshi does for Phong tessellation
-                SdfVector surfaceNormal = SdfVector.Cross(dpdu, dpdv);
-                if (surfaceNormal.LengthSquared() > 0)
+                Vector3<double> surfaceNormal = Cross(dpdu, dpdv);
+                if (LengthSquared(surfaceNormal) > 0)
                 {
-                    surfaceNormal = surfaceNormal.Normalized();
-                    SdfVector unitShading = shading.Normalized();
-                    if (SdfVector.Dot(surfaceNormal, unitShading) < 0)
+                    surfaceNormal = SafeNormalize(surfaceNormal);
+                    Vector3<double> unitShading = SafeNormalize(shading);
+                    if (Dot(surfaceNormal, unitShading) < 0)
                     {
                         surfaceNormal = -surfaceNormal;
                     }
                     Vector3f woObject = settings.objectFromRender.Apply(-ray.d);
-                    SdfVector view = new SdfVector(woObject.x, woObject.y, woObject.z);
-                    if (SdfVector.Dot(view, surfaceNormal) * SdfVector.Dot(view, unitShading) < 0)
+                    Vector3<double> view = new Vector3<double>(woObject.x, woObject.y, woObject.z);
+                    if (Dot(view, surfaceNormal) * Dot(view, unitShading) < 0)
                     {
                         shading = surfaceNormal;
                     }
@@ -311,7 +311,7 @@ namespace pbrt
         private readonly BezierPatch4 patch;
         private readonly BezierPatchIntersection intersection;
         private readonly Bounds3f bounds;
-        private readonly SdfVector center;
+        private readonly Vector3<double> center;
         private PatchAreaSampler sampler;
     }
 }

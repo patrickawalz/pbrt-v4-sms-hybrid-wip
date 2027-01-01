@@ -16,7 +16,7 @@ namespace pbrt
 
         private static double At(SdfNode node, double x, double y, double z)
         {
-            return node.Evaluate(new SdfVector(x, y, z));
+            return node.Evaluate(new Vector3<double>(x, y, z));
         }
 
         [TEST("SdfOps", "InkInsetClip")]
@@ -54,8 +54,8 @@ namespace pbrt
             RNG rng = new RNG(2);
             for (int i = 0; i < 2000; ++i)
             {
-                SdfVector p = new SdfVector(2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1);
-                SdfVector q = p + new SdfVector(0.01, 0.0, 0.0);
+                Vector3<double> p = new Vector3<double>(2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1);
+                Vector3<double> q = p + new Vector3<double>(0.01, 0.0, 0.0);
                 EXPECT_TRUE(std.abs(pair.Evaluate(p) - pair.Evaluate(q)) <= 0.01 * pair.Lipschitz() + 1e-12);
             }
 
@@ -98,19 +98,19 @@ namespace pbrt
             int badGradient = 0;
             for (int i = 0; i < 4000; ++i)
             {
-                SdfVector p = new SdfVector(2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1);
-                SdfVector q = p + new SdfVector(0.003, -0.002, 0.004);
+                Vector3<double> p = new Vector3<double>(2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1);
+                Vector3<double> q = p + new Vector3<double>(0.003, -0.002, 0.004);
                 EXPECT_TRUE(std.abs(mixed.Evaluate(p) - mixed.Evaluate(q)) <= 0.0054 * mixed.Lipschitz() + 1e-12);
-                SdfVector analytic = mixed.AnalyticGradient(p, 1e-4), numeric = mixed.Gradient(p, 1e-5);
-                badGradient += (analytic - numeric).Length() > 1e-3 * std.max(1.0, numeric.Length()) ? 1 : 0;
+                Vector3<double> analytic = mixed.AnalyticGradient(p, 1e-4), numeric = mixed.Gradient(p, 1e-5);
+                badGradient += Length(analytic - numeric) > 1e-3 * std.max(1.0, Length(numeric)) ? 1 : 0;
             }
             Console.WriteLine("metashapes: {0} of 4000 gradients differ from the central difference", badGradient);
             EXPECT_TRUE(badGradient <= 40);
             // The box holds the surface
-            EXPECT_TRUE(mixed.Bounds(out SdfVector lower, out SdfVector upper, out bool grows));
+            EXPECT_TRUE(mixed.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows));
             for (int i = 0; i < 4000; ++i)
             {
-                SdfVector p = new SdfVector(3 * (2 * rng.Uniform<double>() - 1), 3 * (2 * rng.Uniform<double>() - 1), 3 * (2 * rng.Uniform<double>() - 1));
+                Vector3<double> p = new Vector3<double>(3 * (2 * rng.Uniform<double>() - 1), 3 * (2 * rng.Uniform<double>() - 1), 3 * (2 * rng.Uniform<double>() - 1));
                 bool inBox = p.x >= lower.x && p.x <= upper.x && p.y >= lower.y && p.y <= upper.y && p.z >= lower.z && p.z <= upper.z;
                 if (!inBox)
                 {
@@ -130,7 +130,7 @@ namespace pbrt
             int different = 0;
             for (int i = 0; i < 20000; ++i)
             {
-                SdfVector p = new SdfVector(2 * (2 * rng.Uniform<double>() - 1), 2 * (2 * rng.Uniform<double>() - 1), 2 * (2 * rng.Uniform<double>() - 1));
+                Vector3<double> p = new Vector3<double>(2 * (2 * rng.Uniform<double>() - 1), 2 * (2 * rng.Uniform<double>() - 1), 2 * (2 * rng.Uniform<double>() - 1));
                 double expected = walked.Evaluate(p), value = compiled.Evaluate(p);
                 different += std.abs(expected - value) > 1e-11 * std.max(1.0, std.abs(expected)) ? 1 : 0;
             }
@@ -156,8 +156,8 @@ namespace pbrt
                 int different = 0, crossed = 0;
                 for (int i = 0; i < 6000; ++i)
                 {
-                    SdfVector p = new SdfVector(2 * (2 * rng.Uniform<double>() - 1), 2 * (2 * rng.Uniform<double>() - 1), 2 * (2 * rng.Uniform<double>() - 1));
-                    SdfVector q = p + new SdfVector(0.003, -0.002, 0.004);
+                    Vector3<double> p = new Vector3<double>(2 * (2 * rng.Uniform<double>() - 1), 2 * (2 * rng.Uniform<double>() - 1), 2 * (2 * rng.Uniform<double>() - 1));
+                    Vector3<double> q = p + new Vector3<double>(0.003, -0.002, 0.004);
                     different += std.abs(walked.Evaluate(p) - compiled.Evaluate(p)) > 1e-11 * std.max(1.0, std.abs(walked.Evaluate(p))) ? 1 : 0;
                     crossed += std.abs(walked.Evaluate(p) - walked.Evaluate(q)) > 0.0054 * walked.Lipschitz() + 1e-12 ? 1 : 0;
                 }
@@ -175,10 +175,10 @@ namespace pbrt
         {
             SdfNode union = Parse("label(sphere(1), 1) | translate(label(sphere(1), 2), 3, 0, 0)");
             SdfWeights w = new SdfWeights();
-            union.Weights(new SdfVector(-1, 0, 0), w, 1);
+            union.Weights(new Vector3<double>(-1, 0, 0), w, 1);
             EXPECT_NEAR(w.Get(1), 1, 1e-12);
             w = new SdfWeights();
-            union.Weights(new SdfVector(4, 0, 0), w, 1);
+            union.Weights(new Vector3<double>(4, 0, 0), w, 1);
             EXPECT_NEAR(w.Get(2), 1, 1e-12);
 
             // Across a smooth union the weights move from one operand to the other and add up to one
@@ -187,26 +187,26 @@ namespace pbrt
             for (double x = 0.5; x <= 1.5; x += 0.1)
             {
                 w = new SdfWeights();
-                smooth.Weights(new SdfVector(x, 0, 0), w, 1);
+                smooth.Weights(new Vector3<double>(x, 0, 0), w, 1);
                 EXPECT_NEAR(w.Get(1) + w.Get(2), 1, 1e-12);
                 EXPECT_TRUE(w.Get(1) <= previous + 1e-12);
                 previous = w.Get(1);
             }
             w = new SdfWeights();
-            smooth.Weights(new SdfVector(1, 0, 0), w, 1);
+            smooth.Weights(new Vector3<double>(1, 0, 0), w, 1);
             EXPECT_NEAR(w.Get(1), 0.5, 1e-9);
 
             // Transfer: the shape of the first and the labels of the second
             SdfNode transfer = Parse("transfer(sphere(1), label(box(2, 2, 2), 5))");
             w = new SdfWeights();
-            transfer.Weights(new SdfVector(0, 0, 1), w, 1);
+            transfer.Weights(new Vector3<double>(0, 0, 1), w, 1);
             EXPECT_NEAR(w.Get(5), 1, 1e-12);
             EXPECT_NEAR(At(transfer, 0, 0, 3), 2, 1e-12);
 
             // A subtracted shape owns the surface it cuts
             SdfNode cut = Parse("label(sphere(1), 1) - translate(label(sphere(0.5), 2), 0, 0, 1)");
             w = new SdfWeights();
-            cut.Weights(new SdfVector(0, 0, 0.5), w, 1);
+            cut.Weights(new Vector3<double>(0, 0, 0.5), w, 1);
             EXPECT_NEAR(w.Get(2), 1, 1e-12);
         }
 
@@ -255,8 +255,8 @@ namespace pbrt
             // A checkerboard of height 0.1 on a sphere: the surface sits at radius 1 + 0.1 on the white squares only
             SdfNode checker = Parse("texdisplace(sphere(1), \"checker\", 0.1, 0, 1, \"xy\", 1)");
             double up = At(checker, 0.5, 0.5, 0), down = At(checker, 1.5, 0.5, 0);
-            double bare = Parse("sphere(1)").Evaluate(new SdfVector(0.5, 0.5, 0));
-            EXPECT_NEAR(std.abs(up - bare) + std.abs(down - Parse("sphere(1)").Evaluate(new SdfVector(1.5, 0.5, 0))), 0.1, 1e-12);
+            double bare = Parse("sphere(1)").Evaluate(new Vector3<double>(0.5, 0.5, 0));
+            EXPECT_NEAR(std.abs(up - bare) + std.abs(down - Parse("sphere(1)").Evaluate(new Vector3<double>(1.5, 0.5, 0))), 0.1, 1e-12);
             // The bound grows as the step scale shrinks
             SdfNode fine = Parse("texdisplace(sphere(1), \"fbm\", 0.1, 0, 0.5, \"xyz\", 4)");
             SdfNode coarse = Parse("texdisplace(sphere(1), \"fbm\", 0.1, 0, 1, \"xyz\", 4)");

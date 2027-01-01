@@ -13,9 +13,9 @@ namespace pbrt
     // The interpolation of a function on the 4 x 4 grid at u, v = 0, 1/3, 2/3, 1 by a bicubic Bezier patch
     public static class BezierFit
     {
-        public static BezierPatch4 FromFunction(Func<double, double, SdfVector> function)
+        public static BezierPatch4 FromFunction(Func<double, double, Vector3<double>> function)
         {
-            SdfVector[,] samples = new SdfVector[4, 4];
+            Vector3<double>[,] samples = new Vector3<double>[4, 4];
             for (int i = 0; i < 4; ++i)
             {
                 for (int j = 0; j < 4; ++j)
@@ -23,12 +23,12 @@ namespace pbrt
                     samples[i, j] = function(i / 3.0, j / 3.0);
                 }
             }
-            SdfVector[,] rows = new SdfVector[4, 4];
+            Vector3<double>[,] rows = new Vector3<double>[4, 4];
             for (int i = 0; i < 4; ++i)
             {
                 for (int j = 0; j < 4; ++j)
                 {
-                    SdfVector sum = new SdfVector(0, 0, 0);
+                    Vector3<double> sum = new Vector3<double>(0, 0, 0);
                     for (int k = 0; k < 4; ++k)
                     {
                         sum += inverse[j, k] * samples[i, k];
@@ -41,7 +41,7 @@ namespace pbrt
             {
                 for (int j = 0; j < 4; ++j)
                 {
-                    SdfVector sum = new SdfVector(0, 0, 0);
+                    Vector3<double> sum = new Vector3<double>(0, 0, 0);
                     for (int k = 0; k < 4; ++k)
                     {
                         sum += inverse[i, k] * rows[k, j];
@@ -196,7 +196,7 @@ namespace pbrt
         }
 
         // The texture coordinates and the derivatives of the position with respect to them, from the derivatives with respect to (u, v)
-        public void Convert(double u, double v, SdfVector dpdu, SdfVector dpdv, out Point2f uv, out SdfVector dpdTextureU, out SdfVector dpdTextureV)
+        public void Convert(double u, double v, Vector3<double> dpdu, Vector3<double> dpdv, out Point2f uv, out Vector3<double> dpdTextureU, out Vector3<double> dpdTextureV)
         {
             double tu = Mix(0, u, v);
             double tv = Mix(1, u, v);
@@ -227,13 +227,13 @@ namespace pbrt
     // The shading normal of a patch
     public abstract class PatchNormalField
     {
-        public abstract SdfVector Evaluate(double u, double v);
+        public abstract Vector3<double> Evaluate(double u, double v);
     }
 
     // The normalized bilinear interpolation of the normals at the corners (0, 0), (1, 0), (0, 1), (1, 1)
     public sealed class BilinearNormalField : PatchNormalField
     {
-        public BilinearNormalField(SdfVector n00, SdfVector n10, SdfVector n01, SdfVector n11)
+        public BilinearNormalField(Vector3<double> n00, Vector3<double> n10, Vector3<double> n01, Vector3<double> n11)
         {
             this.n00 = n00;
             this.n10 = n10;
@@ -241,13 +241,13 @@ namespace pbrt
             this.n11 = n11;
         }
 
-        public override SdfVector Evaluate(double u, double v)
+        public override Vector3<double> Evaluate(double u, double v)
         {
-            SdfVector n = (1 - u) * (1 - v) * n00 + u * (1 - v) * n10 + (1 - u) * v * n01 + u * v * n11;
-            return n.LengthSquared() > 0 ? n.Normalized() : n;
+            Vector3<double> n = (1 - u) * (1 - v) * n00 + u * (1 - v) * n10 + (1 - u) * v * n01 + u * v * n11;
+            return LengthSquared(n) > 0 ? SafeNormalize(n) : n;
         }
 
-        private readonly SdfVector n00, n10, n01, n11;
+        private readonly Vector3<double> n00, n10, n01, n11;
     }
 
     // The patch surface of a bicubic Bezier patch with exact derivatives
@@ -261,13 +261,13 @@ namespace pbrt
             this.faceIndex = faceIndex;
         }
 
-        public override void Evaluate(double u, double v, out SdfVector p, out SdfVector dpdu, out SdfVector dpdv, out Point2f uv, out SdfVector shadingNormal)
+        public override void Evaluate(double u, double v, out Vector3<double> p, out Vector3<double> dpdu, out Vector3<double> dpdv, out Point2f uv, out Vector3<double> shadingNormal)
         {
             p = patch.Evaluate(u, v);
-            SdfVector du = patch.EvaluateDu(u, v);
-            SdfVector dv = patch.EvaluateDv(u, v);
+            Vector3<double> du = patch.EvaluateDu(u, v);
+            Vector3<double> dv = patch.EvaluateDv(u, v);
             texture.Convert(u, v, du, dv, out uv, out dpdu, out dpdv);
-            shadingNormal = normals != null ? normals.Evaluate(u, v) : new SdfVector(0, 0, 0);
+            shadingNormal = normals != null ? normals.Evaluate(u, v) : new Vector3<double>(0, 0, 0);
         }
 
         public override int FaceIndex()

@@ -231,15 +231,15 @@ namespace pbrt
                 z = strandBasis.Vectors(z, 3);
                 radius = strandBasis.Curves(radius, 3);
                 int curves = x.Length / 4;
-                List<SdfVector> centers = new List<SdfVector>(), tangents = new List<SdfVector>();
+                List<Vector3<double>> centers = new List<Vector3<double>>(), tangents = new List<Vector3<double>>();
                 List<double> radii = new List<double>(), along = new List<double>();
                 for (int curve = 0; curve < curves; ++curve)
                 {
-                    SdfVector[] p = new SdfVector[4];
+                    Vector3<double>[] p = new Vector3<double>[4];
                     double[] r = new double[4];
                     for (int i = 0; i < 4; ++i)
                     {
-                        p[i] = new SdfVector(x[4 * curve + i], y[4 * curve + i], z[4 * curve + i]);
+                        p[i] = new Vector3<double>(x[4 * curve + i], y[4 * curve + i], z[4 * curve + i]);
                         r[i] = radius[4 * curve + i];
                     }
                     List<double> cuts = tessellation == "adaptive" ? HairTessellator.Adaptive(p, r, angle, error, maxDepth) : HairTessellator.Uniform(steps);

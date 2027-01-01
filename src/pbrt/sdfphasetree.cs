@@ -50,7 +50,7 @@ namespace pbrt
             this.alpha = alpha;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return alpha * a.Evaluate(p) - (1 - alpha) * b.Evaluate(p);
         }
@@ -60,12 +60,12 @@ namespace pbrt
             return alpha * a.Lipschitz() + (1 - alpha) * b.Lipschitz();
         }
 
-        public override double Lipschitz(SdfVector center, double radius)
+        public override double Lipschitz(Vector3<double> center, double radius)
         {
             return alpha * a.Lipschitz(center, radius) + (1 - alpha) * b.Lipschitz(center, radius);
         }
 
-        public override double RayLipschitz(SdfVector from, SdfVector to)
+        public override double RayLipschitz(Vector3<double> from, Vector3<double> to)
         {
             return alpha * a.RayLipschitz(from, to) + (1 - alpha) * b.RayLipschitz(from, to);
         }
@@ -80,12 +80,12 @@ namespace pbrt
             return a.IsRigorous() && b.IsRigorous();
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             return a.AnalyticGradient(p, h) * alpha - b.AnalyticGradient(p, h) * (1 - alpha);
         }
 
-        public override SdfNode Prune(SdfVector center, double radius, out double lower, out double upper)
+        public override SdfNode Prune(Vector3<double> center, double radius, out double lower, out double upper)
         {
             SdfNode pa = a.Prune(center, radius, out double la, out double ua), pb = b.Prune(center, radius, out double lb, out double ub);
             lower = alpha * la - (1 - alpha) * ub;
@@ -183,7 +183,7 @@ namespace pbrt
         }
 
         // The phase at p: that of the smallest field
-        public int PhaseAt(SdfVector p)
+        public int PhaseAt(Vector3<double> p)
         {
             int phase = 0;
             double smallest = double.PositiveInfinity;
@@ -202,12 +202,12 @@ namespace pbrt
             return phase;
         }
 
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             w.Add(PhaseAt(p), weight);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return solid.Evaluate(p);
         }
@@ -222,12 +222,12 @@ namespace pbrt
             return solid.Lipschitz();
         }
 
-        public override double Lipschitz(SdfVector center, double radius)
+        public override double Lipschitz(Vector3<double> center, double radius)
         {
             return solid.Lipschitz(center, radius);
         }
 
-        public override double RayLipschitz(SdfVector from, SdfVector to)
+        public override double RayLipschitz(Vector3<double> from, Vector3<double> to)
         {
             return solid.RayLipschitz(from, to);
         }
@@ -252,18 +252,18 @@ namespace pbrt
             return solid.IsExactInside();
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             return solid.AnalyticGradient(p, h);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return solid.Bounds(out lower, out upper, out grows);
         }
 
         // The field of a cell is that of the solid: the phases are asked of the whole field
-        public override SdfNode Prune(SdfVector center, double radius, out double lower, out double upper)
+        public override SdfNode Prune(Vector3<double> center, double radius, out double lower, out double upper)
         {
             return solid.Prune(center, radius, out lower, out upper);
         }

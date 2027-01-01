@@ -12,13 +12,13 @@ namespace pbrt
         // edges). `inside` is a point of the solid, which has to be negative.
         private const int Points = 20000;
 
-        private static void CheckExact(string expression, SdfVector inside, double extent)
+        private static void CheckExact(string expression, Vector3<double> inside, double extent)
         {
             CheckSide(expression, inside, extent, 0);
         }
 
         // side: -1 looks only at the points inside the solid, 1 only at those outside, 0 at all of them
-        private static void CheckSide(string expression, SdfVector inside, double extent, int side)
+        private static void CheckSide(string expression, Vector3<double> inside, double extent, int side)
         {
             Measure(expression, inside, extent, side, out int tested, out int slopes, out int landings, out int tooFar);
             if (slopes > tested / 25 || landings > tested / 100 || tooFar > 0)
@@ -36,14 +36,14 @@ namespace pbrt
             CHECK_EQ(tooFar, 0);
         }
 
-        private static bool Fails(string expression, SdfVector inside, double extent, int side)
+        private static bool Fails(string expression, Vector3<double> inside, double extent, int side)
         {
             Measure(expression, inside, extent, side, out int tested, out int slopes, out int landings, out int tooFar);
             return slopes > tested / 25 || landings > tested / 100 || tooFar > 0;
         }
 
         // The sides that a field claims to be exact on are exact
-        private static void CheckClaims(string expression, SdfVector inside, double extent, bool exactInside, bool exactOutside)
+        private static void CheckClaims(string expression, Vector3<double> inside, double extent, bool exactInside, bool exactOutside)
         {
             SdfNode field = SdfParser.Parse(expression, new SdfParseContext());
             CHECK_EQ(field.IsExactInside(), exactInside);
@@ -58,20 +58,20 @@ namespace pbrt
             }
         }
 
-        private static void Measure(string expression, SdfVector inside, double extent, out int slopes, out int landings, out int tooFar)
+        private static void Measure(string expression, Vector3<double> inside, double extent, out int slopes, out int landings, out int tooFar)
         {
             Measure(expression, inside, extent, 0, out int tested, out slopes, out landings, out tooFar);
         }
 
-        private static void Measure(string expression, SdfVector inside, double extent, int side, out int tested, out int slopes,
+        private static void Measure(string expression, Vector3<double> inside, double extent, int side, out int tested, out int slopes,
                                     out int landings, out int tooFar)
         {
-            System.Collections.Generic.List<SdfVector> cloud = new System.Collections.Generic.List<SdfVector>();
+            System.Collections.Generic.List<Vector3<double>> cloud = new System.Collections.Generic.List<Vector3<double>>();
             SdfParseContext context = new SdfParseContext();
             context.domainRadius = extent * std.sqrt(3);
             SdfNode field = SdfParser.Parse(expression, context);
             CHECK_LT(field.Evaluate(inside), 0);
-            CHECK_GT(field.Evaluate(new SdfVector(3 * extent, 2.7 * extent, -3.3 * extent)), 0);
+            CHECK_GT(field.Evaluate(new Vector3<double>(3 * extent, 2.7 * extent, -3.3 * extent)), 0);
             RNG rng = new RNG(11);
             int count = Points;
             tested = 0;
@@ -79,19 +79,19 @@ namespace pbrt
             landings = 0;
             for (int i = 0; i < count; ++i)
             {
-                SdfVector p = new SdfVector(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
+                Vector3<double> p = new Vector3<double>(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
                                             extent * (2 * rng.Uniform<double>() - 1));
                 double value = field.Evaluate(p);
                 bool counted = side == 0 || (side < 0) == (value < 0);
                 tested += counted ? 1 : 0;
-                SdfVector gradient = field.Gradient(p, 1e-6);
-                double slope = gradient.Length();
+                Vector3<double> gradient = field.Gradient(p, 1e-6);
+                double slope = Length(gradient);
                 if (std.abs(slope - 1) > 1e-3)
                 {
                     slopes += counted ? 1 : 0;
                     continue;
                 }
-                SdfVector landed = p - gradient * (value / (slope * slope));
+                Vector3<double> landed = p - gradient * (value / (slope * slope));
                 if (std.abs(field.Evaluate(landed)) > 1e-4 * std.max(1.0, std.abs(value)))
                 {
                     landings += counted ? 1 : 0;
@@ -106,7 +106,7 @@ namespace pbrt
             tooFar = 0;
             for (int i = 0; i < 4000; ++i)
             {
-                SdfVector p = new SdfVector(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
+                Vector3<double> p = new Vector3<double>(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
                                             extent * (2 * rng.Uniform<double>() - 1));
                 double signed = field.Evaluate(p);
                 if (side != 0 && (side < 0) != (signed < 0))
@@ -114,9 +114,9 @@ namespace pbrt
                     continue;
                 }
                 double value = std.abs(signed), nearest = double.PositiveInfinity;
-                foreach (SdfVector point in cloud)
+                foreach (Vector3<double> point in cloud)
                 {
-                    nearest = std.min(nearest, (p - point).Length());
+                    nearest = std.min(nearest, Length(p - point));
                 }
                 if (value > nearest + 1e-3)
                 {
@@ -129,9 +129,9 @@ namespace pbrt
         [TEST("SdfPrimitives", "CheckSeesABound")]
         public static void SdfPrimitives_CheckSeesABound()
         {
-            Measure("ellipsoid(0.8, 0.3, 0.5)", new SdfVector(0, 0, 0), 1.2, out int slopes, out int landings, out int tooFar);
+            Measure("ellipsoid(0.8, 0.3, 0.5)", new Vector3<double>(0, 0, 0), 1.2, out int slopes, out int landings, out int tooFar);
             CHECK_GT(slopes, Points / 25);
-            Measure("smoothunion(sphere(0.5), translate(sphere(0.4), 0.6, 0, 0), 0.3)", new SdfVector(0, 0, 0), 1.2, out slopes, out landings, out tooFar);
+            Measure("smoothunion(sphere(0.5), translate(sphere(0.4), 0.6, 0, 0), 0.3)", new Vector3<double>(0, 0, 0), 1.2, out slopes, out landings, out tooFar);
             CHECK_GT(slopes + landings, Points / 100);
         }
 
@@ -140,27 +140,27 @@ namespace pbrt
         [TEST("SdfPrimitives", "ExactSides")]
         public static void SdfPrimitives_ExactSides()
         {
-            SdfVector origin = new SdfVector(0, 0, 0);
+            Vector3<double> origin = new Vector3<double>(0, 0, 0);
             CheckClaims("sphere(0.6)", origin, 1.2, true, true);
             CheckClaims("box(0.6, 0.4, 0.5, 0.1)", origin, 1.2, true, true);
-            CheckClaims("torus(0.6, 0.2)", new SdfVector(0.6, 0, 0), 1.2, true, true);
+            CheckClaims("torus(0.6, 0.2)", new Vector3<double>(0.6, 0, 0), 1.2, true, true);
             CheckClaims("cylinder(0.4, 0.5)", origin, 1.2, true, true);
             CheckClaims("capsule(-0.4,0,0, 0.4,0.2,0, 0.2)", origin, 1.2, true, true);
-            CheckClaims("cone(0.5, 0.8)", new SdfVector(0, 0.3, 0), 1.2, true, true);
+            CheckClaims("cone(0.5, 0.8)", new Vector3<double>(0, 0.3, 0), 1.2, true, true);
             CheckClaims("octahedron(0.7)", origin, 1.2, true, true);
             CheckClaims("ellipsoid(0.8, 0.3, 0.5)", origin, 1.2, false, false);
 
             string two = "sphere(0.5), translate(sphere(0.5), 0.5, 0, 0)";
             CheckClaims("union(" + two + ")", origin, 1.2, false, true);
             CHECK(Fails("union(" + two + ")", origin, 1.2, -1));
-            CheckClaims("intersect(" + two + ")", new SdfVector(0.25, 0, 0), 1.2, true, false);
-            CHECK(Fails("intersect(" + two + ")", new SdfVector(0.25, 0, 0), 1.2, 1));
+            CheckClaims("intersect(" + two + ")", new Vector3<double>(0.25, 0, 0), 1.2, true, false);
+            CHECK(Fails("intersect(" + two + ")", new Vector3<double>(0.25, 0, 0), 1.2, 1));
             CheckClaims("subtract(box(0.6, 0.6, 0.6), translate(sphere(0.5), 0.6, 0.6, 0))", origin, 1.2, true, false);
             CHECK(Fails("subtract(box(0.6, 0.6, 0.6), translate(sphere(0.5), 0.6, 0.6, 0))", origin, 1.2, 1));
 
             CheckClaims("offset(box(0.5, 0.4, 0.3), 0.1)", origin, 1.2, false, true);
             CheckClaims("offset(box(0.5, 0.4, 0.3), -0.1)", origin, 1.2, true, false);
-            CheckClaims("shell(sphere(0.6), 0.1)", new SdfVector(0.6, 0, 0), 1.2, false, true);
+            CheckClaims("shell(sphere(0.6), 0.1)", new Vector3<double>(0.6, 0, 0), 1.2, false, true);
             CheckClaims("rotate(box(0.5, 0.4, 0.3), 20, 30, 40)", origin, 1.2, true, true);
             CheckClaims("translate(scale(box(0.5, 0.4, 0.3), 1.5), 0.1, 0, 0)", origin, 1.2, true, true);
             CheckClaims("scale(box(0.5, 0.4, 0.3), 1, 2, 1)", origin, 1.2, false, false);
@@ -179,9 +179,9 @@ namespace pbrt
             double worst = 0;
             for (int i = 0; i < Points; ++i)
             {
-                SdfVector p = new SdfVector(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
+                Vector3<double> p = new Vector3<double>(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
                                             extent * (2 * rng.Uniform<double>() - 1));
-                double error = (field.AnalyticGradient(p, 1e-6) - field.Gradient(p, 1e-6)).Length();
+                double error = Length(field.AnalyticGradient(p, 1e-6) - field.Gradient(p, 1e-6));
                 if (error > 1e-4)
                 {
                     ++different;
@@ -245,14 +245,14 @@ namespace pbrt
             SdfParseContext context = new SdfParseContext();
             context.domainRadius = extent * std.sqrt(3);
             SdfNode field = SdfParser.Parse(expression, context);
-            bool bounded = field.Bounds(out SdfVector lower, out SdfVector upper, out bool grows);
+            bool bounded = field.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows);
             CHECK(bounded);
             RNG rng = new RNG(3);
             int found = 0, outside = 0, below = 0;
-            SdfVector least = new SdfVector(1e30, 1e30, 1e30), most = new SdfVector(-1e30, -1e30, -1e30);
+            Vector3<double> least = new Vector3<double>(1e30, 1e30, 1e30), most = new Vector3<double>(-1e30, -1e30, -1e30);
             for (int i = 0; i < Points; ++i)
             {
-                SdfVector p = new SdfVector(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
+                Vector3<double> p = new Vector3<double>(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
                                             extent * (2 * rng.Uniform<double>() - 1));
                 double toBox = SdfExtent.Distance(p, lower, upper);
                 if (grows && toBox > 0 && field.Evaluate(p) < toBox - 1e-9)
@@ -261,8 +261,8 @@ namespace pbrt
                 }
                 for (int step = 0; step < 40 && std.abs(field.Evaluate(p)) > 1e-9; ++step)
                 {
-                    SdfVector gradient = field.Gradient(p, 1e-6);
-                    double squared = gradient.LengthSquared();
+                    Vector3<double> gradient = field.Gradient(p, 1e-6);
+                    double squared = LengthSquared(gradient);
                     if (squared < 1e-12)
                     {
                         break;
@@ -274,8 +274,8 @@ namespace pbrt
                     continue;
                 }
                 ++found;
-                least = new SdfVector(std.min(least.x, p.x), std.min(least.y, p.y), std.min(least.z, p.z));
-                most = new SdfVector(std.max(most.x, p.x), std.max(most.y, p.y), std.max(most.z, p.z));
+                least = new Vector3<double>(std.min(least.x, p.x), std.min(least.y, p.y), std.min(least.z, p.z));
+                most = new Vector3<double>(std.max(most.x, p.x), std.max(most.y, p.y), std.max(most.z, p.z));
                 if (SdfExtent.Distance(p, lower, upper) > 1e-7)
                 {
                     ++outside;
@@ -301,7 +301,7 @@ namespace pbrt
         private static void CheckUnbounded(string expression)
         {
             SdfNode field = SdfParser.Parse(expression, new SdfParseContext());
-            CHECK(!field.Bounds(out SdfVector lower, out SdfVector upper, out bool grows));
+            CHECK(!field.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows));
         }
 
         [TEST("SdfPrimitives", "Bounds")]
@@ -410,7 +410,7 @@ namespace pbrt
         [TEST("SdfPrimitives", "Outlines")]
         public static void SdfPrimitives_Outlines()
         {
-            SdfVector origin = new SdfVector(0, 0, 0);
+            Vector3<double> origin = new Vector3<double>(0, 0, 0);
             string blade = "path(\"M -0.7 -0.2 Q 0 -0.6 0.7 -0.2 A 0.7 0.2 1 Q 0 0.7 -0.7 0.2 L -0.4 0 Z\")";
             string holed = "path(\"M -0.6 -0.5 L 0.6 -0.5 L 0.6 0.5 L -0.6 0.5 Z M 0.25 0 A -0.25 0 1 A 0.25 0 1\")";
             string profile = "path(\"M 0 -0.6 L 0.5 -0.6 L 0.5 -0.4 Q 0.1 -0.2 0.2 0.2 A 0.4 0.5 0.4 L 0 0.7\")";
@@ -423,11 +423,11 @@ namespace pbrt
                 "extrude(rotate2(translate2(cross(0.5, 0.15), 0.1, 0.05), 30), 0.3)",
                 "revolve(circle(0.2), 0.6)", "revolve(rect(0.15, 0.3, 0.05), 0.5)", "revolve(translate2(cross(0.25, 0.08), 0.6, 0))",
                 "revolve(arc(120, 0.2, 0.05), 0.6)", "lathe(" + profile + ")" };
-            SdfVector[] inside = {
-                origin, origin, origin, new SdfVector(-0.3, 0, 0), origin, origin, origin, new SdfVector(0, 0.4, 0),
-                new SdfVector(0, 0.6, 0), new SdfVector(0, 0.6, 0), new SdfVector(0, 0.45, 0), origin, origin, new SdfVector(0.45, 0, 0),
-                new SdfVector(0.1, 0.05, 0),
-                new SdfVector(0.6, 0, 0), new SdfVector(0.5, 0, 0), new SdfVector(0.6, 0, 0), new SdfVector(0.6, 0.2, 0), origin };
+            Vector3<double>[] inside = {
+                origin, origin, origin, new Vector3<double>(-0.3, 0, 0), origin, origin, origin, new Vector3<double>(0, 0.4, 0),
+                new Vector3<double>(0, 0.6, 0), new Vector3<double>(0, 0.6, 0), new Vector3<double>(0, 0.45, 0), origin, origin, new Vector3<double>(0.45, 0, 0),
+                new Vector3<double>(0.1, 0.05, 0),
+                new Vector3<double>(0.6, 0, 0), new Vector3<double>(0.5, 0, 0), new Vector3<double>(0.6, 0, 0), new Vector3<double>(0.6, 0.2, 0), origin };
             for (int i = 0; i < solids.Length; ++i)
             {
                 CheckClaims(solids[i], inside[i], 1.2, true, true);
@@ -442,10 +442,10 @@ namespace pbrt
 
             // The exclusive or is exact on both sides, and a | b ^ c reads from the left
             string two = "sphere(0.5), translate(box(0.4, 0.3, 0.3), 0.4, 0, 0)";
-            CheckClaims("xor(" + two + ")", new SdfVector(-0.3, 0, 0), 1.2, true, true);
+            CheckClaims("xor(" + two + ")", new Vector3<double>(-0.3, 0, 0), 1.2, true, true);
             CheckGradient("xor(" + two + ")", 1.2);
             CheckBounds("xor(" + two + ")", 1.2);
-            CheckClaims("sphere(0.5) ^ translate(box(0.4, 0.3, 0.3), 0.4, 0, 0)", new SdfVector(-0.3, 0, 0), 1.2, true, true);
+            CheckClaims("sphere(0.5) ^ translate(box(0.4, 0.3, 0.3), 0.4, 0, 0)", new Vector3<double>(-0.3, 0, 0), 1.2, true, true);
 
             // The changed metric: bounds of the distance (a gradient that is never longer than 1), with their boxes
             foreach (string expression in new string[] { "torusnorm(0.6, 0.2, 2, 8)", "torusnorm(0.6, 0.2, 8, 8)", "ballnorm(0.6, 4)" })
@@ -456,9 +456,9 @@ namespace pbrt
                 double steepest = 0;
                 for (int i = 0; i < Points; ++i)
                 {
-                    SdfVector p = new SdfVector(1.2 * (2 * rng.Uniform<double>() - 1), 1.2 * (2 * rng.Uniform<double>() - 1),
+                    Vector3<double> p = new Vector3<double>(1.2 * (2 * rng.Uniform<double>() - 1), 1.2 * (2 * rng.Uniform<double>() - 1),
                                                 1.2 * (2 * rng.Uniform<double>() - 1));
-                    steepest = std.max(steepest, field.Gradient(p, 1e-6).Length());
+                    steepest = std.max(steepest, Length(field.Gradient(p, 1e-6)));
                 }
                 CHECK_LE(steepest, 1 + 1e-6);
                 CheckBounds(expression, 1.2);
@@ -492,7 +492,7 @@ namespace pbrt
                 int different = 0;
                 for (int i = 0; i < 200000; ++i)
                 {
-                    SdfVector p = new SdfVector(1.6 * (2 * rng.Uniform<double>() - 1), 1.6 * (2 * rng.Uniform<double>() - 1),
+                    Vector3<double> p = new Vector3<double>(1.6 * (2 * rng.Uniform<double>() - 1), 1.6 * (2 * rng.Uniform<double>() - 1),
                                                 1.6 * (2 * rng.Uniform<double>() - 1));
                     different += plain.Evaluate(p) != culled.Evaluate(p) ? 1 : 0;
                 }
@@ -507,31 +507,31 @@ namespace pbrt
         [TEST("SdfPrimitives", "ExactDistances")]
         public static void SdfPrimitives_ExactDistances()
         {
-            CheckExact("boxframe(0.7, 0.5, 0.6, 0.08)", new SdfVector(0.66, 0.46, 0), 1.2);
-            CheckExact("cappedtorus(60, 0.6, 0.15)", new SdfVector(0, 0.6, 0), 1.2);
-            CheckExact("link(0.3, 0.4, 0.1)", new SdfVector(0.4, 0, 0), 1.2);
-            CheckExact("hexprism(0.5, 0.3)", new SdfVector(0, 0, 0), 1.2);
-            CheckExact("triprism(0.5, 0.3)", new SdfVector(0, 0, 0), 1.2);
-            CheckExact("roundedcylinder(0.5, 0.1, 0.4)", new SdfVector(0, 0, 0), 1.2);
-            CheckExact("cappedcone(0.5, 0.6, 0.2)", new SdfVector(0, 0, 0), 1.2);
-            CheckExact("roundcone(0.4, 0.15, 0.6)", new SdfVector(0, 0.3, 0), 1.2);
-            CheckExact("solidangle(35, 0.8)", new SdfVector(0, 0.5, 0), 1.2);
-            CheckExact("cutsphere(0.7, 0.2)", new SdfVector(0, 0.5, 0), 1.2);
-            CheckExact("cuthollowsphere(0.6, 0.2, 0.06)", new SdfVector(0, -0.6, 0), 1.2);
-            CheckExact("deathstar(0.7, 0.5, 0.8)", new SdfVector(-0.3, 0, 0), 1.2);
-            CheckExact("rhombus(0.6, 0.4, 0.2, 0.05)", new SdfVector(0, 0, 0), 1.2);
-            CheckExact("pyramid(0.8)", new SdfVector(0, 0.2, 0), 1.2);
-            CheckExact("triangle(-0.5,0,0.2, 0.6,0.1,-0.3, 0,0.5,0.4, 0.05)", new SdfVector(0.03, 0.2, 0.1), 1.2);
-            CheckExact("quad(-0.5,0,-0.5, 0.5,0,-0.5, 0.5,0,0.5, -0.5,0,0.5, 0.05)", new SdfVector(0, 0, 0), 1.2);
-            CheckExact("intersect(infinitecylinder(0.4), box(3, 3, 3))", new SdfVector(0, 0, 0), 1.2);
-            CheckExact("intersect(infinitecone(30), box(3, 3, 3))", new SdfVector(0, -0.5, 0), 1.2);
+            CheckExact("boxframe(0.7, 0.5, 0.6, 0.08)", new Vector3<double>(0.66, 0.46, 0), 1.2);
+            CheckExact("cappedtorus(60, 0.6, 0.15)", new Vector3<double>(0, 0.6, 0), 1.2);
+            CheckExact("link(0.3, 0.4, 0.1)", new Vector3<double>(0.4, 0, 0), 1.2);
+            CheckExact("hexprism(0.5, 0.3)", new Vector3<double>(0, 0, 0), 1.2);
+            CheckExact("triprism(0.5, 0.3)", new Vector3<double>(0, 0, 0), 1.2);
+            CheckExact("roundedcylinder(0.5, 0.1, 0.4)", new Vector3<double>(0, 0, 0), 1.2);
+            CheckExact("cappedcone(0.5, 0.6, 0.2)", new Vector3<double>(0, 0, 0), 1.2);
+            CheckExact("roundcone(0.4, 0.15, 0.6)", new Vector3<double>(0, 0.3, 0), 1.2);
+            CheckExact("solidangle(35, 0.8)", new Vector3<double>(0, 0.5, 0), 1.2);
+            CheckExact("cutsphere(0.7, 0.2)", new Vector3<double>(0, 0.5, 0), 1.2);
+            CheckExact("cuthollowsphere(0.6, 0.2, 0.06)", new Vector3<double>(0, -0.6, 0), 1.2);
+            CheckExact("deathstar(0.7, 0.5, 0.8)", new Vector3<double>(-0.3, 0, 0), 1.2);
+            CheckExact("rhombus(0.6, 0.4, 0.2, 0.05)", new Vector3<double>(0, 0, 0), 1.2);
+            CheckExact("pyramid(0.8)", new Vector3<double>(0, 0.2, 0), 1.2);
+            CheckExact("triangle(-0.5,0,0.2, 0.6,0.1,-0.3, 0,0.5,0.4, 0.05)", new Vector3<double>(0.03, 0.2, 0.1), 1.2);
+            CheckExact("quad(-0.5,0,-0.5, 0.5,0,-0.5, 0.5,0,0.5, -0.5,0,0.5, 0.05)", new Vector3<double>(0, 0, 0), 1.2);
+            CheckExact("intersect(infinitecylinder(0.4), box(3, 3, 3))", new Vector3<double>(0, 0, 0), 1.2);
+            CheckExact("intersect(infinitecone(30), box(3, 3, 3))", new Vector3<double>(0, -0.5, 0), 1.2);
         }
 
         // The new solids: the claims of exactness, inside and outside (the knot and the ellipsoid by their own search)
         [TEST("SdfPrimitives", "ShapesExact")]
         public static void SdfPrimitives_ShapesExact()
         {
-            SdfVector origin = new SdfVector(0, 0, 0);
+            Vector3<double> origin = new Vector3<double>(0, 0, 0);
             CheckClaims("tetrahedron(0.9)", origin, 1.2, true, true);
             CheckClaims("dodecahedron(0.9)", origin, 1.2, true, true);
             CheckClaims("icosahedron(0.9)", origin, 1.2, true, true);
@@ -539,25 +539,25 @@ namespace pbrt
             CheckClaims("icosahedron(0.9, 0.08)", origin, 1.2, true, true);
             CheckClaims("ngonprism(5, 0.4, 0.3, 0.1, 0.05)", origin, 1.2, true, true);
             CheckClaims("ngonprism(8, 0.5, 0.4)", origin, 1.2, true, true);
-            CheckClaims("roundedpyramid(0.5, 0.9, 0.08)", new SdfVector(0, 0.2, 0), 1.2, true, true);
+            CheckClaims("roundedpyramid(0.5, 0.9, 0.08)", new Vector3<double>(0, 0.2, 0), 1.2, true, true);
             CheckClaims("polyhedron(0.03, 1,0,0,0.5, -1,0,0,0.4, 0,1,0,0.45, 0,-1,0,0.3, 0,0,1,0.5, 0,0,-1,0.4, 1,1,1,0.9)", origin, 1.2, true, true);
             CheckClaims("roundedbox(0.6, 0.4, 0.5, 0.05, 0.15, 0.25, 0.35, 0.05)", origin, 1.2, true, true);
             CheckClaims("exactellipsoid(0.8, 0.3, 0.5)", origin, 1.2, true, true);
             CheckClaims("exactellipsoid(0.9, 0.9, 0.4)", origin, 1.2, true, true);
-            CheckClaims("cappedconeab(-0.4,0.1,0, 0.4,-0.2,0.2, 0.45,0.3)", new SdfVector(0, -0.05, 0.1), 1.2, true, true);
-            CheckClaims("roundconeab(-0.4,0,0, 0.4,0.2,0.1, 0.3,0.15)", new SdfVector(-0.4, 0, 0), 1.2, true, true);
-            CheckClaims("torusknot(2, 3, 0.55, 0.25, 0.1)", new SdfVector(0.8, 0, 0), 1.0, true, true);
+            CheckClaims("cappedconeab(-0.4,0.1,0, 0.4,-0.2,0.2, 0.45,0.3)", new Vector3<double>(0, -0.05, 0.1), 1.2, true, true);
+            CheckClaims("roundconeab(-0.4,0,0, 0.4,0.2,0.1, 0.3,0.15)", new Vector3<double>(-0.4, 0, 0), 1.2, true, true);
+            CheckClaims("torusknot(2, 3, 0.55, 0.25, 0.1)", new Vector3<double>(0.8, 0, 0), 1.0, true, true);
         }
 
         // Edges with different radii: still an exact distance
         [TEST("SdfPrimitives", "RoundedBoxCorners")]
         public static void SdfPrimitives_RoundedBoxCorners()
         {
-            CheckExact("roundedbox(0.6, 0.4, 0.5, 0.05, 0.15, 0.25, 0.35, 0.05)", new SdfVector(0, 0, 0), 1.2);
+            CheckExact("roundedbox(0.6, 0.4, 0.5, 0.05, 0.15, 0.25, 0.35, 0.05)", new Vector3<double>(0, 0, 0), 1.2);
             SdfNode field = SdfParser.Parse("roundedbox(0.6, 0.4, 0.5, 0.05, 0.15, 0.25, 0.35, 0.05)", new SdfParseContext());
             // The edge at (+x, +y) has the radius 0.05 and the one at (-x, -y) the radius 0.35: the corners of the box are further
             // from the shape at the larger radius
-            double small = field.Evaluate(new SdfVector(0.6, 0.4, 0)), large = field.Evaluate(new SdfVector(-0.6, -0.4, 0));
+            double small = field.Evaluate(new Vector3<double>(0.6, 0.4, 0)), large = field.Evaluate(new Vector3<double>(-0.6, -0.4, 0));
             CHECK_GT(large, small + 0.05);
         }
 
@@ -580,7 +580,7 @@ namespace pbrt
                 int different = 0;
                 for (int i = 0; i < 20000; ++i)
                 {
-                    SdfVector p = new SdfVector(1.4 * (2 * rng.Uniform<double>() - 1), 1.4 * (2 * rng.Uniform<double>() - 1), 1.4 * (2 * rng.Uniform<double>() - 1));
+                    Vector3<double> p = new Vector3<double>(1.4 * (2 * rng.Uniform<double>() - 1), 1.4 * (2 * rng.Uniform<double>() - 1), 1.4 * (2 * rng.Uniform<double>() - 1));
                     different += std.abs(first.Evaluate(p) - second.Evaluate(p)) > 1e-9 ? 1 : 0;
                 }
                 if (different > 0)
@@ -611,7 +611,7 @@ namespace pbrt
                 int different = 0;
                 for (int i = 0; i < 30000; ++i)
                 {
-                    SdfVector p = new SdfVector(1.3 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1));
+                    Vector3<double> p = new Vector3<double>(1.3 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1), 1.3 * (2 * rng.Uniform<double>() - 1));
                     double expected = walked.Evaluate(p), value = compiled.Evaluate(p);
                     different += std.abs(expected - value) > 1e-11 * std.max(1.0, std.abs(expected)) ? 1 : 0;
                 }
@@ -647,19 +647,19 @@ namespace pbrt
             foreach (string shape in shapes)
             {
                 SdfNode field = SdfParser.Parse(shape, new SdfParseContext());
-                CHECK(field.Bounds(out SdfVector lower, out SdfVector upper, out bool grows));
-                CHECK_LT(field.Evaluate(new SdfVector(0, 0, 0)), 0);
-                CHECK_GT(field.Evaluate(new SdfVector(3, 0.2, 0.1)), 0);
+                CHECK(field.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows));
+                CHECK_LT(field.Evaluate(new Vector3<double>(0, 0, 0)), 0);
+                CHECK_GT(field.Evaluate(new Vector3<double>(3, 0.2, 0.1)), 0);
                 double bound = field.Lipschitz();
                 RNG rng = new RNG(29);
                 int steeper = 0, wrongSign = 0;
                 double steepest = 0;
                 for (int i = 0; i < 40000; ++i)
                 {
-                    SdfVector a = new SdfVector(upper.x * 1.5 * (2 * rng.Uniform<double>() - 1), upper.y * 1.5 * (2 * rng.Uniform<double>() - 1),
+                    Vector3<double> a = new Vector3<double>(upper.x * 1.5 * (2 * rng.Uniform<double>() - 1), upper.y * 1.5 * (2 * rng.Uniform<double>() - 1),
                                                 upper.z * 1.5 * (2 * rng.Uniform<double>() - 1));
-                    SdfVector b = a + new SdfVector(2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1) * (1e-3 * (1 + 100 * rng.Uniform<double>()));
-                    double slope = std.abs(field.Evaluate(a) - field.Evaluate(b)) / (a - b).Length();
+                    Vector3<double> b = a + new Vector3<double>(2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1) * (1e-3 * (1 + 100 * rng.Uniform<double>()));
+                    double slope = std.abs(field.Evaluate(a) - field.Evaluate(b)) / Length(a - b);
                     steepest = std.max(steepest, slope);
                     steeper += slope > bound ? 1 : 0;
                     // (a point farther than the box is outside)
@@ -682,18 +682,18 @@ namespace pbrt
             foreach (string sheet in sheets)
             {
                 SdfNode field = SdfParser.Parse(sheet, new SdfParseContext());
-                CHECK(field.Bounds(out SdfVector lower, out SdfVector upper, out bool grows));
-                SdfVector[] cloud = SheetPoints(sheet);
+                CHECK(field.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows));
+                Vector3<double>[] cloud = SheetPoints(sheet);
                 RNG rng = new RNG(31);
                 int tooSmall = 0, tooLarge = 0, tested = 0;
                 for (int i = 0; i < 300; ++i)
                 {
-                    SdfVector p = new SdfVector(lower.x + (upper.x - lower.x) * rng.Uniform<double>(), lower.y + (upper.y - lower.y) * rng.Uniform<double>(),
+                    Vector3<double> p = new Vector3<double>(lower.x + (upper.x - lower.x) * rng.Uniform<double>(), lower.y + (upper.y - lower.y) * rng.Uniform<double>(),
                                                 lower.z + (upper.z - lower.z) * rng.Uniform<double>());
                     double nearest = double.PositiveInfinity;
-                    foreach (SdfVector point in cloud)
+                    foreach (Vector3<double> point in cloud)
                     {
-                        nearest = std.min(nearest, (p - point).Length());
+                        nearest = std.min(nearest, Length(p - point));
                     }
                     double value = field.Evaluate(p) + 0.02;
                     ++tested;
@@ -713,7 +713,7 @@ namespace pbrt
             SdfDini.UseFarBound = true;
         }
 
-        private static SdfVector[] SheetPoints(string sheet)
+        private static Vector3<double>[] SheetPoints(string sheet)
         {
             // The same surface on a grid four times as fine in each direction, taken from the node through its expression with
             // the thickness taken off (a fine copy of the same sheet)
@@ -721,13 +721,13 @@ namespace pbrt
             {
                 string[] numbers = sheet.Substring(9).TrimEnd(')').Split(',');
                 double neck = double.Parse(numbers[0], System.Globalization.CultureInfo.InvariantCulture), half = double.Parse(numbers[1], System.Globalization.CultureInfo.InvariantCulture);
-                System.Collections.Generic.List<SdfVector> ring = new System.Collections.Generic.List<SdfVector>();
+                System.Collections.Generic.List<Vector3<double>> ring = new System.Collections.Generic.List<Vector3<double>>();
                 for (int i = 0; i <= 480; ++i)
                 {
                     for (int j = 0; j <= 160; ++j)
                     {
                         double angle = 2 * Math.PI * i / 480, y = -half + 2 * half * j / 160, radius = neck * std.cosh(y / neck);
-                        ring.Add(new SdfVector(radius * std.cos(angle), y, radius * std.sin(angle)));
+                        ring.Add(new Vector3<double>(radius * std.cos(angle), y, radius * std.sin(angle)));
                     }
                 }
                 return ring.ToArray();
@@ -738,7 +738,7 @@ namespace pbrt
                 string[] values = sheet.Substring(sheet.IndexOf('(') + 1).TrimEnd(')').Split(',');
                 double first = double.Parse(values[0], System.Globalization.CultureInfo.InvariantCulture), second = double.Parse(values[1], System.Globalization.CultureInfo.InvariantCulture);
                 double third = double.Parse(values[2], System.Globalization.CultureInfo.InvariantCulture);
-                System.Collections.Generic.List<SdfVector> sheetPoints = new System.Collections.Generic.List<SdfVector>();
+                System.Collections.Generic.List<Vector3<double>> sheetPoints = new System.Collections.Generic.List<Vector3<double>>();
                 for (int i = 0; i <= 960; ++i)
                 {
                     for (int j = 0; j <= 160; ++j)
@@ -747,12 +747,12 @@ namespace pbrt
                         if (strip)
                         {
                             double u = 2 * Math.PI * i / 960, ring = first + second * s * std.cos(u / 2);
-                            sheetPoints.Add(new SdfVector(ring * std.cos(u), second * s * std.sin(u / 2), ring * std.sin(u)));
+                            sheetPoints.Add(new Vector3<double>(ring * std.cos(u), second * s * std.sin(u / 2), ring * std.sin(u)));
                         }
                         else
                         {
                             double u = (i / 960.0 * 2 - 1) * Math.PI * third, v = first * s;
-                            sheetPoints.Add(new SdfVector(v * std.cos(u), second * u, v * std.sin(u)));
+                            sheetPoints.Add(new Vector3<double>(v * std.cos(u), second * u, v * std.sin(u)));
                         }
                     }
                 }
@@ -763,13 +763,13 @@ namespace pbrt
                 string[] values = sheet.Substring(5).TrimEnd(')').Split(',');
                 double da = double.Parse(values[0], System.Globalization.CultureInfo.InvariantCulture), db = double.Parse(values[1], System.Globalization.CultureInfo.InvariantCulture);
                 double dturns = double.Parse(values[2], System.Globalization.CultureInfo.InvariantCulture);
-                System.Collections.Generic.List<SdfVector> diniPoints = new System.Collections.Generic.List<SdfVector>();
+                System.Collections.Generic.List<Vector3<double>> diniPoints = new System.Collections.Generic.List<Vector3<double>>();
                 for (int i = 0; i <= 1280; ++i)
                 {
                     for (int j = 0; j <= 640; ++j)
                     {
                         double u = 2 * Math.PI * dturns * i / 1280, v = 0.08 + (2.0 - 0.08) * j / 640;
-                        diniPoints.Add(new SdfVector(da * std.cos(u) * std.sin(v), da * (std.cos(v) + std.log(std.tan(v / 2))) + db * u, da * std.sin(u) * std.sin(v)));
+                        diniPoints.Add(new Vector3<double>(da * std.cos(u) * std.sin(v), da * (std.cos(v) + std.log(std.tan(v / 2))) + db * u, da * std.sin(u) * std.sin(v)));
                     }
                 }
                 return diniPoints.ToArray();
@@ -782,7 +782,7 @@ namespace pbrt
             double u1 = (double)node.GetType().GetField("u1", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(node);
             double v0 = (double)node.GetType().GetField("v0", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(node);
             double v1 = (double)node.GetType().GetField("v1", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(node);
-            System.Collections.Generic.List<SdfVector> points = new System.Collections.Generic.List<SdfVector>();
+            System.Collections.Generic.List<Vector3<double>> points = new System.Collections.Generic.List<Vector3<double>>();
             for (int i = 0; i <= 480; ++i)
             {
                 for (int j = 0; j <= 160; ++j)
@@ -804,10 +804,10 @@ namespace pbrt
             {
                 SdfNode node = SdfParser.Parse(field, new SdfParseContext());
                 RNG rng = new RNG(41);
-                SdfVector[] points = new SdfVector[20000];
+                Vector3<double>[] points = new Vector3<double>[20000];
                 for (int i = 0; i < points.Length; ++i)
                 {
-                    points[i] = new SdfVector(1.2 * (2 * rng.Uniform<double>() - 1), 1.2 * (2 * rng.Uniform<double>() - 1), 1.2 * (2 * rng.Uniform<double>() - 1));
+                    points[i] = new Vector3<double>(1.2 * (2 * rng.Uniform<double>() - 1), 1.2 * (2 * rng.Uniform<double>() - 1), 1.2 * (2 * rng.Uniform<double>() - 1));
                 }
                 double sum = 0;
                 System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();

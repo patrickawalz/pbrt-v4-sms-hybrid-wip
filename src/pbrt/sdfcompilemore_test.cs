@@ -41,7 +41,7 @@ namespace pbrt
                 SdfNode compiled = SdfCompiledNode.Compile(walked);
                 CHECK(compiled is SdfCompiledNode);
                 RNG rng = new RNG(29);
-                SdfVector[] points = new SdfVector[100000];
+                Vector3<double>[] points = new Vector3<double>[100000];
                 for (int i = 0; i < points.Length; ++i)
                 {
                     points[i] = SdfWarpsTests.Random(ref rng, 1.2);

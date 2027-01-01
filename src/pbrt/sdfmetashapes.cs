@@ -69,7 +69,7 @@ namespace pbrt
             reach = share >= 1 ? 0 : falloff * std.sqrt(1 - std.pow(share, 1.0 / 3.0));
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double sum = 0, nearest = double.PositiveInfinity;
             for (int i = 0; i < children.Length; ++i)
@@ -106,7 +106,7 @@ namespace pbrt
             return Expression.Condition(Expression.GreaterThan(blob, zero), context.Max(blob, far), blob);
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             double sum = 0, nearest = double.PositiveInfinity;
             int nearestChild = 0;
@@ -131,7 +131,7 @@ namespace pbrt
             {
                 return children[nearestChild].AnalyticGradient(p, h);
             }
-            SdfVector gradient = new SdfVector(0, 0, 0);
+            Vector3<double> gradient = new Vector3<double>(0, 0, 0);
             for (int i = 0; i < children.Length; ++i)
             {
                 if (distances[i] > 0 && distances[i] < falloff)
@@ -146,21 +146,21 @@ namespace pbrt
         }
 
         // The box of the children, and the reach beyond them that the surface can have
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             double minX = double.PositiveInfinity, minY = double.PositiveInfinity, minZ = double.PositiveInfinity;
             double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity, maxZ = double.NegativeInfinity;
             for (int i = 0; i < children.Length; ++i)
             {
-                if (!children[i].Bounds(out SdfVector childLower, out SdfVector childUpper, out bool childGrows))
+                if (!children[i].Bounds(out Vector3<double> childLower, out Vector3<double> childUpper, out bool childGrows))
                 {
                     return SdfExtent.None(out lower, out upper, out grows);
                 }
                 minX = std.min(minX, childLower.x); minY = std.min(minY, childLower.y); minZ = std.min(minZ, childLower.z);
                 maxX = std.max(maxX, childUpper.x); maxY = std.max(maxY, childUpper.y); maxZ = std.max(maxZ, childUpper.z);
             }
-            lower = new SdfVector(minX, minY, minZ);
-            upper = new SdfVector(maxX, maxY, maxZ);
+            lower = new Vector3<double>(minX, minY, minZ);
+            upper = new Vector3<double>(maxX, maxY, maxZ);
             SdfExtent.Expand(ref lower, ref upper, reach);
             grows = false;
             return true;
@@ -189,7 +189,7 @@ namespace pbrt
         }
 
         // The share of a labelled child in the material at p is its share in the sum of the kernels
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             double[] contributions = new double[children.Length];
             double sum = 0, nearest = double.PositiveInfinity;

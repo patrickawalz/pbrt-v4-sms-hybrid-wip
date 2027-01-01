@@ -51,7 +51,7 @@ namespace pbrt
     public sealed unsafe class SdfEmitterMedium : Medium
     {
         private readonly SdfNode field;
-        private readonly SdfVector lower, upper;
+        private readonly Vector3<double> lower, upper;
         private readonly Bounds3f bounds;
         private readonly Transform renderFromMedium;
         private readonly DenselySampledSpectrum sigma_a_spec, sigma_s_spec, Le_spec;
@@ -63,7 +63,7 @@ namespace pbrt
         private readonly bool rejection;
         private readonly Float extraMajorant;
 
-        public SdfEmitterMedium(SdfNode field, SdfVector lower, SdfVector upper, Transform renderFromMedium, Spectrum sigma_a, Spectrum sigma_s, Float g,
+        public SdfEmitterMedium(SdfNode field, Vector3<double> lower, Vector3<double> upper, Transform renderFromMedium, Spectrum sigma_a, Spectrum sigma_s, Float g,
                                 Spectrum Le, Float LeScale, bool depthProfile, double depthScale, double lipschitzFactor, bool rejection, Float extraMajorant)
         {
             this.field = field;
@@ -98,7 +98,7 @@ namespace pbrt
         private double FieldAt(Point3f pRender)
         {
             Point3f p = renderFromMedium.ApplyInverse(pRender);
-            return field.Evaluate(new SdfVector(p.x, p.y, p.z));
+            return field.Evaluate(new Vector3<double>(p.x, p.y, p.z));
         }
 
         public bool Inside(Point3f pRender)
@@ -140,7 +140,7 @@ namespace pbrt
         public override Float EmissionBoundUnit(Bounds3f unitBox)
         {
             Point3f a = bounds.Lerp(unitBox.pMin), b = bounds.Lerp(unitBox.pMax);
-            SdfVector center = new SdfVector(0.5 * ((double)a.x + b.x), 0.5 * ((double)a.y + b.y), 0.5 * ((double)a.z + b.z));
+            Vector3<double> center = new Vector3<double>(0.5 * ((double)a.x + b.x), 0.5 * ((double)a.y + b.y), 0.5 * ((double)a.z + b.z));
             double radius = 0.5 * std.sqrt(std.pow((double)b.x - a.x, 2) + std.pow((double)b.y - a.y, 2) + std.pow((double)b.z - a.z, 2));
             double lip = lipschitzFactor * field.Lipschitz(center, radius);
             if (field.Evaluate(center) - lip * radius > 0)
@@ -172,8 +172,8 @@ namespace pbrt
             {
                 return 0;
             }
-            SdfVector origin = new SdfVector(om.x, om.y, om.z);
-            SdfVector direction = new SdfVector(dm.x / scale, dm.y / scale, dm.z / scale);
+            Vector3<double> origin = new Vector3<double>(om.x, om.y, om.z);
+            Vector3<double> direction = new Vector3<double>(dm.x / scale, dm.y / scale, dm.z / scale);
             double a = 0, b = double.IsInfinity(maxDistance) ? double.PositiveInfinity : maxDistance * scale;
             for (int axis = 0; axis < 3; ++axis)
             {
@@ -255,7 +255,7 @@ namespace pbrt
 
         public static SdfEmitterMedium Create(ParameterDictionary parameters, Transform renderFromMedium, FileLoc loc)
         {
-            SdfNode field = SdfExpression.Parse(parameters, loc, "sdfemitter", out SdfVector lower, out SdfVector upper);
+            SdfNode field = SdfExpression.Parse(parameters, loc, "sdfemitter", out Vector3<double> lower, out Vector3<double> upper);
             if (parameters.GetOneBool("compile", true))
             {
                 field = SdfCompiledNode.Compile(field);

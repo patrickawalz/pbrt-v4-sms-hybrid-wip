@@ -10,14 +10,14 @@ namespace pbrt
         // A prism over a random triangle whose offsets lean away from the normal (as the vertex normals of a curved mesh do)
         private static ShellPrism RandomPrism(ref RNG rng, double lean)
         {
-            SdfVector[] p = new SdfVector[3];
-            SdfVector[] n = new SdfVector[3];
-            p[0] = new SdfVector(0, 0, 0);
-            p[1] = new SdfVector(1 + 0.3 * rng.Uniform<double>(), 0.2 * rng.Uniform<double>(), 0.1 * rng.Uniform<double>());
-            p[2] = new SdfVector(0.2 * rng.Uniform<double>(), 1 + 0.3 * rng.Uniform<double>(), 0.1 * rng.Uniform<double>());
+            Vector3<double>[] p = new Vector3<double>[3];
+            Vector3<double>[] n = new Vector3<double>[3];
+            p[0] = new Vector3<double>(0, 0, 0);
+            p[1] = new Vector3<double>(1 + 0.3 * rng.Uniform<double>(), 0.2 * rng.Uniform<double>(), 0.1 * rng.Uniform<double>());
+            p[2] = new Vector3<double>(0.2 * rng.Uniform<double>(), 1 + 0.3 * rng.Uniform<double>(), 0.1 * rng.Uniform<double>());
             for (int i = 0; i < 3; ++i)
             {
-                n[i] = new SdfVector(lean * (rng.Uniform<double>() - 0.5), lean * (rng.Uniform<double>() - 0.5), 0.4 + 0.2 * rng.Uniform<double>());
+                n[i] = new Vector3<double>(lean * (rng.Uniform<double>() - 0.5), lean * (rng.Uniform<double>() - 0.5), 0.4 + 0.2 * rng.Uniform<double>());
             }
             return new ShellPrism(p, n);
         }
@@ -54,7 +54,7 @@ namespace pbrt
             {
                 ShellPrism prism = RandomPrism(ref rng, 0.8);
                 double alpha = rng.Uniform<double>(), beta = (1 - alpha) * rng.Uniform<double>(), h = rng.Uniform<double>();
-                SdfVector q = prism.Point(alpha, beta, h);
+                Vector3<double> q = prism.Point(alpha, beta, h);
                 int count = prism.Inverse(q, -1e-9, 1 + 1e-9, heights, alphas, betas);
                 bool found = false;
                 for (int k = 0; k < count; ++k)
@@ -82,15 +82,15 @@ namespace pbrt
             for (int i = 0; i < 400; ++i)
             {
                 ShellPrism prism = RandomPrism(ref rng, 0.8);
-                SdfVector target = prism.Point(rng.Uniform<double>() * 0.3, rng.Uniform<double>() * 0.3, rng.Uniform<double>());
-                SdfVector w = new SdfVector(rng.Uniform<double>() - 0.5, rng.Uniform<double>() - 0.5, -1).Normalized();
-                SdfVector o = target - w * 2;
+                Vector3<double> target = prism.Point(rng.Uniform<double>() * 0.3, rng.Uniform<double>() * 0.3, rng.Uniform<double>());
+                Vector3<double> w = SafeNormalize(new Vector3<double>(rng.Uniform<double>() - 0.5, rng.Uniform<double>() - 0.5, -1));
+                Vector3<double> o = target - w * 2;
                 ShellRay ray = new ShellRay();
                 prism.RayCoefficients(o, w, ray);
                 for (int k = 0; k < 20; ++k)
                 {
                     double t = 2 + (rng.Uniform<double>() - 0.5) * 0.4;
-                    SdfVector q = o + w * t;
+                    Vector3<double> q = o + w * t;
                     int count = prism.Inverse(q, -0.5, 1.5, heights, alphas, betas);
                     for (int r = 0; r < count; ++r)
                     {
@@ -117,9 +117,9 @@ namespace pbrt
             for (int i = 0; i < 600; ++i)
             {
                 ShellPrism prism = RandomPrism(ref rng, 0.8);
-                SdfVector target = prism.Point(rng.Uniform<double>() * 0.4, rng.Uniform<double>() * 0.4, rng.Uniform<double>());
-                SdfVector w = new SdfVector(rng.Uniform<double>() - 0.5, rng.Uniform<double>() - 0.5, rng.Uniform<double>() - 0.7).Normalized();
-                SdfVector o = target - w * 3;
+                Vector3<double> target = prism.Point(rng.Uniform<double>() * 0.4, rng.Uniform<double>() * 0.4, rng.Uniform<double>());
+                Vector3<double> w = SafeNormalize(new Vector3<double>(rng.Uniform<double>() - 0.5, rng.Uniform<double>() - 0.5, rng.Uniform<double>() - 0.7));
+                Vector3<double> o = target - w * 3;
                 int count = prism.FaceCrossings(o, w, 1e9, distances, crossingHeights, new double[2]);
                 double tIn = double.MaxValue, tOut = 0;
                 for (int k = 0; k < count; ++k)
@@ -139,7 +139,7 @@ namespace pbrt
                 for (int s = 0; s <= steps; ++s)
                 {
                     double t = 1 + 4.0 * s / steps;
-                    SdfVector q = o + w * t;
+                    Vector3<double> q = o + w * t;
                     int found = prism.Inverse(q, 0, 1, heights, alphas, betas);
                     for (int k = 0; k < found; ++k)
                     {
@@ -208,8 +208,8 @@ namespace pbrt
         {
             DisplacedMeshTests.Cap(6, out Point3f[] p, out int[] indices, out Point2f[] uv, out Normal3f[] n);
             ShellMapTexture texture = MakeShellMap(2, false, -5);
-            SdfVector[] corner = new SdfVector[3];
-            SdfVector[] offset = new SdfVector[3];
+            Vector3<double>[] corner = new Vector3<double>[3];
+            Vector3<double>[] offset = new Vector3<double>[3];
             RNG rng = new RNG(13);
             int missing = 0, wrongHeight = 0, wrongUv = 0;
             int total = 6000;
@@ -220,12 +220,12 @@ namespace pbrt
                 {
                     Point3f point = p[indices[3 * t + k]];
                     Normal3f normal = pbrt.Normalize(n[indices[3 * t + k]]);
-                    corner[k] = new SdfVector(point.x, point.y, point.z);
-                    offset[k] = new SdfVector(normal.x, normal.y, normal.z) * 0.15;
+                    corner[k] = new Vector3<double>(point.x, point.y, point.z);
+                    offset[k] = new Vector3<double>(normal.x, normal.y, normal.z) * 0.15;
                 }
                 ShellPrism prism = new ShellPrism(corner, offset);
                 double alpha = 0.02 + 0.96 * rng.Uniform<double>(), beta = (0.98 - alpha) * rng.Uniform<double>(), h = 0.02 + 0.96 * rng.Uniform<double>();
-                SdfVector q = prism.Point(alpha, beta, h);
+                Vector3<double> q = prism.Point(alpha, beta, h);
                 TextureEvalContext ctx = default;
                 ctx.p = new Point3f((Float)q.x, (Float)q.y, (Float)q.z);
                 double w = texture.Evaluate(ctx);

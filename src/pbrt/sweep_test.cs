@@ -24,8 +24,8 @@ namespace pbrt
         // kind 0: degree 1; 1: degree 2; 2: degree 2 with weights; 3: degree 3
         private static SweepSurface Blade(int kind)
         {
-            SdfVector[] points = { new SdfVector(0, 0, 0), new SdfVector(1, 1.2, 0.3), new SdfVector(2, -0.8, 0.6), new SdfVector(3, 0.4, -0.2) };
-            SdfVector[] normals = { new SdfVector(0, 0, 1), new SdfVector(0, 0.3, 1), new SdfVector(0, 0.7, 0.8), new SdfVector(0, 1, 0.5) };
+            Vector3<double>[] points = { new Vector3<double>(0, 0, 0), new Vector3<double>(1, 1.2, 0.3), new Vector3<double>(2, -0.8, 0.6), new Vector3<double>(3, 0.4, -0.2) };
+            Vector3<double>[] normals = { new Vector3<double>(0, 0, 1), new Vector3<double>(0, 0.3, 1), new Vector3<double>(0, 0.7, 0.8), new Vector3<double>(0, 1, 0.5) };
             double[] scales = { 1, 1, 1, 1 };
             double[] x, y, weights;
             int degree;
@@ -54,38 +54,38 @@ namespace pbrt
         }
 
         // The distance to the triangle along the ray (Moller and Trumbore), or -1
-        private static double Triangle(SdfVector o, SdfVector d, SdfVector a, SdfVector b, SdfVector c)
+        private static double Triangle(Vector3<double> o, Vector3<double> d, Vector3<double> a, Vector3<double> b, Vector3<double> c)
         {
-            SdfVector e1 = b - a, e2 = c - a, p = SdfVector.Cross(d, e2);
-            double determinant = SdfVector.Dot(e1, p);
+            Vector3<double> e1 = b - a, e2 = c - a, p = Cross(d, e2);
+            double determinant = Dot(e1, p);
             if (std.abs(determinant) < 1e-300)
             {
                 return -1;
             }
-            SdfVector s = o - a;
-            double u = SdfVector.Dot(s, p) / determinant;
-            SdfVector q = SdfVector.Cross(s, e1);
-            double v = SdfVector.Dot(d, q) / determinant;
+            Vector3<double> s = o - a;
+            double u = Dot(s, p) / determinant;
+            Vector3<double> q = Cross(s, e1);
+            double v = Dot(d, q) / determinant;
             if (u < 0 || v < 0 || u + v > 1)
             {
                 return -1;
             }
-            double t = SdfVector.Dot(e2, q) / determinant;
+            double t = Dot(e2, q) / determinant;
             return t > 0 ? t : -1;
         }
 
         // Whether the ray meets the surface itself near its point at the distance t (found on the triangles of the grid): from
         // the nearest point of the grid, Newton's steps in (u, v) onto the ray
-        private static bool OnSurface(SweepSurface surface, SdfVector o, SdfVector d, double t, int alongCount, int acrossCount, SdfVector[] grid)
+        private static bool OnSurface(SweepSurface surface, Vector3<double> o, Vector3<double> d, double t, int alongCount, int acrossCount, Vector3<double>[] grid)
         {
-            SdfVector at = o + d * t;
+            Vector3<double> at = o + d * t;
             int bestI = 0, bestJ = 0;
             double least = double.MaxValue;
             for (int i = 0; i <= alongCount; ++i)
             {
                 for (int j = 0; j <= acrossCount; ++j)
                 {
-                    double distance = (grid[i * (acrossCount + 1) + j] - at).LengthSquared();
+                    double distance = LengthSquared(grid[i * (acrossCount + 1) + j] - at);
                     if (distance < least)
                     {
                         least = distance;
@@ -94,19 +94,19 @@ namespace pbrt
                     }
                 }
             }
-            SdfVector e1 = RibbonBuilder.OrthogonalTo(d), e2 = SdfVector.Cross(d, e1);
+            Vector3<double> e1 = RibbonBuilder.OrthogonalTo(d), e2 = Cross(d, e1);
             double u = (double)bestI / alongCount, v = (double)bestJ / acrossCount;
             for (int step = 0; step < 20; ++step)
             {
-                surface.Evaluate(u, v, out SdfVector p, out SdfVector du, out SdfVector dv);
-                double fx = SdfVector.Dot(e1, p - o), fy = SdfVector.Dot(e2, p - o);
+                surface.Evaluate(u, v, out Vector3<double> p, out Vector3<double> du, out Vector3<double> dv);
+                double fx = Dot(e1, p - o), fy = Dot(e2, p - o);
                 if (fx * fx + fy * fy < 1e-24)
                 {
                     // (well inside the rim, and not where the ray only touches)
-                    SdfVector normal = SdfVector.Cross(du, dv).Normalized();
-                    return u > 1e-3 && u < 1 - 1e-3 && v > 1e-3 && v < 1 - 1e-3 && std.abs(SdfVector.Dot(normal, d)) > 1e-2 && std.abs(SdfVector.Dot(p - o, d) - t) < 5e-3;
+                    Vector3<double> normal = SafeNormalize(Cross(du, dv));
+                    return u > 1e-3 && u < 1 - 1e-3 && v > 1e-3 && v < 1 - 1e-3 && std.abs(Dot(normal, d)) > 1e-2 && std.abs(Dot(p - o, d) - t) < 5e-3;
                 }
-                double xu = SdfVector.Dot(e1, du), xv = SdfVector.Dot(e1, dv), yu = SdfVector.Dot(e2, du), yv = SdfVector.Dot(e2, dv);
+                double xu = Dot(e1, du), xv = Dot(e1, dv), yu = Dot(e2, du), yv = Dot(e2, dv);
                 double determinant = xu * yv - xv * yu;
                 if (determinant == 0)
                 {
@@ -118,10 +118,10 @@ namespace pbrt
             return false;
         }
 
-        private static SdfVector Direction(Random random)
+        private static Vector3<double> Direction(Random random)
         {
             double z = 1 - 2 * random.NextDouble(), radius = std.sqrt(std.max(0, 1 - z * z)), phi = 2 * Math.PI * random.NextDouble();
-            return new SdfVector(radius * std.cos(phi), radius * std.sin(phi), z);
+            return new Vector3<double>(radius * std.cos(phi), radius * std.sin(phi), z);
         }
 
         // The rays hit the shape where they hit the surface in fine triangles: rays from all sides at points of the surface and
@@ -134,19 +134,19 @@ namespace pbrt
             {
                 SweepSurface surface = Blade(kind);
                 SweepShape shape = new SweepShape(Settings(), surface, 0, 1);
-                SdfVector[] grid = new SdfVector[(alongCount + 1) * (acrossCount + 1)];
+                Vector3<double>[] grid = new Vector3<double>[(alongCount + 1) * (acrossCount + 1)];
                 for (int i = 0; i <= alongCount; ++i)
                 {
                     for (int j = 0; j <= acrossCount; ++j)
                     {
-                        surface.Evaluate((double)i / alongCount, (double)j / acrossCount, out grid[i * (acrossCount + 1) + j], out SdfVector du, out SdfVector dv);
+                        surface.Evaluate((double)i / alongCount, (double)j / acrossCount, out grid[i * (acrossCount + 1) + j], out Vector3<double> du, out Vector3<double> dv);
                     }
                 }
                 Random random = new Random(7 + kind);
-                SdfVector[] origins = new SdfVector[rayCount], directions = new SdfVector[rayCount];
+                Vector3<double>[] origins = new Vector3<double>[rayCount], directions = new Vector3<double>[rayCount];
                 for (int r = 0; r < rayCount; ++r)
                 {
-                    surface.Evaluate(random.NextDouble(), random.NextDouble(), out SdfVector target, out SdfVector du, out SdfVector dv);
+                    surface.Evaluate(random.NextDouble(), random.NextDouble(), out Vector3<double> target, out Vector3<double> du, out Vector3<double> dv);
                     if (r % 4 == 3)
                     {
                         target = target + Direction(random) * 0.3;
@@ -181,9 +181,9 @@ namespace pbrt
                 {
                     // (the flat blade as "ribbon3" with the polynomial of its crossing function, for the time: the same
                     // centerline, of about the same width)
-                    SdfVector[] center = { new SdfVector(0, 0, 0), new SdfVector(1, 1.2, 0.3), new SdfVector(2, -0.8, 0.6), new SdfVector(3, 0.4, -0.2) };
+                    Vector3<double>[] center = { new Vector3<double>(0, 0, 0), new Vector3<double>(1, 1.2, 0.3), new Vector3<double>(2, -0.8, 0.6), new Vector3<double>(3, 0.4, -0.2) };
                     double[] widths = { 0.3, 0.25, 0.18, 0.11 };
-                    Ribbon3Curve curve = new Ribbon3Curve(center, widths, new SdfVector(0, 0, 1), new SdfVector(0, 1, 0.5), Ribbon3Normals.Linear, null, null, 0, 1);
+                    Ribbon3Curve curve = new Ribbon3Curve(center, widths, new Vector3<double>(0, 0, 1), new Vector3<double>(0, 1, 0.5), Ribbon3Normals.Linear, null, null, 0, 1);
                     Ribbon3Shape ribbon = new Ribbon3Shape(Settings(), curve, 0, 1, Ribbons3.Leaves(curve, true), 0, true, true, false, false, false, null);
                     ribbon.Polynomial = true;
                     double best = double.MaxValue;
@@ -220,15 +220,15 @@ namespace pbrt
                 for (int r = 0; r < rayCount; ++r)
                 {
                     // (the direction as the shape had it, in single precision)
-                    SdfVector o = new SdfVector((Float)origins[r].x, (Float)origins[r].y, (Float)origins[r].z);
-                    SdfVector d = new SdfVector((Float)directions[r].x, (Float)directions[r].y, (Float)directions[r].z);
+                    Vector3<double> o = new Vector3<double>((Float)origins[r].x, (Float)origins[r].y, (Float)origins[r].z);
+                    Vector3<double> d = new Vector3<double>((Float)directions[r].x, (Float)directions[r].y, (Float)directions[r].z);
                     double nearest = -1;
                     for (int i = 0; i < alongCount; ++i)
                     {
                         for (int j = 0; j < acrossCount; ++j)
                         {
-                            SdfVector a = grid[i * (acrossCount + 1) + j], b = grid[(i + 1) * (acrossCount + 1) + j];
-                            SdfVector c = grid[(i + 1) * (acrossCount + 1) + j + 1], e = grid[i * (acrossCount + 1) + j + 1];
+                            Vector3<double> a = grid[i * (acrossCount + 1) + j], b = grid[(i + 1) * (acrossCount + 1) + j];
+                            Vector3<double> c = grid[(i + 1) * (acrossCount + 1) + j + 1], e = grid[i * (acrossCount + 1) + j + 1];
                             double t = Triangle(o, d, a, b, c);
                             nearest = t > 0 && (nearest < 0 || t < nearest) ? t : nearest;
                             t = Triangle(o, d, a, c, e);
@@ -278,8 +278,8 @@ namespace pbrt
         public static void ArcIsTheCylinder()
         {
             const double radius = 0.4, half = 1.1;
-            SdfVector[] points = { new SdfVector(0, 0, 0), new SdfVector(0, 0, 1), new SdfVector(0, 0, 2), new SdfVector(0, 0, 3) };
-            SdfVector[] normals = { new SdfVector(0, 1, 0), new SdfVector(0, 1, 0), new SdfVector(0, 1, 0), new SdfVector(0, 1, 0) };
+            Vector3<double>[] points = { new Vector3<double>(0, 0, 0), new Vector3<double>(0, 0, 1), new Vector3<double>(0, 0, 2), new Vector3<double>(0, 0, 3) };
+            Vector3<double>[] normals = { new Vector3<double>(0, 1, 0), new Vector3<double>(0, 1, 0), new Vector3<double>(0, 1, 0), new Vector3<double>(0, 1, 0) };
             double[] x = { -radius * std.sin(half), 0, radius * std.sin(half) };
             double[] y = { radius * std.cos(half), radius / std.cos(half), radius * std.cos(half) };
             double[] weights = { 1, std.cos(half), 1 };
@@ -292,15 +292,15 @@ namespace pbrt
             double worst = 0;
             for (int r = 0; r < 20000; ++r)
             {
-                surface.Evaluate(random.NextDouble(), random.NextDouble(), out SdfVector target, out SdfVector du, out SdfVector dv);
+                surface.Evaluate(random.NextDouble(), random.NextDouble(), out Vector3<double> target, out Vector3<double> du, out Vector3<double> dv);
                 // (on the cylinder)
                 worst = std.max(worst, std.abs(std.sqrt(target.x * target.x + target.y * target.y) - radius));
                 if (r % 3 == 2)
                 {
                     target = target + Direction(random) * 0.2;
                 }
-                SdfVector direction = Direction(random);
-                SdfVector start = target - direction * 2;
+                Vector3<double> direction = Direction(random);
+                Vector3<double> start = target - direction * 2;
                 Ray ray = new Ray(new Point3f((Float)start.x, (Float)start.y, (Float)start.z), new Vector3f((Float)direction.x, (Float)direction.y, (Float)direction.z));
                 // The cylinder x^2 + y^2 = radius^2, within the arc and the length
                 double ox = ray.o.x, oy = ray.o.y, oz = ray.o.z, dx = ray.d.x, dy = ray.d.y, dz = ray.d.z;
@@ -349,7 +349,7 @@ namespace pbrt
         [TEST("Sweep", "LeastDegree")]
         public static void LeastDegree()
         {
-            SdfVector[] points = { new SdfVector(0, 0, 0), new SdfVector(1, 1.2, 0.3), new SdfVector(2, -0.8, 0.6), new SdfVector(3, 0.4, -0.2) };
+            Vector3<double>[] points = { new Vector3<double>(0, 0, 0), new Vector3<double>(1, 1.2, 0.3), new Vector3<double>(2, -0.8, 0.6), new Vector3<double>(3, 0.4, -0.2) };
             double[] scales = { 1, 0.8, 0.5, 0.2 };
             double[] ones = { 1, 1, 1, 1 };
             // (the quadratic (-0.3, 0.1), (0, -0.2), (0.3, 0.1) as a cubic)
@@ -368,9 +368,9 @@ namespace pbrt
             {
                 for (int j = 0; j <= 20; ++j)
                 {
-                    raised.Evaluate(i / 20.0, j / 20.0, out SdfVector p, out SdfVector du, out SdfVector dv);
-                    lowered.Evaluate(i / 20.0, j / 20.0, out SdfVector q, out SdfVector qu, out SdfVector qv);
-                    worst = std.max(worst, std.max((p - q).Length(), std.max((du - qu).Length(), (dv - qv).Length())));
+                    raised.Evaluate(i / 20.0, j / 20.0, out Vector3<double> p, out Vector3<double> du, out Vector3<double> dv);
+                    lowered.Evaluate(i / 20.0, j / 20.0, out Vector3<double> q, out Vector3<double> qu, out Vector3<double> qv);
+                    worst = std.max(worst, std.max(Length(p - q), std.max(Length(du - qu), Length(dv - qv))));
                 }
             }
             CHECK_LT(worst, 1e-12);
@@ -387,19 +387,19 @@ namespace pbrt
                 SweepShape shape = new SweepShape(Settings(), surface, 0, 1);
                 const int fine = 1500;
                 double triangles = 0;
-                SdfVector[] previous = new SdfVector[fine + 1], current = new SdfVector[fine + 1];
+                Vector3<double>[] previous = new Vector3<double>[fine + 1], current = new Vector3<double>[fine + 1];
                 for (int i = 0; i <= fine; ++i)
                 {
                     for (int j = 0; j <= fine; ++j)
                     {
-                        surface.Evaluate((double)i / fine, (double)j / fine, out current[j], out SdfVector du, out SdfVector dv);
+                        surface.Evaluate((double)i / fine, (double)j / fine, out current[j], out Vector3<double> du, out Vector3<double> dv);
                     }
                     for (int j = 0; i > 0 && j < fine; ++j)
                     {
-                        triangles += 0.5 * SdfVector.Cross(current[j] - previous[j], current[j + 1] - previous[j]).Length();
-                        triangles += 0.5 * SdfVector.Cross(current[j + 1] - previous[j], previous[j + 1] - previous[j]).Length();
+                        triangles += 0.5 * Length(Cross(current[j] - previous[j], current[j + 1] - previous[j]));
+                        triangles += 0.5 * Length(Cross(current[j + 1] - previous[j], previous[j + 1] - previous[j]));
                     }
-                    SdfVector[] swap = previous;
+                    Vector3<double>[] swap = previous;
                     previous = current;
                     current = swap;
                 }
@@ -444,7 +444,7 @@ namespace pbrt
                     int hits = 0;
                     for (int i = 0; i < count; ++i)
                     {
-                        SdfVector d = Direction(random);
+                        Vector3<double> d = Direction(random);
                         hits += shape.IntersectP(ctx.SpawnRay(new Vector3f((Float)d.x, (Float)d.y, (Float)d.z))) ? 1 : 0;
                     }
                     double byDirections = 4 * Math.PI * hits / count;

@@ -61,7 +61,7 @@ namespace pbrt
             this.settings = settings;
             this.segment = segment;
             this.solidAngleSampling = solidAngleSampling;
-            segment.Bounds(out SdfVector low, out SdfVector high);
+            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
             Bounds3f result = new Bounds3f();
             for (int corner = 0; corner < 8; ++corner)
             {
@@ -213,17 +213,17 @@ namespace pbrt
         private double Weights(Point3f lit, Span<double> weights)
         {
             PatchAreaSampler areaSampler = Sampler();
-            SdfVector x = new SdfVector(lit.x, lit.y, lit.z);
+            Vector3<double> x = new Vector3<double>(lit.x, lit.y, lit.z);
             for (int i = 0; i <= Nodes; ++i)
             {
                 double u = (double)i / Nodes;
-                areaSampler.Differences(u, 0.5, out SdfVector du, out SdfVector dv);
-                SdfVector normal = SdfVector.Cross(du, dv);
-                double jacobian = normal.Length();
-                SdfVector toLit = x - Position(u, 0.5);
-                double distance = toLit.Length();
+                areaSampler.Differences(u, 0.5, out Vector3<double> du, out Vector3<double> dv);
+                Vector3<double> normal = Cross(du, dv);
+                double jacobian = Length(normal);
+                Vector3<double> toLit = x - Position(u, 0.5);
+                double distance = Length(toLit);
                 // J |n . D| / |D|^3 with the unit normal n: the cross product of the derivatives is J n
-                weights[i] = jacobian > 0 && distance > 0 ? std.abs(SdfVector.Dot(normal, toLit)) / (distance * distance * distance) : 0;
+                weights[i] = jacobian > 0 && distance > 0 ? std.abs(Dot(normal, toLit)) / (distance * distance * distance) : 0;
             }
             double total = 0;
             for (int i = 0; i < Nodes; ++i)
@@ -274,18 +274,18 @@ namespace pbrt
             {
                 return false;
             }
-            SdfVector origin = new SdfVector(o.x, o.y, o.z);
-            SdfVector direction = new SdfVector(d.x / length, d.y / length, d.z / length);
+            Vector3<double> origin = new Vector3<double>(o.x, o.y, o.z);
+            Vector3<double> direction = new Vector3<double>(d.x / length, d.y / length, d.z / length);
             double tMaxObject = float.IsPositiveInfinity(tMax) ? 1e30 : tMax * length;
             return segment.Intersect(origin, direction, 0, tMaxObject, settings.epsilon, out t, out u, out v);
         }
 
         // The point of the ribbon at (u, v) in [0, 1]^2 in render space, in double precision (the densities are from
         // differences of such points)
-        private SdfVector Position(double u, double v)
+        private Vector3<double> Position(double u, double v)
         {
-            SdfVector p = segment.Position(u, 2 * v - 1);
-            return new SdfVector(matrix[0] * p.x + matrix[1] * p.y + matrix[2] * p.z + matrix[3], matrix[4] * p.x + matrix[5] * p.y + matrix[6] * p.z + matrix[7],
+            Vector3<double> p = segment.Position(u, 2 * v - 1);
+            return new Vector3<double>(matrix[0] * p.x + matrix[1] * p.y + matrix[2] * p.z + matrix[3], matrix[4] * p.x + matrix[5] * p.y + matrix[6] * p.z + matrix[7],
                                  matrix[8] * p.x + matrix[9] * p.y + matrix[10] * p.z + matrix[11]);
         }
 
@@ -303,8 +303,8 @@ namespace pbrt
         // The geometry at the parameters (u, v), v in [-1, 1]: the position in render space, the derivatives and the texture coordinates
         private void Geometry(double u, double v, out Point3f p, out Vector3f dpdu, out Vector3f dpdv, out Point2f uv)
         {
-            SdfVector position = segment.Position(u, v);
-            segment.Derivatives(u, v, out SdfVector du, out SdfVector dv);
+            Vector3<double> position = segment.Position(u, v);
+            segment.Derivatives(u, v, out Vector3<double> du, out Vector3<double> dv);
             Transform renderFromObject = settings.renderFromObject;
             p = renderFromObject.Apply(new Point3f((Float)position.x, (Float)position.y, (Float)position.z));
             // The texture coordinates run along the whole ribbon and across its width
@@ -355,20 +355,20 @@ namespace pbrt
         // points, with the half width at each of those and the normal of the surface at the n + 1 ends (or null)
         public sealed class Run
         {
-            public SdfVector[] points;
+            public Vector3<double>[] points;
             public double[] widths;
-            public SdfVector[] normals;
+            public Vector3<double>[] normals;
         }
 
         // The run of a quadratic B-spline (the centerline of "ribbon"): the curves end at the middles of the control points,
         // and at the first and the last one. normals: one for each control point, or null.
-        public static Run FromSpline(SdfVector[] points, double[] widths, SdfVector[] normals)
+        public static Run FromSpline(Vector3<double>[] points, double[] widths, Vector3<double>[] normals)
         {
             int curves = points.Length - 2;
             Run run = new Run();
-            run.points = new SdfVector[2 * curves + 1];
+            run.points = new Vector3<double>[2 * curves + 1];
             run.widths = new double[2 * curves + 1];
-            run.normals = normals == null ? null : new SdfVector[curves + 1];
+            run.normals = normals == null ? null : new Vector3<double>[curves + 1];
             for (int j = 0; j <= curves; ++j)
             {
                 bool first = j == 0, last = j == curves;
@@ -428,9 +428,9 @@ namespace pbrt
         // parameter of the whole ribbon that it covers
         private sealed class Piece
         {
-            public SdfVector p0, p1, p2;
+            public Vector3<double> p0, p1, p2;
             public double w0, w1, w2;
-            public SdfVector n0, n1;
+            public Vector3<double> n0, n1;
             public double start, extent;
         }
 
@@ -462,7 +462,7 @@ namespace pbrt
             foreach (Run run in runs)
             {
                 int given = (run.points.Length - 1) / 2;
-                SdfVector[] normals = run.normals ?? PlaneNormals(run.points, given);
+                Vector3<double>[] normals = run.normals ?? PlaneNormals(run.points, given);
                 List<Piece> list = new List<Piece>();
                 for (int i = 0; i < given; ++i)
                 {
@@ -545,26 +545,26 @@ namespace pbrt
         // cosine of its angle along the centerline over ToleranceAlong (less than 1: the curve is to be cut)
         private static double Lean(RibbonSegment segment, Piece piece)
         {
-            SdfVector n0 = piece.n0.Normalized(), n1 = piece.n1.Normalized();
-            double cosine = std.max(-1, std.min(1, SdfVector.Dot(n0, n1))), angle = std.acos(cosine), sine = std.sin(angle);
+            Vector3<double> n0 = SafeNormalize(piece.n0), n1 = SafeNormalize(piece.n1);
+            double cosine = std.max(-1, std.min(1, Dot(n0, n1))), angle = std.acos(cosine), sine = std.sin(angle);
             double least = double.MaxValue;
             for (int i = 1; i <= 3; ++i)
             {
                 double u = 0.25 * i;
                 // (the normal round from one end to the other; in a line where the two are the same or opposite)
-                SdfVector normal = sine > 1e-6 ? n0 * (std.sin((1 - u) * angle) / sine) + n1 * (std.sin(u * angle) / sine) : n0 * (1 - u) + n1 * u;
-                SdfVector tangent = segment.Velocity(u);
-                SdfVector across = SdfVector.Cross(tangent, normal);
-                SdfVector bitangent = segment.Position(u, 1) - segment.Position(u, -1);
-                double tangentSquared = tangent.LengthSquared(), length = bitangent.Length();
-                if (!(tangentSquared > 0) || !(length > 0) || !(across.LengthSquared() > 0))
+                Vector3<double> normal = sine > 1e-6 ? n0 * (std.sin((1 - u) * angle) / sine) + n1 * (std.sin(u * angle) / sine) : n0 * (1 - u) + n1 * u;
+                Vector3<double> tangent = segment.Velocity(u);
+                Vector3<double> across = Cross(tangent, normal);
+                Vector3<double> bitangent = segment.Position(u, 1) - segment.Position(u, -1);
+                double tangentSquared = LengthSquared(tangent), length = Length(bitangent);
+                if (!(tangentSquared > 0) || !(length > 0) || !(LengthSquared(across) > 0))
                 {
                     continue;
                 }
                 // The bitangent without its part along the centerline
-                SdfVector upright = bitangent - tangent * (SdfVector.Dot(bitangent, tangent) / tangentSquared);
-                double uprightLength = upright.Length();
-                double round = uprightLength > 0 ? SdfVector.Dot(upright, across) / (uprightLength * across.Length()) : -1;
+                Vector3<double> upright = bitangent - tangent * (Dot(bitangent, tangent) / tangentSquared);
+                double uprightLength = Length(upright);
+                double round = uprightLength > 0 ? Dot(upright, across) / (uprightLength * Length(across)) : -1;
                 least = std.min(least, std.min(round / Tolerance, uprightLength / length / ToleranceAlong));
             }
             return least;
@@ -574,12 +574,12 @@ namespace pbrt
         // way round from one end to the other
         private static void Halve(Piece piece, List<Piece> list)
         {
-            SdfVector middle = piece.n0.Normalized() + piece.n1.Normalized();
-            if (!(middle.LengthSquared() > 0))
+            Vector3<double> middle = SafeNormalize(piece.n0) + SafeNormalize(piece.n1);
+            if (!(LengthSquared(middle) > 0))
             {
                 middle = piece.n0;
             }
-            SdfVector a = (piece.p0 + piece.p1) * 0.5, b = (piece.p1 + piece.p2) * 0.5, m = (a + b) * 0.5;
+            Vector3<double> a = (piece.p0 + piece.p1) * 0.5, b = (piece.p1 + piece.p2) * 0.5, m = (a + b) * 0.5;
             double wa = 0.5 * (piece.w0 + piece.w1), wb = 0.5 * (piece.w1 + piece.w2), wm = 0.5 * (wa + wb);
             Piece first = new Piece(), second = new Piece();
             first.p0 = piece.p0;
@@ -626,28 +626,28 @@ namespace pbrt
                     segment.width0 = piece.w0;
                     segment.width1 = piece.w1;
                     segment.width2 = piece.w2;
-                    SdfVector leaving = segment.b1 - segment.b0, arriving = segment.b2 - segment.b1;
-                    SdfVector start = Bitangent(leaving, piece.n0), end = Bitangent(arriving, piece.n1);
+                    Vector3<double> leaving = segment.b1 - segment.b0, arriving = segment.b2 - segment.b1;
+                    Vector3<double> start = Bitangent(leaving, piece.n0), end = Bitangent(arriving, piece.n1);
                     bool smooth = false;
                     double ratio = 1;
                     if (i > 0)
                     {
                         // The bitangent of the end of the curve before, unless the centerline turns at the joint
                         RibbonSegment previous = segments[first + i - 1];
-                        SdfVector before = previous.b2 - previous.b1;
-                        double turn = SdfVector.Cross(before, leaving).Length(), scale = before.Length() * leaving.Length();
-                        if (turn <= 1e-3 * scale && SdfVector.Dot(before, leaving) > 0)
+                        Vector3<double> before = previous.b2 - previous.b1;
+                        double turn = Length(Cross(before, leaving)), scale = Length(before) * Length(leaving);
+                        if (turn <= 1e-3 * scale && Dot(before, leaving) > 0)
                         {
-                            start = previous.bitangent1.Normalized();
+                            start = SafeNormalize(previous.bitangent1);
                             smooth = true;
                             // (1 where the derivatives are the same, as those of a uniform B-spline)
-                            ratio = (before - leaving).Length() <= 1e-6 * std.sqrt(scale) ? 1 : leaving.Length() / before.Length();
+                            ratio = Length(before - leaving) <= 1e-6 * std.sqrt(scale) ? 1 : Length(leaving) / Length(before);
                         }
                     }
                     // Without normals the bitangent of the end is turned to the side of that of the start (as "ribbon" does).
                     // With normals it is left as the normals give it ("ribbon" turns it there too, which swaps the sides of
                     // the ribbon from there on).
-                    if ((flip || runs[r].normals == null) && SdfVector.Dot(start, end) < 0)
+                    if ((flip || runs[r].normals == null) && Dot(start, end) < 0)
                     {
                         end = -end;
                     }
@@ -676,31 +676,31 @@ namespace pbrt
         // parameter of next, is that many times as long.
         private static void Connect(RibbonSegment previous, RibbonSegment next, double ratio)
         {
-            SdfVector b = next.bitangent0;
-            SdfVector c1 = 2 * (previous.b1 - previous.b0), c2 = previous.b0 - 2 * previous.b1 + previous.b2;
-            double previousAlpha = previous.bitangent1.Length();
+            Vector3<double> b = next.bitangent0;
+            Vector3<double> c1 = 2 * (previous.b1 - previous.b0), c2 = previous.b0 - 2 * previous.b1 + previous.b2;
+            double previousAlpha = Length(previous.bitangent1);
             // g'(1) of the previous segment
-            SdfVector previousGenerator = previous.bitangent1 - previous.bitangent0 - (previous.beta * c2 + previous.gamma * (c1 + c2));
-            SdfVector nc1 = 2 * (next.b1 - next.b0), nc2 = next.b0 - 2 * next.b1 + next.b2;
-            SdfVector unitEnd = next.bitangent1.Normalized();
+            Vector3<double> previousGenerator = previous.bitangent1 - previous.bitangent0 - (previous.beta * c2 + previous.gamma * (c1 + c2));
+            Vector3<double> nc1 = 2 * (next.b1 - next.b0), nc2 = next.b0 - 2 * next.b1 + next.b2;
+            Vector3<double> unitEnd = SafeNormalize(next.bitangent1);
             // A basis of the plane perpendicular to b
-            SdfVector e1 = RibbonBuilder.OrthogonalTo(b);
-            SdfVector e2 = SdfVector.Cross(b, e1).Normalized();
-            double m11 = SdfVector.Dot(e1, nc2), m12 = SdfVector.Dot(e1, nc1);
-            double m21 = SdfVector.Dot(e2, nc2), m22 = SdfVector.Dot(e2, nc1);
+            Vector3<double> e1 = RibbonBuilder.OrthogonalTo(b);
+            Vector3<double> e2 = SafeNormalize(Cross(b, e1));
+            double m11 = Dot(e1, nc2), m12 = Dot(e1, nc1);
+            double m21 = Dot(e2, nc2), m22 = Dot(e2, nc1);
             double determinant = m11 * m22 - m12 * m21;
             if (!(previousAlpha > 0) || std.abs(determinant) < 1e-12 * std.max(1e-300, std.abs(m11 * m22) + std.abs(m12 * m21)))
             {
                 next.bitangent1 = unitEnd;
                 return;
             }
-            SdfVector target = previousGenerator / previousAlpha;
+            Vector3<double> target = previousGenerator / previousAlpha;
             if (ratio != 1)
             {
                 target = target * ratio;
             }
-            double r1 = SdfVector.Dot(e1, target), r2 = SdfVector.Dot(e2, target);
-            double s1 = SdfVector.Dot(e1, unitEnd), s2 = SdfVector.Dot(e2, unitEnd);
+            double r1 = Dot(e1, target), r2 = Dot(e2, target);
+            double s1 = Dot(e1, unitEnd), s2 = Dot(e2, unitEnd);
             // [beta, gamma] = M^-1 (r - alpha s) = p + alpha q
             double p0 = (m22 * r1 - m12 * r2) / determinant, p1 = (-m21 * r1 + m11 * r2) / determinant;
             double q0 = -(m22 * s1 - m12 * s2) / determinant, q1 = -(-m21 * s1 + m11 * s2) / determinant;
@@ -722,24 +722,24 @@ namespace pbrt
             }
         }
 
-        private static SdfVector Bitangent(SdfVector tangent, SdfVector normal)
+        private static Vector3<double> Bitangent(Vector3<double> tangent, Vector3<double> normal)
         {
-            SdfVector bitangent = SdfVector.Cross(tangent, normal);
-            return bitangent.LengthSquared() > 0 ? bitangent.Normalized() : RibbonBuilder.OrthogonalTo(tangent);
+            Vector3<double> bitangent = Cross(tangent, normal);
+            return LengthSquared(bitangent) > 0 ? SafeNormalize(bitangent) : RibbonBuilder.OrthogonalTo(tangent);
         }
 
         // The normal at every end of the curves of a run without normals: the mean of the normals of the planes of the two
         // curves that meet there, with one side for all; a straight curve takes the normal of its neighbor
-        private static SdfVector[] PlaneNormals(SdfVector[] points, int curves)
+        private static Vector3<double>[] PlaneNormals(Vector3<double>[] points, int curves)
         {
-            SdfVector[] planes = new SdfVector[curves];
+            Vector3<double>[] planes = new Vector3<double>[curves];
             bool[] valid = new bool[curves];
             for (int i = 0; i < curves; ++i)
             {
-                SdfVector a = points[2 * i + 1] - points[2 * i], b = points[2 * i + 2] - points[2 * i + 1];
-                SdfVector normal = SdfVector.Cross(a, b);
-                valid[i] = normal.LengthSquared() > 1e-24 * a.LengthSquared() * b.LengthSquared();
-                planes[i] = valid[i] ? normal.Normalized() : new SdfVector(0, 0, 0);
+                Vector3<double> a = points[2 * i + 1] - points[2 * i], b = points[2 * i + 2] - points[2 * i + 1];
+                Vector3<double> normal = Cross(a, b);
+                valid[i] = LengthSquared(normal) > 1e-24 * LengthSquared(a) * LengthSquared(b);
+                planes[i] = valid[i] ? SafeNormalize(normal) : new Vector3<double>(0, 0, 0);
             }
             // A straight curve (all those of the basis "linear"): the plane of the turn to the curve after it, or before it
             for (int i = 0; i < curves; ++i)
@@ -748,29 +748,29 @@ namespace pbrt
                 {
                     continue;
                 }
-                SdfVector along = points[2 * i + 2] - points[2 * i];
-                for (int side = 1; side >= -1 && planes[i].LengthSquared() == 0; side -= 2)
+                Vector3<double> along = points[2 * i + 2] - points[2 * i];
+                for (int side = 1; side >= -1 && LengthSquared(planes[i]) == 0; side -= 2)
                 {
                     int other = i + side;
                     if (other < 0 || other >= curves)
                     {
                         continue;
                     }
-                    SdfVector next = points[2 * other + 2] - points[2 * other];
-                    SdfVector normal = side > 0 ? SdfVector.Cross(along, next) : SdfVector.Cross(next, along);
-                    if (normal.LengthSquared() > 1e-24 * along.LengthSquared() * next.LengthSquared())
+                    Vector3<double> next = points[2 * other + 2] - points[2 * other];
+                    Vector3<double> normal = side > 0 ? Cross(along, next) : Cross(next, along);
+                    if (LengthSquared(normal) > 1e-24 * LengthSquared(along) * LengthSquared(next))
                     {
-                        planes[i] = normal.Normalized();
+                        planes[i] = SafeNormalize(normal);
                     }
                 }
             }
             for (int i = 0; i < curves; ++i)
             {
-                valid[i] = valid[i] || planes[i].LengthSquared() > 0;
+                valid[i] = valid[i] || LengthSquared(planes[i]) > 0;
             }
             for (int i = 1; i < curves; ++i)
             {
-                if (valid[i] && valid[i - 1] && SdfVector.Dot(planes[i], planes[i - 1]) < 0)
+                if (valid[i] && valid[i - 1] && Dot(planes[i], planes[i - 1]) < 0)
                 {
                     planes[i] = -planes[i];
                 }
@@ -788,10 +788,10 @@ namespace pbrt
                     valid[i] = true;
                 }
             }
-            SdfVector[] result = new SdfVector[curves + 1];
+            Vector3<double>[] result = new Vector3<double>[curves + 1];
             for (int j = 0; j <= curves; ++j)
             {
-                SdfVector sum = new SdfVector(0, 0, 0);
+                Vector3<double> sum = new Vector3<double>(0, 0, 0);
                 if (j > 0)
                 {
                     sum = sum + planes[j - 1];
@@ -800,9 +800,9 @@ namespace pbrt
                 {
                     sum = sum + planes[j];
                 }
-                if (sum.LengthSquared() > 0)
+                if (LengthSquared(sum) > 0)
                 {
-                    result[j] = sum.Normalized();
+                    result[j] = SafeNormalize(sum);
                 }
                 else
                 {
@@ -829,21 +829,21 @@ namespace pbrt
                 }
                 int count = s - from;
                 Run run = new Run();
-                run.points = new SdfVector[2 * count + 1];
+                run.points = new Vector3<double>[2 * count + 1];
                 run.widths = new double[2 * count + 1];
-                run.normals = nx == null ? null : new SdfVector[count + 1];
+                run.normals = nx == null ? null : new Vector3<double>[count + 1];
                 for (int i = 0; i < count; ++i)
                 {
                     int at = 3 * (from + i);
                     for (int k = 0; k < 3; ++k)
                     {
-                        run.points[2 * i + k] = new SdfVector(x[at + k], y[at + k], z[at + k]);
+                        run.points[2 * i + k] = new Vector3<double>(x[at + k], y[at + k], z[at + k]);
                         run.widths[2 * i + k] = std.max(0, w[at + k]);
                     }
                     if (nx != null)
                     {
-                        run.normals[i] = new SdfVector(nx[at], ny[at], nz[at]);
-                        run.normals[i + 1] = new SdfVector(nx[at + 2], ny[at + 2], nz[at + 2]);
+                        run.normals[i] = new Vector3<double>(nx[at], ny[at], nz[at]);
+                        run.normals[i + 1] = new Vector3<double>(nx[at + 2], ny[at + 2], nz[at + 2]);
                     }
                 }
                 runs.Add(run);
@@ -866,11 +866,11 @@ namespace pbrt
                 if (!cut)
                 {
                     // The end of the curve before and the start of this one: apart, or with tangents that are not one
-                    SdfVector end = new SdfVector(x[4 * s - 1], y[4 * s - 1], z[4 * s - 1]), start = new SdfVector(x[4 * s], y[4 * s], z[4 * s]);
-                    SdfVector before = end - new SdfVector(x[4 * s - 2], y[4 * s - 2], z[4 * s - 2]);
-                    SdfVector after = new SdfVector(x[4 * s + 1], y[4 * s + 1], z[4 * s + 1]) - start;
-                    cut = (end - start).Length() > 1e-9 * size || SdfVector.Cross(before, after).Length() > 1e-3 * before.Length() * after.Length() ||
-                          SdfVector.Dot(before, after) <= 0;
+                    Vector3<double> end = new Vector3<double>(x[4 * s - 1], y[4 * s - 1], z[4 * s - 1]), start = new Vector3<double>(x[4 * s], y[4 * s], z[4 * s]);
+                    Vector3<double> before = end - new Vector3<double>(x[4 * s - 2], y[4 * s - 2], z[4 * s - 2]);
+                    Vector3<double> after = new Vector3<double>(x[4 * s + 1], y[4 * s + 1], z[4 * s + 1]) - start;
+                    cut = Length(end - start) > 1e-9 * size || Length(Cross(before, after)) > 1e-3 * Length(before) * Length(after) ||
+                          Dot(before, after) <= 0;
                 }
                 if (!cut)
                 {
@@ -879,21 +879,21 @@ namespace pbrt
                 int count = s - from;
                 double[] sx = SplineOfCubics(Slice(x, from, count), pieces, false), sy = SplineOfCubics(Slice(y, from, count), pieces, false);
                 double[] sz = SplineOfCubics(Slice(z, from, count), pieces, false), sw = SplineOfCubics(Slice(w, from, count), pieces, true);
-                SdfVector[] splinePoints = new SdfVector[sx.Length];
+                Vector3<double>[] splinePoints = new Vector3<double>[sx.Length];
                 for (int i = 0; i < sx.Length; ++i)
                 {
-                    splinePoints[i] = new SdfVector(sx[i], sy[i], sz[i]);
+                    splinePoints[i] = new Vector3<double>(sx[i], sy[i], sz[i]);
                     sw[i] = std.max(0, sw[i]);
                 }
-                SdfVector[] splineNormals = null;
+                Vector3<double>[] splineNormals = null;
                 if (nx != null)
                 {
                     double[] ax = SplineOfCubics(Slice(nx, from, count), pieces, true), ay = SplineOfCubics(Slice(ny, from, count), pieces, true);
                     double[] az = SplineOfCubics(Slice(nz, from, count), pieces, true);
-                    splineNormals = new SdfVector[ax.Length];
+                    splineNormals = new Vector3<double>[ax.Length];
                     for (int i = 0; i < ax.Length; ++i)
                     {
-                        splineNormals[i] = new SdfVector(ax[i], ay[i], az[i]);
+                        splineNormals[i] = new Vector3<double>(ax[i], ay[i], az[i]);
                     }
                 }
                 runs.Add(FromSpline(splinePoints, sw, splineNormals));
@@ -922,7 +922,7 @@ namespace pbrt
 
         private static double Apart(double[] x, double[] y, double[] z, int a, int b)
         {
-            return new SdfVector(x[a] - x[b], y[a] - y[b], z[a] - z[b]).Length();
+            return Length(new Vector3<double>(x[a] - x[b], y[a] - y[b], z[a] - z[b]));
         }
 
         // The control values of the quadratic B-spline of the colors along a ribbon of quadratic curves (three values each):
@@ -974,14 +974,14 @@ namespace pbrt
             int curves = x.Length / 4;
             double size = Size(x, y, z);
             List<RibbonSegment> halves = new List<RibbonSegment>();
-            SdfVector before = new SdfVector(0, 0, 0);
-            SdfVector middleBefore = new SdfVector(0, 0, 0);
+            Vector3<double> before = new Vector3<double>(0, 0, 0);
+            Vector3<double> middleBefore = new Vector3<double>(0, 0, 0);
             for (int s = 0; s < curves; ++s)
             {
                 bool first = s == 0 || Apart(x, y, z, 4 * s - 1, 4 * s) > 1e-9 * size;
                 bool last = s == curves - 1 || Apart(x, y, z, 4 * s + 3, 4 * s + 4) > 1e-9 * size;
                 // The bitangent at the middle of the curve, on the side of the end of the stretch before
-                SdfVector middle = Across(x, y, z, nx, ny, nz, s, 0.5);
+                Vector3<double> middle = Across(x, y, z, nx, ny, nz, s, 0.5);
                 if (first)
                 {
                     before = Across(x, y, z, nx, ny, nz, s, 0);
@@ -990,7 +990,7 @@ namespace pbrt
                 {
                     before = middleBefore;
                 }
-                if (SdfVector.Dot(before, middle) < 0)
+                if (Dot(before, middle) < 0)
                 {
                     middle = -middle;
                 }
@@ -1002,7 +1002,7 @@ namespace pbrt
                 halves.Add(firstHalf);
                 // The second half: the start of the stretch to the middle of the curve after, or the whole stretch to the end
                 // of the run
-                SdfVector after;
+                Vector3<double> after;
                 if (last)
                 {
                     after = Across(x, y, z, nx, ny, nz, s, 1);
@@ -1011,7 +1011,7 @@ namespace pbrt
                 {
                     after = Across(x, y, z, nx, ny, nz, s + 1, 0.5);
                 }
-                if (SdfVector.Dot(middle, after) < 0)
+                if (Dot(middle, after) < 0)
                 {
                     after = -after;
                 }
@@ -1025,10 +1025,10 @@ namespace pbrt
         }
 
         // T x n of unit length at u of the cubic curve
-        private static SdfVector Across(double[] x, double[] y, double[] z, double[] nx, double[] ny, double[] nz, int curve, double u)
+        private static Vector3<double> Across(double[] x, double[] y, double[] z, double[] nx, double[] ny, double[] nz, int curve, double u)
         {
-            SdfVector tangent = new SdfVector(CubicDerivative(x, curve, u), CubicDerivative(y, curve, u), CubicDerivative(z, curve, u));
-            SdfVector normal = new SdfVector(Cubic(nx, curve, u), Cubic(ny, curve, u), Cubic(nz, curve, u));
+            Vector3<double> tangent = new Vector3<double>(CubicDerivative(x, curve, u), CubicDerivative(y, curve, u), CubicDerivative(z, curve, u));
+            Vector3<double> normal = new Vector3<double>(Cubic(nx, curve, u), Cubic(ny, curve, u), Cubic(nz, curve, u));
             return Bitangent(tangent, normal);
         }
 
@@ -1095,17 +1095,17 @@ namespace pbrt
             }
             int count = pointList.Count;
             double[] x = new double[count], y = new double[count], z = new double[count];
-            SdfVector minimum = new SdfVector(double.MaxValue, double.MaxValue, double.MaxValue);
-            SdfVector maximum = new SdfVector(-double.MaxValue, -double.MaxValue, -double.MaxValue);
+            Vector3<double> minimum = new Vector3<double>(double.MaxValue, double.MaxValue, double.MaxValue);
+            Vector3<double> maximum = new Vector3<double>(-double.MaxValue, -double.MaxValue, -double.MaxValue);
             for (int i = 0; i < count; ++i)
             {
                 x[i] = pointList[i].x;
                 y[i] = pointList[i].y;
                 z[i] = pointList[i].z;
-                minimum = new SdfVector(std.min(minimum.x, x[i]), std.min(minimum.y, y[i]), std.min(minimum.z, z[i]));
-                maximum = new SdfVector(std.max(maximum.x, x[i]), std.max(maximum.y, y[i]), std.max(maximum.z, z[i]));
+                minimum = new Vector3<double>(std.min(minimum.x, x[i]), std.min(minimum.y, y[i]), std.min(minimum.z, z[i]));
+                maximum = new Vector3<double>(std.max(maximum.x, x[i]), std.max(maximum.y, y[i]), std.max(maximum.z, z[i]));
             }
-            double diagonal = (maximum - minimum).Length();
+            double diagonal = Length(maximum - minimum);
             basis = basis.Parameterized(x, y, z);
             int degree = basis.Degree == 3 ? 3 : 2;
             double[] givenWidths = null;

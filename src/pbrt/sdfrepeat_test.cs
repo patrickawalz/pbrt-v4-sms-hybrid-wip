@@ -35,7 +35,7 @@ namespace pbrt
             double worst = 0;
             for (int i = 0; i < 200000; ++i)
             {
-                SdfVector p = new SdfVector(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
+                Vector3<double> p = new Vector3<double>(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
                                             extent * (2 * rng.Uniform<double>() - 1));
                 double va = a.Evaluate(p), vb = b.Evaluate(p);
                 compiledDiffers += std.abs(compiled.Evaluate(p) - va) > 1e-12 ? 1 : 0;

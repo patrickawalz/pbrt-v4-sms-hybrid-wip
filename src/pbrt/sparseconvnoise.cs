@@ -37,7 +37,7 @@ namespace pbrt
 
         private static double KernelMaximum(ScKernel kernel, double radius, double edge)
         {
-            double best = std.abs(kernel.Value(new SdfVector(1e-9, 0, 0))) + std.abs(edge);
+            double best = std.abs(kernel.Value(new Vector3<double>(1e-9, 0, 0))) + std.abs(edge);
             if (double.IsInfinity(best) || double.IsNaN(best))
             {
                 return double.PositiveInfinity;
@@ -45,7 +45,7 @@ namespace pbrt
             int steps = 2000;
             for (int i = 1; i <= steps; ++i)
             {
-                best = std.max(best, std.abs(kernel.Value(new SdfVector(radius * i / steps, 0, 0))) + std.abs(edge));
+                best = std.max(best, std.abs(kernel.Value(new Vector3<double>(radius * i / steps, 0, 0))) + std.abs(edge));
             }
             return best * 1.0001;
         }
@@ -56,7 +56,7 @@ namespace pbrt
         }
 
         // The unit noise (variance 1) of one level at the position q of the isotropic space of that level, with its gradient there
-        private double Level(SdfVector q, uint seed, out SdfVector gradient)
+        private double Level(Vector3<double> q, uint seed, out Vector3<double> gradient)
         {
             double sum = 0;
             double gx = 0, gy = 0, gz = 0;
@@ -83,13 +83,13 @@ namespace pbrt
                         {
                             double sx = (ix + random.Next()) * radius, sy = (iy + random.Next()) * radius, sz = (iz + random.Next()) * radius;
                             double w = weights == ScWeights.Bernoulli ? ((random.NextUInt() & 1) != 0 ? 1.0 : -1.0) : random.NextNormal();
-                            SdfVector d = new SdfVector(q.x - sx, q.y - sy, q.z - sz);
-                            if (d.LengthSquared() >= radiusSquared)
+                            Vector3<double> d = new Vector3<double>(q.x - sx, q.y - sy, q.z - sz);
+                            if (LengthSquared(d) >= radiusSquared)
                             {
                                 continue;
                             }
                             sum += w * (kernel.Value(d) - edge);
-                            SdfVector g = kernel.Gradient(d);
+                            Vector3<double> g = kernel.Gradient(d);
                             gx += w * g.x;
                             gy += w * g.y;
                             gz += w * g.z;
@@ -97,7 +97,7 @@ namespace pbrt
                     }
                 }
             }
-            gradient = new SdfVector(gx * normalisation, gy * normalisation, gz * normalisation);
+            gradient = new Vector3<double>(gx * normalisation, gy * normalisation, gz * normalisation);
             return sum * normalisation;
         }
 
@@ -107,14 +107,14 @@ namespace pbrt
         }
 
         // The unit noise at the world position p (the noise of the isotropic space of the kernel, whose gradient is mapped back by the transpose of the map)
-        public double Noise(SdfVector p, uint seed, out SdfVector gradient)
+        public double Noise(Vector3<double> p, uint seed, out Vector3<double> gradient)
         {
             if (covariance.lengthScaleField is ScConstantField)
             {
                 // (a length scale that is constant: a factor of the map, one level)
                 double scale = covariance.lengthScaleField.At(p);
-                SdfVector q = covariance.worldToKernel.Multiply(p) / scale;
-                SdfVector gi;
+                Vector3<double> q = covariance.worldToKernel.Multiply(p) / scale;
+                Vector3<double> gi;
                 double v = Level(q, seed, out gi);
                 gradient = covariance.worldToKernel.MultiplyTranspose(gi) / scale;
                 return v;
@@ -130,27 +130,27 @@ namespace pbrt
             lowWeight = (1 - f) / norm;
             highWeight = f / norm;
             double scaleLow = std.pow(covariance.multiResolutionBase, low), scaleHigh = scaleLow * covariance.multiResolutionBase;
-            SdfVector qLow = covariance.worldToKernel.Multiply(p) / scaleLow, qHigh = covariance.worldToKernel.Multiply(p) / scaleHigh;
-            SdfVector gl, gh;
+            Vector3<double> qLow = covariance.worldToKernel.Multiply(p) / scaleLow, qHigh = covariance.worldToKernel.Multiply(p) / scaleHigh;
+            Vector3<double> gl, gh;
             double vl = Level(qLow, LevelSeed(seed, low), out gl);
             double vh = Level(qHigh, LevelSeed(seed, low + 1), out gh);
-            SdfVector worldLow = covariance.worldToKernel.MultiplyTranspose(gl) / scaleLow, worldHigh = covariance.worldToKernel.MultiplyTranspose(gh) / scaleHigh;
+            Vector3<double> worldLow = covariance.worldToKernel.MultiplyTranspose(gl) / scaleLow, worldHigh = covariance.worldToKernel.MultiplyTranspose(gh) / scaleHigh;
             // (d/df of (1 - f) / N and of f / N, with N' = (2 f - 1) / N)
             double derivativeLow = -1 / norm - (1 - f) * (2 * f - 1) / (norm * norm * norm);
             double derivativeHigh = 1 / norm - f * (2 * f - 1) / (norm * norm * norm);
-            SdfVector scaleGradient = covariance.lengthScaleField.Gradient(p);
-            SdfVector fGradient = scaleGradient / (local * logBase);
+            Vector3<double> scaleGradient = covariance.lengthScaleField.Gradient(p);
+            Vector3<double> fGradient = scaleGradient / (local * logBase);
             gradient = lowWeight * worldLow + highWeight * worldHigh + (derivativeLow * vl + derivativeHigh * vh) * fGradient;
             return lowWeight * vl + highWeight * vh;
         }
 
         // The field f = mean + amplitude * noise and its gradient (the gradient of the whole product where the amplitude varies)
-        public double Evaluate(SdfVector p, uint seed, out SdfVector gradient)
+        public double Evaluate(Vector3<double> p, uint seed, out Vector3<double> gradient)
         {
-            SdfVector noiseGradient;
+            Vector3<double> noiseGradient;
             double noise = Noise(p, seed, out noiseGradient);
             double amplitude = covariance.AmplitudeAt(p);
-            SdfVector meanGradient = mean.Gradient(p);
+            Vector3<double> meanGradient = mean.Gradient(p);
             gradient = meanGradient + amplitude * noiseGradient;
             if (!(covariance.amplitudeField is ScConstantField))
             {
@@ -159,21 +159,21 @@ namespace pbrt
             return mean.Value(p) + amplitude * noise;
         }
 
-        public double Value(SdfVector p, uint seed)
+        public double Value(Vector3<double> p, uint seed)
         {
-            SdfVector gradient;
+            Vector3<double> gradient;
             return Evaluate(p, seed, out gradient);
         }
 
         // The field of the realization conditioned on the value and the gradient of a point (scconditioning.cs; stationary fields), with its gradient
-        public double EvaluateConditioned(SdfVector p, uint seed, ScConditioning conditioning, out SdfVector gradient)
+        public double EvaluateConditioned(Vector3<double> p, uint seed, ScConditioning conditioning, out Vector3<double> gradient)
         {
             double value = Evaluate(p, seed, out gradient);
             if (conditioning == null)
             {
                 return value;
             }
-            SdfVector correctionGradient;
+            Vector3<double> correctionGradient;
             double correction = conditioning.Correction(p, out correctionGradient);
             double amplitude = covariance.AmplitudeAt(p);
             gradient = gradient + amplitude * correctionGradient;
@@ -181,7 +181,7 @@ namespace pbrt
         }
 
         // The bound of the gradient of the conditioned field over a segment: the bound of the realization and that of the correction
-        public double SegmentLipschitzConditioned(SdfVector a, SdfVector b, uint seed, ScConditioning conditioning)
+        public double SegmentLipschitzConditioned(Vector3<double> a, Vector3<double> b, uint seed, ScConditioning conditioning)
         {
             double bound = SegmentLipschitz(a, b, seed);
             return conditioning == null ? bound : bound + covariance.AmplitudeAt(a) * conditioning.gradientBound;
@@ -189,13 +189,13 @@ namespace pbrt
 
         // The sums over the impulses that touch the box [lower, upper] of the isotropic space of a level: of the absolute weights (times the bound of the
         // kernel and of its gradient)
-        private void Sums(SdfVector lowerWorld, SdfVector upperWorld, uint seed, double levelScale, out double valueSum, out double gradientSum, out double hessianSum)
+        private void Sums(Vector3<double> lowerWorld, Vector3<double> upperWorld, uint seed, double levelScale, out double valueSum, out double gradientSum, out double hessianSum)
         {
             // (the box of the world in the isotropic space: the bounds of its corners)
             double lx = double.MaxValue, ly = double.MaxValue, lz = double.MaxValue, ux = double.MinValue, uy = double.MinValue, uz = double.MinValue;
             for (int c = 0; c < 8; ++c)
             {
-                SdfVector q = covariance.worldToKernel.Multiply(new SdfVector((c & 1) != 0 ? upperWorld.x : lowerWorld.x,
+                Vector3<double> q = covariance.worldToKernel.Multiply(new Vector3<double>((c & 1) != 0 ? upperWorld.x : lowerWorld.x,
                                                                               (c & 2) != 0 ? upperWorld.y : lowerWorld.y,
                                                                               (c & 4) != 0 ? upperWorld.z : lowerWorld.z)) / levelScale;
                 lx = std.min(lx, q.x);
@@ -249,14 +249,14 @@ namespace pbrt
         }
 
         // A bound of the Hessian of the field over the segment [a, b] (stationary fields: the mean and the impulses that touch its box; infinite for the others)
-        public double SegmentHessian(SdfVector a, SdfVector b, uint seed)
+        public double SegmentHessian(Vector3<double> a, Vector3<double> b, uint seed)
         {
             if (!covariance.IsStationary || !HasRigorousBound)
             {
                 return double.PositiveInfinity;
             }
-            SdfVector lower = new SdfVector(std.min(a.x, b.x), std.min(a.y, b.y), std.min(a.z, b.z));
-            SdfVector upper = new SdfVector(std.max(a.x, b.x), std.max(a.y, b.y), std.max(a.z, b.z));
+            Vector3<double> lower = new Vector3<double>(std.min(a.x, b.x), std.min(a.y, b.y), std.min(a.z, b.z));
+            Vector3<double> upper = new Vector3<double>(std.max(a.x, b.x), std.max(a.y, b.y), std.max(a.z, b.z));
             double meanHessian = mean.HessianBound(lower, upper);
             if (double.IsInfinity(meanHessian))
             {
@@ -269,10 +269,10 @@ namespace pbrt
 
         // A bound of the length of the gradient of the field over the segment [a, b] of the world, from the impulses that touch its box: the
         // gradient of the mean and the gradient of the noise (the gradient of an amplitude and of the levels that vary included)
-        public double SegmentLipschitz(SdfVector a, SdfVector b, uint seed)
+        public double SegmentLipschitz(Vector3<double> a, Vector3<double> b, uint seed)
         {
-            SdfVector lower = new SdfVector(std.min(a.x, b.x), std.min(a.y, b.y), std.min(a.z, b.z));
-            SdfVector upper = new SdfVector(std.max(a.x, b.x), std.max(a.y, b.y), std.max(a.z, b.z));
+            Vector3<double> lower = new Vector3<double>(std.min(a.x, b.x), std.min(a.y, b.y), std.min(a.z, b.z));
+            Vector3<double> upper = new Vector3<double>(std.max(a.x, b.x), std.max(a.y, b.y), std.max(a.z, b.z));
             double meanLipschitz = mean.Lipschitz();
             if (covariance.IsStationary)
             {
@@ -280,7 +280,7 @@ namespace pbrt
                 Sums(lower, upper, seed, covariance.lengthScaleField.At(a), out v, out g, out hs);
                 return meanLipschitz + covariance.sigma * g;
             }
-            double length = (b - a).Length();
+            double length = Length(b - a);
             double scaleMin = covariance.lengthScaleField.Minimum(), scaleMax = covariance.lengthScaleField.Maximum();
             if (!(covariance.lengthScaleField is ScConstantField))
             {

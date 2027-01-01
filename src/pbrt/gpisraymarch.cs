@@ -149,8 +149,8 @@ namespace pbrt
     {
         // March from the point at `tStart` of the ray (origin + t direction, the direction of length 1), whose value `valueStart` has been
         // drawn and is in the conditioner, to `tEnd`. The first crossing to a negative value is solved, and observed with the value 0.
-        public static GpMarchHit March(GpConditioner conditioner, GpStepBounds bounds, GpMarchSettings settings, SdfVector origin,
-                                       SdfVector direction, double tStart, double tEnd, double valueStart, GpRandom random, bool startInsideIsHit = true)
+        public static GpMarchHit March(GpConditioner conditioner, GpStepBounds bounds, GpMarchSettings settings, Vector3<double> origin,
+                                       Vector3<double> direction, double tStart, double tEnd, double valueStart, GpRandom random, bool startInsideIsHit = true)
         {
             GpMarchHit result = new GpMarchHit();
             double lengthScale = bounds.LengthScale;
@@ -171,7 +171,7 @@ namespace pbrt
             while (t < tEnd && made < settings.maxPoints)
             {
                 double remaining = tEnd - t;
-                SdfVector p = origin + t * direction;
+                Vector3<double> p = origin + t * direction;
                 double far = bounds.FarStep(conditioner.Mean.Value(p), std.min(maxStep, remaining));
                 double near = bounds.NearStep(value, std.min(maxStep, remaining));
                 double step = std.max(std.max(far, near), minStep);
@@ -202,18 +202,18 @@ namespace pbrt
 
         // The gradient of the realization at a point, drawn given everything observed before it and observed from then on: the three
         // partial derivatives in turn, each given the ones before
-        public static SdfVector SampleGradient(GpConditioner conditioner, SdfVector p, GpRandom random)
+        public static Vector3<double> SampleGradient(GpConditioner conditioner, Vector3<double> p, GpRandom random)
         {
-            double gx = conditioner.Sample(GpObservation.Derivative(p, new SdfVector(1, 0, 0)), random);
-            double gy = conditioner.Sample(GpObservation.Derivative(p, new SdfVector(0, 1, 0)), random);
-            double gz = conditioner.Sample(GpObservation.Derivative(p, new SdfVector(0, 0, 1)), random);
-            return new SdfVector(gx, gy, gz);
+            double gx = conditioner.Sample(GpObservation.Derivative(p, new Vector3<double>(1, 0, 0)), random);
+            double gy = conditioner.Sample(GpObservation.Derivative(p, new Vector3<double>(0, 1, 0)), random);
+            double gz = conditioner.Sample(GpObservation.Derivative(p, new Vector3<double>(0, 0, 1)), random);
+            return new Vector3<double>(gx, gy, gz);
         }
 
         // The zero between a point of positive value and one of negative value, by Illinois' regula falsi with bisection, every
         // evaluation drawn given all the points before it; then the value 0 is observed at it
-        private static double SolveRoot(GpConditioner conditioner, GpMarchSettings settings, GpStepBounds bounds, SdfVector origin,
-                                        SdfVector direction, double a, double fa, double b, double fb, double sign, GpRandom random, ref int made)
+        private static double SolveRoot(GpConditioner conditioner, GpMarchSettings settings, GpStepBounds bounds, Vector3<double> origin,
+                                        Vector3<double> direction, double a, double fa, double b, double fb, double sign, GpRandom random, ref int made)
         {
             double tolerance = settings.rootTolerance * bounds.LengthScale;
             int side = 0;

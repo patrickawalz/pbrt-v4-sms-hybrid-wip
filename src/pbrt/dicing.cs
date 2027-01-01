@@ -27,7 +27,7 @@ namespace pbrt
         void PatchDomain(int patch, out double u0, out double u1, out double v0, out double v1);
 
         // The object space point, the unit normal along cross(dP/du, dP/dv) and the texture coordinates at the parameters (u, v) of the patch
-        void Evaluate(int patch, double u, double v, out SdfVector p, out SdfVector n, out Point2f uv);
+        void Evaluate(int patch, double u, double v, out Vector3<double> p, out Vector3<double> n, out Point2f uv);
 
         // True if part of the domain is cut away (trim curves); the parameters must then be consistent across patches (one global (u, v))
         bool HasTrim { get; }
@@ -131,9 +131,9 @@ namespace pbrt
         // ---------------------------------------------------------------------------------------------------------------------------------------
         // Rates
 
-        private static SdfVector Render(double[,] m, SdfVector p)
+        private static Vector3<double> Render(double[,] m, Vector3<double> p)
         {
-            return new SdfVector(m[0, 0] * p.x + m[0, 1] * p.y + m[0, 2] * p.z + m[0, 3], m[1, 0] * p.x + m[1, 1] * p.y + m[1, 2] * p.z + m[1, 3],
+            return new Vector3<double>(m[0, 0] * p.x + m[0, 1] * p.y + m[0, 2] * p.z + m[0, 3], m[1, 0] * p.x + m[1, 1] * p.y + m[1, 2] * p.z + m[1, 3],
                                  m[2, 0] * p.x + m[2, 1] * p.y + m[2, 2] * p.z + m[2, 3]);
         }
 
@@ -156,15 +156,15 @@ namespace pbrt
         {
             const int segments = 16;
             double length = 0;
-            SdfVector previous = default;
+            Vector3<double> previous = default;
             for (int k = 0; k <= segments; ++k)
             {
                 double t = (double)k / segments;
-                surface.Evaluate(patch, ua + (ub - ua) * t, va + (vb - va) * t, out SdfVector p, out SdfVector n, out Point2f uv);
-                SdfVector q = Render(m, p);
+                surface.Evaluate(patch, ua + (ub - ua) * t, va + (vb - va) * t, out Vector3<double> p, out Vector3<double> n, out Point2f uv);
+                Vector3<double> q = Render(m, p);
                 if (k > 0)
                 {
-                    length += (q - previous).Length();
+                    length += Length(q - previous);
                 }
                 previous = q;
             }
@@ -422,7 +422,7 @@ namespace pbrt
         // ---------------------------------------------------------------------------------------------------------------------------------------
         // Welding: the groups of vertices that are the same point of the undisplaced surface
 
-        private static int[] Weld(SdfVector[] points, out int groupCount)
+        private static int[] Weld(Vector3<double>[] points, out int groupCount)
         {
             int count = points.Length;
             double lowX = double.MaxValue, lowY = double.MaxValue, lowZ = double.MaxValue, highX = double.MinValue, highY = double.MinValue, highZ = double.MinValue;
@@ -446,7 +446,7 @@ namespace pbrt
             int[] cx = new int[2], cy = new int[2], cz = new int[2];
             for (int i = 0; i < count; ++i)
             {
-                SdfVector p = points[i];
+                Vector3<double> p = points[i];
                 int nx = Cells(p.x - lowX, tolerance, cell, cx), ny = Cells(p.y - lowY, tolerance, cell, cy), nz = Cells(p.z - lowZ, tolerance, cell, cz);
                 int found = -1;
                 for (int a = 0; a < nx && found < 0; ++a)
@@ -461,7 +461,7 @@ namespace pbrt
                             }
                             for (; g >= 0; g = next[g])
                             {
-                                SdfVector q = points[representative[g]];
+                                Vector3<double> q = points[representative[g]];
                                 if (std.abs(q.x - p.x) <= tolerance && std.abs(q.y - p.y) <= tolerance && std.abs(q.z - p.z) <= tolerance)
                                 {
                                     found = g;
@@ -581,7 +581,7 @@ namespace pbrt
             grids = null;
 
             // The undisplaced surface
-            SdfVector[] p0 = new SdfVector[vertexCount], n0 = new SdfVector[vertexCount];
+            Vector3<double>[] p0 = new Vector3<double>[vertexCount], n0 = new Vector3<double>[vertexCount];
             Point2f[] uv0 = new Point2f[vertexCount];
             pbrt.ParallelFor(0, vertexCount, (int i) =>
             {
@@ -596,7 +596,7 @@ namespace pbrt
             {
                 representative[i] = -1;
             }
-            SdfVector[] normalSum = new SdfVector[groupCount];
+            Vector3<double>[] normalSum = new Vector3<double>[groupCount];
             int[] members = new int[groupCount];
             for (int i = 0; i < vertexCount; ++i)
             {
@@ -614,13 +614,13 @@ namespace pbrt
             pbrt.ParallelFor(0, groupCount, (int g) =>
             {
                 int r = representative[g];
-                SdfVector n = n0[r];
-                SdfVector sum = normalSum[g];
-                if (sum.Length() > 0.2 * members[g])
+                Vector3<double> n = n0[r];
+                Vector3<double> sum = normalSum[g];
+                if (Length(sum) > 0.2 * members[g])
                 {
-                    n = sum.Normalized();
+                    n = SafeNormalize(sum);
                 }
-                SdfVector p = p0[r];
+                Vector3<double> p = p0[r];
                 TextureEvalContext ctx = default;
                 ctx.p = new Point3f((Float)p.x, (Float)p.y, (Float)p.z);
                 ctx.uv = uv0[r];
@@ -631,7 +631,7 @@ namespace pbrt
                     d = 0;
                 }
                 displacementOf[g] = d;
-                SdfVector q = p + (sign * d) * n;
+                Vector3<double> q = p + (sign * d) * n;
                 position[g] = new Point3f((Float)q.x, (Float)q.y, (Float)q.z);
             });
             double maxDisplacement = 0;
@@ -654,7 +654,7 @@ namespace pbrt
             // The triangles on the welded vertices (the degenerate ones go: a collapsed edge at a pole, a zero area)
             int triangleCount = indexCount / 3;
             List<int> keep = new List<int>(triangleCount);
-            SdfVector[] faceNormal = new SdfVector[triangleCount];
+            Vector3<double>[] faceNormal = new Vector3<double>[triangleCount];
             for (int t = 0; t < triangleCount; ++t)
             {
                 int a = group[tri[3 * t]], b = group[tri[3 * t + 1]], c = group[tri[3 * t + 2]];
@@ -662,10 +662,10 @@ namespace pbrt
                 {
                     continue;
                 }
-                SdfVector pa = new SdfVector(position[a].x, position[a].y, position[a].z), pb = new SdfVector(position[b].x, position[b].y, position[b].z),
-                          pc = new SdfVector(position[c].x, position[c].y, position[c].z);
-                SdfVector cross = SdfVector.Cross(pb - pa, pc - pa);
-                double length = cross.Length();
+                Vector3<double> pa = new Vector3<double>(position[a].x, position[a].y, position[a].z), pb = new Vector3<double>(position[b].x, position[b].y, position[b].z),
+                          pc = new Vector3<double>(position[c].x, position[c].y, position[c].z);
+                Vector3<double> cross = Cross(pb - pa, pc - pa);
+                double length = Length(cross);
                 if (!(length > 0))
                 {
                     continue;
@@ -703,7 +703,7 @@ namespace pbrt
             List<Point3f> outP = new List<Point3f>();
             List<Normal3f> outN = new List<Normal3f>();
             List<Point2f> outUv = new List<Point2f>();
-            List<SdfVector> clusterNormal = new List<SdfVector>(), clusterSum = new List<SdfVector>();
+            List<Vector3<double>> clusterNormal = new List<Vector3<double>>(), clusterSum = new List<Vector3<double>>();
             List<int> clusterOf = new List<int>();
             for (int g = 0; g < groupCount; ++g)
             {
@@ -718,11 +718,11 @@ namespace pbrt
                 for (int s = begin; s < end; ++s)
                 {
                     int corner = corners[s], t = corner / 3, k = corner % 3;
-                    SdfVector fn = faceNormal[t];
+                    Vector3<double> fn = faceNormal[t];
                     int cluster = -1;
                     for (int q = 0; q < clusterNormal.Count; ++q)
                     {
-                        if (SdfVector.Dot(clusterNormal[q], fn) >= cosCrease)
+                        if (Dot(clusterNormal[q], fn) >= cosCrease)
                         {
                             cluster = q;
                             break;
@@ -732,21 +732,21 @@ namespace pbrt
                     {
                         cluster = clusterNormal.Count;
                         clusterNormal.Add(fn);
-                        clusterSum.Add(new SdfVector(0, 0, 0));
+                        clusterSum.Add(new Vector3<double>(0, 0, 0));
                     }
                     // angle weighted
                     int ia = group[tri[3 * t + k]], ib = group[tri[3 * t + (k + 1) % 3]], ic = group[tri[3 * t + (k + 2) % 3]];
-                    SdfVector e1 = new SdfVector(position[ib].x - position[ia].x, position[ib].y - position[ia].y, position[ib].z - position[ia].z);
-                    SdfVector e2 = new SdfVector(position[ic].x - position[ia].x, position[ic].y - position[ia].y, position[ic].z - position[ia].z);
-                    double cosAngle = SdfVector.Dot(e1, e2) / std.max(1e-300, e1.Length() * e2.Length());
+                    Vector3<double> e1 = new Vector3<double>(position[ib].x - position[ia].x, position[ib].y - position[ia].y, position[ib].z - position[ia].z);
+                    Vector3<double> e2 = new Vector3<double>(position[ic].x - position[ia].x, position[ic].y - position[ia].y, position[ic].z - position[ia].z);
+                    double cosAngle = Dot(e1, e2) / std.max(1e-300, Length(e1) * Length(e2));
                     double angle = std.acos(std.max(-1, std.min(1, cosAngle)));
                     clusterSum[cluster] = clusterSum[cluster] + angle * fn;
                     clusterOf.Add(cluster);
                 }
                 for (int cluster = 0; cluster < clusterNormal.Count; ++cluster)
                 {
-                    SdfVector sum = clusterSum[cluster];
-                    SdfVector n = sum.Length() > 0 ? sum.Normalized() : clusterNormal[cluster];
+                    Vector3<double> sum = clusterSum[cluster];
+                    Vector3<double> n = Length(sum) > 0 ? SafeNormalize(sum) : clusterNormal[cluster];
                     int clusterStart = outP.Count;
                     for (int s = begin; s < end; ++s)
                     {

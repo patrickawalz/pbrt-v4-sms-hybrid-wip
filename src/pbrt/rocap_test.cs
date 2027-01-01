@@ -9,7 +9,7 @@ namespace pbrt
 {
     public static unsafe class RocapTests
     {
-        private static double BruteForce(RocapSegment segment, SdfVector o, SdfVector d, int count)
+        private static double BruteForce(RocapSegment segment, Vector3<double> o, Vector3<double> d, int count)
         {
             double best = double.MaxValue;
             for (int i = 0; i <= count; ++i)
@@ -20,9 +20,9 @@ namespace pbrt
                 {
                     continue;
                 }
-                SdfVector c = segment.Position(u) - o;
-                double b = SdfVector.Dot(c, d);
-                double h = b * b - SdfVector.Dot(c, c) + r * r;
+                Vector3<double> c = segment.Position(u) - o;
+                double b = Dot(c, d);
+                double h = b * b - Dot(c, c) + r * r;
                 if (h >= 0)
                 {
                     double t = b - std.sqrt(h);
@@ -39,18 +39,18 @@ namespace pbrt
                                     out double worstNormal)
         {
             Random random = new Random(11);
-            segment.Bounds(out SdfVector low, out SdfVector high);
-            SdfVector center = 0.5 * (low + high);
-            double size = (high - low).Length();
+            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
+            Vector3<double> center = 0.5 * (low + high);
+            double size = Length(high - low);
             total = missed = extra = 0;
             worstT = worstSurface = worstNormal = 0;
             for (int k = 0; k < rays; ++k)
             {
-                SdfVector dir = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5).Normalized();
-                SdfVector target = center + new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5) * size * 0.7;
-                SdfVector origin = target - dir * (3 * size);
+                Vector3<double> dir = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
+                Vector3<double> target = center + new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5) * size * 0.7;
+                Vector3<double> origin = target - dir * (3 * size);
                 double expected = BruteForce(segment, origin, dir, 40000);
-                bool hit = segment.Intersect(origin, dir, 0, 1e30, out double t, out double u, out SdfVector normal);
+                bool hit = segment.Intersect(origin, dir, 0, 1e30, out double t, out double u, out Vector3<double> normal);
                 if (expected < double.MaxValue)
                 {
                     ++total;
@@ -61,11 +61,11 @@ namespace pbrt
                     }
                     worstT = std.max(worstT, std.abs(t - expected) / size);
                     // The hit is on the surface of the sphere at u, with the normal outward
-                    SdfVector point = origin + dir * t;
-                    double surface = std.abs((point - segment.Position(u)).Length() - segment.Radius(u));
+                    Vector3<double> point = origin + dir * t;
+                    double surface = std.abs(Length(point - segment.Position(u)) - segment.Radius(u));
                     worstSurface = std.max(worstSurface, surface / size);
-                    SdfVector radial = (point - segment.Position(u)).Normalized();
-                    worstNormal = std.max(worstNormal, (radial - normal).Length());
+                    Vector3<double> radial = SafeNormalize(point - segment.Position(u));
+                    worstNormal = std.max(worstNormal, Length(radial - normal));
                 }
                 else if (hit)
                 {
@@ -76,9 +76,9 @@ namespace pbrt
 
         private static RocapSegment Hook(double r0, double r1, double r2, double r3)
         {
-            SdfVector[] p =
+            Vector3<double>[] p =
             {
-                new SdfVector(-1, 0, 0), new SdfVector(-0.6, 2.2, 0.4), new SdfVector(0.8, -1.8, -0.5), new SdfVector(1.1, 0.3, 0.2)
+                new Vector3<double>(-1, 0, 0), new Vector3<double>(-0.6, 2.2, 0.4), new Vector3<double>(0.8, -1.8, -0.5), new Vector3<double>(1.1, 0.3, 0.2)
             };
             return new RocapSegment(p, new double[] { r0, r1, r2, r3 }, 0, 1) { Polynomial = polynomial };
         }
@@ -124,29 +124,29 @@ namespace pbrt
         private static void Graze(RocapSegment segment, int rays, out int total, out int missed, out int extra, out double worstT)
         {
             Random random = new Random(23);
-            segment.Bounds(out SdfVector low, out SdfVector high);
-            double size = (high - low).Length();
+            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
+            double size = Length(high - low);
             total = missed = extra = 0;
             worstT = 0;
             for (int k = 0; k < rays; ++k)
             {
                 double u = 0.02 + 0.96 * random.NextDouble();
-                SdfVector along = segment.Velocity(u).Normalized();
-                SdfVector side = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
-                side = (side - along * SdfVector.Dot(side, along)).Normalized();
+                Vector3<double> along = SafeNormalize(segment.Velocity(u));
+                Vector3<double> side = new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
+                side = SafeNormalize(side - along * Dot(side, along));
                 // A point of the sphere of u, a little inside or outside its surface, and a direction near that of the strand
-                SdfVector target = segment.Position(u) + side * (segment.Radius(u) * (0.7 + 0.4 * random.NextDouble()));
+                Vector3<double> target = segment.Position(u) + side * (segment.Radius(u) * (0.7 + 0.4 * random.NextDouble()));
                 double tilt = (1 + 9 * random.NextDouble()) * Math.PI / 180 * (random.Next(2) == 0 ? 1 : -1);
-                SdfVector turn = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
-                turn = (turn - along * SdfVector.Dot(turn, along)).Normalized();
-                SdfVector dir = (along * std.cos(tilt) + turn * std.sin(tilt)).Normalized();
+                Vector3<double> turn = new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
+                turn = SafeNormalize(turn - along * Dot(turn, along));
+                Vector3<double> dir = SafeNormalize(along * std.cos(tilt) + turn * std.sin(tilt));
                 if (random.Next(2) == 0)
                 {
                     dir = -dir;
                 }
-                SdfVector origin = target - dir * (2 * size);
+                Vector3<double> origin = target - dir * (2 * size);
                 double expected = BruteForce(segment, origin, dir, 200000);
-                bool hit = segment.Intersect(origin, dir, 0, 1e30, out double t, out double hitU, out SdfVector normal);
+                bool hit = segment.Intersect(origin, dir, 0, 1e30, out double t, out double hitU, out Vector3<double> normal);
                 if (expected < double.MaxValue)
                 {
                     ++total;
@@ -238,14 +238,14 @@ namespace pbrt
         }
 
         // The reference for the strand with flat caps: the union of the spheres cut by the planes of the ends; the entry of the ray into it
-        private static double FlatBruteForce(RocapSegment segment, SdfVector o, SdfVector d, int count)
+        private static double FlatBruteForce(RocapSegment segment, Vector3<double> o, Vector3<double> d, int count)
         {
-            SdfVector p0 = segment.Position(0), p1 = segment.Position(1);
-            SdfVector t0 = segment.Velocity(0).Normalized(), t1 = segment.Velocity(1).Normalized();
+            Vector3<double> p0 = segment.Position(0), p1 = segment.Position(1);
+            Vector3<double> t0 = SafeNormalize(segment.Velocity(0)), t1 = SafeNormalize(segment.Velocity(1));
             // The interval of the ray inside the slab: (p - p0) . t0 >= 0 and (p - p1) . t1 <= 0
             double low = 0, high = double.MaxValue;
-            double[] numerators = { SdfVector.Dot(p0 - o, t0), SdfVector.Dot(p1 - o, t1) };
-            double[] slopes = { SdfVector.Dot(d, t0), SdfVector.Dot(d, t1) };
+            double[] numerators = { Dot(p0 - o, t0), Dot(p1 - o, t1) };
+            double[] slopes = { Dot(d, t0), Dot(d, t1) };
             // first plane: t * slope0 >= numerator0; second: t * slope1 <= numerator1
             if (slopes[0] > 0)
             {
@@ -280,9 +280,9 @@ namespace pbrt
                 {
                     continue;
                 }
-                SdfVector c = segment.Position(u) - o;
-                double b = SdfVector.Dot(c, d);
-                double h = b * b - SdfVector.Dot(c, c) + r * r;
+                Vector3<double> c = segment.Position(u) - o;
+                double b = Dot(c, d);
+                double h = b * b - Dot(c, c) + r * r;
                 if (h < 0)
                 {
                     continue;
@@ -303,14 +303,14 @@ namespace pbrt
         public static void StraightStrandIsACylinder()
         {
             const double r = 0.1;
-            SdfVector[] p = { new SdfVector(0, 0, 0), new SdfVector(4.0 / 3, 0, 0), new SdfVector(8.0 / 3, 0, 0), new SdfVector(4, 0, 0) };
+            Vector3<double>[] p = { new Vector3<double>(0, 0, 0), new Vector3<double>(4.0 / 3, 0, 0), new Vector3<double>(8.0 / 3, 0, 0), new Vector3<double>(4, 0, 0) };
             RocapSegment segment = new RocapSegment(p, new double[] { r, r, r, r }, 0, 1);
             Random random = new Random(5);
             int rays = 0, missed = 0;
             double worst = 0;
             foreach (double slant in new double[] { 0, 1, 4 })
             {
-                SdfVector d = new SdfVector(slant, 0, 1).Normalized();
+                Vector3<double> d = SafeNormalize(new Vector3<double>(slant, 0, 1));
                 for (int i = 0; i < 20000; ++i)
                 {
                     // The distance from the axis: most of the rays near the silhouette, up to 1e-9 of the radius from it (a ray
@@ -319,10 +319,10 @@ namespace pbrt
                     double y = (random.Next(2) == 0 ? -1 : 1) * r * fraction, x = 0.5 + 3 * random.NextDouble();
                     double depth = std.sqrt(r * r - y * y);
                     // The point of the cylinder that is hit, and the ray to it from 3 away
-                    SdfVector hit = new SdfVector(x, y, -depth);
-                    SdfVector o = hit - d * 3;
+                    Vector3<double> hit = new Vector3<double>(x, y, -depth);
+                    Vector3<double> o = hit - d * 3;
                     ++rays;
-                    if (!segment.Intersect(o, d, 0, 1e30, out double t, out double u, out SdfVector normal))
+                    if (!segment.Intersect(o, d, 0, 1e30, out double t, out double u, out Vector3<double> normal))
                     {
                         ++missed;
                         continue;
@@ -341,18 +341,18 @@ namespace pbrt
             RocapSegment segment = Hook(0.25, 0.2, 0.15, 0.2);
             segment.FlatCaps = true;
             Random random = new Random(21);
-            segment.Bounds(out SdfVector low, out SdfVector high);
-            SdfVector center = 0.5 * (low + high);
-            double size = (high - low).Length();
+            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
+            Vector3<double> center = 0.5 * (low + high);
+            double size = Length(high - low);
             int total = 0, missed = 0, extra = 0, caps = 0;
             double worst = 0;
             for (int k = 0; k < 3000; ++k)
             {
-                SdfVector dir = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5).Normalized();
-                SdfVector target = center + new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5) * size * 0.7;
-                SdfVector origin = target - dir * (3 * size);
+                Vector3<double> dir = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
+                Vector3<double> target = center + new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5) * size * 0.7;
+                Vector3<double> origin = target - dir * (3 * size);
                 double expected = FlatBruteForce(segment, origin, dir, 40000);
-                bool hit = segment.Intersect(origin, dir, 0, 1e30, out double t, out double u, out SdfVector normal);
+                bool hit = segment.Intersect(origin, dir, 0, 1e30, out double t, out double u, out Vector3<double> normal);
                 if (expected < double.MaxValue)
                 {
                     ++total;
@@ -361,7 +361,7 @@ namespace pbrt
                         ++missed;
                         continue;
                     }
-                    if (std.abs(SdfVector.Dot(normal, segment.Velocity(0).Normalized())) > 0.999999 || std.abs(SdfVector.Dot(normal, segment.Velocity(1).Normalized())) > 0.999999)
+                    if (std.abs(Dot(normal, SafeNormalize(segment.Velocity(0)))) > 0.999999 || std.abs(Dot(normal, SafeNormalize(segment.Velocity(1)))) > 0.999999)
                     {
                         ++caps;
                     }
@@ -398,7 +398,7 @@ namespace pbrt
             settings.renderFromObject = new Transform();
             settings.objectFromRender = new Transform();
             settings.epsilon = 1e-6;
-            SdfVector[] p = { new SdfVector(0, 0, 0), new SdfVector(1, 0, 0), new SdfVector(2, 0, 0), new SdfVector(3, 0, 0) };
+            Vector3<double>[] p = { new Vector3<double>(0, 0, 0), new Vector3<double>(1, 0, 0), new Vector3<double>(2, 0, 0), new Vector3<double>(3, 0, 0) };
             RocapSegment segment = new RocapSegment(p, new double[] { 0.2, 0.2, 0.2, 0.2 }, 0, 1);
             segment.FlatCaps = flat;
             return new RocapShape(settings, segment);
@@ -691,29 +691,29 @@ namespace pbrt
         {
             RocapSegment segment = Hook(0.02, 0.018, 0.015, 0.012);
             Random random = new Random(17);
-            segment.Bounds(out SdfVector low, out SdfVector high);
-            SdfVector center = 0.5 * (low + high);
-            double size = (high - low).Length();
+            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
+            Vector3<double> center = 0.5 * (low + high);
+            double size = Length(high - low);
             int hits = 0, again = 0, near = 0;
             for (int k = 0; k < 60000; ++k)
             {
-                SdfVector dir = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5).Normalized();
-                SdfVector target = center + new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5) * size * 0.7;
-                SdfVector origin = target - dir * (3 * size);
-                if (!segment.Intersect(origin, dir, 0, 1e30, out double t, out double u, out SdfVector normal))
+                Vector3<double> dir = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
+                Vector3<double> target = center + new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5) * size * 0.7;
+                Vector3<double> origin = target - dir * (3 * size);
+                if (!segment.Intersect(origin, dir, 0, 1e30, out double t, out double u, out Vector3<double> normal))
                 {
                     continue;
                 }
                 ++hits;
-                SdfVector point = origin + dir * t;
+                Vector3<double> point = origin + dir * t;
                 // leave to the outside, from a point offset along the normal by the error bound of a float position
-                SdfVector leave = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5).Normalized();
-                if (SdfVector.Dot(leave, normal) < 0)
+                Vector3<double> leave = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
+                if (Dot(leave, normal) < 0)
                 {
                     leave = -1 * leave;
                 }
-                SdfVector start = point + normal * 1e-6;
-                if (segment.Intersect(start, leave, 1e-6 * size, 1e30, out double t2, out double u2, out SdfVector n2))
+                Vector3<double> start = point + normal * 1e-6;
+                if (segment.Intersect(start, leave, 1e-6 * size, 1e30, out double t2, out double u2, out Vector3<double> n2))
                 {
                     // a legitimate hit of another part of the strand is farther than a few radii or comes from a bend; a hit at the origin is a fault
                     if (t2 < 0.01 * segment.Radius(u))

@@ -18,7 +18,12 @@ has a choice, the one that leaves fewer ties between an extension and anything b
   moved to `Float` unless the method fails at 32 bits; every `double` that stays is listed below with its reason, as pbrt-v4's own are
   (`DifferenceOfProducts`, the error-free transformations, the spectral tables).
 * `std::` functions are called through `std.cs` (`std.sqrt`, `std.max`), `pstd::` through `util/pstd.cs`. No `System.Math` in ported code.
-* One vector family: `Vector3f`, `Point3f`, `Normal3f` and their 2D and integer forms from `util/vecmath.cs`.
+* One vector family, in `util/vecmath.cs`: `Vector3f`, `Point3f`, `Normal3f` and their 2D and integer forms are the types of the
+  renderer and stay as they are. Beside them are the generic `Vector3<T>` (and `Vector2<T>`, `Point2<T>`, `Point3<T>` as they are
+  needed) for floating-point `T`, used only where a precision other than that of `Float` is asked for by name, such as
+  `Vector3<double>` in a build where `Float` is `float`. Its functions are pbrt's free functions (`Dot`, `Cross`, `Length`,
+  `LengthSquared`), not members.
+* Nothing is seeded from the clock or ordered by which thread ends first: the same scene gives the same numbers in every run.
 * One of each utility: quadratic and cubic solvers, bisection and Newton's method, random numbers (`RNG`), in `util/`.
 * Subfolders by area for what pbrt-v4 does not have (`shapes/`, `materials/`, `media/`, `lights/`, `integrators/`, `textures/`,
   `sdf/` and so on), tests beside their sources; pbrt-v4's own files stay where pbrt-v4 has them.
@@ -47,7 +52,13 @@ has a choice, the one that leaves fewer ties between an extension and anything b
    * b. What 1a left: `Math.PI` (1,437) and `MathF.PI` (77) to `Pi` together with the pass on `Float`; `Math.Round` (123) and
      `Math.Sign` (55) case by case (`std::round` rounds halves away from zero, `Math.Round` to even); the same pass over `ext`, `osl`,
      `materialx`, `oidn`.
-   * c. One vector family: the nine structs above onto `util/vecmath.cs`.
+   * c. One vector family: **begun**. `SdfVector` (101 files) is `Vector3<double>`: `SdfVector.Dot`/`Cross` are `Dot`/`Cross`,
+     `.Length()` and `.LengthSquared()` are `Length(v)` and `LengthSquared(v)`, `.Normalized()` is `SafeNormalize(v)` (it keeps
+     the z axis for the vector of no length, which pbrt's `Normalize` does not). 755 calls were rewritten from the compiler's
+     own list of them. Same numbers: the output of 168 tests is the same line for line apart from timings, and that of 136
+     more apart from timings and the two `Sdf.Importance*` tests of 1f. The
+     continuation lines of the statements that got longer are no longer aligned (style stage). Still to move:
+     `UgpVector`, `BoundVector`, `Vec3d`, `LineVector`, `RetroVector`, `DualVector`, `Point3d`, `ManifoldVec2`.
    * d. One set of root solvers in `util/root.cs`: **begun**. It holds `SolveQuadratic` and `SolveCubic` (from `cubicsolver.cs`),
      `PolynomialRoots`, `EvaluatePolynomial` and `FindClosedRoot` (from `polynomialroots.cs`); both files are gone. Now sharing them:
      the quadratic of `rocap.cs` (pbrt's `Quadratic`) and of `util/micrograin.cs`, and the bracketed Newton searches of
@@ -58,8 +69,12 @@ has a choice, the one that leaves fewer ties between an extension and anything b
      `double` where pbrt's is `Float`), `shapes_blobby.cs` (`Refine`, the Illinois method on a function).
    * e. One random number generator: `System.Random` to `RNG`. **Done outside the tests** (16 generators in 14 files, 31 December
      2026); `(Float)NextDouble()`, which can round up to 1, is `Uniform<Float>()` now. The tables and scatterings they seed
-     (fur, fabric, paper, ice halo, aurora, light cache, proxy tracing centroids) have other numbers than before. Left: the tests
-     (233 uses), and `gpisshape.cs`, whose fallback generator is seeded from `Environment.TickCount`.
+     (fur, fabric, paper, ice halo, aurora, light cache, proxy tracing centroids) have other numbers than before. The Gaussian
+     process shapes no longer seed a generator from `Environment.TickCount` for the rays traced outside of a sample: the
+     realization of such a ray is a sequence of the hash of the ray (`gpisshape.cs`, `scgpis.cs`). Left: the tests (233 uses).
+   * f. Determinism: the area sampler of the SDF shapes (`sdfsampling.cs`) gathered its triangles in the order in which the
+     threads ended, so `Sdf.Importance*` printed other numbers in every run; the chunks keep their places now. The other
+     163 `lock` blocks outside the tests have not been read for the same mistake yet.
 2. **`Float`**: pbrt-v4's own code back to pbrt-v4's types first (triangle mesh, shapes, cameras, lights), then each added feature.
    * `Triangle.IntersectTriangle` (`shapes.cs`): **done**, the edge functions are pbrt-v4's again (`DifferenceOfProducts` in `Float`,
      the fall back to `double` only where one is zero).

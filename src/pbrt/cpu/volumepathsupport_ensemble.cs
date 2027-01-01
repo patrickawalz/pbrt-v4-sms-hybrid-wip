@@ -25,7 +25,7 @@ namespace pbrt
     public abstract unsafe partial class VolumePathSupport
     {
         // The shares of the emitter strategy and of CPNEE for a light, and its cone (CPNEE needs the cone of an area light that the point is outside of)
-        private static void EnsembleShares(ScEnsembleBxDF ensemble, Light light, out Float emitter, out Float cpnee, out SdfVector axis, out double cosHalf)
+        private static void EnsembleShares(ScEnsembleBxDF ensemble, Light light, out Float emitter, out Float cpnee, out Vector3<double> axis, out double cosHalf)
         {
             ScEnsembleHit hit = ensemble.Hit;
             bool cone = false;
@@ -60,7 +60,7 @@ namespace pbrt
         protected Float EnsembleLightPdf(ScEnsembleBxDF ensemble, LightSampleContext context, Light light, Vector3f wi)
         {
             Float emitter, cpnee;
-            SdfVector axis;
+            Vector3<double> axis;
             double cosHalf;
             EnsembleShares(ensemble, light, out emitter, out cpnee, out axis, out cosHalf);
             Float pdf = 0;
@@ -71,7 +71,7 @@ namespace pbrt
             if (cpnee > 0)
             {
                 ScEnsembleHit hit = ensemble.Hit;
-                pdf += cpnee * (Float)hit.CpneePdf(-hit.direction, new SdfVector(wi.x, wi.y, wi.z), axis, cosHalf);
+                pdf += cpnee * (Float)hit.CpneePdf(-hit.direction, new Vector3<double>(wi.x, wi.y, wi.z), axis, cosHalf);
             }
             return pointLightSampler.PMF(context, light) * pdf;
         }
@@ -97,7 +97,7 @@ namespace pbrt
         {
             Light light = sampledLight.light;
             Float emitter, cpnee;
-            SdfVector axis;
+            Vector3<double> axis;
             double cosHalf;
             EnsembleShares(ensemble, light, out emitter, out cpnee, out axis, out cosHalf);
             if (!(emitter + cpnee > 0))
@@ -106,7 +106,7 @@ namespace pbrt
             }
             ScEnsembleHit hit = ensemble.Hit;
             Vector3f wo = isect.wo;
-            SdfVector woS = new SdfVector(wo.x, wo.y, wo.z);
+            Vector3<double> woS = new Vector3<double>(wo.x, wo.y, wo.z);
             Float uTechnique = sampler.Get1D();
             Vector3f wi;
             SampledSpectrum Le;
@@ -114,7 +114,7 @@ namespace pbrt
             Float pEmitter = 0, pCpnee = 0;
             if (cpnee > 0 && uTechnique * (emitter + cpnee) < cpnee)
             {
-                SdfVector wiS;
+                Vector3<double> wiS;
                 double density;
                 if (!hit.CpneeSample(woS, axis, cosHalf, uLight.x, uLight.y, out wiS, out density))
                 {
@@ -144,7 +144,7 @@ namespace pbrt
                 Le = ls.value().L;
                 pLight = ls.value().pLight;
                 pEmitter = ls.value().pdf;
-                pCpnee = cpnee > 0 ? (Float)hit.CpneePdf(woS, new SdfVector(wi.x, wi.y, wi.z), axis, cosHalf) : 0;
+                pCpnee = cpnee > 0 ? (Float)hit.CpneePdf(woS, new Vector3<double>(wi.x, wi.y, wi.z), axis, cosHalf) : 0;
             }
             ctx.lastLightDirection = wi;
             SampledSpectrum f = bsdf.f(wo, wi) * AbsDot(wi, isect.shading.n);

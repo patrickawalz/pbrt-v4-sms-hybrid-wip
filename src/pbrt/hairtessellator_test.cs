@@ -11,16 +11,16 @@ namespace pbrt
     public static class HairTessellatorTests
     {
         // The farthest that the curve is from the straight pieces between the cuts, in radii of the strand
-        private static double Worst(SdfVector[] p, double[] r, List<double> cuts)
+        private static double Worst(Vector3<double>[] p, double[] r, List<double> cuts)
         {
             double worst = 0;
             for (int i = 0; i + 1 < cuts.Count; ++i)
             {
-                SdfVector start = HairTessellator.Point(p, cuts[i]), chord = HairTessellator.Point(p, cuts[i + 1]) - start;
+                Vector3<double> start = HairTessellator.Point(p, cuts[i]), chord = HairTessellator.Point(p, cuts[i + 1]) - start;
                 for (int k = 1; k < 40; ++k)
                 {
                     double t = cuts[i] + (cuts[i + 1] - cuts[i]) * k / 40;
-                    double distance = SdfVector.Cross(chord, HairTessellator.Point(p, t) - start).Length() / chord.Length();
+                    double distance = Length(Cross(chord, HairTessellator.Point(p, t) - start)) / Length(chord);
                     worst = std.max(worst, distance / HairTessellator.Value(r, t));
                 }
             }
@@ -32,11 +32,11 @@ namespace pbrt
         {
             double[] r = { 0.01, 0.01, 0.01, 0.01 };
             // A straight curve is not cut
-            SdfVector[] straight = { new SdfVector(0, 0, 0), new SdfVector(1, 0, 0), new SdfVector(2, 0, 0), new SdfVector(3, 0, 0) };
+            Vector3<double>[] straight = { new Vector3<double>(0, 0, 0), new Vector3<double>(1, 0, 0), new Vector3<double>(2, 0, 0), new Vector3<double>(3, 0, 0) };
             CHECK_EQ(HairTessellator.Adaptive(straight, r, 10, 0.1, 6).Count, 2);
             // A curve that bends one way and then the other, with its middle on the chord and its end tangents alike, is cut
-            SdfVector[] wave = { new SdfVector(0, 0, 0), new SdfVector(1, 1, 0), new SdfVector(2, -1, 0), new SdfVector(3, 0, 0) };
-            SdfVector middle = HairTessellator.Point(wave, 0.5);
+            Vector3<double>[] wave = { new Vector3<double>(0, 0, 0), new Vector3<double>(1, 1, 0), new Vector3<double>(2, -1, 0), new Vector3<double>(3, 0, 0) };
+            Vector3<double> middle = HairTessellator.Point(wave, 0.5);
             CHECK_LT(std.abs(middle.y), 1e-12);
             List<double> cuts = HairTessellator.Adaptive(wave, r, 10, 0.1, 8);
             Console.WriteLine("hair tessellator: the wave in " + (cuts.Count - 1) + " parts, at most " + Worst(wave, r, cuts) + " radii from the curve");
@@ -59,12 +59,12 @@ namespace pbrt
         [TEST("HairTessellator", "TubesAreAroundTheCenterline")]
         public static void TubesAreAroundTheCenterline()
         {
-            SdfVector[] p = { new SdfVector(0, 0, 0), new SdfVector(1, 1, 0.5), new SdfVector(2, -1, 0.2), new SdfVector(3, 0, -0.4) };
+            Vector3<double>[] p = { new Vector3<double>(0, 0, 0), new Vector3<double>(1, 1, 0.5), new Vector3<double>(2, -1, 0.2), new Vector3<double>(3, 0, -0.4) };
             double[] r = { 0.05, 0.04, 0.03, 0.01 };
             foreach (int sides in new int[] { 2, 6 })
             {
                 List<double> cuts = HairTessellator.Adaptive(p, r, 10, 0.1, 6);
-                List<SdfVector> centers = new List<SdfVector>(), tangents = new List<SdfVector>();
+                List<Vector3<double>> centers = new List<Vector3<double>>(), tangents = new List<Vector3<double>>();
                 List<double> radii = new List<double>(), along = new List<double>();
                 foreach (double t in cuts)
                 {
@@ -81,17 +81,17 @@ namespace pbrt
                 CHECK_EQ(indices.Count, 6 * (perRing - 1) * (cuts.Count - 1));
                 for (int ring = 0; ring < cuts.Count; ++ring)
                 {
-                    SdfVector tangent = tangents[ring].Normalized();
+                    Vector3<double> tangent = SafeNormalize(tangents[ring]);
                     for (int k = 0; k < perRing; ++k)
                     {
                         int at = 3 * (ring * perRing + k);
-                        SdfVector offset = new SdfVector(positions[at], positions[at + 1], positions[at + 2]) - centers[ring];
-                        SdfVector normal = new SdfVector(normals[at], normals[at + 1], normals[at + 2]);
+                        Vector3<double> offset = new Vector3<double>(positions[at], positions[at + 1], positions[at + 2]) - centers[ring];
+                        Vector3<double> normal = new Vector3<double>(normals[at], normals[at + 1], normals[at + 2]);
                         // At the radius from the centerline, across it, with a normal of unit length across it too
-                        CHECK_LT(std.abs(offset.Length() - radii[ring]), 1e-6);
-                        CHECK_LT(std.abs(SdfVector.Dot(offset, tangent)), 1e-6);
-                        CHECK_LT(std.abs(normal.Length() - 1), 1e-5);
-                        CHECK_LT(std.abs(SdfVector.Dot(normal, tangent)), 1e-5);
+                        CHECK_LT(std.abs(Length(offset) - radii[ring]), 1e-6);
+                        CHECK_LT(std.abs(Dot(offset, tangent)), 1e-6);
+                        CHECK_LT(std.abs(Length(normal) - 1), 1e-5);
+                        CHECK_LT(std.abs(Dot(normal, tangent)), 1e-5);
                     }
                 }
                 foreach (int index in indices)

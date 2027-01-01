@@ -27,10 +27,10 @@ namespace pbrt
         }
 
         // The longitude about the y axis (u) and the angle from the +y pole over pi (v) of the direction of p
-        public static void Sphere(SdfVector p, out double u, out double v)
+        public static void Sphere(Vector3<double> p, out double u, out double v)
         {
             u = Turn(p.x, p.z);
-            double length = p.Length();
+            double length = Length(p);
             v = length > 0 ? std.acos(std.min(std.max(p.y / length, -1), 1)) / Math.PI : 0;
         }
 
@@ -70,17 +70,17 @@ namespace pbrt
 
         // The u about the axis from a to b (from the direction across that is fixed by the axis the direction is least along) and
         // the fraction along the axis of p, from the back of the cap at a to the front of the cap at b
-        public static void Capsule(SdfVector p, SdfVector a, SdfVector b, double radius, out double u, out double v)
+        public static void Capsule(Vector3<double> p, Vector3<double> a, Vector3<double> b, double radius, out double u, out double v)
         {
-            SdfVector axis = b - a;
-            double length = axis.Length();
-            SdfVector direction = length > 0 ? axis / length : new SdfVector(0, 1, 0);
-            SdfVector helper = std.abs(direction.x) <= std.abs(direction.y) && std.abs(direction.x) <= std.abs(direction.z) ? new SdfVector(1, 0, 0)
-                             : (std.abs(direction.y) <= std.abs(direction.z) ? new SdfVector(0, 1, 0) : new SdfVector(0, 0, 1));
-            SdfVector across = SdfVector.Cross(direction, helper).Normalized(), around = SdfVector.Cross(direction, across);
-            SdfVector r = p - a;
-            u = Wrap(std.atan2(SdfVector.Dot(r, around), SdfVector.Dot(r, across)) / (2 * Math.PI));
-            v = std.min(std.max((SdfVector.Dot(r, direction) + radius) / (length + 2 * radius), 0), 1);
+            Vector3<double> axis = b - a;
+            double length = Length(axis);
+            Vector3<double> direction = length > 0 ? axis / length : new Vector3<double>(0, 1, 0);
+            Vector3<double> helper = std.abs(direction.x) <= std.abs(direction.y) && std.abs(direction.x) <= std.abs(direction.z) ? new Vector3<double>(1, 0, 0)
+                             : (std.abs(direction.y) <= std.abs(direction.z) ? new Vector3<double>(0, 1, 0) : new Vector3<double>(0, 0, 1));
+            Vector3<double> across = SafeNormalize(Cross(direction, helper)), around = Cross(direction, across);
+            Vector3<double> r = p - a;
+            u = Wrap(std.atan2(Dot(r, around), Dot(r, across)) / (2 * Math.PI));
+            v = std.min(std.max((Dot(r, direction) + radius) / (length + 2 * radius), 0), 1);
         }
     }
 }

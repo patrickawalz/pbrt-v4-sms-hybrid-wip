@@ -42,7 +42,7 @@ namespace pbrt
     {
         public SdfBoxFrame(double hx, double hy, double hz, double thickness)
         {
-            halfExtent = new SdfVector(hx, hy, hz);
+            halfExtent = new Vector3<double>(hx, hy, hz);
             this.thickness = thickness;
         }
 
@@ -52,7 +52,7 @@ namespace pbrt
             return std.sqrt(ox * ox + oy * oy + oz * oz) + std.min(std.max(x, std.max(y, z)), 0);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return SdfExtent.Symmetric(halfExtent.x + thickness, halfExtent.y + thickness, halfExtent.z + thickness, out lower, out upper, out grows);
         }
@@ -72,21 +72,21 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double px = std.abs(p.x) - halfExtent.x, py = std.abs(p.y) - halfExtent.y, pz = std.abs(p.z) - halfExtent.z;
             double qx = std.abs(px + thickness) - thickness, qy = std.abs(py + thickness) - thickness, qz = std.abs(pz + thickness) - thickness;
             return std.min(std.min(Bar(px, qy, qz), Bar(qx, py, qz)), Bar(qx, qy, pz));
         }
 
-        private readonly SdfVector halfExtent;
+        private readonly Vector3<double> halfExtent;
         private readonly double thickness;
     }
 
     // A part of a torus in the plane z = 0: the arc of the ring within the half angle (degrees) of the y axis, with round ends
     public sealed class SdfCappedTorus : SdfExactNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             u = SdfNativeUv.Wrap(std.atan2(p.x, p.y) / (2 * Math.PI) + 0.5);
             v = SdfNativeUv.Tube(std.sqrt(p.x * p.x + p.y * p.y) - majorRadius, p.z);
@@ -102,12 +102,12 @@ namespace pbrt
             this.minorRadius = minorRadius;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             // The arc reaches down to the height of its ends, and sideways to them unless it passes the widest point of the ring
             double side = (cosine > 0 ? sine : 1) * majorRadius + minorRadius;
-            lower = new SdfVector(-side, majorRadius * cosine - minorRadius, -minorRadius);
-            upper = new SdfVector(side, majorRadius + minorRadius, minorRadius);
+            lower = new Vector3<double>(-side, majorRadius * cosine - minorRadius, -minorRadius);
+            upper = new Vector3<double>(side, majorRadius + minorRadius, minorRadius);
             grows = true;
             return true;
         }
@@ -121,7 +121,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double x = std.abs(p.x);
             double k = cosine * x > sine * p.y ? x * sine + p.y * cosine : std.sqrt(x * x + p.y * p.y);
@@ -134,7 +134,7 @@ namespace pbrt
     // A link of a chain in the plane z = 0: two half rings of the radius R joined by straight parts of the half length le
     public sealed class SdfLink : SdfExactNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             // The fraction of the loop of the core (the two half circles about the ends of the straight part, and the two straight sides)
             double loop = 2 * Math.PI * majorRadius + 4 * halfLength, along;
@@ -167,16 +167,16 @@ namespace pbrt
             this.minorRadius = minorRadius;
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             double qy = p.y - std.min(std.max(p.y, -halfLength), halfLength);
             double w = std.sqrt(p.x * p.x + qy * qy), ring = w - majorRadius;
             double length = std.sqrt(ring * ring + p.z * p.z);
             double scale = w > 0 ? ring / w : 0;
-            return new SdfVector(p.x * scale / length, qy * scale / length, p.z / length);
+            return new Vector3<double>(p.x * scale / length, qy * scale / length, p.z / length);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return SdfExtent.Symmetric(majorRadius + minorRadius, halfLength + majorRadius + minorRadius, minorRadius, out lower, out upper, out grows);
         }
@@ -190,7 +190,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double y = std.max(std.abs(p.y) - halfLength, 0);
             double ring = std.sqrt(p.x * p.x + y * y) - majorRadius;
@@ -209,7 +209,7 @@ namespace pbrt
             this.halfHeight = halfHeight;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return SdfExtent.Symmetric(apothem * 1.1547005383792517, apothem * 1.1547005383792517, halfHeight, out lower, out upper, out grows);
         }
@@ -230,7 +230,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             const double kx = -0.8660254037844386, ky = 0.5, kz = 0.5773502691896258;
             double x = std.abs(p.x), y = std.abs(p.y), z = std.abs(p.z);
@@ -257,7 +257,7 @@ namespace pbrt
             this.halfHeight = halfHeight;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return SdfExtent.Symmetric(size, size * 1.1547005383792517, halfHeight, out lower, out upper, out grows);
         }
@@ -277,7 +277,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             const double k = 1.7320508075688772;
             double x = std.abs(p.x) - size, y = p.y + size / k;
@@ -300,7 +300,7 @@ namespace pbrt
     // A cylinder along y of the given radius and half height whose rims are rounded with the given radius
     public sealed class SdfRoundedCylinder : SdfExactNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             u = SdfNativeUv.Turn(p.x, p.z);
             v = SdfNativeUv.Profile(std.sqrt(p.x * p.x + p.z * p.z), p.y, 0, -halfHeight, radius, -halfHeight, radius, halfHeight, 0, halfHeight);
@@ -314,20 +314,20 @@ namespace pbrt
             this.halfHeight = halfHeight;
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             double length = std.sqrt(p.x * p.x + p.z * p.z);
             double ex = length - (radius - rounding), ey = std.abs(p.y) - (halfHeight - rounding);
             double ux = length > 0 ? p.x / length : 1, uz = length > 0 ? p.z / length : 0, vy = p.y < 0 ? -1 : 1;
             if (std.max(ex, ey) <= 0)
             {
-                return ex > ey ? new SdfVector(ux, 0, uz) : new SdfVector(0, vy, 0);
+                return ex > ey ? new Vector3<double>(ux, 0, uz) : new Vector3<double>(0, vy, 0);
             }
             double hx = std.max(ex, 0), hy = std.max(ey, 0), f = std.sqrt(hx * hx + hy * hy);
-            return new SdfVector(hx * ux / f, hy * vy / f, hx * uz / f);
+            return new Vector3<double>(hx * ux / f, hy * vy / f, hx * uz / f);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return SdfExtent.Symmetric(radius, halfHeight, radius, out lower, out upper, out grows);
         }
@@ -340,7 +340,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double q = std.sqrt(p.x * p.x + p.z * p.z);
             return SdfOutline.Box(q, p.y, radius - rounding, halfHeight - rounding) - rounding;
@@ -352,7 +352,7 @@ namespace pbrt
     // A cone along y cut at both ends: the radius r1 at y = -halfHeight and r2 at y = halfHeight
     public sealed class SdfCappedCone : SdfExactNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             u = SdfNativeUv.Turn(p.x, p.z);
             v = SdfNativeUv.Profile(std.sqrt(p.x * p.x + p.z * p.z), p.y, 0, -halfHeight, r1, -halfHeight, r2, halfHeight, 0, halfHeight);
@@ -382,7 +382,7 @@ namespace pbrt
             }
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             // Away from the closest point of the outline, in the half plane of the point and the axis
             double q = std.sqrt(p.x * p.x + p.z * p.z), y = p.y;
@@ -394,19 +394,19 @@ namespace pbrt
             double distance = std.sqrt(best) * (inside ? -1 : 1);
             if (distance == 0)
             {
-                return new SdfVector(0, 1, 0);
+                return new Vector3<double>(0, 1, 0);
             }
             double gq = (q - cx) / distance, gy = (y - cy) / distance;
-            return q > 0 ? new SdfVector(gq * p.x / q, gy, gq * p.z / q) : new SdfVector(gq, gy, 0);
+            return q > 0 ? new Vector3<double>(gq * p.x / q, gy, gq * p.z / q) : new Vector3<double>(gq, gy, 0);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return SdfExtent.Symmetric(std.max(r1, r2), halfHeight, std.max(r1, r2), out lower, out upper, out grows);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double q = std.sqrt(p.x * p.x + p.z * p.z), y = p.y;
             double distance = std.min(SdfOutline.Segment(q, y, 0, -halfHeight, r1, -halfHeight),
@@ -453,7 +453,7 @@ namespace pbrt
     // Two balls, of the radius r1 at the origin and r2 at the height h on y, and the cone that touches both
     public sealed class SdfRoundCone : SdfExactNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             u = SdfNativeUv.Turn(p.x, p.z);
             v = std.min(std.max((p.y + r1) / (height + r1 + r2), 0), 1);
@@ -469,31 +469,31 @@ namespace pbrt
             a = std.sqrt(std.max(1 - b * b, 0));
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             double q = std.sqrt(p.x * p.x + p.z * p.z), y = p.y;
             double k = -q * b + y * a;
             if (k < 0)
             {
-                return p.Normalized();
+                return SafeNormalize(p);
             }
             if (k > a * height)
             {
-                return new SdfVector(p.x, y - height, p.z).Normalized();
+                return SafeNormalize(new Vector3<double>(p.x, y - height, p.z));
             }
-            return q > 0 ? new SdfVector(a * p.x / q, b, a * p.z / q) : new SdfVector(a, b, 0);
+            return q > 0 ? new Vector3<double>(a * p.x / q, b, a * p.z / q) : new Vector3<double>(a, b, 0);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
-            lower = new SdfVector(-std.max(r1, r2), std.min(-r1, height - r2), -std.max(r1, r2));
-            upper = new SdfVector(std.max(r1, r2), std.max(r1, height + r2), std.max(r1, r2));
+            lower = new Vector3<double>(-std.max(r1, r2), std.min(-r1, height - r2), -std.max(r1, r2));
+            upper = new Vector3<double>(std.max(r1, r2), std.max(r1, height + r2), std.max(r1, r2));
             grows = true;
             return true;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double q = std.sqrt(p.x * p.x + p.z * p.z), y = p.y;
             double k = -q * b + y * a;
@@ -536,11 +536,11 @@ namespace pbrt
             this.radius = radius;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             double side = (cosine > 0 ? sine : 1) * radius;
-            lower = new SdfVector(-side, std.min(radius * cosine, 0), -side);
-            upper = new SdfVector(side, radius, side);
+            lower = new Vector3<double>(-side, std.min(radius * cosine, 0), -side);
+            upper = new Vector3<double>(side, radius, side);
             grows = true;
             return true;
         }
@@ -557,7 +557,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double q = std.sqrt(p.x * p.x + p.z * p.z), y = p.y;
             double ball = std.sqrt(q * q + y * y) - radius;
@@ -573,7 +573,7 @@ namespace pbrt
     // The part of a ball of the radius r above the plane y = h (-r < h < r)
     public sealed class SdfCutSphere : SdfExactNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             SdfNativeUv.Sphere(p, out u, out v);
             return true;
@@ -586,11 +586,11 @@ namespace pbrt
             rim = std.sqrt(std.max(radius * radius - height * height, 0));
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             double side = height > 0 ? std.sqrt(std.max(radius * radius - height * height, 0)) : radius;
-            lower = new SdfVector(-side, height, -side);
-            upper = new SdfVector(side, radius, side);
+            lower = new Vector3<double>(-side, height, -side);
+            upper = new Vector3<double>(side, radius, side);
             grows = true;
             return true;
         }
@@ -609,7 +609,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double q = std.sqrt(p.x * p.x + p.z * p.z), y = p.y;
             double length = std.sqrt(q * q + y * y);
@@ -627,7 +627,7 @@ namespace pbrt
     // A bowl: the part of a sphere of the radius r under the plane y = h, as a shell of the half thickness t with a round rim
     public sealed class SdfCutHollowSphere : SdfExactNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             SdfNativeUv.Sphere(p, out u, out v);
             return true;
@@ -641,11 +641,11 @@ namespace pbrt
             rim = std.sqrt(std.max(radius * radius - height * height, 0));
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             double reach = radius + thickness;
-            lower = new SdfVector(-reach, -reach, -reach);
-            upper = new SdfVector(reach, std.min(height + thickness, reach), reach);
+            lower = new Vector3<double>(-reach, -reach, -reach);
+            upper = new Vector3<double>(reach, std.min(height + thickness, reach), reach);
             grows = true;
             return true;
         }
@@ -660,7 +660,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double q = std.sqrt(p.x * p.x + p.z * p.z), y = p.y;
             double distance = height * q < rim * y ? std.sqrt((q - rim) * (q - rim) + (y - height) * (y - height))
@@ -683,7 +683,7 @@ namespace pbrt
             b = std.sqrt(std.max(ra * ra - a * a, 0));
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return SdfExtent.Symmetric(ra, ra, ra, out lower, out upper, out grows);
         }
@@ -698,7 +698,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double x = p.x, y = std.sqrt(p.y * p.y + p.z * p.z);
             if (x * b - y * a > distance * std.max(b - y, 0))
@@ -722,7 +722,7 @@ namespace pbrt
             this.rounding = rounding;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return SdfExtent.Symmetric(la + rounding, halfHeight, lb + rounding, out lower, out upper, out grows);
         }
@@ -740,7 +740,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double x = std.abs(p.x), y = std.abs(p.y), z = std.abs(p.z);
             double f = std.min(std.max((la * (la - 2 * x) - lb * (lb - 2 * z)) / (la * la + lb * lb), -1), 1);
@@ -761,17 +761,17 @@ namespace pbrt
         public SdfPyramid(double height)
         {
             this.height = height;
-            tip = new SdfVector(0, height, 0);
+            tip = new Vector3<double>(0, height, 0);
             // (the slope of a face: inside is under the plane through an edge of the base and the tip)
             double length = std.sqrt(height * height + 0.25);
             faceY = 0.5 / length;
             faceX = height / length;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
-            lower = new SdfVector(-0.5, 0, -0.5);
-            upper = new SdfVector(0.5, height, 0.5);
+            lower = new Vector3<double>(-0.5, 0, -0.5);
+            upper = new Vector3<double>(0.5, height, 0.5);
             grows = true;
             return true;
         }
@@ -781,7 +781,7 @@ namespace pbrt
             SdfScalar px = new SdfScalar(context, x), py = new SdfScalar(context, y), pz = new SdfScalar(context, z);
             SdfScalar ax = px.Abs(), az = pz.Abs();
             SdfScalar qx = ax.Max(az), qz = ax.Min(az);
-            SdfVector a = new SdfVector(0.5, 0, -0.5), b = new SdfVector(0.5, 0, 0.5), c = new SdfVector(-0.5, 0, 0.5), d = new SdfVector(-0.5, 0, -0.5);
+            Vector3<double> a = new Vector3<double>(0.5, 0, -0.5), b = new Vector3<double>(0.5, 0, 0.5), c = new Vector3<double>(-0.5, 0, 0.5), d = new Vector3<double>(-0.5, 0, -0.5);
             SdfScalar distance = SdfCompiledMath.TriangleDistance(qx, py, qz, a, b, tip).Min(SdfCompiledMath.TriangleDistance(qx, py, qz, b, c, tip))
                                  .Min(SdfCompiledMath.TriangleDistance(qx, py, qz, a, b, c).Min(SdfCompiledMath.TriangleDistance(qx, py, qz, a, c, d)));
             SdfCondition inside = py.Gt(0) & (faceX * (qx - 0.5) + faceY * py).Lt(0);
@@ -789,7 +789,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             // (by the symmetries, the point is taken to the wedge x >= |z|: its nearest face is the one over the edge x = 0.5)
             double x = std.abs(p.x), z = std.abs(p.z);
@@ -799,9 +799,9 @@ namespace pbrt
                 x = z;
                 z = swap;
             }
-            SdfVector q = new SdfVector(x, p.y, z);
-            SdfVector a = new SdfVector(0.5, 0, -0.5), b = new SdfVector(0.5, 0, 0.5), c = new SdfVector(-0.5, 0, 0.5),
-                      d = new SdfVector(-0.5, 0, -0.5);
+            Vector3<double> q = new Vector3<double>(x, p.y, z);
+            Vector3<double> a = new Vector3<double>(0.5, 0, -0.5), b = new Vector3<double>(0.5, 0, 0.5), c = new Vector3<double>(-0.5, 0, 0.5),
+                      d = new Vector3<double>(-0.5, 0, -0.5);
             double distance = std.min(std.min(SdfTriangle.Distance(q, a, b, tip), SdfTriangle.Distance(q, b, c, tip)),
                                        std.min(SdfTriangle.Distance(q, a, b, c), SdfTriangle.Distance(q, a, c, d)));
             bool inside = p.y > 0 && faceX * (x - 0.5) + faceY * p.y < 0;
@@ -809,13 +809,13 @@ namespace pbrt
         }
 
         private readonly double height, faceX, faceY;
-        private readonly SdfVector tip;
+        private readonly Vector3<double> tip;
     }
 
     // A triangle as a plate of the given half thickness with round edges (the distance to the triangle less the thickness)
     public sealed class SdfTriangle : SdfExactNode
     {
-        public SdfTriangle(SdfVector a, SdfVector b, SdfVector c, double thickness)
+        public SdfTriangle(Vector3<double> a, Vector3<double> b, Vector3<double> c, double thickness)
         {
             this.a = a;
             this.b = b;
@@ -824,51 +824,51 @@ namespace pbrt
         }
 
         // The distance from p to the triangle a b c (the closest point by the regions of its corners, edges and face)
-        public static double Distance(SdfVector p, SdfVector a, SdfVector b, SdfVector c)
+        public static double Distance(Vector3<double> p, Vector3<double> a, Vector3<double> b, Vector3<double> c)
         {
-            SdfVector ab = b - a, ac = c - a, ap = p - a;
-            double d1 = SdfVector.Dot(ab, ap), d2 = SdfVector.Dot(ac, ap);
+            Vector3<double> ab = b - a, ac = c - a, ap = p - a;
+            double d1 = Dot(ab, ap), d2 = Dot(ac, ap);
             if (d1 <= 0 && d2 <= 0)
             {
-                return ap.Length();
+                return Length(ap);
             }
-            SdfVector bp = p - b;
-            double d3 = SdfVector.Dot(ab, bp), d4 = SdfVector.Dot(ac, bp);
+            Vector3<double> bp = p - b;
+            double d3 = Dot(ab, bp), d4 = Dot(ac, bp);
             if (d3 >= 0 && d4 <= d3)
             {
-                return bp.Length();
+                return Length(bp);
             }
             double vc = d1 * d4 - d3 * d2;
             if (vc <= 0 && d1 >= 0 && d3 <= 0)
             {
-                return (ap - ab * (d1 / (d1 - d3))).Length();
+                return Length(ap - ab * (d1 / (d1 - d3)));
             }
-            SdfVector cp = p - c;
-            double d5 = SdfVector.Dot(ab, cp), d6 = SdfVector.Dot(ac, cp);
+            Vector3<double> cp = p - c;
+            double d5 = Dot(ab, cp), d6 = Dot(ac, cp);
             if (d6 >= 0 && d5 <= d6)
             {
-                return cp.Length();
+                return Length(cp);
             }
             double vb = d5 * d2 - d1 * d6;
             if (vb <= 0 && d2 >= 0 && d6 <= 0)
             {
-                return (ap - ac * (d2 / (d2 - d6))).Length();
+                return Length(ap - ac * (d2 / (d2 - d6)));
             }
             double va = d3 * d6 - d5 * d4;
             if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0)
             {
                 double w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
-                return (bp - (c - b) * w).Length();
+                return Length(bp - (c - b) * w);
             }
             double denominator = 1 / (va + vb + vc);
             double v = vb * denominator, u = vc * denominator;
-            return (ap - ab * v - ac * u).Length();
+            return Length(ap - ab * v - ac * u);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
-            lower = new SdfVector(std.min(a.x, std.min(b.x, c.x)) - thickness, std.min(a.y, std.min(b.y, c.y)) - thickness, std.min(a.z, std.min(b.z, c.z)) - thickness);
-            upper = new SdfVector(std.max(a.x, std.max(b.x, c.x)) + thickness, std.max(a.y, std.max(b.y, c.y)) + thickness, std.max(a.z, std.max(b.z, c.z)) + thickness);
+            lower = new Vector3<double>(std.min(a.x, std.min(b.x, c.x)) - thickness, std.min(a.y, std.min(b.y, c.y)) - thickness, std.min(a.z, std.min(b.z, c.z)) - thickness);
+            upper = new Vector3<double>(std.max(a.x, std.max(b.x, c.x)) + thickness, std.max(a.y, std.max(b.y, c.y)) + thickness, std.max(a.z, std.max(b.z, c.z)) + thickness);
             grows = true;
             return true;
         }
@@ -880,19 +880,19 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return Distance(p, a, b, c) - thickness;
         }
 
-        private readonly SdfVector a, b, c;
+        private readonly Vector3<double> a, b, c;
         private readonly double thickness;
     }
 
     // A flat quadrilateral with its corners in order around it, as a plate of the given half thickness with round edges
     public sealed class SdfQuad : SdfExactNode
     {
-        public SdfQuad(SdfVector a, SdfVector b, SdfVector c, SdfVector d, double thickness)
+        public SdfQuad(Vector3<double> a, Vector3<double> b, Vector3<double> c, Vector3<double> d, double thickness)
         {
             this.a = a;
             this.b = b;
@@ -901,10 +901,10 @@ namespace pbrt
             this.thickness = thickness;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
-            lower = new SdfVector(std.min(std.min(a.x, b.x), std.min(c.x, d.x)) - thickness, std.min(std.min(a.y, b.y), std.min(c.y, d.y)) - thickness, std.min(std.min(a.z, b.z), std.min(c.z, d.z)) - thickness);
-            upper = new SdfVector(std.max(std.max(a.x, b.x), std.max(c.x, d.x)) + thickness, std.max(std.max(a.y, b.y), std.max(c.y, d.y)) + thickness, std.max(std.max(a.z, b.z), std.max(c.z, d.z)) + thickness);
+            lower = new Vector3<double>(std.min(std.min(a.x, b.x), std.min(c.x, d.x)) - thickness, std.min(std.min(a.y, b.y), std.min(c.y, d.y)) - thickness, std.min(std.min(a.z, b.z), std.min(c.z, d.z)) - thickness);
+            upper = new Vector3<double>(std.max(std.max(a.x, b.x), std.max(c.x, d.x)) + thickness, std.max(std.max(a.y, b.y), std.max(c.y, d.y)) + thickness, std.max(std.max(a.z, b.z), std.max(c.z, d.z)) + thickness);
             grows = true;
             return true;
         }
@@ -916,19 +916,19 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return std.min(SdfTriangle.Distance(p, a, b, c), SdfTriangle.Distance(p, a, c, d)) - thickness;
         }
 
-        private readonly SdfVector a, b, c, d;
+        private readonly Vector3<double> a, b, c, d;
         private readonly double thickness;
     }
 
     // A cylinder along y without ends
     public sealed class SdfInfiniteCylinder : SdfExactNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             u = SdfNativeUv.Turn(p.x, p.z);
             v = p.y;
@@ -940,10 +940,10 @@ namespace pbrt
             this.radius = radius;
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             double length = std.sqrt(p.x * p.x + p.z * p.z);
-            return length > 0 ? new SdfVector(p.x / length, 0, p.z / length) : new SdfVector(1, 0, 0);
+            return length > 0 ? new Vector3<double>(p.x / length, 0, p.z / length) : new Vector3<double>(1, 0, 0);
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -953,7 +953,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return std.sqrt(p.x * p.x + p.z * p.z) - radius;
         }
@@ -964,7 +964,7 @@ namespace pbrt
     // A cone without end: its tip at the origin, opening downward along y with the given half angle (degrees)
     public sealed class SdfInfiniteCone : SdfExactNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             u = SdfNativeUv.Turn(p.x, p.z);
             v = std.max(std.sqrt(p.x * p.x + p.z * p.z) * sine - p.y * cosine, 0);
@@ -988,7 +988,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double q = std.sqrt(p.x * p.x + p.z * p.z), y = -p.y;
             double along = std.max(q * sine + y * cosine, 0);
@@ -1027,7 +1027,7 @@ namespace pbrt
     // 8 and 8 a square ring with a square tube)
     public sealed class SdfNormTorus : SdfNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             u = SdfNativeUv.Turn(p.x, p.z);
             v = SdfNativeUv.Tube(std.sqrt(p.x * p.x + p.z * p.z) - majorRadius, p.y);
@@ -1042,7 +1042,7 @@ namespace pbrt
             this.tubePower = tubePower;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             SdfExtent.Symmetric(majorRadius + minorRadius, minorRadius, majorRadius + minorRadius, out lower, out upper, out grows);
             grows = false;
@@ -1057,7 +1057,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return SdfNorm.Length(SdfNorm.Length(p.x, p.z, ringPower) - majorRadius, p.y, tubePower) - minorRadius;
         }
@@ -1074,7 +1074,7 @@ namespace pbrt
             this.power = power;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             SdfExtent.Symmetric(radius, radius, radius, out lower, out upper, out grows);
             grows = false;
@@ -1088,7 +1088,7 @@ namespace pbrt
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return SdfNorm.Length(p.x, p.y, p.z, power) - radius;
         }

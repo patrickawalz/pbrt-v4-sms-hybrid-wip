@@ -123,10 +123,10 @@ namespace pbrt
                 }
                 return;
             }
-            SdfVector[] points = new SdfVector[4];
+            Vector3<double>[] points = new Vector3<double>[4];
             for (int k = 0; k < 4; ++k)
             {
-                points[k] = new SdfVector(c[k].x, c[k].y, c[k].z);
+                points[k] = new Vector3<double>(c[k].x, c[k].y, c[k].z);
             }
             // The half width, in a line from one end to the other
             double h0 = 0.5 * w0, h1 = 0.5 * w1;
@@ -140,7 +140,7 @@ namespace pbrt
                     // The part of the cubic curve from a to b: its control values are the blossoms (a, a, a), (a, a, b), (a, b, b)
                     // and (b, b, b)
                     double a = (double)i / pieces, b = (double)(i + 1) / pieces;
-                    SdfVector[] part = { Blossom(points, a, a, a), Blossom(points, a, a, b), Blossom(points, a, b, b), Blossom(points, b, b, b) };
+                    Vector3<double>[] part = { Blossom(points, a, a, a), Blossom(points, a, a, b), Blossom(points, a, b, b), Blossom(points, b, b, b) };
                     double[] radii = { Blossom(halves, a, a, a), Blossom(halves, a, a, b), Blossom(halves, a, b, b), Blossom(halves, b, b, b) };
                     RocapSegment segment = new RocapSegment(part, radii, 0, 1) { Polynomial = options.polynomial };
                     // (nothing between the parts of the curve, nor at its ends: as the cylinder of pbrt, the tube is open, and a
@@ -156,17 +156,17 @@ namespace pbrt
                 }
                 return;
             }
-            SdfVector n0, n1;
+            Vector3<double> n0, n1;
             if (type == CurveType.Ribbon && norm != null)
             {
-                n0 = new SdfVector(norm[0].x, norm[0].y, norm[0].z);
-                n1 = new SdfVector(norm[1].x, norm[1].y, norm[1].z);
+                n0 = new Vector3<double>(norm[0].x, norm[0].y, norm[0].z);
+                n1 = new Vector3<double>(norm[1].x, norm[1].y, norm[1].z);
             }
             else
             {
                 // (the strips that face the ray have no use for a normal)
-                SdfVector chord = points[3] - points[0];
-                n0 = RibbonBuilder.OrthogonalTo(chord.LengthSquared() > 0 ? chord : new SdfVector(1, 0, 0));
+                Vector3<double> chord = points[3] - points[0];
+                n0 = RibbonBuilder.OrthogonalTo(LengthSquared(chord) > 0 ? chord : new Vector3<double>(1, 0, 0));
                 n1 = n0;
             }
             List<Ribbon3Curve> curves = new List<Ribbon3Curve>();
@@ -181,10 +181,10 @@ namespace pbrt
         }
 
         // The blossom of the cubic Bezier values at (t1, t2, t3): the algorithm of de Casteljau with one parameter for each step
-        private static SdfVector Blossom(SdfVector[] p, double t1, double t2, double t3)
+        private static Vector3<double> Blossom(Vector3<double>[] p, double t1, double t2, double t3)
         {
-            SdfVector a = p[0] * (1 - t1) + p[1] * t1, b = p[1] * (1 - t1) + p[2] * t1, c = p[2] * (1 - t1) + p[3] * t1;
-            SdfVector d = a * (1 - t2) + b * t2, e = b * (1 - t2) + c * t2;
+            Vector3<double> a = p[0] * (1 - t1) + p[1] * t1, b = p[1] * (1 - t1) + p[2] * t1, c = p[2] * (1 - t1) + p[3] * t1;
+            Vector3<double> d = a * (1 - t2) + b * t2, e = b * (1 - t2) + c * t2;
             return d * (1 - t3) + e * t3;
         }
 

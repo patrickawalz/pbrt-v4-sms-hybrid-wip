@@ -26,18 +26,18 @@ namespace pbrt
     // ContouringMesh Definition
     public sealed class ContouringMesh
     {
-        public readonly List<SdfVector> vertices = new List<SdfVector>();
+        public readonly List<Vector3<double>> vertices = new List<Vector3<double>>();
         public readonly List<int> triangles = new List<int>();
     }
 
     // ContouringGrid Definition: cubic cells of one size over a box that is grown to a whole number of cells
     public sealed class ContouringGrid
     {
-        public readonly SdfVector lower;
+        public readonly Vector3<double> lower;
         public readonly double cell;
         public readonly int cellsX, cellsY, cellsZ;
 
-        public ContouringGrid(SdfVector lower, SdfVector upper, int resolution)
+        public ContouringGrid(Vector3<double> lower, Vector3<double> upper, int resolution)
         {
             this.lower = lower;
             double extent = std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
@@ -81,9 +81,9 @@ namespace pbrt
             k = index / ((cellsX + 1) * (cellsY + 1));
         }
 
-        public SdfVector NodePosition(int i, int j, int k)
+        public Vector3<double> NodePosition(int i, int j, int k)
         {
-            return new SdfVector(lower.x + i * cell, lower.y + j * cell, lower.z + k * cell);
+            return new Vector3<double>(lower.x + i * cell, lower.y + j * cell, lower.z + k * cell);
         }
 
         public int CellsAlong(int axis)
@@ -92,7 +92,7 @@ namespace pbrt
         }
 
         // The values of the field at the nodes
-        public double[] Sample(Func<SdfVector, double> field)
+        public double[] Sample(Func<Vector3<double>, double> field)
         {
             double[] values = new double[NodeCount];
             Parallel.For(0, cellsZ + 1, (int k) =>
@@ -109,7 +109,7 @@ namespace pbrt
         }
 
         // The trilinear interpolant of values at the nodes (the nearest cell for a point outside)
-        public double Interpolate(double[] values, SdfVector p)
+        public double Interpolate(double[] values, Vector3<double> p)
         {
             double x = (p.x - lower.x) / cell, y = (p.y - lower.y) / cell, z = (p.z - lower.z) / cell;
             int i = std.max(0, std.min(cellsX - 1, (int)std.floor(x)));
@@ -123,14 +123,14 @@ namespace pbrt
             return (c00 * (1 - v) + c10 * v) * (1 - w) + (c01 * (1 - v) + c11 * v) * w;
         }
 
-        public static double Component(SdfVector v, int axis)
+        public static double Component(Vector3<double> v, int axis)
         {
             return axis == 0 ? v.x : (axis == 1 ? v.y : v.z);
         }
 
-        public static SdfVector Unit(int axis)
+        public static Vector3<double> Unit(int axis)
         {
-            return axis == 0 ? new SdfVector(1, 0, 0) : (axis == 1 ? new SdfVector(0, 1, 0) : new SdfVector(0, 0, 1));
+            return axis == 0 ? new Vector3<double>(1, 0, 0) : (axis == 1 ? new Vector3<double>(0, 1, 0) : new Vector3<double>(0, 0, 1));
         }
     }
 
@@ -156,7 +156,7 @@ namespace pbrt
     // TriangleTree Definition: a bounding volume hierarchy of triangles for closest point queries
     internal sealed class TriangleTree
     {
-        private readonly SdfVector[] vertices;
+        private readonly Vector3<double>[] vertices;
         private readonly int[] triangles;
         private readonly int[] order;
         private readonly double[] boxes;
@@ -165,7 +165,7 @@ namespace pbrt
         private readonly int[] right;
         private int nodeCount;
 
-        public TriangleTree(SdfVector[] vertices, int[] triangles)
+        public TriangleTree(Vector3<double>[] vertices, int[] triangles)
         {
             this.vertices = vertices;
             this.triangles = triangles;
@@ -186,7 +186,7 @@ namespace pbrt
             }
         }
 
-        private SdfVector Centroid(int triangle)
+        private Vector3<double> Centroid(int triangle)
         {
             return (vertices[triangles[3 * triangle]] + vertices[triangles[3 * triangle + 1]] + vertices[triangles[3 * triangle + 2]]) / 3.0;
         }
@@ -201,7 +201,7 @@ namespace pbrt
             for (int t = begin; t < end; ++t)
             {
                 int triangle = order[t];
-                SdfVector c = Centroid(triangle);
+                Vector3<double> c = Centroid(triangle);
                 for (int axis = 0; axis < 3; ++axis)
                 {
                     double cc = ContouringGrid.Component(c, axis);
@@ -286,7 +286,7 @@ namespace pbrt
             }
         }
 
-        private double BoxDistanceSquared(int node, SdfVector p)
+        private double BoxDistanceSquared(int node, Vector3<double> p)
         {
             double sum = 0;
             for (int axis = 0; axis < 3; ++axis)
@@ -299,7 +299,7 @@ namespace pbrt
         }
 
         // The closest point of the triangles to p and the index of its triangle (the first of equally close triangles)
-        public int Closest(SdfVector p, out SdfVector closest, out double distanceSquared)
+        public int Closest(Vector3<double> p, out Vector3<double> closest, out double distanceSquared)
         {
             closest = p;
             distanceSquared = double.MaxValue;
@@ -324,9 +324,9 @@ namespace pbrt
                     {
                         int triangle = order[t];
                         double wa, wb, wc;
-                        SdfVector q = CarreraDualContouring.ClosestPointOnTriangle(p, vertices[triangles[3 * triangle]], vertices[triangles[3 * triangle + 1]],
+                        Vector3<double> q = CarreraDualContouring.ClosestPointOnTriangle(p, vertices[triangles[3 * triangle]], vertices[triangles[3 * triangle + 1]],
                             vertices[triangles[3 * triangle + 2]], out wa, out wb, out wc);
-                        double d = (q - p).LengthSquared();
+                        double d = LengthSquared(q - p);
                         if (d < distanceSquared || (d == distanceSquared && triangle < best))
                         {
                             distanceSquared = d;
@@ -403,7 +403,7 @@ namespace pbrt
             return axis == 0 ? LocalXEdges[slot] : (axis == 1 ? LocalYEdges[slot] : LocalZEdges[slot]);
         }
 
-        public static ContouringMesh Extract(Func<SdfVector, double> field, SdfVector lower, SdfVector upper, int resolution, CarreraOptions options)
+        public static ContouringMesh Extract(Func<Vector3<double>, double> field, Vector3<double> lower, Vector3<double> upper, int resolution, CarreraOptions options)
         {
             ContouringGrid grid = new ContouringGrid(lower, upper, resolution);
             return Extract(grid, grid.Sample(field), options);
@@ -446,21 +446,21 @@ namespace pbrt
 
 
         // The closest point of a triangle to p, and the barycentric weights of its three vertices (Ericson, Real-Time Collision Detection)
-        public static SdfVector ClosestPointOnTriangle(SdfVector p, SdfVector a, SdfVector b, SdfVector c, out double wa, out double wb, out double wc)
+        public static Vector3<double> ClosestPointOnTriangle(Vector3<double> p, Vector3<double> a, Vector3<double> b, Vector3<double> c, out double wa, out double wb, out double wc)
         {
-            SdfVector ab = b - a;
-            SdfVector ac = c - a;
-            SdfVector ap = p - a;
-            double d1 = SdfVector.Dot(ab, ap);
-            double d2 = SdfVector.Dot(ac, ap);
+            Vector3<double> ab = b - a;
+            Vector3<double> ac = c - a;
+            Vector3<double> ap = p - a;
+            double d1 = Dot(ab, ap);
+            double d2 = Dot(ac, ap);
             if (d1 <= 0 && d2 <= 0)
             {
                 wa = 1; wb = 0; wc = 0;
                 return a;
             }
-            SdfVector bp = p - b;
-            double d3 = SdfVector.Dot(ab, bp);
-            double d4 = SdfVector.Dot(ac, bp);
+            Vector3<double> bp = p - b;
+            double d3 = Dot(ab, bp);
+            double d4 = Dot(ac, bp);
             if (d3 >= 0 && d4 <= d3)
             {
                 wa = 0; wb = 1; wc = 0;
@@ -473,9 +473,9 @@ namespace pbrt
                 wa = 1 - v; wb = v; wc = 0;
                 return a + v * ab;
             }
-            SdfVector cp = p - c;
-            double d5 = SdfVector.Dot(ab, cp);
-            double d6 = SdfVector.Dot(ac, cp);
+            Vector3<double> cp = p - c;
+            double d5 = Dot(ab, cp);
+            double d6 = Dot(ac, cp);
             if (d6 >= 0 && d5 <= d6)
             {
                 wa = 0; wb = 0; wc = 1;
@@ -504,7 +504,7 @@ namespace pbrt
 
 
         // The normal equations of one row: the row r with right side b and weight w (that is, sqrt(w) r x = sqrt(w) b)
-        internal static void Accumulate(double[] matrix, double[] right, SdfVector row, double rhs, double weight)
+        internal static void Accumulate(double[] matrix, double[] right, Vector3<double> row, double rhs, double weight)
         {
             matrix[0] += weight * row.x * row.x;
             matrix[1] += weight * row.x * row.y;
@@ -517,7 +517,7 @@ namespace pbrt
             right[2] += weight * row.z * rhs;
         }
 
-        internal static SdfVector Solve3(double[] m, double[] b, SdfVector fallback)
+        internal static Vector3<double> Solve3(double[] m, double[] b, Vector3<double> fallback)
         {
             double a00 = m[0], a01 = m[1], a02 = m[2], a11 = m[4], a12 = m[5], a22 = m[8];
             double c00 = a11 * a22 - a12 * a12;
@@ -534,7 +534,7 @@ namespace pbrt
             double x = (c00 * b[0] + c01 * b[1] + c02 * b[2]) / determinant;
             double y = (c01 * b[0] + c11 * b[1] + c12 * b[2]) / determinant;
             double z = (c02 * b[0] + c12 * b[1] + c22 * b[2]) / determinant;
-            return new SdfVector(x, y, z);
+            return new Vector3<double>(x, y, z);
         }
 
 
@@ -606,7 +606,7 @@ namespace pbrt
         }
 
         // The unit eigenvector of the smallest eigenvalue of a symmetric 3x3 matrix
-        public static SdfVector SmallestEigenvector(double[] symmetric)
+        public static Vector3<double> SmallestEigenvector(double[] symmetric)
         {
             double[] values;
             double[] vectors;
@@ -619,7 +619,7 @@ namespace pbrt
                     smallest = i;
                 }
             }
-            return new SdfVector(vectors[3 * smallest], vectors[1 + 3 * smallest], vectors[2 + 3 * smallest]);
+            return new Vector3<double>(vectors[3 * smallest], vectors[1 + 3 * smallest], vectors[2 + 3 * smallest]);
         }
 
         public static void AddTriangle(ContouringMesh mesh, int a, int b, int c)
@@ -640,18 +640,18 @@ namespace pbrt
             private readonly double scale;
             private readonly double[] s;
             private readonly bool[] hasVertex;
-            private readonly SdfVector[] vertex;
-            private readonly SdfVector[] hermitePoint;
-            private readonly SdfVector[] hermiteNormal;
+            private readonly Vector3<double>[] vertex;
+            private readonly Vector3<double>[] hermitePoint;
+            private readonly Vector3<double>[] hermiteNormal;
             private readonly ushort[] hermiteMask;
-            private readonly SdfVector[] facePoint;
+            private readonly Vector3<double>[] facePoint;
             private readonly byte[] faceMask;
             private int[] edgeCells = new int[0];
             private int[] edgeLocals = new int[0];
 
             // The spheres assigned to the cells, by cell and sorted by radius
             private int[] sphereStart = new int[0];
-            private SdfVector[] sphereCentre = new SdfVector[0];
+            private Vector3<double>[] sphereCentre = new Vector3<double>[0];
             private double[] sphereRadius = new double[0];
             private sbyte[] sphereSign = new sbyte[0];
 
@@ -673,17 +673,17 @@ namespace pbrt
                     s[i] = values[i] == 0 ? 1e-9 : values[i] * scale;
                 }
                 hasVertex = new bool[cellCount];
-                vertex = new SdfVector[cellCount];
-                hermitePoint = new SdfVector[12 * cellCount];
-                hermiteNormal = new SdfVector[12 * cellCount];
+                vertex = new Vector3<double>[cellCount];
+                hermitePoint = new Vector3<double>[12 * cellCount];
+                hermiteNormal = new Vector3<double>[12 * cellCount];
                 hermiteMask = new ushort[cellCount];
-                facePoint = new SdfVector[6 * cellCount];
+                facePoint = new Vector3<double>[6 * cellCount];
                 faceMask = new byte[cellCount];
             }
 
-            private SdfVector Node(int i, int j, int k)
+            private Vector3<double> Node(int i, int j, int k)
             {
-                return new SdfVector(i * h, j * h, k * h);
+                return new Vector3<double>(i * h, j * h, k * h);
             }
 
             private double NodeValue(int i, int j, int k)
@@ -692,7 +692,7 @@ namespace pbrt
             }
 
             // The gradient of the trilinear interpolant of the eight values of a cell at p (clamped to the cell)
-            private SdfVector TrilinearGradientAt(double[] c, int ci, int cj, int ck, SdfVector p)
+            private Vector3<double> TrilinearGradientAt(double[] c, int ci, int cj, int ck, Vector3<double> p)
             {
                 double u = std.max(0, std.min(1, (p.x - ci * h) / h));
                 double v = std.max(0, std.min(1, (p.y - cj * h) / h));
@@ -701,7 +701,7 @@ namespace pbrt
                 double du = (c[1] - c[0]) * omv * omw + (c[2] - c[3]) * v * omw + (c[5] - c[4]) * omv * w + (c[6] - c[7]) * v * w;
                 double dv = (c[3] - c[0]) * omu * omw + (c[2] - c[1]) * u * omw + (c[7] - c[4]) * omu * w + (c[6] - c[5]) * u * w;
                 double dw = (c[4] - c[0]) * omu * omv + (c[5] - c[1]) * u * omv + (c[7] - c[3]) * omu * v + (c[6] - c[2]) * u * v;
-                return new SdfVector(du / h, dv / h, dw / h);
+                return new Vector3<double>(du / h, dv / h, dw / h);
             }
 
             // The Hermite points and normals of the cells, from the values at the nodes only
@@ -739,11 +739,11 @@ namespace pbrt
                                     continue;
                                 }
                                 double t = fa / (fa - fb + 1e-16);
-                                SdfVector pa = Node(i + CornerX[a], j + CornerY[a], k + CornerZ[a]);
-                                SdfVector pb = Node(i + CornerX[b], j + CornerY[b], k + CornerZ[b]);
-                                SdfVector p = (1 - t) * pa + t * pb;
-                                SdfVector n = TrilinearGradientAt(c, i, j, k, p);
-                                double length = n.Length();
+                                Vector3<double> pa = Node(i + CornerX[a], j + CornerY[a], k + CornerZ[a]);
+                                Vector3<double> pb = Node(i + CornerX[b], j + CornerY[b], k + CornerZ[b]);
+                                Vector3<double> p = (1 - t) * pa + t * pb;
+                                Vector3<double> n = TrilinearGradientAt(c, i, j, k, p);
+                                double length = Length(n);
                                 if (length > 0)
                                 {
                                     n = n / length;
@@ -818,16 +818,16 @@ namespace pbrt
             {
                 for (int e = 0; e < edgeCells.Length / 4; ++e)
                 {
-                    SdfVector sum = new SdfVector(0, 0, 0);
+                    Vector3<double> sum = new Vector3<double>(0, 0, 0);
                     for (int n = 0; n < 4; ++n)
                     {
-                        SdfVector normal = hermiteNormal[12 * edgeCells[4 * e + n] + edgeLocals[4 * e + n]];
-                        if (normal.Length() > 0)
+                        Vector3<double> normal = hermiteNormal[12 * edgeCells[4 * e + n] + edgeLocals[4 * e + n]];
+                        if (Length(normal) > 0)
                         {
                             sum = sum + normal;
                         }
                     }
-                    double length = sum.Length();
+                    double length = Length(sum);
                     if (length > 0)
                     {
                         sum = sum / length;
@@ -839,9 +839,9 @@ namespace pbrt
                 }
             }
 
-            private SdfVector Centroid(int cell)
+            private Vector3<double> Centroid(int cell)
             {
-                SdfVector sum = new SdfVector(0, 0, 0);
+                Vector3<double> sum = new Vector3<double>(0, 0, 0);
                 int n = 0;
                 for (int e = 0; e < 12; ++e)
                 {
@@ -856,7 +856,7 @@ namespace pbrt
 
             // The point that the normal equations ata x = atb give with the singular values of ata that are at most the threshold dropped,
             // as the pseudoinverse of ata applied to the right side with the centroid taken out: x = centroid + pinv(ata) (atb - ata centroid)
-            private static SdfVector SolveTruncated(double[] ata, double[] atb, SdfVector centroid, double threshold)
+            private static Vector3<double> SolveTruncated(double[] ata, double[] atb, Vector3<double> centroid, double threshold)
             {
                 double[] values;
                 double[] vectors;
@@ -879,10 +879,10 @@ namespace pbrt
                         }
                     }
                 }
-                return new SdfVector(c[0] + x[0], c[1] + x[1], c[2] + x[2]);
+                return new Vector3<double>(c[0] + x[0], c[1] + x[1], c[2] + x[2]);
             }
 
-            private static void AddRow(double[] ata, double[] atb, SdfVector row, double rhs)
+            private static void AddRow(double[] ata, double[] atb, Vector3<double> row, double rhs)
             {
                 double x = row.x, y = row.y, z = row.z;
                 ata[0] += x * x; ata[1] += x * y; ata[2] += x * z;
@@ -913,23 +913,23 @@ namespace pbrt
                         {
                             continue;
                         }
-                        SdfVector n = hermiteNormal[12 * cell + e];
-                        double length = n.Length();
+                        Vector3<double> n = hermiteNormal[12 * cell + e];
+                        double length = Length(n);
                         if (length > 0)
                         {
                             n = n / length;
                         }
-                        AddRow(ata, atb, n, SdfVector.Dot(n, hermitePoint[12 * cell + e]));
+                        AddRow(ata, atb, n, Dot(n, hermitePoint[12 * cell + e]));
                     }
                     vertex[cell] = SolveTruncated(ata, atb, Centroid(cell), 0.01);
                 });
             }
 
             // The quads of the vertices around the edges that change sign: the vertex index of each cell and the quads (four indices each)
-            private SdfVector[] ExtractQuads(out int[] quads)
+            private Vector3<double>[] ExtractQuads(out int[] quads)
             {
                 int[] cellVertex = new int[cellCount];
-                List<SdfVector> positions = new List<SdfVector>();
+                List<Vector3<double>> positions = new List<Vector3<double>>();
                 for (int cell = 0; cell < cellCount; ++cell)
                 {
                     cellVertex[cell] = -1;
@@ -1007,7 +1007,7 @@ namespace pbrt
             }
 
             // The spheres of the grid nodes assigned to the cell of their closest point of the mesh
-            private void AssignSpheres(SdfVector[] positions, int[] quads, int outer)
+            private void AssignSpheres(Vector3<double>[] positions, int[] quads, int outer)
             {
                 int quadCount = quads.Length / 4;
                 int[] triangles = new int[6 * quadCount];
@@ -1023,7 +1023,7 @@ namespace pbrt
                 sphereStart = new int[cellCount + 1];
                 if (positions.Length == 0 || quadCount == 0)
                 {
-                    sphereCentre = new SdfVector[0];
+                    sphereCentre = new Vector3<double>[0];
                     sphereRadius = new double[0];
                     sphereSign = new sbyte[0];
                     return;
@@ -1067,8 +1067,8 @@ namespace pbrt
                     chosenCell[b] = -1;
                     int ci, cj, ck;
                     grid.NodeCoordinates(node, out ci, out cj, out ck);
-                    SdfVector centre = Node(ci, cj, ck);
-                    SdfVector closest;
+                    Vector3<double> centre = Node(ci, cj, ck);
+                    Vector3<double> closest;
                     double distanceSquared;
                     if (tree.Closest(centre, out closest, out distanceSquared) < 0)
                     {
@@ -1106,7 +1106,7 @@ namespace pbrt
                         members[sphereStart[chosenCell[b]] + fill[chosenCell[b]]++] = batch[b];
                     }
                 }
-                sphereCentre = new SdfVector[total];
+                sphereCentre = new Vector3<double>[total];
                 sphereRadius = new double[total];
                 sphereSign = new sbyte[total];
                 Parallel.For(0, cellCount, (int cell) =>
@@ -1153,9 +1153,9 @@ namespace pbrt
                             {
                                 continue;
                             }
-                            SdfVector v = vertex[cell];
-                            SdfVector lowCorner = Node(i, j, k);
-                            SdfVector highCorner = Node(i + 1, j + 1, k + 1);
+                            Vector3<double> v = vertex[cell];
+                            Vector3<double> lowCorner = Node(i, j, k);
+                            Vector3<double> highCorner = Node(i + 1, j + 1, k + 1);
                             for (int d = 0; d < 6; ++d)
                             {
                                 int ni = i + directions[d, 0];
@@ -1170,7 +1170,7 @@ namespace pbrt
                                 {
                                     continue;
                                 }
-                                SdfVector direction = vertex[neighbour] - v;
+                                Vector3<double> direction = vertex[neighbour] - v;
                                 int axis = d / 2;
                                 double plane = (d % 2 == 0) ? ContouringGrid.Component(highCorner, axis) : ContouringGrid.Component(lowCorner, axis);
                                 double numerator = plane - ContouringGrid.Component(v, axis);
@@ -1182,7 +1182,7 @@ namespace pbrt
                                 double t = numerator / denominator;
                                 if (t >= -1e-6 && t <= 1.0 + 1e-6)
                                 {
-                                    SdfVector intersection = v + t * direction;
+                                    Vector3<double> intersection = v + t * direction;
                                     if ((faceMask[cell] & (1 << d)) == 0)
                                     {
                                         facePoint[6 * cell + d] = intersection;
@@ -1204,8 +1204,8 @@ namespace pbrt
             {
                 for (int e = 0; e < edgeCells.Length / 4; ++e)
                 {
-                    SdfVector[] around = new SdfVector[4];
-                    SdfVector centroid = new SdfVector(0, 0, 0);
+                    Vector3<double>[] around = new Vector3<double>[4];
+                    Vector3<double> centroid = new Vector3<double>(0, 0, 0);
                     for (int n = 0; n < 4; ++n)
                     {
                         around[n] = vertex[edgeCells[4 * e + n]];
@@ -1215,7 +1215,7 @@ namespace pbrt
                     double[] covariance = new double[9];
                     for (int n = 0; n < 4; ++n)
                     {
-                        SdfVector d = around[n] - centroid;
+                        Vector3<double> d = around[n] - centroid;
                         double[] r = { d.x, d.y, d.z };
                         for (int a = 0; a < 3; ++a)
                         {
@@ -1225,41 +1225,41 @@ namespace pbrt
                             }
                         }
                     }
-                    SdfVector normal = CarreraDualContouring.SmallestEigenvector(covariance).Normalized();
+                    Vector3<double> normal = SafeNormalize(CarreraDualContouring.SmallestEigenvector(covariance));
                     int cell0 = edgeCells[4 * e];
                     int local0 = edgeLocals[4 * e];
                     int cornerA = EdgePairs[2 * local0];
                     int cornerB = EdgePairs[2 * local0 + 1];
                     int ci, cj, ck;
                     grid.CellCoordinates(cell0, out ci, out cj, out ck);
-                    SdfVector pA = Node(ci + CornerX[cornerA], cj + CornerY[cornerA], ck + CornerZ[cornerA]);
-                    SdfVector pB = Node(ci + CornerX[cornerB], cj + CornerY[cornerB], ck + CornerZ[cornerB]);
+                    Vector3<double> pA = Node(ci + CornerX[cornerA], cj + CornerY[cornerA], ck + CornerZ[cornerA]);
+                    Vector3<double> pB = Node(ci + CornerX[cornerB], cj + CornerY[cornerB], ck + CornerZ[cornerB]);
                     double sA = NodeValue(ci + CornerX[cornerA], cj + CornerY[cornerA], ck + CornerZ[cornerA]);
-                    SdfVector outward = (pB - pA).Normalized() * (sA < 0 ? -1.0 : 1.0);
-                    if (SdfVector.Dot(normal, outward) > 0)
+                    Vector3<double> outward = SafeNormalize(pB - pA) * (sA < 0 ? -1.0 : 1.0);
+                    if (Dot(normal, outward) > 0)
                     {
                         normal = -normal;
                     }
                     for (int n = 0; n < 4; ++n)
                     {
                         int index = 12 * edgeCells[4 * e + n] + edgeLocals[4 * e + n];
-                        SdfVector existing = hermiteNormal[index];
-                        if (normal.Length() > 0)
+                        Vector3<double> existing = hermiteNormal[index];
+                        if (Length(normal) > 0)
                         {
-                            hermiteNormal[index] = ((1.0 - options.updateWeight) * existing + options.updateWeight * normal).Normalized();
+                            hermiteNormal[index] = SafeNormalize((1.0 - options.updateWeight) * existing + options.updateWeight * normal);
                         }
                     }
-                    SdfVector edgeDirection = (pB - pA).Normalized();
-                    double denominator = SdfVector.Dot(normal, edgeDirection);
+                    Vector3<double> edgeDirection = SafeNormalize(pB - pA);
+                    double denominator = Dot(normal, edgeDirection);
                     if (std.abs(denominator) > 1e-6)
                     {
-                        double t = SdfVector.Dot(normal, centroid - pA) / denominator;
-                        double edgeLength = (pB - pA).Length();
+                        double t = Dot(normal, centroid - pA) / denominator;
+                        double edgeLength = Length(pB - pA);
                         if (t < 0 || t > edgeLength)
                         {
                             continue;
                         }
-                        SdfVector intersection = pA + t * edgeDirection;
+                        Vector3<double> intersection = pA + t * edgeDirection;
                         for (int n = 0; n < 4; ++n)
                         {
                             int index = 12 * edgeCells[4 * e + n] + edgeLocals[4 * e + n];
@@ -1272,7 +1272,7 @@ namespace pbrt
             // The memory of one thread for the inner loop
             private sealed class Scratch
             {
-                public readonly SdfVector[] localVertex = new SdfVector[1 + 12 + 6];
+                public readonly Vector3<double>[] localVertex = new Vector3<double>[1 + 12 + 6];
                 public readonly int[] localTriangle = new int[3 * 24];
                 public readonly int[] hermiteLocal = new int[12];
                 public readonly double[] ata = new double[9];
@@ -1281,34 +1281,34 @@ namespace pbrt
                 public double[] alpha = new double[0];
                 public double[] beta = new double[0];
                 public double[] gamma = new double[0];
-                public SdfVector[] hermiteOfSphere = new SdfVector[0];
-                public SdfVector[] faceOfSphere = new SdfVector[0];
+                public Vector3<double>[] hermiteOfSphere = new Vector3<double>[0];
+                public Vector3<double>[] faceOfSphere = new Vector3<double>[0];
                 public double[] radiusOfSphere = new double[0];
             }
 
-            private static SdfVector Barycentric(SdfVector p, SdfVector v0, SdfVector v1, SdfVector v2)
+            private static Vector3<double> Barycentric(Vector3<double> p, Vector3<double> v0, Vector3<double> v1, Vector3<double> v2)
             {
-                SdfVector e1 = v1 - v0;
-                SdfVector e2 = v2 - v0;
-                SdfVector ep = p - v0;
-                double d11 = SdfVector.Dot(e1, e1);
-                double d12 = SdfVector.Dot(e1, e2);
-                double d22 = SdfVector.Dot(e2, e2);
-                double p1 = SdfVector.Dot(ep, e1);
-                double p2 = SdfVector.Dot(ep, e2);
+                Vector3<double> e1 = v1 - v0;
+                Vector3<double> e2 = v2 - v0;
+                Vector3<double> ep = p - v0;
+                double d11 = Dot(e1, e1);
+                double d12 = Dot(e1, e2);
+                double d22 = Dot(e2, e2);
+                double p1 = Dot(ep, e1);
+                double p2 = Dot(ep, e2);
                 double denominator = d11 * d22 - d12 * d12;
                 if (std.abs(denominator) < 1e-12)
                 {
-                    return new SdfVector(1, 0, 0);
+                    return new Vector3<double>(1, 0, 0);
                 }
                 double beta = (d22 * p1 - d12 * p2) / denominator;
                 double gamma = (d11 * p2 - d12 * p1) / denominator;
-                return new SdfVector(1.0 - beta - gamma, beta, gamma);
+                return new Vector3<double>(1.0 - beta - gamma, beta, gamma);
             }
 
             // The local mesh of a cell (the vertex, the Hermite points and the face points) and the closest point of it to each sphere; false
             // where the cell has no face points or no triangles
-            private bool Refine(int cell, Scratch scratch, SdfVector current)
+            private bool Refine(int cell, Scratch scratch, Vector3<double> current)
             {
                 if (faceMask[cell] == 0)
                 {
@@ -1360,23 +1360,23 @@ namespace pbrt
                     scratch.alpha = new double[size];
                     scratch.beta = new double[size];
                     scratch.gamma = new double[size];
-                    scratch.hermiteOfSphere = new SdfVector[size];
-                    scratch.faceOfSphere = new SdfVector[size];
+                    scratch.hermiteOfSphere = new Vector3<double>[size];
+                    scratch.faceOfSphere = new Vector3<double>[size];
                     scratch.radiusOfSphere = new double[size];
                 }
                 for (int n = 0; n < spheres; ++n)
                 {
-                    SdfVector centre = sphereCentre[begin + n];
+                    Vector3<double> centre = sphereCentre[begin + n];
                     double best = double.MaxValue;
                     int bestTriangle = -1;
-                    SdfVector bestPoint = centre;
+                    Vector3<double> bestPoint = centre;
                     for (int t = 0; t < triangleCount; ++t)
                     {
                         double wa, wb, wc;
-                        SdfVector q = ClosestPointOnTriangle(centre, scratch.localVertex[scratch.localTriangle[3 * t]],
+                        Vector3<double> q = ClosestPointOnTriangle(centre, scratch.localVertex[scratch.localTriangle[3 * t]],
                             scratch.localVertex[scratch.localTriangle[3 * t + 1]], scratch.localVertex[scratch.localTriangle[3 * t + 2]],
                             out wa, out wb, out wc);
-                        double d = (q - centre).LengthSquared();
+                        double d = LengthSquared(q - centre);
                         if (d < best)
                         {
                             best = d;
@@ -1384,23 +1384,23 @@ namespace pbrt
                             bestPoint = q;
                         }
                     }
-                    SdfVector v0 = scratch.localVertex[scratch.localTriangle[3 * bestTriangle]];
-                    SdfVector v1 = scratch.localVertex[scratch.localTriangle[3 * bestTriangle + 1]];
-                    SdfVector v2 = scratch.localVertex[scratch.localTriangle[3 * bestTriangle + 2]];
-                    SdfVector b = Barycentric(bestPoint, v0, v1, v2);
+                    Vector3<double> v0 = scratch.localVertex[scratch.localTriangle[3 * bestTriangle]];
+                    Vector3<double> v1 = scratch.localVertex[scratch.localTriangle[3 * bestTriangle + 1]];
+                    Vector3<double> v2 = scratch.localVertex[scratch.localTriangle[3 * bestTriangle + 2]];
+                    Vector3<double> b = Barycentric(bestPoint, v0, v1, v2);
                     scratch.alpha[n] = b.x;
                     scratch.beta[n] = b.y;
                     scratch.gamma[n] = b.z;
                     scratch.hermiteOfSphere[n] = v1;
                     scratch.faceOfSphere[n] = v2;
                     // The radius of the sphere through the closest point q of the sphere to the mesh point: zero where the mesh point is the centre
-                    scratch.radiusOfSphere[n] = (bestPoint - centre).Length() < 1e-9 ? 0.0 : sphereRadius[begin + n];
+                    scratch.radiusOfSphere[n] = Length(bestPoint - centre) < 1e-9 ? 0.0 : sphereRadius[begin + n];
                 }
                 return spheres > 0;
             }
 
             // One solve of the inner loop: the Hermite rows, the distance rows and the proximal rows
-            private SdfVector MinimizeQef(int cell, Scratch scratch, SdfVector previous)
+            private Vector3<double> MinimizeQef(int cell, Scratch scratch, Vector3<double> previous)
             {
                 double[] ata = scratch.ata;
                 double[] atb = scratch.atb;
@@ -1412,8 +1412,8 @@ namespace pbrt
                     {
                         continue;
                     }
-                    SdfVector scaled = options.hermiteWeight * hermiteNormal[12 * cell + e];
-                    AddRow(ata, atb, scaled, SdfVector.Dot(scaled, hermitePoint[12 * cell + e]));
+                    Vector3<double> scaled = options.hermiteWeight * hermiteNormal[12 * cell + e];
+                    AddRow(ata, atb, scaled, Dot(scaled, hermitePoint[12 * cell + e]));
                 }
                 int begin = sphereStart[cell];
                 int spheres = sphereStart[cell + 1] - begin;
@@ -1429,26 +1429,26 @@ namespace pbrt
                         beta = 0.0;
                         gamma = 0.0;
                     }
-                    SdfVector centre = sphereCentre[begin + n];
-                    SdfVector p = scratch.hermiteOfSphere[n];
-                    SdfVector fip = scratch.faceOfSphere[n];
-                    SdfVector t = alpha * previous + beta * p + gamma * fip;
-                    SdfVector toMesh = t - centre;
-                    double rho = toMesh.Length();
+                    Vector3<double> centre = sphereCentre[begin + n];
+                    Vector3<double> p = scratch.hermiteOfSphere[n];
+                    Vector3<double> fip = scratch.faceOfSphere[n];
+                    Vector3<double> t = alpha * previous + beta * p + gamma * fip;
+                    Vector3<double> toMesh = t - centre;
+                    double rho = Length(toMesh);
                     double radius = scratch.radiusOfSphere[n];
                     if (rho > radius && sphereSign[begin + n] < 0)
                     {
                         continue;
                     }
-                    SdfVector q = rho < 1e-9 ? centre : centre + (toMesh / rho) * radius;
-                    SdfVector d = q - centre;
-                    double rhs = SdfVector.Dot(q, d) - beta * SdfVector.Dot(p, d) - gamma * SdfVector.Dot(fip, d);
+                    Vector3<double> q = rho < 1e-9 ? centre : centre + (toMesh / rho) * radius;
+                    Vector3<double> d = q - centre;
+                    double rhs = Dot(q, d) - beta * Dot(p, d) - gamma * Dot(fip, d);
                     AddRow(ata, atb, (alpha * rootSphereWeight) * d, rootSphereWeight * rhs);
                 }
                 double rootMu = std.sqrt(options.regularization);
-                AddRow(ata, atb, new SdfVector(rootMu, 0, 0), rootMu * previous.x);
-                AddRow(ata, atb, new SdfVector(0, rootMu, 0), rootMu * previous.y);
-                AddRow(ata, atb, new SdfVector(0, 0, rootMu), rootMu * previous.z);
+                AddRow(ata, atb, new Vector3<double>(rootMu, 0, 0), rootMu * previous.x);
+                AddRow(ata, atb, new Vector3<double>(0, rootMu, 0), rootMu * previous.y);
+                AddRow(ata, atb, new Vector3<double>(0, 0, rootMu), rootMu * previous.z);
                 return SolveTruncated(ata, atb, Centroid(cell), options.svdThreshold);
             }
 
@@ -1461,16 +1461,16 @@ namespace pbrt
                     {
                         return scratch;
                     }
-                    SdfVector current = vertex[cell];
+                    Vector3<double> current = vertex[cell];
                     for (int inner = 0; inner < options.maxInner; ++inner)
                     {
-                        SdfVector previous = current;
+                        Vector3<double> previous = current;
                         bool refined = Refine(cell, scratch, previous);
                         if (refined)
                         {
                             current = MinimizeQef(cell, scratch, previous);
                         }
-                        if ((current - previous).Length() < tolerance)
+                        if (Length(current - previous) < tolerance)
                         {
                             break;
                         }
@@ -1488,7 +1488,7 @@ namespace pbrt
                 InitialVertices();
                 AverageHermiteNormals();
                 int[] quads;
-                SdfVector[] positions = ExtractQuads(out quads);
+                Vector3<double>[] positions = ExtractQuads(out quads);
                 // The method starts the outer loop from the centroids of the Hermite points, with the mesh of the first solve for the spheres
                 for (int cell = 0; cell < cellCount; ++cell)
                 {
@@ -1512,7 +1512,7 @@ namespace pbrt
             }
 
             // The triangle mesh: each quad is split along its shorter diagonal
-            private ContouringMesh Output(SdfVector[] positions, int[] quads)
+            private ContouringMesh Output(Vector3<double>[] positions, int[] quads)
             {
                 ContouringMesh mesh = new ContouringMesh();
                 for (int i = 0; i < positions.Length; ++i)
@@ -1522,7 +1522,7 @@ namespace pbrt
                 for (int q = 0; q < quads.Length / 4; ++q)
                 {
                     int a = quads[4 * q], b = quads[4 * q + 1], c = quads[4 * q + 2], d = quads[4 * q + 3];
-                    if ((positions[a] - positions[c]).LengthSquared() <= (positions[b] - positions[d]).LengthSquared())
+                    if (LengthSquared(positions[a] - positions[c]) <= LengthSquared(positions[b] - positions[d]))
                     {
                         AddTriangle(mesh, a, b, c);
                         AddTriangle(mesh, a, c, d);

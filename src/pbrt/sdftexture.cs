@@ -88,7 +88,7 @@ namespace pbrt
         public override Float Evaluate(TextureEvalContext ctx)
         {
             Point3f p = renderFromTexture.ApplyInverse(ctx.p);
-            return (Float)Value(field.Evaluate(new SdfVector(p.x, p.y, p.z)));
+            return (Float)Value(field.Evaluate(new Vector3<double>(p.x, p.y, p.z)));
         }
 
         public override Float MinValue()
@@ -116,11 +116,11 @@ namespace pbrt
                 Point3f corner = renderFromTexture.ApplyInverse(region.Corner(i));
                 box = i == 0 ? new Bounds3f(corner) : pbrt.Union(box, corner);
             }
-            SdfVector center = new SdfVector(0.5 * ((double)box.pMin.x + box.pMax.x), 0.5 * ((double)box.pMin.y + box.pMax.y),
+            Vector3<double> center = new Vector3<double>(0.5 * ((double)box.pMin.x + box.pMax.x), 0.5 * ((double)box.pMin.y + box.pMax.y),
                                              0.5 * ((double)box.pMin.z + box.pMax.z));
-            SdfVector half = new SdfVector(0.5 * ((double)box.pMax.x - box.pMin.x), 0.5 * ((double)box.pMax.y - box.pMin.y),
+            Vector3<double> half = new Vector3<double>(0.5 * ((double)box.pMax.x - box.pMin.x), 0.5 * ((double)box.pMax.y - box.pMin.y),
                                            0.5 * ((double)box.pMax.z - box.pMin.z));
-            double reach = field.Lipschitz(center, half.Length()) * half.Length();
+            double reach = field.Lipschitz(center, Length(half)) * Length(half);
             double centerDistance = field.Evaluate(center);
             double nearest = centerDistance - reach, farthest = centerDistance + reach;
             double high, low;

@@ -9,25 +9,25 @@ namespace pbrt
     public static unsafe class SdfCarvingTests
     {
         // Points of the surface: random points walked down the gradient
-        private static List<SdfVector> Surface(SdfNode field, SdfVector center, double extent, int count)
+        private static List<Vector3<double>> Surface(SdfNode field, Vector3<double> center, double extent, int count)
         {
-            List<SdfVector> cloud = new List<SdfVector>();
+            List<Vector3<double>> cloud = new List<Vector3<double>>();
             RNG rng = new RNG(17);
             for (int i = 0; i < count; ++i)
             {
-                SdfVector p = center + new SdfVector(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
+                Vector3<double> p = center + new Vector3<double>(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
                                                      extent * (2 * rng.Uniform<double>() - 1));
                 for (int step = 0; step < 60 && std.abs(field.Evaluate(p)) > 1e-9; ++step)
                 {
-                    SdfVector gradient = field.Gradient(p, 1e-6);
-                    double squared = gradient.LengthSquared();
+                    Vector3<double> gradient = field.Gradient(p, 1e-6);
+                    double squared = LengthSquared(gradient);
                     if (squared < 1e-12)
                     {
                         break;
                     }
                     p = p - gradient * (field.Evaluate(p) / squared);
                 }
-                if (std.abs(field.Evaluate(p)) <= 1e-9 && (p - center).Length() < 3 * extent)
+                if (std.abs(field.Evaluate(p)) <= 1e-9 && Length(p - center) < 3 * extent)
                 {
                     cloud.Add(p);
                 }
@@ -38,17 +38,17 @@ namespace pbrt
         // Carves around the box (lower, upper), which holds the object, and checks that the planes hold every point of the
         // surface, that they are not far from it, and that the proxy field is the field on the surface and a lower bound of the
         // distance outside. Returns the number of evaluations of the field.
-        private static int Check(string expression, SdfVector lower, SdfVector upper, double slackAllowed, int maxSpheres = 600)
+        private static int Check(string expression, Vector3<double> lower, Vector3<double> upper, double slackAllowed, int maxSpheres = 600)
         {
             SdfParseContext context = new SdfParseContext();
-            context.domainRadius = std.max(lower.Length(), upper.Length());
+            context.domainRadius = std.max(Length(lower), Length(upper));
             SdfNode field = SdfParser.Parse(expression, context);
-            SdfVector center = (lower + upper) * 0.5;
-            double reach = 0.5 * (upper - lower).Length();
+            Vector3<double> center = (lower + upper) * 0.5;
+            double reach = 0.5 * Length(upper - lower);
             SdfCarving carving = new SdfCarving(field, center, (field.Lipschitz() > 1.0001 ? 1.5 : 4) * reach, 0.05 * reach, maxSpheres, 64);
             CHECK(carving.IsValid());
             double[] planes = carving.Planes(20);
-            List<SdfVector> cloud = Surface(field, center, reach, 6000);
+            List<Vector3<double>> cloud = Surface(field, center, reach, 6000);
             CHECK_GT(cloud.Count, 1000);
             int outside = 0;
             double[] nearest = new double[planes.Length / 4];
@@ -56,7 +56,7 @@ namespace pbrt
             {
                 nearest[i] = double.PositiveInfinity;
             }
-            foreach (SdfVector p in cloud)
+            foreach (Vector3<double> p in cloud)
             {
                 for (int i = 0; i < planes.Length; i += 4)
                 {
@@ -74,7 +74,7 @@ namespace pbrt
 
             SdfCarvedField proxy = new SdfCarvedField(field, new double[][] { planes }, 0.01 * reach);
             int changed = 0, tooFar = 0, replaced = 0;
-            foreach (SdfVector p in cloud)
+            foreach (Vector3<double> p in cloud)
             {
                 changed += proxy.Evaluate(p) != field.Evaluate(p) ? 1 : 0;
             }
@@ -82,7 +82,7 @@ namespace pbrt
             double lipschitz = field.Lipschitz();
             for (int i = 0; i < 3000; ++i)
             {
-                SdfVector p = center + new SdfVector(3 * reach * (2 * rng.Uniform<double>() - 1), 3 * reach * (2 * rng.Uniform<double>() - 1),
+                Vector3<double> p = center + new Vector3<double>(3 * reach * (2 * rng.Uniform<double>() - 1), 3 * reach * (2 * rng.Uniform<double>() - 1),
                                                      3 * reach * (2 * rng.Uniform<double>() - 1));
                 double value = proxy.Evaluate(p);
                 if (value == field.Evaluate(p))
@@ -91,9 +91,9 @@ namespace pbrt
                 }
                 ++replaced;
                 double closest = double.PositiveInfinity;
-                foreach (SdfVector q in cloud)
+                foreach (Vector3<double> q in cloud)
                 {
-                    closest = std.min(closest, (p - q).Length());
+                    closest = std.min(closest, Length(p - q));
                 }
                 tooFar += value / lipschitz > closest + 1e-9 ? 1 : 0;
             }
@@ -111,7 +111,7 @@ namespace pbrt
         [TEST("SdfCarving", "Bounds")]
         public static void SdfCarving_Bounds()
         {
-            SdfVector lower = new SdfVector(-1.5, -1.5, -1.5), upper = new SdfVector(1.5, 1.5, 1.5);
+            Vector3<double> lower = new Vector3<double>(-1.5, -1.5, -1.5), upper = new Vector3<double>(1.5, 1.5, 1.5);
             // Exact distances: the paper needs less than a hundred evaluations for these
             CHECK_LT(Check("sphere(0.8)", lower, upper, 0.1), 400);
             Check("box(0.9, 0.5, 0.3)", lower, upper, 0.15);
@@ -134,10 +134,10 @@ namespace pbrt
         // smaller than the single hull. Returns the share of the volume of the single hull that the pieces take.
         private static double CheckPieces(string expression, int parts)
         {
-            SdfVector lower = new SdfVector(-1.5, -1.5, -1.5), upper = new SdfVector(1.5, 1.5, 1.5);
+            Vector3<double> lower = new Vector3<double>(-1.5, -1.5, -1.5), upper = new Vector3<double>(1.5, 1.5, 1.5);
             SdfNode field = SdfParser.Parse(expression, new SdfParseContext());
-            SdfVector center = (lower + upper) * 0.5;
-            double reach = 0.5 * (upper - lower).Length();
+            Vector3<double> center = (lower + upper) * 0.5;
+            double reach = 0.5 * Length(upper - lower);
             SdfCarving carving = new SdfCarving(field, center, 4 * reach, 0.03 * reach, 4000, 64);
             CHECK(carving.IsValid());
             System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
@@ -150,9 +150,9 @@ namespace pbrt
                 hulls[i] = pieces[i].Planes(20);
                 volume += pieces[i].Volume();
             }
-            List<SdfVector> cloud = Surface(field, center, reach, 6000);
+            List<Vector3<double>> cloud = Surface(field, center, reach, 6000);
             int outside = 0;
-            foreach (SdfVector p in cloud)
+            foreach (Vector3<double> p in cloud)
             {
                 outside += SdfCarvedHulls.Beyond(hulls, p) > 1e-7 ? 1 : 0;
             }
@@ -162,7 +162,7 @@ namespace pbrt
             double deepest = 0;
             for (int i = 0; i < 400000; ++i)
             {
-                SdfVector p = new SdfVector(1.5 * (2 * rng.Uniform<double>() - 1), 1.5 * (2 * rng.Uniform<double>() - 1), 1.5 * (2 * rng.Uniform<double>() - 1));
+                Vector3<double> p = new Vector3<double>(1.5 * (2 * rng.Uniform<double>() - 1), 1.5 * (2 * rng.Uniform<double>() - 1), 1.5 * (2 * rng.Uniform<double>() - 1));
                 if (field.Evaluate(p) < 0)
                 {
                     ++inside;
@@ -205,16 +205,16 @@ namespace pbrt
         }
 
         // A closed mesh of a torus about y
-        private static void TorusMesh(double major, double minor, int around, int across, out SdfVector[] vertices, out int[] indices)
+        private static void TorusMesh(double major, double minor, int around, int across, out Vector3<double>[] vertices, out int[] indices)
         {
-            vertices = new SdfVector[around * across];
+            vertices = new Vector3<double>[around * across];
             indices = new int[6 * around * across];
             for (int i = 0; i < around; ++i)
             {
                 for (int j = 0; j < across; ++j)
                 {
                     double u = 2 * Math.PI * i / around, v = 2 * Math.PI * j / across, ring = major + minor * std.cos(v);
-                    vertices[i * across + j] = new SdfVector(ring * std.cos(u), minor * std.sin(v), ring * std.sin(u));
+                    vertices[i * across + j] = new Vector3<double>(ring * std.cos(u), minor * std.sin(v), ring * std.sin(u));
                     int a = i * across + j, b = ((i + 1) % around) * across + j, c = ((i + 1) % around) * across + (j + 1) % across,
                         d = i * across + (j + 1) % across;
                     int at = 6 * a;
@@ -228,17 +228,17 @@ namespace pbrt
         [TEST("SdfCarving", "Mesh")]
         public static void SdfCarving_Mesh()
         {
-            TorusMesh(0.8, 0.25, 64, 32, out SdfVector[] vertices, out int[] indices);
+            TorusMesh(0.8, 0.25, 64, 32, out Vector3<double>[] vertices, out int[] indices);
             SdfNode exact = SdfMeshLoader.FromTriangles(vertices, indices, 0, 0.05, SdfMeshSign.Automatic);
             SdfNode grid = SdfMeshLoader.FromTriangles(vertices, indices, 48, 0.05, SdfMeshSign.Automatic);
-            CHECK(exact.Evaluate(new SdfVector(0.8, 0, 0)) < 0 && exact.Evaluate(new SdfVector(0, 0, 0)) > 0);
-            CHECK(grid.Bounds(out SdfVector lower, out SdfVector upper, out bool grows));
+            CHECK(exact.Evaluate(new Vector3<double>(0.8, 0, 0)) < 0 && exact.Evaluate(new Vector3<double>(0, 0, 0)) > 0);
+            CHECK(grid.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows));
             RNG rng = new RNG(31);
             int above = 0, tested = 0;
             double worst = 0;
             for (int i = 0; i < 20000; ++i)
             {
-                SdfVector p = new SdfVector(4 * (2 * rng.Uniform<double>() - 1), 4 * (2 * rng.Uniform<double>() - 1), 4 * (2 * rng.Uniform<double>() - 1));
+                Vector3<double> p = new Vector3<double>(4 * (2 * rng.Uniform<double>() - 1), 4 * (2 * rng.Uniform<double>() - 1), 4 * (2 * rng.Uniform<double>() - 1));
                 if (SdfExtent.Distance(p, lower, upper) == 0)
                 {
                     continue;
@@ -255,13 +255,13 @@ namespace pbrt
             foreach (SdfNode field in new SdfNode[] { exact, grid })
             {
                 field.Bounds(out lower, out upper, out grows);
-                SdfVector center = (lower + upper) * 0.5;
-                double reach = 0.5 * (upper - lower).Length();
+                Vector3<double> center = (lower + upper) * 0.5;
+                double reach = 0.5 * Length(upper - lower);
                 SdfCarving carving = new SdfCarving(field, center, (field.Lipschitz() > 1.0001 ? 1.5 : 4) * reach, 0.05 * reach, 4000, 64);
                 CHECK(carving.IsValid());
                 double[][] hulls = SdfCarvedHulls.FromCarving(carving, 8, 20);
                 int outside = 0;
-                foreach (SdfVector vertex in vertices)
+                foreach (Vector3<double> vertex in vertices)
                 {
                     outside += SdfCarvedHulls.Beyond(hulls, vertex) > 1e-7 ? 1 : 0;
                 }
@@ -276,9 +276,9 @@ namespace pbrt
         public static void SdfCarving_Refuses()
         {
             SdfNode plane = SdfParser.Parse("plane(0, 1, 0, 0)", new SdfParseContext());
-            CHECK(!new SdfCarving(plane, new SdfVector(0, 0, 0), 8, 0.1, 600, 20).IsValid());
+            CHECK(!new SdfCarving(plane, new Vector3<double>(0, 0, 0), 8, 0.1, 600, 20).IsValid());
             SdfNode large = SdfParser.Parse("sphere(9)", new SdfParseContext());
-            CHECK(!new SdfCarving(large, new SdfVector(0, 0, 0), 8, 0.1, 600, 20).IsValid());
+            CHECK(!new SdfCarving(large, new Vector3<double>(0, 0, 0), 8, 0.1, 600, 20).IsValid());
         }
     }
 }

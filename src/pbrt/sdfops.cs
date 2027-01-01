@@ -84,18 +84,18 @@ namespace pbrt
             return child.IsExactInside();
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             return child.AnalyticGradient(p, h);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return child.Bounds(out lower, out upper, out grows);
         }
 
         // The label plays no part in the value
-        public override SdfNode Prune(SdfVector center, double radius, out double lower, out double upper)
+        public override SdfNode Prune(Vector3<double> center, double radius, out double lower, out double upper)
         {
             return child.Prune(center, radius, out lower, out upper);
         }
@@ -111,12 +111,12 @@ namespace pbrt
             return wrapped == child ? this : new SdfLabel(wrapped, label);
         }
 
-        public override double RayLipschitz(SdfVector from, SdfVector to)
+        public override double RayLipschitz(Vector3<double> from, Vector3<double> to)
         {
             return child.RayLipschitz(from, to);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return child.Evaluate(p);
         }
@@ -126,7 +126,7 @@ namespace pbrt
             return child.Lipschitz();
         }
 
-        public override double Lipschitz(SdfVector center, double radius)
+        public override double Lipschitz(Vector3<double> center, double radius)
         {
             return child.Lipschitz(center, radius);
         }
@@ -141,7 +141,7 @@ namespace pbrt
             return child.IsRigorous();
         }
 
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             w.Add(label, weight);
         }
@@ -174,17 +174,17 @@ namespace pbrt
             return shape.IsExactInside();
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             return shape.AnalyticGradient(p, h);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return shape.Bounds(out lower, out upper, out grows);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return shape.Evaluate(p);
         }
@@ -194,7 +194,7 @@ namespace pbrt
             return shape.Lipschitz();
         }
 
-        public override double Lipschitz(SdfVector center, double radius)
+        public override double Lipschitz(Vector3<double> center, double radius)
         {
             return shape.Lipschitz(center, radius);
         }
@@ -209,7 +209,7 @@ namespace pbrt
             return shape.IsRigorous();
         }
 
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             materials.Weights(p, w, weight);
         }
@@ -233,7 +233,7 @@ namespace pbrt
             this.edge = std.max(edge, 1e-9);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             if (!a.Bounds(out lower, out upper, out grows))
             {
@@ -252,7 +252,7 @@ namespace pbrt
             return true;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return a.Evaluate(p) + depth * Weight(b.Evaluate(p));
         }
@@ -273,7 +273,7 @@ namespace pbrt
             return a.IsRigorous() && b.IsRigorous();
         }
 
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             a.Weights(p, w, weight);
         }
@@ -300,12 +300,12 @@ namespace pbrt
             this.width = width;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return a.Bounds(out lower, out upper, out grows);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return std.max(a.Evaluate(p), 0.5 * width - std.abs(b.Evaluate(p)));
         }
@@ -320,7 +320,7 @@ namespace pbrt
             return a.IsRigorous() && b.IsRigorous();
         }
 
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             // The walls of the groove belong to b
             if (a.Evaluate(p) >= 0.5 * width - std.abs(b.Evaluate(p)))
@@ -353,7 +353,7 @@ namespace pbrt
             this.thickness = thickness;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return std.max(std.abs(a.Evaluate(p)) - 0.5 * thickness, b.Evaluate(p));
         }
@@ -368,7 +368,7 @@ namespace pbrt
             return a.IsRigorous() && b.IsRigorous();
         }
 
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             a.Weights(p, w, weight);
         }
@@ -431,7 +431,7 @@ namespace pbrt
             return SdfScalar.Select(dr.Le(0) | r.Le(0), -1e-3, outside).expression;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double qx = p.x, qy = p.y, qz = p.z, qw = slice;
             double dx = 1, dy = 0, dz = 0, dw = 0;
@@ -497,7 +497,7 @@ namespace pbrt
             gradientBound = std.max(sum, 1e-12);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             // A kernel ends at the radius of its ball
             grows = false;
@@ -513,8 +513,8 @@ namespace pbrt
                 minX = std.min(minX, balls[5 * i] - r); minY = std.min(minY, balls[5 * i + 1] - r); minZ = std.min(minZ, balls[5 * i + 2] - r);
                 maxX = std.max(maxX, balls[5 * i] + r); maxY = std.max(maxY, balls[5 * i + 1] + r); maxZ = std.max(maxZ, balls[5 * i + 2] + r);
             }
-            lower = new SdfVector(minX, minY, minZ);
-            upper = new SdfVector(maxX, maxY, maxZ);
+            lower = new Vector3<double>(minX, minY, minZ);
+            upper = new Vector3<double>(maxX, maxY, maxZ);
             return true;
         }
 
@@ -533,7 +533,7 @@ namespace pbrt
             return ((threshold - sum) / gradientBound).expression;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double sum = 0;
             for (int i = 0; i < count; ++i)
@@ -605,7 +605,7 @@ namespace pbrt
         }
 
         // The height in [0, 1] (noise may be a little outside) at p; n is the unit normal where the projection needs it
-        public double Sample(SdfVector p, SdfVector n)
+        public double Sample(Vector3<double> p, Vector3<double> n)
         {
             if (triplanar)
             {
@@ -621,7 +621,7 @@ namespace pbrt
             return Lookup(p, projection);
         }
 
-        private double Lookup(SdfVector p, string projection)
+        private double Lookup(Vector3<double> p, string projection)
         {
             double u, v;
             switch (projection)
@@ -641,7 +641,7 @@ namespace pbrt
                 case "spherical":
                     {
                         double phi = std.atan2(p.y, p.x);
-                        double r = std.max(p.Length(), 1e-30);
+                        double r = std.max(Length(p), 1e-30);
                         u = (phi < 0 ? phi + 2 * Math.PI : phi) / (2 * Math.PI);
                         v = std.acos(std.min(std.max(p.z / r, -1), 1)) / Math.PI;
                         break;
@@ -719,27 +719,27 @@ namespace pbrt
             const double h = 1e-3;
             for (int i = 0; i < 4000; ++i)
             {
-                SdfVector p = new SdfVector((2 * rng.Uniform<Float>() - 1) * domainRadius, (2 * rng.Uniform<Float>() - 1) * domainRadius,
+                Vector3<double> p = new Vector3<double>((2 * rng.Uniform<Float>() - 1) * domainRadius, (2 * rng.Uniform<Float>() - 1) * domainRadius,
                                             (2 * rng.Uniform<Float>() - 1) * domainRadius);
-                SdfVector n = p.Normalized();
-                double gx = (texture.Sample(p + new SdfVector(h, 0, 0), n) - texture.Sample(p - new SdfVector(h, 0, 0), n)) / (2 * h);
-                double gy = (texture.Sample(p + new SdfVector(0, h, 0), n) - texture.Sample(p - new SdfVector(0, h, 0), n)) / (2 * h);
-                double gz = (texture.Sample(p + new SdfVector(0, 0, h), n) - texture.Sample(p - new SdfVector(0, 0, h), n)) / (2 * h);
+                Vector3<double> n = SafeNormalize(p);
+                double gx = (texture.Sample(p + new Vector3<double>(h, 0, 0), n) - texture.Sample(p - new Vector3<double>(h, 0, 0), n)) / (2 * h);
+                double gy = (texture.Sample(p + new Vector3<double>(0, h, 0), n) - texture.Sample(p - new Vector3<double>(0, h, 0), n)) / (2 * h);
+                double gz = (texture.Sample(p + new Vector3<double>(0, 0, h), n) - texture.Sample(p - new Vector3<double>(0, 0, h), n)) / (2 * h);
                 largest = std.max(largest, std.sqrt(gx * gx + gy * gy + gz * gz));
             }
             lipschitz = (child.Lipschitz() + std.abs(height) * largest * 1.25) / std.max(stepScale, 1e-6);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
-            SdfVector n = texture.NeedsNormal() ? child.Gradient(p, 1e-4).Normalized() : new SdfVector(0, 0, 1);
+            Vector3<double> n = texture.NeedsNormal() ? SafeNormalize(child.Gradient(p, 1e-4)) : new Vector3<double>(0, 0, 1);
             return child.Evaluate(p) - (offset + height * texture.Sample(p, n));
         }
 
         // What the image takes off the child at a point, for a projection that does not ask for the normal
         public double Height(double x, double y, double z)
         {
-            return offset + height * texture.Sample(new SdfVector(x, y, z), new SdfVector(0, 0, 1));
+            return offset + height * texture.Sample(new Vector3<double>(x, y, z), new Vector3<double>(0, 0, 1));
         }
 
         // The child is compiled and the image is a call, unless the projection needs the gradient of the child
@@ -764,7 +764,7 @@ namespace pbrt
             return false;
         }
 
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             child.Weights(p, w, weight);
         }
@@ -783,12 +783,12 @@ namespace pbrt
             this.b = b;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return SdfExtent.Merge(a, b, out lower, out upper, out grows);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double t = SdfTime.Clamped();
             if (t <= 0)
@@ -820,7 +820,7 @@ namespace pbrt
             return a.IsRigorous() && b.IsRigorous();
         }
 
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             double t = SdfTime.Clamped();
             a.Weights(p, w, weight * (1 - t));
@@ -833,7 +833,7 @@ namespace pbrt
     // The child moved by v per unit of time
     public sealed class SdfTimeTranslate : SdfNode
     {
-        public SdfTimeTranslate(SdfNode child, SdfVector velocity)
+        public SdfTimeTranslate(SdfNode child, Vector3<double> velocity)
         {
             this.child = child;
             this.velocity = velocity;
@@ -849,12 +849,12 @@ namespace pbrt
             return child.IsExactInside();
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             return child.AnalyticGradient(p - velocity * SdfTime.Clamped(), h);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return child.Evaluate(p - velocity * SdfTime.Clamped());
         }
@@ -877,13 +877,13 @@ namespace pbrt
             return child.IsRigorous();
         }
 
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             child.Weights(p - velocity * SdfTime.Clamped(), w, weight);
         }
 
         private readonly SdfNode child;
-        private readonly SdfVector velocity;
+        private readonly Vector3<double> velocity;
     }
 
     // The child rotated by (rx, ry, rz) degrees over the unit of time (about x, then y, then z)
@@ -897,7 +897,7 @@ namespace pbrt
             this.rz = rz;
         }
 
-        private SdfVector Inverse(SdfVector p)
+        private Vector3<double> Inverse(Vector3<double> p)
         {
             double t = SdfTime.Clamped() * Math.PI / 180;
             double a = rx * t, b = ry * t, c = rz * t;
@@ -907,7 +907,7 @@ namespace pbrt
             double cb = std.cos(b), sb = std.sin(-b);
             double x2 = cb * x1 + sb * z1, y2 = y1, z2 = -sb * x1 + cb * z1;
             double cc = std.cos(a), sc = std.sin(-a);
-            return new SdfVector(x2, cc * y2 - sc * z2, sc * y2 + cc * z2);
+            return new Vector3<double>(x2, cc * y2 - sc * z2, sc * y2 + cc * z2);
         }
 
         public override bool IsExactOutside()
@@ -933,7 +933,7 @@ namespace pbrt
             return context.Compile(child, x2.expression, (cc * y1 - sc * z2).expression, (sc * y1 + cc * z2).expression);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return child.Evaluate(Inverse(p));
         }
@@ -948,7 +948,7 @@ namespace pbrt
             return child.IsRigorous();
         }
 
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             child.Weights(Inverse(p), w, weight);
         }
@@ -978,7 +978,7 @@ namespace pbrt
             lipschitz = child.Lipschitz() + std.abs(amplitude) * frequency * SdfNoiseDisplacement.NoiseGradientBound * sum;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return child.Evaluate(p) + Offset(p.x, p.y, p.z);
         }
@@ -1013,7 +1013,7 @@ namespace pbrt
             return child.IsRigorous();
         }
 
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             child.Weights(p, w, weight);
         }
@@ -1035,7 +1035,7 @@ namespace pbrt
             }
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return steps[(int)Math.Round(SdfTime.Clamped() * 256)].Evaluate(p);
         }
@@ -1063,7 +1063,7 @@ namespace pbrt
         {
             Point3f p = renderFromTexture.ApplyInverse(ctx.p);
             SdfWeights w = new SdfWeights();
-            field.Weights(new SdfVector(p.x, p.y, p.z), w, 1);
+            field.Weights(new Vector3<double>(p.x, p.y, p.z), w, 1);
             if (versus >= 0)
             {
                 // The share of the label among the two labels alone (for the inner mix of a nest of mix materials)

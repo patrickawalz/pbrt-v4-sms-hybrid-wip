@@ -50,9 +50,9 @@ namespace pbrt
                         if (onlyPlain <= 3)
                         {
                             double t = a.value().tHit;
-                            SdfVector p = new SdfVector(o.x + t * d.x, o.y + t * d.y, o.z + t * d.z);
+                            Vector3<double> p = new Vector3<double>(o.x + t * d.x, o.y + t * d.y, o.z + t * d.z);
                             Console.WriteLine("  only without the grid: start value {0:E3}, hit at {1:E6}, value there {2:E3}",
-                                              field.Evaluate(new SdfVector(o.x, o.y, o.z)), t, field.Evaluate(p));
+                                              field.Evaluate(new Vector3<double>(o.x, o.y, o.z)), t, field.Evaluate(p));
                         }
                     }
                     else
@@ -61,9 +61,9 @@ namespace pbrt
                         if (onlyCells <= 3)
                         {
                             double t = b.value().tHit;
-                            SdfVector p = new SdfVector(o.x + t * d.x, o.y + t * d.y, o.z + t * d.z);
+                            Vector3<double> p = new Vector3<double>(o.x + t * d.x, o.y + t * d.y, o.z + t * d.z);
                             Console.WriteLine("  only with the grid: start value {0:E3}, hit at {1:E6}, value there {2:E3}",
-                                              field.Evaluate(new SdfVector(o.x, o.y, o.z)), t, field.Evaluate(p));
+                                              field.Evaluate(new Vector3<double>(o.x, o.y, o.z)), t, field.Evaluate(p));
                         }
                     }
                 }
@@ -76,7 +76,7 @@ namespace pbrt
                         ++apart;
                         if (apart <= 3)
                         {
-                            Console.WriteLine("  hits apart: start value {0:E3}, without {1:E6}, with {2:E6}", field.Evaluate(new SdfVector(o.x, o.y, o.z)),
+                            Console.WriteLine("  hits apart: start value {0:E3}, without {1:E6}, with {2:E6}", field.Evaluate(new Vector3<double>(o.x, o.y, o.z)),
                                               a.value().tHit, b.value().tHit);
                         }
                     }
@@ -169,7 +169,7 @@ namespace pbrt
                 this.source = source;
             }
 
-            public override double Evaluate(SdfVector p)
+            public override double Evaluate(Vector3<double> p)
             {
                 return source.Evaluate(p);
             }
@@ -225,7 +225,7 @@ namespace pbrt
             {
                 SdfParseContext context = new SdfParseContext();
                 SdfNode parsed = SdfParser.Parse(expressions[e], context);
-                parsed.Bounds(out SdfVector lo, out SdfVector up, out bool grows);
+                parsed.Bounds(out Vector3<double> lo, out Vector3<double> up, out bool grows);
                 Point3f lower = new Point3f((Float)(lo.x - 0.05), (Float)(lo.y - 0.05), (Float)(lo.z - 0.05));
                 Point3f upper = new Point3f((Float)(up.x + 0.05), (Float)(up.y + 0.05), (Float)(up.z + 0.05));
                 SdfNode field = SdfCompiledNode.Compile(parsed);
@@ -303,11 +303,11 @@ namespace pbrt
             {
                 SdfParseContext context = new SdfParseContext();
                 SdfNode parsed = SdfParser.Parse(expressions[e], context);
-                parsed.Bounds(out SdfVector lo, out SdfVector up, out bool grows);
+                parsed.Bounds(out Vector3<double> lo, out Vector3<double> up, out bool grows);
                 Point3f lower = new Point3f((Float)(lo.x - 0.05), (Float)(lo.y - 0.05), (Float)(lo.z - 0.05));
                 Point3f upper = new Point3f((Float)(up.x + 0.05), (Float)(up.y + 0.05), (Float)(up.z + 0.05));
                 context = new SdfParseContext();
-                context.domainRadius = std.max(lo.Length(), up.Length());
+                context.domainRadius = std.max(Length(lo), Length(up));
                 SdfLocalBounds.warps = true;
                 parsed = SdfParser.Parse(expressions[e], context);
                 SdfLocalBounds.warps = false;
@@ -436,13 +436,13 @@ namespace pbrt
         {
             // A knotted tube: a torus knot swept by a circle
             int around = 240, across = 12;
-            SdfVector[] vertices = new SdfVector[around * across];
+            Vector3<double>[] vertices = new Vector3<double>[around * across];
             int[] indices = new int[around * across * 6];
             for (int i = 0; i < around; ++i)
             {
                 double t = 2 * Math.PI * i / around, h = 1e-4;
-                SdfVector center = Knot(t), tangent = (Knot(t + h) - Knot(t - h)).Normalized();
-                SdfVector side = SdfVector.Cross(tangent, new SdfVector(0, 1, 0)).Normalized(), up = SdfVector.Cross(side, tangent);
+                Vector3<double> center = Knot(t), tangent = SafeNormalize(Knot(t + h) - Knot(t - h));
+                Vector3<double> side = SafeNormalize(Cross(tangent, new Vector3<double>(0, 1, 0))), up = Cross(side, tangent);
                 for (int j = 0; j < across; ++j)
                 {
                     double a = 2 * Math.PI * j / across;
@@ -464,21 +464,21 @@ namespace pbrt
                 int lists = 0, wrong = 0, triedPoints = 0;
                 for (int i = 0; i < 3000; ++i)
                 {
-                    SdfVector center = new SdfVector(1.2 * (2 * rng.Uniform<double>() - 1), 0.5 * (2 * rng.Uniform<double>() - 1), 1.2 * (2 * rng.Uniform<double>() - 1));
+                    Vector3<double> center = new Vector3<double>(1.2 * (2 * rng.Uniform<double>() - 1), 0.5 * (2 * rng.Uniform<double>() - 1), 1.2 * (2 * rng.Uniform<double>() - 1));
                     double radius = 0.01 + 0.05 * rng.Uniform<double>();
                     SdfNode part = mesh.Prune(center, radius, out double least, out double most);
                     // A smaller ball inside it, from the list
-                    SdfVector inner = center + new SdfVector(0.3 * radius, -0.2 * radius, 0.1 * radius);
+                    Vector3<double> inner = center + new Vector3<double>(0.3 * radius, -0.2 * radius, 0.1 * radius);
                     SdfNode smaller = part.Prune(inner, 0.5 * radius, out double innerLeast, out double innerMost);
                     lists += part is SdfMeshPart ? 1 : 0;
                     for (int k = 0; k < 20; ++k)
                     {
-                        SdfVector offset = new SdfVector(2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1);
-                        if (offset.Length() > 1)
+                        Vector3<double> offset = new Vector3<double>(2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1, 2 * rng.Uniform<double>() - 1);
+                        if (Length(offset) > 1)
                         {
                             continue;
                         }
-                        SdfVector p = center + offset * radius, q = inner + offset * (0.5 * radius);
+                        Vector3<double> p = center + offset * radius, q = inner + offset * (0.5 * radius);
                         double expected = mesh.Evaluate(p), value = part.Evaluate(p);
                         ++triedPoints;
                         wrong += std.abs(value - expected) > 1e-12 || expected < least - 1e-12 || expected > most + 1e-12 ? 1 : 0;
@@ -502,10 +502,10 @@ namespace pbrt
             }
         }
 
-        private static SdfVector Knot(double t)
+        private static Vector3<double> Knot(double t)
         {
             double r = 0.8 + 0.3 * std.cos(3 * t);
-            return new SdfVector(r * std.cos(2 * t), 0.3 * std.sin(3 * t), r * std.sin(2 * t));
+            return new Vector3<double>(r * std.cos(2 * t), 0.3 * std.sin(3 * t), r * std.sin(2 * t));
         }
 
         [TEST("SdfDda", "SameHits")]

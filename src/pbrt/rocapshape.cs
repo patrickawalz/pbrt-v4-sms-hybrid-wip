@@ -18,9 +18,9 @@ namespace pbrt
             this.strandColors = strandColors;
             this.settings = settings;
             this.segment = segment;
-            SdfVector chord = segment.Position(1) - segment.Position(0);
-            reference = std.abs(chord.x) <= std.abs(chord.y) && std.abs(chord.x) <= std.abs(chord.z) ? new SdfVector(1, 0, 0) : std.abs(chord.y) <= std.abs(chord.z) ? new SdfVector(0, 1, 0) : new SdfVector(0, 0, 1);
-            segment.Bounds(out SdfVector low, out SdfVector high);
+            Vector3<double> chord = segment.Position(1) - segment.Position(0);
+            reference = std.abs(chord.x) <= std.abs(chord.y) && std.abs(chord.x) <= std.abs(chord.z) ? new Vector3<double>(1, 0, 0) : std.abs(chord.y) <= std.abs(chord.z) ? new Vector3<double>(0, 1, 0) : new Vector3<double>(0, 0, 1);
+            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
             Bounds3f result = new Bounds3f();
             for (int corner = 0; corner < 8; ++corner)
             {
@@ -45,7 +45,7 @@ namespace pbrt
 
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
         {
-            if (!Trace(ray, tMax, out double t, out double u, out SdfVector normal, out SdfVector hitPoint, out double length))
+            if (!Trace(ray, tMax, out double t, out double u, out Vector3<double> normal, out Vector3<double> hitPoint, out double length))
             {
                 return default;
             }
@@ -54,7 +54,7 @@ namespace pbrt
 
         public override bool IntersectP(Ray ray, Float tMax = Infinity)
         {
-            return Trace(ray, tMax, out double t, out double u, out SdfVector normal, out SdfVector hitPoint, out double length);
+            return Trace(ray, tMax, out double t, out double u, out Vector3<double> normal, out Vector3<double> hitPoint, out double length);
         }
 
         // The area of the tube (the envelope of the spheres) and of the caps at the ends of the strand
@@ -72,7 +72,7 @@ namespace pbrt
         public override pstd.optional<ShapeSample> Sample(Point2f u)
         {
             CheckSampled();
-            return SampleSurface(u, false, new SdfVector(0, 0, 0));
+            return SampleSurface(u, false, new Vector3<double>(0, 0, 0));
         }
 
         // The samples are those of the swept spheres cut by the planes of the ends. The swept disks of a strand with one radius
@@ -100,10 +100,10 @@ namespace pbrt
         {
             SamplingTable table = Table();
             Point3f po = settings.objectFromRender.Apply(intr.p());
-            SdfVector point = new SdfVector(po.x, po.y, po.z);
+            Vector3<double> point = new Vector3<double>(po.x, po.y, po.z);
             double parameter = std.max(0, std.min(1, (double)intr.uv.x * segment.count - segment.index));
             Normal3f no = settings.objectFromRender.Apply(intr.n);
-            SdfVector normalObject = new SdfVector(no.x, no.y, no.z).Normalized();
+            Vector3<double> normalObject = SafeNormalize(new Vector3<double>(no.x, no.y, no.z));
             for (int end = 0; end < 2; ++end)
             {
                 if (OnCap(end, parameter, point, normalObject, table, 0))
@@ -116,9 +116,9 @@ namespace pbrt
             {
                 return 0;
             }
-            SdfVector radial = point - segment.Position(parameter);
-            SdfVector e1 = Frame(parameter, out SdfVector e2);
-            double angle = std.atan2(SdfVector.Dot(radial, e2), SdfVector.Dot(radial, e1));
+            Vector3<double> radial = point - segment.Position(parameter);
+            Vector3<double> e1 = Frame(parameter, out Vector3<double> e2);
+            double angle = std.atan2(Dot(radial, e2), Dot(radial, e1));
             if (!Surface(parameter, angle, out Point3f p, out Normal3f n, out double jacobian) || !(jacobian > 0))
             {
                 return 0;
@@ -134,19 +134,19 @@ namespace pbrt
         {
             CheckSampled();
             Point3f reference = settings.objectFromRender.Apply(ctx.p());
-            return PatchSampling.ToSolidAngle(SampleSurface(u, true, new SdfVector(reference.x, reference.y, reference.z)), ctx);
+            return PatchSampling.ToSolidAngle(SampleSurface(u, true, new Vector3<double>(reference.x, reference.y, reference.z)), ctx);
         }
 
         public override Float PDF(ShapeSampleContext ctx, Vector3f wi)
         {
             Ray ray = ctx.SpawnRay(wi);
-            if (!Trace(ray, Infinity, out double t, out double u, out SdfVector normal, out SdfVector hitPoint, out double length))
+            if (!Trace(ray, Infinity, out double t, out double u, out Vector3<double> normal, out Vector3<double> hitPoint, out double length))
             {
                 return 0;
             }
             SamplingTable table = Table();
             Point3f referencePoint = settings.objectFromRender.Apply(ctx.p());
-            SdfVector toward = new SdfVector(referencePoint.x, referencePoint.y, referencePoint.z);
+            Vector3<double> toward = new Vector3<double>(referencePoint.x, referencePoint.y, referencePoint.z);
             Span<double> weights = stackalloc double[Nodes + 1];
             Shares(toward, table, weights, out double total, out double tubeShare, out double startShare, out double endShare);
             for (int end = 0; end < 2; ++end)
@@ -160,28 +160,28 @@ namespace pbrt
                 {
                     return 0;
                 }
-                SdfVector outward = CapNormal(end, hitPoint);
+                Vector3<double> outward = CapNormal(end, hitPoint);
                 Normal3f capNormal = pbrt.Normalize(settings.renderFromObject.Apply(new Normal3f((Float)outward.x, (Float)outward.y, (Float)outward.z)));
                 Point3f capPoint = settings.renderFromObject.Apply(new Point3f((Float)hitPoint.x, (Float)hitPoint.y, (Float)hitPoint.z));
                 return PatchSampling.AreaToSolidAngle(capPdf, capNormal, capPoint, ctx, wi);
             }
             // The hit of the end of a segment inside the strand (the sphere there, or the plane) is not on the tube
-            SdfVector tangent = segment.Velocity(u);
-            double speed = tangent.Length();
+            Vector3<double> tangent = segment.Velocity(u);
+            double speed = Length(tangent);
             if (!(speed > 0))
             {
                 return 0;
             }
             tangent = tangent / speed;
             double slope = -segment.RadiusDerivative(u) / speed;
-            double along = SdfVector.Dot(normal, tangent);
+            double along = Dot(normal, tangent);
             const double tolerance = 1e-4;
             if (u <= 1e-9 && along < slope - tolerance || u >= 1 - 1e-9 && along > slope + tolerance || std.abs(along - slope) > 0.05)
             {
                 return 0;
             }
-            SdfVector e1 = Frame(u, out SdfVector e2);
-            double angle = std.atan2(SdfVector.Dot(normal, e2), SdfVector.Dot(normal, e1));
+            Vector3<double> e1 = Frame(u, out Vector3<double> e2);
+            double angle = std.atan2(Dot(normal, e2), Dot(normal, e1));
             if (angle < 0)
             {
                 angle += 2 * Math.PI;
@@ -202,7 +202,7 @@ namespace pbrt
         }
 
         // A point of the tube or of a cap; with a reference point (object space) only of the side of the tube that faces it
-        private pstd.optional<ShapeSample> SampleSurface(Point2f u, bool facing, SdfVector reference)
+        private pstd.optional<ShapeSample> SampleSurface(Point2f u, bool facing, Vector3<double> reference)
         {
             SamplingTable table = Table();
             if (!(table.total > 0))
@@ -257,7 +257,7 @@ namespace pbrt
                 return default;
             }
             // With flat caps the solid is cut by the planes of the two ends: what the tube has beyond them is not there
-            if (segment.FlatCaps && ObjectPoint(parameter, angle, out SdfVector position, out SdfVector outward) && !InsideSlab(position))
+            if (segment.FlatCaps && ObjectPoint(parameter, angle, out Vector3<double> position, out Vector3<double> outward) && !InsideSlab(position))
             {
                 return default;
             }
@@ -291,7 +291,7 @@ namespace pbrt
         private const int Nodes = 32;
 
         // The weights W at the nodes for a reference point, their integral, and the shares of the tube and the two caps
-        private void Shares(SdfVector reference, SamplingTable table, Span<double> weights, out double total, out double tubeShare, out double startShare,
+        private void Shares(Vector3<double> reference, SamplingTable table, Span<double> weights, out double total, out double tubeShare, out double startShare,
                             out double endShare)
         {
             total = 0;
@@ -306,7 +306,7 @@ namespace pbrt
             {
                 double u = (double)i / Nodes;
                 double halfArc = VisibleArc(u, reference, out double middle, out double cosine, out double amplitude);
-                double distance = (reference - segment.Position(u)).Length();
+                double distance = Length(reference - segment.Position(u));
                 double integral = amplitude > 0 ? 2 * amplitude * (std.sin(halfArc) - cosine * halfArc) : (halfArc > 0 ? 2 * Math.PI * (-cosine) : 0);
                 weights[i] = halfArc > 0 && distance > 0 ? std.max(0, Mass(u) / (2 * Math.PI) * integral / (distance * distance * distance)) : 0;
             }
@@ -322,12 +322,12 @@ namespace pbrt
                 {
                     continue;
                 }
-                SdfVector axis = EndAxis(end, out double slope);
-                SdfVector toReference = reference - segment.Position(end);
-                double distance = toReference.Length();
+                Vector3<double> axis = EndAxis(end, out double slope);
+                Vector3<double> toReference = reference - segment.Position(end);
+                double distance = Length(toReference);
                 if (distance > 0)
                 {
-                    double turned = SdfVector.Dot(end == 0 ? -axis : axis, toReference) / distance;
+                    double turned = Dot(end == 0 ? -axis : axis, toReference) / distance;
                     caps[end] = table.capArea[end] * (0.25 + std.max(0, turned)) / (distance * distance);
                 }
             }
@@ -437,13 +437,13 @@ namespace pbrt
         // Half of the arc of the angle around the strand at u whose points face the reference point (0 if no point of the ring
         // faces it, pi if all do), the middle of the arc, and the A and k of n . (x - P) = A (cos phi - k) (with A = 0, for a
         // reference on the axis of the ring, the cosine is n . (x - P) itself with the sign turned)
-        private double VisibleArc(double u, SdfVector reference, out double middle, out double cosine, out double amplitude)
+        private double VisibleArc(double u, Vector3<double> reference, out double middle, out double cosine, out double amplitude)
         {
             middle = 0;
             cosine = 1;
             amplitude = 0;
-            SdfVector velocity = segment.Velocity(u);
-            double speed = velocity.Length(), radius = segment.Radius(u);
+            Vector3<double> velocity = segment.Velocity(u);
+            double speed = Length(velocity), radius = segment.Radius(u);
             if (!(speed > 0) || !(radius > 0))
             {
                 return 0;
@@ -453,11 +453,11 @@ namespace pbrt
             {
                 return 0;
             }
-            SdfVector axis = velocity / speed;
-            SdfVector e1 = Frame(u, out SdfVector e2);
-            SdfVector toReference = reference - segment.Position(u);
-            double alongAxis = SdfVector.Dot(toReference, axis);
-            double x = SdfVector.Dot(toReference, e1), y = SdfVector.Dot(toReference, e2);
+            Vector3<double> axis = velocity / speed;
+            Vector3<double> e1 = Frame(u, out Vector3<double> e2);
+            Vector3<double> toReference = reference - segment.Position(u);
+            double alongAxis = Dot(toReference, axis);
+            double x = Dot(toReference, e1), y = Dot(toReference, e2);
             double across = std.sqrt(x * x + y * y), ring = std.sqrt(1 - slope * slope);
             // n . D = slope alongAxis + ring across cos(angle - middle) > radius
             double needed = radius - slope * alongAxis;
@@ -477,60 +477,60 @@ namespace pbrt
         }
 
         // Whether a point is between the planes of the two ends (always, without flat caps)
-        private bool InsideSlab(SdfVector point)
+        private bool InsideSlab(Vector3<double> point)
         {
             if (!segment.FlatCaps)
             {
                 return true;
             }
-            SdfVector first = EndAxis(0, out double firstSlope), second = EndAxis(1, out double secondSlope);
-            return SdfVector.Dot(point - segment.Position(0), first) >= 0 && SdfVector.Dot(point - segment.Position(1), second) <= 0;
+            Vector3<double> first = EndAxis(0, out double firstSlope), second = EndAxis(1, out double secondSlope);
+            return Dot(point - segment.Position(0), first) >= 0 && Dot(point - segment.Position(1), second) <= 0;
         }
 
         // The unit tangent of the curve at an end, and the slope -r' / |q'| of the tube there
-        private SdfVector EndAxis(int end, out double slope)
+        private Vector3<double> EndAxis(int end, out double slope)
         {
-            SdfVector velocity = segment.Velocity(end);
-            double speed = velocity.Length();
+            Vector3<double> velocity = segment.Velocity(end);
+            double speed = Length(velocity);
             slope = speed > 0 ? -segment.RadiusDerivative(end) / speed : 0;
-            return speed > 0 ? velocity / speed : new SdfVector(0, 0, 1);
+            return speed > 0 ? velocity / speed : new Vector3<double>(0, 0, 1);
         }
 
         // Whether the strand has a cap at the end (0 the start, 1 the end) of this segment that is sampled
         private bool HasCap(int end)
         {
-            return (end == 0 ? segment.index == 0 : segment.index == segment.count - 1) && segment.Radius(end) > 0 && segment.Velocity(end).LengthSquared() > 0;
+            return (end == 0 ? segment.index == 0 : segment.index == segment.count - 1) && segment.Radius(end) > 0 && LengthSquared(segment.Velocity(end)) > 0;
         }
 
         // The outward unit normal of the cap at a point of it (object space)
-        private SdfVector CapNormal(int end, SdfVector point)
+        private Vector3<double> CapNormal(int end, Vector3<double> point)
         {
-            SdfVector axis = EndAxis(end, out double slope);
+            Vector3<double> axis = EndAxis(end, out double slope);
             if (segment.FlatCaps)
             {
                 return end == 0 ? -axis : axis;
             }
-            SdfVector radial = point - segment.Position(end);
-            return radial.LengthSquared() > 0 ? radial.Normalized() : (end == 0 ? -axis : axis);
+            Vector3<double> radial = point - segment.Position(end);
+            return LengthSquared(radial) > 0 ? SafeNormalize(radial) : (end == 0 ? -axis : axis);
         }
 
         // Whether a point of the surface with its normal, found at the parameter u, is on the cap of an end that is sampled. A
         // point of a flat cap is found by a sphere near the end, at any parameter: it is told by lying in the plane of the end
         // with the normal of the plane (the tube crosses the plane too, with other normals). A point of a round cap is on the
         // sphere of the end, beyond the circle where the tube leaves it.
-        private bool OnCap(int end, double u, SdfVector point, SdfVector normal, SamplingTable table, double margin)
+        private bool OnCap(int end, double u, Vector3<double> point, Vector3<double> normal, SamplingTable table, double margin)
         {
             if (!(table.capShare[end] > 0))
             {
                 return false;
             }
-            SdfVector axis = EndAxis(end, out double slope);
-            SdfVector radial = point - segment.Position(end);
-            double radius = segment.Radius(end), distance = radial.Length();
-            double along = SdfVector.Dot(radial, axis);
+            Vector3<double> axis = EndAxis(end, out double slope);
+            Vector3<double> radial = point - segment.Position(end);
+            double radius = segment.Radius(end), distance = Length(radial);
+            double along = Dot(radial, axis);
             if (segment.FlatCaps)
             {
-                return std.abs(SdfVector.Dot(normal, axis)) >= 1 - 1e-6 && std.abs(along) <= 1e-4 * table.capRadius[end] &&
+                return std.abs(Dot(normal, axis)) >= 1 - 1e-6 && std.abs(along) <= 1e-4 * table.capRadius[end] &&
                        distance <= table.capRadius[end] * (1 + 1e-6);
             }
             if (!(distance > 0) || (end == 0 ? u > 1e-6 : u < 1 - 1e-6))
@@ -542,7 +542,7 @@ namespace pbrt
         }
 
         // The density by area (render space) of the cap at a point of it with the outward normal (object space)
-        private double CapDensity(int end, SamplingTable table, SdfVector normal)
+        private double CapDensity(int end, SamplingTable table, Vector3<double> normal)
         {
             double scale = AreaScale(normal);
             if (!(table.capArea[end] > 0) || !(scale > 0))
@@ -553,10 +553,10 @@ namespace pbrt
         }
 
         // The area in render space of a unit of area of object space with the given unit normal
-        private double AreaScale(SdfVector normal)
+        private double AreaScale(Vector3<double> normal)
         {
-            SdfVector helper = std.abs(normal.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
-            SdfVector first = SdfVector.Cross(normal, helper).Normalized(), second = SdfVector.Cross(normal, first);
+            Vector3<double> helper = std.abs(normal.x) < 0.9 ? new Vector3<double>(1, 0, 0) : new Vector3<double>(0, 1, 0);
+            Vector3<double> first = SafeNormalize(Cross(normal, helper)), second = Cross(normal, first);
             Vector3f a = settings.renderFromObject.Apply(new Vector3f((Float)first.x, (Float)first.y, (Float)first.z));
             Vector3f b = settings.renderFromObject.Apply(new Vector3f((Float)second.x, (Float)second.y, (Float)second.z));
             return pbrt.Length(pbrt.Cross(a, b));
@@ -564,19 +564,19 @@ namespace pbrt
 
         // The point of a cap for two numbers in [0, 1) (object space), with its outward normal; false for a point of the disk
         // of a flat cap that is not on the surface
-        private bool CapPoint(int end, SamplingTable table, double first, double second, out SdfVector point, out SdfVector normal)
+        private bool CapPoint(int end, SamplingTable table, double first, double second, out Vector3<double> point, out Vector3<double> normal)
         {
-            SdfVector axis = EndAxis(end, out double slope);
-            SdfVector e1 = Frame(end, out SdfVector e2);
+            Vector3<double> axis = EndAxis(end, out double slope);
+            Vector3<double> e1 = Frame(end, out Vector3<double> e2);
             double angle = 2 * Math.PI * second;
-            SdfVector across = e1 * std.cos(angle) + e2 * std.sin(angle);
+            Vector3<double> across = e1 * std.cos(angle) + e2 * std.sin(angle);
             if (segment.FlatCaps)
             {
                 normal = end == 0 ? -axis : axis;
                 point = segment.Position(end) + across * (table.capRadius[end] * std.sqrt(first));
                 // On the surface if a ray that comes at the plane from outside hits it there
                 double offset = 1e-2 * table.capRadius[end];
-                return segment.Intersect(point + normal * offset, -1 * normal, 0, 1e30, out double t, out double u, out SdfVector hitNormal) &&
+                return segment.Intersect(point + normal * offset, -1 * normal, 0, 1e30, out double t, out double u, out Vector3<double> hitNormal) &&
                        std.abs(t - offset) <= 1e-3 * offset;
             }
             // Uniform in the cosine to the tangent: from -1 to the slope at the start, from the slope to 1 at the end
@@ -588,7 +588,7 @@ namespace pbrt
 
         private pstd.optional<ShapeSample> SampleCap(int end, SamplingTable table, double first, double second)
         {
-            if (!CapPoint(end, table, first, second, out SdfVector point, out SdfVector normal))
+            if (!CapPoint(end, table, first, second, out Vector3<double> point, out Vector3<double> normal))
             {
                 return default;
             }
@@ -663,7 +663,7 @@ namespace pbrt
                     for (int j = 0; j < nv; ++j)
                     {
                         if (Surface((i + 0.5) / nu, 2 * Math.PI * (j + 0.5) / nv, out Point3f p, out Normal3f n, out double jacobian) &&
-                            (!segment.FlatCaps || (ObjectPoint((i + 0.5) / nu, 2 * Math.PI * (j + 0.5) / nv, out SdfVector position, out SdfVector outward) && InsideSlab(position))))
+                            (!segment.FlatCaps || (ObjectPoint((i + 0.5) / nu, 2 * Math.PI * (j + 0.5) / nv, out Vector3<double> position, out Vector3<double> outward) && InsideSlab(position))))
                         {
                             sum += jacobian;
                         }
@@ -678,7 +678,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    SdfVector axis = EndAxis(end, out double slope);
+                    Vector3<double> axis = EndAxis(end, out double slope);
                     double radius = segment.Radius(end);
                     if (segment.FlatCaps)
                     {
@@ -701,7 +701,7 @@ namespace pbrt
                     {
                         for (int j = 0; j < grid; ++j)
                         {
-                            if (CapPoint(end, result, (i + 0.5) / grid, (j + 0.5) / grid, out SdfVector point, out SdfVector normal))
+                            if (CapPoint(end, result, (i + 0.5) / grid, (j + 0.5) / grid, out Vector3<double> point, out Vector3<double> normal))
                             {
                                 capSum += AreaScale(normal);
                             }
@@ -725,21 +725,21 @@ namespace pbrt
         // with what the curve can move in half a step added.
         private double FlatCapRadius(int end)
         {
-            SdfVector axis = EndAxis(end, out double slope);
-            SdfVector origin = segment.Position(end);
+            Vector3<double> axis = EndAxis(end, out double slope);
+            Vector3<double> origin = segment.Position(end);
             double[] radii = segment.Radii;
             double largest = std.max(std.max(radii[0], radii[1]), std.max(radii[2], radii[3]));
-            SdfVector[] points = segment.ControlPoints;
-            double speed = 3 * std.max((points[1] - points[0]).Length(), std.max((points[2] - points[1]).Length(), (points[3] - points[2]).Length()));
+            Vector3<double>[] points = segment.ControlPoints;
+            double speed = 3 * std.max(Length(points[1] - points[0]), std.max(Length(points[2] - points[1]), Length(points[3] - points[2])));
             const int steps = 256;
             double slack = 0.5 * speed / steps, reach = 0;
             for (int i = 0; i <= steps; ++i)
             {
-                SdfVector offset = segment.Position((double)i / steps) - origin;
-                double depth = std.abs(SdfVector.Dot(offset, axis));
+                Vector3<double> offset = segment.Position((double)i / steps) - origin;
+                double depth = std.abs(Dot(offset, axis));
                 if (depth <= largest + slack)
                 {
-                    reach = std.max(reach, (offset - axis * SdfVector.Dot(offset, axis)).Length() + slack);
+                    reach = std.max(reach, Length(offset - axis * Dot(offset, axis)) + slack);
                 }
             }
             return reach + largest;
@@ -748,24 +748,24 @@ namespace pbrt
         // The mass of the density of the parameter u: 2 pi r slant (the area of a ring of the tube)
         private double Mass(double u)
         {
-            double speed = segment.Velocity(u).Length();
+            double speed = Length(segment.Velocity(u));
             double dr = segment.RadiusDerivative(u);
             double slant = std.sqrt(std.max(0, speed * speed - dr * dr));
             return 2 * Math.PI * std.max(0, segment.Radius(u)) * slant;
         }
 
         // The frame around the tangent at u: the reference axis is the same along the segment, so that the frame turns continuously
-        private SdfVector Frame(double u, out SdfVector second)
+        private Vector3<double> Frame(double u, out Vector3<double> second)
         {
-            SdfVector axis = segment.Velocity(u).Normalized();
-            SdfVector first = reference - axis * SdfVector.Dot(reference, axis);
-            if (first.LengthSquared() < 1e-12)
+            Vector3<double> axis = SafeNormalize(segment.Velocity(u));
+            Vector3<double> first = reference - axis * Dot(reference, axis);
+            if (LengthSquared(first) < 1e-12)
             {
-                first = std.abs(axis.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
-                first = first - axis * SdfVector.Dot(first, axis);
+                first = std.abs(axis.x) < 0.9 ? new Vector3<double>(1, 0, 0) : new Vector3<double>(0, 1, 0);
+                first = first - axis * Dot(first, axis);
             }
-            first = first.Normalized();
-            second = SdfVector.Cross(axis, first);
+            first = SafeNormalize(first);
+            second = Cross(axis, first);
             return first;
         }
 
@@ -776,32 +776,32 @@ namespace pbrt
             p = default;
             n = default;
             jacobian = 0;
-            if (!ObjectPoint(u, angle, out SdfVector position, out SdfVector normal))
+            if (!ObjectPoint(u, angle, out Vector3<double> position, out Vector3<double> normal))
             {
                 return false;
             }
             const double h = 1e-5;
             double u0 = std.max(0, u - h), u1 = std.min(1, u + h);
-            if (!ObjectPoint(u0, angle, out SdfVector a0, out SdfVector n0) || !ObjectPoint(u1, angle, out SdfVector a1, out SdfVector n1) ||
-                !ObjectPoint(u, angle - h, out SdfVector b0, out SdfVector m0) || !ObjectPoint(u, angle + h, out SdfVector b1, out SdfVector m1))
+            if (!ObjectPoint(u0, angle, out Vector3<double> a0, out Vector3<double> n0) || !ObjectPoint(u1, angle, out Vector3<double> a1, out Vector3<double> n1) ||
+                !ObjectPoint(u, angle - h, out Vector3<double> b0, out Vector3<double> m0) || !ObjectPoint(u, angle + h, out Vector3<double> b1, out Vector3<double> m1))
             {
                 return false;
             }
             Transform renderFromObject = settings.renderFromObject;
             Point3f pr = renderFromObject.Apply(new Point3f((Float)position.x, (Float)position.y, (Float)position.z));
-            SdfVector du = ToRender(a1) - ToRender(a0), dv = ToRender(b1) - ToRender(b0);
+            Vector3<double> du = ToRender(a1) - ToRender(a0), dv = ToRender(b1) - ToRender(b0);
             du = du / (u1 - u0);
             dv = dv / (2 * h);
-            SdfVector cross = SdfVector.Cross(du, dv);
-            jacobian = cross.Length();
+            Vector3<double> cross = Cross(du, dv);
+            jacobian = Length(cross);
             if (!(jacobian > 0))
             {
                 return false;
             }
             // Outward: away from the center of the sphere at u
-            SdfVector center = ToRender(segment.Position(u));
-            SdfVector outward = cross.Normalized();
-            if (SdfVector.Dot(outward, ToRender(position) - center) < 0)
+            Vector3<double> center = ToRender(segment.Position(u));
+            Vector3<double> outward = SafeNormalize(cross);
+            if (Dot(outward, ToRender(position) - center) < 0)
             {
                 outward = -1 * outward;
             }
@@ -816,19 +816,19 @@ namespace pbrt
 
         // In double precision: the density of the area is a difference of such points a hundred thousandth of the parameter
         // apart, which the single precision of Transform.Apply left right to three places only
-        private SdfVector ToRender(SdfVector point)
+        private Vector3<double> ToRender(Vector3<double> point)
         {
             SquareMatrix4 m = settings.renderFromObject.GetMatrix();
-            return new SdfVector(m[0][0] * point.x + m[0][1] * point.y + m[0][2] * point.z + m[0][3],
+            return new Vector3<double>(m[0][0] * point.x + m[0][1] * point.y + m[0][2] * point.z + m[0][3],
                                  m[1][0] * point.x + m[1][1] * point.y + m[1][2] * point.z + m[1][3],
                                  m[2][0] * point.x + m[2][1] * point.y + m[2][2] * point.z + m[2][3]);
         }
 
-        private bool ObjectPoint(double u, double angle, out SdfVector position, out SdfVector normal)
+        private bool ObjectPoint(double u, double angle, out Vector3<double> position, out Vector3<double> normal)
         {
             position = default;
             normal = default;
-            double speed = segment.Velocity(u).Length();
+            double speed = Length(segment.Velocity(u));
             double radius = segment.Radius(u);
             if (!(speed > 0) || !(radius > 0))
             {
@@ -839,15 +839,15 @@ namespace pbrt
             {
                 return false;
             }
-            SdfVector axis = segment.Velocity(u) / speed;
-            SdfVector e1 = Frame(u, out SdfVector e2);
+            Vector3<double> axis = segment.Velocity(u) / speed;
+            Vector3<double> e1 = Frame(u, out Vector3<double> e2);
             double c = std.sqrt(1 - slope * slope);
             normal = axis * slope + (e1 * std.cos(angle) + e2 * std.sin(angle)) * c;
             position = segment.Position(u) + normal * radius;
             return true;
         }
 
-        private bool Trace(Ray ray, Float tMax, out double t, out double u, out SdfVector normal, out SdfVector hitPoint, out double length)
+        private bool Trace(Ray ray, Float tMax, out double t, out double u, out Vector3<double> normal, out Vector3<double> hitPoint, out double length)
         {
             hitPoint = default;
             t = 0;
@@ -860,8 +860,8 @@ namespace pbrt
             {
                 return false;
             }
-            SdfVector origin = new SdfVector(o.x, o.y, o.z);
-            SdfVector direction = new SdfVector(d.x / length, d.y / length, d.z / length);
+            Vector3<double> origin = new Vector3<double>(o.x, o.y, o.z);
+            Vector3<double> direction = new Vector3<double>(d.x / length, d.y / length, d.z / length);
             double tMaxObject = float.IsPositiveInfinity(tMax) ? 1e30 : tMax * length;
             if (!segment.Intersect(origin, direction, settings.epsilon, tMaxObject, out t, out u, out normal))
             {
@@ -871,43 +871,43 @@ namespace pbrt
             return true;
         }
 
-        private SurfaceInteraction InteractionAt(double u, SdfVector normalObject, SdfVector position, Ray ray)
+        private SurfaceInteraction InteractionAt(double u, Vector3<double> normalObject, Vector3<double> position, Ray ray)
         {
             Transform renderFromObject = settings.renderFromObject;
-            SdfVector tangent = segment.Velocity(u);
+            Vector3<double> tangent = segment.Velocity(u);
             // The hit is the entry into a sphere near the envelope of the spheres, so its normal is tilted a little from the normal of the envelope (the angle to the tangent is
             // -r'/|q'|): the normal of the tube is corrected to that, which the hair material needs (its frame is perpendicular to the strand)
             // (the normal of the swept disks is that of their surface already)
-            if (tangent.LengthSquared() > 0 && !segment.Disks)
+            if (LengthSquared(tangent) > 0 && !segment.Disks)
             {
-                SdfVector axisUnit = tangent.Normalized();
-                double slope = -segment.RadiusDerivative(u) / tangent.Length();
-                double alongNormal = SdfVector.Dot(normalObject, axisUnit);
+                Vector3<double> axisUnit = SafeNormalize(tangent);
+                double slope = -segment.RadiusDerivative(u) / Length(tangent);
+                double alongNormal = Dot(normalObject, axisUnit);
                 if (std.abs(alongNormal - slope) < 0.05 && std.abs(slope) < 0.999)
                 {
-                    SdfVector perpendicular = normalObject - axisUnit * alongNormal;
-                    if (perpendicular.LengthSquared() > 1e-24)
+                    Vector3<double> perpendicular = normalObject - axisUnit * alongNormal;
+                    if (LengthSquared(perpendicular) > 1e-24)
                     {
-                        normalObject = axisUnit * slope + perpendicular.Normalized() * std.sqrt(1 - slope * slope);
+                        normalObject = axisUnit * slope + SafeNormalize(perpendicular) * std.sqrt(1 - slope * slope);
                     }
                 }
             }
             // The tangent of the surface in the direction of the strand
-            SdfVector along = tangent - normalObject * SdfVector.Dot(tangent, normalObject);
-            if (along.LengthSquared() < 1e-24 * std.max(1e-300, tangent.LengthSquared()) || along.LengthSquared() == 0)
+            Vector3<double> along = tangent - normalObject * Dot(tangent, normalObject);
+            if (LengthSquared(along) < 1e-24 * std.max(1e-300, LengthSquared(tangent)) || LengthSquared(along) == 0)
             {
-                SdfVector helper = std.abs(normalObject.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
-                along = SdfVector.Cross(normalObject, helper);
+                Vector3<double> helper = std.abs(normalObject.x) < 0.9 ? new Vector3<double>(1, 0, 0) : new Vector3<double>(0, 1, 0);
+                along = Cross(normalObject, helper);
             }
             // Around the strand: the angle in the plane perpendicular to the tangent
-            SdfVector axis = tangent.LengthSquared() > 0 ? tangent.Normalized() : new SdfVector(0, 0, 1);
-            SdfVector reference = std.abs(axis.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
-            SdfVector side = SdfVector.Cross(axis, reference).Normalized();
-            SdfVector up = SdfVector.Cross(axis, side);
-            double angle = std.atan2(SdfVector.Dot(normalObject, up), SdfVector.Dot(normalObject, side));
-            SdfVector around = SdfVector.Cross(normalObject, along);
+            Vector3<double> axis = LengthSquared(tangent) > 0 ? SafeNormalize(tangent) : new Vector3<double>(0, 0, 1);
+            Vector3<double> reference = std.abs(axis.x) < 0.9 ? new Vector3<double>(1, 0, 0) : new Vector3<double>(0, 1, 0);
+            Vector3<double> side = SafeNormalize(Cross(axis, reference));
+            Vector3<double> up = Cross(axis, side);
+            double angle = std.atan2(Dot(normalObject, up), Dot(normalObject, side));
+            Vector3<double> around = Cross(normalObject, along);
             double radius = std.max(std.max(0, segment.Radius(u)), 1e-12);
-            around = around.Normalized() * (2 * Math.PI * radius);
+            around = SafeNormalize(around) * (2 * Math.PI * radius);
 
             Point3f p = renderFromObject.Apply(new Point3f((Float)position.x, (Float)position.y, (Float)position.z));
             Vector3f dpdu = renderFromObject.Apply(new Vector3f((Float)(along.x * segment.count), (Float)(along.y * segment.count), (Float)(along.z * segment.count)));
@@ -915,9 +915,9 @@ namespace pbrt
             // v for the hair material, as for the curves of pbrt: the offset of the hit across the strand in [-1, 1] as seen along the ray (the component of the normal along
             // d x tangent), as (h + 1) / 2
             Vector3f rayDirection = settings.objectFromRender.Apply(ray.d);
-            SdfVector viewed = new SdfVector(rayDirection.x, rayDirection.y, rayDirection.z);
-            SdfVector across = SdfVector.Cross(viewed, axis);
-            double h = across.LengthSquared() > 0 ? std.max(-1, std.min(1, SdfVector.Dot(normalObject, across.Normalized()))) : 0;
+            Vector3<double> viewed = new Vector3<double>(rayDirection.x, rayDirection.y, rayDirection.z);
+            Vector3<double> across = Cross(viewed, axis);
+            double h = LengthSquared(across) > 0 ? std.max(-1, std.min(1, Dot(normalObject, SafeNormalize(across)))) : 0;
             Point2f uv = new Point2f((Float)((segment.index + u) / segment.count), (Float)(0.5 * (1 + h)));
             bool flipNormal = settings.reverseOrientation ^ settings.transformSwapsHandedness;
             Vector3f pError = pbrt.gamma(8) * pbrt.Abs(new Vector3f(p.x, p.y, p.z));
@@ -934,7 +934,7 @@ namespace pbrt
         private readonly int strandColors;
         private readonly Bounds3f bounds;
         private SamplingTable table;
-        private SdfVector reference;
+        private Vector3<double> reference;
     }
 
     public static class Rocaps
@@ -1017,16 +1017,16 @@ namespace pbrt
             {
                 pbrt.ErrorExit(loc, "rocap: \"radius\" needs one value or one for each point.");
             }
-            SdfVector[] points = new SdfVector[pointList.Count];
-            SdfVector minimum = new SdfVector(double.MaxValue, double.MaxValue, double.MaxValue);
-            SdfVector maximum = new SdfVector(-double.MaxValue, -double.MaxValue, -double.MaxValue);
+            Vector3<double>[] points = new Vector3<double>[pointList.Count];
+            Vector3<double> minimum = new Vector3<double>(double.MaxValue, double.MaxValue, double.MaxValue);
+            Vector3<double> maximum = new Vector3<double>(-double.MaxValue, -double.MaxValue, -double.MaxValue);
             for (int i = 0; i < points.Length; ++i)
             {
-                points[i] = new SdfVector(pointList[i].x, pointList[i].y, pointList[i].z);
-                minimum = new SdfVector(std.min(minimum.x, points[i].x), std.min(minimum.y, points[i].y), std.min(minimum.z, points[i].z));
-                maximum = new SdfVector(std.max(maximum.x, points[i].x), std.max(maximum.y, points[i].y), std.max(maximum.z, points[i].z));
+                points[i] = new Vector3<double>(pointList[i].x, pointList[i].y, pointList[i].z);
+                minimum = new Vector3<double>(std.min(minimum.x, points[i].x), std.min(minimum.y, points[i].y), std.min(minimum.z, points[i].z));
+                maximum = new Vector3<double>(std.max(maximum.x, points[i].x), std.max(maximum.y, points[i].y), std.max(maximum.z, points[i].z));
             }
-            double diagonal = (maximum - minimum).Length();
+            double diagonal = Length(maximum - minimum);
             double[] radii = new double[points.Length];
             double width0 = parameters.GetOneFloat("width0", (float)(0.02 * diagonal));
             double width1 = parameters.GetOneFloat("width1", (float)(0.02 * diagonal));
@@ -1089,10 +1089,10 @@ namespace pbrt
                 x = basis.Vectors(x, 3);
                 y = basis.Vectors(y, 3);
                 z = basis.Vectors(z, 3);
-                points = new SdfVector[x.Length];
+                points = new Vector3<double>[x.Length];
                 for (int i = 0; i < points.Length; ++i)
                 {
-                    points[i] = new SdfVector(x[i], y[i], z[i]);
+                    points[i] = new Vector3<double>(x[i], y[i], z[i]);
                 }
                 if (radiusList.Count > 1)
                 {
@@ -1141,7 +1141,7 @@ namespace pbrt
             pstd.vector<Shape> shapes = new pstd.vector<Shape>();
             for (int s = 0; s < count; ++s)
             {
-                SdfVector[] p = new SdfVector[] { points[stride * s], points[stride * s + 1], points[stride * s + 2], points[stride * s + 3] };
+                Vector3<double>[] p = new Vector3<double>[] { points[stride * s], points[stride * s + 1], points[stride * s + 2], points[stride * s + 3] };
                 double[] r = new double[] { radii[stride * s], radii[stride * s + 1], radii[stride * s + 2], radii[stride * s + 3] };
                 RocapSegment segment = new RocapSegment(p, r, s, count) { FlatCaps = flatCaps || disks, RootRefinement = refinement == "roots", Disks = disks, Polynomial = intersector == "polynomial" };
                 // The ends of the segment: of the strand, or where it goes on with the curve before or after (of the swept spheres
@@ -1153,15 +1153,15 @@ namespace pbrt
                     if (s > 0)
                     {
                         // The curve before: on with it in one direction, at an angle, or apart
-                        SdfVector before = points[stride * (s - 1) + 3] - points[stride * (s - 1) + 2], after = p[1] - p[0];
-                        bool together = (points[stride * (s - 1) + 3] - p[0]).Length() <= 1e-9 * diagonal;
-                        bool straight = SdfVector.Cross(before, after).Length() <= 1e-6 * before.Length() * after.Length() && SdfVector.Dot(before, after) > 0;
+                        Vector3<double> before = points[stride * (s - 1) + 3] - points[stride * (s - 1) + 2], after = p[1] - p[0];
+                        bool together = Length(points[stride * (s - 1) + 3] - p[0]) <= 1e-9 * diagonal;
+                        bool straight = Length(Cross(before, after)) <= 1e-6 * Length(before) * Length(after) && Dot(before, after) > 0;
                         if (together)
                         {
                             segment.Start = straight ? RocylinderEnd.Open : RocylinderEnd.Join;
                         }
                     }
-                    if (s + 1 < count && (points[stride * (s + 1)] - p[3]).Length() <= 1e-9 * diagonal)
+                    if (s + 1 < count && Length(points[stride * (s + 1)] - p[3]) <= 1e-9 * diagonal)
                     {
                         // (the curve after has the joint)
                         segment.End = RocylinderEnd.Open;

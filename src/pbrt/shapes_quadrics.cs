@@ -401,7 +401,7 @@ namespace pbrt
 
         // (not in pbrt-v4) The point and the unit normal (along cross(dpdu, dpdv)) at the parameters (u, v) in [0, 1]^2, in object space, for the
         // diced displacement (dicing.cs)
-        protected abstract void EvaluateDiced(double u, double v, out SdfVector p, out SdfVector n);
+        protected abstract void EvaluateDiced(double u, double v, out Vector3<double> p, out Vector3<double> n);
 
         public IDicedSurface CreateDicedSurface()
         {
@@ -575,15 +575,15 @@ namespace pbrt
             this.phiMax = phiMax;
         }
 
-        protected override void EvaluateDiced(double u, double v, out SdfVector p, out SdfVector n)
+        protected override void EvaluateDiced(double u, double v, out Vector3<double> p, out Vector3<double> n)
         {
             Float z = (Float)(zStart + v * ((double)zEnd - zStart));
             Vector3f q, dq, ddq;
             Profile(z, out q, out dq, out ddq);
             double phi = u * phiMax, c = std.cos(phi), s = std.sin(phi);
-            p = new SdfVector(c * q.x - s * q.y, s * q.x + c * q.y, z);
+            p = new Vector3<double>(c * q.x - s * q.y, s * q.x + c * q.y, z);
             Vector3f normal = NormalFromRotation(q, dq, (Float)c, (Float)s);
-            n = new SdfVector(normal.x, normal.y, normal.z).Normalized();
+            n = SafeNormalize(new Vector3<double>(normal.x, normal.y, normal.z));
         }
 
         // The generator point q(z) and its first and second derivatives with respect to z
@@ -1146,13 +1146,13 @@ namespace pbrt
             this.thetaMax = QuadricUtil.SweepRadians(thetaMaxDegrees);
         }
 
-        protected override void EvaluateDiced(double u, double v, out SdfVector p, out SdfVector n)
+        protected override void EvaluateDiced(double u, double v, out Vector3<double> p, out Vector3<double> n)
         {
             double theta = u * thetaMax, phi = phiMin + v * phiSweep;
             double ct = std.cos(theta), st = std.sin(theta), cp = std.cos(phi), sp = std.sin(phi);
             double rho = majorRadius + minorRadius * cp;
-            p = new SdfVector(rho * ct, rho * st, minorRadius * sp);
-            n = new SdfVector(cp * ct, cp * st, sp);
+            p = new Vector3<double>(rho * ct, rho * st, minorRadius * sp);
+            n = new Vector3<double>(cp * ct, cp * st, sp);
         }
 
         protected override Float ComputeObjectArea()

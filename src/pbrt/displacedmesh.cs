@@ -61,7 +61,7 @@ namespace pbrt
     // ShellWorkspace Definition: the scratch memory of one thread
     internal sealed class ShellWorkspace
     {
-        public readonly ShellPrism prism = new ShellPrism(new SdfVector[3], new SdfVector[3]);
+        public readonly ShellPrism prism = new ShellPrism(new Vector3<double>[3], new Vector3<double>[3]);
         public readonly ShellRay ray = new ShellRay();
         public readonly double[] gx = new double[3];
         public readonly double[] gy = new double[3];
@@ -151,25 +151,25 @@ namespace pbrt
             levelSkipping = options.levelSkipping;
             heightOrder = options.heightOrder;
             int vertexCount = p.Length;
-            renderP = new SdfVector[vertexCount];
-            shadingN = new SdfVector[vertexCount];
-            SdfVector[] directions = options.weldCreases ? WeldedDirections(p, n, indices, options.miterLimit) : null;
-            SdfVector[] renderDirection = new SdfVector[vertexCount];
+            renderP = new Vector3<double>[vertexCount];
+            shadingN = new Vector3<double>[vertexCount];
+            Vector3<double>[] directions = options.weldCreases ? WeldedDirections(p, n, indices, options.miterLimit) : null;
+            Vector3<double>[] renderDirection = new Vector3<double>[vertexCount];
             for (int i = 0; i < vertexCount; ++i)
             {
                 Normal3f unit = pbrt.Normalize(n[i]);
                 Point3f renderPoint = renderFromObject.Apply(p[i]);
-                renderP[i] = new SdfVector(renderPoint.x, renderPoint.y, renderPoint.z);
+                renderP[i] = new Vector3<double>(renderPoint.x, renderPoint.y, renderPoint.z);
                 Vector3f direction = directions != null ? new Vector3f((Float)directions[i].x, (Float)directions[i].y, (Float)directions[i].z)
                                                         : new Vector3f(unit.x, unit.y, unit.z);
                 Vector3f renderVector = renderFromObject.Apply(direction);
-                renderDirection[i] = new SdfVector(renderVector.x, renderVector.y, renderVector.z);
+                renderDirection[i] = new Vector3<double>(renderVector.x, renderVector.y, renderVector.z);
                 Normal3f renderNormal = pbrt.Normalize(renderFromObject.Apply(unit));
-                shadingN[i] = new SdfVector(renderNormal.x, renderNormal.y, renderNormal.z);
+                shadingN[i] = new Vector3<double>(renderNormal.x, renderNormal.y, renderNormal.z);
             }
             int triangleCount = indices.Length / 3;
-            triangleBase = new SdfVector[3 * triangleCount];
-            triangleOffset = new SdfVector[3 * triangleCount];
+            triangleBase = new Vector3<double>[3 * triangleCount];
+            triangleOffset = new Vector3<double>[3 * triangleCount];
             heightBase = new double[triangleCount];
             heightScale = new double[triangleCount];
             triangleEmpty = new bool[triangleCount];
@@ -231,7 +231,7 @@ namespace pbrt
 
         // DisplacedMesh Public Members
         public readonly int[] indices;
-        public readonly SdfVector[] renderP, shadingN, triangleBase, triangleOffset;
+        public readonly Vector3<double>[] renderP, shadingN, triangleBase, triangleOffset;
         public readonly double[] heightBase, heightScale;
         // The corners (x0, y0, x1, y1, x2, y2) of the uv triangle of every triangle in grid units of its tile, and the tile
         public readonly double[] gridCorners, tileU, tileV;
@@ -245,22 +245,22 @@ namespace pbrt
 
         // The unit normal of a triangle, on the side that the normals of its vertices point to (the winding of a mesh need not agree with
         // them); zero for a degenerate triangle
-        private static SdfVector OrientedFaceNormal(SdfVector a, SdfVector b, SdfVector c, SdfVector vertexNormalSum)
+        private static Vector3<double> OrientedFaceNormal(Vector3<double> a, Vector3<double> b, Vector3<double> c, Vector3<double> vertexNormalSum)
         {
-            SdfVector faceNormal = SdfVector.Cross(b - a, c - a);
-            if (faceNormal.Length() == 0)
+            Vector3<double> faceNormal = Cross(b - a, c - a);
+            if (Length(faceNormal) == 0)
             {
                 return faceNormal;
             }
-            faceNormal = faceNormal.Normalized();
-            return SdfVector.Dot(faceNormal, vertexNormalSum) < 0 ? -faceNormal : faceNormal;
+            faceNormal = SafeNormalize(faceNormal);
+            return Dot(faceNormal, vertexNormalSum) < 0 ? -faceNormal : faceNormal;
         }
 
         // The displacement directions: the vertex normal, except at a position where vertices have different normals (a hard edge or
         // corner). There the direction is the same for all the vertices at the position, the average of the normals of the faces there
         // weighted by their angles at it, and it is scaled by the miter factor 1 / (smallest cosine to a face normal), so that the
         // distance to each face's plane is at least the displacement distance (limited by miterLimit).
-        private static SdfVector[] WeldedDirections(Point3f[] p, Normal3f[] n, int[] indices, double miterLimit)
+        private static Vector3<double>[] WeldedDirections(Point3f[] p, Normal3f[] n, int[] indices, double miterLimit)
         {
             int vertexCount = p.Length;
             Bounds3f box = new Bounds3f(p[0]);
@@ -283,31 +283,31 @@ namespace pbrt
                 }
                 group[i] = id;
             }
-            SdfVector[] unit = new SdfVector[vertexCount];
+            Vector3<double>[] unit = new Vector3<double>[vertexCount];
             for (int i = 0; i < vertexCount; ++i)
             {
                 Normal3f normal = pbrt.Normalize(n[i]);
-                unit[i] = new SdfVector(normal.x, normal.y, normal.z);
+                unit[i] = new Vector3<double>(normal.x, normal.y, normal.z);
             }
             bool[] crease = new bool[first.Count];
             for (int i = 0; i < vertexCount; ++i)
             {
-                if (SdfVector.Dot(unit[i], unit[first[group[i]]]) < 1 - 1e-6)
+                if (Dot(unit[i], unit[first[group[i]]]) < 1 - 1e-6)
                 {
                     crease[group[i]] = true;
                 }
             }
-            SdfVector[] sum = new SdfVector[first.Count];
+            Vector3<double>[] sum = new Vector3<double>[first.Count];
             for (int t = 0; t < indices.Length / 3; ++t)
             {
-                SdfVector[] corner = new SdfVector[3];
+                Vector3<double>[] corner = new Vector3<double>[3];
                 for (int k = 0; k < 3; ++k)
                 {
-                    corner[k] = new SdfVector(p[indices[3 * t + k]].x, p[indices[3 * t + k]].y, p[indices[3 * t + k]].z);
+                    corner[k] = new Vector3<double>(p[indices[3 * t + k]].x, p[indices[3 * t + k]].y, p[indices[3 * t + k]].z);
                 }
-                SdfVector faceNormal = OrientedFaceNormal(corner[0], corner[1], corner[2], unit[indices[3 * t]] + unit[indices[3 * t + 1]] +
+                Vector3<double> faceNormal = OrientedFaceNormal(corner[0], corner[1], corner[2], unit[indices[3 * t]] + unit[indices[3 * t + 1]] +
                                                                                                    unit[indices[3 * t + 2]]);
-                if (faceNormal.Length() == 0)
+                if (Length(faceNormal) == 0)
                 {
                     continue;
                 }
@@ -318,26 +318,26 @@ namespace pbrt
                     {
                         continue;
                     }
-                    SdfVector e0 = corner[(k + 1) % 3] - corner[k], e1 = corner[(k + 2) % 3] - corner[k];
-                    double denominator = e0.Length() * e1.Length();
-                    double angle = denominator > 0 ? std.acos(std.min(std.max(SdfVector.Dot(e0, e1) / denominator, -1), 1)) : 0;
+                    Vector3<double> e0 = corner[(k + 1) % 3] - corner[k], e1 = corner[(k + 2) % 3] - corner[k];
+                    double denominator = Length(e0) * Length(e1);
+                    double angle = denominator > 0 ? std.acos(std.min(std.max(Dot(e0, e1) / denominator, -1), 1)) : 0;
                     sum[g] = sum[g] + faceNormal * angle;
                 }
             }
-            SdfVector[] welded = new SdfVector[first.Count];
+            Vector3<double>[] welded = new Vector3<double>[first.Count];
             double[] smallestCosine = new double[first.Count];
             for (int g = 0; g < first.Count; ++g)
             {
-                welded[g] = crease[g] && sum[g].Length() > 0 ? sum[g].Normalized() : unit[first[g]];
+                welded[g] = crease[g] && Length(sum[g]) > 0 ? SafeNormalize(sum[g]) : unit[first[g]];
                 smallestCosine[g] = 1;
             }
             for (int t = 0; t < indices.Length / 3; ++t)
             {
-                SdfVector a = new SdfVector(p[indices[3 * t]].x, p[indices[3 * t]].y, p[indices[3 * t]].z);
-                SdfVector b = new SdfVector(p[indices[3 * t + 1]].x, p[indices[3 * t + 1]].y, p[indices[3 * t + 1]].z);
-                SdfVector c = new SdfVector(p[indices[3 * t + 2]].x, p[indices[3 * t + 2]].y, p[indices[3 * t + 2]].z);
-                SdfVector faceNormal = OrientedFaceNormal(a, b, c, unit[indices[3 * t]] + unit[indices[3 * t + 1]] + unit[indices[3 * t + 2]]);
-                if (faceNormal.Length() == 0)
+                Vector3<double> a = new Vector3<double>(p[indices[3 * t]].x, p[indices[3 * t]].y, p[indices[3 * t]].z);
+                Vector3<double> b = new Vector3<double>(p[indices[3 * t + 1]].x, p[indices[3 * t + 1]].y, p[indices[3 * t + 1]].z);
+                Vector3<double> c = new Vector3<double>(p[indices[3 * t + 2]].x, p[indices[3 * t + 2]].y, p[indices[3 * t + 2]].z);
+                Vector3<double> faceNormal = OrientedFaceNormal(a, b, c, unit[indices[3 * t]] + unit[indices[3 * t + 1]] + unit[indices[3 * t + 2]]);
+                if (Length(faceNormal) == 0)
                 {
                     continue;
                 }
@@ -346,11 +346,11 @@ namespace pbrt
                     int g = group[indices[3 * t + k]];
                     if (crease[g])
                     {
-                        smallestCosine[g] = std.min(smallestCosine[g], SdfVector.Dot(welded[g], faceNormal));
+                        smallestCosine[g] = std.min(smallestCosine[g], Dot(welded[g], faceNormal));
                     }
                 }
             }
-            SdfVector[] directions = new SdfVector[vertexCount];
+            Vector3<double>[] directions = new Vector3<double>[vertexCount];
             for (int i = 0; i < vertexCount; ++i)
             {
                 int g = group[i];
@@ -384,7 +384,7 @@ namespace pbrt
             {
                 for (int level = 0; level < 2; ++level)
                 {
-                    SdfVector q = mesh.triangleBase[3 * triIndex + k] + mesh.triangleOffset[3 * triIndex + k] * level;
+                    Vector3<double> q = mesh.triangleBase[3 * triIndex + k] + mesh.triangleOffset[3 * triIndex + k] * level;
                     Point3f point = new Point3f((Float)q.x, (Float)q.y, (Float)q.z);
                     box = first ? new Bounds3f(point) : pbrt.Union(box, point);
                     first = false;
@@ -423,7 +423,7 @@ namespace pbrt
         public override Float Area()
         {
             int i0 = mesh.indices[3 * triIndex], i1 = mesh.indices[3 * triIndex + 1], i2 = mesh.indices[3 * triIndex + 2];
-            return (Float)(0.5 * SdfVector.Cross(mesh.renderP[i1] - mesh.renderP[i0], mesh.renderP[i2] - mesh.renderP[i0]).Length());
+            return (Float)(0.5 * Length(Cross(mesh.renderP[i1] - mesh.renderP[i0], mesh.renderP[i2] - mesh.renderP[i0])));
         }
 
         public override pstd.optional<ShapeSample> Sample(Point2f u)
@@ -892,7 +892,7 @@ namespace pbrt
 
         // Intersects the two micro triangles of a leaf (a cell, or a flat node) with the ray; updates the hit when one is closer than
         // tBest
-        private bool IntersectCell(ShellWorkspace ws, SdfVector o, SdfVector w, int i, int j, int size, double low, double high,
+        private bool IntersectCell(ShellWorkspace ws, Vector3<double> o, Vector3<double> w, int i, int j, int size, double low, double high,
                                    double tileU, double tileV, ref double tBest, ref ShellHit best)
         {
             ++ws.statistics.leaves;
@@ -931,7 +931,7 @@ namespace pbrt
                     {
                         continue;
                     }
-                    double t = SdfVector.Dot(w, ws.prism.Point(alpha, beta, h) - o);
+                    double t = Dot(w, ws.prism.Point(alpha, beta, h) - o);
                     if (!(t > 0) || t >= tBest)
                     {
                         continue;
@@ -957,14 +957,14 @@ namespace pbrt
         private bool Trace(Ray ray, double tMaxRay, bool anyHit, out ShellHit best, out double dirLength)
         {
             best = default;
-            SdfVector o = new SdfVector(ray.o.x, ray.o.y, ray.o.z);
-            SdfVector direction = new SdfVector(ray.d.x, ray.d.y, ray.d.z);
-            dirLength = direction.Length();
+            Vector3<double> o = new Vector3<double>(ray.o.x, ray.o.y, ray.o.z);
+            Vector3<double> direction = new Vector3<double>(ray.d.x, ray.d.y, ray.d.z);
+            dirLength = Length(direction);
             if (dirLength == 0 || mesh.triangleEmpty[triIndex])
             {
                 return false;
             }
-            SdfVector w = direction / dirLength;
+            Vector3<double> w = direction / dirLength;
             double tMax = double.IsInfinity(tMaxRay) ? double.MaxValue : tMaxRay * dirLength;
             ShellWorkspace ws = Workspace();
             ++ws.statistics.traces;
@@ -1187,7 +1187,7 @@ namespace pbrt
                             double enter = ascending ? nodeLow : nodeHigh;
                             double a = ShellRay.Polynomial(ws.ray.alpha, enter), b = ShellRay.Polynomial(ws.ray.beta, enter);
                             double dEnter = ShellRay.Polynomial(ws.ray.denominator, enter);
-                            tEnter = SdfVector.Dot(w, prism.Point(a / dEnter, b / dEnter, enter) - o);
+                            tEnter = Dot(w, prism.Point(a / dEnter, b / dEnter, enter) - o);
                         }
                         int slot = children++;
                         ws.childLevel[slot] = nodeLevel;
@@ -1237,7 +1237,7 @@ namespace pbrt
             SetPrism(prism);
             ShellHeights field = mesh.field;
             double alpha = hit.alpha, beta = hit.beta, h = hit.h;
-            SdfVector p = prism.Point(alpha, beta, h);
+            Vector3<double> p = prism.Point(alpha, beta, h);
 
             // The plane of the micro triangle in grid coordinates, as a plane of (alpha, beta, h): the height H of the map is
             // heightBase + heightScale h
@@ -1251,21 +1251,21 @@ namespace pbrt
             double nAlpha = nx * g1x + ny * g1y, nBeta = nx * g2x + ny * g2y;
 
             // The Jacobian of the map from canonical space to the world is [E0 E1 Ns]; normals transform by its inverse transpose
-            prism.Edges(h, out SdfVector e0, out SdfVector e1);
-            SdfVector ns = prism.Offset(alpha, beta);
-            SdfVector cofactor0 = SdfVector.Cross(e1, ns), cofactor1 = SdfVector.Cross(ns, e0), cofactor2 = SdfVector.Cross(e0, e1);
-            SdfVector displacedNormal = cofactor0 * nAlpha + cofactor1 * nBeta + cofactor2 * nh;
-            if (SdfVector.Dot(displacedNormal, ns) < 0)
+            prism.Edges(h, out Vector3<double> e0, out Vector3<double> e1);
+            Vector3<double> ns = prism.Offset(alpha, beta);
+            Vector3<double> cofactor0 = Cross(e1, ns), cofactor1 = Cross(ns, e0), cofactor2 = Cross(e0, e1);
+            Vector3<double> displacedNormal = cofactor0 * nAlpha + cofactor1 * nBeta + cofactor2 * nh;
+            if (Dot(displacedNormal, ns) < 0)
             {
                 displacedNormal = -displacedNormal;
             }
-            displacedNormal = displacedNormal.Normalized();
+            displacedNormal = SafeNormalize(displacedNormal);
 
             // The tangents of the displaced surface along alpha and beta, and along u and v
-            SdfVector dXdAlpha = e0 - ns * (nAlpha / nh), dXdBeta = e1 - ns * (nBeta / nh);
+            Vector3<double> dXdAlpha = e0 - ns * (nAlpha / nh), dXdBeta = e1 - ns * (nBeta / nh);
             double a = t1.x - t0.x, b = t2.x - t0.x, c = t1.y - t0.y, dv = t2.y - t0.y;
             double determinant = a * dv - b * c;
-            SdfVector dpdu, dpdv;
+            Vector3<double> dpdu, dpdv;
             double uvScale = std.abs(a) + std.abs(b) + std.abs(c) + std.abs(dv);
             if (std.abs(determinant) > 1e-12 * uvScale * uvScale)
             {
@@ -1277,25 +1277,25 @@ namespace pbrt
                 Vector3f nf = new Vector3f((Float)displacedNormal.x, (Float)displacedNormal.y, (Float)displacedNormal.z);
                 Vector3f s, t;
                 pbrt.CoordinateSystem(nf, &s, &t);
-                dpdu = new SdfVector(s.x, s.y, s.z);
-                dpdv = new SdfVector(t.x, t.y, t.z);
+                dpdu = new Vector3<double>(s.x, s.y, s.z);
+                dpdv = new Vector3<double>(t.x, t.y, t.z);
             }
             Point2f uv = new Point2f((Float)(t0.x + a * alpha + b * beta), (Float)(t0.y + c * alpha + dv * beta));
 
             // The shading normal: the displaced normal with the flat normal of the base triangle replaced by the interpolated vertex normal
-            SdfVector shadingNormal = displacedNormal;
+            Vector3<double> shadingNormal = displacedNormal;
             if (mesh.smoothNormals)
             {
-                SdfVector interpolated = (mesh.shadingN[v0] * (1 - alpha - beta) + mesh.shadingN[v1] * alpha + mesh.shadingN[v2] * beta).Normalized();
-                SdfVector flat = prism.TriangleNormal(h).Normalized();
-                if (SdfVector.Dot(flat, ns) < 0)
+                Vector3<double> interpolated = SafeNormalize(mesh.shadingN[v0] * (1 - alpha - beta) + mesh.shadingN[v1] * alpha + mesh.shadingN[v2] * beta);
+                Vector3<double> flat = SafeNormalize(prism.TriangleNormal(h));
+                if (Dot(flat, ns) < 0)
                 {
                     flat = -flat;
                 }
-                SdfVector corrected = displacedNormal - flat + interpolated;
-                if (corrected.LengthSquared() > 1e-12)
+                Vector3<double> corrected = displacedNormal - flat + interpolated;
+                if (LengthSquared(corrected) > 1e-12)
                 {
-                    shadingNormal = corrected.Normalized();
+                    shadingNormal = SafeNormalize(corrected);
                 }
             }
 
@@ -1304,15 +1304,15 @@ namespace pbrt
             SurfaceInteraction si = new SurfaceInteraction(
                 new Point3fi(new Point3f((Float)p.x, (Float)p.y, (Float)p.z), pError), uv, -ray.d, ToVector(dpdu), ToVector(dpdv),
                 new Normal3f(0, 0, 0), new Normal3f(0, 0, 0), ray.time, false);
-            SdfVector geometric = flip ? -displacedNormal : displacedNormal;
-            SdfVector shading = flip ? -shadingNormal : shadingNormal;
+            Vector3<double> geometric = flip ? -displacedNormal : displacedNormal;
+            Vector3<double> shading = flip ? -shadingNormal : shadingNormal;
             si.n = new Normal3f((Float)geometric.x, (Float)geometric.y, (Float)geometric.z);
             si.SetShadingGeometry(new Normal3f((Float)shading.x, (Float)shading.y, (Float)shading.z), ToVector(dpdu), ToVector(dpdv),
                                   new Normal3f(0, 0, 0), new Normal3f(0, 0, 0), true);
             return si;
         }
 
-        private static Vector3f ToVector(SdfVector v)
+        private static Vector3f ToVector(Vector3<double> v)
         {
             return new Vector3f((Float)v.x, (Float)v.y, (Float)v.z);
         }

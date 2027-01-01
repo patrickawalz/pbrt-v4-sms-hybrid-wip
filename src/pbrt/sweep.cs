@@ -44,7 +44,7 @@ namespace pbrt
 
         // net[4 * j + i]: point i of the rail j (object space); weights[j]: the weight of the rail (above zero)
         // index, count: the curve among those of its strand; piece, pieces: the piece of the cross section among its pieces
-        public SweepSurface(SdfVector[] net, double[] weights, int degree, int index, int count, int piece, int pieces)
+        public SweepSurface(Vector3<double>[] net, double[] weights, int degree, int index, int count, int piece, int pieces)
         {
             this.net = net;
             this.weights = weights;
@@ -53,33 +53,33 @@ namespace pbrt
             this.count = count;
             this.piece = piece;
             this.pieces = pieces;
-            SdfVector lower = net[0], upper = net[0];
+            Vector3<double> lower = net[0], upper = net[0];
             for (int i = 1; i < net.Length; ++i)
             {
-                lower = new SdfVector(std.min(lower.x, net[i].x), std.min(lower.y, net[i].y), std.min(lower.z, net[i].z));
-                upper = new SdfVector(std.max(upper.x, net[i].x), std.max(upper.y, net[i].y), std.max(upper.z, net[i].z));
+                lower = new Vector3<double>(std.min(lower.x, net[i].x), std.min(lower.y, net[i].y), std.min(lower.z, net[i].z));
+                upper = new Vector3<double>(std.max(upper.x, net[i].x), std.max(upper.y, net[i].y), std.max(upper.z, net[i].z));
             }
             center = (lower + upper) * 0.5;
             radius = 0;
             for (int i = 0; i < net.Length; ++i)
             {
-                radius = std.max(radius, (net[i] - center).Length());
+                radius = std.max(radius, Length(net[i] - center));
             }
             // W (S - center) in powers of u and v: the rails in powers of u with their weights, then across
-            SdfVector[] rails = new SdfVector[4 * (degree + 1)];
+            Vector3<double>[] rails = new Vector3<double>[4 * (degree + 1)];
             for (int j = 0; j <= degree; ++j)
             {
-                SdfVector p0 = net[4 * j] - center, p1 = net[4 * j + 1] - center, p2 = net[4 * j + 2] - center, p3 = net[4 * j + 3] - center;
+                Vector3<double> p0 = net[4 * j] - center, p1 = net[4 * j + 1] - center, p2 = net[4 * j + 2] - center, p3 = net[4 * j + 3] - center;
                 rails[4 * j] = p0 * weights[j];
                 rails[4 * j + 1] = (p1 - p0) * (3 * weights[j]);
                 rails[4 * j + 2] = (p0 - 2 * p1 + p2) * (3 * weights[j]);
                 rails[4 * j + 3] = (p3 - 3 * p2 + 3 * p1 - p0) * weights[j];
             }
-            power = new SdfVector[4 * (degree + 1)];
+            power = new Vector3<double>[4 * (degree + 1)];
             omega = new double[degree + 1];
             for (int i = 0; i < 4; ++i)
             {
-                SdfVector h0 = rails[i], h1 = rails[4 + i];
+                Vector3<double> h0 = rails[i], h1 = rails[4 + i];
                 power[i] = h0;
                 if (degree == 1)
                 {
@@ -87,13 +87,13 @@ namespace pbrt
                 }
                 else if (degree == 2)
                 {
-                    SdfVector h2 = rails[8 + i];
+                    Vector3<double> h2 = rails[8 + i];
                     power[4 + i] = (h1 - h0) * 2;
                     power[8 + i] = h0 - 2 * h1 + h2;
                 }
                 else
                 {
-                    SdfVector h2 = rails[8 + i], h3 = rails[12 + i];
+                    Vector3<double> h2 = rails[8 + i], h3 = rails[12 + i];
                     power[4 + i] = (h1 - h0) * 3;
                     power[8 + i] = (h0 - 2 * h1 + h2) * 3;
                     power[12 + i] = h3 - 3 * h2 + 3 * h1 - h0;
@@ -151,13 +151,13 @@ namespace pbrt
             {
                 if (i > 0)
                 {
-                    length += (net[i] - net[i - 1]).Length();
+                    length += Length(net[i] - net[i - 1]);
                 }
                 for (int j = 0; j <= degree; ++j)
                 {
                     for (int k = j + 1; k <= degree; ++k)
                     {
-                        width = std.max(width, (net[4 * j + i] - net[4 * k + i]).Length());
+                        width = std.max(width, Length(net[4 * j + i] - net[4 * k + i]));
                     }
                 }
             }
@@ -172,7 +172,7 @@ namespace pbrt
         // The least degree that draws the same cross section: a cubic that is a quadratic with its degree raised, or a
         // quadratic that is a line, is brought down (the polynomial of the ray is then of degree 12 or 6, not 18 or 12). Only
         // for weights that are all the same.
-        public static void Reduce(ref SdfVector[] net, ref double[] weights, ref int degree)
+        public static void Reduce(ref Vector3<double>[] net, ref double[] weights, ref int degree)
         {
             for (int j = 1; j <= degree; ++j)
             {
@@ -184,19 +184,19 @@ namespace pbrt
             double size = 0;
             for (int i = 1; i < net.Length; ++i)
             {
-                size = std.max(size, (net[i] - net[0]).Length());
+                size = std.max(size, Length(net[i] - net[0]));
             }
             double limit = 1e-9 * size;
             if (degree == 3)
             {
                 for (int i = 0; i < 4; ++i)
                 {
-                    if ((net[12 + i] - 3 * net[8 + i] + 3 * net[4 + i] - net[i]).Length() > limit)
+                    if (Length(net[12 + i] - 3 * net[8 + i] + 3 * net[4 + i] - net[i]) > limit)
                     {
                         return;
                     }
                 }
-                SdfVector[] lower = new SdfVector[12];
+                Vector3<double>[] lower = new Vector3<double>[12];
                 for (int i = 0; i < 4; ++i)
                 {
                     lower[i] = net[i];
@@ -211,12 +211,12 @@ namespace pbrt
             {
                 for (int i = 0; i < 4; ++i)
                 {
-                    if ((net[8 + i] - 2 * net[4 + i] + net[i]).Length() > limit)
+                    if (Length(net[8 + i] - 2 * net[4 + i] + net[i]) > limit)
                     {
                         return;
                     }
                 }
-                SdfVector[] lower = new SdfVector[8];
+                Vector3<double>[] lower = new Vector3<double>[8];
                 for (int i = 0; i < 4; ++i)
                 {
                     lower[i] = net[i];
@@ -229,7 +229,7 @@ namespace pbrt
         }
 
         // The point of the surface and its derivatives
-        public void Evaluate(double u, double v, out SdfVector p, out SdfVector du, out SdfVector dv)
+        public void Evaluate(double u, double v, out Vector3<double> p, out Vector3<double> du, out Vector3<double> dv)
         {
             double a = 1 - u;
             double b0 = a * a * a, b1 = 3 * a * a * u, b2 = 3 * a * u * u, b3 = u * u * u;
@@ -264,12 +264,12 @@ namespace pbrt
                 acrossDerivative[2] = 3 * v * (2 * c - v);
                 acrossDerivative[3] = 3 * v * v;
             }
-            SdfVector q = default, qu = default, qv = default;
+            Vector3<double> q = default, qu = default, qv = default;
             double w = 0, wv = 0;
             for (int j = 0; j <= degree; ++j)
             {
-                SdfVector rail = net[4 * j] * b0 + net[4 * j + 1] * b1 + net[4 * j + 2] * b2 + net[4 * j + 3] * b3;
-                SdfVector railDerivative = net[4 * j] * d0 + net[4 * j + 1] * d1 + net[4 * j + 2] * d2 + net[4 * j + 3] * d3;
+                Vector3<double> rail = net[4 * j] * b0 + net[4 * j + 1] * b1 + net[4 * j + 2] * b2 + net[4 * j + 3] * b3;
+                Vector3<double> railDerivative = net[4 * j] * d0 + net[4 * j + 1] * d1 + net[4 * j + 2] * d2 + net[4 * j + 3] * d3;
                 double weight = weights[j] * across[j], weightDerivative = weights[j] * acrossDerivative[j];
                 q = q + rail * weight;
                 qu = qu + railDerivative * weight;
@@ -284,34 +284,34 @@ namespace pbrt
 
         // The box of the part [from, to] of u: the points of the rails of that part (the surface is within them, the weights
         // being above zero)
-        public void Bounds(double from, double to, out SdfVector lower, out SdfVector upper)
+        public void Bounds(double from, double to, out Vector3<double> lower, out Vector3<double> upper)
         {
-            lower = new SdfVector(double.MaxValue, double.MaxValue, double.MaxValue);
-            upper = new SdfVector(-double.MaxValue, -double.MaxValue, -double.MaxValue);
+            lower = new Vector3<double>(double.MaxValue, double.MaxValue, double.MaxValue);
+            upper = new Vector3<double>(-double.MaxValue, -double.MaxValue, -double.MaxValue);
             for (int j = 0; j <= degree; ++j)
             {
                 for (int i = 0; i < 4; ++i)
                 {
-                    SdfVector point = Blossom(j, i < 3 ? from : to, i < 2 ? from : to, i < 1 ? from : to);
-                    lower = new SdfVector(std.min(lower.x, point.x), std.min(lower.y, point.y), std.min(lower.z, point.z));
-                    upper = new SdfVector(std.max(upper.x, point.x), std.max(upper.y, point.y), std.max(upper.z, point.z));
+                    Vector3<double> point = Blossom(j, i < 3 ? from : to, i < 2 ? from : to, i < 1 ? from : to);
+                    lower = new Vector3<double>(std.min(lower.x, point.x), std.min(lower.y, point.y), std.min(lower.z, point.z));
+                    upper = new Vector3<double>(std.max(upper.x, point.x), std.max(upper.y, point.y), std.max(upper.z, point.z));
                 }
             }
         }
 
         // The nearest hit of the ray (o, unit d; e1, e2 with d a frame) with the part [from, to] of u that is nearer than t
-        public bool Intersect(SdfVector o, SdfVector d, SdfVector e1, SdfVector e2, double from, double to, ref double t, ref double hitU, ref double hitV)
+        public bool Intersect(Vector3<double> o, Vector3<double> d, Vector3<double> e1, Vector3<double> e2, double from, double to, ref double t, ref double hitU, ref double hitV)
         {
-            SdfVector toCenter = center - o;
-            double along = SdfVector.Dot(toCenter, d);
+            Vector3<double> toCenter = center - o;
+            double along = Dot(toCenter, d);
             // The point of the ray that is the nearest to the middle of the surface, from that middle (the squares of a far
             // origin would take the digits)
-            SdfVector near = d * along - toCenter;
-            if (near.LengthSquared() > radius * radius)
+            Vector3<double> near = d * along - toCenter;
+            if (LengthSquared(near) > radius * radius)
             {
                 return false;
             }
-            double nearX = SdfVector.Dot(e1, near), nearY = SdfVector.Dot(e2, near);
+            double nearX = Dot(e1, near), nearY = Dot(e2, near);
             // The two polynomials in v: a[4 * k + i], b[4 * k + i] the coefficient of v^k u^i
             double* a = stackalloc double[16];
             double* b = stackalloc double[16];
@@ -319,8 +319,8 @@ namespace pbrt
             {
                 for (int i = 0; i < 4; ++i)
                 {
-                    a[4 * k + i] = SdfVector.Dot(e1, power[4 * k + i]);
-                    b[4 * k + i] = SdfVector.Dot(e2, power[4 * k + i]);
+                    a[4 * k + i] = Dot(e1, power[4 * k + i]);
+                    b[4 * k + i] = Dot(e2, power[4 * k + i]);
                 }
                 a[4 * k] -= omega[k] * nearX;
                 b[4 * k] -= omega[k] * nearY;
@@ -360,11 +360,11 @@ namespace pbrt
 
         // The point of the cubic rail j at the three parameters (the points of a part of the rail are its values at the ends
         // of the part, taken three at a time)
-        private SdfVector Blossom(int j, double u0, double u1, double u2)
+        private Vector3<double> Blossom(int j, double u0, double u1, double u2)
         {
-            SdfVector p0 = net[4 * j], p1 = net[4 * j + 1], p2 = net[4 * j + 2], p3 = net[4 * j + 3];
-            SdfVector q0 = p0 + (p1 - p0) * u0, q1 = p1 + (p2 - p1) * u0, q2 = p2 + (p3 - p2) * u0;
-            SdfVector r0 = q0 + (q1 - q0) * u1, r1 = q1 + (q2 - q1) * u1;
+            Vector3<double> p0 = net[4 * j], p1 = net[4 * j + 1], p2 = net[4 * j + 2], p3 = net[4 * j + 3];
+            Vector3<double> q0 = p0 + (p1 - p0) * u0, q1 = p1 + (p2 - p1) * u0, q2 = p2 + (p3 - p2) * u0;
+            Vector3<double> r0 = q0 + (q1 - q0) * u1, r1 = q1 + (q2 - q1) * u1;
             return r0 + (r1 - r0) * u2;
         }
 
@@ -465,23 +465,23 @@ namespace pbrt
 
         // (u, v) from the roots, brought onto the ray by Newton's steps on the surface; a hit where it comes to the ray within
         // the part and the cross section, in front of the origin and nearer than t
-        private bool HitAt(SdfVector o, SdfVector d, SdfVector e1, SdfVector e2, SdfVector toCenter, double nearX, double nearY, double u, double v, double from,
+        private bool HitAt(Vector3<double> o, Vector3<double> d, Vector3<double> e1, Vector3<double> e2, Vector3<double> toCenter, double nearX, double nearY, double u, double v, double from,
                            double to, ref double t, ref double hitU, ref double hitV)
         {
             double accept = 1e-9 * radius;
-            SdfVector p = default;
+            Vector3<double> p = default;
             bool on = false;
             for (int step = 0; step < 12; ++step)
             {
-                Evaluate(u, v, out p, out SdfVector du, out SdfVector dv);
-                SdfVector q = p - center;
-                double fx = SdfVector.Dot(e1, q) - nearX, fy = SdfVector.Dot(e2, q) - nearY;
+                Evaluate(u, v, out p, out Vector3<double> du, out Vector3<double> dv);
+                Vector3<double> q = p - center;
+                double fx = Dot(e1, q) - nearX, fy = Dot(e2, q) - nearY;
                 if (fx * fx + fy * fy <= accept * accept)
                 {
                     on = true;
                     break;
                 }
-                double xu = SdfVector.Dot(e1, du), xv = SdfVector.Dot(e1, dv), yu = SdfVector.Dot(e2, du), yv = SdfVector.Dot(e2, dv);
+                double xu = Dot(e1, du), xv = Dot(e1, dv), yu = Dot(e2, du), yv = Dot(e2, dv);
                 double determinant = xu * yv - xv * yu;
                 if (determinant == 0)
                 {
@@ -498,7 +498,7 @@ namespace pbrt
             {
                 return false;
             }
-            double distance = SdfVector.Dot(p - center + toCenter, d);
+            double distance = Dot(p - center + toCenter, d);
             if (!(distance > 0) || distance >= t)
             {
                 return false;
@@ -510,13 +510,13 @@ namespace pbrt
         }
 
         // SweepSurface Private Members
-        private readonly SdfVector[] net;
+        private readonly Vector3<double>[] net;
         private readonly double[] weights;
         private readonly int degree;
         // W (S - center) and W in powers: power[4 * k + i] of v^k u^i, omega[k] of v^k
-        private readonly SdfVector[] power;
+        private readonly Vector3<double>[] power;
         private readonly double[] omega;
-        private readonly SdfVector center;
+        private readonly Vector3<double> center;
         private readonly double radius;
         private readonly int index, count, piece, pieces;
     }
@@ -532,7 +532,7 @@ namespace pbrt
             this.surface = surface;
             this.from = from;
             this.to = to;
-            surface.Bounds(from, to, out SdfVector lower, out SdfVector upper);
+            surface.Bounds(from, to, out Vector3<double> lower, out Vector3<double> upper);
             Bounds3f result = default;
             for (int corner = 0; corner < 8; ++corner)
             {
@@ -673,7 +673,7 @@ namespace pbrt
         // |dS/du x dS/dv| in render space
         private double Jacobian(double u, double v)
         {
-            surface.Evaluate(u, v, out SdfVector p, out SdfVector du, out SdfVector dv);
+            surface.Evaluate(u, v, out Vector3<double> p, out Vector3<double> du, out Vector3<double> dv);
             Vector3f a = settings.renderFromObject.Apply(new Vector3f((Float)du.x, (Float)du.y, (Float)du.z));
             Vector3f b = settings.renderFromObject.Apply(new Vector3f((Float)dv.x, (Float)dv.y, (Float)dv.z));
             return pbrt.Length(pbrt.Cross(a, b));
@@ -698,17 +698,17 @@ namespace pbrt
             {
                 return false;
             }
-            SdfVector origin = new SdfVector(o.x, o.y, o.z);
-            SdfVector direction = new SdfVector(d.x / length, d.y / length, d.z / length);
-            SdfVector e1 = RibbonBuilder.OrthogonalTo(direction);
-            SdfVector e2 = SdfVector.Cross(direction, e1);
+            Vector3<double> origin = new Vector3<double>(o.x, o.y, o.z);
+            Vector3<double> direction = new Vector3<double>(d.x / length, d.y / length, d.z / length);
+            Vector3<double> e1 = RibbonBuilder.OrthogonalTo(direction);
+            Vector3<double> e2 = Cross(direction, e1);
             t = float.IsPositiveInfinity(tMax) ? 1e30 : tMax * length;
             return surface.Intersect(origin, direction, e1, e2, from, to, ref t, ref u, ref v);
         }
 
         private void Geometry(double u, double v, out Point3f p, out Vector3f dpdu, out Vector3f dpdv, out Point2f uv)
         {
-            surface.Evaluate(u, v, out SdfVector position, out SdfVector du, out SdfVector dv);
+            surface.Evaluate(u, v, out Vector3<double> position, out Vector3<double> du, out Vector3<double> dv);
             Transform renderFromObject = settings.renderFromObject;
             p = renderFromObject.Apply(new Point3f((Float)position.x, (Float)position.y, (Float)position.z));
             dpdu = renderFromObject.Apply(new Vector3f((Float)(du.x * surface.Count), (Float)(du.y * surface.Count), (Float)(du.z * surface.Count)));
@@ -735,32 +735,32 @@ namespace pbrt
         // crossX, crossY: the sections one after the other: one (the same all along), two (the start and the end of the strand,
         // in a line between) or one for each point of the strand. scales: one for each point of the strand.
         // adaptive: each piece is brought down to the least degree that draws it (SweepSurface.Reduce).
-        public static List<SweepSurface> Surfaces(SdfVector[] points, SdfVector[] normals, double[] crossX, double[] crossY, double[] crossWeights, double[] scales,
+        public static List<SweepSurface> Surfaces(Vector3<double>[] points, Vector3<double>[] normals, double[] crossX, double[] crossY, double[] crossWeights, double[] scales,
                                                  int degree, int pieces, bool adaptive)
         {
             int count = points.Length, curves = (count - 1) / 3, perSection = pieces * degree + 1, sections = crossX.Length / perSection;
             // The frames at the points: the bitangent and the normal across the tangent of the curve there
-            SdfVector[] bitangents = new SdfVector[count], uprights = new SdfVector[count];
-            SdfVector carried = default;
+            Vector3<double>[] bitangents = new Vector3<double>[count], uprights = new Vector3<double>[count];
+            Vector3<double> carried = default;
             for (int i = 0; i < count; ++i)
             {
                 int curve = std.min(i / 3, curves - 1), local = i - 3 * curve;
-                SdfVector p0 = points[3 * curve], p1 = points[3 * curve + 1], p2 = points[3 * curve + 2], p3 = points[3 * curve + 3];
+                Vector3<double> p0 = points[3 * curve], p1 = points[3 * curve + 1], p2 = points[3 * curve + 2], p3 = points[3 * curve + 3];
                 double u = local / 3.0, a = 1 - u;
-                SdfVector tangent = (p1 - p0) * (a * a) + (p2 - p1) * (2 * a * u) + (p3 - p2) * (u * u);
-                if (!(tangent.LengthSquared() > 0))
+                Vector3<double> tangent = (p1 - p0) * (a * a) + (p2 - p1) * (2 * a * u) + (p3 - p2) * (u * u);
+                if (!(LengthSquared(tangent) > 0))
                 {
                     tangent = p3 - p0;
                 }
-                tangent = tangent.Normalized();
-                SdfVector normal = normals != null ? normals[i] : i == 0 ? RibbonBuilder.OrthogonalTo(tangent) : carried;
-                SdfVector bitangent = SdfVector.Cross(normal, tangent);
-                if (!(bitangent.LengthSquared() > 0))
+                tangent = SafeNormalize(tangent);
+                Vector3<double> normal = normals != null ? normals[i] : i == 0 ? RibbonBuilder.OrthogonalTo(tangent) : carried;
+                Vector3<double> bitangent = Cross(normal, tangent);
+                if (!(LengthSquared(bitangent) > 0))
                 {
                     bitangent = RibbonBuilder.OrthogonalTo(tangent);
                 }
-                bitangents[i] = bitangent.Normalized();
-                uprights[i] = SdfVector.Cross(tangent, bitangents[i]);
+                bitangents[i] = SafeNormalize(bitangent);
+                uprights[i] = Cross(tangent, bitangents[i]);
                 carried = uprights[i];
             }
             List<SweepSurface> surfaces = new List<SweepSurface>();
@@ -768,7 +768,7 @@ namespace pbrt
             {
                 for (int piece = 0; piece < pieces; ++piece)
                 {
-                    SdfVector[] net = new SdfVector[4 * (degree + 1)];
+                    Vector3<double>[] net = new Vector3<double>[4 * (degree + 1)];
                     double[] weights = new double[degree + 1];
                     for (int j = 0; j <= degree; ++j)
                     {
@@ -854,21 +854,21 @@ namespace pbrt
             {
                 pbrt.ErrorExit(loc, "sweep: \"splitdepth\" is from 0 to 6 (without it each curve is cut by its length and the width of its cross section).");
             }
-            SdfVector[] points = new SdfVector[count];
-            SdfVector[] normals = normalList.Count > 0 ? new SdfVector[count] : null;
+            Vector3<double>[] points = new Vector3<double>[count];
+            Vector3<double>[] normals = normalList.Count > 0 ? new Vector3<double>[count] : null;
             double[] scales = new double[count];
             for (int i = 0; i < count; ++i)
             {
                 double along = (double)i / (count - 1);
-                points[i] = new SdfVector(pointList[i].x, pointList[i].y, pointList[i].z);
+                points[i] = new Vector3<double>(pointList[i].x, pointList[i].y, pointList[i].z);
                 if (normalList.Count == 2)
                 {
-                    normals[i] = new SdfVector(normalList[0].x + along * (normalList[1].x - normalList[0].x), normalList[0].y + along * (normalList[1].y - normalList[0].y),
+                    normals[i] = new Vector3<double>(normalList[0].x + along * (normalList[1].x - normalList[0].x), normalList[0].y + along * (normalList[1].y - normalList[0].y),
                                                normalList[0].z + along * (normalList[1].z - normalList[0].z));
                 }
                 else if (normalList.Count == count)
                 {
-                    normals[i] = new SdfVector(normalList[i].x, normalList[i].y, normalList[i].z);
+                    normals[i] = new Vector3<double>(normalList[i].x, normalList[i].y, normalList[i].z);
                 }
                 scales[i] = scaleList.Count == 0 ? 1 : scaleList.Count == 1 ? scaleList[0] : scaleList.Count == 2 ? scaleList[0] + along * (scaleList[1] - scaleList[0]) : scaleList[i];
             }

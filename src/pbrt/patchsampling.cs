@@ -10,7 +10,7 @@ using System;
 
 namespace pbrt
 {
-    public delegate SdfVector PatchPositionFunction(double u, double v);
+    public delegate Vector3<double> PatchPositionFunction(double u, double v);
 
     public sealed class PatchAreaSampler
     {
@@ -62,12 +62,12 @@ namespace pbrt
         // |dP/du x dP/dv| at (u, v) from central differences of the position
         public double Jacobian(double u, double v)
         {
-            Differences(u, v, out SdfVector pu, out SdfVector pv);
-            return SdfVector.Cross(pu, pv).Length();
+            Differences(u, v, out Vector3<double> pu, out Vector3<double> pv);
+            return Length(Cross(pu, pv));
         }
 
         // The derivatives of the position at (u, v) by central differences (one-sided at the border of the patch)
-        public void Differences(double u, double v, out SdfVector pu, out SdfVector pv)
+        public void Differences(double u, double v, out Vector3<double> pu, out Vector3<double> pv)
         {
             const double h = 1e-4;
             double ua = std.max(0.0, u - h), ub = std.min(1.0, u + h);
@@ -122,7 +122,7 @@ namespace pbrt
 
         // The parameters (u, v) of the point of the surface that is nearest to the target: the best of a grid of 17 x 17 points, then Gauss-Newton steps.
         // Returns the distance to the surface point found.
-        public double Locate(SdfVector target, out double u, out double v)
+        public double Locate(Vector3<double> target, out double u, out double v)
         {
             const int n = 16;
             double best = double.MaxValue;
@@ -132,7 +132,7 @@ namespace pbrt
             {
                 for (int i = 0; i <= n; ++i)
                 {
-                    double d = (position((double)i / n, (double)j / n) - target).Length();
+                    double d = Length(position((double)i / n, (double)j / n) - target);
                     if (d < best)
                     {
                         best = d;
@@ -143,10 +143,10 @@ namespace pbrt
             }
             for (int iteration = 0; iteration < 40; ++iteration)
             {
-                SdfVector r = position(u, v) - target;
-                Differences(u, v, out SdfVector pu, out SdfVector pv);
-                double a = SdfVector.Dot(pu, pu), b = SdfVector.Dot(pu, pv), c = SdfVector.Dot(pv, pv);
-                double e = -SdfVector.Dot(pu, r), f = -SdfVector.Dot(pv, r);
+                Vector3<double> r = position(u, v) - target;
+                Differences(u, v, out Vector3<double> pu, out Vector3<double> pv);
+                double a = Dot(pu, pu), b = Dot(pu, pv), c = Dot(pv, pv);
+                double e = -Dot(pu, r), f = -Dot(pv, r);
                 double det = a * c - b * b;
                 if (!(det > 1e-30 * a * c))
                 {
@@ -166,7 +166,7 @@ namespace pbrt
                     break;
                 }
             }
-            return (position(u, v) - target).Length();
+            return Length(position(u, v) - target);
         }
 
         private readonly PatchPositionFunction position;

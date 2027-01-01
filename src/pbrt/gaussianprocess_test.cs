@@ -10,8 +10,8 @@ namespace pbrt
     {
         private static GpCovariance[] Kernels()
         {
-            SdfVector iso = new SdfVector(1, 1, 1);
-            SdfVector aniso = new SdfVector(1, 2.5, 0.4);
+            Vector3<double> iso = new Vector3<double>(1, 1, 1);
+            Vector3<double> aniso = new Vector3<double>(1, 2.5, 0.4);
             return new GpCovariance[]
             {
                 new GpSquaredExponential(1.2, 0.7, iso), new GpSquaredExponential(0.8, 1.3, aniso),
@@ -33,10 +33,10 @@ namespace pbrt
                 GpCovariance c = all[k];
                 for (int trial = 0; trial < 40; ++trial)
                 {
-                    SdfVector a = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
-                    SdfVector b = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5) * 1.5;
-                    SdfVector u = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5).Normalized();
-                    SdfVector v = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5).Normalized();
+                    Vector3<double> a = new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
+                    Vector3<double> b = new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5) * 1.5;
+                    Vector3<double> u = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
+                    Vector3<double> v = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
                     double h = 2e-6;
                     // d/da along u of k(a, b)
                     double da = (c.Cov(GpObservation.Value(a + h * u), GpObservation.Value(b)) - c.Cov(GpObservation.Value(a - h * u), GpObservation.Value(b))) / (2 * h);
@@ -58,11 +58,11 @@ namespace pbrt
                     worst = std.max(worst, std.abs(c.Cov(GpObservation.Derivative(a, u), GpObservation.Value(b)) - c.Cov(GpObservation.Value(b), GpObservation.Derivative(a, u))) / scale);
                 }
                 // (the covariance of the derivatives is continuous across the lag where the series of the periodic kernel stops)
-                SdfVector origin = new SdfVector(0, 0, 0);
-                SdfVector axis = new SdfVector(1, 0, 0);
+                Vector3<double> origin = new Vector3<double>(0, 0, 0);
+                Vector3<double> axis = new Vector3<double>(1, 0, 0);
                 double lag = 1e-3 / (Math.PI * 1.7);
-                double below = c.Cov(GpObservation.Derivative(origin, axis), GpObservation.Derivative(new SdfVector(0.999 * lag, 0, 0), axis));
-                double above = c.Cov(GpObservation.Derivative(origin, axis), GpObservation.Derivative(new SdfVector(1.001 * lag, 0, 0), axis));
+                double below = c.Cov(GpObservation.Derivative(origin, axis), GpObservation.Derivative(new Vector3<double>(0.999 * lag, 0, 0), axis));
+                double above = c.Cov(GpObservation.Derivative(origin, axis), GpObservation.Derivative(new Vector3<double>(1.001 * lag, 0, 0), axis));
                 worst = std.max(worst, std.abs(below - above) / std.max(1e-3, c.ValueStdDev() * c.ValueStdDev()) / 10);
             }
             Console.WriteLine("GaussianProcess: the covariances of derivatives differ from finite differences by at most " + worst);
@@ -76,12 +76,12 @@ namespace pbrt
             double worst = 0;
             foreach (GpCovariance c in Kernels())
             {
-                SdfVector u = new SdfVector(0, 0, 0);
+                Vector3<double> u = new Vector3<double>(0, 0, 0);
                 // (the largest over the directions: along the axis of the largest weight, which is the x or y or z axis)
                 double best = 0;
                 for (int axis = 0; axis < 3; ++axis)
                 {
-                    SdfVector d = new SdfVector(axis == 0 ? 1 : 0, axis == 1 ? 1 : 0, axis == 2 ? 1 : 0);
+                    Vector3<double> d = new Vector3<double>(axis == 0 ? 1 : 0, axis == 1 ? 1 : 0, axis == 2 ? 1 : 0);
                     double v = c.Cov(GpObservation.Derivative(u, d), GpObservation.Derivative(u, d));
                     best = std.max(best, v);
                 }
@@ -94,7 +94,7 @@ namespace pbrt
                 double h = 1e-2;
                 for (int axis = 0; axis < 3; ++axis)
                 {
-                    SdfVector d = new SdfVector(axis == 0 ? 1 : 0, axis == 1 ? 1 : 0, axis == 2 ? 1 : 0);
+                    Vector3<double> d = new Vector3<double>(axis == 0 ? 1 : 0, axis == 1 ? 1 : 0, axis == 2 ? 1 : 0);
                     double c0 = c.Cov(GpObservation.Derivative(u, d), GpObservation.Derivative(u, d));
                     double cp = c.Cov(GpObservation.Derivative(h * d, d), GpObservation.Derivative(u, d));
                     double cm = c.Cov(GpObservation.Derivative(-h * d, d), GpObservation.Derivative(u, d));
@@ -119,16 +119,16 @@ namespace pbrt
         [TEST("GaussianProcess", "ConditionerMatchesDenseFormula")]
         public static void ConditionerMatchesDenseFormula()
         {
-            GpCovariance cov = new GpSquaredExponential(1, 0.8, new SdfVector(1, 1, 1));
-            GpMean mean = new GpSphereMean(new SdfVector(0.1, 0, 0), 1);
+            GpCovariance cov = new GpSquaredExponential(1, 0.8, new Vector3<double>(1, 1, 1));
+            GpMean mean = new GpSphereMean(new Vector3<double>(0.1, 0, 0), 1);
             Random random = new Random(11);
             GpConditioner conditioner = new GpConditioner(mean, cov);
             List<GpObservation> obs = new List<GpObservation>();
             List<double> ys = new List<double>();
             for (int i = 0; i < 9; ++i)
             {
-                SdfVector p = new SdfVector(random.NextDouble() * 2 - 1, random.NextDouble() * 2 - 1, random.NextDouble() * 2 - 1);
-                SdfVector d = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5).Normalized();
+                Vector3<double> p = new Vector3<double>(random.NextDouble() * 2 - 1, random.NextDouble() * 2 - 1, random.NextDouble() * 2 - 1);
+                Vector3<double> d = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
                 GpObservation o = (i % 3 == 2) ? GpObservation.Derivative(p, d) : GpObservation.Value(p);
                 double y = mean.At(o) + random.NextDouble() - 0.5;
                 conditioner.Add(o, y);
@@ -147,8 +147,8 @@ namespace pbrt
             double worst = 0;
             for (int trial = 0; trial < 8; ++trial)
             {
-                SdfVector p = new SdfVector(random.NextDouble() * 2 - 1, random.NextDouble() * 2 - 1, random.NextDouble() * 2 - 1);
-                GpObservation o = (trial % 2 == 0) ? GpObservation.Value(p) : GpObservation.Derivative(p, new SdfVector(0, 0.6, 0.8));
+                Vector3<double> p = new Vector3<double>(random.NextDouble() * 2 - 1, random.NextDouble() * 2 - 1, random.NextDouble() * 2 - 1);
+                GpObservation o = (trial % 2 == 0) ? GpObservation.Value(p) : GpObservation.Derivative(p, new Vector3<double>(0, 0.6, 0.8));
                 double[] ks = new double[n];
                 double[] residual = new double[n];
                 for (int i = 0; i < n; ++i)
@@ -224,16 +224,16 @@ namespace pbrt
         [TEST("GaussianProcess", "SequentialSamplingHasTheJointCovariance")]
         public static void SequentialSamplingHasTheJointCovariance()
         {
-            GpCovariance cov = new GpMatern(1, 0.9, 5, new SdfVector(1, 1, 1));
-            GpMean mean = new GpLinearMean(new SdfVector(0.3, 0, 0), 0.2);
+            GpCovariance cov = new GpMatern(1, 0.9, 5, new Vector3<double>(1, 1, 1));
+            GpMean mean = new GpLinearMean(new Vector3<double>(0.3, 0, 0), 0.2);
             GpObservation[] obs =
             {
-                GpObservation.Value(new SdfVector(0, 0, 0)), GpObservation.Derivative(new SdfVector(0, 0, 0), new SdfVector(1, 0, 0)),
-                GpObservation.Value(new SdfVector(0.5, 0.1, 0)), GpObservation.Derivative(new SdfVector(0.2, 0.3, 0), new SdfVector(0, 1, 0)),
-                GpObservation.Value(new SdfVector(1.1, 0, 0.2))
+                GpObservation.Value(new Vector3<double>(0, 0, 0)), GpObservation.Derivative(new Vector3<double>(0, 0, 0), new Vector3<double>(1, 0, 0)),
+                GpObservation.Value(new Vector3<double>(0.5, 0.1, 0)), GpObservation.Derivative(new Vector3<double>(0.2, 0.3, 0), new Vector3<double>(0, 1, 0)),
+                GpObservation.Value(new Vector3<double>(1.1, 0, 0.2))
             };
             int n = obs.Length;
-            GpRandom random = new GpSystemRandom(17);
+            GpRandom random = new GpRngRandom(17);
             int samples = 60000;
             double[] sum = new double[n];
             double[,] sum2 = new double[n, n];
@@ -282,11 +282,11 @@ namespace pbrt
         private static void Crossings(GpMean mean, GpCovariance cov, GpMarchSettings settings, int samples, int seed, double tEnd, double startFloor,
                                       out double hitProbability, out double[] distances, out int totalPoints)
         {
-            GpRandom random = new GpSystemRandom(seed);
+            GpRandom random = new GpRngRandom((ulong)seed);
             GpStepBounds bounds = new GpStepBounds(mean, cov, settings.eta);
             List<double> hits = new List<double>();
             totalPoints = 0;
-            SdfVector origin = new SdfVector(0, 0, 0), direction = new SdfVector(1, 0, 0);
+            Vector3<double> origin = new Vector3<double>(0, 0, 0), direction = new Vector3<double>(1, 0, 0);
             for (int s = 0; s < samples; ++s)
             {
                 GpConditioner conditioner = new GpConditioner(mean, cov);
@@ -327,12 +327,12 @@ namespace pbrt
         public static void AdaptiveStepMissesNoCrossings()
         {
             // A surface that the ray meets with some probability, the adaptive march (eta 1e-4) against the one with eta 1e-10: the mean 1.2 - 0.1 x is 0 at x = 12, the process of standard deviation 0.6 and length scale 0.5
-            GpMean mean = new GpLinearMean(new SdfVector(-0.1, 0, 0), 1.2);
+            GpMean mean = new GpLinearMean(new Vector3<double>(-0.1, 0, 0), 1.2);
             GpCovariance[] kernels =
             {
-                new GpSquaredExponential(0.6, 0.5, new SdfVector(1, 1, 1)),
-                new GpMatern(0.6, 0.6, 5, new SdfVector(1, 1, 1)),
-                new GpRationalQuadratic(0.6, 0.5, 2, new SdfVector(1, 1, 1))
+                new GpSquaredExponential(0.6, 0.5, new Vector3<double>(1, 1, 1)),
+                new GpMatern(0.6, 0.6, 5, new Vector3<double>(1, 1, 1)),
+                new GpRationalQuadratic(0.6, 0.5, 2, new Vector3<double>(1, 1, 1))
             };
             int samples = 30000;
             double worst = 0;
@@ -405,7 +405,7 @@ namespace pbrt
                                                  out double probability, out double[] distances)
         {
             Random random = new Random(seed);
-            GpRandom normal = new GpSystemRandom(seed + 1);
+            GpRandom normal = new GpRngRandom((ulong)(seed + 1));
             int features = 600;
             double dt = 0.005;
             int steps = (int)(tEnd / dt);
@@ -442,7 +442,7 @@ namespace pbrt
                     {
                         g += std.cos(w[i] * t + b[i]);
                     }
-                    double f = mean.Value(new SdfVector(t, 0, 0)) + scale * g;
+                    double f = mean.Value(new Vector3<double>(t, 0, 0)) + scale * g;
                     if (f <= 0)
                     {
                         // (the value at the start is not conditioned here: a realization that starts negative has its crossing at 0)
@@ -462,12 +462,12 @@ namespace pbrt
         public static void FirstCrossingAgainstWeightSpace()
         {
             double sigma = 0.6, l = 0.5;
-            GpMean mean = new GpLinearMean(new SdfVector(-0.1, 0, 0), 1.2);
+            GpMean mean = new GpLinearMean(new Vector3<double>(-0.1, 0, 0), 1.2);
             GpCovariance[] kernels =
             {
-                new GpSquaredExponential(sigma, l, new SdfVector(1, 1, 1)),
-                new GpMatern(sigma, l, 5, new SdfVector(1, 1, 1)),
-                new GpRationalQuadratic(sigma, l, 2, new SdfVector(1, 1, 1))
+                new GpSquaredExponential(sigma, l, new Vector3<double>(1, 1, 1)),
+                new GpMatern(sigma, l, 5, new Vector3<double>(1, 1, 1)),
+                new GpRationalQuadratic(sigma, l, 2, new Vector3<double>(1, 1, 1))
             };
             int samples = 20000;
             int refSamples = 4000;
@@ -493,13 +493,13 @@ namespace pbrt
         private static GpisShape SphereShape(double sigma, double lengthScale, double radius)
         {
             GpisModel model = new GpisModel();
-            model.mean = new GpSphereMean(new SdfVector(0, 0, 0), radius);
-            model.covariance = new GpSquaredExponential(sigma, lengthScale, new SdfVector(1, 1, 1));
+            model.mean = new GpSphereMean(new Vector3<double>(0, 0, 0), radius);
+            model.covariance = new GpSquaredExponential(sigma, lengthScale, new Vector3<double>(1, 1, 1));
             model.settings = new GpMarchSettings();
             model.bounds = new GpStepBounds(model.mean, model.covariance, model.settings.eta);
             double half = radius + 8 * sigma;
-            model.boxMin = new SdfVector(-half, -half, -half);
-            model.boxMax = new SdfVector(half, half, half);
+            model.boxMin = new Vector3<double>(-half, -half, -half);
+            model.boxMax = new Vector3<double>(half, half, half);
             model.snap = 1e-2 * model.bounds.LengthScale;
             Transform identity = new Transform();
             return new GpisShape(model, identity, identity, false);

@@ -1326,8 +1326,99 @@ namespace pbrt
             Vector3f w = Rotate(Degrees(theta_r), wr).Apply(a.w);
             return new DirectionCone(w, std.cos(theta_o));
         }
+
+        // (not in pbrt-v4) Vector3<T> Inline Functions: what pbrt-v4 has for its Vector3<T> template, for the floating-point type
+        // that is asked for by name (Vector3<double> where the method fails at the precision of Float)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static T LengthSquared<T>(Vector3<T> v) where T : unmanaged, System.Numerics.IFloatingPointIeee754<T>
+        {
+            return v.x * v.x + v.y * v.y + v.z * v.z;
+        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static T Length<T>(Vector3<T> v) where T : unmanaged, System.Numerics.IFloatingPointIeee754<T>
+        {
+            return T.Sqrt(LengthSquared(v));
+        }
+        // The unit vector of v, and the z axis for the vector of no length
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector3<T> SafeNormalize<T>(Vector3<T> v) where T : unmanaged, System.Numerics.IFloatingPointIeee754<T>
+        {
+            T length = Length(v);
+            return length > T.Zero ? new Vector3<T>(v.x / length, v.y / length, v.z / length) : new Vector3<T>(T.Zero, T.Zero, T.One);
+        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static T Dot<T>(Vector3<T> v, Vector3<T> w) where T : unmanaged, System.Numerics.IFloatingPointIeee754<T>
+        {
+            return v.x * w.x + v.y * w.y + v.z * w.z;
+        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector3<T> Cross<T>(Vector3<T> v, Vector3<T> w) where T : unmanaged, System.Numerics.IFloatingPointIeee754<T>
+        {
+            return new Vector3<T>(v.y * w.z - v.z * w.y, v.z * w.x - v.x * w.z, v.x * w.y - v.y * w.x);
+        }
     }
 
+
+    // (not in pbrt-v4 as a type of its own) Vector3<T> Definition: the Vector3 template of pbrt-v4 for a floating-point type given
+    // by name. Vector3f, Point3f and Normal3f are the types of the renderer; this one is for the code that needs a precision
+    // other than that of Float, such as Vector3<double> in a build where Float is float.
+    public readonly struct Vector3<T> where T : unmanaged, System.Numerics.IFloatingPointIeee754<T>
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector3(T x, T y, T z)
+        {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector3<T> operator +(Vector3<T> a, Vector3<T> b)
+        {
+            return new Vector3<T>(a.x + b.x, a.y + b.y, a.z + b.z);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector3<T> operator -(Vector3<T> a, Vector3<T> b)
+        {
+            return new Vector3<T>(a.x - b.x, a.y - b.y, a.z - b.z);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector3<T> operator -(Vector3<T> a)
+        {
+            return new Vector3<T>(-a.x, -a.y, -a.z);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector3<T> operator *(T s, Vector3<T> a)
+        {
+            return new Vector3<T>(s * a.x, s * a.y, s * a.z);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector3<T> operator *(Vector3<T> a, T s)
+        {
+            return new Vector3<T>(a.x * s, a.y * s, a.z * s);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector3<T> operator /(Vector3<T> a, T s)
+        {
+            return new Vector3<T>(a.x / s, a.y / s, a.z / s);
+        }
+
+        public T this[int i]
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get
+            {
+                return i == 0 ? x : (i == 1 ? y : z);
+            }
+        }
+
+        public readonly T x, y, z;
+    }
 
     // Vector2f Definition
     public unsafe struct Vector2f

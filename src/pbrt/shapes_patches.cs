@@ -129,7 +129,7 @@ namespace pbrt
         }
 
         // The Bezier control net with the same surface as the control net g (g[i, j]: i along u, j along v) in the bases of u and v
-        public static BezierPatch4 ToBezier(SdfVector[,] g, double[,] uBasis, double[,] vBasis)
+        public static BezierPatch4 ToBezier(Vector3<double>[,] g, double[,] uBasis, double[,] vBasis)
         {
             double[,] bezier;
             TryGet("bezier", out bezier);
@@ -141,7 +141,7 @@ namespace pbrt
             {
                 for (int l = 0; l < 4; ++l)
                 {
-                    SdfVector sum = new SdfVector(0, 0, 0);
+                    Vector3<double> sum = new Vector3<double>(0, 0, 0);
                     for (int i = 0; i < 4; ++i)
                     {
                         for (int j = 0; j < 4; ++j)
@@ -156,7 +156,7 @@ namespace pbrt
         }
 
         // The surface of the control net evaluated directly from the basis formulas (the reference of the tests)
-        public static SdfVector Evaluate(SdfVector[,] g, double[,] uBasis, double[,] vBasis, double u, double v)
+        public static Vector3<double> Evaluate(Vector3<double>[,] g, double[,] uBasis, double[,] vBasis, double u, double v)
         {
             double[] ub = new double[4], vb = new double[4];
             for (int i = 0; i < 4; ++i)
@@ -167,7 +167,7 @@ namespace pbrt
                     vb[i] += std.pow(v, 3 - m) * vBasis[m, i];
                 }
             }
-            SdfVector sum = new SdfVector(0, 0, 0);
+            Vector3<double> sum = new Vector3<double>(0, 0, 0);
             for (int i = 0; i < 4; ++i)
             {
                 for (int j = 0; j < 4; ++j)
@@ -297,7 +297,7 @@ namespace pbrt
             {
                 for (int pu = 0; pu < nuPatches; ++pu)
                 {
-                    SdfVector[,] g = new SdfVector[4, 4];
+                    Vector3<double>[,] g = new Vector3<double>[4, 4];
                     for (int j = 0; j < 4; ++j)
                     {
                         for (int i = 0; i < 4; ++i)
@@ -312,7 +312,7 @@ namespace pbrt
                                 iv %= nv;
                             }
                             Point3f p = points[iv * nu + iu];
-                            g[i, j] = new SdfVector(p.x, p.y, p.z);
+                            g[i, j] = new Vector3<double>(p.x, p.y, p.z);
                         }
                     }
                     BezierPatch4 bezier = PatchBases.ToBezier(g, uBasis, vBasis);

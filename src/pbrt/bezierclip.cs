@@ -40,13 +40,13 @@ namespace pbrt
         public const int Order = 4;
         public const int ControlPointCount = 16;
 
-        public SdfVector Get(int i, int j)
+        public Vector3<double> Get(int i, int j)
         {
             int k = 3 * (Order * j + i);
-            return new SdfVector(c[k], c[k + 1], c[k + 2]);
+            return new Vector3<double>(c[k], c[k + 1], c[k + 2]);
         }
 
-        public void Set(int i, int j, SdfVector v)
+        public void Set(int i, int j, Vector3<double> v)
         {
             int k = 3 * (Order * j + i);
             c[k] = v.x;
@@ -55,7 +55,7 @@ namespace pbrt
         }
 
         // Evaluate
-        public SdfVector Evaluate(double u, double v)
+        public Vector3<double> Evaluate(double u, double v)
         {
             double* b = stackalloc double[12];
             fixed (double* cp = c)
@@ -67,11 +67,11 @@ namespace pbrt
             }
             double* r = stackalloc double[3];
             EvaluateCurve(v, b, 3, r);
-            return new SdfVector(r[0], r[1], r[2]);
+            return new Vector3<double>(r[0], r[1], r[2]);
         }
 
         // Derivative with respect to u
-        public SdfVector EvaluateDu(double u, double v)
+        public Vector3<double> EvaluateDu(double u, double v)
         {
             double* b = stackalloc double[12];
             fixed (double* cp = c)
@@ -83,11 +83,11 @@ namespace pbrt
             }
             double* r = stackalloc double[3];
             EvaluateCurve(v, b, 3, r);
-            return new SdfVector(r[0], r[1], r[2]);
+            return new Vector3<double>(r[0], r[1], r[2]);
         }
 
         // Derivative with respect to v
-        public SdfVector EvaluateDv(double u, double v)
+        public Vector3<double> EvaluateDv(double u, double v)
         {
             double* b = stackalloc double[12];
             fixed (double* cp = c)
@@ -99,11 +99,11 @@ namespace pbrt
             }
             double* r = stackalloc double[3];
             EvaluateCurveDerivative(v, b, 3, r);
-            return new SdfVector(r[0], r[1], r[2]);
+            return new Vector3<double>(r[0], r[1], r[2]);
         }
 
         // The bounds of the control points, grown by eps
-        public void GetMinMax(out SdfVector min, out SdfVector max, double eps)
+        public void GetMinMax(out Vector3<double> min, out Vector3<double> max, double eps)
         {
             double x0 = c[0], y0 = c[1], z0 = c[2], x1 = c[0], y1 = c[1], z1 = c[2];
             for (int i = 1; i < ControlPointCount; ++i)
@@ -116,8 +116,8 @@ namespace pbrt
                 y1 = std.max(y1, y);
                 z1 = std.max(z1, z);
             }
-            min = new SdfVector(x0 - eps, y0 - eps, z0 - eps);
-            max = new SdfVector(x1 + eps, y1 + eps, z1 + eps);
+            min = new Vector3<double>(x0 - eps, y0 - eps, z0 - eps);
+            max = new Vector3<double>(x1 + eps, y1 + eps, z1 + eps);
         }
 
         // Applies the affine map [m0 m1 m2 m3; m4 ...; m8 ...] (the last row is 0 0 0 1) to the control points
@@ -202,12 +202,12 @@ namespace pbrt
             return result;
         }
 
-        public SdfVector GetLv()
+        public Vector3<double> GetLv()
         {
             return Get(0, Order - 1) - Get(0, 0) + Get(Order - 1, Order - 1) - Get(Order - 1, 0);
         }
 
-        public SdfVector GetLu()
+        public Vector3<double> GetLu()
         {
             return Get(Order - 1, 0) - Get(0, 0) + Get(Order - 1, Order - 1) - Get(0, Order - 1);
         }
@@ -343,10 +343,10 @@ namespace pbrt
             this.patch = patch;
             options = BezierClipOptions.Default();
             patch.GetMinMax(out boundsMin, out boundsMax, 0);
-            SdfVector extent = boundsMax - boundsMin;
-            double pad = std.max(1e-12, 1e-6 * extent.Length());
-            boundsMin = boundsMin - new SdfVector(pad, pad, pad);
-            boundsMax = boundsMax + new SdfVector(pad, pad, pad);
+            Vector3<double> extent = boundsMax - boundsMin;
+            double pad = std.max(1e-12, 1e-6 * Length(extent));
+            boundsMin = boundsMin - new Vector3<double>(pad, pad, pad);
+            boundsMax = boundsMax + new Vector3<double>(pad, pad, pad);
         }
 
         public BezierClipOptions Options
@@ -355,12 +355,12 @@ namespace pbrt
             set { options = value; }
         }
 
-        public SdfVector BoundsMin
+        public Vector3<double> BoundsMin
         {
             get { return boundsMin; }
         }
 
-        public SdfVector BoundsMax
+        public Vector3<double> BoundsMax
         {
             get { return boundsMax; }
         }
@@ -377,7 +377,7 @@ namespace pbrt
         }
 
         // Tests the ray (origin, direction of unit length) in [tmin, tmax]
-        public bool Test(SdfVector origin, SdfVector direction, double tmin, double tmax, double eps, out BezierClipHit hit)
+        public bool Test(Vector3<double> origin, Vector3<double> direction, double tmin, double tmax, double eps, out BezierClipHit hit)
         {
             hit = default;
             if (!IntersectBounds(origin, direction, ref tmin, ref tmax))
@@ -453,7 +453,7 @@ namespace pbrt
         }
 
         // The matrix that moves the ray to the origin with +z along the ray (the source's matrix4t(org, dir))
-        private static void ZAlign(SdfVector org, SdfVector z, double* m)
+        private static void ZAlign(Vector3<double> org, Vector3<double> z, double* m)
         {
             int plane = 0;
             if (std.abs(z.y) < std.abs(z[plane]))
@@ -464,9 +464,9 @@ namespace pbrt
             {
                 plane = 2;
             }
-            SdfVector x = plane == 0 ? new SdfVector(1, 0, 0) : (plane == 1 ? new SdfVector(0, 1, 0) : new SdfVector(0, 0, 1));
-            SdfVector y = SdfVector.Cross(z, x).Normalized();
-            x = SdfVector.Cross(y, z);
+            Vector3<double> x = plane == 0 ? new Vector3<double>(1, 0, 0) : (plane == 1 ? new Vector3<double>(0, 1, 0) : new Vector3<double>(0, 0, 1));
+            Vector3<double> y = SafeNormalize(Cross(z, x));
+            x = Cross(y, z);
             // rot * translation(-org)
             m[0] = x.x;
             m[1] = x.y;
@@ -482,7 +482,7 @@ namespace pbrt
             m[11] = z.x * -org.x + z.y * -org.y + z.z * -org.z + 0 * 1;
         }
 
-        private bool IntersectBounds(SdfVector org, SdfVector dir, ref double tmin, ref double tmax)
+        private bool IntersectBounds(Vector3<double> org, Vector3<double> dir, ref double tmin, ref double tmax)
         {
             for (int axis = 0; axis < 3; ++axis)
             {
@@ -503,7 +503,7 @@ namespace pbrt
 
         private bool TestBezierPatch(ref UVT info, in BezierPatch4 aligned, double zmin, double zmax, double eps)
         {
-            SdfVector min, max;
+            Vector3<double> min, max;
             aligned.GetMinMax(out min, out max, eps * 1e-3);
             if (0 < min.x || max.x < 0)
             {
@@ -531,7 +531,7 @@ namespace pbrt
             Rotate(ref p, p.GetLu());
         }
 
-        private static void Rotate(ref BezierPatch4 p, SdfVector dx)
+        private static void Rotate(ref BezierPatch4 p, Vector3<double> dx)
         {
             double inverseLength = 1.0 / std.sqrt(dx.x * dx.x + dx.y * dx.y);
             double x0 = dx.x * inverseLength;
@@ -553,7 +553,7 @@ namespace pbrt
             p.TransformLinear(m);
         }
 
-        private static bool IsEps(SdfVector min, SdfVector max, double eps)
+        private static bool IsEps(Vector3<double> min, Vector3<double> max, double eps)
         {
             double xw = max.x - min.x;
             double yw = max.y - min.y;
@@ -799,7 +799,7 @@ namespace pbrt
             BezierPatch4 tpatch = mpatch;
             RotateU(ref tpatch);
 
-            SdfVector min, max;
+            Vector3<double> min, max;
             tpatch.GetMinMax(out min, out max, eps * 1e-3);
             if (0 < min.x || max.x < 0 || 0 < min.y || max.y < 0 || max.z < zmin || zmax < min.z)
             {
@@ -854,7 +854,7 @@ namespace pbrt
             BezierPatch4 tpatch = mpatch;
             RotateV(ref tpatch);
 
-            SdfVector min, max;
+            Vector3<double> min, max;
             tpatch.GetMinMax(out min, out max, eps * 1e-3);
             if (0 < min.x || max.x < 0 || 0 < min.y || max.y < 0 || max.z < zmin || zmax < min.z)
             {
@@ -912,7 +912,7 @@ namespace pbrt
             double dv = 1.0 / nPv;
             double uu = 0;
             double vv = 0;
-            SdfVector* p = stackalloc SdfVector[4];
+            Vector3<double>* p = stackalloc Vector3<double>[4];
             for (int j = 0; j < nPv; ++j)
             {
                 for (int i = 0; i < nPu; ++i)
@@ -927,7 +927,7 @@ namespace pbrt
                         u = Lerp(i * du, (i + 1) * du, u);
                         v = Lerp(j * dv, (j + 1) * dv, v);
                         // The bilinear leaf accepts hits beyond its border (the margin) and clamps them: the clamped point of the patch must still be on the ray
-                        SdfVector clamped = patch.Evaluate(u, v);
+                        Vector3<double> clamped = patch.Evaluate(u, v);
                         if (clamped.x * clamped.x + clamped.y * clamped.y > info.tolerance * info.tolerance)
                         {
                             continue;
@@ -947,7 +947,7 @@ namespace pbrt
             }
             if (result)
             {
-                SdfVector point = patch.Evaluate(uu, vv);
+                Vector3<double> point = patch.Evaluate(uu, vv);
                 info.t = point.z;
             }
             else
@@ -958,19 +958,19 @@ namespace pbrt
         }
 
         // Ramsey et al. 2004: the intersection of the z axis with a bilinear patch
-        private static bool TestBilinearPatch(out double t, out double u, out double v, SdfVector* p, double tmin, double tmax, double uvMargin)
+        private static bool TestBilinearPatch(out double t, out double u, out double v, Vector3<double>* p, double tmin, double tmax, double uvMargin)
         {
             t = 0;
             u = 0;
             v = 0;
-            SdfVector p00 = p[0];
-            SdfVector p10 = p[1];
-            SdfVector p01 = p[2];
-            SdfVector p11 = p[3];
-            SdfVector a = p11 - p10 - p01 + p00;
-            SdfVector b = p10 - p00;
-            SdfVector c = p01 - p00;
-            SdfVector d = p00;
+            Vector3<double> p00 = p[0];
+            Vector3<double> p10 = p[1];
+            Vector3<double> p01 = p[2];
+            Vector3<double> p11 = p[3];
+            Vector3<double> a = p11 - p10 - p01 + p00;
+            Vector3<double> b = p10 - p00;
+            Vector3<double> c = p01 - p00;
+            Vector3<double> d = p00;
 
             double A1 = a.x, B1 = b.x, C1 = c.x, D1 = d.x;
             double A2 = a.y, B2 = b.y, C2 = c.y, D2 = d.y;
@@ -1063,7 +1063,7 @@ namespace pbrt
 
         private readonly BezierPatch4 patch;
         private BezierClipOptions options;
-        private SdfVector boundsMin;
-        private SdfVector boundsMax;
+        private Vector3<double> boundsMin;
+        private Vector3<double> boundsMax;
     }
 }

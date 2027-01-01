@@ -17,13 +17,13 @@ namespace pbrt
         private static ContouringMesh Mesh(string method, string expression, double extent, int resolution)
         {
             SdfNode node = Make(expression);
-            SdfVector lower = new SdfVector(-extent, -extent, -extent);
-            SdfVector upper = new SdfVector(extent, extent, extent);
+            Vector3<double> lower = new Vector3<double>(-extent, -extent, -extent);
+            Vector3<double> upper = new Vector3<double>(extent, extent, extent);
             if (method == "carrera")
             {
-                return CarreraDualContouring.Extract((SdfVector p) => node.Evaluate(p), lower, upper, resolution, new CarreraOptions { maxOuter = 20 });
+                return CarreraDualContouring.Extract((Vector3<double> p) => node.Evaluate(p), lower, upper, resolution, new CarreraOptions { maxOuter = 20 });
             }
-            return OccupancyDualContouring.Extract((SdfVector p) => node.Evaluate(p) < 0, lower, upper, resolution, new OccupancyOptions());
+            return OccupancyDualContouring.Extract((Vector3<double> p) => node.Evaluate(p) < 0, lower, upper, resolution, new OccupancyOptions());
         }
 
         // The number of undirected edges that are not shared by exactly two triangles, and of those that two triangles traverse in the same direction
@@ -65,8 +65,8 @@ namespace pbrt
             double volume = 0;
             for (int t = 0; t + 2 < mesh.triangles.Count; t += 3)
             {
-                SdfVector a = mesh.vertices[mesh.triangles[t]], b = mesh.vertices[mesh.triangles[t + 1]], c = mesh.vertices[mesh.triangles[t + 2]];
-                volume += SdfVector.Dot(a, SdfVector.Cross(b, c)) / 6;
+                Vector3<double> a = mesh.vertices[mesh.triangles[t]], b = mesh.vertices[mesh.triangles[t + 1]], c = mesh.vertices[mesh.triangles[t + 2]];
+                volume += Dot(a, Cross(b, c)) / 6;
             }
             return volume;
         }
@@ -88,9 +88,9 @@ namespace pbrt
             CheckClosed("carrera", "sphere(1)", 1.5, 24, 4.0 / 3 * Math.PI, 0.03);
             ContouringMesh mesh = Mesh("carrera", "sphere(1)", 1.5, 24);
             double worst = 0;
-            foreach (SdfVector v in mesh.vertices)
+            foreach (Vector3<double> v in mesh.vertices)
             {
-                worst = std.max(worst, std.abs(v.Length() - 1));
+                worst = std.max(worst, std.abs(Length(v) - 1));
             }
             EXPECT_TRUE(worst < 0.01);
         }
@@ -114,16 +114,16 @@ namespace pbrt
         }
 
         // The sharp corners of a box that no cell is aligned with: the corner is within a fifth of a cell of a vertex
-        private static double WorstCorner(ContouringMesh mesh, SdfVector size)
+        private static double WorstCorner(ContouringMesh mesh, Vector3<double> size)
         {
             double worst = 0;
             for (int c = 0; c < 8; ++c)
             {
-                SdfVector corner = new SdfVector((c & 1) != 0 ? size.x : -size.x, (c & 2) != 0 ? size.y : -size.y, (c & 4) != 0 ? size.z : -size.z);
+                Vector3<double> corner = new Vector3<double>((c & 1) != 0 ? size.x : -size.x, (c & 2) != 0 ? size.y : -size.y, (c & 4) != 0 ? size.z : -size.z);
                 double nearest = double.PositiveInfinity;
-                foreach (SdfVector v in mesh.vertices)
+                foreach (Vector3<double> v in mesh.vertices)
                 {
-                    nearest = std.min(nearest, (v - corner).Length());
+                    nearest = std.min(nearest, Length(v - corner));
                 }
                 worst = std.max(worst, nearest);
             }
@@ -134,7 +134,7 @@ namespace pbrt
         public static void CarreraKeepsCorners()
         {
             ContouringMesh mesh = Mesh("carrera", "box(0.71, 0.63, 0.52)", 1.2, 24);
-            EXPECT_TRUE(WorstCorner(mesh, new SdfVector(0.71, 0.63, 0.52)) < 0.2 * (2.4 / 24));
+            EXPECT_TRUE(WorstCorner(mesh, new Vector3<double>(0.71, 0.63, 0.52)) < 0.2 * (2.4 / 24));
             CheckClosed("carrera", "box(0.71, 0.63, 0.52)", 1.2, 24, 8 * 0.71 * 0.63 * 0.52, 0.02);
         }
 
@@ -142,7 +142,7 @@ namespace pbrt
         public static void OccupancyKeepsCorners()
         {
             ContouringMesh mesh = Mesh("odc", "box(0.71, 0.63, 0.52)", 1.2, 24);
-            EXPECT_TRUE(WorstCorner(mesh, new SdfVector(0.71, 0.63, 0.52)) < 0.2 * (2.4 / 24));
+            EXPECT_TRUE(WorstCorner(mesh, new Vector3<double>(0.71, 0.63, 0.52)) < 0.2 * (2.4 / 24));
             CheckClosed("odc", "box(0.71, 0.63, 0.52)", 1.2, 24, 8 * 0.71 * 0.63 * 0.52, 0.02);
         }
 
@@ -181,16 +181,16 @@ namespace pbrt
         public static void GpisRealization()
         {
             GpisModel model = new GpisModel();
-            model.mean = new GpSphereMean(new SdfVector(0, 0, 0), 1.0);
-            model.covariance = new GpSquaredExponential(0.05, 0.3, new SdfVector(1, 1, 1));
+            model.mean = new GpSphereMean(new Vector3<double>(0, 0, 0), 1.0);
+            model.covariance = new GpSquaredExponential(0.05, 0.3, new Vector3<double>(1, 1, 1));
             model.settings = new GpMarchSettings();
             model.bounds = new GpStepBounds(model.mean, model.covariance, model.settings.eta);
             GpisFieldRealization realization = new GpisFieldRealization(model, 1, 24);
-            SdfVector p = new SdfVector(1.1, 0.2, 0.1);
+            Vector3<double> p = new Vector3<double>(1.1, 0.2, 0.1);
             double first = realization.Value(p);
             double second = realization.Value(p);
             EXPECT_TRUE(std.abs(first - second) < 1e-4);
-            double near = realization.Value(p + new SdfVector(1e-3, 0, 0));
+            double near = realization.Value(p + new Vector3<double>(1e-3, 0, 0));
             EXPECT_TRUE(std.abs(near - first) < 0.02);
             EXPECT_TRUE(std.abs(first - model.mean.Value(p)) < 0.4);
         }

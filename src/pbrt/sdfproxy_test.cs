@@ -32,7 +32,7 @@ namespace pbrt
             int otherSide = 0, above = 0, compiledDiffers = 0, replaced = 0;
             for (int i = 0; i < 200000; ++i)
             {
-                SdfVector p = new SdfVector(1.6 * (2 * rng.Uniform<double>() - 1), 1.6 * (2 * rng.Uniform<double>() - 1), 1.6 * (2 * rng.Uniform<double>() - 1));
+                Vector3<double> p = new Vector3<double>(1.6 * (2 * rng.Uniform<double>() - 1), 1.6 * (2 * rng.Uniform<double>() - 1), 1.6 * (2 * rng.Uniform<double>() - 1));
                 double a = plain.Evaluate(p), b = proxied.Evaluate(p);
                 replaced += a != b ? 1 : 0;
                 otherSide += std.abs(a) > 1e-9 && (a < 0) != (b < 0) ? 1 : 0;
@@ -97,7 +97,7 @@ namespace pbrt
                 System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
                 for (int i = 0; i < 2000000; ++i)
                 {
-                    sum += fields[f].Evaluate(new SdfVector(1.6 * (2 * points.Uniform<double>() - 1), 0.8 * (2 * points.Uniform<double>() - 1),
+                    sum += fields[f].Evaluate(new Vector3<double>(1.6 * (2 * points.Uniform<double>() - 1), 0.8 * (2 * points.Uniform<double>() - 1),
                                                             1.6 * (2 * points.Uniform<double>() - 1)));
                 }
                 seconds[f] = watch.Elapsed.TotalSeconds;

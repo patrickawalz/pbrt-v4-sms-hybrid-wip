@@ -38,7 +38,7 @@ namespace pbrt
     public sealed class ScGpisModel
     {
         public ScProcess process;
-        public SdfVector boxMin, boxMax;
+        public Vector3<double> boxMin, boxMax;
         public double lengthScale, rootTolerance, step, block;
         public int maxSteps;
         public bool rigorous;
@@ -57,21 +57,21 @@ namespace pbrt
     {
         public bool hit;
         public double t;
-        public SdfVector gradient;
+        public Vector3<double> gradient;
     }
 
     public static class ScRayMarcher
     {
         // The first zero of f along origin + t * direction in [tStart, tEnd] (the ray leaves a surface point if its value is within the band of the tolerance there:
         // the zero that it leaves is not a hit)
-        public static ScMarchHit March(ScGpisModel model, uint seed, SdfVector origin, SdfVector direction, double tStart, double tEnd, bool wantGradient,
+        public static ScMarchHit March(ScGpisModel model, uint seed, Vector3<double> origin, Vector3<double> direction, double tStart, double tEnd, bool wantGradient,
                                        ScConditioning conditioning = null)
         {
             ScMarchHit result = default;
             ScProcess process = model.process;
             double tolerance = model.rootTolerance * model.lengthScale;
             double t = tStart;
-            SdfVector gradient;
+            Vector3<double> gradient;
             double g = process.EvaluateConditioned(origin + t * direction, seed, conditioning, out gradient);
             if (!model.rigorous)
             {
@@ -100,7 +100,7 @@ namespace pbrt
                 {
                     // (the second order step: |f(t + s)| is at least |f| - |f'| s - H s^2 / 2 with the slope f' that the ray has here, so it has no zero before the s
                     // that makes that 0, which is longer than the first order one where the slope is below its bound)
-                    double slopeAlong = std.abs(SdfVector.Dot(gradient, direction));
+                    double slopeAlong = std.abs(Dot(gradient, direction));
                     double second = hessian > 1e-12 ? (-slopeAlong + std.sqrt(slopeAlong * slopeAlong + 2 * hessian * std.abs(g))) / hessian : std.abs(g) / std.max(slopeAlong, 1e-12);
                     if (slopeAlong > 1e-12 && hessian > 1e-12)
                     {
@@ -111,7 +111,7 @@ namespace pbrt
                 if (!armed)
                 {
                     // (leaving the band of the surface that the ray starts on: by the slope, with a bound of the length)
-                    double slope = std.abs(SdfVector.Dot(gradient, direction));
+                    double slope = std.abs(Dot(gradient, direction));
                     step = std.max(step, 4 * tolerance / std.max(slope, 1e-3 * bound));
                 }
                 step = std.min(step, blockEnd - t);
@@ -130,13 +130,13 @@ namespace pbrt
         }
 
         // The zero by Newton's method from a point of the band (a step is taken only if it is short and the slope is not nearly flat)
-        private static ScMarchHit Refine(ScGpisModel model, uint seed, SdfVector origin, SdfVector direction, double t, double g, SdfVector gradient, double tEnd, bool wantGradient,
+        private static ScMarchHit Refine(ScGpisModel model, uint seed, Vector3<double> origin, Vector3<double> direction, double t, double g, Vector3<double> gradient, double tEnd, bool wantGradient,
                                          ScConditioning conditioning)
         {
             ScMarchHit result = default;
             for (int i = 0; i < 4; ++i)
             {
-                double slope = SdfVector.Dot(gradient, direction);
+                double slope = Dot(gradient, direction);
                 double tolerance = model.rootTolerance * model.lengthScale;
                 if (std.abs(slope) < 1e-6 || std.abs(g / slope) > 4 * tolerance / std.max(std.abs(slope), 1e-6) + model.lengthScale * 1e-3)
                 {
@@ -155,7 +155,7 @@ namespace pbrt
             return result;
         }
 
-        private static ScMarchHit MarchFixed(ScGpisModel model, uint seed, SdfVector origin, SdfVector direction, double tStart, double tEnd, double g, SdfVector gradient,
+        private static ScMarchHit MarchFixed(ScGpisModel model, uint seed, Vector3<double> origin, Vector3<double> direction, double tStart, double tEnd, double g, Vector3<double> gradient,
                                              double tolerance, bool wantGradient, ScConditioning conditioning)
         {
             ScMarchHit result = default;
@@ -164,7 +164,7 @@ namespace pbrt
             if (std.abs(g) < tolerance)
             {
                 // (leaving the surface point: the sign that the ray moves into is that of the slope)
-                double slope = SdfVector.Dot(gradient, direction);
+                double slope = Dot(gradient, direction);
                 double leave = std.min(h, 4 * tolerance / std.max(std.abs(slope), 1e-6));
                 t += leave;
                 g = model.process.EvaluateConditioned(origin + t * direction, seed, conditioning, out gradient);
@@ -172,7 +172,7 @@ namespace pbrt
             for (int iteration = 0; iteration < model.maxSteps && t < tEnd; ++iteration)
             {
                 double t1 = std.min(tEnd, t + h);
-                SdfVector g1v;
+                Vector3<double> g1v;
                 double g1 = model.process.EvaluateConditioned(origin + t1 * direction, seed, conditioning, out g1v);
                 if (g * g1 <= 0)
                 {
@@ -180,7 +180,7 @@ namespace pbrt
                     for (int k = 0; k < 60; ++k)
                     {
                         double mid = 0.5 * (lo + hi);
-                        SdfVector gmv;
+                        Vector3<double> gmv;
                         double gm = model.process.EvaluateConditioned(origin + mid * direction, seed, conditioning, out gmv);
                         if (glo * gm <= 0)
                         {
@@ -197,7 +197,7 @@ namespace pbrt
                         }
                     }
                     double root = 0.5 * (lo + hi);
-                    SdfVector rootGradient;
+                    Vector3<double> rootGradient;
                     model.process.EvaluateConditioned(origin + root * direction, seed, conditioning, out rootGradient);
                     result.hit = true;
                     result.t = root;
@@ -237,7 +237,7 @@ namespace pbrt
             }
             Vector3f pad = new Vector3f(1e-4f, 1e-4f, 1e-4f) * pbrt.Length(result.pMax - result.pMin);
             bounds = new Bounds3f(result.pMin - pad, result.pMax + pad);
-            size = (model.boxMax - model.boxMin).Length();
+            size = Length(model.boxMax - model.boxMin);
         }
 
         public ScGpisModel Model { get { return model; } }
@@ -282,12 +282,12 @@ namespace pbrt
             return 0;
         }
 
-        private bool Prepare(Ray ray, Float tMax, out SdfVector origin, out SdfVector direction, out double scale, out double tStart, out double tEnd)
+        private bool Prepare(Ray ray, Float tMax, out Vector3<double> origin, out Vector3<double> direction, out double scale, out double tStart, out double tEnd)
         {
             Point3f o = objectFromRender.Apply(ray.o);
             Vector3f d = objectFromRender.Apply(ray.d);
             double length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
-            origin = new SdfVector(o.x, o.y, o.z);
+            origin = new Vector3<double>(o.x, o.y, o.z);
             direction = default;
             scale = length;
             tStart = 0;
@@ -296,7 +296,7 @@ namespace pbrt
             {
                 return false;
             }
-            direction = new SdfVector(d.x / length, d.y / length, d.z / length);
+            direction = new Vector3<double>(d.x / length, d.y / length, d.z / length);
             double limit = pbrt.IsInf(tMax) ? double.PositiveInfinity : (double)tMax * length;
             double lo = 0, hi = limit;
             for (int axis = 0; axis < 3; ++axis)
@@ -332,23 +332,23 @@ namespace pbrt
 
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
         {
-            SdfVector origin, direction;
+            Vector3<double> origin, direction;
             double scale, tStart, tEnd;
             if (!Prepare(ray, tMax, out origin, out direction, out scale, out tStart, out tEnd))
             {
                 return default;
             }
             bool renewal = model.memory != ScMemory.Global && GpisRealizations.EnsembleAllowed;
-            uint seed = renewal ? GpisRealizations.NextSeed() : GpisRealizations.GetSeed(model);
+            uint seed = renewal ? GpisRealizations.NextSeed() : GpisRealizations.GetSeed(model, ray);
             ScConditioning conditioning = renewal ? PendingConditioning(ray, scale, seed) : null;
             ScMarchHit hit = ScRayMarcher.March(model, seed, origin, direction, tStart, tEnd, true, conditioning);
             if (!hit.hit)
             {
                 return default;
             }
-            SdfVector p = origin + hit.t * direction;
+            Vector3<double> p = origin + hit.t * direction;
             SurfaceInteraction intr = InteractionFromPoint(p, hit.gradient, -ray.d, ray.time, seed);
-            if (renewal && std.abs(SdfVector.Dot(hit.gradient, direction)) > 1e-9)
+            if (renewal && std.abs(Dot(hit.gradient, direction)) > 1e-9)
             {
                 // (the ensemble of the gradient at the hit: the integrator that has it scatters with it instead of with the gradient of this realization)
                 intr.gpisEnsemble = ScEnsembleHit.Create(model, p, direction, hit.gradient).ToRender(renderFromObject);
@@ -358,14 +358,14 @@ namespace pbrt
 
         public override bool IntersectP(Ray ray, Float tMax = Infinity)
         {
-            SdfVector origin, direction;
+            Vector3<double> origin, direction;
             double scale, tStart, tEnd;
             if (!Prepare(ray, tMax, out origin, out direction, out scale, out tStart, out tEnd))
             {
                 return false;
             }
             bool renewal = model.memory != ScMemory.Global && GpisRealizations.EnsembleAllowed;
-            uint seed = renewal ? GpisRealizations.NextSeed() : GpisRealizations.GetSeed(model);
+            uint seed = renewal ? GpisRealizations.NextSeed() : GpisRealizations.GetSeed(model, ray);
             ScConditioning conditioning = renewal ? PendingConditioning(ray, scale, seed) : null;
             return ScRayMarcher.March(model, seed, origin, direction, tStart, tEnd, false, conditioning).hit;
         }
@@ -378,21 +378,21 @@ namespace pbrt
             {
                 return null;
             }
-            SdfVector position, gradient;
-            if (!GpisRealizations.TakePending(model, new SdfVector(ray.o.x, ray.o.y, ray.o.z), 1e-3 * model.lengthScale / scale, out position, out gradient))
+            Vector3<double> position, gradient;
+            if (!GpisRealizations.TakePending(model, new Vector3<double>(ray.o.x, ray.o.y, ray.o.z), 1e-3 * model.lengthScale / scale, out position, out gradient))
             {
                 return null;
             }
             Point3f o = objectFromRender.Apply(new Point3f((Float)position.x, (Float)position.y, (Float)position.z));
             Normal3f g = objectFromRender.Apply(new Normal3f((Float)gradient.x, (Float)gradient.y, (Float)gradient.z));
-            return ScConditioning.Create(model.process, seed, new SdfVector(o.x, o.y, o.z), new SdfVector(g.x, g.y, g.z));
+            return ScConditioning.Create(model.process, seed, new Vector3<double>(o.x, o.y, o.z), new Vector3<double>(g.x, g.y, g.z));
         }
 
         // The surface interaction at a point of the surface with the outward normal of the gradient (f > 0 outside)
-        public SurfaceInteraction InteractionFromPoint(SdfVector p, SdfVector gradient, Vector3f wo, Float time, uint seed)
+        public SurfaceInteraction InteractionFromPoint(Vector3<double> p, Vector3<double> gradient, Vector3f wo, Float time, uint seed)
         {
-            double l = gradient.Length();
-            SdfVector n = l > 0 ? gradient / l : new SdfVector(0, 0, 1);
+            double l = Length(gradient);
+            Vector3<double> n = l > 0 ? gradient / l : new Vector3<double>(0, 0, 1);
             double ax = std.abs(n.z) < 0.9 ? 0 : 1, ay = 0, az = std.abs(n.z) < 0.9 ? 1 : 0;
             double ux = ay * n.z - az * n.y, uy = az * n.x - ax * n.z, uz = ax * n.y - ay * n.x;
             double ul = std.sqrt(ux * ux + uy * uy + uz * uz);
@@ -411,8 +411,8 @@ namespace pbrt
             if (model.curvature)
             {
                 double h = 1e-3 * model.lengthScale;
-                SdfVector tangentU = new SdfVector(ux, uy, uz), tangentV = new SdfVector(vx, vy, vz);
-                SdfVector dnU = NormalChange(p, tangentU, h, seed), dnV = NormalChange(p, tangentV, h, seed);
+                Vector3<double> tangentU = new Vector3<double>(ux, uy, uz), tangentV = new Vector3<double>(vx, vy, vz);
+                Vector3<double> dnU = NormalChange(p, tangentU, h, seed), dnV = NormalChange(p, tangentV, h, seed);
                 Normal3f nu = renderFromObject.Apply(new Normal3f((Float)dnU.x, (Float)dnU.y, (Float)dnU.z));
                 Normal3f nv = renderFromObject.Apply(new Normal3f((Float)dnV.x, (Float)dnV.y, (Float)dnV.z));
                 dndu = nu;
@@ -422,14 +422,14 @@ namespace pbrt
         }
 
         // The derivative of the unit normal along the vector t (of any length), by the central difference of the realization at a distance h along its direction
-        private SdfVector NormalChange(SdfVector p, SdfVector t, double h, uint seed)
+        private Vector3<double> NormalChange(Vector3<double> p, Vector3<double> t, double h, uint seed)
         {
-            double length = t.Length();
-            SdfVector unit = t / length;
-            SdfVector g1, g2;
+            double length = Length(t);
+            Vector3<double> unit = t / length;
+            Vector3<double> g1, g2;
             model.process.Evaluate(p + h * unit, seed, out g1);
             model.process.Evaluate(p - h * unit, seed, out g2);
-            SdfVector n1 = g1.Normalized(), n2 = g2.Normalized();
+            Vector3<double> n1 = SafeNormalize(g1), n2 = SafeNormalize(g2);
             return (n1 - n2) * (length / (2 * h));
         }
     }
@@ -459,7 +459,7 @@ namespace pbrt
                 pbrt.ErrorExit(loc, "\"scgpis\": \"sigma\" and \"lengthscale\" must be positive.");
             }
             Vector3f anisoGiven = parameters.GetOneVector3f("aniso", new Vector3f(1, 1, 1));
-            SdfVector aniso = new SdfVector(anisoGiven.x, anisoGiven.y, anisoGiven.z);
+            Vector3<double> aniso = new Vector3<double>(anisoGiven.x, anisoGiven.y, anisoGiven.z);
             string kernelName = parameters.GetOneString("kernel", "se");
             double kernelScale = parameters.GetOneFloat("kernelscale", kernelName == "se" ? 4f : 3f);
             ScKernel kernel;
@@ -482,7 +482,7 @@ namespace pbrt
                 double a = parameters.GetOneFloat("a", (float)(1 / lengthScale));
                 double frequency = parameters.GetOneFloat("frequency", (float)(1 / lengthScale));
                 Vector3f dir = parameters.GetOneVector3f("direction", new Vector3f(0, 0, 1));
-                kernel = kernelName == "gaborani" ? (ScKernel)new ScGaborAnisotropicKernel(a, frequency, new SdfVector(dir.x, dir.y, dir.z))
+                kernel = kernelName == "gaborani" ? (ScKernel)new ScGaborAnisotropicKernel(a, frequency, new Vector3<double>(dir.x, dir.y, dir.z))
                                                   : new ScGaborIsotropicKernel(a, frequency);
                 map = anisoRoot;
             }
@@ -500,7 +500,7 @@ namespace pbrt
             covariance.lengthScaleField = ParseField(parameters, loc, "lengthscalefield", "scale0", "scale1");
             covariance.amplitudeField = ParseField(parameters, loc, "amplitudefield", "amplitude0", "amplitude1");
 
-            SdfVector boxMin, boxMin2, boxMax, boxMax2;
+            Vector3<double> boxMin, boxMin2, boxMax, boxMax2;
             GpMean mean = Gpis.ParseMean(parameters, loc, "scgpis", sigma * covariance.amplitudeField.Maximum() * 1.5, out boxMin, out boxMax);
             if (mean == null)
             {
@@ -508,8 +508,8 @@ namespace pbrt
             }
             Point3f givenMin = parameters.GetOnePoint3f("boxmin", new Point3f((Float)boxMin.x, (Float)boxMin.y, (Float)boxMin.z));
             Point3f givenMax = parameters.GetOnePoint3f("boxmax", new Point3f((Float)boxMax.x, (Float)boxMax.y, (Float)boxMax.z));
-            boxMin2 = new SdfVector(givenMin.x, givenMin.y, givenMin.z);
-            boxMax2 = new SdfVector(givenMax.x, givenMax.y, givenMax.z);
+            boxMin2 = new Vector3<double>(givenMin.x, givenMin.y, givenMin.z);
+            boxMax2 = new Vector3<double>(givenMax.x, givenMax.y, givenMax.z);
 
             ScProcess process = new ScProcess(mean, covariance, parameters.GetOneInt("impulses", 8),
                                               weightName == "normal" ? ScWeights.Normal : ScWeights.Bernoulli);
@@ -583,13 +583,13 @@ namespace pbrt
             {
                 Point3f start = parameters.GetOnePoint3f("rampstart", new Point3f(0, 0, -1));
                 Point3f end = parameters.GetOnePoint3f("rampend", new Point3f(0, 0, 1));
-                SdfVector direction = new SdfVector(end.x - start.x, end.y - start.y, end.z - start.z);
-                double length = direction.Length();
+                Vector3<double> direction = new Vector3<double>(end.x - start.x, end.y - start.y, end.z - start.z);
+                double length = Length(direction);
                 if (!(length > 0))
                 {
                     pbrt.ErrorExit(loc, "\"scgpis\": \"rampstart\" and \"rampend\" are different points.");
                 }
-                return new ScRampField(first, second, new SdfVector(start.x, start.y, start.z), direction, length);
+                return new ScRampField(first, second, new Vector3<double>(start.x, start.y, start.z), direction, length);
             }
             if (kind == "grid")
             {
@@ -606,7 +606,7 @@ namespace pbrt
                 {
                     array[i] = values[i];
                 }
-                return new ScGridField(array, resolution[0], resolution[1], resolution[2], new SdfVector(lower.x, lower.y, lower.z), new SdfVector(upper.x, upper.y, upper.z));
+                return new ScGridField(array, resolution[0], resolution[1], resolution[2], new Vector3<double>(lower.x, lower.y, lower.z), new Vector3<double>(upper.x, upper.y, upper.z));
             }
             pbrt.ErrorExit(loc, "\"scgpis\": \"" + name + "\" is \"constant\", \"ramp\" or \"grid\".");
             return null;

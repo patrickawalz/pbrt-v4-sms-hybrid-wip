@@ -21,9 +21,9 @@ namespace pbrt
 {
     public sealed class ScConditioning
     {
-        public SdfVector origin;
+        public Vector3<double> origin;
         public double valueResidual;
-        public SdfVector gradientTerm;
+        public Vector3<double> gradientTerm;
         // A bound of the length of the gradient of the correction of the unit noise (the march adds the amplitude times it to the bound of the field)
         public double gradientBound;
 
@@ -39,35 +39,35 @@ namespace pbrt
         }
 
         // The realization of `seed` conditioned on f(origin) = 0 and grad f(origin) = gradient
-        public static ScConditioning Create(ScProcess process, uint seed, SdfVector origin, SdfVector gradient)
+        public static ScConditioning Create(ScProcess process, uint seed, Vector3<double> origin, Vector3<double> gradient)
         {
             ScCovariance covariance = process.covariance;
             double scale = covariance.lengthScaleField.At(origin);
             ScMatrix3 map = covariance.worldToKernel.Scaled(1 / scale);
             double amplitude = covariance.AmplitudeAt(origin);
-            SdfVector noiseGradient;
+            Vector3<double> noiseGradient;
             double noise = process.Noise(origin, seed, out noiseGradient);
             double targetValue = -process.mean.Value(origin) / amplitude;
-            SdfVector targetGradient = (gradient - process.mean.Gradient(origin)) / amplitude;
+            Vector3<double> targetGradient = (gradient - process.mean.Gradient(origin)) / amplitude;
             ScConditioning conditioning = new ScConditioning();
             conditioning.origin = origin;
             conditioning.map = map;
             conditioning.kernel = covariance.kernel;
             conditioning.valueResidual = targetValue - noise;
             ScMatrix3 inverse = map.Inverse();
-            SdfVector residual = targetGradient - noiseGradient;
+            Vector3<double> residual = targetGradient - noiseGradient;
             conditioning.gradientTerm = inverse.Multiply(inverse.MultiplyTranspose(residual)) / covariance.kernel.GradientVariance();
             double norm = map.NormBound();
             conditioning.gradientBound = std.abs(conditioning.valueResidual) * covariance.kernel.CovarianceDerivativeMaximum() * norm +
-                                         conditioning.gradientTerm.Length() * covariance.kernel.CovarianceSecondDerivativeMaximum() * norm * norm;
+                                         Length(conditioning.gradientTerm) * covariance.kernel.CovarianceSecondDerivativeMaximum() * norm * norm;
             return conditioning;
         }
 
         // The correction of the unit noise at p and its gradient
-        public double Correction(SdfVector p, out SdfVector gradient)
+        public double Correction(Vector3<double> p, out Vector3<double> gradient)
         {
-            SdfVector q = map.Multiply(p - origin);
-            double rho = q.Length();
+            Vector3<double> q = map.Multiply(p - origin);
+            double rho = Length(q);
             double covariance = kernel.Covariance(rho);
             double ratio, along;
             if (rho < 1e-6)
@@ -81,11 +81,11 @@ namespace pbrt
                 ratio = first / rho;
                 along = (kernel.CovarianceSecondDerivative(rho) - ratio) / (rho * rho);
             }
-            SdfVector w = map.Multiply(gradientTerm);
-            SdfVector gradientOfCovariance = ratio * map.MultiplyTranspose(q);
-            SdfVector hessianTimes = map.MultiplyTranspose((along * SdfVector.Dot(q, w)) * q + ratio * w);
+            Vector3<double> w = map.Multiply(gradientTerm);
+            Vector3<double> gradientOfCovariance = ratio * map.MultiplyTranspose(q);
+            Vector3<double> hessianTimes = map.MultiplyTranspose((along * Dot(q, w)) * q + ratio * w);
             gradient = valueResidual * gradientOfCovariance - hessianTimes;
-            return valueResidual * covariance - SdfVector.Dot(gradientOfCovariance, gradientTerm);
+            return valueResidual * covariance - Dot(gradientOfCovariance, gradientTerm);
         }
     }
 }

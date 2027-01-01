@@ -10,13 +10,13 @@ namespace pbrt
 {
     public static unsafe class Ribbon2Tests
     {
-        private static SdfVector[] Spiral(int count, double radius, double rise)
+        private static Vector3<double>[] Spiral(int count, double radius, double rise)
         {
-            SdfVector[] points = new SdfVector[count];
+            Vector3<double>[] points = new Vector3<double>[count];
             for (int i = 0; i < count; ++i)
             {
                 double angle = i * 0.4;
-                points[i] = new SdfVector(radius * std.cos(angle), radius * std.sin(angle), rise * i);
+                points[i] = new Vector3<double>(radius * std.cos(angle), radius * std.sin(angle), rise * i);
             }
             return points;
         }
@@ -48,7 +48,7 @@ namespace pbrt
                 {
                     for (int k = 0; k <= 4; ++k)
                     {
-                        worst = std.max(worst, (a[i].Position(j / 8.0, k / 2.0 - 1) - b[i].Position(j / 8.0, k / 2.0 - 1)).Length());
+                        worst = std.max(worst, Length(a[i].Position(j / 8.0, k / 2.0 - 1) - b[i].Position(j / 8.0, k / 2.0 - 1)));
                     }
                 }
             }
@@ -59,16 +59,16 @@ namespace pbrt
         [TEST("Ribbon2", "SplineIsTheRibbon")]
         public static void SplineIsTheRibbon()
         {
-            SdfVector[] points = Spiral(9, 1.0, 0.35);
+            Vector3<double>[] points = Spiral(9, 1.0, 0.35);
             double[] widths = Widths(points.Length, 0.18);
-            SdfVector[] normals = new SdfVector[points.Length];
+            Vector3<double>[] normals = new Vector3<double>[points.Length];
             for (int i = 0; i < normals.Length; ++i)
             {
-                normals[i] = new SdfVector(points[i].x, points[i].y, 0.6).Normalized();
+                normals[i] = SafeNormalize(new Vector3<double>(points[i].x, points[i].y, 0.6));
             }
             for (int which = 0; which < 2; ++which)
             {
-                SdfVector[] given = which == 0 ? null : normals;
+                Vector3<double>[] given = which == 0 ? null : normals;
                 List<RibbonSegment> old = RibbonBuilder.Build(points, given, widths);
                 List<RibbonSegment> now = Segments(Ribbons2.FromSpline(points, widths, given));
                 CHECK_EQ(now.Count, old.Count);
@@ -85,13 +85,13 @@ namespace pbrt
         [TEST("Ribbon2", "FollowsTheNormals")]
         public static void FollowsTheNormals()
         {
-            SdfVector[] points = new SdfVector[10];
-            SdfVector[] normals = new SdfVector[10];
+            Vector3<double>[] points = new Vector3<double>[10];
+            Vector3<double>[] normals = new Vector3<double>[10];
             double[] widths = new double[10];
             for (int i = 0; i < 10; ++i)
             {
-                points[i] = new SdfVector(-1.6 + 0.36 * i, 0.55 + (i % 2 == 1 ? 0.28 : -0.28), 0.9 + 0.1 * std.sin(i));
-                normals[i] = new SdfVector(0, 0, 1);
+                points[i] = new Vector3<double>(-1.6 + 0.36 * i, 0.55 + (i % 2 == 1 ? 0.28 : -0.28), 0.9 + 0.1 * std.sin(i));
+                normals[i] = new Vector3<double>(0, 0, 1);
                 widths[i] = 0.09;
             }
             // With "flipturns" the segments are those of "ribbon"
@@ -112,22 +112,22 @@ namespace pbrt
                     for (int j = 0; j <= 32; ++j)
                     {
                         double u = j / 32.0;
-                        segment.Derivatives(u, 0, out SdfVector du, out SdfVector dv);
-                        SdfVector normal = SdfVector.Cross(du, dv).Normalized();
+                        segment.Derivatives(u, 0, out Vector3<double> du, out Vector3<double> dv);
+                        Vector3<double> normal = SafeNormalize(Cross(du, dv));
                         // (the given normal is across the tangent only as far as the strand lies in its plane)
-                        SdfVector tangent = du.Normalized();
-                        SdfVector across = (new SdfVector(0, 0, 1) - tangent * tangent.z).Normalized();
-                        worst = std.max(worst, std.acos(std.min(1, std.abs(SdfVector.Dot(normal, across)))) * 180 / Math.PI);
+                        Vector3<double> tangent = SafeNormalize(du);
+                        Vector3<double> across = SafeNormalize(new Vector3<double>(0, 0, 1) - tangent * tangent.z);
+                        worst = std.max(worst, std.acos(std.min(1, std.abs(Dot(normal, across)))) * 180 / Math.PI);
                         // (the width across the centerline: a bitangent that leans along it makes the ribbon narrower)
-                        SdfVector bitangent = segment.Position(u, 1) - segment.Position(u, -1);
-                        least = std.min(least, (bitangent - tangent * SdfVector.Dot(bitangent, tangent)).Length() / (2 * 0.09));
+                        Vector3<double> bitangent = segment.Position(u, 1) - segment.Position(u, -1);
+                        least = std.min(least, Length(bitangent - tangent * Dot(bitangent, tangent)) / (2 * 0.09));
                     }
                 }
                 int up = 0;
                 for (int i = 0; i < segments.Count; ++i)
                 {
-                    segments[i].Derivatives(0.5, 0, out SdfVector du, out SdfVector dv);
-                    up += SdfVector.Cross(du, dv).z > 0 ? 1 : 0;
+                    segments[i].Derivatives(0.5, 0, out Vector3<double> du, out Vector3<double> dv);
+                    up += Cross(du, dv).z > 0 ? 1 : 0;
                 }
                 bool flips = up != 0 && up != segments.Count;
                 Console.WriteLine((which == 0 ? "ribbon" : "ribbon2") + " over a zigzag with the normals 0 0 1: " + segments.Count + " segments, the surface is up to " +
@@ -145,7 +145,7 @@ namespace pbrt
         [TEST("Ribbon2", "QuadraticBezierIsExact")]
         public static void QuadraticBezierIsExact()
         {
-            SdfVector[] points = Spiral(9, 1.0, 0.35);
+            Vector3<double>[] points = Spiral(9, 1.0, 0.35);
             double[] widths = Widths(points.Length, 0.18);
             Ribbons2.Run run = new Ribbons2.Run();
             run.points = points;
@@ -158,10 +158,10 @@ namespace pbrt
                 for (int j = 0; j <= 16; ++j)
                 {
                     double u = j / 16.0, s = 1 - u;
-                    SdfVector center = points[2 * i] * (s * s) + points[2 * i + 1] * (2 * u * s) + points[2 * i + 2] * (u * u);
+                    Vector3<double> center = points[2 * i] * (s * s) + points[2 * i + 1] * (2 * u * s) + points[2 * i + 2] * (u * u);
                     double width = widths[2 * i] * (s * s) + widths[2 * i + 1] * (2 * u * s) + widths[2 * i + 2] * (u * u);
-                    worstCenter = std.max(worstCenter, (segments[i].Position(u, 0) - center).Length());
-                    worstWidth = std.max(worstWidth, std.abs(0.5 * (segments[i].Position(u, 1) - segments[i].Position(u, -1)).Length() - width));
+                    worstCenter = std.max(worstCenter, Length(segments[i].Position(u, 0) - center));
+                    worstWidth = std.max(worstWidth, std.abs(0.5 * Length(segments[i].Position(u, 1) - segments[i].Position(u, -1)) - width));
                 }
             }
             Console.WriteLine("ribbon2 quadratic bezier: centerline differs by " + worstCenter + ", half width by " + worstWidth);
@@ -180,12 +180,12 @@ namespace pbrt
                 PatchBases.TryGet(name, out double[,] basis);
                 int step = PatchBases.DefaultStep(name);
                 int count = 4 + 3 * step;
-                SdfVector[] points = new SdfVector[count];
+                Vector3<double>[] points = new Vector3<double>[count];
                 double[] widths = new double[count];
                 for (int i = 0; i < count; ++i)
                 {
                     double angle = i * 0.8;
-                    points[i] = new SdfVector(std.cos(angle) * (1 + 0.1 * i), std.sin(angle) * (1 + 0.1 * i), 0.3 * i);
+                    points[i] = new Vector3<double>(std.cos(angle) * (1 + 0.1 * i), std.sin(angle) * (1 + 0.1 * i), 0.3 * i);
                     widths[i] = 0.1;
                 }
                 if (name == "bezier")
@@ -210,7 +210,7 @@ namespace pbrt
                 double size = 0;
                 for (int i = 0; i < count; ++i)
                 {
-                    size = std.max(size, (points[i] - points[0]).Length());
+                    size = std.max(size, Length(points[i] - points[0]));
                 }
                 double before = 0;
                 for (int pieces = 1; pieces <= 8; pieces *= 2)
@@ -229,14 +229,14 @@ namespace pbrt
                         {
                             double t = (i % pieces + j / 16.0) / pieces, s = 1 - t;
                             double b0 = s * s * s, b1 = 3 * t * s * s, b2 = 3 * t * t * s, b3 = t * t * t;
-                            SdfVector cubic = new SdfVector(x[4 * curve] * b0 + x[4 * curve + 1] * b1 + x[4 * curve + 2] * b2 + x[4 * curve + 3] * b3,
+                            Vector3<double> cubic = new Vector3<double>(x[4 * curve] * b0 + x[4 * curve + 1] * b1 + x[4 * curve + 2] * b2 + x[4 * curve + 3] * b3,
                                                             y[4 * curve] * b0 + y[4 * curve + 1] * b1 + y[4 * curve + 2] * b2 + y[4 * curve + 3] * b3,
                                                             z[4 * curve] * b0 + z[4 * curve + 1] * b1 + z[4 * curve + 2] * b2 + z[4 * curve + 3] * b3);
-                            worst = std.max(worst, (segments[i].Position(j / 16.0, 0) - cubic).Length());
+                            worst = std.max(worst, Length(segments[i].Position(j / 16.0, 0) - cubic));
                         }
                         if (i > 0)
                         {
-                            worstJoint = std.max(worstJoint, (segments[i].Velocity(0) - segments[i - 1].Velocity(1)).Length());
+                            worstJoint = std.max(worstJoint, Length(segments[i].Velocity(0) - segments[i - 1].Velocity(1)));
                         }
                     }
                     Console.WriteLine("ribbon2 cubic " + name + ", " + pieces + " pieces to a curve: centerline off by " + worst + " (" + (100 * worst / size).ToString("0.0000") +
@@ -257,8 +257,8 @@ namespace pbrt
         public static void CubicCurvesThatDoNotMeetAreCut()
         {
             PatchBases.TryGet("bezier", out double[,] basis);
-            SdfVector[] points = { new SdfVector(0, 0, 0), new SdfVector(1, 0, 0), new SdfVector(2, 1, 0), new SdfVector(3, 1, 0), new SdfVector(3, 2, 0),
-                                   new SdfVector(3, 3, 1), new SdfVector(4, 3, 1) };
+            Vector3<double>[] points = { new Vector3<double>(0, 0, 0), new Vector3<double>(1, 0, 0), new Vector3<double>(2, 1, 0), new Vector3<double>(3, 1, 0), new Vector3<double>(3, 2, 0),
+                                   new Vector3<double>(3, 3, 1), new Vector3<double>(4, 3, 1) };
             double[] x = new double[points.Length], y = new double[points.Length], z = new double[points.Length];
             for (int i = 0; i < points.Length; ++i)
             {
@@ -278,9 +278,9 @@ namespace pbrt
             CHECK_EQ(segments[7].Index, 7);
             CHECK_EQ(segments[7].Count, 8);
             // Each run starts and ends at the ends of its cubic curve
-            CHECK_LT((segments[3].Position(1, 0) - points[3]).Length(), 1e-14);
-            CHECK_LT((segments[4].Position(0, 0) - points[3]).Length(), 1e-14);
-            CHECK_LT((segments[7].Position(1, 0) - points[6]).Length(), 1e-14);
+            CHECK_LT(Length(segments[3].Position(1, 0) - points[3]), 1e-14);
+            CHECK_LT(Length(segments[4].Position(0, 0) - points[3]), 1e-14);
+            CHECK_LT(Length(segments[7].Position(1, 0) - points[6]), 1e-14);
         }
 
         private static Ribbon2Shape LightShape(int which, bool solidAngle)
@@ -293,16 +293,16 @@ namespace pbrt
             if (which == 0)
             {
                 // A long flat strip along x, in the plane z = 0
-                run.points = new SdfVector[] { new SdfVector(0, 0, 0), new SdfVector(2, 0, 0), new SdfVector(4, 0, 0) };
+                run.points = new Vector3<double>[] { new Vector3<double>(0, 0, 0), new Vector3<double>(2, 0, 0), new Vector3<double>(4, 0, 0) };
                 run.widths = new double[] { 0.2, 0.2, 0.2 };
-                run.normals = new SdfVector[] { new SdfVector(0, 0, 1), new SdfVector(0, 0, 1) };
+                run.normals = new Vector3<double>[] { new Vector3<double>(0, 0, 1), new Vector3<double>(0, 0, 1) };
             }
             else
             {
                 // A bent and twisted strip of changing width
-                run.points = new SdfVector[] { new SdfVector(0, 0, 0), new SdfVector(1.5, 1.5, 0.3), new SdfVector(3, 0, 0.5) };
+                run.points = new Vector3<double>[] { new Vector3<double>(0, 0, 0), new Vector3<double>(1.5, 1.5, 0.3), new Vector3<double>(3, 0, 0.5) };
                 run.widths = new double[] { 0.15, 0.3, 0.2 };
-                run.normals = new SdfVector[] { new SdfVector(0, 0, 1), new SdfVector(0, 0.6, 0.8) };
+                run.normals = new Vector3<double>[] { new Vector3<double>(0, 0, 1), new Vector3<double>(0, 0.6, 0.8) };
             }
             return new Ribbon2Shape(settings, Segments(run)[0], 0, 1, 0, solidAngle);
         }

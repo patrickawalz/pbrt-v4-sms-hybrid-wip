@@ -904,7 +904,7 @@ namespace pbrt
     // SdfOutlineNode Definition: an outline as a field, the prism over it without ends along z
     public sealed class SdfOutlineNode : SdfNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             u = contour.ArcFraction(p.x, p.y);
             v = p.z;
@@ -931,10 +931,10 @@ namespace pbrt
             return contour.IsExactInside();
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             contour.Distance(p.x, p.y, out double gx, out double gy);
-            return new SdfVector(gx, gy, 0);
+            return new Vector3<double>(gx, gy, 0);
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -944,7 +944,7 @@ namespace pbrt
             return distance.IsValid ? distance.expression : null;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return contour.Distance(p.x, p.y);
         }
@@ -955,7 +955,7 @@ namespace pbrt
     // SdfExtrude Definition: the prism over an outline from -halfHeight to halfHeight along z
     public sealed class SdfExtrude : SdfNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             u = contour.ArcFraction(p.x, p.y);
             v = std.min(std.max((p.z + halfHeight) / (2 * halfHeight), 0), 1);
@@ -978,25 +978,25 @@ namespace pbrt
             return contour.IsExactInside();
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             contour.Bounds(out double lowerX, out double lowerY, out double upperX, out double upperY);
-            lower = new SdfVector(lowerX, lowerY, -halfHeight);
-            upper = new SdfVector(upperX, upperY, halfHeight);
+            lower = new Vector3<double>(lowerX, lowerY, -halfHeight);
+            upper = new Vector3<double>(upperX, upperY, halfHeight);
             grows = contour.IsExactOutside();
             return true;
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             double wx = contour.Distance(p.x, p.y, out double gx, out double gy), wy = std.abs(p.z) - halfHeight;
             double sign = p.z < 0 ? -1 : 1;
             if (std.max(wx, wy) <= 0)
             {
-                return wx > wy ? new SdfVector(gx, gy, 0) : new SdfVector(0, 0, sign);
+                return wx > wy ? new Vector3<double>(gx, gy, 0) : new Vector3<double>(0, 0, sign);
             }
             double ox = std.max(wx, 0), oy = std.max(wy, 0), length = std.sqrt(ox * ox + oy * oy);
-            return new SdfVector(ox * gx / length, ox * gy / length, oy * sign / length);
+            return new Vector3<double>(ox * gx / length, ox * gy / length, oy * sign / length);
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -1012,7 +1012,7 @@ namespace pbrt
             return (wx.Max(wy).Min(0) + (ox * ox + oy * oy).Sqrt()).expression;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double wx = contour.Distance(p.x, p.y), wy = std.abs(p.z) - halfHeight;
             double ox = std.max(wx, 0), oy = std.max(wy, 0);
@@ -1027,7 +1027,7 @@ namespace pbrt
     // its own mirror image in the axis (a lathe profile), which makes the distance exact although the outline reaches the axis.
     public sealed class SdfRevolve : SdfNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             u = SdfNativeUv.Turn(p.x, p.z);
             v = contour.ArcFraction(std.sqrt(p.x * p.x + p.z * p.z) - offset, p.y);
@@ -1054,19 +1054,19 @@ namespace pbrt
             return oneSided && contour.IsExactInside();
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
-            lower = new SdfVector(-reach, lowerY, -reach);
-            upper = new SdfVector(reach, upperY, reach);
+            lower = new Vector3<double>(-reach, lowerY, -reach);
+            upper = new Vector3<double>(reach, upperY, reach);
             grows = oneSided && contour.IsExactOutside();
             return true;
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             double length = std.sqrt(p.x * p.x + p.z * p.z);
             contour.Distance(length - offset, p.y, out double gx, out double gy);
-            return length > 0 ? new SdfVector(gx * p.x / length, gy, gx * p.z / length) : new SdfVector(gx, gy, 0);
+            return length > 0 ? new Vector3<double>(gx * p.x / length, gy, gx * p.z / length) : new Vector3<double>(gx, gy, 0);
         }
 
         public override Expression Compile(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -1076,7 +1076,7 @@ namespace pbrt
             return distance.IsValid ? distance.expression : null;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return contour.Distance(std.sqrt(p.x * p.x + p.z * p.z) - offset, p.y);
         }

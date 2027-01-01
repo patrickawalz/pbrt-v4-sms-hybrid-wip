@@ -58,7 +58,7 @@ namespace pbrt
             }
         }
 
-        public override void Evaluate(double u, double v, out SdfVector p, out SdfVector dpdu, out SdfVector dpdv, out Point2f uv, out SdfVector shadingNormal)
+        public override void Evaluate(double u, double v, out Vector3<double> p, out Vector3<double> dpdu, out Vector3<double> dpdv, out Point2f uv, out Vector3<double> shadingNormal)
         {
             double s = u, t = v;
             param.Unnormalize(ref s, ref t);
@@ -80,9 +80,9 @@ namespace pbrt
                 vy += w.dt[c] * y;
                 vz += w.dt[c] * z;
             }
-            p = new SdfVector(px, py, pz);
-            dpdu = new SdfVector(ux, uy, uz);
-            dpdv = new SdfVector(vx, vy, vz);
+            p = new Vector3<double>(px, py, pz);
+            dpdu = new Vector3<double>(ux, uy, uz);
+            dpdv = new Vector3<double>(vx, vy, vz);
             if (gregory)
             {
                 // The derivative weights of the Gregory basis of OpenSubdiv do not differentiate the rational blend of the inner points (the
@@ -99,7 +99,7 @@ namespace pbrt
                 dpdv = (PositionAt(u, vb) - PositionAt(u, va)) / (td - tc);
             }
             uv = new Point2f((Float)s, (Float)t);
-            shadingNormal = new SdfVector(0, 0, 0);
+            shadingNormal = new Vector3<double>(0, 0, 0);
         }
 
         public override int FaceIndex()
@@ -107,7 +107,7 @@ namespace pbrt
             return param.GetFaceId();
         }
 
-        private SdfVector PositionAt(double u, double v)
+        private Vector3<double> PositionAt(double u, double v)
         {
             double s = u, t = v;
             param.Unnormalize(ref s, ref t);
@@ -122,7 +122,7 @@ namespace pbrt
                 py += w.p[c] * points[k + 1];
                 pz += w.p[c] * points[k + 2];
             }
-            return new SdfVector(px, py, pz);
+            return new Vector3<double>(px, py, pz);
         }
 
         private sealed class Weights
@@ -259,11 +259,11 @@ namespace pbrt
             double[] points = patches.points;
             if (type == PatchDescriptor.Type.REGULAR)
             {
-                SdfVector[] P = new SdfVector[16];
+                Vector3<double>[] P = new Vector3<double>[16];
                 for (int j = 0; j < 16; ++j)
                 {
                     int k = 3 * vertices[j];
-                    P[j] = new SdfVector(points[k], points[k + 1], points[k + 2]);
+                    P[j] = new Vector3<double>(points[k], points[k + 1], points[k + 2]);
                 }
                 // A patch at the boundary of the mesh has phantom points on the sides of its boundary edges: OpenSubdiv's evaluation reflects the row or
                 // column next to the boundary (adjustBSplineBoundaryWeights, whose weights act on the points in the order of the bits 8, 4, 2, 1)
@@ -296,7 +296,7 @@ namespace pbrt
                         P[c] = 2 * P[c + 4] - P[c + 8];
                     }
                 }
-                SdfVector[] BP = BSplineToBezier(P);
+                Vector3<double>[] BP = BSplineToBezier(P);
                 for (int k = 0; k < 16; ++k)
                 {
                     bezier.Set(k / 4, k % 4, BP[k]);
@@ -305,11 +305,11 @@ namespace pbrt
             }
             if (type == PatchDescriptor.Type.GREGORY_BASIS)
             {
-                SdfVector[] G = new SdfVector[20];
+                Vector3<double>[] G = new Vector3<double>[20];
                 for (int j = 0; j < 20; ++j)
                 {
                     int k = 3 * vertices[j];
-                    G[j] = new SdfVector(points[k], points[k + 1], points[k + 2]);
+                    G[j] = new Vector3<double>(points[k], points[k + 1], points[k + 2]);
                 }
                 bezier = GregoryToBezier(G);
                 return true;
@@ -319,7 +319,7 @@ namespace pbrt
 
         // The Bezier patch of the 20 control points of a Gregory patch: the corners and the boundary points, the inner points are the averages of the
         // pairs of each corner (corner c has P, Ep, Em, Fp, Fm at 5c ... 5c + 4)
-        public static BezierPatch4 GregoryToBezier(SdfVector[] G)
+        public static BezierPatch4 GregoryToBezier(Vector3<double>[] G)
         {
             BezierPatch4 bezier = default;
             bezier.Set(0, 0, G[0]);
@@ -343,9 +343,9 @@ namespace pbrt
 
         // The conversion of the 16 control points of a uniform cubic B-spline patch to Bezier control points with the watertight evaluation order of
         // convert_bezier.cpp in the code of Tejima et al.
-        public static SdfVector[] BSplineToBezier(SdfVector[] P)
+        public static Vector3<double>[] BSplineToBezier(Vector3<double>[] P)
         {
-            SdfVector[] BP = new SdfVector[16];
+            Vector3<double>[] BP = new Vector3<double>[16];
             BP[0] = (((P[0] + P[10]) + (P[2] + P[8])) + (4 * (P[4] + P[6]) + 4 * (P[1] + P[9]))) + 16 * P[5];
             BP[1] = (4 * (P[4] + P[6]) + 2 * (P[8] + P[10])) + 4 * (4 * P[5] + 2 * P[9]);
             BP[2] = (4 * (P[8] + P[10]) + 2 * (P[4] + P[6])) + 4 * (4 * P[9] + 2 * P[5]);
@@ -454,7 +454,7 @@ namespace pbrt
                     high[c] = std.max(high[c], input.positions[3 * i + c]);
                 }
             }
-            double diagonal = new SdfVector(high[0] - low[0], high[1] - low[1], high[2] - low[2]).Length();
+            double diagonal = Length(new Vector3<double>(high[0] - low[0], high[1] - low[1], high[2] - low[2]));
             input.faceVertexCounts = counts.ToArray();
             input.indices = indices.ToArray();
             List<int> creaseIndices = parameters.GetIntArray("creaseindices");

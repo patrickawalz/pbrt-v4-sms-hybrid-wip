@@ -64,8 +64,8 @@ namespace pbrt
                         for (int j = 0; j <= 4; ++j)
                         {
                             double u = i / 4.0, v = j / 4.0;
-                            surface.Evaluate(u, v, out SdfVector exact, out SdfVector du, out SdfVector dv, out Point2f uv, out SdfVector ns);
-                            worst = std.max(worst, (bezier.Evaluate(u, v) - exact).Length());
+                            surface.Evaluate(u, v, out Vector3<double> exact, out Vector3<double> du, out Vector3<double> dv, out Point2f uv, out Vector3<double> ns);
+                            worst = std.max(worst, Length(bezier.Evaluate(u, v) - exact));
                         }
                     }
                     if (table.GetPatchArrayDescriptor(a).GetType() == PatchDescriptor.Type.REGULAR)
@@ -89,30 +89,30 @@ namespace pbrt
         }
 
         // A triangle soup of the exact surface
-        private static List<SdfVector[]> Tessellate(SubdivisionPatches patches, int n)
+        private static List<Vector3<double>[]> Tessellate(SubdivisionPatches patches, int n)
         {
-            List<SdfVector[]> triangles = new List<SdfVector[]>();
+            List<Vector3<double>[]> triangles = new List<Vector3<double>[]>();
             PatchTable table = patches.table;
             for (int a = 0; a < table.GetNumPatchArrays(); ++a)
             {
                 for (int p = 0; p < table.GetNumPatches(a); ++p)
                 {
                     SubdivisionPatchSurface surface = new SubdivisionPatchSurface(patches, a, p);
-                    SdfVector[] grid = new SdfVector[(n + 1) * (n + 1)];
+                    Vector3<double>[] grid = new Vector3<double>[(n + 1) * (n + 1)];
                     for (int j = 0; j <= n; ++j)
                     {
                         for (int i = 0; i <= n; ++i)
                         {
-                            surface.Evaluate((double)i / n, (double)j / n, out grid[j * (n + 1) + i], out SdfVector du, out SdfVector dv, out Point2f uv, out SdfVector ns);
+                            surface.Evaluate((double)i / n, (double)j / n, out grid[j * (n + 1) + i], out Vector3<double> du, out Vector3<double> dv, out Point2f uv, out Vector3<double> ns);
                         }
                     }
                     for (int j = 0; j < n; ++j)
                     {
                         for (int i = 0; i < n; ++i)
                         {
-                            SdfVector p00 = grid[j * (n + 1) + i], p10 = grid[j * (n + 1) + i + 1], p01 = grid[(j + 1) * (n + 1) + i], p11 = grid[(j + 1) * (n + 1) + i + 1];
-                            triangles.Add(new SdfVector[] { p00, p10, p01 });
-                            triangles.Add(new SdfVector[] { p10, p11, p01 });
+                            Vector3<double> p00 = grid[j * (n + 1) + i], p10 = grid[j * (n + 1) + i + 1], p01 = grid[(j + 1) * (n + 1) + i], p11 = grid[(j + 1) * (n + 1) + i + 1];
+                            triangles.Add(new Vector3<double>[] { p00, p10, p01 });
+                            triangles.Add(new Vector3<double>[] { p10, p11, p01 });
                         }
                     }
                 }
@@ -120,34 +120,34 @@ namespace pbrt
             return triangles;
         }
 
-        public static bool MoellerHit(SdfVector o, SdfVector d, SdfVector[] tri, out double t)
+        public static bool MoellerHit(Vector3<double> o, Vector3<double> d, Vector3<double>[] tri, out double t)
         {
             return Moeller(o, d, tri, out t);
         }
 
-        private static bool Moeller(SdfVector o, SdfVector d, SdfVector[] tri, out double t)
+        private static bool Moeller(Vector3<double> o, Vector3<double> d, Vector3<double>[] tri, out double t)
         {
             t = 0;
-            SdfVector e1 = tri[1] - tri[0], e2 = tri[2] - tri[0];
-            SdfVector pv = SdfVector.Cross(d, e2);
-            double det = SdfVector.Dot(e1, pv);
+            Vector3<double> e1 = tri[1] - tri[0], e2 = tri[2] - tri[0];
+            Vector3<double> pv = Cross(d, e2);
+            double det = Dot(e1, pv);
             if (std.abs(det) < 1e-18)
             {
                 return false;
             }
-            SdfVector s = o - tri[0];
-            double u = SdfVector.Dot(s, pv) / det;
+            Vector3<double> s = o - tri[0];
+            double u = Dot(s, pv) / det;
             if (u < 0 || u > 1)
             {
                 return false;
             }
-            SdfVector q = SdfVector.Cross(s, e1);
-            double v = SdfVector.Dot(d, q) / det;
+            Vector3<double> q = Cross(s, e1);
+            double v = Dot(d, q) / det;
             if (v < 0 || u + v > 1)
             {
                 return false;
             }
-            t = SdfVector.Dot(e2, q) / det;
+            t = Dot(e2, q) / det;
             return t > 0;
         }
 
@@ -155,7 +155,7 @@ namespace pbrt
         {
             SubdivisionPatches patches = SubdivisionSurface.BuildPatches(input);
             pstd.vector<Shape> shapes = SubdivisionSurface.CreateShapes(Settings(), patches);
-            List<SdfVector[]> triangles = Tessellate(patches, 24);
+            List<Vector3<double>[]> triangles = Tessellate(patches, 24);
             Random random = new Random(5);
             total = 0;
             cracks = 0;
@@ -163,11 +163,11 @@ namespace pbrt
             worstT = 0;
             for (int k = 0; k < rayCount; ++k)
             {
-                SdfVector dir = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5).Normalized();
-                SdfVector target = new SdfVector(random.NextDouble() * 2.4 - 1.2, random.NextDouble() * 2.4 - 1.2, random.NextDouble() * 2.4 - 1.2);
-                SdfVector origin = target - dir * 6;
+                Vector3<double> dir = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
+                Vector3<double> target = new Vector3<double>(random.NextDouble() * 2.4 - 1.2, random.NextDouble() * 2.4 - 1.2, random.NextDouble() * 2.4 - 1.2);
+                Vector3<double> origin = target - dir * 6;
                 double expected = double.MaxValue;
-                foreach (SdfVector[] tri in triangles)
+                foreach (Vector3<double>[] tri in triangles)
                 {
                     if (Moeller(origin, dir, tri, out double t) && t < expected)
                     {
@@ -232,9 +232,9 @@ namespace pbrt
             SubdivisionPatches patches = SubdivisionSurface.BuildPatches(Cube(0));
             pstd.vector<Shape> shapes = SubdivisionSurface.CreateShapes(Settings(), patches);
             double reference = 0;
-            foreach (SdfVector[] tri in Tessellate(patches, 24))
+            foreach (Vector3<double>[] tri in Tessellate(patches, 24))
             {
-                reference += 0.5 * SdfVector.Cross(tri[1] - tri[0], tri[2] - tri[0]).Length();
+                reference += 0.5 * Length(Cross(tri[1] - tri[0], tri[2] - tri[0]));
             }
             double areaSum = 0, worstMean = 0;
             Random random = new Random(3);
@@ -343,7 +343,7 @@ namespace pbrt
                     {
                         double t = k / 64.0;
                         double u = e == 0 ? t : e == 1 ? 1 : e == 2 ? t : 0, v = e == 0 ? 0 : e == 1 ? t : e == 2 ? 1 : t;
-                        surface.Evaluate(u, v, out SdfVector p, out SdfVector du, out SdfVector dv, out Point2f uv, out SdfVector ns);
+                        surface.Evaluate(u, v, out Vector3<double> p, out Vector3<double> du, out Vector3<double> dv, out Point2f uv, out Vector3<double> ns);
                         string key = Math.Round(p.x * 1e6) + "," + Math.Round(p.y * 1e6) + "," + Math.Round(p.z * 1e6);
                         if (!byPosition.TryGetValue(key, out List<double[]> list))
                         {
@@ -364,9 +364,9 @@ namespace pbrt
                         {
                             continue;
                         }
-                        SdfVector qa = (SdfVector)displaced.Invoke(shapes[(int)list[i][0]], new object[] { list[i][1], list[i][2] });
-                        SdfVector qb = (SdfVector)displaced.Invoke(shapes[(int)list[j][0]], new object[] { list[j][1], list[j][2] });
-                        worst = std.max(worst, (qa - qb).Length());
+                        Vector3<double> qa = (Vector3<double>)displaced.Invoke(shapes[(int)list[i][0]], new object[] { list[i][1], list[i][2] });
+                        Vector3<double> qb = (Vector3<double>)displaced.Invoke(shapes[(int)list[j][0]], new object[] { list[j][1], list[j][2] });
+                        worst = std.max(worst, Length(qa - qb));
                         ++pairs;
                     }
                 }
@@ -399,11 +399,11 @@ namespace pbrt
         {
             SubdivisionPatches patches = SubdivisionSurface.BuildPatches(Cube(0));
             pstd.vector<Shape> shapes = SubdivisionSurface.CreateShapes(Settings(), patches);
-            SdfVector eye = new SdfVector(2.6, 2.2, -3.2);
-            SdfVector focus = new SdfVector(0.896, 0.441, 0.0478);
-            SdfVector forward = (focus - eye).Normalized();
-            SdfVector right = SdfVector.Cross(new SdfVector(0, 1, 0), forward).Normalized();
-            SdfVector up = SdfVector.Cross(forward, right);
+            Vector3<double> eye = new Vector3<double>(2.6, 2.2, -3.2);
+            Vector3<double> focus = new Vector3<double>(0.896, 0.441, 0.0478);
+            Vector3<double> forward = SafeNormalize(focus - eye);
+            Vector3<double> right = SafeNormalize(Cross(new Vector3<double>(0, 1, 0), forward));
+            Vector3<double> up = Cross(forward, right);
             double scale = std.tan(1.5 * Math.PI / 180);
             int bad = 0, total = 0;
             for (int py = 0; py < 60; ++py)
@@ -411,7 +411,7 @@ namespace pbrt
                 for (int px = 0; px < 60; ++px)
                 {
                     double sx = (px - 30) / 30.0 * scale, sy = (30 - py) / 30.0 * scale;
-                    SdfVector dir = (forward + right * sx + up * sy).Normalized();
+                    Vector3<double> dir = SafeNormalize(forward + right * sx + up * sy);
                     Ray ray = new Ray(new Point3f((Float)eye.x, (Float)eye.y, (Float)eye.z), new Vector3f((Float)dir.x, (Float)dir.y, (Float)dir.z));
                     pstd.optional<ShapeIntersection> best = default;
                     for (int k = 0; k < (int)shapes.size(); ++k)

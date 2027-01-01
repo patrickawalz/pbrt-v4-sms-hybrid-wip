@@ -19,47 +19,47 @@ namespace pbrt
                 {
                     double x = i / 3.0 - 0.5, y = j / 3.0 - 0.5;
                     double z = 0.5 - (x * x + y * y) + bump * (random.NextDouble() - 0.5);
-                    patch.Set(i, j, new SdfVector(x + 0.1 * bump * (random.NextDouble() - 0.5), y + 0.1 * bump * (random.NextDouble() - 0.5), z));
+                    patch.Set(i, j, new Vector3<double>(x + 0.1 * bump * (random.NextDouble() - 0.5), y + 0.1 * bump * (random.NextDouble() - 0.5), z));
                 }
             }
             return patch;
         }
 
         // Moeller-Trumbore
-        private static bool Triangle(SdfVector o, SdfVector d, SdfVector a, SdfVector b, SdfVector c, out double t)
+        private static bool Triangle(Vector3<double> o, Vector3<double> d, Vector3<double> a, Vector3<double> b, Vector3<double> c, out double t)
         {
             t = 0;
-            SdfVector e1 = b - a, e2 = c - a;
-            SdfVector p = SdfVector.Cross(d, e2);
-            double det = SdfVector.Dot(e1, p);
+            Vector3<double> e1 = b - a, e2 = c - a;
+            Vector3<double> p = Cross(d, e2);
+            double det = Dot(e1, p);
             if (std.abs(det) < 1e-18)
             {
                 return false;
             }
-            SdfVector s = o - a;
-            double u = SdfVector.Dot(s, p) / det;
+            Vector3<double> s = o - a;
+            double u = Dot(s, p) / det;
             if (u < 0 || u > 1)
             {
                 return false;
             }
-            SdfVector q = SdfVector.Cross(s, e1);
-            double v = SdfVector.Dot(d, q) / det;
+            Vector3<double> q = Cross(s, e1);
+            double v = Dot(d, q) / det;
             if (v < 0 || u + v > 1)
             {
                 return false;
             }
-            t = SdfVector.Dot(e2, q) / det;
+            t = Dot(e2, q) / det;
             return t > 0;
         }
 
-        private static bool BruteForce(in BezierPatch4 patch, SdfVector[] grid, int n, SdfVector o, SdfVector d, out double tBest)
+        private static bool BruteForce(in BezierPatch4 patch, Vector3<double>[] grid, int n, Vector3<double> o, Vector3<double> d, out double tBest)
         {
             tBest = double.MaxValue;
             for (int j = 0; j < n; ++j)
             {
                 for (int i = 0; i < n; ++i)
                 {
-                    SdfVector a = grid[j * (n + 1) + i], b = grid[j * (n + 1) + i + 1], c = grid[(j + 1) * (n + 1) + i], e = grid[(j + 1) * (n + 1) + i + 1];
+                    Vector3<double> a = grid[j * (n + 1) + i], b = grid[j * (n + 1) + i + 1], c = grid[(j + 1) * (n + 1) + i], e = grid[(j + 1) * (n + 1) + i + 1];
                     if (Triangle(o, d, a, b, c, out double t) && t < tBest)
                     {
                         tBest = t;
@@ -83,7 +83,7 @@ namespace pbrt
             for (int trial = 0; trial < 6; ++trial)
             {
                 BezierPatch4 patch = DomePatch(random, trial < 3 ? 0.05 : 0.5);
-                SdfVector[] grid = new SdfVector[(n + 1) * (n + 1)];
+                Vector3<double>[] grid = new Vector3<double>[(n + 1) * (n + 1)];
                 for (int j = 0; j <= n; ++j)
                 {
                     for (int i = 0; i <= n; ++i)
@@ -94,9 +94,9 @@ namespace pbrt
                 BezierPatchIntersection clip = new BezierPatchIntersection(patch);
                 for (int k = 0; k < 400; ++k)
                 {
-                    SdfVector target = patch.Evaluate(random.NextDouble() * 1.2 - 0.1, random.NextDouble() * 1.2 - 0.1);
-                    SdfVector direction = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, -1).Normalized();
-                    SdfVector origin = target - direction * (2 + random.NextDouble());
+                    Vector3<double> target = patch.Evaluate(random.NextDouble() * 1.2 - 0.1, random.NextDouble() * 1.2 - 0.1);
+                    Vector3<double> direction = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, -1));
+                    Vector3<double> origin = target - direction * (2 + random.NextDouble());
                     bool expected = BruteForce(patch, grid, n, origin, direction, out double tExpected);
                     bool actual = clip.Test(origin, direction, 0, 1e30, 1e-5, out BezierClipHit hit);
                     ++total;
@@ -107,9 +107,9 @@ namespace pbrt
                         {
                             ++hits;
                             worstT = std.max(worstT, std.abs(hit.t - tExpected));
-                            SdfVector point = patch.Evaluate(hit.u, hit.v);
-                            SdfVector onRay = origin + direction * hit.t;
-                            CHECK_LT((point - onRay).Length(), 2e-4);
+                            Vector3<double> point = patch.Evaluate(hit.u, hit.v);
+                            Vector3<double> onRay = origin + direction * hit.t;
+                            CHECK_LT(Length(point - onRay), 2e-4);
                         }
                     }
                 }
@@ -142,7 +142,7 @@ namespace pbrt
                 {
                     for (int i = 0; i < 4; ++i)
                     {
-                        SdfVector x = cropped.Get(i, j), y = cropReversed.Get(3 - i, j);
+                        Vector3<double> x = cropped.Get(i, j), y = cropReversed.Get(3 - i, j);
                         CHECK_EQ(x.x, y.x);
                         CHECK_EQ(x.y, y.y);
                         CHECK_EQ(x.z, y.z);
@@ -161,17 +161,17 @@ namespace pbrt
             for (int k = 0; k < 100; ++k)
             {
                 double s = random.NextDouble(), t = random.NextDouble();
-                CHECK_LT((p0.Evaluate(s, t) - patch.Evaluate(0.3 * s, 0.6 * t)).Length(), 1e-12);
-                CHECK_LT((p1.Evaluate(s, t) - patch.Evaluate(0.3 + 0.7 * s, 0.6 * t)).Length(), 1e-12);
-                CHECK_LT((p2.Evaluate(s, t) - patch.Evaluate(0.3 * s, 0.6 + 0.4 * t)).Length(), 1e-12);
-                CHECK_LT((p3.Evaluate(s, t) - patch.Evaluate(0.3 + 0.7 * s, 0.6 + 0.4 * t)).Length(), 1e-12);
-                CHECK_LT((crop.Evaluate(s, t) - patch.Evaluate(0.2 + 0.5 * s, 0.1 + 0.8 * t)).Length(), 1e-12);
+                CHECK_LT(Length(p0.Evaluate(s, t) - patch.Evaluate(0.3 * s, 0.6 * t)), 1e-12);
+                CHECK_LT(Length(p1.Evaluate(s, t) - patch.Evaluate(0.3 + 0.7 * s, 0.6 * t)), 1e-12);
+                CHECK_LT(Length(p2.Evaluate(s, t) - patch.Evaluate(0.3 * s, 0.6 + 0.4 * t)), 1e-12);
+                CHECK_LT(Length(p3.Evaluate(s, t) - patch.Evaluate(0.3 + 0.7 * s, 0.6 + 0.4 * t)), 1e-12);
+                CHECK_LT(Length(crop.Evaluate(s, t) - patch.Evaluate(0.2 + 0.5 * s, 0.1 + 0.8 * t)), 1e-12);
             }
             // Derivatives against differences
             double h = 1e-6;
-            SdfVector du = patch.EvaluateDu(0.4, 0.3), dv = patch.EvaluateDv(0.4, 0.3);
-            CHECK_LT((du - (patch.Evaluate(0.4 + h, 0.3) - patch.Evaluate(0.4 - h, 0.3)) / (2 * h)).Length(), 1e-6);
-            CHECK_LT((dv - (patch.Evaluate(0.4, 0.3 + h) - patch.Evaluate(0.4, 0.3 - h)) / (2 * h)).Length(), 1e-6);
+            Vector3<double> du = patch.EvaluateDu(0.4, 0.3), dv = patch.EvaluateDv(0.4, 0.3);
+            CHECK_LT(Length(du - (patch.Evaluate(0.4 + h, 0.3) - patch.Evaluate(0.4 - h, 0.3)) / (2 * h)), 1e-6);
+            CHECK_LT(Length(dv - (patch.Evaluate(0.4, 0.3 + h) - patch.Evaluate(0.4, 0.3 - h)) / (2 * h)), 1e-6);
         }
     }
 }

@@ -74,62 +74,62 @@ namespace pbrt
         }
 
         // Moller-Trumbore, double precision; the distance or -1
-        private static double Moller(Point3f o, Vector3f d, SdfVector a, SdfVector b, SdfVector c, double tMax)
+        private static double Moller(Point3f o, Vector3f d, Vector3<double> a, Vector3<double> b, Vector3<double> c, double tMax)
         {
-            SdfVector w = new SdfVector(d.x, d.y, d.z), origin = new SdfVector(o.x, o.y, o.z);
-            SdfVector e1 = b - a, e2 = c - a;
-            SdfVector pvec = SdfVector.Cross(w, e2);
-            double determinant = SdfVector.Dot(e1, pvec);
+            Vector3<double> w = new Vector3<double>(d.x, d.y, d.z), origin = new Vector3<double>(o.x, o.y, o.z);
+            Vector3<double> e1 = b - a, e2 = c - a;
+            Vector3<double> pvec = Cross(w, e2);
+            double determinant = Dot(e1, pvec);
             if (std.abs(determinant) < 1e-300)
             {
                 return -1;
             }
             double inverse = 1 / determinant;
-            SdfVector tvec = origin - a;
-            double s = SdfVector.Dot(tvec, pvec) * inverse;
+            Vector3<double> tvec = origin - a;
+            double s = Dot(tvec, pvec) * inverse;
             if (s < 0 || s > 1)
             {
                 return -1;
             }
-            SdfVector qvec = SdfVector.Cross(tvec, e1);
-            double t = SdfVector.Dot(w, qvec) * inverse;
+            Vector3<double> qvec = Cross(tvec, e1);
+            double t = Dot(w, qvec) * inverse;
             if (t < 0 || s + t > 1)
             {
                 return -1;
             }
-            double distance = SdfVector.Dot(e2, qvec) * inverse;
+            double distance = Dot(e2, qvec) * inverse;
             return distance > 0 && distance < tMax ? distance : -1;
         }
 
         // The micro triangles of the displaced unit square (-1..1)^2 with the identity frame, as the shape defines them
-        private static List<SdfVector[]> SquareMicroTriangles(int cells, Func<double, double, double[]> field, bool uvSwapped = false)
+        private static List<Vector3<double>[]> SquareMicroTriangles(int cells, Func<double, double, double[]> field, bool uvSwapped = false)
         {
-            List<SdfVector[]> list = new List<SdfVector[]>();
-            SdfVector[,] grid = new SdfVector[cells + 1, cells + 1];
+            List<Vector3<double>[]> list = new List<Vector3<double>[]>();
+            Vector3<double>[,] grid = new Vector3<double>[cells + 1, cells + 1];
             for (int j = 0; j <= cells; ++j)
             {
                 for (int i = 0; i <= cells; ++i)
                 {
                     double[] v = field((double)i / cells, (double)j / cells);
-                    grid[i, j] = new SdfVector(-1 + 2.0 * i / cells + v[0], -1 + 2.0 * j / cells + v[1], v[2]);
+                    grid[i, j] = new Vector3<double>(-1 + 2.0 * i / cells + v[0], -1 + 2.0 * j / cells + v[1], v[2]);
                 }
             }
             for (int j = 0; j < cells; ++j)
             {
                 for (int i = 0; i < cells; ++i)
                 {
-                    list.Add(new SdfVector[] { grid[i, j], grid[i + 1, j], grid[i + 1, j + 1] });
-                    list.Add(new SdfVector[] { grid[i, j], grid[i + 1, j + 1], grid[i, j + 1] });
+                    list.Add(new Vector3<double>[] { grid[i, j], grid[i + 1, j], grid[i + 1, j + 1] });
+                    list.Add(new Vector3<double>[] { grid[i, j], grid[i + 1, j + 1], grid[i, j + 1] });
                 }
             }
             return list;
         }
 
-        private static double BruteForce(List<SdfVector[]> triangles, Ray ray, out int layers)
+        private static double BruteForce(List<Vector3<double>[]> triangles, Ray ray, out int layers)
         {
             double best = double.MaxValue;
             layers = 0;
-            foreach (SdfVector[] t in triangles)
+            foreach (Vector3<double>[] t in triangles)
             {
                 double d = Moller(ray.o, ray.d, t[0], t[1], t[2], double.MaxValue);
                 if (d > 0)
@@ -172,7 +172,7 @@ namespace pbrt
             int cells = 48;
             VectorDisplacedMesh mesh = SquareMesh(new ShellVectorGrid(MapOf(cells, CurlField)));
             List<VectorDisplacedTriangle> triangles = Triangles(mesh);
-            List<SdfVector[]> micro = SquareMicroTriangles(cells, CurlField);
+            List<Vector3<double>[]> micro = SquareMicroTriangles(cells, CurlField);
             Ray[] rays = Rays(3000, 5);
             int hits = 0, mismatches = 0, layered = 0, shadowDisagreements = 0;
             double worst = 0;
@@ -285,9 +285,9 @@ namespace pbrt
             Bounds3f box = triangles[0].Bounds();
             box = pbrt.Union(box, triangles[1].Bounds());
             int outside = 0;
-            foreach (SdfVector[] t in SquareMicroTriangles(cells, CurlField))
+            foreach (Vector3<double>[] t in SquareMicroTriangles(cells, CurlField))
             {
-                foreach (SdfVector q in t)
+                foreach (Vector3<double> q in t)
                 {
                     if (q.x < box.pMin.x || q.y < box.pMin.y || q.z < box.pMin.z || q.x > box.pMax.x || q.y > box.pMax.y || q.z > box.pMax.z)
                     {
@@ -387,14 +387,14 @@ namespace pbrt
                                                     (TriQuadMesh refined) => VectorTessellation.Apply(refined, image, true));
             int[] tessellatedIndices = tessellated.triIndices.ToArray();
             Point3f[] tessellatedP = tessellated.p.ToArray();
-            List<SdfVector[]> triangles = new List<SdfVector[]>();
+            List<Vector3<double>[]> triangles = new List<Vector3<double>[]>();
             for (int t = 0; t < tessellatedIndices.Length / 3; ++t)
             {
-                SdfVector[] q = new SdfVector[3];
+                Vector3<double>[] q = new Vector3<double>[3];
                 for (int k = 0; k < 3; ++k)
                 {
                     Point3f point = tessellatedP[tessellatedIndices[3 * t + k]];
-                    q[k] = new SdfVector(point.x, point.y, point.z);
+                    q[k] = new Vector3<double>(point.x, point.y, point.z);
                 }
                 triangles.Add(q);
             }
@@ -503,14 +503,14 @@ namespace pbrt
                                                     (TriQuadMesh refined) => VectorTessellation.Apply(refined, image, true));
             int[] tessellatedIndices = tessellated.triIndices.ToArray();
             Point3f[] tessellatedP = tessellated.p.ToArray();
-            List<SdfVector[]> triangles = new List<SdfVector[]>();
+            List<Vector3<double>[]> triangles = new List<Vector3<double>[]>();
             for (int t = 0; t < tessellatedIndices.Length / 3; ++t)
             {
-                SdfVector[] q = new SdfVector[3];
+                Vector3<double>[] q = new Vector3<double>[3];
                 for (int k = 0; k < 3; ++k)
                 {
                     Point3f point = tessellatedP[tessellatedIndices[3 * t + k]];
-                    q[k] = new SdfVector(point.x, point.y, point.z);
+                    q[k] = new Vector3<double>(point.x, point.y, point.z);
                 }
                 triangles.Add(q);
             }
@@ -554,9 +554,9 @@ namespace pbrt
         private static readonly double[] ProfileR = new double[] { 0, 0.40, 0.75, 0.98, 1.02, 0.88, 0.60, 0.36, 0.28, 0.27, 0.30, 0.40, 0.22, 0 };
         private static readonly double[] ProfileZ = new double[] { 1.00, 0.97, 0.85, 0.62, 0.42, 0.30, 0.36, 0.46, 0.20, -0.20, -0.58, -0.86, -0.98, -1.00 };
 
-        private static SdfVector Mushroom(SdfVector q)
+        private static Vector3<double> Mushroom(Vector3<double> q)
         {
-            SdfVector d = q.Normalized();
+            Vector3<double> d = SafeNormalize(q);
             double s = std.acos(std.max(-1, std.min(1, d.z))) / Math.PI;
             int count = ProfileR.Length - 1;
             double x = std.max(0, std.min(1, s)) * count;
@@ -572,60 +572,60 @@ namespace pbrt
             Func<double[], double> curve = (double[] c) => 0.5 * ((2 * c[1]) + (-c[0] + c[2]) * t + (2 * c[0] - 5 * c[1] + 4 * c[2] - c[3]) * t * t +
                                                                   (-c[0] + 3 * c[1] - 3 * c[2] + c[3]) * t * t * t);
             double radius = curve(r), height = curve(z), phi = std.atan2(d.y, d.x);
-            return new SdfVector(radius * std.cos(phi), radius * std.sin(phi), height);
+            return new Vector3<double>(radius * std.cos(phi), radius * std.sin(phi), height);
         }
 
-        private static readonly SdfVector[][] BoxFaces = new SdfVector[][]
+        private static readonly Vector3<double>[][] BoxFaces = new Vector3<double>[][]
         {
-            new SdfVector[] { new SdfVector(1, 0, 0), new SdfVector(0, 1, 0), new SdfVector(0, 0, 1) },
-            new SdfVector[] { new SdfVector(-1, 0, 0), new SdfVector(0, 0, 1), new SdfVector(0, 1, 0) },
-            new SdfVector[] { new SdfVector(0, 1, 0), new SdfVector(0, 0, 1), new SdfVector(1, 0, 0) },
-            new SdfVector[] { new SdfVector(0, -1, 0), new SdfVector(1, 0, 0), new SdfVector(0, 0, 1) },
-            new SdfVector[] { new SdfVector(0, 0, 1), new SdfVector(1, 0, 0), new SdfVector(0, 1, 0) },
-            new SdfVector[] { new SdfVector(0, 0, -1), new SdfVector(0, 1, 0), new SdfVector(1, 0, 0) }
+            new Vector3<double>[] { new Vector3<double>(1, 0, 0), new Vector3<double>(0, 1, 0), new Vector3<double>(0, 0, 1) },
+            new Vector3<double>[] { new Vector3<double>(-1, 0, 0), new Vector3<double>(0, 0, 1), new Vector3<double>(0, 1, 0) },
+            new Vector3<double>[] { new Vector3<double>(0, 1, 0), new Vector3<double>(0, 0, 1), new Vector3<double>(1, 0, 0) },
+            new Vector3<double>[] { new Vector3<double>(0, -1, 0), new Vector3<double>(1, 0, 0), new Vector3<double>(0, 0, 1) },
+            new Vector3<double>[] { new Vector3<double>(0, 0, 1), new Vector3<double>(1, 0, 0), new Vector3<double>(0, 1, 0) },
+            new Vector3<double>[] { new Vector3<double>(0, 0, -1), new Vector3<double>(0, 1, 0), new Vector3<double>(1, 0, 0) }
         };
 
         // The mesh of the box (24 vertices), the vector map atlas (3 x 2 tiles of faceCells + 1 vertices, a cell of gutter between them) and
         // the micro triangles of the displaced box for the brute force
-        private static VectorDisplacedMesh MushroomMesh(int faceCells, out List<SdfVector[]> micro)
+        private static VectorDisplacedMesh MushroomMesh(int faceCells, out List<Vector3<double>[]> micro)
         {
             int tile = faceCells + 1, width = 3 * tile, height = 2 * tile;
             float[] values = new float[3 * width * height];
-            micro = new List<SdfVector[]>();
+            micro = new List<Vector3<double>[]>();
             Point3f[] p = new Point3f[24];
             Normal3f[] n = new Normal3f[24];
             Point2f[] uv = new Point2f[24];
             List<int> indexList = new List<int>();
             for (int f = 0; f < 6; ++f)
             {
-                SdfVector normal = BoxFaces[f][0], t1 = BoxFaces[f][1], t2 = BoxFaces[f][2];
+                Vector3<double> normal = BoxFaces[f][0], t1 = BoxFaces[f][1], t2 = BoxFaces[f][2];
                 int ox = (f % 3) * tile, oy = (f / 3) * tile;
-                SdfVector[,] grid = new SdfVector[tile, tile];
+                Vector3<double>[,] grid = new Vector3<double>[tile, tile];
                 for (int j = 0; j < tile; ++j)
                 {
                     for (int i = 0; i < tile; ++i)
                     {
-                        SdfVector q = normal + t1 * (2.0 * i / faceCells - 1) + t2 * (2.0 * j / faceCells - 1);
-                        SdfVector v = Mushroom(q) - q;
+                        Vector3<double> q = normal + t1 * (2.0 * i / faceCells - 1) + t2 * (2.0 * j / faceCells - 1);
+                        Vector3<double> v = Mushroom(q) - q;
                         int offset = 3 * ((oy + j) * width + ox + i);
                         values[offset] = (float)v.x;
                         values[offset + 1] = (float)v.y;
                         values[offset + 2] = (float)v.z;
-                        grid[i, j] = q + new SdfVector(values[offset], values[offset + 1], values[offset + 2]);
+                        grid[i, j] = q + new Vector3<double>(values[offset], values[offset + 1], values[offset + 2]);
                     }
                 }
                 for (int j = 0; j < faceCells; ++j)
                 {
                     for (int i = 0; i < faceCells; ++i)
                     {
-                        micro.Add(new SdfVector[] { grid[i, j], grid[i + 1, j], grid[i + 1, j + 1] });
-                        micro.Add(new SdfVector[] { grid[i, j], grid[i + 1, j + 1], grid[i, j + 1] });
+                        micro.Add(new Vector3<double>[] { grid[i, j], grid[i + 1, j], grid[i + 1, j + 1] });
+                        micro.Add(new Vector3<double>[] { grid[i, j], grid[i + 1, j + 1], grid[i, j + 1] });
                     }
                 }
                 for (int k = 0; k < 4; ++k)
                 {
                     int a = k == 1 || k == 2 ? 1 : 0, b = k >= 2 ? 1 : 0;
-                    SdfVector q = normal + t1 * (2.0 * a - 1) + t2 * (2.0 * b - 1);
+                    Vector3<double> q = normal + t1 * (2.0 * a - 1) + t2 * (2.0 * b - 1);
                     p[4 * f + k] = new Point3f((Float)q.x, (Float)q.y, (Float)q.z);
                     n[4 * f + k] = new Normal3f((Float)normal.x, (Float)normal.y, (Float)normal.z);
                     uv[4 * f + k] = new Point2f((Float)(ox + a * faceCells) / (width - 1), (Float)(oy + b * faceCells) / (height - 1));
@@ -639,7 +639,7 @@ namespace pbrt
         [TEST("Vector", "BoxToMushroom")]
         public static void Vector_BoxToMushroom()
         {
-            VectorDisplacedMesh mesh = MushroomMesh(40, out List<SdfVector[]> micro);
+            VectorDisplacedMesh mesh = MushroomMesh(40, out List<Vector3<double>[]> micro);
             List<VectorDisplacedTriangle> triangles = Triangles(mesh);
 
             // Rays from all around toward points of the mushroom, and toward points on the edges of the box (where the faces meet)
@@ -650,7 +650,7 @@ namespace pbrt
             for (int i = 0; i < 4000; ++i)
             {
                 bool onEdge = i % 4 == 0;
-                SdfVector target;
+                Vector3<double> target;
                 if (onEdge)
                 {
                     // A point on one of the 12 edges of the box, moved to the mushroom
@@ -661,11 +661,11 @@ namespace pbrt
                     c[axis] = along;
                     c[(axis + 1) % 3] = (corner & 1) != 0 ? 1 : -1;
                     c[(axis + 2) % 3] = (corner & 2) != 0 ? 1 : -1;
-                    target = Mushroom(new SdfVector(c[0], c[1], c[2]));
+                    target = Mushroom(new Vector3<double>(c[0], c[1], c[2]));
                 }
                 else
                 {
-                    target = new SdfVector(2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1) * 0.9;
+                    target = new Vector3<double>(2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1, 2 * rng.Uniform<Float>() - 1) * 0.9;
                 }
                 double theta = std.acos(1 - 2 * rng.Uniform<Float>()), azimuth = TwoPi * rng.Uniform<Float>();
                 Vector3f d = new Vector3f((Float)(std.sin(theta) * std.cos(azimuth)), (Float)(std.sin(theta) * std.sin(azimuth)), (Float)std.cos(theta));

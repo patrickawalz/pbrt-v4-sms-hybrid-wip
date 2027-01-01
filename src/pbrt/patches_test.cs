@@ -12,14 +12,14 @@ namespace pbrt
     {
         private static readonly string[] Bases = { "bezier", "b-spline", "catmull-rom", "hermite", "power" };
 
-        private static SdfVector[,] RandomNet(Random rng, double bend)
+        private static Vector3<double>[,] RandomNet(Random rng, double bend)
         {
-            SdfVector[,] g = new SdfVector[4, 4];
+            Vector3<double>[,] g = new Vector3<double>[4, 4];
             for (int i = 0; i < 4; ++i)
             {
                 for (int j = 0; j < 4; ++j)
                 {
-                    g[i, j] = new SdfVector(i + bend * (rng.NextDouble() - 0.5), j + bend * (rng.NextDouble() - 0.5), bend * (rng.NextDouble() - 0.5));
+                    g[i, j] = new Vector3<double>(i + bend * (rng.NextDouble() - 0.5), j + bend * (rng.NextDouble() - 0.5), bend * (rng.NextDouble() - 0.5));
                 }
             }
             return g;
@@ -37,13 +37,13 @@ namespace pbrt
                     double[,] um, vm;
                     PatchBases.TryGet(ub, out um);
                     PatchBases.TryGet(vb, out vm);
-                    SdfVector[,] g = RandomNet(rng, 1.5);
+                    Vector3<double>[,] g = RandomNet(rng, 1.5);
                     BezierPatch4 bezier = PatchBases.ToBezier(g, um, vm);
                     for (int k = 0; k < 40; ++k)
                     {
                         double u = rng.NextDouble(), v = rng.NextDouble();
-                        SdfVector a = bezier.Evaluate(u, v), b = PatchBases.Evaluate(g, um, vm, u, v);
-                        worst = std.max(worst, (a - b).Length());
+                        Vector3<double> a = bezier.Evaluate(u, v), b = PatchBases.Evaluate(g, um, vm, u, v);
+                        worst = std.max(worst, Length(a - b));
                     }
                 }
             }
@@ -53,12 +53,12 @@ namespace pbrt
             PatchBases.TryGet("catmull-rom", out cr);
             PatchBases.TryGet("hermite", out he);
             PatchBases.TryGet("b-spline", out bs);
-            SdfVector[,] net = RandomNet(rng, 2);
-            EXPECT_LT((PatchBases.Evaluate(net, cr, cr, 0, 0) - net[1, 1]).Length(), 1e-12);
-            EXPECT_LT((PatchBases.Evaluate(net, cr, cr, 1, 1) - net[2, 2]).Length(), 1e-12);
-            EXPECT_LT((PatchBases.Evaluate(net, he, he, 0, 0) - net[0, 0]).Length(), 1e-12);
-            EXPECT_LT((PatchBases.Evaluate(net, he, he, 1, 1) - net[2, 2]).Length(), 1e-12);
-            SdfVector expected = new SdfVector(0, 0, 0);
+            Vector3<double>[,] net = RandomNet(rng, 2);
+            EXPECT_LT(Length(PatchBases.Evaluate(net, cr, cr, 0, 0) - net[1, 1]), 1e-12);
+            EXPECT_LT(Length(PatchBases.Evaluate(net, cr, cr, 1, 1) - net[2, 2]), 1e-12);
+            EXPECT_LT(Length(PatchBases.Evaluate(net, he, he, 0, 0) - net[0, 0]), 1e-12);
+            EXPECT_LT(Length(PatchBases.Evaluate(net, he, he, 1, 1) - net[2, 2]), 1e-12);
+            Vector3<double> expected = new Vector3<double>(0, 0, 0);
             double[] w = { 1.0 / 6, 4.0 / 6, 1.0 / 6 };
             for (int i = 0; i < 3; ++i)
             {
@@ -67,7 +67,7 @@ namespace pbrt
                     expected += (w[i] * w[j]) * net[i, j];
                 }
             }
-            EXPECT_LT((PatchBases.Evaluate(net, bs, bs, 0, 0) - expected).Length(), 1e-12);
+            EXPECT_LT(Length(PatchBases.Evaluate(net, bs, bs, 0, 0) - expected), 1e-12);
         }
 
         private static ParsedParameter Param(string type, string name, Float[] floats, int[] ints, string[] strings)
@@ -99,7 +99,7 @@ namespace pbrt
             return p;
         }
 
-        private static pstd.vector<Shape> CreatePatchShapes(string name, Transform t, bool reverse, SdfVector[,] points, int nu, int nv, string type, string ub, string vb,
+        private static pstd.vector<Shape> CreatePatchShapes(string name, Transform t, bool reverse, Vector3<double>[,] points, int nu, int nv, string type, string ub, string vb,
                                                             int uStep, int vStep, bool uPeriodic, bool vPeriodic, Float[] uv)
         {
             Float[] p = new Float[3 * nu * nv];
@@ -135,9 +135,9 @@ namespace pbrt
         }
 
         // The control net of the patch (pu, pv) of a mesh, as the patch mesh takes it
-        private static SdfVector[,] PatchNet(SdfVector[,] points, int nu, int nv, int pu, int pv, int uStep, int vStep, bool uPeriodic, bool vPeriodic)
+        private static Vector3<double>[,] PatchNet(Vector3<double>[,] points, int nu, int nv, int pu, int pv, int uStep, int vStep, bool uPeriodic, bool vPeriodic)
         {
-            SdfVector[,] g = new SdfVector[4, 4];
+            Vector3<double>[,] g = new Vector3<double>[4, 4];
             for (int i = 0; i < 4; ++i)
             {
                 for (int j = 0; j < 4; ++j)
@@ -150,51 +150,51 @@ namespace pbrt
         }
 
         // The surface of the mesh at the global parameters (U, V), from the basis formulas
-        private static SdfVector Surface(SdfVector[,] points, int nu, int nv, int nuPatches, int nvPatches, int uStep, int vStep, bool uPeriodic, bool vPeriodic,
+        private static Vector3<double> Surface(Vector3<double>[,] points, int nu, int nv, int nuPatches, int nvPatches, int uStep, int vStep, bool uPeriodic, bool vPeriodic,
                                          double[,] um, double[,] vm, double U, double V)
         {
             int pu = std.min(nuPatches - 1, (int)std.floor(U * nuPatches)), pv = std.min(nvPatches - 1, (int)std.floor(V * nvPatches));
             return PatchBases.Evaluate(PatchNet(points, nu, nv, pu, pv, uStep, vStep, uPeriodic, vPeriodic), um, vm, U * nuPatches - pu, V * nvPatches - pv);
         }
 
-        private static double DistanceToRay(SdfVector o, SdfVector d, SdfVector p)
+        private static double DistanceToRay(Vector3<double> o, Vector3<double> d, Vector3<double> p)
         {
-            double t = SdfVector.Dot(p - o, d);
-            return t < 0 ? (p - o).Length() : (p - (o + t * d)).Length();
+            double t = Dot(p - o, d);
+            return t < 0 ? Length(p - o) : Length(p - (o + t * d));
         }
 
         // Rays against a mesh: those aimed at a point of the surface hit it there (or earlier, on a fold) and the uv of the hit gives the point;
         // those that pass far from a dense set of points of the surface miss
-        private static void CheckRays(string label, SdfVector[,] points, int nu, int nv, int nuPatches, int nvPatches, int uStep, int vStep, bool uPeriodic,
+        private static void CheckRays(string label, Vector3<double>[,] points, int nu, int nv, int nuPatches, int nvPatches, int uStep, int vStep, bool uPeriodic,
                                       bool vPeriodic, double[,] um, double[,] vm, pstd.vector<Shape> shapes, Random rng, bool hitsAtSeams)
         {
             int resolution = 60 * std.max(nuPatches, nvPatches);
-            List<SdfVector> dense = new List<SdfVector>();
-            SdfVector low = new SdfVector(1e30, 1e30, 1e30), high = new SdfVector(-1e30, -1e30, -1e30);
+            List<Vector3<double>> dense = new List<Vector3<double>>();
+            Vector3<double> low = new Vector3<double>(1e30, 1e30, 1e30), high = new Vector3<double>(-1e30, -1e30, -1e30);
             for (int i = 0; i <= resolution; ++i)
             {
                 for (int j = 0; j <= resolution; ++j)
                 {
-                    SdfVector s = Surface(points, nu, nv, nuPatches, nvPatches, uStep, vStep, uPeriodic, vPeriodic, um, vm,
+                    Vector3<double> s = Surface(points, nu, nv, nuPatches, nvPatches, uStep, vStep, uPeriodic, vPeriodic, um, vm,
                                           std.min(i / (double)resolution, 1 - 1e-12), std.min(j / (double)resolution, 1 - 1e-12));
                     dense.Add(s);
-                    low = new SdfVector(std.min(low.x, s.x), std.min(low.y, s.y), std.min(low.z, s.z));
-                    high = new SdfVector(std.max(high.x, s.x), std.max(high.y, s.y), std.max(high.z, s.z));
+                    low = new Vector3<double>(std.min(low.x, s.x), std.min(low.y, s.y), std.min(low.z, s.z));
+                    high = new Vector3<double>(std.max(high.x, s.x), std.max(high.y, s.y), std.max(high.z, s.z));
                 }
             }
-            double size = (high - low).Length();
+            double size = Length(high - low);
             double spacing = size / (resolution * 0.5);
-            SdfVector center = 0.5 * (low + high);
+            Vector3<double> center = 0.5 * (low + high);
 
             int aimedMisses = 0, wrongPoint = 0, wrongUv = 0, aimed = 0;
             for (int k = 0; k < 400; ++k)
             {
                 double U = hitsAtSeams ? std.min(0.999, ((int)(rng.NextDouble() * nuPatches) + (rng.Next(2) == 0 ? 1e-4 : 1 - 1e-4)) / nuPatches) : rng.NextDouble();
                 double V = rng.NextDouble();
-                SdfVector target = Surface(points, nu, nv, nuPatches, nvPatches, uStep, vStep, uPeriodic, vPeriodic, um, vm, U, V);
-                SdfVector direction = new SdfVector(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5);
-                direction = direction / direction.Length();
-                SdfVector origin = target - 2 * size * direction;
+                Vector3<double> target = Surface(points, nu, nv, nuPatches, nvPatches, uStep, vStep, uPeriodic, vPeriodic, um, vm, U, V);
+                Vector3<double> direction = new Vector3<double>(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5);
+                direction = direction / Length(direction);
+                Vector3<double> origin = target - 2 * size * direction;
                 ++aimed;
                 Ray ray = new Ray(new Point3f((Float)origin.x, (Float)origin.y, (Float)origin.z), new Vector3f((Float)direction.x, (Float)direction.y, (Float)direction.z));
                 pstd.optional<ShapeIntersection> best = default;
@@ -214,13 +214,13 @@ namespace pbrt
                 Point3f hit = best.value().intr.p();
                 // the hit point is on the ray, and it is the surface at its uv
                 double hu = best.value().intr.uv.x, hv = best.value().intr.uv.y;
-                SdfVector atUv = Surface(points, nu, nv, nuPatches, nvPatches, uStep, vStep, uPeriodic, vPeriodic, um, vm,
+                Vector3<double> atUv = Surface(points, nu, nv, nuPatches, nvPatches, uStep, vStep, uPeriodic, vPeriodic, um, vm,
                                          std.min(std.max(hu, 0), 1 - 1e-12), std.min(std.max(hv, 0), 1 - 1e-12));
-                if ((atUv - new SdfVector(hit.x, hit.y, hit.z)).Length() > 2e-4 * size)
+                if (Length(atUv - new Vector3<double>(hit.x, hit.y, hit.z)) > 2e-4 * size)
                 {
                     ++wrongUv;
                 }
-                if (DistanceToRay(origin, direction, new SdfVector(hit.x, hit.y, hit.z)) > 1e-4 * size)
+                if (DistanceToRay(origin, direction, new Vector3<double>(hit.x, hit.y, hit.z)) > 1e-4 * size)
                 {
                     ++wrongPoint;
                 }
@@ -232,11 +232,11 @@ namespace pbrt
             int violations = 0, misses = 0, hits = 0;
             for (int k = 0; k < 500; ++k)
             {
-                SdfVector origin = center + 1.5 * size * new SdfVector(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5);
-                SdfVector target = center + 0.7 * size * new SdfVector(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5);
-                SdfVector direction = (target - origin) / (target - origin).Length();
+                Vector3<double> origin = center + 1.5 * size * new Vector3<double>(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5);
+                Vector3<double> target = center + 0.7 * size * new Vector3<double>(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, rng.NextDouble() - 0.5);
+                Vector3<double> direction = (target - origin) / Length(target - origin);
                 double nearest = double.PositiveInfinity;
-                foreach (SdfVector s in dense)
+                foreach (Vector3<double> s in dense)
                 {
                     nearest = std.min(nearest, DistanceToRay(origin, direction, s));
                 }
@@ -279,7 +279,7 @@ namespace pbrt
             {
                 foreach (string vb in new string[] { "bezier", "catmull-rom", "hermite" })
                 {
-                    SdfVector[,] net = RandomNet(rng, 1.2);
+                    Vector3<double>[,] net = RandomNet(rng, 1.2);
                     pstd.vector<Shape> shapes = CreatePatchShapes("patch", new Transform(), false, net, 4, 4, "bicubic", ub, vb, 3, 3, false, false, null);
                     ASSERT_EQ(1, (int)shapes.size());
                     double[,] um, vm;
@@ -289,7 +289,7 @@ namespace pbrt
                 }
             }
             // under a transform: the hit points are in render space
-            SdfVector[,] net2 = RandomNet(rng, 1.0);
+            Vector3<double>[,] net2 = RandomNet(rng, 1.0);
             pstd.vector<Shape> moved = CreatePatchShapes("patch", rigid, false, net2, 4, 4, "bicubic", "b-spline", "b-spline", 1, 1, false, false, null);
             double[,] bs;
             PatchBases.TryGet("b-spline", out bs);
@@ -297,7 +297,7 @@ namespace pbrt
             for (int k = 0; k < 200; ++k)
             {
                 double u = rng.NextDouble(), v = rng.NextDouble();
-                SdfVector s = PatchBases.Evaluate(net2, bs, bs, u, v);
+                Vector3<double> s = PatchBases.Evaluate(net2, bs, bs, u, v);
                 Point3f target = rigid.Apply(new Point3f((Float)s.x, (Float)s.y, (Float)s.z));
                 Vector3f d = Normalize(new Vector3f((Float)(rng.NextDouble() - 0.5), (Float)(rng.NextDouble() - 0.5), (Float)(rng.NextDouble() - 0.5)));
                 pstd.optional<ShapeIntersection> si = moved[0].Intersect(new Ray(target - 3 * d, d));
@@ -307,7 +307,7 @@ namespace pbrt
                     continue;
                 }
                 // (an earlier hit than the aimed point is possible on a fold): the hit is on the ray and is the surface at its uv, in render space
-                SdfVector atUv = PatchBases.Evaluate(net2, bs, bs, std.min(std.max(si.value().intr.uv.x, 0), 1), std.min(std.max(si.value().intr.uv.y, 0), 1));
+                Vector3<double> atUv = PatchBases.Evaluate(net2, bs, bs, std.min(std.max(si.value().intr.uv.x, 0), 1), std.min(std.max(si.value().intr.uv.y, 0), 1));
                 Point3f expected = rigid.Apply(new Point3f((Float)atUv.x, (Float)atUv.y, (Float)atUv.z));
                 if (Distance(si.value().intr.p(), expected) > 1e-3f || si.value().tHit > 3.0001f)
                 {
@@ -339,7 +339,7 @@ namespace pbrt
                 string basis = names[c[0]];
                 int nu = c[1], nv = c[2];
                 bool uPeriodic = c[5] != 0, vPeriodic = c[6] != 0;
-                SdfVector[,] points = new SdfVector[nu, nv];
+                Vector3<double>[,] points = new Vector3<double>[nu, nv];
                 for (int j = 0; j < nv; ++j)
                 {
                     for (int i = 0; i < nu; ++i)
@@ -347,8 +347,8 @@ namespace pbrt
                         // a bumpy sheet, rolled up into a ring along u if periodic along u
                         double angle = 2 * Math.PI * i / nu;
                         double radius = 3 + 0.3 * (rng.NextDouble() - 0.5);
-                        points[i, j] = uPeriodic ? new SdfVector(radius * std.cos(angle), radius * std.sin(angle), j + 0.3 * (rng.NextDouble() - 0.5))
-                                                 : new SdfVector(i + 0.3 * (rng.NextDouble() - 0.5), j + 0.3 * (rng.NextDouble() - 0.5), 0.5 * (rng.NextDouble() - 0.5));
+                        points[i, j] = uPeriodic ? new Vector3<double>(radius * std.cos(angle), radius * std.sin(angle), j + 0.3 * (rng.NextDouble() - 0.5))
+                                                 : new Vector3<double>(i + 0.3 * (rng.NextDouble() - 0.5), j + 0.3 * (rng.NextDouble() - 0.5), 0.5 * (rng.NextDouble() - 0.5));
                     }
                 }
                 string label = "mesh " + basis + " nu " + nu + " nv " + nv + " step " + c[3] + "," + c[4] + " periodic " + uPeriodic + "," + vPeriodic;
@@ -366,12 +366,12 @@ namespace pbrt
         {
             Random rng = new Random(2);
             // a mesh of 3 x 2 points: two patches, the second covers u in [0.5, 1]
-            SdfVector[,] points = new SdfVector[3, 2];
+            Vector3<double>[,] points = new Vector3<double>[3, 2];
             for (int j = 0; j < 2; ++j)
             {
                 for (int i = 0; i < 3; ++i)
                 {
-                    points[i, j] = new SdfVector(i + 0.2 * (rng.NextDouble() - 0.5), j + 0.2 * (rng.NextDouble() - 0.5), 0.6 * (rng.NextDouble() - 0.5));
+                    points[i, j] = new Vector3<double>(i + 0.2 * (rng.NextDouble() - 0.5), j + 0.2 * (rng.NextDouble() - 0.5), 0.6 * (rng.NextDouble() - 0.5));
                 }
             }
             pstd.vector<Shape> shapes = CreatePatchShapes("patchmesh", new Transform(), false, points, 3, 2, "bilinear", "bezier", "bezier", 1, 1, false, false, null);
@@ -382,10 +382,10 @@ namespace pbrt
                 double U = rng.NextDouble(), V = rng.NextDouble();
                 int pu = U < 0.5 ? 0 : 1;
                 double u = U * 2 - pu;
-                SdfVector a = (1 - u) * (1 - V) * points[pu, 0] + u * (1 - V) * points[pu + 1, 0] + (1 - u) * V * points[pu, 1] + u * V * points[pu + 1, 1];
-                SdfVector d = new SdfVector(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, 1);
-                d = d / d.Length();
-                SdfVector o = a - 2 * d;
+                Vector3<double> a = (1 - u) * (1 - V) * points[pu, 0] + u * (1 - V) * points[pu + 1, 0] + (1 - u) * V * points[pu, 1] + u * V * points[pu + 1, 1];
+                Vector3<double> d = new Vector3<double>(rng.NextDouble() - 0.5, rng.NextDouble() - 0.5, 1);
+                d = d / Length(d);
+                Vector3<double> o = a - 2 * d;
                 Ray ray = new Ray(new Point3f((Float)o.x, (Float)o.y, (Float)o.z), new Vector3f((Float)d.x, (Float)d.y, (Float)d.z));
                 bool found = false;
                 for (int s = 0; s < 2; ++s)
@@ -410,11 +410,11 @@ namespace pbrt
             pstd.vector<Shape> ring = CreatePatchShapes("patchmesh", new Transform(), false, points, 3, 2, "bilinear", "bezier", "bezier", 1, 1, true, false, null);
             EXPECT_EQ(3, (int)ring.size());
             // a single bilinear patch of 4 points
-            SdfVector[,] quad = new SdfVector[2, 2];
-            quad[0, 0] = new SdfVector(0, 0, 0);
-            quad[1, 0] = new SdfVector(1, 0, 0);
-            quad[0, 1] = new SdfVector(0, 1, 0);
-            quad[1, 1] = new SdfVector(1, 1, 1);
+            Vector3<double>[,] quad = new Vector3<double>[2, 2];
+            quad[0, 0] = new Vector3<double>(0, 0, 0);
+            quad[1, 0] = new Vector3<double>(1, 0, 0);
+            quad[0, 1] = new Vector3<double>(0, 1, 0);
+            quad[1, 1] = new Vector3<double>(1, 1, 1);
             pstd.vector<Shape> single = CreatePatchShapes("patch", new Transform(), false, quad, 2, 2, "bilinear", "bezier", "bezier", 1, 1, false, false, null);
             EXPECT_EQ(1, (int)single.size());
             pstd.optional<ShapeIntersection> hit = single[0].Intersect(new Ray(new Point3f(0.5f, 0.5f, 5), new Vector3f(0, 0, -1)));
@@ -432,7 +432,7 @@ namespace pbrt
             {
                 double[,] m;
                 PatchBases.TryGet(basis, out m);
-                SdfVector[,] net = RandomNet(rng, 1.5);
+                Vector3<double>[,] net = RandomNet(rng, 1.5);
                 pstd.vector<Shape> shapes = CreatePatchShapes("patch", new Transform(), false, net, 4, 4, "bicubic", basis, basis, 1, 1, false, false, null);
                 Shape shape = shapes[0];
                 // the integral of the area element and of f = x + 2 y^2 + z over the surface, by the midpoint rule on a fine grid
@@ -444,11 +444,11 @@ namespace pbrt
                     for (int j = 0; j < n; ++j)
                     {
                         double u = (i + 0.5) / n, v = (j + 0.5) / n;
-                        SdfVector p = PatchBases.Evaluate(net, m, m, u, v);
-                        SdfVector du = (PatchBases.Evaluate(net, m, m, u + h, v) - PatchBases.Evaluate(net, m, m, u - h, v)) / (2 * h);
-                        SdfVector dv = (PatchBases.Evaluate(net, m, m, u, v + h) - PatchBases.Evaluate(net, m, m, u, v - h)) / (2 * h);
-                        SdfVector c = new SdfVector(du.y * dv.z - du.z * dv.y, du.z * dv.x - du.x * dv.z, du.x * dv.y - du.y * dv.x);
-                        double dA = c.Length() / ((double)n * n);
+                        Vector3<double> p = PatchBases.Evaluate(net, m, m, u, v);
+                        Vector3<double> du = (PatchBases.Evaluate(net, m, m, u + h, v) - PatchBases.Evaluate(net, m, m, u - h, v)) / (2 * h);
+                        Vector3<double> dv = (PatchBases.Evaluate(net, m, m, u, v + h) - PatchBases.Evaluate(net, m, m, u, v - h)) / (2 * h);
+                        Vector3<double> c = new Vector3<double>(du.y * dv.z - du.z * dv.y, du.z * dv.x - du.x * dv.z, du.x * dv.y - du.y * dv.x);
+                        double dA = Length(c) / ((double)n * n);
                         area += dA;
                         integral += (p.x + 2 * p.y * p.y + p.z) * dA;
                     }

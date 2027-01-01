@@ -14,7 +14,7 @@ namespace pbrt
             this.strandColors = strandColors;
             this.settings = settings;
             this.segment = segment;
-            segment.Bounds(out SdfVector low, out SdfVector high);
+            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
             Bounds3f result = new Bounds3f();
             for (int corner = 0; corner < 8; ++corner)
             {
@@ -114,8 +114,8 @@ namespace pbrt
             {
                 return false;
             }
-            SdfVector origin = new SdfVector(o.x, o.y, o.z);
-            SdfVector direction = new SdfVector(d.x / length, d.y / length, d.z / length);
+            Vector3<double> origin = new Vector3<double>(o.x, o.y, o.z);
+            Vector3<double> direction = new Vector3<double>(d.x / length, d.y / length, d.z / length);
             double tMaxObject = float.IsPositiveInfinity(tMax) ? 1e30 : tMax * length;
             return segment.Intersect(origin, direction, 0, tMaxObject, settings.epsilon, out t, out u, out v);
         }
@@ -127,9 +127,9 @@ namespace pbrt
             {
                 result = new PatchAreaSampler((double u, double v) =>
                 {
-                    SdfVector p = segment.Position(u, 2 * v - 1);
+                    Vector3<double> p = segment.Position(u, 2 * v - 1);
                     Point3f q = settings.renderFromObject.Apply(new Point3f((Float)p.x, (Float)p.y, (Float)p.z));
-                    return new SdfVector(q.x, q.y, q.z);
+                    return new Vector3<double>(q.x, q.y, q.z);
                 }, 16);
                 sampler = result;
             }
@@ -139,8 +139,8 @@ namespace pbrt
         // The geometry at the parameters (u, v), v in [-1, 1]: the position in render space, the derivatives and the texture coordinates
         private void Geometry(double u, double v, out Point3f p, out Vector3f dpdu, out Vector3f dpdv, out Point2f uv)
         {
-            SdfVector position = segment.Position(u, v);
-            segment.Derivatives(u, v, out SdfVector du, out SdfVector dv);
+            Vector3<double> position = segment.Position(u, v);
+            segment.Derivatives(u, v, out Vector3<double> du, out Vector3<double> dv);
             Transform renderFromObject = settings.renderFromObject;
             p = renderFromObject.Apply(new Point3f((Float)position.x, (Float)position.y, (Float)position.z));
             // The texture coordinates run along the whole ribbon and across its width
@@ -202,23 +202,23 @@ namespace pbrt
             {
                 pbrt.ErrorExit(loc, "ribbon: \"width\" needs one value or one for each point.");
             }
-            SdfVector[] points = new SdfVector[pointList.Count];
-            SdfVector minimum = new SdfVector(double.MaxValue, double.MaxValue, double.MaxValue);
-            SdfVector maximum = new SdfVector(-double.MaxValue, -double.MaxValue, -double.MaxValue);
+            Vector3<double>[] points = new Vector3<double>[pointList.Count];
+            Vector3<double> minimum = new Vector3<double>(double.MaxValue, double.MaxValue, double.MaxValue);
+            Vector3<double> maximum = new Vector3<double>(-double.MaxValue, -double.MaxValue, -double.MaxValue);
             for (int i = 0; i < points.Length; ++i)
             {
-                points[i] = new SdfVector(pointList[i].x, pointList[i].y, pointList[i].z);
-                minimum = new SdfVector(std.min(minimum.x, points[i].x), std.min(minimum.y, points[i].y), std.min(minimum.z, points[i].z));
-                maximum = new SdfVector(std.max(maximum.x, points[i].x), std.max(maximum.y, points[i].y), std.max(maximum.z, points[i].z));
+                points[i] = new Vector3<double>(pointList[i].x, pointList[i].y, pointList[i].z);
+                minimum = new Vector3<double>(std.min(minimum.x, points[i].x), std.min(minimum.y, points[i].y), std.min(minimum.z, points[i].z));
+                maximum = new Vector3<double>(std.max(maximum.x, points[i].x), std.max(maximum.y, points[i].y), std.max(maximum.z, points[i].z));
             }
-            double diagonal = (maximum - minimum).Length();
-            SdfVector[] normals = null;
+            double diagonal = Length(maximum - minimum);
+            Vector3<double>[] normals = null;
             if (normalList.Count != 0)
             {
-                normals = new SdfVector[normalList.Count];
+                normals = new Vector3<double>[normalList.Count];
                 for (int i = 0; i < normals.Length; ++i)
                 {
-                    normals[i] = new SdfVector(normalList[i].x, normalList[i].y, normalList[i].z);
+                    normals[i] = new Vector3<double>(normalList[i].x, normalList[i].y, normalList[i].z);
                 }
             }
             double[] widths = new double[points.Length];

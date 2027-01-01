@@ -64,7 +64,7 @@ namespace pbrt
             this.rounding = rounding;
 
             // The corners: the points where three planes meet that are behind all of the planes
-            List<SdfVector> corners = new List<SdfVector>();
+            List<Vector3<double>> corners = new List<Vector3<double>>();
             for (int i = 0; i < count; ++i)
             {
                 for (int j = i + 1; j < count; ++j)
@@ -77,10 +77,10 @@ namespace pbrt
                         {
                             continue;
                         }
-                        SdfVector c = SdfVector.Cross(new SdfVector(nx[j], ny[j], nz[j]), new SdfVector(nx[k], ny[k], nz[k])) * d[i] +
-                                      SdfVector.Cross(new SdfVector(nx[k], ny[k], nz[k]), new SdfVector(nx[i], ny[i], nz[i])) * d[j] +
-                                      SdfVector.Cross(new SdfVector(nx[i], ny[i], nz[i]), new SdfVector(nx[j], ny[j], nz[j])) * d[k];
-                        SdfVector corner = c / determinant;
+                        Vector3<double> c = Cross(new Vector3<double>(nx[j], ny[j], nz[j]), new Vector3<double>(nx[k], ny[k], nz[k])) * d[i] +
+                                      Cross(new Vector3<double>(nx[k], ny[k], nz[k]), new Vector3<double>(nx[i], ny[i], nz[i])) * d[j] +
+                                      Cross(new Vector3<double>(nx[i], ny[i], nz[i]), new Vector3<double>(nx[j], ny[j], nz[j])) * d[k];
+                        Vector3<double> corner = c / determinant;
                         bool behind = true;
                         for (int m = 0; m < count && behind; ++m)
                         {
@@ -89,7 +89,7 @@ namespace pbrt
                         bool known = false;
                         for (int m = 0; m < corners.Count && !known; ++m)
                         {
-                            known = (corners[m] - corner).Length() < 1e-7 * std.max(scale, 1e-12);
+                            known = Length(corners[m] - corner) < 1e-7 * std.max(scale, 1e-12);
                         }
                         if (behind && !known)
                         {
@@ -108,7 +108,7 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 int on = 0;
-                foreach (SdfVector corner in corners)
+                foreach (Vector3<double> corner in corners)
                 {
                     on += std.abs(nx[i] * corner.x + ny[i] * corner.y + nz[i] * corner.z - d[i]) <= 1e-7 * std.max(scale, 1e-12) ? 1 : 0;
                 }
@@ -139,12 +139,12 @@ namespace pbrt
                 sides.Add(new List<int>());
                 sideValues.Add(new List<double>());
             }
-            SdfVector[] centroid = new SdfVector[faces];
+            Vector3<double>[] centroid = new Vector3<double>[faces];
             for (int i = 0; i < faces; ++i)
             {
-                SdfVector sum = new SdfVector(0, 0, 0);
+                Vector3<double> sum = new Vector3<double>(0, 0, 0);
                 int on = 0;
-                foreach (SdfVector corner in corners)
+                foreach (Vector3<double> corner in corners)
                 {
                     if (std.abs(normalX[i] * corner.x + normalY[i] * corner.y + normalZ[i] * corner.z - offset[i]) <= 1e-7 * std.max(scale, 1e-12))
                     {
@@ -172,19 +172,19 @@ namespace pbrt
                     {
                         continue;
                     }
-                    SdfVector a = corners[u], b = corners[v], e = b - a;
+                    Vector3<double> a = corners[u], b = corners[v], e = b - a;
                     edgeValues.Add(a.x);
                     edgeValues.Add(a.y);
                     edgeValues.Add(a.z);
                     edgeValues.Add(e.x);
                     edgeValues.Add(e.y);
                     edgeValues.Add(e.z);
-                    edgeValues.Add(1 / SdfVector.Dot(e, e));
+                    edgeValues.Add(1 / Dot(e, e));
                     foreach (int i in shared)
                     {
                         // The plane through the edge at a right angle to the face, facing away from the face
-                        SdfVector m = SdfVector.Cross(e, new SdfVector(normalX[i], normalY[i], normalZ[i])).Normalized();
-                        if (SdfVector.Dot(m, centroid[i] - a) > 0)
+                        Vector3<double> m = SafeNormalize(Cross(e, new Vector3<double>(normalX[i], normalY[i], normalZ[i])));
+                        if (Dot(m, centroid[i] - a) > 0)
                         {
                             m = -m;
                         }
@@ -192,7 +192,7 @@ namespace pbrt
                         sideValues[i].Add(m.x);
                         sideValues[i].Add(m.y);
                         sideValues[i].Add(m.z);
-                        sideValues[i].Add(SdfVector.Dot(m, a));
+                        sideValues[i].Add(Dot(m, a));
                     }
                 }
             }
@@ -204,17 +204,17 @@ namespace pbrt
                 sideCount[i] = sides[i].Count;
                 sidePlanes[i] = sideValues[i].ToArray();
             }
-            SdfVector low = corners[0], high = corners[0];
-            foreach (SdfVector corner in corners)
+            Vector3<double> low = corners[0], high = corners[0];
+            foreach (Vector3<double> corner in corners)
             {
-                low = new SdfVector(std.min(low.x, corner.x), std.min(low.y, corner.y), std.min(low.z, corner.z));
-                high = new SdfVector(std.max(high.x, corner.x), std.max(high.y, corner.y), std.max(high.z, corner.z));
+                low = new Vector3<double>(std.min(low.x, corner.x), std.min(low.y, corner.y), std.min(low.z, corner.z));
+                high = new Vector3<double>(std.max(high.x, corner.x), std.max(high.y, corner.y), std.max(high.z, corner.z));
             }
-            lower = new SdfVector(low.x - rounding, low.y - rounding, low.z - rounding);
-            upper = new SdfVector(high.x + rounding, high.y + rounding, high.z + rounding);
+            lower = new Vector3<double>(low.x - rounding, low.y - rounding, low.z - rounding);
+            upper = new Vector3<double>(high.x + rounding, high.y + rounding, high.z + rounding);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             lower = this.lower;
             upper = this.upper;
@@ -222,7 +222,7 @@ namespace pbrt
             return true;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double behind = double.NegativeInfinity;
             for (int i = 0; i < offset.Length; ++i)
@@ -316,7 +316,7 @@ namespace pbrt
         private readonly double[][] sidePlanes;
         private readonly int[] sideCount;
         private readonly double rounding;
-        private readonly SdfVector lower, upper;
+        private readonly Vector3<double> lower, upper;
     }
 
     // SdfPolyhedra Definition
@@ -468,12 +468,12 @@ namespace pbrt
             }
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return SdfExtent.Symmetric(hx, hy, hz, out lower, out upper, out grows);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double r = p.x >= 0 ? (p.y >= 0 ? radii[0] : radii[2]) : (p.y >= 0 ? radii[1] : radii[3]);
             double qx = std.abs(p.x) - insetX + r, qy = std.abs(p.y) - insetY + r;
@@ -512,25 +512,25 @@ namespace pbrt
     // the distance exact)
     public static class SdfFrame
     {
-        public static SdfNode Along(SdfNode shape, SdfVector a, SdfVector b)
+        public static SdfNode Along(SdfNode shape, Vector3<double> a, Vector3<double> b)
         {
-            SdfVector axis = (b - a).Normalized();
+            Vector3<double> axis = SafeNormalize(b - a);
             // Any two directions at a right angle to the axis and to each other
-            SdfVector other = std.abs(axis.x) < 0.6 ? new SdfVector(1, 0, 0) : new SdfVector(0, 0, 1);
-            SdfVector first = SdfVector.Cross(axis, other).Normalized();
-            SdfVector second = SdfVector.Cross(first, axis);
+            Vector3<double> other = std.abs(axis.x) < 0.6 ? new Vector3<double>(1, 0, 0) : new Vector3<double>(0, 0, 1);
+            Vector3<double> first = SafeNormalize(Cross(axis, other));
+            Vector3<double> second = Cross(first, axis);
             // The shape sees the point as (first . (p - a), axis . (p - a), second . (p - a)), a turn that keeps the sense
             double[] matrix = { first.x, first.y, first.z, axis.x, axis.y, axis.z, second.x, second.y, second.z };
-            SdfVector translation = new SdfVector(-(first.x * a.x + first.y * a.y + first.z * a.z),
+            Vector3<double> translation = new Vector3<double>(-(first.x * a.x + first.y * a.y + first.z * a.z),
                                                   -(axis.x * a.x + axis.y * a.y + axis.z * a.z),
                                                   -(second.x * a.x + second.y * a.y + second.z * a.z));
             return new SdfAffine(shape, matrix, translation);
         }
 
         // The capped cone from the point a, of radius ra, to the point b, of radius rb
-        public static SdfNode CappedCone(SdfVector a, SdfVector b, double ra, double rb)
+        public static SdfNode CappedCone(Vector3<double> a, Vector3<double> b, double ra, double rb)
         {
-            double length = (b - a).Length();
+            double length = Length(b - a);
             if (length <= 0)
             {
                 throw new ArgumentException("the two ends of a cone need to be different points");
@@ -539,9 +539,9 @@ namespace pbrt
         }
 
         // The cone between a ball of radius ra at the point a and one of radius rb at the point b
-        public static SdfNode RoundCone(SdfVector a, SdfVector b, double ra, double rb)
+        public static SdfNode RoundCone(Vector3<double> a, Vector3<double> b, double ra, double rb)
         {
-            double length = (b - a).Length();
+            double length = Length(b - a);
             if (length <= std.abs(ra - rb))
             {
                 throw new ArgumentException("one ball of a round cone cannot lie inside the other");
@@ -576,7 +576,7 @@ namespace pbrt
             e2 = radii[axes[2]];
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return SdfExtent.Symmetric(rx, ry, rz, out lower, out upper, out grows);
         }
@@ -586,7 +586,7 @@ namespace pbrt
             return axis == 0 ? x : (axis == 1 ? y : z);
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             double ax = std.abs(p.x), ay = std.abs(p.y), az = std.abs(p.z);
             Closest(Pick(ax, ay, az, axes[0]), Pick(ax, ay, az, axes[1]), Pick(ax, ay, az, axes[2]), out double x0, out double x1, out double x2);
@@ -604,14 +604,14 @@ namespace pbrt
             if (length == 0)
             {
                 // On the surface: the normal of the ellipsoid
-                return new SdfVector(p.x / (rx * rx), p.y / (ry * ry), p.z / (rz * rz)).Normalized();
+                return SafeNormalize(new Vector3<double>(p.x / (rx * rx), p.y / (ry * ry), p.z / (rz * rz)));
             }
             double sign = inside ? -1 : 1;
-            return new SdfVector(p.x < 0 ? -sign * dx / length : sign * dx / length, p.y < 0 ? -sign * dy / length : sign * dy / length,
+            return new Vector3<double>(p.x < 0 ? -sign * dx / length : sign * dx / length, p.y < 0 ? -sign * dy / length : sign * dy / length,
                                  p.z < 0 ? -sign * dz / length : sign * dz / length);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double ax = std.abs(p.x), ay = std.abs(p.y), az = std.abs(p.z);
             double y0 = Pick(ax, ay, az, axes[0]), y1 = Pick(ax, ay, az, axes[1]), y2 = Pick(ax, ay, az, axes[2]);
@@ -775,7 +775,7 @@ namespace pbrt
     }
 
     // SdfCurve Definition
-    public delegate SdfVector SdfCurveFunction(double t);
+    public delegate Vector3<double> SdfCurveFunction(double t);
 
     // SdfCurveTube Definition
     // The tube of the given radius about a closed curve C(t), t from 0 to 2 pi: the distance to the curve (found from the
@@ -792,16 +792,16 @@ namespace pbrt
             pointX = new double[samples];
             pointY = new double[samples];
             pointZ = new double[samples];
-            SdfVector low = new SdfVector(double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity);
-            SdfVector high = new SdfVector(double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity);
+            Vector3<double> low = new Vector3<double>(double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity);
+            Vector3<double> high = new Vector3<double>(double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity);
             for (int i = 0; i < samples; ++i)
             {
-                SdfVector c = curve(step * i);
+                Vector3<double> c = curve(step * i);
                 pointX[i] = c.x;
                 pointY[i] = c.y;
                 pointZ[i] = c.z;
-                low = new SdfVector(std.min(low.x, c.x), std.min(low.y, c.y), std.min(low.z, c.z));
-                high = new SdfVector(std.max(high.x, c.x), std.max(high.y, c.y), std.max(high.z, c.z));
+                low = new Vector3<double>(std.min(low.x, c.x), std.min(low.y, c.y), std.min(low.z, c.z));
+                high = new Vector3<double>(std.max(high.x, c.x), std.max(high.y, c.y), std.max(high.z, c.z));
             }
             chunks = (samples + ChunkSize - 1) / ChunkSize;
             centerX = new double[chunks];
@@ -830,11 +830,11 @@ namespace pbrt
                 chunkRadius[c] = std.sqrt(farthest) * (1 + 1e-12) + 1e-300;
             }
             double margin = radius + 0.01 * std.max(high.x - low.x, std.max(high.y - low.y, high.z - low.z));
-            lower = new SdfVector(low.x - margin, low.y - margin, low.z - margin);
-            upper = new SdfVector(high.x + margin, high.y + margin, high.z + margin);
+            lower = new Vector3<double>(low.x - margin, low.y - margin, low.z - margin);
+            upper = new Vector3<double>(high.x + margin, high.y + margin, high.z + margin);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             lower = this.lower;
             upper = this.upper;
@@ -842,30 +842,30 @@ namespace pbrt
             return true;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return Nearest(p, out double foot) - radius;
         }
 
         // The native (u, v), each from 0 to 1: u along the curve, v about the tube from a direction across the curve that is
         // fixed by the axis the curve's direction is least along
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             Nearest(p, out double t);
             double h = step * 1e-3;
-            SdfVector c = curve(t), tangent = (curve(t + h) - curve(t - h)).Normalized();
-            SdfVector helper = std.abs(tangent.x) <= std.abs(tangent.y) && std.abs(tangent.x) <= std.abs(tangent.z) ? new SdfVector(1, 0, 0)
-                             : (std.abs(tangent.y) <= std.abs(tangent.z) ? new SdfVector(0, 1, 0) : new SdfVector(0, 0, 1));
-            SdfVector across = SdfVector.Cross(tangent, helper).Normalized(), around = SdfVector.Cross(tangent, across);
-            SdfVector r = p - c;
+            Vector3<double> c = curve(t), tangent = SafeNormalize(curve(t + h) - curve(t - h));
+            Vector3<double> helper = std.abs(tangent.x) <= std.abs(tangent.y) && std.abs(tangent.x) <= std.abs(tangent.z) ? new Vector3<double>(1, 0, 0)
+                             : (std.abs(tangent.y) <= std.abs(tangent.z) ? new Vector3<double>(0, 1, 0) : new Vector3<double>(0, 0, 1));
+            Vector3<double> across = SafeNormalize(Cross(tangent, helper)), around = Cross(tangent, across);
+            Vector3<double> r = p - c;
             u = t / (2 * Math.PI);
             u -= std.floor(u);
-            v = std.atan2(SdfVector.Dot(r, around), SdfVector.Dot(r, across)) / (2 * Math.PI) + 0.5;
+            v = std.atan2(Dot(r, around), Dot(r, across)) / (2 * Math.PI) + 0.5;
             return true;
         }
 
         // The distance to the curve, and the parameter of its nearest point
-        private double Nearest(SdfVector p, out double foot)
+        private double Nearest(Vector3<double> p, out double foot)
         {
             // The nearest sample, found chunk by chunk: the chunk whose center is nearest first, then only the chunks whose ball
             // is nearer than the nearest sample so far (the same sample as a scan of all of them)
@@ -935,17 +935,17 @@ namespace pbrt
             double h = step * 1e-3;
             for (int iteration = 0; iteration < 8; ++iteration)
             {
-                SdfVector c = curve(t), ahead = curve(t + h), behind = curve(t - h);
-                SdfVector first = (ahead - behind) / (2 * h), second = (ahead - 2 * c + behind) / (h * h);
-                SdfVector r = c - p;
-                double denominator = SdfVector.Dot(first, first) + SdfVector.Dot(r, second);
+                Vector3<double> c = curve(t), ahead = curve(t + h), behind = curve(t - h);
+                Vector3<double> first = (ahead - behind) / (2 * h), second = (ahead - 2 * c + behind) / (h * h);
+                Vector3<double> r = c - p;
+                double denominator = Dot(first, first) + Dot(r, second);
                 if (denominator <= 0)
                 {
                     break;
                 }
-                double move = -SdfVector.Dot(r, first) / denominator;
+                double move = -Dot(r, first) / denominator;
                 move = std.max(-step, std.min(step, move));
-                if ((curve(t + move) - p).LengthSquared() >= r.LengthSquared())
+                if (LengthSquared(curve(t + move) - p) >= LengthSquared(r))
                 {
                     break;
                 }
@@ -955,7 +955,7 @@ namespace pbrt
                     break;
                 }
             }
-            double refined = (curve(t) - p).Length(), sampled = std.sqrt(least);
+            double refined = Length(curve(t) - p), sampled = std.sqrt(least);
             foot = refined < sampled ? t : step * nearest;
             return std.min(sampled, refined);
         }
@@ -966,11 +966,11 @@ namespace pbrt
         private const int ChunkSize = 16;
         private readonly int chunks;
         private readonly double[] pointX, pointY, pointZ, centerX, centerY, centerZ, chunkRadius;
-        private readonly SdfVector lower, upper;
+        private readonly Vector3<double> lower, upper;
     }
 
     // SdfSurfaceFunction Definition
-    public delegate SdfVector SdfSurfaceFunction(double u, double v);
+    public delegate Vector3<double> SdfSurfaceFunction(double u, double v);
 
     // SdfParametricSurface Definition
     // The points within the thickness of the sheet S(u, v) on [u0, u1] x [v0, v1]. The sheet is cut into a fine grid of
@@ -998,28 +998,28 @@ namespace pbrt
             // as the Moebius strip does, needs no care at its seam)
             int rows = uCount + 1, columns = vCount + 1;
             double[] px = new double[rows * columns], py = new double[rows * columns], pz = new double[rows * columns];
-            SdfVector low = new SdfVector(double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity);
-            SdfVector high = new SdfVector(double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity);
+            Vector3<double> low = new Vector3<double>(double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity);
+            Vector3<double> high = new Vector3<double>(double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity);
             for (int i = 0; i < rows; ++i)
             {
                 for (int j = 0; j < columns; ++j)
                 {
-                    SdfVector s = surface(u0 + (u1 - u0) * i / uCount, v0 + (v1 - v0) * j / vCount);
+                    Vector3<double> s = surface(u0 + (u1 - u0) * i / uCount, v0 + (v1 - v0) * j / vCount);
                     int index = i * columns + j;
                     px[index] = s.x;
                     py[index] = s.y;
                     pz[index] = s.z;
-                    low = new SdfVector(std.min(low.x, s.x), std.min(low.y, s.y), std.min(low.z, s.z));
-                    high = new SdfVector(std.max(high.x, s.x), std.max(high.y, s.y), std.max(high.z, s.z));
+                    low = new Vector3<double>(std.min(low.x, s.x), std.min(low.y, s.y), std.min(low.z, s.z));
+                    high = new Vector3<double>(std.max(high.x, s.x), std.max(high.y, s.y), std.max(high.z, s.z));
                 }
             }
             double size = std.max(high.x - low.x, std.max(high.y - low.y, high.z - low.z));
             double margin = thickness + 0.005 * size;
-            lower = new SdfVector(low.x - margin, low.y - margin, low.z - margin);
-            upper = new SdfVector(high.x + margin, high.y + margin, high.z + margin);
-            cellSize = new SdfVector((upper.x - lower.x) / GridResolution, (upper.y - lower.y) / GridResolution, (upper.z - lower.z) / GridResolution);
-            inverseCell = new SdfVector(1 / cellSize.x, 1 / cellSize.y, 1 / cellSize.z);
-            halfDiagonal = 0.5 * cellSize.Length();
+            lower = new Vector3<double>(low.x - margin, low.y - margin, low.z - margin);
+            upper = new Vector3<double>(high.x + margin, high.y + margin, high.z + margin);
+            cellSize = new Vector3<double>((upper.x - lower.x) / GridResolution, (upper.y - lower.y) / GridResolution, (upper.z - lower.z) / GridResolution);
+            inverseCell = new Vector3<double>(1 / cellSize.x, 1 / cellSize.y, 1 / cellSize.z);
+            halfDiagonal = 0.5 * Length(cellSize);
             centerDistance = new double[GridResolution * GridResolution * GridResolution];
             Array.Fill(centerDistance, double.NaN);
 
@@ -1169,7 +1169,7 @@ namespace pbrt
             }
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             lower = this.lower;
             upper = this.upper;
@@ -1236,7 +1236,7 @@ namespace pbrt
             return dx * dx + dy * dy + dz * dz;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             if (FarBound(p, out double bound))
             {
@@ -1248,7 +1248,7 @@ namespace pbrt
         // Far from the sheet (more than four half diagonals of a cell of a grid over the bounds) the least distance that the cell allows: the
         // distance from the center of the cell to the sheet, found once, less the distance to the center. It never exceeds the distance (so
         // sphere tracing steps are safe) and is within two half diagonals of it.
-        public bool FarBound(SdfVector p, out double bound)
+        public bool FarBound(Vector3<double> p, out double bound)
         {
             bound = 0;
             if (UseDistanceGrid)
@@ -1262,7 +1262,7 @@ namespace pbrt
                     double cx = lower.x + (ix + 0.5) * cellSize.x, cy = lower.y + (iy + 0.5) * cellSize.y, cz = lower.z + (iz + 0.5) * cellSize.z;
                     if (double.IsNaN(toCenter))
                     {
-                        toCenter = std.sqrt(Nearest(new SdfVector(cx, cy, cz), out int centerTriangle));
+                        toCenter = std.sqrt(Nearest(new Vector3<double>(cx, cy, cz), out int centerTriangle));
                         centerDistance[cell] = toCenter;
                     }
                     double away = std.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy) + (p.z - cz) * (p.z - cz));
@@ -1274,7 +1274,7 @@ namespace pbrt
         }
 
         // The squared distance to the sheet and the native (u, v) of its nearest point, from one search of the triangles
-        public double NearestParameters(SdfVector p, out double u, out double v)
+        public double NearestParameters(Vector3<double> p, out double u, out double v)
         {
             double squared = Nearest(p, out int triangle);
             Parameters(p, triangle, out u, out v);
@@ -1287,7 +1287,7 @@ namespace pbrt
         private const int GridResolution = 64;
 
         // The native (u, v), each from 0 to 1, of the nearest point of the sheet: the parameters of the nearest point of its triangle
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             Nearest(p, out int triangle);
             Parameters(p, triangle, out u, out v);
@@ -1295,7 +1295,7 @@ namespace pbrt
         }
 
         // The native (u, v), each from 0 to 1, of the nearest point of the sheet: the parameters of the nearest point of its triangle
-        private void Parameters(SdfVector p, int triangle, out double u, out double v)
+        private void Parameters(Vector3<double> p, int triangle, out double u, out double v)
         {
             int o = 9 * triangle;
             double ax = corners[o], ay = corners[o + 1], az = corners[o + 2];
@@ -1335,7 +1335,7 @@ namespace pbrt
         }
 
         // The least squared distance to the triangles, and the triangle (its place in corners)
-        private double Nearest(SdfVector p, out int triangle)
+        private double Nearest(Vector3<double> p, out int triangle)
         {
             triangle = 0;
             // The nearest triangle: the tree is walked nearer child first, and a box that is no nearer than the best so far is left;
@@ -1399,11 +1399,11 @@ namespace pbrt
         private double[] corners;
         private readonly int[] triangleOrder;
         private readonly double[] centerDistance;
-        private readonly SdfVector cellSize, inverseCell;
+        private readonly Vector3<double> cellSize, inverseCell;
         private readonly double halfDiagonal;
         private readonly double[] nodeBox;
         private readonly int[] nodeFirst, nodeSecond;
-        private readonly SdfVector lower, upper;
+        private readonly Vector3<double> lower, upper;
     }
 
     // SdfCatenoid Definition
@@ -1438,23 +1438,23 @@ namespace pbrt
             }
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             double reach = neck * std.cosh(halfHeight / neck) + thickness + 0.005 * halfHeight;
-            lower = new SdfVector(-reach, -halfHeight - thickness, -reach);
-            upper = new SdfVector(reach, halfHeight + thickness, reach);
+            lower = new Vector3<double>(-reach, -halfHeight - thickness, -reach);
+            upper = new Vector3<double>(reach, halfHeight + thickness, reach);
             grows = true;
             return true;
         }
 
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return std.sqrt(Search(p, out double foot)) - thickness;
         }
 
         // The native (u, v), each from 0 to 1: u about the axis, v up it, of the nearest point of the sheet
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             Search(p, out double foot);
             u = std.atan2(p.z, p.x) / (2 * Math.PI);
@@ -1464,7 +1464,7 @@ namespace pbrt
         }
 
         // The least squared distance in the plane of the profile, and the height of the foot of the perpendicular
-        private double Search(SdfVector p, out double foot)
+        private double Search(Vector3<double> p, out double foot)
         {
             double radius = std.sqrt(p.x * p.x + p.z * p.z), height = p.y;
             Span<double> gaps = stackalloc double[Samples];
@@ -1563,7 +1563,7 @@ namespace pbrt
     // SdfRuledFunction Definition
     // The line of a ruled surface at u: the point a(u) and the direction d(u) of the line (the surface is a + v d, v from -w to w)
     // and the derivatives of both by u
-    public delegate void SdfRuledFunction(double u, out SdfVector a, out SdfVector d, out SdfVector da, out SdfVector dd);
+    public delegate void SdfRuledFunction(double u, out Vector3<double> a, out Vector3<double> d, out Vector3<double> da, out Vector3<double> dd);
 
     // SdfRuledSurface Definition
     // The points within the thickness of a ruled sheet a(u) + v d(u), v from -halfWidth to halfWidth. The distance is exact (up to
@@ -1592,31 +1592,31 @@ namespace pbrt
             dy = new double[samples];
             dz = new double[samples];
             inverseLength = new double[samples];
-            SdfVector low = new SdfVector(double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity);
-            SdfVector high = new SdfVector(double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity);
+            Vector3<double> low = new Vector3<double>(double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity);
+            Vector3<double> high = new Vector3<double>(double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity);
             double fastest = 0;
             for (int i = 0; i < samples; ++i)
             {
-                line(u0 + step * i, out SdfVector a, out SdfVector d, out SdfVector da, out SdfVector dd);
+                line(u0 + step * i, out Vector3<double> a, out Vector3<double> d, out Vector3<double> da, out Vector3<double> dd);
                 ax[i] = a.x;
                 ay[i] = a.y;
                 az[i] = a.z;
                 dx[i] = d.x;
                 dy[i] = d.y;
                 dz[i] = d.z;
-                inverseLength[i] = 1 / SdfVector.Dot(d, d);
-                SdfVector near = a - halfWidth * d, far = a + halfWidth * d;
-                low = new SdfVector(std.min(low.x, std.min(near.x, far.x)), std.min(low.y, std.min(near.y, far.y)), std.min(low.z, std.min(near.z, far.z)));
-                high = new SdfVector(std.max(high.x, std.max(near.x, far.x)), std.max(high.y, std.max(near.y, far.y)), std.max(high.z, std.max(near.z, far.z)));
-                fastest = std.max(fastest, da.Length() + halfWidth * dd.Length());
+                inverseLength[i] = 1 / Dot(d, d);
+                Vector3<double> near = a - halfWidth * d, far = a + halfWidth * d;
+                low = new Vector3<double>(std.min(low.x, std.min(near.x, far.x)), std.min(low.y, std.min(near.y, far.y)), std.min(low.z, std.min(near.z, far.z)));
+                high = new Vector3<double>(std.max(high.x, std.max(near.x, far.x)), std.max(high.y, std.max(near.y, far.y)), std.max(high.z, std.max(near.z, far.z)));
+                fastest = std.max(fastest, Length(da) + halfWidth * Length(dd));
             }
             longestStep = 1.1 * fastest * step;
             double margin = thickness + 0.02 * std.max(high.x - low.x, std.max(high.y - low.y, high.z - low.z));
-            lower = new SdfVector(low.x - margin, low.y - margin, low.z - margin);
-            upper = new SdfVector(high.x + margin, high.y + margin, high.z + margin);
+            lower = new Vector3<double>(low.x - margin, low.y - margin, low.z - margin);
+            upper = new Vector3<double>(high.x + margin, high.y + margin, high.z + margin);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             lower = this.lower;
             upper = this.upper;
@@ -1624,17 +1624,17 @@ namespace pbrt
             return true;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return std.sqrt(Search(p, out double foot)) - thickness;
         }
 
         // The native (u, v), each from 0 to 1: u along the sheet, v across it, of the nearest point of the sheet
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             Search(p, out double foot);
-            line(foot, out SdfVector a, out SdfVector d, out SdfVector da, out SdfVector dd);
-            double t = std.min(std.max(-SdfVector.Dot(a - p, d) / SdfVector.Dot(d, d), -halfWidth), halfWidth);
+            line(foot, out Vector3<double> a, out Vector3<double> d, out Vector3<double> da, out Vector3<double> dd);
+            double t = std.min(std.max(-Dot(a - p, d) / Dot(d, d), -halfWidth), halfWidth);
             double span = step * (wraps ? samples : samples - 1);
             u = (foot - u0) / span;
             u -= std.floor(u);
@@ -1643,7 +1643,7 @@ namespace pbrt
         }
 
         // The least squared distance to the sheet, and the u of its nearest point
-        private double Search(SdfVector p, out double foot)
+        private double Search(Vector3<double> p, out double foot)
         {
             Span<double> gaps = stackalloc double[samples];
             int nearest = 0;
@@ -1684,19 +1684,19 @@ namespace pbrt
 
         // Half the slope of the squared distance to the segment at u (the squared distance is its least over the segment, so by
         // the envelope theorem only the motion of the nearest point counts), and the squared distance
-        private double Slope(SdfVector p, double u, out double squared)
+        private double Slope(Vector3<double> p, double u, out double squared)
         {
-            line(u, out SdfVector a, out SdfVector d, out SdfVector da, out SdfVector dd);
-            SdfVector r = a - p;
-            double t = std.min(std.max(-SdfVector.Dot(r, d) / SdfVector.Dot(d, d), -halfWidth), halfWidth);
-            SdfVector q = r + t * d;
-            squared = SdfVector.Dot(q, q);
-            return SdfVector.Dot(q, da + t * dd);
+            line(u, out Vector3<double> a, out Vector3<double> d, out Vector3<double> da, out Vector3<double> dd);
+            Vector3<double> r = a - p;
+            double t = std.min(std.max(-Dot(r, d) / Dot(d, d), -halfWidth), halfWidth);
+            Vector3<double> q = r + t * d;
+            squared = Dot(q, q);
+            return Dot(q, da + t * dd);
         }
 
         // The least squared distance for u within a step of the sample: the root of the slope by the secant method kept inside that
         // range, then the squared distance there and at the samples next to it
-        private double Refine(SdfVector p, int sample, Span<double> gaps, out double foot)
+        private double Refine(Vector3<double> p, int sample, Span<double> gaps, out double foot)
         {
             double center = u0 + step * sample;
             double low = center - step, high = center + step;
@@ -1751,7 +1751,7 @@ namespace pbrt
         private readonly int samples;
         private readonly double halfWidth, thickness, u0, step, longestStep;
         private readonly double[] ax, ay, az, dx, dy, dz, inverseLength;
-        private readonly SdfVector lower, upper;
+        private readonly Vector3<double> lower, upper;
     }
 
     // Dini's surface with the exact distance at the cost of the mesh: the meshed sheet finds the nearest point (with the bounds of its grid
@@ -1765,17 +1765,17 @@ namespace pbrt
             totalTurn = 2 * Math.PI * turns;
             mesh = new SdfParametricSurface((double u, double v) =>
             {
-                return new SdfVector(a * std.cos(u) * std.sin(v), a * (std.cos(v) + std.log(std.tan(v / 2))) + b * u, a * std.sin(u) * std.sin(v));
+                return new Vector3<double>(a * std.cos(u) * std.sin(v), a * (std.cos(v) + std.log(std.tan(v / 2))) + b * u, a * std.sin(u) * std.sin(v));
             }, 0, 2 * Math.PI * turns, SdfDini.LowestV, SdfDini.HighestV, false, false, (int)std.max(384, 320 * turns), 160, thickness);
             exact = new SdfDini(a, b, turns, thickness);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return mesh.Bounds(out lower, out upper, out grows);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             if (mesh.FarBound(p, out double bound))
             {
@@ -1784,7 +1784,7 @@ namespace pbrt
             return Polished(p, out double foundU, out double foundV);
         }
 
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             Polished(p, out double foundU, out double foundV);
             u = foundU / totalTurn;
@@ -1792,7 +1792,7 @@ namespace pbrt
             return true;
         }
 
-        private double Polished(SdfVector p, out double foundU, out double foundV)
+        private double Polished(Vector3<double> p, out double foundU, out double foundV)
         {
             double meshSquared = mesh.NearestParameters(p, out double meshU, out double meshV);
             double fromMesh = std.sqrt(meshSquared) - thickness;
@@ -1883,11 +1883,11 @@ namespace pbrt
             double margin = thickness + 0.005 * (highest - lowest + b * totalTurn);
             double reach = a + margin;
             double low = std.min(lowest, lowest + b * totalTurn) - margin, high = std.max(highest, highest + b * totalTurn) + margin;
-            lower = new SdfVector(-reach, low, -reach);
-            upper = new SdfVector(reach, high, reach);
-            cellSize = new SdfVector((upper.x - lower.x) / GridResolution, (upper.y - lower.y) / GridResolution, (upper.z - lower.z) / GridResolution);
-            inverseCell = new SdfVector(1 / cellSize.x, 1 / cellSize.y, 1 / cellSize.z);
-            halfDiagonal = 0.5 * cellSize.Length();
+            lower = new Vector3<double>(-reach, low, -reach);
+            upper = new Vector3<double>(reach, high, reach);
+            cellSize = new Vector3<double>((upper.x - lower.x) / GridResolution, (upper.y - lower.y) / GridResolution, (upper.z - lower.z) / GridResolution);
+            inverseCell = new Vector3<double>(1 / cellSize.x, 1 / cellSize.y, 1 / cellSize.z);
+            halfDiagonal = 0.5 * Length(cellSize);
             centerDistance = new double[GridResolution * GridResolution * GridResolution];
             Array.Fill(centerDistance, double.NaN);
             // The table of the distance to the curve over the plane (r, h), r over the largest distance from the axis of a point of
@@ -1922,7 +1922,7 @@ namespace pbrt
             tableError = 0.75 * TableStep;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             lower = this.lower;
             upper = this.upper;
@@ -1930,7 +1930,7 @@ namespace pbrt
             return true;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             if (UseFarBound)
             {
@@ -1946,7 +1946,7 @@ namespace pbrt
                     double cx = lower.x + (ix + 0.5) * cellSize.x, cy = lower.y + (iy + 0.5) * cellSize.y, cz = lower.z + (iz + 0.5) * cellSize.z;
                     if (double.IsNaN(toCenter))
                     {
-                        toCenter = std.sqrt(Search(new SdfVector(cx, cy, cz), false, out double centerU, out double centerV));
+                        toCenter = std.sqrt(Search(new Vector3<double>(cx, cy, cz), false, out double centerU, out double centerV));
                         centerDistance[cell] = toCenter;
                     }
                     double away = std.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy) + (p.z - cz) * (p.z - cz));
@@ -1961,7 +1961,7 @@ namespace pbrt
         }
 
         // The native (u, v), each from 0 to 1, of the nearest point of the sheet
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             Search(p, false, out double foundU, out double foundV);
             u = foundU / totalTurn;
@@ -1970,7 +1970,7 @@ namespace pbrt
         }
 
         // The least squared distance to the surface and the (u, v) of its nearest point
-        private double Search(SdfVector p, bool farBound, out double bestU, out double bestV)
+        private double Search(Vector3<double> p, bool farBound, out double bestU, out double bestV)
         {
             double rho = std.sqrt(p.x * p.x + p.z * p.z), cosTheta = rho > 0 ? p.x / rho : 1, sinTheta = rho > 0 ? p.z / rho : 0;
             Span<double> values = stackalloc double[uSamples];
@@ -2069,17 +2069,17 @@ namespace pbrt
 
         // The least squared distance and its (u, v) found from a start near the nearest point (the nearest point of a mesh of the sheet), by
         // a few steps of the descent alone: the samples of u are not scanned
-        public double Polish(SdfVector p, double startU, double startV, out double foundU, out double foundV)
+        public double Polish(Vector3<double> p, double startU, double startV, out double foundU, out double foundV)
         {
             return Refine(p, startU, startV, PolishSteps, 1e-11, out foundU, out foundV);
         }
 
-        private double Refine(SdfVector p, double startU, double startV, out double foundU, out double foundV)
+        private double Refine(Vector3<double> p, double startU, double startV, out double foundU, out double foundV)
         {
             return Refine(p, startU, startV, 30, 1e-14, out foundU, out foundV);
         }
 
-        private double Refine(SdfVector p, double startU, double startV, int steps, double tolerance, out double foundU, out double foundV)
+        private double Refine(Vector3<double> p, double startU, double startV, int steps, double tolerance, out double foundU, out double foundV)
         {
             double u = startU, v = std.min(std.max(startV, LowestV), HighestV);
             double current = Squared(p, u, v);
@@ -2157,7 +2157,7 @@ namespace pbrt
 
         // (false makes every value exact, for the tests)
         public static bool UseFarBound = true;
-        private double Squared(SdfVector p, double u, double v)
+        private double Squared(Vector3<double> p, double u, double v)
         {
             double sinV = std.sin(v);
             double dx = a * sinV * std.cos(u) - p.x, dy = a * (std.cos(v) + std.log(std.tan(v / 2))) + b * u - p.y, dz = a * sinV * std.sin(u) - p.z;
@@ -2235,8 +2235,8 @@ namespace pbrt
         private readonly int tableColumns, tableRows, uSamples;
         private readonly double[] curveV, curveR, curveH, cosU, sinU;
         private readonly float[] tableDistance, tableFoot;
-        private readonly SdfVector lower, upper;
-        private readonly SdfVector cellSize, inverseCell;
+        private readonly Vector3<double> lower, upper;
+        private readonly Vector3<double> cellSize, inverseCell;
         private readonly double halfDiagonal;
         private readonly double[] centerDistance;
         private const int GridResolution = 64;
@@ -2249,13 +2249,13 @@ namespace pbrt
         // The strip of the given half width about a circle of radius R, with a half twist
         public static SdfNode Moebius(double radius, double halfWidth, double thickness)
         {
-            return new SdfRuledSurface((double u, out SdfVector a, out SdfVector d, out SdfVector da, out SdfVector dd) =>
+            return new SdfRuledSurface((double u, out Vector3<double> a, out Vector3<double> d, out Vector3<double> da, out Vector3<double> dd) =>
             {
                 double cosU = std.cos(u), sinU = std.sin(u), cosH = std.cos(u / 2), sinH = std.sin(u / 2);
-                a = new SdfVector(radius * cosU, 0, radius * sinU);
-                da = new SdfVector(-radius * sinU, 0, radius * cosU);
-                d = new SdfVector(cosH * cosU, sinH, cosH * sinU);
-                dd = new SdfVector(-0.5 * sinH * cosU - cosH * sinU, 0.5 * cosH, -0.5 * sinH * sinU + cosH * cosU);
+                a = new Vector3<double>(radius * cosU, 0, radius * sinU);
+                da = new Vector3<double>(-radius * sinU, 0, radius * cosU);
+                d = new Vector3<double>(cosH * cosU, sinH, cosH * sinU);
+                dd = new Vector3<double>(-0.5 * sinH * cosU - cosH * sinU, 0.5 * cosH, -0.5 * sinH * sinU + cosH * cosU);
             }, 0, 2 * Math.PI, true, 48, halfWidth, thickness);
         }
 
@@ -2265,7 +2265,7 @@ namespace pbrt
             return new SdfParametricSurface((double u, double v) =>
             {
                 double ring = scale + std.cos(u / 2) * std.sin(v) - std.sin(u / 2) * std.sin(2 * v);
-                return new SdfVector(ring * std.cos(u), std.sin(u / 2) * std.sin(v) + std.cos(u / 2) * std.sin(2 * v), ring * std.sin(u));
+                return new Vector3<double>(ring * std.cos(u), std.sin(u / 2) * std.sin(v) + std.cos(u / 2) * std.sin(2 * v), ring * std.sin(u));
             }, 0, 2 * Math.PI, 0, 2 * Math.PI, true, true, 320, 320, thickness);
         }
 
@@ -2273,13 +2273,13 @@ namespace pbrt
         public static SdfNode Helicoid(double radius, double pitch, double turns, double thickness)
         {
             double half = Math.PI * turns;
-            return new SdfRuledSurface((double u, out SdfVector a, out SdfVector d, out SdfVector da, out SdfVector dd) =>
+            return new SdfRuledSurface((double u, out Vector3<double> a, out Vector3<double> d, out Vector3<double> da, out Vector3<double> dd) =>
             {
                 double cosU = std.cos(u), sinU = std.sin(u);
-                a = new SdfVector(0, pitch * u, 0);
-                da = new SdfVector(0, pitch, 0);
-                d = new SdfVector(cosU, 0, sinU);
-                dd = new SdfVector(-sinU, 0, cosU);
+                a = new Vector3<double>(0, pitch * u, 0);
+                da = new Vector3<double>(0, pitch, 0);
+                d = new Vector3<double>(cosU, 0, sinU);
+                dd = new Vector3<double>(-sinU, 0, cosU);
             }, -half, half, false, std.max(24, (int)std.ceil(40 * turns)), radius, thickness);
         }
 
@@ -2306,7 +2306,7 @@ namespace pbrt
             }
             return new SdfParametricSurface((double u, double v) =>
             {
-                return new SdfVector(a * std.cos(u) * std.sin(v), a * (std.cos(v) + std.log(std.tan(v / 2))) + b * u, a * std.sin(u) * std.sin(v));
+                return new Vector3<double>(a * std.cos(u) * std.sin(v), a * (std.cos(v) + std.log(std.tan(v / 2))) + b * u, a * std.sin(u) * std.sin(v));
             }, 0, 2 * Math.PI * turns, SdfDini.LowestV, SdfDini.HighestV, false, false, (int)std.max(384, 320 * turns), 160, thickness);
         }
 
@@ -2320,7 +2320,7 @@ namespace pbrt
                 double x = scale * (shrink * std.cos(2 * v) * (1 + std.cos(u)) + 0.1 * std.cos(2 * v));
                 double z = scale * (shrink * std.sin(2 * v) * (1 + std.cos(u)) + 0.1 * std.sin(2 * v));
                 double y = scale * (2 * v / (2 * Math.PI) + shrink * std.sin(u));
-                return new SdfVector(x, y, z);
+                return new Vector3<double>(x, y, z);
             }, 0, 2 * Math.PI, 0, 2 * Math.PI, true, false, 256, 512, thickness);
         }
 
@@ -2332,7 +2332,7 @@ namespace pbrt
             return new SdfParametricSurface((double t, double p) =>
             {
                 double sinCos = std.cos(p) * std.sin(p);
-                return new SdfVector(scale * std.cos(t) * sinCos, scale * std.sin(t) * sinCos, scale * std.cos(t) * std.sin(t) * std.cos(p) * std.cos(p));
+                return new Vector3<double>(scale * std.cos(t) * sinCos, scale * std.sin(t) * sinCos, scale * std.cos(t) * std.sin(t) * std.cos(p) * std.cos(p));
             }, 0, 2 * Math.PI, -Math.PI / 2, Math.PI / 2, true, false, 320, 160, thickness);
         }
 
@@ -2343,7 +2343,7 @@ namespace pbrt
             return new SdfCurveTube((double t) =>
             {
                 double ring = major + minor * std.cos(q * t);
-                return new SdfVector(ring * std.cos(p * t), -minor * std.sin(q * t), ring * std.sin(p * t));
+                return new Vector3<double>(ring * std.cos(p * t), -minor * std.sin(q * t), ring * std.sin(p * t));
             }, tube, 64 * (std.abs(p) + std.abs(q)) + 128);
         }
 
@@ -2359,7 +2359,7 @@ namespace pbrt
             {
                 double u = std.min(std.max(t / (2 * Math.PI), 0), 1);
                 double angle = 2 * Math.PI * turns * u;
-                return new SdfVector(helixRadius * std.cos(angle), pitch * turns * (u - 0.5), helixRadius * std.sin(angle));
+                return new Vector3<double>(helixRadius * std.cos(angle), pitch * turns * (u - 0.5), helixRadius * std.sin(angle));
             }, tube, 96 * (int)std.ceil(turns) + 128);
         }
 
@@ -2372,10 +2372,10 @@ namespace pbrt
             {
                 throw new ArgumentException("the control points are at least 4, each x, y and z");
             }
-            SdfVector[] points = new SdfVector[n];
+            Vector3<double>[] points = new Vector3<double>[n];
             for (int i = 0; i < n; ++i)
             {
-                points[i] = new SdfVector(coordinates[3 * i], coordinates[3 * i + 1], coordinates[3 * i + 2]);
+                points[i] = new Vector3<double>(coordinates[3 * i], coordinates[3 * i + 1], coordinates[3 * i + 2]);
             }
             int segments = closed ? n : n - 1;
             return new SdfCurveTube((double t) =>
@@ -2391,10 +2391,10 @@ namespace pbrt
                 }
                 int segment = std.min((int)std.floor(u), segments - 1);
                 double s = u - segment;
-                SdfVector p0 = points[closed ? (segment + n - 1) % n : std.max(segment - 1, 0)];
-                SdfVector p1 = points[segment];
-                SdfVector p2 = points[closed ? (segment + 1) % n : segment + 1];
-                SdfVector p3 = points[closed ? (segment + 2) % n : std.min(segment + 2, n - 1)];
+                Vector3<double> p0 = points[closed ? (segment + n - 1) % n : std.max(segment - 1, 0)];
+                Vector3<double> p1 = points[segment];
+                Vector3<double> p2 = points[closed ? (segment + 1) % n : segment + 1];
+                Vector3<double> p3 = points[closed ? (segment + 2) % n : std.min(segment + 2, n - 1)];
                 return 0.5 * (2 * p1 + (p2 - p0) * s + (2 * p0 - 5 * p1 + 4 * p2 - p3) * (s * s) + (3 * p1 - p0 - 3 * p2 + p3) * (s * s * s));
             }, tube, 64 * segments + 64);
         }
@@ -2405,7 +2405,7 @@ namespace pbrt
         {
             return new SdfCurveTube((double t) =>
             {
-                return new SdfVector(ax * std.sin(fx * t + phase), ay * std.sin(fy * t), az * std.sin(fz * t));
+                return new Vector3<double>(ax * std.sin(fx * t + phase), ay * std.sin(fy * t), az * std.sin(fz * t));
             }, tube, 64 * (std.abs(fx) + std.abs(fy) + std.abs(fz)) + 128);
         }
     }
@@ -2419,10 +2419,10 @@ namespace pbrt
     // from a grid of directions, which makes the steps of sphere tracing safe.
     public sealed class SdfSupershape : SdfNode
     {
-        public override bool NativeUv(SdfVector p, out double u, out double v)
+        public override bool NativeUv(Vector3<double> p, out double u, out double v)
         {
             // The longitude and the latitude of the direction from the center, the angles that the shape is defined by (the pole is z)
-            double length = p.Length();
+            double length = Length(p);
             u = SdfNativeUv.Wrap((std.atan2(p.y, p.x) + Math.PI) / (2 * Math.PI));
             v = length > 0 ? (std.asin(std.max(-1, std.min(1, p.z / length))) + Math.PI / 2) / Math.PI : 0.5;
             return true;
@@ -2526,15 +2526,15 @@ namespace pbrt
             return lipschitz;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             double extent = 1.02 * outerRadius;
             return SdfExtent.Symmetric(extent, extent, extent, out lower, out upper, out grows);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
-            double length = p.Length();
+            double length = Length(p);
             double theta = std.atan2(p.y, p.x);
             double phi = length > 0 ? std.asin(std.max(-1, std.min(1, p.z / length))) : 0;
             double r = Radius(theta, phi);

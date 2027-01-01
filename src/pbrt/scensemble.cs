@@ -62,13 +62,13 @@ namespace pbrt
     public sealed class ScEnsembleHit
     {
         public ScGpisModel model;
-        public SdfVector position, direction;
-        public SdfVector centre, axisU, axisV;
+        public Vector3<double> position, direction;
+        public Vector3<double> centre, axisU, axisV;
         public double alongRay;
         private double crossLength;
 
         // The ensemble of the hit at `p` of the ray along `d` (unit, in the space of the object), where the realization has the gradient `gradient`
-        public static ScEnsembleHit Create(ScGpisModel model, SdfVector p, SdfVector d, SdfVector gradient)
+        public static ScEnsembleHit Create(ScGpisModel model, Vector3<double> p, Vector3<double> d, Vector3<double> gradient)
         {
             ScCovariance covariance = model.process.covariance;
             ScKernel kernel = covariance.kernel;
@@ -76,33 +76,33 @@ namespace pbrt
             ScMatrix3 map = covariance.worldToKernel.Scaled(1 / scale);
             double sigma = covariance.AmplitudeAt(p);
             double gradientVariance = kernel.GradientVariance();
-            SdfVector meanGradient = model.process.mean.Gradient(p);
-            SdfVector md = map.Multiply(d);
-            double mdLength = md.Length();
-            SdfVector w = md / mdLength;
-            double gw = (SdfVector.Dot(gradient, d) - SdfVector.Dot(meanGradient, d)) / (sigma * mdLength);
+            Vector3<double> meanGradient = model.process.mean.Gradient(p);
+            Vector3<double> md = map.Multiply(d);
+            double mdLength = Length(md);
+            Vector3<double> w = md / mdLength;
+            double gw = (Dot(gradient, d) - Dot(meanGradient, d)) / (sigma * mdLength);
             // (the free directions: u across the ray and the direction of the longest correlation, the paper's choice, which makes the plane collapse to a line
             // where the correlation along one axis is infinite)
             int longest = 0;
             double smallest = double.MaxValue;
             for (int axis = 0; axis < 3; ++axis)
             {
-                SdfVector e = new SdfVector(axis == 0 ? 1 : 0, axis == 1 ? 1 : 0, axis == 2 ? 1 : 0);
-                double length = map.Multiply(e).Length();
+                Vector3<double> e = new Vector3<double>(axis == 0 ? 1 : 0, axis == 1 ? 1 : 0, axis == 2 ? 1 : 0);
+                double length = Length(map.Multiply(e));
                 if (length < smallest - 1e-12)
                 {
                     smallest = length;
                     longest = axis;
                 }
             }
-            SdfVector q = map.Multiply(new SdfVector(longest == 0 ? 1 : 0, longest == 1 ? 1 : 0, longest == 2 ? 1 : 0));
-            SdfVector u = SdfVector.Cross(w, q);
-            if (u.LengthSquared() < 1e-12 * q.LengthSquared())
+            Vector3<double> q = map.Multiply(new Vector3<double>(longest == 0 ? 1 : 0, longest == 1 ? 1 : 0, longest == 2 ? 1 : 0));
+            Vector3<double> u = Cross(w, q);
+            if (LengthSquared(u) < 1e-12 * LengthSquared(q))
             {
-                u = std.abs(w.x) < 0.9 ? SdfVector.Cross(w, new SdfVector(1, 0, 0)) : SdfVector.Cross(w, new SdfVector(0, 1, 0));
+                u = std.abs(w.x) < 0.9 ? Cross(w, new Vector3<double>(1, 0, 0)) : Cross(w, new Vector3<double>(0, 1, 0));
             }
-            u = u.Normalized();
-            SdfVector v = SdfVector.Cross(w, u);
+            u = SafeNormalize(u);
+            Vector3<double> v = Cross(w, u);
             double scaleGradient = sigma * std.sqrt(gradientVariance);
             ScEnsembleHit hit = new ScEnsembleHit();
             hit.model = model;
@@ -111,8 +111,8 @@ namespace pbrt
             hit.centre = meanGradient + (sigma * gw) * map.MultiplyTranspose(w);
             hit.axisU = scaleGradient * map.MultiplyTranspose(u);
             hit.axisV = scaleGradient * map.MultiplyTranspose(v);
-            hit.alongRay = SdfVector.Dot(gradient, d);
-            hit.crossLength = SdfVector.Cross(hit.axisU, hit.axisV).Length();
+            hit.alongRay = Dot(gradient, d);
+            hit.crossLength = Length(Cross(hit.axisU, hit.axisV));
             return hit;
         }
 
@@ -122,46 +122,46 @@ namespace pbrt
             ScEnsembleHit hit = new ScEnsembleHit();
             hit.model = model;
             Point3f pr = renderFromObject.Apply(new Point3f((Float)position.x, (Float)position.y, (Float)position.z));
-            hit.position = new SdfVector(pr.x, pr.y, pr.z);
+            hit.position = new Vector3<double>(pr.x, pr.y, pr.z);
             Vector3f dr = renderFromObject.Apply(new Vector3f((Float)direction.x, (Float)direction.y, (Float)direction.z));
-            hit.direction = new SdfVector(dr.x, dr.y, dr.z).Normalized();
+            hit.direction = SafeNormalize(new Vector3<double>(dr.x, dr.y, dr.z));
             hit.centre = Covector(renderFromObject, centre);
             hit.axisU = Covector(renderFromObject, axisU);
             hit.axisV = Covector(renderFromObject, axisV);
-            hit.alongRay = SdfVector.Dot(hit.centre, hit.direction);
-            hit.crossLength = SdfVector.Cross(hit.axisU, hit.axisV).Length();
+            hit.alongRay = Dot(hit.centre, hit.direction);
+            hit.crossLength = Length(Cross(hit.axisU, hit.axisV));
             return hit;
         }
 
-        private static SdfVector Covector(Transform renderFromObject, SdfVector g)
+        private static Vector3<double> Covector(Transform renderFromObject, Vector3<double> g)
         {
             Normal3f n = renderFromObject.Apply(new Normal3f((Float)g.x, (Float)g.y, (Float)g.z));
-            return new SdfVector(n.x, n.y, n.z);
+            return new Vector3<double>(n.x, n.y, n.z);
         }
 
         // The gradient that reflects wo into wi, and the (gu, gv) of it (false where there is none: wo and wi on no mirror, or a ray that is along the surface)
-        public bool Inverse(SdfVector wo, SdfVector wi, out double gu, out double gv, out SdfVector normal)
+        public bool Inverse(Vector3<double> wo, Vector3<double> wi, out double gu, out double gv, out Vector3<double> normal)
         {
             gu = 0;
             gv = 0;
             normal = default;
-            SdfVector h = wo + wi;
-            double hl = h.Length();
+            Vector3<double> h = wo + wi;
+            double hl = Length(h);
             if (!(hl > 1e-9))
             {
                 return false;
             }
-            SdfVector n = h / hl;
-            double cosine = SdfVector.Dot(n, wo);
+            Vector3<double> n = h / hl;
+            double cosine = Dot(n, wo);
             if (!(cosine > 1e-9) || !(std.abs(alongRay) > 1e-300))
             {
                 return false;
             }
             normal = n;
-            SdfVector g = (-alongRay / cosine) * n;
-            SdfVector delta = g - centre;
-            double aa = SdfVector.Dot(axisU, axisU), ab = SdfVector.Dot(axisU, axisV), bb = SdfVector.Dot(axisV, axisV);
-            double ra = SdfVector.Dot(axisU, delta), rb = SdfVector.Dot(axisV, delta);
+            Vector3<double> g = (-alongRay / cosine) * n;
+            Vector3<double> delta = g - centre;
+            double aa = Dot(axisU, axisU), ab = Dot(axisU, axisV), bb = Dot(axisV, axisV);
+            double ra = Dot(axisU, delta), rb = Dot(axisV, delta);
             double det = aa * bb - ab * ab;
             if (!(det > 0))
             {
@@ -173,7 +173,7 @@ namespace pbrt
         }
 
         // The gradient of the field for a pair (gu, gv)
-        public SdfVector GradientOf(double gu, double gv)
+        public Vector3<double> GradientOf(double gu, double gv)
         {
             return centre + gu * axisU + gv * axisV;
         }
@@ -190,30 +190,30 @@ namespace pbrt
         }
 
         // The density of wi for the ensemble (0 where no mirror of the plane sends wo to wi)
-        public double DirectionPdf(SdfVector wo, SdfVector wi)
+        public double DirectionPdf(Vector3<double> wo, Vector3<double> wi)
         {
             double gu, gv;
-            SdfVector n;
+            Vector3<double> n;
             if (!Inverse(wo, wi, out gu, out gv, out n))
             {
                 return 0;
             }
-            return DensityOf(gu, gv, SdfVector.Dot(n, wo));
+            return DensityOf(gu, gv, Dot(n, wo));
         }
 
         // The direction of a draw of (gu, gv), from two standard normals
-        public bool Sample(SdfVector wo, double z0, double z1, out SdfVector wi, out double pdf, out SdfVector gradient)
+        public bool Sample(Vector3<double> wo, double z0, double z1, out Vector3<double> wi, out double pdf, out Vector3<double> gradient)
         {
             wi = default;
             pdf = 0;
             gradient = GradientOf(z0, z1);
-            double length = gradient.Length();
+            double length = Length(gradient);
             if (!(length > 0))
             {
                 return false;
             }
-            SdfVector n = gradient / length;
-            double cosine = SdfVector.Dot(n, wo);
+            Vector3<double> n = gradient / length;
+            double cosine = Dot(n, wo);
             if (cosine < 0)
             {
                 n = -n;
@@ -230,11 +230,11 @@ namespace pbrt
 
         // The gradient that a scattering from wo to wi has (what the ray that leaves conditions the realization on): along the normal, with the length that the
         // ray has measured
-        public bool GradientFor(SdfVector wo, SdfVector wi, out SdfVector gradient)
+        public bool GradientFor(Vector3<double> wo, Vector3<double> wi, out Vector3<double> gradient)
         {
             gradient = default;
             double gu, gv;
-            SdfVector n;
+            Vector3<double> n;
             if (!Inverse(wo, wi, out gu, out gv, out n))
             {
                 return false;
@@ -244,27 +244,27 @@ namespace pbrt
         }
 
         // The values of gu whose reflection of wo is inside the cone around `axis` (cosine of the half angle `cosHalf`), for the given gv
-        public ScCapArc Arc(double gv, SdfVector wo, SdfVector axis, double cosHalf)
+        public ScCapArc Arc(double gv, Vector3<double> wo, Vector3<double> axis, double cosHalf)
         {
             ScCapArc arc = default;
-            SdfVector c = centre + gv * axisV;
-            double al = axisU.Length();
-            SdfVector m = SdfVector.Cross(axisU, c);
-            double ml = m.Length();
-            if (!(al > 0) || !(ml > 1e-14 * al * c.Length()))
+            Vector3<double> c = centre + gv * axisV;
+            double al = Length(axisU);
+            Vector3<double> m = Cross(axisU, c);
+            double ml = Length(m);
+            if (!(al > 0) || !(ml > 1e-14 * al * Length(c)))
             {
                 return arc;
             }
             m = m / ml;
-            SdfVector e1 = axisU / al;
-            SdfVector e2 = SdfVector.Cross(m, e1);
-            double c1 = SdfVector.Dot(c, e1), c2 = SdfVector.Dot(c, e2);
-            double wo1 = SdfVector.Dot(wo, e1), wo2 = SdfVector.Dot(wo, e2), woM = SdfVector.Dot(wo, m);
+            Vector3<double> e1 = axisU / al;
+            Vector3<double> e2 = Cross(m, e1);
+            double c1 = Dot(c, e1), c2 = Dot(c, e2);
+            double wo1 = Dot(wo, e1), wo2 = Dot(wo, e2), woM = Dot(wo, m);
             double rho = std.sqrt(wo1 * wo1 + wo2 * wo2);
             double alpha = std.atan2(wo2, wo1);
             // (the reflections of wo by the normals of the great circle, with the angle psi = 2 phi - alpha: a circle of the radius rho around -(wo . m) m)
-            double A = -woM * SdfVector.Dot(m, axis);
-            double B = rho * SdfVector.Dot(e1, axis), C = rho * SdfVector.Dot(e2, axis);
+            double A = -woM * Dot(m, axis);
+            double B = rho * Dot(e1, axis), C = rho * Dot(e2, axis);
             double R = std.sqrt(B * B + C * C);
             if (R < 1e-12)
             {
@@ -339,7 +339,7 @@ namespace pbrt
         }
 
         // The conditional product next event estimation: a direction towards the cone of a light, with its density
-        public bool CpneeSample(SdfVector wo, SdfVector axis, double cosHalf, double uv, double uu, out SdfVector wi, out double pdf)
+        public bool CpneeSample(Vector3<double> wo, Vector3<double> axis, double cosHalf, double uv, double uu, out Vector3<double> wi, out double pdf)
         {
             wi = default;
             pdf = 0;
@@ -371,9 +371,9 @@ namespace pbrt
                     gu = Truncated(arc.high, double.PositiveInfinity, (pick - lowMass) / highMass);
                 }
             }
-            SdfVector direction;
+            Vector3<double> direction;
             double density;
-            SdfVector gradient;
+            Vector3<double> gradient;
             if (!Sample(wo, gu, gv, out direction, out density, out gradient))
             {
                 return false;
@@ -384,14 +384,14 @@ namespace pbrt
         }
 
         // The density of the direction wi for the conditional product sampling of the cone (0 outside it)
-        public double CpneePdf(SdfVector wo, SdfVector wi, SdfVector axis, double cosHalf)
+        public double CpneePdf(Vector3<double> wo, Vector3<double> wi, Vector3<double> axis, double cosHalf)
         {
-            if (SdfVector.Dot(wi, axis) < cosHalf)
+            if (Dot(wi, axis) < cosHalf)
             {
                 return 0;
             }
             double gu, gv;
-            SdfVector n;
+            Vector3<double> n;
             if (!Inverse(wo, wi, out gu, out gv, out n))
             {
                 return 0;
@@ -401,14 +401,14 @@ namespace pbrt
             {
                 return 0;
             }
-            return DensityOf(gu, gv, SdfVector.Dot(n, wo)) / arc.mass;
+            return DensityOf(gu, gv, Dot(n, wo)) / arc.mass;
         }
     }
 
     // The cone of the directions to a light from a point (the bounding sphere of its shape: the exact cone of a sphere)
     public static class ScEnsembleLights
     {
-        public static bool Cone(Light light, SdfVector x, out SdfVector axis, out double cosHalf)
+        public static bool Cone(Light light, Vector3<double> x, out Vector3<double> axis, out double cosHalf)
         {
             axis = default;
             cosHalf = 1;
@@ -419,8 +419,8 @@ namespace pbrt
             {
                 return false;
             }
-            SdfVector toCentre = new SdfVector(center.x - x.x, center.y - x.y, center.z - x.z);
-            double distance = toCentre.Length();
+            Vector3<double> toCentre = new Vector3<double>(center.x - x.x, center.y - x.y, center.z - x.z);
+            double distance = Length(toCentre);
             double r = radius * (1 + 1e-5);
             if (!(distance > r * 1.0001))
             {
@@ -453,13 +453,13 @@ namespace pbrt
             return BxDFFlags.GlossyReflection;
         }
 
-        private SdfVector Render(Vector3f local)
+        private Vector3<double> Render(Vector3f local)
         {
             Vector3f v = frame.FromLocal(local);
-            return new SdfVector(v.x, v.y, v.z);
+            return new Vector3<double>(v.x, v.y, v.z);
         }
 
-        private Vector3f ToLocal(SdfVector render)
+        private Vector3f ToLocal(Vector3<double> render)
         {
             return frame.ToLocal(new Vector3f((Float)render.x, (Float)render.y, (Float)render.z));
         }
@@ -474,9 +474,9 @@ namespace pbrt
             {
                 return false;
             }
-            SdfVector woRender = Render(wo), wiRender = Render(wi);
+            Vector3<double> woRender = Render(wo), wiRender = Render(wi);
             double gu, gv;
-            SdfVector n;
+            Vector3<double> n;
             if (!hit.Inverse(woRender, wiRender, out gu, out gv, out n))
             {
                 return false;
@@ -498,7 +498,7 @@ namespace pbrt
         }
 
         // The ray that leaves along wi has a realization that is conditioned on this gradient at this point (Renewal+)
-        private void SetPending(SdfVector gradient)
+        private void SetPending(Vector3<double> gradient)
         {
             if (hit.model.memory == ScMemory.RenewalPlus)
             {
@@ -529,9 +529,9 @@ namespace pbrt
             }
             double r = std.sqrt(-2 * std.log(std.max((double)u.x, 1e-300)));
             double phi = 2 * Math.PI * u.y;
-            SdfVector wiRender;
+            Vector3<double> wiRender;
             double density;
-            SdfVector gradient;
+            Vector3<double> gradient;
             if (!hit.Sample(Render(wo), r * std.cos(phi), r * std.sin(phi), out wiRender, out density, out gradient))
             {
                 return default;
@@ -541,8 +541,8 @@ namespace pbrt
             {
                 return default;
             }
-            SdfVector n = gradient.Normalized();
-            if (SdfVector.Dot(n, Render(wo)) < 0)
+            Vector3<double> n = SafeNormalize(gradient);
+            if (Dot(n, Render(wo)) < 0)
             {
                 n = -n;
             }

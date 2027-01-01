@@ -49,7 +49,7 @@ namespace pbrt
             public int cellIndex;
             public int caseEffective;
             public int[] edges;
-            public SdfVector position;
+            public Vector3<double> position;
         }
 
         private struct FaceWork
@@ -101,7 +101,7 @@ namespace pbrt
             return faces;
         }
 
-        public static ContouringMesh Extract(Func<SdfVector, bool> inside, SdfVector lower, SdfVector upper, int resolution, OccupancyOptions options)
+        public static ContouringMesh Extract(Func<Vector3<double>, bool> inside, Vector3<double> lower, Vector3<double> upper, int resolution, OccupancyOptions options)
         {
             ContouringGrid grid = new ContouringGrid(lower, upper, resolution);
             bool[] nodeInside = new bool[grid.NodeCount];
@@ -205,21 +205,21 @@ namespace pbrt
                     }
                 }
             }
-            SdfVector[] edgePoints = new SdfVector[edgeIds.Count];
+            Vector3<double>[] edgePoints = new Vector3<double>[edgeIds.Count];
             Parallel.For(0, edgeIds.Count, (int n) =>
             {
                 int lowerNode = edgeIds[n] / 3;
                 int axis = edgeIds[n] % 3;
                 int i, j, k;
                 grid.NodeCoordinates(lowerNode, out i, out j, out k);
-                SdfVector lowerPosition = grid.NodePosition(i, j, k);
-                SdfVector upperPosition = lowerPosition + grid.cell * ContouringGrid.Unit(axis);
+                Vector3<double> lowerPosition = grid.NodePosition(i, j, k);
+                Vector3<double> upperPosition = lowerPosition + grid.cell * ContouringGrid.Unit(axis);
                 bool lowerIsInside = nodeInside[lowerNode];
-                SdfVector insidePoint = lowerIsInside ? lowerPosition : upperPosition;
-                SdfVector outsidePoint = lowerIsInside ? upperPosition : lowerPosition;
+                Vector3<double> insidePoint = lowerIsInside ? lowerPosition : upperPosition;
+                Vector3<double> outsidePoint = lowerIsInside ? upperPosition : lowerPosition;
                 for (int iteration = 0; iteration < options.edgeIterations; ++iteration)
                 {
-                    SdfVector middle = 0.5 * (insidePoint + outsidePoint);
+                    Vector3<double> middle = 0.5 * (insidePoint + outsidePoint);
                     if (inside(middle))
                     {
                         insidePoint = middle;
@@ -258,7 +258,7 @@ namespace pbrt
                     }
                 }
             }
-            SdfVector[] facePoints = new SdfVector[work.Count];
+            Vector3<double>[] facePoints = new Vector3<double>[work.Count];
             Parallel.For(0, work.Count, (int n) =>
             {
                 facePoints[n] = FacePoint(grid, nodeInside, inside, edgePoints[edgeIndex[work[n].edgeA]], edgePoints[edgeIndex[work[n].edgeB]],
@@ -302,11 +302,11 @@ namespace pbrt
                 {
                     continue;
                 }
-                SdfVector lowerPosition = grid.NodePosition(i, j, k);
-                SdfVector upperPosition = lowerPosition + grid.cell * ContouringGrid.Unit(axis);
-                SdfVector vertexIn = lowerIsInside ? lowerPosition : upperPosition;
-                SdfVector vertexOut = lowerIsInside ? upperPosition : lowerPosition;
-                SdfVector c1 = vertices[corner[0]].position, c2 = vertices[corner[1]].position, c3 = vertices[corner[2]].position, c4 = vertices[corner[3]].position;
+                Vector3<double> lowerPosition = grid.NodePosition(i, j, k);
+                Vector3<double> upperPosition = lowerPosition + grid.cell * ContouringGrid.Unit(axis);
+                Vector3<double> vertexIn = lowerIsInside ? lowerPosition : upperPosition;
+                Vector3<double> vertexOut = lowerIsInside ? upperPosition : lowerPosition;
+                Vector3<double> c1 = vertices[corner[0]].position, c2 = vertices[corner[1]].position, c3 = vertices[corner[2]].position, c4 = vertices[corner[3]].position;
                 bool firstEnclosed = !Concave(c1, c2, c3, vertexIn, vertexOut) && !Concave(c3, c4, c1, vertexIn, vertexOut);
                 bool secondEnclosed = !Concave(c2, c3, c4, vertexIn, vertexOut) && !Concave(c4, c1, c2, vertexIn, vertexOut);
                 if (firstEnclosed)
@@ -363,10 +363,10 @@ namespace pbrt
 
         // Equations 3 and 4 (Wang 2009): the corner "middle" of the three consecutive 3D points of a quad is concave if it is below the
         // oriented triangle of its neighbours and the grid vertex out of the edge, or above it and the grid vertex in
-        private static bool Concave(SdfVector previous, SdfVector middle, SdfVector next, SdfVector vertexIn, SdfVector vertexOut)
+        private static bool Concave(Vector3<double> previous, Vector3<double> middle, Vector3<double> next, Vector3<double> vertexIn, Vector3<double> vertexOut)
         {
-            double out0 = SdfVector.Dot(middle - vertexOut, SdfVector.Cross(previous - vertexOut, next - vertexOut));
-            double in0 = SdfVector.Dot(middle - vertexIn, SdfVector.Cross(previous - vertexIn, next - vertexIn));
+            double out0 = Dot(middle - vertexOut, Cross(previous - vertexOut, next - vertexOut));
+            double in0 = Dot(middle - vertexIn, Cross(previous - vertexIn, next - vertexIn));
             return out0 < 0 || in0 > 0;
         }
 
@@ -423,13 +423,13 @@ namespace pbrt
         }
 
         // Section 5.2: the 2D point of two 1D points on a face
-        private static SdfVector FacePoint(ContouringGrid grid, bool[] nodeInside, Func<SdfVector, bool> inside, SdfVector p1, SdfVector p2, int cellIndex,
+        private static Vector3<double> FacePoint(ContouringGrid grid, bool[] nodeInside, Func<Vector3<double>, bool> inside, Vector3<double> p1, Vector3<double> p2, int cellIndex,
                                            int face, OccupancyOptions options)
         {
             double h = grid.cell;
-            SdfVector m = 0.5 * (p1 + p2);
-            SdfVector l = p1 - p2;
-            if (l.Length() < 1e-12 * h)
+            Vector3<double> m = 0.5 * (p1 + p2);
+            Vector3<double> l = p1 - p2;
+            if (Length(l) < 1e-12 * h)
             {
                 return m;
             }
@@ -438,7 +438,7 @@ namespace pbrt
             int side = face % 2;
             int i, j, k;
             grid.CellCoordinates(cellIndex, out i, out j, out k);
-            SdfVector perpendicular = SdfVector.Cross(ContouringGrid.Unit(axis), l).Normalized();
+            Vector3<double> perpendicular = SafeNormalize(Cross(ContouringGrid.Unit(axis), l));
             // The side of the 1D points on which a corner of the face has the other label (the nearest such corner)
             double bestDistance = double.PositiveInfinity;
             double sign = 1;
@@ -453,38 +453,38 @@ namespace pbrt
                 {
                     continue;
                 }
-                SdfVector toCorner = grid.NodePosition(ci, cj, ck) - m;
-                double distance = toCorner.Length();
-                double along = SdfVector.Dot(toCorner, perpendicular);
+                Vector3<double> toCorner = grid.NodePosition(ci, cj, ck) - m;
+                double distance = Length(toCorner);
+                double along = Dot(toCorner, perpendicular);
                 if (distance < bestDistance && std.abs(along) > 1e-12 * h)
                 {
                     bestDistance = distance;
                     sign = along > 0 ? 1 : -1;
                 }
             }
-            SdfVector direction = sign * perpendicular;
+            Vector3<double> direction = sign * perpendicular;
             double firstRange = options.firstRange * h;
-            SdfVector q = LineBinarySearch(inside, m, direction, labelOfM, firstRange, options.firstLinear, options.firstBinary);
+            Vector3<double> q = LineBinarySearch(inside, m, direction, labelOfM, firstRange, options.firstLinear, options.firstBinary);
             double resolution = firstRange / options.firstLinear / std.pow(2.0, options.firstBinary);
-            if ((q - m).Length() <= 2 * resolution)
+            if (Length(q - m) <= 2 * resolution)
             {
                 return m;
             }
             double secondRange = options.secondRange * h;
-            SdfVector toP1 = (p1 - m).Normalized();
-            SdfVector toP2 = (p2 - m).Normalized();
-            SdfVector q1 = LineBinarySearch(inside, q, toP1, labelOfM, secondRange, options.secondLinear, options.secondBinary);
-            SdfVector q2 = LineBinarySearch(inside, q, toP2, labelOfM, secondRange, options.secondLinear, options.secondBinary);
+            Vector3<double> toP1 = SafeNormalize(p1 - m);
+            Vector3<double> toP2 = SafeNormalize(p2 - m);
+            Vector3<double> q1 = LineBinarySearch(inside, q, toP1, labelOfM, secondRange, options.secondLinear, options.secondBinary);
+            Vector3<double> q2 = LineBinarySearch(inside, q, toP2, labelOfM, secondRange, options.secondLinear, options.secondBinary);
             // The lines p1 q1 and p2 q2 meet at the 2D point (the middle of the segment between their closest points where they miss
             // each other by the error of the searches)
-            SdfVector d1 = q1 - p1;
-            SdfVector d2 = q2 - p2;
-            double a = SdfVector.Dot(d1, d1);
-            double b = SdfVector.Dot(d1, d2);
-            double c = SdfVector.Dot(d2, d2);
-            SdfVector w = p1 - p2;
-            double d = SdfVector.Dot(d1, w);
-            double e = SdfVector.Dot(d2, w);
+            Vector3<double> d1 = q1 - p1;
+            Vector3<double> d2 = q2 - p2;
+            double a = Dot(d1, d1);
+            double b = Dot(d1, d2);
+            double c = Dot(d2, d2);
+            Vector3<double> w = p1 - p2;
+            double d = Dot(d1, w);
+            double e = Dot(d2, w);
             double denominator = a * c - b * b;
             if (a < 1e-24 * h * h || c < 1e-24 * h * h || denominator < 1e-9 * a * c)
             {
@@ -492,8 +492,8 @@ namespace pbrt
             }
             double s = (b * e - c * d) / denominator;
             double t = (a * e - b * d) / denominator;
-            SdfVector meet = 0.5 * ((p1 + s * d1) + (p2 + t * d2));
-            if ((meet - m).Length() > std.sqrt(2.0) * h)
+            Vector3<double> meet = 0.5 * ((p1 + s * d1) + (p2 + t * d2));
+            if (Length(meet - m) > std.sqrt(2.0) * h)
             {
                 return m;
             }
@@ -502,7 +502,7 @@ namespace pbrt
 
         // Appendix A.1.3: N samples at uniform intervals along the ray find the first interval in which the label changes (the last interval
         // where it never does), a binary search refines it, and the point returned is the end of the interval closer to the origin
-        private static SdfVector LineBinarySearch(Func<SdfVector, bool> inside, SdfVector origin, SdfVector direction, bool label, double range, int linear,
+        private static Vector3<double> LineBinarySearch(Func<Vector3<double>, bool> inside, Vector3<double> origin, Vector3<double> direction, bool label, double range, int linear,
                                                   int binary)
         {
             double low = 0;
@@ -535,21 +535,21 @@ namespace pbrt
         }
 
         // Section 5.3 and equation 2: the QEF of the planes through the 1D points of a group and their two 2D points
-        private static SdfVector SolveVertex(ContouringGrid grid, Vertex vertex, Dictionary<int, int> edgeIndex, SdfVector[] edgePoints,
-                                             Dictionary<long, int> pairIndex, SdfVector[] facePoints, OccupancyOptions options)
+        private static Vector3<double> SolveVertex(ContouringGrid grid, Vertex vertex, Dictionary<int, int> edgeIndex, Vector3<double>[] edgePoints,
+                                             Dictionary<long, int> pairIndex, Vector3<double>[] facePoints, OccupancyOptions options)
         {
             int i, j, k;
             grid.CellCoordinates(vertex.cellIndex, out i, out j, out k);
-            SdfVector origin = grid.NodePosition(i, j, k);
-            SdfVector centroid = new SdfVector(0, 0, 0);
+            Vector3<double> origin = grid.NodePosition(i, j, k);
+            Vector3<double> centroid = new Vector3<double>(0, 0, 0);
             double[] matrix = new double[9];
             double[] right = new double[3];
             foreach (int e in vertex.edges)
             {
                 int id = GridEdgeId(grid, i, j, k, e);
-                SdfVector point = edgePoints[edgeIndex[id]];
+                Vector3<double> point = edgePoints[edgeIndex[id]];
                 centroid = centroid + point;
-                List<SdfVector> neighbours = new List<SdfVector>();
+                List<Vector3<double>> neighbours = new List<Vector3<double>>();
                 for (int face = 0; face < 6; ++face)
                 {
                     if (Array.IndexOf(faceEdges[face], e) < 0)
@@ -569,21 +569,21 @@ namespace pbrt
                 {
                     continue;
                 }
-                SdfVector normal = SdfVector.Cross(neighbours[0] - point, neighbours[1] - point);
-                double length = normal.Length();
+                Vector3<double> normal = Cross(neighbours[0] - point, neighbours[1] - point);
+                double length = Length(normal);
                 if (!(length > 1e-12 * grid.cell * grid.cell))
                 {
                     continue;
                 }
                 normal = normal / length;
-                CarreraDualContouring.Accumulate(matrix, right, normal, SdfVector.Dot(normal, point - origin), 1.0);
+                CarreraDualContouring.Accumulate(matrix, right, normal, Dot(normal, point - origin), 1.0);
             }
             centroid = centroid / vertex.edges.Length;
             double weight = options.regularization * options.regularization;
-            SdfVector relativeCentroid = centroid - origin;
-            CarreraDualContouring.Accumulate(matrix, right, new SdfVector(1, 0, 0), relativeCentroid.x, weight);
-            CarreraDualContouring.Accumulate(matrix, right, new SdfVector(0, 1, 0), relativeCentroid.y, weight);
-            CarreraDualContouring.Accumulate(matrix, right, new SdfVector(0, 0, 1), relativeCentroid.z, weight);
+            Vector3<double> relativeCentroid = centroid - origin;
+            CarreraDualContouring.Accumulate(matrix, right, new Vector3<double>(1, 0, 0), relativeCentroid.x, weight);
+            CarreraDualContouring.Accumulate(matrix, right, new Vector3<double>(0, 1, 0), relativeCentroid.y, weight);
+            CarreraDualContouring.Accumulate(matrix, right, new Vector3<double>(0, 0, 1), relativeCentroid.z, weight);
             return origin + CarreraDualContouring.Solve3(matrix, right, relativeCentroid);
         }
     }

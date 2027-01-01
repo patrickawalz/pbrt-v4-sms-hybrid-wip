@@ -28,14 +28,14 @@ namespace pbrt
     public sealed class ShellPrismTree
     {
         // ShellPrismTree Public Methods
-        public ShellPrismTree(SdfVector[] baseP, SdfVector[] offset, int[] indices)
+        public ShellPrismTree(Vector3<double>[] baseP, Vector3<double>[] offset, int[] indices)
         {
             this.baseP = baseP;
             this.offset = offset;
             this.indices = indices;
             int count = indices.Length / 3;
-            lower = new SdfVector[count];
-            upper = new SdfVector[count];
+            lower = new Vector3<double>[count];
+            upper = new Vector3<double>[count];
             order = new int[count];
             for (int t = 0; t < count; ++t)
             {
@@ -47,7 +47,7 @@ namespace pbrt
                     int v = indices[3 * t + k];
                     for (int level = 0; level < 2; ++level)
                     {
-                        SdfVector q = baseP[v] + offset[v] * level;
+                        Vector3<double> q = baseP[v] + offset[v] * level;
                         lx = std.min(lx, q.x);
                         ly = std.min(ly, q.y);
                         lz = std.min(lz, q.z);
@@ -56,11 +56,11 @@ namespace pbrt
                         uz = std.max(uz, q.z);
                     }
                 }
-                lower[t] = new SdfVector(lx, ly, lz);
-                upper[t] = new SdfVector(ux, uy, uz);
+                lower[t] = new Vector3<double>(lx, ly, lz);
+                upper[t] = new Vector3<double>(ux, uy, uz);
             }
-            nodeLower = new List<SdfVector>();
-            nodeUpper = new List<SdfVector>();
+            nodeLower = new List<Vector3<double>>();
+            nodeUpper = new List<Vector3<double>>();
             nodeLeft = new List<int>();
             nodeRight = new List<int>();
             nodeFirst = new List<int>();
@@ -69,7 +69,7 @@ namespace pbrt
         }
 
         // Calls visit(triangle) for every triangle whose prism box contains the point; stops when visit returns true
-        public bool Query(SdfVector point, double tolerance, Func<int, bool> visit)
+        public bool Query(Vector3<double> point, double tolerance, Func<int, bool> visit)
         {
             int[] stack = new int[64];
             int sp = 0;
@@ -102,7 +102,7 @@ namespace pbrt
         }
 
         // Calls visit(triangle) for every triangle whose prism box overlaps the box
-        public void QueryBox(SdfVector boxLower, SdfVector boxUpper, Action<int> visit)
+        public void QueryBox(Vector3<double> boxLower, Vector3<double> boxUpper, Action<int> visit)
         {
             int[] stack = new int[64];
             int sp = 0;
@@ -134,13 +134,13 @@ namespace pbrt
         }
 
         // ShellPrismTree Private Methods
-        private static bool Contains(SdfVector lo, SdfVector hi, SdfVector p, double tolerance)
+        private static bool Contains(Vector3<double> lo, Vector3<double> hi, Vector3<double> p, double tolerance)
         {
             return p.x >= lo.x - tolerance && p.x <= hi.x + tolerance && p.y >= lo.y - tolerance && p.y <= hi.y + tolerance &&
                    p.z >= lo.z - tolerance && p.z <= hi.z + tolerance;
         }
 
-        private static bool Overlaps(SdfVector lo, SdfVector hi, SdfVector otherLo, SdfVector otherHi)
+        private static bool Overlaps(Vector3<double> lo, Vector3<double> hi, Vector3<double> otherLo, Vector3<double> otherHi)
         {
             return lo.x <= otherHi.x && hi.x >= otherLo.x && lo.y <= otherHi.y && hi.y >= otherLo.y && lo.z <= otherHi.z && hi.z >= otherLo.z;
         }
@@ -169,8 +169,8 @@ namespace pbrt
                 cy1 = std.max(cy1, my);
                 cz1 = std.max(cz1, mz);
             }
-            nodeLower.Add(new SdfVector(lx, ly, lz));
-            nodeUpper.Add(new SdfVector(ux, uy, uz));
+            nodeLower.Add(new Vector3<double>(lx, ly, lz));
+            nodeUpper.Add(new Vector3<double>(ux, uy, uz));
             nodeLeft.Add(-1);
             nodeRight.Add(-1);
             nodeFirst.Add(first);
@@ -204,9 +204,9 @@ namespace pbrt
         }
 
         // ShellPrismTree Private Members
-        private readonly SdfVector[] baseP, offset, lower, upper;
+        private readonly Vector3<double>[] baseP, offset, lower, upper;
         private readonly int[] indices, order;
-        private readonly List<SdfVector> nodeLower, nodeUpper;
+        private readonly List<Vector3<double>> nodeLower, nodeUpper;
         private readonly List<int> nodeLeft, nodeRight, nodeFirst, nodeCount;
     }
 
@@ -225,25 +225,25 @@ namespace pbrt
             this.vScale = vScale;
             this.outside = outside;
             this.tightBounds = tightBounds;
-            baseP = new SdfVector[p.Length];
-            offset = new SdfVector[p.Length];
+            baseP = new Vector3<double>[p.Length];
+            offset = new Vector3<double>[p.Length];
             for (int i = 0; i < p.Length; ++i)
             {
                 Normal3f unit = pbrt.Normalize(n[i]);
-                baseP[i] = new SdfVector(p[i].x, p[i].y, p[i].z);
-                offset[i] = new SdfVector(unit.x, unit.y, unit.z) * thickness;
+                baseP[i] = new Vector3<double>(p[i].x, p[i].y, p[i].z);
+                offset[i] = new Vector3<double>(unit.x, unit.y, unit.z) * thickness;
             }
             tree = new ShellPrismTree(baseP, offset, indices);
             tolerance = 1e-9 * std.max(1, thickness);
         }
 
         // The texture space position (u, v, w) of a point of the texture's space, or false outside every prism
-        public bool Map(SdfVector point, out double u, out double v, out double w)
+        public bool Map(Vector3<double> point, out double u, out double v, out double w)
         {
             double foundU = 0, foundV = 0, foundW = 0;
             bool found = false;
             double[] heights = new double[3], alphas = new double[3], betas = new double[3];
-            ShellPrism prism = new ShellPrism(new SdfVector[3], new SdfVector[3]);
+            ShellPrism prism = new ShellPrism(new Vector3<double>[3], new Vector3<double>[3]);
             tree.Query(point, tolerance, (int t) =>
             {
                 int v0 = indices[3 * t], v1 = indices[3 * t + 1], v2 = indices[3 * t + 2];
@@ -272,7 +272,7 @@ namespace pbrt
         public override Float Evaluate(TextureEvalContext ctx)
         {
             Point3f local = renderFromTexture.ApplyInverse(ctx.p);
-            if (!Map(new SdfVector(local.x, local.y, local.z), out double u, out double v, out double w))
+            if (!Map(new Vector3<double>(local.x, local.y, local.z), out double u, out double v, out double w))
             {
                 return (Float)outside;
             }
@@ -306,7 +306,7 @@ namespace pbrt
                 Point3f corner = renderFromTexture.ApplyInverse(region.Corner(i));
                 box = i == 0 ? new Bounds3f(corner) : pbrt.Union(box, corner);
             }
-            SdfVector boxLower = new SdfVector(box.pMin.x, box.pMin.y, box.pMin.z), boxUpper = new SdfVector(box.pMax.x, box.pMax.y, box.pMax.z);
+            Vector3<double> boxLower = new Vector3<double>(box.pMin.x, box.pMin.y, box.pMin.z), boxUpper = new Vector3<double>(box.pMax.x, box.pMax.y, box.pMax.z);
             double low = double.MaxValue, high = double.MinValue;
             bool anyOutside = false;
             bool overlapped = false;
@@ -316,7 +316,7 @@ namespace pbrt
             {
                 overlapped = true;
                 int v0 = indices[3 * t], v1 = indices[3 * t + 1], v2 = indices[3 * t + 2];
-                ShellPrism prism = new ShellPrism(new SdfVector[3], new SdfVector[3]);
+                ShellPrism prism = new ShellPrism(new Vector3<double>[3], new Vector3<double>[3]);
                 prism.Set(baseP[v0], baseP[v1], baseP[v2], offset[v0], offset[v1], offset[v2]);
                 double[] heights = new double[3], alphas = new double[3], betas = new double[3];
                 double minU = double.MaxValue, maxU = double.MinValue, minV = double.MaxValue, maxV = double.MinValue;
@@ -324,7 +324,7 @@ namespace pbrt
                 int mapped = 0;
                 for (int i = 0; i < 27; ++i)
                 {
-                    SdfVector q = new SdfVector(boxLower.x + (boxUpper.x - boxLower.x) * (i % 3) / 2.0,
+                    Vector3<double> q = new Vector3<double>(boxLower.x + (boxUpper.x - boxLower.x) * (i % 3) / 2.0,
                                                 boxLower.y + (boxUpper.y - boxLower.y) * ((i / 3) % 3) / 2.0,
                                                 boxLower.z + (boxUpper.z - boxLower.z) * (i / 9) / 2.0);
                     int count = prism.Inverse(q, -0.5, 1.5, heights, alphas, betas);
@@ -401,7 +401,7 @@ namespace pbrt
         private readonly FloatTexture inner;
         private readonly int[] indices;
         private readonly Point2f[] uv;
-        private readonly SdfVector[] baseP, offset;
+        private readonly Vector3<double>[] baseP, offset;
         private readonly ShellPrismTree tree;
         private readonly double uScale, vScale, outside, tolerance;
         private readonly bool tightBounds;

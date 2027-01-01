@@ -28,7 +28,7 @@ namespace pbrt
             this.normals = normals;
             int count = areas.Length;
             order = new int[count];
-            SdfVector[] centers = new SdfVector[count];
+            Vector3<double>[] centers = new Vector3<double>[count];
             for (int t = 0; t < count; ++t)
             {
                 order[t] = t;
@@ -40,7 +40,7 @@ namespace pbrt
         }
 
         // Picks a triangle for the receiving point p from u in [0, 1): its probability, and the rest of u, again uniform in [0, 1)
-        public int Sample(SdfVector p, double u, out double probability, out double remainder)
+        public int Sample(Vector3<double> p, double u, out double probability, out double remainder)
         {
             probability = 1;
             int index = 0;
@@ -69,7 +69,7 @@ namespace pbrt
         }
 
         // The probability that Sample picks the triangle for the receiving point p
-        public double Probability(SdfVector p, int triangle)
+        public double Probability(Vector3<double> p, int triangle)
         {
             double probability = 1;
             int index = leafOfTriangle[triangle];
@@ -86,7 +86,7 @@ namespace pbrt
         }
 
         // The triangle closest to the point x
-        public int Closest(SdfVector x)
+        public int Closest(Vector3<double> x)
         {
             double best = double.MaxValue;
             int bestTriangle = 0;
@@ -103,9 +103,9 @@ namespace pbrt
                 }
                 if (node.triangle >= 0)
                 {
-                    SdfVector q = SdfMeshDistance.ClosestOnTriangle(x, Vertex(node.triangle, 0), Vertex(node.triangle, 1),
+                    Vector3<double> q = SdfMeshDistance.ClosestOnTriangle(x, Vertex(node.triangle, 0), Vertex(node.triangle, 1),
                                                                     Vertex(node.triangle, 2), out int feature);
-                    double distanceSquared = (q - x).LengthSquared();
+                    double distanceSquared = LengthSquared(q - x);
                     if (distanceSquared < best)
                     {
                         best = distanceSquared;
@@ -135,13 +135,13 @@ namespace pbrt
             public int left, right, parent, triangle;
         }
 
-        private SdfVector Vertex(int triangle, int corner)
+        private Vector3<double> Vertex(int triangle, int corner)
         {
-            return new SdfVector(vertices[9 * triangle + 3 * corner], vertices[9 * triangle + 3 * corner + 1],
+            return new Vector3<double>(vertices[9 * triangle + 3 * corner], vertices[9 * triangle + 3 * corner + 1],
                                  vertices[9 * triangle + 3 * corner + 2]);
         }
 
-        private int Build(int begin, int end, SdfVector[] centers, int parent)
+        private int Build(int begin, int end, Vector3<double>[] centers, int parent)
         {
             int index = nodes.Count;
             TreeNode node = new TreeNode();
@@ -156,7 +156,7 @@ namespace pbrt
                 int t = order[i];
                 for (int k = 0; k < 3; ++k)
                 {
-                    SdfVector v = Vertex(t, k);
+                    Vector3<double> v = Vertex(t, k);
                     node.x0 = std.min(node.x0, v.x);
                     node.y0 = std.min(node.y0, v.y);
                     node.z0 = std.min(node.z0, v.z);
@@ -197,32 +197,32 @@ namespace pbrt
             TreeNode left = nodes[node.left], right = nodes[node.right];
             node.area = left.area + right.area;
             // The mean normal and the cone that holds the normals of both children
-            SdfVector mean = new SdfVector(left.area * left.ax + right.area * right.ax, left.area * left.ay + right.area * right.ay,
+            Vector3<double> mean = new Vector3<double>(left.area * left.ax + right.area * right.ax, left.area * left.ay + right.area * right.ay,
                                            left.area * left.az + right.area * right.az);
-            if (mean.LengthSquared() > 0)
+            if (LengthSquared(mean) > 0)
             {
-                mean = mean.Normalized();
+                mean = SafeNormalize(mean);
             }
             else
             {
-                mean = new SdfVector(left.ax, left.ay, left.az);
+                mean = new Vector3<double>(left.ax, left.ay, left.az);
             }
             node.ax = mean.x;
             node.ay = mean.y;
             node.az = mean.z;
-            double angleLeft = AngleBetween(mean, new SdfVector(left.ax, left.ay, left.az)) + left.coneAngle;
-            double angleRight = AngleBetween(mean, new SdfVector(right.ax, right.ay, right.az)) + right.coneAngle;
+            double angleLeft = AngleBetween(mean, new Vector3<double>(left.ax, left.ay, left.az)) + left.coneAngle;
+            double angleRight = AngleBetween(mean, new Vector3<double>(right.ax, right.ay, right.az)) + right.coneAngle;
             node.coneAngle = std.min(std.max(angleLeft, angleRight), Math.PI);
             nodes[index] = node;
             return index;
         }
 
-        private static double AngleBetween(SdfVector a, SdfVector b)
+        private static double AngleBetween(Vector3<double> a, Vector3<double> b)
         {
-            return std.acos(std.min(std.max(SdfVector.Dot(a, b), -1), 1));
+            return std.acos(std.min(std.max(Dot(a, b), -1), 1));
         }
 
-        private static double BoxDistanceSquared(TreeNode node, SdfVector p)
+        private static double BoxDistanceSquared(TreeNode node, Vector3<double> p)
         {
             double dx = std.max(std.max(node.x0 - p.x, 0), p.x - node.x1);
             double dy = std.max(std.max(node.y0 - p.y, 0), p.y - node.y1);
@@ -231,13 +231,13 @@ namespace pbrt
         }
 
         // The importance of a node for the receiving point p
-        private static double Importance(TreeNode node, SdfVector p)
+        private static double Importance(TreeNode node, Vector3<double> p)
         {
-            SdfVector center = new SdfVector(0.5 * (node.x0 + node.x1), 0.5 * (node.y0 + node.y1), 0.5 * (node.z0 + node.z1));
-            double halfDiagonal = 0.5 * new SdfVector(node.x1 - node.x0, node.y1 - node.y0, node.z1 - node.z0).Length();
+            Vector3<double> center = new Vector3<double>(0.5 * (node.x0 + node.x1), 0.5 * (node.y0 + node.y1), 0.5 * (node.z0 + node.z1));
+            double halfDiagonal = 0.5 * Length(new Vector3<double>(node.x1 - node.x0, node.y1 - node.y0, node.z1 - node.z0));
             double distanceSquared = std.max(BoxDistanceSquared(node, p), 0.0625 * 4 * halfDiagonal * halfDiagonal);
-            SdfVector toPoint = p - center;
-            double distanceToCenter = toPoint.Length();
+            Vector3<double> toPoint = p - center;
+            double distanceToCenter = Length(toPoint);
             double cosine;
             if (distanceToCenter <= halfDiagonal || distanceToCenter == 0)
             {
@@ -246,7 +246,7 @@ namespace pbrt
             }
             else
             {
-                SdfVector axis = new SdfVector(node.ax, node.ay, node.az);
+                Vector3<double> axis = new Vector3<double>(node.ax, node.ay, node.az);
                 double theta = AngleBetween(axis, toPoint / distanceToCenter);
                 // Either side of the surface can emit
                 double folded = std.min(theta, Math.PI - theta);

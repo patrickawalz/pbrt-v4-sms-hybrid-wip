@@ -12,7 +12,7 @@ using System.Collections.Generic;
 
 namespace pbrt
 {
-    public delegate void DicedFunction(double u, double v, out SdfVector p, out SdfVector n);
+    public delegate void DicedFunction(double u, double v, out Vector3<double> p, out Vector3<double> n);
 
     public sealed class AnalyticDicedSurface : IDicedSurface
     {
@@ -41,7 +41,7 @@ namespace pbrt
             v1 = 1;
         }
 
-        public void Evaluate(int patch, double u, double v, out SdfVector p, out SdfVector n, out Point2f uv)
+        public void Evaluate(int patch, double u, double v, out Vector3<double> p, out Vector3<double> n, out Point2f uv)
         {
             function(u, v, out p, out n);
             uv = new Point2f((Float)u, (Float)v);
@@ -85,36 +85,36 @@ namespace pbrt
             v1 = 1;
         }
 
-        private static SdfVector NormalOf(PatchSurface surface, double u, double v)
+        private static Vector3<double> NormalOf(PatchSurface surface, double u, double v)
         {
-            surface.Evaluate(u, v, out SdfVector p, out SdfVector dpdu, out SdfVector dpdv, out Point2f uv, out SdfVector shading);
-            if (shading.LengthSquared() > 0)
+            surface.Evaluate(u, v, out Vector3<double> p, out Vector3<double> dpdu, out Vector3<double> dpdv, out Point2f uv, out Vector3<double> shading);
+            if (LengthSquared(shading) > 0)
             {
-                return shading.Normalized();
+                return SafeNormalize(shading);
             }
-            SdfVector cross = SdfVector.Cross(dpdu, dpdv);
-            double lu = dpdu.LengthSquared(), lv = dpdv.LengthSquared();
-            if (cross.LengthSquared() > 1e-18 * lu * lv && lu > 0 && lv > 0)
+            Vector3<double> cross = Cross(dpdu, dpdv);
+            double lu = LengthSquared(dpdu), lv = LengthSquared(dpdv);
+            if (LengthSquared(cross) > 1e-18 * lu * lv && lu > 0 && lv > 0)
             {
-                return cross.Normalized();
+                return SafeNormalize(cross);
             }
-            return new SdfVector(0, 0, 0);
+            return new Vector3<double>(0, 0, 0);
         }
 
-        public void Evaluate(int patch, double u, double v, out SdfVector p, out SdfVector n, out Point2f uv)
+        public void Evaluate(int patch, double u, double v, out Vector3<double> p, out Vector3<double> n, out Point2f uv)
         {
             PatchSurface surface = patches[patch].Surface;
-            surface.Evaluate(u, v, out p, out SdfVector dpdu, out SdfVector dpdv, out uv, out SdfVector shading);
+            surface.Evaluate(u, v, out p, out Vector3<double> dpdu, out Vector3<double> dpdv, out uv, out Vector3<double> shading);
             n = NormalOf(surface, u, v);
             // At a degenerate point (a collapsed edge of a patch, an extraordinary vertex) the normal is taken a little closer to the center
-            for (int attempt = 1; attempt <= 6 && n.LengthSquared() == 0; ++attempt)
+            for (int attempt = 1; attempt <= 6 && LengthSquared(n) == 0; ++attempt)
             {
                 double s = 1e-3 * attempt;
                 n = NormalOf(surface, u + (0.5 - u) * s, v + (0.5 - v) * s);
             }
-            if (n.LengthSquared() == 0)
+            if (LengthSquared(n) == 0)
             {
-                n = new SdfVector(0, 0, 1);
+                n = new Vector3<double>(0, 0, 1);
             }
         }
 
@@ -131,7 +131,7 @@ namespace pbrt
 
     public sealed class BilinearDicedSurface : IDicedSurface
     {
-        private readonly List<SdfVector[]> corners = new List<SdfVector[]>();   // p00, p10, p01, p11
+        private readonly List<Vector3<double>[]> corners = new List<Vector3<double>[]>();   // p00, p10, p01, p11
         private readonly List<Point2f[]> texture = new List<Point2f[]>();       // null without texture coordinates
         private readonly List<int> faces = new List<int>();
 
@@ -141,11 +141,11 @@ namespace pbrt
             foreach (BilinearPatch shape in shapes)
             {
                 shape.GetCorners(out Point3f[] p, out Point2f[] uv, out int face);
-                SdfVector[] c = new SdfVector[4];
+                Vector3<double>[] c = new Vector3<double>[4];
                 for (int i = 0; i < 4; ++i)
                 {
                     Point3f q = objectFromRender.Apply(p[i]);
-                    c[i] = new SdfVector(q.x, q.y, q.z);
+                    c[i] = new Vector3<double>(q.x, q.y, q.z);
                 }
                 corners.Add(c);
                 texture.Add(uv);
@@ -171,36 +171,36 @@ namespace pbrt
             v1 = 1;
         }
 
-        private static SdfVector Lerp(double t, SdfVector a, SdfVector b)
+        private static Vector3<double> Lerp(double t, Vector3<double> a, Vector3<double> b)
         {
             return (1 - t) * a + t * b;
         }
 
-        private static SdfVector Normal(SdfVector[] c, double u, double v)
+        private static Vector3<double> Normal(Vector3<double>[] c, double u, double v)
         {
-            SdfVector dpdu = Lerp(v, c[1], c[3]) - Lerp(v, c[0], c[2]);
-            SdfVector dpdv = Lerp(u, c[2], c[3]) - Lerp(u, c[0], c[1]);
-            SdfVector cross = SdfVector.Cross(dpdu, dpdv);
-            if (cross.LengthSquared() > 1e-18 * dpdu.LengthSquared() * dpdv.LengthSquared() && cross.LengthSquared() > 0)
+            Vector3<double> dpdu = Lerp(v, c[1], c[3]) - Lerp(v, c[0], c[2]);
+            Vector3<double> dpdv = Lerp(u, c[2], c[3]) - Lerp(u, c[0], c[1]);
+            Vector3<double> cross = Cross(dpdu, dpdv);
+            if (LengthSquared(cross) > 1e-18 * LengthSquared(dpdu) * LengthSquared(dpdv) && LengthSquared(cross) > 0)
             {
-                return cross.Normalized();
+                return SafeNormalize(cross);
             }
-            return new SdfVector(0, 0, 0);
+            return new Vector3<double>(0, 0, 0);
         }
 
-        public void Evaluate(int patch, double u, double v, out SdfVector p, out SdfVector n, out Point2f uv)
+        public void Evaluate(int patch, double u, double v, out Vector3<double> p, out Vector3<double> n, out Point2f uv)
         {
-            SdfVector[] c = corners[patch];
+            Vector3<double>[] c = corners[patch];
             p = Lerp(u, Lerp(v, c[0], c[2]), Lerp(v, c[1], c[3]));
             n = Normal(c, u, v);
-            for (int attempt = 1; attempt <= 6 && n.LengthSquared() == 0; ++attempt)
+            for (int attempt = 1; attempt <= 6 && LengthSquared(n) == 0; ++attempt)
             {
                 double s = 1e-3 * attempt;
                 n = Normal(c, u + (0.5 - u) * s, v + (0.5 - v) * s);
             }
-            if (n.LengthSquared() == 0)
+            if (LengthSquared(n) == 0)
             {
-                n = new SdfVector(0, 0, 1);
+                n = new Vector3<double>(0, 0, 1);
             }
             Point2f[] t = texture[patch];
             if (t == null)
@@ -256,26 +256,26 @@ namespace pbrt
             v1 = std.min(cell.v1, surface.vMax);
         }
 
-        private bool Frame(double u, double v, double[] p, out SdfVector n)
+        private bool Frame(double u, double v, double[] p, out Vector3<double> n)
         {
             double[] pu = new double[3], pv = new double[3];
             surface.Evaluate(u, v, p, pu, pv);
-            SdfVector a = new SdfVector(pu[0], pu[1], pu[2]), b = new SdfVector(pv[0], pv[1], pv[2]);
-            SdfVector cross = SdfVector.Cross(a, b);
+            Vector3<double> a = new Vector3<double>(pu[0], pu[1], pu[2]), b = new Vector3<double>(pv[0], pv[1], pv[2]);
+            Vector3<double> cross = Cross(a, b);
             n = cross;
-            if (cross.LengthSquared() > 1e-18 * a.LengthSquared() * b.LengthSquared() && cross.LengthSquared() > 0)
+            if (LengthSquared(cross) > 1e-18 * LengthSquared(a) * LengthSquared(b) && LengthSquared(cross) > 0)
             {
-                n = cross.Normalized();
+                n = SafeNormalize(cross);
                 return true;
             }
             return false;
         }
 
-        public void Evaluate(int patch, double u, double v, out SdfVector p, out SdfVector n, out Point2f uv)
+        public void Evaluate(int patch, double u, double v, out Vector3<double> p, out Vector3<double> n, out Point2f uv)
         {
             double[] q = new double[3];
             bool good = Frame(u, v, q, out n);
-            p = new SdfVector(q[0], q[1], q[2]);
+            p = new Vector3<double>(q[0], q[1], q[2]);
             double cu = 0.5 * (surface.uMin + surface.uMax), cv = 0.5 * (surface.vMin + surface.vMax);
             for (int attempt = 1; attempt <= 6 && !good; ++attempt)
             {
@@ -284,7 +284,7 @@ namespace pbrt
             }
             if (!good)
             {
-                n = new SdfVector(0, 0, 1);
+                n = new Vector3<double>(0, 0, 1);
             }
             uv = new Point2f((Float)((u - surface.uMin) / (surface.uMax - surface.uMin)), (Float)((v - surface.vMin) / (surface.vMax - surface.vMin)));
         }

@@ -27,7 +27,7 @@ namespace pbrt
 
         // Carves from the sphere V0 of the given center and radius, which has to hold the object. threshold is the radius below
         // which a point gets no ball (tau in the paper); the spheres and the rounds are limited.
-        public SdfCarving(SdfNode field, SdfVector center, double radius, double threshold, int maxSpheres, int maxIterations)
+        public SdfCarving(SdfNode field, Vector3<double> center, double radius, double threshold, int maxSpheres, int maxIterations)
         {
             this.field = field;
             this.center = center;
@@ -74,9 +74,9 @@ namespace pbrt
             return pointCount;
         }
 
-        public SdfVector Point(int index)
+        public Vector3<double> Point(int index)
         {
-            return new SdfVector(pointX[index], pointY[index], pointZ[index]);
+            return new Vector3<double>(pointX[index], pointY[index], pointZ[index]);
         }
 
         // The volume of the convex hull of the points
@@ -86,7 +86,7 @@ namespace pbrt
         }
 
         // The box of the points
-        public void Bounds(out SdfVector lower, out SdfVector upper)
+        public void Bounds(out Vector3<double> lower, out Vector3<double> upper)
         {
             double minX = double.PositiveInfinity, minY = double.PositiveInfinity, minZ = double.PositiveInfinity;
             double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity, maxZ = double.NegativeInfinity;
@@ -95,8 +95,8 @@ namespace pbrt
                 minX = std.min(minX, pointX[i]); minY = std.min(minY, pointY[i]); minZ = std.min(minZ, pointZ[i]);
                 maxX = std.max(maxX, pointX[i]); maxY = std.max(maxY, pointY[i]); maxZ = std.max(maxZ, pointZ[i]);
             }
-            lower = new SdfVector(minX, minY, minZ);
-            upper = new SdfVector(maxX, maxY, maxZ);
+            lower = new Vector3<double>(minX, minY, minZ);
+            upper = new Vector3<double>(maxX, maxY, maxZ);
         }
 
         // The planes of a convex volume around the points, four numbers each (the unit normal and the offset: a point p is inside
@@ -220,16 +220,16 @@ namespace pbrt
         private bool Initialize(int maxSpheres)
         {
             double t = 0.5 * (1 + std.sqrt(5));
-            List<SdfVector> corners = new List<SdfVector> {
-                new SdfVector(-1, t, 0), new SdfVector(1, t, 0), new SdfVector(-1, -t, 0), new SdfVector(1, -t, 0),
-                new SdfVector(0, -1, t), new SdfVector(0, 1, t), new SdfVector(0, -1, -t), new SdfVector(0, 1, -t),
-                new SdfVector(t, 0, -1), new SdfVector(t, 0, 1), new SdfVector(-t, 0, -1), new SdfVector(-t, 0, 1) };
+            List<Vector3<double>> corners = new List<Vector3<double>> {
+                new Vector3<double>(-1, t, 0), new Vector3<double>(1, t, 0), new Vector3<double>(-1, -t, 0), new Vector3<double>(1, -t, 0),
+                new Vector3<double>(0, -1, t), new Vector3<double>(0, 1, t), new Vector3<double>(0, -1, -t), new Vector3<double>(0, 1, -t),
+                new Vector3<double>(t, 0, -1), new Vector3<double>(t, 0, 1), new Vector3<double>(-t, 0, -1), new Vector3<double>(-t, 0, 1) };
             List<int> triangles = new List<int> {
                 0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
                 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1 };
             for (int i = 0; i < corners.Count; ++i)
             {
-                corners[i] = corners[i].Normalized();
+                corners[i] = SafeNormalize(corners[i]);
             }
             for (int level = 0; level < 5; ++level)
             {
@@ -253,11 +253,11 @@ namespace pbrt
                 bool covered = true;
                 for (int i = 0; i < triangles.Count && covered; i += 3)
                 {
-                    SdfVector a = corners[triangles[i]], b = corners[triangles[i + 1]], c = corners[triangles[i + 2]];
-                    SdfVector middle = (a + b + c).Normalized();
-                    covered = (middle - a).Length() * radius < 0.95 * radii[triangles[i]] ||
-                              (middle - b).Length() * radius < 0.95 * radii[triangles[i + 1]] ||
-                              (middle - c).Length() * radius < 0.95 * radii[triangles[i + 2]];
+                    Vector3<double> a = corners[triangles[i]], b = corners[triangles[i + 1]], c = corners[triangles[i + 2]];
+                    Vector3<double> middle = SafeNormalize(a + b + c);
+                    covered = Length(middle - a) * radius < 0.95 * radii[triangles[i]] ||
+                              Length(middle - b) * radius < 0.95 * radii[triangles[i + 1]] ||
+                              Length(middle - c) * radius < 0.95 * radii[triangles[i + 2]];
                 }
                 if (covered)
                 {
@@ -282,13 +282,13 @@ namespace pbrt
             return false;
         }
 
-        private static int Middle(List<SdfVector> corners, Dictionary<long, int> middles, int a, int b)
+        private static int Middle(List<Vector3<double>> corners, Dictionary<long, int> middles, int a, int b)
         {
             long key = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
             if (!middles.TryGetValue(key, out int index))
             {
                 index = corners.Count;
-                corners.Add((corners[a] + corners[b]).Normalized());
+                corners.Add(SafeNormalize(corners[a] + corners[b]));
                 middles.Add(key, index);
             }
             return index;
@@ -308,7 +308,7 @@ namespace pbrt
                 if (!pointEvaluated[i])
                 {
                     pointEvaluated[i] = true;
-                    pointValue[i] = field.Evaluate(new SdfVector(pointX[i], pointY[i], pointZ[i])) / lipschitz;
+                    pointValue[i] = field.Evaluate(new Vector3<double>(pointX[i], pointY[i], pointZ[i])) / lipschitz;
                     ++evaluations;
                 }
                 largest = std.max(largest, pointValue[i]);
@@ -317,7 +317,7 @@ namespace pbrt
             {
                 if (pointValue[i] > threshold && pointValue[i] >= 0.5 * largest)
                 {
-                    AddSphere(new SdfVector(pointX[i], pointY[i], pointZ[i]), pointValue[i]);
+                    AddSphere(new Vector3<double>(pointX[i], pointY[i], pointZ[i]), pointValue[i]);
                     // The point is inside its own ball and goes with the carved ones below
                 }
             }
@@ -354,7 +354,7 @@ namespace pbrt
             return true;
         }
 
-        private void AddSphere(SdfVector c, double r)
+        private void AddSphere(Vector3<double> c, double r)
         {
             if (sphereCount == sphereX.Length)
             {
@@ -446,25 +446,25 @@ namespace pbrt
         // The two points on the three spheres (the appendix A.2 of the paper), each kept if it is on the border of what is left
         private void Trilaterate(int i, int j, int k, List<int> touching)
         {
-            SdfVector c1 = new SdfVector(sphereX[i], sphereY[i], sphereZ[i]), c2 = new SdfVector(sphereX[j], sphereY[j], sphereZ[j]);
-            SdfVector c3 = new SdfVector(sphereX[k], sphereY[k], sphereZ[k]);
+            Vector3<double> c1 = new Vector3<double>(sphereX[i], sphereY[i], sphereZ[i]), c2 = new Vector3<double>(sphereX[j], sphereY[j], sphereZ[j]);
+            Vector3<double> c3 = new Vector3<double>(sphereX[k], sphereY[k], sphereZ[k]);
             double r1 = sphereR[i], r2 = sphereR[j], r3 = sphereR[k];
-            SdfVector toSecond = c2 - c1, toThird = c3 - c1;
-            double d = toSecond.Length();
+            Vector3<double> toSecond = c2 - c1, toThird = c3 - c1;
+            double d = Length(toSecond);
             if (d < 1e-12 * radius)
             {
                 return;
             }
-            SdfVector ex = toSecond / d;
-            double along = SdfVector.Dot(ex, toThird);
-            SdfVector across = toThird - ex * along;
-            double j2 = across.Length();
+            Vector3<double> ex = toSecond / d;
+            double along = Dot(ex, toThird);
+            Vector3<double> across = toThird - ex * along;
+            double j2 = Length(across);
             if (j2 < 1e-9 * radius)
             {
                 // The three centers on a line
                 return;
             }
-            SdfVector ey = across / j2, ez = SdfVector.Cross(ex, ey);
+            Vector3<double> ey = across / j2, ez = Cross(ex, ey);
             double x = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
             double y = (r1 * r1 - r3 * r3 + along * along + j2 * j2) / (2 * j2) - along * x / j2;
             double squared = r1 * r1 - x * x - y * y;
@@ -473,7 +473,7 @@ namespace pbrt
                 return;
             }
             double z = std.sqrt(squared);
-            SdfVector foot = c1 + ex * x + ey * y;
+            Vector3<double> foot = c1 + ex * x + ey * y;
             Candidate(foot + ez * z, i, j, touching);
             if (z > 0)
             {
@@ -481,9 +481,9 @@ namespace pbrt
             }
         }
 
-        private void Candidate(SdfVector p, int i, int j, List<int> touching)
+        private void Candidate(Vector3<double> p, int i, int j, List<int> touching)
         {
-            if ((p - center).LengthSquared() > radius * radius)
+            if (LengthSquared(p - center) > radius * radius)
             {
                 return;
             }
@@ -516,9 +516,9 @@ namespace pbrt
             List<int> faces = HullFaces(pointX, pointY, pointZ, pointCount, radius);
             for (int f = 0; f < faces.Count; f += 3)
             {
-                SdfVector fa = Point(faces[f]);
-                SdfVector fn = SdfVector.Cross(Point(faces[f + 1]) - fa, Point(faces[f + 2]) - fa);
-                double length = fn.Length();
+                Vector3<double> fa = Point(faces[f]);
+                Vector3<double> fn = Cross(Point(faces[f + 1]) - fa, Point(faces[f + 2]) - fa);
+                double length = Length(fn);
                 if (length > 1e-14 * radius * radius)
                 {
                     normals.Add(fn.x / length);
@@ -537,14 +537,14 @@ namespace pbrt
             {
                 return 0;
             }
-            SdfVector origin = new SdfVector(x[faces[0]], y[faces[0]], z[faces[0]]);
+            Vector3<double> origin = new Vector3<double>(x[faces[0]], y[faces[0]], z[faces[0]]);
             double volume = 0;
             for (int f = 0; f < faces.Count; f += 3)
             {
-                SdfVector a = new SdfVector(x[faces[f]], y[faces[f]], z[faces[f]]) - origin;
-                SdfVector b = new SdfVector(x[faces[f + 1]], y[faces[f + 1]], z[faces[f + 1]]) - origin;
-                SdfVector c = new SdfVector(x[faces[f + 2]], y[faces[f + 2]], z[faces[f + 2]]) - origin;
-                volume += SdfVector.Dot(a, SdfVector.Cross(b, c));
+                Vector3<double> a = new Vector3<double>(x[faces[f]], y[faces[f]], z[faces[f]]) - origin;
+                Vector3<double> b = new Vector3<double>(x[faces[f + 1]], y[faces[f + 1]], z[faces[f + 1]]) - origin;
+                Vector3<double> c = new Vector3<double>(x[faces[f + 2]], y[faces[f + 2]], z[faces[f + 2]]) - origin;
+                volume += Dot(a, Cross(b, c));
             }
             return std.abs(volume) / 6;
         }
@@ -566,12 +566,12 @@ namespace pbrt
                 if (x[i] < x[p0]) p0 = i;
                 if (x[i] > x[p1]) p1 = i;
             }
-            SdfVector a = new SdfVector(x[p0], y[p0], z[p0]), ab = new SdfVector(x[p1], y[p1], z[p1]) - a;
+            Vector3<double> a = new Vector3<double>(x[p0], y[p0], z[p0]), ab = new Vector3<double>(x[p1], y[p1], z[p1]) - a;
             int p2 = -1, p3 = -1;
             double best = 1e-18 * scale * scale * scale * scale;
             for (int i = 0; i < count; ++i)
             {
-                double area = SdfVector.Cross(ab, new SdfVector(x[i], y[i], z[i]) - a).LengthSquared();
+                double area = LengthSquared(Cross(ab, new Vector3<double>(x[i], y[i], z[i]) - a));
                 if (area > best)
                 {
                     best = area;
@@ -582,11 +582,11 @@ namespace pbrt
             {
                 return faces;
             }
-            SdfVector normal = SdfVector.Cross(ab, new SdfVector(x[p2], y[p2], z[p2]) - a).Normalized();
+            Vector3<double> normal = SafeNormalize(Cross(ab, new Vector3<double>(x[p2], y[p2], z[p2]) - a));
             best = 1e-9 * scale;
             for (int i = 0; i < count; ++i)
             {
-                double height = std.abs(SdfVector.Dot(normal, new SdfVector(x[i], y[i], z[i]) - a));
+                double height = std.abs(Dot(normal, new Vector3<double>(x[i], y[i], z[i]) - a));
                 if (height > best)
                 {
                     best = height;
@@ -597,7 +597,7 @@ namespace pbrt
             {
                 return faces;
             }
-            SdfVector inner = (a + new SdfVector(x[p1], y[p1], z[p1]) + new SdfVector(x[p2], y[p2], z[p2]) + new SdfVector(x[p3], y[p3], z[p3])) / 4;
+            Vector3<double> inner = (a + new Vector3<double>(x[p1], y[p1], z[p1]) + new Vector3<double>(x[p2], y[p2], z[p2]) + new Vector3<double>(x[p3], y[p3], z[p3])) / 4;
             AddFace(faces, x, y, z, p0, p1, p2, inner);
             AddFace(faces, x, y, z, p0, p1, p3, inner);
             AddFace(faces, x, y, z, p0, p2, p3, inner);
@@ -611,16 +611,16 @@ namespace pbrt
                 {
                     continue;
                 }
-                SdfVector p = new SdfVector(x[i], y[i], z[i]);
+                Vector3<double> p = new Vector3<double>(x[i], y[i], z[i]);
                 visible.Clear();
                 edges.Clear();
                 for (int f = 0; f < faces.Count; f += 3)
                 {
-                    SdfVector fa = new SdfVector(x[faces[f]], y[faces[f]], z[faces[f]]);
-                    SdfVector fn = SdfVector.Cross(new SdfVector(x[faces[f + 1]], y[faces[f + 1]], z[faces[f + 1]]) - fa,
-                                                   new SdfVector(x[faces[f + 2]], y[faces[f + 2]], z[faces[f + 2]]) - fa);
-                    double length = fn.Length();
-                    if (length > 0 && SdfVector.Dot(fn, p - fa) > tolerance * length)
+                    Vector3<double> fa = new Vector3<double>(x[faces[f]], y[faces[f]], z[faces[f]]);
+                    Vector3<double> fn = Cross(new Vector3<double>(x[faces[f + 1]], y[faces[f + 1]], z[faces[f + 1]]) - fa,
+                                                   new Vector3<double>(x[faces[f + 2]], y[faces[f + 2]], z[faces[f + 2]]) - fa);
+                    double length = Length(fn);
+                    if (length > 0 && Dot(fn, p - fa) > tolerance * length)
                     {
                         visible.Add(f);
                         edges.Add(((long)faces[f] << 32) | (uint)faces[f + 1]);
@@ -662,11 +662,11 @@ namespace pbrt
         }
 
         // A face with its normal away from the inner point
-        private static void AddFace(List<int> faces, double[] x, double[] y, double[] z, int a, int b, int c, SdfVector inner)
+        private static void AddFace(List<int> faces, double[] x, double[] y, double[] z, int a, int b, int c, Vector3<double> inner)
         {
-            SdfVector pa = new SdfVector(x[a], y[a], z[a]);
-            SdfVector pb = new SdfVector(x[b], y[b], z[b]), pc = new SdfVector(x[c], y[c], z[c]);
-            bool outward = SdfVector.Dot(SdfVector.Cross(pb - pa, pc - pa), inner - pa) < 0;
+            Vector3<double> pa = new Vector3<double>(x[a], y[a], z[a]);
+            Vector3<double> pb = new Vector3<double>(x[b], y[b], z[b]), pc = new Vector3<double>(x[c], y[c], z[c]);
+            bool outward = Dot(Cross(pb - pa, pc - pa), inner - pa) < 0;
             faces.Add(a);
             faces.Add(outward ? b : c);
             faces.Add(outward ? c : b);
@@ -699,7 +699,7 @@ namespace pbrt
                 }
                 SdfCarving piece = pieces[largest];
                 SdfCarving left = null, right = null;
-                if (!double.IsInfinity(piece.BestCut(out SdfVector normal, out double offset)))
+                if (!double.IsInfinity(piece.BestCut(out Vector3<double> normal, out double offset)))
                 {
                     left = new SdfCarving(piece, normal, offset);
                     right = new SdfCarving(piece, -normal, -offset);
@@ -733,7 +733,7 @@ namespace pbrt
         // The side n . p < offset of a carving: its balls and a very large ball that touches the plane from the other side, with
         // the points where three of them meet. The ball stands for the half space (the paper sets its radius to that of V0; a
         // larger one bulges less across the plane, so the two sides overlap less).
-        private SdfCarving(SdfCarving source, SdfVector normal, double offset)
+        private SdfCarving(SdfCarving source, Vector3<double> normal, double offset)
         {
             field = source.field;
             center = source.center;
@@ -741,14 +741,14 @@ namespace pbrt
             lipschitz = source.lipschitz;
             for (int s = 0; s < source.sphereCount; ++s)
             {
-                AddSphere(new SdfVector(source.sphereX[s], source.sphereY[s], source.sphereZ[s]), source.sphereR[s]);
+                AddSphere(new Vector3<double>(source.sphereX[s], source.sphereY[s], source.sphereZ[s]), source.sphereR[s]);
             }
             // The ball touches the plane below the middle of the points of this side
-            SdfVector middle = new SdfVector(0, 0, 0);
+            Vector3<double> middle = new Vector3<double>(0, 0, 0);
             int count = 0;
             for (int i = 0; i < source.pointCount; ++i)
             {
-                if (SdfVector.Dot(normal, source.Point(i)) < offset)
+                if (Dot(normal, source.Point(i)) < offset)
                 {
                     middle = middle + source.Point(i);
                     ++count;
@@ -760,7 +760,7 @@ namespace pbrt
                 return;
             }
             middle = middle / count;
-            SdfVector foot = middle + normal * (offset - SdfVector.Dot(normal, middle));
+            Vector3<double> foot = middle + normal * (offset - Dot(normal, middle));
             double large = 64 * radius;
             AddSphere(foot + normal * large, large);
             Intersections(0);
@@ -768,7 +768,7 @@ namespace pbrt
         }
 
         // The cut of the points with the smallest volume of the hulls of its two halves: the volume, and the plane n . p = offset
-        private double BestCut(out SdfVector normal, out double offset)
+        private double BestCut(out Vector3<double> normal, out double offset)
         {
             // A share of the points is enough to compare cuts
             int stride = std.max(1, pointCount / 400), count = 0;
@@ -784,21 +784,21 @@ namespace pbrt
             double[] rx = new double[count], ry = new double[count], rz = new double[count];
             double[] along = new double[count], sorted = new double[count];
             double best = double.PositiveInfinity;
-            normal = new SdfVector(1, 0, 0);
+            normal = new Vector3<double>(1, 0, 0);
             offset = 0;
             // The three axes and directions spread over the half sphere, eight cuts each at even shares of the points
             const int directions = 32;
             for (int d = 0; d < directions + 3; ++d)
             {
-                SdfVector n;
+                Vector3<double> n;
                 if (d < 3)
                 {
-                    n = new SdfVector(d == 0 ? 1 : 0, d == 1 ? 1 : 0, d == 2 ? 1 : 0);
+                    n = new Vector3<double>(d == 0 ? 1 : 0, d == 1 ? 1 : 0, d == 2 ? 1 : 0);
                 }
                 else
                 {
                     double height = (d - 3 + 0.5) / directions, turn = 2.39996322972865332 * (d - 3), ring = std.sqrt(1 - height * height);
-                    n = new SdfVector(ring * std.cos(turn), ring * std.sin(turn), height);
+                    n = new Vector3<double>(ring * std.cos(turn), ring * std.sin(turn), height);
                 }
                 for (int i = 0; i < count; ++i)
                 {
@@ -843,14 +843,14 @@ namespace pbrt
         // above 1 is carved from the smaller sphere of `closer` times the radius instead. The field is parsed for the reach of
         // V0 with a context from newContext, since the bound of a twist or a bend only holds within the radius that it was made
         // for. null if the field is not a proven bound of the distance or the carving did not start.
-        public static SdfCarving FromExpression(string expression, Func<SdfParseContext> newContext, SdfVector center, double radius,
+        public static SdfCarving FromExpression(string expression, Func<SdfParseContext> newContext, Vector3<double> center, double radius,
                                                 double closer, double threshold, int maxSpheres)
         {
             for (int attempt = 0; attempt < 2; ++attempt)
             {
                 SdfParseContext context = newContext();
                 context.quiet = true;
-                context.domainRadius = center.Length() + radius;
+                context.domainRadius = Length(center) + radius;
                 SdfNode field = SdfParser.Parse(expression, context);
                 if (!field.IsRigorous())
                 {
@@ -876,7 +876,7 @@ namespace pbrt
 
         // SdfCarving Private Members
         private readonly SdfNode field;
-        private readonly SdfVector center;
+        private readonly Vector3<double> center;
         private readonly double radius, lipschitz;
         private double[] sphereX = new double[64], sphereY = new double[64], sphereZ = new double[64], sphereR = new double[64];
         private double[] pointX = new double[256], pointY = new double[256], pointZ = new double[256];
@@ -892,7 +892,7 @@ namespace pbrt
     public static class SdfCarvedHulls
     {
         // A lower bound of the distance of p to the union of the volumes (negative inside one of them)
-        public static double Beyond(double[][] hulls, SdfVector p)
+        public static double Beyond(double[][] hulls, Vector3<double> p)
         {
             double smallest = double.PositiveInfinity;
             for (int h = 0; h < hulls.Length; ++h)
@@ -937,12 +937,12 @@ namespace pbrt
 
         // For each convex volume the largest signed distance to a plane (at most the distance to the volume, negative inside
         // it), and the smallest of these over the volumes: at most the distance to all of them
-        private double Beyond(SdfVector p)
+        private double Beyond(Vector3<double> p)
         {
             return SdfCarvedHulls.Beyond(hulls, p);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double beyond = Beyond(p);
             return beyond > epsilon ? beyond * lipschitz : source.Evaluate(p);
@@ -953,7 +953,7 @@ namespace pbrt
             return lipschitz;
         }
 
-        public override double Lipschitz(SdfVector center, double radius)
+        public override double Lipschitz(Vector3<double> center, double radius)
         {
             // The local bound of the field only where the whole ball is on the side of the field
             return Beyond(center) + radius <= epsilon ? source.Lipschitz(center, radius) : lipschitz;
@@ -974,17 +974,17 @@ namespace pbrt
             return source.IsExactInside();
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return source.Bounds(out lower, out upper, out grows);
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             return source.AnalyticGradient(p, h);
         }
 
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             source.Weights(p, w, weight);
         }

@@ -184,11 +184,11 @@ namespace pbrt
                 }
                 if (name == "b-spline")
                 {
-                    SdfVector[] points = new SdfVector[9];
+                    Vector3<double>[] points = new Vector3<double>[9];
                     double[] widths = new double[9];
                     for (int i = 0; i < 9; ++i)
                     {
-                        points[i] = new SdfVector(g[i], 0, 0);
+                        points[i] = new Vector3<double>(g[i], 0, 0);
                     }
                     Ribbons2.Run run = Ribbons2.FromSpline(points, widths, null);
                     for (int c = 0; c < 7; ++c)

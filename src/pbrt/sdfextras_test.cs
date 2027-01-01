@@ -27,7 +27,7 @@ namespace pbrt
             int wrong = 0, inside = 0;
             for (int i = 0; i < 20000; ++i)
             {
-                SdfVector p = SdfWarpsTests.Random(ref rng, 1.2);
+                Vector3<double> p = SdfWarpsTests.Random(ref rng, 1.2);
                 double expected = reference.Evaluate(p), value = screw.Evaluate(p);
                 inside += expected < 0 ? 1 : 0;
                 wrong += std.abs(expected - value) > 1e-9 ? 1 : 0;
@@ -47,7 +47,7 @@ namespace pbrt
             RNG rng = new RNG(7);
             for (int i = 0; i < 2000; ++i)
             {
-                SdfVector p = SdfWarpsTests.Random(ref rng, 1.2);
+                Vector3<double> p = SdfWarpsTests.Random(ref rng, 1.2);
                 CHECK(std.abs(plain.Evaluate(p) - flat.Evaluate(p)) < 1e-12);
             }
             string field = "taper(box(0.4, 0.5, 0.3), 0.6)";
@@ -56,8 +56,8 @@ namespace pbrt
             SdfWarpsTests.CheckBox(field, 1.5);
             // At the top of the box (y = 0.5) the section is 1.3 times wider, at the bottom 0.7 times
             SdfNode node = SdfWarpsTests.Parse(field);
-            CHECK(node.Evaluate(new SdfVector(0.4 * 1.3 * 0.99, 0.5 * 0.99, 0)) < 0);
-            CHECK(node.Evaluate(new SdfVector(0.4 * 0.7 * 1.02, -0.5 * 0.99, 0)) > 0);
+            CHECK(node.Evaluate(new Vector3<double>(0.4 * 1.3 * 0.99, 0.5 * 0.99, 0)) < 0);
+            CHECK(node.Evaluate(new Vector3<double>(0.4 * 0.7 * 1.02, -0.5 * 0.99, 0)) > 0);
         }
 
         // The minimal surfaces: compiled, within the slope bound, and a thin sheet that the field says is near
@@ -74,9 +74,9 @@ namespace pbrt
                 int tooSteep = 0, inside = 0;
                 for (int i = 0; i < 20000; ++i)
                 {
-                    SdfVector p = SdfWarpsTests.Random(ref rng, 1.5);
-                    SdfVector q = p + new SdfVector(0.001, 0.002, -0.0015);
-                    tooSteep += std.abs(node.Evaluate(p) - node.Evaluate(q)) > (q - p).Length() * node.Lipschitz() + 1e-12 ? 1 : 0;
+                    Vector3<double> p = SdfWarpsTests.Random(ref rng, 1.5);
+                    Vector3<double> q = p + new Vector3<double>(0.001, 0.002, -0.0015);
+                    tooSteep += std.abs(node.Evaluate(p) - node.Evaluate(q)) > Length(q - p) * node.Lipschitz() + 1e-12 ? 1 : 0;
                     inside += node.Evaluate(p) < 0 ? 1 : 0;
                 }
                 Console.WriteLine("tpms {0}: {1} steps above the bound, {2} of 20000 inside", kind, tooSteep, inside);
@@ -87,7 +87,7 @@ namespace pbrt
             // The sheet is steepest at most as the bound says: the slope of f over the bound is the field's own slope
             SdfNode gyroid = SdfWarpsTests.Parse("tpms(\"p\", 1.0, 0.04)");
             // P surface: cos x + cos y + cos z = 0 at (0.25, 0.25, 0.5) periods
-            CHECK(std.abs(gyroid.Evaluate(new SdfVector(0.25, 0.25, 0.25)) + 0.04) < 1e-12);
+            CHECK(std.abs(gyroid.Evaluate(new Vector3<double>(0.25, 0.25, 0.25)) + 0.04) < 1e-12);
         }
 
         // The Mandelbox and the Sierpinski tetrahedron
@@ -99,7 +99,7 @@ namespace pbrt
             int inside = 0;
             for (int i = 0; i < 20000; ++i)
             {
-                SdfVector p = SdfWarpsTests.Random(ref rng, 6);
+                Vector3<double> p = SdfWarpsTests.Random(ref rng, 6);
                 double value = box.Evaluate(p);
                 CHECK(!double.IsNaN(value));
                 inside += value < 0 ? 1 : 0;
@@ -109,17 +109,17 @@ namespace pbrt
 
             // Depth 0 is the tetrahedron itself: the centre and the corners are in it
             SdfNode tetrahedron = SdfWarpsTests.Parse("sierpinski(0)");
-            CHECK(tetrahedron.Evaluate(new SdfVector(0, 0, 0)) < 0);
-            CHECK(tetrahedron.Evaluate(new SdfVector(0.99, 0.99, 0.99)) < 0);
-            CHECK(tetrahedron.Evaluate(new SdfVector(1.1, 1.1, 1.1)) > 0);
+            CHECK(tetrahedron.Evaluate(new Vector3<double>(0, 0, 0)) < 0);
+            CHECK(tetrahedron.Evaluate(new Vector3<double>(0.99, 0.99, 0.99)) < 0);
+            CHECK(tetrahedron.Evaluate(new Vector3<double>(1.1, 1.1, 1.1)) > 0);
             // At depth 3 the centre is carved out and the corners stay; the set only loses volume with the depth
             SdfNode deep = SdfWarpsTests.Parse("sierpinski(3)");
-            CHECK(deep.Evaluate(new SdfVector(0, 0, 0)) > 0);
-            CHECK(deep.Evaluate(new SdfVector(0.99, 0.99, 0.99)) < 0);
+            CHECK(deep.Evaluate(new Vector3<double>(0, 0, 0)) > 0);
+            CHECK(deep.Evaluate(new Vector3<double>(0.99, 0.99, 0.99)) < 0);
             int grown = 0;
             for (int i = 0; i < 20000; ++i)
             {
-                SdfVector p = SdfWarpsTests.Random(ref rng, 1.3);
+                Vector3<double> p = SdfWarpsTests.Random(ref rng, 1.3);
                 grown += deep.Evaluate(p) < tetrahedron.Evaluate(p) - 1e-12 ? 1 : 0;
             }
             CHECK_EQ(grown, 0);
@@ -146,7 +146,7 @@ namespace pbrt
                 int wrong = 0;
                 for (int i = 0; i < 20000; ++i)
                 {
-                    SdfVector p = SdfWarpsTests.Random(ref rng, 1.6);
+                    Vector3<double> p = SdfWarpsTests.Random(ref rng, 1.6);
                     double value = node.Evaluate(p);
                     if (name.EndsWith("union"))
                     {
@@ -162,7 +162,7 @@ namespace pbrt
             }
             // Values of fOpUnionStairs by hand: s = r / n = 0.1, u = b - r = -0.15 for b = 0.2
             SdfNode stairs = SdfWarpsTests.Parse("stairsunion(translate(sphere(0.1), -0.15, 0, 0), translate(sphere(0.1), 0.3, 0, 0), 0.35, 4)");
-            double da = stairs.Evaluate(new SdfVector(0, 0, 0));
+            double da = stairs.Evaluate(new Vector3<double>(0, 0, 0));
             CHECK(!double.IsNaN(da));
         }
 
@@ -175,7 +175,7 @@ namespace pbrt
             for (int i = 0; i < 64; ++i)
             {
                 double t = 2 * Math.PI * i / 64;
-                SdfVector onCurve = new SdfVector(0.7 * std.sin(3 * t + Math.PI / 2), 0.6 * std.sin(2 * t), 0.7 * std.sin(5 * t));
+                Vector3<double> onCurve = new Vector3<double>(0.7 * std.sin(3 * t + Math.PI / 2), 0.6 * std.sin(2 * t), 0.7 * std.sin(5 * t));
                 CHECK(std.abs(node.Evaluate(onCurve) + 0.06) < 2e-3);
             }
             SdfWarpsTests.CheckSlope(field, 1.0, 0);
@@ -201,7 +201,7 @@ namespace pbrt
             int wrong = 0;
             for (int n = 0; n < 400; ++n)
             {
-                SdfVector p = SdfWarpsTests.Random(ref rng, 1.0);
+                Vector3<double> p = SdfWarpsTests.Random(ref rng, 1.0);
                 double least = double.PositiveInfinity;
                 for (int i = 0; i < dense; ++i)
                 {
@@ -222,24 +222,24 @@ namespace pbrt
             for (int i = 0; i <= 20; ++i)
             {
                 double u = i / 20.0, angle = 2 * Math.PI * 2.5 * u;
-                CHECK(std.abs(helix.Evaluate(new SdfVector(0.5 * std.cos(angle), 0.3 * 2.5 * (u - 0.5), 0.5 * std.sin(angle))) + 0.05) < 2e-4);
+                CHECK(std.abs(helix.Evaluate(new Vector3<double>(0.5 * std.cos(angle), 0.3 * 2.5 * (u - 0.5), 0.5 * std.sin(angle))) + 0.05) < 2e-4);
             }
             // Beyond the end the tube is a round cap: the distance to the end less the radius
-            SdfVector end = new SdfVector(0.5 * std.cos(2 * Math.PI * 2.5), 0.3 * 2.5 * 0.5, 0.5 * std.sin(2 * Math.PI * 2.5));
-            CHECK(std.abs(helix.Evaluate(end + new SdfVector(0, 0.4, 0)) - (0.4 - 0.05)) < 2e-3);
+            Vector3<double> end = new Vector3<double>(0.5 * std.cos(2 * Math.PI * 2.5), 0.3 * 2.5 * 0.5, 0.5 * std.sin(2 * Math.PI * 2.5));
+            CHECK(std.abs(helix.Evaluate(end + new Vector3<double>(0, 0.4, 0)) - (0.4 - 0.05)) < 2e-3);
             string open = "spline(0.05, 0, -0.8,0,0, -0.3,0.5,0.2, 0.2,-0.3,-0.2, 0.6,0.4,0.1, 0.9,0,0.3)";
             string loop = "spline(0.05, 1, -0.6,0,0, 0,0.6,0.3, 0.6,0,0, 0,-0.6,-0.3)";
             SdfNode curve = SdfWarpsTests.Parse(open), ring = SdfWarpsTests.Parse(loop);
             double[] controls = { -0.3, 0.5, 0.2, 0.2, -0.3, -0.2, 0.6, 0.4, 0.1 };
             for (int i = 0; i < controls.Length; i += 3)
             {
-                CHECK(std.abs(curve.Evaluate(new SdfVector(controls[i], controls[i + 1], controls[i + 2])) + 0.05) < 2e-4);
+                CHECK(std.abs(curve.Evaluate(new Vector3<double>(controls[i], controls[i + 1], controls[i + 2])) + 0.05) < 2e-4);
             }
             // The end points of an open spline, and a point of the loop
-            CHECK(std.abs(curve.Evaluate(new SdfVector(-0.8, 0, 0)) + 0.05) < 2e-4);
-            CHECK(std.abs(curve.Evaluate(new SdfVector(0.9, 0, 0.3)) + 0.05) < 2e-4);
-            CHECK(std.abs(ring.Evaluate(new SdfVector(0, 0.6, 0.3)) + 0.05) < 2e-4);
-            CHECK(std.abs(curve.Evaluate(new SdfVector(-1.2, 0, 0)) - (0.4 - 0.05)) < 1e-3);
+            CHECK(std.abs(curve.Evaluate(new Vector3<double>(-0.8, 0, 0)) + 0.05) < 2e-4);
+            CHECK(std.abs(curve.Evaluate(new Vector3<double>(0.9, 0, 0.3)) + 0.05) < 2e-4);
+            CHECK(std.abs(ring.Evaluate(new Vector3<double>(0, 0.6, 0.3)) + 0.05) < 2e-4);
+            CHECK(std.abs(curve.Evaluate(new Vector3<double>(-1.2, 0, 0)) - (0.4 - 0.05)) < 1e-3);
             string[] fields = { "helix(0.5, 0.3, 2.5, 0.05)", open, loop };
             foreach (string field in fields)
             {
@@ -257,10 +257,10 @@ namespace pbrt
             int different = 0, inside = 0;
             for (int i = 0; i < 20000; ++i)
             {
-                SdfVector p = SdfWarpsTests.Random(ref rng, 1.0);
+                Vector3<double> p = SdfWarpsTests.Random(ref rng, 1.0);
                 double value = node.Evaluate(p);
                 CHECK(!double.IsNaN(value));
-                different += std.abs(value - node.Evaluate(p + new SdfVector(2, -4, 6))) > 1e-9 * std.max(1, std.abs(value)) ? 1 : 0;
+                different += std.abs(value - node.Evaluate(p + new Vector3<double>(2, -4, 6))) > 1e-9 * std.max(1, std.abs(value)) ? 1 : 0;
                 inside += value < 0 ? 1 : 0;
             }
             Console.WriteLine("apollonian: {0} of 20000 differ after a period, {1} inside", different, inside);
@@ -279,7 +279,7 @@ namespace pbrt
                 SdfNode compiled = SdfCompiledNode.Compile(walked);
                 CHECK(compiled is SdfCompiledNode);
                 RNG rng = new RNG(23);
-                SdfVector[] points = new SdfVector[200000];
+                Vector3<double>[] points = new Vector3<double>[200000];
                 for (int i = 0; i < points.Length; ++i)
                 {
                     points[i] = SdfWarpsTests.Random(ref rng, 1.2);

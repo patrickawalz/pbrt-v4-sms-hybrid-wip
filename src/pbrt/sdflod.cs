@@ -33,22 +33,22 @@ namespace pbrt
     public abstract class SdfConvexVolume
     {
         // The distance from p to the volume (0 inside)
-        public abstract double Distance(SdfVector p);
+        public abstract double Distance(Vector3<double> p);
 
         // The distance from a point inside to the boundary (0 outside)
-        public abstract double Depth(SdfVector p);
+        public abstract double Depth(Vector3<double> p);
 
-        public abstract bool Contains(SdfVector p);
+        public abstract bool Contains(Vector3<double> p);
 
         // The radius of the sphere about Center that holds the volume
         public abstract double Radius();
 
-        public abstract SdfVector Center();
+        public abstract Vector3<double> Center();
 
-        public abstract void Box(out SdfVector lower, out SdfVector upper);
+        public abstract void Box(out Vector3<double> lower, out Vector3<double> upper);
 
         // About `count` points of the boundary, and a radius within which every point of the boundary has one of them
-        public abstract SdfVector[] BoundaryPoints(int count, out double covering);
+        public abstract Vector3<double>[] BoundaryPoints(int count, out double covering);
 
         // The distance from the point to the volume (0 inside) as a compiled expression
         public abstract Expression CompileDistance(SdfCompileContext context, Expression x, Expression y, Expression z);
@@ -56,15 +56,15 @@ namespace pbrt
 
     public sealed class SdfSphereVolume : SdfConvexVolume
     {
-        public SdfSphereVolume(SdfVector center, double radius)
+        public SdfSphereVolume(Vector3<double> center, double radius)
         {
             this.center = center;
             this.radius = radius;
         }
 
-        public override double Distance(SdfVector p)
+        public override double Distance(Vector3<double> p)
         {
-            return std.max((p - center).Length() - radius, 0);
+            return std.max(Length(p - center) - radius, 0);
         }
 
         public override Expression CompileDistance(SdfCompileContext context, Expression x, Expression y, Expression z)
@@ -76,14 +76,14 @@ namespace pbrt
             return context.Define(context.Max(context.Subtract(context.Sqrt(squared), context.Constant(radius)), context.Constant(0)));
         }
 
-        public override double Depth(SdfVector p)
+        public override double Depth(Vector3<double> p)
         {
-            return std.max(radius - (p - center).Length(), 0);
+            return std.max(radius - Length(p - center), 0);
         }
 
-        public override bool Contains(SdfVector p)
+        public override bool Contains(Vector3<double> p)
         {
-            return (p - center).Length() <= radius;
+            return Length(p - center) <= radius;
         }
 
         public override double Radius()
@@ -91,46 +91,46 @@ namespace pbrt
             return radius;
         }
 
-        public override SdfVector Center()
+        public override Vector3<double> Center()
         {
             return center;
         }
 
-        public override void Box(out SdfVector lower, out SdfVector upper)
+        public override void Box(out Vector3<double> lower, out Vector3<double> upper)
         {
-            lower = center - new SdfVector(radius, radius, radius);
-            upper = center + new SdfVector(radius, radius, radius);
+            lower = center - new Vector3<double>(radius, radius, radius);
+            upper = center + new Vector3<double>(radius, radius, radius);
         }
 
         // The Fibonacci lattice of the sphere; no point of the sphere is farther than twice the mean spacing sqrt(4 pi / n) radius from one
-        public override SdfVector[] BoundaryPoints(int count, out double covering)
+        public override Vector3<double>[] BoundaryPoints(int count, out double covering)
         {
-            SdfVector[] points = new SdfVector[count];
+            Vector3<double>[] points = new Vector3<double>[count];
             double golden = Math.PI * (3 - std.sqrt(5));
             for (int i = 0; i < count; ++i)
             {
                 double z = 1 - 2 * (i + 0.5) / count;
                 double r = std.sqrt(std.max(0, 1 - z * z));
                 double phi = golden * i;
-                points[i] = center + radius * new SdfVector(r * std.cos(phi), r * std.sin(phi), z);
+                points[i] = center + radius * new Vector3<double>(r * std.cos(phi), r * std.sin(phi), z);
             }
             covering = 2 * radius * std.sqrt(4 * Math.PI / count);
             return points;
         }
 
-        private SdfVector center;
+        private Vector3<double> center;
         private double radius;
     }
 
     public sealed class SdfBoxVolume : SdfConvexVolume
     {
-        public SdfBoxVolume(SdfVector lower, SdfVector upper)
+        public SdfBoxVolume(Vector3<double> lower, Vector3<double> upper)
         {
             this.lower = lower;
             this.upper = upper;
         }
 
-        public override double Distance(SdfVector p)
+        public override double Distance(Vector3<double> p)
         {
             return SdfExtent.Distance(p, lower, upper);
         }
@@ -140,7 +140,7 @@ namespace pbrt
             return context.Define(context.Sqrt(context.BoxDistance(lower, upper, x, y, z)));
         }
 
-        public override double Depth(SdfVector p)
+        public override double Depth(Vector3<double> p)
         {
             if (!Contains(p))
             {
@@ -149,33 +149,33 @@ namespace pbrt
             return std.min(std.min(std.min(p.x - lower.x, upper.x - p.x), std.min(p.y - lower.y, upper.y - p.y)), std.min(p.z - lower.z, upper.z - p.z));
         }
 
-        public override bool Contains(SdfVector p)
+        public override bool Contains(Vector3<double> p)
         {
             return p.x >= lower.x && p.x <= upper.x && p.y >= lower.y && p.y <= upper.y && p.z >= lower.z && p.z <= upper.z;
         }
 
         public override double Radius()
         {
-            return 0.5 * (upper - lower).Length();
+            return 0.5 * Length(upper - lower);
         }
 
-        public override SdfVector Center()
+        public override Vector3<double> Center()
         {
             return 0.5 * (lower + upper);
         }
 
-        public override void Box(out SdfVector lowerBound, out SdfVector upperBound)
+        public override void Box(out Vector3<double> lowerBound, out Vector3<double> upperBound)
         {
             lowerBound = lower;
             upperBound = upper;
         }
 
         // A grid on each of the six faces; the half diagonal of a cell covers its face
-        public override SdfVector[] BoundaryPoints(int count, out double covering)
+        public override Vector3<double>[] BoundaryPoints(int count, out double covering)
         {
             int m = std.max(2, (int)std.ceil(std.sqrt(count / 6.0)));
-            SdfVector size = upper - lower;
-            SdfVector[] points = new SdfVector[6 * m * m];
+            Vector3<double> size = upper - lower;
+            Vector3<double>[] points = new Vector3<double>[6 * m * m];
             int k = 0;
             double worst = 0;
             for (int face = 0; face < 6; ++face)
@@ -195,7 +195,7 @@ namespace pbrt
                         c[axis] = high ? lo[axis] + s[axis] : lo[axis];
                         c[a] = lo[a] + (i + 0.5) * cellA;
                         c[b] = lo[b] + (j + 0.5) * cellB;
-                        points[k++] = new SdfVector(c[0], c[1], c[2]);
+                        points[k++] = new Vector3<double>(c[0], c[1], c[2]);
                     }
                 }
             }
@@ -203,7 +203,7 @@ namespace pbrt
             return points;
         }
 
-        private SdfVector lower, upper;
+        private Vector3<double> lower, upper;
     }
 
     // SdfConservativeProxy Definition (the proxy node P of the paper)
@@ -223,7 +223,7 @@ namespace pbrt
         public static double Epsilon(SdfNode field, SdfConvexVolume volume, bool inside)
         {
             double covering;
-            SdfVector[] points = volume.BoundaryPoints(4096, out covering);
+            Vector3<double>[] points = volume.BoundaryPoints(4096, out covering);
             double least = double.MaxValue;
             for (int i = 0; i < points.Length; ++i)
             {
@@ -252,7 +252,7 @@ namespace pbrt
             return result;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             if (inside)
             {
@@ -278,7 +278,7 @@ namespace pbrt
 
         // The value jumps at the boundary of the volume, so the bounds that the Lipschitz constant gives about a point do not hold over a ball that
         // meets it: the bounds are those of the field over the part of the ball inside the volume and of the box distance over the rest
-        public override SdfNode Prune(SdfVector center, double radius, out double least, out double most)
+        public override SdfNode Prune(Vector3<double> center, double radius, out double least, out double most)
         {
             double distance = volume.Distance(center);
             if (inside)
@@ -303,7 +303,7 @@ namespace pbrt
             return new SdfConservativeProxy(pruned, volume, false, epsilon);
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             if (inside ? volume.Contains(p) : !volume.Contains(p))
             {
@@ -312,7 +312,7 @@ namespace pbrt
             return child.AnalyticGradient(p, h);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             if (inside)
             {
@@ -370,7 +370,7 @@ namespace pbrt
             return result;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double v = volume.Distance(p);
             if (v <= 0)
@@ -403,7 +403,7 @@ namespace pbrt
         }
 
         // The field is continuous, scaled by 1 / lambda inside, so the distance to the surface is lambda times its value there
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             volume.Box(out lower, out upper);
             grows = true;
@@ -420,7 +420,7 @@ namespace pbrt
     public sealed class SdfLevelOfDetail : SdfNode
     {
         // `deviation` below 0: estimated (see Deviation)
-        public SdfLevelOfDetail(SdfNode high, SdfNode low, SdfVector viewer, double r, double deltaR, double deviation)
+        public SdfLevelOfDetail(SdfNode high, SdfNode low, Vector3<double> viewer, double r, double deltaR, double deviation)
         {
             this.high = high;
             this.low = low;
@@ -435,22 +435,22 @@ namespace pbrt
         // with a safety factor 1.25 (not a proof: "float lodDeviation" gives it where it is known)
         public static double Deviation(SdfNode high, SdfNode low)
         {
-            SdfVector lowerA, upperA, lowerB, upperB;
+            Vector3<double> lowerA, upperA, lowerB, upperB;
             bool growsA, growsB;
             if (!high.Bounds(out lowerA, out upperA, out growsA) || !low.Bounds(out lowerB, out upperB, out growsB))
             {
                 return 1;
             }
-            SdfVector lower = new SdfVector(std.min(lowerA.x, lowerB.x), std.min(lowerA.y, lowerB.y), std.min(lowerA.z, lowerB.z));
-            SdfVector upper = new SdfVector(std.max(upperA.x, upperB.x), std.max(upperA.y, upperB.y), std.max(upperA.z, upperB.z));
-            SdfVector size = upper - lower;
+            Vector3<double> lower = new Vector3<double>(std.min(lowerA.x, lowerB.x), std.min(lowerA.y, lowerB.y), std.min(lowerA.z, lowerB.z));
+            Vector3<double> upper = new Vector3<double>(std.max(upperA.x, upperB.x), std.max(upperA.y, upperB.y), std.max(upperA.z, upperB.z));
+            Vector3<double> size = upper - lower;
             lower = lower - 0.25 * size;
             upper = upper + 0.25 * size;
             RNG random = new RNG(12345);
             double worst = 0;
             for (int i = 0; i < 20000; ++i)
             {
-                SdfVector p = new SdfVector(lower.x + random.Uniform<double>() * (upper.x - lower.x), lower.y + random.Uniform<double>() * (upper.y - lower.y),
+                Vector3<double> p = new Vector3<double>(lower.x + random.Uniform<double>() * (upper.x - lower.x), lower.y + random.Uniform<double>() * (upper.y - lower.y),
                                             lower.z + random.Uniform<double>() * (upper.z - lower.z));
                 worst = std.max(worst, std.abs(high.Evaluate(p) - low.Evaluate(p)));
             }
@@ -463,9 +463,9 @@ namespace pbrt
         }
 
         // 0 up to the distance r of the viewer, 1 from r + dr
-        public double Alpha(SdfVector p)
+        public double Alpha(Vector3<double> p)
         {
-            double d = (p - viewer).Length();
+            double d = Length(p - viewer);
             if (d <= r)
             {
                 return 0;
@@ -499,7 +499,7 @@ namespace pbrt
             return result;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double alpha = Alpha(p);
             if (alpha <= 0)
@@ -528,14 +528,14 @@ namespace pbrt
             return this;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
-            SdfVector lowerA, upperA, lowerB, upperB;
+            Vector3<double> lowerA, upperA, lowerB, upperB;
             bool growsA, growsB;
             if (high.Bounds(out lowerA, out upperA, out growsA) && low.Bounds(out lowerB, out upperB, out growsB))
             {
-                lower = new SdfVector(std.min(lowerA.x, lowerB.x), std.min(lowerA.y, lowerB.y), std.min(lowerA.z, lowerB.z));
-                upper = new SdfVector(std.max(upperA.x, upperB.x), std.max(upperA.y, upperB.y), std.max(upperA.z, upperB.z));
+                lower = new Vector3<double>(std.min(lowerA.x, lowerB.x), std.min(lowerA.y, lowerB.y), std.min(lowerA.z, lowerB.z));
+                upper = new Vector3<double>(std.max(upperA.x, upperB.x), std.max(upperA.y, upperB.y), std.max(upperA.z, upperB.z));
                 grows = false;
                 return true;
             }
@@ -543,7 +543,7 @@ namespace pbrt
         }
 
         private SdfNode high, low;
-        private SdfVector viewer;
+        private Vector3<double> viewer;
         private double r, deltaR, deviation, lambda;
     }
 
@@ -557,7 +557,7 @@ namespace pbrt
             this.steps = steps;
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return simplified.Evaluate(p);
         }
@@ -567,7 +567,7 @@ namespace pbrt
             return simplified.Lipschitz();
         }
 
-        public override double Lipschitz(SdfVector center, double radius)
+        public override double Lipschitz(Vector3<double> center, double radius)
         {
             return simplified.Lipschitz(center, radius);
         }
@@ -592,59 +592,59 @@ namespace pbrt
             return this;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return simplified.Bounds(out lower, out upper, out grows);
         }
 
-        public override SdfNode Prune(SdfVector center, double radius, out double least, out double most)
+        public override SdfNode Prune(Vector3<double> center, double radius, out double least, out double most)
         {
             // (the ray steps use the value of the simplified field only)
             return simplified.Prune(center, radius, out least, out most);
         }
 
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             return Warped(p, h, true);
         }
 
-        public override SdfVector Gradient(SdfVector p, double h, bool analytic)
+        public override Vector3<double> Gradient(Vector3<double> p, double h, bool analytic)
         {
             return Warped(p, h, analytic);
         }
 
         // The geometric gradient of the simplified field, and with it the warped normal: the direction of the gradient of the detailed field at the
         // projection of p onto the surface of the simplified one, with the length of the geometric gradient
-        private SdfVector Warped(SdfVector p, double h, bool analytic)
+        private Vector3<double> Warped(Vector3<double> p, double h, bool analytic)
         {
-            SdfVector geometric = simplified.Gradient(p, h, analytic);
-            double length = geometric.Length();
+            Vector3<double> geometric = simplified.Gradient(p, h, analytic);
+            double length = Length(geometric);
             if (!(length > 0))
             {
                 return geometric;
             }
-            SdfVector n = geometric / length;
-            SdfVector q = p;
-            SdfVector direction = n;
+            Vector3<double> n = geometric / length;
+            Vector3<double> q = p;
+            Vector3<double> direction = n;
             for (int i = 0; i < steps; ++i)
             {
                 q = q - simplified.Evaluate(q) * direction;
-                SdfVector g = simplified.Gradient(q, h, analytic);
-                double gl = g.Length();
+                Vector3<double> g = simplified.Gradient(q, h, analytic);
+                double gl = Length(g);
                 if (gl > 0)
                 {
                     direction = g / gl;
                 }
             }
-            SdfVector warped = detailed.Gradient(q, h, analytic);
-            double warpedLength = warped.Length();
+            Vector3<double> warped = detailed.Gradient(q, h, analytic);
+            double warpedLength = Length(warped);
             if (!(warpedLength > 0))
             {
                 return geometric;
             }
             warped = warped / warpedLength;
             // a normal that points into the surface is replaced by the geometric one (figure 19)
-            if (SdfVector.Dot(warped, n) < 0)
+            if (Dot(warped, n) < 0)
             {
                 return geometric;
             }

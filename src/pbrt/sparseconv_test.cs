@@ -13,7 +13,7 @@ namespace pbrt
             return new ScProcess(mean, new ScCovariance(kernel, 1, map, kernelScale), impulses, weights);
         }
 
-        private static ScProcess SquaredExponential(double lengthScale, int impulses, ScWeights weights, SdfVector aniso)
+        private static ScProcess SquaredExponential(double lengthScale, int impulses, ScWeights weights, Vector3<double> aniso)
         {
             ScMatrix3 map = ScMatrix3.Diagonal(std.sqrt(aniso.x), std.sqrt(aniso.y), std.sqrt(aniso.z)).Scaled(std.sqrt(2) / lengthScale);
             return Make(new ScSquaredExponentialKernel(), map, 4, impulses, weights, new GpConstantMean(0));
@@ -24,13 +24,13 @@ namespace pbrt
         public static void NoiseCovariance()
         {
             double lengthScale = 0.5;
-            SdfVector aniso = new SdfVector(1, 2.0, 0.5);
+            Vector3<double> aniso = new Vector3<double>(1, 2.0, 0.5);
             double worst = 0;
             foreach (ScWeights weights in new ScWeights[] { ScWeights.Bernoulli, ScWeights.Normal })
             {
                 ScProcess process = SquaredExponential(lengthScale, 24, weights, aniso);
-                SdfVector origin = new SdfVector(0.3, -0.2, 0.7);
-                SdfVector[] offsets = { new SdfVector(0, 0, 0), new SdfVector(0.3, 0, 0), new SdfVector(0, 0.35, 0), new SdfVector(0, 0, 0.6), new SdfVector(0.4, 0.2, -0.3) };
+                Vector3<double> origin = new Vector3<double>(0.3, -0.2, 0.7);
+                Vector3<double>[] offsets = { new Vector3<double>(0, 0, 0), new Vector3<double>(0.3, 0, 0), new Vector3<double>(0, 0.35, 0), new Vector3<double>(0, 0, 0.6), new Vector3<double>(0.4, 0.2, -0.3) };
                 int count = 6000;
                 double[] sums = new double[offsets.Length];
                 for (uint seed = 1; seed <= count; ++seed)
@@ -43,7 +43,7 @@ namespace pbrt
                 }
                 for (int i = 0; i < offsets.Length; ++i)
                 {
-                    SdfVector d = offsets[i];
+                    Vector3<double> d = offsets[i];
                     double s = aniso.x * d.x * d.x + aniso.y * d.y * d.y + aniso.z * d.z * d.z;
                     double expected = std.exp(-s / (2 * lengthScale * lengthScale));
                     double measured = sums[i] / count;
@@ -61,13 +61,13 @@ namespace pbrt
         public static void GradientVariance()
         {
             double lengthScale = 0.4;
-            ScProcess process = SquaredExponential(lengthScale, 24, ScWeights.Bernoulli, new SdfVector(1, 1, 1));
+            ScProcess process = SquaredExponential(lengthScale, 24, ScWeights.Bernoulli, new Vector3<double>(1, 1, 1));
             double sum = 0, sumY = 0;
             int count = 6000;
             for (uint seed = 1; seed <= count; ++seed)
             {
-                SdfVector gradient;
-                process.Noise(new SdfVector(0.1, 0.2, 0.3), seed, out gradient);
+                Vector3<double> gradient;
+                process.Noise(new Vector3<double>(0.1, 0.2, 0.3), seed, out gradient);
                 sum += gradient.x * gradient.x;
                 sumY += gradient.y * gradient.y;
             }
@@ -83,19 +83,19 @@ namespace pbrt
         {
             double lengthScale = 0.5;
             ScProcess process = Make(new ScMaternKernel(2.5, lengthScale), ScMatrix3.Identity, 3, 24, ScWeights.Bernoulli, new GpConstantMean(0));
-            SdfVector origin = new SdfVector(0.3, -0.2, 0.7);
+            Vector3<double> origin = new Vector3<double>(0.3, -0.2, 0.7);
             double[] distances = { 0.0, 0.25, 0.5, 1.0 };
             int count = 5000;
             double[] sums = new double[distances.Length];
             double gradientSum = 0;
             for (uint seed = 1; seed <= count; ++seed)
             {
-                SdfVector gradient;
+                Vector3<double> gradient;
                 double v0 = process.Noise(origin, seed, out gradient);
                 gradientSum += gradient.z * gradient.z;
                 for (int i = 0; i < distances.Length; ++i)
                 {
-                    sums[i] += v0 * process.Noise(origin + new SdfVector(0, 0, distances[i]), seed, out _);
+                    sums[i] += v0 * process.Noise(origin + new Vector3<double>(0, 0, distances[i]), seed, out _);
                 }
             }
             ScMaternKernel reference = new ScMaternKernel(2.5, lengthScale);
@@ -117,13 +117,13 @@ namespace pbrt
         public static void GradientIsDerivative()
         {
             List<ScProcess> processes = new List<ScProcess>();
-            processes.Add(SquaredExponential(0.3, 8, ScWeights.Bernoulli, new SdfVector(1, 1.5, 0.7)));
+            processes.Add(SquaredExponential(0.3, 8, ScWeights.Bernoulli, new Vector3<double>(1, 1.5, 0.7)));
             processes.Add(Make(new ScMaternKernel(2.5, 0.3), ScMatrix3.Diagonal(1, 1.2, 0.8), 3, 8, ScWeights.Normal, new GpConstantMean(0)));
-            processes.Add(Make(new ScGaborAnisotropicKernel(3, 4, new SdfVector(1, 1, 0)), ScMatrix3.Identity, 3, 8, ScWeights.Bernoulli, new GpConstantMean(0)));
+            processes.Add(Make(new ScGaborAnisotropicKernel(3, 4, new Vector3<double>(1, 1, 0)), ScMatrix3.Identity, 3, 8, ScWeights.Bernoulli, new GpConstantMean(0)));
             processes.Add(Make(new ScGaborIsotropicKernel(3, 4), ScMatrix3.Identity, 3, 8, ScWeights.Bernoulli, new GpConstantMean(0)));
-            ScProcess scaled = SquaredExponential(0.3, 8, ScWeights.Bernoulli, new SdfVector(1, 1, 1));
-            scaled.covariance.lengthScaleField = new ScRampField(1, 4, new SdfVector(-1, 0, 0), new SdfVector(1, 0, 0), 2);
-            scaled.covariance.amplitudeField = new ScRampField(0.5, 1.5, new SdfVector(0, -1, 0), new SdfVector(0, 1, 0), 2);
+            ScProcess scaled = SquaredExponential(0.3, 8, ScWeights.Bernoulli, new Vector3<double>(1, 1, 1));
+            scaled.covariance.lengthScaleField = new ScRampField(1, 4, new Vector3<double>(-1, 0, 0), new Vector3<double>(1, 0, 0), 2);
+            scaled.covariance.amplitudeField = new ScRampField(0.5, 1.5, new Vector3<double>(0, -1, 0), new Vector3<double>(0, 1, 0), 2);
             processes.Add(scaled);
             Random random = new Random(5);
             double worst = 0;
@@ -132,15 +132,15 @@ namespace pbrt
                 ScProcess process = processes[k];
                 for (int trial = 0; trial < 60; ++trial)
                 {
-                    SdfVector p = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
+                    Vector3<double> p = new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
                     uint seed = (uint)random.Next(1, 1000000);
-                    SdfVector gradient;
+                    Vector3<double> gradient;
                     process.Evaluate(p, seed, out gradient);
                     double h = 1e-6;
-                    SdfVector fd = new SdfVector((process.Value(p + new SdfVector(h, 0, 0), seed) - process.Value(p - new SdfVector(h, 0, 0), seed)) / (2 * h),
-                                                 (process.Value(p + new SdfVector(0, h, 0), seed) - process.Value(p - new SdfVector(0, h, 0), seed)) / (2 * h),
-                                                 (process.Value(p + new SdfVector(0, 0, h), seed) - process.Value(p - new SdfVector(0, 0, h), seed)) / (2 * h));
-                    double error = (gradient - fd).Length() / std.max(1, gradient.Length());
+                    Vector3<double> fd = new Vector3<double>((process.Value(p + new Vector3<double>(h, 0, 0), seed) - process.Value(p - new Vector3<double>(h, 0, 0), seed)) / (2 * h),
+                                                 (process.Value(p + new Vector3<double>(0, h, 0), seed) - process.Value(p - new Vector3<double>(0, h, 0), seed)) / (2 * h),
+                                                 (process.Value(p + new Vector3<double>(0, 0, h), seed) - process.Value(p - new Vector3<double>(0, 0, h), seed)) / (2 * h));
+                    double error = Length(gradient - fd) / std.max(1, Length(gradient));
                     worst = std.max(worst, error);
                     if (error > 1e-4)
                     {
@@ -157,13 +157,13 @@ namespace pbrt
         public static void SegmentBoundHolds()
         {
             List<ScProcess> processes = new List<ScProcess>();
-            processes.Add(Make(new ScSquaredExponentialKernel(), ScMatrix3.Diagonal(5, 4, 6), 4, 6, ScWeights.Normal, new GpSphereMean(new SdfVector(0, 0, 0), 0.7)));
+            processes.Add(Make(new ScSquaredExponentialKernel(), ScMatrix3.Diagonal(5, 4, 6), 4, 6, ScWeights.Normal, new GpSphereMean(new Vector3<double>(0, 0, 0), 0.7)));
             processes.Add(Make(new ScMaternKernel(2.5, 0.3), ScMatrix3.Identity, 3, 6, ScWeights.Bernoulli, new GpConstantMean(0)));
-            ScProcess scaled = Make(new ScSquaredExponentialKernel(), ScMatrix3.Diagonal(5, 5, 5), 4, 6, ScWeights.Bernoulli, new GpSphereMean(new SdfVector(0, 0, 0), 0.7));
-            scaled.covariance.lengthScaleField = new ScRampField(1, 3, new SdfVector(-1, 0, 0), new SdfVector(1, 0, 0), 2);
-            scaled.covariance.amplitudeField = new ScRampField(0.5, 1.5, new SdfVector(0, -1, 0), new SdfVector(0, 1, 0), 2);
+            ScProcess scaled = Make(new ScSquaredExponentialKernel(), ScMatrix3.Diagonal(5, 5, 5), 4, 6, ScWeights.Bernoulli, new GpSphereMean(new Vector3<double>(0, 0, 0), 0.7));
+            scaled.covariance.lengthScaleField = new ScRampField(1, 3, new Vector3<double>(-1, 0, 0), new Vector3<double>(1, 0, 0), 2);
+            scaled.covariance.amplitudeField = new ScRampField(0.5, 1.5, new Vector3<double>(0, -1, 0), new Vector3<double>(0, 1, 0), 2);
             processes.Add(scaled);
-            processes.Add(Make(new ScGaborAnisotropicKernel(3.3, 5, new SdfVector(1, 0, 0)), ScMatrix3.Identity, 3, 16, ScWeights.Bernoulli, new GpSphereMean(new SdfVector(0, 0, 0), 0.7)));
+            processes.Add(Make(new ScGaborAnisotropicKernel(3.3, 5, new Vector3<double>(1, 0, 0)), ScMatrix3.Identity, 3, 16, ScWeights.Bernoulli, new GpSphereMean(new Vector3<double>(0, 0, 0), 0.7)));
             Random random = new Random(9);
             int violations = 0;
             double tightest = 0;
@@ -172,15 +172,15 @@ namespace pbrt
                 ScProcess process = processes[k];
                 for (int trial = 0; trial < 80; ++trial)
                 {
-                    SdfVector a = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
-                    SdfVector b = a + 0.3 * new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
+                    Vector3<double> a = new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
+                    Vector3<double> b = a + 0.3 * new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
                     uint seed = (uint)random.Next(1, 1000000);
                     double bound = process.SegmentLipschitz(a, b, seed);
                     for (int i = 0; i <= 40; ++i)
                     {
-                        SdfVector gradient;
+                        Vector3<double> gradient;
                         process.Evaluate(a + (b - a) * (i / 40.0), seed, out gradient);
-                        double length = gradient.Length();
+                        double length = Length(gradient);
                         tightest = std.max(tightest, length / bound);
                         if (length > bound)
                         {
@@ -200,8 +200,8 @@ namespace pbrt
                 ScProcess process = processes[k];
                 for (int trial = 0; trial < 80; ++trial)
                 {
-                    SdfVector a = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
-                    SdfVector b = a + 0.3 * new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
+                    Vector3<double> a = new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
+                    Vector3<double> b = a + 0.3 * new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
                     uint seed = (uint)random.Next(1, 1000000);
                     double bound = process.SegmentHessian(a, b, seed);
                     if (double.IsInfinity(bound))
@@ -210,8 +210,8 @@ namespace pbrt
                     }
                     for (int i = 0; i <= 20; ++i)
                     {
-                        SdfVector p = a + (b - a) * (i / 20.0);
-                        SdfVector u = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5).Normalized();
+                        Vector3<double> p = a + (b - a) * (i / 20.0);
+                        Vector3<double> u = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
                         double h = 2e-4;
                         double second = (process.Value(p + h * u, seed) - 2 * process.Value(p, seed) + process.Value(p - h * u, seed)) / (h * h);
                         hessianTightest = std.max(hessianTightest, std.abs(second) / bound);
@@ -238,7 +238,7 @@ namespace pbrt
             model.maxSteps = 20000;
             model.rigorous = true;
             ScCovariance covariance = new ScCovariance(new ScSquaredExponentialKernel(), 0.06, ScMatrix3.Diagonal(5, 5, 5), 4);
-            ScProcess noisy = new ScProcess(new GpSphereMean(new SdfVector(0, 0, 0), 0.6), covariance, 8, ScWeights.Bernoulli);
+            ScProcess noisy = new ScProcess(new GpSphereMean(new Vector3<double>(0, 0, 0), 0.6), covariance, 8, ScWeights.Bernoulli);
             model.process = noisy;
             Random random = new Random(21);
             int rays = 0, mismatches = 0, hits = 0;
@@ -246,8 +246,8 @@ namespace pbrt
             for (int trial = 0; trial < 300; ++trial)
             {
                 double theta = std.acos(1 - 2 * random.NextDouble()), phi = 2 * Math.PI * random.NextDouble();
-                SdfVector direction = new SdfVector(-std.sin(theta) * std.cos(phi), -std.sin(theta) * std.sin(phi), -std.cos(theta));
-                SdfVector origin = new SdfVector(0.9 * std.sin(theta) * std.cos(phi) + 0.2 * random.NextDouble(), 0.9 * std.sin(theta) * std.sin(phi) + 0.2 * random.NextDouble(),
+                Vector3<double> direction = new Vector3<double>(-std.sin(theta) * std.cos(phi), -std.sin(theta) * std.sin(phi), -std.cos(theta));
+                Vector3<double> origin = new Vector3<double>(0.9 * std.sin(theta) * std.cos(phi) + 0.2 * random.NextDouble(), 0.9 * std.sin(theta) * std.sin(phi) + 0.2 * random.NextDouble(),
                                                  0.9 * std.cos(theta));
                 uint seed = (uint)random.Next(1, 1000000);
                 double tEnd = 1.8;
@@ -290,7 +290,7 @@ namespace pbrt
         public static void LeavingASurface()
         {
             ScCovariance covariance = new ScCovariance(new ScSquaredExponentialKernel(), 0.04, ScMatrix3.Diagonal(5, 5, 5), 4);
-            ScProcess process = new ScProcess(new GpSphereMean(new SdfVector(0, 0, 0), 0.6), covariance, 8, ScWeights.Bernoulli);
+            ScProcess process = new ScProcess(new GpSphereMean(new Vector3<double>(0, 0, 0), 0.6), covariance, 8, ScWeights.Bernoulli);
             ScGpisModel model = new ScGpisModel();
             model.process = process;
             model.lengthScale = 0.28;
@@ -301,14 +301,14 @@ namespace pbrt
             int failures = 0;
             for (uint seed = 1; seed <= 40; ++seed)
             {
-                SdfVector origin = new SdfVector(0, 0, 1.2), direction = new SdfVector(0, 0, -1);
+                Vector3<double> origin = new Vector3<double>(0, 0, 1.2), direction = new Vector3<double>(0, 0, -1);
                 ScMarchHit first = ScRayMarcher.March(model, seed, origin, direction, 0, 3, true);
                 if (!first.hit)
                 {
                     ++failures;
                     continue;
                 }
-                SdfVector p = origin + first.t * direction;
+                Vector3<double> p = origin + first.t * direction;
                 ScMarchHit second = ScRayMarcher.March(model, seed, p, direction, 0, 3, true);
                 // (through the ball: out of its other side, about 1.2 away)
                 if (!second.hit || second.t < 0.8 || second.t > 1.6)
@@ -325,21 +325,21 @@ namespace pbrt
         public static void Cost()
         {
             ScCovariance covariance = new ScCovariance(new ScSquaredExponentialKernel(), 0.07, ScMatrix3.Diagonal(4.7, 4.7, 4.7), 4);
-            ScProcess process = new ScProcess(new GpSphereMean(new SdfVector(0, 0, 0), 1), covariance, 8, ScWeights.Bernoulli);
+            ScProcess process = new ScProcess(new GpSphereMean(new Vector3<double>(0, 0, 0), 1), covariance, 8, ScWeights.Bernoulli);
             System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
             double sum = 0;
             int n = 20000;
             for (int i = 0; i < n; ++i)
             {
-                SdfVector g;
-                sum += process.Evaluate(new SdfVector(0.9 + 1e-4 * i, 0.1, 0.2), (uint)(i % 7 + 1), out g);
+                Vector3<double> g;
+                sum += process.Evaluate(new Vector3<double>(0.9 + 1e-4 * i, 0.1, 0.2), (uint)(i % 7 + 1), out g);
             }
             double evaluate = watch.Elapsed.TotalMilliseconds / n * 1000;
             watch.Restart();
             for (int i = 0; i < n; ++i)
             {
-                SdfVector a = new SdfVector(0.9 + 1e-4 * i, 0.1, 0.2);
-                sum += process.SegmentLipschitz(a, a + new SdfVector(0.06, 0, 0), (uint)(i % 7 + 1));
+                Vector3<double> a = new Vector3<double>(0.9 + 1e-4 * i, 0.1, 0.2);
+                sum += process.SegmentLipschitz(a, a + new Vector3<double>(0.06, 0, 0), (uint)(i % 7 + 1));
             }
             double bound = watch.Elapsed.TotalMilliseconds / n * 1000;
             Console.WriteLine("  evaluate " + evaluate + " us, segment bound " + bound + " us (" + sum + ")");
@@ -355,7 +355,7 @@ namespace pbrt
             model.maxSteps = 20000;
             model.rigorous = true;
             ScCovariance covariance = new ScCovariance(kernel, 0.06, ScMatrix3.Diagonal(5, 4, 6), 4);
-            model.process = new ScProcess(new GpSphereMean(new SdfVector(0, 0, 0), 0.6), covariance, 8, ScWeights.Bernoulli);
+            model.process = new ScProcess(new GpSphereMean(new Vector3<double>(0, 0, 0), 0.6), covariance, 8, ScWeights.Bernoulli);
             return model;
         }
 
@@ -372,22 +372,22 @@ namespace pbrt
                 for (int trial = 0; trial < 40; ++trial)
                 {
                     uint seed = (uint)random.Next(1, 100000);
-                    SdfVector origin = new SdfVector(0.6, 0, 0) + 0.05 * new SdfVector(random.NextDouble(), random.NextDouble(), random.NextDouble());
-                    SdfVector target = new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5) * 2;
+                    Vector3<double> origin = new Vector3<double>(0.6, 0, 0) + 0.05 * new Vector3<double>(random.NextDouble(), random.NextDouble(), random.NextDouble());
+                    Vector3<double> target = new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5) * 2;
                     ScConditioning conditioning = ScConditioning.Create(model.process, seed, origin, target);
-                    SdfVector gradient;
+                    Vector3<double> gradient;
                     double value = model.process.EvaluateConditioned(origin, seed, conditioning, out gradient);
                     worstValue = std.max(worstValue, std.abs(value));
-                    worstGradient = std.max(worstGradient, (gradient - target).Length());
-                    SdfVector p = origin + 0.1 * new SdfVector(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
-                    SdfVector g;
+                    worstGradient = std.max(worstGradient, Length(gradient - target));
+                    Vector3<double> p = origin + 0.1 * new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
+                    Vector3<double> g;
                     model.process.EvaluateConditioned(p, seed, conditioning, out g);
                     double h = 1e-5;
-                    SdfVector fd = new SdfVector(
-                        (model.process.EvaluateConditioned(p + new SdfVector(h, 0, 0), seed, conditioning, out gradient) - model.process.EvaluateConditioned(p - new SdfVector(h, 0, 0), seed, conditioning, out gradient)) / (2 * h),
-                        (model.process.EvaluateConditioned(p + new SdfVector(0, h, 0), seed, conditioning, out gradient) - model.process.EvaluateConditioned(p - new SdfVector(0, h, 0), seed, conditioning, out gradient)) / (2 * h),
-                        (model.process.EvaluateConditioned(p + new SdfVector(0, 0, h), seed, conditioning, out gradient) - model.process.EvaluateConditioned(p - new SdfVector(0, 0, h), seed, conditioning, out gradient)) / (2 * h));
-                    worstDerivative = std.max(worstDerivative, (fd - g).Length() / std.max(1, g.Length()));
+                    Vector3<double> fd = new Vector3<double>(
+                        (model.process.EvaluateConditioned(p + new Vector3<double>(h, 0, 0), seed, conditioning, out gradient) - model.process.EvaluateConditioned(p - new Vector3<double>(h, 0, 0), seed, conditioning, out gradient)) / (2 * h),
+                        (model.process.EvaluateConditioned(p + new Vector3<double>(0, h, 0), seed, conditioning, out gradient) - model.process.EvaluateConditioned(p - new Vector3<double>(0, h, 0), seed, conditioning, out gradient)) / (2 * h),
+                        (model.process.EvaluateConditioned(p + new Vector3<double>(0, 0, h), seed, conditioning, out gradient) - model.process.EvaluateConditioned(p - new Vector3<double>(0, 0, h), seed, conditioning, out gradient)) / (2 * h));
+                    worstDerivative = std.max(worstDerivative, Length(fd - g) / std.max(1, Length(g)));
                 }
             }
             Console.WriteLine("  value " + worstValue + ", gradient " + worstGradient + ", finite difference " + worstDerivative);
@@ -401,11 +401,11 @@ namespace pbrt
         public static void EnsembleDensity()
         {
             ScGpisModel model = EnsembleModel(new ScSquaredExponentialKernel());
-            SdfVector direction = new SdfVector(-1, 0.1, 0.05).Normalized();
-            SdfVector position = new SdfVector(0.6, 0, 0);
-            SdfVector gradient = new SdfVector(1.0, 0.1, -0.1);
+            Vector3<double> direction = SafeNormalize(new Vector3<double>(-1, 0.1, 0.05));
+            Vector3<double> position = new Vector3<double>(0.6, 0, 0);
+            Vector3<double> gradient = new Vector3<double>(1.0, 0.1, -0.1);
             ScEnsembleHit hit = ScEnsembleHit.Create(model, position, direction, gradient);
-            SdfVector wo = -direction;
+            Vector3<double> wo = -direction;
             Random random = new Random(3);
             // (the integral of the density over the sphere, by uniform directions)
             int count = 400000;
@@ -413,7 +413,7 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 double z = 1 - 2 * random.NextDouble(), phi = 2 * Math.PI * random.NextDouble(), r = std.sqrt(std.max(0, 1 - z * z));
-                SdfVector wi = new SdfVector(r * std.cos(phi), r * std.sin(phi), z);
+                Vector3<double> wi = new Vector3<double>(r * std.cos(phi), r * std.sin(phi), z);
                 integral += hit.DirectionPdf(wo, wi) * 4 * Math.PI;
             }
             integral /= count;
@@ -422,7 +422,7 @@ namespace pbrt
             int valid = 0;
             for (int i = 0; i < 2000; ++i)
             {
-                SdfVector wi, g;
+                Vector3<double> wi, g;
                 double pdf;
                 if (hit.Sample(wo, random.NextDouble(), random.NextDouble(), out wi, out pdf, out g))
                 {
@@ -435,18 +435,18 @@ namespace pbrt
             CHECK_LT(worstPdf, 1e-6);
 
             // CPNEE: the samples are in the cone, the reported density is the one of CpneePdf, and 1/density averages to the solid angle of the part of the cone that is reachable
-            SdfVector axis = new SdfVector(0.3, 0.2, 0.9).Normalized();
+            Vector3<double> axis = SafeNormalize(new Vector3<double>(0.3, 0.2, 0.9));
             double cosHalf = std.cos(0.25);
             int inside = 0, drawn = 0;
             double worstCp = 0;
             for (int i = 0; i < 20000; ++i)
             {
-                SdfVector wi;
+                Vector3<double> wi;
                 double pdf;
                 if (hit.CpneeSample(wo, axis, cosHalf, random.NextDouble(), random.NextDouble(), out wi, out pdf))
                 {
                     ++drawn;
-                    if (SdfVector.Dot(wi, axis) >= cosHalf - 1e-9)
+                    if (Dot(wi, axis) >= cosHalf - 1e-9)
                     {
                         ++inside;
                     }
@@ -464,32 +464,32 @@ namespace pbrt
         public static void CpneeUnbiased()
         {
             ScGpisModel model = EnsembleModel(new ScSquaredExponentialKernel());
-            SdfVector direction = new SdfVector(-1, 0.1, 0.05).Normalized();
-            ScEnsembleHit hit = ScEnsembleHit.Create(model, new SdfVector(0.6, 0, 0), direction, new SdfVector(1.0, 0.1, -0.1));
-            SdfVector wo = -direction;
+            Vector3<double> direction = SafeNormalize(new Vector3<double>(-1, 0.1, 0.05));
+            ScEnsembleHit hit = ScEnsembleHit.Create(model, new Vector3<double>(0.6, 0, 0), direction, new Vector3<double>(1.0, 0.1, -0.1));
+            Vector3<double> wo = -direction;
             Random random = new Random(11);
             double worst = 0;
             foreach (double reach in new double[] { 0.25, 0.6, 1.0 })
             {
                 // (a cone aimed at the reflection of wo about the mean normal, widening)
-                SdfVector n = new SdfVector(1.0, 0.1, -0.1).Normalized();
-                SdfVector reflected = 2 * SdfVector.Dot(wo, n) * n - wo;
-                SdfVector axis = (reflected + new SdfVector(0.1, 0.2, 0) * reach).Normalized();
+                Vector3<double> n = SafeNormalize(new Vector3<double>(1.0, 0.1, -0.1));
+                Vector3<double> reflected = 2 * Dot(wo, n) * n - wo;
+                Vector3<double> axis = SafeNormalize(reflected + new Vector3<double>(0.1, 0.2, 0) * reach);
                 double cosHalf = std.cos(reach * 0.3);
                 int count = 400000;
                 double cpnee = 0, uniform = 0;
-                SdfVector tangent = SdfVector.Cross(axis, std.abs(axis.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0)).Normalized();
-                SdfVector bitangent = SdfVector.Cross(axis, tangent);
+                Vector3<double> tangent = SafeNormalize(Cross(axis, std.abs(axis.x) < 0.9 ? new Vector3<double>(1, 0, 0) : new Vector3<double>(0, 1, 0)));
+                Vector3<double> bitangent = Cross(axis, tangent);
                 for (int i = 0; i < count; ++i)
                 {
-                    SdfVector wi;
+                    Vector3<double> wi;
                     double pdf;
                     if (hit.CpneeSample(wo, axis, cosHalf, random.NextDouble(), random.NextDouble(), out wi, out pdf))
                     {
                         cpnee += (1 + wi.x * wi.x + 0.5 * wi.y) / pdf;
                     }
                     double cosine = 1 - random.NextDouble() * (1 - cosHalf), phi = 2 * Math.PI * random.NextDouble(), sine = std.sqrt(std.max(0, 1 - cosine * cosine));
-                    SdfVector w = cosine * axis + sine * (std.cos(phi) * tangent + std.sin(phi) * bitangent);
+                    Vector3<double> w = cosine * axis + sine * (std.cos(phi) * tangent + std.sin(phi) * bitangent);
                     if (hit.DirectionPdf(wo, w) > 0)
                     {
                         uniform += (1 + w.x * w.x + 0.5 * w.y) * 2 * Math.PI * (1 - cosHalf);

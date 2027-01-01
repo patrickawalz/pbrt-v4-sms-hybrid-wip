@@ -493,12 +493,12 @@ namespace pbrt
             {
                 throw new InvalidOperationException(meshFilename + ": no triangles in the mesh.");
             }
-            SdfVector[] vertices = new SdfVector[mesh.p.size()];
+            Vector3<double>[] vertices = new Vector3<double>[mesh.p.size()];
             double minX = double.MaxValue, minY = double.MaxValue, minZ = double.MaxValue;
             double maxX = double.MinValue, maxY = double.MinValue, maxZ = double.MinValue;
             for (int v = 0; v < vertices.Length; ++v)
             {
-                vertices[v] = new SdfVector(mesh.p[v].x, mesh.p[v].y, mesh.p[v].z);
+                vertices[v] = new Vector3<double>(mesh.p[v].x, mesh.p[v].y, mesh.p[v].z);
                 minX = std.min(minX, vertices[v].x);
                 minY = std.min(minY, vertices[v].y);
                 minZ = std.min(minZ, vertices[v].z);
@@ -535,7 +535,7 @@ namespace pbrt
                 {
                     for (int k = firstK; k <= lastK; ++k)
                     {
-                        SdfVector p = new SdfVector(i * dx, j * dx, k * dx);
+                        Vector3<double> p = new Vector3<double>(i * dx, j * dx, k * dx);
                         double unsignedDistance = distance.UnsignedDistance(p);
                         double winding = distance.WindingNumber(p);
                         float signedDistance = (float)(unsignedDistance * (1.0 - 2.0 * std.abs(winding)));

@@ -340,9 +340,9 @@ namespace pbrt
 
         // The distance from p to the triangle a b c, as SdfTriangle.Distance: the closest point by the regions of its corners, edges
         // and face, chosen in the same order
-        public static SdfScalar TriangleDistance(SdfScalar px, SdfScalar py, SdfScalar pz, SdfVector a, SdfVector b, SdfVector c)
+        public static SdfScalar TriangleDistance(SdfScalar px, SdfScalar py, SdfScalar pz, Vector3<double> a, Vector3<double> b, Vector3<double> c)
         {
-            SdfVector ab = b - a, ac = c - a;
+            Vector3<double> ab = b - a, ac = c - a;
             SdfScalar apx = px - a.x, apy = py - a.y, apz = pz - a.z;
             SdfScalar d1 = apx * ab.x + apy * ab.y + apz * ab.z, d2 = apx * ac.x + apy * ac.y + apz * ac.z;
             SdfScalar r0 = (apx * apx + apy * apy + apz * apz).Sqrt();

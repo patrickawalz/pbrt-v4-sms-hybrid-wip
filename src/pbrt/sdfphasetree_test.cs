@@ -9,9 +9,9 @@ namespace pbrt
     {
         private const int Points = 40000;
 
-        private static SdfVector Random(ref RNG rng, double extent)
+        private static Vector3<double> Random(ref RNG rng, double extent)
         {
-            return new SdfVector(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
+            return new Vector3<double>(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
                                  extent * (2 * rng.Uniform<double>() - 1));
         }
 
@@ -31,7 +31,7 @@ namespace pbrt
             int different = 0;
             for (int i = 0; i < Points; ++i)
             {
-                SdfVector p = Random(ref rng, 1.5);
+                Vector3<double> p = Random(ref rng, 1.5);
                 double va = a.Evaluate(p), vb = b.Evaluate(p);
                 different += std.abs(va) > 1e-9 && std.abs(vb) > 1e-9 && (va < 0) != (vb < 0) ? 1 : 0;
             }
@@ -65,7 +65,7 @@ namespace pbrt
             int overlaps = 0, steep = 0, wrongPhase = 0, wrongSolid = 0, inside = 0, compiledDiffers = 0;
             for (int i = 0; i < Points; ++i)
             {
-                SdfVector p = Random(ref rng, 1.5), q = p + Random(ref rng, 0.02);
+                Vector3<double> p = Random(ref rng, 1.5), q = p + Random(ref rng, 0.02);
                 int negative = 0, which = -1;
                 bool near = false;
                 for (int k = 0; k < phases.Length; ++k)
@@ -81,7 +81,7 @@ namespace pbrt
                         ++negative;
                         which = k;
                     }
-                    steep += slopes && std.abs(value - phases[k].Evaluate(q)) > phases[k].Lipschitz() * (p - q).Length() * (1 + 1e-9) + 1e-12 ? 1 : 0;
+                    steep += slopes && std.abs(value - phases[k].Evaluate(q)) > phases[k].Lipschitz() * Length(p - q) * (1 + 1e-9) + 1e-12 ? 1 : 0;
                     compiledDiffers += std.abs(compiled[k].Evaluate(p) - value) > 1e-12 * std.max(1.0, std.abs(value)) ? 1 : 0;
                 }
                 double whole = tree.Evaluate(p);
@@ -121,7 +121,7 @@ namespace pbrt
             int different = 0, inside = 0;
             for (int i = 0; i < Points; ++i)
             {
-                SdfVector p = Random(ref rng, 1.5);
+                Vector3<double> p = Random(ref rng, 1.5);
                 old.Phases(p, values);
                 bool near = false;
                 for (int k = 0; k < SdfPhaseNode.MaxPhases; ++k)
@@ -271,9 +271,9 @@ namespace pbrt
             // The phase of a point is its label, and the solid has a box
             SdfPhaseTree tree = (SdfPhaseTree)Parse("twist(" + a + ", 0.5)", false);
             SdfWeights weights = new SdfWeights();
-            tree.Weights(new SdfVector(0.9, 0.1, 0), weights, 1);
+            tree.Weights(new Vector3<double>(0.9, 0.1, 0), weights, 1);
             CHECK_EQ(weights.Get(1), 1);
-            CHECK(Parse(a, false).Bounds(out SdfVector lower, out SdfVector upper, out bool grows));
+            CHECK(Parse(a, false).Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows));
             CHECK(lower.x <= -0.7 && upper.x >= 1.0 && grows);
         }
 

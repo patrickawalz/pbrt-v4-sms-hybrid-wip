@@ -167,14 +167,14 @@ namespace pbrt
 
         // p[i] are the vertices of the base triangle and n[i] the offsets to the vertices of the top triangle (the height of the
         // shell at the vertex)
-        public ShellPrism(SdfVector[] p, SdfVector[] n)
+        public ShellPrism(Vector3<double>[] p, Vector3<double>[] n)
         {
-            this.p = new SdfVector[3] { p[0], p[1], p[2] };
-            this.n = new SdfVector[3] { n[0], n[1], n[2] };
+            this.p = new Vector3<double>[3] { p[0], p[1], p[2] };
+            this.n = new Vector3<double>[3] { n[0], n[1], n[2] };
         }
 
         // Replaces the prism (so that one object can serve every prism a thread tests)
-        public void Set(SdfVector p0, SdfVector p1, SdfVector p2, SdfVector n0, SdfVector n1, SdfVector n2)
+        public void Set(Vector3<double> p0, Vector3<double> p1, Vector3<double> p2, Vector3<double> n0, Vector3<double> n1, Vector3<double> n2)
         {
             p[0] = p0;
             p[1] = p1;
@@ -185,50 +185,50 @@ namespace pbrt
         }
 
         // The vertex i of the triangle at the height h
-        public SdfVector Vertex(int i, double h)
+        public Vector3<double> Vertex(int i, double h)
         {
             return p[i] + n[i] * h;
         }
 
-        public SdfVector Point(double alpha, double beta, double h)
+        public Vector3<double> Point(double alpha, double beta, double h)
         {
             return Vertex(0, h) * (1 - alpha - beta) + Vertex(1, h) * alpha + Vertex(2, h) * beta;
         }
 
         // The offset (not normalized) at the canonical point: d Point / d h
-        public SdfVector Offset(double alpha, double beta)
+        public Vector3<double> Offset(double alpha, double beta)
         {
             return n[0] * (1 - alpha - beta) + n[1] * alpha + n[2] * beta;
         }
 
         // The edge vectors E0 = S1 - S0 and E1 = S2 - S0 of the triangle at the height h
-        public void Edges(double h, out SdfVector e0, out SdfVector e1)
+        public void Edges(double h, out Vector3<double> e0, out Vector3<double> e1)
         {
             e0 = Vertex(1, h) - Vertex(0, h);
             e1 = Vertex(2, h) - Vertex(0, h);
         }
 
         // The (not normalized) normal of the triangle at the height h
-        public SdfVector TriangleNormal(double h)
+        public Vector3<double> TriangleNormal(double h)
         {
-            Edges(h, out SdfVector e0, out SdfVector e1);
-            return SdfVector.Cross(e0, e1);
+            Edges(h, out Vector3<double> e0, out Vector3<double> e1);
+            return Cross(e0, e1);
         }
 
         // The canonical coordinates of a point: the heights h in [lower, upper] at which the point lies in the plane of the triangle
         // at that height (roots of a cubic), each with alpha and beta from the linear system in the plane. Returns the number found.
-        public int Inverse(SdfVector q, double lower, double upper, double[] heights, double[] alphas, double[] betas)
+        public int Inverse(Vector3<double> q, double lower, double upper, double[] heights, double[] alphas, double[] betas)
         {
-            SdfVector e00 = p[1] - p[0], e10 = p[2] - p[0];
-            SdfVector de0 = n[1] - n[0], de1 = n[2] - n[0];
-            SdfVector a = SdfVector.Cross(e00, e10);
-            SdfVector b = SdfVector.Cross(e00, de1) + SdfVector.Cross(de0, e10);
-            SdfVector c = SdfVector.Cross(de0, de1);
-            SdfVector r = q - p[0];
-            double c0 = SdfVector.Dot(r, a);
-            double c1 = SdfVector.Dot(r, b) - SdfVector.Dot(n[0], a);
-            double c2 = SdfVector.Dot(r, c) - SdfVector.Dot(n[0], b);
-            double c3 = -SdfVector.Dot(n[0], c);
+            Vector3<double> e00 = p[1] - p[0], e10 = p[2] - p[0];
+            Vector3<double> de0 = n[1] - n[0], de1 = n[2] - n[0];
+            Vector3<double> a = Cross(e00, e10);
+            Vector3<double> b = Cross(e00, de1) + Cross(de0, e10);
+            Vector3<double> c = Cross(de0, de1);
+            Vector3<double> r = q - p[0];
+            double c0 = Dot(r, a);
+            double c1 = Dot(r, b) - Dot(n[0], a);
+            double c2 = Dot(r, c) - Dot(n[0], b);
+            double c3 = -Dot(n[0], c);
             int count = ShellPolynomial.CubicRoots(c0, c1, c2, c3, lower, upper, heights);
             for (int i = 0; i < count; ++i)
             {
@@ -239,13 +239,13 @@ namespace pbrt
 
         // alpha and beta of a point that lies in the plane of the triangle at the height h (least squares in the plane, which is the
         // exact solution for a point in the plane)
-        public void SolveBarycentric(SdfVector q, double h, out double alpha, out double beta)
+        public void SolveBarycentric(Vector3<double> q, double h, out double alpha, out double beta)
         {
-            Edges(h, out SdfVector e0, out SdfVector e1);
-            SdfVector r = q - Vertex(0, h);
-            double g00 = SdfVector.Dot(e0, e0), g01 = SdfVector.Dot(e0, e1), g11 = SdfVector.Dot(e1, e1);
+            Edges(h, out Vector3<double> e0, out Vector3<double> e1);
+            Vector3<double> r = q - Vertex(0, h);
+            double g00 = Dot(e0, e0), g01 = Dot(e0, e1), g11 = Dot(e1, e1);
             double determinant = g00 * g11 - g01 * g01;
-            double r0 = SdfVector.Dot(r, e0), r1 = SdfVector.Dot(r, e1);
+            double r0 = Dot(r, e0), r1 = Dot(r, e1);
             if (determinant == 0)
             {
                 alpha = 0;
@@ -257,12 +257,12 @@ namespace pbrt
         }
 
         // The rational functions alpha(h), beta(h) of the ray o + w t (w a unit vector); see the header
-        public void RayCoefficients(SdfVector o, SdfVector w, ShellRay ray)
+        public void RayCoefficients(Vector3<double> o, Vector3<double> w, ShellRay ray)
         {
-            SdfVector helper = std.abs(w.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
-            SdfVector e0 = SdfVector.Cross(w, helper).Normalized();
-            SdfVector e1 = SdfVector.Cross(w, e0);
-            SdfVector[] axis = new SdfVector[2] { e0, e1 };
+            Vector3<double> helper = std.abs(w.x) < 0.9 ? new Vector3<double>(1, 0, 0) : new Vector3<double>(0, 1, 0);
+            Vector3<double> e0 = SafeNormalize(Cross(w, helper));
+            Vector3<double> e1 = Cross(w, e0);
+            Vector3<double>[] axis = new Vector3<double>[2] { e0, e1 };
             // a[k, j] = <e_k, E_j(h)> and r[k] = <e_k, o - S0(h)>, each linear in h as (constant, slope)
             double[,,] a = new double[2, 2, 2];
             double[,] r = new double[2, 2];
@@ -270,11 +270,11 @@ namespace pbrt
             {
                 for (int j = 0; j < 2; ++j)
                 {
-                    a[k, j, 0] = SdfVector.Dot(axis[k], p[j + 1] - p[0]);
-                    a[k, j, 1] = SdfVector.Dot(axis[k], n[j + 1] - n[0]);
+                    a[k, j, 0] = Dot(axis[k], p[j + 1] - p[0]);
+                    a[k, j, 1] = Dot(axis[k], n[j + 1] - n[0]);
                 }
-                r[k, 0] = SdfVector.Dot(axis[k], o - p[0]);
-                r[k, 1] = -SdfVector.Dot(axis[k], n[0]);
+                r[k, 0] = Dot(axis[k], o - p[0]);
+                r[k, 1] = -Dot(axis[k], n[0]);
             }
             for (int i = 0; i < 3; ++i)
             {
@@ -286,36 +286,36 @@ namespace pbrt
         }
 
         // The point of the ray at the height h (canonical coordinates and the distance along the ray)
-        public void RayAt(ShellRay ray, SdfVector o, SdfVector w, double h, out double alpha, out double beta, out double t)
+        public void RayAt(ShellRay ray, Vector3<double> o, Vector3<double> w, double h, out double alpha, out double beta, out double t)
         {
             double d = ShellRay.Polynomial(ray.denominator, h);
             alpha = ShellRay.Polynomial(ray.alpha, h) / d;
             beta = ShellRay.Polynomial(ray.beta, h) / d;
-            t = SdfVector.Dot(w, Point(alpha, beta, h) - o);
+            t = Dot(w, Point(alpha, beta, h) - o);
         }
 
         // The faces of the prism that the ray o + w t (w a unit vector) crosses at distances in (0, tMax]: the distances and heights
         // of the crossings, up to ten of them. The sides of the prism are bilinear patches whose second parameter is the height.
-        public int FaceCrossings(SdfVector o, SdfVector w, double tMax, double[] distances, double[] heights, double[] roots)
+        public int FaceCrossings(Vector3<double> o, Vector3<double> w, double tMax, double[] distances, double[] heights, double[] roots)
         {
             int count = 0;
             // The bottom (h = 0) and top (h = 1) triangles
             for (int level = 0; level < 2; ++level)
             {
                 double h = level;
-                SdfVector v0 = Vertex(0, h), v1 = Vertex(1, h), v2 = Vertex(2, h);
-                SdfVector normal = SdfVector.Cross(v1 - v0, v2 - v0);
-                double denominator = SdfVector.Dot(normal, w);
+                Vector3<double> v0 = Vertex(0, h), v1 = Vertex(1, h), v2 = Vertex(2, h);
+                Vector3<double> normal = Cross(v1 - v0, v2 - v0);
+                double denominator = Dot(normal, w);
                 if (denominator == 0)
                 {
                     continue;
                 }
-                double t = SdfVector.Dot(normal, v0 - o) / denominator;
+                double t = Dot(normal, v0 - o) / denominator;
                 if (t <= 0 || t > tMax)
                 {
                     continue;
                 }
-                SdfVector q = o + w * t;
+                Vector3<double> q = o + w * t;
                 SolveBarycentric(q, h, out double alpha, out double beta);
                 const double tolerance = 1e-12;
                 if (alpha >= -tolerance && beta >= -tolerance && alpha + beta <= 1 + tolerance)
@@ -326,18 +326,18 @@ namespace pbrt
                 }
             }
             // The three sides: Q(s, h) = (1 - h) ((1 - s) Pi + s Pj) + h ((1 - s) (Pi + Ni) + s (Pj + Nj))
-            SdfVector helper = std.abs(w.x) < 0.9 ? new SdfVector(1, 0, 0) : new SdfVector(0, 1, 0);
-            SdfVector e0 = SdfVector.Cross(w, helper).Normalized();
-            SdfVector e1 = SdfVector.Cross(w, e0);
+            Vector3<double> helper = std.abs(w.x) < 0.9 ? new Vector3<double>(1, 0, 0) : new Vector3<double>(0, 1, 0);
+            Vector3<double> e0 = SafeNormalize(Cross(w, helper));
+            Vector3<double> e1 = Cross(w, e0);
             for (int side = 0; side < 3; ++side)
             {
                 int i = side, j = (side + 1) % 3;
-                SdfVector qi = p[i], qj = p[j], ni = n[i], nj = n[j];
+                Vector3<double> qi = p[i], qj = p[j], ni = n[i], nj = n[j];
                 // Q = Q00 + s (Q10 - Q00) + h (Q01 - Q00) + s h (Q11 - Q10 - Q01 + Q00)
-                SdfVector q00 = qi, q10 = qj, q01 = qi + ni, q11 = qj + nj;
-                SdfVector ds = q10 - q00, dh = q01 - q00, dsh = q11 - q10 - q01 + q00;
-                double c0 = SdfVector.Dot(e0, q00 - o), a0 = SdfVector.Dot(e0, ds), b0 = SdfVector.Dot(e0, dh), m0 = SdfVector.Dot(e0, dsh);
-                double c1 = SdfVector.Dot(e1, q00 - o), a1 = SdfVector.Dot(e1, ds), b1 = SdfVector.Dot(e1, dh), m1 = SdfVector.Dot(e1, dsh);
+                Vector3<double> q00 = qi, q10 = qj, q01 = qi + ni, q11 = qj + nj;
+                Vector3<double> ds = q10 - q00, dh = q01 - q00, dsh = q11 - q10 - q01 + q00;
+                double c0 = Dot(e0, q00 - o), a0 = Dot(e0, ds), b0 = Dot(e0, dh), m0 = Dot(e0, dsh);
+                double c1 = Dot(e1, q00 - o), a1 = Dot(e1, ds), b1 = Dot(e1, dh), m1 = Dot(e1, dsh);
                 // From g0 = c0 + a0 s + (b0 + m0 s) h = 0 and g1 = c1 + a1 s + (b1 + m1 s) h = 0, eliminating h
                 double quadratic = a1 * m0 - m1 * a0;
                 double linear = c1 * m0 + a1 * b0 - b1 * a0 - m1 * c0;
@@ -365,8 +365,8 @@ namespace pbrt
                     {
                         continue;
                     }
-                    SdfVector q = q00 + ds * s + dh * h + dsh * (s * h);
-                    double t = SdfVector.Dot(w, q - o);
+                    Vector3<double> q = q00 + ds * s + dh * h + dsh * (s * h);
+                    double t = Dot(w, q - o);
                     if (t <= 0 || t > tMax)
                     {
                         continue;
@@ -380,8 +380,8 @@ namespace pbrt
         }
 
         // ShellPrism Public Members
-        public readonly SdfVector[] p;
-        public readonly SdfVector[] n;
+        public readonly Vector3<double>[] p;
+        public readonly Vector3<double>[] n;
 
         // ShellPrism Private Methods
 

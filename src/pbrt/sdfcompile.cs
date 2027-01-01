@@ -1,7 +1,7 @@
 // (not in pbrt-v4) sdfcompile.cs
 //
 // A compiled evaluator for signed distance fields (see sdf.cs). The tree of nodes that the parser builds is interpreted by one virtual
-// call per node and one SdfVector per edge; here the whole tree is turned into one System.Linq.Expressions lambda of three doubles
+// call per node and one Vector3<double> per edge; here the whole tree is turned into one System.Linq.Expressions lambda of three doubles
 // (and so into one block of JIT-compiled machine code with the constants of the nodes folded into it, and no virtual calls between
 // nodes). A node that has no compiled form (the fractals, the noise displacement, the cone, the mesh and so on) stays a call of its own
 // Evaluate from inside the compiled code, so every tree compiles and the compiled field computes the same values as the interpreted
@@ -62,7 +62,7 @@ namespace pbrt
                 Expression point = Expression.New(vectorConstructor, x, y, z);
                 // By the node's own class: a call to a sealed class needs no look-up of the method, and can be put in line
                 Type type = node.GetType();
-                value = Define(Expression.Call(Expression.Constant(node, type), type.GetMethod("Evaluate", new Type[] { typeof(SdfVector) }), point));
+                value = Define(Expression.Call(Expression.Constant(node, type), type.GetMethod("Evaluate", new Type[] { typeof(Vector3<double>) }), point));
             }
             scope[key] = value;
             return value;
@@ -462,7 +462,7 @@ namespace pbrt
 
         private static void Sort(SdfNode operand, List<SdfNode> boxed, List<SdfNode> open)
         {
-            if (operand.Bounds(out SdfVector lower, out SdfVector upper, out bool grows) && grows)
+            if (operand.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows) && grows)
             {
                 boxed.Add(operand);
             }
@@ -473,22 +473,22 @@ namespace pbrt
         }
 
         // The box of some operands
-        private static void Box(List<SdfNode> operands, out SdfVector lower, out SdfVector upper)
+        private static void Box(List<SdfNode> operands, out Vector3<double> lower, out Vector3<double> upper)
         {
             double lx = double.PositiveInfinity, ly = double.PositiveInfinity, lz = double.PositiveInfinity;
             double ux = double.NegativeInfinity, uy = double.NegativeInfinity, uz = double.NegativeInfinity;
             foreach (SdfNode operand in operands)
             {
-                operand.Bounds(out SdfVector l, out SdfVector u, out bool grows);
+                operand.Bounds(out Vector3<double> l, out Vector3<double> u, out bool grows);
                 lx = std.min(lx, l.x); ly = std.min(ly, l.y); lz = std.min(lz, l.z);
                 ux = std.max(ux, u.x); uy = std.max(uy, u.y); uz = std.max(uz, u.z);
             }
-            lower = new SdfVector(lx, ly, lz);
-            upper = new SdfVector(ux, uy, uz);
+            lower = new Vector3<double>(lx, ly, lz);
+            upper = new Vector3<double>(ux, uy, uz);
         }
 
         // The squared distance of the point to a box
-        public Expression BoxDistance(SdfVector lower, SdfVector upper, Expression x, Expression y, Expression z)
+        public Expression BoxDistance(Vector3<double> lower, Vector3<double> upper, Expression x, Expression y, Expression z)
         {
             Expression dx = Max(Max(Subtract(Constant(lower.x), x), Subtract(x, Constant(upper.x))), Constant(0));
             Expression dy = Max(Max(Subtract(Constant(lower.y), y), Subtract(y, Constant(upper.y))), Constant(0));
@@ -506,7 +506,7 @@ namespace pbrt
         }
 
         // A proxy (SdfProxy): the distance to the box beyond the margin, the field only inside it
-        public Expression Proxy(SdfNode child, SdfVector lower, SdfVector upper, double margin, double lipschitz, Expression x, Expression y,
+        public Expression Proxy(SdfNode child, Vector3<double> lower, Vector3<double> upper, double margin, double lipschitz, Expression x, Expression y,
                                 Expression z)
         {
             Expression squared = BoxDistance(lower, upper, x, y, z);
@@ -547,7 +547,7 @@ namespace pbrt
             double[] cx = new double[operands.Count], cy = new double[operands.Count], cz = new double[operands.Count];
             for (int i = 0; i < operands.Count; ++i)
             {
-                operands[i].Bounds(out SdfVector l, out SdfVector u, out bool grows);
+                operands[i].Bounds(out Vector3<double> l, out Vector3<double> u, out bool grows);
                 cx[i] = 0.5 * (l.x + u.x); cy[i] = 0.5 * (l.y + u.y); cz[i] = 0.5 * (l.z + u.z);
                 lx = std.min(lx, cx[i]); ly = std.min(ly, cy[i]); lz = std.min(lz, cz[i]);
                 ux = std.max(ux, cx[i]); uy = std.max(uy, cy[i]); uz = std.max(uz, cz[i]);
@@ -561,8 +561,8 @@ namespace pbrt
             {
                 (i < half ? left : right).Add(sorted[i]);
             }
-            Box(left, out SdfVector leftLower, out SdfVector leftUpper);
-            Box(right, out SdfVector rightLower, out SdfVector rightUpper);
+            Box(left, out Vector3<double> leftLower, out Vector3<double> leftUpper);
+            Box(right, out Vector3<double> rightLower, out Vector3<double> rightUpper);
             Expression leftSquared = BoxDistance(leftLower, leftUpper, x, y, z);
             Expression rightSquared = BoxDistance(rightLower, rightUpper, x, y, z);
             ParameterExpression leftFirst = Changing(typeof(bool)), pass = Changing(typeof(int));
@@ -636,7 +636,7 @@ namespace pbrt
 
         // SdfCompileContext Private Members
         private static readonly ConstructorInfo vectorConstructor =
-            typeof(SdfVector).GetConstructor(new Type[] { typeof(double), typeof(double), typeof(double) });
+            typeof(Vector3<double>).GetConstructor(new Type[] { typeof(double), typeof(double), typeof(double) });
         private static readonly MethodInfo evaluateMethod = typeof(SdfNode).GetMethod("Evaluate");
         private static readonly MethodInfo sqrtMethod = typeof(Math).GetMethod("Sqrt", new Type[] { typeof(double) });
         private static readonly MethodInfo absMethod = typeof(Math).GetMethod("Abs", new Type[] { typeof(double) });
@@ -699,17 +699,17 @@ namespace pbrt
             return source.IsExactInside();
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return source.Bounds(out lower, out upper, out grows);
         }
 
-        public override SdfNode Prune(SdfVector center, double radius, out double lower, out double upper)
+        public override SdfNode Prune(Vector3<double> center, double radius, out double lower, out double upper)
         {
             return source.Prune(center, radius, out lower, out upper);
         }
 
-        public override double RayLipschitz(SdfVector a, SdfVector b)
+        public override double RayLipschitz(Vector3<double> a, Vector3<double> b)
         {
             return source.RayLipschitz(a, b);
         }
@@ -734,7 +734,7 @@ namespace pbrt
 
         // The gradient from one compiled function with the value (sdfgradient.cs), made when it is first asked for; the
         // gradients of the nodes if there is none
-        public override SdfVector AnalyticGradient(SdfVector p, double h)
+        public override Vector3<double> AnalyticGradient(Vector3<double> p, double h)
         {
             if (!gradientTried)
             {
@@ -750,12 +750,12 @@ namespace pbrt
             if (gradient != null)
             {
                 gradient(p.x, p.y, p.z, out double gx, out double gy, out double gz);
-                return new SdfVector(gx, gy, gz);
+                return new Vector3<double>(gx, gy, gz);
             }
             return source.AnalyticGradient(p, h);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return function(p.x, p.y, p.z);
         }
@@ -765,7 +765,7 @@ namespace pbrt
             return lipschitz;
         }
 
-        public override double Lipschitz(SdfVector center, double radius)
+        public override double Lipschitz(Vector3<double> center, double radius)
         {
             return source.Lipschitz(center, radius);
         }

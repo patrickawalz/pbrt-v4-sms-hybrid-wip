@@ -336,11 +336,11 @@ namespace pbrt
 
         public override DirectionCone NormalBounds() { return DirectionCone.EntireSphere(); }
 
-        protected override void EvaluateDiced(double u, double v, out SdfVector p, out SdfVector n)
+        protected override void EvaluateDiced(double u, double v, out Vector3<double> p, out Vector3<double> n)
         {
             double phi = u * phiMax, theta = thetaZMin + v * ((double)thetaZMax - thetaZMin);
             double st = std.sin(theta);
-            n = new SdfVector(st * std.cos(phi), st * std.sin(phi), std.cos(theta));
+            n = new Vector3<double>(st * std.cos(phi), st * std.sin(phi), std.cos(theta));
             p = radius * n;
         }
 
@@ -803,11 +803,11 @@ namespace pbrt
 
         protected override Float ComputeObjectArea() { return phiMax * 0.5f * (Sqr(radius) - Sqr(innerRadius)); }
 
-        protected override void EvaluateDiced(double u, double v, out SdfVector p, out SdfVector n)
+        protected override void EvaluateDiced(double u, double v, out Vector3<double> p, out Vector3<double> n)
         {
             double phi = u * phiMax, r = radius - v * ((double)radius - innerRadius);
-            p = new SdfVector(r * std.cos(phi), r * std.sin(phi), height);
-            n = new SdfVector(0, 0, 1);
+            p = new Vector3<double>(r * std.cos(phi), r * std.sin(phi), height);
+            n = new Vector3<double>(0, 0, 1);
         }
 
         public override pstd.optional<QuadricIntersection> BasicIntersect(Ray r, Float tMax)
@@ -1175,11 +1175,11 @@ namespace pbrt
             this.phiMax = QuadricUtil.SweepRadians(phiMax);
         }
 
-        protected override void EvaluateDiced(double u, double v, out SdfVector p, out SdfVector n)
+        protected override void EvaluateDiced(double u, double v, out Vector3<double> p, out Vector3<double> n)
         {
             double phi = u * phiMax, c = std.cos(phi), s = std.sin(phi);
-            p = new SdfVector(radius * c, radius * s, zMin + v * ((double)zMax - zMin));
-            n = new SdfVector(c, s, 0);
+            p = new Vector3<double>(radius * c, radius * s, zMin + v * ((double)zMax - zMin));
+            n = new Vector3<double>(c, s, 0);
         }
 
         protected override Bounds3f ObjectBounds()

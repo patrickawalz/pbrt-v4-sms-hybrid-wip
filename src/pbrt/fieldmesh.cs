@@ -33,7 +33,7 @@ namespace pbrt
         {
             this.model = model;
             this.neighbours = neighbours;
-            random = new GpSystemRandom(seed);
+            random = new GpRngRandom((ulong)seed);
             bucketSize = std.max(1e-9, model.bounds.LengthScale / 4);
         }
 
@@ -41,7 +41,7 @@ namespace pbrt
         private readonly int neighbours;
         private readonly GpRandom random;
         private readonly double bucketSize;
-        private readonly List<SdfVector> points = new List<SdfVector>();
+        private readonly List<Vector3<double>> points = new List<Vector3<double>>();
         private readonly List<double> drawn = new List<double>();
         private readonly Dictionary<long, List<int>> buckets = new Dictionary<long, List<int>>();
 
@@ -51,7 +51,7 @@ namespace pbrt
         }
 
         // The conditioner of the process given the nearest points that are drawn
-        private GpConditioner Condition(SdfVector p, out int bi, out int bj, out int bk)
+        private GpConditioner Condition(Vector3<double> p, out int bi, out int bj, out int bk)
         {
             bi = (int)std.floor(p.x / bucketSize);
             bj = (int)std.floor(p.y / bucketSize);
@@ -81,7 +81,7 @@ namespace pbrt
                     break;
                 }
             }
-            candidates.Sort((int a, int b) => (points[a] - p).LengthSquared().CompareTo((points[b] - p).LengthSquared()));
+            candidates.Sort((int a, int b) => LengthSquared(points[a] - p).CompareTo(LengthSquared(points[b] - p)));
             GpConditioner conditioner = new GpConditioner(model.mean, model.covariance);
             for (int n = std.min(neighbours, candidates.Count) - 1; n >= 0; --n)
             {
@@ -91,7 +91,7 @@ namespace pbrt
         }
 
         // A draw at p, given the nearest points that are drawn; kept
-        public double Value(SdfVector p)
+        public double Value(Vector3<double> p)
         {
             lock (this)
             {
@@ -114,7 +114,7 @@ namespace pbrt
 
         // The mean of the process at p given the nearest points that are drawn (nothing is drawn or kept: for points that lie much closer to the
         // drawn ones than the length scale, where a draw is an ill conditioned problem and the variance given the drawn points is negligible)
-        public double Mean(SdfVector p)
+        public double Mean(Vector3<double> p)
         {
             int bi, bj, bk;
             GpConditioner conditioner = Condition(p, out bi, out bj, out bk);
@@ -226,12 +226,12 @@ namespace pbrt
                 pbrt.ErrorExit(loc, "\"fieldmesh\": \"method\" is \"carrera\" or \"odc\".");
             }
             int resolution = parameters.GetOneInt("resolution", 64);
-            Func<SdfVector, double> field;
-            SdfVector lower, upper;
+            Func<Vector3<double>, double> field;
+            Vector3<double> lower, upper;
             if (fieldName == "sdf")
             {
                 SdfNode node = SdfExpression.Parse(parameters, loc, "fieldmesh", out lower, out upper);
-                field = (SdfVector p) => node.Evaluate(p);
+                field = (Vector3<double> p) => node.Evaluate(p);
             }
             else if (fieldName == "scgpis")
             {
@@ -241,7 +241,7 @@ namespace pbrt
                     return null;
                 }
                 uint seed = (uint)parameters.GetOneInt("seed", 1);
-                field = (SdfVector p) => model.process.Value(p, seed);
+                field = (Vector3<double> p) => model.process.Value(p, seed);
                 lower = model.boxMin;
                 upper = model.boxMax;
             }
@@ -272,8 +272,8 @@ namespace pbrt
                         }
                     }
                 }
-                double[] drawn = drawGrid.Sample((SdfVector p) => realization.Mean(p));
-                field = (SdfVector p) => drawGrid.Interpolate(drawn, p);
+                double[] drawn = drawGrid.Sample((Vector3<double> p) => realization.Mean(p));
+                field = (Vector3<double> p) => drawGrid.Interpolate(drawn, p);
             }
             else if (fieldName == "ugp")
             {
@@ -285,10 +285,10 @@ namespace pbrt
                 UgpDensityField density = new UgpDensityField(asset);
                 double level = parameters.GetOneFloat("level", (float)density.DefaultLevel());
                 double margin = 0.02 * std.max(density.upper.x - density.lower.x, std.max(density.upper.y - density.lower.y, density.upper.z - density.lower.z));
-                lower = new SdfVector(density.lower.x - margin, density.lower.y - margin, density.lower.z - margin);
-                upper = new SdfVector(density.upper.x + margin, density.upper.y + margin, density.upper.z + margin);
+                lower = new Vector3<double>(density.lower.x - margin, density.lower.y - margin, density.lower.z - margin);
+                upper = new Vector3<double>(density.upper.x + margin, density.upper.y + margin, density.upper.z + margin);
                 double reach = std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
-                field = (SdfVector p) =>
+                field = (Vector3<double> p) =>
                 {
                     double d = density.Density(new UgpVector(p.x, p.y, p.z), out UgpVector gradient);
                     double slope = gradient.Norm();
@@ -299,8 +299,8 @@ namespace pbrt
                 {
                     Point3f givenLower = parameters.GetOnePoint3f("pmin", new Point3f((Float)lower.x, (Float)lower.y, (Float)lower.z));
                     Point3f givenUpper = parameters.GetOnePoint3f("pmax", new Point3f((Float)upper.x, (Float)upper.y, (Float)upper.z));
-                    lower = new SdfVector(givenLower.x, givenLower.y, givenLower.z);
-                    upper = new SdfVector(givenUpper.x, givenUpper.y, givenUpper.z);
+                    lower = new Vector3<double>(givenLower.x, givenLower.y, givenLower.z);
+                    upper = new Vector3<double>(givenUpper.x, givenUpper.y, givenUpper.z);
                 }
             }
             else
@@ -327,20 +327,20 @@ namespace pbrt
             {
                 OccupancyOptions options = new OccupancyOptions();
                 options.edgeIterations = parameters.GetOneInt("edgeiterations", options.edgeIterations);
-                result = OccupancyDualContouring.Extract((SdfVector p) => field(p) < 0, lower, upper, resolution, options);
+                result = OccupancyDualContouring.Extract((Vector3<double> p) => field(p) < 0, lower, upper, resolution, options);
             }
             pbrt.LOG_VERBOSE("fieldmesh \"%s\" by \"%s\": %d vertices, %d triangles", fieldName, method, result.vertices.Count, result.triangles.Count / 3);
             pstd.vector<Point3f> positions = new pstd.vector<Point3f>();
-            foreach (SdfVector v in result.vertices)
+            foreach (Vector3<double> v in result.vertices)
             {
                 positions.push_back(new Point3f((Float)v.x, (Float)v.y, (Float)v.z));
             }
             pstd.vector<int> indices = new pstd.vector<int>();
             for (int t = 0; t + 2 < result.triangles.Count; t += 3)
             {
-                SdfVector a = result.vertices[result.triangles[t]], b = result.vertices[result.triangles[t + 1]], c = result.vertices[result.triangles[t + 2]];
+                Vector3<double> a = result.vertices[result.triangles[t]], b = result.vertices[result.triangles[t + 1]], c = result.vertices[result.triangles[t + 2]];
                 bool finite = double.IsFinite(a.x + a.y + a.z + b.x + b.y + b.z + c.x + c.y + c.z);
-                if (finite && SdfVector.Cross(b - a, c - a).LengthSquared() > 0)
+                if (finite && LengthSquared(Cross(b - a, c - a)) > 0)
                 {
                     indices.push_back(result.triangles[t]);
                     indices.push_back(result.triangles[t + 1]);

@@ -57,7 +57,7 @@ namespace pbrt
         public const int MaxPhases = 8;
 
         // The values of the phases at p, MaxPhases of them; a phase that the field does not have is at plus infinity
-        public abstract void Phases(SdfVector p, Span<double> values);
+        public abstract void Phases(Vector3<double> p, Span<double> values);
 
         // The compiled form: the value of each phase as an expression, null for a phase that the field does not have. Which
         // phases a field has is known when it is compiled, so only those are computed.
@@ -84,7 +84,7 @@ namespace pbrt
         }
 
         // The union of the phases
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             Span<double> values = stackalloc double[MaxPhases];
             Phases(p, values);
@@ -97,7 +97,7 @@ namespace pbrt
         }
 
         // The phase at p: that of the smallest value
-        public int PhaseAt(SdfVector p)
+        public int PhaseAt(Vector3<double> p)
         {
             Span<double> values = stackalloc double[MaxPhases];
             Phases(p, values);
@@ -112,7 +112,7 @@ namespace pbrt
             return phase;
         }
 
-        public override void Weights(SdfVector p, SdfWeights w, double weight)
+        public override void Weights(Vector3<double> p, SdfWeights w, double weight)
         {
             w.Add(PhaseAt(p), weight);
         }
@@ -142,18 +142,18 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(SdfVector p, Span<double> values)
+        public override void Phases(Vector3<double> p, Span<double> values)
         {
             Clear(values);
             values[phase] = child.Evaluate(p);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             return child.Evaluate(p);
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return child.Bounds(out lower, out upper, out grows);
         }
@@ -199,7 +199,7 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(SdfVector p, Span<double> values)
+        public override void Phases(Vector3<double> p, Span<double> values)
         {
             Span<double> va = stackalloc double[MaxPhases];
             a.Phases(p, va);
@@ -227,7 +227,7 @@ namespace pbrt
             }
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return SdfExtent.Merge(a, b, out lower, out upper, out grows);
         }
@@ -280,7 +280,7 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(SdfVector p, Span<double> values)
+        public override void Phases(Vector3<double> p, Span<double> values)
         {
             double da = a.Evaluate(p), db = b.Evaluate(p);
             double separation = alpha * da - (1 - alpha) * db;
@@ -299,7 +299,7 @@ namespace pbrt
             }
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             if (!SdfExtent.Merge(a, b, out lower, out upper, out grows))
             {
@@ -357,7 +357,7 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(SdfVector p, Span<double> values)
+        public override void Phases(Vector3<double> p, Span<double> values)
         {
             child.Phases(p, values);
             double union = double.PositiveInfinity;
@@ -372,7 +372,7 @@ namespace pbrt
             values[phase] = std.min(values[phase], std.max(union - thickness, -union));
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             if (!child.Bounds(out lower, out upper, out grows) || !grows)
             {
@@ -426,7 +426,7 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(SdfVector p, Span<double> values)
+        public override void Phases(Vector3<double> p, Span<double> values)
         {
             child.Phases(p, values);
             double cut = subtract ? -cutter.Evaluate(p) : cutter.Evaluate(p);
@@ -436,7 +436,7 @@ namespace pbrt
             }
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             if (subtract)
             {
@@ -487,7 +487,7 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(SdfVector p, Span<double> values)
+        public override void Phases(Vector3<double> p, Span<double> values)
         {
             child.Phases(p, values);
             double inside = region.Evaluate(p), before = values[from];
@@ -499,7 +499,7 @@ namespace pbrt
             values[to] = std.min(values[to], std.max(before, inside));
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             return child.Bounds(out lower, out upper, out grows);
         }
@@ -547,7 +547,7 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(SdfVector p, Span<double> values)
+        public override void Phases(Vector3<double> p, Span<double> values)
         {
             child.Phases(p, values);
             if (removed >= 0)
@@ -560,7 +560,7 @@ namespace pbrt
             }
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             if (!child.Bounds(out lower, out upper, out grows))
             {
@@ -627,7 +627,7 @@ namespace pbrt
             return values;
         }
 
-        public override void Phases(SdfVector p, Span<double> values)
+        public override void Phases(Vector3<double> p, Span<double> values)
         {
             double x = p.x / size, y = p.y / size, z = p.z / size;
             double fx = std.floor(x), fy = std.floor(y), fz = std.floor(z);
@@ -667,7 +667,7 @@ namespace pbrt
             return smallest ?? context.Constant(double.PositiveInfinity);
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             Span<double> values = stackalloc double[SdfPhaseNode.MaxPhases];
             child.Phases(p, values);
@@ -682,7 +682,7 @@ namespace pbrt
             return smallest;
         }
 
-        public override bool Bounds(out SdfVector lower, out SdfVector upper, out bool grows)
+        public override bool Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows)
         {
             // The box of all of the phases holds some of them; their field is not below that of all of them
             return child.Bounds(out lower, out upper, out grows);
@@ -718,7 +718,7 @@ namespace pbrt
         public override Float Evaluate(TextureEvalContext ctx)
         {
             Point3f p = renderFromTexture.ApplyInverse(ctx.p);
-            return std.abs(field.Evaluate(new SdfVector(p.x, p.y, p.z))) <= tolerance ? 1 : 0;
+            return std.abs(field.Evaluate(new Vector3<double>(p.x, p.y, p.z))) <= tolerance ? 1 : 0;
         }
 
         public override Float MinValue()

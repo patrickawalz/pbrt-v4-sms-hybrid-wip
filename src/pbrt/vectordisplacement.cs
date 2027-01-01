@@ -44,20 +44,20 @@ namespace pbrt
     public static unsafe class VectorFrames
     {
         // The unit tangent T and the handedness s (+1 or -1) of every vertex; n must be unit length. The frame is (T, s N x T, N).
-        public static void Compute(Point3f[] p, Normal3f[] n, Point2f[] uv, int[] indices, int vertexCount, out SdfVector[] tangents,
+        public static void Compute(Point3f[] p, Normal3f[] n, Point2f[] uv, int[] indices, int vertexCount, out Vector3<double>[] tangents,
                                    out double[] handedness)
         {
-            SdfVector[] sum = new SdfVector[vertexCount];
+            Vector3<double>[] sum = new Vector3<double>[vertexCount];
             double[] sign = new double[vertexCount];
             for (int t = 0; t < indices.Length / 3; ++t)
             {
                 int[] v = new int[] { indices[3 * t], indices[3 * t + 1], indices[3 * t + 2] };
-                SdfVector[] q = new SdfVector[3];
+                Vector3<double>[] q = new Vector3<double>[3];
                 for (int k = 0; k < 3; ++k)
                 {
-                    q[k] = new SdfVector(p[v[k]].x, p[v[k]].y, p[v[k]].z);
+                    q[k] = new Vector3<double>(p[v[k]].x, p[v[k]].y, p[v[k]].z);
                 }
-                SdfVector e1 = q[1] - q[0], e2 = q[2] - q[0];
+                Vector3<double> e1 = q[1] - q[0], e2 = q[2] - q[0];
                 double du1 = uv[v[1]].x - uv[v[0]].x, dv1 = uv[v[1]].y - uv[v[0]].y;
                 double du2 = uv[v[2]].x - uv[v[0]].x, dv2 = uv[v[2]].y - uv[v[0]].y;
                 double determinant = du1 * dv2 - du2 * dv1;
@@ -65,37 +65,37 @@ namespace pbrt
                 {
                     continue;
                 }
-                SdfVector dpdu = (e1 * dv2 - e2 * dv1) * (1 / determinant);
-                SdfVector dpdv = (e2 * du1 - e1 * du2) * (1 / determinant);
-                SdfVector faceCross = SdfVector.Cross(dpdu, dpdv);
-                if (dpdu.LengthSquared() == 0)
+                Vector3<double> dpdu = (e1 * dv2 - e2 * dv1) * (1 / determinant);
+                Vector3<double> dpdv = (e2 * du1 - e1 * du2) * (1 / determinant);
+                Vector3<double> faceCross = Cross(dpdu, dpdv);
+                if (LengthSquared(dpdu) == 0)
                 {
                     continue;
                 }
-                SdfVector unitU = dpdu.Normalized();
+                Vector3<double> unitU = SafeNormalize(dpdu);
                 for (int k = 0; k < 3; ++k)
                 {
-                    SdfVector a = (q[(k + 1) % 3] - q[k]).Normalized(), b = (q[(k + 2) % 3] - q[k]).Normalized();
-                    double angle = std.acos(std.max(-1, std.min(1, SdfVector.Dot(a, b))));
+                    Vector3<double> a = SafeNormalize(q[(k + 1) % 3] - q[k]), b = SafeNormalize(q[(k + 2) % 3] - q[k]);
+                    double angle = std.acos(std.max(-1, std.min(1, Dot(a, b))));
                     sum[v[k]] = sum[v[k]] + unitU * angle;
-                    SdfVector unitNormal = new SdfVector(n[v[k]].x, n[v[k]].y, n[v[k]].z);
-                    sign[v[k]] += angle * (SdfVector.Dot(faceCross, unitNormal) >= 0 ? 1 : -1);
+                    Vector3<double> unitNormal = new Vector3<double>(n[v[k]].x, n[v[k]].y, n[v[k]].z);
+                    sign[v[k]] += angle * (Dot(faceCross, unitNormal) >= 0 ? 1 : -1);
                 }
             }
-            tangents = new SdfVector[vertexCount];
+            tangents = new Vector3<double>[vertexCount];
             handedness = new double[vertexCount];
             for (int i = 0; i < vertexCount; ++i)
             {
-                SdfVector normal = new SdfVector(n[i].x, n[i].y, n[i].z);
-                SdfVector tangent = sum[i] - normal * SdfVector.Dot(sum[i], normal);
-                if (tangent.LengthSquared() < 1e-24)
+                Vector3<double> normal = new Vector3<double>(n[i].x, n[i].y, n[i].z);
+                Vector3<double> tangent = sum[i] - normal * Dot(sum[i], normal);
+                if (LengthSquared(tangent) < 1e-24)
                 {
                     Vector3f s, t;
                     Vector3f nf = new Vector3f((Float)normal.x, (Float)normal.y, (Float)normal.z);
                     pbrt.CoordinateSystem(nf, &s, &t);
-                    tangent = new SdfVector(s.x, s.y, s.z);
+                    tangent = new Vector3<double>(s.x, s.y, s.z);
                 }
-                tangents[i] = tangent.Normalized();
+                tangents[i] = SafeNormalize(tangent);
                 handedness[i] = sign[i] >= 0 ? 1 : -1;
             }
         }
@@ -461,33 +461,33 @@ namespace pbrt
             this.reverseOrientation = reverseOrientation;
             this.smoothNormals = smoothNormals;
             int vertexCount = p.Length;
-            objectP = new SdfVector[vertexCount];
-            frameT = new SdfVector[vertexCount];
-            frameB = new SdfVector[vertexCount];
-            frameN = new SdfVector[vertexCount];
+            objectP = new Vector3<double>[vertexCount];
+            frameT = new Vector3<double>[vertexCount];
+            frameB = new Vector3<double>[vertexCount];
+            frameN = new Vector3<double>[vertexCount];
             Normal3f[] unit = new Normal3f[vertexCount];
             for (int i = 0; i < vertexCount; ++i)
             {
                 unit[i] = pbrt.Normalize(n[i]);
-                objectP[i] = new SdfVector(p[i].x, p[i].y, p[i].z);
+                objectP[i] = new Vector3<double>(p[i].x, p[i].y, p[i].z);
             }
             if (tangentSpace)
             {
-                VectorFrames.Compute(p, unit, uv, indices, vertexCount, out SdfVector[] tangents, out double[] handedness);
+                VectorFrames.Compute(p, unit, uv, indices, vertexCount, out Vector3<double>[] tangents, out double[] handedness);
                 for (int i = 0; i < vertexCount; ++i)
                 {
-                    frameN[i] = new SdfVector(unit[i].x, unit[i].y, unit[i].z);
+                    frameN[i] = new Vector3<double>(unit[i].x, unit[i].y, unit[i].z);
                     frameT[i] = tangents[i];
-                    frameB[i] = SdfVector.Cross(frameN[i], frameT[i]) * handedness[i];
+                    frameB[i] = Cross(frameN[i], frameT[i]) * handedness[i];
                 }
             }
             else
             {
                 for (int i = 0; i < vertexCount; ++i)
                 {
-                    frameT[i] = new SdfVector(1, 0, 0);
-                    frameB[i] = new SdfVector(0, 1, 0);
-                    frameN[i] = new SdfVector(0, 0, 1);
+                    frameT[i] = new Vector3<double>(1, 0, 0);
+                    frameB[i] = new Vector3<double>(0, 1, 0);
+                    frameN[i] = new Vector3<double>(0, 0, 1);
                 }
             }
             int triangleCount = indices.Length / 3;
@@ -519,14 +519,14 @@ namespace pbrt
                 // The sign that makes the cross product of the tangents of the grid point to the side of the base normal
                 double determinant = (gridCorners[6 * t + 2] - gridCorners[6 * t]) * (gridCorners[6 * t + 5] - gridCorners[6 * t + 1]) -
                                      (gridCorners[6 * t + 4] - gridCorners[6 * t]) * (gridCorners[6 * t + 3] - gridCorners[6 * t + 1]);
-                SdfVector[] q = new SdfVector[3];
-                SdfVector sumN = new SdfVector(0, 0, 0);
+                Vector3<double>[] q = new Vector3<double>[3];
+                Vector3<double> sumN = new Vector3<double>(0, 0, 0);
                 for (int k = 0; k < 3; ++k)
                 {
                     q[k] = objectP[indices[3 * t + k]];
                     sumN = sumN + frameN[indices[3 * t + k]];
                 }
-                double side = SdfVector.Dot(SdfVector.Cross(q[1] - q[0], q[2] - q[0]), sumN) >= 0 ? 1 : -1;
+                double side = Dot(Cross(q[1] - q[0], q[2] - q[0]), sumN) >= 0 ? 1 : -1;
                 // dX/dx x dX/dy = det(d(a, b)/d(x, y)) (P1 - P0) x (P2 - P0) for V = 0, and det(d(a, b)/d(x, y)) = 1 / determinant
                 normalSign[t] = (determinant >= 0 ? 1 : -1) * side;
             }
@@ -544,7 +544,7 @@ namespace pbrt
         public readonly bool reverseOrientation, smoothNormals;
         // The nodes are also bounded with the slab of their affine fit (ShellVectorField.NodeAffine), where the field has one
         public bool affineBounds = true;
-        public readonly SdfVector[] objectP, frameT, frameB, frameN;
+        public readonly Vector3<double>[] objectP, frameT, frameB, frameN;
         public readonly double[] gridCorners, tileU, tileV, normalSign;
     }
 
@@ -569,8 +569,8 @@ namespace pbrt
             n0 = mesh.frameN[i0];
             dn1 = mesh.frameN[i1] - n0;
             dn2 = mesh.frameN[i2] - n0;
-            constantFrame = dt1.LengthSquared() + dt2.LengthSquared() + dbinormal1.LengthSquared() + dbinormal2.LengthSquared() + dn1.LengthSquared() +
-                            dn2.LengthSquared() < 1e-24;
+            constantFrame = LengthSquared(dt1) + LengthSquared(dt2) + LengthSquared(dbinormal1) + LengthSquared(dbinormal2) + LengthSquared(dn1) +
+                            LengthSquared(dn2) < 1e-24;
             Array.Copy(mesh.gridCorners, 6 * triIndex, corners, 0, 6);
             double ex1 = corners[2] - corners[0], ey1 = corners[3] - corners[1], ex2 = corners[4] - corners[0], ey2 = corners[5] - corners[1];
             double determinant = ex1 * ey2 - ex2 * ey1;
@@ -720,7 +720,7 @@ namespace pbrt
         {
             public double t;
             // The three vertices of the triangle that was hit, embedded in object space, and their grid coordinates
-            public SdfVector x0, x1, x2;
+            public Vector3<double> x0, x1, x2;
             public double gx0, gy0, gx1, gy1, gx2, gy2;
             public double hitX, hitY;
             public int cellX, cellY;
@@ -744,7 +744,7 @@ namespace pbrt
             public readonly int[] stackLevel = new int[512], stackI = new int[512], stackJ = new int[512];
             public readonly double[] stackT = new double[512];
             public readonly double[] box = new double[6], cellVectors = new double[12], affine = new double[12];
-            public readonly SdfVector[] embedded = new SdfVector[8];
+            public readonly Vector3<double>[] embedded = new Vector3<double>[8];
             public readonly int[] childLevel = new int[4], childI = new int[4], childJ = new int[4];
             public readonly double[] childT = new double[4];
             public ShellStatistics statistics = new ShellStatistics();
@@ -753,7 +753,7 @@ namespace pbrt
         }
 
         // The point of the displaced surface at (a, b) with the vector (vx, vy, vz), in object space
-        private SdfVector Embed(double a, double b, double vx, double vy, double vz)
+        private Vector3<double> Embed(double a, double b, double vx, double vy, double vz)
         {
             return (p0 + dp1 * a + dp2 * b) + (t0 + dt1 * a + dt2 * b) * vx + (binormal0 + dbinormal1 * a + dbinormal2 * b) * vy + (n0 + dn1 * a + dn2 * b) * vz;
         }
@@ -823,7 +823,7 @@ namespace pbrt
                 double a = corner == 1 ? 1 : 0, b = corner == 2 ? 1 : 0;
                 for (int mask = 0; mask < 8; ++mask)
                 {
-                    SdfVector q = Embed(a, b, (mask & 1) != 0 ? boxHigh[0] : boxLow[0], (mask & 2) != 0 ? boxHigh[1] : boxLow[1],
+                    Vector3<double> q = Embed(a, b, (mask & 1) != 0 ? boxHigh[0] : boxLow[0], (mask & 2) != 0 ? boxHigh[1] : boxLow[1],
                                         (mask & 4) != 0 ? boxHigh[2] : boxLow[2]);
                     Point3f point = mesh.renderFromObject.Apply(new Point3f((Float)q.x, (Float)q.y, (Float)q.z));
                     result = first ? new Bounds3f(point) : pbrt.Union(result, point);
@@ -872,7 +872,7 @@ namespace pbrt
 
         // The box of the displaced surface under a node, in object space: the multi-affine extremes over the corners of the box of the
         // vectors and of the rectangle of (a, b) of the node (clamped to the triangle)
-        private void NodeSpace(VectorWorkspace ws, int level, int i, int j, out SdfVector low, out SdfVector high)
+        private void NodeSpace(VectorWorkspace ws, int level, int i, int j, out Vector3<double> low, out Vector3<double> high)
         {
             ShellVectorField field = mesh.field;
             field.NodeBox(level, i, j, ws.box);
@@ -909,8 +909,8 @@ namespace pbrt
                 double fz0 = rz + std.min(t0.z * vb[0], t0.z * vb[3]) + std.min(binormal0.z * vb[1], binormal0.z * vb[4]) + std.min(n0.z * vb[2], n0.z * vb[5]);
                 double fz1 = sz + std.max(t0.z * vb[0], t0.z * vb[3]) + std.max(binormal0.z * vb[1], binormal0.z * vb[4]) + std.max(n0.z * vb[2], n0.z * vb[5]);
                 double fastPad = 1e-9 * (std.abs(fx0) + std.abs(fy0) + std.abs(fz0) + std.abs(fx1) + std.abs(fy1) + std.abs(fz1) + 1);
-                low = new SdfVector(fx0 - fastPad, fy0 - fastPad, fz0 - fastPad);
-                high = new SdfVector(fx1 + fastPad, fy1 + fastPad, fz1 + fastPad);
+                low = new Vector3<double>(fx0 - fastPad, fy0 - fastPad, fz0 - fastPad);
+                high = new Vector3<double>(fx1 + fastPad, fy1 + fastPad, fz1 + fastPad);
                 return;
             }
             double lx = double.MaxValue, ly = double.MaxValue, lz = double.MaxValue;
@@ -918,10 +918,10 @@ namespace pbrt
             for (int corner = 0; corner < 4; ++corner)
             {
                 double a = (corner & 1) != 0 ? a1 : a0, b = (corner & 2) != 0 ? b1 : b0;
-                SdfVector point = p0 + dp1 * a + dp2 * b;
-                SdfVector frameT = t0 + dt1 * a + dt2 * b;
-                SdfVector frameB = binormal0 + dbinormal1 * a + dbinormal2 * b;
-                SdfVector frameN = n0 + dn1 * a + dn2 * b;
+                Vector3<double> point = p0 + dp1 * a + dp2 * b;
+                Vector3<double> frameT = t0 + dt1 * a + dt2 * b;
+                Vector3<double> frameB = binormal0 + dbinormal1 * a + dbinormal2 * b;
+                Vector3<double> frameN = n0 + dn1 * a + dn2 * b;
                 // For a fixed (a, b) the point is affine in the vector, so every component is extreme at the ends of the box of the
                 // vectors: P + sum over the three frame axes of the smaller and the larger of axis * low and axis * high
                 double[] box = ws.box;
@@ -939,12 +939,12 @@ namespace pbrt
                 hz = std.max(hz, point.z + std.max(tz0, tz1) + std.max(bz0, bz1) + std.max(nz0, nz1));
             }
             double pad = 1e-9 * (std.abs(lx) + std.abs(ly) + std.abs(lz) + std.abs(hx) + std.abs(hy) + std.abs(hz) + 1);
-            low = new SdfVector(lx - pad, ly - pad, lz - pad);
-            high = new SdfVector(hx + pad, hy + pad, hz + pad);
+            low = new Vector3<double>(lx - pad, ly - pad, lz - pad);
+            high = new Vector3<double>(hx + pad, hy + pad, hz + pad);
         }
 
         // The ray enters the box at tEnter and leaves at tExit (inside [0, tMax]); false when it misses
-        private static bool Slab(SdfVector o, SdfVector w, SdfVector low, SdfVector high, double tMax, out double tEnter, out double tExit)
+        private static bool Slab(Vector3<double> o, Vector3<double> w, Vector3<double> low, Vector3<double> high, double tMax, out double tEnter, out double tExit)
         {
             double t0 = 0, t1 = tMax;
             tExit = 0;
@@ -990,7 +990,7 @@ namespace pbrt
         // is off the plane of the parallelogram by what is left:
         //   n . (S - Sc) = sum over the frame axes k of  n . Fm_k e_k + n . (Fx_k dx + Fy_k dy) (Vx_k dx + Vy_k dy + e_k),
         // which is at most `thickness` in size. The part of the ray [tEnter, tExit] inside that slab; false when there is none.
-        private bool AffineSlab(VectorWorkspace ws, int level, int i, int j, SdfVector o, SdfVector w, ref double tEnter, ref double tExit)
+        private bool AffineSlab(VectorWorkspace ws, int level, int i, int j, Vector3<double> o, Vector3<double> w, ref double tEnter, ref double tExit)
         {
             double[] f = ws.affine;
             ShellVectorField field = mesh.field;
@@ -1000,8 +1000,8 @@ namespace pbrt
             GridToBarycentric(x0 + halfX, y0 + halfY, out double a, out double b);
             // (the vector at the centre of the node)
             double v0 = f[0] + f[3] * halfX + f[6] * halfY, v1 = f[1] + f[4] * halfX + f[7] * halfY, v2 = f[2] + f[5] * halfX + f[8] * halfY;
-            SdfVector frameT = t0, frameB = binormal0, frameN = n0;
-            SdfVector centre, sideX, sideY;
+            Vector3<double> frameT = t0, frameB = binormal0, frameN = n0;
+            Vector3<double> centre, sideX, sideY;
             if (constantFrame)
             {
                 centre = p0 + dp1 * a + dp2 * b + frameT * v0 + frameB * v1 + frameN * v2;
@@ -1019,25 +1019,25 @@ namespace pbrt
                 sideY = dp1 * aY + dp2 * bY + frameT * f[6] + frameB * f[7] + frameN * f[8] + (dt1 * aY + dt2 * bY) * v0 + (dbinormal1 * aY + dbinormal2 * bY) * v1 +
                         (dn1 * aY + dn2 * bY) * v2;
             }
-            SdfVector normal = SdfVector.Cross(sideX, sideY);
-            double length = normal.Length();
+            Vector3<double> normal = Cross(sideX, sideY);
+            double length = Length(normal);
             if (!(length > 1e-300))
             {
                 return true;
             }
             normal = normal / length;
-            double thickness = std.abs(SdfVector.Dot(normal, frameT)) * f[9] + std.abs(SdfVector.Dot(normal, frameB)) * f[10] + std.abs(SdfVector.Dot(normal, frameN)) * f[11];
+            double thickness = std.abs(Dot(normal, frameT)) * f[9] + std.abs(Dot(normal, frameB)) * f[10] + std.abs(Dot(normal, frameN)) * f[11];
             if (!constantFrame)
             {
-                thickness += (std.abs(SdfVector.Dot(normal, dt1 * aX + dt2 * bX)) * halfX + std.abs(SdfVector.Dot(normal, dt1 * aY + dt2 * bY)) * halfY) *
+                thickness += (std.abs(Dot(normal, dt1 * aX + dt2 * bX)) * halfX + std.abs(Dot(normal, dt1 * aY + dt2 * bY)) * halfY) *
                              (std.abs(f[3]) * halfX + std.abs(f[6]) * halfY + f[9]) +
-                             (std.abs(SdfVector.Dot(normal, dbinormal1 * aX + dbinormal2 * bX)) * halfX + std.abs(SdfVector.Dot(normal, dbinormal1 * aY + dbinormal2 * bY)) * halfY) *
+                             (std.abs(Dot(normal, dbinormal1 * aX + dbinormal2 * bX)) * halfX + std.abs(Dot(normal, dbinormal1 * aY + dbinormal2 * bY)) * halfY) *
                              (std.abs(f[4]) * halfX + std.abs(f[7]) * halfY + f[10]) +
-                             (std.abs(SdfVector.Dot(normal, dn1 * aX + dn2 * bX)) * halfX + std.abs(SdfVector.Dot(normal, dn1 * aY + dn2 * bY)) * halfY) *
+                             (std.abs(Dot(normal, dn1 * aX + dn2 * bX)) * halfX + std.abs(Dot(normal, dn1 * aY + dn2 * bY)) * halfY) *
                              (std.abs(f[5]) * halfX + std.abs(f[8]) * halfY + f[11]);
             }
-            double offset = SdfVector.Dot(normal, o - centre), rate = SdfVector.Dot(normal, w);
-            thickness = thickness * (1 + 1e-9) + 1e-12 * (std.abs(offset) + centre.Length() + 1);
+            double offset = Dot(normal, o - centre), rate = Dot(normal, w);
+            thickness = thickness * (1 + 1e-9) + 1e-12 * (std.abs(offset) + Length(centre) + 1);
             if (rate == 0)
             {
                 return std.abs(offset) <= thickness;
@@ -1056,7 +1056,7 @@ namespace pbrt
 
         // Intersects the two micro triangles of cell (i, j), clipped to the base triangle, with the ray; updates the hit when one is
         // closer than hit.t
-        private bool IntersectCell(VectorWorkspace ws, SdfVector o, SdfVector w, int i, int j, ref VectorHit hit)
+        private bool IntersectCell(VectorWorkspace ws, Vector3<double> o, Vector3<double> w, int i, int j, ref VectorHit hit)
         {
             ShellVectorField field = mesh.field;
             double[] vv = ws.cellVectors;
@@ -1094,7 +1094,7 @@ namespace pbrt
                         continue;
                     }
                 }
-                SdfVector[] embedded = ws.embedded;
+                Vector3<double>[] embedded = ws.embedded;
                 for (int k = 0; k < count; ++k)
                 {
                     embedded[k] = Embed(clipped[7 * k + 2], clipped[7 * k + 3], clipped[7 * k + 4], clipped[7 * k + 5], clipped[7 * k + 6]);
@@ -1172,33 +1172,33 @@ namespace pbrt
         }
 
         // Moller-Trumbore in double precision with a tolerance at the edges; updates tBest when the hit is closer
-        private static bool IntersectTriangle(SdfVector o, SdfVector w, SdfVector p0, SdfVector p1, SdfVector p2, ref double tBest,
+        private static bool IntersectTriangle(Vector3<double> o, Vector3<double> w, Vector3<double> p0, Vector3<double> p1, Vector3<double> p2, ref double tBest,
                                               out double s, out double t)
         {
             s = 0;
             t = 0;
-            SdfVector e1 = p1 - p0, e2 = p2 - p0;
-            SdfVector pvec = SdfVector.Cross(w, e2);
-            double determinant = SdfVector.Dot(e1, pvec);
+            Vector3<double> e1 = p1 - p0, e2 = p2 - p0;
+            Vector3<double> pvec = Cross(w, e2);
+            double determinant = Dot(e1, pvec);
             if (std.abs(determinant) < 1e-300)
             {
                 return false;
             }
             double inverse = 1 / determinant;
-            SdfVector tvec = o - p0;
-            s = SdfVector.Dot(tvec, pvec) * inverse;
+            Vector3<double> tvec = o - p0;
+            s = Dot(tvec, pvec) * inverse;
             const double edgeTolerance = 1e-9;
             if (s < -edgeTolerance || s > 1 + edgeTolerance)
             {
                 return false;
             }
-            SdfVector qvec = SdfVector.Cross(tvec, e1);
-            t = SdfVector.Dot(w, qvec) * inverse;
+            Vector3<double> qvec = Cross(tvec, e1);
+            t = Dot(w, qvec) * inverse;
             if (t < -edgeTolerance || s + t > 1 + edgeTolerance)
             {
                 return false;
             }
-            double distance = SdfVector.Dot(e2, qvec) * inverse;
+            double distance = Dot(e2, qvec) * inverse;
             if (distance <= 0 || distance >= tBest)
             {
                 return false;
@@ -1212,7 +1212,7 @@ namespace pbrt
             best = default;
             Point3f oo = mesh.objectFromRender.Apply(ray.o);
             Vector3f ww = mesh.objectFromRender.Apply(ray.d);
-            SdfVector o = new SdfVector(oo.x, oo.y, oo.z), w = new SdfVector(ww.x, ww.y, ww.z);
+            Vector3<double> o = new Vector3<double>(oo.x, oo.y, oo.z), w = new Vector3<double>(ww.x, ww.y, ww.z);
             VectorWorkspace ws = Workspace();
             ShellVectorField field = mesh.field;
             best.t = tMaxRay;
@@ -1262,7 +1262,7 @@ namespace pbrt
                         {
                             continue;
                         }
-                        NodeSpace(ws, level - 1, ci, cj, out SdfVector low, out SdfVector high);
+                        NodeSpace(ws, level - 1, ci, cj, out Vector3<double> low, out Vector3<double> high);
                         if (!Slab(o, w, low, high, best.t, out double tEnter, out double tExit))
                         {
                             continue;
@@ -1301,10 +1301,10 @@ namespace pbrt
         }
 
         // The vertex normal of the displaced surface at a grid point (central differences, oriented to the side of the base normal)
-        private SdfVector GridNormal(int x, int y)
+        private Vector3<double> GridNormal(int x, int y)
         {
             ShellVectorField field = mesh.field;
-            SdfVector[] neighbor = new SdfVector[4];
+            Vector3<double>[] neighbor = new Vector3<double>[4];
             int[] dx = new int[] { 1, -1, 0, 0 }, dy = new int[] { 0, 0, 1, -1 };
             for (int k = 0; k < 4; ++k)
             {
@@ -1314,48 +1314,48 @@ namespace pbrt
                 GridToBarycentric(gx, gy, out double a, out double b);
                 neighbor[k] = Embed(a, b, vx, vy, vz);
             }
-            SdfVector cross = SdfVector.Cross(neighbor[0] - neighbor[1], neighbor[2] - neighbor[3]) * mesh.normalSign[triIndex];
-            return cross.LengthSquared() > 0 ? cross.Normalized() : new SdfVector(0, 0, 0);
+            Vector3<double> cross = Cross(neighbor[0] - neighbor[1], neighbor[2] - neighbor[3]) * mesh.normalSign[triIndex];
+            return LengthSquared(cross) > 0 ? SafeNormalize(cross) : new Vector3<double>(0, 0, 0);
         }
 
         private SurfaceInteraction InteractionFromHit(Ray ray, VectorHit hit)
         {
             ShellVectorField field = mesh.field;
-            SdfVector e1 = hit.x1 - hit.x0, e2 = hit.x2 - hit.x0;
+            Vector3<double> e1 = hit.x1 - hit.x0, e2 = hit.x2 - hit.x0;
             double dx1 = hit.gx1 - hit.gx0, dy1 = hit.gy1 - hit.gy0, dx2 = hit.gx2 - hit.gx0, dy2 = hit.gy2 - hit.gy0;
             double determinant = dx1 * dy2 - dx2 * dy1;
-            SdfVector dXdx = (e1 * dy2 - e2 * dy1) * (1 / determinant), dXdy = (e2 * dx1 - e1 * dx2) * (1 / determinant);
-            SdfVector geometric = SdfVector.Cross(e1, e2) * ((determinant >= 0 ? 1 : -1) * mesh.normalSign[triIndex]);
-            geometric = geometric.Normalized();
+            Vector3<double> dXdx = (e1 * dy2 - e2 * dy1) * (1 / determinant), dXdy = (e2 * dx1 - e1 * dx2) * (1 / determinant);
+            Vector3<double> geometric = Cross(e1, e2) * ((determinant >= 0 ? 1 : -1) * mesh.normalSign[triIndex]);
+            geometric = SafeNormalize(geometric);
 
             // The hit point, from the ray (the triangle plane contains it)
-            SdfVector objectPoint = new SdfVector(ray.o.x, ray.o.y, ray.o.z);
+            Vector3<double> objectPoint = new Vector3<double>(ray.o.x, ray.o.y, ray.o.z);
             {
                 Point3f oo = mesh.objectFromRender.Apply(ray.o);
                 Vector3f ww = mesh.objectFromRender.Apply(ray.d);
-                objectPoint = new SdfVector(oo.x + hit.t * ww.x, oo.y + hit.t * ww.y, oo.z + hit.t * ww.z);
+                objectPoint = new Vector3<double>(oo.x + hit.t * ww.x, oo.y + hit.t * ww.y, oo.z + hit.t * ww.z);
             }
 
-            SdfVector shading = geometric;
+            Vector3<double> shading = geometric;
             if (mesh.smoothNormals)
             {
                 // Bilinear blend of the normals at the four corners of the cell
                 double fx = hit.hitX - hit.cellX, fy = hit.hitY - hit.cellY;
                 fx = std.max(0, std.min(1, fx));
                 fy = std.max(0, std.min(1, fy));
-                SdfVector blended = GridNormal(hit.cellX, hit.cellY) * ((1 - fx) * (1 - fy)) + GridNormal(hit.cellX + 1, hit.cellY) * (fx * (1 - fy)) +
+                Vector3<double> blended = GridNormal(hit.cellX, hit.cellY) * ((1 - fx) * (1 - fy)) + GridNormal(hit.cellX + 1, hit.cellY) * (fx * (1 - fy)) +
                                     GridNormal(hit.cellX, hit.cellY + 1) * ((1 - fx) * fy) + GridNormal(hit.cellX + 1, hit.cellY + 1) * (fx * fy);
-                if (blended.LengthSquared() > 1e-12)
+                if (LengthSquared(blended) > 1e-12)
                 {
-                    shading = blended.Normalized();
-                    if (SdfVector.Dot(shading, geometric) < 0)
+                    shading = SafeNormalize(blended);
+                    if (Dot(shading, geometric) < 0)
                     {
                         shading = -shading;
                     }
                 }
             }
 
-            SdfVector dpdu = dXdx * field.cellsX, dpdv = dXdy * field.cellsY;
+            Vector3<double> dpdu = dXdx * field.cellsX, dpdv = dXdy * field.cellsY;
             Point2f uv = new Point2f((Float)(mesh.tileU[triIndex] + hit.hitX / field.cellsX), (Float)(mesh.tileV[triIndex] + hit.hitY / field.cellsY));
 
             Transform renderFromObject = mesh.renderFromObject;
@@ -1381,7 +1381,7 @@ namespace pbrt
         private readonly int triIndex;
         private readonly Bounds3f bounds;
         // The base point, the frame and the map from the grid to (a, b) of this triangle
-        private readonly SdfVector p0, dp1, dp2, t0, dt1, dt2, binormal0, dbinormal1, dbinormal2, n0, dn1, dn2;
+        private readonly Vector3<double> p0, dp1, dp2, t0, dt1, dt2, binormal0, dbinormal1, dbinormal2, n0, dn1, dn2;
         private readonly double[] corners = new double[6];
         // True when the frame does not vary over the triangle (a flat triangle with equal normals, or an object space map)
         private readonly bool constantFrame;
@@ -1405,7 +1405,7 @@ namespace pbrt
             {
                 unit[i] = pbrt.Normalize(n[i]);
             }
-            SdfVector[] tangents = null;
+            Vector3<double>[] tangents = null;
             double[] handedness = null;
             if (tangentSpace)
             {
@@ -1426,16 +1426,16 @@ namespace pbrt
                     v = 1;
                 }
                 image.Bilinear(u, v, out double vx, out double vy, out double vz);
-                SdfVector delta;
+                Vector3<double> delta;
                 if (tangentSpace)
                 {
-                    SdfVector normal = new SdfVector(unit[i].x, unit[i].y, unit[i].z);
-                    SdfVector bitangent = SdfVector.Cross(normal, tangents[i]) * handedness[i];
+                    Vector3<double> normal = new Vector3<double>(unit[i].x, unit[i].y, unit[i].z);
+                    Vector3<double> bitangent = Cross(normal, tangents[i]) * handedness[i];
                     delta = tangents[i] * vx + bitangent * vy + normal * vz;
                 }
                 else
                 {
-                    delta = new SdfVector(vx, vy, vz);
+                    delta = new Vector3<double>(vx, vy, vz);
                 }
                 displaced[i] = new Point3f((Float)(p[i].x + delta.x), (Float)(p[i].y + delta.y), (Float)(p[i].z + delta.z));
             });

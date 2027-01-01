@@ -59,11 +59,11 @@ namespace pbrt
     }
 
     // The numbers of an RNG of its own (the tests, and where there is no sampler)
-    public sealed class GpSystemRandom : GpRandom
+    public sealed class GpRngRandom : GpRandom
     {
-        public GpSystemRandom(int seed)
+        public GpRngRandom(ulong seed)
         {
-            random = new RNG((ulong)seed);
+            random = new RNG(seed);
         }
 
         public override double Uniform()
@@ -93,48 +93,48 @@ namespace pbrt
     // GpObservation Definition: the value at a point, or the derivative at a point along a direction
     public readonly struct GpObservation
     {
-        public GpObservation(SdfVector p, bool derivative, SdfVector direction)
+        public GpObservation(Vector3<double> p, bool derivative, Vector3<double> direction)
         {
             this.p = p;
             this.derivative = derivative;
             this.direction = direction;
         }
 
-        public static GpObservation Value(SdfVector p)
+        public static GpObservation Value(Vector3<double> p)
         {
-            return new GpObservation(p, false, new SdfVector(0, 0, 0));
+            return new GpObservation(p, false, new Vector3<double>(0, 0, 0));
         }
 
-        public static GpObservation Derivative(SdfVector p, SdfVector direction)
+        public static GpObservation Derivative(Vector3<double> p, Vector3<double> direction)
         {
             return new GpObservation(p, true, direction);
         }
 
-        public readonly SdfVector p;
+        public readonly Vector3<double> p;
         public readonly bool derivative;
-        public readonly SdfVector direction;
+        public readonly Vector3<double> direction;
     }
 
     // GpMean Definition
     public abstract class GpMean
     {
-        public abstract double Value(SdfVector p);
+        public abstract double Value(Vector3<double> p);
 
-        public abstract SdfVector Gradient(SdfVector p);
+        public abstract Vector3<double> Gradient(Vector3<double> p);
 
         // The Lipschitz constant of the mean (a bound of the length of its gradient)
         public abstract double Lipschitz();
 
         // A bound of the Hessian (the largest eigenvalue in size) of the mean over the box [lower, upper]; infinite where there is none
         // (the second order bound of the march of the shape of sparse convolution noise then falls back to the first order one)
-        public virtual double HessianBound(SdfVector lower, SdfVector upper)
+        public virtual double HessianBound(Vector3<double> lower, Vector3<double> upper)
         {
             return double.PositiveInfinity;
         }
 
         public double At(in GpObservation o)
         {
-            return o.derivative ? SdfVector.Dot(Gradient(o.p), o.direction) : Value(o.p);
+            return o.derivative ? Dot(Gradient(o.p), o.direction) : Value(o.p);
         }
     }
 
@@ -145,14 +145,14 @@ namespace pbrt
             this.offset = offset;
         }
 
-        public override double Value(SdfVector p)
+        public override double Value(Vector3<double> p)
         {
             return offset;
         }
 
-        public override SdfVector Gradient(SdfVector p)
+        public override Vector3<double> Gradient(Vector3<double> p)
         {
-            return new SdfVector(0, 0, 0);
+            return new Vector3<double>(0, 0, 0);
         }
 
         public override double Lipschitz()
@@ -160,7 +160,7 @@ namespace pbrt
             return 0;
         }
 
-        public override double HessianBound(SdfVector lower, SdfVector upper)
+        public override double HessianBound(Vector3<double> lower, Vector3<double> upper)
         {
             return 0;
         }
@@ -171,22 +171,22 @@ namespace pbrt
     // The signed distance to a sphere (Seyb's "spherical" mean)
     public sealed class GpSphereMean : GpMean
     {
-        public GpSphereMean(SdfVector center, double radius)
+        public GpSphereMean(Vector3<double> center, double radius)
         {
             this.center = center;
             this.radius = radius;
         }
 
-        public override double Value(SdfVector p)
+        public override double Value(Vector3<double> p)
         {
-            return (p - center).Length() - radius;
+            return Length(p - center) - radius;
         }
 
-        public override SdfVector Gradient(SdfVector p)
+        public override Vector3<double> Gradient(Vector3<double> p)
         {
-            SdfVector d = p - center;
-            double length = d.Length();
-            return length > 0 ? d / length : new SdfVector(0, 0, 1);
+            Vector3<double> d = p - center;
+            double length = Length(d);
+            return length > 0 ? d / length : new Vector3<double>(0, 0, 1);
         }
 
         public override double Lipschitz()
@@ -195,7 +195,7 @@ namespace pbrt
         }
 
         // (the Hessian of the distance to a point has the eigenvalues 1 / distance and 0: the distance to the nearest point of the box)
-        public override double HessianBound(SdfVector lower, SdfVector upper)
+        public override double HessianBound(Vector3<double> lower, Vector3<double> upper)
         {
             double dx = std.max(0, std.max(lower.x - center.x, center.x - upper.x));
             double dy = std.max(0, std.max(lower.y - center.y, center.y - upper.y));
@@ -204,40 +204,40 @@ namespace pbrt
             return distance > 0 ? 1 / distance : double.PositiveInfinity;
         }
 
-        private readonly SdfVector center;
+        private readonly Vector3<double> center;
         private readonly double radius;
     }
 
     // normal . p + offset (Seyb's "linear" mean: a half space, and with a kernel that has no correlation along the normal, a height field)
     public sealed class GpLinearMean : GpMean
     {
-        public GpLinearMean(SdfVector normal, double offset)
+        public GpLinearMean(Vector3<double> normal, double offset)
         {
             this.normal = normal;
             this.offset = offset;
         }
 
-        public override double Value(SdfVector p)
+        public override double Value(Vector3<double> p)
         {
-            return SdfVector.Dot(normal, p) + offset;
+            return Dot(normal, p) + offset;
         }
 
-        public override SdfVector Gradient(SdfVector p)
+        public override Vector3<double> Gradient(Vector3<double> p)
         {
             return normal;
         }
 
         public override double Lipschitz()
         {
-            return normal.Length();
+            return Length(normal);
         }
 
-        public override double HessianBound(SdfVector lower, SdfVector upper)
+        public override double HessianBound(Vector3<double> lower, Vector3<double> upper)
         {
             return 0;
         }
 
-        private readonly SdfVector normal;
+        private readonly Vector3<double> normal;
         private readonly double offset;
     }
 
@@ -252,12 +252,12 @@ namespace pbrt
             lipschitz = std.abs(scale) * lipschitzFactor * node.Lipschitz();
         }
 
-        public override double Value(SdfVector p)
+        public override double Value(Vector3<double> p)
         {
             return scale * node.Evaluate(p);
         }
 
-        public override SdfVector Gradient(SdfVector p)
+        public override Vector3<double> Gradient(Vector3<double> p)
         {
             return scale * node.AnalyticGradient(p, 1e-5);
         }
@@ -296,7 +296,7 @@ namespace pbrt
     // StationaryGpCovariance Definition: k(x, y) = kappa(s), s = sum of aniso_i (x_i - y_i)^2
     public abstract class StationaryGpCovariance : GpCovariance
     {
-        protected StationaryGpCovariance(SdfVector aniso)
+        protected StationaryGpCovariance(Vector3<double> aniso)
         {
             this.aniso = aniso;
         }
@@ -306,7 +306,7 @@ namespace pbrt
 
         public override double Cov(in GpObservation a, in GpObservation b)
         {
-            SdfVector d = a.p - b.p;
+            Vector3<double> d = a.p - b.p;
             double s = aniso.x * d.x * d.x + aniso.y * d.y * d.y + aniso.z * d.z * d.z;
             Kappa(s, out double k0, out double k1, out double k2);
             if (!a.derivative && !b.derivative)
@@ -314,17 +314,17 @@ namespace pbrt
                 return k0;
             }
             // (the gradient of s with respect to x is 2 aniso d)
-            SdfVector gs = new SdfVector(2 * aniso.x * d.x, 2 * aniso.y * d.y, 2 * aniso.z * d.z);
+            Vector3<double> gs = new Vector3<double>(2 * aniso.x * d.x, 2 * aniso.y * d.y, 2 * aniso.z * d.z);
             if (a.derivative && !b.derivative)
             {
-                return k1 * SdfVector.Dot(gs, a.direction);
+                return k1 * Dot(gs, a.direction);
             }
             if (!a.derivative && b.derivative)
             {
-                return -k1 * SdfVector.Dot(gs, b.direction);
+                return -k1 * Dot(gs, b.direction);
             }
             double uv = aniso.x * a.direction.x * b.direction.x + aniso.y * a.direction.y * b.direction.y + aniso.z * a.direction.z * b.direction.z;
-            return -(2 * k1 * uv + k2 * SdfVector.Dot(gs, a.direction) * SdfVector.Dot(gs, b.direction));
+            return -(2 * k1 * uv + k2 * Dot(gs, a.direction) * Dot(gs, b.direction));
         }
 
         // The scale of a unit direction: sum of aniso_i u_i^2
@@ -356,13 +356,13 @@ namespace pbrt
             return std.sqrt(std.max(0, 12 * AlongUnit() * AlongUnit() * k2));
         }
 
-        protected readonly SdfVector aniso;
+        protected readonly Vector3<double> aniso;
     }
 
     // exp(-s / 2 l^2): the kernel of the radial basis functions
     public sealed class GpSquaredExponential : StationaryGpCovariance
     {
-        public GpSquaredExponential(double sigma, double lengthScale, SdfVector aniso) : base(aniso)
+        public GpSquaredExponential(double sigma, double lengthScale, Vector3<double> aniso) : base(aniso)
         {
             variance = sigma * sigma;
             l2 = lengthScale * lengthScale;
@@ -381,7 +381,7 @@ namespace pbrt
     // (1 + s / 2 a l^2)^-a
     public sealed class GpRationalQuadratic : StationaryGpCovariance
     {
-        public GpRationalQuadratic(double sigma, double lengthScale, double a, SdfVector aniso) : base(aniso)
+        public GpRationalQuadratic(double sigma, double lengthScale, double a, Vector3<double> aniso) : base(aniso)
         {
             variance = sigma * sigma;
             l2 = lengthScale * lengthScale;
@@ -402,7 +402,7 @@ namespace pbrt
     // The Matern kernels of order 5/2 and 7/2 (r = sqrt(s) / l)
     public sealed class GpMatern : StationaryGpCovariance
     {
-        public GpMatern(double sigma, double lengthScale, int twiceOrder, SdfVector aniso) : base(aniso)
+        public GpMatern(double sigma, double lengthScale, int twiceOrder, Vector3<double> aniso) : base(aniso)
         {
             if (twiceOrder != 5 && twiceOrder != 7)
             {
@@ -442,7 +442,7 @@ namespace pbrt
     // exp(-2 sin^2(pi w sqrt(s)) / l^2): the periodic kernel (w the frequency)
     public sealed class GpPeriodic : StationaryGpCovariance
     {
-        public GpPeriodic(double sigma, double lengthScale, double frequency, SdfVector aniso) : base(aniso)
+        public GpPeriodic(double sigma, double lengthScale, double frequency, Vector3<double> aniso) : base(aniso)
         {
             variance = sigma * sigma;
             l2 = lengthScale * lengthScale;
@@ -482,7 +482,7 @@ namespace pbrt
     // the step is not available and the marching uses its smallest step (see GpRayMarcher).
     public sealed class GpThinPlate : StationaryGpCovariance
     {
-        public GpThinPlate(double sigma, double radius, SdfVector aniso) : base(aniso)
+        public GpThinPlate(double sigma, double radius, Vector3<double> aniso) : base(aniso)
         {
             variance = sigma * sigma;
             R = radius;

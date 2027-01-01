@@ -17,9 +17,9 @@ namespace pbrt
             return context;
         }
 
-        private static SdfVector Random(ref RNG rng, double extent)
+        private static Vector3<double> Random(ref RNG rng, double extent)
         {
-            return new SdfVector(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
+            return new Vector3<double>(extent * (2 * rng.Uniform<double>() - 1), extent * (2 * rng.Uniform<double>() - 1),
                                  extent * (2 * rng.Uniform<double>() - 1));
         }
 
@@ -38,7 +38,7 @@ namespace pbrt
             double lipschitz = field.Lipschitz();
             for (int i = 0; i < Points; ++i)
             {
-                SdfVector p = Random(ref rng, 1.5), q = p + Random(ref rng, 0.02);
+                Vector3<double> p = Random(ref rng, 1.5), q = p + Random(ref rng, 0.02);
                 field.Phases(p, values);
                 field.Phases(q, moved);
                 int negative = 0, which = -1;
@@ -51,7 +51,7 @@ namespace pbrt
                         ++negative;
                         which = k;
                     }
-                    if (!double.IsInfinity(values[k]) && std.abs(values[k] - moved[k]) > lipschitz * (p - q).Length() * (1 + 1e-9) + 1e-12)
+                    if (!double.IsInfinity(values[k]) && std.abs(values[k] - moved[k]) > lipschitz * Length(p - q) * (1 + 1e-9) + 1e-12)
                     {
                         ++steep;
                     }
@@ -85,7 +85,7 @@ namespace pbrt
             int different = 0;
             for (int i = 0; i < Points; ++i)
             {
-                SdfVector p = Random(ref rng, 1.5);
+                Vector3<double> p = Random(ref rng, 1.5);
                 double va = a.Evaluate(p), vb = b.Evaluate(p);
                 different += std.abs(va) > 1e-9 && std.abs(vb) > 1e-9 && (va < 0) != (vb < 0) ? 1 : 0;
             }
@@ -124,7 +124,7 @@ namespace pbrt
             int different = 0;
             for (int i = 0; i < Points; ++i)
             {
-                SdfVector p = Random(ref rng, 1.5);
+                Vector3<double> p = Random(ref rng, 1.5);
                 double expected = field.Evaluate(p), value = compiled.Evaluate(p);
                 different += std.abs(expected - value) > 1e-12 * std.max(1.0, std.abs(expected)) ? 1 : 0;
             }
@@ -191,10 +191,10 @@ namespace pbrt
 
             // The phase of a point reaches the labels that the sdflabel texture reads
             SdfNode field = SdfParser.Parse(under, Legacy());
-            CHECK_EQ(((SdfPhaseNode)field).PhaseAt(new SdfVector(-0.3, 0, 0)), 0);
-            CHECK_EQ(((SdfPhaseNode)field).PhaseAt(new SdfVector(0.9, 0.1, 0)), 1);
+            CHECK_EQ(((SdfPhaseNode)field).PhaseAt(new Vector3<double>(-0.3, 0, 0)), 0);
+            CHECK_EQ(((SdfPhaseNode)field).PhaseAt(new Vector3<double>(0.9, 0.1, 0)), 1);
             // A box for the shape
-            CHECK(field.Bounds(out SdfVector lower, out SdfVector upper, out bool grows));
+            CHECK(field.Bounds(out Vector3<double> lower, out Vector3<double> upper, out bool grows));
             CHECK(lower.x <= -0.7 && upper.x >= 1.0 && grows);
         }
     }

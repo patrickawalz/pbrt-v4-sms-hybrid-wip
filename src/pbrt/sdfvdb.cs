@@ -23,12 +23,12 @@ namespace pbrt
             grid = handle.grid<float>();
             background = grid.tree().background();
             nanovdb.BBox<double> box = grid.worldBBox();
-            lower = new SdfVector(box.min()[0], box.min()[1], box.min()[2]);
-            upper = new SdfVector(box.max()[0], box.max()[1], box.max()[2]);
+            lower = new Vector3<double>(box.min()[0], box.min()[1], box.min()[2]);
+            upper = new Vector3<double>(box.max()[0], box.max()[1], box.max()[2]);
         }
 
         // The bounds of the active voxels in world space
-        public void WorldBounds(out SdfVector lowerBound, out SdfVector upperBound)
+        public void WorldBounds(out Vector3<double> lowerBound, out Vector3<double> upperBound)
         {
             lowerBound = lower;
             upperBound = upper;
@@ -39,12 +39,12 @@ namespace pbrt
             return grid.voxelSize()[0];
         }
 
-        public override double Evaluate(SdfVector p)
+        public override double Evaluate(Vector3<double> p)
         {
             double cx = std.min(std.max(p.x, lower.x), upper.x);
             double cy = std.min(std.max(p.y, lower.y), upper.y);
             double cz = std.min(std.max(p.z, lower.z), upper.z);
-            double outside = new SdfVector(p.x - cx, p.y - cy, p.z - cz).Length();
+            double outside = Length(new Vector3<double>(p.x - cx, p.y - cy, p.z - cz));
             nanovdb.Vec3<double> index = grid.worldToIndexF(new nanovdb.Vec3<double>(cx, cy, cz));
             double value = new nanovdb.SampleFromVoxels<nanovdb.NanoTree<float>, float>(grid.tree()).Apply(index);
             // At least sqrt(outside^2 + value^2) outside the box (see SdfGrid.Evaluate)
@@ -55,7 +55,7 @@ namespace pbrt
             return value > 0 ? std.sqrt(outside * outside + value * value) : value + outside;
         }
 
-        public override bool Bounds(out SdfVector lowerBound, out SdfVector upperBound, out bool grows)
+        public override bool Bounds(out Vector3<double> lowerBound, out Vector3<double> upperBound, out bool grows)
         {
             lowerBound = lower;
             upperBound = upper;
@@ -73,7 +73,7 @@ namespace pbrt
         private readonly nanovdb.GridHandle<NanoVDBBuffer> handle;
         private readonly nanovdb.NanoGrid<float> grid;
         private readonly float background;
-        private readonly SdfVector lower, upper;
+        private readonly Vector3<double> lower, upper;
     }
 
     // SdfVdbLoader Definition

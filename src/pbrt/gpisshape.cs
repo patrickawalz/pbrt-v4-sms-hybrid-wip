@@ -38,7 +38,7 @@ namespace pbrt
         public GpCovariance covariance;
         public GpStepBounds bounds;
         public GpMarchSettings settings;
-        public SdfVector boxMin, boxMax;
+        public Vector3<double> boxMin, boxMax;
         // The distance to a vertex of the realization within which a ray is taken to leave that vertex (the value at its origin is then the
         // first order value from the gradient there, not a draw that the jitter of the conditioning could make the wrong sign)
         public double snap;
@@ -48,20 +48,19 @@ namespace pbrt
     public sealed class GpisState
     {
         public GpConditioner conditioner;
-        public readonly List<SdfVector> vertexPoints = new List<SdfVector>();
-        public readonly List<SdfVector> vertexGradients = new List<SdfVector>();
+        public readonly List<Vector3<double>> vertexPoints = new List<Vector3<double>>();
+        public readonly List<Vector3<double>> vertexGradients = new List<Vector3<double>>();
     }
 
     // GpisRealizations Definition: the realization of each model for the sample that is being evaluated, by thread. Outside of a sample
-    // (no Begin) every query is a realization of its own.
+    // (no Begin) every query is a realization of its own, whose numbers are a sequence of the hash of its ray: the same ray has the
+    // same realization on every thread and in every run.
     public static class GpisRealizations
     {
         [ThreadStatic] private static Dictionary<GpisModel, GpisState> states;
         [ThreadStatic] private static Dictionary<object, uint> seeds;
         [ThreadStatic] private static GpRandom random;
         [ThreadStatic] private static bool active;
-        [ThreadStatic] private static GpRandom fallback;
-        private static int seedCounter;
 
         // The rays of the renewal memory models each have a realization of their own, and the integrator that has the ensemble BxDF of scgpis.cs (the volume path
         // tracer) says so when it begins a sample: the other integrators ask for the global realization of the sample, whatever the memory of the shape says
@@ -69,7 +68,7 @@ namespace pbrt
         [ThreadStatic] private static GpRandom renewal;
         [ThreadStatic] private static bool pendingValid;
         [ThreadStatic] private static ScGpisModel pendingModel;
-        [ThreadStatic] private static SdfVector pendingPosition, pendingGradient;
+        [ThreadStatic] private static Vector3<double> pendingPosition, pendingGradient;
         private static readonly object renewalKey = new object();
 
         public static bool EnsembleAllowed
@@ -82,13 +81,13 @@ namespace pbrt
         {
             if (renewal == null)
             {
-                renewal = new GpSystemRandom((int)GetSeed(renewalKey));
+                renewal = new GpRngRandom(GetSeed(renewalKey, default));
             }
             return (uint)(renewal.Uniform() * 4294967296.0);
         }
 
         // The vertex that the next ray from the point `position` of a model leaves: the gradient that its realization is conditioned on there
-        public static void SetPending(ScGpisModel model, SdfVector position, SdfVector gradient)
+        public static void SetPending(ScGpisModel model, Vector3<double> position, Vector3<double> gradient)
         {
             pendingValid = true;
             pendingModel = model;
@@ -97,7 +96,7 @@ namespace pbrt
         }
 
         // The vertex, if the ray that starts at `origin` (render space) is the one that leaves it (within `tolerance`): it is used once
-        public static bool TakePending(ScGpisModel model, SdfVector origin, double tolerance, out SdfVector position, out SdfVector gradient)
+        public static bool TakePending(ScGpisModel model, Vector3<double> origin, double tolerance, out Vector3<double> position, out Vector3<double> gradient)
         {
             position = pendingPosition;
             gradient = pendingGradient;
@@ -105,8 +104,8 @@ namespace pbrt
             {
                 return false;
             }
-            SdfVector offset = origin - pendingPosition;
-            if (offset.Length() > tolerance)
+            Vector3<double> offset = origin - pendingPosition;
+            if (Length(offset) > tolerance)
             {
                 return false;
             }
@@ -140,15 +139,11 @@ namespace pbrt
         }
 
         // The seed of the realization of a model that is made of a seed alone (the sparse convolution noise of scgpis.cs): one per sample, drawn from its sampler
-        public static uint GetSeed(object model)
+        public static uint GetSeed(object model, Ray ray)
         {
             if (!active)
             {
-                if (fallback == null)
-                {
-                    fallback = new GpSystemRandom(System.Threading.Interlocked.Increment(ref seedCounter) * 7919 + Environment.TickCount);
-                }
-                return (uint)(fallback.Uniform() * 4294967296.0);
+                return (uint)Hash(ray.o, ray.d);
             }
             uint seed;
             if (!seeds.TryGetValue(model, out seed))
@@ -176,15 +171,11 @@ namespace pbrt
             pendingValid = false;
         }
 
-        public static GpisState Get(GpisModel model, out GpRandom source)
+        public static GpisState Get(GpisModel model, Ray ray, out GpRandom source)
         {
             if (!active)
             {
-                if (fallback == null)
-                {
-                    fallback = new GpSystemRandom(System.Threading.Interlocked.Increment(ref seedCounter) * 7919 + Environment.TickCount);
-                }
-                source = fallback;
+                source = new GpRngRandom(Hash(ray.o, ray.d));
                 return Fresh(model);
             }
             source = random;
@@ -231,7 +222,7 @@ namespace pbrt
             }
             Vector3f pad = new Vector3f(1e-4f, 1e-4f, 1e-4f) * pbrt.Length(result.pMax - result.pMin);
             bounds = new Bounds3f(result.pMin - pad, result.pMax + pad);
-            size = (model.boxMax - model.boxMin).Length();
+            size = Length(model.boxMax - model.boxMin);
         }
 
         public override string ToString()
@@ -276,12 +267,12 @@ namespace pbrt
 
         // The ray in the space of the shape with a direction of length 1, the length of the render direction in that space, and the part of
         // the ray inside of the box that is not past tMax
-        private bool Prepare(Ray ray, Float tMax, out SdfVector origin, out SdfVector direction, out double scale, out double tStart, out double tEnd)
+        private bool Prepare(Ray ray, Float tMax, out Vector3<double> origin, out Vector3<double> direction, out double scale, out double tStart, out double tEnd)
         {
             Point3f o = objectFromRender.Apply(ray.o);
             Vector3f d = objectFromRender.Apply(ray.d);
             double length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
-            origin = new SdfVector(o.x, o.y, o.z);
+            origin = new Vector3<double>(o.x, o.y, o.z);
             direction = default;
             scale = length;
             tStart = 0;
@@ -290,7 +281,7 @@ namespace pbrt
             {
                 return false;
             }
-            direction = new SdfVector(d.x / length, d.y / length, d.z / length);
+            direction = new Vector3<double>(d.x / length, d.y / length, d.z / length);
             double limit = pbrt.IsInf(tMax) ? double.PositiveInfinity : (double)tMax * length;
             double lo = 0, hi = limit;
             for (int axis = 0; axis < 3; ++axis)
@@ -326,13 +317,13 @@ namespace pbrt
 
         // The value of the realization at the start of the march: from the gradient of the vertex that the ray leaves (the first order value),
         // or drawn given all that was drawn
-        private double StartValue(GpisState state, GpConditioner conditioner, SdfVector p, GpRandom random)
+        private double StartValue(GpisState state, GpConditioner conditioner, Vector3<double> p, GpRandom random)
         {
             double nearest = model.snap;
             int found = -1;
             for (int i = state.vertexPoints.Count - 1; i >= 0; --i)
             {
-                double distance = (p - state.vertexPoints[i]).Length();
+                double distance = Length(p - state.vertexPoints[i]);
                 if (distance < nearest)
                 {
                     nearest = distance;
@@ -341,7 +332,7 @@ namespace pbrt
             }
             if (found >= 0)
             {
-                double value = SdfVector.Dot(state.vertexGradients[found], p - state.vertexPoints[found]);
+                double value = Dot(state.vertexGradients[found], p - state.vertexPoints[found]);
                 if (value == 0)
                 {
                     value = 1e-12;
@@ -353,14 +344,14 @@ namespace pbrt
 
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
         {
-            SdfVector origin, direction;
+            Vector3<double> origin, direction;
             double scale, tStart, tEnd;
             if (!Prepare(ray, tMax, out origin, out direction, out scale, out tStart, out tEnd))
             {
                 return default;
             }
             GpRandom random;
-            GpisState state = GpisRealizations.Get(model, out random);
+            GpisState state = GpisRealizations.Get(model, ray, out random);
             GpConditioner conditioner = state.conditioner;
             double value = StartValue(state, conditioner, origin + tStart * direction, random);
             GpMarchHit hit = GpRayMarcher.March(conditioner, model.bounds, model.settings, origin, direction, tStart, tEnd, value, random, false);
@@ -368,8 +359,8 @@ namespace pbrt
             {
                 return default;
             }
-            SdfVector p = origin + hit.t * direction;
-            SdfVector gradient = GpRayMarcher.SampleGradient(conditioner, p, random);
+            Vector3<double> p = origin + hit.t * direction;
+            Vector3<double> gradient = GpRayMarcher.SampleGradient(conditioner, p, random);
             state.vertexPoints.Add(p);
             state.vertexGradients.Add(gradient);
             SurfaceInteraction intr = InteractionFromPoint(p, gradient, -ray.d, ray.time);
@@ -378,14 +369,14 @@ namespace pbrt
 
         public override bool IntersectP(Ray ray, Float tMax = Infinity)
         {
-            SdfVector origin, direction;
+            Vector3<double> origin, direction;
             double scale, tStart, tEnd;
             if (!Prepare(ray, tMax, out origin, out direction, out scale, out tStart, out tEnd))
             {
                 return false;
             }
             GpRandom random;
-            GpisState state = GpisRealizations.Get(model, out random);
+            GpisState state = GpisRealizations.Get(model, ray, out random);
             // (the visibility is drawn given everything that the sample has drawn, and is not kept: the answer is no part of what later
             // points of the path are conditioned on, which is how the expectation of each of its terms is right; see the header)
             GpConditioner conditioner = state.conditioner.Clone();
@@ -395,10 +386,10 @@ namespace pbrt
         }
 
         // The surface interaction at a point of the surface with the outward normal of the gradient (f > 0 outside)
-        private SurfaceInteraction InteractionFromPoint(SdfVector p, SdfVector gradient, Vector3f wo, Float time)
+        private SurfaceInteraction InteractionFromPoint(Vector3<double> p, Vector3<double> gradient, Vector3f wo, Float time)
         {
-            double l = gradient.Length();
-            SdfVector n = l > 0 ? gradient / l : new SdfVector(0, 0, 1);
+            double l = Length(gradient);
+            Vector3<double> n = l > 0 ? gradient / l : new Vector3<double>(0, 0, 1);
             double ax = std.abs(n.z) < 0.9 ? 0 : 1, ay = 0, az = std.abs(n.z) < 0.9 ? 1 : 0;
             double ux = ay * n.z - az * n.y, uy = az * n.x - ax * n.z, uz = ax * n.y - ay * n.x;
             double ul = std.sqrt(ux * ux + uy * uy + uz * uz);
@@ -441,7 +432,7 @@ namespace pbrt
                 pbrt.ErrorExit(loc, "\"gpis\": \"sigma\" and \"lengthscale\" must be positive.");
             }
             Vector3f anisoGiven = parameters.GetOneVector3f("aniso", new Vector3f(1, 1, 1));
-            SdfVector aniso = new SdfVector(anisoGiven.x, anisoGiven.y, anisoGiven.z);
+            Vector3<double> aniso = new Vector3<double>(anisoGiven.x, anisoGiven.y, anisoGiven.z);
             string kernel = parameters.GetOneString("kernel", "se");
             GpCovariance covariance;
             if (kernel == "se")
@@ -474,7 +465,7 @@ namespace pbrt
                 return null;
             }
             GpMean mean;
-            SdfVector boxMin, boxMax;
+            Vector3<double> boxMin, boxMax;
             mean = ParseMean(parameters, loc, "gpis", sigma, out boxMin, out boxMax);
             if (mean == null)
             {
@@ -482,8 +473,8 @@ namespace pbrt
             }
             Point3f givenMin = parameters.GetOnePoint3f("boxmin", new Point3f((Float)boxMin.x, (Float)boxMin.y, (Float)boxMin.z));
             Point3f givenMax = parameters.GetOnePoint3f("boxmax", new Point3f((Float)boxMax.x, (Float)boxMax.y, (Float)boxMax.z));
-            boxMin = new SdfVector(givenMin.x, givenMin.y, givenMin.z);
-            boxMax = new SdfVector(givenMax.x, givenMax.y, givenMax.z);
+            boxMin = new Vector3<double>(givenMin.x, givenMin.y, givenMin.z);
+            boxMax = new Vector3<double>(givenMax.x, givenMax.y, givenMax.z);
 
             GpisModel model = new GpisModel();
             model.mean = mean;
@@ -504,7 +495,7 @@ namespace pbrt
         }
 
         // The mean of a shape with a surface of a process, with the box that holds its surface: "sphere", "plane", "sdf" or "constant" (null after an error)
-        public static GpMean ParseMean(ParameterDictionary parameters, FileLoc loc, string shapeName, double sigma, out SdfVector boxMin, out SdfVector boxMax)
+        public static GpMean ParseMean(ParameterDictionary parameters, FileLoc loc, string shapeName, double sigma, out Vector3<double> boxMin, out Vector3<double> boxMax)
         {
             GpMean mean;
             string meanName = parameters.GetOneString("mean", "sphere");
@@ -513,23 +504,23 @@ namespace pbrt
             {
                 Point3f c = parameters.GetOnePoint3f("center", new Point3f(0, 0, 0));
                 double radius = parameters.GetOneFloat("radius", 1f);
-                mean = new GpSphereMean(new SdfVector(c.x, c.y, c.z), radius);
+                mean = new GpSphereMean(new Vector3<double>(c.x, c.y, c.z), radius);
                 double half = radius + margin;
-                boxMin = new SdfVector(c.x - half, c.y - half, c.z - half);
-                boxMax = new SdfVector(c.x + half, c.y + half, c.z + half);
+                boxMin = new Vector3<double>(c.x - half, c.y - half, c.z - half);
+                boxMax = new Vector3<double>(c.x + half, c.y + half, c.z + half);
             }
             else if (meanName == "plane")
             {
                 Vector3f nGiven = parameters.GetOneVector3f("normal", new Vector3f(0, 0, 1));
-                SdfVector normal = new SdfVector(nGiven.x, nGiven.y, nGiven.z).Normalized();
+                Vector3<double> normal = SafeNormalize(new Vector3<double>(nGiven.x, nGiven.y, nGiven.z));
                 mean = new GpLinearMean(normal, parameters.GetOneFloat("offset", 0f));
-                boxMin = new SdfVector(-1, -1, -1);
-                boxMax = new SdfVector(1, 1, 1);
+                boxMin = new Vector3<double>(-1, -1, -1);
+                boxMax = new Vector3<double>(1, 1, 1);
             }
             else if (meanName == "sdf")
             {
                 // (the field of "string sdf", as the shape "sdf" reads it: negative inside; the box is its own, with the margin that the process needs)
-                SdfNode field = SdfExpression.Parse(parameters, loc, "gpis", out SdfVector fieldLower, out SdfVector fieldUpper);
+                SdfNode field = SdfExpression.Parse(parameters, loc, "gpis", out Vector3<double> fieldLower, out Vector3<double> fieldUpper);
                 if (parameters.GetOneBool("compile", true))
                 {
                     field = SdfCompiledNode.Compile(field);
@@ -540,14 +531,14 @@ namespace pbrt
                                       "\"float lipschitz\" (1) multiplies it.");
                 }
                 mean = new GpSdfMean(field, 1, parameters.GetOneFloat("lipschitz", 1f));
-                boxMin = new SdfVector(fieldLower.x - margin, fieldLower.y - margin, fieldLower.z - margin);
-                boxMax = new SdfVector(fieldUpper.x + margin, fieldUpper.y + margin, fieldUpper.z + margin);
+                boxMin = new Vector3<double>(fieldLower.x - margin, fieldLower.y - margin, fieldLower.z - margin);
+                boxMax = new Vector3<double>(fieldUpper.x + margin, fieldUpper.y + margin, fieldUpper.z + margin);
             }
             else if (meanName == "constant")
             {
                 mean = new GpConstantMean(parameters.GetOneFloat("offset", 0f));
-                boxMin = new SdfVector(-1, -1, -1);
-                boxMax = new SdfVector(1, 1, 1);
+                boxMin = new Vector3<double>(-1, -1, -1);
+                boxMax = new Vector3<double>(1, 1, 1);
             }
             else
             {
@@ -567,7 +558,7 @@ namespace pbrt
             double sigma0 = model.covariance.ValueStdDev();
             double lowest = double.PositiveInfinity;
             int n = 48;
-            SdfVector size = model.boxMax - model.boxMin;
+            Vector3<double> size = model.boxMax - model.boxMin;
             for (int face = 0; face < 6; ++face)
             {
                 int axis = face / 2;
@@ -580,7 +571,7 @@ namespace pbrt
                         c[axis] = (face % 2 == 0 ? model.boxMin[axis] : model.boxMax[axis]);
                         c[u] = model.boxMin[u] + size[u] * i / n;
                         c[v] = model.boxMin[v] + size[v] * j / n;
-                        lowest = std.min(lowest, model.mean.Value(new SdfVector(c[0], c[1], c[2])));
+                        lowest = std.min(lowest, model.mean.Value(new Vector3<double>(c[0], c[1], c[2])));
                     }
                 }
             }
