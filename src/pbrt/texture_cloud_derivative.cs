@@ -151,9 +151,9 @@ namespace pbrt
                 {
                     return zero;
                 }
-                Float angle = (fromCentre.z + baseFadeDistance) / baseFadeDistance * MathF.PI * 0.5f;
+                Float angle = (fromCentre.z + baseFadeDistance) / baseFadeDistance * Pi * 0.5f;
                 Float fade = 1 - std.cos(angle);
-                Float fadeSlope = std.sin(angle) * MathF.PI * 0.5f / baseFadeDistance;
+                Float fadeSlope = std.sin(angle) * Pi * 0.5f / baseFadeDistance;
                 gradient = gradient * fade + new Vector3f(0, 0, amount * fadeSlope);
             }
             return gradient;

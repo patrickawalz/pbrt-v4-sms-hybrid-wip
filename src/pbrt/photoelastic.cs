@@ -287,7 +287,7 @@ namespace pbrt
         {
             Float sigma = stress.Evaluate(ctx);
             Float delta = coefficient * sigma * thickness + extraRetardation.Evaluate(ctx);
-            Float angle = stressAngle.Evaluate(ctx) * (Float)Math.PI / 180;
+            Float angle = stressAngle.Evaluate(ctx) * Pi / 180;
             SampledSpectrum wavelengths = new SampledSpectrum(0f);
             for (int c = 0; c < NSpectrumSamples; ++c)
             {

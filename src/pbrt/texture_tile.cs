@@ -272,7 +272,7 @@ namespace pbrt
         public float randomScaleX = 0f, randomScaleY = 0f;
         public bool lockScale = true;
         public TileRotation rotation = TileRotation.None;
-        public float rotationAmount = MathF.PI;
+        public float rotationAmount = Pi;
         public bool flipX = true, flipY = true;
         public bool center = false;
         public TilePattern pattern;
@@ -515,9 +515,9 @@ namespace pbrt
                 case TileRotation.None:
                     return 0f;
                 case TileRotation.Half:
-                    return random->Bits(2) != 0 ? MathF.PI : 0f;
+                    return random->Bits(2) != 0 ? Pi : 0f;
                 case TileRotation.Quarter:
-                    return random->Bits(4) * MathF.PI * 0.5f;
+                    return random->Bits(4) * Pi * 0.5f;
                 default:
                     return random->Signed() * amount;
             }
@@ -1165,7 +1165,7 @@ namespace pbrt
                     ErrorExit(loc, StringPrintf("bercon_tile: unknown \"rotation\" \"%s\"; it is none, 180, 90 or amount.", rotationName));
                     break;
             }
-            tile.rotationAmount = (float)parameters.GetOneFloat("rotationamount", 180f) * (MathF.PI / 180f);
+            tile.rotationAmount = (float)parameters.GetOneFloat("rotationamount", 180f) * (Pi / 180f);
             tile.flipX = parameters.GetOneBool("flipx", true);
             tile.flipY = parameters.GetOneBool("flipy", true);
 

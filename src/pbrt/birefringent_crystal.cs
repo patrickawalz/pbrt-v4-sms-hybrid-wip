@@ -537,7 +537,7 @@ namespace pbrt
                 // (the directions depend on the wavelength: the path goes on with the first one)
                 lambda.TerminateSecondary();
             }
-            Vector3f local = BirefringentPlateMaterial.AxisInLocal(worldAxis, hasWorldAxis, azimuthDegrees * (Float)Math.PI / 180, inclinationDegrees * (Float)Math.PI / 180, ctx);
+            Vector3f local = BirefringentPlateMaterial.AxisInLocal(worldAxis, hasWorldAxis, azimuthDegrees * Pi / 180, inclinationDegrees * Pi / 180, ctx);
             Frame shading = Frame.FromXZ(Normalize(ctx.dpdus), (Vector3f)ctx.ns);
             BirefringentCrystalBxDF bxdf = new BirefringentCrystalBxDF(outside, ordinarySpectrum[0], extraordinarySpectrum[0], local, shading);
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);

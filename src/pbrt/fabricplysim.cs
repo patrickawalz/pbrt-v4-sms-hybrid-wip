@@ -406,7 +406,7 @@ namespace pbrt
             Vector3 t1 = lengthSquared > 0 ? new Vector3(-stretched.Y, stretched.X, 0) / std.sqrt(lengthSquared) : new Vector3(1, 0, 0);
             Vector3 t2 = Vector3.Cross(stretched, t1);
             float r = std.sqrt(u1);
-            float phi = 2 * MathF.PI * u2;
+            float phi = 2 * Pi * u2;
             float p1 = r * std.cos(phi);
             float p2 = r * std.sin(phi);
             float s = 0.5f * (1 + stretched.Z);
@@ -479,8 +479,8 @@ namespace pbrt
             float u1 = std.max(Uniform(), 1e-7f);
             float u2 = Uniform();
             float radius = std.sqrt(-2 * std.log(u1));
-            x = radius * std.cos(2 * MathF.PI * u2);
-            y = radius * std.sin(2 * MathF.PI * u2);
+            x = radius * std.cos(2 * Pi * u2);
+            y = radius * std.sin(2 * Pi * u2);
         }
 
         private ulong state;

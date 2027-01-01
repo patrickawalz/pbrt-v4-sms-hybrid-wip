@@ -279,8 +279,8 @@ namespace pbrt
                         }
                         // The angle from the y axis, acos(y / length), has the gradient (y sign(x), -|x|) / length^2
                         float angle = std.acos(y / std.sqrt(lengthSquared));
-                        float scale = 4f / MathF.PI;
-                        if (angle > MathF.PI / 4f)
+                        float scale = 4f / Pi;
+                        if (angle > Pi / 4f)
                         {
                             scale = -scale;
                         }
@@ -298,7 +298,7 @@ namespace pbrt
                             break;
                         }
                         // The turn of a whole circle, whichever half of it the point is in
-                        float scale = 1f / (2f * MathF.PI * lengthSquared);
+                        float scale = 1f / (2f * Pi * lengthSquared);
                         *gradientX = y * scale;
                         *gradientY = -x * scale;
                         break;
@@ -310,7 +310,7 @@ namespace pbrt
                         {
                             break;
                         }
-                        float scale = 2f / MathF.PI;
+                        float scale = 2f / Pi;
                         *gradientX = y * std.sign(x) / lengthSquared * scale;
                         *gradientY = -std.abs(x) / lengthSquared * scale;
                         break;
@@ -393,11 +393,11 @@ namespace pbrt
                             return 0f;
                         }
                         float angle = std.acos(y / length);
-                        if (angle > MathF.PI / 4f)
+                        if (angle > Pi / 4f)
                         {
-                            angle = MathF.PI / 2f - angle;
+                            angle = Pi / 2f - angle;
                         }
-                        return angle / MathF.PI * 4f;
+                        return angle / Pi * 4f;
                     }
                 case Shape.Spiral:
                     {
@@ -408,7 +408,7 @@ namespace pbrt
                         {
                             return 0f;
                         }
-                        float angle = std.acos(y / length) / MathF.PI / 2f;
+                        float angle = std.acos(y / length) / Pi / 2f;
                         return x / length > 0f ? angle : 1f - angle;
                     }
                 case Shape.Sweep:
@@ -418,7 +418,7 @@ namespace pbrt
                         {
                             return 0f;
                         }
-                        return std.acos(y / length) / MathF.PI * 2f;
+                        return std.acos(y / length) / Pi * 2f;
                     }
                 case Shape.Tartan:
                     x = std.abs(x - 0.5f);

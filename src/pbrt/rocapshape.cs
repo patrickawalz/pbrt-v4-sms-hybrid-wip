@@ -965,7 +965,7 @@ namespace pbrt
             SurfaceInteraction interaction = new SurfaceInteraction(new Point3fi(p, pError), uv, -ray.d, dpdu, dpdv, new Normal3f(0, 0, 0), new Normal3f(0, 0, 0), ray.time,
                                                                     flipNormal, strandColors);
             // (dpdv is once around the strand)
-            interaction.strandWidth = pbrt.Length(dpdv) / (Float)Math.PI;
+            interaction.strandWidth = pbrt.Length(dpdv) / Pi;
             return interaction;
         }
 

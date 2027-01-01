@@ -390,7 +390,7 @@ namespace pbrt
                 faraday[c] = (Float)(verdet * field * 1e-3 * std.pow(633.0 / lambda[c], verdetDispersion));
             }
             return new OpticalSlabBxDF(sampledEta, thickness, rho, common + absorption1.Sample(lambda), common + absorption2.Sample(lambda), dichroism.Sample(lambda),
-                                       axisDegrees * (Float)Math.PI / 180, faraday);
+                                       axisDegrees * Pi / 180, faraday);
         }
 
         public override BSDF GetBSDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)

@@ -178,9 +178,9 @@ namespace pbrt
             Float phi = std.atan2(d.y, d.x);
             while (phi < 0)
             {
-                phi += 2 * MathF.PI;
+                phi += 2 * Pi;
             }
-            Float x = (cosTheta + 1) / 2, y = phi / (2 * MathF.PI);
+            Float x = (cosTheta + 1) / 2, y = phi / (2 * Pi);
             return std.min((int)(x * HistogramResolution), HistogramResolution - 1) + std.min((int)(y * HistogramResolution), HistogramResolution - 1) * HistogramResolution;
         }
 

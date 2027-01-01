@@ -61,7 +61,7 @@ namespace pbrt
         // 1 - omega: the share of the extinction of grains of the radius r (metres) that is absorbed, at a wavelength in nm
         public static Float CoAlbedo(Float lambda, Float radiusMetres, Float B)
         {
-            Float alpha = 4 * (Float)Math.PI * K(lambda) / (lambda * 1e-9f);
+            Float alpha = 4 * Pi * K(lambda) / (lambda * 1e-9f);
             return (2.0f / 3) * B * alpha * radiusMetres;
         }
     }
@@ -334,7 +334,7 @@ namespace pbrt
                 Float sinTheta = (Float)std.sqrt(1 - mu * mu);
                 for (int j = 0; j < 2 * steps; ++j)
                 {
-                    Float phi = (j + 0.5f) * (Float)Math.PI / steps;
+                    Float phi = (j + 0.5f) * Pi / steps;
                     Vector3f wo = new Vector3f(sinTheta * (Float)std.cos(phi), sinTheta * (Float)std.sin(phi), mu);
                     sum += Body(wo, wi)[1] * mu;
                 }

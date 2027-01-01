@@ -489,7 +489,7 @@ namespace pbrt
             {
                 wavelengths[c] = lambda[c];
             }
-            Vector3f local = AxisInLocal(worldAxis, hasWorldAxis, azimuthDegrees * (Float)Math.PI / 180, inclinationDegrees * (Float)Math.PI / 180, ctx);
+            Vector3f local = AxisInLocal(worldAxis, hasWorldAxis, azimuthDegrees * Pi / 180, inclinationDegrees * Pi / 180, ctx);
             BirefringentPlateBxDF bxdf = new BirefringentPlateBxDF(outside, ordinary, extraordinary, wavelengths, local, thickness, absorptionOrdinary.Sample(lambda),
                                                                    absorptionExtraordinary.Sample(lambda));
             return new BSDF(ctx.n, ctx.ns, ctx.dpdus, bxdf);

@@ -275,7 +275,7 @@ namespace pbrt
             Float cosTilt = (Float)std.cos(tiltDegrees * Math.PI / 180);
             Float cosAlpha = 1 - Hash(cx, cy, cz, 4, seed) * (1 - cosTilt);
             Float sinAlpha = SafeSqrt(1 - cosAlpha * cosAlpha);
-            Float phi = 2 * (Float)Math.PI * Hash(cx, cy, cz, 5, seed);
+            Float phi = 2 * Pi * Hash(cx, cy, cz, 5, seed);
             Vector3f axis = new Vector3f(sinAlpha * (Float)std.cos(phi), sinAlpha * (Float)std.sin(phi), cosAlpha);
             Float weight = Hash(cx, cy, cz, 6, seed) < coverage ? 1 : 0;
             Float diameter = sphereDiameter * (1 + diameterVariation * (2 * Hash(cx, cy, cz, 7, seed) - 1));
