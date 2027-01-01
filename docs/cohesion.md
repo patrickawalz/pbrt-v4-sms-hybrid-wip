@@ -135,6 +135,17 @@ has a choice, the one that leaves fewer ties between an extension and anything b
   `double`), the density integrates to 0.985..1.029 where it integrates to 1, and one visible solid angle came out 8% high
   (`LineSampling.RotatedRectangle`). The ends of the visible intervals of a line behind the shadow triangles are where the
   digits go. It stays in `double` until the intervals have a form that holds at 32 bits.
+* `util/micrograin.cs` and the PolyGrain files: a port of C++ that is written in `double` (its `Vec3d`); a faithful port
+  keeps the precision of its source.
+
+Tried and not yet carried through:
+
+* The Gaussian primitives (`ugp_*.cs`, `ugpmedium.cs`), 1 January 2027: with `tofloat.py` and twelve casts they build. 12 of
+  36 tests pass as they are. Most of the others fail on bounds written for `double` (1e-12, 1e-9 against differences of
+  1e-7, the rounding of `Float`), which is each test to look at. One failure is real: `UgpMath.SymmetricEigen` returns NaN
+  at 32 bits (its sweep stops on a threshold chosen for `double`), so every material that is prepared throws. The family
+  needs its eigenvalue solver and its optimizer looked at before it can move; the trial was put back.
+
 
 ## Removed
 
