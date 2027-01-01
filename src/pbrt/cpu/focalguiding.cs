@@ -421,7 +421,7 @@ namespace pbrt
                     }
                     if (!(sample[dim] < 1))
                     {
-                        sample[dim] = std.nextafter(1.0f, float.NegativeInfinity);
+                        sample[dim] = pbrt.NextFloatDown(1.0f);
                     }
                     if (!(sample[dim] >= 0))
                     {

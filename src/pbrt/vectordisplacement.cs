@@ -359,7 +359,7 @@ namespace pbrt
                             levelAffine[at + c] = stored;
                             levelAffine[at + 3 + c] = slopeX;
                             levelAffine[at + 6 + c] = slopeY;
-                            levelAffine[at + 9 + c] = std.nextafter((float)(error * (1 + 1e-6)), float.PositiveInfinity);
+                            levelAffine[at + 9 + c] = pbrt.NextFloatUp((float)(error * (1 + 1e-6)));
                         }
                     }
                 });

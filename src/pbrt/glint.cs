@@ -403,10 +403,10 @@ namespace pbrt
                     }
                     int index = 4 * (j * width + i);
                     // (outward, so that the rounding to single precision does not lose a normal at the edge)
-                    cells[index] = std.nextafter((float)minX, float.NegativeInfinity);
-                    cells[index + 1] = std.nextafter((float)minY, float.NegativeInfinity);
-                    cells[index + 2] = std.nextafter((float)maxX, float.PositiveInfinity);
-                    cells[index + 3] = std.nextafter((float)maxY, float.PositiveInfinity);
+                    cells[index] = pbrt.NextFloatDown((float)minX);
+                    cells[index + 1] = pbrt.NextFloatDown((float)minY);
+                    cells[index + 2] = pbrt.NextFloatUp((float)maxX);
+                    cells[index + 3] = pbrt.NextFloatUp((float)maxY);
                 }
             }
             allRanges.Add(cells);

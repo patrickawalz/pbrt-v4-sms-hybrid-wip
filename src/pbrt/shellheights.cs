@@ -370,8 +370,8 @@ namespace pbrt
                         levelPlanes[at] = slopeX;
                         levelPlanes[at + 1] = slopeY;
                         levelPlanes[at + 2] = centre;
-                        levelPlanes[at + 3] = std.nextafter((float)low, float.NegativeInfinity);
-                        levelPlanes[at + 4] = std.nextafter((float)high, float.PositiveInfinity);
+                        levelPlanes[at + 3] = pbrt.NextFloatDown((float)low);
+                        levelPlanes[at + 4] = pbrt.NextFloatUp((float)high);
                     }
                 });
             }
