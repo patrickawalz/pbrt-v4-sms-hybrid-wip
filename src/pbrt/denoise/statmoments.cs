@@ -13,7 +13,6 @@ namespace pbrt
 {
     public sealed class StatMomentBuffer
     {
-        public const int StatisticCount = 7;
 
         // The place of the last camera sample of the thread inside its pixel, relative to the pixel centre (set where the sample of the filter is taken,
         // pbrt.GetCameraSample, and read where the film adds the sample)

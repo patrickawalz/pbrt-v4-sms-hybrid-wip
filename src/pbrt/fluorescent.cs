@@ -77,16 +77,6 @@ namespace pbrt
             return new SampledSpectrum(m00, m11, m22, 0);
         }
 
-        // The product of this matrix with the diagonal matrix of d on its right (the columns scaled)
-        public SpectralMatrix ScaleColumns(SampledSpectrum d)
-        {
-            SpectralMatrix m = this;
-            m.m00 *= d[0]; m.m10 *= d[0]; m.m20 *= d[0];
-            m.m01 *= d[1]; m.m11 *= d[1]; m.m21 *= d[1];
-            m.m02 *= d[2]; m.m12 *= d[2]; m.m22 *= d[2];
-            return m;
-        }
-
         public static SpectralMatrix operator *(SpectralMatrix a, SpectralMatrix b)
         {
             SpectralMatrix r;

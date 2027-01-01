@@ -377,7 +377,6 @@ namespace pbrt
 
             public Float Start() { return start; }
             public Float End() { return end; }
-            public int NumVolumes() { return node.volumes.Length; }
             public int[] Volumes() { return node.volumes; }
             // The largest density of the k-th volume of the node over the node
             public Float MaxDensity(int k) { return node.maxDensity[k]; }

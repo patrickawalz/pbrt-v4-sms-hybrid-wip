@@ -111,12 +111,6 @@ namespace pbrt
             return total > 0 && !double.IsNaN(total) && !double.IsInfinity(total);
         }
 
-        // The approximate solid angle, or projected solid angle if projected (the integral of the table)
-        public double ApproximateSolidAngle
-        {
-            get { return total; }
-        }
-
         // The union of two intervals of h, as at most two disjoint intervals; returns the count and the total length
         static int Union(double lo1, double hi1, double lo2, double hi2, out double aLo, out double aHi, out double bLo, out double bHi)
         {

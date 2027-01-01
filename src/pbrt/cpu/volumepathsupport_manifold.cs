@@ -2191,16 +2191,6 @@ namespace pbrt
             }
         }
 
-        // ("sms") Whether the connections of one vertex are taken by the batch method (the connection alone has the paths through the vertex: the other
-        // strategies of the path have no weight)
-        public bool SpecularManifoldBatch
-        {
-            get
-            {
-                return manifold != null && manifold.sms != null && manifold.sms.batch > 1;
-            }
-        }
-
         // ("sms" with "smsbatch") Whether the connection from the camera subpath takes its share of the paths and the series of walks itself: the weight that the
         // integrator gives it is 1
         public bool SmsBatchEyeComplete
@@ -2211,30 +2201,12 @@ namespace pbrt
             }
         }
 
-        // ("sms") Whether the paths of the sampler's connections are shared by the connection and the camera subpath that hits the light alone
-        public bool SmsPartition
-        {
-            get
-            {
-                return manifold != null && manifold.sms != null;
-            }
-        }
-
         // (the last ManifoldEyeConnect was a connection of the sampler that has its share and its series of walks in itself)
         public bool SmsEyeIsComplete
         {
             get
             {
                 return smsPendingComplete;
-            }
-        }
-
-        // (the last ManifoldEyeConnect was a connection of the sampler)
-        public bool SmsEyePending
-        {
-            get
-            {
-                return smsPendingActive;
             }
         }
 

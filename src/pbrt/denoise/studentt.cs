@@ -13,9 +13,6 @@ namespace pbrt
         public const int TableSize = 1024;
         public const int MaximumIndex = 1023;
 
-        // The upper tail probability alpha: the quantile is the one of 1 - alpha / 2 (two sided). The default is the one of the papers.
-        public const double DefaultAlpha = 0.005;
-
         private static readonly object tableLock = new object();
         private static double cachedAlpha = -1.0;
         private static float[] cachedTable;

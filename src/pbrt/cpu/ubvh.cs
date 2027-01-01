@@ -75,8 +75,7 @@ namespace pbrt
         const double TriangleTolerance = 1.005;
         // The far end of the interval of a slab test is made longer by 1 + 2 gamma(3), as pbrt-v4 does in its box test, for the rounding of the
         // distances to the planes
-        static readonly Float FarScale = (Float)(1 + 2 * (3 * (sizeof(Float) == sizeof(float) ? 5.9604644775390625e-8 : 1.1102230246251565e-16)) /
-                                                         (1 - 3 * (sizeof(Float) == sizeof(float) ? 5.9604644775390625e-8 : 1.1102230246251565e-16)));
+        static readonly Float FarScale = 1 + 2 * pbrt.gamma(3);
         const int DopSlabs = 32;
         // The types of a pair, the numbers of the reference
         const int LeafTriangle = 0;
@@ -270,8 +269,7 @@ namespace pbrt
                 {
                     magnitude = std.max(magnitude, std.max(std.abs(allMin[axis]), std.abs(allMax[axis])));
                 }
-                double epsilonFloat = sizeof(Float) == sizeof(float) ? 5.9604644775390625e-8 : 1.1102230246251565e-16;
-                slabSlack = 16 * epsilonFloat * magnitude;
+                slabSlack = 16 * pbrt.MachineEpsilon * magnitude;
             }
             BuildClusters(pairing, active, allMin, allMax);
             BuildBinary();
@@ -299,7 +297,7 @@ namespace pbrt
             Float f = (Float)value;
             if ((double)f > value)
             {
-                f = PreviousFloat(f);
+                f = pbrt.NextFloatDown(f);
             }
             return f;
         }
@@ -307,26 +305,9 @@ namespace pbrt
         static Float RoundUp(double value)
         {
             Float f = (Float)value;
-            return (double)f < value ? NextFloat(f) : f;
+            return (double)f < value ? pbrt.NextFloatUp(f) : f;
         }
 
-        static Float NextFloat(Float f)
-        {
-            if (sizeof(Float) == sizeof(float))
-            {
-                return (Float)MathF.BitIncrement((float)f);
-            }
-            return (Float)Math.BitIncrement((double)f);
-        }
-
-        static Float PreviousFloat(Float f)
-        {
-            if (sizeof(Float) == sizeof(float))
-            {
-                return (Float)MathF.BitDecrement((float)f);
-            }
-            return (Float)Math.BitDecrement((double)f);
-        }
 
         // ---- the clusters: single primitives and pairs of triangles, in the order of the Morton code ----
 

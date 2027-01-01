@@ -449,7 +449,6 @@ namespace pbrt
     // of the part. The parts are never smaller than the parts that a shadow ray reaches, so a distance whose connection is not hidden is never given none.
     public sealed class LineSegments
     {
-        private const int MaxSegments = 32;
 
         private double[] lower;
         private double[] upper;

@@ -235,10 +235,6 @@ namespace pbrt
         // LuxCore's Spectrum::Y()
         public static Float Luminance(Float r, Float g, Float b) { return 0.212671f * r + 0.715160f * g + 0.072169f * b; }
 
-        public int NX() { return nx; }
-        public int NY() { return ny; }
-        public int NZ() { return nz; }
-
         private static Float Lerp(Float t, Float a, Float b) { return (1 - t) * a + t * b; }
 
         private TextureMapping3D mapping;

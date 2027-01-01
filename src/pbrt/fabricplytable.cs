@@ -40,14 +40,6 @@ namespace pbrt
             high = new float[incidentCount * positionCount * sigma.Length * thetaBins * phiBins];
         }
 
-        public int AbsorptionCount
-        {
-            get
-            {
-                return sigma.Length;
-            }
-        }
-
         public double Incident(int m)
         {
             return incidentCount == 1 ? 0 : -thetaMax + 2 * thetaMax * m / (incidentCount - 1);

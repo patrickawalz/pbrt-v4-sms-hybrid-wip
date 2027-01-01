@@ -208,6 +208,20 @@ Tried and not yet carried through:
   errors. The scenes with the transmission haze of the hazy gloss material render darker than before where they are lit by
   light sampling.
 
+## Dead code pass (1 January 2027)
+
+What counts as dead: a method, a property or a field of `src/pbrt` that nothing refers to, in the library, in the tests, in the tools of `src/pbrt/cmd`, in the viewers or in a string (a name that is looked up by reflection). Found with the compiler's own binding of the library (every name of every file bound to its symbol), not by text.
+
+What stays whatever it is used by:
+- what pbrt-v4 has (any name of its sources): the port keeps pbrt-v4's interface, used or not (`BalanceHeuristic`, `LogisticPDF`, the `Bounds` helpers, ...; 96 such members are used by nothing);
+- the unrolled helpers that were asked for (`Pow1` .. `Pow32`, the per-type overloads);
+- the ported libraries and the ports of reference code (`src/ext`, `src/osl`, `src/materialx`, `src/oidn`, and in `src/pbrt`: `ugp*`, `directtransmittance`, `gaussianprocess`, `gpisshape`, `gpisraymarch`, `facetforge`, `lux*`, the Blender, Bercon, Cycles, simplex, psrd and cellular noises, `optimal_orders*`, `hosek*`, `prague*`, `macrofacet*`, `osl_*`, `materialx*`);
+- overrides, virtual and abstract members, the members of an interface, anything with an attribute, the fields of a struct, and a field whose initializer does something (the registrations of the statistics).
+
+Removed: 82 members in 57 files (447 lines), and a second pass found nothing that the first had orphaned. With the warnings that the projects silence turned on (unreachable code, locals and fields that are never used) the library had 14 in `src/pbrt`: the ones in our own code are gone (a local of `MISSum`, two of `openpbr.cs`, the `sizeof(Float)` branches of `cpu/ubvh.cs`, which now use `gamma(3)`, `MachineEpsilon`, `NextFloatUp` and `NextFloatDown`); the rest are in the ports above or are pbrt-v4's (`hasErrored`, `currentLightIndex`).
+
+Found on the way: `cmd/cyhair2pbrt.cs` did not build since the pass that moved `Math` to the `std` stub (the tool compiles its one file and has no stub); it builds again.
+
 ## Direct transmittance of the shadow rays of "scgpis" (Seyb 2026)
 
 `src/pbrt/scdirecttransmittance.cs`, `"string transmittance" "direct"` on an `scgpis` shape with a renewal `"memory"` (the default is `"march"`). Scene: `scenes/scgpis/ens_renewalplus_direct.pbrt` (its control is `ens_renewalplus_all.pbrt`).

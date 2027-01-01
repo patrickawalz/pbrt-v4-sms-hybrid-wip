@@ -35,30 +35,12 @@ namespace pbrt
         {
             NativeMemory.AlignedFree(ptr);
         }
-
-        public static unsafe void ZeroMemory<T>(T* dest, size_t count)
-            where T : unmanaged
-        {
-            NativeMemory.Clear(dest, (nuint)(count * (size_t)sizeof(T)));
-        }
     }
 
 
     // TrackedMemoryResource: tracks allocation totals reported by callers.
     public class TrackedMemoryResource
     {
-        public void Allocated(size_t size)
-        {
-            ulong current = (ulong)Interlocked.Add(ref allocatedBytes, (long)size);
-            long prevMax = Interlocked.Read(ref maxAllocatedBytes);
-            while ((ulong)prevMax < current)
-            {
-                long seen = Interlocked.CompareExchange(ref maxAllocatedBytes, (long)current, prevMax);
-                if (seen == prevMax) break;
-                prevMax = seen;
-            }
-        }
-        public void Deallocated(size_t bytes) { Interlocked.Add(ref allocatedBytes, -(long)bytes); }
         public size_t CurrentAllocatedBytes() { return (size_t)Interlocked.Read(ref allocatedBytes); }
         public size_t MaxAllocatedBytes() { return (size_t)Interlocked.Read(ref maxAllocatedBytes); }
 

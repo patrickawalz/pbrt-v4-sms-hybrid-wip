@@ -105,14 +105,6 @@ namespace pbrt
             this.distortionStrength = distortionStrength;
         }
 
-        public Loop LoopMode
-        {
-            get
-            {
-                return loop;
-            }
-        }
-
         // The number 0 to 1 at a context; false is outside the range of a loop of "none"
         public bool Value(TextureEvalContext ctx, out float number)
         {

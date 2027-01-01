@@ -349,19 +349,6 @@ namespace pbrt
             return true;
         }
 
-        // (not in pbrt-v4) The importance mask that the viewer paints: one byte a pixel of the image (0 black, 255 white), row by row, in a
-        // file of its own. The viewer makes it once it knows the size of the image, and writes into it; every write is followed by a
-        // number that goes up, and the render reads the mask again when the number is not the one it knows.
-        public int ImageWidth
-        {
-            get { return Read(OffWidth); }
-        }
-
-        public int ImageHeight
-        {
-            get { return Read(OffHeight); }
-        }
-
         // How much of the importance the mask is (0 to 1: the importancemaskblend of the integrator)
         public double MaskBlend
         {
@@ -442,11 +429,6 @@ namespace pbrt
         {
             get { return (float)(ReadDouble(OffTargetOfRender) - 1); }
             set { WriteDouble(OffTargetOfRender, value + 1); }
-        }
-
-        public int MaskGeneration
-        {
-            get { return Read(OffMaskGeneration); }
         }
 
         // (the viewer) The mask file, of the size of the image, made if there is none; false while the image has no size yet

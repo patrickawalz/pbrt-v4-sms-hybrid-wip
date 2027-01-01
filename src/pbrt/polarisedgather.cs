@@ -60,13 +60,6 @@ namespace pbrt
             ScaleSince(mark, new SampledSpectrum(factor));
         }
 
-        // What was recorded since the mark is dropped (a strategy whose result is not used)
-        public void DropSince(Mark mark)
-        {
-            light = mark.light;
-            scalar = mark.scalar;
-        }
-
         // The polarised form of `total`, which is all that was gathered since the last time: what was recorded, and the rest as
         // unpolarised light
         public PLight Take(SampledSpectrum total)

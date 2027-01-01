@@ -89,8 +89,6 @@ namespace pbrt
             return new pstd.span<T>(a.values, 0, a.size());
         }
 
-        public Bounds2i Extent() { return extent; }
-
         public override string ToString()
         {
             System.Text.StringBuilder s = new System.Text.StringBuilder();

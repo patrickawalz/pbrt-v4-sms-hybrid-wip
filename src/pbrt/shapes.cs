@@ -3000,13 +3000,6 @@ namespace pbrt
             return isect;
         }
 
-        // (not in pbrt-v4) Whether Sample(u) chooses points uniformly by area, with the density 1 / Area()
-        public bool SamplesUniformArea()
-        {
-            BilinearPatchMesh mesh = GetMesh();
-            return IsRectangle(mesh, -Infinity) && mesh.imageDistribution == null;
-        }
-
         // Whether the patch is a rectangle at a time (the first key for -Infinity)
         bool IsRectangle(BilinearPatchMesh mesh, Float time)
         {
@@ -3235,12 +3228,6 @@ namespace pbrt
                     bounds = mesh.motion.Union(bounds, mesh.vertexIndices[vi + corner]);
             }
             return bounds;
-        }
-
-        // (not in pbrt-v4) Whether the vertices of the patch move
-        public bool Deforms()
-        {
-            return GetMesh().motion != null;
         }
 
         // (not in pbrt-v4) A patch whose corners are those of a parallelogram is that parallelogram

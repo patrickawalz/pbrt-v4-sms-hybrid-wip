@@ -566,14 +566,6 @@ namespace pbrt
             return IsExact(tracer, new CasterKey(caster.intr.material, caster.intr.areaLight));
         }
 
-        // All the solutions of the connection of x0 to the end on the object that x0 sees, as the solver has them: false where they are not known exactly. Each
-        // solution is found with probability 1, so the factor of the series of walks is 1 for all of them.
-        public bool SolveExact(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, CasterKey key, int maxIterations, List<ManifoldSurface> surfaces,
-                               List<ManifoldVertex> vertices, List<SurfaceInteraction> intrs, List<BSDF> bsdfs, List<Float> terms)
-        {
-            return SolveExact(tracer, x0, ep, key, false, maxIterations, surfaces, vertices, intrs, bsdfs, terms);
-        }
-
         // The points `points` of the object (with the normals of the surface there) that are solutions of the connection: each is found again on the surface
         // by a ray, must be the surface that x0 sees there, and is polished by the solver, which gives its geometric term. `refraction`: the solutions
         // of the refraction of a dielectric (otherwise those of a mirror, or of the reflection of a dielectric with `reflect`). `accepted` gets the
@@ -835,14 +827,6 @@ namespace pbrt
             CasterKey key = new CasterKey(caster.intr.material, caster.intr.areaLight);
             return FirstSolution(tracer, x0, ep, key, caster.reflects, maxIterations, out ManifoldSurface surface, out ManifoldVertex vtx, out SurfaceInteraction finalIntr,
                                  out BSDF finalBsdf, out Float g, out Float slack) && SameSolution(x0, vtx.p, slack, found);
-        }
-
-        // The factor K of the series: 1, plus one for every walk that does not find the solution `found` again, while the roulette of probability
-        // `share` (r of the header; 1 where no other strategy samples the path) goes on. The mean of K is the sum of r^i (1 - p_k)^i.
-        public Float CountTrials(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, ManifoldSurface caster, Point3f found, Float share,
-                                 int maxIterations, VolumePathSupport.Services rs)
-        {
-            return CountTrials(tracer, x0, ep, caster, new Point3f[] { found }, share, maxIterations, rs);
         }
 
         // (for a chain of 2 or more vertices the walk is the one of WalkChain, with the length of the chain among those of the strategy, and the walk finds

@@ -81,12 +81,6 @@ namespace pbrt
             this.expand = expand;
         }
 
-        // The number of times that the expansion ran (1 once the bound was reached)
-        public int Expansions
-        {
-            get { return expansions; }
-        }
-
         private Shape[] Children()
         {
             Shape[] result = children;

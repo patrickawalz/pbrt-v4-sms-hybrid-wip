@@ -1046,9 +1046,6 @@ namespace pbrt
 
         public void MultiplyScale(Float s) { scale *= s; }
 
-        // (the C++ copy constructor, used by FloatScaledTexture::Create)
-        public ImageTextureBase CloneBase() { return (ImageTextureBase)MemberwiseClone(); }
-
         // ImageTextureBase Protected Members
         protected TextureMapping2D mapping;
         protected string filename;

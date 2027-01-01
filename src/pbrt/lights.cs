@@ -2027,11 +2027,6 @@ namespace pbrt
             emissionTexture = texture;
         }
 
-        public bool HasEmissionTexture()
-        {
-            return emissionTexture != null;
-        }
-
         public void MultiplyScale(Float factor)
         {
             scale *= factor;

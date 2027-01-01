@@ -1924,11 +1924,6 @@ namespace pbrt
             return new Interval(std.max<Float>(0, ss.LowerBound()), ss.UpperBound());
         }
 
-        public static Interval operator_mul(Float f, Interval i)
-        {
-            return i * f;
-        }
-
         // Catmull-Rom
         public static bool CatmullRomWeights(pstd.span<Float> nodes, Float x, int* offset, pstd.span<Float> weights)
         {
@@ -2407,11 +2402,6 @@ namespace pbrt
             inv[15] = s * InnerProduct(m[2][0], s3, m[2][2], s0, -m[2][1], s1);
 
             return new SquareMatrix4(inv);
-        }
-
-        public static SquareMatrix3 operator_mul(SquareMatrix3 m1, SquareMatrix3 m2)
-        {
-            return m1 * m2;
         }
     }
 

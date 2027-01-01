@@ -3009,10 +3009,6 @@ namespace pbrt
         // A dielectric substrate of index 1 does not bend the light: there is no microfacet normal for a transmission
         public bool IsSpecular() { return mfDistrib.EffectivelySmooth() || (!conductor && substrateEta == 1); }
 
-        public Float SubstrateEta() { return substrateEta; }
-
-        public bool IsConductor() { return conductor; }
-
         // The reflectance of the stack for light that arrives with the (signed) cosine cosTheta, and the phases of what goes
         // through (DsT, DpT) and its transmittances (Ts, Tp: 1 - Fs and 1 - Fp unless the films absorb). False when the light
         // cannot arrive from that side (the substrate of a conductor is opaque)

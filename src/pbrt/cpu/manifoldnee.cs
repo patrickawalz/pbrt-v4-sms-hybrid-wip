@@ -292,16 +292,10 @@ namespace pbrt
 
         // The default of "smsmaxiterations" and of "smsmaxspecular"
         public const int DefaultMaxIterations = 12;
-        public const int DefaultMaxSpecular = 4;
 
         static Vector3f AsVector(Normal3f n)
         {
             return new Vector3f(n.x, n.y, n.z);
-        }
-
-        static Normal3f AsNormal(Vector3f v)
-        {
-            return new Normal3f(v.x, v.y, v.z);
         }
 
         // The coordinate system of the Cycles-like frame of LuxCore (MneeCoordinateSystem)

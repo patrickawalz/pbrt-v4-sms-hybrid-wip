@@ -45,17 +45,6 @@ namespace pbrt
                 return null;
             }
 
-            public List<AtlaNode> ChildrenNamed(string childName)
-            {
-                List<AtlaNode> list = new List<AtlaNode>();
-                foreach (AtlaNode child in children)
-                {
-                    if (string.Equals(child.name, childName, StringComparison.OrdinalIgnoreCase))
-                        list.Add(child);
-                }
-                return list;
-            }
-
             public AtlaNode Descendant(string descendantName)
             {
                 foreach (AtlaNode child in children)

@@ -472,11 +472,5 @@ namespace pbrt
             return Attenuation.Lambert(new SampledSpectrum(1.0f));
         }
 
-        static bool StockRough(BSDF bsdf)
-        {
-            BxDF bxdf = bsdf.GetBxDF();
-            return bxdf is ConductorBxDF || bxdf is DielectricBxDF;
-        }
-
     }
 }

@@ -139,8 +139,6 @@ namespace pbrt
                 split.shares[i] = SafeDiv(sums[i], total);
             return split;
         }
-
-        public int OnlyLayer { get { return layers.Count == 1 ? layers[0] : 0; } }
     }
 
     // BDPTPathEvaluator Definition: one connection strategy (s, t) of bidirectional path tracing, with s + t - 2 = the state

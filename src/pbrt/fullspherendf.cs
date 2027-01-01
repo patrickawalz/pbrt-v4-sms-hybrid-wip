@@ -54,9 +54,6 @@ namespace pbrt
 
         public Vector3f Mean() { return mean; }
 
-        // The largest variance of the gradient along a direction is below this (the trace of Sigma)
-        public Float VarianceBound() { return xx + yy + zz; }
-
         public override Float VisibleD(Vector3f w, Vector3f wm)
         {
             Float cosine = pbrt.Dot(w, wm);

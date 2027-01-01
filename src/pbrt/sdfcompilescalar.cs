@@ -215,26 +215,9 @@ namespace pbrt
             return this * this;
         }
 
-        // a < b ? ifTrue : ifFalse, and the same for the other comparisons (both values are worked out: they are numbers, which
-        // do not fail)
-        public static SdfScalar IfLess(SdfScalar a, SdfScalar b, SdfScalar ifTrue, SdfScalar ifFalse)
-        {
-            return a.Make(Expression.Condition(Expression.LessThan(a.expression, b.expression), ifTrue.expression, ifFalse.expression));
-        }
-
-        public static SdfScalar IfLessOrEqual(SdfScalar a, SdfScalar b, SdfScalar ifTrue, SdfScalar ifFalse)
-        {
-            return a.Make(Expression.Condition(Expression.LessThanOrEqual(a.expression, b.expression), ifTrue.expression, ifFalse.expression));
-        }
-
         public static SdfScalar IfGreater(SdfScalar a, SdfScalar b, SdfScalar ifTrue, SdfScalar ifFalse)
         {
             return a.Make(Expression.Condition(Expression.GreaterThan(a.expression, b.expression), ifTrue.expression, ifFalse.expression));
-        }
-
-        public static SdfScalar IfGreaterOrEqual(SdfScalar a, SdfScalar b, SdfScalar ifTrue, SdfScalar ifFalse)
-        {
-            return a.Make(Expression.Condition(Expression.GreaterThanOrEqual(a.expression, b.expression), ifTrue.expression, ifFalse.expression));
         }
 
         public SdfCondition Lt(SdfScalar other)

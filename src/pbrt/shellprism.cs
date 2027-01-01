@@ -285,15 +285,6 @@ namespace pbrt
             }
         }
 
-        // The point of the ray at the height h (canonical coordinates and the distance along the ray)
-        public void RayAt(ShellRay ray, Vector3<double> o, Vector3<double> w, double h, out double alpha, out double beta, out double t)
-        {
-            double d = ShellRay.Polynomial(ray.denominator, h);
-            alpha = ShellRay.Polynomial(ray.alpha, h) / d;
-            beta = ShellRay.Polynomial(ray.beta, h) / d;
-            t = Dot(w, Point(alpha, beta, h) - o);
-        }
-
         // The faces of the prism that the ray o + w t (w a unit vector) crosses at distances in (0, tMax]: the distances and heights
         // of the crossings, up to ten of them. The sides of the prism are bilinear patches whose second parameter is the height.
         public int FaceCrossings(Vector3<double> o, Vector3<double> w, double tMax, double[] distances, double[] heights, double[] roots)

@@ -248,11 +248,6 @@ namespace pbrt
             return grid == null;
         }
 
-        public double MarchStep()
-        {
-            return marchStep;
-        }
-
         // The transmittance mode at a point of the scene
         public double Gamma(Point3f pRender)
         {

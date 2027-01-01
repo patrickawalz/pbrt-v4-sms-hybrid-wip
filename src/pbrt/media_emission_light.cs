@@ -419,21 +419,6 @@ namespace pbrt
             return cells * VoxelVolumeAt(time);
         }
 
-        // The number of cells that may emit
-        public int CandidateCells()
-        {
-            EnsureBuilt();
-            int cells = 0;
-            for (int i = 0; i < weight.Length; ++i)
-            {
-                if (weight[i] > 0)
-                {
-                    ++cells;
-                }
-            }
-            return cells;
-        }
-
         protected Medium medium;
         private TextureMedium moving;
         private Transform renderFromMedium;

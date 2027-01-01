@@ -327,12 +327,6 @@ namespace pbrt
             }
         }
 
-        // (the stages of a pass that run before the pixels do, with the pixel that the prior of the seeds is of)
-        protected static void SetCurrentPixel(Point2i pixel)
-        {
-            threadPixel = pixel;
-        }
-
         // (not in pbrt-v4, "smsrestir") The light that a stage before the pass gives a pixel sample, with the wavelengths of the sample
         protected virtual SampledSpectrum ExtraRadiance(Point2i pPixel)
         {
@@ -2228,7 +2222,6 @@ namespace pbrt
             misSlotTerm = 0;
             if (s + t == 2 && qsReverse < 0)
                 return false;
-            Float sumRi = 0;
             // (not in pbrt-v4, prodbidir) A path with a point of a volume that gathers light by itself is the production path tracer's: it has
             // the strategies s <= 1 only
             bool gathers = PathGathers(lightVertices, s, cameraVertices, t);

@@ -214,40 +214,6 @@ namespace pbrt
             return set;
         }
 
-        // The lobes of the higher-order scattering with no absorption (all of them, whatever their scale), with the block of the condition
-        // whose scales s_{l,k} (ScaleIndex) the absorption sigma_k of the table has
-        public static LobeSet HighOrderBase(PlyModel model, double thetaI, double h, out int blockTheta, out int blockPosition, bool mirrored = false)
-        {
-            LobeSet set = new LobeSet(PlyModel.LobeCount);
-            double position = std.abs(h);
-            Locate(thetaI, -model.thetaMax, model.thetaMax, model.incidentCount, model.blocksTheta, out blockTheta, out double r, out double indexTheta);
-            Locate(std.min(position, model.hMax), 0, model.hMax, model.positionCount, model.blocksPosition, out blockPosition, out double s, out double indexPosition);
-            if (position > model.hMax)
-            {
-                return set;
-            }
-            double[] q = new double[FabricAsg.Parameters];
-            double[] weights = new double[] { (1 - r) * (1 - s), (1 - r) * s, r * (1 - s), r * s };
-            for (int l = 0; l < PlyModel.LobeCount; ++l)
-            {
-                Array.Clear(q, 0, q.Length);
-                for (int c = 0; c < 4; ++c)
-                {
-                    int offset = model.HighIndex(blockTheta, blockPosition, l, c);
-                    for (int p = 0; p < FabricAsg.Parameters; ++p)
-                    {
-                        q[p] += weights[c] * model.high[offset + p];
-                    }
-                }
-                set.Add(q, 0, 0);
-            }
-            if ((h < 0) != mirrored)
-            {
-                Mirror(set);
-            }
-            return set;
-        }
-
         // The part of the beam that meets no fiber (r_d), mixed bilinearly from the four conditions around it
         public static double MissFraction(PlyModel model, double thetaI, double h)
         {

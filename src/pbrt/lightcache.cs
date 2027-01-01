@@ -47,7 +47,6 @@ namespace pbrt
         private readonly Float pInfinite;
         private CachePoint[] points = new CachePoint[0];
         private KdNode root;
-        public int pointCount { get { return points.Length; } }
 
         public LightCacheSampler(pstd.span<Light> lights)
         {

@@ -1708,12 +1708,6 @@ namespace pbrt
                 ++i;
                 return (Iterator)this;
             }
-            // operator++(int)
-            public Iterator PostIncrement()
-            {
-                Iterator it = (Iterator)MemberwiseClone();
-                return it.Increment();
-            }
 
             protected int i, n;
         }

@@ -147,18 +147,6 @@ namespace pbrt
             return ret;
         }
 
-        // (not in pbrt-v4) The sine and the cosine of each value, the values of std.sin() and std.cos()
-        public static void SinCos(SampledSpectrum s, out SampledSpectrum sine, out SampledSpectrum cosine)
-        {
-            sine = new SampledSpectrum();
-            cosine = new SampledSpectrum();
-            for (int i = 0; i < NSpectrumSamples; ++i)
-            {
-                sine[i] = std.sin(s[i]);
-                cosine[i] = std.cos(s[i]);
-            }
-        }
-
         // (not in pbrt-v4) The Average() of three spectra at once: the values of the three side by side, added wavelength by
         // wavelength in the order of Average(), so each is the value of Average() to the last bit
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

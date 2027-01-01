@@ -43,12 +43,6 @@ namespace pbrt
             return triangleAreas.Length;
         }
 
-        // The triangles, nine object space coordinates each
-        public Float[] TriangleVertices()
-        {
-            return triangles;
-        }
-
         private Vector3f ToRender(Vector3f p)
         {
             Float[] m = renderFromObject;

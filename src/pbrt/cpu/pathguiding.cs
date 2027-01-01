@@ -196,7 +196,6 @@ namespace pbrt
         private openpgl.Vector2i bufferResolution;
         private int bufferUpdates;
         private double bufferSeconds;
-        private long bufferSamplesSinceUpdate;
         public static long rouletteDecisions, rouletteEnded;
         private static readonly bool Statistics = Environment.GetEnvironmentVariable("MAGI_GUIDING_STATISTICS") == "1";
 

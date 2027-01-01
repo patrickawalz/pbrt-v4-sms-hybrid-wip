@@ -72,8 +72,6 @@ namespace pbrt
 
         public double Outside { get { return outside; } }
         public double Ordinary { get { return ordinary; } }
-        public double Extraordinary { get { return extraordinary; } }
-        public double[] Axis { get { return axis; } }
 
         // ---- complex vector helpers ----
         private static Complex[] Cross(Complex[] a, Complex[] b)

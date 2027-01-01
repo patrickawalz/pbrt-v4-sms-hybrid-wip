@@ -34,9 +34,6 @@ namespace pbrt
         // logarithm of one plus the colour: 0.1 is about 10 % of difference
         public float ColourGuideSigma = 0.1f;
 
-        public const float PaperAlbedoSigma = 0.02f;
-        public const float PaperNormalSigma = 0.1f;
-
         // The significance level of the tests of the variance (Bonett) and of the mean (Welch), 0.005 as in the papers
         public double Alpha = 0.005;
     }

@@ -361,14 +361,6 @@ namespace pbrt
             return majorantGrid.Lookup(x, y, z);
         }
 
-        // The absorption at 380 nm (the largest wavelength factor) and the carrier of the blue, as a bound would see them
-        public double AbsorptionBound(Point3f local)
-        {
-            double fv, t, blue;
-            Field(local, out fv, out t, out blue);
-            return std.max(fv * sootK * 550.0 / 380.0, 0) + (blue > 0 ? 1e-5 * blueMajorant : 0);
-        }
-
         public double SootK { get { return sootK; } }
 
         // The medium of a scene description

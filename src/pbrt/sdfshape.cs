@@ -199,11 +199,6 @@ namespace pbrt
             return field;
         }
 
-        public Float LipschitzBound()
-        {
-            return lipschitz;
-        }
-
         public override Bounds3f Bounds()
         {
             return renderFromObject.Apply(new Bounds3f(new Point3f((Float)lower.x, (Float)lower.y, (Float)lower.z),
@@ -1090,11 +1085,6 @@ namespace pbrt
             Float rhoSafe = std.max(rho, 1e-6f);
             Vector3f gradTheta = new Vector3f(p.x * p.z / (r2 * rhoSafe), p.y * p.z / (r2 * rhoSafe), -rho / r2);
             gradV = gradTheta / Pi;
-        }
-
-        private SurfaceInteraction InteractionFromPoint(Vector3f pObject, Vector3f woObject, Float time)
-        {
-            return InteractionFromPoint(pObject, woObject, time, gradientStep);
         }
 
         private SurfaceInteraction InteractionFromPoint(Vector3f pObject, Vector3f woObject, Float time, Float normalStep)

@@ -326,12 +326,6 @@ namespace pbrt
             return n > 0 ? (Float)Interlocked.Read(ref kept) / n : 0;
         }
 
-        public void ResetStatistics()
-        {
-            Interlocked.Exchange(ref tried, 0);
-            Interlocked.Exchange(ref kept, 0);
-        }
-
         public override bool SampleDirection(Point3f x, Point2f u, Float uz, Float time, out Vector3f w, out Float pdf)
         {
             w = default;

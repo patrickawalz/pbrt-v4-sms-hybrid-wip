@@ -267,8 +267,6 @@ namespace pbrt
         // The Rayleigh share of the scattering and the depolarised share of the Rayleigh phase function at each wavelength
         public SampledSpectrum RayleighShare() { return rayleighShare; }
 
-        public SampledSpectrum Depolarised() { return depolarised; }
-
         // The share of each aerosol species in the aerosol scattering at each wavelength
         public SampledSpectrum[] SpeciesWeights() { return speciesWeights; }
 

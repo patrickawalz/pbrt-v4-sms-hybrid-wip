@@ -18,7 +18,6 @@ namespace pbrt
     public static class Teapot
     {
         public const int PatchCount = 32;
-        public const int VertexCount = 290;
 
         public static readonly int[] Table =
         {

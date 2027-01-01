@@ -370,8 +370,6 @@ namespace pbrt
 
         public static Vector3f RetroView(Vector3f wo) { return new Vector3f(-wo.x, -wo.y, wo.z); }
 
-        public Float Rho() { return rho; }
-
         public override BxDFFlags Flags() { return lobe.Flags(); }
 
         public override void Regularize() { lobe.Regularize(); }

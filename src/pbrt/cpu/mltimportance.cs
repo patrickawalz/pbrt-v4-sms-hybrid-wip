@@ -129,8 +129,6 @@ namespace pbrt
             }
         }
 
-        public bool HasUserMask { get { return userWeights != null; } }
-
         // (not in pbrt-v4) A new mask while the weights are in use (the viewer has painted): the weights that were measured keep their
         // measure and trade the old mask for the new one
         public void ReplaceUserMask(Float[] mask, Float blend)
@@ -954,8 +952,6 @@ namespace pbrt
 
         // Whether any samples have been counted: before that nothing is an outlier
         public bool Ready { get { return samplesPerPixel > 0; } }
-
-        public int BufferCount { get { return bufferCount; } }
 
         public int PixelCount { get { return width * height; } }
 

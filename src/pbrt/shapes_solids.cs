@@ -79,11 +79,6 @@ namespace pbrt
             bounds = all;
         }
 
-        public int FaceCount
-        {
-            get { return faces.Length; }
-        }
-
         public Shape Face(int index)
         {
             return faces[index].shape;

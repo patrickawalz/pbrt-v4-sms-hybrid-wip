@@ -208,15 +208,6 @@ namespace pbrt
         // aperture of the beam cut) integrate to the power that passes, measured by Calibrate
         public double Normalization = 1;
 
-        // Calibrate: the integral of f^gap over the forward hemisphere of the full aperture at normal incidence must be one; the
-        // constant of the model is set here
-        public void Calibrate(double wavelength)
-        {
-            Normalization = 1;
-            double integral = Integral(beamCut, beamCut, wavelength, new double[] { 0, 0, 1 }, false);
-            Normalization = 1 / integral;
-        }
-
         // The integral of f^gap over the outgoing directions of the lower hemisphere (the measure is the solid angle when projected is
         // false and the projected solid angle when it is true)
         public double Integral(double ax, double ay, double wavelength, double[] xi, bool projected = false)

@@ -494,7 +494,6 @@ namespace pbrt
             BxDF surface = Substrate(1);
             if (wCoat > 0)
             {
-                Float ax, ay;
                 BxDF coatLobe = Lobe(p, coat, false, std.max<Float>(etaCoat, 1.0001f), default, default, F(coatRoughness, 0), F(coatAnisotropy, 0), false, 0);
                 // coat_color is the square of the transmittance of the coat along the normal
                 SampledSpectrum cc = S(coatColor, 1), depth = new SampledSpectrum(0f);

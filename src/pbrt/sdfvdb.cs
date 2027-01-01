@@ -27,18 +27,6 @@ namespace pbrt
             upper = new Vector3f((Float)box.max()[0], (Float)box.max()[1], (Float)box.max()[2]);
         }
 
-        // The bounds of the active voxels in world space
-        public void WorldBounds(out Vector3f lowerBound, out Vector3f upperBound)
-        {
-            lowerBound = lower;
-            upperBound = upper;
-        }
-
-        public Float VoxelSize()
-        {
-            return (Float)grid.voxelSize()[0];
-        }
-
         public override Float Evaluate(Vector3f p)
         {
             Float cx = std.min(std.max(p.x, lower.x), upper.x);

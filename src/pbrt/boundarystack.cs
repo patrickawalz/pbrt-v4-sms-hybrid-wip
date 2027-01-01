@@ -84,7 +84,6 @@ namespace pbrt
         // The priority of the medium the scene lives in, which every other entry has priority over, and the priority of a
         // thin wall that never changes the medium (as in PolarisedUPBP).
         public const int globalMediumPriority = -2;
-        public const int thinWallPriority = -1;
 
         // BoundaryStack Public Methods
         // The element at the top of the stack
@@ -272,14 +271,6 @@ namespace pbrt
         static bool probeLightVolumes = true;
         static readonly System.Collections.Concurrent.ConcurrentDictionary<Light, BoundaryStack> lightStartStacks =
             new System.Collections.Concurrent.ConcurrentDictionary<Light, BoundaryStack>();
-
-        public static void RequireNoPerEntryVolumes(string integrator)
-        {
-            if (perEntryVolumes)
-                pbrt.ErrorExit("The \"" + integrator + "\" integrator does not support materials with a \"volumescale\": their volume " +
-                               "depends on the point of entry, which paths that are built or reconnected from the other end " +
-                               "do not share. Use \"volpath\".");
-        }
 
         // The stack of a path that starts in the medium (the camera medium, the medium of a light)
         public static BoundaryStack Start(Medium medium)

@@ -996,7 +996,6 @@ namespace pbrt
         public int LightPathCount { get { return lightPathExpressions.Count; } }
         public int OslCount { get { return oslDescriptions.Count; } }
         public int OslChannelCount { get; private set; }
-        public bool NeedsStokes { get { return needsStokes; } }
         public bool NeedsGeometry { get; private set; }
         // (not in pbrt-v4) Whether an AOV is the albedo (its estimate is 16 samples of the BSDF at each sample, of a pearlescent surface, say, a lot)
         public bool NeedsAlbedo { get; private set; }

@@ -459,8 +459,6 @@ namespace pbrt
         public override BxDFFlags Flags() { return inner.Flags(); }
         public override void Regularize() { inner.Regularize(); }
 
-        public BxDF Inner() { return inner; }
-
         private static Vector3f Mirror(Vector3f w) { return new Vector3f(w.x, w.y, -w.z); }
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)

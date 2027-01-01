@@ -125,14 +125,6 @@ namespace pbrt
             return Corner(k);
         }
 
-        internal Vector3f PlaneNormal
-        {
-            get
-            {
-                return planeNormal;
-            }
-        }
-
         // The sample at a point of the plane of the polygon (inside it, to rounding), with the given density
         internal pstd.optional<ShapeSample> SampleAtPoint(double px, double py, double pz, Float time, Float pdf)
         {

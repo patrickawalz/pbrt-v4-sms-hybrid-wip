@@ -390,9 +390,6 @@ namespace pbrt
             }
         }
 
-        // The majorant of every voxel now, for the tests
-        public Float[] ProgressiveMajorants() { return (Float[])majorantGrid.voxels.Clone(); }
-
         // The lookup of a pass goes to the voxels that hold the point (all that touch it within a tolerance, since the majorant
         // iterator may give a point on a boundary to either neighbor)
         private void RecordLookup(Point3f pFirstPose, Float density, Float controlMean, Float controlSmallest, Float absorption)
@@ -580,9 +577,6 @@ namespace pbrt
         }
 
         public override bool IsEmissive() { return emissionTextureName.Length != 0 || emissionTexture != null; }
-
-        public Bounds3f MediumBounds() { return bounds; }
-        public Transform RenderFromMedium() { return renderFromMedium; }
 
         // Emitted radiance per length at the render-space point p (the emission texture times sigma_a, as in pbrt-v4's media)
         public SampledSpectrum EmissionAt(Point3f p, SampledWavelengths lambda, Float time = 0)

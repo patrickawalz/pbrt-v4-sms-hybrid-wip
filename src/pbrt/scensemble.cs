@@ -228,21 +228,6 @@ namespace pbrt
             return pdf > 0;
         }
 
-        // The gradient that a scattering from wo to wi has (what the ray that leaves conditions the realization on): along the normal, with the length that the
-        // ray has measured
-        public bool GradientFor(Vector3<double> wo, Vector3<double> wi, out Vector3<double> gradient)
-        {
-            gradient = default;
-            double gu, gv;
-            Vector3<double> n;
-            if (!Inverse(wo, wi, out gu, out gv, out n))
-            {
-                return false;
-            }
-            gradient = GradientOf(gu, gv);
-            return true;
-        }
-
         // The values of gu whose reflection of wo is inside the cone around `axis` (cosine of the half angle `cosHalf`), for the given gv
         public ScCapArc Arc(double gv, Vector3<double> wo, Vector3<double> axis, double cosHalf)
         {
@@ -445,8 +430,6 @@ namespace pbrt
         }
 
         public ScEnsembleHit Hit { get { return hit; } }
-
-        public Frame LocalFrame { get { return frame; } }
 
         public override BxDFFlags Flags()
         {
