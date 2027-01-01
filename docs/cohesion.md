@@ -138,10 +138,21 @@ has a choice, the one that leaves fewer ties between an extension and anything b
   `double`), the density integrates to 0.985..1.029 where it integrates to 1, and one visible solid angle came out 8% high
   (`LineSampling.RotatedRectangle`). The ends of the visible intervals of a line behind the shadow triangles are where the
   digits go. It stays in `double` until the intervals have a form that holds at 32 bits.
-* `util/micrograin.cs` and the PolyGrain files: a port of C++ that is written in `double` (its `Vec3d`); a faithful port
-  keeps the precision of its source.
-
 Tried and not yet carried through:
+
+* The SDF family (`sdf*.cs`, 30 files, with its compiler), on the branch `float-sdf`, 31 December 2026. The SDF compiler calls
+  the `std` stub there in place of `System.Math`. Found so far, and changed on the branch: the hit distance of the tracer is 64
+  roundings of `Float` (1e-8 cannot be reached at 32 bits: the march ran to its last step); the step of the differences is
+  `SdfNode.DifferenceStep`, and the gradient is the central difference where `Float` is `float` (the tetrahedral difference
+  is of the first order in the step, which shows once the step is some thousandths); guards against underflow and paddings
+  of bounds. `Sdf.*` passes (33 tests). Of the other SDF suites 62 tests pass and 21 fail, most on counts against bounds
+  written for `double`; two are not yet explained (`ngonprism` against `hexprism` differ by more than 1e-4 at a quarter of
+  the points; surface points outside their box). `SdfCarving.Mesh` does not end in reasonable time: the half space of a cut
+  is a ball of 64 radii, and where it meets the other balls the digits are lost. Not merged until all of it passes.
+* To do in `Float` as well, by decision of 31 December 2026: the Gaussian process implicit surfaces (`gpis*.cs`,
+  `gaussianprocess.cs`) and the micrograin and PolyGrain files (`util/micrograin.cs`: our own C++, not a port to keep in
+  `double`), with pbrt's compensated arithmetic (`DifferenceOfProducts`, `SumOfProducts`, `TwoProd`, `CompensatedFloat`)
+  where a difference cancels.
 
 * The Gaussian primitives (`ugp_*.cs`, `ugpmedium.cs`), 1 January 2027: with `tofloat.py` and twelve casts they build. 12 of
   36 tests pass as they are. Most of the others fail on bounds written for `double` (1e-12, 1e-9 against differences of
