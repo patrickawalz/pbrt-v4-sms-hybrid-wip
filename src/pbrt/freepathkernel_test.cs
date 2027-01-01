@@ -153,7 +153,7 @@ namespace pbrt
                 {
                     double fromSurface = kernel.SampleFp(rs);
                     int atom;
-                    double fromCollision = kernel.SamplePp(rs, out atom);
+                    double fromCollision = kernel.SamplePp(rs, &atom);
                     for (int k = 0; k < marks.Length; ++k)
                     {
                         if (fromSurface > marks[k])

@@ -17,11 +17,11 @@ namespace pbrt
     public static unsafe class HazeMapping
     {
         // Equation 8: the wide roughness along the tangent and the bitangent from the narrow roughness and the extents of the haze
-        public static void WideRoughness(Float anx, Float any, Float lx, Float ly, out Float awx, out Float awy)
+        public static void WideRoughness(Float anx, Float any, Float lx, Float ly, Float* awx, Float* awy)
         {
             Float s = std.sqrt(anx * any);
-            awx = anx + lx * s;
-            awy = any + ly * s;
+            *awx = anx + lx * s;
+            *awy = any + ly * s;
         }
 
         // Table 2: the peak of the wide lobe over the peak of the narrow one at normal incidence. For the distributions of
@@ -74,7 +74,7 @@ namespace pbrt
 
         // Gulbrandsen, "Artist Friendly Metallic Fresnel" (JCGT 3(4), 2014): the reflectivity r and the edge tint g to the
         // index of a conductor
-        public static void GulbrandsenEtaK(Float r, Float g, out Float eta, out Float k)
+        public static void GulbrandsenEtaK(Float r, Float g, Float* eta, Float* k)
         {
             // (in double: k is the root of a small difference of large terms when r is close to 1 or g to 0)
             double rr = std.min(std.max((double)r, 0.0), 0.99995);
@@ -82,9 +82,9 @@ namespace pbrt
             double nmin = (1 - rr) / (1 + rr), nmax = (1 + s) / (1 - s);
             double n = g * nmin + (1 - (double)g) * nmax;
             double k2 = (rr * (n + 1) * (n + 1) - (n - 1) * (n - 1)) / (1 - rr);
-            eta = (Float)n;
+            *eta = (Float)n;
             // (without an edge tint the index is real: a dielectric, as in the shaders of the paper)
-            k = g == 0 ? 0 : (Float)std.sqrt(std.max(k2, 0.0));
+            *k = g == 0 ? 0 : (Float)std.sqrt(std.max(k2, 0.0));
         }
     }
 
@@ -596,23 +596,23 @@ namespace pbrt
         }
 
         // The half vector of pbrt's DielectricBxDF::f(), false if there is none
-        private bool HalfVector(Vector3f wo, Vector3f wi, out Vector3f wm, out Float etap, out bool reflect)
+        private bool HalfVector(Vector3f wo, Vector3f wi, Vector3f* wm, Float* etap, bool* reflect)
         {
             Float cosTheta_o = CosTheta(wo), cosTheta_i = CosTheta(wi);
-            reflect = cosTheta_i * cosTheta_o > 0;
-            etap = 1;
-            if (!reflect)
+            *reflect = cosTheta_i * cosTheta_o > 0;
+            *etap = 1;
+            if (!*reflect)
             {
-                etap = cosTheta_o > 0 ? etaGeometry : (1 / etaGeometry);
+                *etap = cosTheta_o > 0 ? etaGeometry : (1 / etaGeometry);
             }
-            wm = wi * etap + wo;
-            if (cosTheta_i == 0 || cosTheta_o == 0 || LengthSquared(wm) == 0)
+            *wm = wi * *etap + wo;
+            if (cosTheta_i == 0 || cosTheta_o == 0 || LengthSquared(*wm) == 0)
             {
                 return false;
             }
-            wm = FaceForward(Normalize(wm), new Normal3f(0, 0, 1));
+            *wm = FaceForward(Normalize(*wm), new Normal3f(0, 0, 1));
             // Discard backfacing microfacets
-            if (Dot(wm, wi) * cosTheta_i < 0 || Dot(wm, wo) * cosTheta_o < 0)
+            if (Dot(*wm, wi) * cosTheta_i < 0 || Dot(*wm, wo) * cosTheta_o < 0)
             {
                 return false;
             }
@@ -624,7 +624,7 @@ namespace pbrt
             Vector3f wm;
             Float etap;
             bool reflect;
-            if (!HalfVector(wo, wi, out wm, out etap, out reflect))
+            if (!HalfVector(wo, wi, &wm, &etap, &reflect))
             {
                 return new SampledSpectrum(0f);
             }
@@ -673,7 +673,7 @@ namespace pbrt
             Vector3f wm;
             Float etap;
             bool reflect;
-            if (!Selection(wo, sampleFlags, out pR, out pT) || !HalfVector(wo, wi, out wm, out etap, out reflect))
+            if (!Selection(wo, sampleFlags, out pR, out pT) || !HalfVector(wo, wi, &wm, &etap, &reflect))
             {
                 return 0;
             }
@@ -905,7 +905,7 @@ namespace pbrt
                 }
                 Float lx = std.max<Float>(hazeU.Evaluate(ctx), 0), ly = std.max<Float>(hazeV.Evaluate(ctx), 0);
                 Float bh = Clamp(haziness.Evaluate(ctx), 0, 0.9999f);
-                HazeMapping.WideRoughness(anx, any, lx, ly, out awx, out awy);
+                HazeMapping.WideRoughness(anx, any, lx, ly, &awx, &awy);
                 Float p = HazeMapping.PeakRatio(MicrofacetDistribution.Create(distribution, anx, any, gamma), MicrofacetDistribution.Create(distribution, awx, awy, gamma));
                 Float kh = 0;
                 if (rcHat > 0)
@@ -922,7 +922,7 @@ namespace pbrt
                     for (int i = 0; i < NSpectrumSamples; ++i)
                     {
                         Float e, kk;
-                        HazeMapping.GulbrandsenEtaK(rS[i], g[i], out e, out kk);
+                        HazeMapping.GulbrandsenEtaK(rS[i], g[i], &e, &kk);
                         q.eta[i] = e;
                         q.k[i] = kk;
                     }

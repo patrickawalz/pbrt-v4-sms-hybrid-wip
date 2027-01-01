@@ -467,17 +467,17 @@ namespace pbrt
         }
 
         // (compute_line_approx_for_sqrt) The chord of the square root over [l, r], raised by half of its greatest error `delta`
-        static void LineForSqrt(double l, double r, out double a1, out double a0, out double delta)
+        static unsafe void LineForSqrt(double l, double r, double* a1, double* a0, double* delta)
         {
             if (!(r > l))
             {
                 r = l + BetaMin;
             }
-            a1 = (std.sqrt(r) - std.sqrt(l)) / (r - l);
-            a0 = std.sqrt(l) - a1 * l;
-            double xm = 1.0 / (4.0 * a1 * a1);
-            delta = 0.5 * (std.sqrt(xm) - a1 * xm - a0);
-            a0 += delta;
+            *a1 = (std.sqrt(r) - std.sqrt(l)) / (r - l);
+            *a0 = std.sqrt(l) - *a1 * l;
+            double xm = 1.0 / (4.0 * *a1 * *a1);
+            *delta = 0.5 * (std.sqrt(xm) - *a1 * xm - *a0);
+            *a0 += *delta;
         }
 
         public void Compute(TrianglePairSequence sequence)
@@ -499,7 +499,7 @@ namespace pbrt
             queue.Add(new BounderDomain(midU, node.uM, midV, node.vM));
         }
 
-        void Node(TrianglePairSequence sequence, BounderDomain node)
+        unsafe void Node(TrianglePairSequence sequence, BounderDomain node)
         {
             double u1m = node.um, u1M = node.uM, v1m = node.vm, v1M = node.vM;
             // ---- the first refraction (batch_get_rational_double_refract_1, "primal") ----
@@ -543,7 +543,10 @@ namespace pbrt
             BoundingValue betaBound = beta.Bound();
             double l = std.max(betaBound.m, 0.0);
             double r = std.max(betaBound.M, BetaMin * 0.99);
-            LineForSqrt(l, r, out double a1n, out double a0n, out double delta);
+            double delta;
+            double a0n;
+            double a1n;
+            LineForSqrt(l, r, &a1n, &a0n, &delta);
             BernsteinPolynomial6 sqrtBeta = new BernsteinPolynomial6(a1n) * beta + new BernsteinPolynomial6(a0n) + BernsteinPolynomial6.Linear(3, -delta, 2 * delta);
             BernsteinPolynomial63 d1 = (d0 * n1n1 - n1 * n1d0) * etaPolynomial - n1 * sqrtBeta;
 
@@ -589,7 +592,10 @@ namespace pbrt
             }
             double l2 = std.max(beta2Bound.m, 0.0);
             double r2 = std.max(beta2Bound.M, BetaMin * 0.99);
-            LineForSqrt(l2, r2, out double b1n, out double b0n, out double delta2);
+            double delta2;
+            double b0n;
+            double b1n;
+            LineForSqrt(l2, r2, &b1n, &b0n, &delta2);
             BernsteinPolynomial6 sqrtBeta2 = new BernsteinPolynomial6(b1n) * beta2 + new BernsteinPolynomial6(b0n) + BernsteinPolynomial6.Linear(2, -delta2, 2 * delta2);
             BernsteinPolynomial63 d2 = (d1 * n2n2 - n2 * n2d1) * eta2 - n2 * sqrtBeta2;
             BernsteinPolynomial63 fromReceiver = x2 - p30 * k2;

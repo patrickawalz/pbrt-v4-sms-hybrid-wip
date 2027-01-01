@@ -209,8 +209,8 @@ namespace pbrt
                 }
                 // The transmission of every vertex of the walk
                 RNG rng = new RNG(Hash(GetOptions().seed, wo), Hash(wi));
-                SampledSpectrum crossed = parameters.model == NormalMapModel.NonSeparable ? EvalCrossingNS(wo, wi, mode, ref rng)
-                                                                                           : EvalCrossing(wo, wi, mode, ref rng);
+                SampledSpectrum crossed = parameters.model == NormalMapModel.NonSeparable ? EvalCrossingNS(wo, wi, mode, &rng)
+                                                                                           : EvalCrossing(wo, wi, mode, &rng);
                 return crossed / std.max<Float>(AbsCosTheta(wi), 1e-6f);
             }
             SampledSpectrum lo = EvalCos(wo, wi, mode);
@@ -278,27 +278,27 @@ namespace pbrt
             switch (parameters.model)
             {
                 case NormalMapModel.Default:
-                    ok = SampleDefault(wo, uc, u, mode, ref rng, out wi, out e, out crossedEta);
+                    ok = SampleDefault(wo, uc, u, mode, &rng, &wi, &e, &crossedEta);
                     break;
                 default:
                     if (parameters.model == NormalMapModel.NonSeparable)
                     {
                         if (saturation > rng.Uniform<Float>())
                         {
-                            ok = SampleSameNS(wo, uc, u, mode, ref rng, out wi, out e, out crossedEta);
+                            ok = SampleSameNS(wo, uc, u, mode, &rng, &wi, &e, &crossedEta);
                         }
                         else
                         {
-                            ok = SampleMirrorNS(wo, uc, u, mode, ref rng, out wi, out e, out crossedEta);
+                            ok = SampleMirrorNS(wo, uc, u, mode, &rng, &wi, &e, &crossedEta);
                         }
                     }
                     else if (saturation > rng.Uniform<Float>())
                     {
-                        ok = SampleSame(wo, uc, u, mode, ref rng, out wi, out e, out crossedEta);
+                        ok = SampleSame(wo, uc, u, mode, &rng, &wi, &e, &crossedEta);
                     }
                     else
                     {
-                        ok = SampleMirror(wo, uc, u, mode, ref rng, out wi, out e, out crossedEta);
+                        ok = SampleMirror(wo, uc, u, mode, &rng, &wi, &e, &crossedEta);
                     }
                     break;
             }
@@ -553,11 +553,11 @@ namespace pbrt
 
         // crossedEta is not 0 when the sample is a transmission (the relative index of the sample): b is then the refracted
         // direction, below the mapped facet
-        private bool NSample(int m, Vector3f a, TransportMode mode, Float uc, Point2f u, out Vector3f b, out SampledSpectrum weight, out Float crossedEta)
+        private bool NSample(int m, Vector3f a, TransportMode mode, Float uc, Point2f u, Vector3f* b, SampledSpectrum* weight, Float* crossedEta)
         {
-            b = default;
-            weight = default;
-            crossedEta = 0;
+            *b = default;
+            *weight = default;
+            *crossedEta = 0;
             Vector3f al = ToFacet(m, a);
             if (al.z <= 0)
             {
@@ -574,16 +574,16 @@ namespace pbrt
                 {
                     return false;
                 }
-                crossedEta = bs.value().eta != 0 ? bs.value().eta : 1;
+                *crossedEta = bs.value().eta != 0 ? bs.value().eta : 1;
             }
             else if (bs.value().wi.z <= 0)
             {
                 return false;
             }
-            b = FromFacet(m, bs.value().wi);
-            weight = bs.value().f * AbsCosTheta(bs.value().wi) / bs.value().pdf;
+            *b = FromFacet(m, bs.value().wi);
+            *weight = bs.value().f * AbsCosTheta(bs.value().wi) / bs.value().pdf;
             // (a BxDF asked along its own surface may answer with an infinite value over an infinite density)
-            return IsFinite(weight[0]);
+            return IsFinite((*weight)[0]);
         }
 
         // The transmission of the BxDF of the mapped facet from a (above it) to b (below it), with the cosine of b
@@ -646,31 +646,31 @@ namespace pbrt
             return pdf;
         }
 
-        private bool SampleDefault(Vector3f wi, Float uc, Point2f u, TransportMode mode, ref RNG rng, out Vector3f wo, out SampledSpectrum energy,
-                                   out Float crossedEta)
+        private bool SampleDefault(Vector3f wi, Float uc, Point2f u, TransportMode mode, RNG* rng, Vector3f* wo, SampledSpectrum* energy,
+                                   Float* crossedEta)
         {
-            wo = default;
-            energy = default;
-            crossedEta = 0;
+            *wo = default;
+            *energy = default;
+            *crossedEta = 0;
             Vector3f wr = -wi;
             SampledSpectrum e = new SampledSpectrum(1f);
             Vector3f b;
             SampledSpectrum w;
-            if (rng.Uniform<Float>() < LambdaP(wi))
+            if (rng->Uniform<Float>() < LambdaP(wi))
             {
-                if (!NSample(0, -wr, mode, uc, u, out b, out w, out crossedEta))
+                if (!NSample(0, -wr, mode, uc, u, &b, &w, crossedEta))
                 {
                     return false;
                 }
                 e *= w;
                 wr = b;
-                if (crossedEta != 0)
+                if (*crossedEta != 0)
                 {
-                    wo = wr;
-                    energy = e;
+                    *wo = wr;
+                    *energy = e;
                     return Dot(wr, g) < 0;
                 }
-                if (rng.Uniform<Float>() > G1(wr))
+                if (rng->Uniform<Float>() > G1(wr))
                 {
                     wr = wr - 2 * Dot(wr, t) * t;
                     e *= G1(wr);
@@ -679,22 +679,22 @@ namespace pbrt
             else
             {
                 wr = wr - 2 * Dot(wr, t) * t;
-                if (!NSample(0, -wr, mode, uc, u, out b, out w, out crossedEta))
+                if (!NSample(0, -wr, mode, uc, u, &b, &w, crossedEta))
                 {
                     return false;
                 }
                 e *= w;
                 wr = b;
-                if (crossedEta != 0)
+                if (*crossedEta != 0)
                 {
-                    wo = wr;
-                    energy = e;
+                    *wo = wr;
+                    *energy = e;
                     return Dot(wr, g) < 0;
                 }
                 e *= G1(wr);
             }
-            wo = wr;
-            energy = e;
+            *wo = wr;
+            *energy = e;
             return Dot(wr, g) > 0;
         }
 
@@ -722,11 +722,11 @@ namespace pbrt
             SampledSpectrum v;
             if (Saturation() > rng.Uniform<Float>())
             {
-                v = nonsep ? EvalSameNS(wi, wo, mode, ref rng) : EvalSame(wi, wo, mode, ref rng);
+                v = nonsep ? EvalSameNS(wi, wo, mode, &rng) : EvalSame(wi, wo, mode, &rng);
             }
             else
             {
-                v = nonsep ? EvalMirrorNS(wi, wo, mode, ref rng) : EvalMirror(wi, wo, mode, ref rng);
+                v = nonsep ? EvalMirrorNS(wi, wo, mode, &rng) : EvalMirror(wi, wo, mode, &rng);
             }
             return v * weight;
         }
@@ -748,19 +748,19 @@ namespace pbrt
 
         private bool Continue(int i) { return i < order || (i == order && hasFrac); }
 
-        private SampledSpectrum EvalSame(Vector3f wi, Vector3f wo, TransportMode mode, ref RNG rng)
+        private SampledSpectrum EvalSame(Vector3f wi, Vector3f wo, TransportMode mode, RNG* rng)
         {
             Vector3f wr = -wi;
             SampledSpectrum energy = new SampledSpectrum(1f), value = new SampledSpectrum(0f);
             Float pdfWi = 0;
-            int cur = rng.Uniform<Float>() > LambdaP(wi) ? 1 : 0;
+            int cur = rng->Uniform<Float>() > LambdaP(wi) ? 1 : 0;
             Float shadowing = G1(wo);
             Float G1_;
             int i = 0;
             do
             {
-                Point2f smp = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
-                Float ucs = rng.Uniform<Float>();
+                Point2f smp = new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>());
+                Float ucs = rng->Uniform<Float>();
                 Vector3f a = -wr;
                 SampledSpectrum contribution = NEval(cur, a, wo, mode);
                 if (i > 0)
@@ -779,7 +779,8 @@ namespace pbrt
                 }
                 Vector3f b;
                 SampledSpectrum w;
-                if (!NSample(cur, a, mode, ucs, smp, out b, out w, out Float crossed) || crossed != 0)
+                Float crossed;
+                if (!NSample(cur, a, mode, ucs, smp, &b, &w, &crossed) || crossed != 0)
                 {
                     break;
                 }
@@ -792,11 +793,11 @@ namespace pbrt
                 G1_ = G1(wr);
                 cur = 1 - cur;
                 i++;
-            } while (Continue(i) && rng.Uniform<Float>() > G1_);
+            } while (Continue(i) && rng->Uniform<Float>() > G1_);
             return value;
         }
 
-        private SampledSpectrum EvalMirror(Vector3f wi, Vector3f wo, TransportMode mode, ref RNG rng)
+        private SampledSpectrum EvalMirror(Vector3f wi, Vector3f wo, TransportMode mode, RNG* rng)
         {
             Vector3f woR = PlaneReflect(wo);
             Float notShadowedWpMirror = 1 - G1(woR);
@@ -806,7 +807,7 @@ namespace pbrt
             SampledSpectrum energy = new SampledSpectrum(1f), value = new SampledSpectrum(0f);
             Float pdfWi = 0;
             Vector3f wr = -wi;
-            if (rng.Uniform<Float>() > LambdaP(wi))
+            if (rng->Uniform<Float>() > LambdaP(wi))
             {
                 wr = wr - 2 * Dot(wr, t) * t;
                 i++;
@@ -814,8 +815,8 @@ namespace pbrt
             bool singleScattering = true;
             do
             {
-                Point2f smp = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
-                Float ucs = rng.Uniform<Float>();
+                Point2f smp = new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>());
+                Float ucs = rng->Uniform<Float>();
                 Vector3f a = -wr;
                 SampledSpectrum contribution = NEval(0, a, wo, mode);
                 if (!singleScattering)
@@ -857,7 +858,8 @@ namespace pbrt
 
                 Vector3f b;
                 SampledSpectrum w;
-                if (!NSample(0, a, mode, ucs, smp, out b, out w, out Float crossed) || crossed != 0)
+                Float crossed;
+                if (!NSample(0, a, mode, ucs, smp, &b, &w, &crossed) || crossed != 0)
                 {
                     break;
                 }
@@ -869,7 +871,7 @@ namespace pbrt
                 energy *= w;
                 wr = b;
                 G1_ = G1(wr);
-                if (i >= order || rng.Uniform<Float>() < G1_)
+                if (i >= order || rng->Uniform<Float>() < G1_)
                 {
                     break;
                 }
@@ -877,19 +879,19 @@ namespace pbrt
                 wr = wr - 2 * Dot(wr, t) * t;
                 G1_ = G1(wr);
                 i++;
-            } while (Continue(i) && rng.Uniform<Float>() > G1_);
+            } while (Continue(i) && rng->Uniform<Float>() > G1_);
             return value;
         }
 
         // The transmission from the viewer wi, above the surface, to wo below it: the walk of SampleMirror(), and at each of
         // its vertices on the mapped facet what the BxDF transmits towards wo (nothing shadows a direction below the surface)
-        private SampledSpectrum EvalCrossing(Vector3f wi, Vector3f wo, TransportMode mode, ref RNG rng)
+        private SampledSpectrum EvalCrossing(Vector3f wi, Vector3f wo, TransportMode mode, RNG* rng)
         {
             int i = 0;
             Float G1_;
             Vector3f wr = -wi;
             SampledSpectrum energy = new SampledSpectrum(1f), value = new SampledSpectrum(0f);
-            if (rng.Uniform<Float>() > LambdaP(wi))
+            if (rng->Uniform<Float>() > LambdaP(wi))
             {
                 wr = wr - 2 * Dot(wr, t) * t;
                 i++;
@@ -907,8 +909,8 @@ namespace pbrt
                         break;
                     }
                 }
-                Point2f smp = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
-                Float ucs = rng.Uniform<Float>();
+                Point2f smp = new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>());
+                Float ucs = rng->Uniform<Float>();
                 Vector3f a = -wr;
                 SampledSpectrum contribution = NEvalCrossing(a, wo, mode) * energy;
                 if (IsFinite(contribution[0]))
@@ -917,7 +919,8 @@ namespace pbrt
                 }
                 Vector3f b;
                 SampledSpectrum w;
-                if (!NSample(0, a, mode, ucs, smp, out b, out w, out Float crossed) || crossed != 0)
+                Float crossed;
+                if (!NSample(0, a, mode, ucs, smp, &b, &w, &crossed) || crossed != 0)
                 {
                     break;
                 }
@@ -925,7 +928,7 @@ namespace pbrt
                 wr = b;
                 G1_ = G1(wr);
                 i++;
-                if (rng.Uniform<Float>() < G1_)
+                if (rng->Uniform<Float>() < G1_)
                 {
                     break;
                 }
@@ -943,20 +946,20 @@ namespace pbrt
                 wr = wr - 2 * Dot(wr, t) * t;
                 G1_ = G1(wr);
                 i++;
-            } while (rng.Uniform<Float>() > G1_);
+            } while (rng->Uniform<Float>() > G1_);
             return value;
         }
 
         // The same with the walk of SampleMirrorNS(), which follows the height of the ray
-        private SampledSpectrum EvalCrossingNS(Vector3f wi, Vector3f wo, TransportMode mode, ref RNG rng)
+        private SampledSpectrum EvalCrossingNS(Vector3f wi, Vector3f wo, TransportMode mode, RNG* rng)
         {
-            Float height = 1 - rng.Uniform<Float>() * G1(wi);
+            Float height = 1 - rng->Uniform<Float>() * G1(wi);
             Float facetWidth = c / s;
             int i = 0;
             Vector3f wr = -wi;
             SampledSpectrum energy = new SampledSpectrum(1f), value = new SampledSpectrum(0f);
             Vector3f pn = new Vector3f(0, 0, 1);
-            if (rng.Uniform<Float>() > LambdaP(wi))
+            if (rng->Uniform<Float>() > LambdaP(wi))
             {
                 wr = wr - 2 * Dot(wr, t) * t;
                 Float d = -Dot(g * height, pn) / Dot(wr, pn);
@@ -969,8 +972,8 @@ namespace pbrt
                 {
                     break;
                 }
-                Point2f smp = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
-                Float ucs = rng.Uniform<Float>();
+                Point2f smp = new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>());
+                Float ucs = rng->Uniform<Float>();
                 Vector3f a = -wr;
                 SampledSpectrum contribution = NEvalCrossing(a, wo, mode) * energy;
                 if (IsFinite(contribution[0]))
@@ -979,7 +982,8 @@ namespace pbrt
                 }
                 Vector3f b;
                 SampledSpectrum w;
-                if (!NSample(0, a, mode, ucs, smp, out b, out w, out Float crossed) || crossed != 0)
+                Float crossed;
+                if (!NSample(0, a, mode, ucs, smp, &b, &w, &crossed) || crossed != 0)
                 {
                     break;
                 }
@@ -1051,13 +1055,13 @@ namespace pbrt
             return pdf + .1f * std.max<Float>(0, Dot(wo, g)) * InvPi;
         }
 
-        private bool SampleSame(Vector3f wi, Float uc, Point2f u, TransportMode mode, ref RNG rng, out Vector3f wo, out SampledSpectrum energyOut,
-                                out Float crossedEta)
+        private bool SampleSame(Vector3f wi, Float uc, Point2f u, TransportMode mode, RNG* rng, Vector3f* wo, SampledSpectrum* energyOut,
+                                Float* crossedEta)
         {
-            wo = default;
-            energyOut = default;
-            crossedEta = 0;
-            int cur = rng.Uniform<Float>() > LambdaP(wi) ? 1 : 0;
+            *wo = default;
+            *energyOut = default;
+            *crossedEta = 0;
+            int cur = rng->Uniform<Float>() > LambdaP(wi) ? 1 : 0;
             int i = 0;
             Vector3f wr = -wi;
             SampledSpectrum energy = new SampledSpectrum(1f);
@@ -1078,41 +1082,41 @@ namespace pbrt
                 }
                 Vector3f b;
                 SampledSpectrum w;
-                Float ucs = first ? uc : rng.Uniform<Float>();
-                Point2f smp = first ? u : new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
+                Float ucs = first ? uc : rng->Uniform<Float>();
+                Point2f smp = first ? u : new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>());
                 first = false;
-                if (!NSample(cur, -wr, mode, ucs, smp, out b, out w, out crossedEta))
+                if (!NSample(cur, -wr, mode, ucs, smp, &b, &w, crossedEta))
                 {
                     return false;
                 }
                 energy *= w;
                 wr = b;
-                if (crossedEta != 0)
+                if (*crossedEta != 0)
                 {
-                    wo = wr;
-                    energyOut = energy;
+                    *wo = wr;
+                    *energyOut = energy;
                     return Dot(wr, g) < 0;
                 }
                 G1_ = G1(wr);
                 cur = 1 - cur;
                 i++;
-            } while (rng.Uniform<Float>() > G1_);
-            wo = wr;
-            energyOut = energy;
+            } while (rng->Uniform<Float>() > G1_);
+            *wo = wr;
+            *energyOut = energy;
             return Dot(wr, g) > 0;
         }
 
-        private bool SampleMirror(Vector3f wi, Float uc, Point2f u, TransportMode mode, ref RNG rng, out Vector3f wo, out SampledSpectrum energyOut,
-                                out Float crossedEta)
+        private bool SampleMirror(Vector3f wi, Float uc, Point2f u, TransportMode mode, RNG* rng, Vector3f* wo, SampledSpectrum* energyOut,
+                                Float* crossedEta)
         {
-            wo = default;
-            energyOut = default;
-            crossedEta = 0;
+            *wo = default;
+            *energyOut = default;
+            *crossedEta = 0;
             int i = 0;
             Float G1_;
             Vector3f wr = -wi;
             SampledSpectrum energy = new SampledSpectrum(1f);
-            if (rng.Uniform<Float>() > LambdaP(wi))
+            if (rng->Uniform<Float>() > LambdaP(wi))
             {
                 wr = wr - 2 * Dot(wr, t) * t;
                 i++;
@@ -1133,24 +1137,24 @@ namespace pbrt
                 }
                 Vector3f b;
                 SampledSpectrum w;
-                Float ucs = first ? uc : rng.Uniform<Float>();
-                Point2f smp = first ? u : new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
+                Float ucs = first ? uc : rng->Uniform<Float>();
+                Point2f smp = first ? u : new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>());
                 first = false;
-                if (!NSample(0, -wr, mode, ucs, smp, out b, out w, out crossedEta))
+                if (!NSample(0, -wr, mode, ucs, smp, &b, &w, crossedEta))
                 {
                     return false;
                 }
                 energy *= w;
                 wr = b;
-                if (crossedEta != 0)
+                if (*crossedEta != 0)
                 {
-                    wo = wr;
-                    energyOut = energy;
+                    *wo = wr;
+                    *energyOut = energy;
                     return Dot(wr, g) < 0;
                 }
                 G1_ = G1(wr);
                 i++;
-                if (rng.Uniform<Float>() < G1_)
+                if (rng->Uniform<Float>() < G1_)
                 {
                     break;
                 }
@@ -1168,22 +1172,22 @@ namespace pbrt
                 wr = wr - 2 * Dot(wr, t) * t;
                 G1_ = G1(wr);
                 i++;
-            } while (rng.Uniform<Float>() > G1_);
-            wo = wr;
-            energyOut = energy;
+            } while (rng->Uniform<Float>() > G1_);
+            *wo = wr;
+            *energyOut = energy;
             return Dot(wr, g) > 0;
         }
 
         // ================= height-correlated (non-separable) variants =================
         // Intersects the height interval [hmin, hmax] with the plane through the origin offset by the facet geometry and
         // advances it along direction wr (see the nonseparable plugin).
-        private bool AdvanceHeights(Vector3f wr, Vector3f otherNormal, Float facetWidth, bool offset, ref Float hmin, ref Float hmax)
+        private bool AdvanceHeights(Vector3f wr, Vector3f otherNormal, Float facetWidth, bool offset, Float* hmin, Float* hmax)
         {
-            Vector3f pmin = g * hmin, pmax = g * hmax;
+            Vector3f pmin = g * *hmin, pmax = g * *hmax;
             if (offset)
             {
-                pmin += otherNormal * (hmin * facetWidth);
-                pmax += otherNormal * (hmax * facetWidth);
+                pmin += otherNormal * (*hmin * facetWidth);
+                pmax += otherNormal * (*hmax * facetWidth);
             }
             Float dn = Dot(wr, otherNormal);
             Float dmin = -Dot(pmin, otherNormal) / dn;
@@ -1193,17 +1197,17 @@ namespace pbrt
                 return false;
             }
             Float wz = Dot(wr, g);
-            hmin += dmin * wz;
-            hmax += dmax * wz;
+            *hmin += dmin * wz;
+            *hmax += dmax * wz;
             return true;
         }
 
-        private SampledSpectrum EvalSameNS(Vector3f wi, Vector3f wo, TransportMode mode, ref RNG rng)
+        private SampledSpectrum EvalSameNS(Vector3f wi, Vector3f wo, TransportMode mode, RNG* rng)
         {
             Vector3f wr = -wi;
             SampledSpectrum energy = new SampledSpectrum(1f), value = new SampledSpectrum(0f);
             Float pdfWi = 0;
-            int cur = rng.Uniform<Float>() > LambdaP(wi) ? 1 : 0;
+            int cur = rng->Uniform<Float>() > LambdaP(wi) ? 1 : 0;
             Float maxH = 1, minH = 1 - G1(wi);
             Float facetWidth = c / s;
             int i = 0;
@@ -1211,8 +1215,8 @@ namespace pbrt
             Float G1_;
             do
             {
-                Point2f smp = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
-                Float ucs = rng.Uniform<Float>();
+                Point2f smp = new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>());
+                Float ucs = rng->Uniform<Float>();
                 Vector3f a = -wr;
                 Float weight;
                 if (i > 0)
@@ -1234,7 +1238,8 @@ namespace pbrt
                 }
                 Vector3f b;
                 SampledSpectrum w;
-                if (!NSample(cur, a, mode, ucs, smp, out b, out w, out Float crossed) || crossed != 0)
+                Float crossed;
+                if (!NSample(cur, a, mode, ucs, smp, &b, &w, &crossed) || crossed != 0)
                 {
                     break;
                 }
@@ -1246,7 +1251,7 @@ namespace pbrt
                 wr = b;
                 bool isP = cur == 0;
                 Vector3f other = isP ? t : new Vector3f(0, 0, 1);
-                if (!AdvanceHeights(wr, other, facetWidth, isP, ref minH, ref maxH))
+                if (!AdvanceHeights(wr, other, facetWidth, isP, &minH, &maxH))
                 {
                     break;
                 }
@@ -1254,11 +1259,11 @@ namespace pbrt
                 i++;
                 G1_ = (maxH - std.max<Float>(minH, 1)) / (maxH - minH);
                 maxH = std.min<Float>(1, maxH);
-            } while (i < order && rng.Uniform<Float>() > G1_);
+            } while (i < order && rng->Uniform<Float>() > G1_);
             return value;
         }
 
-        private SampledSpectrum EvalMirrorNS(Vector3f wi, Vector3f wo, TransportMode mode, ref RNG rng)
+        private SampledSpectrum EvalMirrorNS(Vector3f wi, Vector3f wo, TransportMode mode, RNG* rng)
         {
             Vector3f woR = PlaneReflect(wo);
             Float shadowing = G1(wo);
@@ -1280,17 +1285,17 @@ namespace pbrt
             SampledSpectrum energy = new SampledSpectrum(1f), value = new SampledSpectrum(0f);
             Float pdfWi = 0;
             Vector3f wr = -wi;
-            if (rng.Uniform<Float>() > LambdaP(wi))
+            if (rng->Uniform<Float>() > LambdaP(wi))
             {
                 wr = wr - 2 * Dot(wr, t) * t;
-                AdvanceHeights(wr, new Vector3f(0, 0, 1), facetWidth, false, ref minH, ref maxH);
+                AdvanceHeights(wr, new Vector3f(0, 0, 1), facetWidth, false, &minH, &maxH);
                 i++;
             }
             bool singleScattering = true;
             do
             {
-                Point2f smp = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
-                Float ucs = rng.Uniform<Float>();
+                Point2f smp = new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>());
+                Float ucs = rng->Uniform<Float>();
                 Vector3f a = -wr;
                 Float weight;
                 if (!singleScattering)
@@ -1334,7 +1339,8 @@ namespace pbrt
                 }
                 Vector3f b;
                 SampledSpectrum w;
-                if (!NSample(0, a, mode, ucs, smp, out b, out w, out Float crossed) || crossed != 0)
+                Float crossed;
+                if (!NSample(0, a, mode, ucs, smp, &b, &w, &crossed) || crossed != 0)
                 {
                     break;
                 }
@@ -1345,36 +1351,36 @@ namespace pbrt
                 }
                 energy *= w;
                 wr = b;
-                if (!AdvanceHeights(wr, t, facetWidth, true, ref minH, ref maxH))
+                if (!AdvanceHeights(wr, t, facetWidth, true, &minH, &maxH))
                 {
                     break;
                 }
                 G1_ = (maxH - std.max<Float>(minH, 1)) / (maxH - minH);
                 maxH = std.min<Float>(1, maxH);
-                if (i >= order || rng.Uniform<Float>() < G1_)
+                if (i >= order || rng->Uniform<Float>() < G1_)
                 {
                     break;
                 }
                 wr = wr - 2 * Dot(wr, t) * t;
-                if (!AdvanceHeights(wr, new Vector3f(0, 0, 1), facetWidth, false, ref minH, ref maxH))
+                if (!AdvanceHeights(wr, new Vector3f(0, 0, 1), facetWidth, false, &minH, &maxH))
                 {
                     break;
                 }
                 G1_ = (maxH - std.max<Float>(minH, 1)) / (maxH - minH);
                 maxH = std.min<Float>(1, maxH);
                 i++;
-            } while (i < order && rng.Uniform<Float>() > G1_);
+            } while (i < order && rng->Uniform<Float>() > G1_);
             return value;
         }
 
-        private bool SampleSameNS(Vector3f wi, Float uc, Point2f u, TransportMode mode, ref RNG rng, out Vector3f wo, out SampledSpectrum energyOut,
-                                out Float crossedEta)
+        private bool SampleSameNS(Vector3f wi, Float uc, Point2f u, TransportMode mode, RNG* rng, Vector3f* wo, SampledSpectrum* energyOut,
+                                Float* crossedEta)
         {
-            wo = default;
-            energyOut = default;
-            crossedEta = 0;
-            int cur = rng.Uniform<Float>() > LambdaP(wi) ? 1 : 0;
-            Float height = 1 - rng.Uniform<Float>() * G1(wi);
+            *wo = default;
+            *energyOut = default;
+            *crossedEta = 0;
+            int cur = rng->Uniform<Float>() > LambdaP(wi) ? 1 : 0;
+            Float height = 1 - rng->Uniform<Float>() * G1(wi);
             Float facetWidth = c / s;
             int i = 0;
             Vector3f wr = -wi;
@@ -1388,19 +1394,19 @@ namespace pbrt
                 }
                 Vector3f b;
                 SampledSpectrum w;
-                Float ucs = first ? uc : rng.Uniform<Float>();
-                Point2f smp = first ? u : new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
+                Float ucs = first ? uc : rng->Uniform<Float>();
+                Point2f smp = first ? u : new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>());
                 first = false;
-                if (!NSample(cur, -wr, mode, ucs, smp, out b, out w, out crossedEta))
+                if (!NSample(cur, -wr, mode, ucs, smp, &b, &w, crossedEta))
                 {
                     return false;
                 }
                 energy *= w;
                 wr = b;
-                if (crossedEta != 0)
+                if (*crossedEta != 0)
                 {
-                    wo = wr;
-                    energyOut = energy;
+                    *wo = wr;
+                    *energyOut = energy;
                     return Dot(wr, g) < 0;
                 }
                 bool isP = cur == 0;
@@ -1419,24 +1425,24 @@ namespace pbrt
                 cur = 1 - cur;
                 i++;
             } while (height <= 1);
-            wo = wr;
-            energyOut = energy;
+            *wo = wr;
+            *energyOut = energy;
             return Dot(wr, g) > 0;
         }
 
-        private bool SampleMirrorNS(Vector3f wi, Float uc, Point2f u, TransportMode mode, ref RNG rng, out Vector3f wo, out SampledSpectrum energyOut,
-                                out Float crossedEta)
+        private bool SampleMirrorNS(Vector3f wi, Float uc, Point2f u, TransportMode mode, RNG* rng, Vector3f* wo, SampledSpectrum* energyOut,
+                                Float* crossedEta)
         {
-            wo = default;
-            energyOut = default;
-            crossedEta = 0;
-            Float height = 1 - rng.Uniform<Float>() * G1(wi);
+            *wo = default;
+            *energyOut = default;
+            *crossedEta = 0;
+            Float height = 1 - rng->Uniform<Float>() * G1(wi);
             Float facetWidth = c / s;
             int i = 0;
             Vector3f wr = -wi;
             SampledSpectrum energy = new SampledSpectrum(1f);
             Vector3f pn = new Vector3f(0, 0, 1);
-            if (rng.Uniform<Float>() > LambdaP(wi))
+            if (rng->Uniform<Float>() > LambdaP(wi))
             {
                 wr = wr - 2 * Dot(wr, t) * t;
                 Float d = -Dot(g * height, pn) / Dot(wr, pn);
@@ -1452,19 +1458,19 @@ namespace pbrt
                 }
                 Vector3f b;
                 SampledSpectrum w;
-                Float ucs = first ? uc : rng.Uniform<Float>();
-                Point2f smp = first ? u : new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
+                Float ucs = first ? uc : rng->Uniform<Float>();
+                Point2f smp = first ? u : new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>());
                 first = false;
-                if (!NSample(0, -wr, mode, ucs, smp, out b, out w, out crossedEta))
+                if (!NSample(0, -wr, mode, ucs, smp, &b, &w, crossedEta))
                 {
                     return false;
                 }
                 energy *= w;
                 wr = b;
-                if (crossedEta != 0)
+                if (*crossedEta != 0)
                 {
-                    wo = wr;
-                    energyOut = energy;
+                    *wo = wr;
+                    *energyOut = energy;
                     return Dot(wr, g) < 0;
                 }
                 Vector3f pos = g * height + t * (height * facetWidth);
@@ -1492,8 +1498,8 @@ namespace pbrt
                 height += d * Dot(wr, g);
                 i++;
             } while (height <= 1);
-            wo = wr;
-            energyOut = energy;
+            *wo = wr;
+            *energyOut = energy;
             return Dot(wr, g) > 0;
         }
 

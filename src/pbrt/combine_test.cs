@@ -280,8 +280,8 @@ namespace pbrt
                 pstd.optional<BSDFSample> bs = alone.Sample_f(wo, uc, u, TransportMode.Radiance, BxDFReflTransFlags.All);
                 PolarisedLightSystem.Attenuation reference, A;
                 bool polarised;
-                pstd.optional<BSDFSample> bm = inMix.Sample_f(wo, uc, u, TransportMode.Radiance, BxDFReflTransFlags.All, out polarised, out A);
-                if (!bs || !bm || !polarised || !PolarisedPathIntegrator.SpecularAttenuation(alone, surface, wo, bs.value(), TransportMode.Radiance, out reference))
+                pstd.optional<BSDFSample> bm = inMix.Sample_f(wo, uc, u, TransportMode.Radiance, BxDFReflTransFlags.All, &polarised, &A);
+                if (!bs || !bm || !polarised || !PolarisedPathIntegrator.SpecularAttenuation(alone, surface, wo, bs.value(), TransportMode.Radiance, &reference))
                 {
                     continue;
                 }

@@ -36,12 +36,12 @@ namespace pbrt
         }
 
         // The range of the expression over [u0, u1] x [v0, v1]: every value of Evaluate() in the rectangle is within [low, high]
-        public void Bounds(double u0, double u1, double v0, double v1, out double low, out double high)
+        public unsafe void Bounds(double u0, double u1, double v0, double v1, double* low, double* high)
         {
-            root.Bounds(u0, u1, v0, v1, out low, out high);
-            double widen = 1e-9 * (1 + std.max(std.abs(low), std.abs(high)));
-            low -= widen;
-            high += widen;
+            root.Bounds(u0, u1, v0, v1, out *low, out *high);
+            double widen = 1e-9 * (1 + std.max(std.abs(*low), std.abs(*high)));
+            *low -= widen;
+            *high += widen;
         }
 
         // ShellExpression Private Methods
@@ -364,14 +364,16 @@ namespace pbrt
 
         // The bounds of Noise() over the rectangle [x0, x1] x [y0, y1] scaled by the frequency, on the plane z = 0.5. The box is widened a
         // little before it is rounded to single precision, which NoiseBounds() works in.
-        private static void NoiseBounds(double frequency, double x0, double x1, double y0, double y1, out double low, out double high)
+        private static unsafe void NoiseBounds(double frequency, double x0, double x1, double y0, double y1, out double low, out double high)
         {
             double sx0 = frequency * x0, sx1 = frequency * x1, sy0 = frequency * y0, sy1 = frequency * y1;
             double padX = 1e-6 * (1 + std.max(std.abs(sx0), std.abs(sx1)));
             double padY = 1e-6 * (1 + std.max(std.abs(sy0), std.abs(sy1)));
             Bounds3f box = new Bounds3f(new Point3f((Float)(sx0 - padX), (Float)(sy0 - padY), 0.5f),
                                         new Point3f((Float)(sx1 + padX), (Float)(sy1 + padY), 0.5f));
-            pbrt.NoiseBounds(box, out Float noiseLow, out Float noiseHigh);
+            Float noiseHigh;
+            Float noiseLow;
+            pbrt.NoiseBounds(box, &noiseLow, &noiseHigh);
             low = noiseLow;
             high = noiseHigh;
         }

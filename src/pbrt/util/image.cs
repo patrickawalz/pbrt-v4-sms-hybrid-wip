@@ -76,60 +76,60 @@ namespace pbrt
         public static bool RemapPixelCoords(Point2i* pp, Point2i resolution, WrapMode2D wrapMode)
         {
             Point2i p = *pp;
-            bool result = RemapPixelCoordsImpl(ref p, resolution, wrapMode);
+            bool result = RemapPixelCoordsImpl(&p, resolution, wrapMode);
             *pp = p;
             return result;
         }
 
-        private static bool RemapPixelCoordsImpl(ref Point2i p, Point2i resolution, WrapMode2D wrapMode)
+        private static bool RemapPixelCoordsImpl(Point2i* p, Point2i resolution, WrapMode2D wrapMode)
         {
             if (wrapMode.wrap[0] == WrapMode.OctahedralSphere)
             {
                 CHECK(wrapMode.wrap[1] == WrapMode.OctahedralSphere);
-                if (p[0] < 0)
+                if ((*p)[0] < 0)
                 {
-                    p[0] = -p[0];                     // mirror across u = 0
-                    p[1] = resolution[1] - 1 - p[1];  // mirror across v = 0.5
+                    (*p)[0] = -(*p)[0];                     // mirror across u = 0
+                    (*p)[1] = resolution[1] - 1 - (*p)[1];  // mirror across v = 0.5
                 }
-                else if (p[0] >= resolution[0])
+                else if ((*p)[0] >= resolution[0])
                 {
-                    p[0] = 2 * resolution[0] - 1 - p[0];  // mirror across u = 1
-                    p[1] = resolution[1] - 1 - p[1];      // mirror across v = 0.5
+                    (*p)[0] = 2 * resolution[0] - 1 - (*p)[0];  // mirror across u = 1
+                    (*p)[1] = resolution[1] - 1 - (*p)[1];      // mirror across v = 0.5
                 }
 
-                if (p[1] < 0)
+                if ((*p)[1] < 0)
                 {
-                    p[0] = resolution[0] - 1 - p[0];  // mirror across u = 0.5
-                    p[1] = -p[1];                     // mirror across v = 0;
+                    (*p)[0] = resolution[0] - 1 - (*p)[0];  // mirror across u = 0.5
+                    (*p)[1] = -(*p)[1];                     // mirror across v = 0;
                 }
-                else if (p[1] >= resolution[1])
+                else if ((*p)[1] >= resolution[1])
                 {
-                    p[0] = resolution[0] - 1 - p[0];      // mirror across u = 0.5
-                    p[1] = 2 * resolution[1] - 1 - p[1];  // mirror across v = 1
+                    (*p)[0] = resolution[0] - 1 - (*p)[0];      // mirror across u = 0.5
+                    (*p)[1] = 2 * resolution[1] - 1 - (*p)[1];  // mirror across v = 1
                 }
 
                 // Bleh: things don't go as expected for 1x1 images.
                 if (resolution[0] == 1)
-                    p[0] = 0;
+                    (*p)[0] = 0;
                 if (resolution[1] == 1)
-                    p[1] = 0;
+                    (*p)[1] = 0;
 
                 return true;
             }
 
             for (int c = 0; c < 2; ++c)
             {
-                if (p[c] >= 0 && p[c] < resolution[c])
+                if ((*p)[c] >= 0 && (*p)[c] < resolution[c])
                     // in bounds
                     continue;
 
                 switch (wrapMode.wrap[c])
                 {
                     case WrapMode.Repeat:
-                        p[c] = Mod(p[c], resolution[c]);
+                        (*p)[c] = Mod((*p)[c], resolution[c]);
                         break;
                     case WrapMode.Clamp:
-                        p[c] = Clamp(p[c], 0, resolution[c] - 1);
+                        (*p)[c] = Clamp((*p)[c], 0, resolution[c] - 1);
                         break;
                     case WrapMode.Black:
                         return false;

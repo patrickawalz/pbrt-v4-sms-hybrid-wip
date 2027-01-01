@@ -287,10 +287,10 @@ namespace pbrt
         }
 
         // Bonett's discriminators of the variance: the logarithm of the variance and the variance of that logarithm
-        private static void BonettDiscriminators(float n, float nMinusOne, float nZ, float m2, float m4, out float logVariance, out float errorVariance)
+        private static unsafe void BonettDiscriminators(float n, float nMinusOne, float nZ, float m2, float m4, float* logVariance, float* errorVariance)
         {
-            logVariance = std.log(n * m2 / (nZ * nMinusOne));
-            errorVariance = (n * n) / (nZ * nZ)
+            *logVariance = std.log(n * m2 / (nZ * nMinusOne));
+            *errorVariance = (n * n) / (nZ * nZ)
                 * std.max((n * StatDenoiserCommon.SafeDivide(m4, m2 * m2) + 2.0f) / nMinusOne - 3.0f / n, 0.0f);
         }
 
@@ -304,7 +304,7 @@ namespace pbrt
         // film: the mean of the samples of every pixel (the film as it was rendered). The moments need transform 0 (the samples as they are) and transform 1
         // (the Box-Cox transform with lambda 0.25 of the authors; further transforms are used the same way: the test of the variance is made on the one with the
         // lowest Jarque-Bera statistic of the pixel and its neighbour, and the test of the mean has to pass for all)
-        public static StatERResult Denoise(StatMomentBuffer moments, float[] film, float[] albedo, float[] normal, StatDenoiserSettings settings, float[] colourGuide = null, Func<double, bool> progress = null)
+        public static unsafe StatERResult Denoise(StatMomentBuffer moments, float[] film, float[] albedo, float[] normal, StatDenoiserSettings settings, float[] colourGuide = null, Func<double, bool> progress = null)
         {
             int width = moments.Width;
             int height = moments.Height;
@@ -348,9 +348,9 @@ namespace pbrt
                 {
                     VarianceStatistics value = new VarianceStatistics();
                     value.JarqueBera = JarqueBera(n, eB2, varB1, varB2, moments.M2[transform], moments.M3[transform], moments.M4[transform], 3 * pixel);
-                    BonettDiscriminators(n, nMinusOne, nZ, moments.M2[transform][3 * pixel], moments.M4[transform][3 * pixel], out value.LogVariance0, out value.ErrorVariance0);
-                    BonettDiscriminators(n, nMinusOne, nZ, moments.M2[transform][3 * pixel + 1], moments.M4[transform][3 * pixel + 1], out value.LogVariance1, out value.ErrorVariance1);
-                    BonettDiscriminators(n, nMinusOne, nZ, moments.M2[transform][3 * pixel + 2], moments.M4[transform][3 * pixel + 2], out value.LogVariance2, out value.ErrorVariance2);
+                    BonettDiscriminators(n, nMinusOne, nZ, moments.M2[transform][3 * pixel], moments.M4[transform][3 * pixel], &value.LogVariance0, &value.ErrorVariance0);
+                    BonettDiscriminators(n, nMinusOne, nZ, moments.M2[transform][3 * pixel + 1], moments.M4[transform][3 * pixel + 1], &value.LogVariance1, &value.ErrorVariance1);
+                    BonettDiscriminators(n, nMinusOne, nZ, moments.M2[transform][3 * pixel + 2], moments.M4[transform][3 * pixel + 2], &value.LogVariance2, &value.ErrorVariance2);
                     statistics[transform][pixel] = value;
                     for (int channel = 0; channel < 3; ++channel)
                     {

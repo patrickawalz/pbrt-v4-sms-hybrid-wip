@@ -329,7 +329,10 @@ namespace pbrt
                             }
                         }
                     }
-                    if (lightsOnly && ((MixturePhaseFunction)g.phase).SampleFirstWavelength(point.wo, sampler.Get2D(), out Vector3f mixedDirection, out Float mixedPdf, out SampledSpectrum mixedPdfs))
+                    SampledSpectrum mixedPdfs;
+                    Float mixedPdf;
+                    Vector3f mixedDirection;
+                    if (lightsOnly && ((MixturePhaseFunction)g.phase).SampleFirstWavelength(point.wo, sampler.Get2D(), &mixedDirection, &mixedPdf, &mixedPdfs))
                     {
                         joint = null;
                         straightToLightCounts = false;
@@ -366,7 +369,7 @@ namespace pbrt
                     }
                     if (FluorescentVertices.Of(g.phase, out SpectralMatrix scatterMatrix))
                     {
-                        FluorescentScatter(ctx, scatterMatrix, ref beta, ref relative, polarised);
+                        FluorescentScatter(ctx, scatterMatrix, &beta, &relative, polarised);
                     }
                     p_b = ps.value().pdf;
                     specularBounce = false;
@@ -421,7 +424,8 @@ namespace pbrt
                     if (!bsdf)
                     {
                         // a surface that only bounds a volume
-                        if (polarised && PolarisedPathIntegrator.PassedCoat(isect, -ray.d, TransportMode.Radiance, out PAttenuation coat))
+                        PAttenuation coat;
+                        if (polarised && PolarisedPathIntegrator.PassedCoat(isect, -ray.d, TransportMode.Radiance, &coat))
                         {
                             relative *= coat;
                         }
@@ -575,7 +579,8 @@ namespace pbrt
                         rs.ResetLayers();
                         SampledSpectrum probeBeta = beta;
                         PAttenuation probeRelative = relative;
-                        SampledSpectrum probeLight = OpsrSampleLight(rs, ctx, isect, opsrBsdf, sampler, ref probeBeta, ref probeRelative, out bool probeFound);
+                        bool probeFound;
+                        SampledSpectrum probeLight = OpsrSampleLight(rs, ctx, isect, opsrBsdf, sampler, &probeBeta, &probeRelative, &probeFound);
                         if (probeFound && depth >= minDepth)
                         {
                             Gather(rs, ref L, ref Lp, probeBeta, probeRelative, ctx, probeLight);
@@ -593,7 +598,7 @@ namespace pbrt
                     PAttenuation pathMatrix = default;
                     Point2f u2 = sampler.Get2D();
                     pstd.optional<BSDFSample> bs = polarised
-                        ? bsdf.Sample_f(wo, u, u2, TransportMode.Radiance, BxDFReflTransFlags.All, out pathPolarised, out pathMatrix)
+                        ? bsdf.Sample_f(wo, u, u2, TransportMode.Radiance, BxDFReflTransFlags.All, &pathPolarised, &pathMatrix)
                         : bsdf.Sample_f(wo, u, u2);
                     if (!bs)
                     {
@@ -608,7 +613,7 @@ namespace pbrt
                         {
                             relative *= pathMatrix;
                         }
-                        else if (PolarisedPathIntegrator.SpecularAttenuation(bsdf, isect, wo, bs.value(), TransportMode.Radiance, out scattered))
+                        else if (PolarisedPathIntegrator.SpecularAttenuation(bsdf, isect, wo, bs.value(), TransportMode.Radiance, &scattered))
                         {
                             relative *= scattered * SafeDiv(new SampledSpectrum(1f), scattered.GetIntensity());
                         }
@@ -624,7 +629,7 @@ namespace pbrt
                     }
                     if (fluor != null)
                     {
-                        FluorescentScatter(ctx, fluor.matrix, ref beta, ref relative, polarised);
+                        FluorescentScatter(ctx, fluor.matrix, &beta, &relative, polarised);
                     }
                     p_b = bs.value().pdfIsProportional ? bsdf.PDF(wo, bs.value().wi) : bs.value().pdf;
                     straightToLightCounts = true;

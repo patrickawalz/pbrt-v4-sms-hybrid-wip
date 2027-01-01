@@ -249,10 +249,10 @@ namespace pbrt
         }
 
         // The first crossing of the implicit surface by the object-space ray o + t d that lies in the clipped range, by marching
-        private static bool March(Reference reference, double[] o, double[] d, double tFar, out double tHit)
+        private static bool March(Reference reference, double[] o, double[] d, double tFar, double* tHit)
         {
             const int steps = 3000;
-            tHit = 0;
+            *tHit = 0;
             double previousT = 0, previousF = reference.implicitFunction(o[0], o[1], o[2]);
             for (int i = 1; i <= steps; ++i)
             {
@@ -277,7 +277,7 @@ namespace pbrt
                     double root = 0.5 * (lo + hi);
                     if (root > 0 && reference.inRange(o[0] + root * d[0], o[1] + root * d[1], o[2] + root * d[2], 1e-7))
                     {
-                        tHit = root;
+                        *tHit = root;
                         return true;
                     }
                 }
@@ -336,7 +336,7 @@ namespace pbrt
                         double[] od = { oo.x, oo.y, oo.z }, dv = { dd.x, dd.y, dd.z };
                         double tFar = (Length(oo - center) + 1.2 * radius) / Length(dd);
                         double tRef;
-                        bool refHit = March(reference, od, dv, tFar, out tRef);
+                        bool refHit = March(reference, od, dv, tFar, &tRef);
                         pstd.optional<ShapeIntersection> si = shape.Intersect(ray);
                         bool hit = si.has_value();
                         ++total;
@@ -1035,7 +1035,7 @@ namespace pbrt
         }
 
         // The quartic solver
-        private static int MissedRoots(double[] expected, double a, double tolerance, out int count)
+        private static int MissedRoots(double[] expected, double a, double tolerance, int* count)
         {
             // a (x - r0)(x - r1)(x - r2)(x - r3)
             double e1 = expected[0] + expected[1] + expected[2] + expected[3];
@@ -1045,16 +1045,16 @@ namespace pbrt
                         expected[0] * expected[2] * expected[3] + expected[1] * expected[2] * expected[3];
             double e4 = expected[0] * expected[1] * expected[2] * expected[3];
             double* roots = stackalloc double[4];
-            count = RobustQuartic.Solve(a, -a * e1, a * e2, -a * e3, a * e4, roots);
+            *count = RobustQuartic.Solve(a, -a * e1, a * e2, -a * e3, a * e4, roots);
             if (System.Environment.GetEnvironmentVariable("QUADRIC_VERBOSE") != null)
             {
-                Console.WriteLine("quartic roots " + count + ": " + (count > 0 ? roots[0] : 0) + " " + (count > 1 ? roots[1] : 0) + " " + (count > 2 ? roots[2] : 0) + " " + (count > 3 ? roots[3] : 0));
+                Console.WriteLine("quartic roots " + *count + ": " + (*count > 0 ? roots[0] : 0) + " " + (*count > 1 ? roots[1] : 0) + " " + (*count > 2 ? roots[2] : 0) + " " + (*count > 3 ? roots[3] : 0));
             }
             int missed = 0;
             foreach (double root in expected)
             {
                 bool found = false;
-                for (int i = 0; i < count; ++i)
+                for (int i = 0; i < *count; ++i)
                 {
                     if (std.abs(roots[i] - root) <= tolerance * (1 + std.abs(root)))
                     {
@@ -1066,7 +1066,7 @@ namespace pbrt
                     ++missed;
                 }
             }
-            for (int i = 1; i < count; ++i)
+            for (int i = 1; i < *count; ++i)
             {
                 if (roots[i] < roots[i - 1])
                 {
@@ -1092,7 +1092,7 @@ namespace pbrt
                 double a = (random.NextDouble() + 0.1) * std.pow(10, random.Next(-3, 4)) * (random.Next(2) == 0 ? 1 : -1);
                 int count;
                 ++total;
-                if (MissedRoots(expected, a, 1e-7, out count) != 0 || count != 4)
+                if (MissedRoots(expected, a, 1e-7, &count) != 0 || count != 4)
                 {
                     ++bad;
                 }
@@ -1160,7 +1160,7 @@ namespace pbrt
                 double a = random.NextDouble() * 4 - 2, b = a + 0.3 + random.NextDouble(), c = b + 0.3 + random.NextDouble();
                 double[] expected = { a, a, b, c };
                 int count;
-                missed += MissedRoots(expected, 1, 1e-6, out count) != 0 ? 1 : 0;
+                missed += MissedRoots(expected, 1, 1e-6, &count) != 0 ? 1 : 0;
             }
             EXPECT_EQ(0, missed, "quartics with a double root that were not solved");
         }
@@ -1179,10 +1179,10 @@ namespace pbrt
             // roots at 1e-4 and 1e4 apart (the torus quartic is solved in units of the major radius, but the solver must cope)
             double[] expected = { -1e4, -2, 3e-4, 5e3 };
             int ignored;
-            EXPECT_EQ(0, MissedRoots(expected, 1, 1e-8, out ignored));
+            EXPECT_EQ(0, MissedRoots(expected, 1, 1e-8, &ignored));
             double[] small = { -1e-4, -2e-5, 3e-6, 5e-5 };
             Array.Sort(small);
-            EXPECT_EQ(0, MissedRoots(small, 1e12, 1e-8, out ignored));
+            EXPECT_EQ(0, MissedRoots(small, 1e12, 1e-8, &ignored));
         }
 
         [TEST("Quadric", "ShapeCreateParsesTheNewQuadrics")]

@@ -27,7 +27,7 @@ namespace pbrt
         }
 
         // The number of undirected edges that are not shared by exactly two triangles, and of those that two triangles traverse in the same direction
-        private static void EdgeCounts(ContouringMesh mesh, out int open, out int inconsistent)
+        private static void EdgeCounts(ContouringMesh mesh, int* open, int* inconsistent)
         {
             Dictionary<long, int> counts = new Dictionary<long, int>();
             Dictionary<long, int> forward = new Dictionary<long, int>();
@@ -45,17 +45,17 @@ namespace pbrt
                     }
                 }
             }
-            open = 0;
-            inconsistent = 0;
+            *open = 0;
+            *inconsistent = 0;
             foreach (KeyValuePair<long, int> pair in counts)
             {
                 if (pair.Value != 2)
                 {
-                    ++open;
+                    ++*open;
                 }
                 else if (!forward.TryGetValue(pair.Key, out int f) || f != 1)
                 {
-                    ++inconsistent;
+                    ++*inconsistent;
                 }
             }
         }
@@ -75,7 +75,9 @@ namespace pbrt
         {
             ContouringMesh mesh = Mesh(method, expression, extent, resolution);
             EXPECT_TRUE(mesh.triangles.Count > 0);
-            EdgeCounts(mesh, out int open, out int inconsistent);
+            int inconsistent;
+            int open;
+            EdgeCounts(mesh, &open, &inconsistent);
             EXPECT_EQ(open, 0);
             EXPECT_EQ(inconsistent, 0);
             double volume = Volume(mesh);
@@ -162,7 +164,9 @@ namespace pbrt
                 foreach (string method in methods)
                 {
                     ContouringMesh mesh = Mesh(method, expressions[e], 1.5, 32);
-                    EdgeCounts(mesh, out int open, out int inconsistent);
+                    int inconsistent;
+                    int open;
+                    EdgeCounts(mesh, &open, &inconsistent);
                     // Carrera et al. keep one vertex in each cell, like classic dual contouring, so a surface that passes a cell twice (the
                     // cylinder through the ball) can be open there; occupancy based contouring keeps several vertices and is always closed
                     if (method == "odc" || e != 1)
@@ -202,13 +206,16 @@ namespace pbrt
             UgpAsset asset = new UgpAsset();
             asset.gaussians.Add(new UgpGaussian(new Vector3<double>(0, 0, 0), UgpQuaternion.Identity, new Vector3<double>(0.3, 0.3, 0.3), 1.0, UgpAlpha.Raw));
             UgpDensityField field = new UgpDensityField(asset);
-            double peak = field.Density(new Vector3<double>(0, 0, 0), out Vector3<double> gradient);
+            Vector3<double> gradient;
+            double peak = field.Density(new Vector3<double>(0, 0, 0), &gradient);
             EXPECT_TRUE(std.abs(peak - asset.gaussians[0].normalization) < 1e-12);
             EXPECT_TRUE(Length(gradient) < 1e-12);
             Vector3<double> p = new Vector3<double>(0.2, 0.1, 0);
-            double value = field.Density(p, out Vector3<double> slope);
+            Vector3<double> slope;
+            double value = field.Density(p, &slope);
             double h = 1e-6;
-            double numeric = (field.Density(p + new Vector3<double>(h, 0, 0), out Vector3<double> unused) - field.Density(p - new Vector3<double>(h, 0, 0), out unused)) / (2 * h);
+            Vector3<double> unused;
+            double numeric = (field.Density(p + new Vector3<double>(h, 0, 0), &unused) - field.Density(p - new Vector3<double>(h, 0, 0), &unused)) / (2 * h);
             EXPECT_TRUE(std.abs(numeric - slope.x) < 1e-5 * std.abs(value) / 0.3 + 1e-9);
         }
     }

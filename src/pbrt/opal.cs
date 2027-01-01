@@ -68,12 +68,12 @@ namespace pbrt
         public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags) { return 0; }
 
         // The mirror of the ray about the planes; false where it leaves the side of the ray
-        private bool Mirror(Vector3f wo, out Vector3f wr, out Float cosine)
+        private bool Mirror(Vector3f wo, Vector3f* wr, Float* cosine)
         {
             Float c = Dot(wo, axis);
-            cosine = std.abs(c);
-            wr = new Vector3f(2 * c * axis.x - wo.x, 2 * c * axis.y - wo.y, 2 * c * axis.z - wo.z);
-            return weight > 0 && cosine > 1e-4f && wo.z * wr.z > 0;
+            *cosine = std.abs(c);
+            *wr = new Vector3f(2 * c * axis.x - wo.x, 2 * c * axis.y - wo.y, 2 * c * axis.z - wo.z);
+            return weight > 0 && *cosine > 1e-4f && wo.z * wr->z > 0;
         }
 
         private void Lobes(Float cosine, bool reflects, out SampledSpectrum R, out SampledSpectrum T, out SampledSpectrum Fs, out SampledSpectrum Fp,
@@ -126,7 +126,7 @@ namespace pbrt
             chosen = 0;
             Vector3f wr;
             Float cosine;
-            bool reflects = Mirror(wo, out wr, out cosine);
+            bool reflects = Mirror(wo, &wr, &cosine);
             Lobes(cosine, reflects, out R, out T, out Fs, out Fp, out Ds, out Dp, out Ts, out Tp, out DsT, out DpT);
             wi = new Vector3f(-wo.x, -wo.y, -wo.z);
             Float pr = (sampleFlags & BxDFReflTransFlags.Reflection) != 0 && reflects ? R.Average() : 0;
@@ -219,14 +219,14 @@ namespace pbrt
         }
 
         // The domain (the cell of a 3D Voronoi diagram) of a point: its integer cell
-        private void Domain(Point3f p, out int cx, out int cy, out int cz)
+        private void Domain(Point3f p, int* cx, int* cy, int* cz)
         {
             Float x = p.x / domainSize, y = p.y / domainSize, z = p.z / domainSize;
             int ix = (int)std.floor(x), iy = (int)std.floor(y), iz = (int)std.floor(z);
             Float best = Float.MaxValue;
-            cx = ix;
-            cy = iy;
-            cz = iz;
+            *cx = ix;
+            *cy = iy;
+            *cz = iz;
             for (int dz = -1; dz <= 1; ++dz)
             {
                 for (int dy = -1; dy <= 1; ++dy)
@@ -239,9 +239,9 @@ namespace pbrt
                         if (d < best)
                         {
                             best = d;
-                            cx = jx;
-                            cy = jy;
-                            cz = jz;
+                            *cx = jx;
+                            *cy = jy;
+                            *cz = jz;
                         }
                     }
                 }
@@ -251,7 +251,7 @@ namespace pbrt
         public override BSDF GetBSDF(MaterialEvalContext ctx, ref SampledWavelengths lambda)
         {
             int cx, cy, cz;
-            Domain(ctx.p, out cx, out cy, out cz);
+            Domain(ctx.p, &cx, &cy, &cz);
             // The axis of the lattice of the domain, in the frame of the surface (z: the normal): in a cone around it
             Float cosTilt = (Float)std.cos(tiltDegrees * Math.PI / 180);
             Float cosAlpha = 1 - Hash(cx, cy, cz, 4, seed) * (1 - cosTilt);

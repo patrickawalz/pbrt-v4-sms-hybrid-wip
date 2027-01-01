@@ -73,14 +73,14 @@ namespace pbrt
         }
 
         // The two absorptions of light that travels along d: the larger and the smaller eigenvalue of the form on the plane across d, at each wavelength
-        public void Modes(Vector3f d, SampledWavelengths lambda, out SampledSpectrum larger, out SampledSpectrum smaller)
+        public unsafe void Modes(Vector3f d, SampledWavelengths lambda, SampledSpectrum* larger, SampledSpectrum* smaller)
         {
             // an orthonormal basis (u, v) across d
             Vector3f u = std.abs(d.x) > 0.9f ? new Vector3f(0, 1, 0) : new Vector3f(1, 0, 0);
             u = Normalize(u - Dot(u, d) * d);
             Vector3f v = Cross(d, u);
-            larger = new SampledSpectrum(0f);
-            smaller = new SampledSpectrum(0f);
+            *larger = new SampledSpectrum(0f);
+            *smaller = new SampledSpectrum(0f);
             SampledSpectrum[] a = { absorption[0].Sample(lambda), absorption[1].Sample(lambda), absorption[2].Sample(lambda) };
             Float[] uu = new Float[3], vv = new Float[3];
             for (int i = 0; i < 3; ++i)
@@ -98,8 +98,8 @@ namespace pbrt
                     r += a[i][k] * vv[i] * vv[i];
                 }
                 double mean = 0.5 * (p + r), spread = std.sqrt(0.25 * (p - r) * (p - r) + q * q);
-                larger[k] = (Float)(mean + spread);
-                smaller[k] = (Float)std.max(0.0, mean - spread);
+                (*larger)[k] = (Float)(mean + spread);
+                (*smaller)[k] = (Float)std.max(0.0, mean - spread);
             }
         }
 

@@ -367,29 +367,29 @@ namespace pbrt
         }
 
         // The closest point of the segment from (ax, ay) to (bx, by) to (px, py), kept if it is closer than the best so far
-        private static void Closest(Float px, Float py, Float ax, Float ay, Float bx, Float by, ref Float best,
-                                    ref Float cx, ref Float cy)
+        private static unsafe void Closest(Float px, Float py, Float ax, Float ay, Float bx, Float by, Float* best,
+                                    Float* cx, Float* cy)
         {
             Float ex = bx - ax, ey = by - ay, squared = ex * ex + ey * ey;
             Float t = squared > 0 ? std.min(std.max(((px - ax) * ex + (py - ay) * ey) / squared, 0), 1) : 0;
             Float x = ax + ex * t, y = ay + ey * t;
             Float distance = (px - x) * (px - x) + (py - y) * (py - y);
-            if (distance < best)
+            if (distance < *best)
             {
-                best = distance;
-                cx = x;
-                cy = y;
+                *best = distance;
+                *cx = x;
+                *cy = y;
             }
         }
 
-        public override Vector3f AnalyticGradient(Vector3f p, Float h)
+        public override unsafe Vector3f AnalyticGradient(Vector3f p, Float h)
         {
             // Away from the closest point of the outline, in the half plane of the point and the axis
             Float q = std.sqrt(p.x * p.x + p.z * p.z), y = p.y;
             Float best = Float.PositiveInfinity, cx = 0, cy = 0;
-            Closest(q, y, 0, -halfHeight, r1, -halfHeight, ref best, ref cx, ref cy);
-            Closest(q, y, r1, -halfHeight, r2, halfHeight, ref best, ref cx, ref cy);
-            Closest(q, y, 0, halfHeight, r2, halfHeight, ref best, ref cx, ref cy);
+            Closest(q, y, 0, -halfHeight, r1, -halfHeight, &best, &cx, &cy);
+            Closest(q, y, r1, -halfHeight, r2, halfHeight, &best, &cx, &cy);
+            Closest(q, y, 0, halfHeight, r2, halfHeight, &best, &cx, &cy);
             bool inside = std.abs(y) < halfHeight && q < r1 + (r2 - r1) * (y + halfHeight) / (2 * halfHeight);
             Float distance = std.sqrt(best) * (inside ? -1 : 1);
             if (distance == 0)

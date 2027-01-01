@@ -58,47 +58,47 @@ namespace pbrt
 
         // The enter end of the light that goes through: its direction of propagation and the normal on that side, as the frames of the
         // polarised integrator have them (Attenuation.Scattered)
-        private void EnterEnd(Vector3f wo, TransportMode mode, out Vector3f direction, out Vector3f normal)
+        private void EnterEnd(Vector3f wo, TransportMode mode, Vector3f* direction, Vector3f* normal)
         {
             Float side = wo.z > 0 ? 1 : -1;
             if (mode == TransportMode.Radiance)
             {
                 // (the light goes from wi = -wo to wo: it arrives along wo, on the side of -wo)
-                direction = wo;
-                normal = new Vector3f(0, 0, -side);
+                *direction = wo;
+                *normal = new Vector3f(0, 0, -side);
             }
             else
             {
-                direction = -wo;
-                normal = new Vector3f(0, 0, side);
+                *direction = -wo;
+                *normal = new Vector3f(0, 0, side);
             }
         }
 
         // The Mueller matrix of the light that goes through for each wavelength of the path: the first element is what unpolarised light
         // keeps. a is the mean transmission of the inside alone.
-        private void Transmission(Vector3f wo, TransportMode mode, double[][] matrices, out SampledSpectrum transmitted, out SampledSpectrum inside, out Float cosInside)
+        private void Transmission(Vector3f wo, TransportMode mode, double[][] matrices, SampledSpectrum* transmitted, SampledSpectrum* inside, Float* cosInside)
         {
             Float cosine = std.abs(wo.z);
             Float Fs, Fp, Ds, Dp;
             FrDielectricPolarised(cosine, eta, out Fs, out Fp, out Ds, out Dp);
-            cosInside = SafeSqrt(1 - (1 - cosine * cosine) / (eta * eta));
+            *cosInside = SafeSqrt(1 - (1 - cosine * cosine) / (eta * eta));
             Vector3f direction, normal;
-            EnterEnd(wo, mode, out direction, out normal);
+            EnterEnd(wo, mode, &direction, &normal);
             Vector3f reference = Cross(normal, direction);
             PolarisationFrame frame = default;
             frame.SetFromZX(direction, LengthSquared(reference) == 0 ? new Vector3f(1, 0, 0) : reference);
             Vector3f firstAxis = new Vector3f(std.cos(axis), std.sin(axis), 0);
             double psi = std.atan2((double)(Dot(firstAxis, frame.y)), Dot(firstAxis, frame.x));
-            transmitted = new SampledSpectrum(0f);
-            inside = new SampledSpectrum(1f);
+            *transmitted = new SampledSpectrum(0f);
+            *inside = new SampledSpectrum(1f);
             double[] mm = new double[16];
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
                 // (the phase between the two axes, for the longer path of an oblique ray; the slab is clear)
-                double phase = cosInside > 0 ? 2 * Math.PI * retardation / (wavelengths[c] * cosInside) : 0;
+                double phase = *cosInside > 0 ? 2 * Math.PI * retardation / (wavelengths[c] * *cosInside) : 0;
                 Complex j00 = Complex.One, j01 = Complex.Zero, j10 = Complex.Zero, j11 = Complex.FromPolarCoordinates(1, phase);
                 Complex k00, k01, k10, k11;
-                SlabJones.Rotated(psi, j00, j01, j10, j11, out k00, out k01, out k10, out k11);
+                SlabJones.Rotated(psi, j00, j01, j10, j11, &k00, &k01, &k10, &k11);
                 // (the faces)
                 double ts = 1 - Fs, tp = 1 - Fp;
                 k00 *= ts;
@@ -106,7 +106,7 @@ namespace pbrt
                 k10 *= tp;
                 k11 *= tp;
                 SlabJones.Mueller(k00, k01, k10, k11, matrices[c]);
-                transmitted[c] = (Float)matrices[c][0];
+                (*transmitted)[c] = (Float)matrices[c][0];
             }
         }
 
@@ -127,10 +127,10 @@ namespace pbrt
         {
             SampledSpectrum transmitted, inside;
             Float cosInside;
-            Transmission(wo, mode, matrices, out transmitted, out inside, out cosInside);
+            Transmission(wo, mode, matrices, &transmitted, &inside, &cosInside);
             sheet = Sheet(inside, cosInside);
             SampledSpectrum sheetR, sheetT;
-            sheet.Sheet(std.abs(wo.z), out sheetR, out sheetT);
+            sheet.Sheet(std.abs(wo.z), &sheetR, &sheetT);
             Float Fs, Fp, Ds, Dp;
             FrDielectricPolarised(std.abs(wo.z), eta, out Fs, out Fp, out Ds, out Dp);
             R = sheetR;

@@ -552,7 +552,7 @@ namespace pbrt
                 {
                     if (keep)
                     {
-                        StackBxDF.Rebalance(ref beta, ref chain);
+                        StackBxDF.Rebalance(&beta, &chain);
                     }
                     if (step > 3 && beta.MaxComponentValue() < 0.25f)
                     {
@@ -845,7 +845,7 @@ namespace pbrt
             {
                 if (keep)
                 {
-                    StackBxDF.Rebalance(ref beta, ref chain);
+                    StackBxDF.Rebalance(&beta, &chain);
                 }
                 Float largest = beta.MaxComponentValue();
                 if (step > 3 && largest < 0.25f)
@@ -978,8 +978,8 @@ namespace pbrt
         // the roughness of the lobe of its reflection (roughness 0: none, or a mirror, which has no density); the energy
         // that leaves as a diffuse lobe; and, for a stack that lets light through, the energy, the asymmetry and the cosine
         // of the transmitted lobe, with the index of the far side over that of the near side.
-        private void Lobes(Float cosine, bool fromTop, double* energy, double* roughness, out double diffuse, out double transmitted,
-                           out double transmittedAsymmetry, out double index)
+        private void Lobes(Float cosine, bool fromTop, double* energy, double* roughness, double* diffuse, double* transmitted,
+                           double* transmittedAsymmetry, double* index)
         {
             int count = interfaces.Length;
             double* E = stackalloc double[4];
@@ -987,10 +987,10 @@ namespace pbrt
             E[0] = 1; E[1] = 0; E[2] = 0; E[3] = 1;
             G[0] = 1; G[1] = 0; G[2] = 0; G[3] = 1;
             double mu = std.min(1.0, std.abs((double)cosine)), first = 1, before = 0, beforeG = 0;
-            diffuse = 0;
-            transmitted = 0;
-            transmittedAsymmetry = 0;
-            index = 1;
+            *diffuse = 0;
+            *transmitted = 0;
+            *transmittedAsymmetry = 0;
+            *index = 1;
             for (int i = 0; i < count; ++i)
             {
                 energy[i] = 0;
@@ -1042,7 +1042,7 @@ namespace pbrt
                         afterG = G[2] / G[0];
                         mu = muBelow;
                         first = below;
-                        index *= eta;
+                        *index *= eta;
                     }
                 }
                 else if (iface is BraggLayerBxDF mirror)
@@ -1098,14 +1098,14 @@ namespace pbrt
                 double share = std.max(0.0, after - before);
                 if (lambertian)
                 {
-                    diffuse += share;
+                    *diffuse += share;
                 }
                 else if (share > 0)
                 {
                     double g = std.clamp((afterG - beforeG) / share, 0.0, 1.0);
                     if (g <= Asymmetry(1))
                     {
-                        diffuse += share;
+                        *diffuse += share;
                     }
                     else
                     {
@@ -1128,15 +1128,15 @@ namespace pbrt
                     double kept = std.exp(-(medium.sigmaA.Average() + medium.sigmaS) * length);
                     if (medium.sigmaS > 0)
                     {
-                        diffuse += (1 - std.exp(-medium.sigmaS * length)) * medium.albedo.Average() / E[0];
+                        *diffuse += (1 - std.exp(-medium.sigmaS * length)) * medium.albedo.Average() / E[0];
                     }
                     kept = std.max(kept, 1e-6);
                     Multiply(E, 1 / kept, 0, 0, kept);
                     Multiply(G, 1 / kept, 0, 0, kept);
                 }
             }
-            transmitted = 1 / E[0];
-            transmittedAsymmetry = std.clamp(E[0] / G[0], 0.0, 0.999);
+            *transmitted = 1 / E[0];
+            *transmittedAsymmetry = std.clamp(E[0] / G[0], 0.0, 0.999);
         }
 
         public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)
@@ -1159,7 +1159,11 @@ namespace pbrt
             int count = interfaces.Length;
             double* energy = stackalloc double[count];
             double* roughness = stackalloc double[count];
-            Lobes(wo.z, wo.z > 0, energy, roughness, out double diffuse, out double transmitted, out double transmittedAsymmetry, out double index);
+            double index;
+            double transmittedAsymmetry;
+            double transmitted;
+            double diffuse;
+            Lobes(wo.z, wo.z > 0, energy, roughness, &diffuse, &transmitted, &transmittedAsymmetry, &index);
             double total = diffuse + transmitted, density = 0;
             // (always in the upper hemisphere for the microfacet distributions)
             Vector3f o = wo.z > 0 ? wo : -wo, i = wo.z > 0 ? wi : -wi;

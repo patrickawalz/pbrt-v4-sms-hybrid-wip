@@ -152,10 +152,10 @@ namespace pbrt
         // (`lightDensity`: the density of the direction of the light at xk with the probability of the light, and `deltaLight`: the light is at
         // a position or of one direction; a smooth boundary needs them)
         bool SubdivisionDensities(IntegratorManifoldTracer tracer, MediumInteraction xi, PhaseFunction phaseI, double sigma, Point3f xj, PhaseFunction phaseJ,
-                                  SurfaceInteraction xk, BSDF bk, Vector3f toLight, double lightDensity, bool deltaLight, out double mine, out double other)
+                                  SurfaceInteraction xk, BSDF bk, Vector3f toLight, double lightDensity, bool deltaLight, double* mine, double* other)
         {
-            mine = 0;
-            other = 0;
+            *mine = 0;
+            *other = 0;
             Vector3f toK = xk.p() - xi.p();
             double farK = Length(toK);
             Vector3f toJ = xj - xi.p();
@@ -192,8 +192,8 @@ namespace pbrt
                 if (deltaLight)
                 {
                     // (the scattering alone has no such path)
-                    mine = pBoundary * onRay;
-                    return mine > 0 && !double.IsInfinity(mine) && !double.IsNaN(mine);
+                    *mine = pBoundary * onRay;
+                    return *mine > 0 && !double.IsInfinity(*mine) && !double.IsNaN(*mine);
                 }
                 // (the solid angle about the refracted ray over the solid angle about the direction of the light)
                 double etaThrough = through.value().eta;
@@ -203,13 +203,13 @@ namespace pbrt
                     return false;
                 }
                 double spread = cosineOutside / (etaThrough * etaThrough * cosineInside);
-                mine = pBoundary * lightDensity / spread * onRay / (farBack * farBack);
+                *mine = pBoundary * lightDensity / spread * onRay / (farBack * farBack);
                 // (the scattering alone goes through the boundary with the probability of the transmission)
                 pstd.optional<BSDFSample> leaves = bk.Sample_f(back, 0.999999f, new Point2f(0.5f, 0.5f), TransportMode.Radiance, BxDFReflTransFlags.All);
                 double pLeaves = leaves && leaves.value().IsTransmission() ? leaves.value().pdf : 0;
-                other = phaseI.PDF(xi.wo, toJ) * sigma * std.exp(-sigma * farJ) / (farJ * farJ) *
+                *other = phaseI.PDF(xi.wo, toJ) * sigma * std.exp(-sigma * farJ) / (farJ * farJ) *
                         phaseJ.PDF(-toJ, -back) * std.exp(-sigma * farBack) * AbsDot(back, xk.n) / (farBack * farBack) * pLeaves;
-                return mine > 0 && !double.IsInfinity(mine) && !double.IsNaN(mine);
+                return *mine > 0 && !double.IsInfinity(*mine) && !double.IsNaN(*mine);
             }
             double pRefracted = bk.PDF(toLight, back, TransportMode.Importance, BxDFReflTransFlags.Transmission);
             double down = 0;
@@ -226,10 +226,10 @@ namespace pbrt
                 double reach = SubdivisionReach(tracer, xi.SpawnRay(toJ));
                 up = pUp * SubdivisionDistancePdf(farJ, reach, sigma, xi.p(), toJ, xk.p()) / (farJ * farJ);
             }
-            mine = pBoundary * (down + up);
-            other = pPhase * sigma * std.exp(-sigma * farJ) / (farJ * farJ) *
+            *mine = pBoundary * (down + up);
+            *other = pPhase * sigma * std.exp(-sigma * farJ) / (farJ * farJ) *
                     phaseJ.PDF(-toJ, -back) * std.exp(-sigma * farBack) * AbsDot(back, xk.n) / (farBack * farBack);
-            return mine > 0 && !double.IsInfinity(mine) && !double.IsNaN(mine);
+            return *mine > 0 && !double.IsInfinity(*mine) && !double.IsNaN(*mine);
         }
 
         // The light that the point xi of a medium takes through a point xj of the medium and a point xk of its boundary: what SampleLd returns
@@ -370,7 +370,9 @@ namespace pbrt
                 {
                     continue;
                 }
-                if (!SubdivisionDensities(tracer, xi, phaseI, sigma, xj, there.phase, xk, bk, toLight, pLight, deltaLight, out double mine, out double other))
+                double other;
+                double mine;
+                if (!SubdivisionDensities(tracer, xi, phaseI, sigma, xj, there.phase, xk, bk, toLight, pLight, deltaLight, &mine, &other))
                 {
                     continue;
                 }
@@ -400,7 +402,8 @@ namespace pbrt
                     if (ctx.polar != null)
                     {
                         PLight entering = PolarisedEmission.AtPoint(light, ls.value().pLight, -toLight, ctx.lambda, litSmooth);
-                        if (PolarisedPathIntegrator.SpecularAttenuation(bk, xk, toLight, smoothSample.value(), TransportMode.Importance, out PAttenuation atK))
+                        PAttenuation atK;
+                        if (PolarisedPathIntegrator.SpecularAttenuation(bk, xk, toLight, smoothSample.value(), TransportMode.Importance, &atK))
                         {
                             entering = atK * entering;
                         }
@@ -492,7 +495,9 @@ namespace pbrt
                 return 1;
             }
             double sigma = SubdivisionSigma(medium, xi, ctx.lambda);
-            if (!SubdivisionDensities(tracer, xi, phaseI, sigma, xj.p(), phaseJ, xk, bk, toLight, lightDensity, IsDeltaLight(light.Type()), out double mine, out double other))
+            double other;
+            double mine;
+            if (!SubdivisionDensities(tracer, xi, phaseI, sigma, xj.p(), phaseJ, xk, bk, toLight, lightDensity, IsDeltaLight(light.Type()), &mine, &other))
             {
                 return 1;
             }
@@ -510,10 +515,10 @@ namespace pbrt
 
         // The connection of SampleLdSubdivision from the vertex of a camera subpath in a medium: its light at the vertex (the scattering at
         // the vertex in it, with the weight of the strategy), the light that it chose and the point of it
-        public SampledSpectrum SubdivisionEyeConnect(Vertex pt, Float uSeed, SampledWavelengths lambda, bool polarised, out PLight arriving, out Light light,
+        public SampledSpectrum SubdivisionEyeConnect(Vertex pt, Float uSeed, SampledWavelengths lambda, bool polarised, PLight* arriving, out Light light,
                                                      out Interaction lightPoint)
         {
-            arriving = default;
+            *arriving = default;
             light = null;
             lightPoint = null;
             if (!subdivisionNee || pt.type != VertexType.Medium || pt.mi == null || pt.mi.phase == null)
@@ -536,7 +541,7 @@ namespace pbrt
             }
             if (polarised)
             {
-                arriving = ctx.polar.Take(lit);
+                *arriving = ctx.polar.Take(lit);
             }
             light = ctx.subdivisionLight;
             lightPoint = ctx.subdivisionLightPoint;

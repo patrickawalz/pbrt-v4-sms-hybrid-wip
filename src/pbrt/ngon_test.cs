@@ -72,12 +72,12 @@ namespace pbrt
             return new Vector3f((Float)(r * std.cos(phi)), (Float)(r * std.sin(phi)), (Float)z);
         }
 
-        internal static void RandomPlane(Random random, out Vector3f ex, out Vector3f ey, out Vector3f ez)
+        internal static void RandomPlane(Random random, Vector3f* ex, Vector3f* ey, Vector3f* ez)
         {
-            ez = RandomDirection(random);
-            Vector3f helper = std.abs(ez.x) < 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
-            ex = pbrt.Normalize(pbrt.Cross(helper, ez));
-            ey = pbrt.Cross(ez, ex);
+            *ez = RandomDirection(random);
+            Vector3f helper = std.abs(ez->x) < 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
+            *ex = pbrt.Normalize(pbrt.Cross(helper, *ez));
+            *ey = pbrt.Cross(*ez, *ex);
         }
 
         internal static Point3f Embed(double[] q, Point3f origin, Vector3f ex, Vector3f ey)
@@ -184,7 +184,7 @@ namespace pbrt
                 double size = 0.2 + random.NextDouble() * 3;
                 double[][] polygon = ConvexPolygon2D(random, n, size);
                 Vector3f ex, ey, ez;
-                RandomPlane(random, out ex, out ey, out ez);
+                RandomPlane(random, &ex, &ey, &ez);
                 Point3f origin = new Point3f((Float)(random.NextDouble() * 4 - 2), (Float)(random.NextDouble() * 4 - 2), (Float)(random.NextDouble() * 4 - 2));
                 Point3f[] p = new Point3f[n];
                 for (int i = 0; i < n; ++i)
@@ -245,7 +245,7 @@ namespace pbrt
             for (int trial = 0; trial < 12; ++trial)
             {
                 Vector3f ex, ey, ez;
-                RandomPlane(random, out ex, out ey, out ez);
+                RandomPlane(random, &ex, &ey, &ez);
                 Point3f origin = new Point3f((Float)(random.NextDouble() * 2 - 1), (Float)(random.NextDouble() * 2 - 1), (Float)(random.NextDouble() * 2 - 1));
                 // vertices of a hexagonal tiling: cell (i, j) has its hexagon around the center of the lattice point
                 const int cells = 5;
@@ -447,7 +447,7 @@ namespace pbrt
                 polygon = ConvexPolygon2D(random, n, 1);
             }
             Vector3f ex, ey, ez;
-            RandomPlane(random, out ex, out ey, out ez);
+            RandomPlane(random, &ex, &ey, &ez);
             Point3f origin = new Point3f(0.3f, -0.2f, 0.5f);
             Point3f[] corners = new Point3f[n];
             double minX = double.MaxValue, maxX = double.MinValue, minY = double.MaxValue, maxY = double.MinValue;

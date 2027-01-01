@@ -1300,42 +1300,42 @@ namespace pbrt
 
         // The partial derivatives of SmoothMin with respect to a and b (they add up to 1 for the blends that are a weighted
         // mean of the operands, to more for the round and the bevelled one)
-        public static void SmoothMinGradient(Float a, Float b, Float k, SdfBlendKind kind, out Float da, out Float db)
+        public static unsafe void SmoothMinGradient(Float a, Float b, Float k, SdfBlendKind kind, Float* da, Float* db)
         {
             if (k > 0 && kind == SdfBlendKind.Root)
             {
                 Float s = std.sqrt((a - b) * (a - b) + k * k);
-                da = 0.5f * (1 - (a - b) / s);
-                db = 0.5f * (1 + (a - b) / s);
+                *da = 0.5f * (1 - (a - b) / s);
+                *db = 0.5f * (1 + (a - b) / s);
                 return;
             }
             if (k > 0 && kind == SdfBlendKind.Circular)
             {
                 if (std.min(a, b) >= k)
                 {
-                    da = a <= b ? 1 : 0;
-                    db = 1 - da;
+                    *da = a <= b ? 1 : 0;
+                    *db = 1 - *da;
                     return;
                 }
                 Float u = std.max(k - a, 0), v = std.max(k - b, 0), length = std.sqrt(u * u + v * v);
-                da = u / length;
-                db = v / length;
+                *da = u / length;
+                *db = v / length;
                 return;
             }
             if (k > 0 && kind == SdfBlendKind.Chamfer)
             {
                 if ((a + b - k) * 0.70710678118654752440f < std.min(a, b))
                 {
-                    da = 0.70710678118654752440f;
-                    db = 0.70710678118654752440f;
+                    *da = 0.70710678118654752440f;
+                    *db = 0.70710678118654752440f;
                     return;
                 }
-                da = a <= b ? 1 : 0;
-                db = 1 - da;
+                *da = a <= b ? 1 : 0;
+                *db = 1 - *da;
                 return;
             }
-            da = SmoothMinWeight(a, b, k, kind);
-            db = 1 - da;
+            *da = SmoothMinWeight(a, b, k, kind);
+            *db = 1 - *da;
         }
 
         // The derivative of SmoothMin with respect to a (the one with respect to b is 1 minus it)
@@ -1865,23 +1865,23 @@ namespace pbrt
             this.operation = operation;
         }
 
-        public override Vector3f AnalyticGradient(Vector3f p, Float h)
+        public override unsafe Vector3f AnalyticGradient(Vector3f p, Float h)
         {
             Float da = a.Evaluate(p), db = b.Evaluate(p);
             Vector3f ga = a.AnalyticGradient(p, h), gb = b.AnalyticGradient(p, h);
             Float wa, wb;
             if (operation == 0)
             {
-                SdfBlend.SmoothMinGradient(da, db, width, kind, out wa, out wb);
+                SdfBlend.SmoothMinGradient(da, db, width, kind, &wa, &wb);
                 return ga * wa + gb * wb;
             }
             if (operation == 1)
             {
-                SdfBlend.SmoothMinGradient(-da, -db, width, kind, out wa, out wb);
+                SdfBlend.SmoothMinGradient(-da, -db, width, kind, &wa, &wb);
                 return ga * wa + gb * wb;
             }
             // The smooth maximum of a and -b is minus the smooth minimum of -a and b
-            SdfBlend.SmoothMinGradient(-da, db, width, kind, out wa, out wb);
+            SdfBlend.SmoothMinGradient(-da, db, width, kind, &wa, &wb);
             return ga * wa - gb * wb;
         }
 
@@ -3206,13 +3206,13 @@ namespace pbrt
 
         // The value at p: the smallest over the copies that can be the nearest, capped by the distance to the boxes of the
         // others. shifted is p in the frame of the copy that gave the value, and capped tells that the cap did.
-        private Float Nearest(Vector3f p, out Vector3f shifted, out bool capped)
+        private unsafe Float Nearest(Vector3f p, Vector3f* shifted, bool* capped)
         {
             Float ix = Index(p.x, period.x), iy = Index(p.y, period.y), iz = Index(p.z, period.z);
             Vector3f q = new Vector3f(p.x - period.x * ix, p.y - period.y * iy, p.z - period.z * iz);
-            capped = false;
-            shifted = jitter == 0 ? q : new Vector3f(q.x - Jitter(ix, iy, iz, 0), q.y - Jitter(ix, iy, iz, 1), q.z - Jitter(ix, iy, iz, 2));
-            Float best = child.Evaluate(shifted);
+            *capped = false;
+            *shifted = jitter == 0 ? q : new Vector3f(q.x - Jitter(ix, iy, iz, 0), q.y - Jitter(ix, iy, iz, 1), q.z - Jitter(ix, iy, iz, 2));
+            Float best = child.Evaluate(*shifted);
             if (!boxed)
             {
                 return best;
@@ -3256,7 +3256,7 @@ namespace pbrt
                         if (value < best)
                         {
                             best = value;
-                            shifted = r;
+                            *shifted = r;
                         }
                     }
                 }
@@ -3266,21 +3266,25 @@ namespace pbrt
                                   Beyond(q.z, iz, period.z, boxLower.z, boxUpper.z, reachZ + 1));
             if (cap < best)
             {
-                capped = true;
+                *capped = true;
                 return cap;
             }
             return best;
         }
 
         // For the compiled form: the value at p when the cell's own copy may not be the nearest
-        public Float EvaluateNeighbours(Float x, Float y, Float z)
+        public unsafe Float EvaluateNeighbours(Float x, Float y, Float z)
         {
-            return Nearest(new Vector3f(x, y, z), out Vector3f shifted, out bool capped);
+            bool capped;
+            Vector3f shifted;
+            return Nearest(new Vector3f(x, y, z), &shifted, &capped);
         }
 
-        public override Vector3f AnalyticGradient(Vector3f p, Float h)
+        public override unsafe Vector3f AnalyticGradient(Vector3f p, Float h)
         {
-            Nearest(p, out Vector3f shifted, out bool capped);
+            bool capped;
+            Vector3f shifted;
+            Nearest(p, &shifted, &capped);
             return capped ? Gradient(p, h) : child.AnalyticGradient(shifted, h);
         }
 
@@ -3303,9 +3307,11 @@ namespace pbrt
             return true;
         }
 
-        public override Float Evaluate(Vector3f p)
+        public override unsafe Float Evaluate(Vector3f p)
         {
-            return Nearest(p, out Vector3f shifted, out bool capped);
+            bool capped;
+            Vector3f shifted;
+            return Nearest(p, &shifted, &capped);
         }
 
         public override Float Lipschitz()

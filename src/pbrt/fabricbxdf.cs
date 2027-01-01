@@ -358,7 +358,10 @@ namespace pbrt
             {
                 return value;
             }
-            doubleLayer.Factors(firstIsWarp, wavelengths[k], w[0], w[1], w[2], out double backward, out double forward, out double forwardTotal);
+            double forwardTotal;
+            double forward;
+            double backward;
+            doubleLayer.Factors(firstIsWarp, wavelengths[k], w[0], w[1], w[2], &backward, &forward, &forwardTotal);
             if (vz > 0)
             {
                 return value * backward;
@@ -385,7 +388,10 @@ namespace pbrt
             {
                 return values;
             }
-            ApertureOf(out double ax, out double ay, out double saturation);
+            double saturation;
+            double ay;
+            double ax;
+            ApertureOf(&ax, &ay, &saturation);
             double mean = 0;
             for (int k = 0; k < FabricLayer.Wavelengths; ++k)
             {
@@ -401,15 +407,15 @@ namespace pbrt
 
         // The half sizes of the symmetric aperture that has the size of the one around the point, and the saturation of the color of its
         // pattern, which falls as the beam center goes to its edge (the supplemental document, 4.2)
-        private void ApertureOf(out double ax, out double ay, out double saturation)
+        private void ApertureOf(double* ax, double* ay, double* saturation)
         {
             double beamCut = gapTable.beamCut;
             double left = std.min(gap.leftX, beamCut), right = std.min(gap.rightX, beamCut);
             double low = std.min(gap.lowY, beamCut), high = std.min(gap.highY, beamCut);
-            ax = std.max(0.5, 0.5 * (left + right));
-            ay = std.max(0.5, 0.5 * (low + high));
-            double offsetX = std.abs(right - left) * 0.5 / ax, offsetY = std.abs(high - low) * 0.5 / ay;
-            saturation = 1 - SaturationLoss * std.max(offsetX, offsetY);
+            *ax = std.max(0.5, 0.5 * (left + right));
+            *ay = std.max(0.5, 0.5 * (low + high));
+            double offsetX = std.abs(right - left) * 0.5 / *ax, offsetY = std.abs(high - low) * 0.5 / *ay;
+            *saturation = 1 - SaturationLoss * std.max(offsetX, offsetY);
         }
 
         // The density of the directions of the pattern of the gap at v for the beam from w: the mean over the wavelengths of the density
@@ -420,7 +426,10 @@ namespace pbrt
             {
                 return 0;
             }
-            ApertureOf(out double ax, out double ay, out double saturation);
+            double saturation;
+            double ay;
+            double ax;
+            ApertureOf(&ax, &ay, &saturation);
             double density = 0;
             for (int k = 0; k < FabricLayer.Wavelengths; ++k)
             {
@@ -437,7 +446,10 @@ namespace pbrt
             {
                 return false;
             }
-            ApertureOf(out double ax, out double ay, out double saturation);
+            double saturation;
+            double ay;
+            double ax;
+            ApertureOf(&ax, &ay, &saturation);
             int k = std.min(FabricLayer.Wavelengths - 1, (int)(rng.Uniform<Float>() * FabricLayer.Wavelengths));
             double fx = gapTable.SampleAxis(ax, rng.Uniform<Float>(), rng.Uniform<Float>());
             double fy = gapTable.SampleAxis(ay, rng.Uniform<Float>(), rng.Uniform<Float>());

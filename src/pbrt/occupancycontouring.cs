@@ -101,7 +101,7 @@ namespace pbrt
             return faces;
         }
 
-        public static ContouringMesh Extract(Func<Vector3<double>, bool> inside, Vector3<double> lower, Vector3<double> upper, int resolution, OccupancyOptions options)
+        public static unsafe ContouringMesh Extract(Func<Vector3<double>, bool> inside, Vector3<double> lower, Vector3<double> upper, int resolution, OccupancyOptions options)
         {
             ContouringGrid grid = new ContouringGrid(lower, upper, resolution);
             bool[] nodeInside = new bool[grid.NodeCount];
@@ -150,7 +150,7 @@ namespace pbrt
                     continue;
                 }
                 int i, j, k;
-                grid.CellCoordinates(cellIndex, out i, out j, out k);
+                grid.CellCoordinates(cellIndex, &i, &j, &k);
                 int ni = i + DualContouringTables.Ambiguity[caseId * 5 + 1];
                 int nj = j + DualContouringTables.Ambiguity[caseId * 5 + 2];
                 int nk = k + DualContouringTables.Ambiguity[caseId * 5 + 3];
@@ -194,7 +194,7 @@ namespace pbrt
             foreach (Vertex vertex in vertices)
             {
                 int i, j, k;
-                grid.CellCoordinates(vertex.cellIndex, out i, out j, out k);
+                grid.CellCoordinates(vertex.cellIndex, &i, &j, &k);
                 foreach (int e in vertex.edges)
                 {
                     int id = GridEdgeId(grid, i, j, k, e);
@@ -211,7 +211,7 @@ namespace pbrt
                 int lowerNode = edgeIds[n] / 3;
                 int axis = edgeIds[n] % 3;
                 int i, j, k;
-                grid.NodeCoordinates(lowerNode, out i, out j, out k);
+                grid.NodeCoordinates(lowerNode, &i, &j, &k);
                 Vector3<double> lowerPosition = grid.NodePosition(i, j, k);
                 Vector3<double> upperPosition = lowerPosition + grid.cell * ContouringGrid.Unit(axis);
                 bool lowerIsInside = nodeInside[lowerNode];
@@ -237,7 +237,7 @@ namespace pbrt
             foreach (Vertex vertex in vertices)
             {
                 int i, j, k;
-                grid.CellCoordinates(vertex.cellIndex, out i, out j, out k);
+                grid.CellCoordinates(vertex.cellIndex, &i, &j, &k);
                 for (int face = 0; face < 6; ++face)
                 {
                     foreach (int[] pair in PairsOnFace(vertex.caseEffective, vertex.edges, face))
@@ -280,7 +280,7 @@ namespace pbrt
                 int lowerNode = edgeIds[n] / 3;
                 int axis = edgeIds[n] % 3;
                 int i, j, k;
-                grid.NodeCoordinates(lowerNode, out i, out j, out k);
+                grid.NodeCoordinates(lowerNode, &i, &j, &k);
                 int[] ijk = { i, j, k };
                 bool lowerIsInside = nodeInside[lowerNode];
                 int[] quad = CarreraDualContouring.QuadCells(grid, axis, ijk, lowerIsInside);
@@ -333,18 +333,18 @@ namespace pbrt
         }
 
         // The vertex of the cell that has the grid edge, found by its edge in the cell's groups
-        private static int QuadVertex(ContouringGrid grid, Dictionary<int, int> firstVertexOfCell, List<Vertex> vertices, int cellIndex, int edgeId)
+        private static unsafe int QuadVertex(ContouringGrid grid, Dictionary<int, int> firstVertexOfCell, List<Vertex> vertices, int cellIndex, int edgeId)
         {
             if (!firstVertexOfCell.TryGetValue(cellIndex, out int first))
             {
                 return -1;
             }
             int i, j, k;
-            grid.CellCoordinates(cellIndex, out i, out j, out k);
+            grid.CellCoordinates(cellIndex, &i, &j, &k);
             int lowerNode = edgeId / 3;
             int axis = edgeId % 3;
             int ei, ej, ek;
-            grid.NodeCoordinates(lowerNode, out ei, out ej, out ek);
+            grid.NodeCoordinates(lowerNode, &ei, &ej, &ek);
             int[] lowerOffset = { ei - i, ej - j, ek - k };
             int[] upperOffset = { ei - i, ej - j, ek - k };
             upperOffset[axis] += 1;
@@ -423,7 +423,7 @@ namespace pbrt
         }
 
         // Section 5.2: the 2D point of two 1D points on a face
-        private static Vector3<double> FacePoint(ContouringGrid grid, bool[] nodeInside, Func<Vector3<double>, bool> inside, Vector3<double> p1, Vector3<double> p2, int cellIndex,
+        private static unsafe Vector3<double> FacePoint(ContouringGrid grid, bool[] nodeInside, Func<Vector3<double>, bool> inside, Vector3<double> p1, Vector3<double> p2, int cellIndex,
                                            int face, OccupancyOptions options)
         {
             double h = grid.cell;
@@ -437,7 +437,7 @@ namespace pbrt
             int axis = face / 2;
             int side = face % 2;
             int i, j, k;
-            grid.CellCoordinates(cellIndex, out i, out j, out k);
+            grid.CellCoordinates(cellIndex, &i, &j, &k);
             Vector3<double> perpendicular = SafeNormalize(Cross(ContouringGrid.Unit(axis), l));
             // The side of the 1D points on which a corner of the face has the other label (the nearest such corner)
             double bestDistance = double.PositiveInfinity;
@@ -535,11 +535,11 @@ namespace pbrt
         }
 
         // Section 5.3 and equation 2: the QEF of the planes through the 1D points of a group and their two 2D points
-        private static Vector3<double> SolveVertex(ContouringGrid grid, Vertex vertex, Dictionary<int, int> edgeIndex, Vector3<double>[] edgePoints,
+        private static unsafe Vector3<double> SolveVertex(ContouringGrid grid, Vertex vertex, Dictionary<int, int> edgeIndex, Vector3<double>[] edgePoints,
                                              Dictionary<long, int> pairIndex, Vector3<double>[] facePoints, OccupancyOptions options)
         {
             int i, j, k;
-            grid.CellCoordinates(vertex.cellIndex, out i, out j, out k);
+            grid.CellCoordinates(vertex.cellIndex, &i, &j, &k);
             Vector3<double> origin = grid.NodePosition(i, j, k);
             Vector3<double> centroid = new Vector3<double>(0, 0, 0);
             double[] matrix = new double[9];

@@ -162,7 +162,7 @@ namespace pbrt
         }
 
         // The tile with these edges: the same steps as DrawTile(), with the gradient of what a point is in place of it
-        private static TileSlope DrawTileDerivative(NoisePoint p, Span<float> edges, TileParameters t, int id, bool vertical)
+        private static unsafe TileSlope DrawTileDerivative(NoisePoint p, Span<float> edges, TileParameters t, int id, bool vertical)
         {
             float halfEdgeWidth = t.edgeWidth * 0.5f;
             float halfEdgeHeight = t.edgeHeight * 0.5f;
@@ -197,7 +197,8 @@ namespace pbrt
 
             float rX = p.x - edges[0];
             float rY = p.y - edges[3];
-            if (CornerDerivative(rX, rY, width, height, t, out NoisePoint weight))
+            NoisePoint weight;
+            if (CornerDerivative(rX, rY, width, height, t, &weight))
             {
                 return GroutSlope();
             }
@@ -227,7 +228,11 @@ namespace pbrt
                     edges[2] = -temp;
                     OffsetEdges(edges, centerX, centerY);
                 }
-                UvMappingDerivative(edges, t, id, out float dxdx, out float dxdy, out float dydx, out float dydy);
+                float dydy;
+                float dydx;
+                float dxdy;
+                float dxdx;
+                UvMappingDerivative(edges, t, id, &dxdx, &dxdy, &dydx, &dydy);
                 if (vertical)
                 {
                     slope.u = new NoisePoint(dxdy, -dxdx, 0f);
@@ -246,9 +251,9 @@ namespace pbrt
         // The weight of the tile by the point in the tile: the same steps as Corner(), and true where it is the grout. The distance to the edge
         // (or to the rounded corner) is a function of the point in the tile whose slope along each axis is 1 or -1 (the corner: the unit
         // vector away from the centre of its circle).
-        private static bool CornerDerivative(float rX, float rY, float w, float h, TileParameters t, out NoisePoint weight)
+        private static unsafe bool CornerDerivative(float rX, float rY, float w, float h, TileParameters t, NoisePoint* weight)
         {
-            weight = default;
+            *weight = default;
             if (t.round)
             {
                 bool inCorner = false;
@@ -299,7 +304,7 @@ namespace pbrt
                         if (root > 0f)
                         {
                             // Both coordinates of the corner fall as the point goes out, so the distance goes up with them
-                            weight = new NoisePoint(slope * cornerX / root, slope * cornerY / root, 0f);
+                            *weight = new NoisePoint(slope * cornerX / root, slope * cornerY / root, 0f);
                         }
                         return false;
                     }
@@ -337,11 +342,11 @@ namespace pbrt
                 {
                     if (dX < dY)
                     {
-                        weight = new NoisePoint(signX * EdgeBlurDerivative(dX, t.softenRadius, t.soften), 0f, 0f);
+                        *weight = new NoisePoint(signX * EdgeBlurDerivative(dX, t.softenRadius, t.soften), 0f, 0f);
                     }
                     else
                     {
-                        weight = new NoisePoint(0f, signY * EdgeBlurDerivative(dY, t.softenRadius, t.soften), 0f);
+                        *weight = new NoisePoint(0f, signY * EdgeBlurDerivative(dY, t.softenRadius, t.soften), 0f);
                     }
                 }
             }
@@ -350,7 +355,7 @@ namespace pbrt
 
         // The matrix of the uv of a point in a tile by the point (before the turn of the herringbone): the same steps as UvMapping(), of
         // which the offsets of the uv and the point itself are not a part. The random of the tile is drawn in the same order.
-        private static void UvMappingDerivative(Span<float> edges, TileParameters t, int id, out float dxdx, out float dxdy, out float dydx, out float dydy)
+        private static unsafe void UvMappingDerivative(Span<float> edges, TileParameters t, int id, float* dxdx, float* dxdy, float* dydx, float* dydy)
         {
             const float halfPi = 1.57079633f;
             const float quarterPi = 0.785398163f;
@@ -360,7 +365,7 @@ namespace pbrt
             float h = edges[1] - edges[3];
 
             TileRandom random = new TileRandom(id);
-            float angle = GetAngle(t.rotation, t.rotationAmount, ref random);
+            float angle = GetAngle(t.rotation, t.rotationAmount, &random);
 
             float scaleX = 1f, scaleY = 1f;
             switch (t.autoScale)
@@ -437,17 +442,17 @@ namespace pbrt
             {
                 float cosine = std.cos(angle);
                 float sine = std.sin(angle);
-                dxdx = cosine * slopeX;
-                dxdy = -sine * slopeY;
-                dydx = sine * slopeX;
-                dydy = cosine * slopeY;
+                *dxdx = cosine * slopeX;
+                *dxdy = -sine * slopeY;
+                *dydx = sine * slopeX;
+                *dydy = cosine * slopeY;
             }
             else
             {
-                dxdx = slopeX;
-                dxdy = 0f;
-                dydx = 0f;
-                dydy = slopeY;
+                *dxdx = slopeX;
+                *dxdy = 0f;
+                *dydx = 0f;
+                *dydy = slopeY;
             }
         }
     }

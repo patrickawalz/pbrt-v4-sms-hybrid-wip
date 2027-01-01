@@ -67,11 +67,11 @@ namespace pbrt
         // exp(i (omega t - 2 pi N z / wavelength)) and a layer of thickness d turns a wave that goes through it by exp(-i delta),
         // delta = 2 pi N d cos(theta) / wavelength.
         public static void FrThinFilmPolarised(Float cosTheta_i, Float etaAmbient, Float[] layerEta, Float[] layerThickness,
-                                               Float wavelength, pstd.complex etaSubstrate, out Float Fs, out Float Fp,
-                                               out Float Ds, out Float Dp)
+                                               Float wavelength, pstd.complex etaSubstrate, Float* Fs, Float* Fp,
+                                               Float* Ds, Float* Dp)
         {
-            FrThinFilmPolarised(cosTheta_i, etaAmbient, layerEta, layerThickness, false, wavelength, etaSubstrate, out Fs, out Fp,
-                                out Ds, out Dp, out Float _, out Float _);
+            FrThinFilmPolarised(cosTheta_i, etaAmbient, layerEta, layerThickness, false, wavelength, etaSubstrate, out *Fs, out *Fp,
+                                out *Ds, out *Dp, out Float _, out Float _);
         }
 
         // The same with the layers listed from the substrate to the ambient medium when `reversed` (the light arrives from
@@ -190,8 +190,8 @@ namespace pbrt
                 up[i] = 1.0 / down[i];
             }
             Complex reflectionS, reflectionP, transmissionS, transmissionP;
-            BraggAmplitudes(index, cosines, down, up, count, repeat, true, out reflectionS, out transmissionS);
-            BraggAmplitudes(index, cosines, down, up, count, repeat, false, out reflectionP, out transmissionP);
+            BraggAmplitudes(index, cosines, down, up, count, repeat, true, &reflectionS, &transmissionS);
+            BraggAmplitudes(index, cosines, down, up, count, repeat, false, &reflectionP, &transmissionP);
             Fs = (Float)(reflectionS.Real * reflectionS.Real + reflectionS.Imaginary * reflectionS.Imaginary);
             Fp = (Float)(reflectionP.Real * reflectionP.Real + reflectionP.Imaginary * reflectionP.Imaginary);
             Ds = (Float)std.atan2(reflectionS.Imaginary, reflectionS.Real);
@@ -218,7 +218,7 @@ namespace pbrt
 
         // The amplitude reflection and transmission coefficients of `repeat` cells for one polarisation
         static void BraggAmplitudes(Complex* index, Complex* cosines, Complex* down, Complex* up, int count, int repeat, bool perpendicular,
-                                    out Complex reflection, out Complex transmission)
+                                    Complex* reflection, Complex* transmission)
         {
             Complex i = new Complex(0, 1);
             // The matrix of one cell
@@ -227,7 +227,7 @@ namespace pbrt
             {
                 int next = layer == count ? 1 : layer + 1;
                 Complex r, t;
-                BoundaryAmplitudes(index[layer], index[next], cosines[layer], cosines[next], perpendicular, out r, out t);
+                BoundaryAmplitudes(index[layer], index[next], cosines[layer], cosines[next], perpendicular, &r, &t);
                 // (the layer, then its boundary: diag(e, 1 / e) (1 / t) [1 r; r 1])
                 Complex m11 = down[layer] / t, m22 = up[layer] / t;
                 Complex m12 = m11 * r, m21 = m22 * r;
@@ -272,27 +272,27 @@ namespace pbrt
             // Between the ambient medium and the substrate: the boundary into the first layer, the cells, and the boundary from
             // the first layer to the substrate (the last boundary of the last cell leads back into the first layer)
             Complex rTop, tTop, rBottom, tBottom;
-            BoundaryAmplitudes(index[0], index[1], cosines[0], cosines[1], perpendicular, out rTop, out tTop);
-            BoundaryAmplitudes(index[1], index[count + 1], cosines[1], cosines[count + 1], perpendicular, out rBottom, out tBottom);
+            BoundaryAmplitudes(index[0], index[1], cosines[0], cosines[1], perpendicular, &rTop, &tTop);
+            BoundaryAmplitudes(index[1], index[count + 1], cosines[1], cosines[count + 1], perpendicular, &rBottom, &tBottom);
             // (the first column of [1 rTop; rTop 1] P [1 rBottom; rBottom 1], over tTop tBottom)
             Complex q11 = p11 + p12 * rBottom, q21 = p21 + p22 * rBottom;
             Complex t11 = (q11 + rTop * q21) / (tTop * tBottom), t21 = (rTop * q11 + q21) / (tTop * tBottom);
-            reflection = t21 / t11;
-            transmission = scale / t11;
+            *reflection = t21 / t11;
+            *transmission = scale / t11;
         }
 
         // The amplitude reflection and transmission coefficients of the boundary from the medium a into the medium b
-        static void BoundaryAmplitudes(Complex a, Complex b, Complex ca, Complex cb, bool perpendicular, out Complex r, out Complex t)
+        static void BoundaryAmplitudes(Complex a, Complex b, Complex ca, Complex cb, bool perpendicular, Complex* r, Complex* t)
         {
             if (perpendicular)
             {
-                r = (a * ca - b * cb) / (a * ca + b * cb);
-                t = 2.0 * a * ca / (a * ca + b * cb);
+                *r = (a * ca - b * cb) / (a * ca + b * cb);
+                *t = 2.0 * a * ca / (a * ca + b * cb);
             }
             else
             {
-                r = (b * ca - a * cb) / (b * ca + a * cb);
-                t = 2.0 * a * ca / (b * ca + a * cb);
+                *r = (b * ca - a * cb) / (b * ca + a * cb);
+                *t = 2.0 * a * ca / (b * ca + a * cb);
             }
         }
 

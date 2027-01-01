@@ -501,7 +501,7 @@ namespace pbrt
                 return a;
             }
 
-            public void operator *=(Attenuation b)
+            public unsafe void operator *=(Attenuation b)
             {
                 switch (b.elementType)
                 {
@@ -590,7 +590,9 @@ namespace pbrt
                         return;
                     case PolarisationElementType.DepolarisingExit:
                     {
-                        StokesVector.GetRotationCosSin(enterFrame, b.exitFrame, out Float cos2, out Float sin2);
+                        Float sin2;
+                        Float cos2;
+                        StokesVector.GetRotationCosSin(enterFrame, b.exitFrame, &cos2, &sin2);
                         matrix.m00 = matrix.m00 * b.matrix.m00 +
                                      matrix.m01 * (cos2 * b.matrix.m10 + sin2 * b.matrix.m20) +
                                      matrix.m02 * (-sin2 * b.matrix.m10 + cos2 * b.matrix.m20) +
@@ -637,7 +639,9 @@ namespace pbrt
                         return;
                     case PolarisationElementType.DepolarisingExit:
                     {
-                        StokesVector.GetRotationCosSin(enterFrame, b.exitFrame, out Float cos2, out Float sin2);
+                        Float sin2;
+                        Float cos2;
+                        StokesVector.GetRotationCosSin(enterFrame, b.exitFrame, &cos2, &sin2);
                         // (PolarisedUPBP stores this rotated row in the second row of the matrix and then multiplies the
                         // unrotated first row; the rotated row is what the product needs)
                         SampledSpectrum rotated0 = matrix.m00;
@@ -669,7 +673,9 @@ namespace pbrt
                     case PolarisationElementType.Standard:
                     {
                         // matrix * RotateFrame(enterFrame, b.exitFrame) * b.matrix, the rotation applied in place
-                        StokesVector.GetRotationCosSin(enterFrame, b.exitFrame, out Float cos2, out Float sin2);
+                        Float sin2;
+                        Float cos2;
+                        StokesVector.GetRotationCosSin(enterFrame, b.exitFrame, &cos2, &sin2);
                         matrix.RotateEnter(cos2, sin2);
                         matrix *= b.matrix;
                         enterFrame = b.enterFrame;

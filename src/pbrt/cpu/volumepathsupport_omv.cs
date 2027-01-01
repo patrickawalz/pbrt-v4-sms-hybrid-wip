@@ -298,10 +298,10 @@ namespace pbrt
 
         // The connection of SampleLdOneMoreVertex from the vertex of a camera subpath: its light at the vertex (the scattering at the vertex in
         // it, with the weight of the strategy), the light that it chose and the point of it
-        public SampledSpectrum OmvEyeConnect(Vertex pt, Float uLight, SampledWavelengths lambda, bool polarised, out PLight arriving, out Light light,
+        public SampledSpectrum OmvEyeConnect(Vertex pt, Float uLight, SampledWavelengths lambda, bool polarised, PLight* arriving, out Light light,
                                              out Interaction lightPoint)
         {
-            arriving = default;
+            *arriving = default;
             light = null;
             lightPoint = null;
             if (!OneMoreVertex || pt.type != VertexType.Surface || pt.bsdf == null)
@@ -324,7 +324,7 @@ namespace pbrt
             }
             if (polarised)
             {
-                arriving = ctx.polar.Take(lit);
+                *arriving = ctx.polar.Take(lit);
             }
             light = ctx.omvLight;
             lightPoint = ctx.omvLightPoint;

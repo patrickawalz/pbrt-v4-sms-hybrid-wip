@@ -49,7 +49,7 @@ namespace pbrt
                     Float eta = 1.5f;
                     ThinSheetBxDF sheet = new ThinSheetBxDF(eta, 0, 0, new SampledSpectrum(colour));
                     SampledSpectrum R, T;
-                    sheet.Sheet(cosine, out R, out T);
+                    sheet.Sheet(cosine, &R, &T);
                     // (the two polarisations keep to themselves between the faces: a path is of one or of the other)
                     Float Fs, Fp, Ds, Dp;
                     FrDielectricPolarised(cosine, eta, out Fs, out Fp, out Ds, out Dp);
@@ -142,7 +142,7 @@ namespace pbrt
                     ft /= count;
                     double fe = std.sqrt(std.max(0.0, squares / count - (fr + ft) * (fr + ft)) / count);
                     SampledSpectrum R, T;
-                    sheet.Sheet(cosine, out R, out T);
+                    sheet.Sheet(cosine, &R, &T);
                     Console.WriteLine("MEASURE rough sheet alpha {0}, cosine {1}: reflected {2:F4} by samples, {3:F4} by f; transmitted {4:F4}, {5:F4} (+- {6:F4}); " +
                                       "smooth sheet {7:F4} + {8:F4}; density {9:F4}", alpha, cosine, sr, fr, st, ft, std.sqrt(se * se + fe * fe), R[0], T[0], density);
                     EXPECT_LT(std.abs(sr - fr), 4 * std.sqrt(se * se + fe * fe));
@@ -310,9 +310,9 @@ namespace pbrt
                 pstd.optional<BSDFSample> bs = pbrts.Sample_f(wo, uc, u, TransportMode.Radiance, BxDFReflTransFlags.All);
                 PolarisedLightSystem.Attenuation reference, A;
                 bool polarised;
-                pstd.optional<BSDFSample> bm = mine.Sample_f(wo, uc, u, TransportMode.Radiance, BxDFReflTransFlags.All, out polarised, out A);
+                pstd.optional<BSDFSample> bm = mine.Sample_f(wo, uc, u, TransportMode.Radiance, BxDFReflTransFlags.All, &polarised, &A);
                 if (!bs || !bm || !polarised || bs.value().IsReflection() != bm.value().IsReflection() ||
-                    !PolarisedPathIntegrator.SpecularAttenuation(pbrts, surface, wo, bs.value(), TransportMode.Radiance, out reference))
+                    !PolarisedPathIntegrator.SpecularAttenuation(pbrts, surface, wo, bs.value(), TransportMode.Radiance, &reference))
                 {
                     continue;
                 }

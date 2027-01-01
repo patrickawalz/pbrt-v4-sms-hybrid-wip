@@ -8,12 +8,12 @@ namespace pbrt
     public static unsafe class SdfProxyTests
     {
         // A cluster of blended parts about a center
-        private static string Cluster(ref RNG rng, Float cx, Float cy, Float cz, int parts)
+        private static string Cluster(RNG* rng, Float cx, Float cy, Float cz, int parts)
         {
             string cluster = "";
             for (int i = 0; i < parts; ++i)
             {
-                Float x = cx + 0.25f * (2 * rng.Uniform<Float>() - 1), y = cy + 0.25f * (2 * rng.Uniform<Float>() - 1), z = cz + 0.25f * (2 * rng.Uniform<Float>() - 1);
+                Float x = cx + 0.25f * (2 * rng->Uniform<Float>() - 1), y = cy + 0.25f * (2 * rng->Uniform<Float>() - 1), z = cz + 0.25f * (2 * rng->Uniform<Float>() - 1);
                 string part = "translate(" + (i % 2 == 0 ? "sphere(0.1)" : "torus(0.12, 0.04)") + ", " + x.ToString("F3") + ", " + y.ToString("F3") + ", " + z.ToString("F3") + ")";
                 cluster = i == 0 ? part : "smoothunion(" + cluster + ", " + part + ", 0.06)";
             }
@@ -87,7 +87,7 @@ namespace pbrt
             for (int c = 0; c < 8; ++c)
             {
                 Float angle = 2 * Pi * c / 8;
-                string cluster = Cluster(ref rng, 1.1f * std.cos(angle), 0.3f * std.sin(2 * angle), 1.1f * std.sin(angle), 25);
+                string cluster = Cluster(&rng, 1.1f * std.cos(angle), 0.3f * std.sin(2 * angle), 1.1f * std.sin(angle), 25);
                 all = c == 0 ? cluster : "union(" + all + ", " + cluster + ")";
             }
             SdfNode plain = SdfParser.Parse(all, new SdfParseContext());
@@ -113,18 +113,18 @@ namespace pbrt
         public static void SdfProxy_SameSolid()
         {
             RNG rng = new RNG(93);
-            string a = Cluster(ref rng, -0.8f, -0.6f, 0, 8), b = Cluster(ref rng, 0.7f, -0.5f, 0.3f, 8), c = Cluster(ref rng, 0, 0.7f, -0.5f, 8);
-            string d = Cluster(ref rng, -0.6f, 0.6f, 0.6f, 8), e = Cluster(ref rng, 0.7f, 0.6f, 0.6f, 8);
+            string a = Cluster(&rng, -0.8f, -0.6f, 0, 8), b = Cluster(&rng, 0.7f, -0.5f, 0.3f, 8), c = Cluster(&rng, 0, 0.7f, -0.5f, 8);
+            string d = Cluster(&rng, -0.6f, 0.6f, 0.6f, 8), e = Cluster(&rng, 0.7f, 0.6f, 0.6f, 8);
             string all = "union(union(union(union(" + a + ", " + b + "), " + c + "), " + d + "), " + e + ")";
             Compare(all, 5);
-            Compare("subtract(intersect(" + all + ", box(1.2, 1.0, 1.2)), " + Cluster(ref rng, 0.6f, 0.5f, 0.5f, 8) + ")", 5);
+            Compare("subtract(intersect(" + all + ", box(1.2, 1.0, 1.2)), " + Cluster(&rng, 0.6f, 0.5f, 0.5f, 8) + ")", 5);
             Compare("rotate(label(union(" + a + ", translate(" + b + ", 0.1, 0.2, 0)), 1), 10, 20, 30)", 2);
             // Below blends: the proxies keep the field out to the widths of the blends above them
             Compare("smoothunion(" + a + ", " + b + ", 0.1)", 2);
             Compare("smoothunion(smoothunion(union(" + a + ", " + c + "), " + b + ", 0.1), union(" + d + ", " + e + "), 0.15)", 4);
             Compare("smoothunion(" + a + ", " + b + ", 0.1, \"cubic\")", 2);
             Compare("smoothintersect(union(" + all + ", sphere(0.3)), box(1.2, 1.0, 1.2), 0.1)", 5);
-            Compare("smoothsubtract(smoothunion(" + a + ", translate(" + b + ", -1.2, 0.2, -0.2), 0.1), " + Cluster(ref rng, -0.6f, -0.5f, 0.1f, 8) + ", 0.08)", 2);
+            Compare("smoothsubtract(smoothunion(" + a + ", translate(" + b + ", -1.2, 0.2, -0.2), 0.1), " + Cluster(&rng, -0.6f, -0.5f, 0.1f, 8) + ", 0.08)", 2);
             Compare("rotate(smoothunion(intersect(" + a + ", sphere(1.5)), translate(" + d + ", 0, -1, -0.5), 0.12), 10, 20, 30)", 2);
             // No proxy below an offset or a shell
             SdfNode blended = SdfParser.Parse("offset(smoothunion(" + a + ", " + b + ", 0.1), 0.02)", new SdfParseContext());

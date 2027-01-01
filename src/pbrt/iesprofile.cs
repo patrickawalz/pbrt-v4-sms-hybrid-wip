@@ -726,10 +726,10 @@ namespace pbrt
         }
 
         // The index i of the interval [angles[i], angles[i + 1]] that holds a, and the position in it; false outside the angles
-        private static bool Bracket(double[] angles, double a, out int i, out double t)
+        private static unsafe bool Bracket(double[] angles, double a, int* i, double* t)
         {
-            i = 0;
-            t = 0;
+            *i = 0;
+            *t = 0;
             int n = angles.Length;
             if (a < angles[0] - AngleTolerance || a > angles[n - 1] + AngleTolerance)
                 return false;
@@ -739,8 +739,8 @@ namespace pbrt
                 return true;
             if (a >= angles[n - 1])
             {
-                i = n - 2;
-                t = 1;
+                *i = n - 2;
+                *t = 1;
                 return true;
             }
             int lo = 0;
@@ -753,8 +753,8 @@ namespace pbrt
                 else
                     hi = mid;
             }
-            i = lo;
-            t = (a - angles[lo]) / (angles[lo + 1] - angles[lo]);
+            *i = lo;
+            *t = (a - angles[lo]) / (angles[lo + 1] - angles[lo]);
             return true;
         }
 
@@ -769,11 +769,13 @@ namespace pbrt
             return a * (1 - th) + b * th;
         }
 
-        private double Lookup(double horizontal, double vertical)
+        private unsafe double Lookup(double horizontal, double vertical)
         {
             if (verticalMirrored && vertical < 0)
                 vertical = -vertical;
-            if (!Bracket(verticalAngles, vertical, out int v, out double tv))
+            double tv;
+            int v;
+            if (!Bracket(verticalAngles, vertical, &v, &tv))
                 return 0;
 
             int h0;
@@ -795,7 +797,7 @@ namespace pbrt
                         phi = 360 - phi;
                     if (phi > 90)
                         phi = 180 - phi;
-                    if (!Bracket(horizontalAngles, phi, out h0, out th))
+                    if (!Bracket(horizontalAngles, phi, &h0, &th))
                         return 0;
                     h1 = std.min(h0 + 1, horizontalCount - 1);
                     break;
@@ -804,7 +806,7 @@ namespace pbrt
                 case HorizontalSymmetry.Bilateral0To180:
                 {
                     double phi = horizontal > 180 ? 360 - horizontal : horizontal;
-                    if (!Bracket(horizontalAngles, phi, out h0, out th))
+                    if (!Bracket(horizontalAngles, phi, &h0, &th))
                         return 0;
                     h1 = std.min(h0 + 1, horizontalCount - 1);
                     break;
@@ -819,7 +821,7 @@ namespace pbrt
                         if (phi < 0)
                             phi += 360;
                     }
-                    if (!Bracket(horizontalAngles, phi, out h0, out th))
+                    if (!Bracket(horizontalAngles, phi, &h0, &th))
                         return 0;
                     h1 = std.min(h0 + 1, horizontalCount - 1);
                     break;
@@ -827,7 +829,7 @@ namespace pbrt
 
                 case HorizontalSymmetry.MirroredPositive:
                 {
-                    if (!Bracket(horizontalAngles, std.abs(horizontal), out h0, out th))
+                    if (!Bracket(horizontalAngles, std.abs(horizontal), &h0, &th))
                         return 0;
                     h1 = std.min(h0 + 1, horizontalCount - 1);
                     break;
@@ -835,7 +837,7 @@ namespace pbrt
 
                 case HorizontalSymmetry.MirroredNegative:
                 {
-                    if (!Bracket(horizontalAngles, -std.abs(horizontal), out h0, out th))
+                    if (!Bracket(horizontalAngles, -std.abs(horizontal), &h0, &th))
                         return 0;
                     h1 = std.min(h0 + 1, horizontalCount - 1);
                     break;
@@ -843,7 +845,7 @@ namespace pbrt
 
                 case HorizontalSymmetry.Lateral:
                 {
-                    if (!Bracket(horizontalAngles, horizontal, out h0, out th))
+                    if (!Bracket(horizontalAngles, horizontal, &h0, &th))
                         return 0;
                     h1 = std.min(h0 + 1, horizontalCount - 1);
                     break;
@@ -861,7 +863,7 @@ namespace pbrt
                         phi -= 360;
                     if (phi <= last)
                     {
-                        Bracket(horizontalAngles, phi, out h0, out th);
+                        Bracket(horizontalAngles, phi, &h0, &th);
                         h1 = std.min(h0 + 1, horizontalCount - 1);
                     }
                     else

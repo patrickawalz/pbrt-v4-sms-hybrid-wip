@@ -50,7 +50,7 @@ namespace pbrt
     public static class SlabJones
     {
         // exp(d G) for the generator of the slab: the Jones matrix in the basis of its axes
-        public static void Exponential(double a1, double a2, double rho, double dichroism, double d, out Complex j00, out Complex j01, out Complex j10, out Complex j11)
+        public static unsafe void Exponential(double a1, double a2, double rho, double dichroism, double d, Complex* j00, Complex* j01, Complex* j10, Complex* j11)
         {
             Complex g12 = new Complex(rho, dichroism * 0.25);
             Complex g21 = -g12;
@@ -61,10 +61,10 @@ namespace pbrt
             Complex cosh = Complex.Cosh(x);
             Complex sinhc = x.Magnitude < 1e-8 ? new Complex(d, 0) : Complex.Sinh(x) / delta;
             double scale = std.exp(d * mean);
-            j00 = scale * (cosh + sinhc * h);
-            j01 = scale * (sinhc * g12);
-            j10 = scale * (sinhc * g21);
-            j11 = scale * (cosh - sinhc * h);
+            *j00 = scale * (cosh + sinhc * h);
+            *j01 = scale * (sinhc * g12);
+            *j10 = scale * (sinhc * g21);
+            *j11 = scale * (cosh - sinhc * h);
         }
 
         // The Mueller matrix of a Jones matrix (Stokes S0 = |Ex|^2 + |Ey|^2, S1 = |Ex|^2 - |Ey|^2, S2 = 2 Re(Ex Ey*), S3 = 2 Im(Ex* Ey):
@@ -92,16 +92,16 @@ namespace pbrt
         }
 
         // The Jones matrix in the basis of a frame whose x axis makes the angle psi with the first axis of the slab
-        public static void Rotated(double psi, Complex j00, Complex j01, Complex j10, Complex j11, out Complex k00, out Complex k01, out Complex k10, out Complex k11)
+        public static unsafe void Rotated(double psi, Complex j00, Complex j01, Complex j10, Complex j11, Complex* k00, Complex* k01, Complex* k10, Complex* k11)
         {
             // (P takes the components in the frame to those on the axes; the matrix in the frame is P^T J P)
             double c = std.cos(psi), s = std.sin(psi);
             Complex t00 = j00 * c - j01 * s, t01 = j00 * s + j01 * c;
             Complex t10 = j10 * c - j11 * s, t11 = j10 * s + j11 * c;
-            k00 = c * t00 - s * t10;
-            k01 = c * t01 - s * t11;
-            k10 = s * t00 + c * t10;
-            k11 = s * t01 + c * t11;
+            *k00 = c * t00 - s * t10;
+            *k01 = c * t01 - s * t11;
+            *k10 = s * t00 + c * t10;
+            *k11 = s * t01 + c * t11;
         }
     }
 
@@ -135,52 +135,52 @@ namespace pbrt
 
         // The enter end of the light that goes through: its direction of propagation and the normal on that side, as the frames of the
         // polarised integrator have them (Attenuation.Scattered)
-        private void EnterEnd(Vector3f wo, TransportMode mode, out Vector3f direction, out Vector3f normal)
+        private void EnterEnd(Vector3f wo, TransportMode mode, Vector3f* direction, Vector3f* normal)
         {
             Float side = wo.z > 0 ? 1 : -1;
             if (mode == TransportMode.Radiance)
             {
                 // (the light goes from wi = -wo to wo: it arrives along wo, on the side of -wo)
-                direction = wo;
-                normal = new Vector3f(0, 0, -side);
+                *direction = wo;
+                *normal = new Vector3f(0, 0, -side);
             }
             else
             {
-                direction = -wo;
-                normal = new Vector3f(0, 0, side);
+                *direction = -wo;
+                *normal = new Vector3f(0, 0, side);
             }
         }
 
         // The Mueller matrix of the light that goes through for each wavelength of the path: the first element is what unpolarised light
         // keeps. a is the mean transmission of the inside alone.
-        private void Transmission(Vector3f wo, TransportMode mode, double[][] matrices, out SampledSpectrum transmitted, out SampledSpectrum inside, out Float cosInside)
+        private void Transmission(Vector3f wo, TransportMode mode, double[][] matrices, SampledSpectrum* transmitted, SampledSpectrum* inside, Float* cosInside)
         {
             Float cosine = std.abs(wo.z);
             Float Fs, Fp, Ds, Dp;
             FrDielectricPolarised(cosine, eta, out Fs, out Fp, out Ds, out Dp);
-            cosInside = SafeSqrt(1 - (1 - cosine * cosine) / (eta * eta));
+            *cosInside = SafeSqrt(1 - (1 - cosine * cosine) / (eta * eta));
             Vector3f direction, normal;
-            EnterEnd(wo, mode, out direction, out normal);
+            EnterEnd(wo, mode, &direction, &normal);
             Vector3f reference = Cross(normal, direction);
             PolarisationFrame frame = default;
             frame.SetFromZX(direction, LengthSquared(reference) == 0 ? new Vector3f(1, 0, 0) : reference);
             Vector3f firstAxis = new Vector3f(std.cos(axis), std.sin(axis), 0);
             double psi = std.atan2((double)(Dot(firstAxis, frame.y)), Dot(firstAxis, frame.x));
-            double length = cosInside > 0 ? thickness / cosInside : 0;
+            double length = *cosInside > 0 ? thickness / *cosInside : 0;
             // (a Faraday rotation turns the light the same way in space, whichever way it travels: along the field, the direction of the normal on the
             // side of wo, it turns one way and against it the other, which is not what the activity of a quartz does)
             Float faradaySign = direction.z > 0 ? 1f : -1f;
-            transmitted = new SampledSpectrum(0f);
-            inside = new SampledSpectrum(0f);
+            *transmitted = new SampledSpectrum(0f);
+            *inside = new SampledSpectrum(0f);
             double[] mm = new double[16];
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
                 Complex j00, j01, j10, j11, k00, k01, k10, k11;
-                SlabJones.Exponential(absorption1[c], absorption2[c], rotation[c] + faradaySign * faraday[c], dichroism[c], length, out j00, out j01, out j10, out j11);
-                SlabJones.Rotated(psi, j00, j01, j10, j11, out k00, out k01, out k10, out k11);
+                SlabJones.Exponential(absorption1[c], absorption2[c], rotation[c] + faradaySign * faraday[c], dichroism[c], length, &j00, &j01, &j10, &j11);
+                SlabJones.Rotated(psi, j00, j01, j10, j11, &k00, &k01, &k10, &k11);
                 // (the interior alone, for the mean transmission of the ladder)
                 SlabJones.Mueller(k00, k01, k10, k11, mm);
-                inside[c] = (Float)mm[0];
+                (*inside)[c] = (Float)mm[0];
                 // (the faces)
                 double ts = 1 - Fs, tp = 1 - Fp;
                 k00 *= ts;
@@ -188,7 +188,7 @@ namespace pbrt
                 k10 *= tp;
                 k11 *= tp;
                 SlabJones.Mueller(k00, k01, k10, k11, matrices[c]);
-                transmitted[c] = (Float)matrices[c][0];
+                (*transmitted)[c] = (Float)matrices[c][0];
             }
         }
 
@@ -209,10 +209,10 @@ namespace pbrt
         {
             SampledSpectrum transmitted, inside;
             Float cosInside;
-            Transmission(wo, mode, matrices, out transmitted, out inside, out cosInside);
+            Transmission(wo, mode, matrices, &transmitted, &inside, &cosInside);
             sheet = Sheet(inside, cosInside);
             SampledSpectrum sheetR, sheetT;
-            sheet.Sheet(std.abs(wo.z), out sheetR, out sheetT);
+            sheet.Sheet(std.abs(wo.z), &sheetR, &sheetT);
             Float Fs, Fp, Ds, Dp;
             FrDielectricPolarised(std.abs(wo.z), eta, out Fs, out Fp, out Ds, out Dp);
             R = sheetR;

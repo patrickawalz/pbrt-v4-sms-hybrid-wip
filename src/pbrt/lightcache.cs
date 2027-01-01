@@ -320,25 +320,25 @@ namespace pbrt
             return node;
         }
 
-        private void Nearest(KdNode node, Point3f p, ref int best, ref Float bestDistance)
+        private void Nearest(KdNode node, Point3f p, int* best, Float* bestDistance)
         {
             if (node == null)
             {
                 return;
             }
             Float d2 = pbrt.DistanceSquared(points[node.point].p, p);
-            if (d2 < bestDistance)
+            if (d2 < *bestDistance)
             {
-                bestDistance = d2;
-                best = node.point;
+                *bestDistance = d2;
+                *best = node.point;
             }
             Float delta = Component(p, node.axis) - Component(points[node.point].p, node.axis);
             KdNode nearSide = delta < 0 ? node.left : node.right;
             KdNode farSide = delta < 0 ? node.right : node.left;
-            Nearest(nearSide, p, ref best, ref bestDistance);
-            if (delta * delta < bestDistance)
+            Nearest(nearSide, p, best, bestDistance);
+            if (delta * delta < *bestDistance)
             {
-                Nearest(farSide, p, ref best, ref bestDistance);
+                Nearest(farSide, p, best, bestDistance);
             }
         }
 
@@ -354,7 +354,7 @@ namespace pbrt
             Point3f p = ctx.p();
             int best = -1;
             Float bestDistance = Float.PositiveInfinity;
-            Nearest(root, p, ref best, ref bestDistance);
+            Nearest(root, p, &best, &bestDistance);
             if (best < 0)
             {
                 return false;

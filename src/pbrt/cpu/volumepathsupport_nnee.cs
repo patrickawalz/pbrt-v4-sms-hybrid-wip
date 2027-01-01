@@ -78,15 +78,15 @@ namespace pbrt
         const Float NneeProxyAsymmetry = 0.8f;
 
         // The direction from a point to where it aims for a light: the middle of the light as the point samples it
-        bool NneeAim(Light light, LightSampleContext context, SampledWavelengths lambda, out Vector3f axis)
+        bool NneeAim(Light light, LightSampleContext context, SampledWavelengths lambda, Vector3f* axis)
         {
-            axis = default;
+            *axis = default;
             pstd.optional<LightLiSample> middle = light.SampleLi(context, new Point2f(0.5f, 0.5f), lambda, true);
             if (!middle || LengthSquared(middle.value().wi) == 0)
             {
                 return false;
             }
-            axis = Normalize(middle.value().wi);
+            *axis = Normalize(middle.value().wi);
             return true;
         }
 
@@ -107,7 +107,8 @@ namespace pbrt
             }
             direction /= (Float)far;
             double pLight = withLight ? pointLightSampler.PMF(centreContext, light) : 1;
-            if (!(pLight > 0) || !NneeAim(light, centreContext, lambda, out Vector3f axis))
+            Vector3f axis;
+            if (!(pLight > 0) || !NneeAim(light, centreContext, lambda, &axis))
             {
                 return 0;
             }
@@ -144,12 +145,12 @@ namespace pbrt
         // The sum of the densities of every way of finding the point `x` with the light, for the light at p: the path, the proxy at p, and
         // the proxies of the first `count` kept points' centres where `x` is within the radius of p
         double NneeAllDensities(VolumeContext ctx, MediumInteraction p, PhaseFunction phaseP, double sigma, List<NextNextEventRecord> records, int count, int depth, Light light, Point3f x,
-                                out double forward, out double own)
+                                double* forward, double* own)
         {
             LightSampleContext context = new LightSampleContext(p);
-            forward = NneeForwardDensity(p, phaseP, sigma, light, x);
-            own = NneeProxyDensity(p.p(), context, sigma, light, x, ctx.lambda);
-            double sum = forward + own;
+            *forward = NneeForwardDensity(p, phaseP, sigma, light, x);
+            *own = NneeProxyDensity(p.p(), context, sigma, light, x, ctx.lambda);
+            double sum = *forward + *own;
             if (sigma > 0 && Distance(x, p.p()) < nneeRadius / sigma)
             {
                 for (int k = 0; k < count; ++k)
@@ -199,7 +200,9 @@ namespace pbrt
                     continue;
                 }
                 direction /= far;
-                double all = NneeAllDensities(ctx, p, phaseP, sigma, records, earlier, depth, record.light, record.point, out double forward, out double own);
+                double own;
+                double forward;
+                double all = NneeAllDensities(ctx, p, phaseP, sigma, records, earlier, depth, record.light, record.point, &forward, &own);
                 double mine = NneeProxyDensity(record.centre, record.centreContext, record.sigma, record.light, record.point, ctx.lambda);
                 if (!(mine > 0) || !(all > 0))
                 {
@@ -239,7 +242,8 @@ namespace pbrt
             double uDistance = rs.GenerateRandomNumber();
             Point2f uLightPoint = new Point2f(rs.GenerateRandomNumber(), rs.GenerateRandomNumber());
             pstd.optional<SampledLight> sampledLight = pointLightSampler.Sample(context, uLight);
-            if (!sampledLight || sampledLight.value().light is VolumeEmissionLight || !NneeAim(sampledLight.value().light, context, ctx.lambda, out Vector3f axis))
+            Vector3f axis;
+            if (!sampledLight || sampledLight.value().light is VolumeEmissionLight || !NneeAim(sampledLight.value().light, context, ctx.lambda, &axis))
             {
                 ctx.blocker = savedBlocker;
                 return total;
@@ -312,7 +316,9 @@ namespace pbrt
             made.beamR = beamLight;
             made.lightPoint = ls.value().pLight;
             made.lit = true;
-            double allNew = NneeAllDensities(ctx, p, phaseP, sigma, records, earlier, depth, light, made.point, out double forwardNew, out double ownNew);
+            double ownNew;
+            double forwardNew;
+            double allNew = NneeAllDensities(ctx, p, phaseP, sigma, records, earlier, depth, light, made.point, &forwardNew, &ownNew);
             SampledSpectrum rNew = ctx.r * beamFirst * beamLight;
             if (ownNew > 0 && allNew > 0 && (bool)rNew)
             {
@@ -358,7 +364,9 @@ namespace pbrt
                 return 1;
             }
             double sigma = SubdivisionSigma(medium, p, ctx.lambda);
-            double all = NneeAllDensities(ctx, p, phaseP, sigma, records, count, depth, light, x, out double forward, out double own);
+            double own;
+            double forward;
+            double all = NneeAllDensities(ctx, p, phaseP, sigma, records, count, depth, light, x, &forward, &own);
             if (!(forward > 0) || !(all > 0))
             {
                 return 1;
@@ -408,12 +416,12 @@ namespace pbrt
         // throughput and densities (`betaNew`, `rNew`).
         protected NextNextEventRecord NneeResample(Services rs, VolumeContext ctx, MediumInteraction p, PhaseFunction phaseP, BoundaryStack stackP,
                                                    List<NextNextEventRecord> records, int own, int depth, bool classicInMedium, Point3f classicPoint, SampledSpectrum betaClassic,
-                                                   SampledSpectrum rClassic, SampledSpectrum betaP, SampledSpectrum rP, out Float scale, out SampledSpectrum betaNew,
-                                                   out SampledSpectrum rNew)
+                                                   SampledSpectrum rClassic, SampledSpectrum betaP, SampledSpectrum rP, Float* scale, SampledSpectrum* betaNew,
+                                                   SampledSpectrum* rNew)
         {
-            scale = 1;
-            betaNew = betaClassic;
-            rNew = rClassic;
+            *scale = 1;
+            *betaNew = betaClassic;
+            *rNew = rClassic;
             Medium medium = MediumTracking.Current(stackP);
             if (medium == null || own < 0 || own >= records.Count)
             {
@@ -450,7 +458,8 @@ namespace pbrt
                 double share = 1;
                 if (classicInMedium)
                 {
-                    double forward = NneePointDensities(ctx, p, phaseP, sigma, records, own, depth, classicPoint, out double all);
+                    double all;
+                    double forward = NneePointDensities(ctx, p, phaseP, sigma, records, own, depth, classicPoint, &all);
                     share = all > 0 ? forward / all : 1;
                     boostClassic = NneeBoost(classicPoint, p.time, medium, mine.light, mine.centreContext, ctx.lambda);
                 }
@@ -477,7 +486,8 @@ namespace pbrt
                 {
                     continue;
                 }
-                NneePointDensities(ctx, p, phaseP, sigma, records, own, depth, record.point, out double all);
+                double all;
+                NneePointDensities(ctx, p, phaseP, sigma, records, own, depth, record.point, &all);
                 double proxy = NneeProxyDensity(record.centre, record.centreContext, record.sigma, record.light, record.point, ctx.lambda, false);
                 if (!(all > 0) || !(proxy > 0))
                 {
@@ -507,7 +517,7 @@ namespace pbrt
                 {
                     return null;
                 }
-                scale = (Float)(total / ((1 + boostClassic) * valueClassic));
+                *scale = (Float)(total / ((1 + boostClassic) * valueClassic));
                 ManifoldStats.Count("nnee-resample-own");
                 return null;
             }
@@ -530,8 +540,8 @@ namespace pbrt
             {
                 return null;
             }
-            betaNew = betas[chosen] * (Float)(total / ((1 + boosts[chosen]) * values[chosen]));
-            rNew = rs2[chosen];
+            *betaNew = betas[chosen] * (Float)(total / ((1 + boosts[chosen]) * values[chosen]));
+            *rNew = rs2[chosen];
             ManifoldStats.Count("nnee-resample-kept");
             return candidates[chosen];
         }
@@ -540,18 +550,18 @@ namespace pbrt
         // of the proxies that give candidates at p for `x`, each given the light of its centre: the one of p (the kept point `own`) and the
         // earlier ones where `x` is within the radius of p
         double NneePointDensities(VolumeContext ctx, MediumInteraction p, PhaseFunction phaseP, double sigma, List<NextNextEventRecord> records, int own, int depth, Point3f x,
-                                  out double all)
+                                  double* all)
         {
             Vector3f direction = x - p.p();
             double far = Length(direction);
-            all = 0;
+            *all = 0;
             if (!(far > 0))
             {
                 return 0;
             }
             direction /= (Float)far;
             double forward = phaseP.PDF(p.wo, direction) * sigma * std.exp(-sigma * far) / (far * far);
-            all = forward;
+            *all = forward;
             bool near = far < nneeRadius / sigma;
             for (int k = 0; k <= own; ++k)
             {
@@ -560,7 +570,7 @@ namespace pbrt
                 {
                     continue;
                 }
-                all += NneeProxyDensity(record.centre, record.centreContext, record.sigma, record.light, x, ctx.lambda, false);
+                *all += NneeProxyDensity(record.centre, record.centreContext, record.sigma, record.light, x, ctx.lambda, false);
             }
             return forward;
         }
@@ -575,10 +585,10 @@ namespace pbrt
         // the vertex in it, with the weight of the strategy), the light that it chose and the point of it. The vertex draws its own point
         // only: the points kept along a path of integralvolpath are that path's, and a weight that every strategy of the two subpaths can
         // evaluate has none of them.
-        public SampledSpectrum NneeEyeConnect(Vertex pt, Float uSeed, SampledWavelengths lambda, bool polarised, out PLight arriving, out Light light,
+        public SampledSpectrum NneeEyeConnect(Vertex pt, Float uSeed, SampledWavelengths lambda, bool polarised, PLight* arriving, out Light light,
                                               out Interaction lightPoint)
         {
-            arriving = default;
+            *arriving = default;
             light = null;
             lightPoint = null;
             if (!nextNextEvent || pt.type != VertexType.Medium || pt.mi == null || pt.mi.phase == null)
@@ -602,7 +612,7 @@ namespace pbrt
             }
             if (polarised)
             {
-                arriving = ctx.polar.Take(lit);
+                *arriving = ctx.polar.Take(lit);
             }
             light = records[records.Count - 1].light;
             lightPoint = records[records.Count - 1].lightPoint;

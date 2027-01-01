@@ -166,17 +166,17 @@ namespace pbrt
         }
 
         // The field of the realization conditioned on the value and the gradient of a point (scconditioning.cs; stationary fields), with its gradient
-        public double EvaluateConditioned(Vector3<double> p, uint seed, ScConditioning conditioning, out Vector3<double> gradient)
+        public unsafe double EvaluateConditioned(Vector3<double> p, uint seed, ScConditioning conditioning, Vector3<double>* gradient)
         {
-            double value = Evaluate(p, seed, out gradient);
+            double value = Evaluate(p, seed, out *gradient);
             if (conditioning == null)
             {
                 return value;
             }
             Vector3<double> correctionGradient;
-            double correction = conditioning.Correction(p, out correctionGradient);
+            double correction = conditioning.Correction(p, &correctionGradient);
             double amplitude = covariance.AmplitudeAt(p);
-            gradient = gradient + amplitude * correctionGradient;
+            *gradient = *gradient + amplitude * correctionGradient;
             return value + amplitude * correction;
         }
 
@@ -189,7 +189,7 @@ namespace pbrt
 
         // The sums over the impulses that touch the box [lower, upper] of the isotropic space of a level: of the absolute weights (times the bound of the
         // kernel and of its gradient)
-        private void Sums(Vector3<double> lowerWorld, Vector3<double> upperWorld, uint seed, double levelScale, out double valueSum, out double gradientSum, out double hessianSum)
+        private unsafe void Sums(Vector3<double> lowerWorld, Vector3<double> upperWorld, uint seed, double levelScale, double* valueSum, double* gradientSum, double* hessianSum)
         {
             // (the box of the world in the isotropic space: the bounds of its corners)
             double lx = double.MaxValue, ly = double.MaxValue, lz = double.MaxValue, ux = double.MinValue, uy = double.MinValue, uz = double.MinValue;
@@ -208,9 +208,9 @@ namespace pbrt
             int x0 = (int)std.floor((lx - radius) / radius), x1 = (int)std.floor((ux + radius) / radius);
             int y0 = (int)std.floor((ly - radius) / radius), y1 = (int)std.floor((uy + radius) / radius);
             int z0 = (int)std.floor((lz - radius) / radius), z1 = (int)std.floor((uz + radius) / radius);
-            valueSum = 0;
-            gradientSum = 0;
-            hessianSum = 0;
+            *valueSum = 0;
+            *gradientSum = 0;
+            *hessianSum = 0;
             for (int iz = z0; iz <= z1; ++iz)
             {
                 for (int iy = y0; iy <= y1; ++iy)
@@ -235,21 +235,21 @@ namespace pbrt
                                 continue;
                             }
                             double a = std.abs(w);
-                            valueSum += a;
+                            *valueSum += a;
                             double beyond = std.sqrt(dx * dx + dy * dy + dz * dz);
-                            gradientSum += a * covariance.kernel.MaximumGradientBeyond(beyond);
-                            hessianSum += a * covariance.kernel.MaximumHessianBeyond(beyond);
+                            *gradientSum += a * covariance.kernel.MaximumGradientBeyond(beyond);
+                            *hessianSum += a * covariance.kernel.MaximumHessianBeyond(beyond);
                         }
                     }
                 }
             }
-            valueSum *= kernelMaximum * normalisation;
-            gradientSum *= normalisation / levelScale * covariance.normBound;
-            hessianSum *= normalisation / (levelScale * levelScale) * covariance.normBound * covariance.normBound;
+            *valueSum *= kernelMaximum * normalisation;
+            *gradientSum *= normalisation / levelScale * covariance.normBound;
+            *hessianSum *= normalisation / (levelScale * levelScale) * covariance.normBound * covariance.normBound;
         }
 
         // A bound of the Hessian of the field over the segment [a, b] (stationary fields: the mean and the impulses that touch its box; infinite for the others)
-        public double SegmentHessian(Vector3<double> a, Vector3<double> b, uint seed)
+        public unsafe double SegmentHessian(Vector3<double> a, Vector3<double> b, uint seed)
         {
             if (!covariance.IsStationary || !HasRigorousBound)
             {
@@ -263,13 +263,13 @@ namespace pbrt
                 return meanHessian;
             }
             double v, g, hessian;
-            Sums(lower, upper, seed, covariance.lengthScaleField.At(a), out v, out g, out hessian);
+            Sums(lower, upper, seed, covariance.lengthScaleField.At(a), &v, &g, &hessian);
             return meanHessian + covariance.sigma * hessian;
         }
 
         // A bound of the length of the gradient of the field over the segment [a, b] of the world, from the impulses that touch its box: the
         // gradient of the mean and the gradient of the noise (the gradient of an amplitude and of the levels that vary included)
-        public double SegmentLipschitz(Vector3<double> a, Vector3<double> b, uint seed)
+        public unsafe double SegmentLipschitz(Vector3<double> a, Vector3<double> b, uint seed)
         {
             Vector3<double> lower = new Vector3<double>(std.min(a.x, b.x), std.min(a.y, b.y), std.min(a.z, b.z));
             Vector3<double> upper = new Vector3<double>(std.max(a.x, b.x), std.max(a.y, b.y), std.max(a.z, b.z));
@@ -277,7 +277,7 @@ namespace pbrt
             if (covariance.IsStationary)
             {
                 double v, g, hs;
-                Sums(lower, upper, seed, covariance.lengthScaleField.At(a), out v, out g, out hs);
+                Sums(lower, upper, seed, covariance.lengthScaleField.At(a), &v, &g, &hs);
                 return meanLipschitz + covariance.sigma * g;
             }
             double length = Length(b - a);
@@ -297,7 +297,7 @@ namespace pbrt
             {
                 double s = covariance.lengthScaleField.At(a);
                 double v, g, hs;
-                Sums(lower, upper, seed, s, out v, out g, out hs);
+                Sums(lower, upper, seed, s, &v, &g, &hs);
                 noiseValue = v;
                 noiseGradient = g;
                 double levelRate = 0;
@@ -309,7 +309,7 @@ namespace pbrt
             for (int level = lowLevel; level <= highLevel; ++level)
             {
                 double v, g, hs;
-                Sums(lower, upper, LevelSeed(seed, level), std.pow(covariance.multiResolutionBase, level), out v, out g, out hs);
+                Sums(lower, upper, LevelSeed(seed, level), std.pow(covariance.multiResolutionBase, level), &v, &g, &hs);
                 levelValue[level - lowLevel] = v;
                 levelGradient[level - lowLevel] = g;
             }

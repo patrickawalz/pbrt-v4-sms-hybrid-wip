@@ -172,7 +172,7 @@ namespace pbrt
         ExactChainObject[] glassObjects;
 
         // The whole glass spheres (a dielectric, not a mirror): the entry and the exit of one of them is an exact chain
-        ExactChainObject[] GlassObjects(ManifoldTracer tracer)
+        unsafe ExactChainObject[] GlassObjects(ManifoldTracer tracer)
         {
             lock (chainLock)
             {
@@ -183,7 +183,8 @@ namespace pbrt
                 List<ExactChainObject> list = new List<ExactChainObject>();
                 foreach (CasterKey key in keys)
                 {
-                    if (analytic.TryGetValue(key, out AnalyticMirrorShape shape) && !shape.cylinder && ProbeGlass(tracer, key, shape, out Float eta))
+                    Float eta;
+                    if (analytic.TryGetValue(key, out AnalyticMirrorShape shape) && !shape.cylinder && ProbeGlass(tracer, key, shape, &eta))
                     {
                         ExactChainObject entry = new ExactChainObject();
                         entry.key = key;
@@ -198,9 +199,9 @@ namespace pbrt
         }
 
         // Whether the sphere is a dielectric, with the ratio of its index over the outside one for the wavelengths of the tracer
-        bool ProbeGlass(ManifoldTracer tracer, CasterKey key, AnalyticMirrorShape shape, out Float eta)
+        unsafe bool ProbeGlass(ManifoldTracer tracer, CasterKey key, AnalyticMirrorShape shape, Float* eta)
         {
-            eta = 1;
+            *eta = 1;
             Vector3f[] directions = new Vector3f[] { new Vector3f(1, 0, 0), new Vector3f(-1, 0, 0), new Vector3f(0, 1, 0), new Vector3f(0, -1, 0) };
             for (int i = 0; i < directions.Length; ++i)
             {
@@ -215,7 +216,7 @@ namespace pbrt
                 {
                     return false;
                 }
-                eta = surface.etaVertex;
+                *eta = surface.etaVertex;
                 return true;
             }
             return false;
@@ -454,7 +455,7 @@ namespace pbrt
             }
         }
 
-        void SolveSequence(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, Point3f from, Point3f to, ExactChainObject[] sequence, int maxIterations,
+        unsafe void SolveSequence(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, Point3f from, Point3f to, ExactChainObject[] sequence, int maxIterations,
                            List<ManifoldChainVertex[]> chains, List<int> lengths, List<Float> terms)
         {
             int n = sequence.Length;
@@ -488,7 +489,8 @@ namespace pbrt
             {
                 Vector3<double> a = start[curved];
                 Vector3<double> b = curved + 1 < n ? end[curved + 1] : end[n];
-                rootCount = AnalyticMirrorRoots.Solve(sequence[curved].shape, (Point3f)a, (Point3f)b, roots, normals, out bool degenerate);
+                bool degenerate;
+                rootCount = AnalyticMirrorRoots.Solve(sequence[curved].shape, (Point3f)a, (Point3f)b, roots, normals, &degenerate);
                 if (degenerate)
                 {
                     rootCount = 0;
@@ -526,7 +528,7 @@ namespace pbrt
         }
 
         // The entry and the exit of a glass sphere: every solution of the two refractions between the point and the end
-        void SolveGlassSphere(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, ExactChainObject glass, int maxIterations, List<ManifoldChainVertex[]> chains,
+        unsafe void SolveGlassSphere(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, ExactChainObject glass, int maxIterations, List<ManifoldChainVertex[]> chains,
                               List<int> lengths, List<Float> terms)
         {
             Point3f from = x0.p();
@@ -534,13 +536,15 @@ namespace pbrt
             {
                 return;
             }
-            if (!ProbeGlass(tracer, glass.key, glass.shape, out Float eta))
+            Float eta;
+            if (!ProbeGlass(tracer, glass.key, glass.shape, &eta))
             {
                 return;
             }
             Point3f[] entry = new Point3f[AnalyticGlassRoots.MaxRoots];
             Point3f[] exit = new Point3f[AnalyticGlassRoots.MaxRoots];
-            if (!AnalyticGlassRoots.Solve(glass.shape.center, glass.shape.radius, eta, from, ep.pos, ep.isDir, ep.dir, entry, exit, out int count))
+            int count;
+            if (!AnalyticGlassRoots.Solve(glass.shape.center, glass.shape.radius, eta, from, ep.pos, ep.isDir, ep.dir, entry, exit, &count))
             {
                 ManifoldStats.Count("sms-exact-glass-degenerate");
                 return;

@@ -237,7 +237,7 @@ namespace pbrt
 
         // The value of the scattering of the ply to the direction (vx, vy, vz) for the wavelength w: its reflection, its higher-order
         // scattering and the light that the ply does not meet, diffracted around its edge (per steradian)
-        public static double Value(PlyContribution ply, int w, double vx, double vy, double vz)
+        public static unsafe double Value(PlyContribution ply, int w, double vx, double vy, double vz)
         {
             double[] f = ply.frame;
             double px = vx * f[0] + vy * f[1] + vz * f[2];
@@ -251,7 +251,9 @@ namespace pbrt
                 double thetaOut = std.asin(std.max(-1, std.min(1, pz))), phiOut = std.atan2(py, px);
                 if (reflection > 0)
                 {
-                    FabricNoise.MemoryEffect(ply.thetaI, px, py, pz, out double thetaMemory, out double phiMemory);
+                    double phiMemory;
+                    double thetaMemory;
+                    FabricNoise.MemoryEffect(ply.thetaI, px, py, pz, &thetaMemory, &phiMemory);
                     reflection *= ply.noise.Reflection(ply.noiseKey, nanometers, thetaMemory, phiMemory);
                 }
                 if (high > 0)

@@ -250,7 +250,7 @@ namespace pbrt
         }
 
         // Every triangle against the ray with pbrt-v4's triangle test: what the tree has to find (the closest hit)
-        static bool BruteForce(Point3f[] vertices, Ray ray, out double distance)
+        static bool BruteForce(Point3f[] vertices, Ray ray, double* distance)
         {
             Float closest = Infinity;
             bool hit = false;
@@ -263,7 +263,7 @@ namespace pbrt
                     closest = isect.value().t;
                 }
             }
-            distance = closest;
+            *distance = closest;
             return hit;
         }
 
@@ -291,7 +291,8 @@ namespace pbrt
             double worst = 0;
             foreach (Ray ray in rays)
             {
-                bool bruteHit = BruteForce(vertices, ray, out double bruteDistance);
+                double bruteDistance;
+                bool bruteHit = BruteForce(vertices, ray, &bruteDistance);
                 pstd.optional<ShapeIntersection> b = tree.Intersect(ray, Infinity);
                 bool shadow = tree.IntersectP(ray, Infinity);
                 if (shadow != b.has_value())

@@ -193,7 +193,7 @@ namespace pbrt
             double dx = -wo.x, dy = -wo.y, dz = -wo.z;
             if (!Usable(false, dx, dy, dz, nx, ny, nz))
             {
-                Untilt(ref nx, ref ny, ref nz);
+                Untilt(&nx, &ny, &nz);
             }
             double cosine = -(dx * nx + dy * ny + dz * nz);
             if (!(cosine > 0))
@@ -226,7 +226,7 @@ namespace pbrt
                 Normal(ref y, ref z, out nx, out ny, out nz);
                 if (!Usable(true, dx, dy, dz, nx, ny, nz))
                 {
-                    Untilt(ref nx, ref ny, ref nz);
+                    Untilt(&nx, &ny, &nz);
                 }
                 cosine = dx * nx + dy * ny + dz * nz;
                 if (!(cosine > 0))
@@ -280,7 +280,7 @@ namespace pbrt
             double dx = -wo.x, dy = -wo.y, dz = -wo.z;
             if (!Usable(false, dx, dy, dz, nx, ny, nz))
             {
-                Untilt(ref nx, ref ny, ref nz);
+                Untilt(&nx, &ny, &nz);
             }
             double cosine = -(dx * nx + dy * ny + dz * nz);
             if (!(cosine > 0))
@@ -314,7 +314,7 @@ namespace pbrt
                 Normal(ref y, ref z, out nx, out ny, out nz);
                 if (!Usable(true, dx, dy, dz, nx, ny, nz))
                 {
-                    Untilt(ref nx, ref ny, ref nz);
+                    Untilt(&nx, &ny, &nz);
                 }
                 cosine = dx * nx + dy * ny + dz * nz;
                 if (!(cosine > 0))
@@ -373,12 +373,12 @@ namespace pbrt
             return inside ? through > 0 : through < 0;
         }
 
-        private static void Untilt(ref double nx, ref double ny, ref double nz)
+        private static void Untilt(double* nx, double* ny, double* nz)
         {
-            double length = std.sqrt(ny * ny + nz * nz);
-            nx = 0;
-            ny /= length;
-            nz /= length;
+            double length = std.sqrt(*ny * *ny + *nz * *nz);
+            *nx = 0;
+            *ny /= length;
+            *nz /= length;
         }
 
         // The surface of microfacets, of the roughness (the alpha of Trowbridge and Reitz) given

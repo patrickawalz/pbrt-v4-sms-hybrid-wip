@@ -52,25 +52,25 @@ namespace pbrt
             return t > 0;
         }
 
-        private static bool BruteForce(in BezierPatch4 patch, Vector3<double>[] grid, int n, Vector3<double> o, Vector3<double> d, out double tBest)
+        private static bool BruteForce(in BezierPatch4 patch, Vector3<double>[] grid, int n, Vector3<double> o, Vector3<double> d, double* tBest)
         {
-            tBest = double.MaxValue;
+            *tBest = double.MaxValue;
             for (int j = 0; j < n; ++j)
             {
                 for (int i = 0; i < n; ++i)
                 {
                     Vector3<double> a = grid[j * (n + 1) + i], b = grid[j * (n + 1) + i + 1], c = grid[(j + 1) * (n + 1) + i], e = grid[(j + 1) * (n + 1) + i + 1];
-                    if (Triangle(o, d, a, b, c, out double t) && t < tBest)
+                    if (Triangle(o, d, a, b, c, out double t) && t < *tBest)
                     {
-                        tBest = t;
+                        *tBest = t;
                     }
-                    if (Triangle(o, d, b, e, c, out t) && t < tBest)
+                    if (Triangle(o, d, b, e, c, out t) && t < *tBest)
                     {
-                        tBest = t;
+                        *tBest = t;
                     }
                 }
             }
-            return tBest < double.MaxValue;
+            return *tBest < double.MaxValue;
         }
 
         [TEST("Bezier", "ClipMatchesBruteForceOnSmoothPatches")]
@@ -97,7 +97,8 @@ namespace pbrt
                     Vector3<double> target = patch.Evaluate(random.NextDouble() * 1.2 - 0.1, random.NextDouble() * 1.2 - 0.1);
                     Vector3<double> direction = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, -1));
                     Vector3<double> origin = target - direction * (2 + random.NextDouble());
-                    bool expected = BruteForce(patch, grid, n, origin, direction, out double tExpected);
+                    double tExpected;
+                    bool expected = BruteForce(patch, grid, n, origin, direction, &tExpected);
                     bool actual = clip.Test(origin, direction, 0, 1e30, 1e-5, out BezierClipHit hit);
                     ++total;
                     if (expected == actual)

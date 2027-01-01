@@ -23,7 +23,8 @@ namespace pbrt
         protected override Float ValueAndDerivatives(TextureEvalContext ctx, TextureDirections directions, Float* dfdu, Float* dfdv)
         {
             TexCoord3D c = mapping.Map(ctx);
-            Vector3f gradient = CloudGradient(c.p, out Float value);
+            Float value;
+            Vector3f gradient = CloudGradient(c.p, &value);
             Vector3f dpdu = default, dpdv = default;
             mapping.MapDerivatives(ctx, directions, dfdu != null ? &dpdu : null, dfdv != null ? &dpdv : null);
             if (dfdu != null)
@@ -38,18 +39,22 @@ namespace pbrt
         }
 
         // The gradient of the value by the point, and the value
-        private Vector3f CloudGradient(Point3f p, out Float value)
+        private Vector3f CloudGradient(Point3f p, Float* value)
         {
             // The turbulence and the gradient of each of its components
-            CloudTurbulenceGradient(p, firstNoiseScale, numOctaves, out Vector3f turbulence, out Vector3f gradientX, out Vector3f gradientY, out Vector3f gradientZ);
+            Vector3f gradientZ;
+            Vector3f gradientY;
+            Vector3f gradientX;
+            Vector3f turbulence;
+            CloudTurbulenceGradient(p, firstNoiseScale, numOctaves, &turbulence, &gradientX, &gradientY, &gradientZ);
             Point3f q = p + turbulenceAmount * turbulence;
             Vector3f rowX = new Vector3f(1, 0, 0) + turbulenceAmount * gradientX;
             Vector3f rowY = new Vector3f(0, 1, 0) + turbulenceAmount * gradientY;
             Vector3f rowZ = new Vector3f(0, 0, 1) + turbulenceAmount * gradientZ;
 
             Float amount = CloudShape(q);
-            value = std.min((Float)std.pow(amount * std.pow(10, .7), sharpness), 1);
-            if (value >= 1 || amount <= 0)
+            *value = std.min((Float)std.pow(amount * std.pow(10, .7), sharpness), 1);
+            if (*value >= 1 || amount <= 0)
             {
                 return new Vector3f(0, 0, 0);
             }
@@ -75,8 +80,8 @@ namespace pbrt
         }
 
         // The steps of CloudTurbulence() with the gradient of each of the three components of the result
-        private void CloudTurbulenceGradient(Point3f p, Float noiseScale, int octaves, out Vector3f turbulence, out Vector3f gradientX, out Vector3f gradientY,
-                                             out Vector3f gradientZ)
+        private void CloudTurbulenceGradient(Point3f p, Float noiseScale, int octaves, Vector3f* turbulence, Vector3f* gradientX, Vector3f* gradientY,
+                                             Vector3f* gradientZ)
         {
             Point3f c0 = new Point3f(p.x / noiseScale, p.y / noiseScale, p.z / noiseScale);
             Point3f c1 = c0 + new Vector3f(noiseOffset, noiseOffset, noiseOffset);
@@ -114,10 +119,10 @@ namespace pbrt
                 valueZ *= fade;
             }
 
-            turbulence = new Vector3f(valueX * noiseAmount, valueY * noiseAmount, valueZ * noiseAmount);
-            gradientX = slopeX * noiseAmount + valueX * amountGradient;
-            gradientY = slopeY * noiseAmount + valueY * amountGradient;
-            gradientZ = slopeZ * noiseAmount + valueZ * amountGradient;
+            *turbulence = new Vector3f(valueX * noiseAmount, valueY * noiseAmount, valueZ * noiseAmount);
+            *gradientX = slopeX * noiseAmount + valueX * amountGradient;
+            *gradientY = slopeY * noiseAmount + valueY * amountGradient;
+            *gradientZ = slopeZ * noiseAmount + valueZ * amountGradient;
         }
 
         // The gradient of the amount of CloudShape() by the point: the spheres are 0 or 1, the hemisphere falls with the distance from its centre

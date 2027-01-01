@@ -130,7 +130,7 @@ namespace pbrt
             SampledSpectrum energy = new SampledSpectrum(1f);
             for (int order = 0; order < maxOrder; ++order)
             {
-                if (!Flight(ref wr, ref height, rng.Uniform<Float>()))
+                if (!Flight(&wr, &height, rng.Uniform<Float>()))
                 {
                     break;
                 }
@@ -208,15 +208,15 @@ namespace pbrt
 
         // A free flight along wr from the height (log of the share of empty space, 0 at the top and below it inside): false where the
         // flight leaves the surface
-        private bool Flight(ref Vector3f wr, ref Float height, Float u)
+        private bool Flight(Vector3f* wr, Float* height, Float u)
         {
-            Float rate = distribution.ProjectedArea(-wr);
+            Float rate = distribution.ProjectedArea(-*wr);
             if (!(rate > 0))
             {
-                return !(wr.z > 0);
+                return !(wr->z > 0);
             }
-            height += -std.log(1 - u) / rate * wr.z;
-            return height < 0;
+            *height += -std.log(1 - u) / rate * wr->z;
+            return *height < 0;
         }
 
         private pstd.optional<BSDFSample> Sample(BSDF bsdf, Vector3f wo, Float uc, Point2f u, TransportMode mode, BxDFReflTransFlags sampleFlags,
@@ -239,7 +239,7 @@ namespace pbrt
             SampledSpectrum energy = new SampledSpectrum(1f);
             for (int order = 0; order <= maxOrder; ++order)
             {
-                if (!Flight(ref wr, ref height, rng.Uniform<Float>()))
+                if (!Flight(&wr, &height, rng.Uniform<Float>()))
                 {
                     if (order == 0 || !(wr.z > 0))
                     {
@@ -288,7 +288,7 @@ namespace pbrt
             SampledSpectrum energy = new SampledSpectrum(1f);
             for (int order = 0; order < maxOrder; ++order)
             {
-                if (!Flight(ref wr, ref height, rng.Uniform<Float>()))
+                if (!Flight(&wr, &height, rng.Uniform<Float>()))
                 {
                     return;
                 }

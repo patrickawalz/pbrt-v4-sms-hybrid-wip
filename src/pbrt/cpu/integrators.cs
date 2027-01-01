@@ -2121,7 +2121,7 @@ namespace pbrt
             forceFullMis = true;
             try
             {
-                MISSum(integrator, camera, lightVertices, cameraVertices, sampled, s, t, lightSampler, out full);
+                MISSum(integrator, camera, lightVertices, cameraVertices, sampled, s, t, lightSampler, &full);
             }
             finally
             {
@@ -2200,7 +2200,8 @@ namespace pbrt
                                       Vertex[] cameraVertices, Vertex sampled, int s, int t,
                                       LightSampler lightSampler)
         {
-            if (!MISSum(integrator, camera, lightVertices, cameraVertices, sampled, s, t, lightSampler, out Float sum))
+            Float sum;
+            if (!MISSum(integrator, camera, lightVertices, cameraVertices, sampled, s, t, lightSampler, &sum))
                 return 1 / integrator.StrategyProbability(s, t);
             return sum > 0 ? 1 / sum : 0;
         }
@@ -2216,9 +2217,9 @@ namespace pbrt
 
         public static bool MISSum(Integrator integrator, Camera camera, Vertex[] lightVertices,
                                   Vertex[] cameraVertices, Vertex sampled, int s, int t,
-                                  LightSampler lightSampler, out Float sumOut, Float qsReverse = -1, Vertex standIn = null)
+                                  LightSampler lightSampler, Float* sumOut, Float qsReverse = -1, Vertex standIn = null)
         {
-            sumOut = default;
+            *sumOut = default;
             misSlotTerm = 0;
             if (s + t == 2 && qsReverse < 0)
                 return false;
@@ -2233,20 +2234,20 @@ namespace pbrt
             int proxySIndex = -1, proxyLightIndex = -1;
             if (integrator.proxy != null)
             {
-                proxyDensity = integrator.proxy.EffectiveDensity(lightVertices, s, cameraVertices, t, sampled, out proxySIndex, out proxyLightIndex);
+                proxyDensity = integrator.proxy.EffectiveDensity(lightVertices, s, cameraVertices, t, sampled, &proxySIndex, &proxyLightIndex);
             }
             // (the strategy for the paths L D S is another one, with the paths of its own)
             Float proxyDiffuseDensity = 0;
             int proxyDiffuseSIndex = -1, proxyDiffuseLightIndex = -1;
             if (integrator.proxyDiffuse != null)
             {
-                proxyDiffuseDensity = integrator.proxyDiffuse.EffectiveDensity(lightVertices, s, cameraVertices, t, sampled, out proxyDiffuseSIndex, out proxyDiffuseLightIndex);
+                proxyDiffuseDensity = integrator.proxyDiffuse.EffectiveDensity(lightVertices, s, cameraVertices, t, sampled, &proxyDiffuseSIndex, &proxyDiffuseLightIndex);
             }
             Float proxyChainDensity = 0;
             int proxyChainSIndex = -1, proxyChainLightIndex = -1;
             if (integrator.proxyChain != null)
             {
-                proxyChainDensity = integrator.proxyChain.EffectiveDensity(lightVertices, s, cameraVertices, t, sampled, out proxyChainSIndex, out proxyChainLightIndex);
+                proxyChainDensity = integrator.proxyChain.EffectiveDensity(lightVertices, s, cameraVertices, t, sampled, &proxyChainSIndex, &proxyChainLightIndex);
             }
 
             // Temporarily update vertex properties for current strategy
@@ -2342,7 +2343,7 @@ namespace pbrt
                     {
                         CheckOnlineMis(integrator, camera, lightVertices, cameraVertices, sampled, s, t, lightSampler, sum);
                     }
-                    sumOut = sum;
+                    *sumOut = sum;
                     return true;
                 }
 
@@ -2474,7 +2475,7 @@ namespace pbrt
                     sum += ri * proxyChainDensity / divisor * (t == 1 ? splatScale : 1);
                 }
 
-                sumOut = sum;
+                *sumOut = sum;
                 return true;
             }
             finally
@@ -2632,20 +2633,20 @@ namespace pbrt
         public static SampledSpectrum ConnectBDPT(Integrator integrator, ref SampledWavelengths lambdaRef,
                                                   Vertex[] lightVertices, Vertex[] cameraVertices, int s, int t,
                                                   LightSampler lightSampler, Camera camera, Sampler sampler,
-                                                  ref pstd.optional<Point2f> pRaster, ref Float misWeightOut,
+                                                  pstd.optional<Point2f>* pRaster, Float* misWeightOut,
                                                   PolarisedPathIntegrator.Sensor pol = null,
                                                   Vector3f cameraDirection = default, AovSample aov = null)
         {
-            SampledSpectrum total = ConnectBDPTFamily(integrator, ref lambdaRef, lightVertices, cameraVertices, s, t, lightSampler, camera, sampler, ref pRaster,
-                                                      ref misWeightOut, pol, cameraDirection, aov);
+            SampledSpectrum total = ConnectBDPTFamily(integrator, ref lambdaRef, lightVertices, cameraVertices, s, t, lightSampler, camera, sampler, pRaster,
+                                                      misWeightOut, pol, cameraDirection, aov);
             if (s == 1 && t >= 2 && integrator.volumes != null && integrator.volumes.SpecularManifoldChains)
             {
                 // (specular manifold sampling) The connection of the chains of 2 or more vertices is a strategy of its own, with its own light sample
                 VolumePathSupport.manifoldFamily = 1;
                 try
                 {
-                    total += ConnectBDPTFamily(integrator, ref lambdaRef, lightVertices, cameraVertices, s, t, lightSampler, camera, sampler, ref pRaster,
-                                               ref misWeightOut, pol, cameraDirection, aov);
+                    total += ConnectBDPTFamily(integrator, ref lambdaRef, lightVertices, cameraVertices, s, t, lightSampler, camera, sampler, pRaster,
+                                               misWeightOut, pol, cameraDirection, aov);
                 }
                 finally
                 {
@@ -2658,8 +2659,8 @@ namespace pbrt
                 VolumePathSupport.manifoldFamily = 2;
                 try
                 {
-                    total += ConnectBDPTFamily(integrator, ref lambdaRef, lightVertices, cameraVertices, s, t, lightSampler, camera, sampler, ref pRaster,
-                                               ref misWeightOut, pol, cameraDirection, aov);
+                    total += ConnectBDPTFamily(integrator, ref lambdaRef, lightVertices, cameraVertices, s, t, lightSampler, camera, sampler, pRaster,
+                                               misWeightOut, pol, cameraDirection, aov);
                 }
                 finally
                 {
@@ -2766,10 +2767,10 @@ namespace pbrt
             Light light;
             Interaction lightPoint;
             SampledSpectrum lit = subdivision
-                ? integrator.volumes.SubdivisionEyeConnect(pt, uLight, lambda, pol != null, out arriving, out light, out lightPoint)
-                : nextNext ? integrator.volumes.NneeEyeConnect(pt, uLight, lambda, pol != null, out arriving, out light, out lightPoint)
-                : oneMoreVertex ? integrator.volumes.OmvEyeConnect(pt, uLight, lambda, pol != null, out arriving, out light, out lightPoint)
-                                : integrator.volumes.SpecularNeeEyeConnect(pt, uLight, lambda, pol != null, out arriving, out light, out lightPoint);
+                ? integrator.volumes.SubdivisionEyeConnect(pt, uLight, lambda, pol != null, &arriving, out light, out lightPoint)
+                : nextNext ? integrator.volumes.NneeEyeConnect(pt, uLight, lambda, pol != null, &arriving, out light, out lightPoint)
+                : oneMoreVertex ? integrator.volumes.OmvEyeConnect(pt, uLight, lambda, pol != null, &arriving, out light, out lightPoint)
+                                : integrator.volumes.SpecularNeeEyeConnect(pt, uLight, lambda, pol != null, &arriving, out light, out lightPoint);
             SampledSpectrum L = pt.beta * lit;
             if (!(bool)L)
             {
@@ -2829,41 +2830,41 @@ namespace pbrt
         }
 
         // (not in pbrt-v4, fluorescence) The matrix over the wavelengths of the scattering at a vertex: a fluorescent surface's or a fluorescent medium's
-        static bool FluorescentMatrixOf(Vertex v, out SpectralMatrix matrix)
+        static bool FluorescentMatrixOf(Vertex v, SpectralMatrix* matrix)
         {
             if (v.type == VertexType.Surface)
             {
                 FluorescentBxDF fluorescent = v.bsdf ? FluorescentBxDF.Of(v.bsdf) : null;
                 if (fluorescent != null)
                 {
-                    matrix = fluorescent.matrix;
+                    *matrix = fluorescent.matrix;
                     return true;
                 }
             }
             else if (v.type == VertexType.Medium && v.mi != null)
             {
-                return FluorescentVertices.Of(v.mi.phase, out matrix);
+                return FluorescentVertices.Of(v.mi.phase, out *matrix);
             }
-            matrix = default;
+            *matrix = default;
             return false;
         }
 
         static SampledSpectrum ConnectBDPTFamily(Integrator integrator, ref SampledWavelengths lambdaRef,
                                                  Vertex[] lightVertices, Vertex[] cameraVertices, int s, int t,
                                                  LightSampler lightSampler, Camera camera, Sampler sampler,
-                                                 ref pstd.optional<Point2f> pRaster, ref Float misWeightOut,
+                                                 pstd.optional<Point2f>* pRaster, Float* misWeightOut,
                                                  PolarisedPathIntegrator.Sensor pol, Vector3f cameraDirection, AovSample aov)
         {
             if (!Fluorescence.Active)
             {
-                return ConnectBDPTFamilyCore(integrator, ref lambdaRef, lightVertices, cameraVertices, s, t, lightSampler, camera, sampler, ref pRaster,
-                                             ref misWeightOut, pol, cameraDirection, aov);
+                return ConnectBDPTFamilyCore(integrator, ref lambdaRef, lightVertices, cameraVertices, s, t, lightSampler, camera, sampler, pRaster,
+                                             misWeightOut, pol, cameraDirection, aov);
             }
             Vertex pt = t >= 2 ? cameraVertices[t - 1] : null;
             Vertex qs = s >= 2 ? lightVertices[s - 1] : null;
             SpectralMatrix cameraMatrix = default, lightMatrix = default;
-            bool cameraFluorescent = pt != null && s >= 1 && FluorescentMatrixOf(pt, out cameraMatrix);
-            bool lightFluorescent = qs != null && FluorescentMatrixOf(qs, out lightMatrix);
+            bool cameraFluorescent = pt != null && s >= 1 && FluorescentMatrixOf(pt, &cameraMatrix);
+            bool lightFluorescent = qs != null && FluorescentMatrixOf(qs, &lightMatrix);
             if (Phosphorescence.Active && !cameraFluorescent && !lightFluorescent && !(pt != null && pt.fluorActive) && !(qs != null && qs.converted))
             {
                 // (phosphorescence) The lights are off: only a path that has been through a phosphor carries light
@@ -2892,8 +2893,8 @@ namespace pbrt
             }
             try
             {
-                return ConnectBDPTFamilyCore(integrator, ref lambdaRef, lightVertices, cameraVertices, s, t, lightSampler, camera, sampler, ref pRaster,
-                                             ref misWeightOut, pol, cameraDirection, aov);
+                return ConnectBDPTFamilyCore(integrator, ref lambdaRef, lightVertices, cameraVertices, s, t, lightSampler, camera, sampler, pRaster,
+                                             misWeightOut, pol, cameraDirection, aov);
             }
             finally
             {
@@ -2913,7 +2914,7 @@ namespace pbrt
         static SampledSpectrum ConnectBDPTFamilyCore(Integrator integrator, ref SampledWavelengths lambdaRef,
                                                  Vertex[] lightVertices, Vertex[] cameraVertices, int s, int t,
                                                  LightSampler lightSampler, Camera camera, Sampler sampler,
-                                                 ref pstd.optional<Point2f> pRaster, ref Float misWeightOut,
+                                                 pstd.optional<Point2f>* pRaster, Float* misWeightOut,
                                                  PolarisedPathIntegrator.Sensor pol, Vector3f cameraDirection, AovSample aov)
         {
             SampledWavelengths lambda = lambdaRef;
@@ -2964,7 +2965,7 @@ namespace pbrt
                     pstd.optional<CameraWiSample> cs = camera.SampleWi(qs.GetInteraction(), sampler.Get2D(), ref lambda);
                     if (cs)
                     {
-                        pRaster = new pstd.optional<Point2f>(cs.value().pRaster);
+                        *pRaster = new pstd.optional<Point2f>(cs.value().pRaster);
                         // Initialize dynamically sampled vertex and _L_ for $t=1$ case
                         sampled = Vertex.CreateCamera(camera, cs.value().pLens, cs.value().Wi / cs.value().pdf);
                         toCamera = Normalize(cs.value().pLens.p() - qs.p());
@@ -3044,8 +3045,8 @@ namespace pbrt
                                     // it, with the weight of the strategy that does it (the solved chain stands for the connection)
                                     SampledSpectrum chainLit = integrator.volumes.ManifoldEyeConnect(pt, unblockedFamily || chainFamily ? null : VolumePathSupport.lastBlocker,
                                                                                                     VolumePathSupport.lastBlockerRay, light, p_l * lightWeight.value().pdf,
-                                                                                                    lightWeight.value(), lambda, pol != null, out manifoldDensity,
-                                                                                                    out manifoldScatterRatio, out manifoldArriving, unblockedFamily, chainFamily,
+                                                                                                    lightWeight.value(), lambda, pol != null, &manifoldDensity,
+                                                                                                    &manifoldScatterRatio, &manifoldArriving, unblockedFamily, chainFamily,
                                                                                                     (Float pathDensity, Float pathScatterRatio, SurfaceInteraction pathFirst, Float pathChooser, int chainVertices) =>
                                                                                                     {
                                                                                                         if (t - 1 + chainVertices > integrator.volumes.PathMaxDepth || t - 1 + chainVertices < integrator.minPathDepth)
@@ -3116,11 +3117,12 @@ namespace pbrt
             }
             // ("vcm" with "vcmplus") The weight of a connection to the camera, with the radius of the pixel that it lands in
             Float keptEtaSurface = Integrator.mergeEtaSurface, keptEtaMedium = Integrator.mergeEtaMedium;
-            bool otherPixelRadius = t == 1 && (bool)L && pRaster.has_value() && integrator.CameraConnectionRadius(pRaster.value());
+            bool otherPixelRadius = t == 1 && (bool)L && pRaster->has_value() && integrator.CameraConnectionRadius(pRaster->value());
             if (otherPixelRadius)
             {
                 forceFullMis = true;
             }
+            Float sumU;
             Float misWeight = !(bool)L ? 0.0f
                 : manifoldUnidirectional > 0 && VolumePathSupport.unidirectionalDensity > 0
                     // (the camera subpath that the chain carries to the light shares the path with the connection from the vertex before the chain, whose weight has
@@ -3128,7 +3130,7 @@ namespace pbrt
                     ? MISWeightManifoldEye(integrator, camera, cameraVertices, VolumePathSupport.unidirectionalIndex + 1, VolumePathSupport.unidirectionalDensity,
                                            VolumePathSupport.smsHitChooser / manifoldUnidirectional, VolumePathSupport.unidirectionalLight, VolumePathSupport.unidirectionalFirst,
                                            VolumePathSupport.smsHitChooser, !integrator.volumes.SmsHitIsPending || integrator.volumes.SmsLightTracing) / manifoldUnidirectional
-                : manifoldUnidirectional > 0 && MISSum(integrator, camera, lightVertices, cameraVertices, sampled, s, t, lightSampler, out Float sumU) ? 1 / (sumU + manifoldUnidirectional)
+                : manifoldUnidirectional > 0 && MISSum(integrator, camera, lightVertices, cameraVertices, sampled, s, t, lightSampler, &sumU) ? 1 / (sumU + manifoldUnidirectional)
                 : manifoldDensity > 0 ? MISWeightManifoldEye(integrator, camera, cameraVertices, t, manifoldDensity, manifoldScatterRatio, sampled.ei.light, manifoldFirst,
                                                               VolumePathSupport.eyeChooser, true)
                 : MISWeight(integrator, camera, lightVertices, cameraVertices, sampled, s, t, lightSampler);
@@ -3183,7 +3185,7 @@ namespace pbrt
                 // ("snee") The connection through a point of the medium and its boundary takes its share of the paths that end so
                 L *= SubdivisionShare(integrator, lightVertices, cameraVertices, sampled, s, t, lambda);
             }
-            misWeightOut = misWeight;
+            *misWeightOut = misWeight;
             if (pathSplit != null)
                 LightLayers.Sampled(pathSplit);
             else
@@ -3429,8 +3431,8 @@ namespace pbrt
                     Float misWeight = 0.0f;
                     AovSample strategyAov = t == 1 && camera.GetFilm().GetAovBuffer() != null ? camera.GetFilm().GetAovBuffer().CreateSample() : aov;
                     SampledSpectrum Lpath = BDPT.ConnectBDPT(this, ref lambda, lightVertices, cameraVertices, s, t,
-                                                            lightSampler, camera, sampler, ref pFilmNew,
-                                                            ref misWeight, sensor, -ray.d, strategyAov);
+                                                            lightSampler, camera, sampler, &pFilmNew,
+                                                            &misWeight, sensor, -ray.d, strategyAov);
                     if ((bool)Lpath && (visualizeStrategies || visualizeWeights))
                     {
                         SampledSpectrum value = default;
@@ -3523,7 +3525,7 @@ namespace pbrt
                 Float misWeight = 0.0f;
                 AovSample splatAov = camera.GetFilm().GetAovBuffer() != null ? camera.GetFilm().GetAovBuffer().CreateSample() : null;
                 SampledSpectrum Lpath = BDPT.ConnectBDPT(this, ref lambda, lightVertices, cameraVertices, s, 1, lightSampler,
-                                                        camera, sampler, ref pFilmNew, ref misWeight, sensor, default, splatAov);
+                                                        camera, sampler, &pFilmNew, &misWeight, sensor, default, splatAov);
                 if ((bool)Lpath)
                 {
                     CHECK(pFilmNew.has_value());
@@ -3911,7 +3913,9 @@ namespace pbrt
                     double sumPilot = 0, sumNoise = 0, sumTail = 0;
                     for (int i = 0; i < nBootstrapSamples; ++i)
                     {
-                        importance.PixelWeights(bootstrapRaster[i], out Float bootNoiseWeight, out Float bootTailWeight);
+                        Float bootTailWeight;
+                        Float bootNoiseWeight;
+                        importance.PixelWeights(bootstrapRaster[i], &bootNoiseWeight, &bootTailWeight);
                         sumPilot += importanceModel.Target(bootstrapLuminance[i], 1) * importance.UserWeight(bootstrapRaster[i]);
                         sumNoise += importanceModel.Target(bootstrapLuminance[i], 1) * bootNoiseWeight;
                         sumTail += importanceModel.Target(bootstrapLuminance[i], tailExponent) * bootTailWeight;
@@ -3926,7 +3930,9 @@ namespace pbrt
                 {
                     if (mixture)
                     {
-                        importance.PixelWeights(p, out Float noiseWeight, out Float tailWeight);
+                        Float tailWeight;
+                        Float noiseWeight;
+                        importance.PixelWeights(p, &noiseWeight, &tailWeight);
                         return alphaPilot * importanceModel.Target(cValue, 1) * importance.UserWeight(p) / integralPilot + alphaNoise * importanceModel.Target(cValue, 1) * noiseWeight / integralNoise +
                                alphaTail * importanceModel.Target(cValue, tailExponent) * tailWeight / integralTail;
                     }

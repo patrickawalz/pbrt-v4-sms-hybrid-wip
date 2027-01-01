@@ -182,10 +182,10 @@ namespace pbrt
         }
 
         // The first change of the membership along the ray, by marching and bisection
-        private static bool March(Solid solid, Transform ti, Ray ray, double tFar, out double tHit)
+        private static bool March(Solid solid, Transform ti, Ray ray, double tFar, double* tHit)
         {
             const int steps = 4000;
-            tHit = 0;
+            *tHit = 0;
             double previousT = 0;
             bool previous = Inside(solid, ti, ray.o);
             for (int i = 1; i <= steps; ++i)
@@ -207,7 +207,7 @@ namespace pbrt
                             hi = mid;
                         }
                     }
-                    tHit = 0.5 * (lo + hi);
+                    *tHit = 0.5 * (lo + hi);
                     return true;
                 }
                 previousT = t;
@@ -259,7 +259,7 @@ namespace pbrt
                         Ray ray = new Ray(t.Apply(o), Normalize(t.Apply(d)));
                         double tRef;
                         double tFar = (double)Length(t.Apply(o) - t.Apply(center)) + 2.5 * radius * 1.8;
-                        bool refHit = March(solid, ti, ray, tFar, out tRef);
+                        bool refHit = March(solid, ti, ray, tFar, &tRef);
                         pstd.optional<ShapeIntersection> si = shape.Intersect(ray);
                         ++total;
                         if (shape.IntersectP(ray) != si.has_value())
@@ -413,7 +413,7 @@ namespace pbrt
                         Ray inside = intr.SpawnRay(d);
                         double tRef;
                         double tFar = 4.0 * radius * 1.8 / Length(d);
-                        bool refHit = March(solid, ti, new Ray(intr.p() + 1e-3f * radius * d, d), tFar, out tRef);
+                        bool refHit = March(solid, ti, new Ray(intr.p() + 1e-3f * radius * d, d), tFar, &tRef);
                         pstd.optional<ShapeIntersection> hit = shape.Intersect(inside);
                         ++tested;
                         if (hit.has_value() != refHit)

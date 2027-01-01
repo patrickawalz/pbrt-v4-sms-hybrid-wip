@@ -21,7 +21,7 @@ namespace pbrt
             {
                 double a1 = rng.Uniform<double>() * 0.8, a2 = rng.Uniform<double>() * 0.8, rho = (rng.Uniform<double>() - 0.5) * 2, dc = (rng.Uniform<double>() - 0.5) * 1.5, d = 0.2 + 2 * rng.Uniform<double>();
                 Complex j00, j01, j10, j11;
-                SlabJones.Exponential(a1, a2, rho, dc, d, out j00, out j01, out j10, out j11);
+                SlabJones.Exponential(a1, a2, rho, dc, d, &j00, &j01, &j10, &j11);
                 Complex g12 = new Complex(rho, dc * 0.25), g21 = -g12;
                 Complex g11 = -0.5 * a1, g22 = -0.5 * a2;
                 Complex[] y = { 1, 0, 0, 1 };
@@ -82,7 +82,7 @@ namespace pbrt
             BSDF bsdf = new BSDF(new Normal3f(0, 0, 1), new Vector3f(1, 0, 0), slab);
             Attenuation A;
             bool polarised;
-            pstd.optional<BSDFSample> bs = bsdf.Sample_f(wo, 0.9999f, new Point2f(0.5f, 0.5f), mode, BxDFReflTransFlags.Transmission, out polarised, out A);
+            pstd.optional<BSDFSample> bs = bsdf.Sample_f(wo, 0.9999f, new Point2f(0.5f, 0.5f), mode, BxDFReflTransFlags.Transmission, &polarised, &A);
             EXPECT_TRUE((bool)bs && polarised);
             // (the light travels from wi to wo for the radiance, from wo to wi for the importance)
             travel = mode == TransportMode.Radiance ? wo : -wo;
@@ -218,7 +218,7 @@ namespace pbrt
                             BSDF bsdf = new BSDF(new Normal3f(0, 0, 1), new Vector3f(1, 0, 0), slab);
                             Attenuation A;
                             bool polarised;
-                            pstd.optional<BSDFSample> bs = bsdf.Sample_f(wo, 0.9999f, new Point2f(0.5f, 0.5f), TransportMode.Radiance, BxDFReflTransFlags.Transmission, out polarised, out A);
+                            pstd.optional<BSDFSample> bs = bsdf.Sample_f(wo, 0.9999f, new Point2f(0.5f, 0.5f), TransportMode.Radiance, BxDFReflTransFlags.Transmission, &polarised, &A);
                             EXPECT_TRUE((bool)bs);
                             scalar *= bs.value().f[0] * std.abs(wo.z) / (float)std.abs(bs.value().wi.z);
                             light = A * light;

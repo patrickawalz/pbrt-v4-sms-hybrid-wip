@@ -195,12 +195,12 @@ namespace pbrt
             return std.pow(r, 0.1f) * (0.162925f + (-0.372058f + (0.538233f - 0.290822f * mu) * mu) * mu);
         }
 
-        private static void Ltc(Float mu, Float r, out Float a, out Float b, out Float c, out Float d)
+        private static void Ltc(Float mu, Float r, Float* a, Float* b, Float* c, Float* d)
         {
-            a = 1 + r * (0.303392f + (-0.518982f + 0.111709f * mu) * mu + (-0.276266f + 0.335918f * mu) * r);
-            b = r * (-1.16407f + 1.15859f * mu + (0.150815f - 0.150105f * mu) * r) / (mu * mu * mu - 1.43545f);
-            c = 1 + r * (0.20013f + (-0.506373f + 0.261777f * mu) * mu);
-            d = r * (0.540852f + (-1.01625f + 0.475392f * mu) * mu) / (-1.0743f + (0.0725628f + mu) * mu);
+            *a = 1 + r * (0.303392f + (-0.518982f + 0.111709f * mu) * mu + (-0.276266f + 0.335918f * mu) * r);
+            *b = r * (-1.16407f + 1.15859f * mu + (0.150815f - 0.150105f * mu) * r) / (mu * mu * mu - 1.43545f);
+            *c = 1 + r * (0.20013f + (-0.506373f + 0.261777f * mu) * mu);
+            *d = r * (0.540852f + (-1.01625f + 0.475392f * mu) * mu) / (-1.0743f + (0.0725628f + mu) * mu);
         }
 
         // Aligned frame: wo lies in the xz plane.
@@ -217,7 +217,7 @@ namespace pbrt
             Basis(wo, out bx, out by);
             Vector3f wi = new Vector3f(Dot(bx, wiLocal), Dot(by, wiLocal), wiLocal.z);
             Float a, b, c, d;
-            Ltc(wo.z, roughness, out a, out b, out c, out d);
+            Ltc(wo.z, roughness, &a, &b, &c, &d);
             Float detM = c * (a - b * d);
             Vector3f wh = new Vector3f(c * (wi.x - b * wi.z), (a - b * d) * wi.y, -c * (d * wi.x - a * wi.z));
             Float lensq = LengthSquared(wh);
@@ -242,7 +242,7 @@ namespace pbrt
                 return true;
             }
             Float a, b, c, d;
-            Ltc(wo.z, roughness, out a, out b, out c, out d);
+            Ltc(wo.z, roughness, &a, &b, &c, &d);
             Float rr = std.sqrt(u[0]), phi = 2 * Pi * u[1];
             Float x = rr * std.cos(phi), y = rr * std.sin(phi);
             Float s = 0.5f * (1 + 1 / std.sqrt(d * d + 1));
@@ -523,12 +523,12 @@ namespace pbrt
         // cosine is that of a with the normal m of the side of a, and eta the index of the other side over that of the side
         // of a. `scalar` is the reflectance (or the transmittance) of unpolarised light, the factor of the scalar BxDF.
         public static Attenuation Dielectric(BSDF bsdf, Float side, Vector3f a, Vector3f b, Vector3f m, Float cosine, Float eta, bool reflect,
-                                             bool fromCamera, out Float scalar)
+                                             bool fromCamera, Float* scalar)
         {
             Float fs, fp, ds, dp;
             FrDielectricPolarised(cosine, eta, out fs, out fp, out ds, out dp);
             Float reflectance = 0.5f * (fs + fp);
-            scalar = reflect ? reflectance : 1 - reflectance;
+            *scalar = reflect ? reflectance : 1 - reflectance;
             Attenuation matrix = reflect ? Attenuation.Fresnel(new SampledSpectrum(1f), fs, fp, ds, dp)
                                          : Attenuation.Fresnel(new SampledSpectrum(1f), 1 - fs, 1 - fp, 0, 0);
             return matrix.Scattered(bsdf.LocalToRender(side * a), bsdf.LocalToRender(side * b), bsdf.LocalToRender(side * m), fromCamera);
@@ -1684,20 +1684,20 @@ namespace pbrt
         // A walk from wo (inside, pointing up) to the direction in which it leaves the slab (inside, pointing up), and its
         // weight; false where it is absorbed or cut. The refraction on the way in and out is the caller's. `single`: the path
         // is one reflection by a platelet, with the normal `normal`.
-        private bool SampleInner(Vector3f wo, ref RNG rng, out Vector3f wiOut, out SampledSpectrum weight, out bool single, out Vector3f normal)
+        private bool SampleInner(Vector3f wo, RNG* rng, Vector3f* wiOut, SampledSpectrum* weight, bool* single, Vector3f* normal)
         {
-            wiOut = default;
-            weight = default;
-            single = false;
-            normal = default;
+            *wiOut = default;
+            *weight = default;
+            *single = false;
+            *normal = default;
             Vector3f w = -wo;
             Float z = 0;
             SampledSpectrum beta = new SampledSpectrum(1f), share = new SampledSpectrum(1f);
             int events = 0;
-            int hero = std.min<int>((int)(rng.Uniform<Float>() * NSpectrumSamples), NSpectrumSamples - 1);
+            int hero = std.min<int>((int)(rng->Uniform<Float>() * NSpectrumSamples), NSpectrumSamples - 1);
             for (int guard = 0; guard < MaxSteps; ++guard)
             {
-                Float s = -std.log(1 - rng.Uniform<Float>()) / (kappa * Sigma(w));
+                Float s = -std.log(1 - rng->Uniform<Float>()) / (kappa * Sigma(w));
                 Float zn = z - w.z * s;
                 if (zn >= 1 && w.z < 0)
                 {
@@ -1706,20 +1706,20 @@ namespace pbrt
                         return false;
                     }
                     beta *= baseAlbedo;
-                    Float u1 = rng.Uniform<Float>(), u2 = rng.Uniform<Float>();
+                    Float u1 = rng->Uniform<Float>(), u2 = rng->Uniform<Float>();
                     Float r = std.sqrt(u1), phi = 2 * Pi * u2;
                     w = new Vector3f(r * std.cos(phi), r * std.sin(phi), std.sqrt(std.max<Float>(0, 1 - u1)));
                     z = 1;
                     ++events;
-                    single = false;
+                    *single = false;
                 }
                 else if (zn <= 0 && w.z > 0)
                 {
                     Float F = FrDielectric(-w.z, eta);
-                    if (rng.Uniform<Float>() >= F)
+                    if (rng->Uniform<Float>() >= F)
                     {
-                        wiOut = w;
-                        weight = beta * share;
+                        *wiOut = w;
+                        *weight = beta * share;
                         return true;
                     }
                     if (events + 1 > maxEvents)
@@ -1729,15 +1729,15 @@ namespace pbrt
                     w.z = -w.z;
                     z = 0;
                     ++events;
-                    single = false;
+                    *single = false;
                 }
                 else if (zn > 0 && zn < 1)
                 {
                     z = zn;
                     Vector3f toSource = -w;
-                    Vector3f m = SampleM(toSource, rng.Uniform<Float>(), rng.Uniform<Float>());
+                    Vector3f m = SampleM(toSource, rng->Uniform<Float>(), rng->Uniform<Float>());
                     SampledSpectrum rh = Rhat(std.min<Float>(1, std.abs(Dot(toSource, m))));
-                    if (rng.Uniform<Float>() < rh[hero])
+                    if (rng->Uniform<Float>() < rh[hero])
                     {
                         if (events + 1 > maxEvents)
                         {
@@ -1745,8 +1745,8 @@ namespace pbrt
                         }
                         share *= rh;
                         w = Normalize(w - 2 * Dot(w, m) * m);
-                        single = events == 0;
-                        normal = m;
+                        *single = events == 0;
+                        *normal = m;
                         ++events;
                     }
                     else
@@ -1767,7 +1767,7 @@ namespace pbrt
                 if (events > 3)
                 {
                     Float q = std.min<Float>(1, (beta * share).MaxComponentValue());
-                    if (!(rng.Uniform<Float>() < q))
+                    if (!(rng->Uniform<Float>() < q))
                     {
                         return false;
                     }
@@ -1846,7 +1846,11 @@ namespace pbrt
             }
             RNG rng = new RNG(Hash(wo, 0x73616d70UL), Hash(uc, u));
             Vector3f woInner = Refract(wo);
-            if (!SampleInner(woInner, ref rng, out Vector3f wiInner, out SampledSpectrum weight, out bool single, out Vector3f normal))
+            Vector3f normal;
+            bool single;
+            SampledSpectrum weight;
+            Vector3f wiInner;
+            if (!SampleInner(woInner, &rng, &wiInner, &weight, &single, &normal))
             {
                 return default;
             }
@@ -1895,7 +1899,11 @@ namespace pbrt
             SampledSpectrum B = new SampledSpectrum(0f), C = new SampledSpectrum(0f), S = new SampledSpectrum(0f);
             for (int j = 0; j < NSpectrumSamples; ++j)
             {
-                Pearlescent.Reflectance(cosContainer, wavelengths[j], stack, out double Fs, out double Fp, out double c, out double s);
+                double s;
+                double c;
+                double Fp;
+                double Fs;
+                Pearlescent.Reflectance(cosContainer, wavelengths[j], stack, &Fs, &Fp, &c, &s);
                 double mean = 0.5 * (Fs + Fp);
                 if (!(mean > 0))
                 {
@@ -2091,7 +2099,7 @@ namespace pbrt
                 if (keep)
                 {
                     Attenuation step;
-                    if (!Facet(bsdf, flip ? -1 : 1, incoming, wr, wm, Dot(incoming, wm), flip, wasOutside, reflected, fromCamera, out step))
+                    if (!Facet(bsdf, flip ? -1 : 1, incoming, wr, wm, Dot(incoming, wm), flip, wasOutside, reflected, fromCamera, &step))
                     {
                         return default;
                     }
@@ -2197,39 +2205,39 @@ namespace pbrt
         // transmittance of the microfacet, by wavelength). `probability` is the same with the probability that the walk
         // gives to the reflection or the transmission in the place of `fresnel`. wh is the normal of the microfacet that
         // does it and cosine that of wi with it; zero when there is none.
-        private Float EvalPhase(Vector3f wi, Vector3f wo, bool flipped, bool outside, bool woOutside, out Vector3f wh, out Float cosine,
-                                out SampledSpectrum fresnel, out Float probability)
+        private Float EvalPhase(Vector3f wi, Vector3f wo, bool flipped, bool outside, bool woOutside, Vector3f* wh, Float* cosine,
+                                SampledSpectrum* fresnel, Float* probability)
         {
             Float etaAbove = flipped ? 1 / eta : eta;
             Float etaLocal = outside ? etaAbove : 1 / etaAbove;
             Float side = outside ? 1 : -1;
-            fresnel = new SampledSpectrum(0f);
-            probability = 0;
+            *fresnel = new SampledSpectrum(0f);
+            *probability = 0;
             if (outside == woOutside)
             {
                 // Reflection
-                wh = Normalize(wi + wo);
-                cosine = Dot(wi, wh);
-                Float geometry = 0.25f * mfDistrib.PDF_SingleSided(side * wi, side * wh) / cosine;
-                probability = Fresnel(cosine, flipped, outside, out fresnel, out SampledSpectrum _);
+                *wh = Normalize(wi + wo);
+                *cosine = Dot(wi, *wh);
+                Float geometry = 0.25f * mfDistrib.PDF_SingleSided(side * wi, side * *wh) / *cosine;
+                *probability = Fresnel(*cosine, flipped, outside, out *fresnel, out SampledSpectrum _);
                 return geometry;
             }
             else
             {
                 // Transmission
-                wh = -Normalize(wi + wo * etaLocal);
-                if ((wh.z < 0) == outside)
+                *wh = -Normalize(wi + wo * etaLocal);
+                if ((wh->z < 0) == outside)
                 {
-                    wh = -wh;
+                    *wh = -*wh;
                 }
-                cosine = Dot(wi, wh);
-                if (cosine < 0)
+                *cosine = Dot(wi, *wh);
+                if (*cosine < 0)
                 {
                     return 0;
                 }
-                probability = 1 - Fresnel(cosine, flipped, outside, out SampledSpectrum _, out fresnel);
-                return Sqr(etaLocal) * mfDistrib.PDF_SingleSided(side * wi, side * wh) *
-                       std.max<Float>(0, -Dot(wo, wh)) / Sqr(cosine + etaLocal * Dot(wo, wh));
+                *probability = 1 - Fresnel(*cosine, flipped, outside, out SampledSpectrum _, out *fresnel);
+                return Sqr(etaLocal) * mfDistrib.PDF_SingleSided(side * wi, side * *wh) *
+                       std.max<Float>(0, -Dot(wo, *wh)) / Sqr(*cosine + etaLocal * Dot(wo, *wh));
             }
         }
 
@@ -2268,19 +2276,19 @@ namespace pbrt
         // The matrix of a microfacet met from a (on the side `outside` of the walk) that sends the light to b, with a first
         // element of 1 at every wavelength. False when the microfacet does not do it at any.
         private bool Facet(BSDF bsdf, Float side, Vector3f a, Vector3f b, Vector3f m, Float cosine, bool flipped, bool outside, bool reflect,
-                           bool fromCamera, out Attenuation matrix)
+                           bool fromCamera, Attenuation* matrix)
         {
-            matrix = default;
+            *matrix = default;
             if (!coated)
             {
                 Float etaAbove = flipped ? 1 / eta : eta;
                 Float scalar;
-                matrix = PolarisedFacet.Dielectric(bsdf, side, a, b, m, cosine, outside ? etaAbove : 1 / etaAbove, reflect, fromCamera, out scalar);
+                *matrix = PolarisedFacet.Dielectric(bsdf, side, a, b, m, cosine, outside ? etaAbove : 1 / etaAbove, reflect, fromCamera, &scalar);
                 if (!(scalar > 0))
                 {
                     return false;
                 }
-                matrix *= new SampledSpectrum(1 / scalar);
+                *matrix *= new SampledSpectrum(1 / scalar);
                 return true;
             }
             bool above = outside != flipped;
@@ -2298,8 +2306,8 @@ namespace pbrt
             {
                 return false;
             }
-            matrix = reflect ? Attenuation.Fresnel(scale, Fs, Fp, Ds, Dp) : Attenuation.Fresnel(scale, Ts, Tp, DsT, DpT);
-            matrix = matrix.Scattered(bsdf.LocalToRender(side * a), bsdf.LocalToRender(side * b), bsdf.LocalToRender(side * m), fromCamera);
+            *matrix = reflect ? Attenuation.Fresnel(scale, Fs, Fp, Ds, Dp) : Attenuation.Fresnel(scale, Ts, Tp, DsT, DpT);
+            *matrix = matrix->Scattered(bsdf.LocalToRender(side * a), bsdf.LocalToRender(side * b), bsdf.LocalToRender(side * m), fromCamera);
             return true;
         }
 
@@ -2345,11 +2353,11 @@ namespace pbrt
                 Vector3f wh;
                 Float cosine, probability;
                 SampledSpectrum fresnel;
-                Float term = EvalPhase(incoming, wi, flipped, outside, wiOutside, out wh, out cosine, out fresnel, out probability) * shadowing;
+                Float term = EvalPhase(incoming, wi, flipped, outside, wiOutside, &wh, &cosine, &fresnel, &probability) * shadowing;
                 if (!IsNaN(term) && !IsInf(term) && term > 0)
                 {
                     Attenuation facet;
-                    if (Facet(bsdf, side, incoming, wi, wh, cosine, flipped, outside, outside == wiOutside, fromCamera, out facet))
+                    if (Facet(bsdf, side, incoming, wi, wh, cosine, flipped, outside, outside == wiOutside, fromCamera, &facet))
                     {
                         SampledSpectrum contributed = energy * fresnel * term;
                         scalar += contributed;
@@ -2376,7 +2384,7 @@ namespace pbrt
                     break;
                 }
                 Attenuation step;
-                if (!Facet(bsdf, side, incoming, wr, wm, Dot(incoming, wm), flipped, wasOutside, reflected, fromCamera, out step))
+                if (!Facet(bsdf, side, incoming, wr, wm, Dot(incoming, wm), flipped, wasOutside, reflected, fromCamera, &step))
                 {
                     break;
                 }
@@ -2420,7 +2428,7 @@ namespace pbrt
                 Float cosine, probability;
                 bool reflected;
                 SampledSpectrum fresnel, weight;
-                Float term = EvalPhase(-wr, wi, flipped, outside, wiOutside, out wh, out cosine, out fresnel, out probability) * shadowing;
+                Float term = EvalPhase(-wr, wi, flipped, outside, wiOutside, &wh, &cosine, &fresnel, &probability) * shadowing;
                 // (not in pbrt-v4) higherOrdersOnly leaves out the single scattering (the glinty materials add their own)
                 if (!IsNaN(term) && !IsInf(term) && term > 0 && !(higherOrdersOnly && order == 0))
                 {
@@ -3056,7 +3064,7 @@ namespace pbrt
             Vector3f wm;
             bool reflect;
             Float etap;
-            if (!HalfVector(wo, wi, out wm, out reflect, out etap))
+            if (!HalfVector(wo, wi, &wm, &reflect, &etap))
                 return new SampledSpectrum(0);
             if (!Fresnel(Dot(wo, wm), out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum Ds, out SampledSpectrum Dp,
                          out SampledSpectrum DsT, out SampledSpectrum DpT, out SampledSpectrum Ts, out SampledSpectrum Tp))
@@ -3175,7 +3183,7 @@ namespace pbrt
                 SampledSpectrum R = (Fs + Fp) * 0.5f;
                 // Compute probabilities _pr_ and _pt_ for sampling reflection and transmission
                 Float pr, pt;
-                Probabilities(R, sampleFlags, out pr, out pt);
+                Probabilities(R, sampleFlags, &pr, &pt);
                 if (pr == 0 && pt == 0)
                     return default;
 
@@ -3213,7 +3221,7 @@ namespace pbrt
                                     out SampledSpectrum _, out SampledSpectrum _, out SampledSpectrum _, out SampledSpectrum _, out SampledSpectrum _))
                         {
                             Float prReverse, ptReverse;
-                            Probabilities((FsReverse + FpReverse) * 0.5f, sampleFlags, out prReverse, out ptReverse);
+                            Probabilities((FsReverse + FpReverse) * 0.5f, sampleFlags, &prReverse, &ptReverse);
                             if (prReverse != 0 || ptReverse != 0)
                             {
                                 Float denomReverse = Sqr(Dot(wo, wm) + Dot(wi, wm) * etap);
@@ -3242,13 +3250,13 @@ namespace pbrt
             Vector3f wm;
             bool reflect;
             Float etap;
-            if (!HalfVector(wo, wi, out wm, out reflect, out etap))
+            if (!HalfVector(wo, wi, &wm, &reflect, &etap))
                 return 0;
             if (!Fresnel(Dot(wo, wm), out SampledSpectrum Fs, out SampledSpectrum Fp, out SampledSpectrum _, out SampledSpectrum _,
                          out SampledSpectrum _, out SampledSpectrum _, out SampledSpectrum _, out SampledSpectrum _))
                 return 0;
             Float pr, pt;
-            Probabilities((Fs + Fp) * 0.5f, sampleFlags, out pr, out pt);
+            Probabilities((Fs + Fp) * 0.5f, sampleFlags, &pr, &pt);
             if (pr == 0 && pt == 0)
                 return 0;
             if (reflect)
@@ -3281,36 +3289,36 @@ namespace pbrt
         // ThinFilmBxDF Private Methods
         // The microfacet normal that sends wi to wo (the generalised half vector for a transmission), on the upper side.
         // False when the pair has none.
-        private bool HalfVector(Vector3f wo, Vector3f wi, out Vector3f wm, out bool reflect, out Float etap)
+        private bool HalfVector(Vector3f wo, Vector3f wi, Vector3f* wm, bool* reflect, Float* etap)
         {
             Float cosTheta_o = CosTheta(wo), cosTheta_i = CosTheta(wi);
-            reflect = cosTheta_i * cosTheta_o > 0;
-            etap = 1;
-            wm = default;
-            if (conductor && (!reflect || cosTheta_o < 0))
+            *reflect = cosTheta_i * cosTheta_o > 0;
+            *etap = 1;
+            *wm = default;
+            if (conductor && (!*reflect || cosTheta_o < 0))
                 return false;
-            if (!reflect)
-                etap = cosTheta_o > 0 ? substrateEta : (1 / substrateEta);
-            wm = wi * etap + wo;
-            if (cosTheta_i == 0 || cosTheta_o == 0 || LengthSquared(wm) == 0)
+            if (!*reflect)
+                *etap = cosTheta_o > 0 ? substrateEta : (1 / substrateEta);
+            *wm = wi * *etap + wo;
+            if (cosTheta_i == 0 || cosTheta_o == 0 || LengthSquared(*wm) == 0)
                 return false;
-            wm = FaceForward(Normalize(wm), new Normal3f(0, 0, 1));
+            *wm = FaceForward(Normalize(*wm), new Normal3f(0, 0, 1));
             // Discard backfacing microfacets
-            if (Dot(wm, wi) * cosTheta_i < 0 || Dot(wm, wo) * cosTheta_o < 0)
+            if (Dot(*wm, wi) * cosTheta_i < 0 || Dot(*wm, wo) * cosTheta_o < 0)
                 return false;
             return true;
         }
 
         // The probabilities of sampling the reflection and the transmission of a microfacet: by the reflectance averaged over
         // the wavelengths, which all follow the one direction
-        private void Probabilities(SampledSpectrum R, BxDFReflTransFlags sampleFlags, out Float pr, out Float pt)
+        private void Probabilities(SampledSpectrum R, BxDFReflTransFlags sampleFlags, Float* pr, Float* pt)
         {
-            pr = Clamp(R.Average(), 0, 1);
-            pt = conductor ? 0 : 1 - pr;
+            *pr = Clamp(R.Average(), 0, 1);
+            *pt = conductor ? 0 : 1 - *pr;
             if ((sampleFlags & BxDFReflTransFlags.Reflection) == 0)
-                pr = 0;
+                *pr = 0;
             if ((sampleFlags & BxDFReflTransFlags.Transmission) == 0)
-                pt = 0;
+                *pt = 0;
         }
 
         private ThinFilmStack film;
@@ -3791,7 +3799,7 @@ namespace pbrt
                     // Possibly terminate layered BSDF random walk with Russian roulette
                     if (polarised)
                     {
-                        Rebalance(ref beta, ref chain);
+                        Rebalance(&beta, &chain);
                     }
                     Float most = beta.MaxComponentValue();
                     if (depth > 3 && most < 0.25f)
@@ -4052,7 +4060,7 @@ namespace pbrt
                 // Possibly terminate layered BSDF sampling with Russian Roulette
                 if (keep)
                 {
-                    Rebalance(ref f, ref chain);
+                    Rebalance(&f, &chain);
                 }
                 Float rrBeta = f.MaxComponentValue() / pdf;
                 if (depth > 3 && rrBeta < 0.25f)
@@ -4213,19 +4221,19 @@ namespace pbrt
         // grows with every reflection while the scalar weight shrinks. The element is moved into the weight, so that the
         // roulette goes by what the walk carries (by the scalar alone it would end the walks whose light a mirror reflects
         // well), and neither number runs out of range. The product is the same.
-        internal static void Rebalance(ref SampledSpectrum weight, ref Attenuation chain)
+        internal static void Rebalance(SampledSpectrum* weight, Attenuation* chain)
         {
-            SampledSpectrum first = chain.GetMuellerMatrix().Get(0, 0);
+            SampledSpectrum first = chain->GetMuellerMatrix().Get(0, 0);
             SampledSpectrum inverse = new SampledSpectrum(1f);
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
                 if (first[i] > 0 && !IsInf(first[i]))
                 {
-                    weight[i] *= first[i];
+                    (*weight)[i] *= first[i];
                     inverse[i] = 1 / first[i];
                 }
             }
-            chain *= inverse;
+            *chain *= inverse;
         }
 
         // At the start of an evaluation: `polarised` with the frame `bsdf` (the surface the right way up: side)

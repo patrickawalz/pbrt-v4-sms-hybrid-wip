@@ -289,10 +289,10 @@ namespace pbrt
             return Radiance(s2 / sinHalfAlpha2, ray.d, lambda);
         }
 
-        Vector3f SampleDirection(Point2f u, out Float q)
+        Vector3f SampleDirection(Point2f u, Float* q)
         {
-            q = u.x;
-            Float s2 = q * sinHalfAlpha2;
+            *q = u.x;
+            Float s2 = *q * sinHalfAlpha2;
             Float sinTheta = 2 * (Float)std.sqrt(s2 * (1 - s2));
             Float cosTheta = 1 - 2 * s2;
             Float phi = 2 * Pi * u.y;
@@ -305,7 +305,7 @@ namespace pbrt
                                                               bool allowIncompletePDF = false)
         {
             Float q;
-            Vector3f wi = SampleDirection(u, out q);
+            Vector3f wi = SampleDirection(u, &q);
             Point3f pOutside = ctx.p() + wi * (2 * sceneRadius);
             return new LightLiSample(Radiance(q, wi, lambda), wi, 1 / solidAngle,
                                      new Interaction(pOutside, (MediumInterface)null));
@@ -355,7 +355,7 @@ namespace pbrt
                                                               Float time)
         {
             Float q;
-            Vector3f toSun = SampleDirection(u1, out q);
+            Vector3f toSun = SampleDirection(u1, &q);
             Frame wFrame = Frame.FromZ(toSun);
             Point2f cd = pbrt.SampleUniformDiskConcentric(u2);
             Point3f pDisk = sceneCenter + sceneRadius * wFrame.FromLocal(new Vector3f(cd.x, cd.y, 0));

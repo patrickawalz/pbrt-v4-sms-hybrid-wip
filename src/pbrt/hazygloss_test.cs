@@ -51,7 +51,7 @@ namespace pbrt
                 Float betaH = 0.99f * rng.Uniform<Float>(), w = 1 + 9 * rng.Uniform<Float>();
                 // The wide roughness and the peak ratio of the shader: alpha_w = alpha_n (1 + alpha_h), p = 1 / (1 + alpha_h)^2
                 Float awx, awy;
-                HazeMapping.WideRoughness(alphaN, alphaN, alphaH, alphaH, out awx, out awy);
+                HazeMapping.WideRoughness(alphaN, alphaN, alphaH, alphaH, &awx, &awy);
                 EXPECT_LT(std.abs(awx - alphaN * (1 + alphaH)) / awx, 1e-5);
                 double pShader = 1.0 / ((1 + (double)alphaH) * (1 + alphaH));
                 Float pGGX = HazeMapping.PeakRatio(new TrowbridgeReitzDistribution(alphaN, alphaN), new TrowbridgeReitzDistribution(awx, awy));
@@ -85,14 +85,16 @@ namespace pbrt
 
                 // ColorMapping(): Gulbrandsen, n = mix(nmax, nmin, g), and the reflectance at normal incidence is r again
                 Float g = rng.Uniform<Float>(), eta, k;
-                HazeMapping.GulbrandsenEtaK(rc, g, out eta, out k);
+                HazeMapping.GulbrandsenEtaK(rc, g, &eta, &k);
                 double sr = std.sqrt((double)rc);
                 double nShader = (1 + sr) / (1 - sr) * (1 - g) + (1 - (double)rc) / (1 + rc) * g;
                 double kShader = std.sqrt((rc * (nShader + 1) * (nShader + 1) - (nShader - 1) * (nShader - 1)) / (1 - rc));
                 worstColor = std.max(worstColor, std.max(std.abs(eta - nShader) / nShader, std.abs(k - kShader) / (1 + kShader)));
                 EXPECT_LT(std.abs(FrComplex(1, new pstd.complex(eta, k)) - rc), 2e-4);
             }
-            HazeMapping.GulbrandsenEtaK(0.3f, 0, out Float etaNoTint, out Float kNoTint);
+            Float kNoTint;
+            Float etaNoTint;
+            HazeMapping.GulbrandsenEtaK(0.3f, 0, &etaNoTint, &kNoTint);
             EXPECT_LT(std.abs(kNoTint), 1e-3);
             Console.WriteLine("MEASURE hazy gloss mapping: against the shaders, haze intensity {0:E2} (Equation 7) and {1:E2} (Bezier, {2} cases by its singular " +
                               "point left out), peak ratio {3:E2}, colour mapping {4:E2}", worstLinear, worstBezier, nearSingular, worstPeak, worstColor);

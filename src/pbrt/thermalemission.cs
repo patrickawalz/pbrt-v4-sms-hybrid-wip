@@ -263,7 +263,8 @@ namespace pbrt
             {
                 return B;
             }
-            SampledSpectrum emissivity = Emissivity(surface, seed, w, lambda, false, false, out PLight emitted);
+            PLight emitted;
+            SampledSpectrum emissivity = Emissivity(surface, seed, w, lambda, false, false, &emitted);
             return B * emissivity;
         }
 
@@ -292,7 +293,8 @@ namespace pbrt
             {
                 return new PLight(B);
             }
-            Emissivity(surface, seed, w, lambda, true, roughPolarisation, out PLight emitted);
+            PLight emitted;
+            Emissivity(surface, seed, w, lambda, true, roughPolarisation, &emitted);
             return emitted * B;
         }
 
@@ -360,10 +362,10 @@ namespace pbrt
         // One minus what the material sends toward w of unpolarised surroundings of the radiance one; `emitted` is the same as a
         // Stokes vector (set when polarised)
         private SampledSpectrum Emissivity(SurfaceInteraction surface, Point3f seed, Vector3f w, SampledWavelengths lambda, bool polarised,
-                                           bool roughPolarisation, out PLight emitted)
+                                           bool roughPolarisation, PLight* emitted)
         {
             SampledSpectrum one = new SampledSpectrum(1.0f), zero = new SampledSpectrum(0.0f);
-            emitted = PLight.Zero();
+            *emitted = PLight.Zero();
             if (material == null)
             {
                 return zero;
@@ -381,15 +383,15 @@ namespace pbrt
             RNG rng = new RNG(pbrt.Hash(seed, w), pbrt.Hash(lambda[0]));
             Float uc = rng.Uniform<Float>();
             Point2f u = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
-            return Emissivity(bsdf, si, w, uc, u, opaque, polarised, roughPolarisation, out emitted);
+            return Emissivity(bsdf, si, w, uc, u, opaque, polarised, roughPolarisation, emitted);
         }
 
         // The same for a BSDF, with the random numbers of the sample
         public static SampledSpectrum Emissivity(BSDF bsdf, SurfaceInteraction si, Vector3f w, Float uc, Point2f u, bool opaque,
-                                                 bool polarised, bool roughPolarisation, out PLight emitted)
+                                                 bool polarised, bool roughPolarisation, PLight* emitted)
         {
             SampledSpectrum one = new SampledSpectrum(1.0f), zero = new SampledSpectrum(0.0f);
-            emitted = PLight.Zero();
+            *emitted = PLight.Zero();
             BxDF bxdf = bsdf.GetBxDF();
             Vector3f woLocal = bsdf.RenderToLocal(w);
             Vector3f shadingNormal = new Vector3f(si.shading.n.x, si.shading.n.y, si.shading.n.z);
@@ -405,7 +407,7 @@ namespace pbrt
                 {
                     Vector3f wiMirror = bsdf.LocalToRender(new Vector3f(-woLocal.x, -woLocal.y, woLocal.z));
                     Attenuation mirror = Attenuation.Fresnel(one, Fs, Fp, Ds, Dp).Scattered(w, wiMirror, shadingNormal, true);
-                    emitted = new PLight(one) - mirror * new PLight(one);
+                    *emitted = new PLight(one) - mirror * new PLight(one);
                 }
                 return new SampledSpectrum(1 - 0.5f * (Fs + Fp));
             }
@@ -424,12 +426,12 @@ namespace pbrt
             // between the two to add noise)
             BxDFReflTransFlags lobes = opaque ? BxDFReflTransFlags.Reflection : BxDFReflTransFlags.All;
             pstd.optional<BSDFSample> bs = polarised && roughPolarisation
-                ? bsdf.Sample_f(w, uc, u, TransportMode.Radiance, lobes, out pathPolarised, out pathMatrix)
+                ? bsdf.Sample_f(w, uc, u, TransportMode.Radiance, lobes, &pathPolarised, &pathMatrix)
                 : bsdf.Sample_f(w, uc, u, TransportMode.Radiance, lobes);
             if (!bs || (opaque && bs.value().IsTransmission()))
             {
                 // Nothing comes from there: all is absorbed
-                emitted = new PLight(blackbody);
+                *emitted = new PLight(blackbody);
                 return blackbody;
             }
 
@@ -445,7 +447,7 @@ namespace pbrt
                 {
                     A = pathMatrix * weight;
                 }
-                else if (PolarisedPathIntegrator.SpecularAttenuation(bsdf, si, w, bs.value(), TransportMode.Radiance, out A))
+                else if (PolarisedPathIntegrator.SpecularAttenuation(bsdf, si, w, bs.value(), TransportMode.Radiance, &A))
                 {
                     A *= new SampledSpectrum(crossing);
                 }
@@ -454,7 +456,7 @@ namespace pbrt
                 {
                     A = Attenuation.Lambert(weight);
                 }
-                emitted = (new PLight(one) - A * new PLight(one)) * blackbody;
+                *emitted = (new PLight(one) - A * new PLight(one)) * blackbody;
             }
             return (one - weight) * blackbody;
         }

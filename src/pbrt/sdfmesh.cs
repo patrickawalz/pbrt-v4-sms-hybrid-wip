@@ -188,7 +188,7 @@ namespace pbrt
             Build(0, triangleCount, centroids);
         }
 
-        private int Build(int begin, int end, Vector3f[] centroids)
+        private unsafe int Build(int begin, int end, Vector3f[] centroids)
         {
             HierarchyNode node = new HierarchyNode();
             node.x0 = node.y0 = node.z0 = Float.MaxValue;
@@ -221,7 +221,7 @@ namespace pbrt
             {
                 node.firstTriangle = begin;
                 node.triangleCount = end - begin;
-                AggregateLeaf(ref node, begin, end);
+                AggregateLeaf(&node, begin, end);
                 nodes[index] = node;
                 return index;
             }
@@ -235,12 +235,12 @@ namespace pbrt
             int middle = (begin + end) / 2;
             Build(begin, middle, centroids);
             node.secondChild = Build(middle, end, centroids);
-            AggregateChildren(ref node, nodes[index + 1], nodes[node.secondChild]);
+            AggregateChildren(&node, nodes[index + 1], nodes[node.secondChild]);
             nodes[index] = node;
             return index;
         }
 
-        private void AggregateLeaf(ref HierarchyNode node, int begin, int end)
+        private unsafe void AggregateLeaf(HierarchyNode* node, int begin, int end)
         {
             Float ax = 0, ay = 0, az = 0, area = 0, cx = 0, cy = 0, cz = 0;
             for (int i = begin; i < end; ++i)
@@ -266,9 +266,9 @@ namespace pbrt
             }
             else
             {
-                cx = 0.5f * (node.x0 + node.x1);
-                cy = 0.5f * (node.y0 + node.y1);
-                cz = 0.5f * (node.z0 + node.z1);
+                cx = 0.5f * (node->x0 + node->x1);
+                cy = 0.5f * (node->y0 + node->y1);
+                cz = 0.5f * (node->z0 + node->z1);
             }
             Float radius = 0;
             for (int i = begin; i < end; ++i)
@@ -280,37 +280,37 @@ namespace pbrt
                     radius = std.max(radius, Length(new Vector3f(v.x - cx, v.y - cy, v.z - cz)));
                 }
             }
-            node.ax = ax;
-            node.ay = ay;
-            node.az = az;
-            node.area = area;
-            node.cx = cx;
-            node.cy = cy;
-            node.cz = cz;
-            node.radius = radius;
+            node->ax = ax;
+            node->ay = ay;
+            node->az = az;
+            node->area = area;
+            node->cx = cx;
+            node->cy = cy;
+            node->cz = cz;
+            node->radius = radius;
         }
 
-        private static void AggregateChildren(ref HierarchyNode node, HierarchyNode first, HierarchyNode second)
+        private static unsafe void AggregateChildren(HierarchyNode* node, HierarchyNode first, HierarchyNode second)
         {
-            node.ax = first.ax + second.ax;
-            node.ay = first.ay + second.ay;
-            node.az = first.az + second.az;
-            node.area = first.area + second.area;
-            if (node.area > 0)
+            node->ax = first.ax + second.ax;
+            node->ay = first.ay + second.ay;
+            node->az = first.az + second.az;
+            node->area = first.area + second.area;
+            if (node->area > 0)
             {
-                node.cx = (first.area * first.cx + second.area * second.cx) / node.area;
-                node.cy = (first.area * first.cy + second.area * second.cy) / node.area;
-                node.cz = (first.area * first.cz + second.area * second.cz) / node.area;
+                node->cx = (first.area * first.cx + second.area * second.cx) / node->area;
+                node->cy = (first.area * first.cy + second.area * second.cy) / node->area;
+                node->cz = (first.area * first.cz + second.area * second.cz) / node->area;
             }
             else
             {
-                node.cx = 0.5f * (node.x0 + node.x1);
-                node.cy = 0.5f * (node.y0 + node.y1);
-                node.cz = 0.5f * (node.z0 + node.z1);
+                node->cx = 0.5f * (node->x0 + node->x1);
+                node->cy = 0.5f * (node->y0 + node->y1);
+                node->cz = 0.5f * (node->z0 + node->z1);
             }
-            Float r0 = Length(new Vector3f(first.cx - node.cx, first.cy - node.cy, first.cz - node.cz)) + first.radius;
-            Float r1 = Length(new Vector3f(second.cx - node.cx, second.cy - node.cy, second.cz - node.cz)) + second.radius;
-            node.radius = std.max(r0, r1);
+            Float r0 = Length(new Vector3f(first.cx - node->cx, first.cy - node->cy, first.cz - node->cz)) + first.radius;
+            Float r1 = Length(new Vector3f(second.cx - node->cx, second.cy - node->cy, second.cz - node->cz)) + second.radius;
+            node->radius = std.max(r0, r1);
         }
 
         // The signed solid angle of a triangle seen from p, divided by 4 pi (Van Oosterom and Strackee 1983): the winding number of
@@ -383,49 +383,49 @@ namespace pbrt
         }
 
         // The closest point of a triangle to p and the feature it lies on: 0 the face, 1..3 the vertices, 4..6 the edges ab, bc, ca
-        public static Vector3f ClosestOnTriangle(Vector3f p, Vector3f a, Vector3f b, Vector3f c, out int feature)
+        public static unsafe Vector3f ClosestOnTriangle(Vector3f p, Vector3f a, Vector3f b, Vector3f c, int* feature)
         {
             Vector3f ab = b - a, ac = c - a, ap = p - a;
             Float d1 = Dot(ab, ap), d2 = Dot(ac, ap);
             if (d1 <= 0 && d2 <= 0)
             {
-                feature = 1;
+                *feature = 1;
                 return a;
             }
             Vector3f bp = p - b;
             Float d3 = Dot(ab, bp), d4 = Dot(ac, bp);
             if (d3 >= 0 && d4 <= d3)
             {
-                feature = 2;
+                *feature = 2;
                 return b;
             }
             Float vc = d1 * d4 - d3 * d2;
             if (vc <= 0 && d1 >= 0 && d3 <= 0)
             {
-                feature = 4;
+                *feature = 4;
                 return a + ab * (d1 / (d1 - d3));
             }
             Vector3f cp = p - c;
             Float d5 = Dot(ab, cp), d6 = Dot(ac, cp);
             if (d6 >= 0 && d5 <= d6)
             {
-                feature = 3;
+                *feature = 3;
                 return c;
             }
             Float vb = d5 * d2 - d1 * d6;
             if (vb <= 0 && d2 >= 0 && d6 <= 0)
             {
-                feature = 6;
+                *feature = 6;
                 return a + ac * (d2 / (d2 - d6));
             }
             Float va = d3 * d6 - d5 * d4;
             if (va <= 0 && (d4 - d3) >= 0 && (d5 - d6) >= 0)
             {
-                feature = 5;
+                *feature = 5;
                 return b + (c - b) * ((d4 - d3) / ((d4 - d3) + (d5 - d6)));
             }
             Float denominator = 1 / (va + vb + vc);
-            feature = 0;
+            *feature = 0;
             return a + ab * (vb * denominator) + ac * (vc * denominator);
         }
 
@@ -442,12 +442,12 @@ namespace pbrt
         }
 
         // The squared distance from p to the mesh, with the closest triangle, the feature of it that is closest and the point
-        private Float Nearest(Vector3f p, out int bestTriangle, out int bestFeature, out Vector3f bestPoint)
+        private unsafe Float Nearest(Vector3f p, int* bestTriangle, int* bestFeature, Vector3f* bestPoint)
         {
             Float best = Float.MaxValue;
-            bestTriangle = -1;
-            bestFeature = 0;
-            bestPoint = new Vector3f(0, 0, 0);
+            *bestTriangle = -1;
+            *bestFeature = 0;
+            *bestPoint = new Vector3f(0, 0, 0);
             Span<int> stack = stackalloc int[64];
             int stackSize = 0;
             stack[stackSize++] = 0;
@@ -464,15 +464,16 @@ namespace pbrt
                     for (int i = 0; i < node.triangleCount; ++i)
                     {
                         int t = order[node.firstTriangle + i];
+                        int feature;
                         Vector3f q = ClosestOnTriangle(p, vertices[indices[3 * t]], vertices[indices[3 * t + 1]],
-                                                        vertices[indices[3 * t + 2]], out int feature);
+                                                        vertices[indices[3 * t + 2]], &feature);
                         Float distanceSquared = LengthSquared(q - p);
                         if (distanceSquared < best)
                         {
                             best = distanceSquared;
-                            bestTriangle = t;
-                            bestFeature = feature;
-                            bestPoint = q;
+                            *bestTriangle = t;
+                            *bestFeature = feature;
+                            *bestPoint = q;
                         }
                     }
                 }
@@ -494,14 +495,20 @@ namespace pbrt
         }
 
         // The distance from p to the closest point of the mesh, without a sign (macrofacetvdb.cs)
-        public Float UnsignedDistance(Vector3f p)
+        public unsafe Float UnsignedDistance(Vector3f p)
         {
-            return std.sqrt(Nearest(p, out int bestTriangle, out int bestFeature, out Vector3f bestPoint));
+            Vector3f bestPoint;
+            int bestFeature;
+            int bestTriangle;
+            return std.sqrt(Nearest(p, &bestTriangle, &bestFeature, &bestPoint));
         }
 
-        private Float Signed(Vector3f p, int mode)
+        private unsafe Float Signed(Vector3f p, int mode)
         {
-            Float best = Nearest(p, out int bestTriangle, out int bestFeature, out Vector3f bestPoint);
+            Vector3f bestPoint;
+            int bestFeature;
+            int bestTriangle;
+            Float best = Nearest(p, &bestTriangle, &bestFeature, &bestPoint);
             if (bestTriangle < 0)
             {
                 return Float.MaxValue;
@@ -599,9 +606,12 @@ namespace pbrt
             return offset * ((inside ? -1 : 1) / distance);
         }
 
-        public override Vector3f AnalyticGradient(Vector3f p, Float h)
+        public override unsafe Vector3f AnalyticGradient(Vector3f p, Float h)
         {
-            Float best = Nearest(p, out int bestTriangle, out int bestFeature, out Vector3f bestPoint);
+            Vector3f bestPoint;
+            int bestFeature;
+            int bestTriangle;
+            Float best = Nearest(p, &bestTriangle, &bestFeature, &bestPoint);
             if (bestTriangle < 0)
             {
                 return new Vector3f(0, 0, 0);
@@ -644,9 +654,12 @@ namespace pbrt
         // The field of a cell (SdfNode.Prune): only the triangles that can be the closest one to a point of the ball. The
         // distance is then from the list; the sign is that of the center for a ball that the surface does not cross, and
         // asked of the mesh (its pseudonormals or its winding number) for one that it does.
-        public override SdfNode Prune(Vector3f center, Float radius, out Float lower, out Float upper)
+        public override unsafe SdfNode Prune(Vector3f center, Float radius, out Float lower, out Float upper)
         {
-            Float squared = Nearest(center, out int closestTriangle, out int closestFeature, out Vector3f a);
+            Vector3f a;
+            int closestFeature;
+            int closestTriangle;
+            Float squared = Nearest(center, &closestTriangle, &closestFeature, &a);
             if (closestTriangle < 0)
             {
                 lower = upper = Float.MaxValue;
@@ -677,8 +690,9 @@ namespace pbrt
                 for (int i = 0; i < node.triangleCount; ++i)
                 {
                     int t = order[node.firstTriangle + i];
+                    int feature;
                     Vector3f q = ClosestOnTriangle(center, vertices[indices[3 * t]], vertices[indices[3 * t + 1]], vertices[indices[3 * t + 2]],
-                                                    out int feature);
+                                                    &feature);
                     if (t == closestTriangle || CanBeClosest(center, radius, a, q, t))
                     {
                         near.Add(t);
@@ -719,9 +733,12 @@ namespace pbrt
             this.side = side;
         }
 
-        public override Float Evaluate(Vector3f p)
+        public override unsafe Float Evaluate(Vector3f p)
         {
-            Float best = Nearest(p, out int bestTriangle, out int bestFeature, out Vector3f bestPoint);
+            Vector3f bestPoint;
+            int bestFeature;
+            int bestTriangle;
+            Float best = Nearest(p, &bestTriangle, &bestFeature, &bestPoint);
             if (bestTriangle < 0)
             {
                 return Float.MaxValue;
@@ -734,9 +751,12 @@ namespace pbrt
             return mesh.IsInside(p, bestPoint, bestTriangle, bestFeature) ? -distance : distance;
         }
 
-        public override Vector3f AnalyticGradient(Vector3f p, Float h)
+        public override unsafe Vector3f AnalyticGradient(Vector3f p, Float h)
         {
-            Float best = Nearest(p, out int bestTriangle, out int bestFeature, out Vector3f bestPoint);
+            Vector3f bestPoint;
+            int bestFeature;
+            int bestTriangle;
+            Float best = Nearest(p, &bestTriangle, &bestFeature, &bestPoint);
             if (bestTriangle < 0)
             {
                 return new Vector3f(0, 0, 0);
@@ -746,23 +766,24 @@ namespace pbrt
         }
 
         // The squared distance from p to the triangles of the list, with the closest triangle, its closest feature and the point
-        private Float Nearest(Vector3f p, out int bestTriangle, out int bestFeature, out Vector3f bestPoint)
+        private unsafe Float Nearest(Vector3f p, int* bestTriangle, int* bestFeature, Vector3f* bestPoint)
         {
             Float best = Float.MaxValue;
-            bestTriangle = -1;
-            bestFeature = 0;
-            bestPoint = new Vector3f(0, 0, 0);
+            *bestTriangle = -1;
+            *bestFeature = 0;
+            *bestPoint = new Vector3f(0, 0, 0);
             for (int i = 0; i < triangles.Length; ++i)
             {
                 int t = triangles[i];
-                Vector3f q = SdfMeshDistance.ClosestOnTriangle(p, mesh.Corner(t, 0), mesh.Corner(t, 1), mesh.Corner(t, 2), out int feature);
+                int feature;
+                Vector3f q = SdfMeshDistance.ClosestOnTriangle(p, mesh.Corner(t, 0), mesh.Corner(t, 1), mesh.Corner(t, 2), &feature);
                 Float distanceSquared = LengthSquared(q - p);
                 if (distanceSquared < best)
                 {
                     best = distanceSquared;
-                    bestTriangle = t;
-                    bestFeature = feature;
-                    bestPoint = q;
+                    *bestTriangle = t;
+                    *bestFeature = feature;
+                    *bestPoint = q;
                 }
             }
             return best;
@@ -779,7 +800,7 @@ namespace pbrt
         }
 
         // A smaller region inside the one of this list: the same tests among the triangles of the list
-        public override SdfNode Prune(Vector3f center, Float radius, out Float lower, out Float upper)
+        public override unsafe SdfNode Prune(Vector3f center, Float radius, out Float lower, out Float upper)
         {
             Float value = Evaluate(center);
             lower = value - radius;
@@ -791,7 +812,8 @@ namespace pbrt
             for (int i = 0; i < triangles.Length; ++i)
             {
                 int t = triangles[i];
-                points[i] = SdfMeshDistance.ClosestOnTriangle(center, mesh.Corner(t, 0), mesh.Corner(t, 1), mesh.Corner(t, 2), out int feature);
+                int feature;
+                points[i] = SdfMeshDistance.ClosestOnTriangle(center, mesh.Corner(t, 0), mesh.Corner(t, 1), mesh.Corner(t, 2), &feature);
                 Float distanceSquared = LengthSquared(points[i] - center);
                 if (distanceSquared < best)
                 {

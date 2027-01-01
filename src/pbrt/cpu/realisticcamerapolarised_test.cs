@@ -99,12 +99,12 @@ namespace pbrt
         // electric field in three dimensions. The field is real because the dielectric transmission has no phase shift. The
         // result is the Stokes vector in the frame of the last interface.
         static bool JonesChain(Vector3f lightDirection, Point3f origin, Float frontZ, Float stokesS1, Float stokesS2,
-                               out Float outS0, out Float outS1, out Float outS2, out PolarisationFrame firstFrame)
+                               Float* outS0, Float* outS1, Float* outS2, PolarisationFrame* firstFrame)
         {
-            outS0 = 0;
-            outS1 = 0;
-            outS2 = 0;
-            firstFrame = default;
+            *outS0 = 0;
+            *outS1 = 0;
+            *outS2 = 0;
+            *firstFrame = default;
             // Lens space has the z axis the other way round
             Point3f o = new Point3f(origin.x, origin.y, -origin.z);
             Vector3f d = new Vector3f(lightDirection.x, lightDirection.y, -lightDirection.z);
@@ -151,7 +151,7 @@ namespace pbrt
                     Vector3f x = new Vector3f(s.x, s.y, -s.z);
                     Vector3f y = new Vector3f(pIn.x, pIn.y, -pIn.z);
                     Vector3f z = new Vector3f(directionIn.x, directionIn.y, -directionIn.z);
-                    firstFrame = new PolarisationFrame(x, y, z);
+                    *firstFrame = new PolarisationFrame(x, y, z);
                     // Linear polarisation at angle chi to the x axis: S1 = cos 2chi. The Stokes vectors follow Mitsuba 3 and PolarisedUPBP, whose
                     // handedness is the opposite of the textbook one: S2 = -sin 2chi
                     Float chi2 = std.atan2(-stokesS2, stokesS1);
@@ -168,9 +168,9 @@ namespace pbrt
 
             Float ex = pbrt.Dot(field, lastS);
             Float ey = pbrt.Dot(field, lastPOut);
-            outS0 = ex * ex + ey * ey;
-            outS1 = ex * ex - ey * ey;
-            outS2 = -2 * ex * ey;
+            *outS0 = ex * ex + ey * ey;
+            *outS1 = ex * ex - ey * ey;
+            *outS2 = -2 * ex * ey;
             return true;
         }
 
@@ -230,8 +230,12 @@ namespace pbrt
                 Float[,] states = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
                 for (int k = 0; k < 4; ++k)
                 {
-                    if (!JonesChain(lightDirection, origin, vertexZ, states[k, 0], states[k, 1], out Float s0, out Float s1,
-                                    out Float s2, out PolarisationFrame firstFrame))
+                    PolarisationFrame firstFrame;
+                    Float s2;
+                    Float s1;
+                    Float s0;
+                    if (!JonesChain(lightDirection, origin, vertexZ, states[k, 0], states[k, 1], &s0, &s1,
+                                    &s2, &firstFrame))
                     {
                         continue;
                     }

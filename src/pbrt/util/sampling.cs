@@ -2114,9 +2114,9 @@ namespace pbrt
             }
         }
 
-        private void ParamLookup(Float[] param, float[] param_weight, out uint32_t slice_offset)
+        private void ParamLookup(Float[] param, float[] param_weight, uint32_t* slice_offset)
         {
-            slice_offset = 0u;
+            *slice_offset = 0u;
             for (int dim = 0; dim < Dimension; ++dim)
             {
                 if (m_param_size[dim] == 1)
@@ -2138,7 +2138,7 @@ namespace pbrt
 
                 param_weight[2 * dim + 1] = Clamp((param[dim] - p0) / (p1 - p0), 0, 1);
                 param_weight[2 * dim] = 1.0f - param_weight[2 * dim + 1];
-                slice_offset += m_param_strides[dim] * param_index;
+                *slice_offset += m_param_strides[dim] * param_index;
             }
         }
 
@@ -2159,7 +2159,7 @@ namespace pbrt
             /* Look up parameter-related indices and weights (if Dimension != 0) */
             float[] param_weight = new float[2 * std.max(ArraySize, 1)];
             uint32_t slice_offset;
-            ParamLookup(param, param_weight, out slice_offset);
+            ParamLookup(param, param_weight, &slice_offset);
 
             /* Sample the row first */
             uint32_t offset = 0;
@@ -2239,7 +2239,7 @@ namespace pbrt
             /* Look up parameter-related indices and weights (if Dimension != 0) */
             float[] param_weight = new float[2 * std.max(ArraySize, 1)];
             uint32_t slice_offset;
-            ParamLookup(param, param_weight, out slice_offset);
+            ParamLookup(param, param_weight, &slice_offset);
 
             /* Fetch values at corners of bilinear patch */
             sample.x *= m_inv_patch_size.x;
@@ -2308,7 +2308,7 @@ namespace pbrt
             /* Look up parameter-related indices and weights (if Dimension != 0) */
             float[] param_weight = new float[2 * std.max(ArraySize, 1)];
             uint32_t slice_offset;
-            ParamLookup(param, param_weight, out slice_offset);
+            ParamLookup(param, param_weight, &slice_offset);
 
             /* Compute linear interpolation weights */
             pos.x *= m_inv_patch_size.x;

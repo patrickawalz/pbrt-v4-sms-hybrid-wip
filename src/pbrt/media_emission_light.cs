@@ -176,10 +176,10 @@ namespace pbrt
         }
 
         // u.x picks the voxel and, once rescaled, the x coordinate inside it; u.y and uz are the other two coordinates
-        protected bool SamplePointInVolume(Point2f u, Float uz, Float time, out Point3f p, out Float pdfPoint)
+        protected bool SamplePointInVolume(Point2f u, Float uz, Float time, Point3f* p, Float* pdfPoint)
         {
-            p = default;
-            pdfPoint = 0;
+            *p = default;
+            *pdfPoint = 0;
             EnsureBuilt();
             if (!(totalWeight > 0))
                 return false;
@@ -200,8 +200,8 @@ namespace pbrt
             Float ux = std.min((target - cdf[index]) / weight[index], OneMinusEpsilon);
             int ix = index % res, iy = (index / res) % res, iz = index / (res * res);
             Point3f pMedium = boundsMedium.Lerp(new Point3f((ix + ux) / res, (iy + u.y) / res, (iz + uz) / res));
-            p = RenderFromMedium(time).Apply(pMedium);
-            pdfPoint = weight[index] / (totalWeight * VoxelVolumeAt(time));
+            *p = RenderFromMedium(time).Apply(pMedium);
+            *pdfPoint = weight[index] / (totalWeight * VoxelVolumeAt(time));
             return true;
         }
 
@@ -211,7 +211,9 @@ namespace pbrt
         {
             w = default;
             pdf = 0;
-            if (!SamplePointInVolume(u, uz, time, out Point3f p, out Float pdfPoint))
+            Float pdfPoint;
+            Point3f p;
+            if (!SamplePointInVolume(u, uz, time, &p, &pdfPoint))
                 return false;
             Vector3f d = p - x;
             Float distance2 = pbrt.LengthSquared(d);
@@ -313,7 +315,9 @@ namespace pbrt
 
         public pstd.optional<LightLiSample> SampleLiVolume(LightSampleContext ctx, Point2f u, Float uz, SampledWavelengths lambda)
         {
-            if (!SamplePointInVolume(u, uz, ctx.time, out Point3f p, out Float pdfPoint))
+            Float pdfPoint;
+            Point3f p;
+            if (!SamplePointInVolume(u, uz, ctx.time, &p, &pdfPoint))
                 return new pstd.optional<LightLiSample>();
             Vector3f d = p - ctx.p();
             Float distance2 = pbrt.LengthSquared(d);
@@ -352,7 +356,7 @@ namespace pbrt
                 Point3f p;
                 Float pdfPoint;
                 if (!SamplePointInVolume(new Point2f(RadicalInverse(0, (uint64_t)i), RadicalInverse(1, (uint64_t)i)),
-                                         RadicalInverse(2, (uint64_t)i), StartTime(), out p, out pdfPoint))
+                                         RadicalInverse(2, (uint64_t)i), StartTime(), &p, &pdfPoint))
                     continue;
                 sum += medium.EmissionForPower(p, lambda, StartTime()) / pdfPoint;
             }
@@ -379,7 +383,9 @@ namespace pbrt
         public pstd.optional<LightLeSample> SampleLeVolume(Point2f u1, Point2f u2, Float uz, SampledWavelengths lambda,
                                                            Float time)
         {
-            if (!SamplePointInVolume(u1, uz, time, out Point3f p, out Float pdfPoint))
+            Float pdfPoint;
+            Point3f p;
+            if (!SamplePointInVolume(u1, uz, time, &p, &pdfPoint))
                 return new pstd.optional<LightLeSample>();
             Vector3f w = pbrt.SampleUniformSphere(u2);
             SampledSpectrum L = EmissionAt(p, w, lambda, time);

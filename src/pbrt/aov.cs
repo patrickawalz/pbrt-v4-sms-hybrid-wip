@@ -96,7 +96,7 @@ namespace pbrt
             return expression;
         }
 
-        static string Translate(string expression)
+        static unsafe string Translate(string expression)
         {
             StringBuilder builder = new StringBuilder();
             int position = 0;
@@ -135,8 +135,8 @@ namespace pbrt
                 else if (c == '<')
                 {
                     ++position;
-                    string direction = ReadSet(expression, ref position, "RTV");
-                    string lobe = ReadSet(expression, ref position, "DGS");
+                    string direction = ReadSet(expression, &position, "RTV");
+                    string lobe = ReadSet(expression, &position, "DGS");
                     // the label of the lobe (the "label" keyword of an OSL closure) in quotes: the event has exactly that label
                     string label = "(?:'[^']*')?";
                     if (position < expression.Length && (expression[position] == '\'' || expression[position] == '"'))
@@ -166,41 +166,41 @@ namespace pbrt
         }
 
         // One letter, ".", or a set [..] / [^..] of letters of the alphabet, as a regular expression character class
-        static string ReadSet(string expression, ref int position, string alphabet)
+        static unsafe string ReadSet(string expression, int* position, string alphabet)
         {
-            if (position >= expression.Length)
+            if (*position >= expression.Length)
             {
                 throw new ArgumentException("light path expression \"" + expression + "\": a scattering event is not closed");
             }
-            char c = expression[position];
+            char c = expression[*position];
             if (c == '.')
             {
-                ++position;
+                ++*position;
                 return "[" + alphabet + "]";
             }
             if (c == '[')
             {
-                ++position;
-                bool negate = position < expression.Length && expression[position] == '^';
+                ++*position;
+                bool negate = *position < expression.Length && expression[*position] == '^';
                 if (negate)
                 {
-                    ++position;
+                    ++*position;
                 }
                 StringBuilder letters = new StringBuilder();
-                while (position < expression.Length && expression[position] != ']')
+                while (*position < expression.Length && expression[*position] != ']')
                 {
-                    if (alphabet.IndexOf(expression[position]) < 0)
+                    if (alphabet.IndexOf(expression[*position]) < 0)
                     {
-                        throw new ArgumentException("light path expression \"" + expression + "\": '" + expression[position] + "' is not one of " + alphabet);
+                        throw new ArgumentException("light path expression \"" + expression + "\": '" + expression[*position] + "' is not one of " + alphabet);
                     }
-                    letters.Append(expression[position]);
-                    ++position;
+                    letters.Append(expression[*position]);
+                    ++*position;
                 }
-                if (position >= expression.Length)
+                if (*position >= expression.Length)
                 {
                     throw new ArgumentException("light path expression \"" + expression + "\": a set is not closed");
                 }
-                ++position;
+                ++*position;
                 if (!negate)
                 {
                     return "[" + letters + "]";
@@ -219,7 +219,7 @@ namespace pbrt
             {
                 throw new ArgumentException("light path expression \"" + expression + "\": '" + c + "' is not one of " + alphabet);
             }
-            ++position;
+            ++*position;
             return "[" + c + "]";
         }
 

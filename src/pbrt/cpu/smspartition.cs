@@ -40,7 +40,7 @@ namespace pbrt
         public Float cosMax;
         public Point3f origin;
 
-        public static SmsSeedFrame Create(Point3f origin, Point3f center, Float radius)
+        public static unsafe SmsSeedFrame Create(Point3f origin, Point3f center, Float radius)
         {
             SmsSeedFrame frame = new SmsSeedFrame();
             frame.origin = origin;
@@ -52,7 +52,7 @@ namespace pbrt
                 Float sin2Max = radius * radius / (distance * distance);
                 frame.cosMax = std.sqrt(std.max((Float)0, 1 - sin2Max));
                 frame.axis = toCenter / distance;
-                ManifoldSolver.CoordinateSystem(frame.axis, out frame.s, out frame.t);
+                ManifoldSolver.CoordinateSystem(frame.axis, &frame.s, &frame.t);
             }
             return frame;
         }
@@ -74,14 +74,14 @@ namespace pbrt
         }
 
         // The seed of a direction; false where it is outside the cone (outside the sample space)
-        public bool Coordinates(Vector3f d, out Float u0, out Float u1)
+        public unsafe bool Coordinates(Vector3f d, Float* u0, Float* u1)
         {
-            u0 = 0;
-            u1 = 0;
+            *u0 = 0;
+            *u1 = 0;
             Float phi;
             if (inside)
             {
-                u0 = (1 - d.z) / 2;
+                *u0 = (1 - d.z) / 2;
                 phi = std.atan2(d.y, d.x);
             }
             else
@@ -92,10 +92,10 @@ namespace pbrt
                 {
                     return false;
                 }
-                u0 = (1 - cosTheta) / range;
+                *u0 = (1 - cosTheta) / range;
                 phi = std.atan2(Dot(d, t), Dot(d, s));
             }
-            if (!(u0 >= 0 && u0 <= 1))
+            if (!(*u0 >= 0 && *u0 <= 1))
             {
                 return false;
             }
@@ -103,10 +103,10 @@ namespace pbrt
             {
                 phi += 2 * Pi;
             }
-            u1 = phi / (2 * Pi);
-            if (u1 >= 1)
+            *u1 = phi / (2 * Pi);
+            if (*u1 >= 1)
             {
-                u1 -= 1;
+                *u1 -= 1;
             }
             return true;
         }
@@ -140,7 +140,7 @@ namespace pbrt
             return (dx <= 1 || dx == tiles - 1) && (dy <= 1 || dy == tiles - 1);
         }
 
-        public bool Contains(Point3f p)
+        public unsafe bool Contains(Point3f p)
         {
             Vector3f d = p - frame.origin;
             Float length = Length(d);
@@ -148,7 +148,9 @@ namespace pbrt
             {
                 return false;
             }
-            if (!frame.Coordinates(d / length, out Float u0, out Float u1))
+            Float u1;
+            Float u0;
+            if (!frame.Coordinates(d / length, &u0, &u1))
             {
                 return false;
             }
@@ -195,7 +197,7 @@ namespace pbrt
         }
 
         // The tile of the i-th of the set (in the order of the tiles)
-        public void Nth(int i, out int x, out int y)
+        public unsafe void Nth(int i, int* x, int* y)
         {
             for (int index = 0; index < tiles * tiles; ++index)
             {
@@ -203,15 +205,15 @@ namespace pbrt
                 {
                     if (i == 0)
                     {
-                        x = index / tiles;
-                        y = index % tiles;
+                        *x = index / tiles;
+                        *y = index % tiles;
                         return;
                     }
                     --i;
                 }
             }
-            x = 0;
-            y = 0;
+            *x = 0;
+            *y = 0;
         }
     }
 

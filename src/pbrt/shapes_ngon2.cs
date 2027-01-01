@@ -108,7 +108,12 @@ namespace pbrt
 
         public static pstd.optional<NgonIntersection> IntersectNgon(in Ray ray, Float tMax, Point3f[] p, int firstVertex, int cornerCount)
         {
-            if (PolygonSampling.IntersectFan(ray, tMax, p, null, firstVertex, cornerCount, 0, out int fan, out double b0, out double b1, out double b2, out Float t))
+            Float t;
+            double b2;
+            double b1;
+            double b0;
+            int fan;
+            if (PolygonSampling.IntersectFan(ray, tMax, p, null, firstVertex, cornerCount, 0, &fan, &b0, &b1, &b2, &t))
             {
                 return new NgonIntersection(fan, b0, b1, b2, t);
             }

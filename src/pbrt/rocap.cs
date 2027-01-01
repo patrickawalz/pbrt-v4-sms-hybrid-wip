@@ -135,7 +135,7 @@ namespace pbrt
         }
 
         // The axis aligned box of the strand: the cubic extrema of q . axis +- r (Section 4.5), with the spheres at the ends
-        public void Bounds(out Vector3<double> low, out Vector3<double> high)
+        public void Bounds(Vector3<double>* low, Vector3<double>* high)
         {
             double* lo = stackalloc double[3];
             double* hi = stackalloc double[3];
@@ -168,8 +168,8 @@ namespace pbrt
                     }
                 }
             }
-            low = new Vector3<double>(lo[0], lo[1], lo[2]);
-            high = new Vector3<double>(hi[0], hi[1], hi[2]);
+            *low = new Vector3<double>(lo[0], lo[1], lo[2]);
+            *high = new Vector3<double>(hi[0], hi[1], hi[2]);
         }
 
         // The nearest hit of the ray o + t d (d of unit length) with t in (tMin, tMax): the distance, the parameter of the curve and the unit normal
@@ -195,7 +195,8 @@ namespace pbrt
             int slabPlane = -1;
             if (FlatCaps && !Disks)
             {
-                Slab(o, d, out slabLow, out slabHigh, out slabPlane, out slabNormal, out bool empty);
+                bool empty;
+                Slab(o, d, &slabLow, &slabHigh, &slabPlane, &slabNormal, &empty);
                 if (empty || slabLow > slabHigh)
                 {
                     return false;
@@ -248,7 +249,9 @@ namespace pbrt
                 double sagitta = maxAcceleration * (ue - us) * (ue - us) / 8;
                 double ra = std.max(0, Radius(us)) + sagitta, rb = std.max(0, Radius(ue)) + sagitta;
                 Vector3<double> a = Position(us) - o, b = Position(ue) - o;
-                if (Capsule(a, b, ra, rb, d, tMin, t, out double capsuleT, out double fraction))
+                double fraction;
+                double capsuleT;
+                if (Capsule(a, b, ra, rb, d, tMin, t, &capsuleT, &fraction))
                 {
                     // Move the hit onto the swept surface
                     double hitU = us + fraction * (ue - us);
@@ -397,13 +400,13 @@ namespace pbrt
         }
 
         // The interval of the ray inside the slab between the planes of the ends (flat caps), and the plane (0: start, 1: end) that bounds it from below
-        private void Slab(Vector3<double> o, Vector3<double> d, out double low, out double high, out int lowPlane, out Vector3<double> lowNormal, out bool empty)
+        private void Slab(Vector3<double> o, Vector3<double> d, double* low, double* high, int* lowPlane, Vector3<double>* lowNormal, bool* empty)
         {
-            low = double.MinValue;
-            high = double.MaxValue;
-            lowPlane = -1;
-            lowNormal = default;
-            empty = false;
+            *low = double.MinValue;
+            *high = double.MaxValue;
+            *lowPlane = -1;
+            *lowNormal = default;
+            *empty = false;
             for (int end = 0; end <= 1; ++end)
             {
                 Vector3<double> axis = Velocity(end);
@@ -419,21 +422,21 @@ namespace pbrt
                 // inside: t * slope <= offset
                 if (slope > 0)
                 {
-                    high = std.min(high, offset / slope);
+                    *high = std.min(*high, offset / slope);
                 }
                 else if (slope < 0)
                 {
                     double entry = offset / slope;
-                    if (entry > low)
+                    if (entry > *low)
                     {
-                        low = entry;
-                        lowPlane = end;
-                        lowNormal = outward;
+                        *low = entry;
+                        *lowPlane = end;
+                        *lowNormal = outward;
                     }
                 }
                 else if (offset < 0)
                 {
-                    empty = true;
+                    *empty = true;
                 }
             }
         }
@@ -491,10 +494,10 @@ namespace pbrt
 
         // The nearest entry of the ray (the origin at zero, d of unit length) into the union of the spheres (A, ra), (B, rb) and the cone that is tangent to
         // both (Inigo Quilez's solution of the capsule of two radii): the distance and the position along the axis in [0, 1]
-        private static bool Capsule(Vector3<double> pa, Vector3<double> pb, double ra, double rb, Vector3<double> rd, double tMin, double tMax, out double t, out double fraction)
+        private static bool Capsule(Vector3<double> pa, Vector3<double> pb, double ra, double rb, Vector3<double> rd, double tMin, double tMax, double* t, double* fraction)
         {
-            t = 0;
-            fraction = 0;
+            *t = 0;
+            *fraction = 0;
             Vector3<double> ro = new Vector3<double>(0, 0, 0);
             Vector3<double> ba = pb - pa;
             Vector3<double> oa = ro - pa;
@@ -553,17 +556,17 @@ namespace pbrt
             {
                 return false;
             }
-            t = best;
-            fraction = std.max(0, std.min(1, bestFraction));
+            *t = best;
+            *fraction = std.max(0, std.min(1, bestFraction));
             return true;
         }
 
         // The clamped entry of the ray into the sphere (q(u), r(u)): the entry, moved to the start of the slab (flat caps) when the ray is already inside the sphere there,
         // or double.MaxValue when the ray leaves the sphere before the slab or misses it
-        private double ClampedEntry(Vector3<double> o, Vector3<double> d, double u, double tMin, double slabLow, double slabHigh, out bool onPlane, out Vector3<double> v)
+        private double ClampedEntry(Vector3<double> o, Vector3<double> d, double u, double tMin, double slabLow, double slabHigh, bool* onPlane, Vector3<double>* v)
         {
-            onPlane = false;
-            v = default;
+            *onPlane = false;
+            *v = default;
             Vector3<double> c = Position(u) - o;
             double r = Radius(u);
             double b = Dot(c, d);
@@ -579,8 +582,8 @@ namespace pbrt
             {
                 return double.MaxValue;
             }
-            onPlane = start > entry;
-            v = d * start - c;
+            *onPlane = start > entry;
+            *v = d * start - c;
             return start;
         }
 
@@ -659,7 +662,7 @@ namespace pbrt
         // The swept disks. The point of the ray that enters (side -1) or leaves (side +1) the sphere of u is on the circle of the
         // disk of u where it is in the plane of the disk: F(u) = (p - q) . q' = t (d . q') - (q - o) . q' = 0. F and the
         // distance t; false where the ray misses the sphere.
-        private bool DiskCondition(Vector3<double> o, Vector3<double> d, double u, int side, out double f, out double t)
+        private bool DiskCondition(Vector3<double> o, Vector3<double> d, double u, int side, double* f, double* t)
         {
             Vector3<double> c = Position(u) - o, velocity = Velocity(u);
             double r = Radius(u), along = Dot(c, d);
@@ -669,18 +672,18 @@ namespace pbrt
                 // (within the rounding of an end of the spheres that are hit)
                 if (h < -1e-9 * r * r)
                 {
-                    f = 0;
-                    t = 0;
+                    *f = 0;
+                    *t = 0;
                     return false;
                 }
                 h = 0;
             }
-            t = along + side * std.sqrt(h);
-            f = t * Dot(d, velocity) - Dot(c, velocity);
+            *t = along + side * std.sqrt(h);
+            *f = *t * Dot(d, velocity) - Dot(c, velocity);
             if (!Disks)
             {
                 // (the circle where the sphere touches the envelope: (p - q) . q' = -r r')
-                f += r * RadiusDerivative(u);
+                *f += r * RadiusDerivative(u);
             }
             return true;
         }
@@ -733,7 +736,9 @@ namespace pbrt
                         double step = std.abs(next - rootU);
                         rootU = next;
                         // (the steps of false position become short at the root before its two ends close on it)
-                        if (!DiskCondition(o, d, next, side, out double f, out double tn) || f == 0 || (k > 0 && step <= 1e-9 * width))
+                        double tn;
+                        double f;
+                        if (!DiskCondition(o, d, next, side, &f, &tn) || f == 0 || (k > 0 && step <= 1e-9 * width))
                         {
                             break;
                         }
@@ -758,7 +763,9 @@ namespace pbrt
                             kept = -1;
                         }
                     }
-                    if (DiskCondition(o, d, rootU, side, out double fr, out double rootT) && rootT > tMin && rootT < bestT && Enters(o, d, rootT, rootU))
+                    double rootT;
+                    double fr;
+                    if (DiskCondition(o, d, rootU, side, &fr, &rootT) && rootT > tMin && rootT < bestT && Enters(o, d, rootT, rootU))
                     {
                         bestT = rootT;
                         bestU = rootU;
@@ -779,12 +786,16 @@ namespace pbrt
         // u and the distance there; true where the steps came to a stop at a root (u and t are left as they were otherwise)
         private bool Refine(Vector3<double> o, Vector3<double> d, int side, ref double u, ref double t)
         {
-            if (!DiskCondition(o, d, u, side, out double condition, out double distance))
+            double distance;
+            double condition;
+            if (!DiskCondition(o, d, u, side, &condition, &distance))
             {
                 return false;
             }
             double start = u, rootU = u, otherU = std.min(1, std.max(0, u + (u < 0.5 ? 1e-6 : -1e-6)));
-            if (!DiskCondition(o, d, otherU, side, out double otherCondition, out double otherT))
+            double otherT;
+            double otherCondition;
+            if (!DiskCondition(o, d, otherU, side, &otherCondition, &otherT))
             {
                 return false;
             }
@@ -792,7 +803,9 @@ namespace pbrt
             for (int k = 0; k < 6 && !settled && condition != otherCondition; ++k)
             {
                 double next = rootU - condition * (rootU - otherU) / (condition - otherCondition);
-                if (!(std.abs(next - start) <= 1e-3) || next < 0 || next > 1 || !DiskCondition(o, d, next, side, out double nextCondition, out double nextT))
+                double nextT;
+                double nextCondition;
+                if (!(std.abs(next - start) <= 1e-3) || next < 0 || next > 1 || !DiskCondition(o, d, next, side, &nextCondition, &nextT))
                 {
                     return false;
                 }
@@ -930,8 +943,12 @@ namespace pbrt
             double bestT = double.MaxValue, bestU = 0;
             for (int i = 0; i < count; ++i)
             {
-                bool entered = DiskCondition(o, d, found[i], -1, out double entryCondition, out double entryT);
-                bool left = DiskCondition(o, d, found[i], 1, out double leaveCondition, out double leaveT);
+                double entryT;
+                double entryCondition;
+                bool entered = DiskCondition(o, d, found[i], -1, &entryCondition, &entryT);
+                double leaveT;
+                double leaveCondition;
+                bool left = DiskCondition(o, d, found[i], 1, &leaveCondition, &leaveT);
                 if (!entered || !left)
                 {
                     continue;
@@ -1061,7 +1078,9 @@ namespace pbrt
             for (int i = 0; i <= samples; ++i)
             {
                 double w = lo + (hi - lo) * i / samples;
-                double ts = ClampedEntry(o, d, w, tMin, slabLow, slabHigh, out bool planeSample, out Vector3<double> vs);
+                Vector3<double> vs;
+                bool planeSample;
+                double ts = ClampedEntry(o, d, w, tMin, slabLow, slabHigh, &planeSample, &vs);
                 if (ts < bestT)
                 {
                     bestT = ts;
@@ -1083,8 +1102,12 @@ namespace pbrt
                 for (int i = 0; i < 34; ++i)
                 {
                     double c1 = b - phi * (b - a), c2 = a + phi * (b - a);
-                    double f1 = ClampedEntry(o, d, c1, tMin, slabLow, slabHigh, out bool p1, out Vector3<double> v1);
-                    double f2 = ClampedEntry(o, d, c2, tMin, slabLow, slabHigh, out bool p2, out Vector3<double> v2);
+                    Vector3<double> v1;
+                    bool p1;
+                    double f1 = ClampedEntry(o, d, c1, tMin, slabLow, slabHigh, &p1, &v1);
+                    Vector3<double> v2;
+                    bool p2;
+                    double f2 = ClampedEntry(o, d, c2, tMin, slabLow, slabHigh, &p2, &v2);
                     if (f1 < f2)
                     {
                         b = c2;
@@ -1096,11 +1119,13 @@ namespace pbrt
                 }
                 best = 0.5 * (a + b);
             }
-            double tb = ClampedEntry(o, d, best, tMin, slabLow, slabHigh, out bool onPlane, out Vector3<double> vb);
+            Vector3<double> vb;
+            bool onPlane;
+            double tb = ClampedEntry(o, d, best, tMin, slabLow, slabHigh, &onPlane, &vb);
             if (!(tb <= bestT))
             {
                 best = bestU;
-                tb = ClampedEntry(o, d, best, tMin, slabLow, slabHigh, out onPlane, out vb);
+                tb = ClampedEntry(o, d, best, tMin, slabLow, slabHigh, &onPlane, &vb);
             }
             u = best;
             t = tb;

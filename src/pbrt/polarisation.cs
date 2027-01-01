@@ -179,23 +179,25 @@ namespace pbrt
             return a;
         }
 
-        public void RotateFrame(PolarisationFrame newFrame, PolarisationFrame currentFrame)
+        public unsafe void RotateFrame(PolarisationFrame newFrame, PolarisationFrame currentFrame)
         {
-            GetRotationCosSin(newFrame, currentFrame, out Float cos2, out Float sin2);
+            Float sin2;
+            Float cos2;
+            GetRotationCosSin(newFrame, currentFrame, &cos2, &sin2);
             SampledSpectrum oldS1 = s1;
             s1 = s1 * cos2 + s2 * sin2;
             s2 = oldS1 * -sin2 + s2 * cos2;
         }
 
-        public static void GetRotationCosSin(PolarisationFrame newFrame, PolarisationFrame currentFrame, out Float cos2,
-                                             out Float sin2)
+        public static unsafe void GetRotationCosSin(PolarisationFrame newFrame, PolarisationFrame currentFrame, Float* cos2,
+                                             Float* sin2)
         {
             DCHECK(PolarisationFrame.Collinear(newFrame, currentFrame));
             Vector3f x = newFrame.Binormal();
             Float cos = pbrt.Dot(x, currentFrame.Binormal());
             Float sin = pbrt.Dot(x, currentFrame.Tangent());
-            cos2 = cos * cos - sin * sin;
-            sin2 = 2 * sin * cos;
+            *cos2 = cos * cos - sin * sin;
+            *sin2 = 2 * sin * cos;
         }
     }
 
@@ -455,7 +457,9 @@ namespace pbrt
         // The matrix that expresses a Stokes vector of enterFrame in exitFrame
         public static MuellerMatrix RotateFrame(PolarisationFrame exitFrame, PolarisationFrame enterFrame)
         {
-            StokesVector.GetRotationCosSin(exitFrame, enterFrame, out Float cos2, out Float sin2);
+            Float sin2;
+            Float cos2;
+            StokesVector.GetRotationCosSin(exitFrame, enterFrame, &cos2, &sin2);
             SampledSpectrum zero = new SampledSpectrum(0.0f);
             SampledSpectrum one = new SampledSpectrum(1.0f);
             SampledSpectrum c = new SampledSpectrum(cos2);

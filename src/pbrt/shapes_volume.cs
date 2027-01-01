@@ -95,10 +95,10 @@ namespace pbrt
         }
 
         // The first t in (0, tMax) of the box in the object space; face is the face that is hit
-        private bool Slab(Ray ray, double tMax, out double tHit, out int face)
+        private bool Slab(Ray ray, double tMax, double* tHit, int* face)
         {
-            tHit = 0;
-            face = 0;
+            *tHit = 0;
+            *face = 0;
             Point3f o = objectFromRender.Apply(ray.o);
             Vector3f d = objectFromRender.Apply(ray.d);
             double[] oo = { o.x, o.y, o.z }, dd = { d.x, d.y, d.z };
@@ -142,14 +142,14 @@ namespace pbrt
             }
             if (tNear > 0 && tNear < tMax)
             {
-                tHit = tNear;
-                face = nearFace;
+                *tHit = tNear;
+                *face = nearFace;
                 return nearFace >= 0;
             }
             if (tFar > 0 && tFar < tMax)
             {
-                tHit = tFar;
-                face = farFace;
+                *tHit = tFar;
+                *face = farFace;
                 return farFace >= 0;
             }
             return false;
@@ -157,7 +157,9 @@ namespace pbrt
 
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
         {
-            if (!Slab(ray, tMax, out double t, out int face))
+            int face;
+            double t;
+            if (!Slab(ray, tMax, &t, &face))
             {
                 return default;
             }
@@ -169,7 +171,9 @@ namespace pbrt
 
         public override bool IntersectP(Ray ray, Float tMax = Infinity)
         {
-            return Slab(ray, tMax, out double t, out int face);
+            int face;
+            double t;
+            return Slab(ray, tMax, &t, &face);
         }
 
         private void Local(double[] p, int face, out Point2f uv, out double[] pu, out double[] pv)
@@ -252,7 +256,9 @@ namespace pbrt
         public override Float PDF(ShapeSampleContext ctx, Vector3f wi)
         {
             Ray ray = ctx.SpawnRay(wi);
-            if (!Slab(ray, Infinity, out double t, out int face))
+            int face;
+            double t;
+            if (!Slab(ray, Infinity, &t, &face))
             {
                 return 0;
             }

@@ -76,7 +76,11 @@ namespace pbrt
             rectangle = new bool[nQuads];
             for (int i = 0; i < nQuads; ++i)
             {
-                FrameCorners(i, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
+                Point3f q3;
+                Point3f q2;
+                Point3f q1;
+                Point3f q0;
+                FrameCorners(i, &q0, &q1, &q2, &q3);
                 rectangle[i] = Quad.IsRectangle(q0, q1, q2, q3);
             }
         }
@@ -90,13 +94,13 @@ namespace pbrt
 
         // The corners in the order of the frame the quad is intersected in: frame r starts at corner r
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void FrameCorners(int quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3)
+        public void FrameCorners(int quadIndex, Point3f* q0, Point3f* q1, Point3f* q2, Point3f* q3)
         {
             int r = rotation[quadIndex];
-            q0 = Corner(quadIndex, r);
-            q1 = Corner(quadIndex, r + 1);
-            q2 = Corner(quadIndex, r + 2);
-            q3 = Corner(quadIndex, r + 3);
+            *q0 = Corner(quadIndex, r);
+            *q1 = Corner(quadIndex, r + 1);
+            *q2 = Corner(quadIndex, r + 2);
+            *q3 = Corner(quadIndex, r + 3);
         }
 
         // QuadMesh Public Members
@@ -169,14 +173,22 @@ namespace pbrt
         public override Float Area()
         {
             QuadMesh mesh = GetMesh();
-            mesh.FrameCorners(quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
+            Point3f q3;
+            Point3f q2;
+            Point3f q1;
+            Point3f q0;
+            mesh.FrameCorners(quadIndex, &q0, &q1, &q2, &q3);
             return 0.5f * pbrt.Length(pbrt.Cross(q1 - q0, q3 - q0)) + 0.5f * pbrt.Length(pbrt.Cross(q3 - q2, q1 - q2));
         }
 
         public Float SolidAngle(Point3f p)
         {
             QuadMesh mesh = GetMesh();
-            mesh.FrameCorners(quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
+            Point3f q3;
+            Point3f q2;
+            Point3f q1;
+            Point3f q0;
+            mesh.FrameCorners(quadIndex, &q0, &q1, &q2, &q3);
             return pbrt.SphericalTriangleArea(pbrt.Normalize(q0 - p), pbrt.Normalize(q1 - p), pbrt.Normalize(q3 - p)) +
                    pbrt.SphericalTriangleArea(pbrt.Normalize(q2 - p), pbrt.Normalize(q3 - p), pbrt.Normalize(q1 - p));
         }
@@ -186,16 +198,17 @@ namespace pbrt
         // opposite signs for the two triangles
         public static pstd.optional<QuadIntersection> IntersectQuad(Ray ray, Float tMax, Point3f q0, Point3f q1, Point3f q2, Point3f q3)
         {
-            if (IntersectQuad(ray, tMax, q0, q1, q2, q3, out QuadIntersection found))
+            QuadIntersection found;
+            if (IntersectQuad(ray, tMax, q0, q1, q2, q3, &found))
             {
                 return found;
             }
             return default;
         }
 
-        public static bool IntersectQuad(in Ray ray, Float tMax, in Point3f q0, in Point3f q1, in Point3f q2, in Point3f q3, out QuadIntersection result)
+        public static bool IntersectQuad(in Ray ray, Float tMax, in Point3f q0, in Point3f q1, in Point3f q2, in Point3f q3, QuadIntersection* result)
         {
-            result = default;
+            *result = default;
             // Transform quad vertices to ray coordinate space
             int kz = pbrt.MaxComponentIndex(pbrt.Abs(ray.d));
             int kx = kz + 1;
@@ -238,28 +251,28 @@ namespace pbrt
 
             double b0, b1, b2;
             Float t;
-            if (Quad.TestTriangle(diagonal, side30, side01, p0t.x, p0t.y, p0t.z, p1t.x, p1t.y, p1t.z, p3t.x, p3t.y, p3t.z, tMax, out b0, out b1, out b2, out t))
+            if (Quad.TestTriangle(diagonal, side30, side01, p0t.x, p0t.y, p0t.z, p1t.x, p1t.y, p1t.z, p3t.x, p3t.y, p3t.z, tMax, &b0, &b1, &b2, &t))
             {
-                result = new QuadIntersection(false, b0, b1, b2, t);
+                *result = new QuadIntersection(false, b0, b1, b2, t);
                 return true;
             }
-            if (Quad.TestTriangle(-diagonal, side12, side23, p2t.x, p2t.y, p2t.z, p3t.x, p3t.y, p3t.z, p1t.x, p1t.y, p1t.z, tMax, out b0, out b1, out b2, out t))
+            if (Quad.TestTriangle(-diagonal, side12, side23, p2t.x, p2t.y, p2t.z, p3t.x, p3t.y, p3t.z, p1t.x, p1t.y, p1t.z, tMax, &b0, &b1, &b2, &t))
             {
-                result = new QuadIntersection(true, b0, b1, b2, t);
+                *result = new QuadIntersection(true, b0, b1, b2, t);
                 return true;
             }
             return false;
         }
 
         // The point of the hit, from the weights of the triangle that was hit, with the error bounds of a triangle
-        static Point3f PointOfHit(in Point3f q0, in Point3f q1, in Point3f q2, in Point3f q3, QuadIntersection qi, out Vector3f pError)
+        static Point3f PointOfHit(in Point3f q0, in Point3f q1, in Point3f q2, in Point3f q3, QuadIntersection qi, Vector3f* pError)
         {
             Point3f a = qi.second ? q2 : q0;
             Point3f b = qi.second ? q3 : q1;
             Point3f c = qi.second ? q1 : q3;
             Float f0 = (Float)qi.b0, f1 = (Float)qi.b1, f2 = (Float)qi.b2;
             Point3f pAbsSum = pbrt.Abs(f0 * a) + pbrt.Abs(f1 * b) + pbrt.Abs(f2 * c);
-            pError = pbrt.gamma(7) * (Vector3f)pAbsSum;
+            *pError = pbrt.gamma(7) * (Vector3f)pAbsSum;
             return f0 * a + f1 * b + f2 * c;
         }
 
@@ -279,13 +292,19 @@ namespace pbrt
                 alpha = w0 * a11 + w2;
                 beta = w0 * b11 + w1;
             }
-            Quad.SolveBilinear(a11, b11, alpha, beta, out double u, out double v);
+            double v;
+            double u;
+            Quad.SolveBilinear(a11, b11, alpha, beta, &u, &v);
             return Quad.ToGivenFrame(rotation, u, v);
         }
 
         public static SurfaceInteraction InteractionFromIntersection(QuadMesh mesh, int quadIndex, QuadIntersection qi, Float time, Vector3f wo)
         {
-            mesh.FrameCorners(quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
+            Point3f q3;
+            Point3f q2;
+            Point3f q1;
+            Point3f q0;
+            mesh.FrameCorners(quadIndex, &q0, &q1, &q2, &q3);
             Point2f uv = UvOfWeights(mesh.rotation[quadIndex], q0, q1, q2, q3, qi.second, qi.b0, qi.b1, qi.b2);
             return InteractionFromUv(mesh, quadIndex, q0, q1, q2, q3, uv, time, wo, qi);
         }
@@ -354,7 +373,8 @@ namespace pbrt
             dndv = dndt;
 
             // The point of the triangle that was hit, with the error bounds of a triangle, instead of the point of the (u,v) solve
-            Point3f pHit = PointOfHit(q0, q1, q2, q3, qi, out Vector3f pError);
+            Vector3f pError;
+            Point3f pHit = PointOfHit(q0, q1, q2, q3, qi, &pError);
 
             int faceIndex = mesh.faceIndices != null ? mesh.faceIndices[quadIndex] : 0;
             bool flipNormal = mesh.reverseOrientation ^ mesh.transformSwapsHandedness;
@@ -386,7 +406,11 @@ namespace pbrt
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
         {
             QuadMesh mesh = GetMesh();
-            mesh.FrameCorners(quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
+            Point3f q3;
+            Point3f q2;
+            Point3f q1;
+            Point3f q0;
+            mesh.FrameCorners(quadIndex, &q0, &q1, &q2, &q3);
             pstd.optional<QuadIntersection> qi = IntersectQuad(ray, tMax, q0, q1, q2, q3);
             if (!qi)
             {
@@ -399,8 +423,13 @@ namespace pbrt
         public override bool IntersectP(Ray ray, Float tMax = Infinity)
         {
             QuadMesh mesh = GetMesh();
-            mesh.FrameCorners(quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
-            return IntersectQuad(ray, tMax, q0, q1, q2, q3, out QuadIntersection qi);
+            Point3f q3;
+            Point3f q2;
+            Point3f q1;
+            Point3f q0;
+            mesh.FrameCorners(quadIndex, &q0, &q1, &q2, &q3);
+            QuadIntersection qi;
+            return IntersectQuad(ray, tMax, q0, q1, q2, q3, &qi);
         }
 
         public override Bounds3f Bounds()
@@ -412,7 +441,11 @@ namespace pbrt
         public override DirectionCone NormalBounds()
         {
             QuadMesh mesh = GetMesh();
-            mesh.FrameCorners(quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
+            Point3f q3;
+            Point3f q2;
+            Point3f q1;
+            Point3f q0;
+            mesh.FrameCorners(quadIndex, &q0, &q1, &q2, &q3);
             Vector3f n = pbrt.Normalize(pbrt.Cross(q1 - q0, q3 - q0));
             if (mesh.n != null)
             {
@@ -438,7 +471,11 @@ namespace pbrt
         {
             int vi = 4 * quadIndex;
             int v0 = mesh.vertexIndices[vi], v1 = mesh.vertexIndices[vi + 1], v2 = mesh.vertexIndices[vi + 3], v3 = mesh.vertexIndices[vi + 2];
-            mesh.FrameCorners(quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
+            Point3f q3;
+            Point3f q2;
+            Point3f q1;
+            Point3f q0;
+            mesh.FrameCorners(quadIndex, &q0, &q1, &q2, &q3);
             Normal3f n = (Normal3f)pbrt.Normalize(pbrt.Cross(q1 - q0, q3 - q0));
             if (mesh.n != null)
             {
@@ -461,8 +498,13 @@ namespace pbrt
         ShapeSample SampleOfWeights(QuadMesh mesh, bool second, double w0, double w1, double w2, Float time, bool hasTime, Float pdf)
         {
             QuadIntersection qi = new QuadIntersection(second, w0, w1, w2, 0);
-            mesh.FrameCorners(quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
-            Point3f p = PointOfHit(q0, q1, q2, q3, qi, out Vector3f pError);
+            Point3f q3;
+            Point3f q2;
+            Point3f q1;
+            Point3f q0;
+            mesh.FrameCorners(quadIndex, &q0, &q1, &q2, &q3);
+            Vector3f pError;
+            Point3f p = PointOfHit(q0, q1, q2, q3, qi, &pError);
             return SampleAt(mesh, p, pError, UvOfWeights(mesh.rotation[quadIndex], q0, q1, q2, q3, second, w0, w1, w2), time, hasTime, pdf);
         }
 
@@ -474,7 +516,11 @@ namespace pbrt
         public override pstd.optional<ShapeSample> Sample(Point2f u)
         {
             QuadMesh mesh = GetMesh();
-            mesh.FrameCorners(quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
+            Point3f q3;
+            Point3f q2;
+            Point3f q1;
+            Point3f q0;
+            mesh.FrameCorners(quadIndex, &q0, &q1, &q2, &q3);
             Float areaA = 0.5f * pbrt.Length(pbrt.Cross(q1 - q0, q3 - q0));
             Float areaB = 0.5f * pbrt.Length(pbrt.Cross(q3 - q2, q1 - q2));
             Float pFirst = areaA / (areaA + areaB);
@@ -496,19 +542,23 @@ namespace pbrt
         }
 
         // The solid angles of the two triangles seen from the reference point, and whether the quad is sampled by solid angle from it
-        bool SamplesBySolidAngle(QuadMesh mesh, ShapeSampleContext ctx, out Float omegaA, out Float omegaB)
+        bool SamplesBySolidAngle(QuadMesh mesh, ShapeSampleContext ctx, Float* omegaA, Float* omegaB)
         {
-            mesh.FrameCorners(quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
+            Point3f q3;
+            Point3f q2;
+            Point3f q1;
+            Point3f q0;
+            mesh.FrameCorners(quadIndex, &q0, &q1, &q2, &q3);
             Point3f p = ctx.p();
             Vector3f v0 = pbrt.Normalize(q0 - p), v1 = pbrt.Normalize(q1 - p);
             Vector3f v2 = pbrt.Normalize(q2 - p), v3 = pbrt.Normalize(q3 - p);
-            omegaA = pbrt.SphericalTriangleArea(v0, v1, v3);
-            omegaB = pbrt.SphericalTriangleArea(v2, v3, v1);
+            *omegaA = pbrt.SphericalTriangleArea(v0, v1, v3);
+            *omegaB = pbrt.SphericalTriangleArea(v2, v3, v1);
             if (mesh.rectangle[quadIndex])
             {
                 return pbrt.SphericalQuadArea(v0, v1, v2, v3) > 1e-4f && !BilinearPatch.ReferencePointOnPlane(ctx, q0, q1, q3);
             }
-            if (omegaA < MinSphericalSampleArea || omegaB < MinSphericalSampleArea || omegaA > MaxSphericalSampleArea || omegaB > MaxSphericalSampleArea)
+            if (*omegaA < MinSphericalSampleArea || *omegaB < MinSphericalSampleArea || *omegaA > MaxSphericalSampleArea || *omegaB > MaxSphericalSampleArea)
             {
                 return false;
             }
@@ -531,19 +581,23 @@ namespace pbrt
 
         // The parts of the quad above and below the horizon of the reference point (the plane through it with the shading normal), as polygons for the sampling
         // by projected solid angle, and their projected solid angles. False if the quad is not sampled this way from the reference point.
-        bool PrepareProjected(QuadMesh mesh, ShapeSampleContext ctx, out Quad.Basis basis, out ProjectedSolidAnglePolygon upper,
-                              out ProjectedSolidAnglePolygon lower, out double upperArea, out double lowerArea)
+        bool PrepareProjected(QuadMesh mesh, ShapeSampleContext ctx, Quad.Basis* basis, out ProjectedSolidAnglePolygon upper,
+                              out ProjectedSolidAnglePolygon lower, double* upperArea, double* lowerArea)
         {
-            basis = default;
+            *basis = default;
             upper = null;
             lower = null;
-            upperArea = 0;
-            lowerArea = 0;
+            *upperArea = 0;
+            *lowerArea = 0;
             if (!mesh.projectedSampling || ctx.ns == new Normal3f(0, 0, 0))
             {
                 return false;
             }
-            mesh.FrameCorners(quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
+            Point3f q3;
+            Point3f q2;
+            Point3f q1;
+            Point3f q0;
+            mesh.FrameCorners(quadIndex, &q0, &q1, &q2, &q3);
             if (BilinearPatch.ReferencePointOnPlane(ctx, q0, q1, q3))
             {
                 return false;
@@ -556,7 +610,7 @@ namespace pbrt
             cornerScratch[1] = q1;
             cornerScratch[2] = q2;
             cornerScratch[3] = q3;
-            return PolygonSampling.PrepareProjected(ctx, cornerScratch, 4, out basis, out upper, out lower, out upperArea, out lowerArea);
+            return PolygonSampling.PrepareProjected(ctx, cornerScratch, 4, basis, out upper, out lower, upperArea, lowerArea);
         }
 
         // The sample of the direction w from the reference point: the point of the quad in that direction, with the density in solid angle
@@ -564,12 +618,20 @@ namespace pbrt
                                                    ProjectedSolidAnglePolygon lower, double upperArea, double lowerArea)
         {
             // The point of the plane of the quad in that direction, and its coordinates (alpha, beta) in the frame (q0; q1 - q0, q3 - q0)
-            mesh.FrameCorners(quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
+            Point3f q3;
+            Point3f q2;
+            Point3f q1;
+            Point3f q0;
+            mesh.FrameCorners(quadIndex, &q0, &q1, &q2, &q3);
             double e1x = (double)q1.x - q0.x, e1y = (double)q1.y - q0.y, e1z = (double)q1.z - q0.z;
             double e3x = (double)q3.x - q0.x, e3y = (double)q3.y - q0.y, e3z = (double)q3.z - q0.z;
             double nx = e1y * e3z - e1z * e3y, ny = e1z * e3x - e1x * e3z, nz = e1x * e3y - e1y * e3x;
-            if (!PolygonSampling.SampleProjected(ctx, u, basis, upper, lower, upperArea, lowerArea, q0, nx, ny, nz, out double px, out double py, out double pz,
-                                                 out Float pdf))
+            Float pdf;
+            double pz;
+            double py;
+            double px;
+            if (!PolygonSampling.SampleProjected(ctx, u, basis, upper, lower, upperArea, lowerArea, q0, nx, ny, nz, &px, &py, &pz,
+                                                 &pdf))
             {
                 return default;
             }
@@ -578,7 +640,9 @@ namespace pbrt
             double alpha = ((dy * e3z - dz * e3y) * nx + (dz * e3x - dx * e3z) * ny + (dx * e3y - dy * e3x) * nz) / nn;
             double beta = ((e1y * dz - e1z * dy) * nx + (e1z * dx - e1x * dz) * ny + (e1x * dy - e1y * dx) * nz) / nn;
             Quad.ComputeV11Coordinates(q0, q1, q2, q3, out double a11, out double b11);
-            Quad.SolveBilinear(a11, b11, alpha, beta, out double u1, out double v1);
+            double v1;
+            double u1;
+            Quad.SolveBilinear(a11, b11, alpha, beta, &u1, &v1);
             Point2f uv = Quad.ToGivenFrame(mesh.rotation[quadIndex], u1, v1);
             Point3f point = new Point3f((Float)px, (Float)py, (Float)pz);
             Vector3f pError = pbrt.gamma(6) * (Vector3f)(pbrt.Abs(q0) + pbrt.Abs(q1) + pbrt.Abs(q2) + pbrt.Abs(q3));
@@ -588,19 +652,28 @@ namespace pbrt
         public override pstd.optional<ShapeSample> Sample(ShapeSampleContext ctx, Point2f u)
         {
             QuadMesh mesh = GetMesh();
-            if (PrepareProjected(mesh, ctx, out Quad.Basis projectedBasis, out ProjectedSolidAnglePolygon upperPart, out ProjectedSolidAnglePolygon lowerPart,
-                                 out double upperArea, out double lowerArea))
+            double lowerArea;
+            double upperArea;
+            Quad.Basis projectedBasis;
+            if (PrepareProjected(mesh, ctx, &projectedBasis, out ProjectedSolidAnglePolygon upperPart, out ProjectedSolidAnglePolygon lowerPart,
+                                 &upperArea, &lowerArea))
             {
                 return SampleProjected(mesh, ctx, u, projectedBasis, upperPart, lowerPart, upperArea, lowerArea);
             }
-            if (!SamplesBySolidAngle(mesh, ctx, out Float omegaA, out Float omegaB))
+            Float omegaB;
+            Float omegaA;
+            if (!SamplesBySolidAngle(mesh, ctx, &omegaA, &omegaB))
             {
                 // Sample by area and convert the density to solid angle
                 return PolygonSampling.AreaSampleToSolidAngle(ctx, Sample(u));
             }
 
             Point3f reference = ctx.p();
-            mesh.FrameCorners(quadIndex, out Point3f q0, out Point3f q1, out Point3f q2, out Point3f q3);
+            Point3f q3;
+            Point3f q2;
+            Point3f q1;
+            Point3f q0;
+            mesh.FrameCorners(quadIndex, &q0, &q1, &q2, &q3);
             if (mesh.rectangle[quadIndex])
             {
                 // The spherical rectangle, warped for the cosine at the reference point
@@ -661,19 +734,29 @@ namespace pbrt
         {
             QuadMesh mesh = GetMesh();
             Ray ray = ctx.SpawnRay(wi);
-            mesh.FrameCorners(quadIndex, out Point3f p0, out Point3f p1, out Point3f p2, out Point3f p3);
+            Point3f p3;
+            Point3f p2;
+            Point3f p1;
+            Point3f p0;
+            mesh.FrameCorners(quadIndex, &p0, &p1, &p2, &p3);
             pstd.optional<QuadIntersection> hit = IntersectQuad(ray, Infinity, p0, p1, p2, p3);
             if (!hit)
             {
                 return 0;
             }
-            if (PrepareProjected(mesh, ctx, out Quad.Basis projectedBasis, out ProjectedSolidAnglePolygon upperPart, out ProjectedSolidAnglePolygon lowerPart,
-                                 out double upperArea, out double lowerArea))
+            double lowerArea;
+            double upperArea;
+            Quad.Basis projectedBasis;
+            if (PrepareProjected(mesh, ctx, &projectedBasis, out ProjectedSolidAnglePolygon upperPart, out ProjectedSolidAnglePolygon lowerPart,
+                                 &upperArea, &lowerArea))
             {
                 return PolygonSampling.ProjectedPdf(projectedBasis, wi, upperArea, lowerArea);
             }
-            Point3f pHit = PointOfHit(p0, p1, p2, p3, hit.value(), out Vector3f pError);
-            if (!SamplesBySolidAngle(mesh, ctx, out Float omegaA, out Float omegaB))
+            Vector3f pError;
+            Point3f pHit = PointOfHit(p0, p1, p2, p3, hit.value(), &pError);
+            Float omegaB;
+            Float omegaA;
+            if (!SamplesBySolidAngle(mesh, ctx, &omegaA, &omegaB))
             {
                 // The density of area sampling, in solid angle
                 Normal3f n = (Normal3f)pbrt.Normalize(pbrt.Cross(p1 - p0, p3 - p0));
@@ -725,7 +808,8 @@ namespace pbrt
                 {
                     r[k] = renderFromObject.Apply(P[c[k]]);
                 }
-                if (Quad.Classify(r[0], r[1], r[2], r[3], out int rotation))
+                int rotation;
+                if (Quad.Classify(r[0], r[1], r[2], r[3], &rotation))
                 {
                     goodIndices.AddRange(c);
                     goodRotation.Add(rotation);

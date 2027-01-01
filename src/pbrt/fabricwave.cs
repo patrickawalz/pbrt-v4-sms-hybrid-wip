@@ -129,14 +129,14 @@ namespace pbrt
     {
         // The Lorenz-Mie coefficients b_n of an infinite cylinder (radius in micrometers, wavelength in micrometers, relative index m)
         // for light polarized along its axis, n = 0 .. count - 1
-        public static Complex[] Coefficients(double radius, double wavelength, Complex m, out int count)
+        public static unsafe Complex[] Coefficients(double radius, double wavelength, Complex m, int* count)
         {
             double x = 2 * Math.PI * radius / wavelength;
-            count = (int)std.ceil(x + 4 * std.pow(x, 1.0 / 3.0) + 12);
-            FabricBessel.JY(count + 1, x, out double[] j, out double[] y);
-            Complex[] jm = FabricBessel.J(count + 1, m * x);
-            Complex[] b = new Complex[count];
-            for (int n = 0; n < count; ++n)
+            *count = (int)std.ceil(x + 4 * std.pow(x, 1.0 / 3.0) + 12);
+            FabricBessel.JY(*count + 1, x, out double[] j, out double[] y);
+            Complex[] jm = FabricBessel.J(*count + 1, m * x);
+            Complex[] b = new Complex[*count];
+            for (int n = 0; n < *count; ++n)
             {
                 // J_n' = J_{n-1} - n/z J_n, with J_{-1} = -J_1 for n = 0
                 double jPrime = n == 0 ? -j[1] : j[n - 1] - n / x * j[n];
@@ -172,9 +172,9 @@ namespace pbrt
             return result;
         }
 
-        public static double RandomNormal(ref RNG random)
+        public static unsafe double RandomNormal(RNG* random)
         {
-            double u1 = 1 - random.Uniform<double>(), u2 = random.Uniform<double>();
+            double u1 = 1 - random->Uniform<double>(), u2 = random->Uniform<double>();
             return std.sqrt(-2 * std.log(u1)) * std.cos(2 * Math.PI * u2);
         }
 
@@ -182,7 +182,7 @@ namespace pbrt
         // uniform across the fiber, the radius varied by 3%) are divided by their mean at each angle; the correlation of that ratio at two
         // angles of the same instance is 1 + |rho|^2 for a Gaussian field of correlation rho, which gives |rho| and its spectrum. The result
         // is the correlation length L (radians) of the Gaussian correlation exp(-angle^2 / (2 L^2)) with the same decay.
-        public static double SpeckleAngle(double radius, double wavelength, Complex index, double waist, bool subtractBlack, Complex blackIndex, int samples, int instances, int seed)
+        public static unsafe double SpeckleAngle(double radius, double wavelength, Complex index, double waist, bool subtractBlack, Complex blackIndex, int samples, int instances, int seed)
         {
             RNG random = new RNG((ulong)seed);
             double[] phi = new double[samples];
@@ -196,13 +196,15 @@ namespace pbrt
                 double[] white = null;
                 for (int attempt = 0; attempt < 50 && white == null; ++attempt)
                 {
-                    double r = radius * (1 + 0.03 * RandomNormal(ref random));
+                    double r = radius * (1 + 0.03 * RandomNormal(&random));
                     double h = (2 * random.Uniform<double>() - 1) * radius * 1.1;
-                    Complex[] b = Coefficients(r, wavelength, index, out int count);
+                    int count;
+                    Complex[] b = Coefficients(r, wavelength, index, &count);
                     double[] candidate = Intensity(b, count, wavelength, waist, h, phi);
                     if (subtractBlack)
                     {
-                        Complex[] bb = Coefficients(r, wavelength, blackIndex, out int countBlack);
+                        int countBlack;
+                        Complex[] bb = Coefficients(r, wavelength, blackIndex, &countBlack);
                         double[] black = Intensity(bb, countBlack, wavelength, waist, h, phi);
                         for (int i = 0; i < samples; ++i)
                         {
@@ -340,7 +342,7 @@ namespace pbrt
         // The spectrum of the speckle of the reflection of a rough fiber, in the physical optics approximation (the reflected field is the
         // integral over the lit part of the surface of the local reflection with the phase of its height, for a Gaussian beam), for the
         // directions of the backward half (samples of 0.5 pi / ... the same angular step as the full circle of fullSamples samples)
-        public static double RoughReflectionAngle(double radius, double wavelength, double waist, int fullSamples, int instances, int seed, double roughness, double correlationLength)
+        public static unsafe double RoughReflectionAngle(double radius, double wavelength, double waist, int fullSamples, int instances, int seed, double roughness, double correlationLength)
         {
             RNG random = new RNG((ulong)seed);
             int samples = fullSamples / 2;
@@ -355,7 +357,7 @@ namespace pbrt
                 // The random heights: white noise through a Gaussian correlation, normalized to the roughness (a periodic curve)
                 for (int i = 0; i < surfaceCount; ++i)
                 {
-                    heightRe[i] = RandomNormal(ref random);
+                    heightRe[i] = RandomNormal(&random);
                     heightIm[i] = 0;
                 }
                 FabricFft.Transform(heightRe, heightIm, false);

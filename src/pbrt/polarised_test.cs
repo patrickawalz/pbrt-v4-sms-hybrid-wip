@@ -9,12 +9,12 @@ namespace pbrt
     public static unsafe class PolarisedTests
     {
         // PolarisedUPBP's FresnelReal() (Utils2.hxx), the reference of FrDielectricPolarised()
-        static void UPBPFresnelReal(Float aCosInc, Float mIOR, out Float oFs, out Float oFp, out Float oDs, out Float oDp)
+        static void UPBPFresnelReal(Float aCosInc, Float mIOR, Float* oFs, Float* oFp, Float* oDs, Float* oDp)
         {
             if (mIOR < 1.0f && std.acos(aCosInc) >= std.asin(mIOR))
             {
-                oFs = 1.0f;
-                oFp = 1.0f;
+                *oFs = 1.0f;
+                *oFp = 1.0f;
             }
             else
             {
@@ -22,16 +22,16 @@ namespace pbrt
                 Float sin2 = 1 - cos2;
                 Float n2 = mIOR * mIOR;
                 Float sqrt_n_sin = std.sqrt(n2 - sin2);
-                oFs = pbrt.Sqr(-pbrt.Sqr(sqrt_n_sin - aCosInc) / (n2 - 1));
-                oFp = pbrt.Sqr((n2 * aCosInc - sqrt_n_sin) / (n2 * aCosInc + sqrt_n_sin));
+                *oFs = pbrt.Sqr(-pbrt.Sqr(sqrt_n_sin - aCosInc) / (n2 - 1));
+                *oFp = pbrt.Sqr((n2 * aCosInc - sqrt_n_sin) / (n2 * aCosInc + sqrt_n_sin));
             }
 
-            oDs = -pbrt.Pi / 2;
-            oDp = std.atan(mIOR) < std.acos(aCosInc) ? pbrt.Pi / 2 : -pbrt.Pi / 2;
+            *oDs = -pbrt.Pi / 2;
+            *oDp = std.atan(mIOR) < std.acos(aCosInc) ? pbrt.Pi / 2 : -pbrt.Pi / 2;
         }
 
         // PolarisedUPBP's FresnelComplex()
-        static void UPBPFresnelComplex(Float cosTheta, pstd.complex ior, out Float oFs, out Float oFp, out Float oDs, out Float oDp)
+        static void UPBPFresnelComplex(Float cosTheta, pstd.complex ior, Float* oFs, Float* oFp, Float* oDs, Float* oDp)
         {
             Float sinThetaSqr = 1 - cosTheta * cosTheta;
             Float iorSqrMinusExtinctionSqr = ior.re * ior.re - ior.im * ior.im;
@@ -40,11 +40,11 @@ namespace pbrt
             Float term2 = std.sqrt(term1 * term1 + 4 * ior.re * ior.re * ior.im * ior.im);
             Float a = std.sqrt(0.5f * (term2 + iorSqrMinusExtinctionSqr - sinThetaSqr));
             Float b = std.sqrt(0.5f * (term2 - iorSqrMinusExtinctionSqr + sinThetaSqr));
-            oFs = (term2 - 2 * a * cosTheta + cosTheta * cosTheta) / (term2 + 2 * a * cosTheta + cosTheta * cosTheta);
+            *oFs = (term2 - 2 * a * cosTheta + cosTheta * cosTheta) / (term2 + 2 * a * cosTheta + cosTheta * cosTheta);
             Float t = sinThetaSqr * sinThetaSqr / (cosTheta * cosTheta);
-            oFp = (term2 - 2 * a * sinThetaSqr / cosTheta + t) / (term2 + 2 * a * sinThetaSqr / cosTheta + t) * oFs;
-            oDs = std.atan2(2 * b * cosTheta, cosTheta * cosTheta - term2);
-            oDp = std.atan2(2 * cosTheta * (iorSqrMinusExtinctionSqr * b - 2 * ior.re * ior.im * a),
+            *oFp = (term2 - 2 * a * sinThetaSqr / cosTheta + t) / (term2 + 2 * a * sinThetaSqr / cosTheta + t) * *oFs;
+            *oDs = std.atan2(2 * b * cosTheta, cosTheta * cosTheta - term2);
+            *oDp = std.atan2(2 * cosTheta * (iorSqrMinusExtinctionSqr * b - 2 * ior.re * ior.im * a),
                             iorSqrPlusExtinctionSqr * iorSqrPlusExtinctionSqr * cosTheta * cosTheta - term2);
         }
 
@@ -90,7 +90,11 @@ namespace pbrt
                 Float cosTheta = 0.02f + 0.98f * rng.Uniform<Float>();
                 Float eta = 1.05f + 2.0f * rng.Uniform<Float>();
                 pbrt.FrDielectricPolarised(cosTheta, eta, out Float Fs, out Float Fp, out Float Ds, out Float Dp);
-                UPBPFresnelReal(cosTheta, eta, out Float rFs, out Float rFp, out Float rDs, out Float rDp);
+                Float rDp;
+                Float rDs;
+                Float rFp;
+                Float rFs;
+                UPBPFresnelReal(cosTheta, eta, &rFs, &rFp, &rDs, &rDp);
                 EXPECT_LT(std.abs(Fs - rFs), (Float)1e-4);
                 EXPECT_LT(std.abs(Fp - rFp), (Float)1e-4);
                 // Only the relative retardance enters the matrix, and it is not defined where a reflectance is zero. UPBP's
@@ -103,7 +107,7 @@ namespace pbrt
                 // Conductor: the reflectances agree
                 Float k = 0.1f + 4 * rng.Uniform<Float>();
                 pbrt.FrComplexPolarised(cosTheta, new pstd.complex(eta, k), out Fs, out Fp, out Ds, out Dp);
-                UPBPFresnelComplex(cosTheta, new pstd.complex(eta, k), out rFs, out rFp, out rDs, out rDp);
+                UPBPFresnelComplex(cosTheta, new pstd.complex(eta, k), &rFs, &rFp, &rDs, &rDp);
                 EXPECT_LT(std.abs(Fs - rFs), (Float)2e-4);
                 EXPECT_LT(std.abs(Fp - rFp), (Float)2e-4);
             }
@@ -157,7 +161,7 @@ namespace pbrt
         }
 
         // fresnel_polarized() of Mitsuba 3 (include/mitsuba/render/fresnel.h), the complex overload, for cos_theta_i >= 0
-        static void MitsubaFresnelPolarized(double cosThetaI, Complex eta, out Complex a_s, out Complex a_p)
+        static void MitsubaFresnelPolarized(double cosThetaI, Complex eta, Complex* a_s, Complex* a_p)
         {
             if (eta.Imaginary > 0)
             {
@@ -173,8 +177,8 @@ namespace pbrt
                 cosThetaT = Complex.Conjugate(cosThetaT);
             }
 
-            a_s = (cosThetaI - eta_it * cosThetaT) / (cosThetaI + eta_it * cosThetaT);
-            a_p = (eta_it * cosThetaI - cosThetaT) / (eta_it * cosThetaI + cosThetaT);
+            *a_s = (cosThetaI - eta_it * cosThetaT) / (cosThetaI + eta_it * cosThetaT);
+            *a_p = (eta_it * cosThetaI - cosThetaT) / (eta_it * cosThetaI + cosThetaT);
         }
 
         [TEST("Polarised", "FresnelMatchesMitsubaSource")]
@@ -189,7 +193,9 @@ namespace pbrt
                 Float cosI = 0.01f + 0.99f * rng.Uniform<Float>();
                 Float eta = 0.4f + 2.5f * rng.Uniform<Float>();
                 Float k = i % 2 == 0 ? 0.0f : 0.05f + 4 * rng.Uniform<Float>();
-                MitsubaFresnelPolarized(cosI, new Complex(eta, -k), out Complex a_s, out Complex a_p);
+                Complex a_p;
+                Complex a_s;
+                MitsubaFresnelPolarized(cosI, new Complex(eta, -k), &a_s, &a_p);
                 double rs = a_s.Magnitude * a_s.Magnitude, rp = a_p.Magnitude * a_p.Magnitude;
                 double delta = a_p.Phase - a_s.Phase;
                 double c = std.sqrt(rs * rp);
@@ -630,20 +636,24 @@ namespace pbrt
             Float wavelength = 550;
             Float nf = 1.38f, ns = 1.52f;
             Float[] eta = { nf }, thickness = { wavelength / (4 * nf) };
-            pbrt.FrThinFilmPolarised(1, 1, eta, thickness, wavelength, new pstd.complex(ns), out Float Fs, out Float Fp, out Float Ds, out Float Dp);
+            Float Dp;
+            Float Ds;
+            Float Fp;
+            Float Fs;
+            pbrt.FrThinFilmPolarised(1, 1, eta, thickness, wavelength, new pstd.complex(ns), &Fs, &Fp, &Ds, &Dp);
             Float expected = Sqr((ns - nf * nf) / (ns + nf * nf));
             EXPECT_LT(std.abs(Fs - expected), (Float)1e-5);
             EXPECT_LT(std.abs(Fp - expected), (Float)1e-5);
 
             // No layer, a zero-thickness layer and a half-wave layer are the bare substrate
             pbrt.FrComplexPolarised(0.6f, new pstd.complex(ns), out Float bs, out Float bp, out Float bds, out Float bdp);
-            pbrt.FrThinFilmPolarised(0.6f, 1, new Float[0], new Float[0], wavelength, new pstd.complex(ns), out Fs, out Fp, out Ds, out Dp);
+            pbrt.FrThinFilmPolarised(0.6f, 1, new Float[0], new Float[0], wavelength, new pstd.complex(ns), &Fs, &Fp, &Ds, &Dp);
             EXPECT_LT(std.abs(Fs - bs) + std.abs(Fp - bp) + std.abs(Ds - bds) + std.abs(Dp - bdp), (Float)1e-5);
-            pbrt.FrThinFilmPolarised(0.6f, 1, eta, new Float[] { 0 }, wavelength, new pstd.complex(ns), out Fs, out Fp, out Ds, out Dp);
+            pbrt.FrThinFilmPolarised(0.6f, 1, eta, new Float[] { 0 }, wavelength, new pstd.complex(ns), &Fs, &Fp, &Ds, &Dp);
             EXPECT_LT(std.abs(Fs - bs) + std.abs(Fp - bp) + std.abs(Ds - bds) + std.abs(Dp - bdp), (Float)1e-5);
             // At normal incidence (cos = 1), a half-wave layer: thickness lambda / (2 n)
             pbrt.FrComplexPolarised(1, new pstd.complex(ns), out bs, out bp, out bds, out bdp);
-            pbrt.FrThinFilmPolarised(1, 1, eta, new Float[] { wavelength / (2 * nf) }, wavelength, new pstd.complex(ns), out Fs, out Fp, out Ds, out Dp);
+            pbrt.FrThinFilmPolarised(1, 1, eta, new Float[] { wavelength / (2 * nf) }, wavelength, new pstd.complex(ns), &Fs, &Fp, &Ds, &Dp);
             EXPECT_LT(std.abs(Fs - bs), (Float)1e-5);
 
             // Two layers at oblique incidence against the characteristic matrix method, both polarisations, a few wavelengths
@@ -653,7 +663,7 @@ namespace pbrt
                 foreach (double cosI in new double[] { 1.0, 0.8, 0.5, 0.2 })
                 {
                     pbrt.FrThinFilmPolarised((Float)cosI, 1, new Float[] { 1.38f, 2.1f }, new Float[] { 95, 60 }, (Float)w,
-                                             new pstd.complex(1.52f), out Fs, out Fp, out Ds, out Dp);
+                                             new pstd.complex(1.52f), &Fs, &Fp, &Ds, &Dp);
                     Complex rs = CharacteristicReflection(1, layers, widths, 1.52, w, cosI, true);
                     Complex rp = CharacteristicReflection(1, layers, widths, 1.52, w, cosI, false);
                     EXPECT_LT(std.abs(Fs - (Float)(rs.Magnitude * rs.Magnitude)), (Float)1e-4);

@@ -250,9 +250,9 @@ namespace pbrt
         }
 
         // The Bezier patch that bounds a patch: the conversion of the regular B-spline patches, and the averaged Gregory patches
-        public static bool ToBezier(SubdivisionPatches patches, int arrayIndex, int patchInArray, out BezierPatch4 bezier)
+        public static unsafe bool ToBezier(SubdivisionPatches patches, int arrayIndex, int patchInArray, BezierPatch4* bezier)
         {
-            bezier = default;
+            *bezier = default;
             PatchTable table = patches.table;
             PatchDescriptor.Type type = table.GetPatchArrayDescriptor(arrayIndex).GetType();
             OpenSubdiv.Vtr.ConstArray<int> vertices = table.GetPatchVertices(arrayIndex, patchInArray);
@@ -299,7 +299,7 @@ namespace pbrt
                 Vector3<double>[] BP = BSplineToBezier(P);
                 for (int k = 0; k < 16; ++k)
                 {
-                    bezier.Set(k / 4, k % 4, BP[k]);
+                    bezier->Set(k / 4, k % 4, BP[k]);
                 }
                 return true;
             }
@@ -311,7 +311,7 @@ namespace pbrt
                     int k = 3 * vertices[j];
                     G[j] = new Vector3<double>(points[k], points[k + 1], points[k + 2]);
                 }
-                bezier = GregoryToBezier(G);
+                *bezier = GregoryToBezier(G);
                 return true;
             }
             return false;
@@ -370,7 +370,7 @@ namespace pbrt
         }
 
         // The shapes of the patches
-        public static pstd.vector<Shape> CreateShapes(BezierSurfaceSettings settings, SubdivisionPatches patches)
+        public static unsafe pstd.vector<Shape> CreateShapes(BezierSurfaceSettings settings, SubdivisionPatches patches)
         {
             pstd.vector<Shape> shapes = new pstd.vector<Shape>();
             PatchTable table = patches.table;
@@ -378,7 +378,8 @@ namespace pbrt
             {
                 for (int p = 0; p < table.GetNumPatches(a); ++p)
                 {
-                    if (!ToBezier(patches, a, p, out BezierPatch4 bezier))
+                    BezierPatch4 bezier;
+                    if (!ToBezier(patches, a, p, &bezier))
                     {
                         continue;
                     }

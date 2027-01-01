@@ -137,7 +137,10 @@ namespace pbrt
                 int count = 200000;
                 for (int s = 0; s < count; ++s)
                 {
-                    d.SampleSliceType(rng.Uniform<double>(), rng.Uniform<double>(), out int k, out int type, out double pj);
+                    double pj;
+                    int type;
+                    int k;
+                    d.SampleSliceType(rng.Uniform<double>(), rng.Uniform<double>(), &k, &type, &pj);
                     if (d.SampleNormal(k, type, rng.Uniform<double>(), rng.Uniform<double>(), out Vector3<double> m, out double pdf))
                     {
                         mean += m.z / count;

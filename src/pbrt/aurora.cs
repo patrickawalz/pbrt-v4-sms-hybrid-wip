@@ -376,7 +376,7 @@ namespace pbrt
                 V centreHere = new V(mapCentre.x * mpu, mapCentre.y * mpu, mapCentre.z * mpu);
                 V foot;
                 double t0;
-                FootUniform(centreHere, out foot, out t0);
+                FootUniform(centreHere, &foot, &t0);
                 mapOrigin = foot;
             }
 
@@ -472,36 +472,36 @@ namespace pbrt
             return std.sqrt(cos2Foot) * h + sinFoot * poleAxis;
         }
 
-        private void FootUniform(V p, out V foot, out double t)
+        private void FootUniform(V p, V* foot, double* t)
         {
             double altitude = (p - centre).Dot(upDirection) - planetRadius;
-            t = (referenceAltitudeMetres - altitude) / direction.Dot(upDirection);
-            foot = p + t * direction;
+            *t = (referenceAltitudeMetres - altitude) / direction.Dot(upDirection);
+            *foot = p + *t * direction;
         }
 
         // The map coordinates (0 to 1) and the altitude (m) of a point of the medium; false if the field line has no footpoint
-        private bool MapPosition(V p, out double u, out double v, out double altitude)
+        private bool MapPosition(V p, double* u, double* v, double* altitude)
         {
-            u = v = 0;
+            *u = *v = 0;
             if (kind == FieldKind.Uniform)
             {
-                altitude = (p - centre).Dot(upDirection) - planetRadius;
+                *altitude = (p - centre).Dot(upDirection) - planetRadius;
                 V foot;
                 double t;
-                FootUniform(p, out foot, out t);
+                FootUniform(p, &foot, &t);
                 V d = foot - mapOrigin;
-                u = 0.5 + d.Dot(eastDirection) / mapWidth;
-                v = 0.5 + d.Dot(northDirection) / mapHeight;
+                *u = 0.5 + d.Dot(eastDirection) / mapWidth;
+                *v = 0.5 + d.Dot(northDirection) / mapHeight;
                 return true;
             }
-            altitude = (p - centre).Length() - planetRadius;
+            *altitude = (p - centre).Length() - planetRadius;
             V f = Footpoint(p);
             double longitude = std.atan2(f.Dot(meridianY), f.Dot(meridianX));
             double latitude = std.asin(std.min(std.max(f.Dot(poleAxis), -1), 1));
             double east = referenceRadius * std.cos(centreLatitude) * longitude;
             double north = referenceRadius * (latitude - centreLatitude);
-            u = 0.5 + east / mapWidth;
-            v = 0.5 + north / mapHeight;
+            *u = 0.5 + east / mapWidth;
+            *v = 0.5 + north / mapHeight;
             return true;
         }
 
@@ -537,7 +537,7 @@ namespace pbrt
                     {
                         Point3f p = new Point3f(low.x + (high.x - low.x) * i / (N - 1), low.y + (high.y - low.y) * j / (N - 1), low.z + (high.z - low.z) * k / (N - 1));
                         double u, v, altitude;
-                        MapPosition(new V(p.x * mpu, p.y * mpu, p.z * mpu), out u, out v, out altitude);
+                        MapPosition(new V(p.x * mpu, p.y * mpu, p.z * mpu), &u, &v, &altitude);
                         uLow = std.min(uLow, u);
                         uHigh = std.max(uHigh, u);
                         vLow = std.min(vLow, v);
@@ -624,7 +624,7 @@ namespace pbrt
             AuroraFeature feature = features[k];
             double rate = 0;
             double u, v, altitude;
-            MapPosition(new V(pMedium.x * mpu, pMedium.y * mpu, pMedium.z * mpu), out u, out v, out altitude);
+            MapPosition(new V(pMedium.x * mpu, pMedium.y * mpu, pMedium.z * mpu), &u, &v, &altitude);
             if (altitude >= AuroraAtmosphere.FirstAltitude && altitude < AuroraAtmosphere.FirstAltitude + (AuroraAtmosphere.Count - 1) * AuroraAtmosphere.Step)
             {
                 double q, e0;

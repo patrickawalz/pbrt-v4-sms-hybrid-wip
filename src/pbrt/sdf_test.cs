@@ -67,11 +67,11 @@ namespace pbrt
         private static readonly Float HitTolerance = 4e-6f + 2048 * MachineEpsilon;
         private static readonly Float GradientTolerance = SdfTesting.DifferenceError;
 
-        private static Ray RandomRay(ref RNG rng, Float distance, Float aim)
+        private static Ray RandomRay(RNG* rng, Float distance, Float aim)
         {
-            Vector3f from = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-            Vector3f jitter = new Vector3f((Float)(aim * (rng.Uniform<Float>() - .5f)), (Float)(aim * (rng.Uniform<Float>() - .5f)),
-                                           (Float)(aim * (rng.Uniform<Float>() - .5f)));
+            Vector3f from = SampleUniformSphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()));
+            Vector3f jitter = new Vector3f((Float)(aim * (rng->Uniform<Float>() - .5f)), (Float)(aim * (rng->Uniform<Float>() - .5f)),
+                                           (Float)(aim * (rng->Uniform<Float>() - .5f)));
             Point3f o = new Point3f(0, 0, 0) + (Float)distance * from;
             Vector3f d = Normalize(new Point3f(0, 0, 0) + jitter - o);
             return new Ray(o, d);
@@ -87,7 +87,7 @@ namespace pbrt
             int hits = 0;
             for (int i = 0; i < 4000; ++i)
             {
-                Ray ray = RandomRay(ref rng, 7, 2.6f);
+                Ray ray = RandomRay(&rng, 7, 2.6f);
                 pstd.optional<ShapeIntersection> a = analytic.Intersect(ray);
                 pstd.optional<ShapeIntersection> b = sdf.Intersect(ray);
                 EXPECT_EQ((bool)a, (bool)b);
@@ -117,7 +117,7 @@ namespace pbrt
             int checkedHits = 0;
             for (int i = 0; i < 200; ++i)
             {
-                Ray ray = RandomRay(ref rng, 5, 1.2f);
+                Ray ray = RandomRay(&rng, 5, 1.2f);
                 pstd.optional<ShapeIntersection> b = sdf.Intersect(ray);
                 if (!b)
                 {
@@ -151,7 +151,7 @@ namespace pbrt
             int spawned = 0;
             for (int i = 0; i < 3000; ++i)
             {
-                Ray ray = RandomRay(ref rng, 6, 1.6f);
+                Ray ray = RandomRay(&rng, 6, 1.6f);
                 pstd.optional<ShapeIntersection> hit = sdf.Intersect(ray);
                 if (!hit)
                 {
@@ -194,7 +194,7 @@ namespace pbrt
             int found = 0, missed = 0, late = 0;
             for (int i = 0; i < rays; ++i)
             {
-                Ray ray = RandomRay(ref rng, extent * 2, extent * 1.2f);
+                Ray ray = RandomRay(&rng, extent * 2, extent * 1.2f);
                 // Fine march for the first sign change inside the box
                 Float tFine = -1;
                 Float previous = Float.NaN;
@@ -309,7 +309,7 @@ namespace pbrt
             RNG rng = new RNG(21);
             for (int i = 0; i < 3000; ++i)
             {
-                Ray ray = RandomRay(ref rng, 5, 2.4f);
+                Ray ray = RandomRay(&rng, 5, 2.4f);
                 pstd.optional<ShapeIntersection> ha = a.Intersect(ray), hb = b.Intersect(ray);
                 EXPECT_EQ((bool)ha, (bool)hb);
                 if (ha && hb)
@@ -492,7 +492,7 @@ namespace pbrt
             int hits = 0;
             for (int i = 0; i < 1500; ++i)
             {
-                Ray ray = RandomRay(ref rng, 5, 1.8f);
+                Ray ray = RandomRay(&rng, 5, 1.8f);
                 pstd.optional<ShapeIntersection> a = analytic.Intersect(ray), b = shape.Intersect(ray);
                 // The polygons of the mesh lie inside the sphere by up to 2e-3 and a grazing ray magnifies that, so only compare
                 // the hits that are not near the silhouette
@@ -946,7 +946,7 @@ namespace pbrt
 
         // The mean and the relative standard deviation of the estimate of the integral over the surface of |cos at the light| / d^2
         // (the form factor of an emitter without the receiver's cosine) for a receiver, with the given sampling
-        private static void EstimateFormFactor(SdfShape shape, Point3f receiver, int count, ulong seed, out Float mean, out Float relativeDeviation)
+        private static void EstimateFormFactor(SdfShape shape, Point3f receiver, int count, ulong seed, Float* mean, Float* relativeDeviation)
         {
             ShapeSampleContext ctx = new ShapeSampleContext(new Point3fi(receiver), new Normal3f(0, 0, 1), new Normal3f(0, 0, 1), 0);
             RNG rng = new RNG(seed);
@@ -965,8 +965,8 @@ namespace pbrt
                 sum += value;
                 sumSquares += value * value;
             }
-            mean = sum / count;
-            relativeDeviation = std.sqrt(std.max(sumSquares / count - mean * mean, 0)) / mean;
+            *mean = sum / count;
+            *relativeDeviation = std.sqrt(std.max(sumSquares / count - *mean * *mean, 0)) / *mean;
         }
 
         [TEST("Sdf", "ImportanceSamplingIsUnbiasedAndCheaperOnAThinLight")]
@@ -981,8 +981,12 @@ namespace pbrt
             SdfShape uniform = MakeShape(rod, new Transform(), 2, false, uniformOptions);
             SdfShape importance = MakeShape(rod, new Transform(), 2, false, importanceOptions);
             Point3f receiver = new Point3f(0.2f, 0.45f, 0.1f);
-            EstimateFormFactor(uniform, receiver, 100000, 3, out Float meanUniform, out Float deviationUniform);
-            EstimateFormFactor(importance, receiver, 100000, 5, out Float meanImportance, out Float deviationImportance);
+            Float deviationUniform;
+            Float meanUniform;
+            EstimateFormFactor(uniform, receiver, 100000, 3, &meanUniform, &deviationUniform);
+            Float deviationImportance;
+            Float meanImportance;
+            EstimateFormFactor(importance, receiver, 100000, 5, &meanImportance, &deviationImportance);
             Console.WriteLine("ROD area estimate uniform {0:F4} (rel sd {1:F3}) importance {2:F4} (rel sd {3:F3}); area {4:F4}",
                               meanUniform, deviationUniform, meanImportance, deviationImportance, (Float)uniform.Area());
             // The mean of 1 / pdf over the solid angle is the solid angle weighted measure; both estimate the same integral, which for
@@ -1280,7 +1284,7 @@ namespace pbrt
 
         // Rays tangent to the surface, shifted inward by a depth from 1e-5 to 1e-2 times the size of the box, in a random direction of the
         // tangent plane at a random surface point; the truth is a fine march along the ray for its first sign change
-        private static void GrazingStatistics(string expression, int maxSteps, Float relaxation, int count, out int found, out int missed)
+        private static void GrazingStatistics(string expression, int maxSteps, Float relaxation, int count, int* found, int* missed)
         {
             SdfShapeOptions options = new SdfShapeOptions();
             options.maxSteps = maxSteps;
@@ -1288,8 +1292,8 @@ namespace pbrt
             SdfShape sdf = MakeShape(expression, new Transform(), 1.5f, false, options);
             SdfNode field = sdf.Field();
             RNG rng = new RNG(107);
-            found = 0;
-            missed = 0;
+            *found = 0;
+            *missed = 0;
             for (int i = 0; i < count; ++i)
             {
                 // A random point of the surface: Newton steps from a random point of the box
@@ -1341,10 +1345,10 @@ namespace pbrt
                 {
                     continue;
                 }
-                ++found;
+                ++*found;
                 if (!sdf.Intersect(ray))
                 {
-                    ++missed;
+                    ++*missed;
                 }
             }
         }
@@ -1358,10 +1362,14 @@ namespace pbrt
             };
             foreach (string expression in expressions)
             {
-                GrazingStatistics(expression, 2048, 1.2f, 800, out int foundFew, out int missedFew);
+                int missedFew;
+                int foundFew;
+                GrazingStatistics(expression, 2048, 1.2f, 800, &foundFew, &missedFew);
                 Console.WriteLine("GRAZE {0} maxsteps 2048: {1} of {2} grazing rays missed", expression, missedFew, foundFew);
                 // The default budget finds every ray that grazes by 3e-5 of the box or more
-                GrazingStatistics(expression, new SdfShapeOptions().maxSteps, 1.2f, 800, out int found, out int missed);
+                int missed;
+                int found;
+                GrazingStatistics(expression, new SdfShapeOptions().maxSteps, 1.2f, 800, &found, &missed);
                 Console.WriteLine("GRAZE {0} default maxsteps: {1} of {2} grazing rays missed", expression, missed, found);
                 EXPECT_EQ(missed, 0);
             }

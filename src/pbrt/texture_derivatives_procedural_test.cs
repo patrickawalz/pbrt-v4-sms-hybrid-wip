@@ -79,11 +79,13 @@ namespace pbrt
             FloatTexture modulation = new BlenderBlendTexture(SolidMapping(), BlenderBlendTexture.Progression.Diagonal, true, 1f, 1f);
             for (int i = 0; i < bonds.Length; ++i)
             {
-                BrickPattern pattern = new BrickPattern(bonds[i], 0.6f, 0.2f, 0.3f, 0.03f, 0.75f, out bool known);
+                bool known;
+                BrickPattern pattern = new BrickPattern(bonds[i], 0.6f, 0.2f, 0.3f, 0.03f, 0.75f, &known);
                 EXPECT_TRUE(known);
                 TextureDerivativesTests.Check("float brick " + bonds[i], new FloatBrickTexture(mapping, pattern, brick, mortar, modulation, 0f), false);
             }
-            BrickPattern running = new BrickPattern("running", 0.6f, 0.2f, 0.3f, 0.03f, 0.75f, out bool runningKnown);
+            bool runningKnown;
+            BrickPattern running = new BrickPattern("running", 0.6f, 0.2f, 0.3f, 0.03f, 0.75f, &runningKnown);
             EXPECT_TRUE(runningKnown);
             TextureDerivativesTests.Check("float brick, no modulation", new FloatBrickTexture(mapping, running, brick, mortar, modulation, -1f), false);
             TextureDerivativesTests.Check("float brick, all modulation", new FloatBrickTexture(mapping, running, brick, mortar, modulation, 1f), false);

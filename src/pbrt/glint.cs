@@ -583,18 +583,18 @@ namespace pbrt
         }
 
         // The pair of directions with wo above the surface (the two facets are the same seen from below)
-        private bool Orient(ref Vector3f wo, ref Vector3f wi, out Float etaUp)
+        private bool Orient(Vector3f* wo, Vector3f* wi, Float* etaUp)
         {
-            etaUp = etaBelow;
-            if (wo.z == 0 || wi.z == 0)
+            *etaUp = etaBelow;
+            if (wo->z == 0 || wi->z == 0)
             {
                 return false;
             }
-            if (wo.z < 0)
+            if (wo->z < 0)
             {
-                wo = FlipZ(wo);
-                wi = FlipZ(wi);
-                etaUp = 1 / etaBelow;
+                *wo = FlipZ(*wo);
+                *wi = FlipZ(*wi);
+                *etaUp = 1 / etaBelow;
             }
             return true;
         }
@@ -738,7 +738,8 @@ namespace pbrt
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
         {
-            if (!Orient(ref wo, ref wi, out Float etaUp))
+            Float etaUp;
+            if (!Orient(&wo, &wi, &etaUp))
             {
                 return new SampledSpectrum(0f);
             }
@@ -788,16 +789,16 @@ namespace pbrt
         }
 
         // The probability that the first facet reflects, of what the flags allow; false if they allow nothing
-        private bool FirstReflection(Float R, BxDFReflTransFlags sampleFlags, out Float probability)
+        private bool FirstReflection(Float R, BxDFReflTransFlags sampleFlags, Float* probability)
         {
             Float pr = (sampleFlags & BxDFReflTransFlags.Reflection) != 0 ? R : 0;
             Float pt = (dielectric && (sampleFlags & BxDFReflTransFlags.Transmission) != 0) ? 1 - R : 0;
-            probability = 0;
+            *probability = 0;
             if (pr == 0 && pt == 0)
             {
                 return false;
             }
-            probability = pr / (pr + pt);
+            *probability = pr / (pr + pt);
             return true;
         }
 
@@ -815,7 +816,8 @@ namespace pbrt
 
         private Float Density(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)
         {
-            if (!Orient(ref wo, ref wi, out Float etaUp))
+            Float etaUp;
+            if (!Orient(&wo, &wi, &etaUp))
             {
                 return 0;
             }
@@ -824,7 +826,8 @@ namespace pbrt
             if (common > 0)
             {
                 Float R = dielectric ? FrDielectric(Dot(wo, wm), etaUp) : 1;
-                if (FirstReflection(R, sampleFlags, out Float probability))
+                Float probability;
+                if (FirstReflection(R, sampleFlags, &probability))
                 {
                     pdf = common * (reflect ? probability : 1 - probability);
                 }
@@ -838,7 +841,8 @@ namespace pbrt
                 {
                     // (a dielectric reflects at both facets with the probability of its reflectance)
                     Float first = dielectric ? FrDielectric(cosineFirst[i], etaUp) : 1;
-                    if (FirstReflection(first, sampleFlags, out Float probability))
+                    Float probability;
+                    if (FirstReflection(first, sampleFlags, &probability))
                     {
                         pdf += density[i] * probability * (dielectric ? FrDielectric(cosineSecond[i], etaUp) : 1);
                     }
@@ -920,7 +924,7 @@ namespace pbrt
                 {
                     Float R = FrDielectric(cosine, etaUp);
                     Float probability = R;
-                    if (bounce == 1 && !FirstReflection(R, sampleFlags, out probability))
+                    if (bounce == 1 && !FirstReflection(R, sampleFlags, &probability))
                     {
                         return default;
                     }
@@ -1029,20 +1033,20 @@ namespace pbrt
 
         // The matrix of one facet with a first element of 1, and false if the facet sends no light that way
         private bool Facet(BSDF bsdf, Vector3f a, Vector3f b, Vector3f m, Float cosine, Float etaRelative, bool reflected, bool fromCamera,
-                           out PolarisedLightSystem.Attenuation matrix)
+                           PolarisedLightSystem.Attenuation* matrix)
         {
             if (!dielectric)
             {
-                matrix = PolarisedFacet.Conductor(bsdf, 1, a, b, m, eta, k, fromCamera);
-                return PolarisedFacet.Normalise(matrix, FrComplex(cosine, eta, k), new SampledSpectrum(1f), out matrix);
+                *matrix = PolarisedFacet.Conductor(bsdf, 1, a, b, m, eta, k, fromCamera);
+                return PolarisedFacet.Normalise(*matrix, FrComplex(cosine, eta, k), new SampledSpectrum(1f), out *matrix);
             }
             Float scalar;
-            matrix = PolarisedFacet.Dielectric(bsdf, 1, a, b, m, cosine, etaRelative, reflected, fromCamera, out scalar);
+            *matrix = PolarisedFacet.Dielectric(bsdf, 1, a, b, m, cosine, etaRelative, reflected, fromCamera, &scalar);
             if (!(scalar > 0))
             {
                 return false;
             }
-            matrix *= new SampledSpectrum(1 / scalar);
+            *matrix *= new SampledSpectrum(1 / scalar);
             return true;
         }
 
@@ -1060,8 +1064,9 @@ namespace pbrt
                 PolarisedLightSystem.Attenuation chain = default;
                 for (int i = 0; i < walkCount; ++i)
                 {
+                    PolarisedLightSystem.Attenuation next;
                     if (!Facet(bsdf, walkA[i], walkB[i], walkM[i], walkCosine[i], walkEta[i], walkReflected[i], fromCamera,
-                               out PolarisedLightSystem.Attenuation next))
+                               &next))
                     {
                         return value;
                     }
@@ -1072,7 +1077,8 @@ namespace pbrt
                 return value;
             }
             Vector3f woUp = wo, wiUp = wi;
-            if (!(bool)value || !Orient(ref woUp, ref wiUp, out Float etaUp))
+            Float etaUp;
+            if (!(bool)value || !Orient(&woUp, &wiUp, &etaUp))
             {
                 return value;
             }
@@ -1090,8 +1096,9 @@ namespace pbrt
                 SampledSpectrum share = reflect ? Reflectance(cosine, etaUp) * (common / wiUp.z)
                                                 : new SampledSpectrum((1 - FrDielectric(cosine, etaUp)) * common / -wiUp.z);
                 // (the facet on the side of wo)
+                PolarisedLightSystem.Attenuation one;
                 if (Facet(bsdf, wo, wi, new Vector3f(wm.x, wm.y, wm.z * flip), cosine, etaUp, reflect, fromCamera,
-                          out PolarisedLightSystem.Attenuation one))
+                          &one))
                 {
                     Accumulate(ref sum, ref hasSum, ref total, one, share, directionExit, directionEnter);
                 }
@@ -1107,8 +1114,10 @@ namespace pbrt
                     Vector3f between = -woUp + 2 * cosineFirst[i] * q;
                     Vector3f first = new Vector3f(q.x, q.y, q.z * flip), second = new Vector3f(-q.x, -q.y, q.z * flip);
                     Vector3f betweenGiven = new Vector3f(between.x, between.y, between.z * flip);
-                    if (Facet(bsdf, wo, betweenGiven, first, cosineFirst[i], etaUp, true, fromCamera, out PolarisedLightSystem.Attenuation a) &&
-                        Facet(bsdf, -betweenGiven, wi, second, cosineSecond[i], etaUp, true, fromCamera, out PolarisedLightSystem.Attenuation b))
+                    PolarisedLightSystem.Attenuation b;
+                    PolarisedLightSystem.Attenuation a;
+                    if (Facet(bsdf, wo, betweenGiven, first, cosineFirst[i], etaUp, true, fromCamera, &a) &&
+                        Facet(bsdf, -betweenGiven, wi, second, cosineSecond[i], etaUp, true, fromCamera, &b))
                     {
                         SampledSpectrum share = Reflectance(cosineFirst[i], etaUp) * Reflectance(cosineSecond[i], etaUp) * (density[i] / wiUp.z);
                         Accumulate(ref sum, ref hasSum, ref total, PolarisedFacet.Compose(a, true, b, fromCamera), share, directionExit, directionEnter);
@@ -1226,12 +1235,12 @@ namespace pbrt
         // differentials of its ray; the same point at the end of a path from a light has the approximation; and the
         // weights of a bidirectional integrator take the two for one BSDF. With a BSDF that depends on the footprint as
         // this one does, that is two BSDFs, and the weights no longer add up. So the footprint is one function of the point.
-        private void Differentials(MaterialEvalContext ctx, out double dudx, out double dvdx, out double dudy, out double dvdy)
+        private void Differentials(MaterialEvalContext ctx, double* dudx, double* dvdx, double* dudy, double* dvdy)
         {
-            dudx = ctx.dudx;
-            dvdx = ctx.dvdx;
-            dudy = ctx.dudy;
-            dvdy = ctx.dvdy;
+            *dudx = ctx.dudx;
+            *dvdx = ctx.dvdx;
+            *dudy = ctx.dudy;
+            *dvdy = ctx.dvdy;
             SurfaceInteraction si = ctx.si;
             if (si == null || si.differentialsCamera == null || pbrt.GetOptions().disableTextureFiltering)
             {
@@ -1248,10 +1257,10 @@ namespace pbrt
             }
             double atb0x = pbrt.Dot(si.dpdu, dpdx), atb1x = pbrt.Dot(si.dpdv, dpdx);
             double atb0y = pbrt.Dot(si.dpdu, dpdy), atb1y = pbrt.Dot(si.dpdv, dpdy);
-            dudx = (ata11 * atb0x - ata01 * atb1x) * invDet;
-            dvdx = (ata00 * atb1x - ata01 * atb0x) * invDet;
-            dudy = (ata11 * atb0y - ata01 * atb1y) * invDet;
-            dvdy = (ata00 * atb1y - ata01 * atb0y) * invDet;
+            *dudx = (ata11 * atb0x - ata01 * atb1x) * invDet;
+            *dvdx = (ata00 * atb1x - ata01 * atb0x) * invDet;
+            *dudy = (ata11 * atb0y - ata01 * atb1y) * invDet;
+            *dvdy = (ata00 * atb1y - ata01 * atb0y) * invDet;
         }
 
         // The footprint of the ray on the map: the pixel is the parallelogram of the two differentials of (u, v), and a texel
@@ -1264,7 +1273,11 @@ namespace pbrt
         {
             double w = manifold.Width, h = manifold.Height;
             double cx = ctx.uv[0] * uScale * w - 0.5, cy = (1 - ctx.uv[1] * vScale) * h - 0.5;
-            Differentials(ctx, out double dudx, out double dvdx, out double dudy, out double dvdy);
+            double dvdy;
+            double dudy;
+            double dvdx;
+            double dudx;
+            Differentials(ctx, &dudx, &dvdx, &dudy, &dvdy);
             double ax = 0.5 * footprintScale * dudx * uScale * w, ay = -0.5 * footprintScale * dvdx * vScale * h;
             double bx = 0.5 * footprintScale * dudy * uScale * w, by = -0.5 * footprintScale * dvdy * vScale * h;
             double la = std.sqrt(ax * ax + ay * ay), lb = std.sqrt(bx * bx + by * by);

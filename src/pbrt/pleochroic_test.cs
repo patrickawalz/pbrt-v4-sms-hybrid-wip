@@ -29,19 +29,19 @@ namespace pbrt
             PleochroicData data = Make(1, 3, 7);
             SampledWavelengths lambda = SampledWavelengths.SampleVisible(0.5f);
             SampledSpectrum larger, smaller;
-            data.Modes(new Vector3f(0, 0, 1), lambda, out larger, out smaller);
+            data.Modes(new Vector3f(0, 0, 1), lambda, &larger, &smaller);
             EXPECT_NEAR(larger[0], 3.0, 1e-4);
             EXPECT_NEAR(smaller[0], 1.0, 1e-4);
-            data.Modes(new Vector3f(1, 0, 0), lambda, out larger, out smaller);
+            data.Modes(new Vector3f(1, 0, 0), lambda, &larger, &smaller);
             EXPECT_NEAR(larger[0], 7.0, 1e-4);
             EXPECT_NEAR(smaller[0], 3.0, 1e-4);
             Float r = 1 / (Float)std.sqrt(2.0);
-            data.Modes(new Vector3f(r, r, 0), lambda, out larger, out smaller);
+            data.Modes(new Vector3f(r, r, 0), lambda, &larger, &smaller);
             EXPECT_NEAR(larger[0], 7.0, 1e-4);
             EXPECT_NEAR(smaller[0], 2.0, 1e-4);
             // a uniaxial crystal (x = y): along the axis both modes are the ordinary one
             PleochroicData uniaxial = Make(2, 2, 5);
-            uniaxial.Modes(new Vector3f(0, 0, 1), lambda, out larger, out smaller);
+            uniaxial.Modes(new Vector3f(0, 0, 1), lambda, &larger, &smaller);
             EXPECT_NEAR(larger[0], 2.0, 1e-4);
             EXPECT_NEAR(smaller[0], 2.0, 1e-4);
         }

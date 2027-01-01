@@ -1627,7 +1627,7 @@ namespace pbrt
         [ThreadStatic] private static CachedCell[] cellCache;
         private const int CacheSize = 4096;
 
-        private bool CellCentre(long cx, long cy, long cz, out Vector3f centre)
+        private unsafe bool CellCentre(long cx, long cy, long cz, Vector3f* centre)
         {
             CachedCell[] cache = cellCache;
             if (cache == null)
@@ -1638,27 +1638,27 @@ namespace pbrt
             int slot = (int)((hash ^ (hash >> 29)) % CacheSize);
             if (cache[slot].owner == owner && cache[slot].x == cx && cache[slot].y == cy && cache[slot].z == cz)
             {
-                centre = cache[slot].centre;
+                *centre = cache[slot].centre;
                 return cache[slot].kept;
             }
             bool kept = rule == null || rule.Holds(cx, cy, cz);
-            centre = new Vector3f(cx + 0.5f, cy + 0.5f, cz + 0.5f);
+            *centre = new Vector3f(cx + 0.5f, cy + 0.5f, cz + 0.5f);
             if (kept && jitter > 0)
             {
                 ulong state = SdfCellRandom.Seed(cx, cy, cz, seed, 3);
-                centre = centre + jitter * new Vector3f(SdfCellRandom.Next(ref state) - 0.5f, SdfCellRandom.Next(ref state) - 0.5f, SdfCellRandom.Next(ref state) - 0.5f);
+                *centre = *centre + jitter * new Vector3f(SdfCellRandom.Next(ref state) - 0.5f, SdfCellRandom.Next(ref state) - 0.5f, SdfCellRandom.Next(ref state) - 0.5f);
             }
             cache[slot].x = cx;
             cache[slot].y = cy;
             cache[slot].z = cz;
             cache[slot].owner = owner;
             cache[slot].kept = kept;
-            cache[slot].centre = centre;
+            cache[slot].centre = *centre;
             return kept;
         }
 
         // The distance in cell units about the cell of the scaled point
-        public Float Scaled(Vector3f pw)
+        public unsafe Float Scaled(Vector3f pw)
         {
             long qx = (long)std.floor(pw.x), qy = (long)std.floor(pw.y), qz = (long)std.floor(pw.z);
             Float best = Float.PositiveInfinity;
@@ -1669,7 +1669,8 @@ namespace pbrt
                     for (int i = -1; i <= 1; ++i)
                     {
                         long cx = qx + i, cy = qy + j, cz = qz + k;
-                        if (!CellCentre(cx, cy, cz, out Vector3f centre))
+                        Vector3f centre;
+                        if (!CellCentre(cx, cy, cz, &centre))
                         {
                             continue;
                         }

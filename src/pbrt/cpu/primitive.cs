@@ -184,7 +184,8 @@ namespace pbrt
         {
             if (triangle != null && alpha == null && !(cameraInvisible && r.cameraRay))
             {
-                if (!triangle.IntersectDeferred(r, tMax, out TriangleIntersection triangleHit))
+                TriangleIntersection triangleHit;
+                if (!triangle.IntersectDeferred(r, tMax, &triangleHit))
                 {
                     return false;
                 }
@@ -288,7 +289,8 @@ namespace pbrt
         {
             if (triangle != null)
             {
-                if (!triangle.IntersectDeferred(r, tMax, out TriangleIntersection triangleHit))
+                TriangleIntersection triangleHit;
+                if (!triangle.IntersectDeferred(r, tMax, &triangleHit))
                 {
                     return false;
                 }

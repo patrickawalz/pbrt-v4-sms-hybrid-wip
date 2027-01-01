@@ -72,34 +72,34 @@ namespace pbrt
         }
 
         // The permittivity, its real and imaginary part, at a wavelength
-        public void Permittivity(double lambda, out double real, out double imaginary)
+        public unsafe void Permittivity(double lambda, double* real, double* imaginary)
         {
             double e = ElectronVoltNanometres / lambda;
             double wp2 = (double)plasmaEnergy * plasmaEnergy;
             // The Drude term: -f0 wp^2 / (E (E + i G0)) = -f0 wp^2 (E - i G0) / (E (E^2 + G0^2))
             double g0 = drudeWidth;
             double drude = drudeStrength * wp2 / (e * (e * e + g0 * g0));
-            real = epsilonInfinity - drude * e;
-            imaginary = drude * g0;
+            *real = epsilonInfinity - drude * e;
+            *imaginary = drude * g0;
             // The Lorentz terms: f wp^2 / (Ej^2 - E^2 - i E G) = f wp^2 (Ej^2 - E^2 + i E G) / ((Ej^2 - E^2)^2 + (E G)^2)
             for (int j = 0; j < oscillators.Length; j += 3)
             {
                 double f = oscillators[j], ej = oscillators[j + 1], g = oscillators[j + 2];
                 double d = ej * ej - e * e;
                 double denominator = d * d + e * e * g * g;
-                real += f * wp2 * d / denominator;
-                imaginary += f * wp2 * e * g / denominator;
+                *real += f * wp2 * d / denominator;
+                *imaginary += f * wp2 * e * g / denominator;
             }
         }
 
-        private double Value(double lambda)
+        private unsafe double Value(double lambda)
         {
             if (!(lambda > 0))
             {
                 return 0;
             }
             double real, imaginary;
-            Permittivity(lambda, out real, out imaginary);
+            Permittivity(lambda, &real, &imaginary);
             double magnitude = std.sqrt(real * real + imaginary * imaginary);
             // n + i k = sqrt(eps)
             if (component == Component.N)

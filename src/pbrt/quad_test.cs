@@ -13,13 +13,13 @@ namespace pbrt
 {
     public static unsafe class QuadTests
     {
-        private static Point3f[] RandomFrame(Random random, out Vector3f ex, out Vector3f ey, out Vector3f ez)
+        private static Point3f[] RandomFrame(Random random, Vector3f* ex, Vector3f* ey, Vector3f* ez)
         {
             Vector3f a = RandomDirection(random);
             Vector3f helper = std.abs(a.x) < 0.9f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
-            ex = pbrt.Normalize(pbrt.Cross(helper, a));
-            ey = pbrt.Cross(a, ex);
-            ez = a;
+            *ex = pbrt.Normalize(pbrt.Cross(helper, a));
+            *ey = pbrt.Cross(a, *ex);
+            *ez = a;
             return null;
         }
 
@@ -32,12 +32,12 @@ namespace pbrt
         }
 
         // Four points of a random convex quadrilateral in a random plane, counterclockwise around ez, as the points of a polygon around a center
-        internal static Point3f[] RandomQuad(Random random, Point3f center, Float size, out Vector3f ez)
+        internal static Point3f[] RandomQuad(Random random, Point3f center, Float size, Vector3f* ez)
         {
             while (true)
             {
                 Vector3f ex, ey;
-                RandomFrame(random, out ex, out ey, out ez);
+                RandomFrame(random, &ex, &ey, ez);
                 Point3f[] p = new Point3f[4];
                 double offset = random.NextDouble() * 2 * Math.PI;
                 for (int i = 0; i < 4; ++i)
@@ -47,7 +47,7 @@ namespace pbrt
                     p[i] = center + (Float)(radius * std.cos(angle)) * ex + (Float)(radius * std.sin(angle)) * ey;
                 }
                 int rotation;
-                if (Quad.Classify(p[0], p[1], p[2], p[3], out rotation))
+                if (Quad.Classify(p[0], p[1], p[2], p[3], &rotation))
                 {
                     return p;
                 }
@@ -87,7 +87,7 @@ namespace pbrt
             int count = 0;
             for (int trial = 0; trial < 400; ++trial)
             {
-                Point3f[] p = RandomQuad(random, new Point3f(0, 0, 0), 1, out ez);
+                Point3f[] p = RandomQuad(random, new Point3f(0, 0, 0), 1, &ez);
                 if (trial % 4 == 1)
                 {
                     // a parallelogram: the fourth corner is p1 + p3 - p0
@@ -99,7 +99,7 @@ namespace pbrt
                     p[2] = p[1] + 0.5f * (p[3] - p[0]);
                 }
                 int rotation;
-                if (!Quad.Classify(p[0], p[1], p[2], p[3], out rotation))
+                if (!Quad.Classify(p[0], p[1], p[2], p[3], &rotation))
                 {
                     continue;
                 }
@@ -111,7 +111,7 @@ namespace pbrt
                     // the coordinates (alpha, beta) of the point in the frame: p - p0 = alpha (p1 - p0) + beta (p3 - p0)
                     double alpha = u * (1 + v * (a11 - 1)), beta = v * (1 + u * (b11 - 1));
                     double u2, v2;
-                    Quad.SolveBilinear(a11, b11, alpha, beta, out u2, out v2);
+                    Quad.SolveBilinear(a11, b11, alpha, beta, &u2, &v2);
                     EXPECT_NEAR(u, u2, 2e-6);
                     EXPECT_NEAR(v, v2, 2e-6);
                     ++count;
@@ -125,21 +125,21 @@ namespace pbrt
         public static void Quad_ClassifyAcceptsPlanarConvexOnly()
         {
             int rotation;
-            EXPECT_TRUE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(1, 0, 0), new Point3f(1, 1, 0), new Point3f(0, 1, 0), out rotation));
+            EXPECT_TRUE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(1, 0, 0), new Point3f(1, 1, 0), new Point3f(0, 1, 0), &rotation));
             EXPECT_EQ(0, rotation);
             // a long thin trapezoid and a large coordinate offset
-            EXPECT_TRUE(Quad.Classify(new Point3f(1000, 1000, 1000), new Point3f(1010, 1000, 1000), new Point3f(1008, 1001, 1000), new Point3f(1002, 1001, 1000), out rotation));
+            EXPECT_TRUE(Quad.Classify(new Point3f(1000, 1000, 1000), new Point3f(1010, 1000, 1000), new Point3f(1008, 1001, 1000), new Point3f(1002, 1001, 1000), &rotation));
             // a quad given clockwise is still a quad (its normal points the other way)
-            EXPECT_TRUE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(0, 1, 0), new Point3f(1, 1, 0), new Point3f(1, 0, 0), out rotation));
+            EXPECT_TRUE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(0, 1, 0), new Point3f(1, 1, 0), new Point3f(1, 0, 0), &rotation));
             // not planar
-            EXPECT_FALSE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(1, 0, 0), new Point3f(1, 1, 0.2f), new Point3f(0, 1, 0), out rotation));
+            EXPECT_FALSE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(1, 0, 0), new Point3f(1, 1, 0.2f), new Point3f(0, 1, 0), &rotation));
             // concave (the corner p2 is inside the triangle p3 p0 p1)
-            EXPECT_FALSE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(1, 0, 0), new Point3f(0.2f, 0.2f, 0), new Point3f(0, 1, 0), out rotation));
+            EXPECT_FALSE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(1, 0, 0), new Point3f(0.2f, 0.2f, 0), new Point3f(0, 1, 0), &rotation));
             // a bow tie
-            EXPECT_FALSE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(1, 1, 0), new Point3f(1, 0, 0), new Point3f(0, 1, 0), out rotation));
+            EXPECT_FALSE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(1, 1, 0), new Point3f(1, 0, 0), new Point3f(0, 1, 0), &rotation));
             // two coincident corners (a triangle) and a collinear corner
-            EXPECT_FALSE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(0, 0, 0), new Point3f(1, 0, 0), new Point3f(0, 1, 0), out rotation));
-            EXPECT_FALSE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(0.5f, 0, 0), new Point3f(1, 0, 0), new Point3f(0, 1, 0), out rotation));
+            EXPECT_FALSE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(0, 0, 0), new Point3f(1, 0, 0), new Point3f(0, 1, 0), &rotation));
+            EXPECT_FALSE(Quad.Classify(new Point3f(0, 0, 0), new Point3f(0.5f, 0, 0), new Point3f(1, 0, 0), new Point3f(0, 1, 0), &rotation));
 
             // a mesh creates a Quad for the first and two Triangles for the second
             List<Point3f> points = new List<Point3f> { new Point3f(0, 0, 0), new Point3f(1, 0, 0), new Point3f(1, 1, 0), new Point3f(0, 1, 0), new Point3f(2, 0, 0),
@@ -166,7 +166,7 @@ namespace pbrt
             {
                 Vector3f ez;
                 Point3f center = new Point3f((Float)(random.NextDouble() * 4 - 2), (Float)(random.NextDouble() * 4 - 2), (Float)(random.NextDouble() * 4 - 2));
-                Point3f[] p = RandomQuad(random, center, (Float)(0.1 + random.NextDouble() * 3), out ez);
+                Point3f[] p = RandomQuad(random, center, (Float)(0.1 + random.NextDouble() * 3), &ez);
                 // the texture coordinates of the corners: a skewed affine map, the same in every rotation
                 Point2f[] uv = trial % 2 == 0 ? null : new Point2f[] { new Point2f(0.1f, 0.2f), new Point2f(0.9f, 0.3f), new Point2f(1.1f, 0.8f), new Point2f(0.0f, 1.0f) };
                 Quad quad = MakeQuad(p, uv);
@@ -270,7 +270,7 @@ namespace pbrt
             for (int grid = 0; grid < 8; ++grid)
             {
                 Vector3f ex, ey, ez;
-                RandomFrame(random, out ex, out ey, out ez);
+                RandomFrame(random, &ex, &ey, &ez);
                 Point3f origin = new Point3f((Float)(random.NextDouble() * 6 - 3), (Float)(random.NextDouble() * 6 - 3), (Float)(random.NextDouble() * 6 - 3));
                 Float scale = grid % 2 == 0 ? 1 : 0.01f;
                 Point3f[] vertex = new Point3f[(n + 1) * (n + 1)];
@@ -374,7 +374,7 @@ namespace pbrt
             for (int grid = 0; grid < 8; ++grid)
             {
                 Vector3f ex, ey, ez;
-                RandomFrame(random, out ex, out ey, out ez);
+                RandomFrame(random, &ex, &ey, &ez);
                 Point3f origin = new Point3f((Float)(random.NextDouble() * 6 - 3), (Float)(random.NextDouble() * 6 - 3), (Float)(random.NextDouble() * 6 - 3));
                 Point3f[] vertex = new Point3f[(n + 1) * (n + 1)];
                 for (int j = 0; j <= n; ++j)
@@ -713,9 +713,9 @@ namespace pbrt
             {
                 Vector3f ez;
                 Point3f center = new Point3f((Float)(4 * random.NextDouble() - 2), (Float)(4 * random.NextDouble() - 2), (Float)(4 * random.NextDouble() - 2));
-                Point3f[] corners = RandomQuad(random, center, (Float)(0.3 + 2 * random.NextDouble()), out ez);
+                Point3f[] corners = RandomQuad(random, center, (Float)(0.3 + 2 * random.NextDouble()), &ez);
                 Vector3f nx, ny, nz;
-                RandomFrame(random, out nx, out ny, out nz);
+                RandomFrame(random, &nx, &ny, &nz);
                 Point3f p = new Point3f(0, 0, 0);
                 double[] x = new double[4], y = new double[4], z = new double[4];
                 LocalCorners(corners, p, nx, ny, nz, x, y, z);
@@ -870,7 +870,7 @@ namespace pbrt
                 double distance = 0.2 + 6 * random.NextDouble();
                 Vector3f direction = RandomDirection(random);
                 Point3f center = new Point3f((Float)(distance * direction.x), (Float)(distance * direction.y), (Float)(distance * direction.z));
-                Point3f[] corners = RandomQuad(random, center, (Float)(0.1 + 3 * random.NextDouble()), out ez);
+                Point3f[] corners = RandomQuad(random, center, (Float)(0.1 + 3 * random.NextDouble()), &ez);
                 double[] x = new double[4], y = new double[4], z = new double[4];
                 for (int k = 0; k < 4; ++k)
                 {
@@ -962,7 +962,8 @@ namespace pbrt
             int n = 40000;
             for (int i = 0; i < n; ++i)
             {
-                EXPECT_TRUE(light.SampleArea(new Point2f((Float)random.NextDouble(), (Float)random.NextDouble()), out Interaction y, out Float pdfArea));
+                Float pdfArea;
+                EXPECT_TRUE(light.SampleArea(new Point2f((Float)random.NextDouble(), (Float)random.NextDouble()), out Interaction y, &pdfArea));
                 EXPECT_NEAR(light.PdfArea(), pdfArea, 1e-5);
                 mx += y.p().x / n;
                 my += y.p().y / n;

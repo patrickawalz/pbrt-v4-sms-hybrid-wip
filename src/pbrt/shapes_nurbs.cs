@@ -1238,16 +1238,16 @@ namespace pbrt
                 }
                 // independent uniform points from here on (the first point is uniform in the cell and accepted with probability |visible| / |cell|, the others
                 // are standard rejection sampling, so the accepted point is uniform in the visible part)
-                x = NextUniform(ref state);
-                y = NextUniform(ref state);
+                x = NextUniform(&state);
+                y = NextUniform(&state);
             }
             return default;
         }
 
-        private static double NextUniform(ref ulong state)
+        private static double NextUniform(ulong* state)
         {
-            state += 0x9E3779B97F4A7C15UL;
-            ulong z = state;
+            *state += 0x9E3779B97F4A7C15UL;
+            ulong z = *state;
             z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
             z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
             z ^= z >> 31;

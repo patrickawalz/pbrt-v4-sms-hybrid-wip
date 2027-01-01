@@ -120,20 +120,20 @@ namespace pbrt
         // The objects that have another shape too, an animated one or a transform that is not a similarity: no exact solutions
         public readonly HashSet<CasterKey> notAnalytic = new HashSet<CasterKey>();
 
-        static bool PlaneOf(Shape shape, out AnalyticPlane plane)
+        static unsafe bool PlaneOf(Shape shape, AnalyticPlane* plane)
         {
-            plane = default(AnalyticPlane);
+            *plane = default(AnalyticPlane);
             if (shape is Triangle triangle)
             {
-                return triangle.AnalyticPlane(out plane.point, out plane.normal);
+                return triangle.AnalyticPlane(&plane->point, &plane->normal);
             }
             if (shape is BilinearPatch patch)
             {
-                return patch.AnalyticPlane(out plane.point, out plane.normal);
+                return patch.AnalyticPlane(&plane->point, &plane->normal);
             }
             if (shape is Disk disk)
             {
-                return disk.AnalyticPlane(out plane.point, out plane.normal);
+                return disk.AnalyticPlane(&plane->point, &plane->normal);
             }
             return false;
         }
@@ -181,7 +181,7 @@ namespace pbrt
             }
         }
 
-        public void AddAnalytic(Material material, Light areaLight, Shape shape)
+        public unsafe void AddAnalytic(Material material, Light areaLight, Shape shape)
         {
             if (material == null)
             {
@@ -196,7 +196,8 @@ namespace pbrt
             {
                 return;
             }
-            if (PlaneOf(shape, out AnalyticPlane flat))
+            AnalyticPlane flat;
+            if (PlaneOf(shape, &flat))
             {
                 if (analytic.ContainsKey(key))
                 {
@@ -228,11 +229,11 @@ namespace pbrt
             bool ok = analytic.ContainsKey(key) == false && planes.ContainsKey(key) == false;
             if (ok && shape is Sphere sphere)
             {
-                ok = sphere.AnalyticMirror(out placed);
+                ok = sphere.AnalyticMirror(&placed);
             }
             else if (ok && shape is Cylinder cylinder)
             {
-                ok = cylinder.AnalyticMirror(out placed);
+                ok = cylinder.AnalyticMirror(&placed);
             }
             else
             {
@@ -388,14 +389,15 @@ namespace pbrt
             return SampleSeed(tracer, x0, key, rs, out seedIntr, out seedBsdf) && ManifoldSolver.SameObject(seedIntr, caster.intr);
         }
 
-        bool SampleSeed(ManifoldTracer tracer, Interaction x0, CasterKey key, VolumePathSupport.Services rs, out SurfaceInteraction seedIntr,
+        unsafe bool SampleSeed(ManifoldTracer tracer, Interaction x0, CasterKey key, VolumePathSupport.Services rs, out SurfaceInteraction seedIntr,
                         out BSDF seedBsdf)
         {
-            return SampleSeed(tracer, x0, key, rs, out seedIntr, out seedBsdf, out Vector3f unusedDirection);
+            Vector3f unusedDirection;
+            return SampleSeed(tracer, x0, key, rs, out seedIntr, out seedBsdf, &unusedDirection);
         }
 
-        bool SampleSeed(ManifoldTracer tracer, Interaction x0, CasterKey key, VolumePathSupport.Services rs, out SurfaceInteraction seedIntr,
-                        out BSDF seedBsdf, out Vector3f direction)
+        unsafe bool SampleSeed(ManifoldTracer tracer, Interaction x0, CasterKey key, VolumePathSupport.Services rs, out SurfaceInteraction seedIntr,
+                        out BSDF seedBsdf, Vector3f* direction)
         {
             seedIntr = null;
             seedBsdf = default;
@@ -410,7 +412,7 @@ namespace pbrt
                 Float z = 1 - 2 * u0;
                 Float r = std.sqrt(std.max((Float)0, 1 - z * z));
                 Float phi = 2 * Pi * u1;
-                direction = new Vector3f(r * std.cos(phi), r * std.sin(phi), z);
+                *direction = new Vector3f(r * std.cos(phi), r * std.sin(phi), z);
             }
             else
             {
@@ -420,32 +422,34 @@ namespace pbrt
                 Float sinTheta = std.sqrt(std.max((Float)0, 1 - cosTheta * cosTheta));
                 Float phi = 2 * Pi * u1;
                 Vector3f axis = toCenter / distance;
-                ManifoldSolver.CoordinateSystem(axis, out Vector3f s, out Vector3f t);
-                direction = s * (sinTheta * std.cos(phi)) + t * (sinTheta * std.sin(phi)) + axis * cosTheta;
+                Vector3f t;
+                Vector3f s;
+                ManifoldSolver.CoordinateSystem(axis, &s, &t);
+                *direction = s * (sinTheta * std.cos(phi)) + t * (sinTheta * std.sin(phi)) + axis * cosTheta;
             }
-            Ray ray = new Ray(ManifoldSolver.RayOrigin(x0, direction), direction, x0.time);
+            Ray ray = new Ray(ManifoldSolver.RayOrigin(x0, *direction), *direction, x0.time);
             return tracer.Trace(ray, Infinity, out seedIntr, out seedBsdf);
         }
 
         // One walk of a connection where no surface of the line to the end bends the light: the object is the one of the list at `index` (the connection
         // chose it among all with the probability 1 / casterCount), the surface at the seed gives its material to the walk. `caster` is that surface.
-        public bool WalkObject(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, int index, bool reflect, SampledWavelengths lambda, int maxIterations,
-                               VolumePathSupport.Services rs, out ManifoldSurface caster, out ManifoldVertex vtx, out SurfaceInteraction finalIntr,
-                               out BSDF finalBsdf, out Float g, out Float det1, out Float det2)
+        public unsafe bool WalkObject(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, int index, bool reflect, SampledWavelengths lambda, int maxIterations,
+                               VolumePathSupport.Services rs, out ManifoldSurface caster, ManifoldVertex* vtx, out SurfaceInteraction finalIntr,
+                               out BSDF finalBsdf, Float* g, Float* det1, Float* det2)
         {
             caster = null;
-            vtx = default;
+            *vtx = default;
             finalIntr = null;
             finalBsdf = default;
-            g = 0;
-            det1 = 0;
-            det2 = 0;
+            *g = 0;
+            *det1 = 0;
+            *det2 = 0;
             CasterKey key = keys[index];
             LastMass = 1;
             if (tiles > 1)
             {
-                return WalkObjectPartitioned(tracer, x0, ep, index, reflect, lambda, maxIterations, rs, out caster, out vtx, out finalIntr, out finalBsdf, out g,
-                                             out det1, out det2);
+                return WalkObjectPartitioned(tracer, x0, ep, index, reflect, lambda, maxIterations, rs, out caster, vtx, out finalIntr, out finalBsdf, g,
+                                             det1, det2);
             }
             if (!SampleSeed(tracer, x0, key, rs, out SurfaceInteraction seedIntr, out BSDF seedBsdf) || !key.Matches(seedIntr))
             {
@@ -464,8 +468,8 @@ namespace pbrt
                 caster = caster.Reflecting();
             }
             ManifoldVertex seed = ManifoldSolver.InitVertex(seedIntr, caster.etaVertex);
-            bool solved = ManifoldSolver.SolveSingleVertex(tracer, x0, x0.time, ep, caster, caster.etaVertex, maxIterations, true, seed, out vtx,
-                                                           out finalIntr, out finalBsdf, out g, out det1, out det2);
+            bool solved = ManifoldSolver.SolveSingleVertex(tracer, x0, x0.time, ep, caster, caster.etaVertex, maxIterations, true, seed, out *vtx,
+                                                           out finalIntr, out finalBsdf, out *g, out *det1, out *det2);
             ManifoldStats.Count(solved ? "sms-walk-solved" : "sms-walk-failed");
             return solved;
         }
@@ -520,7 +524,7 @@ namespace pbrt
         }
 
         // (`reflect`: the reflection of a smooth dielectric, in the place of a mirror)
-        bool IsExactMirror(ManifoldTracer tracer, CasterKey key, AnalyticMirrorShape shape, bool reflect)
+        unsafe bool IsExactMirror(ManifoldTracer tracer, CasterKey key, AnalyticMirrorShape shape, bool reflect)
         {
             System.Collections.Concurrent.ConcurrentDictionary<CasterKey, bool> status = reflect ? reflectorStatus : mirrorStatus;
             if (status.TryGetValue(key, out bool known))
@@ -530,7 +534,7 @@ namespace pbrt
             Vector3f first;
             Vector3f second;
             Vector3f axisOfProbes = shape.cylinder ? shape.axis : new Vector3f(0, 0, 1);
-            ManifoldSolver.CoordinateSystem(axisOfProbes, out first, out second);
+            ManifoldSolver.CoordinateSystem(axisOfProbes, &first, &second);
             Float middle = shape.cylinder ? 0.5f * (shape.zLow + shape.zHigh) : 0;
             Vector3f[] directions = new Vector3f[] { first, second, -first, -second };
             for (int i = 0; i < directions.Length + 2; ++i)
@@ -628,7 +632,7 @@ namespace pbrt
         }
 
         // (`reflect`: the reflections of a smooth dielectric object, whose surface reflects as a mirror does: the same solutions, with its reflectance)
-        public bool SolveExact(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, CasterKey key, bool reflect, int maxIterations, List<ManifoldSurface> surfaces,
+        public unsafe bool SolveExact(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, CasterKey key, bool reflect, int maxIterations, List<ManifoldSurface> surfaces,
                                List<ManifoldVertex> vertices, List<SurfaceInteraction> intrs, List<BSDF> bsdfs, List<Float> terms)
         {
             Point3f from = x0.p();
@@ -660,7 +664,8 @@ namespace pbrt
                     Float far = 1e4f * (Distance(from, shape.center) + shape.radius + 1);
                     to = from + ep.dir * far;
                 }
-                count = AnalyticMirrorRoots.Solve(shape, from, to, points, normals, out bool degenerate);
+                bool degenerate;
+                count = AnalyticMirrorRoots.Solve(shape, from, to, points, normals, &degenerate);
                 if (degenerate)
                 {
                     return false;
@@ -677,7 +682,7 @@ namespace pbrt
         }
 
         // Whether `found` is one of the exact solutions of the connection (the walks of CountTrials need not estimate its probability: it is 1)
-        bool IsExactSolution(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, ManifoldSurface caster, Point3f found)
+        unsafe bool IsExactSolution(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, ManifoldSurface caster, Point3f found)
         {
             CasterKey key = new CasterKey(caster.intr.material, caster.intr.areaLight);
             bool reflect = caster.reflects && caster.dielectric != null;
@@ -704,7 +709,8 @@ namespace pbrt
             }
             Point3f[] points = new Point3f[AnalyticMirrorRoots.MaxRoots];
             Vector3f[] normals = new Vector3f[AnalyticMirrorRoots.MaxRoots];
-            int count = AnalyticMirrorRoots.Solve(shape, from, to, points, normals, out bool degenerate);
+            bool degenerate;
+            int count = AnalyticMirrorRoots.Solve(shape, from, to, points, normals, &degenerate);
             if (degenerate)
             {
                 return false;
@@ -728,15 +734,15 @@ namespace pbrt
         // The solution that the solver finds from the surface of the object on the straight line from x0 to the end (the solve of manifold next event estimation:
         // no random number in it, so the connection finds this solution with probability 1 and it needs no series of walks). False where the line does not
         // meet the object first or the solve fails. `surface` is the surface of the line.
-        public bool FirstSolution(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, CasterKey key, bool reflect, int maxIterations, out ManifoldSurface surface,
-                                  out ManifoldVertex vtx, out SurfaceInteraction finalIntr, out BSDF finalBsdf, out Float g, out Float slack)
+        public unsafe bool FirstSolution(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, CasterKey key, bool reflect, int maxIterations, out ManifoldSurface surface,
+                                  ManifoldVertex* vtx, out SurfaceInteraction finalIntr, out BSDF finalBsdf, Float* g, Float* slack)
         {
             surface = null;
-            vtx = default;
+            *vtx = default;
             finalIntr = null;
             finalBsdf = default;
-            g = 0;
-            slack = 0;
+            *g = 0;
+            *slack = 0;
             if (!firstSolutions)
             {
                 return false;
@@ -770,13 +776,13 @@ namespace pbrt
             {
                 surface = surface.Reflecting();
             }
-            if (!ManifoldSolver.SolveSingleVertex(tracer, x0, x0.time, ep, surface, surface.etaVertex, maxIterations, false, default(ManifoldVertex), out vtx,
-                                                  out finalIntr, out finalBsdf, out g, out Float det1, out Float det2))
+            if (!ManifoldSolver.SolveSingleVertex(tracer, x0, x0.time, ep, surface, surface.etaVertex, maxIterations, false, default(ManifoldVertex), out *vtx,
+                                                  out finalIntr, out finalBsdf, out *g, out Float det1, out Float det2))
             {
                 ManifoldStats.Count("sms-first-solution-none");
                 return false;
             }
-            slack = ManifoldSolver.LastSolveSlack;
+            *slack = ManifoldSolver.LastSolveSlack;
             ManifoldStats.Count("sms-first-solution");
             return true;
         }
@@ -822,16 +828,19 @@ namespace pbrt
             return Distance(first, other) <= std.max(tolerance * Distance(x0.p(), first), 4 * slack);
         }
 
-        bool IsFirstSolution(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, ManifoldSurface caster, Point3f found, int maxIterations)
+        unsafe bool IsFirstSolution(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, ManifoldSurface caster, Point3f found, int maxIterations)
         {
             CasterKey key = new CasterKey(caster.intr.material, caster.intr.areaLight);
-            return FirstSolution(tracer, x0, ep, key, caster.reflects, maxIterations, out ManifoldSurface surface, out ManifoldVertex vtx, out SurfaceInteraction finalIntr,
-                                 out BSDF finalBsdf, out Float g, out Float slack) && SameSolution(x0, vtx.p, slack, found);
+            Float slack;
+            Float g;
+            ManifoldVertex vtx;
+            return FirstSolution(tracer, x0, ep, key, caster.reflects, maxIterations, out ManifoldSurface surface, &vtx, out SurfaceInteraction finalIntr,
+                                 out BSDF finalBsdf, &g, &slack) && SameSolution(x0, vtx.p, slack, found);
         }
 
         // (for a chain of 2 or more vertices the walk is the one of WalkChain, with the length of the chain among those of the strategy, and the walk finds
         // the solution again where it has the same length and all its vertices are within the tolerance)
-        public Float CountTrials(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, ManifoldSurface caster, Point3f[] found, Float share,
+        public unsafe Float CountTrials(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, ManifoldSurface caster, Point3f[] found, Float share,
                                  int maxIterations, VolumePathSupport.Services rs, int maxVertices = 1, bool plain = false)
         {
             // (`plain`: the solution was found by a walk alone, not by the exact solves: the series counts the walks as they are)
@@ -859,7 +868,7 @@ namespace pbrt
             if (tiles > 1 && found.Length == 1)
             {
                 CasterKey trialKey = new CasterKey(caster.intr.material, caster.intr.areaLight);
-                if (TileOf(x0.p(), trialKey, found[0], out trialX, out trialY))
+                if (TileOf(x0.p(), trialKey, found[0], &trialX, &trialY))
                 {
                     trialMass = MassOf(CurrentPrior(trialKey, ep.light), trialX, trialY);
                 }
@@ -904,7 +913,7 @@ namespace pbrt
         // objects of the manifold, each with the same probability, the seed from a direction in the cone of the object, the specular walk from the vertex
         // that it meets for the rest of the chain, and the Newton solve of the chain. The solution is the chain in `chain` (`length` vertices); false
         // where a step failed (the walks that fail are the walks of the experiment all the same).
-        public bool WalkChain(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, int maxVertices, int maxIterations, VolumePathSupport.Services rs,
+        public unsafe bool WalkChain(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, int maxVertices, int maxIterations, VolumePathSupport.Services rs,
                               ManifoldChainVertex[] chain, out int length, out Float g)
         {
             length = 0;
@@ -915,7 +924,8 @@ namespace pbrt
             }
             int n = 2 + std.min((int)(rs.GenerateRandomNumber() * (maxVertices - 1)), maxVertices - 2);
             CasterKey key = keys[std.min((int)(rs.GenerateRandomNumber() * keys.Count), keys.Count - 1)];
-            if (!SampleSeed(tracer, x0, key, rs, out SurfaceInteraction seedIntr, out BSDF seedBsdf, out Vector3f direction) || !key.Matches(seedIntr))
+            Vector3f direction;
+            if (!SampleSeed(tracer, x0, key, rs, out SurfaceInteraction seedIntr, out BSDF seedBsdf, &direction) || !key.Matches(seedIntr))
             {
                 ManifoldStats.Count("sms-chain-seed-missed");
                 return false;
@@ -1025,7 +1035,7 @@ namespace pbrt
 
         // The sampling step of the batch method where the connection chose the object `index` (as WalkObject); `caster` is the surface of the first walk that
         // reached the object
-        public void SampleBatchObject(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, int index, bool reflect, SampledWavelengths lambda, int maxIterations,
+        public unsafe void SampleBatchObject(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, int index, bool reflect, SampledWavelengths lambda, int maxIterations,
                                       VolumePathSupport.Services rs, out ManifoldSurface caster, List<ManifoldVertex> vertices, List<SurfaceInteraction> intrs,
                                       List<BSDF> bsdfs, List<Float> terms, List<int> counts)
         {
@@ -1034,8 +1044,12 @@ namespace pbrt
             List<Float> slacks = new List<Float>();
             for (int i = 0; i < batch; ++i)
             {
-                if (!WalkObject(tracer, x0, ep, index, reflect, lambda, maxIterations, rs, out ManifoldSurface walkCaster, out ManifoldVertex vtx,
-                                out SurfaceInteraction finalIntr, out BSDF finalBsdf, out Float g, out Float det1, out Float det2))
+                Float det2;
+                Float det1;
+                Float g;
+                ManifoldVertex vtx;
+                if (!WalkObject(tracer, x0, ep, index, reflect, lambda, maxIterations, rs, out ManifoldSurface walkCaster, &vtx,
+                                out SurfaceInteraction finalIntr, out BSDF finalBsdf, &g, &det1, &det2))
                 {
                     continue;
                 }

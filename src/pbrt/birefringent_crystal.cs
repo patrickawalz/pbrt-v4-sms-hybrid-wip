@@ -379,9 +379,9 @@ namespace pbrt
             return new SampledSpectrum(0f);
         }
 
-        private Choice Pick(List<Choice> choices, Float uc, BxDFReflTransFlags sampleFlags, out Float probability)
+        private Choice Pick(List<Choice> choices, Float uc, BxDFReflTransFlags sampleFlags, Float* probability)
         {
-            probability = 0;
+            *probability = 0;
             double total = 0;
             foreach (Choice c in choices)
             {
@@ -411,7 +411,7 @@ namespace pbrt
                     break;
                 }
             }
-            probability = (Float)(last.Weight / total);
+            *probability = (Float)(last.Weight / total);
             return last;
         }
 
@@ -430,7 +430,7 @@ namespace pbrt
             }
             List<Choice> choices = Choices(wo, token, mode == TransportMode.Radiance, out arriving);
             Float probability;
-            Choice c = Pick(choices, uc, sampleFlags, out probability);
+            Choice c = Pick(choices, uc, sampleFlags, &probability);
             if (c == null)
             {
                 return default;

@@ -48,10 +48,10 @@ namespace pbrt
             return ctx;
         }
 
-        static TextureDirections Directions(ref RNG rng)
+        static TextureDirections Directions(RNG* rng)
         {
-            return new TextureDirections(new Vector3f(rng.Uniform<Float>() - 0.3f, rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>() - 0.5f),
-                                         new Vector3f(rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>() - 0.3f, rng.Uniform<Float>() - 0.5f));
+            return new TextureDirections(new Vector3f(rng->Uniform<Float>() - 0.3f, rng->Uniform<Float>() - 0.5f, rng->Uniform<Float>() - 0.5f),
+                                         new Vector3f(rng->Uniform<Float>() - 0.5f, rng->Uniform<Float>() - 0.3f, rng->Uniform<Float>() - 0.5f));
         }
 
         // The central difference of a function of the context along a direction, with the step h
@@ -72,7 +72,7 @@ namespace pbrt
             for (int i = 0; i < count; ++i)
             {
                 TextureEvalContext ctx = Context(ref rng, footprint);
-                TextureDirections directions = Directions(ref rng);
+                TextureDirections directions = Directions(&rng);
                 double returned = analytic(ctx, directions, out double dfdu, out double dfdv);
                 EXPECT_LT(std.abs(returned - value(ctx)), 1e-6 * (1 + std.abs(returned)), name + ": the value with the derivatives is not Evaluate()");
                 for (int side = 0; side < 2; ++side)
@@ -227,7 +227,7 @@ namespace pbrt
                 for (int i = 0; i < 2000; ++i)
                 {
                     TextureEvalContext ctx = Context(ref rng, true);
-                    TextureDirections directions = Directions(ref rng);
+                    TextureDirections directions = Directions(&rng);
                     Vector3f gradient = Solid.Gradient(ctx.p);
                     double du = Dot(gradient, directions.dpdu), dv = Dot(gradient, directions.dpdv);
                     Float wu, wv, su, sv;
@@ -257,7 +257,7 @@ namespace pbrt
                     ctx.dudx = ctx.dudy = ctx.dvdx = ctx.dvdy = 0;
                     ctx.dpdx *= 0.02f;
                     ctx.dpdy *= 0.02f;
-                    TextureDirections directions = Directions(ref rng);
+                    TextureDirections directions = Directions(&rng);
                     directions.dpdu *= 2000;
                     directions.dpdv *= 2000;
                     Vector3f gradient = Solid.Gradient(ctx.p);
@@ -292,7 +292,7 @@ namespace pbrt
                 for (int i = 0; i < 2000; ++i)
                 {
                     TextureEvalContext ctx = Context(ref rng, false);
-                    TextureDirections directions = Directions(ref rng);
+                    TextureDirections directions = Directions(&rng);
                     Float cu, cv, wu, wv;
                     closed.Evaluate(ctx, directions, &cu, &cv);
                     world.Evaluate(ctx, directions, &wu, &wv);
@@ -405,7 +405,7 @@ namespace pbrt
             for (int i = 0; i < lines; ++i)
             {
                 TextureEvalContext ctx = Context(ref rng, false);
-                TextureDirections directions = Directions(ref rng);
+                TextureDirections directions = Directions(&rng);
                 Float length = 0.6f;
                 double[] sum = new double[NSpectrumSamples], size = new double[NSpectrumSamples];
                 for (int k = 0; k < steps; ++k)
@@ -563,7 +563,7 @@ namespace pbrt
             for (int i = 0; i < 200; ++i)
             {
                 TextureEvalContext ctx = Context(ref rng, (i & 1) == 0);
-                TextureDirections directions = Directions(ref rng);
+                TextureDirections directions = Directions(&rng);
                 Float du = .5f * (std.abs(ctx.dudx) + std.abs(ctx.dudy));
                 if (du == 0)
                 {

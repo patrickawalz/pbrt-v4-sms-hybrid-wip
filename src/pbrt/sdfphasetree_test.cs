@@ -278,12 +278,12 @@ namespace pbrt
         }
 
         // A cluster of blended parts about a center
-        private static string Cluster(ref RNG rng, Float cx, Float cy, Float cz, int parts)
+        private static string Cluster(RNG* rng, Float cx, Float cy, Float cz, int parts)
         {
             string cluster = "";
             for (int i = 0; i < parts; ++i)
             {
-                Float x = cx + 0.25f * (2 * rng.Uniform<Float>() - 1), y = cy + 0.25f * (2 * rng.Uniform<Float>() - 1), z = cz + 0.25f * (2 * rng.Uniform<Float>() - 1);
+                Float x = cx + 0.25f * (2 * rng->Uniform<Float>() - 1), y = cy + 0.25f * (2 * rng->Uniform<Float>() - 1), z = cz + 0.25f * (2 * rng->Uniform<Float>() - 1);
                 string part = "translate(" + (i % 2 == 0 ? "sphere(0.1)" : "torus(0.12, 0.04)") + ", " + x.ToString("F3") + ", " + y.ToString("F3") + ", " + z.ToString("F3") + ")";
                 cluster = i == 0 ? part : "smoothunion(" + cluster + ", " + part + ", 0.06)";
             }
@@ -335,8 +335,8 @@ namespace pbrt
         public static void SdfPhaseTree_Accelerated()
         {
             RNG rng = new RNG(63);
-            string a = Cluster(ref rng, -0.6f, -0.4f, 0, 8), b = Cluster(ref rng, 0.5f, -0.3f, 0.3f, 8), c = Cluster(ref rng, 0, 0.5f, -0.4f, 8);
-            string d = Cluster(ref rng, -0.3f, 0.2f, 0.5f, 8);
+            string a = Cluster(&rng, -0.6f, -0.4f, 0, 8), b = Cluster(&rng, 0.5f, -0.3f, 0.3f, 8), c = Cluster(&rng, 0, 0.5f, -0.4f, 8);
+            string d = Cluster(&rng, -0.3f, 0.2f, 0.5f, 8);
             string tree = "under(under(under(phase(" + a + ", 0), phase(" + b + ", 1)), phase(" + c + ", 2)), phase(" + d + ", 1))";
             CheckAccelerated(tree);
             CheckAccelerated("merge(" + tree + ", 1)");

@@ -135,11 +135,11 @@ namespace pbrt
             return copy;
         }
 
-        private pstd.optional<BSDFSample> RisSample(Vector3f wo, Float u, Point2f u2, TransportMode mode, bool wantMatrix, out bool polarised,
-                                                    out PolarisedLightSystem.Attenuation matrix)
+        private pstd.optional<BSDFSample> RisSample(Vector3f wo, Float u, Point2f u2, TransportMode mode, bool wantMatrix, bool* polarised,
+                                                    PolarisedLightSystem.Attenuation* matrix)
         {
-            polarised = false;
-            matrix = default;
+            *polarised = false;
+            *matrix = default;
             // The candidate of the BxDF
             bool polarised0 = false;
             PolarisedLightSystem.Attenuation matrix0 = default;
@@ -194,8 +194,8 @@ namespace pbrt
                 {
                     return default;
                 }
-                polarised = polarised0;
-                matrix = matrix0;
+                *polarised = polarised0;
+                *matrix = matrix0;
                 return new BSDFSample(s0.f, wi0Render, pdf, s0.flags, s0.eta, true);
             }
             if (!(weight1 > 0))
@@ -210,7 +210,7 @@ namespace pbrt
             if (wantMatrix)
             {
                 // (the matrix of the scattering for the pair of directions, as next event estimation asks for it)
-                f1 = bxdf.f(this, wo, wi1, mode, out polarised, out matrix);
+                f1 = bxdf.f(this, wo, wi1, mode, out *polarised, out *matrix);
             }
             BxDFFlags all = bxdf.Flags();
             BxDFFlags flags = (wo.z * wi1.z > 0 ? BxDFFlags.Reflection : BxDFFlags.Transmission) | (IsDiffuse(all) ? BxDFFlags.Diffuse : BxDFFlags.Glossy);
@@ -277,19 +277,19 @@ namespace pbrt
 
         // The sample of a guided BSDF: `fromBxDF` is the sample of the BxDF (in the shading frame) for the part of u beyond guideProbability.
         // Returns false if the direction comes from the guide (then `guided` is that direction in the shading frame and uRemapped is unused).
-        private bool GuideChoice(ref Float u, Point2f u2, out Vector3f wiRender, out Vector3f wi)
+        private bool GuideChoice(Float* u, Point2f u2, Vector3f* wiRender, Vector3f* wi)
         {
-            if (u < guideProbability)
+            if (*u < guideProbability)
             {
                 openpgl.Vector2 square = new openpgl.Vector2(u2.x, u2.y);
                 openpgl.Vector3 d = guide != null ? guide.sample(square) : volumeGuide.sample(square);
-                wiRender = new Vector3f(d.x, d.y, d.z);
-                wi = RenderToLocal(wiRender);
+                *wiRender = new Vector3f(d.x, d.y, d.z);
+                *wi = RenderToLocal(*wiRender);
                 return true;
             }
-            u = std.min((u - guideProbability) / (1 - guideProbability), OneMinusEpsilon);
-            wiRender = default;
-            wi = default;
+            *u = std.min((*u - guideProbability) / (1 - guideProbability), OneMinusEpsilon);
+            *wiRender = default;
+            *wi = default;
             return false;
         }
 
@@ -392,9 +392,13 @@ namespace pbrt
             {
                 if (guideRis)
                 {
-                    return RisSample(wo, u, u2, mode, false, out bool unusedPolarised, out PolarisedLightSystem.Attenuation unusedMatrix);
+                    PolarisedLightSystem.Attenuation unusedMatrix;
+                    bool unusedPolarised;
+                    return RisSample(wo, u, u2, mode, false, &unusedPolarised, &unusedMatrix);
                 }
-                if (GuideChoice(ref u, u2, out Vector3f guidedRender, out Vector3f guided))
+                Vector3f guided;
+                Vector3f guidedRender;
+                if (GuideChoice(&u, u2, &guidedRender, &guided))
                 {
                     return GuideSample(wo, guided, guidedRender, bxdf.f(wo, guided, mode), mode);
                 }
@@ -417,11 +421,11 @@ namespace pbrt
 
         // (not in pbrt-v4) The sample with the Mueller matrix of the path that was sampled (see BxDF)
         public pstd.optional<BSDFSample> Sample_f(Vector3f woRender, Float u, Point2f u2, TransportMode mode,
-                                                  BxDFReflTransFlags sampleFlags, out bool polarised,
-                                                  out PolarisedLightSystem.Attenuation matrix)
+                                                  BxDFReflTransFlags sampleFlags, bool* polarised,
+                                                  PolarisedLightSystem.Attenuation* matrix)
         {
-            polarised = false;
-            matrix = default;
+            *polarised = false;
+            *matrix = default;
             Vector3f wo = RenderToLocal(woRender);
             if ((wo.z == 0 && !isVolume) || (bxdf.Flags() & sampleFlags) == 0)
                 return default;
@@ -429,30 +433,32 @@ namespace pbrt
             {
                 if (guideRis)
                 {
-                    return RisSample(wo, u, u2, mode, true, out polarised, out matrix);
+                    return RisSample(wo, u, u2, mode, true, polarised, matrix);
                 }
-                if (GuideChoice(ref u, u2, out Vector3f guidedRender, out Vector3f guided))
+                Vector3f guided;
+                Vector3f guidedRender;
+                if (GuideChoice(&u, u2, &guidedRender, &guided))
                 {
                     // (the matrix of the scattering for the pair of directions, as next event estimation asks for it)
-                    SampledSpectrum value = bxdf.f(this, wo, guided, mode, out polarised, out matrix);
+                    SampledSpectrum value = bxdf.f(this, wo, guided, mode, out *polarised, out *matrix);
                     pstd.optional<BSDFSample> fromGuide = GuideSample(wo, guided, guidedRender, value, mode);
                     if (!fromGuide)
                     {
-                        polarised = false;
+                        *polarised = false;
                     }
                     return fromGuide;
                 }
-                pstd.optional<BSDFSample> mixed = MixSample(wo, bxdf.Sample_f(this, wo, u, u2, mode, sampleFlags, out polarised, out matrix), mode);
+                pstd.optional<BSDFSample> mixed = MixSample(wo, bxdf.Sample_f(this, wo, u, u2, mode, sampleFlags, out *polarised, out *matrix), mode);
                 if (!mixed)
                 {
-                    polarised = false;
+                    *polarised = false;
                 }
                 return mixed;
             }
-            pstd.optional<BSDFSample> bs = bxdf.Sample_f(this, wo, u, u2, mode, sampleFlags, out polarised, out matrix);
+            pstd.optional<BSDFSample> bs = bxdf.Sample_f(this, wo, u, u2, mode, sampleFlags, out *polarised, out *matrix);
             if (!bs || !(bool)bs.value().f || bs.value().pdf == 0 || (bs.value().wi.z == 0 && !isVolume))
             {
-                polarised = false;
+                *polarised = false;
                 return default;
             }
             BSDFSample s = bs.value();
@@ -471,7 +477,9 @@ namespace pbrt
             {
                 if (guideRis)
                 {
-                    pstd.optional<BSDFSample> resampled = RisSample(wo, u, u2, mode, false, out bool unusedPolarised, out PolarisedLightSystem.Attenuation unusedMatrix);
+                    PolarisedLightSystem.Attenuation unusedMatrix;
+                    bool unusedPolarised;
+                    pstd.optional<BSDFSample> resampled = RisSample(wo, u, u2, mode, false, &unusedPolarised, &unusedMatrix);
                     if (resampled && pdfReverse != null)
                     {
                         // (the opposite direction is one of the other transport: the BxDF's own density)
@@ -479,7 +487,9 @@ namespace pbrt
                     }
                     return resampled;
                 }
-                if (GuideChoice(ref u, u2, out Vector3f guidedRender, out Vector3f guided))
+                Vector3f guided;
+                Vector3f guidedRender;
+                if (GuideChoice(&u, u2, &guidedRender, &guided))
                 {
                     pstd.optional<BSDFSample> fromGuide = GuideSample(wo, guided, guidedRender, bxdf.f(wo, guided, mode), mode);
                     if (fromGuide && pdfReverse != null)

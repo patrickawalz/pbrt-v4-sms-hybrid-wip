@@ -64,7 +64,7 @@ namespace pbrt
         }
 
         // The correction of the unit noise at p and its gradient
-        public double Correction(Vector3<double> p, out Vector3<double> gradient)
+        public unsafe double Correction(Vector3<double> p, Vector3<double>* gradient)
         {
             Vector3<double> q = map.Multiply(p - origin);
             double rho = Length(q);
@@ -84,7 +84,7 @@ namespace pbrt
             Vector3<double> w = map.Multiply(gradientTerm);
             Vector3<double> gradientOfCovariance = ratio * map.MultiplyTranspose(q);
             Vector3<double> hessianTimes = map.MultiplyTranspose((along * Dot(q, w)) * q + ratio * w);
-            gradient = valueResidual * gradientOfCovariance - hessianTimes;
+            *gradient = valueResidual * gradientOfCovariance - hessianTimes;
             return valueResidual * covariance - Dot(gradientOfCovariance, gradientTerm);
         }
     }

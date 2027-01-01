@@ -77,18 +77,18 @@ namespace pbrt
             return new double[] { e[0] / length, e[1] / length, (mirror ? -1 : 1) * e[2] / length };
         }
 
-        private void EnterEnd(Vector3f wo, TransportMode mode, out Vector3f direction, out Vector3f normal)
+        private void EnterEnd(Vector3f wo, TransportMode mode, Vector3f* direction, Vector3f* normal)
         {
             Float side = wo.z > 0 ? 1 : -1;
             if (mode == TransportMode.Radiance)
             {
-                direction = wo;
-                normal = new Vector3f(0, 0, -side);
+                *direction = wo;
+                *normal = new Vector3f(0, 0, -side);
             }
             else
             {
-                direction = -wo;
-                normal = new Vector3f(0, 0, side);
+                *direction = -wo;
+                *normal = new Vector3f(0, 0, side);
             }
         }
 
@@ -278,7 +278,7 @@ namespace pbrt
         public void Evaluate(Vector3f wo, TransportMode mode, double[][] mT, double[][] mR, out SampledSpectrum T, out SampledSpectrum R)
         {
             Vector3f travel, normal;
-            EnterEnd(wo, mode, out travel, out normal);
+            EnterEnd(wo, mode, &travel, &normal);
             double[] xT, yT;
             FrameVectors(travel, normal, out xT, out yT);
             // the reflection: the wi is the mirror image of wo

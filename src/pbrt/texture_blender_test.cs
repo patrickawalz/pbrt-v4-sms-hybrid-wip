@@ -208,7 +208,8 @@ namespace pbrt
             int next = 0;
             for (int bondIndex = 0; bondIndex < bonds.Length; ++bondIndex)
             {
-                BrickPattern pattern = new BrickPattern(bonds[bondIndex], 0.3f, 0.1f, 0.15f, 0.01f, 0.75f, out bool known);
+                bool known;
+                BrickPattern pattern = new BrickPattern(bonds[bondIndex], 0.3f, 0.1f, 0.15f, 0.01f, 0.75f, &known);
                 EXPECT_TRUE(known);
                 for (int iz = 0; iz < 6; ++iz)
                 {
@@ -227,14 +228,16 @@ namespace pbrt
                 }
             }
             EXPECT_EQ(next, brickNoiseReference.Length);
-            BrickPattern unknown = new BrickPattern("diagonal", 0.3f, 0.1f, 0.15f, 0.01f, 0.75f, out bool unknownKnown);
+            bool unknownKnown;
+            BrickPattern unknown = new BrickPattern("diagonal", 0.3f, 0.1f, 0.15f, 0.01f, 0.75f, &unknownKnown);
             EXPECT_TRUE(!unknownKnown);
         }
 
         [TEST("BrickTexture", "BiasSelectsTheColours")]
         public static void BiasSelectsTheColours()
         {
-            BrickPattern pattern = new BrickPattern("running", 0.3f, 0.1f, 0.15f, 0.01f, 0.75f, out bool known);
+            bool known;
+            BrickPattern pattern = new BrickPattern("running", 0.3f, 0.1f, 0.15f, 0.01f, 0.75f, &known);
             FloatTexture brick = new FloatConstantTexture(0.8f), mortar = new FloatConstantTexture(0.2f), modulation = new FloatConstantTexture(0.4f);
             // A point on a brick, and one in the mortar, found along the wall
             TextureEvalContext inBrick = ContextAt(0f, 0f, 0f);

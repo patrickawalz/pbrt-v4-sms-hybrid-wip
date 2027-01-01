@@ -194,7 +194,8 @@ namespace pbrt
                 }
                 Point3f[] points = new Point3f[AnalyticMirrorRoots.MaxRoots];
                 Vector3f[] normals = new Vector3f[AnalyticMirrorRoots.MaxRoots];
-                int count = AnalyticMirrorRoots.Solve(shape, from, to, points, normals, out bool degenerate);
+                bool degenerate;
+                int count = AnalyticMirrorRoots.Solve(shape, from, to, points, normals, &degenerate);
                 EXPECT_TRUE(!degenerate);
                 for (int i = 0; i < count; ++i)
                 {
@@ -305,9 +306,9 @@ namespace pbrt
 
         // The path of the light through a glass sphere from the entry point: the exit point and how far the leaving ray misses the end (the sine of the angle
         // between it and the way to the end, signed along `axis`); false where the ray does not go through
-        static bool GlassTrace(double[] center, double radius, double eta, double[] from, double[] to, double[] entry, double[] axis, double[] exit, out double miss)
+        static bool GlassTrace(double[] center, double radius, double eta, double[] from, double[] to, double[] entry, double[] axis, double[] exit, double* miss)
         {
-            miss = 0;
+            *miss = 0;
             double[] d = new double[3];
             double[] n = new double[3];
             double length = 0;
@@ -366,7 +367,7 @@ namespace pbrt
             double cx = leaving[1] * w[2] - leaving[2] * w[1];
             double cy = leaving[2] * w[0] - leaving[0] * w[2];
             double cz = leaving[0] * w[1] - leaving[1] * w[0];
-            miss = (cx * axis[0] + cy * axis[1] + cz * axis[2]) / wl;
+            *miss = (cx * axis[0] + cy * axis[1] + cz * axis[2]) / wl;
             return true;
         }
 
@@ -392,7 +393,8 @@ namespace pbrt
                 }
                 Point3f[] entry = new Point3f[AnalyticGlassRoots.MaxRoots];
                 Point3f[] exit = new Point3f[AnalyticGlassRoots.MaxRoots];
-                if (!AnalyticGlassRoots.Solve(center, radius, eta, from, to, false, new Vector3f(0, 0, 0), entry, exit, out int count))
+                int count;
+                if (!AnalyticGlassRoots.Solve(center, radius, eta, from, to, false, new Vector3f(0, 0, 0), entry, exit, &count))
                 {
                     continue;
                 }
@@ -431,7 +433,8 @@ namespace pbrt
                 {
                     double[] pe = { entry[i].x, entry[i].y, entry[i].z };
                     double[] px = new double[3];
-                    EXPECT_TRUE(GlassTrace(c0, radius, eta, pa, pb, pe, axis, px, out double miss), "trial " + trial + " root " + i);
+                    double miss;
+                    EXPECT_TRUE(GlassTrace(c0, radius, eta, pa, pb, pe, axis, px, &miss), "trial " + trial + " root " + i);
                     EXPECT_LT(std.abs(miss), 2e-4, "trial " + trial + " root " + i);
                     EXPECT_LT(std.sqrt((px[0] - exit[i].x) * (px[0] - exit[i].x) + (px[1] - exit[i].y) * (px[1] - exit[i].y) + (px[2] - exit[i].z) * (px[2] - exit[i].z)),
                               2e-4 * (1 + radius), "trial " + trial + " exit " + i);
@@ -451,7 +454,8 @@ namespace pbrt
                     {
                         point[d] = c0[d] + radius * (std.cos(t) * e1[d] + std.sin(t) * e2[d]);
                     }
-                    if (!GlassTrace(c0, radius, eta, pa, pb, point, axis, unused, out double value))
+                    double value;
+                    if (!GlassTrace(c0, radius, eta, pa, pb, point, axis, unused, &value))
                     {
                         hasPrevious = false;
                         continue;
@@ -529,7 +533,8 @@ namespace pbrt
                 }
                 Point3f[] points = new Point3f[AnalyticMirrorRoots.MaxRoots];
                 Vector3f[] normals = new Vector3f[AnalyticMirrorRoots.MaxRoots];
-                int count = AnalyticMirrorRoots.Solve(shape, from, to, points, normals, out bool degenerate);
+                bool degenerate;
+                int count = AnalyticMirrorRoots.Solve(shape, from, to, points, normals, &degenerate);
                 for (int i = 0; i < count; ++i)
                 {
                     Vector3f toFrom = Normalize(from - points[i]);
@@ -550,10 +555,13 @@ namespace pbrt
                         bool converged = false;
                         for (int it = 0; it < 60 && !converged; ++it)
                         {
-                            double[] r = CylinderResidual(shape.radius, from, to, theta, height, out double sideProduct);
+                            double sideProduct;
+                            double[] r = CylinderResidual(shape.radius, from, to, theta, height, &sideProduct);
                             double h = 1e-6;
-                            double[] rt = CylinderResidual(shape.radius, from, to, theta + h, height, out double unusedA);
-                            double[] rz = CylinderResidual(shape.radius, from, to, theta, height + h, out double unusedB);
+                            double unusedA;
+                            double[] rt = CylinderResidual(shape.radius, from, to, theta + h, height, &unusedA);
+                            double unusedB;
+                            double[] rz = CylinderResidual(shape.radius, from, to, theta, height + h, &unusedB);
                             double a00 = (rt[0] - r[0]) / h;
                             double a01 = (rz[0] - r[0]) / h;
                             double a10 = (rt[1] - r[1]) / h;
@@ -573,7 +581,8 @@ namespace pbrt
                         {
                             continue;
                         }
-                        CylinderResidual(shape.radius, from, to, theta, height, out double side);
+                        double side;
+                        CylinderResidual(shape.radius, from, to, theta, height, &side);
                         if (!(side > 0) || height < 0 || height > shape.zHigh)
                         {
                             continue;
@@ -603,7 +612,7 @@ namespace pbrt
 
         // The residuals of the law of reflection on the cylinder of axis y at the point (angle, height): the components of the sum of the unit directions to the two
         // points along the two tangents; `side` is positive where both points are on the same side of the surface
-        static double[] CylinderResidual(double radius, Point3f from, Point3f to, double theta, double height, out double side)
+        static double[] CylinderResidual(double radius, Point3f from, Point3f to, double theta, double height, double* side)
         {
             double nx = std.cos(theta);
             double nz = std.sin(theta);
@@ -620,7 +629,7 @@ namespace pbrt
             double sx = ux / lu + vx / lv;
             double sy = uy / lu + vy / lv;
             double sz = uz / lu + vz / lv;
-            side = (nx * ux + nz * uz) * (nx * vx + nz * vz);
+            *side = (nx * ux + nz * uz) * (nx * vx + nz * vz);
             return new double[] { -nz * sx + nx * sz, sy };
         }
     }

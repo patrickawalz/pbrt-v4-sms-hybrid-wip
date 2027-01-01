@@ -104,10 +104,10 @@ namespace pbrt
         // The range of the heights over the cells that a triangle of the grid plane touches (corners in grid units); false when it
         // touches none. The cells that the triangle contains as a whole are covered by the nodes of the pyramid, so the work is
         // proportional to the boundary of the triangle.
-        public bool TriangleRange(double ax, double ay, double bx, double by, double cx, double cy, out double low, out double high)
+        public unsafe bool TriangleRange(double ax, double ay, double bx, double by, double cx, double cy, double* low, double* high)
         {
-            low = double.MaxValue;
-            high = double.MinValue;
+            *low = double.MaxValue;
+            *high = double.MinValue;
             double area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
             double orientation = area >= 0 ? 1 : -1;
             double[] corners = { ax, ay, bx, by, cx, cy };
@@ -120,15 +120,15 @@ namespace pbrt
             {
                 ++smallestLevel;
             }
-            return TriangleNode(levels - 1, 0, 0, corners, orientation, std.abs(area) < 1e-12, smallestLevel, ref low, ref high);
+            return TriangleNode(levels - 1, 0, 0, corners, orientation, std.abs(area) < 1e-12, smallestLevel, low, high);
         }
 
         // ShellHeights Public Members
         public readonly int cellsX, cellsY, levels;
 
         // ShellHeights Private Methods
-        private bool TriangleNode(int level, int i, int j, double[] t, double orientation, bool degenerate, int smallestLevel, ref double low,
-                                  ref double high)
+        private unsafe bool TriangleNode(int level, int i, int j, double[] t, double orientation, bool degenerate, int smallestLevel, double* low,
+                                  double* high)
         {
             const double epsilon = 1e-6;
             double size = 1 << level;
@@ -179,8 +179,8 @@ namespace pbrt
             if (contained || level <= smallestLevel)
             {
                 NodeRange(level, i, j, out double nodeLow, out double nodeHigh);
-                low = std.min(low, nodeLow);
-                high = std.max(high, nodeHigh);
+                *low = std.min(*low, nodeLow);
+                *high = std.max(*high, nodeHigh);
                 return true;
             }
             bool any = false;
@@ -191,7 +191,7 @@ namespace pbrt
                     int ci = 2 * i + dx, cj = 2 * j + dy;
                     if (ci < LevelWidth(level - 1) && cj < LevelHeight(level - 1))
                     {
-                        if (TriangleNode(level - 1, ci, cj, t, orientation, degenerate, smallestLevel, ref low, ref high))
+                        if (TriangleNode(level - 1, ci, cj, t, orientation, degenerate, smallestLevel, low, high))
                         {
                             any = true;
                         }
@@ -900,7 +900,7 @@ namespace pbrt
     public sealed class ShellProceduralField : ShellHeights
     {
         // ShellProceduralField Public Methods
-        public ShellProceduralField(ShellExpression expression, int depth, double scale, double offset)
+        public unsafe ShellProceduralField(ShellExpression expression, int depth, double scale, double offset)
             : base(1 << depth, 1 << depth)
         {
             this.expression = expression;
@@ -913,8 +913,10 @@ namespace pbrt
             {
                 for (int bx = 0; bx < blocks; ++bx)
                 {
+                    double high;
+                    double low;
                     expression.Bounds((double)bx / blocks, (double)(bx + 1) / blocks, (double)by / blocks, (double)(by + 1) / blocks,
-                                      out double low, out double high);
+                                      &low, &high);
                     double a = scale * low + offset, b = scale * high + offset;
                     lowest = std.min(lowest, std.min(a, b));
                     highest = std.max(highest, std.max(a, b));
@@ -1011,9 +1013,11 @@ namespace pbrt
             return (int)(((ulong)key * 0x9E3779B97F4A7C15UL) >> 48) & (ShellProceduralCache.Size - 1);
         }
 
-        private void Bounds(double x0, double x1, double y0, double y1, out double rangeLow, out double rangeHigh)
+        private unsafe void Bounds(double x0, double x1, double y0, double y1, out double rangeLow, out double rangeHigh)
         {
-            expression.Bounds(x0 / cellsX, x1 / cellsX, y0 / cellsY, y1 / cellsY, out double a, out double b);
+            double b;
+            double a;
+            expression.Bounds(x0 / cellsX, x1 / cellsX, y0 / cellsY, y1 / cellsY, &a, &b);
             double p = (scale * a + offset - low) / (high - low), q = (scale * b + offset - low) / (high - low);
             rangeLow = std.min(p, q);
             rangeHigh = std.max(p, q);

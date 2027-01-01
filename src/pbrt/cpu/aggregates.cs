@@ -262,7 +262,7 @@ namespace pbrt
             treeBytes += totalNodes.load() * LinearBVHNodeBytes + primitives.Length * 8;
             nodes = new LinearBVHNode[totalNodes.load()];
             int offset = 0;
-            flattenBVH(root, ref offset);
+            flattenBVH(root, &offset);
             CHECK_EQ(totalNodes.load(), offset);
             rootBounds = nodes[0].bounds;
 #if !PBRT_FLOAT_AS_DOUBLE
@@ -564,9 +564,9 @@ namespace pbrt
                 const int firstBitIndex = 29 - 12;
                 LBVHTreelet tr = treeletsToBuild[i];
                 int nextNode = 0;
-                tr.buildNodes = emitLBVH(tr.buildNodesArray, ref nextNode, bvhPrimitives, mortonPrims,
+                tr.buildNodes = emitLBVH(tr.buildNodesArray, &nextNode, bvhPrimitives, mortonPrims,
                                          (int)tr.startIndex, (int)tr.nPrimitives,
-                                         ref nodesCreated, orderedPrims, orderedPrimsOffset, firstBitIndex);
+                                         &nodesCreated, orderedPrims, orderedPrimsOffset, firstBitIndex);
                 Interlocked.Add(ref totalNodes.v, nodesCreated);
             });
 
@@ -577,10 +577,10 @@ namespace pbrt
             return buildUpperSAH(finishedTreelets.ToArray(), 0, finishedTreelets.Count, totalNodes);
         }
 
-        BVHBuildNode emitLBVH(BVHBuildNode[] buildNodes, ref int nextNode,
+        BVHBuildNode emitLBVH(BVHBuildNode[] buildNodes, int* nextNode,
                               BVHPrimitive[] bvhPrimitives,
                               MortonPrimitive[] mortonPrims, int mpOffset, int nPrimitives,
-                              ref int totalNodes,
+                              int* totalNodes,
                               Primitive[] orderedPrims,
                               AtomicInt orderedPrimsOffset, int bitIndex)
         {
@@ -588,8 +588,8 @@ namespace pbrt
             if (bitIndex == -1 || nPrimitives < maxPrimsInNode)
             {
                 // Create and return leaf node of LBVH treelet
-                ++totalNodes;
-                BVHBuildNode node = buildNodes[nextNode++];
+                ++*totalNodes;
+                BVHBuildNode node = buildNodes[(*nextNode)++];
                 Bounds3f bounds = new Bounds3f();
                 int firstPrimOffset = orderedPrimsOffset.fetch_add(nPrimitives);
                 for (int i = 0; i < nPrimitives; ++i)
@@ -607,8 +607,8 @@ namespace pbrt
                 // Advance to next subtree level if there is no LBVH split for this bit
                 if ((mortonPrims[mpOffset + 0].mortonCode & mask) ==
                     (mortonPrims[mpOffset + nPrimitives - 1].mortonCode & mask))
-                    return emitLBVH(buildNodes, ref nextNode, bvhPrimitives, mortonPrims, mpOffset, nPrimitives,
-                                    ref totalNodes, orderedPrims, orderedPrimsOffset, bitIndex - 1);
+                    return emitLBVH(buildNodes, nextNode, bvhPrimitives, mortonPrims, mpOffset, nPrimitives,
+                                    totalNodes, orderedPrims, orderedPrimsOffset, bitIndex - 1);
 
                 // Find LBVH split point for this dimension
                 uint32_t first0 = mortonPrims[mpOffset].mortonCode;
@@ -623,14 +623,14 @@ namespace pbrt
                          mortonPrims[mpOffset + splitOffset].mortonCode & mask);
 
                 // Create and return interior LBVH node
-                totalNodes++;
-                BVHBuildNode node = buildNodes[nextNode++];
+                (*totalNodes)++;
+                BVHBuildNode node = buildNodes[(*nextNode)++];
                 BVHBuildNode lbvh0 =
-                    emitLBVH(buildNodes, ref nextNode, bvhPrimitives, mortonPrims, mpOffset, splitOffset, ref totalNodes,
+                    emitLBVH(buildNodes, nextNode, bvhPrimitives, mortonPrims, mpOffset, splitOffset, totalNodes,
                              orderedPrims, orderedPrimsOffset, bitIndex - 1);
                 BVHBuildNode lbvh1 =
-                    emitLBVH(buildNodes, ref nextNode, bvhPrimitives, mortonPrims, mpOffset + splitOffset,
-                             nPrimitives - splitOffset, ref totalNodes, orderedPrims,
+                    emitLBVH(buildNodes, nextNode, bvhPrimitives, mortonPrims, mpOffset + splitOffset,
+                             nPrimitives - splitOffset, totalNodes, orderedPrims,
                              orderedPrimsOffset, bitIndex - 1);
                 int axis = bitIndex % 3;
                 node.InitInterior(axis, lbvh0, lbvh1);
@@ -638,9 +638,9 @@ namespace pbrt
             }
         }
 
-        int flattenBVH(BVHBuildNode node, ref int offset)
+        int flattenBVH(BVHBuildNode node, int* offset)
         {
-            int nodeOffset = offset++;
+            int nodeOffset = (*offset)++;
             nodes[nodeOffset].bounds = node.bounds;
             if (node.nPrimitives > 0)
             {
@@ -654,8 +654,8 @@ namespace pbrt
                 // Create interior flattened BVH node
                 nodes[nodeOffset].axis = (uint8_t)node.splitAxis;
                 nodes[nodeOffset].nPrimitives = 0;
-                flattenBVH(node.children[0], ref offset);
-                nodes[nodeOffset].secondChildOffset = flattenBVH(node.children[1], ref offset);
+                flattenBVH(node.children[0], offset);
+                nodes[nodeOffset].secondChildOffset = flattenBVH(node.children[1], offset);
             }
             return nodeOffset;
         }
@@ -741,9 +741,9 @@ namespace pbrt
             ((int*)node)[28 + lane] = 0;
         }
 
-        private int FillWideNode(int binaryIndex, ref int next)
+        private int FillWideNode(int binaryIndex, int* next)
         {
-            int index = next++;
+            int index = (*next)++;
             int* children = stackalloc int[4];
             int count = GatherWideChildren(binaryIndex, children);
             float* node = wideNodes + (long)index * WideNodeFloats;
@@ -758,7 +758,7 @@ namespace pbrt
                 if (nodes[children[lane]].nPrimitives == 0)
                 {
                     ((int*)node)[28 + lane] = 0;
-                    ((int*)node)[24 + lane] = FillWideNode(children[lane], ref next);
+                    ((int*)node)[24 + lane] = FillWideNode(children[lane], next);
                 }
                 else
                 {
@@ -776,7 +776,7 @@ namespace pbrt
             if (nodes[0].nPrimitives == 0)
             {
                 int next = 0;
-                FillWideNode(0, ref next);
+                FillWideNode(0, &next);
                 CHECK_EQ(next, wideCount);
             }
             else
@@ -919,7 +919,7 @@ namespace pbrt
         private static uint WideBoxTest(float* node, int nearX, int farX, int nearY, int farY, int nearZ, int farZ,
                                         Vector128<float> originX, Vector128<float> originY, Vector128<float> originZ,
                                         Vector128<float> inverseX, Vector128<float> inverseY, Vector128<float> inverseZ,
-                                        Vector128<float> rayTMax, out Vector128<float> entry)
+                                        Vector128<float> rayTMax, Vector128<float>* entry)
         {
             Vector128<float> factor = Vector128.Create(robustBoundsFactor);
             Vector128<float> tMin = (Vector128.LoadAligned(node + nearX) - originX) * inverseX;
@@ -938,7 +938,7 @@ namespace pbrt
             tMin = Vector128.ConditionalSelect(Vector128.GreaterThan(tzMin, tMin), tzMin, tMin);
             tMax = Vector128.ConditionalSelect(Vector128.LessThan(tzMax, tMax), tzMax, tMax);
             Vector128<float> hit = Vector128.AndNot(Vector128.LessThan(tMin, rayTMax) & Vector128.GreaterThan(tMax, Vector128<float>.Zero), reject);
-            entry = tMin;
+            *entry = tMin;
             return Vector128.ExtractMostSignificantBits(hit);
         }
 
@@ -971,8 +971,9 @@ namespace pbrt
                     haveNode = false;
                     ++nodesVisited;
                     float* node = wideNodes + (long)current * WideNodeFloats;
+                    Vector128<float> entry;
                     uint mask = WideBoxTest(node, nearX, farX, nearY, farY, nearZ, farZ, originX, originY, originZ, inverseX, inverseY, inverseZ,
-                                            rayTMax, out Vector128<float> entry);
+                                            rayTMax, &entry);
                     if (mask != 0)
                     {
                         entry.Store(laneEntry);
@@ -1084,8 +1085,9 @@ namespace pbrt
             {
                 ++nodesVisited;
                 float* node = wideNodes + (long)current * WideNodeFloats;
+                Vector128<float> entry;
                 uint mask = WideBoxTest(node, nearX, farX, nearY, farY, nearZ, farZ, originX, originY, originZ, inverseX, inverseY, inverseZ,
-                                        rayTMax, out Vector128<float> entry);
+                                        rayTMax, &entry);
                 // Leaves are tested at once, interior children wait on the stack (any hit ends the test, so the order does not matter)
                 for (int lane = 0; lane < 4; ++lane)
                 {

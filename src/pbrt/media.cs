@@ -103,19 +103,19 @@ namespace pbrt
         }
 
         // (not in pbrt-v4) The measured coefficients of a preset as RGB values (for the shader parameters of an "osl" medium)
-        public static bool GetMediumScatteringRGB(string name, out RGB sigma_s, out RGB sigma_a)
+        public static bool GetMediumScatteringRGB(string name, RGB* sigma_s, RGB* sigma_a)
         {
             foreach (MeasuredSS mss in SubsurfaceParameterTable)
             {
                 if (name == mss.name)
                 {
-                    sigma_s = mss.sigma_prime_s;
-                    sigma_a = mss.sigma_a;
+                    *sigma_s = mss.sigma_prime_s;
+                    *sigma_a = mss.sigma_a;
                     return true;
                 }
             }
-            sigma_s = default;
-            sigma_a = default;
+            *sigma_s = default;
+            *sigma_a = default;
             return false;
         }
 
@@ -657,7 +657,7 @@ namespace pbrt
         private SampledSpectrum PleochroicAbsorption(Point3f p, Vector3f w, SampledWavelengths lambda)
         {
             SampledSpectrum larger, smaller;
-            pleochroic.Modes(w, lambda, out larger, out smaller);
+            pleochroic.Modes(w, lambda, &larger, &smaller);
             return PleochroicData.UpperMode(p, w) ? larger : smaller;
         }
 
@@ -668,7 +668,7 @@ namespace pbrt
             {
                 // (the majorant is the larger mode, so that a line whose mode flips at a rounding step still has a valid null coefficient)
                 SampledSpectrum larger, smaller;
-                pleochroic.Modes(ray.d, lambda, out larger, out smaller);
+                pleochroic.Modes(ray.d, lambda, &larger, &smaller);
                 sigma_a = larger;
             }
             SampledSpectrum sigma_s = sigma_s_spec.Sample(lambda);
@@ -1757,7 +1757,7 @@ namespace pbrt
 
         // (not in pbrt-v4) The largest, the smallest and the mean value of the density that a lookup can reach over a box of the
         // medium (what the grid of majorants takes for its voxels): the smallest is zero where the box reaches beyond the grid
-        private void BoxStatistics(Bounds3f box, out Float largest, out Float smallest, out Float mean)
+        private void BoxStatistics(Bounds3f box, Float* largest, Float* smallest, Float* mean)
         {
             nanovdb.NanoGrid<float> dgrid = densityFloatGrid;
             nanovdb.Vec3<double> i0 = dgrid.worldToIndexF(new nanovdb.Vec3<double>(box.pMin.x, box.pMin.y, box.pMin.z));
@@ -1788,9 +1788,9 @@ namespace pbrt
                         sum += value;
                         ++count;
                     }
-            largest = maxValue;
-            smallest = whole && !float.IsInfinity(minValue) ? std.max(minValue, 0) : 0;
-            mean = count > 0 ? Clamp((Float)(sum / count), smallest, maxValue) : 0;
+            *largest = maxValue;
+            *smallest = whole && !float.IsInfinity(minValue) ? std.max(minValue, 0) : 0;
+            *mean = count > 0 ? Clamp((Float)(sum / count), *smallest, maxValue) : 0;
             GC.KeepAlive(densityGrid);
         }
 
@@ -1841,7 +1841,7 @@ namespace pbrt
                         Bounds3f child = new Bounds3f(unitBox.Lerp(inVoxel.pMin), unitBox.Lerp(inVoxel.pMax));
                         int index = x + branching * (y + branching * z);
                         Float childLargest, childSmallest, childMean;
-                        BoxStatistics(new Bounds3f(bounds.Lerp(child.pMin), bounds.Lerp(child.pMax)), out childLargest, out childSmallest, out childMean);
+                        BoxStatistics(new Bounds3f(bounds.Lerp(child.pMin), bounds.Lerp(child.pMax)), &childLargest, &childSmallest, &childMean);
                         childLargest = std.min(childLargest, largest);
                         node.sub.Set(x, y, z, childLargest);
                         node.sub.minima[index] = std.min(childLargest, childSmallest);

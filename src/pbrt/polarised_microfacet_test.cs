@@ -168,13 +168,13 @@ namespace pbrt
         // the estimate of the Mueller BSDF times the cosine, with no ratio in it: its mean for a path from the camera, over the
         // cosine of wi, is its mean for the same light followed from its source, over the cosine of wo. A pair that stands
         // out is estimated again, 16 times longer (the estimates of the dielectric have a heavy tail).
-        static double WalkDifference(BxDF walk, Vector3f wo, Vector3f wi, int estimates, ref RNG rng)
+        static double WalkDifference(BxDF walk, Vector3f wo, Vector3f wi, int estimates, RNG* rng)
         {
             double[] camera = new double[16], light = new double[16], square = new double[16];
             int used = 0;
             for (int e = 0; e < estimates; ++e)
             {
-                Vector3f d = 1e-4f * new Vector3f(rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>() - 0.5f);
+                Vector3f d = 1e-4f * new Vector3f(rng->Uniform<Float>() - 0.5f, rng->Uniform<Float>() - 0.5f, rng->Uniform<Float>() - 0.5f);
                 Vector3f a = Normalize(wo + d), b = Normalize(wi - d);
                 BSDF bsdf = new BSDF(new Normal3f(0, 0, 1), new Vector3f(1, 0, 0), walk);
                 SampledSpectrum w1 = walk.f(a, b, TransportMode.Radiance) * AbsCosTheta(b), w2 = walk.f(b, a, TransportMode.Importance) * AbsCosTheta(a);
@@ -222,11 +222,11 @@ namespace pbrt
                     {
                         wi = -wi;
                     }
-                    double z = WalkDifference(walk, wo, wi, 20000, ref rng);
+                    double z = WalkDifference(walk, wo, wi, 20000, &rng);
                     if (z > 3)
                     {
                         ++again;
-                        z = WalkDifference(walk, wo, wi, 320000, ref rng);
+                        z = WalkDifference(walk, wo, wi, 320000, &rng);
                     }
                     worst = std.max(worst, z);
                 }
@@ -281,7 +281,7 @@ namespace pbrt
                     Vector3f wi = transmission == 0 ? new Vector3f(-wo.x, -wo.y, wo.z) : -wo;
                     BSDFSample bs = new BSDFSample(S(1), wi, 1, transmission == 0 ? BxDFFlags.SpecularReflection : BxDFFlags.SpecularTransmission);
                     Attenuation A;
-                    EXPECT_TRUE(PolarisedPathIntegrator.SpecularAttenuation(bsdf, isect, wo, bs, TransportMode.Radiance, out A));
+                    EXPECT_TRUE(PolarisedPathIntegrator.SpecularAttenuation(bsdf, isect, wo, bs, TransportMode.Radiance, &A));
                     MuellerMatrix m = A.GetMuellerMatrix(), expected = transmission == 0 ? reflected : transmitted;
                     Float scalar = transmission == 0 ? R : T;
                     for (int row = 0; row < 4; ++row)
@@ -447,21 +447,21 @@ namespace pbrt
         }
 
         // The matrix of a sampled path (the Sample_f that returns one), in the frames of the matrix of the pair of directions
-        static bool SampledMatrix(BxDF bxdf, Vector3f wo, ref RNG rng, TransportMode mode, out Vector3f wi, out MuellerMatrix matrix)
+        static bool SampledMatrix(BxDF bxdf, Vector3f wo, RNG* rng, TransportMode mode, Vector3f* wi, MuellerMatrix* matrix)
         {
             BSDF bsdf = new BSDF(new Normal3f(0, 0, 1), new Vector3f(1, 0, 0), bxdf);
             bool polarised;
             Attenuation A;
-            pstd.optional<BSDFSample> bs = bsdf.Sample_f(wo, rng.Uniform<Float>(), new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), mode,
-                                                         BxDFReflTransFlags.All, out polarised, out A);
-            wi = default;
-            matrix = default;
+            pstd.optional<BSDFSample> bs = bsdf.Sample_f(wo, rng->Uniform<Float>(), new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()), mode,
+                                                         BxDFReflTransFlags.All, &polarised, &A);
+            *wi = default;
+            *matrix = default;
             if (!bs || !polarised)
             {
                 return false;
             }
-            wi = bs.value().wi;
-            matrix = A.GetMuellerMatrix();
+            *wi = bs.value().wi;
+            *matrix = A.GetMuellerMatrix();
             return true;
         }
 
@@ -498,30 +498,30 @@ namespace pbrt
                 Vector3f wo = Upper(ref rng), wi;
                 TransportMode mode = (i & 1) == 0 ? TransportMode.Radiance : TransportMode.Importance;
                 MuellerMatrix a, b;
-                if (SampledMatrix(metalOne, wo, ref rng, mode, out wi, out a) && Matrix(metal, wo, wi, mode, out b))
+                if (SampledMatrix(metalOne, wo, &rng, mode, &wi, &a) && Matrix(metal, wo, wi, mode, out b))
                 {
                     worstMetal = std.max(worstMetal, Difference(a, b));
                     ++comparedMetal;
                 }
                 Vector3f go = (i & 2) != 0 ? -wo : wo;
-                if (SampledMatrix(glassOne, go, ref rng, mode, out wi, out a) && Matrix(glass, go, wi, mode, out b))
+                if (SampledMatrix(glassOne, go, &rng, mode, &wi, &a) && Matrix(glass, go, wi, mode, out b))
                 {
                     worstGlass = std.max(worstGlass, Difference(a, b));
                     ++comparedGlass;
                 }
-                if (SampledMatrix(noCoat, wo, ref rng, mode, out wi, out a) && Matrix(mirror, wo, wi, mode, out b))
+                if (SampledMatrix(noCoat, wo, &rng, mode, &wi, &a) && Matrix(mirror, wo, wi, mode, out b))
                 {
                     worstNoCoat = std.max(worstNoCoat, Difference(a, b));
                     ++comparedNoCoat;
                 }
-                if (SampledMatrix(blackBase, wo, ref rng, mode, out wi, out a) && wi.z > 0 && Matrix(glass, wo, wi, mode, out b))
+                if (SampledMatrix(blackBase, wo, &rng, mode, &wi, &a) && wi.z > 0 && Matrix(glass, wo, wi, mode, out b))
                 {
                     worstBlack = std.max(worstBlack, Difference(a, b));
                     ++comparedBlack;
                 }
                 foreach (BxDF bxdf in others)
                 {
-                    if (SampledMatrix(bxdf, bxdf is MultiScatterDielectricBxDF ? go : wo, ref rng, mode, out wi, out a))
+                    if (SampledMatrix(bxdf, bxdf is MultiScatterDielectricBxDF ? go : wo, &rng, mode, &wi, &a))
                     {
                         worstUnphysical = std.max(worstUnphysical, Unphysical(a));
                         ++sampled;
@@ -562,7 +562,7 @@ namespace pbrt
                 bool polarised;
                 Attenuation A;
                 pstd.optional<BSDFSample> bs = bsdf.Sample_f(wo, rng.Uniform<Float>(), new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()),
-                                                             TransportMode.Radiance, BxDFReflTransFlags.All, out polarised, out A);
+                                                             TransportMode.Radiance, BxDFReflTransFlags.All, &polarised, &A);
                 if ((bool)bs && polarised)
                 {
                     SampledSpectrum weight = bs.value().f * AbsCosTheta(bs.value().wi) / bs.value().pdf;

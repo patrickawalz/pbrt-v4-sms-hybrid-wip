@@ -176,7 +176,7 @@ namespace pbrt
                                 continue;
                             }
                             double cx, cy, cz, radius, height;
-                            if (!Kernel(o, ix + dx, iy + dy, iz + dz, out cx, out cy, out cz, out radius, out height))
+                            if (!Kernel(o, ix + dx, iy + dy, iz + dz, &cx, &cy, &cz, &radius, &height))
                             {
                                 continue;
                             }
@@ -208,7 +208,7 @@ namespace pbrt
         // kernels of a piece are gathered once, and the iterations work on their polynomials. False if the integral to tEnd,
         // returned in toEnd, is short of the target.
         public bool InvertFieldIntegral(double ox, double oy, double oz, double dx, double dy, double dz, double tStart, double tEnd, double target,
-                                        out double t, out double toEnd)
+                                        double* t, double* toEnd)
         {
             double step = 1.0 / (scale[0] * std.sqrt(dx * dx + dy * dy + dz * dz));
             double lo = tStart, reached = 0;
@@ -230,41 +230,41 @@ namespace pbrt
                 }
                 // Within this piece
                 double remaining = target - reached, start = lo;
-                t = 0.5 * (lo + hi);
+                *t = 0.5 * (lo + hi);
                 for (int iteration = 0; iteration < 64; ++iteration)
                 {
-                    double value = GatheredIntegral(count, start, t) - remaining;
+                    double value = GatheredIntegral(count, start, *t) - remaining;
                     if (std.abs(value) <= 1e-9 * target || hi - lo <= 1e-13 * std.max(1.0, std.abs(hi)))
                     {
                         break;
                     }
                     if (value < 0)
                     {
-                        lo = t;
+                        lo = *t;
                     }
                     else
                     {
-                        hi = t;
+                        hi = *t;
                     }
-                    double slope = GatheredValue(count, t);
-                    double next = slope > 0 ? t - value / slope : lo;
-                    t = next > lo && next < hi ? next : 0.5 * (lo + hi);
+                    double slope = GatheredValue(count, *t);
+                    double next = slope > 0 ? *t - value / slope : lo;
+                    *t = next > lo && next < hi ? next : 0.5 * (lo + hi);
                 }
-                toEnd = 0;
+                *toEnd = 0;
                 return true;
             }
-            t = tEnd;
-            toEnd = reached;
+            *t = tEnd;
+            *toEnd = reached;
             return false;
         }
 
         // The smallest and the largest value of the noise over a box: every kernel that reaches the box at its value at the
         // point of the box farthest from its centre, and at the nearest. A box of a great many cells gets the bounds over all
         // of space.
-        public void FieldBounds(Bounds3f box, out double lo, out double hi)
+        public void FieldBounds(Bounds3f box, double* lo, double* hi)
         {
-            lo = 0;
-            hi = 0;
+            *lo = 0;
+            *hi = 0;
             for (int o = 0; o < octaves; ++o)
             {
                 double x0 = box.pMin.x * scale[o], y0 = box.pMin.y * scale[o], z0 = box.pMin.z * scale[o];
@@ -273,7 +273,7 @@ namespace pbrt
                 long ix1 = (long)std.floor(x1) + 1, iy1 = (long)std.floor(y1) + 1, iz1 = (long)std.floor(z1) + 1;
                 if ((double)(ix1 - ix0 + 1) * (iy1 - iy0 + 1) * (iz1 - iz0 + 1) > 4096)
                 {
-                    hi += weight[o] * octaveBound;
+                    *hi += weight[o] * octaveBound;
                     continue;
                 }
                 double octaveLo = 0, octaveHi = 0;
@@ -284,7 +284,7 @@ namespace pbrt
                         for (long ix = ix0; ix <= ix1; ++ix)
                         {
                             double cx, cy, cz, radius, height;
-                            if (!Kernel(o, ix, iy, iz, out cx, out cy, out cz, out radius, out height))
+                            if (!Kernel(o, ix, iy, iz, &cx, &cy, &cz, &radius, &height))
                             {
                                 continue;
                             }
@@ -296,8 +296,8 @@ namespace pbrt
                         }
                     }
                 }
-                lo += weight[o] * octaveLo;
-                hi += weight[o] * std.min(octaveHi, octaveBound);
+                *lo += weight[o] * octaveLo;
+                *hi += weight[o] * std.min(octaveHi, octaveBound);
             }
         }
 
@@ -315,7 +315,7 @@ namespace pbrt
         }
 
         // The kernel of a cell of an octave, if it has one: its centre, in cells, its radius and its height
-        private bool Kernel(int octave, long ix, long iy, long iz, out double cx, out double cy, out double cz, out double radius, out double height)
+        private bool Kernel(int octave, long ix, long iy, long iz, double* cx, double* cy, double* cz, double* radius, double* height)
         {
             // The height that was kept for the cell, if it is one of those of KeepHeights: nothing more to do for a kernel of no
             // height, and no envelope to ask for the others
@@ -330,7 +330,7 @@ namespace pbrt
                     kept = keptHeights[octave][slot];
                     if (kept == 0)
                     {
-                        cx = cy = cz = radius = height = 0;
+                        *cx = *cy = *cz = *radius = *height = 0;
                         return false;
                     }
                 }
@@ -340,7 +340,7 @@ namespace pbrt
             h = MixBits(h ^ ((ulong)iz * 0x165667B19E3779F9UL) ^ ((ulong)octave << 56));
             if ((h >> 11) * TwoToMinus53 >= coverage)
             {
-                cx = cy = cz = radius = height = 0;
+                *cx = *cy = *cz = *radius = *height = 0;
                 if (slot >= 0)
                 {
                     keptHeights[octave][slot] = 0;
@@ -348,28 +348,28 @@ namespace pbrt
                 return false;
             }
             h = MixBits(h + 0x9E3779B97F4A7C15UL);
-            cx = ix + (h >> 11) * TwoToMinus53;
+            *cx = ix + (h >> 11) * TwoToMinus53;
             h = MixBits(h + 0x9E3779B97F4A7C15UL);
-            cy = iy + (h >> 11) * TwoToMinus53;
+            *cy = iy + (h >> 11) * TwoToMinus53;
             h = MixBits(h + 0x9E3779B97F4A7C15UL);
-            cz = iz + (h >> 11) * TwoToMinus53;
+            *cz = iz + (h >> 11) * TwoToMinus53;
             h = MixBits(h + 0x9E3779B97F4A7C15UL);
-            radius = 0.5 + 0.5 * ((h >> 11) * TwoToMinus53);
+            *radius = 0.5 + 0.5 * ((h >> 11) * TwoToMinus53);
             // The height of the bump: one, or what the envelope is at its centre
-            height = 1;
+            *height = 1;
             if (!Single.IsNaN(kept))
             {
-                height = kept;
+                *height = kept;
                 return true;
             }
             if (envelope != null)
             {
-                height = envelope.Evaluate(cx / scale[octave], cy / scale[octave], cz / scale[octave]);
+                *height = envelope.Evaluate(*cx / scale[octave], *cy / scale[octave], *cz / scale[octave]);
                 if (slot >= 0)
                 {
-                    keptHeights[octave][slot] = (float)height;
+                    keptHeights[octave][slot] = (float)(*height);
                 }
-                return height > 0;
+                return *height > 0;
             }
             return true;
         }
@@ -386,7 +386,7 @@ namespace pbrt
             int count = 0;
             for (int o = 0; o < octaves; ++o)
             {
-                GatherOctave(o, ox * scale[o], oy * scale[o], oz * scale[o], dx * scale[o], dy * scale[o], dz * scale[o], t0, t1, ref count);
+                GatherOctave(o, ox * scale[o], oy * scale[o], oz * scale[o], dx * scale[o], dy * scale[o], dz * scale[o], t0, t1, &count);
             }
             return count;
         }
@@ -432,10 +432,10 @@ namespace pbrt
 
         // Adds the kernel of a cell if it reaches the ray q + t d (in cells) between t0 and t1
         private void AddKernel(int octave, long ix, long iy, long iz, double qx, double qy, double qz, double dx, double dy, double dz,
-                               double speed, double t0, double t1, ref int count)
+                               double speed, double t0, double t1, int* count)
         {
             double cx, cy, cz, radius, height;
-            if (!Kernel(octave, ix, iy, iz, out cx, out cy, out cz, out radius, out height))
+            if (!Kernel(octave, ix, iy, iz, &cx, &cy, &cz, &radius, &height))
             {
                 return;
             }
@@ -452,22 +452,22 @@ namespace pbrt
             {
                 return;
             }
-            if (4 * count + 4 > gathered.Length)
+            if (4 * *count + 4 > gathered.Length)
             {
                 Array.Resize(ref gathered, 2 * gathered.Length);
             }
             double r2 = radius * radius;
-            gathered[4 * count] = tc;
-            gathered[4 * count + 1] = h;
-            gathered[4 * count + 2] = speed;
-            gathered[4 * count + 3] = weight[octave] * height / (r2 * r2 * r2);
-            ++count;
+            gathered[4 * *count] = tc;
+            gathered[4 * *count + 1] = h;
+            gathered[4 * *count + 2] = speed;
+            gathered[4 * *count + 3] = weight[octave] * height / (r2 * r2 * r2);
+            ++*count;
         }
 
         // The kernels of one octave that reach the ray between t0 and t1. They are those of the cells it passes and of the cells
         // around them: the cells around the first, and at each step into a next cell the nine beyond it. Each kernel is taken
         // once, over the whole of the ray.
-        private void GatherOctave(int octave, double qx, double qy, double qz, double dx, double dy, double dz, double t0, double t1, ref int count)
+        private void GatherOctave(int octave, double qx, double qy, double qz, double dx, double dy, double dz, double t0, double t1, int* count)
         {
             double speed = std.sqrt(dx * dx + dy * dy + dz * dz);
             long ix = (long)std.floor(qx + t0 * dx), iy = (long)std.floor(qy + t0 * dy), iz = (long)std.floor(qz + t0 * dz);
@@ -477,7 +477,7 @@ namespace pbrt
                 {
                     for (int i = -1; i <= 1; ++i)
                     {
-                        AddKernel(octave, ix + i, iy + j, iz + k, qx, qy, qz, dx, dy, dz, speed, t0, t1, ref count);
+                        AddKernel(octave, ix + i, iy + j, iz + k, qx, qy, qz, dx, dy, dz, speed, t0, t1, count);
                     }
                 }
             }
@@ -499,7 +499,7 @@ namespace pbrt
                     {
                         for (int j = -1; j <= 1; ++j)
                         {
-                            AddKernel(octave, ix + stepX, iy + j, iz + k, qx, qy, qz, dx, dy, dz, speed, t0, t1, ref count);
+                            AddKernel(octave, ix + stepX, iy + j, iz + k, qx, qy, qz, dx, dy, dz, speed, t0, t1, count);
                         }
                     }
                 }
@@ -514,7 +514,7 @@ namespace pbrt
                     {
                         for (int i = -1; i <= 1; ++i)
                         {
-                            AddKernel(octave, ix + i, iy + stepY, iz + k, qx, qy, qz, dx, dy, dz, speed, t0, t1, ref count);
+                            AddKernel(octave, ix + i, iy + stepY, iz + k, qx, qy, qz, dx, dy, dz, speed, t0, t1, count);
                         }
                     }
                 }
@@ -529,7 +529,7 @@ namespace pbrt
                     {
                         for (int i = -1; i <= 1; ++i)
                         {
-                            AddKernel(octave, ix + i, iy + j, iz + stepZ, qx, qy, qz, dx, dy, dz, speed, t0, t1, ref count);
+                            AddKernel(octave, ix + i, iy + j, iz + stepZ, qx, qy, qz, dx, dy, dz, speed, t0, t1, count);
                         }
                     }
                 }
@@ -688,7 +688,7 @@ namespace pbrt
                 box = (i == 0) ? new Bounds3f(corner) : pbrt.Union(box, corner);
             }
             double fieldLo, fieldHi;
-            noise.FieldBounds(box, out fieldLo, out fieldHi);
+            noise.FieldBounds(box, &fieldLo, &fieldHi);
             // (the arithmetic of the bounds and that of the value round differently)
             lo = (Float)std.max(0.0, density * fieldLo / noise.Mean() * (1 - 1e-5) - 1e-6);
             hi = (Float)std.min(density * noise.MaxDensity(), density * fieldHi / noise.Mean() * (1 + 1e-5) + 1e-6);
@@ -801,7 +801,7 @@ namespace pbrt
                             Bounds3f unit = densities.VoxelBounds(x, y, (int)z);
                             Bounds3f cell = new Bounds3f(bounds.Lerp(unit.pMin), bounds.Lerp(unit.pMax));
                             double fieldLo, fieldHi;
-                            noise.FieldBounds(cell, out fieldLo, out fieldHi);
+                            noise.FieldBounds(cell, &fieldLo, &fieldHi);
                             densities.Set(x, y, (int)z, (Float)(fieldHi / noise.Mean() * (1 + 1e-5)));
                         }
                     }
@@ -879,7 +879,7 @@ namespace pbrt
                 // The optical depth to the collision, in units of the density, and the distance that has it
                 double target = -std.log(1.0 - u) / sigma_t[0];
                 double t, toEnd;
-                bool collided = noise.InvertFieldIntegral(r.o.x, r.o.y, r.o.z, r.d.x, r.d.y, r.d.z, tStart, tEnd, target * noise.Mean(), out t, out toEnd);
+                bool collided = noise.InvertFieldIntegral(r.o.x, r.o.y, r.o.z, r.d.x, r.d.y, r.d.z, tStart, tEnd, target * noise.Mean(), &t, &toEnd);
                 double depth = collided ? target : toEnd / noise.Mean();
                 SampledSpectrum T_maj = new SampledSpectrum(1f);
                 for (int c = 0; c < NSpectrumSamples; ++c)

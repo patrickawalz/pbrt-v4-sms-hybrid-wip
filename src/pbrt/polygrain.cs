@@ -218,7 +218,7 @@ namespace pbrt
             Float r0 = rng.Uniform<Float>(), r1 = rng.Uniform<Float>(), r2 = rng.Uniform<Float>();
             int k, type;
             double pj;
-            dist.SampleSliceType(r0, r1, out k, out type, out pj);
+            dist.SampleSliceType(r0, r1, &k, &type, &pj);
             Vector3f wi;
             BxDFFlags flags;
             if (r2 < DiffuseProbability(type, wo))
@@ -344,7 +344,7 @@ namespace pbrt
                     int kk, type;
                     double pjoint;
                     Float u0 = rng.Uniform<Float>(), u1 = rng.Uniform<Float>();
-                    dist.SampleSliceType(u0, u1, out kk, out type, out pjoint);
+                    dist.SampleSliceType(u0, u1, &kk, &type, &pjoint);
                     Vector3<double> md;
                     double pm;
                     Float uh = rng.Uniform<Float>(), up = rng.Uniform<Float>();

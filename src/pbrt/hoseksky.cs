@@ -547,7 +547,9 @@ namespace pbrt
                 pbrt.ErrorExit(loc, "\"hosek\": \"startemperature\" (K) must not be negative and \"starintensity\" must be positive.");
             }
             // (the model is for a sun above the horizon)
-            Directions(renderFromLight, parameters, loc, "hosek", 0.0, out Vector3f zenith, out Vector3f toSun);
+            Vector3f toSun;
+            Vector3f zenith;
+            Directions(renderFromLight, parameters, loc, "hosek", 0.0, &zenith, &toSun);
             double[] bandAlbedo = new double[HosekSkyModel.Bands];
             for (int band = 0; band < HosekSkyModel.Bands; ++band)
             {

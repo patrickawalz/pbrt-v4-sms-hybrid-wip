@@ -152,7 +152,7 @@ namespace pbrt
         }
 
         // A point drawn from the mixture (scaled)
-        public void SamplePoint(Float u, Point2f u0, Point2f u1, out double x, out double y, out double z)
+        public unsafe void SamplePoint(Float u, Point2f u0, Point2f u1, double* x, double* y, double* z)
         {
             int i = 0;
             while (i < Count - 1 && u >= cdf[i])
@@ -160,9 +160,9 @@ namespace pbrt
                 ++i;
             }
             double r0 = std.sqrt(-2 * std.log(std.max(1 - u0.x, 1e-30))), r1 = std.sqrt(-2 * std.log(std.max(1 - u1.x, 1e-30)));
-            x = mean[3 * i] + sigma[i] * r0 * std.cos(2 * Math.PI * u0.y);
-            y = mean[3 * i + 1] + sigma[i] * r0 * std.sin(2 * Math.PI * u0.y);
-            z = mean[3 * i + 2] + sigma[i] * r1 * std.cos(2 * Math.PI * u1.y);
+            *x = mean[3 * i] + sigma[i] * r0 * std.cos(2 * Math.PI * u0.y);
+            *y = mean[3 * i + 1] + sigma[i] * r0 * std.sin(2 * Math.PI * u0.y);
+            *z = mean[3 * i + 2] + sigma[i] * r1 * std.cos(2 * Math.PI * u1.y);
         }
 
         // A first point of a light subpath of this light (scaled) that was used `uses` times, emitted with the density q
@@ -488,7 +488,7 @@ namespace pbrt
 
         // The emission of a light subpath of a distant light or of a light at infinity: the direction is the light's, and with
         // probability beta the ray goes through a point drawn from the mixture
-        private void EmitParallel(Light light, ref LightLeSample les, Sampler sampler)
+        private unsafe void EmitParallel(Light light, ref LightLeSample les, Sampler sampler)
         {
             GaussianEmissionMixture mixture = ParallelMixtureOf(light, true);
             last.mixture = mixture;
@@ -504,7 +504,10 @@ namespace pbrt
             {
                 Float u = sampler.Get1D();
                 Point2f u0 = sampler.Get2D(), u1 = sampler.Get2D();
-                mixture.SamplePoint(u, u0, u1, out double x, out double y, out double z);
+                double z;
+                double y;
+                double x;
+                mixture.SamplePoint(u, u0, u1, &x, &y, &z);
                 Point3f through = new Point3f((Float)(centre.x + x / scale), (Float)(centre.y + y / scale), (Float)(centre.z + z / scale));
                 // (the ray starts in the plane of the disc of the light, which is across w behind the scene)
                 Float back = Dot(through - les.ray.o, w);

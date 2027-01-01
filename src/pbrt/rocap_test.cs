@@ -39,7 +39,9 @@ namespace pbrt
                                     out double worstNormal)
         {
             Random random = new Random(11);
-            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
+            Vector3<double> high;
+            Vector3<double> low;
+            segment.Bounds(&low, &high);
             Vector3<double> center = 0.5 * (low + high);
             double size = Length(high - low);
             total = missed = extra = 0;
@@ -107,7 +109,11 @@ namespace pbrt
             for (int which = 0; which < 3; ++which)
             {
                 RocapSegment segment = which == 0 ? Hook(0.12, 0.12, 0.12, 0.12) : which == 1 ? Hook(0.02, 0.03, 0.02, 0.025) : Hook(0.3, 0.2, 0.06, 0.02);
-                Graze(segment, 3000, out int total, out int missed, out int extra, out double worstT);
+                double worstT;
+                int extra;
+                int missed;
+                int total;
+                Graze(segment, 3000, &total, &missed, &extra, &worstT);
                 Console.WriteLine("rocap polynomial grazing rays, " + (which == 0 ? "constant" : which == 1 ? "thin" : "tapered") + ": hits " + total + " missed " + missed + " extra " + extra +
                                   " worst t " + worstT);
                 CHECK_GT(total, 1500);
@@ -121,13 +127,15 @@ namespace pbrt
         // Rays at a low angle to the strand (1 to 10 degrees from its direction, at a point of its surface), over a strand
         // that curves tightly: a ray can run along the strand, meet it more than once, and enter spheres over a long range of
         // the parameter. Against the spheres one by one.
-        private static void Graze(RocapSegment segment, int rays, out int total, out int missed, out int extra, out double worstT)
+        private static void Graze(RocapSegment segment, int rays, int* total, int* missed, int* extra, double* worstT)
         {
             Random random = new Random(23);
-            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
+            Vector3<double> high;
+            Vector3<double> low;
+            segment.Bounds(&low, &high);
             double size = Length(high - low);
-            total = missed = extra = 0;
-            worstT = 0;
+            *total = *missed = *extra = 0;
+            *worstT = 0;
             for (int k = 0; k < rays; ++k)
             {
                 double u = 0.02 + 0.96 * random.NextDouble();
@@ -149,17 +157,17 @@ namespace pbrt
                 bool hit = segment.Intersect(origin, dir, 0, 1e30, out double t, out double hitU, out Vector3<double> normal);
                 if (expected < double.MaxValue)
                 {
-                    ++total;
+                    ++*total;
                     if (!hit)
                     {
-                        ++missed;
+                        ++*missed;
                         continue;
                     }
-                    worstT = std.max(worstT, std.abs(t - expected) / size);
+                    *worstT = std.max(*worstT, std.abs(t - expected) / size);
                 }
                 else if (hit)
                 {
-                    ++extra;
+                    ++*extra;
                 }
             }
         }
@@ -173,7 +181,11 @@ namespace pbrt
                 {
                     RocapSegment segment = which == 0 ? Hook(0.12, 0.12, 0.12, 0.12) : which == 1 ? Hook(0.02, 0.03, 0.02, 0.025) : Hook(0.3, 0.2, 0.06, 0.02);
                     segment.RootRefinement = roots == 1;
-                    Graze(segment, 3000, out int total, out int missed, out int extra, out double worstT);
+                    double worstT;
+                    int extra;
+                    int missed;
+                    int total;
+                    Graze(segment, 3000, &total, &missed, &extra, &worstT);
                     Console.WriteLine("rocap grazing rays (" + (roots == 1 ? "root of the slope" : "golden section") + "), " + (which == 0 ? "constant" : which == 1 ? "thin" : "tapered") +
                                       ": hits " + total + " missed " + missed + " extra " + extra + " worst t " + worstT);
                     CHECK_GT(total, 1500);
@@ -341,7 +353,9 @@ namespace pbrt
             RocapSegment segment = Hook(0.25, 0.2, 0.15, 0.2);
             segment.FlatCaps = true;
             Random random = new Random(21);
-            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
+            Vector3<double> high;
+            Vector3<double> low;
+            segment.Bounds(&low, &high);
             Vector3<double> center = 0.5 * (low + high);
             double size = Length(high - low);
             int total = 0, missed = 0, extra = 0, caps = 0;
@@ -691,7 +705,9 @@ namespace pbrt
         {
             RocapSegment segment = Hook(0.02, 0.018, 0.015, 0.012);
             Random random = new Random(17);
-            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
+            Vector3<double> high;
+            Vector3<double> low;
+            segment.Bounds(&low, &high);
             Vector3<double> center = 0.5 * (low + high);
             double size = Length(high - low);
             int hits = 0, again = 0, near = 0;

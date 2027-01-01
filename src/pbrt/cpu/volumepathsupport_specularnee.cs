@@ -111,8 +111,8 @@ namespace pbrt
                 double areaDensity;
                 if (manifold.specularNeeBounds
                     ? !manifold.sms.SpecularNeeSampleBounded(tracer, key, light, SpecularNeeRayOf(light, ctx.lambda), pv, lightPoint, () => rs.GenerateRandomNumber(), uTriangle, u0, u1,
-                                                      out sampled, out areaDensity)
-                    : !manifold.sms.SpecularNeeSample(tracer, key, pv, lightPoint, uTriangle, u0, u1, out sampled, out areaDensity))
+                                                      &sampled, &areaDensity)
+                    : !manifold.sms.SpecularNeeSample(tracer, key, pv, lightPoint, uTriangle, u0, u1, &sampled, &areaDensity))
                 {
                     continue;
                 }
@@ -302,10 +302,10 @@ namespace pbrt
 
         // The connection of SampleLdSpecularNee from the vertex of a camera subpath: its light at the vertex (the scattering at the vertex in it, with
         // the weight of the strategy), the light that it chose and the point of it
-        public SampledSpectrum SpecularNeeEyeConnect(Vertex pt, Float uLight, SampledWavelengths lambda, bool polarised, out PLight arriving, out Light light,
+        public SampledSpectrum SpecularNeeEyeConnect(Vertex pt, Float uLight, SampledWavelengths lambda, bool polarised, PLight* arriving, out Light light,
                                               out Interaction lightPoint)
         {
-            arriving = default;
+            *arriving = default;
             light = null;
             lightPoint = null;
             if (!SpecularNee || pt.type != VertexType.Surface || pt.bsdf == null)
@@ -328,7 +328,7 @@ namespace pbrt
             }
             if (polarised)
             {
-                arriving = ctx.polar.Take(lit);
+                *arriving = ctx.polar.Take(lit);
             }
             light = ctx.specularNeeLight;
             lightPoint = ctx.specularNeeLightPoint;

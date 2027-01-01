@@ -284,17 +284,17 @@ namespace pbrt
 
         // The box of the part [from, to] of u: the points of the rails of that part (the surface is within them, the weights
         // being above zero)
-        public void Bounds(double from, double to, out Vector3<double> lower, out Vector3<double> upper)
+        public void Bounds(double from, double to, Vector3<double>* lower, Vector3<double>* upper)
         {
-            lower = new Vector3<double>(double.MaxValue, double.MaxValue, double.MaxValue);
-            upper = new Vector3<double>(-double.MaxValue, -double.MaxValue, -double.MaxValue);
+            *lower = new Vector3<double>(double.MaxValue, double.MaxValue, double.MaxValue);
+            *upper = new Vector3<double>(-double.MaxValue, -double.MaxValue, -double.MaxValue);
             for (int j = 0; j <= degree; ++j)
             {
                 for (int i = 0; i < 4; ++i)
                 {
                     Vector3<double> point = Blossom(j, i < 3 ? from : to, i < 2 ? from : to, i < 1 ? from : to);
-                    lower = new Vector3<double>(std.min(lower.x, point.x), std.min(lower.y, point.y), std.min(lower.z, point.z));
-                    upper = new Vector3<double>(std.max(upper.x, point.x), std.max(upper.y, point.y), std.max(upper.z, point.z));
+                    *lower = new Vector3<double>(std.min(lower->x, point.x), std.min(lower->y, point.y), std.min(lower->z, point.z));
+                    *upper = new Vector3<double>(std.max(upper->x, point.x), std.max(upper->y, point.y), std.max(upper->z, point.z));
                 }
             }
         }
@@ -532,7 +532,9 @@ namespace pbrt
             this.surface = surface;
             this.from = from;
             this.to = to;
-            surface.Bounds(from, to, out Vector3<double> lower, out Vector3<double> upper);
+            Vector3<double> upper;
+            Vector3<double> lower;
+            surface.Bounds(from, to, &lower, &upper);
             Bounds3f result = default;
             for (int corner = 0; corner < 8; ++corner)
             {

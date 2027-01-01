@@ -122,7 +122,8 @@ namespace pbrt
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
         {
-            SampledSpectrum lobe = Lobe(wo, wi, out Float density);
+            Float density;
+            SampledSpectrum lobe = Lobe(wo, wi, &density);
             if (pbrt.AbsCosTheta(wi) > 0)
             {
                 lobe /= pbrt.AbsCosTheta(wi);
@@ -132,7 +133,8 @@ namespace pbrt
 
         public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)
         {
-            Lobe(wo, wi, out Float density);
+            Float density;
+            Lobe(wo, wi, &density);
             return 0.5f * (rays.PDF(wo, wi, mode, sampleFlags) + density);
         }
 
@@ -147,7 +149,8 @@ namespace pbrt
                     return default;
                 }
                 BSDFSample sample = sampled.value();
-                SampledSpectrum lobe = Lobe(wo, sample.wi, out Float density);
+                Float density;
+                SampledSpectrum lobe = Lobe(wo, sample.wi, &density);
                 if (pbrt.AbsCosTheta(sample.wi) > 0)
                 {
                     lobe /= pbrt.AbsCosTheta(sample.wi);
@@ -185,7 +188,8 @@ namespace pbrt
             // (phi_d is from the direction that the light goes in: across the fiber from wo)
             Float phi_i = (Float)(std.atan2((double)wo.z, wo.y) + Math.PI + std.asin(std.max(-1, std.min(1, x / width))));
             Vector3f wi = new Vector3f(sinTheta_i, cosTheta_i * (Float)std.cos(phi_i), cosTheta_i * (Float)std.sin(phi_i));
-            SampledSpectrum value = Lobe(wo, wi, out Float lobeDensity);
+            Float lobeDensity;
+            SampledSpectrum value = Lobe(wo, wi, &lobeDensity);
             if (!(lobeDensity > 0) || pbrt.AbsCosTheta(wi) == 0)
             {
                 return default;
@@ -198,9 +202,9 @@ namespace pbrt
 
         // The lobe at wi for each solid angle (times |cos theta_i| of the BSDF, as the lobes of HairBxDF are before their
         // division), for each wavelength; and its mean over the wavelengths, the density of its samples
-        public SampledSpectrum Lobe(Vector3f wo, Vector3f wi, out Float density)
+        public SampledSpectrum Lobe(Vector3f wo, Vector3f wi, Float* density)
         {
-            density = 0;
+            *density = 0;
             SampledSpectrum lobe = new SampledSpectrum(0f);
             Float sinTheta_o = wo.x, cosTheta_o = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_o));
             Float sinTheta_i = wi.x, cosTheta_i = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_i));
@@ -227,7 +231,7 @@ namespace pbrt
                 }
                 double value = std.cos(around) * width * Profile(width * std.sin(around)) / (smooth ? SmoothWhole(width) : Whole(width));
                 lobe[i] = along * (Float)(paperIntegral ? width * Profile(width * std.sin(around)) : value);
-                density += along * (Float)value / pbrt.NSpectrumSamples;
+                *density += along * (Float)value / pbrt.NSpectrumSamples;
             }
             return lobe;
         }

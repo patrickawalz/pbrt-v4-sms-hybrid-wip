@@ -63,42 +63,42 @@ namespace pbrt
         //   Cr = r_s r_p + (1 - R_s)(1 - R_p) r_s r_p a^2 / (1 - R_s R_p a^2),   Ct = (1 - R_s)(1 - R_p) a / (1 - R_s R_p a^2)
         // The orders add without interference, so the sheet depolarises a little. (With a = 1 these are the terms that the
         // polarised integrator has for pbrt's ThinDielectricBxDF.)
-        private void Ladders(Float cosine, out SampledSpectrum Rs, out SampledSpectrum Rp, out SampledSpectrum Ts, out SampledSpectrum Tp, out SampledSpectrum Cr,
-                             out SampledSpectrum Ct)
+        private void Ladders(Float cosine, SampledSpectrum* Rs, SampledSpectrum* Rp, SampledSpectrum* Ts, SampledSpectrum* Tp, SampledSpectrum* Cr,
+                             SampledSpectrum* Ct)
         {
             cosine = Clamp(cosine, 0, 1);
             Float Fs, Fp, Ds, Dp;
             FrDielectricPolarised(cosine, eta, out Fs, out Fp, out Ds, out Dp);
             Float rs = std.sqrt(Fs) * std.cos(Ds), rp = std.sqrt(Fp) * std.cos(Dp);
             Float cosInside = SafeSqrt(1 - (1 - cosine * cosine) / (eta * eta));
-            Rs = new SampledSpectrum(0f);
-            Rp = new SampledSpectrum(0f);
-            Ts = new SampledSpectrum(0f);
-            Tp = new SampledSpectrum(0f);
-            Cr = new SampledSpectrum(0f);
-            Ct = new SampledSpectrum(0f);
+            *Rs = new SampledSpectrum(0f);
+            *Rp = new SampledSpectrum(0f);
+            *Ts = new SampledSpectrum(0f);
+            *Tp = new SampledSpectrum(0f);
+            *Cr = new SampledSpectrum(0f);
+            *Ct = new SampledSpectrum(0f);
             for (int c = 0; c < NSpectrumSamples; ++c)
             {
                 Float a = colour[c] >= 1 ? 1 : (colour[c] <= 0 || cosInside <= 0 ? 0 : std.pow(colour[c], 1 / cosInside));
                 Float betweenS = 1 - Fs * Fs * a * a, betweenP = 1 - Fp * Fp * a * a, between = 1 - Fs * Fp * a * a;
-                Rs[c] = betweenS > 0 ? Fs + (1 - Fs) * (1 - Fs) * Fs * a * a / betweenS : 1;
-                Rp[c] = betweenP > 0 ? Fp + (1 - Fp) * (1 - Fp) * Fp * a * a / betweenP : 1;
-                Ts[c] = betweenS > 0 ? (1 - Fs) * (1 - Fs) * a / betweenS : 0;
-                Tp[c] = betweenP > 0 ? (1 - Fp) * (1 - Fp) * a / betweenP : 0;
-                Cr[c] = rs * rp + (between > 0 ? (1 - Fs) * (1 - Fp) * rs * rp * a * a / between : 0);
-                Ct[c] = between > 0 ? (1 - Fs) * (1 - Fp) * a / between : 0;
+                (*Rs)[c] = betweenS > 0 ? Fs + (1 - Fs) * (1 - Fs) * Fs * a * a / betweenS : 1;
+                (*Rp)[c] = betweenP > 0 ? Fp + (1 - Fp) * (1 - Fp) * Fp * a * a / betweenP : 1;
+                (*Ts)[c] = betweenS > 0 ? (1 - Fs) * (1 - Fs) * a / betweenS : 0;
+                (*Tp)[c] = betweenP > 0 ? (1 - Fp) * (1 - Fp) * a / betweenP : 0;
+                (*Cr)[c] = rs * rp + (between > 0 ? (1 - Fs) * (1 - Fp) * rs * rp * a * a / between : 0);
+                (*Ct)[c] = between > 0 ? (1 - Fs) * (1 - Fp) * a / between : 0;
             }
         }
 
         // What the sheet reflects and transmits of light that is not polarised, at the cosine given to the normal of its faces:
         // the mean of the two polarisations (pbrt's ThinDielectricBxDF takes the ladder of the mean reflectance instead, which
         // is not the same)
-        public void Sheet(Float cosine, out SampledSpectrum R, out SampledSpectrum T)
+        public void Sheet(Float cosine, SampledSpectrum* R, SampledSpectrum* T)
         {
             SampledSpectrum Rs, Rp, Ts, Tp, Cr, Ct;
-            Ladders(cosine, out Rs, out Rp, out Ts, out Tp, out Cr, out Ct);
-            R = (Rs + Rp) * 0.5f;
-            T = (Ts + Tp) * 0.5f;
+            Ladders(cosine, &Rs, &Rp, &Ts, &Tp, &Cr, &Ct);
+            *R = (Rs + Rp) * 0.5f;
+            *T = (Ts + Tp) * 0.5f;
         }
 
         // The Mueller matrix of the scattering from wo to wi, with a first element of 1 (the value of f carries the rest). The
@@ -112,7 +112,7 @@ namespace pbrt
             Vector3f wm = o + i;
             wm = LengthSquared(wm) == 0 ? new Vector3f(0, 0, 1) : Normalize(wm);
             SampledSpectrum Rs, Rp, Ts, Tp, Cr, Ct;
-            Ladders(AbsDot(o, wm), out Rs, out Rp, out Ts, out Tp, out Cr, out Ct);
+            Ladders(AbsDot(o, wm), &Rs, &Rp, &Ts, &Tp, &Cr, &Ct);
             SampledSpectrum Is = reflect ? Rs : Ts, Ip = reflect ? Rp : Tp, C = reflect ? Cr : Ct;
             SampledSpectrum one = new SampledSpectrum(1f), zero = new SampledSpectrum(0f), b = new SampledSpectrum(0f), c = new SampledSpectrum(0f);
             for (int k = 0; k < NSpectrumSamples; ++k)
@@ -168,7 +168,7 @@ namespace pbrt
         private void Choice(Vector3f wo, BxDFReflTransFlags sampleFlags, out Float pr, out Float pt)
         {
             SampledSpectrum R, T;
-            Sheet(AbsCosTheta(wo), out R, out T);
+            Sheet(AbsCosTheta(wo), &R, &T);
             pr = (sampleFlags & BxDFReflTransFlags.Reflection) != 0 ? R.Average() : 0;
             pt = (sampleFlags & BxDFReflTransFlags.Transmission) != 0 ? T.Average() : 0;
         }
@@ -190,7 +190,7 @@ namespace pbrt
             }
             wm = Normalize(wm);
             SampledSpectrum R, T;
-            Sheet(AbsDot(o, wm), out R, out T);
+            Sheet(AbsDot(o, wm), &R, &T);
             TrowbridgeReitzDistribution distribution = reflect ? reflected : transmitted;
             if (distribution.EffectivelySmooth())
             {
@@ -222,7 +222,7 @@ namespace pbrt
             if (specular)
             {
                 SampledSpectrum R, T;
-                Sheet(o.z, out R, out T);
+                Sheet(o.z, &R, &T);
                 i = new Vector3f(-o.x, -o.y, o.z);
                 value = (reflect ? R : T) / o.z;
                 pdf = chosen;
@@ -236,7 +236,7 @@ namespace pbrt
                     return default;
                 }
                 SampledSpectrum R, T;
-                Sheet(AbsDot(o, wm), out R, out T);
+                Sheet(AbsDot(o, wm), &R, &T);
                 value = (reflect ? R : T) * (distribution.D(wm) * distribution.G(o, i) / (4 * o.z * i.z));
                 pdf = chosen * distribution.PDF(o, wm) / (4 * AbsDot(o, wm));
             }

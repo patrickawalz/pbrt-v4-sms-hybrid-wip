@@ -202,16 +202,18 @@ namespace pbrt
         }
 
         // The edge vectors E0 = S1 - S0 and E1 = S2 - S0 of the triangle at the height h
-        public void Edges(double h, out Vector3<double> e0, out Vector3<double> e1)
+        public unsafe void Edges(double h, Vector3<double>* e0, Vector3<double>* e1)
         {
-            e0 = Vertex(1, h) - Vertex(0, h);
-            e1 = Vertex(2, h) - Vertex(0, h);
+            *e0 = Vertex(1, h) - Vertex(0, h);
+            *e1 = Vertex(2, h) - Vertex(0, h);
         }
 
         // The (not normalized) normal of the triangle at the height h
-        public Vector3<double> TriangleNormal(double h)
+        public unsafe Vector3<double> TriangleNormal(double h)
         {
-            Edges(h, out Vector3<double> e0, out Vector3<double> e1);
+            Vector3<double> e1;
+            Vector3<double> e0;
+            Edges(h, &e0, &e1);
             return Cross(e0, e1);
         }
 
@@ -239,9 +241,11 @@ namespace pbrt
 
         // alpha and beta of a point that lies in the plane of the triangle at the height h (least squares in the plane, which is the
         // exact solution for a point in the plane)
-        public void SolveBarycentric(Vector3<double> q, double h, out double alpha, out double beta)
+        public unsafe void SolveBarycentric(Vector3<double> q, double h, out double alpha, out double beta)
         {
-            Edges(h, out Vector3<double> e0, out Vector3<double> e1);
+            Vector3<double> e1;
+            Vector3<double> e0;
+            Edges(h, &e0, &e1);
             Vector3<double> r = q - Vertex(0, h);
             double g00 = Dot(e0, e0), g01 = Dot(e0, e1), g11 = Dot(e1, e1);
             double determinant = g00 * g11 - g01 * g01;

@@ -2004,7 +2004,7 @@ namespace pbrt
         }
 
         static bool upgradeRGBToScale(ParameterDictionary dict, string name,
-                                      ref Float totalScale)
+                                      Float* totalScale)
         {
             List<Spectrum> s = dict.GetSpectrumArray(name, SpectrumType.Unbounded);
             if (s.Count == 0)
@@ -2014,7 +2014,7 @@ namespace pbrt
             if (!rgb || rgb.value().r != rgb.value().g || rgb.value().g != rgb.value().b)
                 return false;
 
-            totalScale *= rgb.value().r;
+            *totalScale *= rgb.value().r;
             dict.RemoveSpectrum(name);
             return true;
         }
@@ -2039,7 +2039,7 @@ namespace pbrt
             if (upgrade)
             {
                 Float totalScale = 1;
-                if (!upgradeRGBToScale(dict, "scale", ref totalScale))
+                if (!upgradeRGBToScale(dict, "scale", &totalScale))
                 {
                     ErrorExitDeferred(dict.loc("scale"),
                                       "In pbrt-v4, \"scale\" is a \"float\" parameter " +
@@ -2051,7 +2051,7 @@ namespace pbrt
 
                 if (dict.GetOneString("mapname", "").Length != 0)
                 {
-                    if (name == "infinite" && !upgradeRGBToScale(dict, "L", ref totalScale))
+                    if (name == "infinite" && !upgradeRGBToScale(dict, "L", &totalScale))
                     {
                         ErrorExitDeferred(
                             dict.loc("L"),
@@ -2062,7 +2062,7 @@ namespace pbrt
                         return;
                     }
                     else if (name == "projection" &&
-                             !upgradeRGBToScale(dict, "I", ref totalScale))
+                             !upgradeRGBToScale(dict, "I", &totalScale))
                     {
                         ErrorExitDeferred(
                             dict.loc("I"),
@@ -2098,7 +2098,7 @@ namespace pbrt
             Float totalScale = 1;
             if (upgrade)
             {
-                if (!upgradeRGBToScale(dict, "scale", ref totalScale))
+                if (!upgradeRGBToScale(dict, "scale", &totalScale))
                 {
                     ErrorExitDeferred(dict.loc("scale"),
                                       "In pbrt-v4, \"scale\" is a \"float\" parameter " +

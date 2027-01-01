@@ -508,23 +508,23 @@ namespace pbrt
             return new TilePoint(new NoisePoint(rX / w, rY / h, 0f), 1f);
         }
 
-        private static float GetAngle(TileRotation type, float amount, ref TileRandom random)
+        private static unsafe float GetAngle(TileRotation type, float amount, TileRandom* random)
         {
             switch (type)
             {
                 case TileRotation.None:
                     return 0f;
                 case TileRotation.Half:
-                    return random.Bits(2) != 0 ? MathF.PI : 0f;
+                    return random->Bits(2) != 0 ? MathF.PI : 0f;
                 case TileRotation.Quarter:
-                    return random.Bits(4) * MathF.PI * 0.5f;
+                    return random->Bits(4) * MathF.PI * 0.5f;
                 default:
-                    return random.Signed() * amount;
+                    return random->Signed() * amount;
             }
         }
 
         // The uv of a point in a tile (edges are left, top, right, bottom of the tile)
-        private static void UvMapping(ref TilePoint tp, NoisePoint p, Span<float> edges, TileParameters t)
+        private static unsafe void UvMapping(TilePoint* tp, NoisePoint p, Span<float> edges, TileParameters t)
         {
             const float halfPi = 1.57079633f;
             const float quarterPi = 0.785398163f;
@@ -535,8 +535,8 @@ namespace pbrt
 
             NoisePoint uvw = new NoisePoint(p.x - edges[0] - w * 0.5f, p.y - edges[3] - h * 0.5f, p.z);
 
-            TileRandom random = new TileRandom(tp.id);
-            float angle = GetAngle(t.rotation, t.rotationAmount, ref random);
+            TileRandom random = new TileRandom(tp->id);
+            float angle = GetAngle(t.rotation, t.rotationAmount, &random);
 
             float scaleX = 1f, scaleY = 1f;
             switch (t.autoScale)
@@ -627,7 +627,7 @@ namespace pbrt
                 uvw.x += 0.5f;
                 uvw.y += 0.5f;
             }
-            tp.uvw = uvw;
+            tp->uvw = uvw;
         }
 
         private static void OffsetEdges(Span<float> edges, float x, float y)
@@ -639,7 +639,7 @@ namespace pbrt
         }
 
         // The tile with these edges (left, top, right, bottom; "vertical" is the tile laid up and down, for a herringbone)
-        private static TilePoint DrawTile(NoisePoint p, Span<float> edges, TileParameters t, int id, bool vertical)
+        private static unsafe TilePoint DrawTile(NoisePoint p, Span<float> edges, TileParameters t, int id, bool vertical)
         {
             float halfEdgeWidth = t.edgeWidth * 0.5f;
             float halfEdgeHeight = t.edgeHeight * 0.5f;
@@ -702,7 +702,7 @@ namespace pbrt
                     float py = p.y - tp.center.y;
                     p = new NoisePoint(-py + tp.center.x, px + tp.center.y, p.z);
                 }
-                UvMapping(ref tp, p, edges, t);
+                UvMapping(&tp, p, edges, t);
             }
             return tp;
         }

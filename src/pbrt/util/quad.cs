@@ -77,7 +77,7 @@ namespace pbrt
             return Integrate(f, a, b, out size_t _);
         }
 
-        public Float Integrate(Integrand f, Float a, Float b, out size_t _evals)
+        public unsafe Float Integrate(Integrand f, Float a, Float b, out size_t _evals)
         {
             Float factor = 1;
             size_t evals = 0;
@@ -91,9 +91,9 @@ namespace pbrt
                 pstd.swap(ref a, ref b);
                 factor = -1;
             }
-            Float absTolerance = CalculateAbsTolerance(f, a, b, ref evals);
+            Float absTolerance = CalculateAbsTolerance(f, a, b, &evals);
             evals += 2;
-            Float result = factor * AdaptiveGaussLobattoStep(f, a, b, f(a), f(b), absTolerance, ref evals);
+            Float result = factor * AdaptiveGaussLobattoStep(f, a, b, f(a), f(b), absTolerance, &evals);
             if (evals >= maxEvals && warn)
             {
                 Warning("GaussLobattoIntegrator: Maximum number of evaluations reached!");
@@ -111,7 +111,7 @@ namespace pbrt
         // fa: Function evaluated at the lower limit
         // fb: Function evaluated at the upper limit
         // acc: Absolute tolerance in epsilons
-        private Float AdaptiveGaussLobattoStep(Integrand f, Float a, Float b, Float fa, Float fb, Float acc, ref size_t evals)
+        private unsafe Float AdaptiveGaussLobattoStep(Integrand f, Float a, Float b, Float fa, Float fb, Float acc, size_t* evals)
         {
             Float h = (b - a) / 2;
             Float m = (a + b) / 2;
@@ -130,9 +130,9 @@ namespace pbrt
             Float integral2 = (h / 6) * (fa + fb + 5 * (fml + fmr));
             Float integral1 = (h / 1470) * (77 * (fa + fb) + 432 * (fmll + fmrr) + 625 * (fml + fmr) + 672 * fm);
 
-            evals += 5;
+            *evals += 5;
 
-            if (evals >= maxEvals)
+            if (*evals >= maxEvals)
             {
                 return integral1;
             }
@@ -144,17 +144,17 @@ namespace pbrt
             }
             else
             {
-                return AdaptiveGaussLobattoStep(f, a, mll, fa, fmll, acc, ref evals)
-                     + AdaptiveGaussLobattoStep(f, mll, ml, fmll, fml, acc, ref evals)
-                     + AdaptiveGaussLobattoStep(f, ml, m, fml, fm, acc, ref evals)
-                     + AdaptiveGaussLobattoStep(f, m, mr, fm, fmr, acc, ref evals)
-                     + AdaptiveGaussLobattoStep(f, mr, mrr, fmr, fmrr, acc, ref evals)
-                     + AdaptiveGaussLobattoStep(f, mrr, b, fmrr, fb, acc, ref evals);
+                return AdaptiveGaussLobattoStep(f, a, mll, fa, fmll, acc, evals)
+                     + AdaptiveGaussLobattoStep(f, mll, ml, fmll, fml, acc, evals)
+                     + AdaptiveGaussLobattoStep(f, ml, m, fml, fm, acc, evals)
+                     + AdaptiveGaussLobattoStep(f, m, mr, fm, fmr, acc, evals)
+                     + AdaptiveGaussLobattoStep(f, mr, mrr, fmr, fmrr, acc, evals)
+                     + AdaptiveGaussLobattoStep(f, mrr, b, fmrr, fb, acc, evals);
             }
         }
 
         // Compute the absolute error tolerance using a 13-point Gauss-Lobatto rule.
-        private Float CalculateAbsTolerance(Integrand f, Float a, Float b, ref size_t evals)
+        private unsafe Float CalculateAbsTolerance(Integrand f, Float a, Float b, size_t* evals)
         {
             Float m = (a + b) / 2;
             Float h = (b - a) / 2;
@@ -173,7 +173,7 @@ namespace pbrt
                            + (Float)0.1997734052268585268 * (y5 + y9)
                            + (Float)0.2249264653333395270 * (f(m - x3 * h) + f(m + x3 * h))
                            + (Float)0.2426110719014077338 * y7);
-            evals += 13;
+            *evals += 13;
 
             Float r = 1;
             if (useConvergenceEstimate)

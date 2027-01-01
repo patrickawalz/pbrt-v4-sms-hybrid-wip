@@ -361,7 +361,7 @@ namespace pbrt
             throw new InvalidOperationException();
         }
 
-        protected override void BoundBfs(TriangleSequence sequence, BounderDomain node)
+        protected override unsafe void BoundBfs(TriangleSequence sequence, BounderDomain node)
         {
             double u1m = node.um, u1M = node.uM, v1m = node.vm, v1M = node.vM;
             Vector3<double> p10Part = sequence.p10 + sequence.p11 * u1m + sequence.p12 * v1m;
@@ -417,10 +417,19 @@ namespace pbrt
                 s2 = p11.Cross(p12).Dot(d0) * p11.Cross(p12).Dot(n1) * minusOne;
             }
 
-            PositionalCheck(node, u2p, v2p, k2, s0, s1, s2, out bool badU, out bool badS, out bool possiblyBadU1, out bool possiblyBadU2,
-                            out bool possiblyBadS, out double denominatorMin, out double denominatorMax, out BounderDomain receiverDomain);
-            double answer = PositionalAnswer(node, badU, badS, possiblyBadU1, possiblyBadU2, possiblyBadS, denominatorMin, denominatorMax, ref receiverDomain,
-                                             out bool left);
+            BounderDomain receiverDomain;
+            double denominatorMax;
+            double denominatorMin;
+            bool possiblyBadS;
+            bool possiblyBadU2;
+            bool possiblyBadU1;
+            bool badS;
+            bool badU;
+            PositionalCheck(node, u2p, v2p, k2, s0, s1, s2, &badU, &badS, &possiblyBadU1, &possiblyBadU2,
+                            &possiblyBadS, &denominatorMin, &denominatorMax, &receiverDomain);
+            bool left;
+            double answer = PositionalAnswer(node, badU, badS, possiblyBadU1, possiblyBadU2, possiblyBadS, denominatorMin, denominatorMax, &receiverDomain,
+                                             &left);
             if (left)
             {
                 return;

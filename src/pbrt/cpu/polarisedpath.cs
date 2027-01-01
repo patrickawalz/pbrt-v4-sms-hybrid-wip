@@ -85,7 +85,7 @@ namespace pbrt
                 // The Mueller matrix of the mixture of the air and the aerosol species, divided by its first element. MieSolver measures Q as
                 // I_parallel - I_perpendicular to the scattering plane, the Stokes vectors of this system the other way round: S12 changes sign
                 SampledSpectrum s12, s33, s34;
-                atmosphere.MuellerRatios(-(double)Dot(wo, wi), out s12, out s33, out s34);
+                atmosphere.MuellerRatios(-(double)Dot(wo, wi), &s12, &s33, &s34);
                 attenuation = Attenuation.Spherical(-1f * s12, s33, s34);
                 attenuation = attenuation.Scattered(wo, wi, fromCamera);
                 return true;
@@ -136,51 +136,59 @@ namespace pbrt
 
         // (not in pbrt-v4) The reflectance (Fs, Fp) of a thin slab for the two polarisations, with the retardances of the first
         // interface: the multiple reflections inside add up incoherently, as ThinDielectricBxDF's R + T^2 R / (1 - R^2)
-        static void ThinSlab(Float cosTheta, Float eta, out Float Rs, out Float Rp, out Float Ds, out Float Dp)
+        static void ThinSlab(Float cosTheta, Float eta, Float* Rs, Float* Rp, Float* Ds, Float* Dp)
         {
-            pbrt.FrDielectricPolarised(std.abs(cosTheta), eta, out Float Fs, out Float Fp, out Ds, out Dp);
-            Rs = Fs < 1 ? Fs + Sqr(1 - Fs) * Fs / (1 - Sqr(Fs)) : Fs;
-            Rp = Fp < 1 ? Fp + Sqr(1 - Fp) * Fp / (1 - Sqr(Fp)) : Fp;
+            pbrt.FrDielectricPolarised(std.abs(cosTheta), eta, out Float Fs, out Float Fp, out *Ds, out *Dp);
+            *Rs = Fs < 1 ? Fs + Sqr(1 - Fs) * Fs / (1 - Sqr(Fs)) : Fs;
+            *Rp = Fp < 1 ? Fp + Sqr(1 - Fp) * Fp / (1 - Sqr(Fp)) : Fp;
         }
 
         // (not in pbrt-v4) The Mueller matrix of the mirror reflection of a thin coat: the scalar reflection that was chosen with
         // the probability coat.Reflectance() has the weight one, so the polarised one is relative to that probability
         internal static bool CoatReflection(ThinCoatBxDF coat, Vector3f wo, Vector3f wi, Vector3f normal, TransportMode mode,
-                                            out Attenuation A)
+                                            Attenuation* A)
         {
             Float cosTheta = Dot(wo, normal);
-            ThinSlab(cosTheta, coat.Eta(), out Float Rs, out Float Rp, out Float Ds, out Float Dp);
+            Float Dp;
+            Float Ds;
+            Float Rp;
+            Float Rs;
+            ThinSlab(cosTheta, coat.Eta(), &Rs, &Rp, &Ds, &Dp);
             Float R = FrDielectric(std.abs(cosTheta), coat.Eta());
             if (R < 1)
                 R += Sqr(1 - R) * R / (1 - Sqr(R));
-            A = default;
+            *A = default;
             if (R <= 0)
                 return false;
-            A = Attenuation.Fresnel(new SampledSpectrum(1 / R), Rs, Rp, Ds, Dp);
-            A = A.Scattered(wo, wi, normal, mode == TransportMode.Radiance);
+            *A = Attenuation.Fresnel(new SampledSpectrum(1 / R), Rs, Rp, Ds, Dp);
+            *A = A->Scattered(wo, wi, normal, mode == TransportMode.Radiance);
             return true;
         }
 
         // (not in pbrt-v4) The Mueller matrix of the light that goes through a thin coat in direction d
         internal static bool CoatPassThrough(ThinCoatMaterial coat, Vector3f wo, Vector3f normal, TransportMode mode,
-                                             out Attenuation A)
+                                             Attenuation* A)
         {
             Float cosTheta = Dot(wo, normal);
-            ThinSlab(cosTheta, coat.Eta(), out Float Rs, out Float Rp, out Float Ds, out Float Dp);
+            Float Dp;
+            Float Ds;
+            Float Rp;
+            Float Rs;
+            ThinSlab(cosTheta, coat.Eta(), &Rs, &Rp, &Ds, &Dp);
             Float T = 1 - coat.Reflectance(cosTheta);
-            A = default;
+            *A = default;
             if (T <= 0)
                 return false;
-            A = Attenuation.Fresnel(new SampledSpectrum(1 / T), 1 - Rs, 1 - Rp, 0, 0);
-            A = A.Scattered(wo, -wo, normal, mode == TransportMode.Radiance);
+            *A = Attenuation.Fresnel(new SampledSpectrum(1 / T), 1 - Rs, 1 - Rp, 0, 0);
+            *A = A->Scattered(wo, -wo, normal, mode == TransportMode.Radiance);
             return true;
         }
 
         // The Mueller matrix of a specular interface for a sampled direction, or false when the scattering depolarises
         public static bool SpecularAttenuation(BSDF bsdf, SurfaceInteraction isect, Vector3f wo, BSDFSample bs, TransportMode mode,
-                                                 out Attenuation A)
+                                                 Attenuation* A)
         {
-            A = default;
+            *A = default;
             if (!bs.IsSpecular())
                 return false;
             BxDF bxdf = bsdf.GetBxDF();
@@ -194,7 +202,7 @@ namespace pbrt
                 {
                     if (R <= 0)
                         return false;
-                    A = Attenuation.Fresnel(new SampledSpectrum(1 / R), Fs, Fp, Ds, Dp);
+                    *A = Attenuation.Fresnel(new SampledSpectrum(1 / R), Fs, Fp, Ds, Dp);
                 }
                 else
                 {
@@ -203,7 +211,7 @@ namespace pbrt
                         return false;
                     // The scalar weight of the transmission is 1 / eta^2 in the radiance mode, bs.eta being the relative
                     // index of the side that is entered
-                    A = Attenuation.Fresnel(new SampledSpectrum(mode == TransportMode.Radiance ? 1 / T / Sqr(bs.eta) : 1 / T), 1 - Fs, 1 - Fp, 0, 0);
+                    *A = Attenuation.Fresnel(new SampledSpectrum(mode == TransportMode.Radiance ? 1 / T / Sqr(bs.eta) : 1 / T), 1 - Fs, 1 - Fp, 0, 0);
                 }
             }
             else if (bxdf is ThinDielectricBxDF thin)
@@ -246,7 +254,7 @@ namespace pbrt
                     return false;
                 SampledSpectrum a = new SampledSpectrum(0.5f * (Is + Ip) / scalar), b = new SampledSpectrum(0.5f * (Is - Ip) / scalar);
                 SampledSpectrum c = new SampledSpectrum(C / scalar), zero = new SampledSpectrum(0.0f);
-                A = new Attenuation(new MuellerMatrix(
+                *A = new Attenuation(new MuellerMatrix(
                     a, b, zero, zero,
                     b, a, zero, zero,
                     zero, zero, c, zero,
@@ -265,7 +273,7 @@ namespace pbrt
                 {
                     if (R0 <= 0)
                         return false;
-                    A = Attenuation.Fresnel(new SampledSpectrum(1 / R0), Fs, Fp, Ds, Dp);
+                    *A = Attenuation.Fresnel(new SampledSpectrum(1 / R0), Fs, Fp, Ds, Dp);
                 }
                 else
                 {
@@ -273,13 +281,13 @@ namespace pbrt
                     Float T0 = 1 - R0;
                     if (T0 <= 0)
                         return false;
-                    A = Attenuation.Fresnel(new SampledSpectrum(mode == TransportMode.Radiance ? 1 / T0 / Sqr(bs.eta) : 1 / T0), Ts, Tp, DsT, DpT);
+                    *A = Attenuation.Fresnel(new SampledSpectrum(mode == TransportMode.Radiance ? 1 / T0 / Sqr(bs.eta) : 1 / T0), Ts, Tp, DsT, DpT);
                 }
             }
             else if (bxdf is ThinCoatBxDF coat)
             {
                 return CoatReflection(coat, wo, bs.wi, new Vector3f(isect.shading.n.x, isect.shading.n.y, isect.shading.n.z),
-                                      mode, out A);
+                                      mode, A);
             }
             else if (bxdf is ConductorBxDF conductor)
             {
@@ -292,12 +300,12 @@ namespace pbrt
                                             out Ds[i], out Dp[i]);
                 }
 
-                A = Attenuation.Fresnel(new SampledSpectrum(1.0f), Fs, Fp, Ds, Dp);
+                *A = Attenuation.Fresnel(new SampledSpectrum(1.0f), Fs, Fp, Ds, Dp);
             }
             else
                 return false;
 
-            A = A.Scattered(wo, bs.wi, new Vector3f(isect.shading.n.x, isect.shading.n.y, isect.shading.n.z), mode == TransportMode.Radiance);
+            *A = A->Scattered(wo, bs.wi, new Vector3f(isect.shading.n.x, isect.shading.n.y, isect.shading.n.z), mode == TransportMode.Radiance);
             return true;
         }
 
@@ -376,13 +384,13 @@ namespace pbrt
         }
 
         // (not in pbrt-v4) The Mueller matrix of a thin coat that the ray passed through (the surface has no BSDF then)
-        internal static bool PassedCoat(SurfaceInteraction isect, Vector3f wo, TransportMode mode, out Attenuation A)
+        internal static bool PassedCoat(SurfaceInteraction isect, Vector3f wo, TransportMode mode, Attenuation* A)
         {
-            A = default;
+            *A = default;
             ThinCoatMaterial coat = isect.material as ThinCoatMaterial;
             if (coat == null)
                 return false;
-            return CoatPassThrough(coat, wo, new Vector3f(isect.n.x, isect.n.y, isect.n.z), mode, out A);
+            return CoatPassThrough(coat, wo, new Vector3f(isect.n.x, isect.n.y, isect.n.z), mode, A);
         }
 
 

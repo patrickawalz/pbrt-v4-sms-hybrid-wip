@@ -338,7 +338,9 @@ namespace pbrt
                         double sumPilot = 0, sumNoise = 0, sumTail = 0;
                         for (int i = 0; i < nBootstrapSamples; ++i)
                         {
-                            importance.PixelWeights(bootstrapRaster[i], out Float bootNoiseWeight, out Float bootTailWeight);
+                            Float bootTailWeight;
+                            Float bootNoiseWeight;
+                            importance.PixelWeights(bootstrapRaster[i], &bootNoiseWeight, &bootTailWeight);
                             sumPilot += importanceModel.Target(bootstrapLuminance[i], 1) * importance.UserWeight(bootstrapRaster[i]);
                             sumNoise += importanceModel.Target(bootstrapLuminance[i], 1) * bootNoiseWeight;
                             sumTail += importanceModel.Target(bootstrapLuminance[i], tailExponent) * bootTailWeight;
@@ -352,7 +354,9 @@ namespace pbrt
                     {
                         if (epochMixture)
                         {
-                            importance.PixelWeights(p, out Float noiseWeight, out Float tailWeight);
+                            Float tailWeight;
+                            Float noiseWeight;
+                            importance.PixelWeights(p, &noiseWeight, &tailWeight);
                             return alphaPilot * importanceModel.Target(cValue, 1) * importance.UserWeight(p) / integralPilot + alphaNoise * importanceModel.Target(cValue, 1) * noiseWeight / integralNoise +
                                    alphaTail * importanceModel.Target(cValue, tailExponent) * tailWeight / integralTail;
                         }
@@ -457,7 +461,9 @@ namespace pbrt
                     double sumPilot = 0, sumNoise = 0, sumTail = 0;
                     for (int i = 0; i < nBootstrapSamples; ++i)
                     {
-                        importance.PixelWeights(bootstrapRaster[i], out Float bootNoiseWeight, out Float bootTailWeight);
+                        Float bootTailWeight;
+                        Float bootNoiseWeight;
+                        importance.PixelWeights(bootstrapRaster[i], &bootNoiseWeight, &bootTailWeight);
                         sumPilot += importanceModel.Target(bootstrapLuminance[i], 1) * importance.UserWeight(bootstrapRaster[i]);
                         sumNoise += importanceModel.Target(bootstrapLuminance[i], 1) * bootNoiseWeight;
                         sumTail += importanceModel.Target(bootstrapLuminance[i], tailExponent) * bootTailWeight;
@@ -472,7 +478,9 @@ namespace pbrt
                 {
                     if (mixture)
                     {
-                        importance.PixelWeights(p, out Float noiseWeight, out Float tailWeight);
+                        Float tailWeight;
+                        Float noiseWeight;
+                        importance.PixelWeights(p, &noiseWeight, &tailWeight);
                         return alphaPilot * importanceModel.Target(cValue, 1) * importance.UserWeight(p) / integralPilot + alphaNoise * importanceModel.Target(cValue, 1) * noiseWeight / integralNoise +
                                alphaTail * importanceModel.Target(cValue, tailExponent) * tailWeight / integralTail;
                     }

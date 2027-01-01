@@ -214,12 +214,12 @@ namespace pbrt
 
         // Traces a ray between the distances u0 and u1. With the convex volumes of a carved bound (options.clipHulls) only the
         // parts of the ray inside one of them are traced, from the nearest on: the surface is inside their union.
-        private bool March(Vector3f o, Vector3f w, Float u0, Float u1, bool polish, out Float uHit)
+        private bool March(Vector3f o, Vector3f w, Float u0, Float u1, bool polish, Float* uHit)
         {
             Float[][] hulls = options.clipHulls;
             if (hulls == null)
             {
-                return MarchCells(o, w, u0, u1, polish, out uHit);
+                return MarchCells(o, w, u0, u1, polish, uHit);
             }
             int count = 0;
             Span<Float> from = stackalloc Float[hulls.Length];
@@ -267,12 +267,12 @@ namespace pbrt
                 {
                     far = std.max(far, to[i]);
                 }
-                if (MarchCells(o, w, near, far, polish, out uHit))
+                if (MarchCells(o, w, near, far, polish, uHit))
                 {
                     return true;
                 }
             }
-            uHit = 0;
+            *uHit = 0;
             return false;
         }
 
@@ -283,13 +283,13 @@ namespace pbrt
         // Traces a ray between u0 and u1 through the grid of cells that the surface may cross (options.ddaResolution): the cells
         // along the ray are walked one by one, as in the traversal of a voxel grid by Amanatides and Woo, and only the runs of
         // cells that may hold the surface are traced, from the nearest on. The others cost no value of the field.
-        private bool MarchCells(Vector3f o, Vector3f w, Float u0, Float u1, bool polish, out Float uHit)
+        private bool MarchCells(Vector3f o, Vector3f w, Float u0, Float u1, bool polish, Float* uHit)
         {
             if (occupied == null)
             {
-                return MarchSpan(o, w, u0, u1, polish, out uHit);
+                return MarchSpan(o, w, u0, u1, polish, uHit);
             }
-            uHit = 0;
+            *uHit = 0;
             // The cell of the point a little way into the span, and for each axis the distance at which the ray leaves it
             Vector3f start = o + w * (u0 + 1e-5f * (u1 - u0));
             int ix = std.min(std.max((int)std.floor((start.x - lower.x) / cellSize.x), 0), cellsX - 1);
@@ -315,7 +315,7 @@ namespace pbrt
                 }
                 else if (runStart >= 0)
                 {
-                    if (MarchSpan(o, w, runStart, from, polish, out uHit))
+                    if (MarchSpan(o, w, runStart, from, polish, uHit))
                     {
                         return true;
                     }
@@ -357,9 +357,9 @@ namespace pbrt
             }
             if (runStart >= 0)
             {
-                return MarchSpan(o, w, runStart, u1, polish, out uHit);
+                return MarchSpan(o, w, runStart, u1, polish, uHit);
             }
-            uHit = 0;
+            *uHit = 0;
             return false;
         }
 
@@ -629,10 +629,10 @@ namespace pbrt
         // (The bound of first order of Thonat et al., "Regression multi-mipmaps for tessellation-free displacement ray tracing",
         // 2026, Sec. 5.2, with the convexity of the parts in place of a fitted error.) False with `outside` false when the ray starts
         // inside, where the caller traces as before.
-        private bool MarchConvex(Vector3f o, Vector3f w, Float u0, Float u1, bool polish, out Float uHit, out bool outside)
+        private bool MarchConvex(Vector3f o, Vector3f w, Float u0, Float u1, bool polish, Float* uHit, bool* outside)
         {
-            uHit = 0;
-            outside = true;
+            *uHit = 0;
+            *outside = true;
             Span<Float> current = stackalloc Float[convexParts];
             Span<Float> previous = stackalloc Float[convexParts];
             Float u = u0, previousU = u0;
@@ -656,13 +656,13 @@ namespace pbrt
                 }
                 if (std.abs(f) <= std.max(epsilon, options.hitFootprint * u))
                 {
-                    uHit = polish ? Polish(o, w, u, f) : u;
-                    return uHit <= u1 * (1 + 1e-5f);
+                    *uHit = polish ? Polish(o, w, u, f) : u;
+                    return *uHit <= u1 * (1 + 1e-5f);
                 }
                 if (f < 0)
                 {
                     // (inside: at the start of the span, or after a step that rounding carried past the surface)
-                    outside = false;
+                    *outside = false;
                     return false;
                 }
                 Float advance = Float.PositiveInfinity;
@@ -694,11 +694,12 @@ namespace pbrt
             return false;
         }
 
-        private bool MarchSpan(Vector3f o, Vector3f w, Float u0, Float u1, bool polish, out Float uHit)
+        private bool MarchSpan(Vector3f o, Vector3f w, Float u0, Float u1, bool polish, Float* uHit)
         {
             if (convexParts > 0 && options.convexSteps)
             {
-                if (MarchConvex(o, w, u0, u1, polish, out uHit, out bool outside))
+                bool outside;
+                if (MarchConvex(o, w, u0, u1, polish, uHit, &outside))
                 {
                     return true;
                 }
@@ -707,7 +708,7 @@ namespace pbrt
                     return false;
                 }
             }
-            uHit = 0;
+            *uHit = 0;
             Float u = u0;
             Float previousRadius = 0, stepLength = 0, omega = rigorousField ? options.relaxation : 1.0f, previousU = u0;
             Float side = FieldAt(o + w * u0).Evaluate(o + w * u0) < 0 ? -1 : 1;
@@ -763,12 +764,12 @@ namespace pbrt
                 // (Quilez, "binary search for SDFs": a hit once the surface is nearer than the size of a pixel at this distance)
                 if (distance <= std.max(epsilon, options.hitFootprint * u))
                 {
-                    uHit = u;
+                    *uHit = u;
                     if (polish)
                     {
-                        uHit = Polish(o, w, u, f);
+                        *uHit = Polish(o, w, u, f);
                     }
-                    return uHit <= u1 * (1 + 1e-5f);
+                    return *uHit <= u1 * (1 + 1e-5f);
                 }
                 Float factor = omega;
                 if (options.slopeRelaxation && omega > 1)
@@ -904,41 +905,41 @@ namespace pbrt
         }
 
         // The ray in object space: origin, unit direction, the length of the transformed direction, and the box interval in distance
-        private bool PrepareRay(Ray ray, Float tMax, out Vector3f o, out Vector3f w, out Float dirLength, out Float u0,
-                                out Float u1)
+        private bool PrepareRay(Ray ray, Float tMax, Vector3f* o, Vector3f* w, Float* dirLength, Float* u0,
+                                Float* u1)
         {
             Float[] m = objectFromRenderMatrix;
             Float ox = ray.o.x, oy = ray.o.y, oz = ray.o.z, dx = ray.d.x, dy = ray.d.y, dz = ray.d.z;
-            o = new Vector3f(m[0] * ox + m[1] * oy + m[2] * oz + m[3], m[4] * ox + m[5] * oy + m[6] * oz + m[7],
+            *o = new Vector3f(m[0] * ox + m[1] * oy + m[2] * oz + m[3], m[4] * ox + m[5] * oy + m[6] * oz + m[7],
                               m[8] * ox + m[9] * oy + m[10] * oz + m[11]);
             Vector3f d = new Vector3f(m[0] * dx + m[1] * dy + m[2] * dz, m[4] * dx + m[5] * dy + m[6] * dz,
                                         m[8] * dx + m[9] * dy + m[10] * dz);
-            dirLength = Length(d);
-            w = d / dirLength;
-            u0 = 0;
-            u1 = Float.IsInfinity(tMax) ? Float.MaxValue : tMax * dirLength;
+            *dirLength = Length(d);
+            *w = d / *dirLength;
+            *u0 = 0;
+            *u1 = Float.IsInfinity(tMax) ? Float.MaxValue : tMax * *dirLength;
             for (int axis = 0; axis < 3; ++axis)
             {
                 Float near, far;
-                if (w[axis] == 0)
+                if ((*w)[axis] == 0)
                 {
-                    if (o[axis] < lower[axis] || o[axis] > upper[axis])
+                    if ((*o)[axis] < lower[axis] || (*o)[axis] > upper[axis])
                     {
                         return false;
                     }
                     continue;
                 }
-                near = (lower[axis] - o[axis]) / w[axis];
-                far = (upper[axis] - o[axis]) / w[axis];
+                near = (lower[axis] - (*o)[axis]) / (*w)[axis];
+                far = (upper[axis] - (*o)[axis]) / (*w)[axis];
                 if (near > far)
                 {
                     Float swap = near;
                     near = far;
                     far = swap;
                 }
-                u0 = std.max(u0, near);
-                u1 = std.min(u1, far * (1 + 1e-5f));
-                if (u0 > u1)
+                *u0 = std.max(*u0, near);
+                *u1 = std.min(*u1, far * (1 + 1e-5f));
+                if (*u0 > *u1)
                 {
                     return false;
                 }
@@ -949,11 +950,17 @@ namespace pbrt
         public override bool IntersectP(Ray ray, Float tMax = Infinity)
         {
             SdfTime.Current = ray.time;
-            if (!PrepareRay(ray, tMax, out Vector3f o, out Vector3f w, out Float dirLength, out Float u0, out Float u1))
+            Float u1;
+            Float u0;
+            Float dirLength;
+            Vector3f w;
+            Vector3f o;
+            if (!PrepareRay(ray, tMax, &o, &w, &dirLength, &u0, &u1))
             {
                 return false;
             }
-            if (!March(o, w, u0, u1, false, out Float u))
+            Float u;
+            if (!March(o, w, u0, u1, false, &u))
             {
                 return false;
             }
@@ -963,11 +970,17 @@ namespace pbrt
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
         {
             SdfTime.Current = ray.time;
-            if (!PrepareRay(ray, tMax, out Vector3f o, out Vector3f w, out Float dirLength, out Float u0, out Float u1))
+            Float u1;
+            Float u0;
+            Float dirLength;
+            Vector3f w;
+            Vector3f o;
+            if (!PrepareRay(ray, tMax, &o, &w, &dirLength, &u0, &u1))
             {
                 return default;
             }
-            if (!March(o, w, u0, u1, true, out Float u))
+            Float u;
+            if (!March(o, w, u0, u1, true, &u))
             {
                 return default;
             }
@@ -993,7 +1006,7 @@ namespace pbrt
         }
 
         // The mapping from the position to (u, v), with the gradients of u and v with respect to the position
-        private void UvMapping(Vector3f p, Vector3f n, out Point2f uv, out Vector3f gradU, out Vector3f gradV)
+        private void UvMapping(Vector3f p, Vector3f n, Point2f* uv, Vector3f* gradU, Vector3f* gradV)
         {
             Float twoPi = 2 * Pi;
             Float rho2 = p.x * p.x + p.y * p.y;
@@ -1021,9 +1034,9 @@ namespace pbrt
                     gradient[axis] = (du - std.rint(du)) / (2 * step);
                     gradient[3 + axis] = (dv - std.rint(dv)) / (2 * step);
                 }
-                uv = new Point2f((Float)nativeU, (Float)nativeV);
-                gradU = new Vector3f(gradient[0], gradient[1], gradient[2]);
-                gradV = new Vector3f(gradient[3], gradient[4], gradient[5]);
+                *uv = new Point2f((Float)nativeU, (Float)nativeV);
+                *gradU = new Vector3f(gradient[0], gradient[1], gradient[2]);
+                *gradV = new Vector3f(gradient[3], gradient[4], gradient[5]);
                 return;
             }
             if (mode == SdfUvMapping.Box)
@@ -1031,60 +1044,60 @@ namespace pbrt
                 int axis = std.abs(n.x) >= std.abs(n.y) && std.abs(n.x) >= std.abs(n.z) ? 0 : (std.abs(n.y) >= std.abs(n.z) ? 1 : 2);
                 if (axis == 0)
                 {
-                    uv = new Point2f((Float)p.y, (Float)p.z);
-                    gradU = new Vector3f(0, 1, 0);
-                    gradV = new Vector3f(0, 0, 1);
+                    *uv = new Point2f((Float)p.y, (Float)p.z);
+                    *gradU = new Vector3f(0, 1, 0);
+                    *gradV = new Vector3f(0, 0, 1);
                 }
                 else if (axis == 1)
                 {
-                    uv = new Point2f((Float)p.x, (Float)p.z);
-                    gradU = new Vector3f(1, 0, 0);
-                    gradV = new Vector3f(0, 0, 1);
+                    *uv = new Point2f((Float)p.x, (Float)p.z);
+                    *gradU = new Vector3f(1, 0, 0);
+                    *gradV = new Vector3f(0, 0, 1);
                 }
                 else
                 {
-                    uv = new Point2f((Float)p.x, (Float)p.y);
-                    gradU = new Vector3f(1, 0, 0);
-                    gradV = new Vector3f(0, 1, 0);
+                    *uv = new Point2f((Float)p.x, (Float)p.y);
+                    *gradU = new Vector3f(1, 0, 0);
+                    *gradV = new Vector3f(0, 1, 0);
                 }
                 return;
             }
             if (mode == SdfUvMapping.Planar)
             {
-                uv = new Point2f((Float)p.x, (Float)p.y);
-                gradU = new Vector3f(1, 0, 0);
-                gradV = new Vector3f(0, 1, 0);
+                *uv = new Point2f((Float)p.x, (Float)p.y);
+                *gradU = new Vector3f(1, 0, 0);
+                *gradV = new Vector3f(0, 1, 0);
                 return;
             }
             if (mode == SdfUvMapping.PlanarYZ)
             {
-                uv = new Point2f((Float)p.y, (Float)p.z);
-                gradU = new Vector3f(0, 1, 0);
-                gradV = new Vector3f(0, 0, 1);
+                *uv = new Point2f((Float)p.y, (Float)p.z);
+                *gradU = new Vector3f(0, 1, 0);
+                *gradV = new Vector3f(0, 0, 1);
                 return;
             }
             if (mode == SdfUvMapping.PlanarXZ)
             {
-                uv = new Point2f((Float)p.x, (Float)p.z);
-                gradU = new Vector3f(1, 0, 0);
-                gradV = new Vector3f(0, 0, 1);
+                *uv = new Point2f((Float)p.x, (Float)p.z);
+                *gradU = new Vector3f(1, 0, 0);
+                *gradV = new Vector3f(0, 0, 1);
                 return;
             }
             if (mode == SdfUvMapping.Cylindrical)
             {
-                uv = new Point2f((Float)(phi / twoPi), (Float)p.z);
-                gradU = gradPhi / twoPi;
-                gradV = new Vector3f(0, 0, 1);
+                *uv = new Point2f((Float)(phi / twoPi), (Float)p.z);
+                *gradU = gradPhi / twoPi;
+                *gradV = new Vector3f(0, 0, 1);
                 return;
             }
             Float r = Length(p);
             Float r2 = std.max(r * r, 1e-30f);
             Float theta = std.acos(std.min(std.max(p.z / std.max(r, 1e-30f), -1), 1));
-            uv = new Point2f((Float)(phi / twoPi), (Float)(theta / Pi));
-            gradU = gradPhi / twoPi;
+            *uv = new Point2f((Float)(phi / twoPi), (Float)(theta / Pi));
+            *gradU = gradPhi / twoPi;
             Float rhoSafe = std.max(rho, 1e-6f);
             Vector3f gradTheta = new Vector3f(p.x * p.z / (r2 * rhoSafe), p.y * p.z / (r2 * rhoSafe), -rho / r2);
-            gradV = gradTheta / Pi;
+            *gradV = gradTheta / Pi;
         }
 
         private SurfaceInteraction InteractionFromPoint(Vector3f pObject, Vector3f woObject, Float time, Float normalStep)
@@ -1094,7 +1107,10 @@ namespace pbrt
                 CountHit(pObject);
             }
             Vector3f n = SafeNormalize(FieldAt(pObject).Gradient(pObject, normalStep, options.analyticGradient));
-            UvMapping(pObject, n, out Point2f uv, out Vector3f gradU, out Vector3f gradV);
+            Vector3f gradV;
+            Vector3f gradU;
+            Point2f uv;
+            UvMapping(pObject, n, &uv, &gradU, &gradV);
 
             // The tangent vectors dual to the gradients of u and v, restricted to the tangent plane
             Vector3f tangentU = gradU - n * Dot(gradU, n);
@@ -1194,7 +1210,10 @@ namespace pbrt
             {
                 normal *= -1;
             }
-            UvMapping(pObject, n, out Point2f uv, out Vector3f gradU, out Vector3f gradV);
+            Vector3f gradV;
+            Vector3f gradU;
+            Point2f uv;
+            UvMapping(pObject, n, &uv, &gradU, &gradV);
             Float residual = std.abs(FieldAt(pObject).Evaluate(pObject)) / std.max(lipschitz, 1e-30f);
             Vector3f pError = pbrt.gamma(5) * pbrt.Abs(new Vector3f((Float)pObject.x, (Float)pObject.y, (Float)pObject.z)) +
                               new Vector3f((Float)residual, (Float)residual, (Float)residual);
@@ -1223,7 +1242,8 @@ namespace pbrt
             if (options.importanceSampling)
             {
                 SdfSurfaceSampler surface = Sampler();
-                Vector3f pObject = surface.SampleFrom(new Vector3f(ctx.p().x, ctx.p().y, ctx.p().z), u[0], u[1], out Float areaDensity);
+                Float areaDensity;
+                Vector3f pObject = surface.SampleFrom(new Vector3f(ctx.p().x, ctx.p().y, ctx.p().z), u[0], u[1], &areaDensity);
                 if (areaDensity <= 0)
                 {
                     return default;
@@ -1352,7 +1372,9 @@ namespace pbrt
                                                                         0.01f * carveRadius, carveSpheres) : null;
                 if (found != null)
                 {
-                    found.Bounds(out Vector3f fieldLower, out Vector3f fieldUpper);
+                    Vector3f fieldUpper;
+                    Vector3f fieldLower;
+                    found.Bounds(&fieldLower, &fieldUpper);
                     Float margin = 0.02f * std.max(fieldUpper.x - fieldLower.x, std.max(fieldUpper.y - fieldLower.y, fieldUpper.z - fieldLower.z)) + 1e-6f;
                     lower = new Point3f((Float)(fieldLower.x - margin), (Float)(fieldLower.y - margin), (Float)(fieldLower.z - margin));
                     upper = new Point3f((Float)(fieldUpper.x + margin), (Float)(fieldUpper.y + margin), (Float)(fieldUpper.z + margin));
@@ -1381,7 +1403,9 @@ namespace pbrt
                     carvedHulls = SdfCarvedHulls.FromCarving(carving, std.max(1, parameters.GetOneInt("carvehulls", 1)), carvePlanes);
                     carvedEpsilon = 0.01f * reach;
                     // The box of the carved points, within the box so far
-                    carving.Bounds(out Vector3f carvedLower, out Vector3f carvedUpper);
+                    Vector3f carvedUpper;
+                    Vector3f carvedLower;
+                    carving.Bounds(&carvedLower, &carvedUpper);
                     Float margin = 0.01f * reach + 1e-6f;
                     Point3f tightLower = new Point3f((Float)std.max(lower.x, carvedLower.x - margin), (Float)std.max(lower.y, carvedLower.y - margin),
                                                      (Float)std.max(lower.z, carvedLower.z - margin));

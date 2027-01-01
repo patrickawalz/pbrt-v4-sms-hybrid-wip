@@ -72,7 +72,7 @@ namespace pbrt
         }
 
         // The first sign change of f - threshold along the ray by marching with a small step and bisection (the reference)
-        private static bool March(Func<double, double, double, double> f, Ray ray, double tEnd, double step, out double tHit)
+        private static bool March(Func<double, double, double, double> f, Ray ray, double tEnd, double step, double* tHit)
         {
             double ox = ray.o.x, oy = ray.o.y, oz = ray.o.z, dx = ray.d.x, dy = ray.d.y, dz = ray.d.z;
             double previous = f(ox, oy, oz) - Threshold, tp = 0;
@@ -95,13 +95,13 @@ namespace pbrt
                             b = m;
                         }
                     }
-                    tHit = 0.5 * (a + b);
+                    *tHit = 0.5 * (a + b);
                     return true;
                 }
                 previous = value;
                 tp = t;
             }
-            tHit = 0;
+            *tHit = 0;
             return false;
         }
 
@@ -310,7 +310,7 @@ namespace pbrt
                 Ray local = new Ray(o, d);
                 double tHit;
                 // the march covers the ray from the origin until it has left the bound for sure
-                bool marched = March(field.Value, local, 14 * std.max(1, pbrt.Length(d)), 2e-4 / std.max(1, pbrt.Length(d)), out tHit);
+                bool marched = March(field.Value, local, 14 * std.max(1, pbrt.Length(d)), 2e-4 / std.max(1, pbrt.Length(d)), &tHit);
                 pstd.optional<ShapeIntersection> si = shape.Intersect(ray);
                 if (si.has_value())
                 {
@@ -489,7 +489,7 @@ namespace pbrt
                     double d2 = x * x + y * y + (z - zc) * (z - zc);
                     return d2 < r0 * r0 ? 1 : 0;
                 };
-                bool marched = March(f, ray, 12, 1e-3, out tHit);
+                bool marched = March(f, ray, 12, 1e-3, &tHit);
                 pstd.optional<ShapeIntersection> si = shape.Intersect(ray);
                 if (marched)
                 {

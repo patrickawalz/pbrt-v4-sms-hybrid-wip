@@ -274,14 +274,14 @@ namespace pbrt
         // False where the triangle sends nothing (a point in its plane, a refraction that the object has none of or beyond the critical angle).
         // `nonlinear`: how far the slope at the middle of an edge is from the mean of the slopes of its two ends, at the most, in units of the
         // roughness (the triangle of slopes takes the slope to vary linearly: where it does not, the triangle is cut, SpecularNeeSampleInside).
-        static bool SpecularNeeFacet(SpecularNeeObject o, Vector3<double>[] p, Vector3<double>[] n, Vector3<double> pv, Vector3<double> pl, double[] slopes, bool measure, out double weight,
-                              out double area, out double nonlinear)
+        static unsafe bool SpecularNeeFacet(SpecularNeeObject o, Vector3<double>[] p, Vector3<double>[] n, Vector3<double> pv, Vector3<double> pl, double[] slopes, bool measure, double* weight,
+                              double* area, double* nonlinear)
         {
-            weight = 0;
-            nonlinear = 0;
+            *weight = 0;
+            *nonlinear = 0;
             Vector3<double> face = Cross(p[1] - p[0], p[2] - p[0]);
-            area = 0.5 * Length(face);
-            if (!(area > 0))
+            *area = 0.5 * Length(face);
+            if (!(*area > 0))
             {
                 return false;
             }
@@ -343,11 +343,11 @@ namespace pbrt
                                   out bool middleRefracts))
                     {
                         double ex = mx - 0.5 * (slopes[2 * c] + slopes[2 * d]), ey = my - 0.5 * (slopes[2 * c + 1] + slopes[2 * d + 1]);
-                        nonlinear = std.max(nonlinear, std.sqrt(ex * ex + ey * ey) / o.alpha);
+                        *nonlinear = std.max(*nonlinear, std.sqrt(ex * ex + ey * ey) / o.alpha);
                     }
                     else
                     {
-                        nonlinear = double.MaxValue;
+                        *nonlinear = double.MaxValue;
                     }
                 }
             }
@@ -363,8 +363,8 @@ namespace pbrt
             }
             // (a little of every triangle, so that each can be taken)
             mean += 1e-6 / (Math.PI * o.alpha * o.alpha);
-            weight = mean * area / (Dot(toV, toV) * Dot(toL, toL));
-            return weight > 0 && !double.IsNaN(weight) && !double.IsInfinity(weight);
+            *weight = mean * *area / (Dot(toV, toV) * Dot(toL, toL));
+            return *weight > 0 && !double.IsNaN(*weight) && !double.IsInfinity(*weight);
         }
 
         // The slope of the half vector of the two points at the point p, less the slope of the normal n there, in the frame (x, y, z). False where
@@ -397,11 +397,12 @@ namespace pbrt
             return true;
         }
 
-        static bool SpecularNeeTriangle(SpecularNeeObject o, int k, Vector3<double> pv, Vector3<double> pl, double[] slopes, out double weight, out double area)
+        static unsafe bool SpecularNeeTriangle(SpecularNeeObject o, int k, Vector3<double> pv, Vector3<double> pl, double[] slopes, double* weight, double* area)
         {
             Vector3<double>[] p = new Vector3<double>[] { o.positions[3 * k], o.positions[3 * k + 1], o.positions[3 * k + 2] };
             Vector3<double>[] n = new Vector3<double>[] { o.normals[3 * k], o.normals[3 * k + 1], o.normals[3 * k + 2] };
-            return SpecularNeeFacet(o, p, n, pv, pl, slopes, false, out weight, out area, out double nonlinear);
+            double nonlinear;
+            return SpecularNeeFacet(o, p, n, pv, pl, slopes, false, weight, area, &nonlinear);
         }
 
         // The slope may be off the linear one by this much of the roughness before a triangle is cut in four, and the most cuts
@@ -462,12 +463,12 @@ namespace pbrt
         // A point of the triangle k and its density over the area of the triangle. The triangle is cut in four, and one of the four taken by what
         // it is predicted to send, for as long as the slope is not linear enough over it (section 4.6 of the paper cuts by the distance of the
         // two points instead); the point is then sampled in the triangle of slopes.
-        static bool SpecularNeeSampleInside(SpecularNeeObject o, int k, Vector3<double> pv, Vector3<double> pl, double u0, double u1, out Vector3<double> point, out double density)
+        static unsafe bool SpecularNeeSampleInside(SpecularNeeObject o, int k, Vector3<double> pv, Vector3<double> pl, double u0, double u1, Vector3<double>* point, double* density)
         {
             Vector3<double>[] p = new Vector3<double>[] { o.positions[3 * k], o.positions[3 * k + 1], o.positions[3 * k + 2] };
             Vector3<double>[] n = new Vector3<double>[] { o.normals[3 * k], o.normals[3 * k + 1], o.normals[3 * k + 2] };
-            point = p[0];
-            density = 1;
+            *point = p[0];
+            *density = 1;
             double[] slopes = new double[6];
             double[] childSlopes = new double[6];
             Vector3<double>[][] cp = new Vector3<double>[4][];
@@ -480,7 +481,10 @@ namespace pbrt
             double[] weights = new double[4];
             for (int cut = 0; ; ++cut)
             {
-                if (!SpecularNeeFacet(o, p, n, pv, pl, slopes, true, out double weight, out double area, out double nonlinear))
+                double nonlinear;
+                double area;
+                double weight;
+                if (!SpecularNeeFacet(o, p, n, pv, pl, slopes, true, &weight, &area, &nonlinear))
                 {
                     return false;
                 }
@@ -500,7 +504,7 @@ namespace pbrt
                         {
                             return false;
                         }
-                        density *= slopeDensity * slopeArea / area;
+                        *density *= slopeDensity * slopeArea / area;
                     }
                     else
                     {
@@ -508,16 +512,19 @@ namespace pbrt
                         b0 = 1 - root;
                         b1 = u1 * root;
                         b2 = 1 - b0 - b1;
-                        density *= 1 / area;
+                        *density *= 1 / area;
                     }
-                    point = p[0] * b0 + p[1] * b1 + p[2] * b2;
-                    return density > 0 && !double.IsNaN(density) && !double.IsInfinity(density);
+                    *point = p[0] * b0 + p[1] * b1 + p[2] * b2;
+                    return *density > 0 && !double.IsNaN(*density) && !double.IsInfinity(*density);
                 }
                 double total = 0;
                 for (int c = 0; c < 4; ++c)
                 {
                     SpecularNeeCut(p, n, c, cp[c], cn[c]);
-                    weights[c] = SpecularNeeFacet(o, cp[c], cn[c], pv, pl, childSlopes, false, out double childWeight, out double childArea, out double unused)
+                    double unused;
+                    double childArea;
+                    double childWeight;
+                    weights[c] = SpecularNeeFacet(o, cp[c], cn[c], pv, pl, childSlopes, false, &childWeight, &childArea, &unused)
                                      ? childWeight : 0;
                     total += weights[c];
                 }
@@ -543,14 +550,14 @@ namespace pbrt
                 }
                 u0 = std.max(0, std.min(0.999999999, (target - before) / weights[chosen]));
                 // (the density of the point over the area: the probability of the one of the four, times the density of the point within it)
-                density *= weights[chosen] / total;
+                *density *= weights[chosen] / total;
                 p = new Vector3<double>[] { cp[chosen][0], cp[chosen][1], cp[chosen][2] };
                 n = new Vector3<double>[] { cn[chosen][0], cn[chosen][1], cn[chosen][2] };
             }
         }
 
         // The density over the area of the triangle k that SpecularNeeSampleInside has for its point of the barycentric coordinates (b0, b1, b2)
-        static double SpecularNeeDensityInside(SpecularNeeObject o, int k, Vector3<double> pv, Vector3<double> pl, double b0, double b1, double b2)
+        static unsafe double SpecularNeeDensityInside(SpecularNeeObject o, int k, Vector3<double> pv, Vector3<double> pl, double b0, double b1, double b2)
         {
             Vector3<double>[] p = new Vector3<double>[] { o.positions[3 * k], o.positions[3 * k + 1], o.positions[3 * k + 2] };
             Vector3<double>[] n = new Vector3<double>[] { o.normals[3 * k], o.normals[3 * k + 1], o.normals[3 * k + 2] };
@@ -561,7 +568,10 @@ namespace pbrt
             Vector3<double>[] cn = new Vector3<double>[3];
             for (int cut = 0; ; ++cut)
             {
-                if (!SpecularNeeFacet(o, p, n, pv, pl, slopes, true, out double weight, out double area, out double nonlinear))
+                double nonlinear;
+                double area;
+                double weight;
+                if (!SpecularNeeFacet(o, p, n, pv, pl, slopes, true, &weight, &area, &nonlinear))
                 {
                     return 0;
                 }
@@ -587,7 +597,10 @@ namespace pbrt
                 for (int c = 0; c < 4; ++c)
                 {
                     SpecularNeeCut(p, n, c, cp, cn);
-                    double w = SpecularNeeFacet(o, cp, cn, pv, pl, childSlopes, false, out double childWeight, out double childArea, out double unused) ? childWeight : 0;
+                    double unused;
+                    double childArea;
+                    double childWeight;
+                    double w = SpecularNeeFacet(o, cp, cn, pv, pl, childSlopes, false, &childWeight, &childArea, &unused) ? childWeight : 0;
                     total += w;
                     if (c == own)
                     {
@@ -637,11 +650,11 @@ namespace pbrt
         // A point of the object for the connection of pv to pl: the point, and its density over the area of the object. The tree is gone down by
         // the importance of the two children of each node, a triangle of the leaf is taken by what it is predicted to send, and the point in its
         // triangle of slopes. False where the leaf has no triangle that takes the connection.
-        public bool SpecularNeeSample(ManifoldTracer tracer, CasterKey key, Point3f pvPoint, Point3f plPoint, double uTriangle, double u0, double u1, out Point3f point,
-                               out double density)
+        public unsafe bool SpecularNeeSample(ManifoldTracer tracer, CasterKey key, Point3f pvPoint, Point3f plPoint, double uTriangle, double u0, double u1, Point3f* point,
+                               double* density)
         {
-            point = pvPoint;
-            density = 0;
+            *point = pvPoint;
+            *density = 0;
             SpecularNeeObject o = SpecularNeeEntry(tracer, key);
             if (!o.valid)
             {
@@ -678,7 +691,9 @@ namespace pbrt
             double leafTotal = 0;
             for (int i = leaf.first; i < leaf.first + leaf.count; ++i)
             {
-                if (SpecularNeeTriangle(o, o.order[i], pv, pl, slopes, out double weight, out double area))
+                double area;
+                double weight;
+                if (SpecularNeeTriangle(o, o.order[i], pv, pl, slopes, &weight, &area))
                 {
                     leafTotal += weight;
                 }
@@ -693,7 +708,9 @@ namespace pbrt
             double running = 0;
             for (int i = leaf.first; i < leaf.first + leaf.count; ++i)
             {
-                if (SpecularNeeTriangle(o, o.order[i], pv, pl, slopes, out double weight, out double area))
+                double area;
+                double weight;
+                if (SpecularNeeTriangle(o, o.order[i], pv, pl, slopes, &weight, &area))
                 {
                     running += weight;
                     chosen = o.order[i];
@@ -705,26 +722,28 @@ namespace pbrt
                     }
                 }
             }
-            if (chosen < 0 || !SpecularNeeTriangle(o, chosen, pv, pl, slopes, out chosenWeight, out chosenArea))
+            if (chosen < 0 || !SpecularNeeTriangle(o, chosen, pv, pl, slopes, &chosenWeight, &chosenArea))
             {
                 return false;
             }
-            if (!SpecularNeeSampleInside(o, chosen, pv, pl, u0, u1, out Vector3<double> p, out double areaDensity))
+            double areaDensity;
+            Vector3<double> p;
+            if (!SpecularNeeSampleInside(o, chosen, pv, pl, u0, u1, &p, &areaDensity))
             {
                 return false;
             }
-            point = new Point3f((float)p.x, (float)p.y, (float)p.z);
-            density = probability * chosenWeight / leafTotal * areaDensity;
-            return density > 0 && !double.IsNaN(density) && !double.IsInfinity(density);
+            *point = new Point3f((float)p.x, (float)p.y, (float)p.z);
+            *density = probability * chosenWeight / leafTotal * areaDensity;
+            return *density > 0 && !double.IsNaN(*density) && !double.IsInfinity(*density);
         }
 
         // The leaf and the place in it of the triangle that has the point (in its plane and inside it, within the rounding of a traced point), with
         // the barycentric coordinates of the point. False where no triangle has it.
-        static bool SpecularNeeLocate(SpecularNeeObject o, Vector3<double> q, out int leafIndex, out int triangle, out double b0, out double b1, out double b2)
+        static unsafe bool SpecularNeeLocate(SpecularNeeObject o, Vector3<double> q, int* leafIndex, int* triangle, double* b0, double* b1, double* b2)
         {
-            leafIndex = -1;
-            triangle = -1;
-            b0 = b1 = b2 = 0;
+            *leafIndex = -1;
+            *triangle = -1;
+            *b0 = *b1 = *b2 = 0;
             int[] stack = new int[64];
             int top = 0;
             stack[top++] = 0;
@@ -774,11 +793,11 @@ namespace pbrt
                     c1 = std.max(0, c1);
                     c2 = std.max(0, c2);
                     double sum = c0 + c1 + c2;
-                    b0 = c0 / sum;
-                    b1 = c1 / sum;
-                    b2 = c2 / sum;
-                    leafIndex = index;
-                    triangle = k;
+                    *b0 = c0 / sum;
+                    *b1 = c1 / sum;
+                    *b2 = c2 / sum;
+                    *leafIndex = index;
+                    *triangle = k;
                     return true;
                 }
             }
@@ -787,7 +806,7 @@ namespace pbrt
 
         // The density over the area of the object that SpecularNeeSample has for the point `at` of the object, for the connection of pv to pl (0 where it
         // cannot sample it)
-        public double SpecularNeeDensity(ManifoldTracer tracer, CasterKey key, Point3f pvPoint, Point3f plPoint, Point3f at)
+        public unsafe double SpecularNeeDensity(ManifoldTracer tracer, CasterKey key, Point3f pvPoint, Point3f plPoint, Point3f at)
         {
             SpecularNeeObject o = SpecularNeeEntry(tracer, key);
             if (!o.valid)
@@ -795,7 +814,12 @@ namespace pbrt
                 return 0;
             }
             Vector3<double> pv = new Vector3<double>(pvPoint), pl = new Vector3<double>(plPoint), q = new Vector3<double>(at);
-            if (!SpecularNeeLocate(o, q, out int leafIndex, out int triangle, out double b0, out double b1, out double b2))
+            double b2;
+            double b1;
+            double b0;
+            int triangle;
+            int leafIndex;
+            if (!SpecularNeeLocate(o, q, &leafIndex, &triangle, &b0, &b1, &b2))
             {
                 return 0;
             }
@@ -804,12 +828,16 @@ namespace pbrt
             double leafTotal = 0;
             for (int i = leaf.first; i < leaf.first + leaf.count; ++i)
             {
-                if (SpecularNeeTriangle(o, o.order[i], pv, pl, slopes, out double weight, out double area))
+                double area;
+                double weight;
+                if (SpecularNeeTriangle(o, o.order[i], pv, pl, slopes, &weight, &area))
                 {
                     leafTotal += weight;
                 }
             }
-            if (!SpecularNeeTriangle(o, triangle, pv, pl, slopes, out double ownWeight, out double ownArea) || !(leafTotal > 0))
+            double ownArea;
+            double ownWeight;
+            if (!SpecularNeeTriangle(o, triangle, pv, pl, slopes, &ownWeight, &ownArea) || !(leafTotal > 0))
             {
                 return 0;
             }

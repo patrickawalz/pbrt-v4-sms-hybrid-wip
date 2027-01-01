@@ -23,26 +23,26 @@ namespace pbrt
             return (float)(state >> 40) * (1.0f / 16777216.0f);
         }
 
-        static void uniformDirection(out float x, out float y, out float z)
+        static unsafe void uniformDirection(float* x, float* y, float* z)
         {
             while (true)
             {
-                x = 2.0f * rnd() - 1.0f;
-                y = 2.0f * rnd() - 1.0f;
-                z = 2.0f * rnd() - 1.0f;
-                float l2 = x * x + y * y + z * z;
+                *x = 2.0f * rnd() - 1.0f;
+                *y = 2.0f * rnd() - 1.0f;
+                *z = 2.0f * rnd() - 1.0f;
+                float l2 = *x * *x + *y * *y + *z * *z;
                 if (l2 > 1e-4f && l2 <= 1.0f)
                 {
                     float l = std.sqrt(l2);
-                    x = x / l;
-                    y = y / l;
-                    z = z / l;
+                    *x = *x / l;
+                    *y = *y / l;
+                    *z = *z / l;
                     return;
                 }
             }
         }
 
-        static openpgl.SampleData makeSample(bool volume)
+        static unsafe openpgl.SampleData makeSample(bool volume)
         {
             openpgl.SampleData s = new openpgl.SampleData();
             float px = 2.0f * rnd() - 1.0f, py = 2.0f * rnd() - 1.0f, pz = 2.0f * rnd() - 1.0f;
@@ -51,7 +51,7 @@ namespace pbrt
             float dx, dy, dz, dist, weight;
             if (pick < 0.1f)
             {
-                uniformDirection(out dx, out dy, out dz);
+                uniformDirection(&dx, &dy, &dz);
                 dist = 50.0f;
                 weight = 0.2f;
             }

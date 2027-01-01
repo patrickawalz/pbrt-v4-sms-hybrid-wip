@@ -442,22 +442,22 @@ namespace pbrt
         }
 
         // The right-hand sides of the paper's equations 14 for the log densities along x' = mu
-        private void Rates(Vector x, double e, double p, double n, out Vector velocity, out double de, out double dp, out double dn)
+        private unsafe void Rates(Vector x, double e, double p, double n, Vector* velocity, double* de, double* dp, double* dn)
         {
             double div, signedDistance;
-            Interpolate(x, out velocity, out div, out signedDistance);
-            double size = velocity.Length();
+            Interpolate(x, out *velocity, out div, out signedDistance);
+            double size = velocity->Length();
             e = std.min(e, 700.0);
             p = std.min(p, 700.0);
             n = std.min(n, 700.0);
-            de = (ionization - attachment) * size - recombination * std.exp(p) - div;
-            dp = ionization / ionScale * size * std.exp(std.min(e - p, 700.0)) - recombination / ionScale * (std.exp(e) + std.exp(n)) - div;
-            dn = attachment / ionScale * size * std.exp(std.min(e - n, 700.0)) - recombination / ionScale * std.exp(p) - div;
+            *de = (ionization - attachment) * size - recombination * std.exp(p) - div;
+            *dp = ionization / ionScale * size * std.exp(std.min(e - p, 700.0)) - recombination / ionScale * (std.exp(e) + std.exp(n)) - div;
+            *dn = attachment / ionScale * size * std.exp(std.min(e - n, 700.0)) - recombination / ionScale * std.exp(p) - div;
         }
 
         // The source ||mu|| E at a point: the backward trace to where the integral curve enters the active region (algorithm 1,
         // TraceBackwards), then the integration of the densities forward from there (IntegrateDensities), in steps of half a cell
-        private double Source(Vector x)
+        private unsafe double Source(Vector x)
         {
             if (axisCore > 0 && !laminar)
             {
@@ -521,15 +521,15 @@ namespace pbrt
             {
                 Vector v1, v2, v3, v4;
                 double e1, p1, n1, e2, p2, n2, e3, p3, n3, e4, p4, n4;
-                Rates(p, e, pp, n, out v1, out e1, out p1, out n1);
+                Rates(p, e, pp, n, &v1, &e1, &p1, &n1);
                 // (half a cell of the path, and no more than a tenth of change of a log density in a step: the densities
                 // can be stiff where the drift is slow, and a step of the path alone would be unstable there)
                 double size = std.max(v1.Length(), 1e-12 * speed);
                 double change = std.max(std.abs(e1), std.max(std.abs(p1), std.abs(n1)));
                 double h = std.min(std.min(tau - time, 0.5 * cell / size), 0.1 / std.max(change, 1e-300));
-                Rates(p + (0.5 * h) * v1, e + 0.5 * h * e1, pp + 0.5 * h * p1, n + 0.5 * h * n1, out v2, out e2, out p2, out n2);
-                Rates(p + (0.5 * h) * v2, e + 0.5 * h * e2, pp + 0.5 * h * p2, n + 0.5 * h * n2, out v3, out e3, out p3, out n3);
-                Rates(p + h * v3, e + h * e3, pp + h * p3, n + h * n3, out v4, out e4, out p4, out n4);
+                Rates(p + (0.5 * h) * v1, e + 0.5 * h * e1, pp + 0.5 * h * p1, n + 0.5 * h * n1, &v2, &e2, &p2, &n2);
+                Rates(p + (0.5 * h) * v2, e + 0.5 * h * e2, pp + 0.5 * h * p2, n + 0.5 * h * n2, &v3, &e3, &p3, &n3);
+                Rates(p + h * v3, e + h * e3, pp + h * p3, n + h * n3, &v4, &e4, &p4, &n4);
                 p = p + (h / 6) * (v1 + (2.0 * v2) + (2.0 * v3) + v4);
                 e += h / 6 * (e1 + 2 * e2 + 2 * e3 + e4);
                 pp += h / 6 * (p1 + 2 * p2 + 2 * p3 + p4);
@@ -613,9 +613,9 @@ namespace pbrt
         }
 
         // Whether a box of the space of the medium may hold gas, and the largest source at the nodes within it
-        public bool Reaches(Point3f low, Point3f high, out double most)
+        public unsafe bool Reaches(Point3f low, Point3f high, double* most)
         {
-            most = 0;
+            *most = 0;
             int i0 = std.max(0, (int)std.floor((low.x - origin.x) / cell)), i1 = std.min(res[0] - 1, (int)std.ceil((high.x - origin.x) / cell));
             int j0 = std.max(0, (int)std.floor((low.y - origin.y) / cell)), j1 = std.min(res[1] - 1, (int)std.ceil((high.y - origin.y) / cell));
             int k0 = std.max(0, (int)std.floor((low.z - origin.z) / cell)), k1 = std.min(res[2] - 1, (int)std.ceil((high.z - origin.z) / cell));
@@ -630,7 +630,7 @@ namespace pbrt
                         if (wallDistance[index] < cell)
                         {
                             reaches = true;
-                            most = std.max(most, sourceGrid[index]);
+                            *most = std.max(*most, sourceGrid[index]);
                         }
                     }
                 }

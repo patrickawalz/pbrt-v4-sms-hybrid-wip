@@ -67,7 +67,7 @@ namespace pbrt
     {
         // The first zero of f along origin + t * direction in [tStart, tEnd] (the ray leaves a surface point if its value is within the band of the tolerance there:
         // the zero that it leaves is not a hit)
-        public static ScMarchHit March(ScGpisModel model, uint seed, Vector3<double> origin, Vector3<double> direction, double tStart, double tEnd, bool wantGradient,
+        public static unsafe ScMarchHit March(ScGpisModel model, uint seed, Vector3<double> origin, Vector3<double> direction, double tStart, double tEnd, bool wantGradient,
                                        ScConditioning conditioning = null)
         {
             ScMarchHit result = default;
@@ -75,7 +75,7 @@ namespace pbrt
             double tolerance = model.rootTolerance * model.lengthScale;
             double t = tStart;
             Vector3<double> gradient;
-            double g = process.EvaluateConditioned(origin + t * direction, seed, conditioning, out gradient);
+            double g = process.EvaluateConditioned(origin + t * direction, seed, conditioning, &gradient);
             if (!model.rigorous)
             {
                 return MarchFixed(model, seed, origin, direction, tStart, tEnd, g, gradient, tolerance, wantGradient, conditioning);
@@ -123,7 +123,7 @@ namespace pbrt
                     step = 1e-12;
                 }
                 t += step;
-                g = process.EvaluateConditioned(origin + t * direction, seed, conditioning, out gradient);
+                g = process.EvaluateConditioned(origin + t * direction, seed, conditioning, &gradient);
                 if (!armed && std.abs(g) >= tolerance)
                 {
                     armed = true;
@@ -133,7 +133,7 @@ namespace pbrt
         }
 
         // The zero by Newton's method from a point of the band (a step is taken only if it is short and the slope is not nearly flat)
-        private static ScMarchHit Refine(ScGpisModel model, uint seed, Vector3<double> origin, Vector3<double> direction, double t, double g, Vector3<double> gradient, double tEnd, bool wantGradient,
+        private static unsafe ScMarchHit Refine(ScGpisModel model, uint seed, Vector3<double> origin, Vector3<double> direction, double t, double g, Vector3<double> gradient, double tEnd, bool wantGradient,
                                          ScConditioning conditioning)
         {
             ScMarchHit result = default;
@@ -146,7 +146,7 @@ namespace pbrt
                     break;
                 }
                 t -= g / slope;
-                g = model.process.EvaluateConditioned(origin + t * direction, seed, conditioning, out gradient);
+                g = model.process.EvaluateConditioned(origin + t * direction, seed, conditioning, &gradient);
             }
             if (t > tEnd || t < 0)
             {
@@ -158,7 +158,7 @@ namespace pbrt
             return result;
         }
 
-        private static ScMarchHit MarchFixed(ScGpisModel model, uint seed, Vector3<double> origin, Vector3<double> direction, double tStart, double tEnd, double g, Vector3<double> gradient,
+        private static unsafe ScMarchHit MarchFixed(ScGpisModel model, uint seed, Vector3<double> origin, Vector3<double> direction, double tStart, double tEnd, double g, Vector3<double> gradient,
                                              double tolerance, bool wantGradient, ScConditioning conditioning)
         {
             ScMarchHit result = default;
@@ -170,13 +170,13 @@ namespace pbrt
                 double slope = Dot(gradient, direction);
                 double leave = std.min(h, 4 * tolerance / std.max(std.abs(slope), 1e-6));
                 t += leave;
-                g = model.process.EvaluateConditioned(origin + t * direction, seed, conditioning, out gradient);
+                g = model.process.EvaluateConditioned(origin + t * direction, seed, conditioning, &gradient);
             }
             for (int iteration = 0; iteration < model.maxSteps && t < tEnd; ++iteration)
             {
                 double t1 = std.min(tEnd, t + h);
                 Vector3<double> g1v;
-                double g1 = model.process.EvaluateConditioned(origin + t1 * direction, seed, conditioning, out g1v);
+                double g1 = model.process.EvaluateConditioned(origin + t1 * direction, seed, conditioning, &g1v);
                 if (g * g1 <= 0)
                 {
                     double lo = t, hi = t1, glo = g;
@@ -184,7 +184,7 @@ namespace pbrt
                     {
                         double mid = 0.5 * (lo + hi);
                         Vector3<double> gmv;
-                        double gm = model.process.EvaluateConditioned(origin + mid * direction, seed, conditioning, out gmv);
+                        double gm = model.process.EvaluateConditioned(origin + mid * direction, seed, conditioning, &gmv);
                         if (glo * gm <= 0)
                         {
                             hi = mid;
@@ -201,7 +201,7 @@ namespace pbrt
                     }
                     double root = 0.5 * (lo + hi);
                     Vector3<double> rootGradient;
-                    model.process.EvaluateConditioned(origin + root * direction, seed, conditioning, out rootGradient);
+                    model.process.EvaluateConditioned(origin + root * direction, seed, conditioning, &rootGradient);
                     result.hit = true;
                     result.t = root;
                     result.gradient = rootGradient;
@@ -285,26 +285,26 @@ namespace pbrt
             return 0;
         }
 
-        private bool Prepare(Ray ray, Float tMax, out Vector3<double> origin, out Vector3<double> direction, out double scale, out double tStart, out double tEnd)
+        private bool Prepare(Ray ray, Float tMax, Vector3<double>* origin, Vector3<double>* direction, double* scale, double* tStart, double* tEnd)
         {
             Point3f o = objectFromRender.Apply(ray.o);
             Vector3f d = objectFromRender.Apply(ray.d);
             double length = std.sqrt((double)d.x * d.x + (double)d.y * d.y + (double)d.z * d.z);
-            origin = new Vector3<double>(o.x, o.y, o.z);
-            direction = default;
-            scale = length;
-            tStart = 0;
-            tEnd = 0;
+            *origin = new Vector3<double>(o.x, o.y, o.z);
+            *direction = default;
+            *scale = length;
+            *tStart = 0;
+            *tEnd = 0;
             if (!(length > 0))
             {
                 return false;
             }
-            direction = new Vector3<double>(d.x / length, d.y / length, d.z / length);
+            *direction = new Vector3<double>(d.x / length, d.y / length, d.z / length);
             double limit = pbrt.IsInf(tMax) ? double.PositiveInfinity : (double)tMax * length;
             double lo = 0, hi = limit;
             for (int axis = 0; axis < 3; ++axis)
             {
-                double dir = direction[axis], org = origin[axis];
+                double dir = (*direction)[axis], org = (*origin)[axis];
                 double a = model.boxMin[axis], b = model.boxMax[axis];
                 if (std.abs(dir) < 1e-300)
                 {
@@ -328,16 +328,16 @@ namespace pbrt
                     return false;
                 }
             }
-            tStart = lo;
-            tEnd = hi;
-            return tEnd > tStart;
+            *tStart = lo;
+            *tEnd = hi;
+            return *tEnd > *tStart;
         }
 
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
         {
             Vector3<double> origin, direction;
             double scale, tStart, tEnd;
-            if (!Prepare(ray, tMax, out origin, out direction, out scale, out tStart, out tEnd))
+            if (!Prepare(ray, tMax, &origin, &direction, &scale, &tStart, &tEnd))
             {
                 return default;
             }
@@ -346,7 +346,7 @@ namespace pbrt
             {
                 // (a piece of a shadow ray: the ray goes through, and the tracer has the estimate of its transmittance from the record)
                 Vector3<double> vertexGradient;
-                bool fromVertex = PendingGradient(ray, scale, out vertexGradient);
+                bool fromVertex = PendingGradient(ray, scale, &vertexGradient);
                 ScDirectShadow.Record(model, origin, direction, scale, tStart, tEnd, fromVertex && tStart == 0, vertexGradient);
                 return default;
             }
@@ -371,7 +371,7 @@ namespace pbrt
         {
             Vector3<double> origin, direction;
             double scale, tStart, tEnd;
-            if (!Prepare(ray, tMax, out origin, out direction, out scale, out tStart, out tEnd))
+            if (!Prepare(ray, tMax, &origin, &direction, &scale, &tStart, &tEnd))
             {
                 return false;
             }
@@ -400,9 +400,9 @@ namespace pbrt
         }
 
         // The gradient (object space) of the vertex that the ray leaves, as PendingConditioning has it
-        private bool PendingGradient(Ray ray, double scale, out Vector3<double> gradient)
+        private bool PendingGradient(Ray ray, double scale, Vector3<double>* gradient)
         {
-            gradient = default;
+            *gradient = default;
             if (model.memory != ScMemory.RenewalPlus)
             {
                 return false;
@@ -413,7 +413,7 @@ namespace pbrt
                 return false;
             }
             Normal3f g = objectFromRender.Apply(new Normal3f((Float)given.x, (Float)given.y, (Float)given.z));
-            gradient = new Vector3<double>(g.x, g.y, g.z);
+            *gradient = new Vector3<double>(g.x, g.y, g.z);
             return true;
         }
 

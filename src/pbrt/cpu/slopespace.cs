@@ -194,7 +194,7 @@ namespace pbrt
 
         // A point of the triangle of slopes: its barycentric coordinates (b0, b1, b2) and its density over the area of the triangle of slopes.
         // False where the triangle is degenerate (no area).
-        public static bool Sample(double x0, double y0, double x1, double y1, double x2, double y2, double alpha, double u0, double u1, out double b0,
+        public static unsafe bool Sample(double x0, double y0, double x1, double y1, double x2, double y2, double alpha, double u0, double u1, out double b0,
                                   out double b1, out double b2, out double density)
         {
             if (!projected)
@@ -297,7 +297,9 @@ namespace pbrt
                 }
                 // (a Newton step with the density of the azimuth, kept if it stays between the bounds)
                 double step = azimuth;
-                if (Radii(tx, ty, middle + azimuth, out double nearStep, out double farStep))
+                double farStep;
+                double nearStep;
+                if (Radii(tx, ty, middle + azimuth, &nearStep, &farStep))
                 {
                     double slope = (1 / (1 + nearStep * nearStep) - 1 / (1 + farStep * farStep)) / (2 * Math.PI);
                     if (slope > 0)
@@ -308,7 +310,9 @@ namespace pbrt
                 azimuth = step > from && step < to ? step : 0.5 * (from + to);
             }
             double angle = middle + azimuth;
-            if (!Radii(tx, ty, angle, out double near, out double far) || !(far > near))
+            double far;
+            double near;
+            if (!Radii(tx, ty, angle, &near, &far) || !(far > near))
             {
                 return false;
             }
@@ -396,11 +400,11 @@ namespace pbrt
         }
 
         // The nearest and the farthest point of a triangle of slopes on the line from the origin at the azimuth `angle`
-        static bool Radii(double[] x, double[] y, double angle, out double near, out double far)
+        static unsafe bool Radii(double[] x, double[] y, double angle, double* near, double* far)
         {
             double dx = std.cos(angle), dy = std.sin(angle);
-            near = double.PositiveInfinity;
-            far = double.NegativeInfinity;
+            *near = double.PositiveInfinity;
+            *far = double.NegativeInfinity;
             for (int i = 0; i < 3; ++i)
             {
                 int j = (i + 1) % 3;
@@ -416,11 +420,11 @@ namespace pbrt
                 if (t >= -1e-12 && t <= 1 + 1e-12 && r >= -1e-12)
                 {
                     r = std.max(0.0, r);
-                    near = std.min(near, r);
-                    far = std.max(far, r);
+                    *near = std.min(*near, r);
+                    *far = std.max(*far, r);
                 }
             }
-            return far > near || (far == near && far >= 0);
+            return *far > *near || (*far == *near && *far >= 0);
         }
     }
 }

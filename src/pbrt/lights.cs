@@ -332,7 +332,8 @@ namespace pbrt
                 }
             }
             animatedLight = new AnimatedTransform(keys, times);
-            if (!animatedLight.IsSimilarity(out Float uniformScale))
+            Float uniformScale;
+            if (!animatedLight.IsSimilarity(&uniformScale))
             {
                 pbrt.Warning("The transformation of an animated light has a scale that is not uniform or differs between the keys. " +
                              "Only the position and the direction of the light are meant to move: proceed at your own risk.");
@@ -638,10 +639,10 @@ namespace pbrt
             return Radiance(s2 / sinHalfAlpha2, lambda);
         }
 
-        Vector3f SampleDirection(Point2f u, out Float q)
+        Vector3f SampleDirection(Point2f u, Float* q)
         {
-            q = u.x;
-            Float s2 = q * sinHalfAlpha2;
+            *q = u.x;
+            Float s2 = *q * sinHalfAlpha2;
             Float sinTheta = 2 * (Float)std.sqrt(s2 * (1 - s2));
             Float cosTheta = 1 - 2 * s2;
             Float phi = 2 * Pi * u.y;
@@ -654,7 +655,7 @@ namespace pbrt
                                                               bool allowIncompletePDF = false)
         {
             Float q;
-            Vector3f wi = SampleDirection(u, out q);
+            Vector3f wi = SampleDirection(u, &q);
             Point3f pOutside = ctx.p() + wi * (2 * sceneRadius);
             return new LightLiSample(Radiance(q, lambda), wi, 1 / solidAngle,
                                      new Interaction(pOutside, (MediumInterface)null));
@@ -690,7 +691,7 @@ namespace pbrt
                                                               Float time)
         {
             Float q;
-            Vector3f toSun = SampleDirection(u1, out q);
+            Vector3f toSun = SampleDirection(u1, &q);
             Frame wFrame = Frame.FromZ(toSun);
             Point2f cd = pbrt.SampleUniformDiskConcentric(u2);
             Point3f pDisk = sceneCenter + sceneRadius * wFrame.FromLocal(new Vector3f(cd.x, cd.y, 0));
@@ -1466,7 +1467,8 @@ namespace pbrt
                 return;
             }
             animated = renderFromLightAnimated;
-            similarity = animated.IsSimilarity(out Float uniformScale);
+            Float uniformScale;
+            similarity = animated.IsSimilarity(&uniformScale);
             if (similarity)
             {
                 areaScale = uniformScale * uniformScale;
@@ -1727,10 +1729,10 @@ namespace pbrt
         }
 
         // A point on the light, with the density per unit area; false if there is none
-        public bool SampleArea(Point2f u, out Interaction y, out Float pdfArea)
+        public bool SampleArea(Point2f u, out Interaction y, Float* pdfArea)
         {
             y = default;
-            pdfArea = 0;
+            *pdfArea = 0;
             pstd.optional<ShapeSample> ss = shape.Sample(u);
             if (!ss || ss.value().pdf == 0)
                 return false;
@@ -1739,7 +1741,7 @@ namespace pbrt
             if (AlphaMasked(intr))
                 return false;
             y = intr;
-            pdfArea = ss.value().pdf;
+            *pdfArea = ss.value().pdf;
             return true;
         }
 
@@ -2166,40 +2168,40 @@ namespace pbrt
 
         // (not in pbrt-v4, "scgpis") The sphere that holds the emitter in render space, the exact sphere of a whole sphere: the cone of directions to the light for the
         // conditional product next event estimation (scensemble.cs); false for a light that moves
-        public bool BoundingSphere(out Point3f center, out Float radius)
+        public bool BoundingSphere(Point3f* center, Float* radius)
         {
-            center = default;
-            radius = 0;
+            *center = default;
+            *radius = 0;
             if (animated != null)
             {
                 return false;
             }
             Sphere sphere = shape as Sphere;
             AnalyticMirrorShape mirror;
-            if (sphere != null && sphere.AnalyticMirror(out mirror))
+            if (sphere != null && sphere.AnalyticMirror(&mirror))
             {
-                center = mirror.center;
-                radius = mirror.radius;
+                *center = mirror.center;
+                *radius = mirror.radius;
                 return true;
             }
             Bounds3f bounds = shape.Bounds();
-            center = new Point3f((bounds.pMin.x + bounds.pMax.x) * 0.5f, (bounds.pMin.y + bounds.pMax.y) * 0.5f, (bounds.pMin.z + bounds.pMax.z) * 0.5f);
-            radius = 0.5f * pbrt.Length(bounds.pMax - bounds.pMin);
+            *center = new Point3f((bounds.pMin.x + bounds.pMax.x) * 0.5f, (bounds.pMin.y + bounds.pMax.y) * 0.5f, (bounds.pMin.z + bounds.pMax.z) * 0.5f);
+            *radius = 0.5f * pbrt.Length(bounds.pMax - bounds.pMin);
             return true;
         }
 
         // (not in pbrt-v4, "scgpis") The first point of the emitter along a ray, and its radiance towards the origin of the ray
-        public bool Emission(Ray ray, SampledWavelengths lambda, out SurfaceInteraction intr, out SampledSpectrum radiance)
+        public bool Emission(Ray ray, SampledWavelengths lambda, out SurfaceInteraction intr, SampledSpectrum* radiance)
         {
             intr = default;
-            radiance = default;
+            *radiance = default;
             pstd.optional<ShapeIntersection> si = shape.Intersect(ray);
             if (!si)
             {
                 return false;
             }
             intr = si.value().intr;
-            radiance = L(intr.p(), intr.n, intr.uv, -ray.d, lambda, ray.time);
+            *radiance = L(intr.p(), intr.n, intr.uv, -ray.d, lambda, ray.time);
             return true;
         }
 
@@ -2333,8 +2335,9 @@ namespace pbrt
                 // (not in pbrt-v4) The power belongs to the whole object that emits, as in SuperLuxCore: a mesh of many triangles shares it by their area
                 // (pbrt-v4 gives each triangle the whole power). `objectArea` is the area of all the shapes of the object, -1 where the shape is alone.
                 Float shapeArea = objectArea > 0 ? objectArea : shape.Area();
+                Float uniformScale;
                 if (renderFromLightAnimated != null && renderFromLightAnimated.IsAnimated() &&
-                    renderFromLightAnimated.IsSimilarity(out Float uniformScale))
+                    renderFromLightAnimated.IsSimilarity(&uniformScale))
                     shapeArea *= uniformScale * uniformScale;
                 k_e *= (twoSided ? 2 : 1) * shapeArea * (cosinePower > 0 ? 2 * Pi / (cosinePower + 2) : Pi);
 
@@ -3026,11 +3029,11 @@ namespace pbrt
 
         // The direction of cell (i, j) of the grid over the outer cone (uniform in the solid angle), its weight (the solid angle of the cell
         // times the falloff, with the compensation of the cosine as in ConeFlux) and the falloff alone
-        private Vector3f CookieDirection(int i, int j, out Float solidAngle)
+        private Vector3f CookieDirection(int i, int j, Float* solidAngle)
         {
             Float cosTheta = cosFalloffEnd + (i + (Float)0.5f) / cookieGrid * (1 - cosFalloffEnd);
             Float phi = (j + (Float)0.5f) / cookieGrid * 2 * Pi;
-            solidAngle = (1 - cosFalloffEnd) / cookieGrid * (2 * Pi / cookieGrid);
+            *solidAngle = (1 - cosFalloffEnd) / cookieGrid * (2 * Pi / cookieGrid);
             return pbrt.SphericalDirection(pbrt.SafeSqrt(1 - cosTheta * cosTheta), cosTheta, phi);
         }
 
@@ -3050,7 +3053,8 @@ namespace pbrt
             {
                 for (int j = 0; j < cookieGrid; ++j)
                 {
-                    Vector3f w = CookieDirection(i, j, out Float solidAngle);
+                    Float solidAngle;
+                    Vector3f w = CookieDirection(i, j, &solidAngle);
                     Float weight = CookieWeight(w, solidAngle);
                     if (weight > 0)
                         sum += weight * CookieValue(w, lambda);
@@ -3070,7 +3074,8 @@ namespace pbrt
             {
                 for (int j = 0; j < cookieGrid; ++j)
                 {
-                    Vector3f w = CookieDirection(i, j, out Float solidAngle);
+                    Float solidAngle;
+                    Vector3f w = CookieDirection(i, j, &solidAngle);
                     if (CookieWeight(w, solidAngle) > 0)
                         maximum = std.max(maximum, CookieValue(w, lambda).MaxComponentValue());
                 }
@@ -3091,7 +3096,8 @@ namespace pbrt
             {
                 for (int j = 0; j < cookieGrid; ++j)
                 {
-                    Vector3f w = CookieDirection(i, j, out Float solidAngle);
+                    Float solidAngle;
+                    Vector3f w = CookieDirection(i, j, &solidAngle);
                     Float weight = FalloffShape(w.z) * solidAngle;
                     if (!(weight > 0))
                         continue;

@@ -422,7 +422,7 @@ namespace pbrt
         // ---------------------------------------------------------------------------------------------------------------------------------------
         // Welding: the groups of vertices that are the same point of the undisplaced surface
 
-        private static int[] Weld(Vector3<double>[] points, out int groupCount)
+        private static unsafe int[] Weld(Vector3<double>[] points, int* groupCount)
         {
             int count = points.Length;
             double lowX = double.MaxValue, lowY = double.MaxValue, lowZ = double.MaxValue, highX = double.MinValue, highY = double.MinValue, highZ = double.MinValue;
@@ -442,7 +442,7 @@ namespace pbrt
             Dictionary<ulong, int> heads = new Dictionary<ulong, int>();
             List<int> representative = new List<int>();
             List<int> next = new List<int>();
-            groupCount = 0;
+            *groupCount = 0;
             int[] cx = new int[2], cy = new int[2], cz = new int[2];
             for (int i = 0; i < count; ++i)
             {
@@ -473,7 +473,7 @@ namespace pbrt
                 }
                 if (found < 0)
                 {
-                    found = groupCount++;
+                    found = (*groupCount)++;
                     representative.Add(i);
                     ulong key = Key((int)std.floor((p.x - lowX) / cell), (int)std.floor((p.y - lowY) / cell), (int)std.floor((p.z - lowZ) / cell));
                     heads.TryGetValue(key, out int head);
@@ -504,7 +504,7 @@ namespace pbrt
 
         // ---------------------------------------------------------------------------------------------------------------------------------------
 
-        public static DicedMesh Dice(IDicedSurface surface, DicingSettings settings)
+        public static unsafe DicedMesh Dice(IDicedSurface surface, DicingSettings settings)
         {
             double[,] m = MatrixOf(settings.renderFromObject);
             int patchCount = surface.PatchCount;
@@ -590,7 +590,7 @@ namespace pbrt
 
             // The welded vertices: one displacement, on the mean normal, for all the vertices of a group
             int groupCount;
-            int[] group = Weld(p0, out groupCount);
+            int[] group = Weld(p0, &groupCount);
             int[] representative = new int[groupCount];
             for (int i = 0; i < groupCount; ++i)
             {

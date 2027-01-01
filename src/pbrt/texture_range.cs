@@ -104,11 +104,11 @@ namespace pbrt
     {
         // Texel intervals along one axis that a bilinear lookup with coordinates in [s0,s1] can read. Returns false
         // for wrap modes that aren't handled; _includesZero_ is set when the lookup can fall outside a Black image.
-        internal static bool TexelIntervals(Float s0, Float s1, int n, WrapMode wrap, int[] a, int[] b, out int count,
-                                           out bool includesZero)
+        internal static bool TexelIntervals(Float s0, Float s1, int n, WrapMode wrap, int[] a, int[] b, int* count,
+                                           bool* includesZero)
         {
-            count = 0;
-            includesZero = false;
+            *count = 0;
+            *includesZero = false;
             if (!(s0 <= s1) || float.IsInfinity((float)s0) || float.IsInfinity((float)s1))
                 return false;
             // The coordinates the lookup rounds to, with one more texel for the interpolation
@@ -121,36 +121,36 @@ namespace pbrt
                 case WrapMode.Repeat:
                     if (i1 - i0 + 1 >= n)
                     {
-                        a[0] = 0; b[0] = n - 1; count = 1;
+                        a[0] = 0; b[0] = n - 1; *count = 1;
                     }
                     else
                     {
                         int lo = ((i0 % n) + n) % n, hi = ((i1 % n) + n) % n;
                         if (lo <= hi)
                         {
-                            a[0] = lo; b[0] = hi; count = 1;
+                            a[0] = lo; b[0] = hi; *count = 1;
                         }
                         else
                         {
                             a[0] = lo; b[0] = n - 1;
                             a[1] = 0; b[1] = hi;
-                            count = 2;
+                            *count = 2;
                         }
                     }
                     return true;
                 case WrapMode.Clamp:
                     a[0] = std.min(std.max(i0, 0), n - 1);
                     b[0] = std.min(std.max(i1, 0), n - 1);
-                    count = 1;
+                    *count = 1;
                     return true;
                 case WrapMode.Black:
                     if (i0 < 0 || i1 > n - 1)
-                        includesZero = true;
+                        *includesZero = true;
                     if (i1 < 0 || i0 > n - 1)
                         return true;
                     a[0] = std.max(i0, 0);
                     b[0] = std.min(i1, n - 1);
-                    count = 1;
+                    *count = 1;
                     return true;
                 default:
                     return false;
@@ -161,22 +161,26 @@ namespace pbrt
         // texture coordinates in [s0,s1] x [t0,t1], where t is in image row order (0 at the top). Returns false when
         // no bound better than the whole image can be given.
         public static bool ImageRegionRange(ImageRangePyramid pyramid, WrapMode wrap, Float s0, Float s1, Float t0, Float t1,
-                                            out Float lo, out Float hi)
+                                            Float* lo, Float* hi)
         {
-            lo = Infinity;
-            hi = -Infinity;
+            *lo = Infinity;
+            *hi = -Infinity;
             Point2i res = pyramid.Resolution();
             int[] xa = new int[2], xb = new int[2], ya = new int[2], yb = new int[2];
-            if (!TexelIntervals(s0, s1, res.x, wrap, xa, xb, out int nx, out bool zeroX) ||
-                !TexelIntervals(t0, t1, res.y, wrap, ya, yb, out int ny, out bool zeroY))
+            bool zeroY;
+            int ny;
+            bool zeroX;
+            int nx;
+            if (!TexelIntervals(s0, s1, res.x, wrap, xa, xb, &nx, &zeroX) ||
+                !TexelIntervals(t0, t1, res.y, wrap, ya, yb, &ny, &zeroY))
                 return false;
             for (int j = 0; j < ny; ++j)
                 for (int i = 0; i < nx; ++i)
-                    pyramid.Query(xa[i], ya[j], xb[i], yb[j], ref lo, ref hi);
+                    pyramid.Query(xa[i], ya[j], xb[i], yb[j], ref *lo, ref *hi);
             if (zeroX || zeroY || nx == 0 || ny == 0)
             {
-                lo = std.min(lo, 0);
-                hi = std.max(hi, 0);
+                *lo = std.min(*lo, 0);
+                *hi = std.max(*hi, 0);
             }
             return true;
         }

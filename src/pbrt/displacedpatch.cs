@@ -312,18 +312,18 @@ namespace pbrt
         }
 
         // The snapped grid coordinates of the texture coordinates
-        private void GridPoint(double textureU, double textureV, out double gridX, out double gridY)
+        private void GridPoint(double textureU, double textureV, double* gridX, double* gridY)
         {
-            gridX = (textureU - tileU) * field.cellsX;
-            gridY = (textureV - tileV) * field.cellsY;
-            double rx = Math.Round(gridX), ry = Math.Round(gridY);
-            if (std.abs(gridX - rx) < 1e-3)
+            *gridX = (textureU - tileU) * field.cellsX;
+            *gridY = (textureV - tileV) * field.cellsY;
+            double rx = Math.Round(*gridX), ry = Math.Round(*gridY);
+            if (std.abs(*gridX - rx) < 1e-3)
             {
-                gridX = rx;
+                *gridX = rx;
             }
-            if (std.abs(gridY - ry) < 1e-3)
+            if (std.abs(*gridY - ry) < 1e-3)
             {
-                gridY = ry;
+                *gridY = ry;
             }
         }
 
@@ -473,7 +473,9 @@ namespace pbrt
                 surface.Evaluate(u + (0.5 - u) * shrink, v + (0.5 - v) * shrink, out Vector3<double> p2, out dpdu, out dpdv, out Point2f uv2, out shading);
             }
             texture.Evaluate(u, v, out double textureU, out double textureV);
-            GridPoint(textureU, textureV, out double gridX, out double gridY);
+            double gridY;
+            double gridX;
+            GridPoint(textureU, textureV, &gridX, &gridY);
             Vector(gridX, gridY, out double vx, out double vy, out double vz);
             if (!displacement.tangentSpace)
             {
@@ -493,7 +495,9 @@ namespace pbrt
             for (int c = 0; c < 4; ++c)
             {
                 texture.Evaluate((c & 1) != 0 ? u1 : u0, (c & 2) != 0 ? v1 : v0, out double textureU, out double textureV);
-                GridPoint(textureU, textureV, out double gridX, out double gridY);
+                double gridY;
+                double gridX;
+                GridPoint(textureU, textureV, &gridX, &gridY);
                 minX = std.min(minX, gridX);
                 maxX = std.max(maxX, gridX);
                 minY = std.min(minY, gridY);
@@ -588,7 +592,8 @@ namespace pbrt
             Vector3<double> boundLow, boundHigh;
             GridFootprintBound(u0, u1, v0, v1, out boundLow, out boundHigh);
             Grow(ref low, ref high, boundLow, boundHigh);
-            if (!SlabTest(origin, direction, low, high, hit.t, out double entry))
+            double entry;
+            if (!SlabTest(origin, direction, low, high, hit.t, &entry))
             {
                 return false;
             }
@@ -598,7 +603,9 @@ namespace pbrt
             for (int c = 0; c < 4; ++c)
             {
                 texture.Evaluate((c & 1) != 0 ? u1 : u0, (c & 2) != 0 ? v1 : v0, out double textureU, out double textureV);
-                GridPoint(textureU, textureV, out double gridX, out double gridY);
+                double gridY;
+                double gridX;
+                GridPoint(textureU, textureV, &gridX, &gridY);
                 minX = std.min(minX, gridX);
                 maxX = std.max(maxX, gridX);
                 minY = std.min(minY, gridY);
@@ -627,7 +634,8 @@ namespace pbrt
             {
                 children[k].GetMinMax(out Vector3<double> cl, out Vector3<double> ch, 0);
                 Grow(ref cl, ref ch, boundLow, boundHigh);
-                order[k] = SlabTest(origin, direction, cl, ch, hit.t, out double e) ? e : double.MaxValue;
+                double e;
+                order[k] = SlabTest(origin, direction, cl, ch, hit.t, &e) ? e : double.MaxValue;
                 int position = k;
                 while (position > 0 && order[index[position - 1]] > order[k])
                 {
@@ -656,7 +664,7 @@ namespace pbrt
             return found;
         }
 
-        private static bool SlabTest(Vector3<double> origin, Vector3<double> direction, Vector3<double> low, Vector3<double> high, double tMax, out double entry)
+        private static bool SlabTest(Vector3<double> origin, Vector3<double> direction, Vector3<double> low, Vector3<double> high, double tMax, double* entry)
         {
             double t0 = 0, t1 = tMax;
             for (int axis = 0; axis < 3; ++axis)
@@ -675,11 +683,11 @@ namespace pbrt
                 t1 = far < t1 ? far : t1;
                 if (t0 > t1)
                 {
-                    entry = 0;
+                    *entry = 0;
                     return false;
                 }
             }
-            entry = t0;
+            *entry = t0;
             return true;
         }
 
@@ -688,7 +696,10 @@ namespace pbrt
         {
             Vector3<double> p00 = Displaced(u0, v0), p10 = Displaced(u1, v0), p01 = Displaced(u0, v1), p11 = Displaced(u1, v1);
             bool found = false;
-            if (Moeller(origin, direction, p00, p10, p01, hit.t, out double t, out double a, out double b))
+            double b;
+            double a;
+            double t;
+            if (Moeller(origin, direction, p00, p10, p01, hit.t, &t, &a, &b))
             {
                 hit.t = t;
                 hit.u = u0 + a * (u1 - u0);
@@ -696,7 +707,7 @@ namespace pbrt
                 hit.upper = false;
                 found = true;
             }
-            if (Moeller(origin, direction, p10, p11, p01, hit.t, out t, out a, out b))
+            if (Moeller(origin, direction, p10, p11, p01, hit.t, &t, &a, &b))
             {
                 hit.t = t;
                 hit.u = u0 + (1 - b) * (u1 - u0);
@@ -714,11 +725,11 @@ namespace pbrt
             return found;
         }
 
-        private static bool Moeller(Vector3<double> o, Vector3<double> d, Vector3<double> p0, Vector3<double> p1, Vector3<double> p2, double tMax, out double t, out double a, out double b)
+        private static bool Moeller(Vector3<double> o, Vector3<double> d, Vector3<double> p0, Vector3<double> p1, Vector3<double> p2, double tMax, double* t, double* a, double* b)
         {
-            t = 0;
-            a = 0;
-            b = 0;
+            *t = 0;
+            *a = 0;
+            *b = 0;
             Vector3<double> e1 = p1 - p0, e2 = p2 - p0;
             Vector3<double> pv = Cross(d, e2);
             double det = Dot(e1, pv);
@@ -728,19 +739,19 @@ namespace pbrt
             }
             Vector3<double> s = o - p0;
             const double tolerance = 1e-9;
-            a = Dot(s, pv) / det;
-            if (a < -tolerance || a > 1 + tolerance)
+            *a = Dot(s, pv) / det;
+            if (*a < -tolerance || *a > 1 + tolerance)
             {
                 return false;
             }
             Vector3<double> q = Cross(s, e1);
-            b = Dot(d, q) / det;
-            if (b < -tolerance || a + b > 1 + tolerance)
+            *b = Dot(d, q) / det;
+            if (*b < -tolerance || *a + *b > 1 + tolerance)
             {
                 return false;
             }
-            t = Dot(e2, q) / det;
-            return t > 0 && t < tMax;
+            *t = Dot(e2, q) / det;
+            return *t > 0 && *t < tMax;
         }
 
         private SurfaceInteraction InteractionFromHit(Ray ray, Hit hit)

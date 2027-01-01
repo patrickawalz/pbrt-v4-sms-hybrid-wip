@@ -319,9 +319,9 @@ namespace pbrt
 
         // One refraction of the direction d at a surface whose normal n is against it (n . d < 0), sin(refracted) = eta sin(incident); false at a total
         // reflection or where the normal is not against the direction
-        static bool RefractAt(Vector3<double> d, Vector3<double> n, double eta, out Vector3<double> refracted)
+        static unsafe bool RefractAt(Vector3<double> d, Vector3<double> n, double eta, Vector3<double>* refracted)
         {
-            refracted = d;
+            *refracted = d;
             double nd = Dot(n, d);
             if (nd >= 0)
             {
@@ -334,21 +334,22 @@ namespace pbrt
             {
                 return false;
             }
-            refracted = (d * nn - n * nd) * eta - n * std.sqrt(beta);
-            refracted = refracted * (1 / Length(refracted));
+            *refracted = (d * nn - n * nd) * eta - n * std.sqrt(beta);
+            *refracted = *refracted * (1 / Length(*refracted));
             return true;
         }
 
         // The path traced from the point xD through the point (u2, v2) of the second triangle (into the glass there) and out of the glass through the
         // plane of the first triangle: where the line that leaves meets the plane through the light across `across`, in the two axes of that plane
-        static bool FromPoint(TrianglePairSequence q, double eta, Vector3<double> xD, double u2, double v2, Vector3<double> across, Vector3<double> axisA, Vector3<double> axisB,
-                              out double a, out double b)
+        static unsafe bool FromPoint(TrianglePairSequence q, double eta, Vector3<double> xD, double u2, double v2, Vector3<double> across, Vector3<double> axisA, Vector3<double> axisB,
+                              double* a, double* b)
         {
-            a = 0;
-            b = 0;
+            *a = 0;
+            *b = 0;
             Vector3<double> x2 = q.p20 + q.p21 * u2 + q.p22 * v2;
             Vector3<double> n2 = q.n20 + q.n21 * u2 + q.n22 * v2;
-            if (!RefractAt(x2 - xD, n2, eta, out Vector3<double> inside))
+            Vector3<double> inside;
+            if (!RefractAt(x2 - xD, n2, eta, &inside))
             {
                 return false;
             }
@@ -369,7 +370,8 @@ namespace pbrt
             double u1 = Dot(Cross(local, q.p12), face) / area;
             double v1 = Dot(Cross(q.p11, local), face) / area;
             Vector3<double> n1 = (q.n10 + q.n11 * u1 + q.n12 * v1) * -1.0;
-            if (!RefractAt(inside, n1, 1 / eta, out Vector3<double> leaving))
+            Vector3<double> leaving;
+            if (!RefractAt(inside, n1, 1 / eta, &leaving))
             {
                 return false;
             }
@@ -379,8 +381,8 @@ namespace pbrt
                 return false;
             }
             Vector3<double> hit = x1 + leaving * (Dot(across, q.pL - x1) / toPlane) - q.pL;
-            a = Dot(hit, axisA);
-            b = Dot(hit, axisB);
+            *a = Dot(hit, axisA);
+            *b = Dot(hit, axisB);
             return true;
         }
 
@@ -388,7 +390,7 @@ namespace pbrt
         // light, over that area (taken across the direction that the path reaches the light in). The paths are those traced from xD, the ones that
         // the estimate of the radiance at xD sums over: with normals interpolated between the corners the paths traced from the light do not
         // have the same term. (u2, v2): the solution's point of the second triangle. 0 where the term cannot be made.
-        public static double GeometricTerm(TrianglePairSequence q, double eta, Vector3<double> xD, double u1, double v1, double u2, double v2)
+        public static unsafe double GeometricTerm(TrianglePairSequence q, double eta, Vector3<double> xD, double u1, double v1, double u2, double v2)
         {
             Vector3<double> x1 = q.p10 + q.p11 * u1 + q.p12 * v1;
             Vector3<double> x2 = q.p20 + q.p21 * u2 + q.p22 * v2;
@@ -397,10 +399,18 @@ namespace pbrt
             Vector3<double> axisA = Normalize(Cross(across, other));
             Vector3<double> axisB = Cross(across, axisA);
             double h = 1e-6;
-            if (!FromPoint(q, eta, xD, u2 + h, v2, across, axisA, axisB, out double aU1, out double bU1) ||
-                !FromPoint(q, eta, xD, u2 - h, v2, across, axisA, axisB, out double aU0, out double bU0) ||
-                !FromPoint(q, eta, xD, u2, v2 + h, across, axisA, axisB, out double aV1, out double bV1) ||
-                !FromPoint(q, eta, xD, u2, v2 - h, across, axisA, axisB, out double aV0, out double bV0))
+            double bV0;
+            double aV0;
+            double bV1;
+            double aV1;
+            double bU0;
+            double aU0;
+            double bU1;
+            double aU1;
+            if (!FromPoint(q, eta, xD, u2 + h, v2, across, axisA, axisB, &aU1, &bU1) ||
+                !FromPoint(q, eta, xD, u2 - h, v2, across, axisA, axisB, &aU0, &bU0) ||
+                !FromPoint(q, eta, xD, u2, v2 + h, across, axisA, axisB, &aV1, &bV1) ||
+                !FromPoint(q, eta, xD, u2, v2 - h, across, axisA, axisB, &aV0, &bV0))
             {
                 return 0;
             }
@@ -429,10 +439,10 @@ namespace pbrt
         // The forward trace over the box (u, v) of the first triangle, as intervals with their derivatives, up to the light that leaves the second
         // triangle: its point x2 there and its direction d2 (not normalised). 0: the box has no such light; 1: it may, and the trace did not get
         // there; 2: x2 and d2 hold all of it
-        static int TraceThrough(TrianglePairSequence q, double eta, Interval uBox, Interval vBox, out DualVector x2, out DualVector d2)
+        static unsafe int TraceThrough(TrianglePairSequence q, double eta, Interval uBox, Interval vBox, DualVector* x2, DualVector* d2)
         {
-            x2 = DualVector.From(q.p20);
-            d2 = x2;
+            *x2 = DualVector.From(q.p20);
+            *d2 = *x2;
             Interval zero = new Interval(0, 0);
             Interval one = new Interval(1, 1);
             double midU = 0.5 * (uBox.lo + uBox.hi), midV = 0.5 * (vBox.lo + vBox.hi);
@@ -470,8 +480,8 @@ namespace pbrt
             {
                 return 0;
             }
-            x2 = x1 + d1 * t;
-            DualVector local = x2 - DualVector.From(q.p20);
+            *x2 = x1 + d1 * t;
+            DualVector local = *x2 - DualVector.From(q.p20);
             double area = Dot(face, face);
             Dual u2 = local.Dot(Cross(q.p22, face) * (1 / area));
             Dual v2 = local.Dot(Cross(face, q.p21) * (1 / area));
@@ -494,19 +504,21 @@ namespace pbrt
                 return 0;
             }
             Dual root2 = beta2.v.lo > 0 ? beta2.Sqrt() : Dual.ValueOnly(new Interval(0, std.sqrt(beta2.v.hi)));
-            d2 = (d1 * mm - n2 * nd2) * eta2 - n2 * root2;
+            *d2 = (d1 * mm - n2 * nd2) * eta2 - n2 * root2;
             return 2;
         }
 
 
         // 0: the box holds no solution; 1: it may, and the trace did not get to the residuals; 2: `residualA` and `residualB` are the two components
         // of (xD - x2) x d2 (0 at a solution)
-        static int Trace(TrianglePairSequence q, double eta, Vector3<double> xD, Vector3<double> axisA, Vector3<double> axisB, Interval uBox, Interval vBox,
+        static unsafe int Trace(TrianglePairSequence q, double eta, Vector3<double> xD, Vector3<double> axisA, Vector3<double> axisB, Interval uBox, Interval vBox,
                          out Dual residualA, out Dual residualB)
         {
             residualA = Dual.Constant(0);
             residualB = Dual.Constant(0);
-            int verdict = TraceThrough(q, eta, uBox, vBox, out DualVector x2, out DualVector d2);
+            DualVector d2;
+            DualVector x2;
+            int verdict = TraceThrough(q, eta, uBox, vBox, &x2, &d2);
             if (verdict != 2)
             {
                 return verdict;
@@ -617,7 +629,7 @@ namespace pbrt
         // light of a part is within a few cells, or the part is `minimumWidth` wide. The intervals of the forward trace hold all the light of a
         // part, so no cell that the pair lights is left out; a part whose trace cannot be bounded at the least width takes the whole receiver.
         // (The bounds of bernsteinbounds6.cs, the paper's, do the same with polynomials: they are tighter for a part and far slower.)
-        public static void BoundCells(TrianglePairSequence q, double eta, int resolution, double minimumWidth, HashSet<int> cells)
+        public static unsafe void BoundCells(TrianglePairSequence q, double eta, int resolution, double minimumWidth, HashSet<int> cells)
         {
             Vector3<double> floor = Cross(q.p31, q.p32);
             double floorArea = Dot(floor, floor);
@@ -632,7 +644,9 @@ namespace pbrt
                 {
                     continue;
                 }
-                int verdict = TraceThrough(q, eta, new Interval(part.um, part.uM), new Interval(part.vm, part.vM), out DualVector x2, out DualVector d2);
+                DualVector d2;
+                DualVector x2;
+                int verdict = TraceThrough(q, eta, new Interval(part.um, part.uM), new Interval(part.vm, part.vM), &x2, &d2);
                 if (verdict == 0)
                 {
                     continue;
@@ -729,24 +743,24 @@ namespace pbrt
             return 2;
         }
 
-        static bool Residual(TrianglePairSequence q, double eta, Vector3<double> xD, Vector3<double> axisA, Vector3<double> axisB, double u1, double v1, out double a,
-                             out double b)
+        static unsafe bool Residual(TrianglePairSequence q, double eta, Vector3<double> xD, Vector3<double> axisA, Vector3<double> axisB, double u1, double v1, double* a,
+                             double* b)
         {
-            a = 0;
-            b = 0;
+            *a = 0;
+            *b = 0;
             if (!Forward(q, eta, u1, v1, out double u2, out double v2, out Vector3<double> x1, out Vector3<double> x2, out Vector3<double> d2))
             {
                 return false;
             }
             Vector3<double> cross = Cross(xD - x2, d2);
-            a = Dot(cross, axisA);
-            b = Dot(cross, axisB);
+            *a = Dot(cross, axisA);
+            *b = Dot(cross, axisB);
             return true;
         }
 
         // Newton's method on the forward trace from (u, v); the root goes to the list where it is a path to xD through both triangles and is not there yet
         // (true where the method came to a point, (rootU, rootV), whether or not that is a path of the pair)
-        static bool Newton(TrianglePairSequence q, double eta, Vector3<double> xD, Vector3<double> axisA, Vector3<double> axisB, double scale, double u, double v,
+        static unsafe bool Newton(TrianglePairSequence q, double eta, Vector3<double> xD, Vector3<double> axisA, Vector3<double> axisB, double scale, double u, double v,
                            double um, double uM, double vm, double vM, List<double> roots, out double rootU, out double rootV)
         {
             rootU = u;
@@ -755,15 +769,25 @@ namespace pbrt
             double width = std.max(uM - um, vM - vm);
             for (int iteration = 0; iteration < 24; ++iteration)
             {
-                if (!Residual(q, eta, xD, axisA, axisB, u, v, out double a, out double b))
+                double b;
+                double a;
+                if (!Residual(q, eta, xD, axisA, axisB, u, v, &a, &b))
                 {
                     return false;
                 }
                 double h = 1e-6;
-                if (!Residual(q, eta, xD, axisA, axisB, u + h, v, out double aU1, out double bU1) ||
-                    !Residual(q, eta, xD, axisA, axisB, u - h, v, out double aU0, out double bU0) ||
-                    !Residual(q, eta, xD, axisA, axisB, u, v + h, out double aV1, out double bV1) ||
-                    !Residual(q, eta, xD, axisA, axisB, u, v - h, out double aV0, out double bV0))
+                double bV0;
+                double aV0;
+                double bV1;
+                double aV1;
+                double bU0;
+                double aU0;
+                double bU1;
+                double aU1;
+                if (!Residual(q, eta, xD, axisA, axisB, u + h, v, &aU1, &bU1) ||
+                    !Residual(q, eta, xD, axisA, axisB, u - h, v, &aU0, &bU0) ||
+                    !Residual(q, eta, xD, axisA, axisB, u, v + h, &aV1, &bV1) ||
+                    !Residual(q, eta, xD, axisA, axisB, u, v - h, &aV0, &bV0))
                 {
                     return false;
                 }

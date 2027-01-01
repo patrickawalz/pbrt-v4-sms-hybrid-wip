@@ -659,12 +659,12 @@ namespace pbrt
         }
 
         // The noise and the tail weights of the pixel that a raster position is in (the mixture stage uses all of them at once)
-        public void PixelWeights(Point2f pRaster, out Float noiseWeight, out Float tailWeight)
+        public unsafe void PixelWeights(Point2f pRaster, Float* noiseWeight, Float* tailWeight)
         {
             int x = std.clamp((int)std.floor(pRaster.x) - originX, 0, width - 1);
             int y = std.clamp((int)std.floor(pRaster.y) - originY, 0, height - 1);
-            noiseWeight = noiseWeights[y * width + x];
-            tailWeight = tailWeights[y * width + x];
+            *noiseWeight = noiseWeights[y * width + x];
+            *tailWeight = tailWeights[y * width + x];
         }
 
 

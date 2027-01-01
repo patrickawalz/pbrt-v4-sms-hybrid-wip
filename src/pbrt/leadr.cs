@@ -86,7 +86,7 @@ namespace pbrt
                 return default;
             }
             Vector3f wm;
-            if (!SampleVisibleNormal(wo, u, out wm))
+            if (!SampleVisibleNormal(wo, u, &wm))
             {
                 return default;
             }
@@ -229,9 +229,9 @@ namespace pbrt
         // grazing angle, w.z - w.xy . s, is along the one direction of the slopes that the direction sees, and a Gaussian
         // along it (weighted by the distance, so with a closed form integral that is inverted by bisection); the slope across
         // it is a Gaussian that does not depend on the distance.
-        public bool SampleVisibleNormal(Vector3f wo, Point2f u, out Vector3f wm)
+        public bool SampleVisibleNormal(Vector3f wo, Point2f u, Vector3f* wm)
         {
-            wm = default;
+            *wm = default;
             // The Cholesky factor L of the covariance: s = mean + L z, z of the unit Gaussians
             double ax = l11 * wo.x + l21 * wo.y;
             double ay = l22 * wo.y;
@@ -282,7 +282,7 @@ namespace pbrt
             double sx = meanX + l11 * z0;
             double sy = meanY + l21 * z0 + l22 * z1;
             Vector3f n = new Vector3f((Float)(-sx), (Float)(-sy), 1);
-            wm = Normalize(n);
+            *wm = Normalize(n);
             return true;
         }
 

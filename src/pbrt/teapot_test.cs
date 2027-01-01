@@ -133,17 +133,17 @@ namespace pbrt
             EXPECT_TRUE(b.pMax.z >= 2 * 3.15 - 0.05 && b.pMax.z < 2 * 3.15 + 0.5, "scale 2 doubles the height");
         }
 
-        private static bool CastAny(pstd.vector<Shape> shapes, Ray ray, out double t, out SurfaceInteraction intr)
+        private static bool CastAny(pstd.vector<Shape> shapes, Ray ray, double* t, out SurfaceInteraction intr)
         {
-            t = double.MaxValue;
+            *t = double.MaxValue;
             intr = default;
             bool any = false;
             for (int i = 0; i < (int)shapes.size(); ++i)
             {
                 pstd.optional<ShapeIntersection> si = shapes[i].Intersect(ray);
-                if (si.has_value() && si.value().tHit < t)
+                if (si.has_value() && si.value().tHit < *t)
                 {
-                    t = si.value().tHit;
+                    *t = si.value().tHit;
                     intr = si.value().intr;
                     any = true;
                 }
@@ -165,19 +165,19 @@ namespace pbrt
                     double a = -2.2 + 4.4 * i / 200, b = 3.3 * j / 200;
                     double t;
                     SurfaceInteraction intr;
-                    if (CastAny(pot, new Ray(new Point3f(10, (Float)a, (Float)b), new Vector3f(-1, 0, 0)), out t, out intr))
+                    if (CastAny(pot, new Ray(new Point3f(10, (Float)a, (Float)b), new Vector3f(-1, 0, 0)), &t, out intr))
                     {
                         xMax = std.max(xMax, 10 - t);
                     }
-                    if (CastAny(pot, new Ray(new Point3f(-10, (Float)a, (Float)b), new Vector3f(1, 0, 0)), out t, out intr))
+                    if (CastAny(pot, new Ray(new Point3f(-10, (Float)a, (Float)b), new Vector3f(1, 0, 0)), &t, out intr))
                     {
                         xMin = std.min(xMin, -10 + t);
                     }
-                    if (CastAny(pot, new Ray(new Point3f((Float)(a * 1.5), (Float)(b - 1.65), 10), new Vector3f(0, 0, -1)), out t, out intr))
+                    if (CastAny(pot, new Ray(new Point3f((Float)(a * 1.5), (Float)(b - 1.65), 10), new Vector3f(0, 0, -1)), &t, out intr))
                     {
                         zMax = std.max(zMax, 10 - t);
                     }
-                    if (CastAny(pot, new Ray(new Point3f(0.3f, 10, (Float)b), new Vector3f(0, -1, 0)), out t, out intr))
+                    if (CastAny(pot, new Ray(new Point3f(0.3f, 10, (Float)b), new Vector3f(0, -1, 0)), &t, out intr))
                     {
                         yMax = std.max(yMax, 10 - t);
                     }
@@ -196,7 +196,8 @@ namespace pbrt
                 {
                     Vector3f d = new Vector3f((Float)(-std.cos(angle)), (Float)(-std.sin(angle)), 0);
                     Ray ray = new Ray(new Point3f((Float)(10 * std.cos(angle)), (Float)(10 * std.sin(angle)), (Float)z), d);
-                    if (CastAny(pot, ray, out double t, out SurfaceInteraction intr))
+                    double t;
+                    if (CastAny(pot, ray, &t, out SurfaceInteraction intr))
                     {
                         ++total;
                         if (pbrt.Dot(new Vector3f(intr.n.x, intr.n.y, intr.n.z), -d) > 0)
@@ -209,9 +210,11 @@ namespace pbrt
             EXPECT_GT(total, 700);
             EXPECT_EQ(total, facing, "body normals face the outside");
             // the top of the lid faces up, the underside of the bottom faces down
-            CastAny(pot, new Ray(new Point3f(0.4f, 0.1f, 10), new Vector3f(0, 0, -1)), out double tl, out SurfaceInteraction lidHit);
+            double tl;
+            CastAny(pot, new Ray(new Point3f(0.4f, 0.1f, 10), new Vector3f(0, 0, -1)), &tl, out SurfaceInteraction lidHit);
             EXPECT_GT((double)lidHit.n.z, 0.5, "lid normal up");
-            CastAny(pot, new Ray(new Point3f(0.4f, 0.1f, -10), new Vector3f(0, 0, 1)), out double tb, out SurfaceInteraction bottomHit);
+            double tb;
+            CastAny(pot, new Ray(new Point3f(0.4f, 0.1f, -10), new Vector3f(0, 0, 1)), &tb, out SurfaceInteraction bottomHit);
             EXPECT_LT((double)bottomHit.n.z, -0.5, "bottom normal down");
             // no leaks: vertical rays inside the body cross the lid and the bottom; there are no gaps between the patches
             int misses = 0, rays = 0;
@@ -225,8 +228,9 @@ namespace pbrt
                         continue;
                     }
                     ++rays;
-                    if (!CastAny(pot, new Ray(new Point3f((Float)x, (Float)y, 10), new Vector3f(0, 0, -1)), out double t, out SurfaceInteraction intr) ||
-                        !CastAny(pot, new Ray(new Point3f((Float)x, (Float)y, -10), new Vector3f(0, 0, 1)), out t, out intr))
+                    double t;
+                    if (!CastAny(pot, new Ray(new Point3f((Float)x, (Float)y, 10), new Vector3f(0, 0, -1)), &t, out SurfaceInteraction intr) ||
+                        !CastAny(pot, new Ray(new Point3f((Float)x, (Float)y, -10), new Vector3f(0, 0, 1)), &t, out intr))
                     {
                         ++misses;
                     }
@@ -240,7 +244,8 @@ namespace pbrt
             {
                 double angle = 2 * Math.PI * (i * 0.6180339887 % 1.0), z = 0.05 + 2.2 * ((i * 0.7548776662) % 1.0);
                 Ray ray = new Ray(new Point3f((Float)(10 * std.cos(angle)), (Float)(10 * std.sin(angle)), (Float)z), new Vector3f((Float)(-std.cos(angle)), (Float)(-std.sin(angle)), 0));
-                if (!CastAny(pot, ray, out double t, out SurfaceInteraction intr))
+                double t;
+                if (!CastAny(pot, ray, &t, out SurfaceInteraction intr))
                 {
                     ++bodyMisses;
                 }

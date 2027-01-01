@@ -184,7 +184,7 @@ namespace pbrt
             }
 
             // What the viewer asks, every twentieth of a second
-            private void ControlLoop()
+            private unsafe void ControlLoop()
             {
                 int knownSettings = 0;
                 Stopwatch sinceViewerCheck = Stopwatch.StartNew();
@@ -203,7 +203,7 @@ namespace pbrt
                             Environment.Exit(0);
                         }
                     }
-                    bool settings = shared.ReadLayerSettings(LightLayers.Scene, ref knownSettings);
+                    bool settings = shared.ReadLayerSettings(LightLayers.Scene, &knownSettings);
                     int requests = shared.DevelopRequests;
                     bool again = settings || requests != knownRequests;
                     knownRequests = requests;

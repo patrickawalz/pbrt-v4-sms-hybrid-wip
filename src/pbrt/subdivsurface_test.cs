@@ -53,7 +53,8 @@ namespace pbrt
             {
                 for (int p = 0; p < table.GetNumPatches(a); ++p)
                 {
-                    if (!SubdivisionSurface.ToBezier(patches, a, p, out BezierPatch4 bezier))
+                    BezierPatch4 bezier;
+                    if (!SubdivisionSurface.ToBezier(patches, a, p, &bezier))
                     {
                         continue;
                     }
@@ -120,14 +121,14 @@ namespace pbrt
             return triangles;
         }
 
-        public static bool MoellerHit(Vector3<double> o, Vector3<double> d, Vector3<double>[] tri, out double t)
+        public static bool MoellerHit(Vector3<double> o, Vector3<double> d, Vector3<double>[] tri, double* t)
         {
-            return Moeller(o, d, tri, out t);
+            return Moeller(o, d, tri, t);
         }
 
-        private static bool Moeller(Vector3<double> o, Vector3<double> d, Vector3<double>[] tri, out double t)
+        private static bool Moeller(Vector3<double> o, Vector3<double> d, Vector3<double>[] tri, double* t)
         {
-            t = 0;
+            *t = 0;
             Vector3<double> e1 = tri[1] - tri[0], e2 = tri[2] - tri[0];
             Vector3<double> pv = Cross(d, e2);
             double det = Dot(e1, pv);
@@ -147,20 +148,20 @@ namespace pbrt
             {
                 return false;
             }
-            t = Dot(e2, q) / det;
-            return t > 0;
+            *t = Dot(e2, q) / det;
+            return *t > 0;
         }
 
-        private static void RaysAgainstBruteForce(SubdivisionSurfaceInput input, int rayCount, out int total, out int cracks, out int extra, out double worstT)
+        private static void RaysAgainstBruteForce(SubdivisionSurfaceInput input, int rayCount, int* total, int* cracks, int* extra, double* worstT)
         {
             SubdivisionPatches patches = SubdivisionSurface.BuildPatches(input);
             pstd.vector<Shape> shapes = SubdivisionSurface.CreateShapes(Settings(), patches);
             List<Vector3<double>[]> triangles = Tessellate(patches, 24);
             Random random = new Random(5);
-            total = 0;
-            cracks = 0;
-            extra = 0;
-            worstT = 0;
+            *total = 0;
+            *cracks = 0;
+            *extra = 0;
+            *worstT = 0;
             for (int k = 0; k < rayCount; ++k)
             {
                 Vector3<double> dir = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
@@ -169,7 +170,8 @@ namespace pbrt
                 double expected = double.MaxValue;
                 foreach (Vector3<double>[] tri in triangles)
                 {
-                    if (Moeller(origin, dir, tri, out double t) && t < expected)
+                    double t;
+                    if (Moeller(origin, dir, tri, &t) && t < expected)
                     {
                         expected = t;
                     }
@@ -187,19 +189,19 @@ namespace pbrt
                 bool expectedHit = expected < double.MaxValue, actualHit = actual < double.MaxValue;
                 if (expectedHit)
                 {
-                    ++total;
+                    ++*total;
                     if (!actualHit)
                     {
-                        ++cracks;
+                        ++*cracks;
                     }
                     else
                     {
-                        worstT = std.max(worstT, std.abs(actual - expected));
+                        *worstT = std.max(*worstT, std.abs(actual - expected));
                     }
                 }
                 else if (actualHit)
                 {
-                    ++extra;
+                    ++*extra;
                 }
             }
         }
@@ -207,7 +209,11 @@ namespace pbrt
         [TEST("Subdiv", "RaysFindTheSameSurfaceAsTheTessellation")]
         public static void RaysFindTheSameSurfaceAsTheTessellation()
         {
-            RaysAgainstBruteForce(Cube(0), 1500, out int total, out int cracks, out int extra, out double worstT);
+            double worstT;
+            int extra;
+            int cracks;
+            int total;
+            RaysAgainstBruteForce(Cube(0), 1500, &total, &cracks, &extra, &worstT);
             Console.WriteLine("cube: hits " + total + " missed " + cracks + " extra " + extra + " worst t " + worstT);
             CHECK_GT(total, 400);
             CHECK_LT(cracks, 2);
@@ -218,7 +224,11 @@ namespace pbrt
         [TEST("Subdiv", "CreasedCubeHasNoCracks")]
         public static void CreasedCubeHasNoCracks()
         {
-            RaysAgainstBruteForce(Cube(2.5), 1500, out int total, out int cracks, out int extra, out double worstT);
+            double worstT;
+            int extra;
+            int cracks;
+            int total;
+            RaysAgainstBruteForce(Cube(2.5), 1500, &total, &cracks, &extra, &worstT);
             Console.WriteLine("creased cube: hits " + total + " missed " + cracks + " extra " + extra + " worst t " + worstT);
             CHECK_GT(total, 400);
             CHECK_LT(cracks, 2);
@@ -318,7 +328,7 @@ namespace pbrt
         }
 
         // The largest gap between the displaced points that two patches give for the same point of their shared edge
-        private static double SeamGap(string x, string y, string z, bool tangentSpace, out int pairs)
+        private static double SeamGap(string x, string y, string z, bool tangentSpace, int* pairs)
         {
             PatchDisplacement displacement = new PatchDisplacement();
             displacement.mode = PatchDisplacementMode.Vector;
@@ -331,7 +341,7 @@ namespace pbrt
             System.Reflection.FieldInfo surfaceField = typeof(DisplacedPatchShape).GetField("surface", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             int count = (int)shapes.size();
             double worst = 0;
-            pairs = 0;
+            *pairs = 0;
             // The samples of the borders of every patch, keyed by their position on the base surface
             Dictionary<string, List<double[]>> byPosition = new Dictionary<string, List<double[]>>();
             for (int a = 0; a < count; ++a)
@@ -367,7 +377,7 @@ namespace pbrt
                         Vector3<double> qa = (Vector3<double>)displaced.Invoke(shapes[(int)list[i][0]], new object[] { list[i][1], list[i][2] });
                         Vector3<double> qb = (Vector3<double>)displaced.Invoke(shapes[(int)list[j][0]], new object[] { list[j][1], list[j][2] });
                         worst = std.max(worst, Length(qa - qb));
-                        ++pairs;
+                        ++*pairs;
                     }
                 }
             }
@@ -377,11 +387,16 @@ namespace pbrt
         [TEST("Subdiv", "DisplacedSeamGaps")]
         public static void DisplacedSeamGaps()
         {
-            double constantObject = SeamGap("0.05", "0.03", "0.04", false, out int p1);
-            double borderZeroObject = SeamGap("0.04*sin(2*pi*u)*sin(2*pi*v)", "0.04*sin(2*pi*u)*sin(2*pi*v)", "0.07*sin(4*pi*u)*sin(4*pi*v)", false, out int p2);
-            double borderZeroTangent = SeamGap("0.04*sin(2*pi*u)*sin(2*pi*v)", "0.04*sin(2*pi*u)*sin(2*pi*v)", "0.07*sin(4*pi*u)*sin(4*pi*v)", true, out int p3);
-            double cosineObject = SeamGap("0.06*cos(2*pi*u)+0.03", "0.06*cos(2*pi*v)", "0.05*cos(2*pi*u)*cos(2*pi*v)+0.03", false, out int p4);
-            double cosineTangent = SeamGap("0.06*cos(2*pi*u)+0.03", "0.06*cos(2*pi*v)", "0.05*cos(2*pi*u)*cos(2*pi*v)+0.03", true, out int p5);
+            int p1;
+            double constantObject = SeamGap("0.05", "0.03", "0.04", false, &p1);
+            int p2;
+            double borderZeroObject = SeamGap("0.04*sin(2*pi*u)*sin(2*pi*v)", "0.04*sin(2*pi*u)*sin(2*pi*v)", "0.07*sin(4*pi*u)*sin(4*pi*v)", false, &p2);
+            int p3;
+            double borderZeroTangent = SeamGap("0.04*sin(2*pi*u)*sin(2*pi*v)", "0.04*sin(2*pi*u)*sin(2*pi*v)", "0.07*sin(4*pi*u)*sin(4*pi*v)", true, &p3);
+            int p4;
+            double cosineObject = SeamGap("0.06*cos(2*pi*u)+0.03", "0.06*cos(2*pi*v)", "0.05*cos(2*pi*u)*cos(2*pi*v)+0.03", false, &p4);
+            int p5;
+            double cosineTangent = SeamGap("0.06*cos(2*pi*u)+0.03", "0.06*cos(2*pi*v)", "0.05*cos(2*pi*u)*cos(2*pi*v)+0.03", true, &p5);
             Console.WriteLine("seam gaps: constant object " + constantObject + " (" + p1 + " points), border-zero object " + borderZeroObject + " (" + p2 + "), border-zero tangent " + borderZeroTangent + " (" + p3 +
                               "), cosine object " + cosineObject + " (" + p4 + "), cosine tangent " + cosineTangent + " (" + p5 + ")");
             CHECK_GT(p1, 100);

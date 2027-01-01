@@ -341,10 +341,10 @@ namespace pbrt
         }
 
         // The extinction of each volume of the aggregate at the point (zero where the point is outside it), and their sum
-        private SampledSpectrum[] Shares(Point3f p, out SampledSpectrum total)
+        private SampledSpectrum[] Shares(Point3f p, SampledSpectrum* total)
         {
             SampledSpectrum[] shares = new SampledSpectrum[memberCount];
-            total = new SampledSpectrum(0f);
+            *total = new SampledSpectrum(0f);
             for (int k = 0; k < shares.Length; ++k)
             {
                 shares[k] = new SampledSpectrum(0f);
@@ -352,7 +352,7 @@ namespace pbrt
                 {
                     MediumProperties mp = Member(k).SamplePoint(p, m_ctx.lambda, m_ctx.time);
                     shares[k] = mp.sigma_a + mp.sigma_s;
-                    total += shares[k];
+                    *total += shares[k];
                 }
             }
             return shares;
@@ -373,7 +373,7 @@ namespace pbrt
             if (fromCollision)
             {
                 SampledSpectrum total;
-                SampledSpectrum[] shares = Shares(collision, out total);
+                SampledSpectrum[] shares = Shares(collision, &total);
                 if (total[0] > 0)
                 {
                     Float u = rs.GenerateRandomNumber() * total[0], running = 0;
@@ -551,7 +551,7 @@ namespace pbrt
                 {
                     // (the scale of the collision at the end: those of the volumes by their shares of the extinction there)
                     SampledSpectrum total;
-                    SampledSpectrum[] shares = Shares(P1, out total);
+                    SampledSpectrum[] shares = Shares(P1, &total);
                     SampledSpectrum mixed = new SampledSpectrum(0f);
                     for (int k = 0; k < shares.Length; ++k)
                     {

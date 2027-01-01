@@ -145,11 +145,12 @@ namespace pbrt
         }
 
         // Splits at u: the patches are [0, u] and [u, 1]
-        public void SplitU(out BezierPatch4 a, out BezierPatch4 b, double u)
+        public void SplitU(BezierPatch4* a, BezierPatch4* b, double u)
         {
-            a = default;
-            b = default;
-            fixed (double* ap = a.c, bp = b.c, cp = c)
+            *a = default;
+            *b = default;
+            double* ap = a->c, bp = b->c;
+            fixed (double* cp = c)
             {
                 for (int i = 0; i < Order; ++i)
                 {
@@ -176,7 +177,7 @@ namespace pbrt
         public void Split4(out BezierPatch4 p0, out BezierPatch4 p1, out BezierPatch4 p2, out BezierPatch4 p3, double u, double v)
         {
             BezierPatch4 left, right;
-            SplitU(out left, out right, u);
+            SplitU(&left, &right, u);
             left.SplitV(out p0, out p2, v);
             right.SplitV(out p1, out p3, v);
         }
@@ -380,7 +381,7 @@ namespace pbrt
         public bool Test(Vector3<double> origin, Vector3<double> direction, double tmin, double tmax, double eps, out BezierClipHit hit)
         {
             hit = default;
-            if (!IntersectBounds(origin, direction, ref tmin, ref tmax))
+            if (!IntersectBounds(origin, direction, &tmin, &tmax))
             {
                 return false;
             }
@@ -392,7 +393,7 @@ namespace pbrt
             UVT uvt = default;
             uvt.tolerance = eps;
             bool result = false;
-            if (TestBezierPatch(ref uvt, in aligned, tmin, tmax, eps))
+            if (TestBezierPatch(&uvt, in aligned, tmin, tmax, eps))
             {
                 hit.t = uvt.t;
                 hit.u = uvt.u;
@@ -425,7 +426,7 @@ namespace pbrt
             int ni = -1;
             for (int i = 0; i < 4; ++i)
             {
-                if (TestBezierPatch(ref uvt, in children[i], tmin, tmax, eps))
+                if (TestBezierPatch(&uvt, in children[i], tmin, tmax, eps))
                 {
                     tmax = uvt.t;
                     ni = i;
@@ -482,7 +483,7 @@ namespace pbrt
             m[11] = z.x * -org.x + z.y * -org.y + z.z * -org.z + 0 * 1;
         }
 
-        private bool IntersectBounds(Vector3<double> org, Vector3<double> dir, ref double tmin, ref double tmax)
+        private bool IntersectBounds(Vector3<double> org, Vector3<double> dir, double* tmin, double* tmax)
         {
             for (int axis = 0; axis < 3; ++axis)
             {
@@ -495,13 +496,13 @@ namespace pbrt
                     near = far;
                     far = swap;
                 }
-                tmin = std.max(tmin, near);
-                tmax = std.min(tmax, far);
+                *tmin = std.max(*tmin, near);
+                *tmax = std.min(*tmax, far);
             }
-            return tmin <= tmax;
+            return *tmin <= *tmax;
         }
 
-        private bool TestBezierPatch(ref UVT info, in BezierPatch4 aligned, double zmin, double zmax, double eps)
+        private bool TestBezierPatch(UVT* info, in BezierPatch4 aligned, double zmin, double zmax, double eps)
         {
             Vector3<double> min, max;
             aligned.GetMinMax(out min, out max, eps * 1e-3);
@@ -517,18 +518,18 @@ namespace pbrt
             {
                 return false;
             }
-            return TestBezierClipRangeU(ref info, in aligned, 0, 1, 0, 1, zmin, zmax, 0, options.maxLevel, eps);
+            return TestBezierClipRangeU(info, in aligned, 0, 1, 0, 1, zmin, zmax, 0, options.maxLevel, eps);
         }
 
         // Rotates the patch about z so that the u direction of the patch is along x (to determine the clipping range in u)
-        private static void RotateU(ref BezierPatch4 p)
+        private static void RotateU(BezierPatch4* p)
         {
-            Rotate(ref p, p.GetLv());
+            Rotate(ref *p, p->GetLv());
         }
 
-        private static void RotateV(ref BezierPatch4 p)
+        private static void RotateV(BezierPatch4* p)
         {
-            Rotate(ref p, p.GetLu());
+            Rotate(ref *p, p->GetLu());
         }
 
         private static void Rotate(ref BezierPatch4 p, Vector3<double> dx)
@@ -792,25 +793,25 @@ namespace pbrt
             return ((u0 == 0.0 ? 1 : 0) << 0) | ((u1 == 1.0 ? 1 : 0) << 1) | ((v0 == 0.0 ? 1 : 0) << 2) | ((v1 == 1.0 ? 1 : 0) << 3);
         }
 
-        private bool TestBezierClipRangeU(ref UVT info, in BezierPatch4 patch, double u0, double u1, double v0, double v1, double zmin, double zmax,
+        private bool TestBezierClipRangeU(UVT* info, in BezierPatch4 patch, double u0, double u1, double v0, double v1, double zmin, double zmax,
                                           int level, int maxLevel, double eps)
         {
             BezierPatch4 mpatch = patch.Crop(u0, u1, v0, v1);
             BezierPatch4 tpatch = mpatch;
-            RotateU(ref tpatch);
+            RotateU(&tpatch);
 
             Vector3<double> min, max;
             tpatch.GetMinMax(out min, out max, eps * 1e-3);
             if (0 < min.x || max.x < 0 || 0 < min.y || max.y < 0 || max.z < zmin || zmax < min.z)
             {
-                info.failFlag |= FailFlag(u0, u1, v0, v1);
+                info->failFlag |= FailFlag(u0, u1, v0, v1);
                 return false;
             }
 
             bool clip = IsClip(level);
             if (clip && (IsEps(min, max, eps) || level >= maxLevel))
             {
-                return TestBezierClipL(ref info, in mpatch, u0, u1, v0, v1, zmin, zmax, level);
+                return TestBezierClipL(info, in mpatch, u0, u1, v0, v1, zmin, zmax, level);
             }
             double tw = 1;
             double tt0 = 0;
@@ -834,9 +835,9 @@ namespace pbrt
                 {
                     double a = i == 0 ? u0 : um;
                     double b = i == 0 ? um : u1;
-                    if (TestBezierClipRangeV(ref info, in patch, a, b, v0, v1, zmin, zmax, level + 1, maxLevel, eps))
+                    if (TestBezierClipRangeV(info, in patch, a, b, v0, v1, zmin, zmax, level + 1, maxLevel, eps))
                     {
-                        zmax = info.t;
+                        zmax = info->t;
                         result = true;
                     }
                 }
@@ -844,28 +845,28 @@ namespace pbrt
             }
             tt0 = std.max(0.0, tt0 - UvEps);
             tt1 = std.min(tt1 + UvEps, 1.0);
-            return TestBezierClipRangeV(ref info, in patch, Lerp(u0, u1, tt0), Lerp(u0, u1, tt1), v0, v1, zmin, zmax, level + 1, maxLevel, eps);
+            return TestBezierClipRangeV(info, in patch, Lerp(u0, u1, tt0), Lerp(u0, u1, tt1), v0, v1, zmin, zmax, level + 1, maxLevel, eps);
         }
 
-        private bool TestBezierClipRangeV(ref UVT info, in BezierPatch4 patch, double u0, double u1, double v0, double v1, double zmin, double zmax,
+        private bool TestBezierClipRangeV(UVT* info, in BezierPatch4 patch, double u0, double u1, double v0, double v1, double zmin, double zmax,
                                           int level, int maxLevel, double eps)
         {
             BezierPatch4 mpatch = patch.Crop(u0, u1, v0, v1);
             BezierPatch4 tpatch = mpatch;
-            RotateV(ref tpatch);
+            RotateV(&tpatch);
 
             Vector3<double> min, max;
             tpatch.GetMinMax(out min, out max, eps * 1e-3);
             if (0 < min.x || max.x < 0 || 0 < min.y || max.y < 0 || max.z < zmin || zmax < min.z)
             {
-                info.failFlag |= FailFlag(u0, u1, v0, v1);
+                info->failFlag |= FailFlag(u0, u1, v0, v1);
                 return false;
             }
 
             bool clip = IsClip(level);
             if (clip && (IsEps(min, max, eps) || level >= maxLevel))
             {
-                return TestBezierClipL(ref info, in mpatch, u0, u1, v0, v1, zmin, zmax, level);
+                return TestBezierClipL(info, in mpatch, u0, u1, v0, v1, zmin, zmax, level);
             }
             double tw = 1;
             double tt0 = 0;
@@ -889,9 +890,9 @@ namespace pbrt
                 {
                     double a = i == 0 ? v0 : vm;
                     double b = i == 0 ? vm : v1;
-                    if (TestBezierClipRangeU(ref info, in patch, u0, u1, a, b, zmin, zmax, level + 1, maxLevel, eps))
+                    if (TestBezierClipRangeU(info, in patch, u0, u1, a, b, zmin, zmax, level + 1, maxLevel, eps))
                     {
-                        zmax = info.t;
+                        zmax = info->t;
                         result = true;
                     }
                 }
@@ -899,11 +900,11 @@ namespace pbrt
             }
             tt0 = std.max(0.0, tt0 - UvEps);
             tt1 = std.min(tt1 + UvEps, 1.0);
-            return TestBezierClipRangeU(ref info, in patch, u0, u1, Lerp(v0, v1, tt0), Lerp(v0, v1, tt1), zmin, zmax, level + 1, maxLevel, eps);
+            return TestBezierClipRangeU(info, in patch, u0, u1, Lerp(v0, v1, tt0), Lerp(v0, v1, tt1), zmin, zmax, level + 1, maxLevel, eps);
         }
 
         // The leaf: the cropped patch is approximated by 3x3 bilinear patches
-        private bool TestBezierClipL(ref UVT info, in BezierPatch4 patch, double u0, double u1, double v0, double v1, double zmin, double zmax, int level)
+        private bool TestBezierClipL(UVT* info, in BezierPatch4 patch, double u0, double u1, double v0, double v1, double zmin, double zmax, int level)
         {
             bool result = false;
             int nPu = BezierPatch4.Order - 1;
@@ -922,13 +923,13 @@ namespace pbrt
                     p[2] = patch.Get(i, j + 1);
                     p[3] = patch.Get(i + 1, j + 1);
                     double t, u, v;
-                    if (TestBilinearPatch(out t, out u, out v, p, zmin, zmax, options.uvMargin))
+                    if (TestBilinearPatch(&t, &u, &v, p, zmin, zmax, options.uvMargin))
                     {
                         u = Lerp(i * du, (i + 1) * du, u);
                         v = Lerp(j * dv, (j + 1) * dv, v);
                         // The bilinear leaf accepts hits beyond its border (the margin) and clamps them: the clamped point of the patch must still be on the ray
                         Vector3<double> clamped = patch.Evaluate(u, v);
-                        if (clamped.x * clamped.x + clamped.y * clamped.y > info.tolerance * info.tolerance)
+                        if (clamped.x * clamped.x + clamped.y * clamped.y > info->tolerance * info->tolerance)
                         {
                             continue;
                         }
@@ -937,10 +938,10 @@ namespace pbrt
                         zmax = t;
                         u = Lerp(u0, u1, u);
                         v = Lerp(v0, v1, v);
-                        info.u = u;
-                        info.v = v;
-                        info.t = t;
-                        info.level = level;
+                        info->u = u;
+                        info->v = v;
+                        info->t = t;
+                        info->level = level;
                         result = true;
                     }
                 }
@@ -948,21 +949,21 @@ namespace pbrt
             if (result)
             {
                 Vector3<double> point = patch.Evaluate(uu, vv);
-                info.t = point.z;
+                info->t = point.z;
             }
             else
             {
-                info.failFlag |= FailFlag(u0, u1, v0, v1);
+                info->failFlag |= FailFlag(u0, u1, v0, v1);
             }
             return result;
         }
 
         // Ramsey et al. 2004: the intersection of the z axis with a bilinear patch
-        private static bool TestBilinearPatch(out double t, out double u, out double v, Vector3<double>* p, double tmin, double tmax, double uvMargin)
+        private static bool TestBilinearPatch(double* t, double* u, double* v, Vector3<double>* p, double tmin, double tmax, double uvMargin)
         {
-            t = 0;
-            u = 0;
-            v = 0;
+            *t = 0;
+            *u = 0;
+            *v = 0;
             Vector3<double> p00 = p[0];
             Vector3<double> p10 = p[1];
             Vector3<double> p01 = p[2];
@@ -1000,10 +1001,10 @@ namespace pbrt
                         double tt = ((uu * vv) * a.z + uu * b.z + vv * c.z + d.z) * 1.0;
                         if (tmin <= tt && tt <= tmax)
                         {
-                            t = tt;
-                            u = uu;
-                            v = vv;
-                            tmax = t;
+                            *t = tt;
+                            *u = uu;
+                            *v = vv;
+                            tmax = *t;
                             result = true;
                         }
                     }

@@ -46,9 +46,9 @@ namespace pbrt
         // The coefficients in 1/m at the wavelength lambda (nm) and the altitude h (m) of the continental_clean atmosphere that has the given
         // visibility (km) and ozone scale: Rayleigh scattering, the extinction and the scattering of the aerosols (and the scattering of each
         // species), and the absorption of the gases (ozone at the temperature of the altitude, NO2 and the O2 collision pair)
-        public static void Coefficients(AtmosphereProfile profile, MieSpecies[] species, double visibilityKm, double ozoneScale, double lambda, double h,
-                                        out double rayleigh, out double aerosolExtinction, out double aerosolScattering,
-                                        out double[] speciesScattering, out double gasAbsorption)
+        public static unsafe void Coefficients(AtmosphereProfile profile, MieSpecies[] species, double visibilityKm, double ozoneScale, double lambda, double h,
+                                        double* rayleigh, double* aerosolExtinction, double* aerosolScattering,
+                                        out double[] speciesScattering, double* gasAbsorption)
         {
             double[] aerosolLambdas = Lambdas(AtmosphereData.AerosolLambdaStart, AtmosphereData.AerosolLambdaStep, species[0].MassExtinction.Length);
             double[][] extinction = { species[0].MassExtinction, species[1].MassExtinction, species[2].MassExtinction };
@@ -63,17 +63,17 @@ namespace pbrt
             }
             double scale = std.max(3.912 / (visibilityKm * 1000.0) - rayleigh0, 0.0) / aerosolAt550;
 
-            rayleigh = profile.SeaLevelNumberDensity() * AtmosphereProfile.RayleighCrossSection(lambda) * profile.RelativeDensity(h);
-            aerosolExtinction = 0;
-            aerosolScattering = 0;
+            *rayleigh = profile.SeaLevelNumberDensity() * AtmosphereProfile.RayleighCrossSection(lambda) * profile.RelativeDensity(h);
+            *aerosolExtinction = 0;
+            *aerosolScattering = 0;
             speciesScattering = new double[3];
             for (int s = 0; s < 3; ++s)
             {
                 double c = scale * Table(AtmosphereData.ContinentalCleanAltitude, mass[s], h, true);
                 double e = c * Table(aerosolLambdas, extinction[s], lambda, false);
                 speciesScattering[s] = e * Table(aerosolLambdas, albedo[s], lambda, false);
-                aerosolExtinction += e;
-                aerosolScattering += speciesScattering[s];
+                *aerosolExtinction += e;
+                *aerosolScattering += speciesScattering[s];
             }
 
             // Gases
@@ -91,7 +91,7 @@ namespace pbrt
             double no2 = Table(AtmosphereData.AirProfileAltitude, AtmosphereData.AirProfileNO2Density, h, true) * no2Cross;
             double oxygen = Table(AtmosphereData.AirProfileAltitude, AtmosphereData.AirProfileO2Density, h, true);
             double o4 = Table(gasLambdas, AtmosphereData.O4CrossSection, lambda, false) * oxygen * oxygen;
-            gasAbsorption = ozone + no2 + o4;
+            *gasAbsorption = ozone + no2 + o4;
         }
 
         // The phase function (per steradian) of the mixture at the wavelength lambda for a scattering angle with the cosine given: the air with its
@@ -305,7 +305,7 @@ namespace pbrt
             {
                 double r, ae, asc, o;
                 double[] bySpecies;
-                AtmosphereReference.Coefficients(profile, species, visibilityKm, 1.0, lambda, h, out r, out ae, out asc, out bySpecies, out o);
+                AtmosphereReference.Coefficients(profile, species, visibilityKm, 1.0, lambda, h, &r, &ae, &asc, out bySpecies, &o);
                 return r + ae + o;
             };
             Func<double, double, double, double> altitude = (double x, double y, double z) =>
@@ -348,8 +348,8 @@ namespace pbrt
 
                 double rayleighScattering, aerosolExtinction, aerosolScattering, gas;
                 double[] speciesScattering;
-                AtmosphereReference.Coefficients(profile, species, visibilityKm, 1.0, lambda, h, out rayleighScattering, out aerosolExtinction,
-                                                 out aerosolScattering, out speciesScattering, out gas);
+                AtmosphereReference.Coefficients(profile, species, visibilityKm, 1.0, lambda, h, &rayleighScattering, &aerosolExtinction,
+                                                 &aerosolScattering, out speciesScattering, &gas);
                 double scattering = rayleighScattering + aerosolScattering;
                 // pbrt's cosine of the phase function is that of wo and wi: the negative of the cosine of the scattering angle
                 double phaseValue = AtmosphereReference.Phase(species, speciesScattering, rayleighScattering, lambda, -Dot(wo, toSun));
@@ -497,8 +497,8 @@ namespace pbrt
                     MediumProperties mp = m.SamplePoint(new Point3f(0f, (Float)h, 0f), lambda);
                     double rayleigh, ae, asc, gas;
                     double[] bySpecies;
-                    AtmosphereReference.Coefficients(profile, m.AerosolSpecies(), 50.0, 1.0, lambda[0], h, out rayleigh, out ae, out asc, out bySpecies,
-                                                     out gas);
+                    AtmosphereReference.Coefficients(profile, m.AerosolSpecies(), 50.0, 1.0, lambda[0], h, &rayleigh, &ae, &asc, out bySpecies,
+                                                     &gas);
                     double sigmaT = mp.sigma_a[0] + mp.sigma_s[0];
                     EXPECT_NEAR(sigmaT / (rayleigh + ae + gas), 1.0, 8e-3, "extinction at " + h + " m, " + lambdaNm + " nm");
                     EXPECT_NEAR(mp.sigma_s[0] / (rayleigh + asc), 1.0, 8e-3, "scattering at " + h + " m, " + lambdaNm + " nm");
@@ -509,8 +509,8 @@ namespace pbrt
             MediumProperties ground = m.SamplePoint(new Point3f(0f, 0.01f, 0f), l550);
             double rayleighGround, aerosolExtinctionGround, aerosolScatteringGround, gasGround;
             double[] bySpeciesGround;
-            AtmosphereReference.Coefficients(profile, m.AerosolSpecies(), 50.0, 1.0, l550[0], 0.01, out rayleighGround, out aerosolExtinctionGround,
-                                             out aerosolScatteringGround, out bySpeciesGround, out gasGround);
+            AtmosphereReference.Coefficients(profile, m.AerosolSpecies(), 50.0, 1.0, l550[0], 0.01, &rayleighGround, &aerosolExtinctionGround,
+                                             &aerosolScatteringGround, out bySpeciesGround, &gasGround);
             EXPECT_NEAR((ground.sigma_a[0] + ground.sigma_s[0] - gasGround) * 50000.0, 3.912, 0.02);
         }
 
@@ -688,7 +688,7 @@ namespace pbrt
                     for (int i = 0; i < samples; ++i)
                     {
                         double pdf;
-                        double theta = species[s].SampleAngle(node, rng.Uniform<Float>(), out pdf);
+                        double theta = species[s].SampleAngle(node, rng.Uniform<Float>(), &pdf);
                         sampleMean += std.cos(theta);
                     }
                     sampleMean /= samples;

@@ -48,7 +48,7 @@ namespace pbrt
                     for (int i = 0; i < count; ++i)
                     {
                         Vector3f wi;
-                        if (!phase.Sample_p(wo, new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), out wi))
+                        if (!phase.Sample_p(wo, new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), &wi))
                         {
                             continue;
                         }

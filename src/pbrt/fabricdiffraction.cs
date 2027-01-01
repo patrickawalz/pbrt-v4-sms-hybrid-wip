@@ -113,15 +113,21 @@ namespace pbrt
 
         // The density and the sample of the frequency of the pattern across one axis for the half size of the aperture, as a mixture
         // of the two rows of the table around it
-        public double AxisDensity(double half, double frequency)
+        public unsafe double AxisDensity(double half, double frequency)
         {
-            RowMix(half, out int i0, out int i1, out double t);
+            double t;
+            int i1;
+            int i0;
+            RowMix(half, &i0, &i1, &t);
             return (1 - t) * RowDensity(i0, frequency) + t * RowDensity(i1, frequency);
         }
 
-        public double SampleAxis(double half, double u1, double u2)
+        public unsafe double SampleAxis(double half, double u1, double u2)
         {
-            RowMix(half, out int i0, out int i1, out double t);
+            double t;
+            int i1;
+            int i0;
+            RowMix(half, &i0, &i1, &t);
             int row = u1 < 1 - t ? i0 : i1;
             u1 = u1 < 1 - t ? u1 / (1 - t) : (u1 - (1 - t)) / t;
             // (the sign by the first random number, the magnitude by the cumulative sum)
@@ -145,12 +151,12 @@ namespace pbrt
             return sign * (lo + std.min(0.999999, jitter)) * frequencyStep;
         }
 
-        private void RowMix(double half, out int i0, out int i1, out double t)
+        private unsafe void RowMix(double half, int* i0, int* i1, double* t)
         {
             double aperture = std.max(0, std.min(ApertureCount - 1, half / beamCut * ApertureCount - 1));
-            i0 = (int)std.floor(aperture);
-            i1 = std.min(i0 + 1, ApertureCount - 1);
-            t = aperture - i0;
+            *i0 = (int)std.floor(aperture);
+            *i1 = std.min(*i0 + 1, ApertureCount - 1);
+            *t = aperture - *i0;
         }
 
         // The half size of the aperture i of the table

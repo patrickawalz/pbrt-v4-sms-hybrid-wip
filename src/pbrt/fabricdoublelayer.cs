@@ -103,7 +103,7 @@ namespace pbrt
 
         // The factors for a beam from the direction (x, y, z) (z > 0) that meets yarns of both layers: the backward scale B_total / B_t,
         // the forward scale F_total / F_t and F_total, for the top layer of the warps (warpOnTop) or of the wefts
-        public void Factors(bool warpOnTop, double wavelength, double x, double y, double z, out double backwardScale, out double forwardScale, out double forwardTotal)
+        public unsafe void Factors(bool warpOnTop, double wavelength, double x, double y, double z, double* backwardScale, double* forwardScale, double* forwardTotal)
         {
             FabricLayerTable top = warpOnTop ? warpTable : weftTable;
             Pair pair = warpOnTop ? warpTop : weftTop;
@@ -111,15 +111,15 @@ namespace pbrt
             FabricLayerTable.Lookup(top.forward, wavelength, x, y, z, out double ft);
             FabricLayerTable.Lookup(pair.backwardTotal, wavelength, x, y, z, out double btotal);
             FabricLayerTable.Lookup(pair.forwardTotal, wavelength, x, y, z, out double ftotal);
-            backwardScale = bt > 1e-6 ? std.max(1, btotal / bt) : 1;
-            forwardScale = ft > 1e-6 ? std.min(1, ftotal / ft) : 1;
-            forwardTotal = ftotal;
+            *backwardScale = bt > 1e-6 ? std.max(1, btotal / bt) : 1;
+            *forwardScale = ft > 1e-6 ? std.min(1, ftotal / ft) : 1;
+            *forwardTotal = ftotal;
         }
 
         // FabricDoubleLayer Private Methods
 
         // B_t and F_t of the layer of the yarn along the axis (tx, ty), over the directions of the upper hemisphere
-        private static FabricLayerTable Layer(FabricYarn yarn, double tx, double ty, double[] sigma, double spacing, Action<string> log)
+        private static unsafe FabricLayerTable Layer(FabricYarn yarn, double tx, double ty, double[] sigma, double spacing, Action<string> log)
         {
             FabricLayerTable table = new FabricLayerTable();
             Parallel.For(0, FabricLayerTable.WavelengthCount * FabricLayerTable.CosineCount, delegate (int index)
@@ -128,7 +128,9 @@ namespace pbrt
                 for (int p = 0; p < FabricLayerTable.AzimuthCount; ++p)
                 {
                     FabricLayerTable.Direction(c, p, out double x, out double y, out double z);
-                    Scatter(yarn, tx, ty, sigma, l, spacing, x, y, z, null, out double back, out double forward);
+                    double forward;
+                    double back;
+                    Scatter(yarn, tx, ty, sigma, l, spacing, x, y, z, null, &back, &forward);
                     int i = (l * FabricLayerTable.CosineCount + c) * FabricLayerTable.AzimuthCount + p;
                     table.backward[i] = back;
                     table.forward[i] = forward;
@@ -138,7 +140,7 @@ namespace pbrt
         }
 
         // B_total and F_total of the pair of layers (the top is the first)
-        private static Pair BuildPair(FabricYarn top, double tx, double ty, double[] sigma, double spacing, FabricLayerTable topTable, FabricLayerTable bottomTable)
+        private static unsafe Pair BuildPair(FabricYarn top, double tx, double ty, double[] sigma, double spacing, FabricLayerTable topTable, FabricLayerTable bottomTable)
         {
             Pair pair = new Pair();
             Parallel.For(0, FabricLayerTable.WavelengthCount * FabricLayerTable.CosineCount, delegate (int index)
@@ -150,13 +152,15 @@ namespace pbrt
                     FabricLayerTable.Direction(c, p, out double x, out double y, out double z);
                     // The light that goes forward from the top layer meets the bottom layer from the direction opposite to it
                     double bottomBackward = 0, bottomForward = 0;
+                    double ft;
+                    double bt;
                     Scatter(top, tx, ty, sigma, l, spacing, x, y, z, delegate (double vx, double vy, double vz, double energy)
                     {
                         FabricLayerTable.Lookup(bottomTable.backward, wavelength, -vx, -vy, -vz, out double b);
                         FabricLayerTable.Lookup(bottomTable.forward, wavelength, -vx, -vy, -vz, out double f);
                         bottomBackward += energy * b;
                         bottomForward += energy * f;
-                    }, out double bt, out double ft);
+                    }, &bt, &ft);
                     int i = (l * FabricLayerTable.CosineCount + c) * FabricLayerTable.AzimuthCount + p;
                     double btb = ft > 1e-9 ? bottomBackward / ft : 0;
                     double ftb = ft > 1e-9 ? bottomForward / ft : 0;
@@ -173,8 +177,8 @@ namespace pbrt
         // (direction, energy of the sample) for the light that the other layer scatters
         private delegate void ForwardSample(double vx, double vy, double vz, double energy);
 
-        private static void Scatter(FabricYarn yarn, double tx, double ty, double[] sigma, int wavelengthIndex, double spacing, double x, double y, double z,
-                                    ForwardSample forwardSample, out double backward, out double forward)
+        private static unsafe void Scatter(FabricYarn yarn, double tx, double ty, double[] sigma, int wavelengthIndex, double spacing, double x, double y, double z,
+                                    ForwardSample forwardSample, double* backward, double* forward)
         {
             double wavelength = FabricLayerTable.Wavelength(wavelengthIndex);
             FabricLayerPoint point = new FabricLayerPoint();
@@ -188,8 +192,8 @@ namespace pbrt
             }
             double[] wavelengths = new double[] { wavelength, wavelength, wavelength, wavelength };
             double radius = yarn.Radius;
-            backward = 0;
-            forward = 0;
+            *backward = 0;
+            *forward = 0;
             List<PlyContribution> plies = new List<PlyContribution>();
             double weight = 1.0 / (PositionCount * PhaseCount);
             for (int j = 0; j < PositionCount; ++j)
@@ -202,13 +206,13 @@ namespace pbrt
                     FabricLayer.Plies(point, x, y, z, wavelengths, true, plies);
                     foreach (PlyContribution ply in plies)
                     {
-                        AccumulateLobes(ply.reflection, ply.frame, ply.weight, weight, forwardSample, ref backward, ref forward);
-                        AccumulateLobes(ply.high[0], ply.frame, ply.weight, weight, forwardSample, ref backward, ref forward);
+                        AccumulateLobes(ply.reflection, ply.frame, ply.weight, weight, forwardSample, backward, forward);
+                        AccumulateLobes(ply.high[0], ply.frame, ply.weight, weight, forwardSample, backward, forward);
                         if (ply.edge != null)
                         {
                             LobeSet edge = new LobeSet(1);
                             edge.Add(ply.edge[0], 0, 0);
-                            AccumulateLobes(edge, ply.frame, ply.exit, weight, forwardSample, ref backward, ref forward);
+                            AccumulateLobes(edge, ply.frame, ply.exit, weight, forwardSample, backward, forward);
                         }
                     }
                 }
@@ -217,7 +221,7 @@ namespace pbrt
 
         // The energy of each lobe that goes to the upper hemisphere (back) and the lower (forward), by a stratified set of directions drawn
         // from the lobe
-        private static void AccumulateLobes(LobeSet lobes, double[] frame, double scale, double weight, ForwardSample forwardSample, ref double backward, ref double forward)
+        private static unsafe void AccumulateLobes(LobeSet lobes, double[] frame, double scale, double weight, ForwardSample forwardSample, double* backward, double* forward)
         {
             for (int l = 0; l < lobes.count; ++l)
             {
@@ -247,24 +251,24 @@ namespace pbrt
                     }
                 }
                 double fraction = (double)down / LobeSamples;
-                forward += weight * energy * fraction;
-                backward += weight * energy * (1 - fraction);
+                *forward += weight * energy * fraction;
+                *backward += weight * energy * (1 - fraction);
             }
         }
 
         // The energy that the plies that a beam meets send to the lower hemisphere, for the wavelength w of the ray
-        public static double ForwardEnergy(List<PlyContribution> plies, int w)
+        public static unsafe double ForwardEnergy(List<PlyContribution> plies, int w)
         {
             double backward = 0, forward = 0;
             foreach (PlyContribution ply in plies)
             {
-                AccumulateLobes(ply.reflection, ply.frame, ply.weight, 1, null, ref backward, ref forward);
-                AccumulateLobes(ply.high[w], ply.frame, ply.weight, 1, null, ref backward, ref forward);
+                AccumulateLobes(ply.reflection, ply.frame, ply.weight, 1, null, &backward, &forward);
+                AccumulateLobes(ply.high[w], ply.frame, ply.weight, 1, null, &backward, &forward);
                 if (ply.edge != null)
                 {
                     LobeSet edge = new LobeSet(1);
                     edge.Add(ply.edge[w], 0, 0);
-                    AccumulateLobes(edge, ply.frame, ply.exit, 1, null, ref backward, ref forward);
+                    AccumulateLobes(edge, ply.frame, ply.exit, 1, null, &backward, &forward);
                 }
             }
             return forward;

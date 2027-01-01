@@ -136,11 +136,12 @@ namespace pbrt
         private readonly List<int> faces = new List<int>();
 
         // The patches are in render space (as the BilinearPatchMesh keeps them); the surface is in object space
-        public BilinearDicedSurface(List<BilinearPatch> shapes, Transform objectFromRender)
+        public unsafe BilinearDicedSurface(List<BilinearPatch> shapes, Transform objectFromRender)
         {
             foreach (BilinearPatch shape in shapes)
             {
-                shape.GetCorners(out Point3f[] p, out Point2f[] uv, out int face);
+                int face;
+                shape.GetCorners(out Point3f[] p, out Point2f[] uv, &face);
                 Vector3<double>[] c = new Vector3<double>[4];
                 for (int i = 0; i < 4; ++i)
                 {

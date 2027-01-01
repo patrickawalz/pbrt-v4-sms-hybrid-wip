@@ -176,14 +176,14 @@ namespace pbrt
             return constant;
         }
 
-        private static bool IsConstant(Expression a, out Float value)
+        private static unsafe bool IsConstant(Expression a, Float* value)
         {
             if (a is ConstantExpression && ((ConstantExpression)a).Value is Float)
             {
-                value = (Float)((ConstantExpression)a).Value;
+                *value = (Float)((ConstantExpression)a).Value;
                 return true;
             }
-            value = 0;
+            *value = 0;
             return false;
         }
 
@@ -203,9 +203,11 @@ namespace pbrt
         // adding 0, multiplying by 1 or by 0 and the like leave no operation at all. (The compiler of the function may not do
         // this itself: for it x * 0 is not 0 for every x, and x + 0 not x.) A transform that only moves a part is then three
         // additions and not the nine multiplications and nine additions of a matrix with ones and zeros in it.
-        public Expression Add(Expression a, Expression b)
+        public unsafe Expression Add(Expression a, Expression b)
         {
-            bool ca = IsConstant(a, out Float va), cb = IsConstant(b, out Float vb);
+            Float vb;
+            Float va;
+            bool ca = IsConstant(a, &va), cb = IsConstant(b, &vb);
             if (ca && cb)
             {
                 return Constant(va + vb);
@@ -221,9 +223,11 @@ namespace pbrt
             return Built("+", a, b, () => Expression.Add(a, b));
         }
 
-        public Expression Subtract(Expression a, Expression b)
+        public unsafe Expression Subtract(Expression a, Expression b)
         {
-            bool ca = IsConstant(a, out Float va), cb = IsConstant(b, out Float vb);
+            Float vb;
+            Float va;
+            bool ca = IsConstant(a, &va), cb = IsConstant(b, &vb);
             if (ca && cb)
             {
                 return Constant(va - vb);
@@ -239,9 +243,11 @@ namespace pbrt
             return Built("-", a, b, () => Expression.Subtract(a, b));
         }
 
-        public Expression Multiply(Expression a, Expression b)
+        public unsafe Expression Multiply(Expression a, Expression b)
         {
-            bool ca = IsConstant(a, out Float va), cb = IsConstant(b, out Float vb);
+            Float vb;
+            Float va;
+            bool ca = IsConstant(a, &va), cb = IsConstant(b, &vb);
             if (ca && cb)
             {
                 return Constant(va * vb);
@@ -270,9 +276,11 @@ namespace pbrt
         }
 
         // A division by a constant is a multiplication by its inverse, which can differ from the division in the last place
-        public Expression Divide(Expression a, Expression b)
+        public unsafe Expression Divide(Expression a, Expression b)
         {
-            bool ca = IsConstant(a, out Float va), cb = IsConstant(b, out Float vb);
+            Float vb;
+            Float va;
+            bool ca = IsConstant(a, &va), cb = IsConstant(b, &vb);
             if (ca && cb)
             {
                 return Constant(va / vb);
@@ -284,9 +292,10 @@ namespace pbrt
             return Built("/", a, b, () => Expression.Divide(a, b));
         }
 
-        public Expression Negate(Expression a)
+        public unsafe Expression Negate(Expression a)
         {
-            if (IsConstant(a, out Float va))
+            Float va;
+            if (IsConstant(a, &va))
             {
                 return Constant(-va);
             }
@@ -297,21 +306,25 @@ namespace pbrt
             return Built("neg", a, null, () => Expression.Negate(a));
         }
 
-        public Expression Sqrt(Expression a)
+        public unsafe Expression Sqrt(Expression a)
         {
-            return IsConstant(a, out Float va) ? Constant(std.sqrt(va)) : Built("sqrt", a, null, () => Expression.Call(sqrtMethod, a));
+            Float va;
+            return IsConstant(a, &va) ? Constant(std.sqrt(va)) : Built("sqrt", a, null, () => Expression.Call(sqrtMethod, a));
         }
 
-        public Expression Abs(Expression a)
+        public unsafe Expression Abs(Expression a)
         {
-            return IsConstant(a, out Float va) ? Constant(std.abs(va)) : Built("abs", a, null, () => Expression.Call(absMethod, a));
+            Float va;
+            return IsConstant(a, &va) ? Constant(std.abs(va)) : Built("abs", a, null, () => Expression.Call(absMethod, a));
         }
 
         // (A comparison in the place of Math.Min and Math.Max was tried: it was slower in every field that was timed, by a
         // third for a union of 200 parts and by more for small fields.)
-        public Expression Min(Expression a, Expression b)
+        public unsafe Expression Min(Expression a, Expression b)
         {
-            bool ca = IsConstant(a, out Float va), cb = IsConstant(b, out Float vb);
+            Float vb;
+            Float va;
+            bool ca = IsConstant(a, &va), cb = IsConstant(b, &vb);
             if (ca && cb)
             {
                 return Constant(std.min(va, vb));
@@ -327,9 +340,11 @@ namespace pbrt
             return Built("min", a, b, () => Expression.Call(minMethod, a, b));
         }
 
-        public Expression Max(Expression a, Expression b)
+        public unsafe Expression Max(Expression a, Expression b)
         {
-            bool ca = IsConstant(a, out Float va), cb = IsConstant(b, out Float vb);
+            Float vb;
+            Float va;
+            bool ca = IsConstant(a, &va), cb = IsConstant(b, &vb);
             if (ca && cb)
             {
                 return Constant(std.max(va, vb));
@@ -351,24 +366,29 @@ namespace pbrt
             return a is ConstantExpression || a is ParameterExpression ? a : Define(a);
         }
 
-        public Expression Sin(Expression a)
+        public unsafe Expression Sin(Expression a)
         {
-            return IsConstant(a, out Float va) ? Constant(std.sin(va)) : Built("sin", a, null, () => Expression.Call(sinMethod, a));
+            Float va;
+            return IsConstant(a, &va) ? Constant(std.sin(va)) : Built("sin", a, null, () => Expression.Call(sinMethod, a));
         }
 
-        public Expression Cos(Expression a)
+        public unsafe Expression Cos(Expression a)
         {
-            return IsConstant(a, out Float va) ? Constant(std.cos(va)) : Built("cos", a, null, () => Expression.Call(cosMethod, a));
+            Float va;
+            return IsConstant(a, &va) ? Constant(std.cos(va)) : Built("cos", a, null, () => Expression.Call(cosMethod, a));
         }
 
-        public Expression Pow(Expression a, Expression b)
+        public unsafe Expression Pow(Expression a, Expression b)
         {
-            if (IsConstant(a, out Float va) && IsConstant(b, out Float vb))
+            Float vb;
+            Float va;
+            if (IsConstant(a, &va) && IsConstant(b, &vb))
             {
                 return Constant(std.pow(va, vb));
             }
             // (the exponents that are worked out without the general power)
-            if (IsConstant(b, out Float exponent))
+            Float exponent;
+            if (IsConstant(b, &exponent))
             {
                 if (exponent == 1)
                 {
@@ -391,34 +411,41 @@ namespace pbrt
             return Built("pow", a, b, () => Expression.Call(powMethod, a, b));
         }
 
-        public Expression Atan2(Expression y, Expression x)
+        public unsafe Expression Atan2(Expression y, Expression x)
         {
-            return IsConstant(y, out Float vy) && IsConstant(x, out Float vx) ? Constant(std.atan2(vy, vx)) : Built("atan2", y, x, () => Expression.Call(atan2Method, y, x));
+            Float vx;
+            Float vy;
+            return IsConstant(y, &vy) && IsConstant(x, &vx) ? Constant(std.atan2(vy, vx)) : Built("atan2", y, x, () => Expression.Call(atan2Method, y, x));
         }
 
-        public Expression Log(Expression a)
+        public unsafe Expression Log(Expression a)
         {
-            return IsConstant(a, out Float va) ? Constant(std.log(va)) : Built("log", a, null, () => Expression.Call(logMethod, a));
+            Float va;
+            return IsConstant(a, &va) ? Constant(std.log(va)) : Built("log", a, null, () => Expression.Call(logMethod, a));
         }
 
-        public Expression Acos(Expression a)
+        public unsafe Expression Acos(Expression a)
         {
-            return IsConstant(a, out Float va) ? Constant(std.acos(va)) : Built("acos", a, null, () => Expression.Call(acosMethod, a));
+            Float va;
+            return IsConstant(a, &va) ? Constant(std.acos(va)) : Built("acos", a, null, () => Expression.Call(acosMethod, a));
         }
 
-        public Expression Cbrt(Expression a)
+        public unsafe Expression Cbrt(Expression a)
         {
-            return IsConstant(a, out Float va) ? Constant(std.cbrt(va)) : Built("cbrt", a, null, () => Expression.Call(cbrtMethod, a));
+            Float va;
+            return IsConstant(a, &va) ? Constant(std.cbrt(va)) : Built("cbrt", a, null, () => Expression.Call(cbrtMethod, a));
         }
 
-        public Expression Floor(Expression a)
+        public unsafe Expression Floor(Expression a)
         {
-            return IsConstant(a, out Float va) ? Constant(std.floor(va)) : Built("floor", a, null, () => Expression.Call(floorMethod, a));
+            Float va;
+            return IsConstant(a, &va) ? Constant(std.floor(va)) : Built("floor", a, null, () => Expression.Call(floorMethod, a));
         }
 
-        public Expression Round(Expression a)
+        public unsafe Expression Round(Expression a)
         {
-            return IsConstant(a, out Float va) ? Constant(std.rint(va)) : Built("round", a, null, () => Expression.Call(roundMethod, a));
+            Float va;
+            return IsConstant(a, &va) ? Constant(std.rint(va)) : Built("round", a, null, () => Expression.Call(roundMethod, a));
         }
 
         // min(max(value, lower), upper)

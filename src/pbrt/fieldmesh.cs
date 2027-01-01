@@ -51,21 +51,21 @@ namespace pbrt
         }
 
         // The conditioner of the process given the nearest points that are drawn
-        private GpConditioner Condition(Vector3<double> p, out int bi, out int bj, out int bk)
+        private unsafe GpConditioner Condition(Vector3<double> p, int* bi, int* bj, int* bk)
         {
-            bi = (int)std.floor(p.x / bucketSize);
-            bj = (int)std.floor(p.y / bucketSize);
-            bk = (int)std.floor(p.z / bucketSize);
+            *bi = (int)std.floor(p.x / bucketSize);
+            *bj = (int)std.floor(p.y / bucketSize);
+            *bk = (int)std.floor(p.z / bucketSize);
             List<int> candidates = new List<int>();
             for (int ring = 0; ring <= 3; ++ring)
             {
-                for (int k = bk - ring; k <= bk + ring; ++k)
+                for (int k = *bk - ring; k <= *bk + ring; ++k)
                 {
-                    for (int j = bj - ring; j <= bj + ring; ++j)
+                    for (int j = *bj - ring; j <= *bj + ring; ++j)
                     {
-                        for (int i = bi - ring; i <= bi + ring; ++i)
+                        for (int i = *bi - ring; i <= *bi + ring; ++i)
                         {
-                            if (std.max(std.abs(i - bi), std.max(std.abs(j - bj), std.abs(k - bk))) != ring)
+                            if (std.max(std.abs(i - *bi), std.max(std.abs(j - *bj), std.abs(k - *bk))) != ring)
                             {
                                 continue;
                             }
@@ -91,12 +91,12 @@ namespace pbrt
         }
 
         // A draw at p, given the nearest points that are drawn; kept
-        public double Value(Vector3<double> p)
+        public unsafe double Value(Vector3<double> p)
         {
             lock (this)
             {
                 int bi, bj, bk;
-                GpConditioner conditioner = Condition(p, out bi, out bj, out bk);
+                GpConditioner conditioner = Condition(p, &bi, &bj, &bk);
                 double value = conditioner.Sample(GpObservation.Value(p), random);
                 int index = points.Count;
                 points.Add(p);
@@ -114,10 +114,10 @@ namespace pbrt
 
         // The mean of the process at p given the nearest points that are drawn (nothing is drawn or kept: for points that lie much closer to the
         // drawn ones than the length scale, where a draw is an ill conditioned problem and the variance given the drawn points is negligible)
-        public double Mean(Vector3<double> p)
+        public unsafe double Mean(Vector3<double> p)
         {
             int bi, bj, bk;
-            GpConditioner conditioner = Condition(p, out bi, out bj, out bk);
+            GpConditioner conditioner = Condition(p, &bi, &bj, &bk);
             double predictedMean, predictedVariance;
             conditioner.Distribution(GpObservation.Value(p), out predictedMean, out predictedVariance);
             return predictedMean;
@@ -176,9 +176,9 @@ namespace pbrt
         }
 
         // The density at p and its gradient
-        public double Density(Vector3<double> p, out Vector3<double> gradient)
+        public unsafe double Density(Vector3<double> p, Vector3<double>* gradient)
         {
-            gradient = new Vector3<double>(0, 0, 0);
+            *gradient = new Vector3<double>(0, 0, 0);
             double sum = 0;
             long key = ((long)Bucket(p.x, lower.x) << 42) | ((long)Bucket(p.y, lower.y) << 21) | (long)Bucket(p.z, lower.z);
             if (p.x < lower.x || p.y < lower.y || p.z < lower.z || !buckets.TryGetValue(key, out List<int> list))
@@ -196,7 +196,7 @@ namespace pbrt
                 Vector3<double> local = gaussian.rsInverse * (p - gaussian.mu);
                 double value = std.exp(-0.5 * Dot(local, local)) * gaussian.normalization * gaussian.intensityScale;
                 sum += value;
-                gradient = gradient - (gaussian.rsInverse.Transposed() * local) * value;
+                *gradient = *gradient - (gaussian.rsInverse.Transposed() * local) * value;
             }
             return sum;
         }
@@ -216,7 +216,7 @@ namespace pbrt
 
     public static class FieldMesh
     {
-        public static pstd.vector<Shape> Create(Transform renderFromObject, Transform objectFromRender, bool reverseOrientation, ParameterDictionary parameters,
+        public static unsafe pstd.vector<Shape> Create(Transform renderFromObject, Transform objectFromRender, bool reverseOrientation, ParameterDictionary parameters,
                                                 FileLoc loc)
         {
             string fieldName = parameters.GetOneString("field", "sdf");
@@ -292,7 +292,8 @@ namespace pbrt
                 double reach = std.max(upper.x - lower.x, std.max(upper.y - lower.y, upper.z - lower.z));
                 field = (Vector3<double> p) =>
                 {
-                    double d = density.Density(new Vector3<double>(p.x, p.y, p.z), out Vector3<double> gradient);
+                    Vector3<double> gradient;
+                    double d = density.Density(new Vector3<double>(p.x, p.y, p.z), &gradient);
                     double slope = Length(gradient);
                     double difference = level - d;
                     return slope > 1e-12 ? std.max(-reach, std.min(reach, difference / slope)) : (difference >= 0 ? reach : -reach);

@@ -142,8 +142,12 @@ namespace pbrt
                     {
                         for (int i = 0; i < pbrt.NSpectrumSamples; ++i)
                         {
-                            pbrt.FrThinFilmPolarised(cos, (Float)iorI, filmEta, filmThickness, f.film.lambda[i], new pstd.complex(f.eta[i], f.k[i]), out Float fs,
-                                                     out Float fp, out Float ds, out Float dp);
+                            Float dp;
+                            Float ds;
+                            Float fp;
+                            Float fs;
+                            pbrt.FrThinFilmPolarised(cos, (Float)iorI, filmEta, filmThickness, f.film.lambda[i], new pstd.complex(f.eta[i], f.k[i]), &fs,
+                                                     &fp, &ds, &dp);
                             Fs[i] = fs; Fp[i] = fp; Ds[i] = ds; Dp[i] = dp;
                         }
                         film = Attenuation.Fresnel(S(f.weight), Fs, Fp, Ds, Dp).Scattered(a, b, n, fromCamera);

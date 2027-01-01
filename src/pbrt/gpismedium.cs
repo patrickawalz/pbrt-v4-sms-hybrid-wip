@@ -118,7 +118,7 @@ namespace pbrt
                 for (int i = 0; i <= 4096; ++i)
                 {
                     double f = i / 4096.0, low, high, lowSlope, highSlope;
-                    BlendWeights(f, out low, out high, out lowSlope, out highSlope);
+                    BlendWeights(f, &low, &high, &lowSlope, &highSlope);
                     blendMaximum = Math.Max(blendMaximum, low * low * Math.Pow(multiResolutionBase, 2 * f) + high * high * Math.Pow(multiResolutionBase, 2 * f - 2));
                     slopeMaximum = Math.Max(slopeMaximum, lowSlope * lowSlope + highSlope * highSlope);
                 }
@@ -289,7 +289,7 @@ namespace pbrt
             Vector3f meanGradient = new Vector3f(pbrt.Dot(gradientFromMedium0, g), pbrt.Dot(gradientFromMedium1, g), pbrt.Dot(gradientFromMedium2, g));
             Float k, slope;
             Vector3f e;
-            LevelTerms(position, deviation, out k, out slope, out e);
+            LevelTerms(position, deviation, &k, &slope, &e);
             Float cxx = k * xx + slope * e.x * e.x, cxy = k * xy + slope * e.x * e.y, cxz = k * xz + slope * e.x * e.z;
             Float cyy = k * yy + slope * e.y * e.y, cyz = k * yz + slope * e.y * e.z, czz = k * zz + slope * e.z * e.z;
             if (heavyTailed)
@@ -307,37 +307,37 @@ namespace pbrt
         // low(f) n0(x / s0) + high(f) n1(x / s1), s0 <= lengthScale(x) < s1 = base s0 and f = log_base(lengthScale(x) / s0), with
         // low^2 + high^2 = 1, so its value has unit variance and no correlation with its gradient, whose covariance is
         // (low^2 / s0^2 + high^2 / s1^2) times the unit one plus (low'^2 + high'^2) grad f grad f^T.
-        public void LevelTerms(Vector3<double> position, double deviation, out Float k, out Float slope, out Vector3f e)
+        public void LevelTerms(Vector3<double> position, double deviation, Float* k, Float* slope, Vector3f* e)
         {
             double local = lengthScale.At(position);
             if (!varyingLengthScale)
             {
-                k = (Float)(deviation * deviation / (local * local));
-                slope = 0;
-                e = new Vector3f(0, 0, 0);
+                *k = (Float)(deviation * deviation / (local * local));
+                *slope = 0;
+                *e = new Vector3f(0, 0, 0);
                 return;
             }
             double level = Math.Log(local) / logBase;
             double floor = Math.Floor(level);
             double low, high, lowSlope, highSlope;
-            BlendWeights(level - floor, out low, out high, out lowSlope, out highSlope);
+            BlendWeights(level - floor, &low, &high, &lowSlope, &highSlope);
             double scaleLow = Math.Exp(floor * logBase), scaleHigh = Math.Exp((floor + 1) * logBase);
-            k = (Float)(deviation * deviation * (low * low / (scaleLow * scaleLow) + high * high / (scaleHigh * scaleHigh)));
-            slope = (Float)(deviation * deviation * (lowSlope * lowSlope + highSlope * highSlope));
+            *k = (Float)(deviation * deviation * (low * low / (scaleLow * scaleLow) + high * high / (scaleHigh * scaleHigh)));
+            *slope = (Float)(deviation * deviation * (lowSlope * lowSlope + highSlope * highSlope));
             Vector3<double> fGradient = lengthScale.Gradient(position) / (local * logBase);
             Vector3f g = new Vector3f((Float)fGradient.x, (Float)fGradient.y, (Float)fGradient.z);
-            e = new Vector3f(pbrt.Dot(gradientFromMedium0, g), pbrt.Dot(gradientFromMedium1, g), pbrt.Dot(gradientFromMedium2, g));
+            *e = new Vector3f(pbrt.Dot(gradientFromMedium0, g), pbrt.Dot(gradientFromMedium1, g), pbrt.Dot(gradientFromMedium2, g));
         }
 
         // The weights of the two levels at the position f between them, (1 - f) / N and f / N with N^2 = 1 - 2 f + 2 f^2, and their
         // derivatives in f (as ScProcess.Noise has them)
-        private static void BlendWeights(double f, out double low, out double high, out double lowSlope, out double highSlope)
+        private static void BlendWeights(double f, double* low, double* high, double* lowSlope, double* highSlope)
         {
             double norm = Math.Sqrt(1 - 2 * f + 2 * f * f);
-            low = (1 - f) / norm;
-            high = f / norm;
-            lowSlope = -1 / norm - (1 - f) * (2 * f - 1) / (norm * norm * norm);
-            highSlope = 1 / norm - f * (2 * f - 1) / (norm * norm * norm);
+            *low = (1 - f) / norm;
+            *high = f / norm;
+            *lowSlope = -1 / norm - (1 - f) * (2 * f - 1) / (norm * norm * norm);
+            *highSlope = 1 / norm - f * (2 * f - 1) / (norm * norm * norm);
         }
 
         public override bool IsEmissive() { return false; }

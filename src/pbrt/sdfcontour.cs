@@ -261,12 +261,12 @@ namespace pbrt
         }
 
         // The signed distance of (px, py) to the outline, negative inside, and its gradient
-        public Float Distance(Float px, Float py, out Float gx, out Float gy)
+        public unsafe Float Distance(Float px, Float py, out Float gx, out Float gy)
         {
             Float best = Float.PositiveInfinity, cx = 0, cy = 0;
             for (int i = 0; i < pieces.Count; ++i)
             {
-                Closest(pieces[i], px, py, ref best, ref cx, ref cy);
+                Closest(pieces[i], px, py, &best, &cx, &cy);
             }
             bool inside = false;
             for (int i = 0; i < spans.Count; ++i)
@@ -294,7 +294,7 @@ namespace pbrt
 
         // The fraction of the length of the outline (its pieces in the order they were added) at the point of it nearest to (px, py),
         // from 0 to 1: the native coordinate along an outline
-        public Float ArcFraction(Float px, Float py)
+        public unsafe Float ArcFraction(Float px, Float py)
         {
             Float[] lengths = cumulative;
             if (lengths == null)
@@ -316,7 +316,7 @@ namespace pbrt
             for (int i = 0; i < pieces.Count; ++i)
             {
                 Float before = best;
-                Closest(pieces[i], px, py, ref best, ref cx, ref cy);
+                Closest(pieces[i], px, py, &best, &cx, &cy);
                 nearest = best < before ? i : nearest;
             }
             Piece piece = pieces[nearest];
@@ -615,20 +615,20 @@ namespace pbrt
         }
 
         // The closest point of a piece to (px, py), kept if it is closer than the best so far (best is the squared distance)
-        private static void Closest(Piece piece, Float px, Float py, ref Float best, ref Float cx, ref Float cy)
+        private static unsafe void Closest(Piece piece, Float px, Float py, Float* best, Float* cx, Float* cy)
         {
             if (piece.kind == PieceKind.Line)
             {
                 Float ex = piece.bx - piece.ax, ey = piece.by - piece.ay;
                 Float t = std.min(std.max(((px - piece.ax) * ex + (py - piece.ay) * ey) / (ex * ex + ey * ey), 0), 1);
-                Keep(piece.ax + ex * t, piece.ay + ey * t, px, py, ref best, ref cx, ref cy);
+                Keep(piece.ax + ex * t, piece.ay + ey * t, px, py, ref *best, ref *cx, ref *cy);
                 return;
             }
             if (piece.kind == PieceKind.Arc)
             {
                 // The point of the circle toward (px, py) if the arc passes it, and the two ends
-                Keep(piece.ax, piece.ay, px, py, ref best, ref cx, ref cy);
-                Keep(piece.bx, piece.by, px, py, ref best, ref cx, ref cy);
+                Keep(piece.ax, piece.ay, px, py, ref *best, ref *cx, ref *cy);
+                Keep(piece.bx, piece.by, px, py, ref *best, ref *cx, ref *cy);
                 Float dx = px - piece.cx, dy = py - piece.cy, length = std.sqrt(dx * dx + dy * dy);
                 if (length > 0)
                 {
@@ -641,7 +641,7 @@ namespace pbrt
                     }
                     if (std.abs(turn) <= std.abs(piece.sweep))
                     {
-                        Keep(piece.cx + piece.radius * dx / length, piece.cy + piece.radius * dy / length, px, py, ref best, ref cx, ref cy);
+                        Keep(piece.cx + piece.radius * dx / length, piece.cy + piece.radius * dy / length, px, py, ref *best, ref *cx, ref *cy);
                     }
                 }
                 return;
@@ -660,25 +660,25 @@ namespace pbrt
             {
                 Float root = std.sqrt(discriminant);
                 Float s = std.cbrt(0.5f * (root - q)) + std.cbrt(0.5f * (-root - q));
-                KeepCurve(piece, s - kx, px, py, ref best, ref cx, ref cy);
+                KeepCurve(piece, s - kx, px, py, best, cx, cy);
             }
             else
             {
                 Float z = std.sqrt(-p);
                 Float angle = std.acos(std.min(std.max(-q / (2 * z * z * z), -1), 1));
-                KeepCurve(piece, 2 * z * std.cos(angle / 3) - kx, px, py, ref best, ref cx, ref cy);
-                KeepCurve(piece, 2 * z * std.cos((angle - 2 * Pi) / 3) - kx, px, py, ref best, ref cx, ref cy);
-                KeepCurve(piece, 2 * z * std.cos((angle - 4 * Pi) / 3) - kx, px, py, ref best, ref cx, ref cy);
+                KeepCurve(piece, 2 * z * std.cos(angle / 3) - kx, px, py, best, cx, cy);
+                KeepCurve(piece, 2 * z * std.cos((angle - 2 * Pi) / 3) - kx, px, py, best, cx, cy);
+                KeepCurve(piece, 2 * z * std.cos((angle - 4 * Pi) / 3) - kx, px, py, best, cx, cy);
             }
-            Keep(piece.ax, piece.ay, px, py, ref best, ref cx, ref cy);
-            Keep(piece.bx, piece.by, px, py, ref best, ref cx, ref cy);
+            Keep(piece.ax, piece.ay, px, py, ref *best, ref *cx, ref *cy);
+            Keep(piece.bx, piece.by, px, py, ref *best, ref *cx, ref *cy);
         }
 
-        private static void KeepCurve(Piece piece, Float t, Float px, Float py, ref Float best, ref Float cx, ref Float cy)
+        private static unsafe void KeepCurve(Piece piece, Float t, Float px, Float py, Float* best, Float* cx, Float* cy)
         {
             t = std.min(std.max(t, 0), 1);
             Keep((1 - t) * (1 - t) * piece.ax + 2 * t * (1 - t) * piece.cx + t * t * piece.bx,
-                 (1 - t) * (1 - t) * piece.ay + 2 * t * (1 - t) * piece.cy + t * t * piece.by, px, py, ref best, ref cx, ref cy);
+                 (1 - t) * (1 - t) * piece.ay + 2 * t * (1 - t) * piece.cy + t * t * piece.by, px, py, ref *best, ref *cx, ref *cy);
         }
 
         private static void Keep(Float x, Float y, Float px, Float py, ref Float best, ref Float cx, ref Float cy)

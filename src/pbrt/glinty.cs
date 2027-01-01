@@ -124,7 +124,7 @@ namespace pbrt
             spatialY = stretchY * v;
             // J = [[dudx, dudy], [dvdx, dvdy]] (the columns are the changes along the screen axes), made an ellipse (Heckbert)
             double j00 = dudx, j10 = dvdx, j01 = dudy, j11 = dvdy;
-            Ellipsoid(ref j00, ref j10, ref j01, ref j11);
+            Ellipsoid(&j00, &j10, &j01, &j11);
             j00 *= stretchX;
             j01 *= stretchX;
             j10 *= stretchY;
@@ -194,7 +194,7 @@ namespace pbrt
                 return 0;
             }
             double xa, ya;
-            ToDisk(wm, out xa, out ya);
+            ToDisk(wm, &xa, &ya);
             // d is the factor of the paper's Jacobian of the map, pi D of the smooth distribution
             double d = Math.PI * smooth;
             double varianceX = d * microRoughness * microRoughness / stretchX;
@@ -227,7 +227,7 @@ namespace pbrt
                                 long csx = (long)level.baseCellX - 1 + sx;
                                 long csy = (long)level.baseCellY - 1 + sy;
                                 double rsx, rsy, rax, ray, r, unused;
-                                Facet(csx, csy, cax, cay, level.level, out rsx, out rsy, out rax, out ray, out r, out unused);
+                                Facet(csx, csy, cax, cay, level.level, &rsx, &rsy, &rax, &ray, &r, &unused);
                                 double roulette = SmoothStep(std.max(0, r - 0.1), std.min(1, r + 0.1), level.weight);
                                 if (roulette <= 0)
                                 {
@@ -346,8 +346,8 @@ namespace pbrt
         }
 
         // The point of the cell (the spatial cell, the angular cell) at a level: the two jitters, a number for the roulette
-        private static void Facet(long csx, long csy, long cax, long cay, int level, out double rsx, out double rsy, out double rax,
-                                  out double ray, out double roulette, out double spare)
+        private static void Facet(long csx, long csy, long cax, long cay, int level, double* rsx, double* rsy, double* rax,
+                                  double* ray, double* roulette, double* spare)
         {
             ulong h = 0x9E3779B97F4A7C15UL;
             h = Mix(h ^ (ulong)csx);
@@ -356,12 +356,12 @@ namespace pbrt
             h = Mix(h ^ ((ulong)cay * 0x27D4EB2F165667C5UL));
             h = Mix(h ^ ((ulong)level * 0x9E3779B97F4A7C15UL));
             ulong h1 = Mix(h + 1), h2 = Mix(h + 2), h3 = Mix(h + 3), h4 = Mix(h + 4), h5 = Mix(h + 5);
-            rsx = Unit(h1);
-            rsy = Unit(h2);
-            rax = Unit(h3);
-            ray = Unit(h4);
-            roulette = Unit(h5);
-            spare = 0;
+            *rsx = Unit(h1);
+            *rsy = Unit(h2);
+            *rax = Unit(h3);
+            *ray = Unit(h4);
+            *roulette = Unit(h5);
+            *spare = 0;
         }
 
         private static ulong Mix(ulong z)
@@ -440,22 +440,22 @@ namespace pbrt
 
         // The footprint as an ellipse: the Jacobian of the ellipse of the same shape whose axes are the ones that the
         // pixel is stretched along (the ellipsoid of Heckbert's filter)
-        private static void Ellipsoid(ref double j00, ref double j10, ref double j01, ref double j11)
+        private static void Ellipsoid(double* j00, double* j10, double* j01, double* j11)
         {
-            double determinant = j00 * j11 - j01 * j10;
+            double determinant = *j00 * *j11 - *j01 * *j10;
             double minimum = 1e-7;
             if (!(std.abs(determinant) > 1e-30) || double.IsNaN(determinant))
             {
-                double size = std.max(std.max(std.abs(j00), std.abs(j01)), std.max(std.abs(j10), std.abs(j11)));
+                double size = std.max(std.max(std.abs(*j00), std.abs(*j01)), std.max(std.abs(*j10), std.abs(*j11)));
                 size = std.max(size, minimum);
-                j00 = size;
-                j10 = 0;
-                j01 = 0;
-                j11 = size;
+                *j00 = size;
+                *j10 = 0;
+                *j01 = 0;
+                *j11 = size;
                 return;
             }
             // inv_quadratic of the transpose: with the columns of the transpose (j00, j01) and (j10, j11) the columns of M
-            double m0x = j00, m0y = j01, m1x = j10, m1y = j11;
+            double m0x = *j00, m0y = *j01, m1x = *j10, m1y = *j11;
             double d = m0x * m1y - m1x * m0y;
             double ax = m0x / d, ay = m0y / d, bx = m1x / d, by = m1y / d;
             double qa = ax * ax + ay * ay;
@@ -468,12 +468,12 @@ namespace pbrt
             double l1 = tr - disc, l2 = tr + disc;
             if (!(l1 > 1e-30) || !(l2 > 1e-30))
             {
-                double size = std.max(std.max(std.abs(j00), std.abs(j01)), std.max(std.abs(j10), std.abs(j11)));
+                double size = std.max(std.max(std.abs(*j00), std.abs(*j01)), std.max(std.abs(*j10), std.abs(*j11)));
                 size = std.max(size, minimum);
-                j00 = size;
-                j10 = 0;
-                j01 = 0;
-                j11 = size;
+                *j00 = size;
+                *j10 = 0;
+                *j01 = 0;
+                *j11 = size;
                 return;
             }
             double v1x = l1 - q11, v1y = q01;
@@ -487,14 +487,14 @@ namespace pbrt
             // mat2(normalize(v1) * n.x, normalize(v2) * n.y): the columns
             double c0x = v1x / len1 * n1, c0y = v1y / len1 * n1;
             double c1x = v2x / len2 * n2, c1y = v2y / len2 * n2;
-            j00 = c0x;
-            j10 = c0y;
-            j01 = c1x;
-            j11 = c1y;
+            *j00 = c0x;
+            *j10 = c0y;
+            *j01 = c1x;
+            *j11 = c1y;
         }
 
         // The normal to the point of the disk [0, 1]^2 that the map T of the smooth distribution gives it (the disk of radius 1/2)
-        private void ToDisk(Vector3f h, out double x, out double y)
+        private void ToDisk(Vector3f h, double* x, double* y)
         {
             if (beckmann)
             {
@@ -503,22 +503,22 @@ namespace pbrt
                 double radius = std.sqrt(r2);
                 double disk = std.sqrt(std.max(0, 1 - std.exp(-r2)));
                 double scale = radius > 1e-12 ? disk / radius : 0;
-                x = 0.5 * sx * scale + 0.5;
-                y = 0.5 * sy * scale + 0.5;
+                *x = 0.5 * sx * scale + 0.5;
+                *y = 0.5 * sy * scale + 0.5;
                 return;
             }
             double hx = h.x / alphaX, hy = h.y / alphaY, hz = h.z;
             double length = std.sqrt(hx * hx + hy * hy + hz * hz);
             double nz = hz / length;
             double lambert = 1 / std.sqrt(1 + nz);
-            x = 0.5 * (hx / length) * lambert + 0.5;
-            y = 0.5 * (hy / length) * lambert + 0.5;
+            *x = 0.5 * (hx / length) * lambert + 0.5;
+            *y = 0.5 * (hy / length) * lambert + 0.5;
         }
 
         // The inverse of ToDisk, for a point inside the disk
-        private bool FromDisk(double x, double y, out Vector3f h)
+        private bool FromDisk(double x, double y, Vector3f* h)
         {
-            h = new Vector3f(0, 0, 1);
+            *h = new Vector3f(0, 0, 1);
             double vx = 2 * (x - 0.5), vy = 2 * (y - 0.5);
             double r2 = vx * vx + vy * vy;
             if (!(r2 < 1))
@@ -531,13 +531,13 @@ namespace pbrt
                 double disk = std.sqrt(r2);
                 double scale = disk > 1e-12 ? radius / disk : 0;
                 double sx = alphaX * vx * scale, sy = alphaY * vy * scale;
-                h = Normalize(new Vector3f((Float)sx, (Float)sy, 1));
+                *h = Normalize(new Vector3f((Float)sx, (Float)sy, 1));
                 return true;
             }
             double nz = 1 - r2;
             double nxy = std.sqrt(2 - r2);
             double hx = alphaX * vx * nxy, hy = alphaY * vy * nxy;
-            h = Normalize(new Vector3f((Float)hx, (Float)hy, (Float)nz));
+            *h = Normalize(new Vector3f((Float)hx, (Float)hy, (Float)nz));
             return true;
         }
 
@@ -607,7 +607,7 @@ namespace pbrt
                                     double x0 = cx / resA, x1 = (cx + 1) / resA, y0 = cy / resA, y1 = (cy + 1) / resA;
                                     bool inside = Corner(x0, y0) && Corner(x1, y0) && Corner(x0, y1) && Corner(x1, y1);
                                     double rsx, rsy, rax, ray, r, unused;
-                                    Facet(csx, csy, cx, cy, level.level, out rsx, out rsy, out rax, out ray, out r, out unused);
+                                    Facet(csx, csy, cx, cy, level.level, &rsx, &rsy, &rax, &ray, &r, &unused);
                                     double roulette = SmoothStep(std.max(0, r - 0.1), std.min(1, r + 0.1), level.weight);
                                     if (inside && roulette > 0)
                                     {
@@ -617,7 +617,7 @@ namespace pbrt
                                         double spatial = roulette * std.exp(-0.5 * quadratic) / (std.sqrt(owner.spatialDet) * 2 * Math.PI);
                                         double gax = (cx + rax) / resA, gay = (cy + ray) / resA;
                                         Vector3f centre;
-                                        if (spatial > 1e-300 && owner.FromDisk(gax, gay, out centre))
+                                        if (spatial > 1e-300 && owner.FromDisk(gax, gay, &centre))
                                         {
                                             double d = Math.PI * owner.baseDistribution.D(centre);
                                             double sigmaX = owner.microRoughness * std.sqrt(d / owner.stretchX);
@@ -679,7 +679,7 @@ namespace pbrt
                 double x = TruncatedNormal(lobe.gx, lobe.sigmaX, lobe.x0, lobe.x1, within);
                 double y = TruncatedNormal(lobe.gy, lobe.sigmaY, lobe.y0, lobe.y1, std.min(std.max((double)v, 1e-9), 1 - 1e-9));
                 Vector3f h;
-                if (!owner.FromDisk(x, y, out h))
+                if (!owner.FromDisk(x, y, &h))
                 {
                     return new Vector3f(0, 0, 1);
                 }
@@ -694,7 +694,7 @@ namespace pbrt
                     return 0;
                 }
                 double xa, ya;
-                owner.ToDisk(wm, out xa, out ya);
+                owner.ToDisk(wm, &xa, &ya);
                 double sum = 0;
                 for (int li = 0; li < owner.levels.Count; ++li)
                 {

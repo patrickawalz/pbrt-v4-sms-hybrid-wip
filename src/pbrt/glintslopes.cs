@@ -274,7 +274,7 @@ namespace pbrt
 
         // A slope drawn from the distribution of the footprint: the slope of a point of the footprint (u), and for rough facets an offset of
         // the GGX distribution (offset)
-        public void SampleSlopes(in GlintSlopeQuery query, Point2f u, Point2f offset, out double hx, out double hy)
+        public unsafe void SampleSlopes(in GlintSlopeQuery query, Point2f u, Point2f offset, out double hx, out double hy)
         {
             GlintFootprint footprint = query.footprint;
             double s = 2 * (double)u[0] - 1, t = 2 * (double)u[1] - 1;
@@ -283,11 +283,18 @@ namespace pbrt
             double fx = x - floorX, fy = y - floorY;
             int i = (int)(floorX - std.floor(floorX / width) * width), j = (int)(floorY - std.floor(floorY / height) * height);
             bool upper = fx + fy >= 1;
-            SlopeCorners(i, j, upper, floorX, floorY, query.curvature, out double ax, out double ay, out double bx, out double by, out double cx,
-                         out double cy);
+            double cy;
+            double cx;
+            double by;
+            double bx;
+            double ay;
+            double ax;
+            SlopeCorners(i, j, upper, floorX, floorY, query.curvature, &ax, &ay, &bx, &by, &cx,
+                         &cy);
             if (!(query.alpha > 0))
             {
-                Smallest(ref ax, ref ay, ref bx, ref by, ref cx, ref cy, out double jacobian);
+                double jacobian;
+                Smallest(&ax, &ay, &bx, &by, &cx, &cy, &jacobian);
             }
             double l0 = upper ? fx + fy - 1 : 1 - fx - fy, l1 = upper ? 1 - fx : fx, l2 = upper ? 1 - fy : fy;
             hx = l0 * ax + l1 * bx + l2 * cx;
@@ -303,8 +310,8 @@ namespace pbrt
 
         // The slopes of the corners of a triangle of the cell (i, j), in the order of glint.cs, with what the curvature adds at their texels:
         // the cell is at (cellX, cellY) on the plane of the map (the map repeats)
-        private void SlopeCorners(int i, int j, bool upper, double cellX, double cellY, in GlintCurvature curvature, out double ax, out double ay,
-                                  out double bx, out double by, out double cx, out double cy)
+        private unsafe void SlopeCorners(int i, int j, bool upper, double cellX, double cellY, in GlintCurvature curvature, double* ax, double* ay,
+                                  double* bx, double* by, double* cx, double* cy)
         {
             int i1 = i + 1 == width ? 0 : i + 1, j1 = j + 1 == height ? 0 : j + 1;
             int v00 = j * width + i, v10 = j * width + i1, v01 = j1 * width + i, v11 = j1 * width + i1;
@@ -314,29 +321,29 @@ namespace pbrt
             double tax = dx + (upper ? 1 : 0), tay = dy + (upper ? 1 : 0);
             double tbx = dx + (upper ? 0 : 1), tby = dy + (upper ? 1 : 0);
             double tcx = dx + (upper ? 1 : 0), tcy = dy + (upper ? 0 : 1);
-            ax = slopeX[a] + curvature.c00 * tax + curvature.c01 * tay;
-            ay = slopeY[a] + curvature.c10 * tax + curvature.c11 * tay;
-            bx = slopeX[b] + curvature.c00 * tbx + curvature.c01 * tby;
-            by = slopeY[b] + curvature.c10 * tbx + curvature.c11 * tby;
-            cx = slopeX[c] + curvature.c00 * tcx + curvature.c01 * tcy;
-            cy = slopeY[c] + curvature.c10 * tcx + curvature.c11 * tcy;
+            *ax = slopeX[a] + curvature.c00 * tax + curvature.c01 * tay;
+            *ay = slopeY[a] + curvature.c10 * tax + curvature.c11 * tay;
+            *bx = slopeX[b] + curvature.c00 * tbx + curvature.c01 * tby;
+            *by = slopeY[b] + curvature.c10 * tbx + curvature.c11 * tby;
+            *cx = slopeX[c] + curvature.c00 * tcx + curvature.c01 * tcy;
+            *cy = slopeY[c] + curvature.c10 * tcx + curvature.c11 * tcy;
         }
 
         // A triangle of slopes of smooth facets that is too small is the equilateral triangle of the smallest Jacobian about its centre
-        private static void Smallest(ref double ax, ref double ay, ref double bx, ref double by, ref double cx, ref double cy, out double jacobian)
+        private static unsafe void Smallest(double* ax, double* ay, double* bx, double* by, double* cx, double* cy, double* jacobian)
         {
-            jacobian = std.abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax));
-            if (jacobian < MinimumSlopeJacobian)
+            *jacobian = std.abs((*bx - *ax) * (*cy - *ay) - (*by - *ay) * (*cx - *ax));
+            if (*jacobian < MinimumSlopeJacobian)
             {
                 double radius = std.sqrt(2 * MinimumSlopeJacobian / (3 * std.sqrt(3.0)));
-                double centreX = (ax + bx + cx) / 3, centreY = (ay + by + cy) / 3;
-                ax = centreX;
-                ay = centreY + radius;
-                bx = centreX - radius * 0.8660254037844386;
-                by = centreY - radius * 0.5;
-                cx = centreX + radius * 0.8660254037844386;
-                cy = centreY - radius * 0.5;
-                jacobian = MinimumSlopeJacobian;
+                double centreX = (*ax + *bx + *cx) / 3, centreY = (*ay + *by + *cy) / 3;
+                *ax = centreX;
+                *ay = centreY + radius;
+                *bx = centreX - radius * 0.8660254037844386;
+                *by = centreY - radius * 0.5;
+                *cx = centreX + radius * 0.8660254037844386;
+                *cy = centreY - radius * 0.5;
+                *jacobian = MinimumSlopeJacobian;
             }
         }
 
@@ -390,8 +397,8 @@ namespace pbrt
         // The integral over the part of a triangle that is in the footprint of the footprint's weight times the GGX distribution of slopes: the
         // triangle of the cell at (cellX, cellY) of the plane of the map, with the slopes a, b, c of its corners given from the slope asked for.
         // `share` is the share of the footprint in the triangle.
-        private static double RoughTriangleIntegral(bool upper, double cellX, double cellY, in GlintFootprint footprint, double ax, double ay,
-                                                    double bx, double by, double cx, double cy, double alpha, out double share)
+        private static unsafe double RoughTriangleIntegral(bool upper, double cellX, double cellY, in GlintFootprint footprint, double ax, double ay,
+                                                    double bx, double by, double cx, double cy, double alpha, double* share)
         {
             double ox = cellX - footprint.cx, oy = cellY - footprint.cy;
             double s0 = footprint.i00 * ox + footprint.i01 * oy, t0 = footprint.i10 * ox + footprint.i11 * oy;
@@ -414,10 +421,10 @@ namespace pbrt
             }
             if (whole)
             {
-                share = 0.5 * footprint.density;
-                return share * MeanOverTriangle(ax, ay, bx, by, cx, cy, alpha);
+                *share = 0.5 * footprint.density;
+                return *share * MeanOverTriangle(ax, ay, bx, by, cx, cy, alpha);
             }
-            share = 0;
+            *share = 0;
             int count = 3;
             count = Cut(x, y, count, -footprint.i00, -footprint.i01, 1 - s0, x2, y2);
             if (count < 3) return 0;
@@ -441,7 +448,7 @@ namespace pbrt
                 double area = 0.5 * std.abs((x[k] - x[0]) * (y[k + 1] - y[0]) - (x[k + 1] - x[0]) * (y[k] - y[0])) * footprint.density;
                 if (area > 0)
                 {
-                    share += area;
+                    *share += area;
                     sum += area * MeanOverTriangle(px[0], py[0], px[k], py[k], px[k + 1], py[k + 1], alpha);
                 }
             }
@@ -449,14 +456,21 @@ namespace pbrt
         }
 
         // What one triangle adds to the clamped part of EvaluateSlopes
-        private double SlopeTriangle(int i, int j, bool upper, double hx, double hy, in GlintSlopeQuery query, double shiftX, double shiftY)
+        private unsafe double SlopeTriangle(int i, int j, bool upper, double hx, double hy, in GlintSlopeQuery query, double shiftX, double shiftY)
         {
-            SlopeCorners(i, j, upper, i + shiftX, j + shiftY, query.curvature, out double ax, out double ay, out double bx, out double by,
-                         out double cx, out double cy);
+            double cy;
+            double cx;
+            double by;
+            double bx;
+            double ay;
+            double ax;
+            SlopeCorners(i, j, upper, i + shiftX, j + shiftY, query.curvature, &ax, &ay, &bx, &by,
+                         &cx, &cy);
             if (!(query.alpha > 0))
             {
                 // A smooth facet: the footprint where the triangle has the slope, over the Jacobian
-                Smallest(ref ax, ref ay, ref bx, ref by, ref cx, ref cy, out double jacobian);
+                double jacobian;
+                Smallest(&ax, &ay, &bx, &by, &cx, &cy, &jacobian);
                 double determinant = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
                 double l1 = ((hx - ax) * (cy - ay) - (hy - ay) * (cx - ax)) / determinant;
                 double l2 = ((bx - ax) * (hy - ay) - (by - ay) * (hx - ax)) / determinant;
@@ -479,13 +493,14 @@ namespace pbrt
                 // (one of the tail)
                 return 0;
             }
-            return RoughTriangleIntegral(upper, i + shiftX, j + shiftY, query.footprint, ax, ay, bx, by, cx, cy, query.alpha, out double share);
+            double share;
+            return RoughTriangleIntegral(upper, i + shiftX, j + shiftY, query.footprint, ax, ay, bx, by, cx, cy, query.alpha, &share);
         }
 
         // The tail of EvaluateSlopes by one triangle of the footprint: taken by its share of the footprint, it adds its integral over that
         // share if its slopes are all further than the clamp radius from the slope asked for (the same test that leaves it out of the
         // clamped part)
-        private double Tail(in GlintSlopeQuery query, double hx, double hy)
+        private unsafe double Tail(in GlintSlopeQuery query, double hx, double hy)
         {
             GlintFootprint footprint = query.footprint;
             RNG rng = new RNG(pbrt.Hash(pbrt.GetOptions().seed, hx, hy), pbrt.Hash(footprint.cx, footprint.cy, footprint.ax, footprint.by));
@@ -495,8 +510,14 @@ namespace pbrt
             double fx = x - floorX, fy = y - floorY;
             int i = (int)(floorX - std.floor(floorX / width) * width), j = (int)(floorY - std.floor(floorY / height) * height);
             bool upper = fx + fy >= 1;
-            SlopeCorners(i, j, upper, floorX, floorY, query.curvature, out double ax, out double ay, out double bx, out double by, out double cx,
-                         out double cy);
+            double cy;
+            double cx;
+            double by;
+            double bx;
+            double ay;
+            double ax;
+            SlopeCorners(i, j, upper, floorX, floorY, query.curvature, &ax, &ay, &bx, &by, &cx,
+                         &cy);
             ax -= hx;
             ay -= hy;
             bx -= hx;
@@ -505,7 +526,8 @@ namespace pbrt
             cy -= hy;
             if (BoxDistanceSquared(ax, ay, bx, by, cx, cy) > query.radius * query.radius)
             {
-                double integral = RoughTriangleIntegral(upper, floorX, floorY, footprint, ax, ay, bx, by, cx, cy, query.alpha, out double share);
+                double share;
+                double integral = RoughTriangleIntegral(upper, floorX, floorY, footprint, ax, ay, bx, by, cx, cy, query.alpha, &share);
                 return share > 0 ? integral / share : 0;
             }
             return 0;

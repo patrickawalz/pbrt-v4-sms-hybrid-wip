@@ -207,7 +207,8 @@ namespace pbrt
 
         public override SampledSpectrum f(Vector3f wo, Vector3f wi, TransportMode mode)
         {
-            Lobes(wo, out Geometry geometry);
+            Geometry geometry;
+            Lobes(wo, &geometry);
             SampledSpectrum sum = new SampledSpectrum(0f);
             for (int lobe = 0; lobe < 5; ++lobe)
             {
@@ -238,7 +239,8 @@ namespace pbrt
 
         public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)
         {
-            Lobes(wo, out Geometry geometry);
+            Geometry geometry;
+            Lobes(wo, &geometry);
             Float pdf = 0;
             for (int lobe = 0; lobe < 5; ++lobe)
             {
@@ -249,7 +251,8 @@ namespace pbrt
 
         public override pstd.optional<BSDFSample> Sample_f(Vector3f wo, Float uc, Point2f u, TransportMode mode, BxDFReflTransFlags sampleFlags)
         {
-            Lobes(wo, out Geometry geometry);
+            Geometry geometry;
+            Lobes(wo, &geometry);
             int lobe = 0;
             Float chance = geometry.Chance(0);
             while (lobe < 4 && uc >= chance)
@@ -262,7 +265,9 @@ namespace pbrt
             Float sinTheta_i, phi_i;
             if (lobe < 3)
             {
-                Tilted(lobe, sinTheta_o, cosTheta_o, out Float sinTilted, out Float cosTilted);
+                Float cosTilted;
+                Float sinTilted;
+                Tilted(lobe, sinTheta_o, cosTheta_o, &sinTilted, &cosTilted);
                 Float variance = lobe == 0 ? v0 : lobe == 1 ? 0.25f * v0 : 4 * v0;
                 Float cosTheta = 1 + variance * (Float)std.log(std.max(u[0], 1e-5f) + (1 - u[0]) * std.exp(-2 / variance));
                 Float sinTheta = pbrt.SafeSqrt(1 - pbrt.Sqr(cosTheta));
@@ -356,15 +361,15 @@ namespace pbrt
             return std.min(FurScatterTable.Inclinations - 1, (int)(std.abs(sine) * FurScatterTable.Inclinations));
         }
 
-        private void Lobes(Vector3f wo, out Geometry geometry)
+        private void Lobes(Vector3f wo, Geometry* geometry)
         {
-            geometry = default;
+            *geometry = default;
             Float sinTheta_o = wo.x, cosTheta_o = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_o));
             Float sinTheta_t = sinTheta_o / eta, cosTheta_t = pbrt.SafeSqrt(1 - pbrt.Sqr(sinTheta_t));
             Float etap = pbrt.SafeSqrt(pbrt.Sqr(eta) - pbrt.Sqr(sinTheta_o)) / cosTheta_o;
             Float sinGamma_t = h / etap, cosGamma_t = pbrt.SafeSqrt(1 - pbrt.Sqr(sinGamma_t));
-            geometry.gammaO = pbrt.SafeASin(h);
-            geometry.gammaT = pbrt.SafeASin(sinGamma_t);
+            geometry->gammaO = pbrt.SafeASin(h);
+            geometry->gammaT = pbrt.SafeASin(sinGamma_t);
             // Half the way through the medulla and through the cortex of one crossing of the fiber
             Float medulla = std.abs(sinGamma_t) < kappa ? pbrt.SafeSqrt(kappa * kappa - sinGamma_t * sinGamma_t) : 0;
             Float cortex = cosGamma_t - medulla;
@@ -372,11 +377,11 @@ namespace pbrt
             // (one crossing: of the cortex over 2 sc and of the medulla over 2 sm)
             SampledSpectrum crossing = pbrt.Exp((sigmaCortex * (2 * cortex) + extinction * (2 * medulla)) * (-1 / cosTheta_t));
             Float fresnel = pbrt.FrDielectric(cosTheta_o * pbrt.SafeSqrt(1 - pbrt.Sqr(h)), eta);
-            geometry.a0 = new SampledSpectrum(fresnel);
-            geometry.a1 = crossing * pbrt.Sqr(1 - fresnel);
-            geometry.a2 = geometry.a1 * crossing * fresnel;
-            geometry.s1 = new SampledSpectrum(0f);
-            geometry.s2 = new SampledSpectrum(0f);
+            geometry->a0 = new SampledSpectrum(fresnel);
+            geometry->a1 = crossing * pbrt.Sqr(1 - fresnel);
+            geometry->a2 = geometry->a1 * crossing * fresnel;
+            geometry->s1 = new SampledSpectrum(0f);
+            geometry->s2 = new SampledSpectrum(0f);
             if (table != null && medulla > 0)
             {
                 // To the medulla: Ta over (2 p - 1) sc and 2 (p - 1) sm; from its axis out: Tb over kappa and 1 - kappa
@@ -384,50 +389,50 @@ namespace pbrt
                 SampledSpectrum first = pbrt.Exp(sigmaCortex * (-cortex / cosTheta_t));
                 SampledSpectrum second = pbrt.Exp((sigmaCortex * (3 * cortex) + extinction * (2 * medulla)) * (-1 / cosTheta_t));
                 // The offset at which each segment meets the medulla, of its radius: by the side of the axis that it passes
-                double phiO = std.atan2((double)wo.z, wo.y), normal = phiO - geometry.gammaO;
-                double direction = phiO + geometry.Center(3);
-                geometry.offset1 = (Float)(std.sin(normal - direction) / kappa);
+                double phiO = std.atan2((double)wo.z, wo.y), normal = phiO - geometry->gammaO;
+                double direction = phiO + geometry->Center(3);
+                geometry->offset1 = (Float)(std.sin(normal - direction) / kappa);
                 // (the second segment leaves from the far end of the first, turned by pi + 2 gammaT)
                 double py = std.cos(normal) + 2 * cosGamma_t * std.cos(direction), pz = std.sin(normal) + 2 * cosGamma_t * std.sin(direction);
-                double next = phiO + geometry.Center(4);
-                geometry.offset2 = (Float)((std.cos(next) * pz - std.sin(next) * py) / kappa);
-                geometry.offset1 = std.max(-1, std.min(1, geometry.offset1));
-                geometry.offset2 = std.max(-1, std.min(1, geometry.offset2));
-                geometry.s1 = first * leaving * ((1 - fresnel) * table.scattered[geometry.Row(3)]);
-                geometry.s2 = second * leaving * ((1 - fresnel) * fresnel * table.scattered[geometry.Row(4)]);
+                double next = phiO + geometry->Center(4);
+                geometry->offset2 = (Float)((std.cos(next) * pz - std.sin(next) * py) / kappa);
+                geometry->offset1 = std.max(-1, std.min(1, geometry->offset1));
+                geometry->offset2 = std.max(-1, std.min(1, geometry->offset2));
+                geometry->s1 = first * leaving * ((1 - fresnel) * table.scattered[geometry->Row(3)]);
+                geometry->s2 = second * leaving * ((1 - fresnel) * fresnel * table.scattered[geometry->Row(4)]);
             }
-            Float total = geometry.a0.Average() + geometry.a1.Average() + geometry.a2.Average() + geometry.s1.Average() + geometry.s2.Average();
+            Float total = geometry->a0.Average() + geometry->a1.Average() + geometry->a2.Average() + geometry->s1.Average() + geometry->s2.Average();
             if (total > 0)
             {
-                geometry.chance0 = geometry.a0.Average() / total;
-                geometry.chance1 = geometry.a1.Average() / total;
-                geometry.chance2 = geometry.a2.Average() / total;
-                geometry.chance3 = geometry.s1.Average() / total;
-                geometry.chance4 = geometry.s2.Average() / total;
+                geometry->chance0 = geometry->a0.Average() / total;
+                geometry->chance1 = geometry->a1.Average() / total;
+                geometry->chance2 = geometry->a2.Average() / total;
+                geometry->chance3 = geometry->s1.Average() / total;
+                geometry->chance4 = geometry->s2.Average() / total;
             }
         }
 
         // The inclination of wo turned for the tilt of the scales, for each of the lobes that are not scattered (HairBxDF's)
-        private void Tilted(int lobe, Float sinTheta_o, Float cosTheta_o, out Float sine, out Float cosine)
+        private void Tilted(int lobe, Float sinTheta_o, Float cosTheta_o, Float* sine, Float* cosine)
         {
             Float sin2 = 2 * cosAlpha * sinAlpha, cos2 = pbrt.Sqr(cosAlpha) - pbrt.Sqr(sinAlpha);
             Float sin4 = 2 * cos2 * sin2, cos4 = pbrt.Sqr(cos2) - pbrt.Sqr(sin2);
             if (lobe == 0)
             {
-                sine = sinTheta_o * cos2 - cosTheta_o * sin2;
-                cosine = cosTheta_o * cos2 + sinTheta_o * sin2;
+                *sine = sinTheta_o * cos2 - cosTheta_o * sin2;
+                *cosine = cosTheta_o * cos2 + sinTheta_o * sin2;
             }
             else if (lobe == 1)
             {
-                sine = sinTheta_o * cosAlpha + cosTheta_o * sinAlpha;
-                cosine = cosTheta_o * cosAlpha - sinTheta_o * sinAlpha;
+                *sine = sinTheta_o * cosAlpha + cosTheta_o * sinAlpha;
+                *cosine = cosTheta_o * cosAlpha - sinTheta_o * sinAlpha;
             }
             else
             {
-                sine = sinTheta_o * cos4 + cosTheta_o * sin4;
-                cosine = cosTheta_o * cos4 - sinTheta_o * sin4;
+                *sine = sinTheta_o * cos4 + cosTheta_o * sin4;
+                *cosine = cosTheta_o * cos4 - sinTheta_o * sin4;
             }
-            cosine = std.abs(cosine);
+            *cosine = std.abs(*cosine);
         }
 
         // The density of a lobe at wi for each solid angle (its attenuation apart): Mp N of the lobes that are not scattered, and
@@ -447,7 +452,9 @@ namespace pbrt
             }
             if (lobe < 3)
             {
-                Tilted(lobe, sinTheta_o, cosTheta_o, out Float sine, out Float cosine);
+                Float cosine;
+                Float sine;
+                Tilted(lobe, sinTheta_o, cosTheta_o, &sine, &cosine);
                 Float variance = lobe == 0 ? v0 : lobe == 1 ? 0.25f * v0 : 4 * v0;
                 return HairBxDF.Mp(cosTheta_i, cosine, sinTheta_i, sine, variance) * pbrt.TrimmedLogistic(dphi, s, -pbrt.Pi, pbrt.Pi);
             }

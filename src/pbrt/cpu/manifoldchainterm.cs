@@ -42,48 +42,48 @@ namespace pbrt
         // unmoved vertex has, turned across the normal there (the constraint is then a smooth function of the place, whatever the
         // parameterization of the surface does between the two points)
         static bool MovedVertex(ManifoldTracer tracer, Float time, ManifoldChainVertex vertex, Vector3<double> baseS, Vector3<double> baseT, double a, double b,
-                                out Vector3<double> p, out Vector3<double> s, out Vector3<double> t)
+                                Vector3<double>* p, Vector3<double>* s, Vector3<double>* t)
         {
             if (tracer == null)
             {
-                LocalVertex(vertex.v, a, b, out p, out s, out t);
+                LocalVertex(vertex.v, a, b, out *p, out *s, out *t);
                 return true;
             }
-            p = new Vector3<double>(vertex.v.p);
-            s = baseS;
-            t = baseT;
+            *p = new Vector3<double>(vertex.v.p);
+            *s = baseS;
+            *t = baseT;
             Point3f moved = vertex.v.p + (Float)a * vertex.v.dpdu + (Float)b * vertex.v.dpdv;
             Float gap = (Float)(0.5 * (std.abs(a) + std.abs(b)));
             if (!Reproject(tracer, moved, vertex.v.gn, gap, time, out SurfaceInteraction intr, out BSDF bsdf))
             {
                 return false;
             }
-            p = new Vector3<double>(intr.p());
+            *p = new Vector3<double>(intr.p());
             Vector3<double> n = Normalize(new Vector3<double>(intr.shading.n));
             if (Dot(n, new Vector3<double>(vertex.v.n)) < 0)
             {
                 n = n * -1.0;
             }
-            s = baseS - n * Dot(n, baseS);
-            if (Dot(s, s) < 1e-12)
+            *s = baseS - n * Dot(n, baseS);
+            if (Dot(*s, *s) < 1e-12)
             {
                 return false;
             }
-            s = Normalize(s);
-            t = Cross(n, s);
-            if (Dot(t, baseT) < 0)
+            *s = Normalize(*s);
+            *t = Cross(n, *s);
+            if (Dot(*t, baseT) < 0)
             {
-                t = t * -1.0;
+                *t = *t * -1.0;
             }
             return true;
         }
 
         // The constraint of a vertex (ChainResidual): the two components across the normal of the half vector of its two segments
         static bool LocalResidual(Vector3<double> pPrev, Vector3<double> pNext, bool hasDirNext, Vector3<double> dirNext, Vector3<double> p, Vector3<double> s, Vector3<double> t,
-                                  Vector3<double> gn, double etaVertex, out double cx, out double cy)
+                                  Vector3<double> gn, double etaVertex, double* cx, double* cy)
         {
-            cx = 0;
-            cy = 0;
+            *cx = 0;
+            *cy = 0;
             Vector3<double> wi = pPrev - p;
             double r0 = Length(wi);
             if (r0 < 1e-4)
@@ -122,8 +122,8 @@ namespace pbrt
                 return false;
             }
             h = h * (1 / l);
-            cx = Dot(s, h);
-            cy = Dot(t, h);
+            *cx = Dot(s, h);
+            *cy = Dot(t, h);
             return true;
         }
 
@@ -189,10 +189,16 @@ namespace pbrt
                 double step = (tracer == null ? 1e-5 : 3e-4) * std.max(1e-3, std.min(Length(points[i] - points[i + 1]), ep.isDir && i == n - 1 ? double.MaxValue : Length(points[i + 2] - points[i + 1])));
                 for (int k = 0; k < 2; ++k)
                 {
-                    if (!MovedVertex(tracer, time, chain[i], tangentS[i], tangentT[i], k == 0 ? step : 0, k == 0 ? 0 : step, out Vector3<double> pPlus,
-                                     out Vector3<double> sPlus, out Vector3<double> tPlus) ||
-                        !MovedVertex(tracer, time, chain[i], tangentS[i], tangentT[i], k == 0 ? -step : 0, k == 0 ? 0 : -step, out Vector3<double> pMinus,
-                                     out Vector3<double> sMinus, out Vector3<double> tMinus))
+                    Vector3<double> tMinus;
+                    Vector3<double> sMinus;
+                    Vector3<double> pMinus;
+                    Vector3<double> tPlus;
+                    Vector3<double> sPlus;
+                    Vector3<double> pPlus;
+                    if (!MovedVertex(tracer, time, chain[i], tangentS[i], tangentT[i], k == 0 ? step : 0, k == 0 ? 0 : step, &pPlus,
+                                     &sPlus, &tPlus) ||
+                        !MovedVertex(tracer, time, chain[i], tangentS[i], tangentT[i], k == 0 ? -step : 0, k == 0 ? 0 : -step, &pMinus,
+                                     &sMinus, &tMinus))
                     {
                         failWhy = "geo-traced-vertex";
                         return false;
@@ -209,24 +215,24 @@ namespace pbrt
                         bool ok;
                         if (j == i)
                         {
-                            ok = LocalResidual(points[j], points[j + 2], hasDirNext, endDirection, pPlus, sPlus, tPlus, gn, chain[j].etaVertex, out xPlus, out yPlus);
-                            ok = LocalResidual(points[j], points[j + 2], hasDirNext, endDirection, pMinus, sMinus, tMinus, gn, chain[j].etaVertex, out xMinus,
-                                               out yMinus) && ok;
+                            ok = LocalResidual(points[j], points[j + 2], hasDirNext, endDirection, pPlus, sPlus, tPlus, gn, chain[j].etaVertex, &xPlus, &yPlus);
+                            ok = LocalResidual(points[j], points[j + 2], hasDirNext, endDirection, pMinus, sMinus, tMinus, gn, chain[j].etaVertex, &xMinus,
+                                               &yMinus) && ok;
                         }
                         else if (j == i - 1)
                         {
                             // (the moved vertex is the next one of the vertex j)
-                            ok = LocalResidual(points[j], pPlus, false, endDirection, points[j + 1], tangentS[j], tangentT[j], gn, chain[j].etaVertex, out xPlus,
-                                               out yPlus);
-                            ok = LocalResidual(points[j], pMinus, false, endDirection, points[j + 1], tangentS[j], tangentT[j], gn, chain[j].etaVertex, out xMinus,
-                                               out yMinus) && ok;
+                            ok = LocalResidual(points[j], pPlus, false, endDirection, points[j + 1], tangentS[j], tangentT[j], gn, chain[j].etaVertex, &xPlus,
+                                               &yPlus);
+                            ok = LocalResidual(points[j], pMinus, false, endDirection, points[j + 1], tangentS[j], tangentT[j], gn, chain[j].etaVertex, &xMinus,
+                                               &yMinus) && ok;
                         }
                         else
                         {
                             ok = LocalResidual(pPlus, points[j + 2], hasDirNext, endDirection, points[j + 1], tangentS[j], tangentT[j], gn, chain[j].etaVertex,
-                                               out xPlus, out yPlus);
+                                               &xPlus, &yPlus);
                             ok = LocalResidual(pMinus, points[j + 2], hasDirNext, endDirection, points[j + 1], tangentS[j], tangentT[j], gn, chain[j].etaVertex,
-                                               out xMinus, out yMinus) && ok;
+                                               &xMinus, &yMinus) && ok;
                         }
                         if (!ok)
                         {
@@ -255,16 +261,16 @@ namespace pbrt
                 if (ep.isDir)
                 {
                     ok = LocalResidual(points[last], points[n + 1], true, Normalize(endDirection + axis * endStep), points[n], tangentS[last], tangentT[last],
-                                       lastNormal, chain[last].etaVertex, out xPlus, out yPlus);
+                                       lastNormal, chain[last].etaVertex, &xPlus, &yPlus);
                     ok = LocalResidual(points[last], points[n + 1], true, Normalize(endDirection - axis * endStep), points[n], tangentS[last], tangentT[last],
-                                       lastNormal, chain[last].etaVertex, out xMinus, out yMinus) && ok;
+                                       lastNormal, chain[last].etaVertex, &xMinus, &yMinus) && ok;
                 }
                 else
                 {
                     ok = LocalResidual(points[last], points[n + 1] + axis * endStep, false, endDirection, points[n], tangentS[last], tangentT[last], lastNormal,
-                                       chain[last].etaVertex, out xPlus, out yPlus);
+                                       chain[last].etaVertex, &xPlus, &yPlus);
                     ok = LocalResidual(points[last], points[n + 1] - axis * endStep, false, endDirection, points[n], tangentS[last], tangentT[last], lastNormal,
-                                       chain[last].etaVertex, out xMinus, out yMinus) && ok;
+                                       chain[last].etaVertex, &xMinus, &yMinus) && ok;
                 }
                 if (!ok)
                 {

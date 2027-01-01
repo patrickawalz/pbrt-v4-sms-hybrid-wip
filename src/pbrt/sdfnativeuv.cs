@@ -36,7 +36,7 @@ namespace pbrt
 
         // The fraction of the length of the profile (q0, y0) to (q1, y1) to (q2, y2) to (q3, y3) at its point nearest to (q, y): the
         // profile of a solid of revolution from the center of one cap, over the side, to the center of the other
-        public static Float Profile(Float q, Float y, Float q0, Float y0, Float q1, Float y1, Float q2, Float y2, Float q3, Float y3)
+        public static unsafe Float Profile(Float q, Float y, Float q0, Float y0, Float q1, Float y1, Float q2, Float y2, Float q3, Float y3)
         {
             Float l0 = std.sqrt((q1 - q0) * (q1 - q0) + (y1 - y0) * (y1 - y0)), l1 = std.sqrt((q2 - q1) * (q2 - q1) + (y2 - y1) * (y2 - y1));
             Float l2 = std.sqrt((q3 - q2) * (q3 - q2) + (y3 - y2) * (y3 - y2));
@@ -46,13 +46,13 @@ namespace pbrt
                 return 0;
             }
             Float best = Float.PositiveInfinity, along = 0;
-            Segment(q, y, q0, y0, q1, y1, 0, ref best, ref along);
-            Segment(q, y, q1, y1, q2, y2, l0, ref best, ref along);
-            Segment(q, y, q2, y2, q3, y3, l0 + l1, ref best, ref along);
+            Segment(q, y, q0, y0, q1, y1, 0, &best, &along);
+            Segment(q, y, q1, y1, q2, y2, l0, &best, &along);
+            Segment(q, y, q2, y2, q3, y3, l0 + l1, &best, &along);
             return along / total;
         }
 
-        private static void Segment(Float q, Float y, Float qa, Float ya, Float qb, Float yb, Float start, ref Float best, ref Float along)
+        private static unsafe void Segment(Float q, Float y, Float qa, Float ya, Float qb, Float yb, Float start, Float* best, Float* along)
         {
             Float ex = qb - qa, ey = yb - ya, length2 = ex * ex + ey * ey;
             if (!(length2 > 0))
@@ -61,10 +61,10 @@ namespace pbrt
             }
             Float t = std.min(std.max(((q - qa) * ex + (y - ya) * ey) / length2, 0), 1);
             Float dx = q - (qa + ex * t), dy = y - (ya + ey * t), distance = dx * dx + dy * dy;
-            if (distance < best)
+            if (distance < *best)
             {
-                best = distance;
-                along = start + t * std.sqrt(length2);
+                *best = distance;
+                *along = start + t * std.sqrt(length2);
             }
         }
 

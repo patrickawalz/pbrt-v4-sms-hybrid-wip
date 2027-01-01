@@ -139,18 +139,18 @@ namespace pbrt
 
         // Random configurations (the radius is 1): the point at the distance depth from the plane of the disk and the lateral offset from the axis, including
         // grazing and nearly in-plane points, and points on the axis
-        private static void RandomConfiguration(Random random, int index, out double depth, out double lateral)
+        private static void RandomConfiguration(Random random, int index, double* depth, double* lateral)
         {
             double scale = std.pow(10, random.NextDouble() * 3 - 1.2);
-            depth = scale * (0.02 + random.NextDouble());
-            lateral = scale * random.NextDouble() * 3;
+            *depth = scale * (0.02 + random.NextDouble());
+            *lateral = scale * random.NextDouble() * 3;
             if (index % 7 == 0)
             {
-                lateral = 0;
+                *lateral = 0;
             }
             if (index % 5 == 0)
             {
-                depth *= 0.01;
+                *depth *= 0.01;
             }
         }
 
@@ -164,7 +164,7 @@ namespace pbrt
             for (int test = 0; test < 3000; ++test)
             {
                 double depth, lateral;
-                RandomConfiguration(random, test, out depth, out lateral);
+                RandomConfiguration(random, test, &depth, &lateral);
                 // the point at (lateral, 0, depth) over a disk at the origin of radius 1 with the normal +z
                 DiskSolidAngleMapping mapping = mappings[test % 3];
                 DiskSolidAngleSampler sampler = default(DiskSolidAngleSampler);
@@ -241,7 +241,7 @@ namespace pbrt
                 Float height = 0.25f;
                 Disk disk = new Disk(t, ti, false, height, (Float)radius, 0, 360, sampling);
                 double depth, lateral;
-                RandomConfiguration(random, test * 3 + 1, out depth, out lateral);
+                RandomConfiguration(random, test * 3 + 1, &depth, &lateral);
                 depth = std.max(depth, 0.1);
                 // the reference point in object space, on either side of the disk, then in render space
                 double azimuth = random.NextDouble() * 2 * Math.PI;
@@ -253,7 +253,7 @@ namespace pbrt
                 ShapeSampleContext ctx = new ShapeSampleContext(new Point3fi(p, new Vector3f(0, 0, 0)), ns, ns, 0);
 
                 DiskSolidAngleSampler sampler;
-                EXPECT_TRUE(disk.PrepareSolidAngleSampler(p, out sampler));
+                EXPECT_TRUE(disk.PrepareSolidAngleSampler(p, &sampler));
                 double omega = DiskSolidAngleByQuadrature(radius, depth, lateral);
 
                 const int cells = 6;
@@ -393,13 +393,13 @@ namespace pbrt
             Point3f above = new Point3f(0.3f, 0.2f, 1.1f);
             Point3f inPlane = new Point3f(2.0f, 0.1f, 0.0f);
             DiskSolidAngleSampler sampler;
-            EXPECT_TRUE(new Disk(id, id, false, 0, 1, 0, 360, "polar").PrepareSolidAngleSampler(above, out sampler));
-            EXPECT_FALSE(new Disk(id, id, false, 0, 1, 0, 360, "area").PrepareSolidAngleSampler(above, out sampler));
-            EXPECT_FALSE(new Disk(id, id, false, 0, 1, 0.3f, 360, "polar").PrepareSolidAngleSampler(above, out sampler));
-            EXPECT_FALSE(new Disk(id, id, false, 0, 1, 0, 200, "polar").PrepareSolidAngleSampler(above, out sampler));
-            EXPECT_FALSE(new Disk(id, id, false, 0, 1, 0, 360, "polar").PrepareSolidAngleSampler(inPlane, out sampler));
+            EXPECT_TRUE(new Disk(id, id, false, 0, 1, 0, 360, "polar").PrepareSolidAngleSampler(above, &sampler));
+            EXPECT_FALSE(new Disk(id, id, false, 0, 1, 0, 360, "area").PrepareSolidAngleSampler(above, &sampler));
+            EXPECT_FALSE(new Disk(id, id, false, 0, 1, 0.3f, 360, "polar").PrepareSolidAngleSampler(above, &sampler));
+            EXPECT_FALSE(new Disk(id, id, false, 0, 1, 0, 200, "polar").PrepareSolidAngleSampler(above, &sampler));
+            EXPECT_FALSE(new Disk(id, id, false, 0, 1, 0, 360, "polar").PrepareSolidAngleSampler(inPlane, &sampler));
             Transform squash = Scale(1.5f, 0.7f, 1.1f);
-            EXPECT_FALSE(new Disk(squash, Inverse(squash), false, 0, 1, 0, 360, "polar").PrepareSolidAngleSampler(above, out sampler));
+            EXPECT_FALSE(new Disk(squash, Inverse(squash), false, 0, 1, 0, 360, "polar").PrepareSolidAngleSampler(above, &sampler));
 
             // the fallbacks still sample, and PDF agrees with Sample
             Random random = new Random(5);

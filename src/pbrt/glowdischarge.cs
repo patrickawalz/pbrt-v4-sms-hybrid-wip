@@ -700,16 +700,16 @@ namespace pbrt
 
         // The tristimulus values of one watt of the spectrum (per 683 lumens: Y is the luminous efficiency), each line or band as
         // the Gaussian that it is rendered as (a line of the width of a Doppler broadening is a point)
-        public void Tristimulus(out double X, out double Y, out double Z)
+        public unsafe void Tristimulus(double* X, double* Y, double* Z)
         {
-            X = 0;
-            Y = 0;
-            Z = 0;
+            *X = 0;
+            *Y = 0;
+            *Z = 0;
             for (int i = 0; i < centre.Length; ++i)
             {
-                X += share[i] * Smoothed(Spectra.X(), centre[i], width[i]);
-                Y += share[i] * Smoothed(Spectra.Y(), centre[i], width[i]);
-                Z += share[i] * Smoothed(Spectra.Z(), centre[i], width[i]);
+                *X += share[i] * Smoothed(Spectra.X(), centre[i], width[i]);
+                *Y += share[i] * Smoothed(Spectra.Y(), centre[i], width[i]);
+                *Z += share[i] * Smoothed(Spectra.Z(), centre[i], width[i]);
             }
         }
 
@@ -767,10 +767,10 @@ namespace pbrt
         }
 
         // The strength of the emission at a point, the speed of the drift times the density of the electrons (equation 4)
-        public double Emission(double s, double r)
+        public unsafe double Emission(double s, double r)
         {
             double integral;
-            return Solve(s, r, out integral);
+            return Solve(s, r, &integral);
         }
 
         // The right-hand sides of equations 14 over the rate of the variable of integration: the length s along a line of
@@ -804,9 +804,9 @@ namespace pbrt
 
         // The emission at (s, r), and the integral of the emission along the path to there (laminar: over the length from
         // the inlet; extruding: over the cross section from the wall inward)
-        public double Solve(double s, double r, out double integral)
+        public unsafe double Solve(double s, double r, double* integral)
         {
-            integral = 0;
+            *integral = 0;
             double fixedCoordinate, end;
             if (laminar)
             {
@@ -900,7 +900,7 @@ namespace pbrt
                 }
                 h *= std.min(5.0, std.max(0.2, 0.9 * std.pow(std.max(error, 1e-10), -0.2)));
             }
-            integral = y[3];
+            *integral = y[3];
             double here = laminar ? Speed(s, r) : Speed(s, std.min(r, radius));
             return here * std.exp(std.min(y[0], 700.0));
         }
@@ -937,7 +937,7 @@ namespace pbrt
         }
 
         // The integral of the emission over the volume of a straight tube, and the largest emission that the rule meets
-        public double VolumeIntegral(out double largest)
+        public unsafe double VolumeIntegral(out double largest)
         {
             const int Count = 32;
             double[] nodes, weights;
@@ -950,7 +950,7 @@ namespace pbrt
                 {
                     double r = radius * nodes[i];
                     double alongLength;
-                    largest = std.max(largest, Solve(length, r, out alongLength));
+                    largest = std.max(largest, Solve(length, r, &alongLength));
                     total += weights[i] * radius * 2 * Math.PI * r * alongLength;
                     for (int j = 1; j < 16; ++j)
                     {
@@ -964,7 +964,7 @@ namespace pbrt
             {
                 double s = decay == 0 ? 0 : length * nodes[j];
                 double section;
-                Solve(s, radius * 1e-13, out section);
+                Solve(s, radius * 1e-13, &section);
                 total += (decay == 0 ? length : weights[j] * length) * section;
                 for (int i = 0; i < Count; ++i)
                 {
@@ -1065,14 +1065,16 @@ namespace pbrt
                         Float nearest = Infinity;
                         for (int s = 0; s + 1 < points.Length; ++s)
                         {
-                            nearest = std.min(nearest, SegmentDistance(middle, s, out Float along));
+                            Float along;
+                            nearest = std.min(nearest, SegmentDistance(middle, s, &along));
                         }
                         near.Clear();
                         if (nearest - reach < radius)
                         {
                             for (int s = 0; s + 1 < points.Length; ++s)
                             {
-                                if (SegmentDistance(middle, s, out Float along) <= nearest + 2 * reach)
+                                Float along;
+                                if (SegmentDistance(middle, s, &along) <= nearest + 2 * reach)
                                 {
                                     near.Add(s);
                                 }
@@ -1122,7 +1124,7 @@ namespace pbrt
                     {
                         Bounds3f unit = majorantGrid.VoxelBounds(x, y, z);
                         double most;
-                        majorantGrid.Set(x, y, z, field.Reaches(bounds.Lerp(unit.pMin), bounds.Lerp(unit.pMax), out most) ? 1 : 0);
+                        majorantGrid.Set(x, y, z, field.Reaches(bounds.Lerp(unit.pMin), bounds.Lerp(unit.pMax), &most) ? 1 : 0);
                     }
                 }
             }
@@ -1135,13 +1137,13 @@ namespace pbrt
 
         // The distance of a point to a segment of the centre line; `along` is where the foot of the perpendicular falls,
         // 0 to 1 on the segment and outside beyond its ends
-        private Float SegmentDistance(Point3f p, int segment, out Float along)
+        private Float SegmentDistance(Point3f p, int segment, Float* along)
         {
             Point3f a = points[segment];
             Vector3f d = points[segment + 1] - a;
             Float lengthSquared = LengthSquared(d);
-            along = lengthSquared > 0 ? Dot(p - a, d) / lengthSquared : 0;
-            Float clamped = Clamp(along, 0, 1);
+            *along = lengthSquared > 0 ? Dot(p - a, d) / lengthSquared : 0;
+            Float clamped = Clamp(*along, 0, 1);
             return Length(p - (a + clamped * d));
         }
 
@@ -1164,10 +1166,10 @@ namespace pbrt
 
         // The coordinates of a point of the space of the medium in the tube: the length along the centre line and the
         // distance from it; false outside the gas (beyond the wall, or beyond the two flat ends)
-        public bool TubeCoordinates(Point3f p, out double along, out double distance)
+        public bool TubeCoordinates(Point3f p, double* along, double* distance)
         {
-            along = 0;
-            distance = 0;
+            *along = 0;
+            *distance = 0;
             Vector3f offset = bounds.Offset(p);
             if (offset.x < 0 || offset.x > 1 || offset.y < 0 || offset.y > 1 || offset.z < 0 || offset.z > 1)
             {
@@ -1184,7 +1186,8 @@ namespace pbrt
             int nearestSegment = -1;
             foreach (int s in near)
             {
-                Float d = SegmentDistance(p, s, out Float t);
+                Float t;
+                Float d = SegmentDistance(p, s, &t);
                 if (d < nearest)
                 {
                     nearest = d;
@@ -1200,8 +1203,8 @@ namespace pbrt
             {
                 return false;
             }
-            along = start[nearestSegment] + Clamp(nearestAlong, 0, 1) * (start[nearestSegment + 1] - start[nearestSegment]);
-            distance = nearest;
+            *along = start[nearestSegment] + Clamp(nearestAlong, 0, 1) * (start[nearestSegment + 1] - start[nearestSegment]);
+            *distance = nearest;
             return true;
         }
 
@@ -1289,7 +1292,7 @@ namespace pbrt
                 return field.SourceAt(p);
             }
             double along, distance;
-            if (!TubeCoordinates(p, out along, out distance))
+            if (!TubeCoordinates(p, &along, &distance))
             {
                 return 0;
             }
@@ -1323,7 +1326,7 @@ namespace pbrt
                 }
                 return new MediumProperties { sigma_a = new SampledSpectrum(absorption), sigma_s = new SampledSpectrum(0f), phase = phase, Le = Le };
             }
-            if (TubeCoordinates(renderFromMedium.ApplyInverse(p), out along, out distance))
+            if (TubeCoordinates(renderFromMedium.ApplyInverse(p), &along, &distance))
             {
                 double source = Source(along, distance);
                 if (source > 0)
@@ -1384,7 +1387,7 @@ namespace pbrt
             {
                 // (the largest source at the nodes within the box, and never less than a hundredth of the largest of the field)
                 double fieldMost;
-                if (!field.Reaches(low, high, out fieldMost))
+                if (!field.Reaches(low, high, &fieldMost))
                 {
                     return 0;
                 }
@@ -1396,7 +1399,8 @@ namespace pbrt
             int nearestSegment = 0;
             for (int s = 0; s + 1 < points.Length; ++s)
             {
-                Float d = SegmentDistance(middle, s, out Float t);
+                Float t;
+                Float d = SegmentDistance(middle, s, &t);
                 if (d < nearest)
                 {
                     nearest = d;

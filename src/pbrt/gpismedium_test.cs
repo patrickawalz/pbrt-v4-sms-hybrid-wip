@@ -390,7 +390,7 @@ namespace pbrt
                 }
                 Float k, slope;
                 Vector3f e;
-                medium.LevelTerms(p, 1, out k, out slope, out e);
+                medium.LevelTerms(p, 1, &k, &slope, &e);
                 double[] expected = new double[] { k * unit[0] + slope * e.x * e.x, k * unit[1] + slope * e.y * e.y, k * unit[2] + slope * e.z * e.z };
                 for (int i = 0; i < 3; ++i)
                 {

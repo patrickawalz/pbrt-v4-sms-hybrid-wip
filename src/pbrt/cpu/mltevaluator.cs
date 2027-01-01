@@ -220,8 +220,8 @@ namespace pbrt
                     pstd.optional<Point2f> pRasterConnection = default;
                     Float misWeight = 0;
                     SampledSpectrum strategyL = BDPT.ConnectBDPT(integrator, ref lambda, lightVertices, cameraVertices, s, t,
-                                                                 lightSampler, camera, sampler, ref pRasterConnection,
-                                                                 ref misWeight, sensor, -crdRay.d, pathAov);
+                                                                 lightSampler, camera, sampler, &pRasterConnection,
+                                                                 &misWeight, sensor, -crdRay.d, pathAov);
                     strategyLayers.Add(strategyL);
                     Lval += strategyL;
                 }
@@ -286,8 +286,8 @@ namespace pbrt
             AovBuffer aovBuffer = camera.GetFilm().GetAovBuffer();
             AovSample pathAov = aovBuffer != null ? aovBuffer.CreateSample() : null;
             SampledSpectrum Lval = BDPT.ConnectBDPT(integrator, ref lambda, lightVertices, cameraVertices, s, 1,
-                                                    lightSampler, camera, sampler, ref pRasterNew,
-                                                    ref misWeight, sensor, -crdRay.d, pathAov);
+                                                    lightSampler, camera, sampler, &pRasterNew,
+                                                    &misWeight, sensor, -crdRay.d, pathAov);
             Lval *= (Float)nStrategies;
             pathAov?.Scale((Float)nStrategies);
             if (pRasterNew)

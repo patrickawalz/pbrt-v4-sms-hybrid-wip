@@ -50,7 +50,7 @@ namespace pbrt
         {
             Spectrum absorption, emission;
             Float yield;
-            ASSERT_TRUE(Fluorophore.Preset("fluorescein", out absorption, out emission, out yield));
+            ASSERT_TRUE(Fluorophore.Preset("fluorescein", out absorption, out emission, &yield));
             Fluorophore fluorophore = new Fluorophore(absorption, emission, yield, 1.0f);
             double integral = 0;
             for (Float l = Lambda_min + 0.5f; l < Lambda_max; l += 1)

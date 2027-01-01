@@ -222,9 +222,9 @@ namespace pbrt
             return n;
         }
 
-        private static Transform randomTransform(ref RNG rngRef)
+        private static Transform randomTransform(RNG* rngRef)
         {
-            RNG rng = rngRef;
+            RNG rng = *rngRef;
             Transform t = new Transform();
             Func<double> rr = () => -10.0 + 20.0 * rng.Uniform<Float>();
             Func<Float> rt = () =>
@@ -243,7 +243,7 @@ namespace pbrt
                 Point2f u = new Point2f(ua, ub);
                 t = t * Rotate((Float)(rr() * 20.0), SampleUniformSphere(u));
             }
-            rngRef = rng;
+            *rngRef = rng;
             return t;
         }
 
@@ -263,7 +263,7 @@ namespace pbrt
                 Sphere sphere = new Sphere(identity, identity, false, radius, zMin, zMax, phiMax);
                 EXPECT_EQ(0, TestReintersectConvex(sphere, ref rng), i.ToString());
 
-                Transform tr = randomTransform(ref rng);
+                Transform tr = randomTransform(&rng);
                 Transform ti = Inverse(tr);
                 Sphere tsphere = new Sphere(tr, ti, false, radius, zMin, zMax, phiMax);
                 EXPECT_EQ(0, TestReintersectConvex(tsphere, ref rng), i + ", tr " + tr);
@@ -344,7 +344,7 @@ namespace pbrt
 
                 EXPECT_EQ(0, TestReintersectConvex(cyl, ref rng), i.ToString());
 
-                Transform tr = randomTransform(ref rng);
+                Transform tr = randomTransform(&rng);
                 Transform ti = Inverse(tr);
                 Cylinder tcyl = new Cylinder(tr, ti, false, radius, zMin, zMax, phiMax);
                 EXPECT_EQ(0, TestReintersectConvex(tcyl, ref rng), i.ToString());

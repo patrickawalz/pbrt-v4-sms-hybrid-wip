@@ -59,9 +59,9 @@ namespace pbrt
         // The direction in which the light that comes to the point along `d0` (from the light to the point) leaves the surface of the normal `n` (not
         // of unit length): reflected (`eta` = 0), or refracted into a medium of the relative index `eta` (sin(refracted) = eta sin(incident)). False
         // where the light comes from behind the normal or is reflected totally.
-        public static bool Leaving(Vector3<double> d0, Vector3<double> n, double eta, out Vector3<double> d1)
+        public static unsafe bool Leaving(Vector3<double> d0, Vector3<double> n, double eta, Vector3<double>* d1)
         {
-            d1 = default;
+            *d1 = default;
             double nd = Dot(n, d0);
             if (nd >= 0)
             {
@@ -70,7 +70,7 @@ namespace pbrt
             double nn = Dot(n, n);
             if (eta == 0)
             {
-                d1 = d0 * nn - n * (2 * nd);
+                *d1 = d0 * nn - n * (2 * nd);
                 return true;
             }
             double beta = nn * Dot(d0, d0) - (nn * Dot(d0, d0) - nd * nd) * eta * eta;
@@ -78,7 +78,7 @@ namespace pbrt
             {
                 return false;
             }
-            d1 = (d0 * nn - n * nd) * eta - n * std.sqrt(beta);
+            *d1 = (d0 * nn - n * nd) * eta - n * std.sqrt(beta);
             return true;
         }
 
@@ -266,7 +266,7 @@ namespace pbrt
 
         // Newton's iteration from a point of the part; the root is kept where it lies in the triangle and near the part, is a path by the law itself,
         // and was not found before
-        static void Newton(BernsteinPolynomial plane, BernsteinPolynomial law, BernsteinPolynomial planeDu, BernsteinPolynomial planeDv,
+        static unsafe void Newton(BernsteinPolynomial plane, BernsteinPolynomial law, BernsteinPolynomial planeDu, BernsteinPolynomial planeDv,
                            BernsteinPolynomial lawDu, BernsteinPolynomial lawDv, Part part, double u, double v, Vector3<double> xD, Vector3<double> xL, Vector3<double> p0, Vector3<double> e1,
                            Vector3<double> e2, Vector3<double> n0, Vector3<double> m1, Vector3<double> m2, double eta, List<double> roots, int first)
         {
@@ -316,7 +316,8 @@ namespace pbrt
             // the law itself: the light of xL leaves the point towards xD
             Vector3<double> x = p0 + e1 * u + e2 * v;
             Vector3<double> n = n0 + m1 * u + m2 * v;
-            if (!Leaving(x - xL, n, eta, out Vector3<double> leaving))
+            Vector3<double> leaving;
+            if (!Leaving(x - xL, n, eta, &leaving))
             {
                 return;
             }

@@ -162,7 +162,7 @@ namespace pbrt
         // The reflectance and the transmittance of the films written out one by one, by their characteristic matrices (Abeles):
         // another route than the amplitudes of FrBraggPolarised(), in double precision
         static void Characteristic(double cosine, double ambient, Float[] eta, Float[] k, Float[] thickness, int repeat, double wavelength,
-                                   bool perpendicular, out double R, out double T)
+                                   bool perpendicular, double* R, double* T)
         {
             System.Numerics.Complex i = new System.Numerics.Complex(0, 1);
             double snell = ambient * std.sqrt(1 - cosine * cosine);
@@ -190,8 +190,8 @@ namespace pbrt
             }
             System.Numerics.Complex sum = admittance * b + c;
             System.Numerics.Complex r = (admittance * b - c) / sum;
-            R = r.Real * r.Real + r.Imaginary * r.Imaginary;
-            T = 4 * admittance * admittance / (sum.Real * sum.Real + sum.Imaginary * sum.Imaginary);
+            *R = r.Real * r.Real + r.Imaginary * r.Imaginary;
+            *T = 4 * admittance * admittance / (sum.Real * sum.Real + sum.Imaginary * sum.Imaginary);
         }
 
         // Films that absorb: the closed form is the films written out; a film of the index of its surroundings absorbs as
@@ -220,11 +220,11 @@ namespace pbrt
                 FrBraggPolarised(cosine, ambient, eta, k, thickness, repeat, false, wavelength, new pstd.complex(ambient), out fs, out fp, out ds, out dp,
                                  out dsT, out dpT, out ts, out tp);
                 double R, T;
-                Characteristic(cosine, ambient, eta, k, thickness, repeat, wavelength, true, out R, out T);
+                Characteristic(cosine, ambient, eta, k, thickness, repeat, wavelength, true, &R, &T);
                 worst = std.max(worst, std.max(std.abs(R - fs), std.abs(T - ts)));
                 most = std.max(most, 1 - R - T);
                 EXPECT_GT(1 - fs - ts, -1e-4);
-                Characteristic(cosine, ambient, eta, k, thickness, repeat, wavelength, false, out R, out T);
+                Characteristic(cosine, ambient, eta, k, thickness, repeat, wavelength, false, &R, &T);
                 worst = std.max(worst, std.max(std.abs(R - fp), std.abs(T - tp)));
                 EXPECT_GT(1 - fp - tp, -1e-4);
                 if (trial % 5 == 0)

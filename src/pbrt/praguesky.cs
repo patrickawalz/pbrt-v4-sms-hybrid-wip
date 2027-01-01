@@ -179,7 +179,9 @@ namespace pbrt
             {
                 pbrt.ErrorExit(loc, "\"prague\": \"visibility\" must be positive (kilometres).");
             }
-            Directions(renderFromLight, parameters, loc, "prague", LowestSun, out Vector3f zenith, out Vector3f toSun);
+            Vector3f toSun;
+            Vector3f zenith;
+            Directions(renderFromLight, parameters, loc, "prague", LowestSun, &zenith, &toSun);
             PragueSkyLight light = null;
             try
             {

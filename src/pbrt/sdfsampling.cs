@@ -471,13 +471,13 @@ namespace pbrt
 
         // A point of the surface (object space) chosen for the receiving point (render space) in proportion to the importance of the
         // triangles; areaDensity is the density per unit of area (render space) of the point
-        public Vector3f SampleFrom(Vector3f receiver, Float u0, Float u1, out Float areaDensity)
+        public unsafe Vector3f SampleFrom(Vector3f receiver, Float u0, Float u1, Float* areaDensity)
         {
             int t = lightTree.Sample(receiver, u0, out Float probability, out Float remainder);
             Float root = std.sqrt(remainder);
             Float b0 = 1 - root, b1 = u1 * root;
             Vector3f p = Vertex(t, 0) * b0 + Vertex(t, 1) * b1 + Vertex(t, 2) * (1 - b0 - b1);
-            areaDensity = triangleAreas[t] > 0 ? probability / triangleAreas[t] : 0;
+            *areaDensity = triangleAreas[t] > 0 ? probability / triangleAreas[t] : 0;
             return Project(p);
         }
 

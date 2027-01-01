@@ -93,31 +93,31 @@ namespace pbrt
 
         // What the BxDF returns of the light from wo with a value (not in a direction of its own), in the upper hemisphere
         // and in the lower one: by its value over uniform directions, and by its samples. Mean and error of each.
-        static void Returned(BxDF bxdf, Vector3f wo, int count, ref RNG rng, double[] value, double[] valueError, double[] samples, double[] sampleError,
-                             out double largest, out double all)
+        static void Returned(BxDF bxdf, Vector3f wo, int count, RNG* rng, double[] value, double[] valueError, double[] samples, double[] sampleError,
+                             double* largest, double* all)
         {
             double[] sum = new double[4], squares = new double[4];
-            largest = 0;
-            all = 0;
+            *largest = 0;
+            *all = 0;
             for (int i = 0; i < count; ++i)
             {
-                Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                Vector3f wi = SampleUniformSphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()));
                 double v = bxdf.f(wo, wi, TransportMode.Radiance)[0] * AbsCosTheta(wi) * 4 * Math.PI;
                 int side = wi.z > 0 ? 0 : 1;
                 sum[side] += v;
                 squares[side] += v * v;
-                pstd.optional<BSDFSample> bs = bxdf.Sample_f(wo, rng.Uniform<Float>(), new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()),
+                pstd.optional<BSDFSample> bs = bxdf.Sample_f(wo, rng->Uniform<Float>(), new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()),
                                                              TransportMode.Radiance, BxDFReflTransFlags.All);
                 if (bs && bs.value().pdf > 0)
                 {
                     double w = bs.value().f[0] * AbsCosTheta(bs.value().wi) / bs.value().pdf;
-                    all += w / count;
+                    *all += w / count;
                     if (!bs.value().IsSpecular())
                     {
                         int sampledSide = bs.value().wi.z > 0 ? 2 : 3;
                         sum[sampledSide] += w;
                         squares[sampledSide] += w * w;
-                        largest = std.max(largest, w);
+                        *largest = std.max(*largest, w);
                     }
                 }
             }
@@ -142,7 +142,9 @@ namespace pbrt
                 foreach (Float cosine in new Float[] { 0.9f, 0.4f })
                 {
                     Vector3f wo = new Vector3f(SafeSqrt(1 - cosine * cosine), 0, cosine);
-                    Returned(stack, wo, 200000, ref rng, value, valueError, samples, sampleError, out double largest, out double all);
+                    double all;
+                    double largest;
+                    Returned(stack, wo, 200000, &rng, value, valueError, samples, sampleError, &largest, &all);
                     for (int side = 0; side < (kind == 6 || kind == 9 ? 2 : 1); ++side)
                     {
                         Console.WriteLine("{0}, cosine {1}, {2}: {3:F4} +- {4:F4} by the value, {5:F4} +- {6:F4} by the samples (largest weight {7:F2})", name,

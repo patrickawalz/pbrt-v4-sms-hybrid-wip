@@ -136,7 +136,7 @@ namespace pbrt
     public sealed class DisplacedMesh
     {
         // DisplacedMesh Public Methods
-        public DisplacedMesh(Transform renderFromObject, bool reverseOrientation, int[] indices, Point3f[] p, Normal3f[] n, Point2f[] uv,
+        public unsafe DisplacedMesh(Transform renderFromObject, bool reverseOrientation, int[] indices, Point3f[] p, Normal3f[] n, Point2f[] uv,
                              ShellHeights field, double minimumDisplacement, double maximumDisplacement, DisplacedMeshOptions options)
         {
             this.indices = indices;
@@ -195,8 +195,10 @@ namespace pbrt
                 double low = -2e-6, high = 1 + 2e-6;
                 if (options.tightRanges)
                 {
+                    double rangeHigh;
+                    double rangeLow;
                     if (field.TriangleRange(gridCorners[6 * t], gridCorners[6 * t + 1], gridCorners[6 * t + 2], gridCorners[6 * t + 3],
-                                            gridCorners[6 * t + 4], gridCorners[6 * t + 5], out double rangeLow, out double rangeHigh))
+                                            gridCorners[6 * t + 4], gridCorners[6 * t + 5], &rangeLow, &rangeHigh))
                     {
                         // A little more than the range, and never thinner than a minimum, so that the prism is not degenerate
                         low = rangeLow - 2e-6;
@@ -645,9 +647,9 @@ namespace pbrt
         // By the signs at the two ends: not negative at both, the hull is the interval; of different signs, one root lies between and
         // moves the end where the quadratic is negative; negative at both, the quadratic is positive between them only if it opens
         // downwards with its top inside the interval and above zero, and then its two roots are the hull.
-        private static bool Hull(double c0, double c1, double c2, ref double low, ref double high)
+        private static bool Hull(double c0, double c1, double c2, double* low, double* high)
         {
-            double atLow = (c2 * low + c1) * low + c0, atHigh = (c2 * high + c1) * high + c0;
+            double atLow = (c2 * *low + c1) * *low + c0, atHigh = (c2 * *high + c1) * *high + c0;
             if (atLow >= 0 && atHigh >= 0)
             {
                 return true;
@@ -660,7 +662,7 @@ namespace pbrt
                     return false;
                 }
                 double top = -c1 / (2 * c2);
-                if (!(top > low && top < high))
+                if (!(top > *low && top < *high))
                 {
                     return false;
                 }
@@ -686,44 +688,44 @@ namespace pbrt
                 {
                     return false;
                 }
-                low = std.max(low, r0);
-                high = std.min(high, r1);
-                return low <= high;
+                *low = std.max(*low, r0);
+                *high = std.min(*high, r1);
+                return *low <= *high;
             }
             if (atLow < 0)
             {
                 // (the root between the ends: the larger one that is not above `high`, or else the other)
-                double inside = r1 >= low && r1 <= high ? r1 : r0;
-                if (inside >= low && inside <= high)
+                double inside = r1 >= *low && r1 <= *high ? r1 : r0;
+                if (inside >= *low && inside <= *high)
                 {
-                    low = inside;
+                    *low = inside;
                 }
             }
             else
             {
-                double inside = r0 >= low && r0 <= high ? r0 : r1;
-                if (inside >= low && inside <= high)
+                double inside = r0 >= *low && r0 <= *high ? r0 : r1;
+                if (inside >= *low && inside <= *high)
                 {
-                    high = inside;
+                    *high = inside;
                 }
             }
             return true;
         }
 
         // The same for a cubic: narrows [low, high] to the hull of the h in it with c0 + c1 h + c2 h^2 + c3 h^3 >= 0
-        private static bool CubicHull(double c0, double c1, double c2, double c3, ref double low, ref double high, double[] roots)
+        private static bool CubicHull(double c0, double c1, double c2, double c3, double* low, double* high, double[] roots)
         {
             // (where the cubic is not negative at both ends the hull is the interval itself, whatever happens between)
-            if (ShellPolynomial.Evaluate(c0, c1, c2, c3, low) >= 0 && ShellPolynomial.Evaluate(c0, c1, c2, c3, high) >= 0)
+            if (ShellPolynomial.Evaluate(c0, c1, c2, c3, *low) >= 0 && ShellPolynomial.Evaluate(c0, c1, c2, c3, *high) >= 0)
             {
                 return true;
             }
-            int count = ShellPolynomial.CubicRoots(c0, c1, c2, c3, low, high, roots);
+            int count = ShellPolynomial.CubicRoots(c0, c1, c2, c3, *low, *high, roots);
             double newLow = double.MaxValue, newHigh = double.MinValue;
-            double a = low;
+            double a = *low;
             for (int k = 0; k <= count; ++k)
             {
-                double b = k < count ? roots[k] : high;
+                double b = k < count ? roots[k] : *high;
                 double middle = 0.5 * (a + b);
                 if (ShellPolynomial.Evaluate(c0, c1, c2, c3, middle) >= 0 || ShellPolynomial.Evaluate(c0, c1, c2, c3, a) >= 0 || ShellPolynomial.Evaluate(c0, c1, c2, c3, b) >= 0)
                 {
@@ -736,25 +738,25 @@ namespace pbrt
             {
                 return false;
             }
-            low = newLow;
-            high = newHigh;
+            *low = newLow;
+            *high = newHigh;
             return true;
         }
 
         // Narrows [low, high] to the heights in which the ray is inside the box [x0, x1] x [y0, y1] of the grid (conservatively: the
         // hull of the heights inside)
-        private static bool BoxInterval(ShellWorkspace ws, double x0, double x1, double y0, double y1, ref double low, ref double high)
+        private static bool BoxInterval(ShellWorkspace ws, double x0, double x1, double y0, double y1, double* low, double* high)
         {
             double[] d = ws.ray.denominator;
-            return Hull(ws.gx[0] - x0 * d[0], ws.gx[1] - x0 * d[1], ws.gx[2] - x0 * d[2], ref low, ref high) &&
-                   Hull(x1 * d[0] - ws.gx[0], x1 * d[1] - ws.gx[1], x1 * d[2] - ws.gx[2], ref low, ref high) &&
-                   Hull(ws.gy[0] - y0 * d[0], ws.gy[1] - y0 * d[1], ws.gy[2] - y0 * d[2], ref low, ref high) &&
-                   Hull(y1 * d[0] - ws.gy[0], y1 * d[1] - ws.gy[1], y1 * d[2] - ws.gy[2], ref low, ref high);
+            return Hull(ws.gx[0] - x0 * d[0], ws.gx[1] - x0 * d[1], ws.gx[2] - x0 * d[2], low, high) &&
+                   Hull(x1 * d[0] - ws.gx[0], x1 * d[1] - ws.gx[1], x1 * d[2] - ws.gx[2], low, high) &&
+                   Hull(ws.gy[0] - y0 * d[0], ws.gy[1] - y0 * d[1], ws.gy[2] - y0 * d[2], low, high) &&
+                   Hull(y1 * d[0] - ws.gy[0], y1 * d[1] - ws.gy[1], y1 * d[2] - ws.gy[2], low, high);
         }
 
         // The extremes of g(h) / D(h) for h in [low, high]: at the ends and where the derivative (g' D - g D') / D^2 vanishes, which is
         // the root of a quadratic because the cubic terms cancel
-        private static void Extremes(ShellWorkspace ws, double[] g, double low, double high, ref double minimum, ref double maximum)
+        private static void Extremes(ShellWorkspace ws, double[] g, double low, double high, double* minimum, double* maximum)
         {
             double[] d = ws.ray.denominator;
             double c0 = g[1] * d[0] - g[0] * d[1], c1 = 2 * g[2] * d[0] - 2 * g[0] * d[2], c2 = g[2] * d[1] - g[1] * d[2];
@@ -762,8 +764,8 @@ namespace pbrt
             for (int k = 0; k < count; ++k)
             {
                 double value = ShellRay.Polynomial(g, ws.boundsRoots[k]) / ShellRay.Polynomial(d, ws.boundsRoots[k]);
-                minimum = std.min(minimum, value);
-                maximum = std.max(maximum, value);
+                *minimum = std.min(*minimum, value);
+                *maximum = std.max(*maximum, value);
             }
         }
 
@@ -771,23 +773,23 @@ namespace pbrt
         // heights inside), clipped to the range [lowest, highest] of the heights of the ray in the prism. With rectangular bounds
         // (RMIP) the part of the ray inside the box is projected to texture space; the heights of the map under the bounding rectangle
         // of the projection limit the heights of the ray, which shrinks the part inside the box, and so on.
-        private bool NodeInterval(ShellWorkspace ws, int level, int i, int j, double lowest, double highest, out double low, out double high)
+        private bool NodeInterval(ShellWorkspace ws, int level, int i, int j, double lowest, double highest, double* low, double* high)
         {
             ++ws.statistics.nodes;
             ShellHeights field = mesh.field;
-            low = lowest;
-            high = highest;
+            *low = lowest;
+            *high = highest;
             field.NodeRange(level, i, j, out double nodeLow, out double nodeHigh);
             const double slack = 1e-6;
-            low = std.max(low, (nodeLow - slack - ws.heightBase) * ws.inverseHeightScale);
-            high = std.min(high, (nodeHigh + slack - ws.heightBase) * ws.inverseHeightScale);
-            if (low > high)
+            *low = std.max(*low, (nodeLow - slack - ws.heightBase) * ws.inverseHeightScale);
+            *high = std.min(*high, (nodeHigh + slack - ws.heightBase) * ws.inverseHeightScale);
+            if (*low > *high)
             {
                 return false;
             }
             double x0 = (double)i * (1 << level), x1 = (double)(i + 1) * (1 << level);
             double y0 = (double)j * (1 << level), y1 = (double)(j + 1) * (1 << level);
-            if (!BoxInterval(ws, x0, x1, y0, y1, ref low, ref high))
+            if (!BoxInterval(ws, x0, x1, y0, y1, low, high))
             {
                 return false;
             }
@@ -803,8 +805,8 @@ namespace pbrt
                 double p2 = k * d[2] + ws.heightScale * d[1] - slopeX * ws.gx[2] - slopeY * ws.gy[2];
                 double p3 = ws.heightScale * d[2];
                 double lower = errorLow - slack, upper = errorHigh + slack;
-                if (!CubicHull(p0 - lower * d[0], p1 - lower * d[1], p2 - lower * d[2], p3, ref low, ref high, ws.roots) ||
-                    !CubicHull(upper * d[0] - p0, upper * d[1] - p1, upper * d[2] - p2, -p3, ref low, ref high, ws.roots))
+                if (!CubicHull(p0 - lower * d[0], p1 - lower * d[1], p2 - lower * d[2], p3, low, high, ws.roots) ||
+                    !CubicHull(upper * d[0] - p0, upper * d[1] - p1, upper * d[2] - p2, -p3, low, high, ws.roots))
                 {
                     ++ws.statistics.planeRejections;
                     return false;
@@ -815,16 +817,16 @@ namespace pbrt
                 double[] d = ws.ray.denominator;
                 for (int pass = 0; pass < ws.rectanglePasses; ++pass)
                 {
-                    double dLow = ShellRay.Polynomial(d, low), dHigh = ShellRay.Polynomial(d, high);
+                    double dLow = ShellRay.Polynomial(d, *low), dHigh = ShellRay.Polynomial(d, *high);
                     if (!(dLow > 0) || !(dHigh > 0))
                     {
                         break;
                     }
-                    double xa = ShellRay.Polynomial(ws.gx, low) / dLow, xb = ShellRay.Polynomial(ws.gx, high) / dHigh;
-                    double ya = ShellRay.Polynomial(ws.gy, low) / dLow, yb = ShellRay.Polynomial(ws.gy, high) / dHigh;
+                    double xa = ShellRay.Polynomial(ws.gx, *low) / dLow, xb = ShellRay.Polynomial(ws.gx, *high) / dHigh;
+                    double ya = ShellRay.Polynomial(ws.gy, *low) / dLow, yb = ShellRay.Polynomial(ws.gy, *high) / dHigh;
                     double rx0 = std.min(xa, xb), rx1 = std.max(xa, xb), ry0 = std.min(ya, yb), ry1 = std.max(ya, yb);
-                    Extremes(ws, ws.gx, low, high, ref rx0, ref rx1);
-                    Extremes(ws, ws.gy, low, high, ref ry0, ref ry1);
+                    Extremes(ws, ws.gx, *low, *high, &rx0, &rx1);
+                    Extremes(ws, ws.gy, *low, *high, &ry0, &ry1);
                     rx0 = std.max(rx0, x0);
                     rx1 = std.min(rx1, x1);
                     ry0 = std.max(ry0, y0);
@@ -837,20 +839,20 @@ namespace pbrt
                     {
                         return false;
                     }
-                    double newLow = std.max(low, (rangeLow - slack - ws.heightBase) * ws.inverseHeightScale);
-                    double newHigh = std.min(high, (rangeHigh + slack - ws.heightBase) * ws.inverseHeightScale);
+                    double newLow = std.max(*low, (rangeLow - slack - ws.heightBase) * ws.inverseHeightScale);
+                    double newHigh = std.min(*high, (rangeHigh + slack - ws.heightBase) * ws.inverseHeightScale);
                     if (newLow > newHigh)
                     {
                         return false;
                     }
-                    bool shrunk = newHigh - newLow < 0.8 * (high - low);
-                    low = newLow;
-                    high = newHigh;
+                    bool shrunk = newHigh - newLow < 0.8 * (*high - *low);
+                    *low = newLow;
+                    *high = newHigh;
                     if (!shrunk)
                     {
                         break;
                     }
-                    if (!BoxInterval(ws, x0, x1, y0, y1, ref low, ref high))
+                    if (!BoxInterval(ws, x0, x1, y0, y1, low, high))
                     {
                         return false;
                     }
@@ -861,32 +863,32 @@ namespace pbrt
 
         // The vertices of a micro triangle over the square of the grid with the corner (i, j) and the given size, in (grid x, grid y,
         // height)
-        private void MicroTriangle(int i, int j, int size, int triangle, out double ax, out double ay, out double ah, out double bx,
-                                   out double by, out double bh, out double cx, out double cy, out double ch)
+        private void MicroTriangle(int i, int j, int size, int triangle, double* ax, double* ay, double* ah, double* bx,
+                                   double* by, double* bh, double* cx, double* cy, double* ch)
         {
             ShellHeights field = mesh.field;
             double h00 = field.Sample(i, j), h10 = field.Sample(i + size, j), h01 = field.Sample(i, j + size);
             double h11 = field.Sample(i + size, j + size);
-            ax = i;
-            ay = j;
-            ah = h00;
+            *ax = i;
+            *ay = j;
+            *ah = h00;
             if (triangle == 0)
             {
-                bx = i + size;
-                by = j;
-                bh = h10;
-                cx = i + size;
-                cy = j + size;
-                ch = h11;
+                *bx = i + size;
+                *by = j;
+                *bh = h10;
+                *cx = i + size;
+                *cy = j + size;
+                *ch = h11;
             }
             else
             {
-                bx = i + size;
-                by = j + size;
-                bh = h11;
-                cx = i;
-                cy = j + size;
-                ch = h01;
+                *bx = i + size;
+                *by = j + size;
+                *bh = h11;
+                *cx = i;
+                *cy = j + size;
+                *ch = h01;
             }
         }
 
@@ -900,8 +902,17 @@ namespace pbrt
             double[] d = ws.ray.denominator;
             for (int triangle = 0; triangle < 2; ++triangle)
             {
-                MicroTriangle(i, j, size, triangle, out double ax, out double ay, out double ah, out double bx, out double by, out double bh,
-                              out double cx, out double cy, out double ch);
+                double ch;
+                double cy;
+                double cx;
+                double bh;
+                double by;
+                double bx;
+                double ah;
+                double ay;
+                double ax;
+                MicroTriangle(i, j, size, triangle, &ax, &ay, &ah, &bx, &by, &bh,
+                              &cx, &cy, &ch);
                 // The plane of the micro triangle: nx x + ny y + nh H + k = 0 with the height H = heightBase + heightScale h of the map
                 double ux = bx - ax, uy = by - ay, uh = bh - ah, vx = cx - ax, vy = cy - ay, vh = ch - ah;
                 double nx = uy * vh - uh * vy, ny = uh * vx - ux * vh, nHeight = ux * vy - uy * vx;
@@ -1070,7 +1081,9 @@ namespace pbrt
             double tBest = tMax;
             int top = field.levels - 1;
             int sp = 0;
-            if (!NodeInterval(ws, top, 0, 0, lowest, highest, out double rootLow, out double rootHigh))
+            double rootHigh;
+            double rootLow;
+            if (!NodeInterval(ws, top, 0, 0, lowest, highest, &rootLow, &rootHigh))
             {
                 return false;
             }
@@ -1123,8 +1136,8 @@ namespace pbrt
                         double extent = size;
                         if (std.max(rx1 - rx0, ry1 - ry0) <= 0.5 * size)
                         {
-                            Extremes(ws, ws.gx, low, high, ref rx0, ref rx1);
-                            Extremes(ws, ws.gy, low, high, ref ry0, ref ry1);
+                            Extremes(ws, ws.gx, low, high, &rx0, &rx1);
+                            Extremes(ws, ws.gy, low, high, &ry0, &ry1);
                             rx0 = std.max(rx0 - 1e-7, i * size);
                             rx1 = std.min(rx1 + 1e-7, (i + 1) * size);
                             ry0 = std.max(ry0 - 1e-7, j * size);
@@ -1175,7 +1188,9 @@ namespace pbrt
                         {
                             repeated |= ws.childLevel[k] == nodeLevel && ws.childI[k] == ci && ws.childJ[k] == cj;
                         }
-                        if (repeated || !NodeInterval(ws, nodeLevel, ci, cj, low, high, out double nodeLow, out double nodeHigh))
+                        double nodeHigh;
+                        double nodeLow;
+                        if (repeated || !NodeInterval(ws, nodeLevel, ci, cj, low, high, &nodeLow, &nodeHigh))
                         {
                             continue;
                         }
@@ -1241,8 +1256,17 @@ namespace pbrt
 
             // The plane of the micro triangle in grid coordinates, as a plane of (alpha, beta, h): the height H of the map is
             // heightBase + heightScale h
-            MicroTriangle(hit.cellX, hit.cellY, hit.cellSize, hit.triangle, out double ax, out double ay, out double ah, out double bx,
-                          out double by, out double bh, out double cx, out double cy, out double ch);
+            double ch;
+            double cy;
+            double cx;
+            double bh;
+            double by;
+            double bx;
+            double ah;
+            double ay;
+            double ax;
+            MicroTriangle(hit.cellX, hit.cellY, hit.cellSize, hit.triangle, &ax, &ay, &ah, &bx,
+                          &by, &bh, &cx, &cy, &ch);
             double ux = bx - ax, uy = by - ay, uh = bh - ah, vx = cx - ax, vy = cy - ay, vh = ch - ah;
             double nx = uy * vh - uh * vy, ny = uh * vx - ux * vh, nh = (ux * vy - uy * vx) * mesh.heightScale[triIndex];
             Point2f t0 = mesh.uv[v0], t1 = mesh.uv[v1], t2 = mesh.uv[v2];
@@ -1251,7 +1275,9 @@ namespace pbrt
             double nAlpha = nx * g1x + ny * g1y, nBeta = nx * g2x + ny * g2y;
 
             // The Jacobian of the map from canonical space to the world is [E0 E1 Ns]; normals transform by its inverse transpose
-            prism.Edges(h, out Vector3<double> e0, out Vector3<double> e1);
+            Vector3<double> e1;
+            Vector3<double> e0;
+            prism.Edges(h, &e0, &e1);
             Vector3<double> ns = prism.Offset(alpha, beta);
             Vector3<double> cofactor0 = Cross(e1, ns), cofactor1 = Cross(ns, e0), cofactor2 = Cross(e0, e1);
             Vector3<double> displacedNormal = cofactor0 * nAlpha + cofactor1 * nBeta + cofactor2 * nh;

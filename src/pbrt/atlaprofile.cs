@@ -235,38 +235,41 @@ namespace pbrt
             }
         }
 
-        private static bool AtlaNumber(string text, out double value)
+        private static unsafe bool AtlaNumber(string text, double* value)
         {
-            return double.TryParse(text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out value) &&
-                   !double.IsNaN(value) && !double.IsInfinity(value);
+            return double.TryParse(text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out *value) &&
+                   !double.IsNaN(*value) && !double.IsInfinity(*value);
         }
 
         // A number of an element that may be missing, or hold a word (the Regulatory element says Measured, Nominal or Rated): 0 for those
-        private static double AtlaOptional(AtlaNode node)
+        private static unsafe double AtlaOptional(AtlaNode node)
         {
-            if (node == null || !AtlaNumber(node.text, out double value) || value < 0)
+            double value;
+            if (node == null || !AtlaNumber(node.text, &value) || value < 0)
                 return 0;
             return value;
         }
 
-        private double AtlaValue(AtlaNode node, string childName, double fallback)
+        private unsafe double AtlaValue(AtlaNode node, string childName, double fallback)
         {
             AtlaNode child = node.Descendant(childName);
             if (child == null)
                 return fallback;
-            if (!AtlaNumber(child.text, out double value))
+            double value;
+            if (!AtlaNumber(child.text, &value))
                 Fail("the ATLA element " + childName + " is not a number (\"" + child.text.Trim() + "\")");
             return value;
         }
 
-        private static double[] AtlaList(AtlaNode node)
+        private static unsafe double[] AtlaList(AtlaNode node)
         {
             if (node.numbers != null)
                 return node.numbers;
             List<double> list = new List<double>();
             foreach (string piece in node.text.Split(new char[] { ' ', '\t', '\r', '\n', ';', ',' }, StringSplitOptions.RemoveEmptyEntries))
             {
-                if (AtlaNumber(piece, out double value))
+                double value;
+                if (AtlaNumber(piece, &value))
                     list.Add(value);
             }
             return list.ToArray();
@@ -386,21 +389,21 @@ namespace pbrt
             return "Emitter " + (index + 1);
         }
 
-        private static bool AtlaBool(AtlaNode node, string childName, out bool value)
+        private static unsafe bool AtlaBool(AtlaNode node, string childName, bool* value)
         {
-            value = false;
+            *value = false;
             AtlaNode child = node.Descendant(childName);
             if (child == null)
                 return false;
             string text = child.text.Trim().ToLowerInvariant();
             if (text == "true" || text == "1" || text == "yes")
-                value = true;
+                *value = true;
             else if (text != "false" && text != "0" && text != "no")
                 return false;
             return true;
         }
 
-        private AtlaEmitter BuildAtlaEmitter(AtlaNode node, string gonioType, int index)
+        private unsafe AtlaEmitter BuildAtlaEmitter(AtlaNode node, string gonioType, int index)
         {
             string what = AtlaWhat(index);
             AtlaEmitter emitter = new AtlaEmitter();
@@ -409,7 +412,7 @@ namespace pbrt
             double quantity = 1;
             if (quantityNode != null && quantityNode.text.Trim().Length > 0)
             {
-                if (!AtlaNumber(quantityNode.text, out quantity))
+                if (!AtlaNumber(quantityNode.text, &quantity))
                     Fail(what + " has a quantity that is not a number (\"" + quantityNode.text.Trim() + "\")");
                 if (quantity == -1 || quantity == 4294967295.0)
                     quantity = 1;
@@ -476,7 +479,7 @@ namespace pbrt
                     double h = 0;
                     double v = 0;
                     double value = 0;
-                    if (!AtlaNumber(hText, out h) || !AtlaNumber(vText, out v) || !AtlaNumber(child.text, out value))
+                    if (!AtlaNumber(hText, &h) || !AtlaNumber(vText, &v) || !AtlaNumber(child.text, &value))
                         Fail(what + " has a value of the table that is not a number (h=" + hText + " v=" + vText + " \"" + child.text.Trim() + "\")");
                     hList.Add(h);
                     vList.Add(v);
@@ -603,7 +606,8 @@ namespace pbrt
             string units = unitsNode != null ? unitsNode.text.Trim().ToLowerInvariant() : "";
             bool perKilolumen = units.Contains("kilolumen") || units.Contains("klm") || units == "relative";
             bool absolute = true;
-            if (AtlaBool(intensity, "AbsolutePhotometry", out bool absoluteValue))
+            bool absoluteValue;
+            if (AtlaBool(intensity, "AbsolutePhotometry", &absoluteValue))
                 absolute = absoluteValue;
             double targetFlux = luminousFlux > 0 ? luminousFlux : emitter.ratedLumens;
             if (perKilolumen && targetFlux > 0)

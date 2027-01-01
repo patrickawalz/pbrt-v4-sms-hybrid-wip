@@ -109,13 +109,13 @@ namespace pbrt
             return sum;
         }
 
-        private static SimplexPoint RandomPoint(ref uint state)
+        private static SimplexPoint RandomPoint(uint* state)
         {
             float[] c = new float[4];
             for (int i = 0; i < 4; ++i)
             {
-                state = state * 1664525u + 1013904223u;
-                c[i] = ((state >> 8) & 0xffff) / 65536f * 6f - 3f;
+                *state = *state * 1664525u + 1013904223u;
+                c[i] = ((*state >> 8) & 0xffff) / 65536f * 6f - 3f;
             }
             return new SimplexPoint(c[0], c[1], c[2], c[3]);
         }
@@ -137,7 +137,7 @@ namespace pbrt
                     SimplexField field = FieldOf(kind, dimensions);
                     for (int trial = 0; trial < 12; ++trial)
                     {
-                        SimplexPoint p = RandomPoint(ref state);
+                        SimplexPoint p = RandomPoint(&state);
                         float seed = trial % 3 == 0 ? 0f : 0.7f * trial;
                         float swiss = SimplexOperators.SwissTurbulence(field, ctx, p, dimensions, 6, 2.1f, 0.55f, 0.15f, seed, false, out _);
                         EXPECT_NEAR(swiss, SwissAsGiven(field, p, dimensions, 6, 2.1f, 0.55f, 0.15f, seed), 1e-4f);
@@ -170,7 +170,7 @@ namespace pbrt
                     {
                         for (int trial = 0; trial < 10; ++trial)
                         {
-                            SimplexPoint p = RandomPoint(ref state);
+                            SimplexPoint p = RandomPoint(&state);
                             for (int which = 0; which < 2; ++which)
                             {
                                 SimplexPoint analytic;

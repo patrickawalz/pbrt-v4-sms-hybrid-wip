@@ -187,12 +187,12 @@ namespace pbrt
 
         // The roughnesses along the tangent and the bitangent (the specification: alpha_t = alpha sqrt(2 / (1 + (1 - a)^2)),
         // alpha_b = (1 - a) alpha_t)
-        private void Alphas(Float roughness, Float anisotropy, out Float ax, out Float ay)
+        private void Alphas(Float roughness, Float anisotropy, Float* ax, Float* ay)
         {
             Float alpha = Alpha(roughness);
             anisotropy = Clamp(anisotropy, 0, 1);
-            ax = alpha * std.sqrt(2 / (1 + Sqr(1 - anisotropy)));
-            ay = (1 - anisotropy) * ax;
+            *ax = alpha * std.sqrt(2 / (1 + Sqr(1 - anisotropy)));
+            *ay = (1 - anisotropy) * *ax;
         }
 
         // What an evaluation needs, gathered once
@@ -223,7 +223,7 @@ namespace pbrt
                                              Float roughness, Float anisotropy, bool film, Float retro)
         {
             Float ax, ay;
-            Alphas(roughness, anisotropy, out ax, out ay);
+            Alphas(roughness, anisotropy, &ax, &ay);
             ThinFilmStack stack = default;
             if (film)
             {
@@ -461,7 +461,7 @@ namespace pbrt
                         {
                             // the sheet: transmission_color is its transmittance along the normal, inside the ladder of reflections
                             Float sheetX, sheetY;
-                            Alphas(p.roughness, p.anisotropy, out sheetX, out sheetY);
+                            Alphas(p.roughness, p.anisotropy, &sheetX, &sheetY);
                             BxDF sheet = new ThinSheetBxDF(relative, sheetX, sheetY, S(transmissionColor, 1));
                             translucent = new TintedBxDF(outside != 1 ? new LeavingBxDF(sheet, outside) : sheet, tintSpecular, White());
                         }

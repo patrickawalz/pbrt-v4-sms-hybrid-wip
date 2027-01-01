@@ -407,22 +407,22 @@ namespace pbrt
                 return true;
             }
 
-            public void Coordinates(Vector3<double> p, out double alpha, out double beta)
+            public void Coordinates(Vector3<double> p, double* alpha, double* beta)
             {
                 Vector3<double> w = p - apex;
                 double r1 = Dot(w, e1);
                 double r2 = Dot(w, e2);
-                alpha = (r1 * g22 - r2 * g12) * inverseDeterminant;
-                beta = (r2 * g11 - r1 * g12) * inverseDeterminant;
+                *alpha = (r1 * g22 - r2 * g12) * inverseDeterminant;
+                *beta = (r2 * g11 - r1 * g12) * inverseDeterminant;
             }
         }
 
         // The parts of the line from start to end that are seen from the apex. Without occluders, or with a degenerate shadow triangle, all of it.
-        internal void VisibleAlong(Vector3<double> apex, Vector3<double> start, Vector3<double> end, ref VisibleIntervals visible)
+        internal void VisibleAlong(Vector3<double> apex, Vector3<double> start, Vector3<double> end, VisibleIntervals* visible)
         {
-            visible.count = 1;
-            visible.lower[0] = 0;
-            visible.upper[0] = 1;
+            visible->count = 1;
+            visible->lower[0] = 0;
+            visible->upper[0] = 1;
             if (triangleCount == 0 || !ShadowTriangle.Create(apex, start, end, out ShadowTriangle shadow))
             {
                 return;
@@ -455,7 +455,7 @@ namespace pbrt
                     ClipTriangle(t, shadow, local);
                 }
             }
-            Complement(local, ref visible);
+            Complement(local, visible);
         }
 
         private static bool BoxOverlapsShadow(Node node, in ShadowTriangle shadow)
@@ -531,22 +531,26 @@ namespace pbrt
             Vector3<double> first = default;
             Vector3<double> second = default;
             int found = 0;
-            Cut(v0, v1, d0, d1, ref found, ref first, ref second);
-            Cut(v1, v2, d1, d2, ref found, ref first, ref second);
-            Cut(v2, v0, d2, d0, ref found, ref first, ref second);
+            Cut(v0, v1, d0, d1, &found, &first, &second);
+            Cut(v1, v2, d1, d2, &found, &first, &second);
+            Cut(v2, v0, d2, d0, &found, &first, &second);
             if (found != 2)
             {
                 // (touching, or in the plane of the shadow triangle: it hides a set of directions of no measure)
                 return;
             }
-            shadow.Coordinates(first, out double alpha0, out double beta0);
-            shadow.Coordinates(second, out double alpha1, out double beta1);
+            double beta0;
+            double alpha0;
+            shadow.Coordinates(first, &alpha0, &beta0);
+            double beta1;
+            double alpha1;
+            shadow.Coordinates(second, &alpha1, &beta1);
             // The segment from (alpha0, beta0) to (alpha1, beta1) inside alpha >= 0, beta >= 0, near <= alpha + beta <= far
             double enter = 0;
             double leave = 1;
-            if (!ClipHalfPlane(alpha0, alpha1 - alpha0, ref enter, ref leave) || !ClipHalfPlane(beta0, beta1 - beta0, ref enter, ref leave) ||
-                !ClipHalfPlane(alpha0 + beta0 - NearFraction, alpha1 + beta1 - alpha0 - beta0, ref enter, ref leave) ||
-                !ClipHalfPlane(FarFraction - alpha0 - beta0, alpha0 + beta0 - alpha1 - beta1, ref enter, ref leave))
+            if (!ClipHalfPlane(alpha0, alpha1 - alpha0, &enter, &leave) || !ClipHalfPlane(beta0, beta1 - beta0, &enter, &leave) ||
+                !ClipHalfPlane(alpha0 + beta0 - NearFraction, alpha1 + beta1 - alpha0 - beta0, &enter, &leave) ||
+                !ClipHalfPlane(FarFraction - alpha0 - beta0, alpha0 + beta0 - alpha1 - beta1, &enter, &leave))
             {
                 return;
             }
@@ -569,7 +573,7 @@ namespace pbrt
         }
 
         // A vertex in the plane, or the crossing of an edge with it (the edge a to b, with the signed distances da and db)
-        private static void Cut(Vector3<double> a, Vector3<double> b, double da, double db, ref int found, ref Vector3<double> first, ref Vector3<double> second)
+        private static void Cut(Vector3<double> a, Vector3<double> b, double da, double db, int* found, Vector3<double>* first, Vector3<double>* second)
         {
             Vector3<double> point;
             if (da == 0)
@@ -584,19 +588,19 @@ namespace pbrt
             {
                 return;
             }
-            if (found == 0)
+            if (*found == 0)
             {
-                first = point;
+                *first = point;
             }
-            else if (found == 1)
+            else if (*found == 1)
             {
-                second = point;
+                *second = point;
             }
-            ++found;
+            ++*found;
         }
 
         // Clips the parameter range [enter, leave] of a segment by c0 + tau c1 >= 0; false if nothing is left
-        private static bool ClipHalfPlane(double c0, double c1, ref double enter, ref double leave)
+        private static bool ClipHalfPlane(double c0, double c1, double* enter, double* leave)
         {
             if (c1 == 0)
             {
@@ -605,17 +609,17 @@ namespace pbrt
             double tau = -c0 / c1;
             if (c1 > 0)
             {
-                enter = std.max(enter, tau);
+                *enter = std.max(*enter, tau);
             }
             else
             {
-                leave = std.min(leave, tau);
+                *leave = std.min(*leave, tau);
             }
-            return enter < leave;
+            return *enter < *leave;
         }
 
         // The visible intervals from the occluded ones: sorted, merged, shortened by the padding, and the gaps between them
-        private static void Complement(Scratch local, ref VisibleIntervals visible)
+        private static void Complement(Scratch local, VisibleIntervals* visible)
         {
             int count = local.count;
             if (count == 0)
@@ -678,23 +682,23 @@ namespace pbrt
                 }
                 kept = limit;
             }
-            visible.count = 0;
+            visible->count = 0;
             double cursor = 0;
             for (int i = 0; i < kept; ++i)
             {
                 if (local.lower[i] > cursor)
                 {
-                    visible.lower[visible.count] = cursor;
-                    visible.upper[visible.count] = local.lower[i];
-                    ++visible.count;
+                    visible->lower[visible->count] = cursor;
+                    visible->upper[visible->count] = local.lower[i];
+                    ++visible->count;
                 }
                 cursor = local.upper[i];
             }
             if (cursor < 1)
             {
-                visible.lower[visible.count] = cursor;
-                visible.upper[visible.count] = 1;
-                ++visible.count;
+                visible->lower[visible->count] = cursor;
+                visible->upper[visible->count] = 1;
+                ++visible->count;
             }
         }
     }
@@ -797,10 +801,10 @@ namespace pbrt
 
         // The part of the line of the points (u0, v0) + t (du, dv) of the plane of the light that is in the light: the range of t (false:
         // none of it)
-        private bool ClipToLight(double u0, double v0, double du, double dv, out double tStart, out double tEnd)
+        private bool ClipToLight(double u0, double v0, double du, double dv, double* tStart, double* tEnd)
         {
-            tStart = double.NegativeInfinity;
-            tEnd = double.PositiveInfinity;
+            *tStart = double.NegativeInfinity;
+            *tEnd = double.PositiveInfinity;
             for (int i = 0; i < cornerCount; ++i)
             {
                 int next = (i + 1) % cornerCount;
@@ -820,27 +824,29 @@ namespace pbrt
                 double t = -side / change;
                 if (change > 0)
                 {
-                    tStart = std.max(tStart, t);
+                    *tStart = std.max(*tStart, t);
                 }
                 else
                 {
-                    tEnd = std.min(tEnd, t);
+                    *tEnd = std.min(*tEnd, t);
                 }
             }
-            return tEnd > tStart;
+            return *tEnd > *tStart;
         }
 
         // The chord of the light on the line of the angle through the point (u0, v0) of its plane; false if the line misses the light
-        private bool Chord(double angle, double u0, double v0, ref Line line)
+        private bool Chord(double angle, double u0, double v0, Line* line)
         {
             double du = std.cos(angle);
             double dv = std.sin(angle);
-            if (!ClipToLight(u0, v0, du, dv, out double tStart, out double tEnd))
+            double tEnd;
+            double tStart;
+            if (!ClipToLight(u0, v0, du, dv, &tStart, &tEnd))
             {
                 return false;
             }
-            line.start = corner[0] + axisU * (u0 + tStart * du) + axisV * (v0 + tStart * dv);
-            line.end = corner[0] + axisU * (u0 + tEnd * du) + axisV * (v0 + tEnd * dv);
+            line->start = corner[0] + axisU * (u0 + tStart * du) + axisV * (v0 + tStart * dv);
+            line->end = corner[0] + axisU * (u0 + tEnd * du) + axisV * (v0 + tEnd * dv);
             return true;
         }
 
@@ -849,7 +855,9 @@ namespace pbrt
         {
             double du = std.cos(angle);
             double dv = std.sin(angle);
-            if (!ClipToLight(-dv * w, du * w, du, dv, out double tStart, out double tEnd))
+            double tEnd;
+            double tStart;
+            if (!ClipToLight(-dv * w, du * w, du, dv, &tStart, &tEnd))
             {
                 return 0;
             }
@@ -858,7 +866,7 @@ namespace pbrt
 
         // The chord of the angle that the random number chooses: its offset across the lines has the density of the length of the chord over
         // the area. The length is linear between the offsets of the corners, so the offset is found by inverting a quadratic there.
-        private bool ChooseChord(double angle, double u0, ref Line line)
+        private bool ChooseChord(double angle, double u0, Line* line)
         {
             double du = std.cos(angle);
             double dv = std.sin(angle);
@@ -937,7 +945,7 @@ namespace pbrt
             }
             fraction = std.min(1 - 1e-12, std.max(1e-12, fraction));
             double w = offset[piece] + fraction * pieceWidth;
-            return Chord(angle, -dv * w, du * w, ref line);
+            return Chord(angle, -dv * w, du * w, line);
         }
 
         public bool Usable
@@ -949,9 +957,9 @@ namespace pbrt
         }
 
         // Whether the lines of the reference point are those of the solid angle sampling, and the solid angle of the light from it
-        private bool UsesSolidAngle(Vector3<double> x, out double omega)
+        private bool UsesSolidAngle(Vector3<double> x, double* omega)
         {
-            omega = 0;
+            *omega = 0;
             if (mode != LineSamplingMode.SolidAngle)
             {
                 return false;
@@ -960,13 +968,13 @@ namespace pbrt
             if (rectangle)
             {
                 Vector3<double> d = LineVectors.UnitOrZero(corner[3] - x);
-                omega = pbrt.SphericalQuadArea(ToVector(a), ToVector(b), ToVector(c), ToVector(d));
+                *omega = pbrt.SphericalQuadArea(ToVector(a), ToVector(b), ToVector(c), ToVector(d));
             }
             else
             {
-                omega = pbrt.SphericalTriangleArea(ToVector(a), ToVector(b), ToVector(c));
+                *omega = pbrt.SphericalTriangleArea(ToVector(a), ToVector(b), ToVector(c));
             }
-            return omega > SolidAngleMinimum && omega < SolidAngleMaximum;
+            return *omega > SolidAngleMinimum && *omega < SolidAngleMaximum;
         }
 
         private static Vector3f ToVector(Vector3<double> v)
@@ -975,25 +983,25 @@ namespace pbrt
         }
 
         // The point of the light from which the line of the orientation through q has its offset: its barycentric coordinates (a triangle)
-        private void Barycentric(Vector3<double> q, out double lambda0, out double lambda1, out double lambda2)
+        private void Barycentric(Vector3<double> q, double* lambda0, double* lambda1, double* lambda2)
         {
             Vector3<double> e1 = corner[1] - corner[0];
             Vector3<double> e2 = corner[2] - corner[0];
             Vector3<double> n = Cross(e1, e2);
             double nn = Dot(n, n);
             Vector3<double> w = q - corner[0];
-            lambda1 = Dot(Cross(w, e2), n) / nn;
-            lambda2 = Dot(Cross(e1, w), n) / nn;
-            lambda0 = 1 - lambda1 - lambda2;
+            *lambda1 = Dot(Cross(w, e2), n) / nn;
+            *lambda2 = Dot(Cross(e1, w), n) / nn;
+            *lambda0 = 1 - *lambda1 - *lambda2;
         }
 
         // The line of an orientation (0 or 1) through the point q of the light, in the lines of the sampling that the reference point uses
-        private bool LineThrough(int orientation, bool solid, bool turned, double angle, Vector3<double> q, out Line line)
+        private bool LineThrough(int orientation, bool solid, bool turned, double angle, Vector3<double> q, Line* line)
         {
-            line = default;
+            *line = default;
             if (turned)
             {
-                return Chord(angle + orientation * (0.5 * Math.PI), Dot(q - corner[0], axisU), Dot(q - corner[0], axisV), ref line);
+                return Chord(angle + orientation * (0.5 * Math.PI), Dot(q - corner[0], axisU), Dot(q - corner[0], axisV), line);
             }
             if (rectangle)
             {
@@ -1002,45 +1010,48 @@ namespace pbrt
                 if (orientation == 0)
                 {
                     double t = Dot(q - corner[0], ev) / Dot(ev, ev);
-                    line.start = corner[0] + ev * t;
-                    line.end = line.start + eu;
+                    line->start = corner[0] + ev * t;
+                    line->end = line->start + eu;
                 }
                 else
                 {
                     double s = Dot(q - corner[0], eu) / Dot(eu, eu);
-                    line.start = corner[0] + eu * s;
-                    line.end = line.start + ev;
+                    line->start = corner[0] + eu * s;
+                    line->end = line->start + ev;
                 }
                 return true;
             }
-            Barycentric(q, out double lambda0, out double lambda1, out double lambda2);
+            double lambda2;
+            double lambda1;
+            double lambda0;
+            Barycentric(q, &lambda0, &lambda1, &lambda2);
             if (solid)
             {
                 if (orientation == 0)
                 {
                     double sum = lambda1 + lambda2;
-                    line.start = corner[0];
-                    line.end = (corner[1] * lambda1 + corner[2] * lambda2) * (1 / sum);
+                    line->start = corner[0];
+                    line->end = (corner[1] * lambda1 + corner[2] * lambda2) * (1 / sum);
                 }
                 else
                 {
                     double sum = lambda2 + lambda0;
-                    line.start = corner[1];
-                    line.end = (corner[2] * lambda2 + corner[0] * lambda0) * (1 / sum);
+                    line->start = corner[1];
+                    line->end = (corner[2] * lambda2 + corner[0] * lambda0) * (1 / sum);
                 }
                 return true;
             }
             if (orientation == 0)
             {
                 double t = lambda2;
-                line.start = corner[0] + (corner[2] - corner[0]) * t;
-                line.end = corner[1] + (corner[2] - corner[1]) * t;
+                line->start = corner[0] + (corner[2] - corner[0]) * t;
+                line->end = corner[1] + (corner[2] - corner[1]) * t;
             }
             else
             {
                 double t = lambda0;
-                line.start = corner[1] + (corner[0] - corner[1]) * t;
-                line.end = corner[2] + (corner[0] - corner[2]) * t;
+                line->start = corner[1] + (corner[0] - corner[1]) * t;
+                line->end = corner[2] + (corner[0] - corner[2]) * t;
             }
             return true;
         }
@@ -1149,7 +1160,8 @@ namespace pbrt
         {
             Vector3<double> x = new Vector3<double>(reference);
             Vector3<double> q = new Vector3<double>(point);
-            bool solid = UsesSolidAngle(x, out double omega);
+            double omega;
+            bool solid = UsesSolidAngle(x, &omega);
             bool turned = rotation && !solid;
             double angle = turned ? RotationAngle(reference) : 0;
             double sum = 0;
@@ -1164,11 +1176,11 @@ namespace pbrt
                 else
                 {
                     // (a turned line that only touches the light at the point has no length: the orientation has no density there)
-                    if (!LineThrough(orientation, solid, turned, angle, q, out line))
+                    if (!LineThrough(orientation, solid, turned, angle, q, &line))
                     {
                         continue;
                     }
-                    occluders.VisibleAlong(x, line.start, line.end, ref line.visible);
+                    occluders.VisibleAlong(x, line.start, line.end, &line.visible);
                 }
                 double s = Fraction(line, q);
                 sum += LineDensity(x, solid, omega, line, s, q);
@@ -1189,23 +1201,24 @@ namespace pbrt
             density = 0;
             smoothingFactor = 1;
             Vector3<double> x = new Vector3<double>(reference);
-            bool solid = UsesSolidAngle(x, out double omega);
+            double omega;
+            bool solid = UsesSolidAngle(x, &omega);
             int orientation = u[0] < 0.5f ? 0 : 1;
             double u0 = std.min(0.999999, orientation == 0 ? 2.0 * u[0] : 2.0 * u[0] - 1);
             double u1 = u[1];
             Line line = default;
             if (rotation && !solid)
             {
-                if (!ChooseChord(RotationAngle(reference) + orientation * (0.5 * Math.PI), u0, ref line))
+                if (!ChooseChord(RotationAngle(reference) + orientation * (0.5 * Math.PI), u0, &line))
                 {
                     return false;
                 }
             }
-            else if (!ChooseLine(x, solid, orientation, u0, ref line))
+            else if (!ChooseLine(x, solid, orientation, u0, &line))
             {
                 return false;
             }
-            occluders.VisibleAlong(x, line.start, line.end, ref line.visible);
+            occluders.VisibleAlong(x, line.start, line.end, &line.visible);
             double s;
             if (!solid)
             {
@@ -1231,7 +1244,7 @@ namespace pbrt
                     target -= length;
                 }
             }
-            else if (!SampleHeight(x, line, u1, out s))
+            else if (!SampleHeight(x, line, u1, &s))
             {
                 return false;
             }
@@ -1242,7 +1255,7 @@ namespace pbrt
         }
 
         // The line of an orientation that the first random number chooses
-        private bool ChooseLine(Vector3<double> x, bool solid, int orientation, double u0, ref Line line)
+        private bool ChooseLine(Vector3<double> x, bool solid, int orientation, double u0, Line* line)
         {
             if (!solid)
             {
@@ -1252,13 +1265,13 @@ namespace pbrt
                     Vector3<double> ev = corner[3] - corner[0];
                     if (orientation == 0)
                     {
-                        line.start = corner[0] + ev * u0;
-                        line.end = line.start + eu;
+                        line->start = corner[0] + ev * u0;
+                        line->end = line->start + eu;
                     }
                     else
                     {
-                        line.start = corner[0] + eu * u0;
-                        line.end = line.start + ev;
+                        line->start = corner[0] + eu * u0;
+                        line->end = line->start + ev;
                     }
                     return true;
                 }
@@ -1266,13 +1279,13 @@ namespace pbrt
                 double t = 1 - std.sqrt(1 - u0);
                 if (orientation == 0)
                 {
-                    line.start = corner[0] + (corner[2] - corner[0]) * t;
-                    line.end = corner[1] + (corner[2] - corner[1]) * t;
+                    line->start = corner[0] + (corner[2] - corner[0]) * t;
+                    line->end = corner[1] + (corner[2] - corner[1]) * t;
                 }
                 else
                 {
-                    line.start = corner[1] + (corner[0] - corner[1]) * t;
-                    line.end = corner[2] + (corner[0] - corner[2]) * t;
+                    line->start = corner[1] + (corner[0] - corner[1]) * t;
+                    line->end = corner[2] + (corner[0] - corner[2]) * t;
                 }
                 return true;
             }
@@ -1290,15 +1303,15 @@ namespace pbrt
                     // lines along eu, offset along ev
                     p = pbrt.SampleSphericalRectangle(reference, origin, ev, eu, new Point2f((Float)u0, 0), &pdf);
                     double t = Dot(new Vector3<double>(p) - corner[0], corner[3] - corner[0]) / Dot(corner[3] - corner[0], corner[3] - corner[0]);
-                    line.start = corner[0] + (corner[3] - corner[0]) * t;
-                    line.end = line.start + (corner[1] - corner[0]);
+                    line->start = corner[0] + (corner[3] - corner[0]) * t;
+                    line->end = line->start + (corner[1] - corner[0]);
                 }
                 else
                 {
                     p = pbrt.SampleSphericalRectangle(reference, origin, eu, ev, new Point2f((Float)u0, 0), &pdf);
                     double s = Dot(new Vector3<double>(p) - corner[0], corner[1] - corner[0]) / Dot(corner[1] - corner[0], corner[1] - corner[0]);
-                    line.start = corner[0] + (corner[1] - corner[0]) * s;
-                    line.end = line.start + (corner[3] - corner[0]);
+                    line->start = corner[0] + (corner[1] - corner[0]) * s;
+                    line->end = line->start + (corner[3] - corner[0]);
                 }
                 return pdf > 0;
             }
@@ -1319,15 +1332,15 @@ namespace pbrt
                 return false;
             }
             Vector3<double> firstCorner = new Vector3<double>(first), lastCorner = new Vector3<double>(last);
-            line.start = new Vector3<double>(pivot);
-            line.end = (firstCorner * weightFirst + lastCorner * weightLast) * (1 / sumOfWeights);
+            line->start = new Vector3<double>(pivot);
+            line->end = (firstCorner * weightFirst + lastCorner * weightLast) * (1 / sumOfWeights);
             return true;
         }
 
         // The point of a line for the second number: uniform in h over the visible parts
-        private bool SampleHeight(Vector3<double> x, Line line, double u1, out double s)
+        private bool SampleHeight(Vector3<double> x, Line line, double u1, double* s)
         {
-            s = 0;
+            *s = 0;
             Vector3<double> pivot = Pivot(x, line);
             double total = 0;
             double[] heights = new double[VisibleIntervals.Capacity + 1];
@@ -1376,9 +1389,9 @@ namespace pbrt
             {
                 return false;
             }
-            s = Dot(Cross(x - line.start, w), fw) / denominator;
+            *s = Dot(Cross(x - line.start, w), fw) / denominator;
             double lowest = line.visible.lower[chosen], highest = line.visible.upper[chosen];
-            s = std.min(highest, std.max(lowest, s));
+            *s = std.min(highest, std.max(lowest, *s));
             return true;
         }
     }

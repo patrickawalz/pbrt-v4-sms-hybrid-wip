@@ -168,21 +168,21 @@ namespace pbrt
         }
 
         // The intervals of h of the walls at the meridian: the near wall's, and the union with the far wall's (inside there is the far wall only)
-        int WallIntervals(double rhoNear, double rhoFar, out double nearLo, out double nearHi, out double aLo, out double aHi, out double bLo, out double bHi)
+        unsafe int WallIntervals(double rhoNear, double rhoFar, double* nearLo, double* nearHi, double* aLo, double* aHi, double* bLo, double* bHi)
         {
             if (surrounded)
             {
-                nearLo = 1.0;
-                nearHi = 0.0;
-                aLo = HeightOf(rhoFar, z0);
-                aHi = HeightOf(rhoFar, z1);
-                bLo = 0.0;
-                bHi = 0.0;
+                *nearLo = 1.0;
+                *nearHi = 0.0;
+                *aLo = HeightOf(rhoFar, z0);
+                *aHi = HeightOf(rhoFar, z1);
+                *bLo = 0.0;
+                *bHi = 0.0;
                 return 1;
             }
-            nearLo = HeightOf(rhoNear, z0);
-            nearHi = HeightOf(rhoNear, z1);
-            return Union(nearLo, nearHi, HeightOf(rhoFar, z0), HeightOf(rhoFar, z1), out aLo, out aHi, out bLo, out bHi);
+            *nearLo = HeightOf(rhoNear, z0);
+            *nearHi = HeightOf(rhoNear, z1);
+            return Union(*nearLo, *nearHi, HeightOf(rhoFar, z0), HeightOf(rhoFar, z1), out *aLo, out *aHi, out *bLo, out *bHi);
         }
 
         // The weight of the direction with the height h in the measure that is sampled
@@ -222,17 +222,17 @@ namespace pbrt
         }
 
         // The measure of the union of the intervals of h at the meridian psi (its length, or the integral of the weight), and the meridian
-        void Evaluate(double parameter, out double phi, out double derivative, out double measure)
+        unsafe void Evaluate(double parameter, out double phi, out double derivative, out double measure)
         {
             double rhoNear, rhoFar;
             Meridian(parameter, out phi, out derivative, out rhoNear, out rhoFar);
             double nearLo, nearHi, aLo, aHi, bLo, bHi;
-            int count = WallIntervals(rhoNear, rhoFar, out nearLo, out nearHi, out aLo, out aHi, out bLo, out bHi);
+            int count = WallIntervals(rhoNear, rhoFar, &nearLo, &nearHi, &aLo, &aHi, &bLo, &bHi);
             measure = Measure(count, aLo, aHi, bLo, bHi);
         }
 
         // The sample for (e0, e1): the point on the cylinder (object space), and the density in solid angle from the reference point
-        public void Sample(double e0, double e1, out double x, out double y, out double z, out double pdf)
+        public unsafe void Sample(double e0, double e1, out double x, out double y, out double z, out double pdf)
         {
             // The cell, and psi in it, by the linear density
             double target = e0 * total;
@@ -253,7 +253,7 @@ namespace pbrt
             double phi, derivative, rhoNear, rhoFar;
             Meridian(psi, out phi, out derivative, out rhoNear, out rhoFar);
             double nearLo, nearHi, aLo, aHi, bLo, bHi;
-            int count = WallIntervals(rhoNear, rhoFar, out nearLo, out nearHi, out aLo, out aHi, out bLo, out bHi);
+            int count = WallIntervals(rhoNear, rhoFar, &nearLo, &nearHi, &aLo, &aHi, &bLo, &bHi);
             double measure = Measure(count, aLo, aHi, bLo, bHi);
 
             // h in the union with the density of the weight
@@ -289,7 +289,7 @@ namespace pbrt
         }
 
         // The density in solid angle of the direction (dx, dy, dz) (unit, object space) from the reference point; zero for the directions that miss the cylinder
-        public double Pdf(double dx, double dy, double dz)
+        public unsafe double Pdf(double dx, double dy, double dz)
         {
             double horizontal2 = dx * dx + dy * dy;
             if (!(horizontal2 > 0))
@@ -321,7 +321,7 @@ namespace pbrt
             Meridian(parameter, out meridianPhi, out derivative, out rhoNear, out rhoFar);
             double h = dz;
             double nearLo, nearHi, aLo, aHi, bLo, bHi;
-            int count = WallIntervals(rhoNear, rhoFar, out nearLo, out nearHi, out aLo, out aHi, out bLo, out bHi);
+            int count = WallIntervals(rhoNear, rhoFar, &nearLo, &nearHi, &aLo, &aHi, &bLo, &bHi);
             bool hits = (h >= aLo && h <= aHi) || (count == 2 && h >= bLo && h <= bHi);
             if (!hits)
             {

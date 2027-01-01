@@ -122,7 +122,9 @@ namespace pbrt
                 Point3f p0 = new Point3f(40 * rng.Uniform<Float>() - 20, 40 * rng.Uniform<Float>() - 20,
                                          40 * rng.Uniform<Float>() - 20);
                 Bounds3f box = new Bounds3f(p0, p0 + new Vector3f(size, size, size));
-                pbrt.NoiseBounds(box, out Float lo, out Float hi);
+                Float hi;
+                Float lo;
+                pbrt.NoiseBounds(box, &lo, &hi);
                 for (int j = 0; j < 100; ++j)
                 {
                     Float v = pbrt.Noise(p0.x + size * rng.Uniform<Float>(), p0.y + size * rng.Uniform<Float>(),

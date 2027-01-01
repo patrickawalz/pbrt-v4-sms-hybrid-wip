@@ -588,10 +588,13 @@ namespace pbrt
             return axis == 0 ? x : (axis == 1 ? y : z);
         }
 
-        public override Vector3f AnalyticGradient(Vector3f p, Float h)
+        public override unsafe Vector3f AnalyticGradient(Vector3f p, Float h)
         {
             Float ax = std.abs(p.x), ay = std.abs(p.y), az = std.abs(p.z);
-            Closest(Pick(ax, ay, az, axes[0]), Pick(ax, ay, az, axes[1]), Pick(ax, ay, az, axes[2]), out Float x0, out Float x1, out Float x2);
+            Float x2;
+            Float x1;
+            Float x0;
+            Closest(Pick(ax, ay, az, axes[0]), Pick(ax, ay, az, axes[1]), Pick(ax, ay, az, axes[2]), &x0, &x1, &x2);
             Float cx = 0, cy = 0, cz = 0;
             for (int i = 0; i < 3; ++i)
             {
@@ -613,18 +616,21 @@ namespace pbrt
                                  p.z < 0 ? -sign * dz / length : sign * dz / length);
         }
 
-        public override Float Evaluate(Vector3f p)
+        public override unsafe Float Evaluate(Vector3f p)
         {
             Float ax = std.abs(p.x), ay = std.abs(p.y), az = std.abs(p.z);
             Float y0 = Pick(ax, ay, az, axes[0]), y1 = Pick(ax, ay, az, axes[1]), y2 = Pick(ax, ay, az, axes[2]);
-            Closest(y0, y1, y2, out Float x0, out Float x1, out Float x2);
+            Float x2;
+            Float x1;
+            Float x0;
+            Closest(y0, y1, y2, &x0, &x1, &x2);
             Float distance = std.sqrt((x0 - y0) * (x0 - y0) + (x1 - y1) * (x1 - y1) + (x2 - y2) * (x2 - y2));
             bool inside = p.x * p.x / (rx * rx) + p.y * p.y / (ry * ry) + p.z * p.z / (rz * rz) < 1;
             return inside ? -distance : distance;
         }
 
         // The closest point of the ellipsoid to (y0, y1, y2), all of them not negative, the axes in the order of e0 >= e1 >= e2
-        private void Closest(Float y0, Float y1, Float y2, out Float x0, out Float x1, out Float x2)
+        private unsafe void Closest(Float y0, Float y1, Float y2, Float* x0, Float* x1, Float* x2)
         {
             if (y2 > 0)
             {
@@ -633,26 +639,26 @@ namespace pbrt
                     if (y0 > 0)
                     {
                         Float t = Root3(y0, y1, y2);
-                        x0 = e0 * e0 * y0 / (t + e0 * e0);
-                        x1 = e1 * e1 * y1 / (t + e1 * e1);
-                        x2 = e2 * e2 * y2 / (t + e2 * e2);
+                        *x0 = e0 * e0 * y0 / (t + e0 * e0);
+                        *x1 = e1 * e1 * y1 / (t + e1 * e1);
+                        *x2 = e2 * e2 * y2 / (t + e2 * e2);
                     }
                     else
                     {
-                        x0 = 0;
-                        Closest2(e1, e2, y1, y2, out x1, out x2);
+                        *x0 = 0;
+                        Closest2(e1, e2, y1, y2, x1, x2);
                     }
                 }
                 else if (y0 > 0)
                 {
-                    x1 = 0;
-                    Closest2(e0, e2, y0, y2, out x0, out x2);
+                    *x1 = 0;
+                    Closest2(e0, e2, y0, y2, x0, x2);
                 }
                 else
                 {
-                    x0 = 0;
-                    x1 = 0;
-                    x2 = e2;
+                    *x0 = 0;
+                    *x1 = 0;
+                    *x2 = e2;
                 }
                 return;
             }
@@ -664,18 +670,18 @@ namespace pbrt
                 Float discriminant = 1 - xde0 * xde0 - xde1 * xde1;
                 if (discriminant > 0)
                 {
-                    x0 = e0 * xde0;
-                    x1 = e1 * xde1;
-                    x2 = e2 * std.sqrt(discriminant);
+                    *x0 = e0 * xde0;
+                    *x1 = e1 * xde1;
+                    *x2 = e2 * std.sqrt(discriminant);
                     return;
                 }
             }
-            x2 = 0;
-            Closest2(e0, e1, y0, y1, out x0, out x1);
+            *x2 = 0;
+            Closest2(e0, e1, y0, y1, x0, x1);
         }
 
         // The closest point of the ellipse with the half axes a >= b to (u, v), both not negative
-        private static void Closest2(Float a, Float b, Float u, Float v, out Float xa, out Float xb)
+        private static unsafe void Closest2(Float a, Float b, Float u, Float v, Float* xa, Float* xb)
         {
             if (v > 0)
             {
@@ -684,13 +690,13 @@ namespace pbrt
                     Float wu = a * u * (a * u), wv = b * v * (b * v);
                     Float t = -b * b + b * v, limit = -b * b + std.sqrt(wu + wv);
                     t = Newton(t, limit, wu, wv, a * a, b * b);
-                    xa = a * a * u / (t + a * a);
-                    xb = b * b * v / (t + b * b);
+                    *xa = a * a * u / (t + a * a);
+                    *xb = b * b * v / (t + b * b);
                 }
                 else
                 {
-                    xa = 0;
-                    xb = b;
+                    *xa = 0;
+                    *xb = b;
                 }
                 return;
             }
@@ -698,13 +704,13 @@ namespace pbrt
             if (numerator < denominator)
             {
                 Float fraction = numerator / denominator;
-                xa = a * fraction;
-                xb = b * std.sqrt(1 - fraction * fraction);
+                *xa = a * fraction;
+                *xb = b * std.sqrt(1 - fraction * fraction);
             }
             else
             {
-                xa = a;
-                xb = 0;
+                *xa = a;
+                *xb = 0;
             }
         }
 
@@ -844,16 +850,18 @@ namespace pbrt
             return true;
         }
 
-        public override Float Evaluate(Vector3f p)
+        public override unsafe Float Evaluate(Vector3f p)
         {
-            return Nearest(p, out Float foot) - radius;
+            Float foot;
+            return Nearest(p, &foot) - radius;
         }
 
         // The native (u, v), each from 0 to 1: u along the curve, v about the tube from a direction across the curve that is
         // fixed by the axis the curve's direction is least along
-        public override bool NativeUv(Vector3f p, out Float u, out Float v)
+        public override unsafe bool NativeUv(Vector3f p, out Float u, out Float v)
         {
-            Nearest(p, out Float t);
+            Float t;
+            Nearest(p, &t);
             Float h = DerivativeStep;
             Vector3f c = curve(t), tangent = SafeNormalize(curve(t + h) - curve(t - h));
             Vector3f helper = std.abs(tangent.x) <= std.abs(tangent.y) && std.abs(tangent.x) <= std.abs(tangent.z) ? new Vector3f(1, 0, 0)
@@ -867,7 +875,7 @@ namespace pbrt
         }
 
         // The distance to the curve, and the parameter of its nearest point
-        private Float Nearest(Vector3f p, out Float foot)
+        private unsafe Float Nearest(Vector3f p, Float* foot)
         {
             // The nearest sample, found chunk by chunk: the chunk whose center is nearest first, then only the chunks whose ball
             // is nearer than the nearest sample so far (the same sample as a scan of all of them)
@@ -958,7 +966,7 @@ namespace pbrt
                 }
             }
             Float refined = Length(curve(t) - p), sampled = std.sqrt(least);
-            foot = refined < sampled ? t : step * nearest;
+            *foot = refined < sampled ? t : step * nearest;
             return std.min(sampled, refined);
         }
 
@@ -1242,21 +1250,23 @@ namespace pbrt
             return dx * dx + dy * dy + dz * dz;
         }
 
-        public override Float Evaluate(Vector3f p)
+        public override unsafe Float Evaluate(Vector3f p)
         {
-            if (FarBound(p, out Float bound))
+            Float bound;
+            if (FarBound(p, &bound))
             {
                 return bound;
             }
-            return std.sqrt(Nearest(p, out int triangle)) - thickness;
+            int triangle;
+            return std.sqrt(Nearest(p, &triangle)) - thickness;
         }
 
         // Far from the sheet (more than four half diagonals of a cell of a grid over the bounds) the least distance that the cell allows: the
         // distance from the center of the cell to the sheet, found once, less the distance to the center. It never exceeds the distance (so
         // sphere tracing steps are safe) and is within two half diagonals of it.
-        public bool FarBound(Vector3f p, out Float bound)
+        public unsafe bool FarBound(Vector3f p, Float* bound)
         {
-            bound = 0;
+            *bound = 0;
             if (UseDistanceGrid)
             {
                 Float fx = (p.x - lower.x) * inverseCell.x, fy = (p.y - lower.y) * inverseCell.y, fz = (p.z - lower.z) * inverseCell.z;
@@ -1268,22 +1278,24 @@ namespace pbrt
                     Float cx = lower.x + (ix + 0.5f) * cellSize.x, cy = lower.y + (iy + 0.5f) * cellSize.y, cz = lower.z + (iz + 0.5f) * cellSize.z;
                     if (Float.IsNaN(toCenter))
                     {
-                        toCenter = std.sqrt(Nearest(new Vector3f(cx, cy, cz), out int centerTriangle));
+                        int centerTriangle;
+                        toCenter = std.sqrt(Nearest(new Vector3f(cx, cy, cz), &centerTriangle));
                         centerDistance[cell] = toCenter;
                     }
                     Float away = std.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy) + (p.z - cz) * (p.z - cz));
-                    bound = toCenter - away - thickness;
-                    return bound > 4 * halfDiagonal;
+                    *bound = toCenter - away - thickness;
+                    return *bound > 4 * halfDiagonal;
                 }
             }
             return false;
         }
 
         // The squared distance to the sheet and the native (u, v) of its nearest point, from one search of the triangles
-        public Float NearestParameters(Vector3f p, out Float u, out Float v)
+        public unsafe Float NearestParameters(Vector3f p, Float* u, Float* v)
         {
-            Float squared = Nearest(p, out int triangle);
-            Parameters(p, triangle, out u, out v);
+            int triangle;
+            Float squared = Nearest(p, &triangle);
+            Parameters(p, triangle, out *u, out *v);
             return squared;
         }
 
@@ -1293,9 +1305,10 @@ namespace pbrt
         private const int GridResolution = 64;
 
         // The native (u, v), each from 0 to 1, of the nearest point of the sheet: the parameters of the nearest point of its triangle
-        public override bool NativeUv(Vector3f p, out Float u, out Float v)
+        public override unsafe bool NativeUv(Vector3f p, out Float u, out Float v)
         {
-            Nearest(p, out int triangle);
+            int triangle;
+            Nearest(p, &triangle);
             Parameters(p, triangle, out u, out v);
             return true;
         }
@@ -1341,9 +1354,9 @@ namespace pbrt
         }
 
         // The least squared distance to the triangles, and the triangle (its place in corners)
-        private Float Nearest(Vector3f p, out int triangle)
+        private unsafe Float Nearest(Vector3f p, int* triangle)
         {
-            triangle = 0;
+            *triangle = 0;
             // The nearest triangle: the tree is walked nearer child first, and a box that is no nearer than the best so far is left;
             // the distance of each box is found once, when its parent is walked, and kept with it on the stack
             Span<int> stack = stackalloc int[64];
@@ -1369,7 +1382,7 @@ namespace pbrt
                         if (squared < best)
                         {
                             best = squared;
-                            triangle = t;
+                            *triangle = t;
                         }
                     }
                     continue;
@@ -1690,19 +1703,19 @@ namespace pbrt
 
         // Half the slope of the squared distance to the segment at u (the squared distance is its least over the segment, so by
         // the envelope theorem only the motion of the nearest point counts), and the squared distance
-        private Float Slope(Vector3f p, Float u, out Float squared)
+        private unsafe Float Slope(Vector3f p, Float u, Float* squared)
         {
             line(u, out Vector3f a, out Vector3f d, out Vector3f da, out Vector3f dd);
             Vector3f r = a - p;
             Float t = std.min(std.max(-Dot(r, d) / Dot(d, d), -halfWidth), halfWidth);
             Vector3f q = r + t * d;
-            squared = Dot(q, q);
+            *squared = Dot(q, q);
             return Dot(q, da + t * dd);
         }
 
         // The least squared distance for u within a step of the sample: the root of the slope by the secant method kept inside that
         // range, then the squared distance there and at the samples next to it
-        private Float Refine(Vector3f p, int sample, Span<Float> gaps, out Float foot)
+        private unsafe Float Refine(Vector3f p, int sample, Span<Float> gaps, out Float foot)
         {
             Float center = u0 + step * sample;
             Float low = center - step, high = center + step;
@@ -1712,7 +1725,8 @@ namespace pbrt
                 high = std.min(high, u0 + step * (samples - 1));
             }
             Float previous = center, current = center + 1e-4f * step;
-            Float previousSlope = Slope(p, previous, out Float squared), currentSlope = Slope(p, current, out squared);
+            Float squared;
+            Float previousSlope = Slope(p, previous, &squared), currentSlope = Slope(p, current, &squared);
             for (int iteration = 0; iteration < 14; ++iteration)
             {
                 Float difference = currentSlope - previousSlope;
@@ -1724,7 +1738,7 @@ namespace pbrt
                 previous = current;
                 previousSlope = currentSlope;
                 current = next;
-                currentSlope = Slope(p, current, out squared);
+                currentSlope = Slope(p, current, &squared);
                 if (std.abs(current - previous) <= 16 * MachineEpsilon * step)
                 {
                     break;
@@ -1781,35 +1795,42 @@ namespace pbrt
             return mesh.Bounds(out lower, out upper, out grows);
         }
 
-        public override Float Evaluate(Vector3f p)
+        public override unsafe Float Evaluate(Vector3f p)
         {
-            if (mesh.FarBound(p, out Float bound))
+            Float bound;
+            if (mesh.FarBound(p, &bound))
             {
                 return bound;
             }
-            return Polished(p, out Float foundU, out Float foundV);
+            Float foundV;
+            Float foundU;
+            return Polished(p, &foundU, &foundV);
         }
 
-        public override bool NativeUv(Vector3f p, out Float u, out Float v)
+        public override unsafe bool NativeUv(Vector3f p, out Float u, out Float v)
         {
-            Polished(p, out Float foundU, out Float foundV);
+            Float foundV;
+            Float foundU;
+            Polished(p, &foundU, &foundV);
             u = foundU / totalTurn;
             v = (foundV - SdfDini.LowestV) / (SdfDini.HighestV - SdfDini.LowestV);
             return true;
         }
 
-        private Float Polished(Vector3f p, out Float foundU, out Float foundV)
+        private unsafe Float Polished(Vector3f p, Float* foundU, Float* foundV)
         {
-            Float meshSquared = mesh.NearestParameters(p, out Float meshU, out Float meshV);
+            Float meshV;
+            Float meshU;
+            Float meshSquared = mesh.NearestParameters(p, &meshU, &meshV);
             Float fromMesh = std.sqrt(meshSquared) - thickness;
             Float startU = meshU * totalTurn, startV = SdfDini.LowestV + meshV * (SdfDini.HighestV - SdfDini.LowestV);
-            Float squared = exact.Polish(p, startU, startV, out foundU, out foundV);
+            Float squared = exact.Polish(p, startU, startV, foundU, foundV);
             Float distance = std.sqrt(squared) - thickness;
             if (!(distance <= fromMesh + ChordAllowance))
             {
                 // (the descent left the basin of the mesh's nearest point: keep the mesh value, and the mesh's own parameters)
-                foundU = startU;
-                foundV = startV;
+                *foundU = startU;
+                *foundV = startV;
                 return fromMesh;
             }
             return distance;
@@ -1837,7 +1858,7 @@ namespace pbrt
         private const int PolishSteps = 8;
         private const Float TableStep = 0.02f;
 
-        public SdfDini(Float a, Float b, Float turns, Float thickness)
+        public unsafe SdfDini(Float a, Float b, Float turns, Float thickness)
         {
             if (!(a > 0) || !(turns > 0))
             {
@@ -1908,7 +1929,8 @@ namespace pbrt
             {
                 for (int column = 0; column < tableColumns; ++column)
                 {
-                    Float squared = CurveDistanceSquared(-tableRadius + column * TableStep, tableLow + row * TableStep, out Float foot);
+                    Float foot;
+                    Float squared = CurveDistanceSquared(-tableRadius + column * TableStep, tableLow + row * TableStep, &foot);
                     tableDistance[row * tableColumns + column] = (float)std.sqrt(squared);
                     tableFoot[row * tableColumns + column] = (float)foot;
                 }
@@ -2075,9 +2097,9 @@ namespace pbrt
 
         // The least squared distance and its (u, v) found from a start near the nearest point (the nearest point of a mesh of the sheet), by
         // a few steps of the descent alone: the samples of u are not scanned
-        public Float Polish(Vector3f p, Float startU, Float startV, out Float foundU, out Float foundV)
+        public unsafe Float Polish(Vector3f p, Float startU, Float startV, Float* foundU, Float* foundV)
         {
-            return Refine(p, startU, startV, PolishSteps, 1e-5f, out foundU, out foundV);
+            return Refine(p, startU, startV, PolishSteps, 1e-5f, out *foundU, out *foundV);
         }
 
         // The descent from a sample of u and the foot of the table, and from the other point of the curve at the radius of the foot
@@ -2192,7 +2214,7 @@ namespace pbrt
 
         // The squared distance from (r, h) to the profile curve, and the v of its nearest point: the nearest samples of the curve, each
         // that is nearer than its neighbours refined by Newton's method along the curve
-        private Float CurveDistanceSquared(Float r, Float h, out Float foot)
+        private unsafe Float CurveDistanceSquared(Float r, Float h, Float* foot)
         {
             Span<Float> gaps = stackalloc Float[CurveSamples];
             int nearest = 0;
@@ -2202,7 +2224,7 @@ namespace pbrt
                 nearest = gaps[i] < gaps[nearest] ? i : nearest;
             }
             Float best = gaps[nearest];
-            foot = curveV[nearest];
+            *foot = curveV[nearest];
             for (int i = 0; i < CurveSamples; ++i)
             {
                 if ((i > 0 && gaps[i] > gaps[i - 1]) || (i < CurveSamples - 1 && gaps[i] > gaps[i + 1]))
@@ -2246,7 +2268,7 @@ namespace pbrt
                 if (squared < best)
                 {
                     best = squared;
-                    foot = v;
+                    *foot = v;
                 }
             }
             return best;

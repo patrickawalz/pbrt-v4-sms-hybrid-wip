@@ -11,7 +11,7 @@ namespace pbrt
     public static unsafe class ProxyTracingTests
     {
         // The mean of many reciprocal estimates of 1 / integral(f), with x drawn from q, f(x) / q(x) <= bound
-        static double MeanEstimate(Func<double, double> inverseCdf, Func<double, double> f, Func<double, double> q, double bound, int count, out double meanNodes)
+        static double MeanEstimate(Func<double, double> inverseCdf, Func<double, double> f, Func<double, double> q, double bound, int count, double* meanNodes)
         {
             Random random = new Random(12345);
             double sum = 0;
@@ -24,10 +24,12 @@ namespace pbrt
             };
             for (int i = 0; i < count; ++i)
             {
-                sum += ProxyTracer.ReciprocalEstimate(draw, uniform, bound, 1000000, out int n, out bool cut);
+                bool cut;
+                int n;
+                sum += ProxyTracer.ReciprocalEstimate(draw, uniform, bound, 1000000, &n, &cut);
                 nodes += n;
             }
-            meanNodes = (double)nodes / count;
+            *meanNodes = (double)nodes / count;
             return sum / count;
         }
 
@@ -36,7 +38,7 @@ namespace pbrt
         public static void ProxyTracing_ReciprocalEstimateUniform()
         {
             double meanNodes;
-            double mean = MeanEstimate((double u) => u, (double x) => 0.2 * x, (double x) => 1.0, 0.2, 400000, out meanNodes);
+            double mean = MeanEstimate((double u) => u, (double x) => 0.2 * x, (double x) => 1.0, 0.2, 400000, &meanNodes);
             EXPECT_NEAR(10.0, mean, 0.1, "the mean of the estimates of 1 / 0.1: " + mean);
             // the expected number of nodes of a tree is B / integral(f) (= 2)
             EXPECT_NEAR(2.0, meanNodes, 0.03, "the mean number of nodes: " + meanNodes);
@@ -47,7 +49,7 @@ namespace pbrt
         public static void ProxyTracing_ReciprocalEstimateNonUniformDensity()
         {
             double meanNodes;
-            double mean = MeanEstimate((double u) => std.sqrt(u), (double x) => 0.3 * x, (double x) => 2 * x, 0.5, 400000, out meanNodes);
+            double mean = MeanEstimate((double u) => std.sqrt(u), (double x) => 0.3 * x, (double x) => 2 * x, 0.5, 400000, &meanNodes);
             EXPECT_NEAR(1 / 0.15, mean, 0.05, "the mean of the estimates of 1 / 0.15: " + mean);
         }
 
@@ -57,7 +59,7 @@ namespace pbrt
         {
             double meanNodes;
             // f(x) = 0.1 + 0.8 x (the integral is 0.5) with the uniform density and B = 0.6: f / q goes to 0.9 > B
-            double mean = MeanEstimate((double u) => u, (double x) => 0.1 + 0.8 * x, (double x) => 1.0, 0.6, 600000, out meanNodes);
+            double mean = MeanEstimate((double u) => u, (double x) => 0.1 + 0.8 * x, (double x) => 1.0, 0.6, 600000, &meanNodes);
             EXPECT_NEAR(2.0, mean, 0.03, "the mean of the estimates of 1 / 0.5: " + mean);
         }
 

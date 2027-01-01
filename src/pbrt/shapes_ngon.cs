@@ -130,7 +130,7 @@ namespace pbrt
         {
             int fan;
             double b0, b1, b2;
-            FanWeights(px, py, pz, out fan, out b0, out b1, out b2);
+            FanWeights(px, py, pz, &fan, &b0, &b1, &b2);
             return SampleAtFan(fan, b0, b1, b2, time, true, pdf);
         }
 
@@ -257,9 +257,9 @@ namespace pbrt
         }
 
         // The triangle of the fan that the ray hits, if any: the first whose edge functions (all in double precision) pass the test
-        private bool IntersectFan(Ray ray, Float tMax, out FanHit hit)
+        private bool IntersectFan(Ray ray, Float tMax, FanHit* hit)
         {
-            hit = default;
+            *hit = default;
             Quad.RayFrame frame = new Quad.RayFrame(ray);
             Float x0, y0, z0, x1, y1, z1, x2, y2, z2;
             frame.Project(Corner(0), out x0, out y0, out z0);
@@ -273,13 +273,13 @@ namespace pbrt
                 double side = Quad.EdgeFunction(x1, y1, x2, y2);
                 double w0, w1, w2;
                 Float t;
-                if (Quad.TestTriangle(side, -diagonalSecond, diagonalFirst, x0, y0, z0, x1, y1, z1, x2, y2, z2, tMax, out w0, out w1, out w2, out t))
+                if (Quad.TestTriangle(side, -diagonalSecond, diagonalFirst, x0, y0, z0, x1, y1, z1, x2, y2, z2, tMax, &w0, &w1, &w2, &t))
                 {
-                    hit.fan = j;
-                    hit.w0 = w0;
-                    hit.w1 = w1;
-                    hit.w2 = w2;
-                    hit.t = t;
+                    hit->fan = j;
+                    hit->w0 = w0;
+                    hit->w1 = w1;
+                    hit->w2 = w2;
+                    hit->t = t;
                     return true;
                 }
                 x1 = x2;
@@ -293,7 +293,7 @@ namespace pbrt
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
         {
             FanHit hit;
-            if (!IntersectFan(ray, tMax, out hit))
+            if (!IntersectFan(ray, tMax, &hit))
             {
                 return default;
             }
@@ -305,7 +305,7 @@ namespace pbrt
         public override bool IntersectP(Ray ray, Float tMax = Infinity)
         {
             FanHit hit;
-            return IntersectFan(ray, tMax, out hit);
+            return IntersectFan(ray, tMax, &hit);
         }
 
         public override int PolygonCorners(Point3f[] corners)
@@ -360,12 +360,12 @@ namespace pbrt
         }
 
         // The weights, in the triangle of the fan that holds the point of the plane of the polygon, of the corners of that triangle
-        private void FanWeights(double px, double py, double pz, out int fan, out double b0, out double b1, out double b2)
+        private void FanWeights(double px, double py, double pz, int* fan, double* b0, double* b1, double* b2)
         {
-            fan = 0;
-            b0 = 1;
-            b1 = 0;
-            b2 = 0;
+            *fan = 0;
+            *b0 = 1;
+            *b1 = 0;
+            *b2 = 0;
             double bestScore = double.NegativeInfinity;
             Point3f a = Corner(0);
             for (int j = 0; j < cornerCount - 2; ++j)
@@ -388,20 +388,20 @@ namespace pbrt
                 if (score > bestScore)
                 {
                     bestScore = score;
-                    fan = j;
-                    b0 = wa;
-                    b1 = wb;
-                    b2 = wc;
+                    *fan = j;
+                    *b0 = wa;
+                    *b1 = wb;
+                    *b2 = wc;
                 }
             }
             // A point a rounding error outside of the triangle is moved onto it
-            b0 = std.max(b0, 0.0);
-            b1 = std.max(b1, 0.0);
-            b2 = std.max(b2, 0.0);
-            double sum = b0 + b1 + b2;
-            b0 /= sum;
-            b1 /= sum;
-            b2 /= sum;
+            *b0 = std.max(*b0, 0.0);
+            *b1 = std.max(*b1, 0.0);
+            *b2 = std.max(*b2, 0.0);
+            double sum = *b0 + *b1 + *b2;
+            *b0 /= sum;
+            *b1 /= sum;
+            *b2 /= sum;
         }
 
         // The sample of the point of the triangle `fan` with the weights b of its corners (v0, v[fan + 1], v[fan + 2])
@@ -459,9 +459,9 @@ namespace pbrt
         }
 
         // The solid angles of the triangles of the fan seen from the reference point, and whether the polygon is sampled by solid angle (as spherical triangles)
-        private bool SamplesBySolidAngle(ShapeSampleContext ctx, out Float total)
+        private bool SamplesBySolidAngle(ShapeSampleContext ctx, Float* total)
         {
-            total = 0;
+            *total = 0;
             if (omegaScratch == null)
             {
                 omegaScratch = new Float[MaxCornerCount];
@@ -478,7 +478,7 @@ namespace pbrt
                     return false;
                 }
                 omegaScratch[j] = omega;
-                total += omega;
+                *total += omega;
                 previous = next;
             }
             return !ReferencePointOnPlane(ctx);
@@ -486,19 +486,19 @@ namespace pbrt
 
         // The parts of the polygon above and below the horizon of the reference point, for the sampling by projected solid angle, and their projected solid angles.
         // False if the polygon is not sampled that way from the reference point.
-        private bool PrepareProjected(ShapeSampleContext ctx, out Quad.Basis basis, out ProjectedSolidAnglePolygon upper, out ProjectedSolidAnglePolygon lower,
-                                      out double upperArea, out double lowerArea)
+        private bool PrepareProjected(ShapeSampleContext ctx, Quad.Basis* basis, out ProjectedSolidAnglePolygon upper, out ProjectedSolidAnglePolygon lower,
+                                      double* upperArea, double* lowerArea)
         {
-            basis = default;
+            *basis = default;
             upper = null;
             lower = null;
-            upperArea = 0;
-            lowerArea = 0;
+            *upperArea = 0;
+            *lowerArea = 0;
             if (!projectedSampling || ctx.ns == new Normal3f(0, 0, 0) || ReferencePointOnPlane(ctx))
             {
                 return false;
             }
-            basis = new Quad.Basis(ctx.ns);
+            *basis = new Quad.Basis(ctx.ns);
             if (upperPolygon == null)
             {
                 upperPolygon = new ProjectedSolidAnglePolygon();
@@ -515,21 +515,21 @@ namespace pbrt
                 double ox = (double)c.x - reference.x;
                 double oy = (double)c.y - reference.y;
                 double oz = (double)c.z - reference.z;
-                localX[i] = ox * basis.xx + oy * basis.xy + oz * basis.xz;
-                localY[i] = ox * basis.yx + oy * basis.yy + oz * basis.yz;
-                localZ[i] = ox * basis.zx + oy * basis.zy + oz * basis.zz;
+                localX[i] = ox * basis->xx + oy * basis->xy + oz * basis->xz;
+                localY[i] = ox * basis->yx + oy * basis->yy + oz * basis->yz;
+                localZ[i] = ox * basis->zx + oy * basis->zy + oz * basis->zz;
             }
             upper = upperPolygon;
             lower = lowerPolygon;
             if (upper.Prepare(count, localX, localY, localZ, 1))
             {
-                upperArea = upper.ProjectedSolidAngle;
+                *upperArea = upper.ProjectedSolidAngle;
             }
             if (lower.Prepare(count, localX, localY, localZ, -1))
             {
-                lowerArea = lower.ProjectedSolidAngle;
+                *lowerArea = lower.ProjectedSolidAngle;
             }
-            return upperArea + lowerArea > MinProjectedSampleArea;
+            return *upperArea + *lowerArea > MinProjectedSampleArea;
         }
 
         private pstd.optional<ShapeSample> SampleProjected(ShapeSampleContext ctx, Point2f u, Quad.Basis basis, ProjectedSolidAnglePolygon upper,
@@ -577,7 +577,7 @@ namespace pbrt
             }
             int fan;
             double b0, b1, b2;
-            FanWeights(reference.x + t * wx, reference.y + t * wy, reference.z + t * wz, out fan, out b0, out b1, out b2);
+            FanWeights(reference.x + t * wx, reference.y + t * wy, reference.z + t * wz, &fan, &b0, &b1, &b2);
             return SampleAtFan(fan, b0, b1, b2, ctx.time, true, (Float)(std.abs(lz) / total));
         }
 
@@ -586,13 +586,13 @@ namespace pbrt
             Quad.Basis basis;
             ProjectedSolidAnglePolygon upperPart, lowerPart;
             double upperArea, lowerArea;
-            if (PrepareProjected(ctx, out basis, out upperPart, out lowerPart, out upperArea, out lowerArea))
+            if (PrepareProjected(ctx, &basis, out upperPart, out lowerPart, &upperArea, &lowerArea))
             {
                 return SampleProjected(ctx, u, basis, upperPart, lowerPart, upperArea, lowerArea);
             }
 
             Float omega;
-            if (!SamplesBySolidAngle(ctx, out omega))
+            if (!SamplesBySolidAngle(ctx, &omega))
             {
                 // Sample by area and convert the density to solid angle
                 pstd.optional<ShapeSample> ss = Sample(u);
@@ -637,20 +637,20 @@ namespace pbrt
         {
             Ray ray = ctx.SpawnRay(wi);
             FanHit hit;
-            if (!IntersectFan(ray, Infinity, out hit))
+            if (!IntersectFan(ray, Infinity, &hit))
             {
                 return 0;
             }
             Quad.Basis basis;
             ProjectedSolidAnglePolygon upperPart, lowerPart;
             double upperArea, lowerArea;
-            if (PrepareProjected(ctx, out basis, out upperPart, out lowerPart, out upperArea, out lowerArea))
+            if (PrepareProjected(ctx, &basis, out upperPart, out lowerPart, &upperArea, &lowerArea))
             {
                 double cosine = std.abs((double)wi.x * basis.zx + (double)wi.y * basis.zy + (double)wi.z * basis.zz);
                 return (Float)(cosine / (upperArea + lowerArea));
             }
             Float omega;
-            if (SamplesBySolidAngle(ctx, out omega))
+            if (SamplesBySolidAngle(ctx, &omega))
             {
                 return 1 / omega;
             }

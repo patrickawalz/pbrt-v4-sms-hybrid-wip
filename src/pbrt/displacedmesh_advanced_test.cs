@@ -233,7 +233,9 @@ namespace pbrt
                 {
                     continue;
                 }
-                bool any = field.TriangleRange(t[0], t[1], t[2], t[3], t[4], t[5], out double low, out double high);
+                double high;
+                double low;
+                bool any = field.TriangleRange(t[0], t[1], t[2], t[3], t[4], t[5], &low, &high);
                 double expectedLow = double.MaxValue, expectedHigh = double.MinValue;
                 int minI = (int)std.floor(std.min(t[0], std.min(t[2], t[4]))), maxI = (int)std.floor(std.max(t[0], std.max(t[2], t[4])));
                 int minJ = (int)std.floor(std.min(t[1], std.min(t[3], t[5]))), maxJ = (int)std.floor(std.max(t[1], std.max(t[3], t[5])));
@@ -266,7 +268,9 @@ namespace pbrt
 
             // The range of the heights at points inside the triangle is within the range
             double[] triangle = { 20.5, 30.25, 180.75, 60, 90, 250.5 };
-            field.TriangleRange(triangle[0], triangle[1], triangle[2], triangle[3], triangle[4], triangle[5], out double rangeLow, out double rangeHigh);
+            double rangeHigh;
+            double rangeLow;
+            field.TriangleRange(triangle[0], triangle[1], triangle[2], triangle[3], triangle[4], triangle[5], &rangeLow, &rangeHigh);
             int outside = 0;
             for (int k = 0; k < 5000; ++k)
             {
@@ -612,7 +616,9 @@ namespace pbrt
                 {
                     double size = trial % 3 == 0 ? 0.002 : (trial % 3 == 1 ? 0.05 : 0.6);
                     double u0 = (1 - size) * rng.Uniform<Float>(), v0 = (1 - size) * rng.Uniform<Float>();
-                    expression.Bounds(u0, u0 + size, v0, v0 + size, out double low, out double high);
+                    double high;
+                    double low;
+                    expression.Bounds(u0, u0 + size, v0, v0 + size, &low, &high);
                     double sampledLow = double.MaxValue, sampledHigh = double.MinValue;
                     for (int k = 0; k < 20; ++k)
                     {

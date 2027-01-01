@@ -280,25 +280,25 @@ namespace pbrt
         // The first crossing of a ray: the probability that there is one and the distribution of its distance, made with the adaptive
         // step, against the same march with a smaller bound of the risk of its steps
         private static void Crossings(GpMean mean, GpCovariance cov, GpMarchSettings settings, int samples, int seed, double tEnd, double startFloor,
-                                      out double hitProbability, out double[] distances, out int totalPoints)
+                                      double* hitProbability, out double[] distances, int* totalPoints)
         {
             GpRandom random = new GpRngRandom((ulong)seed);
             GpStepBounds bounds = new GpStepBounds(mean, cov, settings.eta);
             List<double> hits = new List<double>();
-            totalPoints = 0;
+            *totalPoints = 0;
             Vector3<double> origin = new Vector3<double>(0, 0, 0), direction = new Vector3<double>(1, 0, 0);
             for (int s = 0; s < samples; ++s)
             {
                 GpConditioner conditioner = new GpConditioner(mean, cov);
                 double v0 = conditioner.SampleAbove(GpObservation.Value(origin), startFloor, random);
                 GpMarchHit hit = GpRayMarcher.March(conditioner, bounds, settings, origin, direction, 0, tEnd, v0, random);
-                totalPoints += hit.points;
+                *totalPoints += hit.points;
                 if (hit.hit)
                 {
                     hits.Add(hit.t);
                 }
             }
-            hitProbability = (double)hits.Count / samples;
+            *hitProbability = (double)hits.Count / samples;
             hits.Sort();
             distances = hits.ToArray();
         }
@@ -344,8 +344,12 @@ namespace pbrt
                 // are closer are what the step could have missed)
                 reference.eta = adaptive.eta * 1e-6;
                 reference.minStepFraction = adaptive.minStepFraction * 0.1;
-                Crossings(mean, kernels[k], adaptive, samples, 100 + k, 6, 0, out double pa, out double[] da, out int pointsA);
-                Crossings(mean, kernels[k], reference, samples, 200 + k, 6, 0, out double pr, out double[] dr, out int pointsR);
+                int pointsA;
+                double pa;
+                Crossings(mean, kernels[k], adaptive, samples, 100 + k, 6, 0, &pa, out double[] da, &pointsA);
+                int pointsR;
+                double pr;
+                Crossings(mean, kernels[k], reference, samples, 200 + k, 6, 0, &pr, out double[] dr, &pointsR);
                 double standardError = std.max(1e-4, std.sqrt(pr * (1 - pr) / samples + pa * (1 - pa) / samples));
                 double worstCdf = 0;
                 for (double t = 0.25; t < 6; t += 0.25)
@@ -402,7 +406,7 @@ namespace pbrt
         // kind 0: squared exponential (Gaussian density), 1: Matern 5/2 (Student t with 5 degrees, over the length scale),
         // 2: rational quadratic (a Gaussian density with a Gamma distributed precision)
         private static void WeightSpaceCrossings(int kind, double sigma, double l, double alpha, GpMean mean, int samples, int seed, double tEnd,
-                                                 out double probability, out double[] distances)
+                                                 double* probability, out double[] distances)
         {
             Random random = new Random(seed);
             GpRandom normal = new GpRngRandom((ulong)(seed + 1));
@@ -455,7 +459,7 @@ namespace pbrt
             }
             hits.Sort();
             distances = hits.ToArray();
-            probability = (double)distances.Length / samples;
+            *probability = (double)distances.Length / samples;
         }
 
         [TEST("GaussianProcess", "FirstCrossingAgainstWeightSpace")]
@@ -474,8 +478,11 @@ namespace pbrt
             for (int k = 0; k < kernels.Length; ++k)
             {
                 GpMarchSettings settings = new GpMarchSettings();
-                Crossings(mean, kernels[k], settings, samples, 7 + k, 6, double.NegativeInfinity, out double pa, out double[] da, out int pointsA);
-                WeightSpaceCrossings(k, sigma, l, 2, mean, refSamples, 31 + k, 6, out double pr, out double[] dr);
+                int pointsA;
+                double pa;
+                Crossings(mean, kernels[k], settings, samples, 7 + k, 6, double.NegativeInfinity, &pa, out double[] da, &pointsA);
+                double pr;
+                WeightSpaceCrossings(k, sigma, l, 2, mean, refSamples, 31 + k, 6, &pr, out double[] dr);
                 double standardError = std.sqrt(pr * (1 - pr) / refSamples + pa * (1 - pa) / samples);
                 double worstCdf = 0;
                 for (double t = 0.25; t < 6; t += 0.25)

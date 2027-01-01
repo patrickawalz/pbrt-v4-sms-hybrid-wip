@@ -103,8 +103,8 @@ namespace pbrt
         }
 
         // A flat patch displaced by a height function: the leaves are the cells of the grid, so the triangles of the same grid are the reference
-        private static void FlatPatchAgainstGrid(PatchDisplacementMode mode, string x, string y, string z, out int total, out int missed, out int extra,
-                                                 out double worst, out int skipped)
+        private static void FlatPatchAgainstGrid(PatchDisplacementMode mode, string x, string y, string z, int* total, int* missed, int* extra,
+                                                 double* worst, int* skipped)
         {
             PatchDisplacement displacement = new PatchDisplacement();
             displacement.mode = mode;
@@ -137,11 +137,11 @@ namespace pbrt
                 }
             }
             Random random = new Random(9);
-            total = 0;
-            missed = 0;
-            extra = 0;
-            skipped = 0;
-            worst = 0;
+            *total = 0;
+            *missed = 0;
+            *extra = 0;
+            *skipped = 0;
+            *worst = 0;
             for (int k = 0; k < 1500; ++k)
             {
                 Vector3<double> dir = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, -0.3 - random.NextDouble()));
@@ -152,12 +152,13 @@ namespace pbrt
                 {
                     for (int i = 0; i < n; ++i)
                     {
-                        SubdivisionSurfaceTests.MoellerHit(origin, dir, new Vector3<double>[] { grid[i, j], grid[i + 1, j], grid[i, j + 1] }, out double t);
+                        double t;
+                        SubdivisionSurfaceTests.MoellerHit(origin, dir, new Vector3<double>[] { grid[i, j], grid[i + 1, j], grid[i, j + 1] }, &t);
                         if (t > 0 && t < expected)
                         {
                             expected = t;
                         }
-                        SubdivisionSurfaceTests.MoellerHit(origin, dir, new Vector3<double>[] { grid[i + 1, j], grid[i + 1, j + 1], grid[i, j + 1] }, out t);
+                        SubdivisionSurfaceTests.MoellerHit(origin, dir, new Vector3<double>[] { grid[i + 1, j], grid[i + 1, j + 1], grid[i, j + 1] }, &t);
                         if (t > 0 && t < expected)
                         {
                             expected = t;
@@ -167,19 +168,19 @@ namespace pbrt
                 double actual = Closest(shapes, origin, dir);
                 if (expected < double.MaxValue)
                 {
-                    ++total;
+                    ++*total;
                     if (actual == double.MaxValue)
                     {
-                        ++missed;
+                        ++*missed;
                     }
                     else
                     {
-                        worst = std.max(worst, std.abs(actual - expected));
+                        *worst = std.max(*worst, std.abs(actual - expected));
                     }
                 }
                 else if (actual < double.MaxValue)
                 {
-                    ++extra;
+                    ++*extra;
                 }
             }
         }
@@ -187,8 +188,13 @@ namespace pbrt
         [TEST("Curved", "DisplacedScalarPatchMatchesTheGrid")]
         public static void DisplacedScalarPatchMatchesTheGrid()
         {
-            FlatPatchAgainstGrid(PatchDisplacementMode.Scalar, "0", "0", "0.08 * sin(9 * u) * cos(7 * v) + 0.05", out int total, out int missed, out int extra,
-                                 out double worst, out int skipped);
+            int skipped;
+            double worst;
+            int extra;
+            int missed;
+            int total;
+            FlatPatchAgainstGrid(PatchDisplacementMode.Scalar, "0", "0", "0.08 * sin(9 * u) * cos(7 * v) + 0.05", &total, &missed, &extra,
+                                 &worst, &skipped);
             Console.WriteLine("scalar: hits " + total + " missed " + missed + " extra " + extra + " worst t " + worst);
             CHECK_GT(total, 800);
             CHECK_LT(missed, 4);
@@ -199,8 +205,13 @@ namespace pbrt
         [TEST("Curved", "DisplacedVectorPatchMatchesTheGrid")]
         public static void DisplacedVectorPatchMatchesTheGrid()
         {
-            FlatPatchAgainstGrid(PatchDisplacementMode.Vector, "0.05 * sin(6 * v)", "0.05 * cos(5 * u)", "0.08 * sin(9 * u) * cos(7 * v)", out int total,
-                                 out int missed, out int extra, out double worst, out int skipped);
+            int skipped;
+            double worst;
+            int extra;
+            int missed;
+            int total;
+            FlatPatchAgainstGrid(PatchDisplacementMode.Vector, "0.05 * sin(6 * v)", "0.05 * cos(5 * u)", "0.08 * sin(9 * u) * cos(7 * v)", &total,
+                                 &missed, &extra, &worst, &skipped);
             Console.WriteLine("vector: hits " + total + " missed " + missed + " extra " + extra + " worst t " + worst);
             CHECK_GT(total, 600);
             CHECK_LT(missed, 6);
@@ -211,8 +222,13 @@ namespace pbrt
         [TEST("Curved", "DisplacedShellPatchMatchesTheGrid")]
         public static void DisplacedShellPatchMatchesTheGrid()
         {
-            FlatPatchAgainstGrid(PatchDisplacementMode.Shell, "0.05 * sin(6 * v)", "0.05 * cos(5 * u)", "0.08 * sin(9 * u) * cos(7 * v)", out int total,
-                                 out int missed, out int extra, out double worst, out int skipped);
+            int skipped;
+            double worst;
+            int extra;
+            int missed;
+            int total;
+            FlatPatchAgainstGrid(PatchDisplacementMode.Shell, "0.05 * sin(6 * v)", "0.05 * cos(5 * u)", "0.08 * sin(9 * u) * cos(7 * v)", &total,
+                                 &missed, &extra, &worst, &skipped);
             Console.WriteLine("shell: hits " + total + " missed " + missed + " extra " + extra + " worst t " + worst);
             CHECK_GT(total, 600);
             CHECK_LT(missed, 6);

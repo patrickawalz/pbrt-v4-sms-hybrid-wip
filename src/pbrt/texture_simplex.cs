@@ -238,7 +238,7 @@ namespace pbrt
         public void Bounds(out Float low, out Float high)
         {
             float lo, hi;
-            Bound(out lo, out hi);
+            Bound(&lo, &hi);
             float a = lo * scale + bias;
             float b = hi * scale + bias;
             low = std.min(a, b);
@@ -246,7 +246,7 @@ namespace pbrt
         }
 
         // The bounds of the sum before the scale and the bias
-        private void Bound(out float low, out float high)
+        private void Bound(float* low, float* high)
         {
             field.ValueBounds(out float fieldLow, out float fieldHigh);
             float magnitude = std.max(std.abs(fieldLow), std.abs(fieldHigh));
@@ -254,8 +254,8 @@ namespace pbrt
             switch (op)
             {
                 case SimplexOperator.Noise:
-                    low = fieldLow;
-                    high = fieldHigh;
+                    *low = fieldLow;
+                    *high = fieldHigh;
                     return;
                 case SimplexOperator.Alligator:
                     {
@@ -272,24 +272,24 @@ namespace pbrt
                         float p = turbulence.Attenuation;
                         float pa = a > 0f ? std.pow(a, p) : 0f;
                         float pb = b > 0f ? std.pow(b, p) : 0f;
-                        low = std.min(pa, pb);
-                        high = std.max(pa, pb);
+                        *low = std.min(pa, pb);
+                        *high = std.max(pa, pb);
                         return;
                     }
                 case SimplexOperator.FBm:
                     if (component >= 0)
                     {
                         float gradientBound = field.GradientBound() * field.RawGradientScale;
-                        low = -amplitudes * gradientBound;
-                        high = amplitudes * gradientBound;
+                        *low = -amplitudes * gradientBound;
+                        *high = amplitudes * gradientBound;
                         return;
                     }
-                    low = std.min(sum * fieldLow, sum * fieldHigh);
-                    high = std.max(sum * fieldLow, sum * fieldHigh);
+                    *low = std.min(sum * fieldLow, sum * fieldHigh);
+                    *high = std.max(sum * fieldLow, sum * fieldHigh);
                     if (gain < 0f)
                     {
-                        low = -amplitudes * magnitude;
-                        high = amplitudes * magnitude;
+                        *low = -amplitudes * magnitude;
+                        *high = amplitudes * magnitude;
                     }
                     return;
                 case SimplexOperator.RidgedMultiFractal:
@@ -305,17 +305,17 @@ namespace pbrt
                             total += std.abs(amplitude) * (octave == 0 ? ridgeMax : ridgeMax * ridgeMax);
                             amplitude *= gain;
                         }
-                        low = 0f;
-                        high = total * power;
+                        *low = 0f;
+                        *high = total * power;
                         if (gain < 0f)
                         {
-                            low = -high;
+                            *low = -*high;
                         }
                         return;
                     }
                 case SimplexOperator.ImprovedQuilezFBm:
-                    low = -amplitudes * magnitude;
-                    high = amplitudes * magnitude;
+                    *low = -amplitudes * magnitude;
+                    *high = amplitudes * magnitude;
                     return;
                 case SimplexOperator.SwissTurbulence:
                     {
@@ -328,11 +328,11 @@ namespace pbrt
                             amplitude *= gain;
                         }
                         float reach = std.max(1f, magnitude);
-                        high = total * (gain < 0f ? reach : 1f);
-                        low = -total * std.max(0f, magnitude - 1f);
+                        *high = total * (gain < 0f ? reach : 1f);
+                        *low = -total * std.max(0f, magnitude - 1f);
                         if (gain < 0f)
                         {
-                            low = -total * reach;
+                            *low = -total * reach;
                         }
                         return;
                     }
@@ -347,8 +347,8 @@ namespace pbrt
                             amplitude *= std.abs(gain);
                         }
                         float squared = magnitude * magnitude;
-                        high = squared * (1f + total);
-                        low = (gain < 0f || turbulence.Gain1 < 0f || turbulence.DampScale > 1f) ? -squared * total : 0f;
+                        *high = squared * (1f + total);
+                        *low = (gain < 0f || turbulence.Gain1 < 0f || turbulence.DampScale > 1f) ? -squared * total : 0f;
                         return;
                     }
                 case SimplexOperator.QuilezMatrixFBm:
@@ -360,8 +360,8 @@ namespace pbrt
                             total += std.abs(amplitude);
                             amplitude *= gain;
                         }
-                        low = -total * magnitude;
-                        high = total * magnitude;
+                        *low = -total * magnitude;
+                        *high = total * magnitude;
                         return;
                     }
                 default:
@@ -379,8 +379,8 @@ namespace pbrt
                         {
                             bound *= dimensions == 2 ? 1.4142135f : 1.7320508f;
                         }
-                        low = length ? 0f : -bound;
-                        high = bound;
+                        *low = length ? 0f : -bound;
+                        *high = bound;
                         return;
                     }
             }

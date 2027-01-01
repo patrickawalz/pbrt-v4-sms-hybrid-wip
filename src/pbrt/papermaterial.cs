@@ -184,7 +184,8 @@ namespace pbrt
             Fluorophore fluorophore = null;
             if (brightener > 0 && finish == "matte")
             {
-                if (!Fluorophore.Preset(name, out Spectrum absorption, out Spectrum emission, out Float presetYield))
+                Float presetYield;
+                if (!Fluorophore.Preset(name, out Spectrum absorption, out Spectrum emission, &presetYield))
                 {
                     ErrorExit(loc, StringPrintf("\"paper\": the fluorophore \"%s\" is unknown.", name));
                 }

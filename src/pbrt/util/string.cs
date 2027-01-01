@@ -39,24 +39,24 @@ namespace pbrt
             return true;
         }
 
-        private static bool ParseDoublePrefix(string str, out double v)
+        private static bool ParseDoublePrefix(string str, double* v)
         {
-            v = 0;
+            *v = 0;
             Match m = floatPrefix.Match(str);
             if (!m.Success) return false;
             string t = m.Value.Trim();
             string lower = t.ToLowerInvariant();
             bool neg = lower.StartsWith("-");
             string u = lower.TrimStart('+', '-');
-            if (u.StartsWith("inf")) { v = neg ? double.NegativeInfinity : double.PositiveInfinity; return true; }
-            if (u.StartsWith("nan")) { v = double.NaN; return true; }
-            return double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out v);
+            if (u.StartsWith("inf")) { *v = neg ? double.NegativeInfinity : double.PositiveInfinity; return true; }
+            if (u.StartsWith("nan")) { *v = double.NaN; return true; }
+            return double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out *v);
         }
 
         public static bool Atof(string str, float* ptr)
         {
             double d;
-            if (!ParseDoublePrefix(str, out d)) return false;
+            if (!ParseDoublePrefix(str, &d)) return false;
             // Parse the decimal text directly as a float so the rounding matches std::stof
             Match m = floatPrefix.Match(str);
             float f;
@@ -70,7 +70,7 @@ namespace pbrt
         public static bool Atof(string str, double* ptr)
         {
             double d;
-            if (!ParseDoublePrefix(str, out d)) return false;
+            if (!ParseDoublePrefix(str, &d)) return false;
             *ptr = d;
             return true;
         }

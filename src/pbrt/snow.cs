@@ -263,7 +263,7 @@ namespace pbrt
             {
                 wm = Normalize(wm);
                 Float scalar;
-                Attenuation facet = PolarisedFacet.Dielectric(bsdf, side, wo, wi, wm, AbsDot(wo, wm), eta, true, mode == TransportMode.Radiance, out scalar);
+                Attenuation facet = PolarisedFacet.Dielectric(bsdf, side, wo, wi, wm, AbsDot(wo, wm), eta, true, mode == TransportMode.Radiance, &scalar);
                 if (scalar > 1e-6f)
                 {
                     bool fromCamera = mode == TransportMode.Radiance;

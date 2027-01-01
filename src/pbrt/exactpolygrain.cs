@@ -105,7 +105,7 @@ namespace pbrt
         public override void Regularize() { bulk.Regularize(); }
 
         // The parameters along the ray o + t d where it enters and leaves the ellipsoid of a grain
-        private bool Roots(Grain g, Vector3<double> o, Vector3<double> d, out double t0, out double t1)
+        private bool Roots(Grain g, Vector3<double> o, Vector3<double> d, double* t0, double* t1)
         {
             int j = g.type;
             double inv = 1 / dist.r[j];
@@ -114,21 +114,21 @@ namespace pbrt
             double ex = (dist.Minv[j, 0] * d.x + dist.Minv[j, 1] * d.y) * inv, ey = (dist.Minv[j, 2] * d.x + dist.Minv[j, 3] * d.y) * inv, ez = d.z * inv;
             double a = ex * ex + ey * ey + ez * ez, b = qx * ex + qy * ey + qz * ez, c = qx * qx + qy * qy + qz * qz - 1;
             double disc = b * b - a * c;
-            t0 = t1 = 0;
+            *t0 = *t1 = 0;
             if (!(disc > 0) || !(a > 0))
             {
                 return false;
             }
             double s = std.sqrt(disc);
-            t0 = (-b - s) / a;
-            t1 = (-b + s) / a;
+            *t0 = (-b - s) / a;
+            *t1 = (-b + s) / a;
             return true;
         }
 
         private bool Touches(Grain g, Segment s)
         {
             double t0, t1;
-            return Roots(g, s.o, s.d, out t0, out t1) && t0 <= s.length && t1 >= 0;
+            return Roots(g, s.o, s.d, &t0, &t1) && t0 <= s.length && t1 >= 0;
         }
 
         private Vector3<double> NormalAt(Grain g, Vector3<double> p)
@@ -195,7 +195,7 @@ namespace pbrt
             for (int i = 0; i < field.grains.Count; ++i)
             {
                 double t0, t1;
-                if (i != own && Roots(field.grains[i], o, d, out t0, out t1) && t0 > tiny && t0 < best)
+                if (i != own && Roots(field.grains[i], o, d, &t0, &t1) && t0 > tiny && t0 < best)
                 {
                     best = t0;
                     grain = i;
@@ -229,7 +229,7 @@ namespace pbrt
                         g.cx = sx + ux * along - uy * across;
                         g.cy = sy + uy * along + ux * across;
                         double t0, t1;
-                        if (!Roots(g, o, d, out t0, out t1) || t1 < 0 || t0 > end || t0 >= best)
+                        if (!Roots(g, o, d, &t0, &t1) || t1 < 0 || t0 > end || t0 >= best)
                         {
                             continue;
                         }
@@ -293,22 +293,22 @@ namespace pbrt
         }
 
         // The direction that a ray from o along d has after the mirror reflection on a grain; false if it misses the grain
-        private bool Mirrored(Grain g, Vector3<double> o, Vector3<double> d, out Vector3<double> x, out Vector3<double> n, out Vector3<double> r, out double t)
+        private bool Mirrored(Grain g, Vector3<double> o, Vector3<double> d, Vector3<double>* x, Vector3<double>* n, Vector3<double>* r, double* t)
         {
-            x = n = r = default;
+            *x = *n = *r = default;
             double t1;
-            if (!Roots(g, o, d, out t, out t1) || !(t > 1e-9 * top))
+            if (!Roots(g, o, d, t, &t1) || !(*t > 1e-9 * top))
             {
                 return false;
             }
-            x = Along(o, d, t);
-            if (x.z < 0)
+            *x = Along(o, d, *t);
+            if (x->z < 0)
             {
                 return false;
             }
-            n = NormalAt(g, x);
-            double c = d.x * n.x + d.y * n.y + d.z * n.z;
-            r = new Vector3<double>(d.x - 2 * c * n.x, d.y - 2 * c * n.y, d.z - 2 * c * n.z);
+            *n = NormalAt(g, *x);
+            double c = d.x * n->x + d.y * n->y + d.z * n->z;
+            *r = new Vector3<double>(d.x - 2 * c * n->x, d.y - 2 * c * n->y, d.z - 2 * c * n->z);
             return c < 0;
         }
 
@@ -330,10 +330,10 @@ namespace pbrt
         // A grain that the path already knows is geometry, not chance: from a point o that scatters widely (the bulk, a diffuse
         // grain) there is a direction d whose mirror reflection on that grain is wi. It is found by Newton's method; `jacobian`
         // is the solid angle of reflected directions for a unit solid angle of d there.
-        private bool ToKnownMirror(Grain g, Vector3<double> o, Vector3<double> wi, out Vector3<double> d, out Vector3<double> x, out Vector3<double> n, out double t, out double jacobian)
+        private bool ToKnownMirror(Grain g, Vector3<double> o, Vector3<double> wi, Vector3<double>* d, Vector3<double>* x, Vector3<double>* n, double* t, double* jacobian)
         {
-            d = x = n = default;
-            t = jacobian = 0;
+            *d = *x = *n = default;
+            *t = *jacobian = 0;
             // The unknown is the normal at the point of reflection, which every direction is a candidate for (the reflected
             // direction as a function of d is only defined where the ray meets the grain, and Newton's method on it leaves
             // that set). The normal there halves the directions to o and to wi; a convex mirror has one such point.
@@ -362,7 +362,7 @@ namespace pbrt
                             return (Vector3<double>?)null;
                         }
                         return new Vector3<double>(half.x / hl - m.x, half.y / hl - m.y, half.z / hl - m.z);
-                    }, ref normal))
+                    }, &normal))
                 {
                     continue;
                 }
@@ -371,9 +371,9 @@ namespace pbrt
                 {
                     return false;
                 }
-                d = Unit(new Vector3<double>(point.x - o.x, point.y - o.y, point.z - o.z));
+                *d = Unit(new Vector3<double>(point.x - o.x, point.y - o.y, point.z - o.z));
                 Vector3<double> r;
-                if (!Mirrored(g, o, d, out x, out n, out r, out t) || !(r.x * wi.x + r.y * wi.y + r.z * wi.z > 1 - 1e-9))
+                if (!Mirrored(g, o, *d, x, n, &r, t) || !(r.x * wi.x + r.y * wi.y + r.z * wi.z > 1 - 1e-9))
                 {
                     return false;
                 }
@@ -382,8 +382,8 @@ namespace pbrt
                 {
                     Vector3<double> px, pn, pr;
                     double pt;
-                    return Mirrored(grain, from, direction, out px, out pn, out pr, out pt) ? pr : (Vector3<double>?)null;
-                }, wi, ref d, out jacobian) && Mirrored(g, o, d, out x, out n, out r, out t);
+                    return Mirrored(grain, from, direction, &px, &pn, &pr, &pt) ? pr : (Vector3<double>?)null;
+                }, wi, ref *d, out *jacobian) && Mirrored(g, o, *d, x, n, &r, t);
                 return solved;
             }
             return false;
@@ -400,10 +400,10 @@ namespace pbrt
 
         // The unit vector m at which the three components of `residual` vanish: the Gauss-Newton method on the sphere, with steps
         // shortened until the residual falls
-        private static bool GaussNewton(Func<Vector3<double>, Vector3<double>?> residual, ref Vector3<double> m)
+        private static bool GaussNewton(Func<Vector3<double>, Vector3<double>?> residual, Vector3<double>* m)
         {
             const double h = 1e-6;
-            Vector3<double>? first = residual(m);
+            Vector3<double>? first = residual(*m);
             if (first == null)
             {
                 return false;
@@ -418,9 +418,9 @@ namespace pbrt
                     return true;
                 }
                 Vector3<double> e1, e2;
-                Basis(m, out e1, out e2);
-                Vector3<double>? pa = residual(Unit(new Vector3<double>(m.x + h * e1.x, m.y + h * e1.y, m.z + h * e1.z)));
-                Vector3<double>? pb = residual(Unit(new Vector3<double>(m.x + h * e2.x, m.y + h * e2.y, m.z + h * e2.z)));
+                Basis(*m, out e1, out e2);
+                Vector3<double>? pa = residual(Unit(new Vector3<double>(m->x + h * e1.x, m->y + h * e1.y, m->z + h * e1.z)));
+                Vector3<double>? pb = residual(Unit(new Vector3<double>(m->x + h * e2.x, m->y + h * e2.y, m->z + h * e2.z)));
                 if (pa == null || pb == null)
                 {
                     return false;
@@ -445,14 +445,14 @@ namespace pbrt
                 double sizeBefore = size;
                 for (int halving = 0; halving < 8 && !moved; ++halving)
                 {
-                    Vector3<double> next = Unit(new Vector3<double>(m.x + da * e1.x + db * e2.x, m.y + da * e1.y + db * e2.y, m.z + da * e1.z + db * e2.z));
+                    Vector3<double> next = Unit(new Vector3<double>(m->x + da * e1.x + db * e2.x, m->y + da * e1.y + db * e2.y, m->z + da * e1.z + db * e2.z));
                     Vector3<double>? at = residual(next);
                     if (at != null)
                     {
                         double s = at.Value.x * at.Value.x + at.Value.y * at.Value.y + at.Value.z * at.Value.z;
                         if (s < size)
                         {
-                            m = next;
+                            *m = next;
                             r = at.Value;
                             size = s;
                             moved = true;
@@ -541,34 +541,34 @@ namespace pbrt
         }
 
         // The grain of the type j that mirrors the ray (o, d) into the direction `to`: its point on the ray and itself
-        private bool FreshMirror(int j, Vector3<double> o, Vector3<double> d, Vector3<double> to, out Grain g, out Vector3<double> hit, out Vector3<double> n, out double t, out double curvature)
+        private bool FreshMirror(int j, Vector3<double> o, Vector3<double> d, Vector3<double> to, Grain* g, Vector3<double>* hit, Vector3<double>* n, double* t, double* curvature)
         {
-            g = default;
-            hit = default;
-            t = curvature = 0;
-            n = new Vector3<double>(to.x - d.x, to.y - d.y, to.z - d.z);
-            double norm = std.sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+            *g = default;
+            *hit = default;
+            *t = *curvature = 0;
+            *n = new Vector3<double>(to.x - d.x, to.y - d.y, to.z - d.z);
+            double norm = std.sqrt(n->x * n->x + n->y * n->y + n->z * n->z);
             if (!(norm > 1e-9))
             {
                 return false;
             }
-            n = new Vector3<double>(n.x / norm, n.y / norm, n.z / norm);
-            if (!(n.z > 0))
+            *n = new Vector3<double>(n->x / norm, n->y / norm, n->z / norm);
+            if (!(n->z > 0))
             {
                 return false;
             }
             Vector3<double> u;
-            double len = dist.MapNormal(j, n, out u);
-            t = (dist.r[j] * u.z - o.z) / d.z;
-            if (!(t > 1e-9 * top))
+            double len = dist.MapNormal(j, *n, out u);
+            *t = (dist.r[j] * u.z - o.z) / d.z;
+            if (!(*t > 1e-9 * top))
             {
                 return false;
             }
-            hit = Along(o, d, t);
-            g.type = j;
-            g.cx = hit.x - dist.r[j] * (dist.M[j, 0] * u.x + dist.M[j, 1] * u.y);
-            g.cy = hit.y - dist.r[j] * (dist.M[j, 2] * u.x + dist.M[j, 3] * u.y);
-            curvature = len * len * len * len / (dist.r[j] * dist.r[j] * dist.detM[j] * dist.detM[j]);
+            *hit = Along(o, d, *t);
+            g->type = j;
+            g->cx = hit->x - dist.r[j] * (dist.M[j, 0] * u.x + dist.M[j, 1] * u.y);
+            g->cy = hit->y - dist.r[j] * (dist.M[j, 2] * u.x + dist.M[j, 3] * u.y);
+            *curvature = len * len * len * len / (dist.r[j] * dist.r[j] * dist.detM[j] * dist.detM[j]);
             return true;
         }
 
@@ -611,7 +611,7 @@ namespace pbrt
                 double t = (height - o.z) / d.z;
                 Vector3<double> point = t > 0 ? Along(o, d, t) : o, direction, x, n;
                 double tt, unused;
-                if (ToKnownMirror(second, point, wi, out direction, out x, out n, out tt, out unused))
+                if (ToKnownMirror(second, point, wi, &direction, &x, &n, &tt, &unused))
                 {
                     starts[nStarts++] = n;
                 }
@@ -632,7 +632,7 @@ namespace pbrt
             for (int s = 0; s < nStarts && found < between.Length; ++s)
             {
                 Vector3<double> m = starts[s];
-                if (!GaussNewton(residual, ref m))
+                if (!GaussNewton(residual, &m))
                 {
                     continue;
                 }
@@ -657,7 +657,7 @@ namespace pbrt
                         Grain a;
                         Vector3<double> ha, na, px, pn, pr;
                         double ta, ka, pt;
-                        if (!FreshMirror(type, from, along, direction, out a, out ha, out na, out ta, out ka) || !Mirrored(known, ha, direction, out px, out pn, out pr, out pt))
+                        if (!FreshMirror(type, from, along, direction, &a, &ha, &na, &ta, &ka) || !Mirrored(known, ha, direction, &px, &pn, &pr, &pt))
                         {
                             return (Vector3<double>?)null;
                         }
@@ -710,7 +710,7 @@ namespace pbrt
                         Grain first;
                         Vector3<double> hit, n1, r;
                         double t1, curvature;
-                        if (!FreshMirror(j, o, d, between, out first, out hit, out n1, out t1, out curvature) || !Mirrored(second, hit, between, out x2, out n2, out r, out t2) ||
+                        if (!FreshMirror(j, o, d, between, &first, &hit, &n1, &t1, &curvature) || !Mirrored(second, hit, between, &x2, &n2, &r, &t2) ||
                             !(wi.x * n2.x + wi.y * n2.y + wi.z * n2.z > 0))
                         {
                             continue;
@@ -782,7 +782,7 @@ namespace pbrt
                 }
                 Vector3<double> d, x, n;
                 double t, jacobian;
-                if (!ToKnownMirror(field.grains[i], o, wi, out d, out x, out n, out t, out jacobian) || !(wi.x * n.x + wi.y * n.y + wi.z * n.z > 0))
+                if (!ToKnownMirror(field.grains[i], o, wi, &d, &x, &n, &t, &jacobian) || !(wi.x * n.x + wi.y * n.y + wi.z * n.z > 0))
                 {
                     continue;
                 }
@@ -826,11 +826,11 @@ namespace pbrt
         private const int MaxChain = 8, MaxTrials = 262144;
 
         // The mirror grains that a ray meets one after another among the grains known, and the direction it has after them
-        private int Sequence(Field field, Vector3<double> o, Vector3<double> d, int own, int[] sequence, out Vector3<double> exit)
+        private int Sequence(Field field, Vector3<double> o, Vector3<double> d, int own, int[] sequence, Vector3<double>* exit)
         {
             int count = 0, current = own;
             double tiny = 1e-9 * top;
-            exit = d;
+            *exit = d;
             while (true)
             {
                 int nearest = -1;
@@ -838,7 +838,7 @@ namespace pbrt
                 for (int i = 0; i < field.grains.Count; ++i)
                 {
                     double t0, t1;
-                    if (i != current && paper.GrainIsSpecular(field.grains[i].type) && Roots(field.grains[i], o, d, out t0, out t1) && t0 > tiny && t0 < best)
+                    if (i != current && paper.GrainIsSpecular(field.grains[i].type) && Roots(field.grains[i], o, d, &t0, &t1) && t0 > tiny && t0 < best)
                     {
                         best = t0;
                         nearest = i;
@@ -850,7 +850,7 @@ namespace pbrt
                 }
                 Vector3<double> x, n, r;
                 double t;
-                if (count == sequence.Length || !Mirrored(field.grains[nearest], o, d, out x, out n, out r, out t))
+                if (count == sequence.Length || !Mirrored(field.grains[nearest], o, d, &x, &n, &r, &t))
                 {
                     return -1;
                 }
@@ -859,7 +859,7 @@ namespace pbrt
                 d = r;
                 current = nearest;
             }
-            exit = d;
+            *exit = d;
             return count;
         }
 
@@ -871,7 +871,7 @@ namespace pbrt
             {
                 Vector3<double> x, n, r;
                 double t;
-                if (!Mirrored(field.grains[sequence[k]], o, d, out x, out n, out r, out t))
+                if (!Mirrored(field.grains[sequence[k]], o, d, &x, &n, &r, &t))
                 {
                     return false;
                 }
@@ -951,7 +951,7 @@ namespace pbrt
                 return false;
             }
             d = Unit(offset);
-            count = Sequence(field, o, d, own, sequence, out exit);
+            count = Sequence(field, o, d, own, sequence, &exit);
             if (count < 2)
             {
                 return false;
@@ -968,7 +968,7 @@ namespace pbrt
             }
             // (the root has to be a path: the grains of the sequence are the ones met, in that order)
             int[] met = new int[MaxChain];
-            return SameSequence(met, Sequence(field, o, d, own, met, out exit), sequence, count);
+            return SameSequence(met, Sequence(field, o, d, own, met, &exit), sequence, count);
         }
 
         // One trial from a ray: a grain of the type j drawn on it that mirrors it into wi by two or more further mirrors, on
@@ -1001,14 +1001,14 @@ namespace pbrt
             Grain first;
             Vector3<double> hit, n1;
             double t1, curvature;
-            if (!FreshMirror(j, o, d, between, out first, out hit, out n1, out t1, out curvature))
+            if (!FreshMirror(j, o, d, between, &first, &hit, &n1, &t1, &curvature))
             {
                 return false;
             }
             int index = field.grains.Count;
             field.grains.Add(first);
             bool found = false;
-            count = Sequence(field, hit, between, index, sequence, out exit);
+            count = Sequence(field, hit, between, index, sequence, &exit);
             if (count >= 2)
             {
                 int length = count, type = j;
@@ -1018,18 +1018,18 @@ namespace pbrt
                     Grain a;
                     Vector3<double> ha, na, r;
                     double ta2, ka;
-                    if (!FreshMirror(type, from, along, direction, out a, out ha, out na, out ta2, out ka))
+                    if (!FreshMirror(type, from, along, direction, &a, &ha, &na, &ta2, &ka))
                     {
                         return (Vector3<double>?)null;
                     }
                     field.grains[index] = a;
                     return Through(field, sequence, length, ha, direction, out r) ? r : (Vector3<double>?)null;
-                }, wi, ref between, out jacobian) && FreshMirror(j, o, d, between, out first, out hit, out n1, out t1, out curvature);
+                }, wi, ref between, out jacobian) && FreshMirror(j, o, d, between, &first, &hit, &n1, &t1, &curvature);
                 if (found)
                 {
                     field.grains[index] = first;
                     int[] met = new int[MaxChain];
-                    found = SameSequence(met, Sequence(field, hit, between, index, met, out exit), sequence, count);
+                    found = SameSequence(met, Sequence(field, hit, between, index, met, &exit), sequence, count);
                 }
             }
             field.grains.RemoveAt(index);
@@ -1050,7 +1050,7 @@ namespace pbrt
                 double tFound, t = 0;
                 int found;
                 Vector3<double> x = default, r = default;
-                through = Trace(field, o, d, own, false, ref rng, out tFound, out found) == OnGrain && found == i && Mirrored(field.grains[i], o, d, out x, out n, out r, out t);
+                through = Trace(field, o, d, own, false, ref rng, out tFound, out found) == OnGrain && found == i && Mirrored(field.grains[i], o, d, &x, &n, &r, &t);
                 if (!through)
                 {
                     break;
@@ -1135,7 +1135,7 @@ namespace pbrt
                 Grain first;
                 Vector3<double> hit, n1;
                 double t1, curvature;
-                if (!FreshMirror(j, o, d, between, out first, out hit, out n1, out t1, out curvature))
+                if (!FreshMirror(j, o, d, between, &first, &hit, &n1, &t1, &curvature))
                 {
                     continue;
                 }
@@ -1179,9 +1179,9 @@ namespace pbrt
 
         // (for the tests) How often the solvers find again a reflection that was made by tracing: on a known mirror grain from a
         // point, and on a drawn grain and then the known one
-        public void SolverRecovers(int type, int count, ref RNG rng, out int single, out int singleFound, out int twice, out int twiceFound)
+        public void SolverRecovers(int type, int count, RNG* rng, int* single, int* singleFound, int* twice, int* twiceFound)
         {
-            single = singleFound = twice = twiceFound = 0;
+            *single = *singleFound = *twice = *twiceFound = 0;
             Grain g;
             g.type = type;
             g.cx = 0;
@@ -1189,28 +1189,28 @@ namespace pbrt
             double R = reach[type];
             for (int i = 0; i < count; ++i)
             {
-                double angle = 2 * Math.PI * rng.Uniform<double>(), radius = 3 * R * std.sqrt(rng.Uniform<double>());
-                Vector3<double> o = new Vector3<double>(radius * std.cos(angle), radius * std.sin(angle), top * rng.Uniform<double>() * (rng.Uniform<double>() < 0.5 ? 0 : 1));
-                Vector3<double> d = Unit(V3(SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()))));
+                double angle = 2 * Math.PI * rng->Uniform<double>(), radius = 3 * R * std.sqrt(rng->Uniform<double>());
+                Vector3<double> o = new Vector3<double>(radius * std.cos(angle), radius * std.sin(angle), top * rng->Uniform<double>() * (rng->Uniform<double>() < 0.5 ? 0 : 1));
+                Vector3<double> d = Unit(V3(SampleUniformSphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()))));
                 Vector3<double> x, n, r, d2;
                 double t, jacobian;
-                if (Mirrored(g, o, d, out x, out n, out r, out t) && r.z > 0.05)
+                if (Mirrored(g, o, d, &x, &n, &r, &t) && r.z > 0.05)
                 {
-                    ++single;
-                    if (ToKnownMirror(g, o, r, out d2, out x, out n, out t, out jacobian) && d2.x * d.x + d2.y * d.y + d2.z * d.z > 1 - 1e-8)
+                    ++*single;
+                    if (ToKnownMirror(g, o, r, &d2, &x, &n, &t, &jacobian) && d2.x * d.x + d2.y * d.y + d2.z * d.z > 1 - 1e-8)
                     {
-                        ++singleFound;
+                        ++*singleFound;
                     }
                 }
                 // a ray, a direction between, the drawn grain that makes it, the known grain after it
-                Vector3<double> between = Unit(V3(SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()))));
+                Vector3<double> between = Unit(V3(SampleUniformSphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()))));
                 Grain first;
                 Vector3<double> hit, n1;
                 double t1, curvature;
-                if (std.abs(d.z) > 1e-3 && FreshMirror(type, o, d, between, out first, out hit, out n1, out t1, out curvature) && hit.z < top && hit.z > 0 &&
-                    Mirrored(g, hit, between, out x, out n, out r, out t) && r.z > 0.05)
+                if (std.abs(d.z) > 1e-3 && FreshMirror(type, o, d, between, &first, &hit, &n1, &t1, &curvature) && hit.z < top && hit.z > 0 &&
+                    Mirrored(g, hit, between, &x, &n, &r, &t) && r.z > 0.05)
                 {
-                    ++twice;
+                    ++*twice;
                     Vector3<double>[] found = new Vector3<double>[4];
                     double[] jacobians = new double[4];
                     int roots = TwoMirrors(g, type, o, d, r, found, jacobians);
@@ -1221,7 +1221,7 @@ namespace pbrt
                     }
                     if (among)
                     {
-                        ++twiceFound;
+                        ++*twiceFound;
                     }
                 }
             }
@@ -1230,7 +1230,7 @@ namespace pbrt
         // (for the tests) From the point o of the base, lit evenly: the cosine-weighted density of the directions that the grain
         // of the type and centre given mirrors into wi, as the connection has it (-1: none), and by tracing: the directions
         // that `count` cosine-distributed rays are mirrored into, counted in the cone of the half angle given around wi
-        public double KnownMirrorDensity(int type, double cx, double cy, Vector3f from, Vector3f wi, int count, double halfAngle, ref RNG rng, out double traced)
+        public double KnownMirrorDensity(int type, double cx, double cy, Vector3f from, Vector3f wi, int count, double halfAngle, RNG* rng, double* traced)
         {
             Grain g;
             g.type = type;
@@ -1241,14 +1241,14 @@ namespace pbrt
             double cosCone = std.cos(halfAngle), inCone = 0;
             for (int i = 0; i < count; ++i)
             {
-                Vector3f w = SampleCosineHemisphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                if (Mirrored(g, o, V3(w), out x, out n, out r, out t) && r.x * to.x + r.y * to.y + r.z * to.z > cosCone)
+                Vector3f w = SampleCosineHemisphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()));
+                if (Mirrored(g, o, V3(w), &x, &n, &r, &t) && r.x * to.x + r.y * to.y + r.z * to.z > cosCone)
                 {
                     inCone += 1;
                 }
             }
-            traced = inCone / count / (2 * Math.PI * (1 - cosCone));
-            if (!ToKnownMirror(g, o, to, out d, out x, out n, out t, out jacobian))
+            *traced = inCone / count / (2 * Math.PI * (1 - cosCone));
+            if (!ToKnownMirror(g, o, to, &d, &x, &n, &t, &jacobian))
             {
                 return -1;
             }

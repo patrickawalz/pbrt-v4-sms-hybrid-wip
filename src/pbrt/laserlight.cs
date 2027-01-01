@@ -163,36 +163,36 @@ namespace pbrt
         // part of the Gaussian on the segment and `lower` its distribution function at the start. A tenth of the samples
         // are uniform over a finite segment, and all of them if next to nothing of the Gaussian is on it: the density is
         // positive on all of the segment, whatever the beam does away from the nearest point.
-        private void DistanceDensity(Point3f origin, Vector3f direction, Float tMax, out double centreDistance, out double spread,
-                                     out double lower, out double mass, out double uniformPart)
+        private void DistanceDensity(Point3f origin, Vector3f direction, Float tMax, double* centreDistance, double* spread,
+                                     double* lower, double* mass, double* uniformPart)
         {
             Point3f o = renderFromLight.ApplyInverse(origin);
             Vector3f d = renderFromLight.ApplyInverse(direction);
             double across = (double)d.x * d.x + (double)d.y * d.y;
             bool finite = !Float.IsInfinity(tMax);
-            centreDistance = 0;
-            spread = double.PositiveInfinity;
-            lower = 0;
-            mass = 0;
-            uniformPart = finite ? 1 : 0;
+            *centreDistance = 0;
+            *spread = double.PositiveInfinity;
+            *lower = 0;
+            *mass = 0;
+            *uniformPart = finite ? 1 : 0;
             if (!(across > 1e-12))
             {
                 return;
             }
-            centreDistance = -((double)o.x * d.x + (double)o.y * d.y) / across;
-            double nearest = std.min(std.max(centreDistance, 0.0), finite ? (double)tMax : double.MaxValue);
+            *centreDistance = -((double)o.x * d.x + (double)o.y * d.y) / across;
+            double nearest = std.min(std.max(*centreDistance, 0.0), finite ? (double)tMax : double.MaxValue);
             double width = std.sqrt(WidthSquared(std.max(o.z + nearest * d.z, 0.0)));
-            spread = width / (2 * std.sqrt(across));
+            *spread = width / (2 * std.sqrt(across));
             double root2 = 1.4142135623730951;
-            lower = 0.5 * (1 + SpectralLineSampling.ErrorFunction(-centreDistance / (spread * root2)));
-            double upper = finite ? 0.5 * (1 + SpectralLineSampling.ErrorFunction((tMax - centreDistance) / (spread * root2))) : 1;
-            mass = upper - lower;
-            if (!(mass > 1e-9))
+            *lower = 0.5 * (1 + SpectralLineSampling.ErrorFunction(-*centreDistance / (*spread * root2)));
+            double upper = finite ? 0.5 * (1 + SpectralLineSampling.ErrorFunction((tMax - *centreDistance) / (*spread * root2))) : 1;
+            *mass = upper - *lower;
+            if (!(*mass > 1e-9))
             {
-                mass = 0;
+                *mass = 0;
                 return;
             }
-            uniformPart = finite ? 0.1 : 0;
+            *uniformPart = finite ? 0.1 : 0;
         }
 
         private double DistanceDensityAt(double t, Float tMax, double centreDistance, double spread, double mass, double uniformPart)
@@ -206,16 +206,21 @@ namespace pbrt
         }
 
         // A distance along the segment and its density per unit length. False if there is none to give.
-        public bool SampleDistance(Point3f origin, Vector3f direction, Float tMax, Float u, out Float t, out Float pdf)
+        public bool SampleDistance(Point3f origin, Vector3f direction, Float tMax, Float u, Float* t, Float* pdf)
         {
-            t = 0;
-            pdf = 0;
+            *t = 0;
+            *pdf = 0;
             if (!(tMax > 0))
             {
                 return false;
             }
-            DistanceDensity(origin, direction, tMax, out double centreDistance, out double spread, out double lower, out double mass,
-                            out double uniformPart);
+            double uniformPart;
+            double mass;
+            double lower;
+            double spread;
+            double centreDistance;
+            DistanceDensity(origin, direction, tMax, &centreDistance, &spread, &lower, &mass,
+                            &uniformPart);
             double distance;
             if (u < uniformPart)
             {
@@ -235,9 +240,9 @@ namespace pbrt
             {
                 distance = std.min(distance, (double)tMax);
             }
-            t = (Float)std.max(distance, 0.0);
-            pdf = (Float)DistanceDensityAt(t, tMax, centreDistance, spread, mass, uniformPart);
-            return pdf > 0 && !Float.IsInfinity(pdf) && !Float.IsNaN(pdf);
+            *t = (Float)std.max(distance, 0.0);
+            *pdf = (Float)DistanceDensityAt(*t, tMax, centreDistance, spread, mass, uniformPart);
+            return *pdf > 0 && !Float.IsInfinity(*pdf) && !Float.IsNaN(*pdf);
         }
 
         public Float PdfDistance(Point3f origin, Vector3f direction, Float tMax, Float t)
@@ -246,8 +251,13 @@ namespace pbrt
             {
                 return 0;
             }
-            DistanceDensity(origin, direction, tMax, out double centreDistance, out double spread, out double lower, out double mass,
-                            out double uniformPart);
+            double uniformPart;
+            double mass;
+            double lower;
+            double spread;
+            double centreDistance;
+            DistanceDensity(origin, direction, tMax, &centreDistance, &spread, &lower, &mass,
+                            &uniformPart);
             Float pdf = (Float)DistanceDensityAt(t, tMax, centreDistance, spread, mass, uniformPart);
             return Float.IsInfinity(pdf) || Float.IsNaN(pdf) ? 0 : pdf;
         }
@@ -259,24 +269,24 @@ namespace pbrt
 
         // The densities of a ray of the light: of its point in the plane of the light (per area), and of its direction
         // given the point (per solid angle). `originX`, `originY`: the point; `slopeX`, `slopeY`: the slope.
-        private void Densities(double originX, double originY, double slopeX, double slopeY, out double densityPoint,
-                               out double densityDirection)
+        private void Densities(double originX, double originY, double slopeX, double slopeY, double* densityPoint,
+                               double* densityDirection)
         {
             // (the point at the waist and the slope are independent)
             double waistX = originX + waistDistance * slopeX, waistY = originY + waistDistance * slopeY;
-            densityPoint = 2 / (Math.PI * sourceWidthSquared) *
+            *densityPoint = 2 / (Math.PI * sourceWidthSquared) *
                            std.exp(-2 * (originX * originX + originY * originY) / sourceWidthSquared);
-            if (!(densityPoint > 0) || !Within(waistX, waistY, slopeX, slopeY))
+            if (!(*densityPoint > 0) || !Within(waistX, waistY, slopeX, slopeY))
             {
-                densityPoint = 0;
-                densityDirection = 0;
+                *densityPoint = 0;
+                *densityDirection = 0;
                 return;
             }
             double joint = 2 / (Math.PI * waist * waist) * std.exp(-2 * (waistX * waistX + waistY * waistY) / (waist * waist)) *
                            2 / (Math.PI * divergence * divergence) *
                            std.exp(-2 * (slopeX * slopeX + slopeY * slopeY) / (divergence * divergence));
             double cosTheta = 1 / std.sqrt(1 + slopeX * slopeX + slopeY * slopeY);
-            densityDirection = joint / densityPoint / (cosTheta * cosTheta * cosTheta);
+            *densityDirection = joint / *densityPoint / (cosTheta * cosTheta * cosTheta);
         }
 
         public override pstd.optional<LightLeSample> SampleLe(Point2f u1, Point2f u2, ref SampledWavelengths lambda, Float time)
@@ -289,7 +299,9 @@ namespace pbrt
             // (from the waist back, or on, to the plane of the light)
             double originX = radiusPoint * std.cos(anglePoint) - waistDistance * slopeX;
             double originY = radiusPoint * std.sin(anglePoint) - waistDistance * slopeY;
-            Densities(originX, originY, slopeX, slopeY, out double densityPoint, out double densityDirection);
+            double densityDirection;
+            double densityPoint;
+            Densities(originX, originY, slopeX, slopeY, &densityPoint, &densityDirection);
             if (!(densityPoint > 0) || !(densityDirection > 0))
             {
                 return default;
@@ -317,8 +329,10 @@ namespace pbrt
             }
             Point3f origin = renderFromLight.ApplyInverse(ray.o);
             double slopeX = direction.x / direction.z, slopeY = direction.y / direction.z;
-            Densities(origin.x - origin.z * slopeX, origin.y - origin.z * slopeY, slopeX, slopeY, out double densityPoint,
-                      out double densityDirection);
+            double densityDirection;
+            double densityPoint;
+            Densities(origin.x - origin.z * slopeX, origin.y - origin.z * slopeY, slopeX, slopeY, &densityPoint,
+                      &densityDirection);
             *pdfPos = (Float)densityPoint;
             *pdfDir = (Float)densityDirection;
         }

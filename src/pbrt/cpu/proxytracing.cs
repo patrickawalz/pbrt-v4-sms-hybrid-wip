@@ -171,19 +171,19 @@ namespace pbrt
         // tree of the estimate has g = 1 - ratio / B, contributes g / B, and has floor(|g|) children and one more with the probability of the
         // fraction of |g|; each child has the sign of g (the recursion of Algorithm 1 is the sum over the nodes of the tree). maxNodes ends a tree that
         // has not finished (the estimate is then biased, and it is counted).
-        public static double ReciprocalEstimate(Func<double> drawRatio, Func<double> uniform, double bound, int maxNodes, out int nodes, out bool cut)
+        public static double ReciprocalEstimate(Func<double> drawRatio, Func<double> uniform, double bound, int maxNodes, int* nodes, bool* cut)
         {
             double sum = 0;
             // the signs of the nodes that are still to be visited
             List<int> pending = new List<int>();
             pending.Add(1);
-            nodes = 0;
-            cut = false;
+            *nodes = 0;
+            *cut = false;
             while (pending.Count > 0)
             {
                 int sign = pending[pending.Count - 1];
                 pending.RemoveAt(pending.Count - 1);
-                ++nodes;
+                ++*nodes;
                 double g = 1 - drawRatio() / bound;
                 sum += sign * g / bound;
                 double r = std.abs(g);
@@ -197,9 +197,9 @@ namespace pbrt
                 {
                     pending.Add(childSign);
                 }
-                if (nodes >= maxNodes)
+                if (*nodes >= maxNodes)
                 {
-                    cut = true;
+                    *cut = true;
                     break;
                 }
             }
@@ -265,10 +265,10 @@ namespace pbrt
         }
 
         // f and q at the point y0 of the light for the vertex S (the light has been chosen with its probability pmf); visible: the point is known to be seen from S
-        void EvaluateSupport(SurfaceInteraction S, Interaction y0, DiffuseAreaLight light, double pmf, bool visible, out double f, out double q)
+        void EvaluateSupport(SurfaceInteraction S, Interaction y0, DiffuseAreaLight light, double pmf, bool visible, double* f, double* q)
         {
-            f = 0;
-            q = 0;
+            *f = 0;
+            *q = 0;
             Vector3f toS = S.p() - y0.p();
             double d2 = LengthSquared(toS);
             if (d2 == 0)
@@ -281,7 +281,7 @@ namespace pbrt
             double cosLight = AbsDot(y0.n, w);
             double cosS = AbsDot(S.n, w);
             double pl = pmf * pdfPos;
-            q = 0.5 * pl + 0.5 * 0.5 * (cosS / Math.PI) * cosLight / d2;
+            *q = 0.5 * pl + 0.5 * 0.5 * (cosS / Math.PI) * cosLight / d2;
             if (pdfDir <= 0 || pdfPos <= 0)
             {
                 return;
@@ -290,7 +290,7 @@ namespace pbrt
             {
                 return;
             }
-            f = pl * pdfDir * cosS / d2;
+            *f = pl * pdfDir * cosS / d2;
         }
 
         // A draw from q: its f / q (0 where the draw found nothing that emits toward S)
@@ -315,7 +315,9 @@ namespace pbrt
                 {
                     return 0;
                 }
-                EvaluateSupport(S, les.value().intr.value(), light, sampled.value().p, false, out double f, out double q);
+                double q;
+                double f;
+                EvaluateSupport(S, les.value().intr.value(), light, sampled.value().p, false, &f, &q);
                 return q > 0 ? f / q : 0;
             }
             else
@@ -341,7 +343,9 @@ namespace pbrt
                 {
                     return 0;
                 }
-                EvaluateSupport(S, y0, light, lightSampler.PMF(light), true, out double f, out double q);
+                double q;
+                double f;
+                EvaluateSupport(S, y0, light, lightSampler.PMF(light), true, &f, &q);
                 return q > 0 ? f / q : 0;
             }
         }
@@ -385,7 +389,9 @@ namespace pbrt
             };
             for (int r = 0; r < repeats; ++r)
             {
-                double estimate = ReciprocalEstimate(draw, uniform, B, maxNodes, out int nodes, out bool cut);
+                bool cut;
+                int nodes;
+                double estimate = ReciprocalEstimate(draw, uniform, B, maxNodes, &nodes, &cut);
                 sum += estimate;
                 sumSquares += estimate * estimate;
                 Interlocked.Increment(ref estimates);
@@ -426,10 +432,10 @@ namespace pbrt
 
         // f and q at the point y1 (found by the ray 'ray', from the light if fromLight and from S if not)
         void EvaluateDiffuse(ProxyPoolMember member, SurfaceInteraction y1, RayDifferential ray, bool fromLight, Sampler sampler, ref SampledWavelengths lambda,
-                             out double f, out double q)
+                             double* f, double* q)
         {
-            f = 0;
-            q = 0;
+            *f = 0;
+            *q = 0;
             SurfaceInteraction S = member.raw;
             SurfaceInteraction y0 = member.light;
             Vector3f a = y1.p() - y0.p();
@@ -450,8 +456,8 @@ namespace pbrt
             bool visibleFromS = !fromLight || integrator.Unoccluded(y1, S);
             double q1 = visibleFromLight ? 0.5 * (cosLight / Math.PI) * cosY1FromLight / d01 : 0;
             double q2 = visibleFromS ? 0.5 * (cosS / Math.PI) * cosY1ToS / d : 0;
-            q = 0.5 * q1 + 0.5 * q2;
-            if (!(q > 0) || !visibleFromLight || !visibleFromS)
+            *q = 0.5 * q1 + 0.5 * q2;
+            if (!(*q > 0) || !visibleFromLight || !visibleFromS)
             {
                 return;
             }
@@ -467,7 +473,7 @@ namespace pbrt
                 return;
             }
             double pdfS = bsdf1.PDF(-w01, wS, TransportMode.Importance, BxDFReflTransFlags.All);
-            f = pdfDir * cosY1FromLight / d01 * pdfS * cosS / d;
+            *f = pdfDir * cosY1FromLight / d01 * pdfS * cosS / d;
         }
 
         // A draw from q: its f / q
@@ -488,7 +494,9 @@ namespace pbrt
             double ratio = 0;
             if (hit)
             {
-                EvaluateDiffuse(member, hit.value().intr, ray, fromLight, sampler, ref lambda, out double f, out double q);
+                double q;
+                double f;
+                EvaluateDiffuse(member, hit.value().intr, ray, fromLight, sampler, ref lambda, &f, &q);
                 ratio = q > 0 ? f / q : 0;
             }
             return ratio;
@@ -789,7 +797,7 @@ namespace pbrt
 
         // At most count distinct items, each drawn with the probability of its weight (the items that were drawn already are drawn again, and
         // left out); the items are drawn evenly if no item has a weight
-        static int[] PickCentroids(double[] weights, int count, ref RNG random)
+        static int[] PickCentroids(double[] weights, int count, RNG* random)
         {
             double total = 0;
             foreach (double w in weights)
@@ -807,7 +815,7 @@ namespace pbrt
             List<int> result = new List<int>();
             for (int attempt = 0; attempt < 20 * count && result.Count < std.min(count, weights.Length); ++attempt)
             {
-                double u = random.Uniform<double>() * running;
+                double u = random->Uniform<double>() * running;
                 int index = Array.BinarySearch(cdf, u);
                 if (index < 0)
                 {
@@ -1024,8 +1032,8 @@ namespace pbrt
                 }
             }
             RNG centroidRandom = new RNG(2468);
-            int[] specularCentroids = PickCentroids(contributionOfMember, specularSubspaces, ref centroidRandom);
-            int[] eyeCentroids = PickCentroids(contributionOfPoint, eyeSubspaces, ref centroidRandom);
+            int[] specularCentroids = PickCentroids(contributionOfMember, specularSubspaces, &centroidRandom);
+            int[] eyeCentroids = PickCentroids(contributionOfPoint, eyeSubspaces, &centroidRandom);
 
             // The classification of the vertices S: the closest centroid by the distance of Eq. 18 (position and normal), and a decision tree that is grown to fit it
             float[][] specularFeatures = new float[all.Count][];
@@ -1421,7 +1429,7 @@ namespace pbrt
             bool pathPolarised = false;
             PAttenuation pathMatrix = default;
             pstd.optional<BSDFSample> bs = polarised
-                ? bsdfS.Sample_f(siS.wo, uc, u2, TransportMode.Radiance, BxDFReflTransFlags.All, out pathPolarised, out pathMatrix)
+                ? bsdfS.Sample_f(siS.wo, uc, u2, TransportMode.Radiance, BxDFReflTransFlags.All, &pathPolarised, &pathMatrix)
                 : bsdfS.Sample_f(siS.wo, uc, u2, TransportMode.Radiance, BxDFReflTransFlags.All);
             if (!bs)
             {
@@ -1456,7 +1464,7 @@ namespace pbrt
                 Float ucY = sampler.Get1D();
                 Point2f u2Y = sampler.Get2D();
                 bsY = polarised
-                    ? bsdfY.Sample_f(isectY.wo, ucY, u2Y, TransportMode.Radiance, BxDFReflTransFlags.All, out pathPolarisedY, out pathMatrixY)
+                    ? bsdfY.Sample_f(isectY.wo, ucY, u2Y, TransportMode.Radiance, BxDFReflTransFlags.All, &pathPolarisedY, &pathMatrixY)
                     : bsdfY.Sample_f(isectY.wo, ucY, u2Y, TransportMode.Radiance, BxDFReflTransFlags.All);
                 if (!bsY || bsY.value().pdf == 0)
                 {
@@ -1670,8 +1678,8 @@ namespace pbrt
                 }
                 pstd.optional<Point2f> pRaster = default;
                 Float misWeight = 0;
-                SampledSpectrum weighted = BDPT.ConnectBDPT(integrator, ref lambda, new Vertex[0], path, 0, t + 2 + Extra, lightSampler, camera, sampler, ref pRaster,
-                                                           ref misWeight, sensor, cameraDirection, null);
+                SampledSpectrum weighted = BDPT.ConnectBDPT(integrator, ref lambda, new Vertex[0], path, 0, t + 2 + Extra, lightSampler, camera, sampler, &pRaster,
+                                                           &misWeight, sensor, cameraDirection, null);
                 // the factor of the estimate of 1 / p(S): N_k / (J M rho A_k (1 + CV_k^2)), with N_k the vertices that were generated in the subspace in the J passes so far, times the reciprocal estimate (the probability Gamma of the subspace is in
                 // the effective density of the weight, and cancels); the samples are weighed with n times the density of the strategy, and are summed
                 double factor = member.inverse * generated[k] / ((double)passesGenerated * lightPaths * keepProbability * area[k] * (1 + cv2[k]));
@@ -1718,10 +1726,10 @@ namespace pbrt
         // The effective density of S in the strategy "proxy" for the path of the strategy (s, t), over the density of the strategy that samples S: 0 if the path
         // is not one of the proxy strategy; sIndex and y0Index are the indices (along the path, from the camera) of the vertices that the strategy does not sample
         // as the camera subpath would: S, and the light for L D S (-1 for L S, where the light is the retraced vertex)
-        public Float EffectiveDensity(Vertex[] lightVertices, int s, Vertex[] cameraVertices, int t, Vertex sampled, out int sIndex, out int y0Index)
+        public Float EffectiveDensity(Vertex[] lightVertices, int s, Vertex[] cameraVertices, int t, Vertex sampled, int* sIndex, int* y0Index)
         {
-            sIndex = -1;
-            y0Index = -1;
+            *sIndex = -1;
+            *y0Index = -1;
             if (!ready)
             {
                 return 0;
@@ -1771,8 +1779,8 @@ namespace pbrt
             {
                 return 0;
             }
-            sIndex = n - 2 - Extra;
-            y0Index = prefix == 1 ? n - 1 : -1;
+            *sIndex = n - 2 - Extra;
+            *y0Index = prefix == 1 ? n - 1 : -1;
             float attemptProbability = 1.0f;
             if (useGrid && gridReady)
             {

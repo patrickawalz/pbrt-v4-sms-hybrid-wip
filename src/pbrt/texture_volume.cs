@@ -130,9 +130,15 @@ namespace pbrt
             int[] xa = new int[2], xb = new int[2], ya = new int[2], yb = new int[2], za = new int[2], zb = new int[2];
             // Node sampling reads the cells floor(s n) and floor(s n) + 1, which are the centered cells of s + 1 / (2 n)
             Vector3f shift = nodes ? new Vector3f(.5f / nx, .5f / ny, .5f / nz) : new Vector3f(0, 0, 0);
-            if (!pbrt.TexelIntervals(mapped.pMin.x + shift.x, mapped.pMax.x + shift.x, nx, wrapMode, xa, xb, out int cx, out bool zx) ||
-                !pbrt.TexelIntervals(mapped.pMin.y + shift.y, mapped.pMax.y + shift.y, ny, wrapMode, ya, yb, out int cy, out bool zy) ||
-                !pbrt.TexelIntervals(mapped.pMin.z + shift.z, mapped.pMax.z + shift.z, nz, wrapMode, za, zb, out int cz, out bool zz))
+            bool zz;
+            int cz;
+            bool zy;
+            int cy;
+            bool zx;
+            int cx;
+            if (!pbrt.TexelIntervals(mapped.pMin.x + shift.x, mapped.pMax.x + shift.x, nx, wrapMode, xa, xb, &cx, &zx) ||
+                !pbrt.TexelIntervals(mapped.pMin.y + shift.y, mapped.pMax.y + shift.y, ny, wrapMode, ya, yb, &cy, &zy) ||
+                !pbrt.TexelIntervals(mapped.pMin.z + shift.z, mapped.pMax.z + shift.z, nz, wrapMode, za, zb, &cz, &zz))
                 return;
             Float bLo = Infinity, bHi = -Infinity;
             for (int k = 0; k < cz; ++k)

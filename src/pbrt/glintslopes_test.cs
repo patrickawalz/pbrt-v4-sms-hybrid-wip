@@ -246,19 +246,19 @@ namespace pbrt
         }
 
         // The integral of f cos over the directions, by directions that are uniform over the hemisphere
-        private static void Integral(GlintBxDF bxdf, Vector3f wo, int count, ref RNG rng, out double integral, out double error)
+        private static void Integral(GlintBxDF bxdf, Vector3f wo, int count, RNG* rng, double* integral, double* error)
         {
             double sum = 0, squares = 0;
             for (int i = 0; i < count; ++i)
             {
-                Vector3f wi = SampleUniformHemisphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                Vector3f wi = SampleUniformHemisphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()));
                 double value = bxdf.f(wo, wi, TransportMode.Importance).Average() * wi.z * 2 * Math.PI;
                 EXPECT_TRUE(value >= 0 && !double.IsInfinity(value));
                 sum += value;
                 squares += value * value;
             }
-            integral = sum / count;
-            error = std.sqrt(std.max(0.0, squares / count - integral * integral) / count);
+            *integral = sum / count;
+            *error = std.sqrt(std.max(0.0, squares / count - *integral * *integral) / count);
         }
 
         // The scattering function with the slope-space distribution: one facet alone is a BxDF in closed form whose Sample_f, PDF and f agree
@@ -298,10 +298,14 @@ namespace pbrt
                        out double wholeLost);
                 Albedo(Conductor(manifold, small, curvature, 0.05, 0.95, 3000f, 1), wo, 100000, ref rng, out double clamped, out double clampedError,
                        out double clampedLost);
-                Integral(Conductor(manifold, small, curvature, 0.05, 1, 3000f, 1), wo, 200000, ref rng, out double wholeIntegral,
-                         out double wholeIntegralError);
-                Integral(Conductor(manifold, small, curvature, 0.05, 0.95, 3000f, 1), wo, 200000, ref rng, out double clampedIntegral,
-                         out double clampedIntegralError);
+                double wholeIntegralError;
+                double wholeIntegral;
+                Integral(Conductor(manifold, small, curvature, 0.05, 1, 3000f, 1), wo, 200000, &rng, &wholeIntegral,
+                         &wholeIntegralError);
+                double clampedIntegralError;
+                double clampedIntegral;
+                Integral(Conductor(manifold, small, curvature, 0.05, 0.95, 3000f, 1), wo, 200000, &rng, &clampedIntegral,
+                         &clampedIntegralError);
                 Console.WriteLine("cos " + cosine + ": one rough facet, by the samples " + whole + " +- " + wholeError + ", with the clamp " + clamped + " +- " +
                                   clampedError + "; by the integral of f " + wholeIntegral + " +- " + wholeIntegralError + ", with the clamp " +
                                   clampedIntegral + " +- " + clampedIntegralError);

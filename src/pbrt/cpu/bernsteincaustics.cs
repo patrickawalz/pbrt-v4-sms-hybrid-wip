@@ -110,23 +110,25 @@ namespace pbrt
         }
 
         // Whether the point is on the receiver; (u, v) are its parameters there
-        bool OnReceiver(Point3f point, out double u, out double v)
+        unsafe bool OnReceiver(Point3f point, double* u, double* v)
         {
             Vector3<double> offset = new Vector3<double>(point) - receiverOrigin;
-            u = Dot(offset, receiverU) / Dot(receiverU, receiverU);
-            v = Dot(offset, receiverV) / Dot(receiverV, receiverV);
+            *u = Dot(offset, receiverU) / Dot(receiverU, receiverU);
+            *v = Dot(offset, receiverV) / Dot(receiverV, receiverV);
             if (std.abs(Dot(offset, receiverNormal)) > 1e-4 * receiverScale)
             {
                 return false;
             }
-            return u >= 0 && u <= 1 && v >= 0 && v <= 1;
+            return *u >= 0 && *u <= 1 && *v >= 0 && *v <= 1;
         }
 
         // Whether the connection of x0 to the end through the object is the one of the bounds: all its solutions are then found, each with a known
         // probability
-        public bool BernsteinCovers(CasterKey key, ManifoldEndpoint ep, Interaction x0)
+        public unsafe bool BernsteinCovers(CasterKey key, ManifoldEndpoint ep, Interaction x0)
         {
-            return bernstein && !ep.isDir && bernsteinLights.Contains(ep.pos) && trianglePositions.ContainsKey(key) && OnReceiver(x0.p(), out double u, out double v) &&
+            double v;
+            double u;
+            return bernstein && !ep.isDir && bernsteinLights.Contains(ep.pos) && trianglePositions.ContainsKey(key) && OnReceiver(x0.p(), &u, &v) &&
                    std.abs(Dot(receiverU, receiverV)) <= 1e-6 * Length(receiverU) * Length(receiverV);
         }
 
@@ -202,7 +204,7 @@ namespace pbrt
         // cell of x0 are sampled, each with its probability, and all the paths through a sampled triangle are found; `factors` has 1 over the
         // probability for each solution. `mirror`: the reflections (of a mirror, or of a dielectric with `reflect`); otherwise the refractions of a
         // dielectric. False where the bounds do not take the connection (BernsteinCovers).
-        public bool SolveBernstein(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, CasterKey key, bool mirror, bool reflect, int maxIterations,
+        public unsafe bool SolveBernstein(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, CasterKey key, bool mirror, bool reflect, int maxIterations,
                                    Func<float> random, List<ManifoldSurface> surfaces, List<ManifoldVertex> vertices, List<SurfaceInteraction> intrs,
                                    List<BSDF> bsdfs, List<Float> terms, List<Float> factors)
         {
@@ -219,7 +221,9 @@ namespace pbrt
             {
                 return false;
             }
-            OnReceiver(x0.p(), out double u, out double v);
+            double v;
+            double u;
+            OnReceiver(x0.p(), &u, &v);
             List<KeyValuePair<int, float>> sampled = new List<KeyValuePair<int, float>>();
             if (checkBounds)
             {
@@ -682,7 +686,7 @@ namespace pbrt
 
         // All the chains of two refractions from x0 to the light at the end through the objects of the pairs: the pairs of the cell of x0, every path
         // of each pair (specularpairsolver.cs), then the chain at the two points as the scene has it (BuildChain), with its geometric term
-        public void SolveBernsteinPairs(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, int maxIterations, List<ManifoldChainVertex[]> chains,
+        public unsafe void SolveBernsteinPairs(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, int maxIterations, List<ManifoldChainVertex[]> chains,
                                         List<int> lengths, List<Float> terms)
         {
             if (!bernstein || ep.isDir)
@@ -697,7 +701,9 @@ namespace pbrt
                     continue;
                 }
                 BernsteinPairEntry entry = PairEntry(tracer, key, ep.pos);
-                OnReceiver(x0.p(), out double u, out double v);
+                double v;
+                double u;
+                OnReceiver(x0.p(), &u, &v);
                 int resolution = PairResolution();
                 int row = std.min(resolution - 1, (int)(v * resolution));
                 int column = std.min(resolution - 1, (int)(u * resolution));

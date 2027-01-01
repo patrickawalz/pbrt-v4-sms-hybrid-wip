@@ -139,7 +139,7 @@ namespace pbrt
                 for (int c = 0; c < to.Length; ++c)
                 {
                     double counted;
-                    double formula = traced.KnownMirrorDensity(0, centres[c][0], centres[c][1], new Vector3f(0, 0, 0), to[c], 4000000, 0.04, ref rng, out counted);
+                    double formula = traced.KnownMirrorDensity(0, centres[c][0], centres[c][1], new Vector3f(0, 0, 0), to[c], 4000000, 0.04, &rng, &counted);
                     Console.WriteLine("MEASURE exact polygrain, mirror on a known grain (beta {0}), case {1}: connection {2:F5}, traced {3:F5}", beta, c, formula, counted);
                     if (formula < 0)
                     {
@@ -202,7 +202,7 @@ namespace pbrt
             RNG rng = new RNG(109);
             ExactPolyGrainBxDF traced = Exact(PolyGrainWalkTests.Mirror(PolyGrainTests.One(0.5, 1.0), 0f, 1), 32, true);
             int single, singleFound, twice, twiceFound;
-            traced.SolverRecovers(0, 400000, ref rng, out single, out singleFound, out twice, out twiceFound);
+            traced.SolverRecovers(0, 400000, &rng, &single, &singleFound, &twice, &twiceFound);
             Console.WriteLine("MEASURE solvers: one mirror {0} of {1}, two mirrors {2} of {3}", singleFound, single, twiceFound, twice);
             CHECK_GE(singleFound, single - 2);
             CHECK_GE(twiceFound, (int)(0.99 * twice));
@@ -321,7 +321,7 @@ namespace pbrt
                         {
                             Vector3f wo = PolyGrainWalkTests.Direction(cosine, 0.7f);
                             double all, once, a0, e0, a1, e1, a2, e2;
-                            PolyGrainWalkTests.Simulate(layout, wo, mirror, baseAlbedo, 150000, ref rng, out all, out once);
+                            PolyGrainWalkTests.Simulate(layout, wo, mirror, baseAlbedo, 150000, &rng, &all, &once);
                             CombineTests.Albedo(paper, wo, 80000, ref rng, out a0, out e0);
                             CombineTests.Albedo(walk, wo, 80000, ref rng, out a1, out e1);
                             CombineTests.Albedo(traced, wo, 80000, ref rng, out a2, out e2);

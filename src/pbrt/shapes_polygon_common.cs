@@ -51,12 +51,12 @@ namespace pbrt
         // The parts of the polygon above and below the horizon of the reference point (the plane through it with the shading normal), as polygons for the
         // sampling by projected solid angle, and their projected solid angles. corners are the first count corners, in order around the polygon.
         // False if the projected solid angle is too small to sample.
-        public static bool PrepareProjected(ShapeSampleContext ctx, Point3f[] corners, int count, out Quad.Basis basis, out ProjectedSolidAnglePolygon upper,
-                                            out ProjectedSolidAnglePolygon lower, out double upperArea, out double lowerArea)
+        public static unsafe bool PrepareProjected(ShapeSampleContext ctx, Point3f[] corners, int count, Quad.Basis* basis, out ProjectedSolidAnglePolygon upper,
+                                            out ProjectedSolidAnglePolygon lower, double* upperArea, double* lowerArea)
         {
-            upperArea = 0;
-            lowerArea = 0;
-            basis = new Quad.Basis(ctx.ns);
+            *upperArea = 0;
+            *lowerArea = 0;
+            *basis = new Quad.Basis(ctx.ns);
             if (upperPolygon == null)
             {
                 upperPolygon = new ProjectedSolidAnglePolygon();
@@ -72,34 +72,34 @@ namespace pbrt
                 double ox = (double)c.x - reference.x;
                 double oy = (double)c.y - reference.y;
                 double oz = (double)c.z - reference.z;
-                localX[i] = ox * basis.xx + oy * basis.xy + oz * basis.xz;
-                localY[i] = ox * basis.yx + oy * basis.yy + oz * basis.yz;
-                localZ[i] = ox * basis.zx + oy * basis.zy + oz * basis.zz;
+                localX[i] = ox * basis->xx + oy * basis->xy + oz * basis->xz;
+                localY[i] = ox * basis->yx + oy * basis->yy + oz * basis->yz;
+                localZ[i] = ox * basis->zx + oy * basis->zy + oz * basis->zz;
             }
             upper = upperPolygon;
             lower = lowerPolygon;
             if (upper.Prepare(count, localX, localY, localZ, 1))
             {
-                upperArea = upper.ProjectedSolidAngle;
+                *upperArea = upper.ProjectedSolidAngle;
             }
             if (lower.Prepare(count, localX, localY, localZ, -1))
             {
-                lowerArea = lower.ProjectedSolidAngle;
+                *lowerArea = lower.ProjectedSolidAngle;
             }
-            return upperArea + lowerArea > MinProjectedSampleArea;
+            return *upperArea + *lowerArea > MinProjectedSampleArea;
         }
 
         // The direction sampled in proportion to the projected solid angle, and the point of the plane of the polygon (through corner, with the normal n, which
         // need not have unit length) in that direction, and the density of the direction in solid angle. False if the direction does not meet the plane in front
         // of the reference point.
-        public static bool SampleProjected(ShapeSampleContext ctx, Point2f u, Quad.Basis basis, ProjectedSolidAnglePolygon upper, ProjectedSolidAnglePolygon lower,
-                                           double upperArea, double lowerArea, Point3f corner, double nx, double ny, double nz, out double px, out double py,
-                                           out double pz, out Float pdf)
+        public static unsafe bool SampleProjected(ShapeSampleContext ctx, Point2f u, Quad.Basis basis, ProjectedSolidAnglePolygon upper, ProjectedSolidAnglePolygon lower,
+                                           double upperArea, double lowerArea, Point3f corner, double nx, double ny, double nz, double* px, double* py,
+                                           double* pz, Float* pdf)
         {
-            px = 0;
-            py = 0;
-            pz = 0;
-            pdf = 0;
+            *px = 0;
+            *py = 0;
+            *pz = 0;
+            *pdf = 0;
             double total = upperArea + lowerArea;
             double pUpper = upperArea / total;
             double u0 = u[0];
@@ -137,10 +137,10 @@ namespace pbrt
             {
                 return false;
             }
-            px = reference.x + t * wx;
-            py = reference.y + t * wy;
-            pz = reference.z + t * wz;
-            pdf = (Float)(std.abs(lz) / total);
+            *px = reference.x + t * wx;
+            *py = reference.y + t * wy;
+            *pz = reference.z + t * wz;
+            *pdf = (Float)(std.abs(lz) / total);
             return true;
         }
 
@@ -182,12 +182,12 @@ namespace pbrt
             return p[indices != null ? indices[first + k] : first + k];
         }
 
-        private static void ToRayCoordinates(Point3f c, Point3f origin, int kx, int ky, int kz, Float sx, Float sy, Float sz, out Float x, out Float y, out Float z)
+        private static unsafe void ToRayCoordinates(Point3f c, Point3f origin, int kx, int ky, int kz, Float sx, Float sy, Float sz, Float* x, Float* y, Float* z)
         {
             Point3f pt = pbrt.Permute(c - (Vector3f)origin, kx, ky, kz);
-            x = pt.x + sx * pt.z;
-            y = pt.y + sy * pt.z;
-            z = pt.z * sz;
+            *x = pt.x + sx * pt.z;
+            *y = pt.y + sy * pt.z;
+            *z = pt.z * sz;
         }
 
         // The triangle of the fan of the polygon that the ray hits, if any: the first whose edge functions (all in double precision) pass the test. The fan starts
@@ -195,14 +195,14 @@ namespace pbrt
         // split along either of its diagonals. The ray moves to the ray coordinate system once; every diagonal is evaluated once and used with opposite signs
         // for the two triangles it separates, and a side is evaluated from its two projected vertices only, so a ray cannot pass between two triangles of the fan,
         // between two polygons, or between a polygon and a Triangle that share an edge and its two vertices. The weights are those of the triangle that was hit.
-        public static bool IntersectFan(in Ray ray, Float tMax, Point3f[] p, int[] indices, int first, int cornerCount, int start, out int fan, out double b0,
-                                        out double b1, out double b2, out Float t)
+        public static unsafe bool IntersectFan(in Ray ray, Float tMax, Point3f[] p, int[] indices, int first, int cornerCount, int start, int* fan, double* b0,
+                                        double* b1, double* b2, Float* t)
         {
-            fan = 0;
-            b0 = 0;
-            b1 = 0;
-            b2 = 0;
-            t = 0;
+            *fan = 0;
+            *b0 = 0;
+            *b1 = 0;
+            *b2 = 0;
+            *t = 0;
             int kz = pbrt.MaxComponentIndex(pbrt.Abs(ray.d));
             int kx = kz + 1;
             if (kx == 3)
@@ -220,13 +220,13 @@ namespace pbrt
             Float sz = 1 / d.z;
             Float x0, y0, z0, x1, y1, z1, x2, y2, z2;
             int k = start;
-            ToRayCoordinates(FanCorner(p, indices, first, k), ray.o, kx, ky, kz, sx, sy, sz, out x0, out y0, out z0);
+            ToRayCoordinates(FanCorner(p, indices, first, k), ray.o, kx, ky, kz, sx, sy, sz, &x0, &y0, &z0);
             ++k;
             if (k == cornerCount)
             {
                 k = 0;
             }
-            ToRayCoordinates(FanCorner(p, indices, first, k), ray.o, kx, ky, kz, sx, sy, sz, out x1, out y1, out z1);
+            ToRayCoordinates(FanCorner(p, indices, first, k), ray.o, kx, ky, kz, sx, sy, sz, &x1, &y1, &z1);
             // The diagonal from the first corner to the corner that starts the triangle: evaluated once, and used with the opposite sign by the triangle that ends at it
             double diagonalFirst = Quad.EdgeFunction(x0, y0, x1, y1);
             for (int j = 0; j < cornerCount - 2; ++j)
@@ -236,12 +236,12 @@ namespace pbrt
                 {
                     k = 0;
                 }
-                ToRayCoordinates(FanCorner(p, indices, first, k), ray.o, kx, ky, kz, sx, sy, sz, out x2, out y2, out z2);
+                ToRayCoordinates(FanCorner(p, indices, first, k), ray.o, kx, ky, kz, sx, sy, sz, &x2, &y2, &z2);
                 double diagonalSecond = Quad.EdgeFunction(x0, y0, x2, y2);
                 double side = Quad.EdgeFunction(x1, y1, x2, y2);
-                if (Quad.TestTriangle(side, -diagonalSecond, diagonalFirst, x0, y0, z0, x1, y1, z1, x2, y2, z2, tMax, out b0, out b1, out b2, out t))
+                if (Quad.TestTriangle(side, -diagonalSecond, diagonalFirst, x0, y0, z0, x1, y1, z1, x2, y2, z2, tMax, b0, b1, b2, t))
                 {
-                    fan = j;
+                    *fan = j;
                     return true;
                 }
                 x1 = x2;
@@ -254,10 +254,10 @@ namespace pbrt
 
         // IntersectFan for a polygon of four corners, written out: the triangles are (c0, c1, c2) and (c0, c2, c3), split along the diagonal c0-c2, which is
         // evaluated once and used with opposite signs by the two
-        public static bool IntersectFan4(in Ray ray, Float tMax, in Point3f c0, in Point3f c1, in Point3f c2, in Point3f c3, out int fan, out double b0, out double b1,
-                                         out double b2, out Float t)
+        public static unsafe bool IntersectFan4(in Ray ray, Float tMax, in Point3f c0, in Point3f c1, in Point3f c2, in Point3f c3, int* fan, double* b0, double* b1,
+                                         double* b2, Float* t)
         {
-            fan = 0;
+            *fan = 0;
             int kz = pbrt.MaxComponentIndex(pbrt.Abs(ray.d));
             int kx = kz + 1;
             if (kx == 3)
@@ -273,19 +273,31 @@ namespace pbrt
             Float sx = -d.x / d.z;
             Float sy = -d.y / d.z;
             Float sz = 1 / d.z;
-            ToRayCoordinates(c0, ray.o, kx, ky, kz, sx, sy, sz, out Float x0, out Float y0, out Float z0);
-            ToRayCoordinates(c1, ray.o, kx, ky, kz, sx, sy, sz, out Float x1, out Float y1, out Float z1);
-            ToRayCoordinates(c2, ray.o, kx, ky, kz, sx, sy, sz, out Float x2, out Float y2, out Float z2);
-            ToRayCoordinates(c3, ray.o, kx, ky, kz, sx, sy, sz, out Float x3, out Float y3, out Float z3);
+            Float z0;
+            Float y0;
+            Float x0;
+            ToRayCoordinates(c0, ray.o, kx, ky, kz, sx, sy, sz, &x0, &y0, &z0);
+            Float z1;
+            Float y1;
+            Float x1;
+            ToRayCoordinates(c1, ray.o, kx, ky, kz, sx, sy, sz, &x1, &y1, &z1);
+            Float z2;
+            Float y2;
+            Float x2;
+            ToRayCoordinates(c2, ray.o, kx, ky, kz, sx, sy, sz, &x2, &y2, &z2);
+            Float z3;
+            Float y3;
+            Float x3;
+            ToRayCoordinates(c3, ray.o, kx, ky, kz, sx, sy, sz, &x3, &y3, &z3);
             double diagonal01 = Quad.EdgeFunction(x0, y0, x1, y1);
             double diagonal02 = Quad.EdgeFunction(x0, y0, x2, y2);
             double diagonal03 = Quad.EdgeFunction(x0, y0, x3, y3);
-            if (Quad.TestTriangle(Quad.EdgeFunction(x1, y1, x2, y2), -diagonal02, diagonal01, x0, y0, z0, x1, y1, z1, x2, y2, z2, tMax, out b0, out b1, out b2, out t))
+            if (Quad.TestTriangle(Quad.EdgeFunction(x1, y1, x2, y2), -diagonal02, diagonal01, x0, y0, z0, x1, y1, z1, x2, y2, z2, tMax, b0, b1, b2, t))
             {
                 return true;
             }
-            fan = 1;
-            return Quad.TestTriangle(Quad.EdgeFunction(x2, y2, x3, y3), -diagonal03, diagonal02, x0, y0, z0, x2, y2, z2, x3, y3, z3, tMax, out b0, out b1, out b2, out t);
+            *fan = 1;
+            return Quad.TestTriangle(Quad.EdgeFunction(x2, y2, x3, y3), -diagonal03, diagonal02, x0, y0, z0, x2, y2, z2, x3, y3, z3, tMax, b0, b1, b2, t);
         }
 
         // The bounds of the polygon whose corners are the contiguous vertices firstVertex... of p
@@ -322,13 +334,13 @@ namespace pbrt
         }
 
         // The weights, in the triangle of the fan that holds the point of the plane of the polygon, of the corners of that triangle
-        public static void FanWeights(Point3f[] p, int firstVertex, int cornerCount, double px, double py, double pz, out int fan, out double b0, out double b1,
-                                      out double b2)
+        public static unsafe void FanWeights(Point3f[] p, int firstVertex, int cornerCount, double px, double py, double pz, int* fan, double* b0, double* b1,
+                                      double* b2)
         {
-            fan = 0;
-            b0 = 1;
-            b1 = 0;
-            b2 = 0;
+            *fan = 0;
+            *b0 = 1;
+            *b1 = 0;
+            *b2 = 0;
             double bestScore = double.NegativeInfinity;
             Point3f a = p[firstVertex];
             for (int j = 0; j < cornerCount - 2; ++j)
@@ -351,20 +363,20 @@ namespace pbrt
                 if (score > bestScore)
                 {
                     bestScore = score;
-                    fan = j;
-                    b0 = wa;
-                    b1 = wb;
-                    b2 = wc;
+                    *fan = j;
+                    *b0 = wa;
+                    *b1 = wb;
+                    *b2 = wc;
                 }
             }
             // A point a rounding error outside of the triangle is moved onto it
-            b0 = std.max(b0, 0.0);
-            b1 = std.max(b1, 0.0);
-            b2 = std.max(b2, 0.0);
-            double sum = b0 + b1 + b2;
-            b0 /= sum;
-            b1 /= sum;
-            b2 /= sum;
+            *b0 = std.max(*b0, 0.0);
+            *b1 = std.max(*b1, 0.0);
+            *b2 = std.max(*b2, 0.0);
+            double sum = *b0 + *b1 + *b2;
+            *b0 /= sum;
+            *b1 /= sum;
+            *b2 /= sum;
         }
 
         // The sample of the point of the triangle `fan` of the polygon with the weights b of its corners (v0, v[fan + 1], v[fan + 2])
@@ -410,9 +422,9 @@ namespace pbrt
 
         // The solid angles of the triangles of the fan seen from the reference point (in omegaScratch), their sum, and whether the polygon is sampled by
         // solid angle (as spherical triangles)
-        private static bool SamplesBySolidAngle(Point3f[] p, int firstVertex, int cornerCount, Vector3f planeNormal, ShapeSampleContext ctx, out Float total)
+        private static unsafe bool SamplesBySolidAngle(Point3f[] p, int firstVertex, int cornerCount, Vector3f planeNormal, ShapeSampleContext ctx, Float* total)
         {
-            total = 0;
+            *total = 0;
             if (omegaScratch == null)
             {
                 omegaScratch = new Float[MaxCornerCount];
@@ -429,7 +441,7 @@ namespace pbrt
                     return false;
                 }
                 omegaScratch[j] = omega;
-                total += omega;
+                *total += omega;
                 previous = next;
             }
             return !ReferencePointOnPlane(ctx, p[firstVertex], planeNormal);
@@ -437,15 +449,15 @@ namespace pbrt
 
         // The parts of the polygon above and below the horizon of the reference point for the sampling by projected solid angle (with the corners that it uses,
         // sampleCorners, or all of them if that is null), and their projected solid angles. False if the polygon is not sampled that way from the reference point.
-        private static bool PrepareProjectedFan(Point3f[] p, int firstVertex, int cornerCount, Vector3f planeNormal, int[] sampleCorners, bool projectedSampling,
-                                                ShapeSampleContext ctx, out Quad.Basis basis, out ProjectedSolidAnglePolygon upper,
-                                                out ProjectedSolidAnglePolygon lower, out double upperArea, out double lowerArea)
+        private static unsafe bool PrepareProjectedFan(Point3f[] p, int firstVertex, int cornerCount, Vector3f planeNormal, int[] sampleCorners, bool projectedSampling,
+                                                ShapeSampleContext ctx, Quad.Basis* basis, out ProjectedSolidAnglePolygon upper,
+                                                out ProjectedSolidAnglePolygon lower, double* upperArea, double* lowerArea)
         {
-            basis = default;
+            *basis = default;
             upper = null;
             lower = null;
-            upperArea = 0;
-            lowerArea = 0;
+            *upperArea = 0;
+            *lowerArea = 0;
             if (!projectedSampling || ctx.ns == new Normal3f(0, 0, 0) || ReferencePointOnPlane(ctx, p[firstVertex], planeNormal))
             {
                 return false;
@@ -459,28 +471,40 @@ namespace pbrt
             {
                 cornerScratch[i] = p[firstVertex + (sampleCorners != null ? sampleCorners[i] : i)];
             }
-            return PrepareProjected(ctx, cornerScratch, count, out basis, out upper, out lower, out upperArea, out lowerArea);
+            return PrepareProjected(ctx, cornerScratch, count, basis, out upper, out lower, upperArea, lowerArea);
         }
 
         // A sample of the polygon (of the fan mesh) from the reference point, with its density in solid angle: proportional to the projected solid angle if
         // projectedSampling is set and the reference point has a shading normal, else one of the spherical triangles of the fan, chosen by solid angle; a polygon
         // of a small or large solid angle, and a reference point in its plane, are sampled by area.
-        public static pstd.optional<ShapeSample> SampleFromPoint(TriangleMesh mesh, int firstVertex, int cornerCount, Float[] fanAreaCdf, Float area,
+        public static unsafe pstd.optional<ShapeSample> SampleFromPoint(TriangleMesh mesh, int firstVertex, int cornerCount, Float[] fanAreaCdf, Float area,
                                                                  Vector3f planeNormal, int[] sampleCorners, bool projectedSampling, ShapeSampleContext ctx, Point2f u)
         {
-            if (PrepareProjectedFan(mesh.p, firstVertex, cornerCount, planeNormal, sampleCorners, projectedSampling, ctx, out Quad.Basis basis,
-                                    out ProjectedSolidAnglePolygon upperPart, out ProjectedSolidAnglePolygon lowerPart, out double upperArea, out double lowerArea))
+            double lowerArea;
+            double upperArea;
+            Quad.Basis basis;
+            if (PrepareProjectedFan(mesh.p, firstVertex, cornerCount, planeNormal, sampleCorners, projectedSampling, ctx, &basis,
+                                    out ProjectedSolidAnglePolygon upperPart, out ProjectedSolidAnglePolygon lowerPart, &upperArea, &lowerArea))
             {
+                Float pdf;
+                double pz;
+                double py;
+                double px;
                 if (!SampleProjected(ctx, u, basis, upperPart, lowerPart, upperArea, lowerArea, mesh.p[firstVertex], planeNormal.x, planeNormal.y, planeNormal.z,
-                                     out double px, out double py, out double pz, out Float pdf))
+                                     &px, &py, &pz, &pdf))
                 {
                     return default;
                 }
-                FanWeights(mesh.p, firstVertex, cornerCount, px, py, pz, out int fan, out double b0, out double b1, out double b2);
+                double b2;
+                double b1;
+                double b0;
+                int fan;
+                FanWeights(mesh.p, firstVertex, cornerCount, px, py, pz, &fan, &b0, &b1, &b2);
                 return SampleAtFan(mesh, firstVertex, planeNormal, fan, b0, b1, b2, ctx.time, true, pdf);
             }
 
-            if (!SamplesBySolidAngle(mesh.p, firstVertex, cornerCount, planeNormal, ctx, out Float omega))
+            Float omega;
+            if (!SamplesBySolidAngle(mesh.p, firstVertex, cornerCount, planeNormal, ctx, &omega))
             {
                 // Sample by area and convert the density to solid angle
                 return AreaSampleToSolidAngle(ctx, SampleFan(mesh, firstVertex, cornerCount, fanAreaCdf, area, planeNormal, u));
@@ -512,20 +536,29 @@ namespace pbrt
         }
 
         // The density of SampleFromPoint for the direction wi
-        public static Float PdfFromPoint(TriangleMesh mesh, int firstVertex, int cornerCount, Float area, Vector3f planeNormal, int[] sampleCorners,
+        public static unsafe Float PdfFromPoint(TriangleMesh mesh, int firstVertex, int cornerCount, Float area, Vector3f planeNormal, int[] sampleCorners,
                                          bool projectedSampling, ShapeSampleContext ctx, Vector3f wi)
         {
             Ray ray = ctx.SpawnRay(wi);
-            if (!IntersectFan(ray, Infinity, mesh.p, null, firstVertex, cornerCount, 0, out int fan, out double b0, out double b1, out double b2, out Float t))
+            Float t;
+            double b2;
+            double b1;
+            double b0;
+            int fan;
+            if (!IntersectFan(ray, Infinity, mesh.p, null, firstVertex, cornerCount, 0, &fan, &b0, &b1, &b2, &t))
             {
                 return 0;
             }
-            if (PrepareProjectedFan(mesh.p, firstVertex, cornerCount, planeNormal, sampleCorners, projectedSampling, ctx, out Quad.Basis basis,
-                                    out ProjectedSolidAnglePolygon upperPart, out ProjectedSolidAnglePolygon lowerPart, out double upperArea, out double lowerArea))
+            double lowerArea;
+            double upperArea;
+            Quad.Basis basis;
+            if (PrepareProjectedFan(mesh.p, firstVertex, cornerCount, planeNormal, sampleCorners, projectedSampling, ctx, &basis,
+                                    out ProjectedSolidAnglePolygon upperPart, out ProjectedSolidAnglePolygon lowerPart, &upperArea, &lowerArea))
             {
                 return ProjectedPdf(basis, wi, upperArea, lowerArea);
             }
-            if (SamplesBySolidAngle(mesh.p, firstVertex, cornerCount, planeNormal, ctx, out Float omega))
+            Float omega;
+            if (SamplesBySolidAngle(mesh.p, firstVertex, cornerCount, planeNormal, ctx, &omega))
             {
                 return 1 / omega;
             }

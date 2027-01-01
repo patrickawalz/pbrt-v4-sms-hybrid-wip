@@ -150,7 +150,7 @@ namespace pbrt
         // (not in pbrt-v4) The Average() of three spectra at once: the values of the three side by side, added wavelength by
         // wavelength in the order of Average(), so each is the value of Average() to the last bit
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void Averages(SampledSpectrum a, SampledSpectrum b, SampledSpectrum c, out Float averageA, out Float averageB, out Float averageC)
+        public static void Averages(SampledSpectrum a, SampledSpectrum b, SampledSpectrum c, Float* averageA, Float* averageB, Float* averageC)
         {
 #if PBRT_FLOAT_AS_DOUBLE
             averageA = a.Average();
@@ -172,9 +172,9 @@ namespace pbrt
             Vector128<float> fourth = Vector128.Create(ab23.GetUpper(), c23.GetUpper());
             Vector128<float> sum = SpectralLanes == 4 ? (((first + second) + third) + fourth) / Vector128.Create((float)NSpectrumSamples)
                                                       : ((first + second) + third) / Vector128.Create((float)SpectralLanes);
-            averageA = sum.GetElement(0);
-            averageB = sum.GetElement(1);
-            averageC = sum.GetElement(2);
+            *averageA = sum.GetElement(0);
+            *averageB = sum.GetElement(1);
+            *averageC = sum.GetElement(2);
 #endif
         }
 

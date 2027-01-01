@@ -62,14 +62,14 @@ namespace pbrt
         }
 
         // BrickPattern Public Methods
-        public BrickPattern(string bondName, float brickWidth, float brickHeight, float brickDepth, float mortarSize, float run, out bool known)
+        public unsafe BrickPattern(string bondName, float brickWidth, float brickHeight, float brickDepth, float mortarSize, float run, bool* known)
         {
             this.brickWidth = brickWidth;
             this.brickHeight = brickHeight;
             this.brickDepth = brickDepth;
             this.mortarSize = mortarSize;
             this.run = run;
-            known = true;
+            *known = true;
 
             switch (bondName)
             {
@@ -101,7 +101,7 @@ namespace pbrt
                     offsetY = -1f;
                     break;
                 default:
-                    known = false;
+                    *known = false;
                     bond = Bond.Running;
                     offsetY = -0.5f;
                     break;
@@ -120,7 +120,7 @@ namespace pbrt
         }
 
         // Whether a point is on a brick and not on mortar; of a brick, the course it is in and its place in the course
-        public bool Evaluate(float x, float y, float z, out int course, out int brickInCourse)
+        public unsafe bool Evaluate(float x, float y, float z, out int course, out int brickInCourse)
         {
             // The point in the units of the bricks, a little off the origin so that a brick is not cut on the planes of the axes
             const float epsilon = 1e-3f;
@@ -134,19 +134,19 @@ namespace pbrt
             switch (bond)
             {
                 case Bond.Flemish:
-                    brick = RunningAlternate(pointX, pointY, pointZ, 1, out indexX, out indexY);
+                    brick = RunningAlternate(pointX, pointY, pointZ, 1, &indexX, &indexY);
                     break;
                 case Bond.English:
-                    brick = English(pointX, pointY, pointZ, out indexX, out indexY);
+                    brick = English(pointX, pointY, pointZ, &indexX, &indexY);
                     break;
                 case Bond.Herringbone:
-                    brick = Herringbone(pointX, pointY, pointZ, out indexX, out indexY);
+                    brick = Herringbone(pointX, pointY, pointZ, &indexX, &indexY);
                     break;
                 case Bond.Basket:
-                    brick = Basket(pointX, pointY, out indexX, out indexY);
+                    brick = Basket(pointX, pointY, &indexX, &indexY);
                     break;
                 case Bond.ChainLink:
-                    brick = RunningAlternate(pointX, pointY, pointZ, 2, out indexX, out indexY);
+                    brick = RunningAlternate(pointX, pointY, pointZ, 2, &indexX, &indexY);
                     break;
                 default:
                     brick = Running(pointX, pointY, pointZ, out indexX, out indexY);
@@ -188,13 +188,13 @@ namespace pbrt
         }
 
         // The English bond: the running bond with a course of bricks half the length, every other one
-        private bool English(float x, float y, float z, out float indexX, out float indexY)
+        private unsafe bool English(float x, float y, float z, float* indexX, float* indexY)
         {
             float indexZ = std.floor(z);
             float brickX = x + indexZ * run;
             float brickY = y - indexZ * run;
-            indexX = std.floor(brickX);
-            indexY = std.floor(brickY);
+            *indexX = std.floor(brickX);
+            *indexY = std.floor(brickY);
             float brickZ = z - indexZ;
             float divider = std.floor(std.abs(indexZ) % 2f) + 1f;
             brickX = (divider * brickX - std.floor(divider * brickX)) / divider;
@@ -203,30 +203,30 @@ namespace pbrt
         }
 
         // The Flemish bond (wholeBricks 1) and the chain link bond (2): a number of whole bricks and a half in a row
-        private bool RunningAlternate(float x, float y, float z, int wholeBricks, out float indexX, out float indexY)
+        private unsafe bool RunningAlternate(float x, float y, float z, int wholeBricks, float* indexX, float* indexY)
         {
             float sub = wholeBricks + 0.5f;
             float roundedSub = std.ceil(sub);
             float indexZ = std.floor(z);
             float brickX = (x + indexZ * run) / sub;
             float brickY = (y + indexZ * run) / sub;
-            indexX = std.floor(brickX);
-            indexY = std.floor(brickY);
-            brickX = (brickX - indexX) * sub;
-            brickY = (brickY - indexY) * sub;
+            *indexX = std.floor(brickX);
+            *indexY = std.floor(brickY);
+            brickX = (brickX - *indexX) * sub;
+            brickY = (brickY - *indexY) * sub;
             float brickZ = (z - indexZ) * sub;
-            indexX += std.floor(brickX) / roundedSub;
-            indexY += std.floor(brickY) / roundedSub;
+            *indexX += std.floor(brickX) / roundedSub;
+            *indexY += std.floor(brickY) / roundedSub;
             brickX -= std.floor(brickX);
             brickY -= std.floor(brickY);
             return brickZ > mortarHeight && brickY > mortarDepth && brickX > mortarWidth;
         }
 
-        private bool Herringbone(float x, float y, float z, out float indexX, out float indexY)
+        private unsafe bool Herringbone(float x, float y, float z, float* indexX, float* indexY)
         {
-            indexY = std.floor(proportion * y);
-            float shiftedX = x + indexY * inverseProportion;
-            indexX = std.floor(shiftedX);
+            *indexY = std.floor(proportion * y);
+            float shiftedX = x + *indexY * inverseProportion;
+            *indexX = std.floor(shiftedX);
             float brickX = 0.5f * shiftedX - std.floor(shiftedX * 0.5f);
             brickX *= 2f;
             float brickY = proportion * y - std.floor(proportion * y);
@@ -234,7 +234,7 @@ namespace pbrt
             if (brickX > 1f + inverseProportion)
             {
                 brickX = proportion * (brickX - 1f);
-                indexY -= std.floor(brickX - 1f);
+                *indexY -= std.floor(brickX - 1f);
                 brickX -= std.floor(brickX);
                 brickX *= inverseProportion;
                 brickY = 1f;
@@ -242,30 +242,30 @@ namespace pbrt
             else if (brickX > 1f)
             {
                 brickX = proportion * (brickX - 1f);
-                indexY -= std.floor(brickX - 1f);
+                *indexY -= std.floor(brickX - 1f);
                 brickX -= std.floor(brickX);
                 brickX *= inverseProportion;
             }
             return brickY > mortarHeight && brickX > mortarWidth;
         }
 
-        private bool Basket(float x, float y, out float indexX, out float indexY)
+        private unsafe bool Basket(float x, float y, float* indexX, float* indexY)
         {
-            indexX = std.floor(x);
-            indexY = std.floor(y);
-            float brickX = x - indexX;
-            float brickY = y - indexY;
-            indexX += indexY - 2f * std.floor(0.5f * indexY);
-            bool split = (indexX - 2f * std.floor(0.5f * indexX)) < 1f;
+            *indexX = std.floor(x);
+            *indexY = std.floor(y);
+            float brickX = x - *indexX;
+            float brickY = y - *indexY;
+            *indexX += *indexY - 2f * std.floor(0.5f * *indexY);
+            bool split = (*indexX - 2f * std.floor(0.5f * *indexX)) < 1f;
             if (split)
             {
                 brickX %= inverseProportion;
-                indexX = std.floor(proportion * x) * inverseProportion;
+                *indexX = std.floor(proportion * x) * inverseProportion;
             }
             else
             {
                 brickY %= inverseProportion;
-                indexY = std.floor(proportion * y) * inverseProportion;
+                *indexY = std.floor(proportion * y) * inverseProportion;
             }
             return brickY > mortarDepth && brickX > mortarWidth;
         }
@@ -397,9 +397,10 @@ namespace pbrt
         public static BrickPattern ReadPattern(TextureParameterDictionary parameters, FileLoc loc)
         {
             string bondName = parameters.GetOneString("brickbond", "running");
+            bool known;
             BrickPattern pattern = new BrickPattern(bondName, (float)parameters.GetOneFloat("brickwidth", 0.3f), (float)parameters.GetOneFloat("brickheight", 0.1f),
                                                     (float)parameters.GetOneFloat("brickdepth", 0.15f), (float)parameters.GetOneFloat("mortarsize", 0.01f),
-                                                    (float)parameters.GetOneFloat("brickrun", 0.75f), out bool known);
+                                                    (float)parameters.GetOneFloat("brickrun", 0.75f), &known);
             if (!known)
             {
                 ErrorExit(loc, StringPrintf("\"brickbond\": unknown bond \"%s\".", bondName));

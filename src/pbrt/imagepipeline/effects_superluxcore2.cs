@@ -24,7 +24,7 @@ namespace pbrt
             }
         }
 
-        private static void BilinearSample(float[] pixels, int width, int height, float x, float y, out float r, out float g, out float b)
+        private static unsafe void BilinearSample(float[] pixels, int width, int height, float x, float y, float* r, float* g, float* b)
         {
             int x1 = std.min(std.max((int)std.floor(x), 0), width - 1);
             int y1 = std.min(std.max((int)std.floor(y), 0), height - 1);
@@ -40,12 +40,12 @@ namespace pbrt
             int i21 = (y1 * width + x2) * 3;
             int i12 = (y2 * width + x1) * 3;
             int i22 = (y2 * width + x2) * 3;
-            r = w11 * pixels[i11] + w21 * pixels[i21] + w12 * pixels[i12] + w22 * pixels[i22];
-            g = w11 * pixels[i11 + 1] + w21 * pixels[i21 + 1] + w12 * pixels[i12 + 1] + w22 * pixels[i22 + 1];
-            b = w11 * pixels[i11 + 2] + w21 * pixels[i21 + 2] + w12 * pixels[i12 + 2] + w22 * pixels[i22 + 2];
+            *r = w11 * pixels[i11] + w21 * pixels[i21] + w12 * pixels[i12] + w22 * pixels[i22];
+            *g = w11 * pixels[i11 + 1] + w21 * pixels[i21 + 1] + w12 * pixels[i12 + 1] + w22 * pixels[i22 + 1];
+            *b = w11 * pixels[i11 + 2] + w21 * pixels[i21 + 2] + w12 * pixels[i12 + 2] + w22 * pixels[i22 + 2];
         }
 
-        public override PipelineImage Apply(PipelineImage image, EffectValues values, PipelineContext context)
+        public override unsafe PipelineImage Apply(PipelineImage image, EffectValues values, PipelineContext context)
         {
             float amountX = values.Float("amountx");
             float amountY = values.Float("amounty");
@@ -73,8 +73,8 @@ namespace pbrt
                     float gX = (0.5f + xOffset * (1.0f - tOffset * amountX)) * width;
                     float gY = (0.5f + yOffset * (1.0f - tOffset * amountY)) * height;
                     float rbR, rbG, rbB, gR, gG, gB;
-                    BilinearSample(image.Pixels, width, height, rbX, rbY, out rbR, out rbG, out rbB);
-                    BilinearSample(image.Pixels, width, height, gX, gY, out gR, out gG, out gB);
+                    BilinearSample(image.Pixels, width, height, rbX, rbY, &rbR, &rbG, &rbB);
+                    BilinearSample(image.Pixels, width, height, gX, gY, &gR, &gG, &gB);
                     // The pixel, plus the red and blue of the first sample and the green of the second, halved
                     result.Pixels[index * 3] = (image.Pixels[index * 3] + rbR) * 0.5f;
                     result.Pixels[index * 3 + 1] = (image.Pixels[index * 3 + 1] + gG) * 0.5f;

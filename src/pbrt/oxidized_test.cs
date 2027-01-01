@@ -36,11 +36,11 @@ namespace pbrt
 
         // The reflectance of a film of the thickness `nanometres` of the oxide on the metal at normal incidence, averaged over the blue
         // (400 to 480 nm) and over the red (600 to 700 nm); the film is taken as not absorbing, with the index of the oxide at 550 nm
-        private static void Bands(Float[] metalN, Float[] metalK, Float filmIndex, Float nanometres, out double blue, out double red)
+        private static void Bands(Float[] metalN, Float[] metalK, Float filmIndex, Float nanometres, double* blue, double* red)
         {
             PiecewiseLinearSpectrum etaSpectrum = OxidizedMaterial.Table(metalN), kSpectrum = OxidizedMaterial.Table(metalK);
-            blue = 0;
-            red = 0;
+            *blue = 0;
+            *red = 0;
             int nBlue = 0, nRed = 0;
             for (Float wavelength = 400; wavelength <= 700; wavelength += 10)
             {
@@ -50,17 +50,17 @@ namespace pbrt
                 new ThinFilmStack(lambda, new Float[] { filmIndex }, new Float[] { nanometres }).Conductor(1f, eta, k, out Fs, out Fp, out Ds, out Dp);
                 if (wavelength < 480)
                 {
-                    blue += Fs[0];
+                    *blue += Fs[0];
                     ++nBlue;
                 }
                 else if (wavelength > 600)
                 {
-                    red += Fs[0];
+                    *red += Fs[0];
                     ++nRed;
                 }
             }
-            blue /= nBlue;
-            red /= nRed;
+            *blue /= nBlue;
+            *red /= nRed;
         }
 
         [TEST("Oxidized", "TheColoursFollowFromTheThickness")]
@@ -68,12 +68,12 @@ namespace pbrt
         {
             double blue, red;
             // Steel with magnetite: the brown of 30 nm (more red than blue), the blue of 50 nm (more blue than red), the straw side
-            Bands(OxidizedData.IronN, OxidizedData.IronK, 2.35f, 30, out blue, out red);
+            Bands(OxidizedData.IronN, OxidizedData.IronK, 2.35f, 30, &blue, &red);
             EXPECT_GT(red, blue);
-            Bands(OxidizedData.IronN, OxidizedData.IronK, 2.35f, 50, out blue, out red);
+            Bands(OxidizedData.IronN, OxidizedData.IronK, 2.35f, 50, &blue, &red);
             EXPECT_GT(blue, red);
             // Titanium with its dioxide: the purple of 40 nm has more blue and red than green, and the blue of 60 nm more blue than red
-            Bands(OxidizedData.TitaniumN, OxidizedData.TitaniumK, 2.45f, 60, out blue, out red);
+            Bands(OxidizedData.TitaniumN, OxidizedData.TitaniumK, 2.45f, 60, &blue, &red);
             EXPECT_GT(blue, red);
         }
 

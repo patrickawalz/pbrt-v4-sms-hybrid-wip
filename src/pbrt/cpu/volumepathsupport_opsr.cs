@@ -59,24 +59,24 @@ namespace pbrt
 
         // The matrix of the polarisation of a scattering, over its first element, as the path takes it
         protected void OpsrScatterMatrix(BSDF bsdf, SurfaceInteraction isect, Vector3f wo, BSDFSample bs, bool pathPolarised, PAttenuation pathMatrix,
-                                         ref PAttenuation relative)
+                                         PAttenuation* relative)
         {
             PAttenuation scattered;
             if (pathPolarised)
             {
-                relative *= pathMatrix;
+                *relative *= pathMatrix;
             }
-            else if (PolarisedPathIntegrator.SpecularAttenuation(bsdf, isect, wo, bs, TransportMode.Radiance, out scattered))
+            else if (PolarisedPathIntegrator.SpecularAttenuation(bsdf, isect, wo, bs, TransportMode.Radiance, &scattered))
             {
-                relative *= scattered * SafeDiv(new SampledSpectrum(1f), scattered.GetIntensity());
+                *relative *= scattered * SafeDiv(new SampledSpectrum(1f), scattered.GetIntensity());
             }
             else if (PolarisedPathIntegrator.RoughAttenuation(bsdf, isect, wo, bs.wi, new SampledSpectrum(1f), TransportMode.Radiance, out scattered))
             {
-                relative *= scattered;
+                *relative *= scattered;
             }
             else
             {
-                relative *= PAttenuation.Lambert(new SampledSpectrum(1f));
+                *relative *= PAttenuation.Lambert(new SampledSpectrum(1f));
             }
         }
 
@@ -86,26 +86,26 @@ namespace pbrt
         // path itself finds after the vertex is not counted: this has all of it. Returns the throughput and the matrices of the path
         // through the sample in `beta` and `relative` for the caller to gather with, and the light found (zero where none).
         protected SampledSpectrum OpsrSampleLight(Services rs, VolumeContext ctx, SurfaceInteraction isect, BSDF regularised, Sampler sampler,
-                                                  ref SampledSpectrum beta, ref PAttenuation relative, out bool found)
+                                                  SampledSpectrum* beta, PAttenuation* relative, bool* found)
         {
-            found = false;
+            *found = false;
             Vector3f wo = isect.wo;
             Float u = sampler.Get1D();
             Point2f u2 = sampler.Get2D();
             bool pathPolarised = false;
             PAttenuation pathMatrix = default;
             pstd.optional<BSDFSample> bs = polarised
-                ? regularised.Sample_f(wo, u, u2, TransportMode.Radiance, BxDFReflTransFlags.All, out pathPolarised, out pathMatrix)
+                ? regularised.Sample_f(wo, u, u2, TransportMode.Radiance, BxDFReflTransFlags.All, &pathPolarised, &pathMatrix)
                 : regularised.Sample_f(wo, u, u2);
             if (!bs || !(bool)bs.value().f || bs.value().pdf == 0)
             {
                 return new SampledSpectrum(0f);
             }
             Vector3f wi = bs.value().wi;
-            beta *= bs.value().f * AbsDot(wi, isect.shading.n) / bs.value().pdf;
+            *beta *= bs.value().f * AbsDot(wi, isect.shading.n) / bs.value().pdf;
             if (polarised)
             {
-                OpsrScatterMatrix(regularised, isect, wo, bs.value(), pathPolarised, pathMatrix, ref relative);
+                OpsrScatterMatrix(regularised, isect, wo, bs.value(), pathPolarised, pathMatrix, relative);
             }
             Float scatterPdf = bs.value().pdfIsProportional ? regularised.PDF(wo, wi) : bs.value().pdf;
             bool specular = bs.value().IsSpecular();
@@ -155,7 +155,7 @@ namespace pbrt
                 {
                     ctx.polar.Add(seen, PolarisedEmission.AtHit(blocker, -cast.d, ctx.lambda, seen));
                 }
-                found = (bool)seen;
+                *found = (bool)seen;
                 return seen;
             }
             // The sky: the lights at infinity are reached through the volumes that the ray leaves the scene through
@@ -189,7 +189,7 @@ namespace pbrt
                 }
                 total += seen;
             }
-            found = (bool)total;
+            *found = (bool)total;
             return total;
         }
 

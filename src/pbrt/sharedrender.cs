@@ -333,10 +333,10 @@ namespace pbrt
         }
 
         // (the render) The settings that the viewer last wrote, if they are not those of the number given
-        public bool ReadLayerSettings(LightLayers target, ref int known)
+        public bool ReadLayerSettings(LightLayers target, int* known)
         {
             int generation = Read(OffLayerSettings);
-            if (generation == known)
+            if (generation == *known)
             {
                 return false;
             }
@@ -345,7 +345,7 @@ namespace pbrt
             {
                 ReadLayerSettings(OffLayers + i * LayerSize, target[i]);
             }
-            known = generation;
+            *known = generation;
             return true;
         }
 

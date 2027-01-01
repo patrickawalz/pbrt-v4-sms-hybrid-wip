@@ -23,12 +23,12 @@ namespace pbrt
         // What the BSDF sends toward wo of surroundings of the radiance one on the side of wo (and of a blackbody of the same
         // temperature on the other side of an interface, whose radiance is the square of the relative index times that): by
         // directions that are uniform over the sphere, not by the samples of the BSDF
-        private static void Returned(BSDF bsdf, Vector3f wo, Float relativeIndexBelow, int count, ref RNG rng, out double mean, out double error)
+        private static void Returned(BSDF bsdf, Vector3f wo, Float relativeIndexBelow, int count, RNG* rng, double* mean, double* error)
         {
             double sum = 0, squares = 0;
             for (int i = 0; i < count; ++i)
             {
-                Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                Vector3f wi = SampleUniformSphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()));
                 double v = bsdf.f(wo, wi)[0] * std.abs(wi.z) * (4 * Pi);
                 if (wi.z * wo.z < 0)
                 {
@@ -37,24 +37,25 @@ namespace pbrt
                 sum += v;
                 squares += v * v;
             }
-            mean = sum / count;
-            error = std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
+            *mean = sum / count;
+            *error = std.sqrt(std.max(0.0, squares / count - *mean * *mean) / count);
         }
 
-        private static void Emitted(BSDF bsdf, Vector3f wo, bool opaque, int count, ref RNG rng, out double mean, out double error)
+        private static void Emitted(BSDF bsdf, Vector3f wo, bool opaque, int count, RNG* rng, double* mean, double* error)
         {
             SurfaceInteraction si = FlatSurface(wo);
             double sum = 0, squares = 0;
             for (int i = 0; i < count; ++i)
             {
-                Float uc = rng.Uniform<Float>();
-                Point2f u = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
-                double v = ThermalEmission.Emissivity(bsdf, si, wo, uc, u, opaque, false, false, out PLight emitted)[0];
+                Float uc = rng->Uniform<Float>();
+                Point2f u = new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>());
+                PLight emitted;
+                double v = ThermalEmission.Emissivity(bsdf, si, wo, uc, u, opaque, false, false, &emitted)[0];
                 sum += v;
                 squares += v * v;
             }
-            mean = sum / count;
-            error = std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
+            *mean = sum / count;
+            *error = std.sqrt(std.max(0.0, squares / count - *mean * *mean) / count);
         }
 
         // A smooth conductor emits one minus its Fresnel reflectance, without noise
@@ -67,8 +68,10 @@ namespace pbrt
             {
                 Vector3f wo = Direction(cosine);
                 Float F = FrComplex(cosine, new pstd.complex(eta[0], k[0]));
-                Float first = ThermalEmission.Emissivity(bsdf, FlatSurface(wo), wo, 0.3f, new Point2f(0.1f, 0.7f), false, false, false, out PLight a)[0];
-                Float second = ThermalEmission.Emissivity(bsdf, FlatSurface(wo), wo, 0.9f, new Point2f(0.6f, 0.2f), false, false, false, out PLight b)[0];
+                PLight a;
+                Float first = ThermalEmission.Emissivity(bsdf, FlatSurface(wo), wo, 0.3f, new Point2f(0.1f, 0.7f), false, false, false, &a)[0];
+                PLight b;
+                Float second = ThermalEmission.Emissivity(bsdf, FlatSurface(wo), wo, 0.9f, new Point2f(0.6f, 0.2f), false, false, false, &b)[0];
                 EXPECT_NEAR(1 - F, first, 1e-5f);
                 EXPECT_EQ(first, second);
             }
@@ -91,19 +94,19 @@ namespace pbrt
                 double emitted, emittedError, returned, returnedError;
                 if (cosine > 0)
                 {
-                    Emitted(conductor, wo, false, 200000, ref rng, out emitted, out emittedError);
-                    Returned(conductor, wo, 1, 2000000, ref rng, out returned, out returnedError);
+                    Emitted(conductor, wo, false, 200000, &rng, &emitted, &emittedError);
+                    Returned(conductor, wo, 1, 2000000, &rng, &returned, &returnedError);
                     EXPECT_LT(std.abs(emitted + returned - 1), 4 * (emittedError + returnedError) + 1e-3);
 
-                    Emitted(diffuse, wo, false, 200000, ref rng, out emitted, out emittedError);
-                    Returned(diffuse, wo, 1, 2000000, ref rng, out returned, out returnedError);
+                    Emitted(diffuse, wo, false, 200000, &rng, &emitted, &emittedError);
+                    Returned(diffuse, wo, 1, 2000000, &rng, &returned, &returnedError);
                     EXPECT_LT(std.abs(emitted + returned - 1), 4 * (emittedError + returnedError) + 1e-3);
                     EXPECT_LT(std.abs(emitted - 0.4), 1e-3);
                 }
                 // (in units of the furnace on the side of wo: n^2 inside)
                 double side = cosine > 0 ? 1 : n * n;
-                Emitted(dielectric, wo, false, 400000, ref rng, out emitted, out emittedError);
-                Returned(dielectric, wo, n, 4000000, ref rng, out returned, out returnedError);
+                Emitted(dielectric, wo, false, 400000, &rng, &emitted, &emittedError);
+                Returned(dielectric, wo, n, 4000000, &rng, &returned, &returnedError);
                 EXPECT_LT(std.abs(emitted / side + returned - 1), 4 * (emittedError / side + returnedError) + 1e-3);
             }
         }
@@ -118,7 +121,7 @@ namespace pbrt
             {
                 Vector3f wo = Direction(cosine);
                 double emitted, emittedError;
-                Emitted(dielectric, wo, true, 200000, ref rng, out emitted, out emittedError);
+                Emitted(dielectric, wo, true, 200000, &rng, &emitted, &emittedError);
                 double sum = 0, squares = 0;
                 int count = 2000000;
                 for (int i = 0; i < count; ++i)
@@ -260,7 +263,8 @@ namespace pbrt
                 Float Fs, Fp, Ds, Dp;
 
                 FrComplexPolarised(cosine, new pstd.complex(eta[0], k[0]), out Fs, out Fp, out Ds, out Dp);
-                ThermalEmission.Emissivity(conductor, FlatSurface(wo), wo, 0.3f, new Point2f(0.1f, 0.7f), false, true, true, out PLight glow);
+                PLight glow;
+                ThermalEmission.Emissivity(conductor, FlatSurface(wo), wo, 0.3f, new Point2f(0.1f, 0.7f), false, true, true, &glow);
                 StokesVector stokes = glow.RepresentInDirection(wo, sAxis).ToStokesVector();
                 EXPECT_NEAR(1 - 0.5f * (Fs + Fp), stokes.s0[0], 1e-5f);
                 EXPECT_NEAR(-0.5f * (Fs - Fp), stokes.s1[0], 1e-5f);
@@ -269,14 +273,14 @@ namespace pbrt
                 EXPECT_LT(stokes.s1[0], 0);
 
                 FrDielectricPolarised(cosine, 1.9f, out Fs, out Fp, out Ds, out Dp);
-                ThermalEmission.Emissivity(dielectric, FlatSurface(wo), wo, 0.3f, new Point2f(0.1f, 0.7f), true, true, true, out glow);
+                ThermalEmission.Emissivity(dielectric, FlatSurface(wo), wo, 0.3f, new Point2f(0.1f, 0.7f), true, true, true, &glow);
                 stokes = glow.RepresentInDirection(wo, sAxis).ToStokesVector();
                 EXPECT_NEAR(1 - 0.5f * (Fs + Fp), stokes.s0[0], 1e-5f);
                 EXPECT_NEAR(-0.5f * (Fs - Fp), stokes.s1[0], 1e-5f);
                 EXPECT_NEAR(0, stokes.s2[0], 1e-5f);
 
                 // (a lossless glass emits nothing)
-                Float none = ThermalEmission.Emissivity(dielectric, FlatSurface(wo), wo, 0.3f, new Point2f(0.1f, 0.7f), false, true, true, out glow)[0];
+                Float none = ThermalEmission.Emissivity(dielectric, FlatSurface(wo), wo, 0.3f, new Point2f(0.1f, 0.7f), false, true, true, &glow)[0];
                 EXPECT_EQ(0, none);
             }
         }

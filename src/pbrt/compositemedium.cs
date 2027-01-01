@@ -193,11 +193,11 @@ namespace pbrt
         // (not in pbrt-v4) Path-level spectral MIS: where the first wavelength can choose every component, the direction is drawn from
         // the mixture of that wavelength alone (pdf of the first wavelength in `pdf`), and pdfs holds the pdf each wavelength would
         // have had for the direction. Where it cannot, false.
-        public bool SampleFirstWavelength(Vector3f wo, Point2f u, out Vector3f wi, out Float pdf, out SampledSpectrum pdfs)
+        public bool SampleFirstWavelength(Vector3f wo, Point2f u, Vector3f* wi, Float* pdf, SampledSpectrum* pdfs)
         {
-            wi = default;
-            pdf = 0;
-            pdfs = default;
+            *wi = default;
+            *pdf = 0;
+            *pdfs = default;
             if (shares == null)
             {
                 return false;
@@ -226,14 +226,14 @@ namespace pbrt
             {
                 return false;
             }
-            wi = ps.value().wi;
-            pdfs = new SampledSpectrum(0f);
+            *wi = ps.value().wi;
+            *pdfs = new SampledSpectrum(0f);
             for (int i = 0; i < phases.Length; ++i)
             {
-                pdfs += shares[i] * phases[i].PDF(wo, wi);
+                *pdfs += shares[i] * phases[i].PDF(wo, *wi);
             }
-            pdf = pdfs[0];
-            return pdf > 0;
+            *pdf = (*pdfs)[0];
+            return *pdf > 0;
         }
 
         // The components and their probabilities, for the polarised Mueller matrix of the mixture

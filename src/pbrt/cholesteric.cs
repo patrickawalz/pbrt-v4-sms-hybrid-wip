@@ -306,17 +306,21 @@ namespace pbrt
         }
 
         // The Jones matrix of the reflection for the cosine of the angle in the ambient medium
-        public void Jones(double cosTheta, double wavelength, out Complex rss, out Complex rsp, out Complex rps, out Complex rpp)
+        public unsafe void Jones(double cosTheta, double wavelength, Complex* rss, Complex* rsp, Complex* rps, Complex* rpp)
         {
             double sin = std.sqrt(std.max(0, 1 - cosTheta * cosTheta));
             Complex[] P = Matrix(ambient * sin, wavelength);
-            BerremanStack.Reflection(P, ambient, cosTheta, substrate, out rss, out rsp, out rps, out rpp);
+            BerremanStack.Reflection(P, ambient, cosTheta, substrate, out *rss, out *rsp, out *rps, out *rpp);
         }
 
         // The Mueller matrix (row-major, in the basis s, p of the plane of incidence, as Attenuation.Fresnel has it) of the reflection
-        public void Mueller(double cosTheta, double wavelength, double[] m)
+        public unsafe void Mueller(double cosTheta, double wavelength, double[] m)
         {
-            Jones(cosTheta, wavelength, out Complex rss, out Complex rsp, out Complex rps, out Complex rpp);
+            Complex rpp;
+            Complex rps;
+            Complex rsp;
+            Complex rss;
+            Jones(cosTheta, wavelength, &rss, &rsp, &rps, &rpp);
             SlabJones.Mueller(rss, rsp, rps, rpp, m);
         }
 

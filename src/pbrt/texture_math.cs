@@ -514,10 +514,10 @@ namespace pbrt
                 sphereRadii = new Float[numSpheres];
                 for (int i = 0; i < numSpheres; ++i)
                 {
-                    sphereRadii[i] = (CloudRand(ref rng, 10) / 2f + 0.5f) * sphereSize;
-                    Vector3f onEdge = new Vector3f(radius / 2f * CloudRand(ref rng, 1000), 0, 0);
-                    Float angleY = -180f * CloudRand(ref rng, 1000);
-                    Float angleZ = 360f * CloudRand(ref rng, 1000);
+                    sphereRadii[i] = (CloudRand(&rng, 10) / 2f + 0.5f) * sphereSize;
+                    Vector3f onEdge = new Vector3f(radius / 2f * CloudRand(&rng, 1000), 0, 0);
+                    Float angleY = -180f * CloudRand(&rng, 1000);
+                    Float angleZ = 360f * CloudRand(&rng, 1000);
                     onEdge = pbrt.RotateZ(angleZ).Apply(pbrt.RotateY(angleY).Apply(onEdge));
                     Point3f finalPosition = sphereCentre + onEdge;
                     finalPosition += CloudTurbulence(finalPosition + new Vector3f(noiseOffset * 4f, 0, 0), radius * 0.7f, 2) * radius * 1.5f;
@@ -526,9 +526,9 @@ namespace pbrt
             }
         }
 
-        private static Float CloudRand(ref RNG rng, int resolution)
+        private static Float CloudRand(RNG* rng, int resolution)
         {
-            return (Float)(rng.Uniform<uint>() % (uint)resolution) / resolution;
+            return (Float)(rng->Uniform<uint>() % (uint)resolution) / resolution;
         }
 
         public override Float MinValue() { return 0; }

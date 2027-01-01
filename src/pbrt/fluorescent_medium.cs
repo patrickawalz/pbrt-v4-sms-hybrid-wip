@@ -152,7 +152,7 @@ namespace pbrt
 
         // The parameters of a homogeneous medium that fluoresces, or null where it does not. The spectra that a medium without a fluorophore would take
         // by default (sigma_a, sigma_s of 1) are 0 here
-        public static FluorescentMediumData Create(ParameterDictionary parameters, FileLoc loc)
+        public static unsafe FluorescentMediumData Create(ParameterDictionary parameters, FileLoc loc)
         {
             string name = parameters.GetOneString("fluorophore", "");
             Spectrum absorption = parameters.GetOneSpectrum("fluorabsorption", null, SpectrumType.Unbounded);
@@ -165,7 +165,8 @@ namespace pbrt
             Float concentration = parameters.GetOneFloat("concentration", 1f);
             if (name != "" && name != "none")
             {
-                if (!Fluorophore.Preset(name, out Spectrum presetAbsorption, out Spectrum presetEmission, out Float presetYield))
+                Float presetYield;
+                if (!Fluorophore.Preset(name, out Spectrum presetAbsorption, out Spectrum presetEmission, &presetYield))
                 {
                     ErrorExit(loc, StringPrintf("Medium: the fluorophore \"%s\" is unknown (see fluorescent_medium.cs).", name));
                 }

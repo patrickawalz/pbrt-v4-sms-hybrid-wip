@@ -74,12 +74,12 @@ namespace pbrt
                 double t, toEnd;
                 if (whole > 1e-6)
                 {
-                    ASSERT_TRUE(noise.InvertFieldIntegral(ox, oy, oz, dx, dy, dz, tStart, tEnd, target, out t, out toEnd));
+                    ASSERT_TRUE(noise.InvertFieldIntegral(ox, oy, oz, dx, dy, dz, tStart, tEnd, target, &t, &toEnd));
                     EXPECT_TRUE(t > tStart && t < tEnd);
                     EXPECT_NEAR(noise.FieldIntegral(ox, oy, oz, dx, dy, dz, tStart, t), target, 1e-7 * target);
                 }
                 // One beyond it is not, and the whole comes back
-                EXPECT_FALSE(noise.InvertFieldIntegral(ox, oy, oz, dx, dy, dz, tStart, tEnd, whole * 1.01 + 1e-6, out t, out toEnd));
+                EXPECT_FALSE(noise.InvertFieldIntegral(ox, oy, oz, dx, dy, dz, tStart, tEnd, whole * 1.01 + 1e-6, &t, &toEnd));
                 EXPECT_NEAR(toEnd, whole, 1e-9 * std.max(1.0, whole));
             }
         }
@@ -123,7 +123,7 @@ namespace pbrt
                 Float size = i % 3 == 0 ? 0.02f : (i % 3 == 1 ? 0.15f : 1.5f);
                 Bounds3f box = new Bounds3f(corner, corner + new Vector3f(size, 0.7f * size, 1.3f * size));
                 double lo, hi;
-                boxed.FieldBounds(box, out lo, out hi);
+                boxed.FieldBounds(box, &lo, &hi);
                 double least = Double.PositiveInfinity, most = 0;
                 for (int s = 0; s < 2000; ++s)
                 {

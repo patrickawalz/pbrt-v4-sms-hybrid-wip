@@ -59,7 +59,7 @@ namespace pbrt
     public static class CyHair
     {
         // CyHair Public Methods
-        public static HairStrandSet Read(string filename)
+        public static unsafe HairStrandSet Read(string filename)
         {
             byte[] bytes = File.ReadAllBytes(filename);
             if (bytes.Length < HeaderSize || bytes[0] != (byte)'H' || bytes[1] != (byte)'A' || bytes[2] != (byte)'I' || bytes[3] != (byte)'R')
@@ -113,18 +113,18 @@ namespace pbrt
             {
                 pbrt.ErrorExit(filename + ": the strands of the HAIR file have " + set.first[strands] + " points, its header " + points + ".");
             }
-            set.points = Floats(bytes, ref at, (int)(3 * points));
+            set.points = Floats(bytes, &at, (int)(3 * points));
             if ((arrays & ThicknessBit) != 0)
             {
-                set.thickness = Floats(bytes, ref at, (int)points);
+                set.thickness = Floats(bytes, &at, (int)points);
             }
             if ((arrays & TransparencyBit) != 0)
             {
-                set.transparency = Floats(bytes, ref at, (int)points);
+                set.transparency = Floats(bytes, &at, (int)points);
             }
             if ((arrays & ColorsBit) != 0)
             {
-                set.colors = Floats(bytes, ref at, (int)(3 * points));
+                set.colors = Floats(bytes, &at, (int)(3 * points));
             }
             return set;
         }
@@ -180,11 +180,11 @@ namespace pbrt
         }
 
         // CyHair Private Methods
-        private static float[] Floats(byte[] bytes, ref int at, int count)
+        private static unsafe float[] Floats(byte[] bytes, int* at, int count)
         {
             float[] values = new float[count];
-            MemoryMarshal.Cast<byte, float>(new ReadOnlySpan<byte>(bytes, at, 4 * count)).CopyTo(values);
-            at += 4 * count;
+            MemoryMarshal.Cast<byte, float>(new ReadOnlySpan<byte>(bytes, *at, 4 * count)).CopyTo(values);
+            *at += 4 * count;
             return values;
         }
 

@@ -65,8 +65,12 @@ namespace pbrt
                 double weight = std.exp(-0.5 * x * x);
                 Float[] layerThickness = new Float[] { (Float)stack.coatingThickness, (Float)(stack.substrateThickness + x * stack.substrateDeviation),
                                                        (Float)stack.coatingThickness };
+                Float dp;
+                Float ds;
+                Float fp;
+                Float fs;
                 pbrt.FrThinFilmPolarised((Float)cosContainer, (Float)stack.containerEta, layerEta, layerThickness, (Float)wavelength,
-                                         new pstd.complex((Float)stack.containerEta), out Float fs, out Float fp, out Float ds, out Float dp);
+                                         new pstd.complex((Float)stack.containerEta), &fs, &fp, &ds, &dp);
                 double root = std.sqrt((double)fs * fp);
                 Fs += weight * fs;
                 Fp += weight * fp;
@@ -102,7 +106,11 @@ namespace pbrt
                             // Beyond the critical angle the closed form takes the mean thickness: compared in the stack of one thickness
                             continue;
                         }
-                        Pearlescent.Reflectance(cosine, wavelength, stacks[index], out double Fs, out double Fp, out double C, out double S);
+                        double S;
+                        double C;
+                        double Fp;
+                        double Fs;
+                        Pearlescent.Reflectance(cosine, wavelength, stacks[index], &Fs, &Fp, &C, &S);
                         Reference(cosine, wavelength, stacks[index], out double refFs, out double refFp, out double refC, out double refS);
                         worst = std.max(worst, std.max(std.abs(Fs - refFs), std.abs(Fp - refFp)));
                         worstPhase = std.max(worstPhase, std.max(std.abs(C - refC), std.abs(S - refS)));
@@ -127,12 +135,12 @@ namespace pbrt
         }
 
         // The albedo by Sample_f: the mirror part and the slab, and the standard error of the slab
-        static void SampledAlbedo(BxDF bxdf, Vector3f wo, int samples, ref RNG rng, out double mirror, out double slab, out double error)
+        static void SampledAlbedo(BxDF bxdf, Vector3f wo, int samples, RNG* rng, double* mirror, double* slab, double* error)
         {
             double sumMirror = 0, sum = 0, sum2 = 0;
             for (int i = 0; i < samples; ++i)
             {
-                pstd.optional<BSDFSample> bs = bxdf.Sample_f(wo, rng.Uniform<Float>(), new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()),
+                pstd.optional<BSDFSample> bs = bxdf.Sample_f(wo, rng->Uniform<Float>(), new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()),
                                                              TransportMode.Radiance, BxDFReflTransFlags.All);
                 if (!bs)
                 {
@@ -149,24 +157,24 @@ namespace pbrt
                     sum2 += value * value;
                 }
             }
-            mirror = sumMirror / samples;
-            slab = sum / samples;
-            error = std.sqrt(std.max(0, sum2 / samples - slab * slab) / samples);
+            *mirror = sumMirror / samples;
+            *slab = sum / samples;
+            *error = std.sqrt(std.max(0, sum2 / samples - *slab * *slab) / samples);
         }
 
         // The albedo of f (the slab) over uniform directions
-        static void EvaluatedAlbedo(BxDF bxdf, Vector3f wo, int samples, ref RNG rng, out double slab, out double error)
+        static void EvaluatedAlbedo(BxDF bxdf, Vector3f wo, int samples, RNG* rng, double* slab, double* error)
         {
             double sum = 0, sum2 = 0;
             for (int i = 0; i < samples; ++i)
             {
-                Vector3f wi = SampleUniformHemisphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                Vector3f wi = SampleUniformHemisphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()));
                 double value = bxdf.f(wo, wi, TransportMode.Radiance).Average() * AbsCosTheta(wi) * 2 * Pi;
                 sum += value;
                 sum2 += value * value;
             }
-            slab = sum / samples;
-            error = std.sqrt(std.max(0, sum2 / samples - slab * slab) / samples);
+            *slab = sum / samples;
+            *error = std.sqrt(std.max(0, sum2 / samples - *slab * *slab) / samples);
         }
 
         [TEST("Pearlescent", "Energy")]
@@ -179,8 +187,14 @@ namespace pbrt
                 foreach (Float cosine in new Float[] { 0.95f, 0.5f, 0.15f })
                 {
                     Vector3f wo = new Vector3f(std.sqrt(1 - cosine * cosine), 0, cosine);
-                    SampledAlbedo(Slab(stack, kappa, 0.2f, 1f, 1000000), wo, 100000, ref rng, out double mirror, out double slab, out double error);
-                    SampledAlbedo(Slab(stack, kappa, 0.2f, 1f, 64), wo, 100000, ref rng, out double mirror64, out double slab64, out double error64);
+                    double error;
+                    double slab;
+                    double mirror;
+                    SampledAlbedo(Slab(stack, kappa, 0.2f, 1f, 1000000), wo, 100000, &rng, &mirror, &slab, &error);
+                    double error64;
+                    double slab64;
+                    double mirror64;
+                    SampledAlbedo(Slab(stack, kappa, 0.2f, 1f, 64), wo, 100000, &rng, &mirror64, &slab64, &error64);
                     Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent white base, kappa %.1f, cos %.2f: mirror %.4f (Fresnel %.4f), slab %.4f +- %.4f, " +
                                                               "total %.4f; with 64 events %.4f", kappa, cosine, mirror, FrDielectric(cosine, 1.57f), slab, error,
                                                               mirror + slab, mirror64 + slab64));
@@ -205,18 +219,27 @@ namespace pbrt
                         {
                             Vector3f wo = new Vector3f(std.sqrt(1 - cosine * cosine), 0, cosine);
                             BxDF bxdf = Slab(stack, kappa, alpha, 0.5f, maxEvents);
-                            SampledAlbedo(bxdf, wo, 200000, ref rng, out double mirror, out double sampled, out double sampledError);
-                            EvaluatedAlbedo(bxdf, wo, 200000, ref rng, out double evaluated, out double evaluatedError);
+                            double sampledError;
+                            double sampled;
+                            double mirror;
+                            SampledAlbedo(bxdf, wo, 200000, &rng, &mirror, &sampled, &sampledError);
+                            double evaluatedError;
+                            double evaluated;
+                            EvaluatedAlbedo(bxdf, wo, 200000, &rng, &evaluated, &evaluatedError);
                             if (maxEvents == 1)
                             {
                                 // What a coarser quadrature of the effective extinction does to the closed form (a measurement)
-                                EvaluatedAlbedo(Slab(stack, kappa, alpha, 0.5f, maxEvents, 4), wo, 200000, ref rng, out double coarse, out double coarseError);
+                                double coarseError;
+                                double coarse;
+                                EvaluatedAlbedo(Slab(stack, kappa, alpha, 0.5f, maxEvents, 4), wo, 200000, &rng, &coarse, &coarseError);
                                 Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent   with 4 quadrature samples: by f %.4f +- %.4f", coarse, coarseError));
                             }
                             if (maxEvents == 64 && alpha == 0.3f && kappa == 3f)
                             {
                                 // The same with a finer quadrature: what is left of the difference is the quadrature's
-                                EvaluatedAlbedo(Slab(stack, kappa, alpha, 0.5f, maxEvents, 64), wo, 200000, ref rng, out double fine, out double fineError);
+                                double fineError;
+                                double fine;
+                                EvaluatedAlbedo(Slab(stack, kappa, alpha, 0.5f, maxEvents, 64), wo, 200000, &rng, &fine, &fineError);
                                 Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent   with 64 quadrature samples: by f %.4f +- %.4f", fine, fineError));
                             }
                             double error = std.sqrt(sampledError * sampledError + evaluatedError * evaluatedError);
@@ -331,9 +354,15 @@ namespace pbrt
                 Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent Trowbridge-Reitz %.2f, thin slab (no quadrature): worst relative difference %.2e", alpha, worstThin));
                 EXPECT_LT(worstThin, 1e-3, "D differs");
                 Vector3f view = new Vector3f(0.6f, 0, 0.8f);
-                SampledAlbedo(Slab(stack, 3f, alpha, 0.5f, 64), view, 200000, ref rng, out double mirrorA, out double slabA, out double errorA);
+                double errorA;
+                double slabA;
+                double mirrorA;
+                SampledAlbedo(Slab(stack, 3f, alpha, 0.5f, 64), view, 200000, &rng, &mirrorA, &slabA, &errorA);
+                double errorB;
+                double slabB;
+                double mirrorB;
                 SampledAlbedo(new PearlescentBxDF(stack, Wavelengths(), 3f, new TrowbridgeReitzDistribution(alpha, alpha), S(0.5f), 16, 64), view, 200000,
-                              ref rng, out double mirrorB, out double slabB, out double errorB);
+                              &rng, &mirrorB, &slabB, &errorB);
                 double sigmas = std.abs(slabA - slabB) / std.sqrt(errorA * errorA + errorB * errorB);
                 Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent Trowbridge-Reitz %.2f through MicrofacetDistribution against written out: closed form, " +
                                                           "%d pairs, worst relative difference %.2e; albedo of the slab with 64 events %.4f against %.4f (%.1f sigma)",
@@ -356,11 +385,19 @@ namespace pbrt
                 foreach (Float cosine in new Float[] { 0.9f, 0.4f })
                 {
                     Vector3f wo = new Vector3f(std.sqrt(1 - cosine * cosine), 0, cosine);
-                    SampledAlbedo(new PearlescentBxDF(stack, Wavelengths(), 3f, distribution, S(1f), quadrature, 1000000), wo, 50000, ref rng, out double mirror,
-                                  out double white, out double whiteError);
+                    double whiteError;
+                    double white;
+                    double mirror;
+                    SampledAlbedo(new PearlescentBxDF(stack, Wavelengths(), 3f, distribution, S(1f), quadrature, 1000000), wo, 50000, &rng, &mirror,
+                                  &white, &whiteError);
                     BxDF bxdf = new PearlescentBxDF(stack, Wavelengths(), 3f, distribution, S(0.5f), quadrature, 64);
-                    SampledAlbedo(bxdf, wo, 100000, ref rng, out double mirrorGrey, out double sampled, out double sampledError);
-                    EvaluatedAlbedo(bxdf, wo, quadrature > 16 ? 40000 : 150000, ref rng, out double evaluated, out double evaluatedError);
+                    double sampledError;
+                    double sampled;
+                    double mirrorGrey;
+                    SampledAlbedo(bxdf, wo, 100000, &rng, &mirrorGrey, &sampled, &sampledError);
+                    double evaluatedError;
+                    double evaluated;
+                    EvaluatedAlbedo(bxdf, wo, quadrature > 16 ? 40000 : 150000, &rng, &evaluated, &evaluatedError);
                     double error = std.sqrt(sampledError * sampledError + evaluatedError * evaluatedError);
                     double sigmas = std.abs(sampled - evaluated) / error, relative = std.abs(sampled - evaluated) / sampled;
                     Console.Error.WriteLine(pbrt.StringPrintf("MEASURE pearlescent %s cos %.1f: white base total %.4f; albedo of the slab by Sample_f %.4f, by f %.4f " +
@@ -500,7 +537,9 @@ namespace pbrt
                 TransportMode mode = (i & 1) == 0 ? TransportMode.Radiance : TransportMode.Importance;
                 Float uc = rng.Uniform<Float>();
                 Point2f u = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
-                pstd.optional<BSDFSample> bs = single.Sample_f(wo, uc, u, mode, BxDFReflTransFlags.All, out bool polarised, out Attenuation sampled);
+                Attenuation sampled;
+                bool polarised;
+                pstd.optional<BSDFSample> bs = single.Sample_f(wo, uc, u, mode, BxDFReflTransFlags.All, &polarised, &sampled);
                 if ((bool)bs && polarised)
                 {
                     if (bs.value().IsSpecular())

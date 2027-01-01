@@ -303,7 +303,7 @@ namespace pbrt
         {
             double cosineScatter = CosineOfScattering(wo, wi);
             double fraction;
-            int cell = species[0].FindCell(std.acos(cosineScatter), out fraction);
+            int cell = species[0].FindCell(std.acos(cosineScatter), &fraction);
             return (Float)Value(0, cosineScatter, cell, fraction);
         }
 
@@ -313,7 +313,7 @@ namespace pbrt
         {
             double cosineScatter = CosineOfScattering(wo, wi);
             double fraction;
-            int cell = species[0].FindCell(std.acos(cosineScatter), out fraction);
+            int cell = species[0].FindCell(std.acos(cosineScatter), &fraction);
             SampledSpectrum result = new SampledSpectrum(0f);
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
@@ -370,7 +370,7 @@ namespace pbrt
                     node = node + 1;
                 }
                 double pdfIgnored;
-                double theta = species[chosen].SampleAngle(node, std.max(remaining, 0.0), out pdfIgnored);
+                double theta = species[chosen].SampleAngle(node, std.max(remaining, 0.0), &pdfIgnored);
                 cosineScatter = std.cos(theta);
             }
 
@@ -380,7 +380,7 @@ namespace pbrt
             Vector3f wi = Frame.FromZ(wo).FromLocal(new Vector3f((Float)(std.cos(phi) * sinTheta), (Float)(std.sin(phi) * sinTheta),
                                                                  (Float)(-cosineScatter)));
             double fraction;
-            int cell = species[0].FindCell(std.acos(cosineScatter), out fraction);
+            int cell = species[0].FindCell(std.acos(cosineScatter), &fraction);
             Float pdf = (Float)Value(0, cosineScatter, cell, fraction);
             PhaseFunctionSample sample = new PhaseFunctionSample();
             sample.p = pdf;
@@ -391,13 +391,13 @@ namespace pbrt
 
         // The ratios S12 / S11, S33 / S11 and S34 / S11 of the Mueller matrix of the mixture at each wavelength, for a scattering angle with the
         // given cosine, in the convention of MieSolver (Q = I_parallel - I_perpendicular to the scattering plane)
-        public void MuellerRatios(double cosineScatter, out SampledSpectrum s12, out SampledSpectrum s33, out SampledSpectrum s34)
+        public void MuellerRatios(double cosineScatter, SampledSpectrum* s12, SampledSpectrum* s33, SampledSpectrum* s34)
         {
             double fraction;
-            int cell = species[0].FindCell(std.acos(cosineScatter), out fraction);
-            s12 = new SampledSpectrum(0f);
-            s33 = new SampledSpectrum(0f);
-            s34 = new SampledSpectrum(0f);
+            int cell = species[0].FindCell(std.acos(cosineScatter), &fraction);
+            *s12 = new SampledSpectrum(0f);
+            *s33 = new SampledSpectrum(0f);
+            *s34 = new SampledSpectrum(0f);
             double sin2 = 1.0 - cosineScatter * cosineScatter;
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
@@ -424,9 +424,9 @@ namespace pbrt
                 }
                 if (t11 > 0.0)
                 {
-                    s12[i] = (Float)(t12 / t11);
-                    s33[i] = (Float)(t33 / t11);
-                    s34[i] = (Float)(t34 / t11);
+                    (*s12)[i] = (Float)(t12 / t11);
+                    (*s33)[i] = (Float)(t33 / t11);
+                    (*s34)[i] = (Float)(t34 / t11);
                 }
             }
         }

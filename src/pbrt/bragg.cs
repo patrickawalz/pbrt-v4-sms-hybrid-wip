@@ -91,16 +91,18 @@ namespace pbrt
         // (positive) from above the layer or from below: their sum is one unless the films absorb. Returns the probability
         // with which a walk is reflected, the share of the reflectance in what the facet returns, averaged over the
         // wavelengths.
-        private Float Mirror(Float cosine, bool above, out SampledSpectrum R, out SampledSpectrum T)
+        private Float Mirror(Float cosine, bool above, SampledSpectrum* R, SampledSpectrum* T)
         {
-            return Mirror(cosine, above, new SampledSpectrum(1f), out R, out T);
+            return Mirror(cosine, above, new SampledSpectrum(1f), out *R, out *T);
         }
 
         // For the lobes of a stack of layers (LayerStackBxDF.Lobes()): the mean reflectance and transmittance of the mirror
         // for light at the cosine `cosine` from above or from below, and the roughness of the layer
         public void Means(Float cosine, bool above, out Float reflectance, out Float transmittance)
         {
-            Mirror(cosine, above, out SampledSpectrum R, out SampledSpectrum T);
+            SampledSpectrum T;
+            SampledSpectrum R;
+            Mirror(cosine, above, &R, &T);
             reflectance = R.Average();
             transmittance = T.Average();
         }
@@ -626,7 +628,7 @@ namespace pbrt
             }
             wm = Normalize(wm);
             SampledSpectrum R, T;
-            Mirror(AbsDot(wo, wm), wo.z > 0, out R, out T);
+            Mirror(AbsDot(wo, wm), wo.z > 0, &R, &T);
             return R * (mfDistrib.DG(wo, wi, wm) / (4 * AbsCosTheta(wi) * AbsCosTheta(wo)));
         }
 
@@ -643,7 +645,7 @@ namespace pbrt
             }
             wm = FaceForward(Normalize(wm), new Normal3f(0, 0, 1));
             SampledSpectrum R, T;
-            Mirror(AbsDot(wo, wm), wo.z > 0, out R, out T);
+            Mirror(AbsDot(wo, wm), wo.z > 0, &R, &T);
             Float pr = R.Average();
             Float pt = (sampleFlags & BxDFReflTransFlags.Transmission) == 0 ? 0 : T.Average();
             if (pr == 0)
@@ -659,7 +661,7 @@ namespace pbrt
             bool smooth = mfDistrib.EffectivelySmooth();
             Vector3f wm = smooth ? new Vector3f(0, 0, 1) : mfDistrib.Sample_wm(wo, u);
             SampledSpectrum R, T;
-            Mirror(AbsDot(wo, wm), wo.z > 0, out R, out T);
+            Mirror(AbsDot(wo, wm), wo.z > 0, &R, &T);
             // Reflection or transmission by the reflectance of the facet, averaged over the wavelengths: the path keeps them all
             // (a smooth layer by what the path carries; the one facet model has a density that is used, and keeps its own)
             SampledSpectrum carry = smooth && (bool)carried ? carried : new SampledSpectrum(1f);

@@ -460,7 +460,7 @@ namespace pbrt
 
         // "up" and "sundir" of a scene in render space; the sun may be as far below the horizon as `lowest` (radians)
         protected static void Directions(Transform renderFromLight, ParameterDictionary parameters, FileLoc loc, string name, double lowest,
-                                         out Vector3f zenith, out Vector3f toSun)
+                                         Vector3f* zenith, Vector3f* toSun)
         {
             Vector3f up = parameters.GetOneVector3f("up", new Vector3f(0, 0, 1));
             Vector3f sunDirection = parameters.GetOneVector3f("sundir", new Vector3f(0, 0, 1));
@@ -468,9 +468,9 @@ namespace pbrt
             {
                 pbrt.ErrorExit(loc, pbrt.StringPrintf("\"%s\": \"up\" and \"sundir\" must not be zero.", name));
             }
-            zenith = pbrt.Normalize(renderFromLight.Apply(up));
-            toSun = pbrt.Normalize(renderFromLight.Apply(sunDirection));
-            if (std.asin(std.min(std.max((double)pbrt.Dot(zenith, toSun), -1.0), 1.0)) < lowest)
+            *zenith = pbrt.Normalize(renderFromLight.Apply(up));
+            *toSun = pbrt.Normalize(renderFromLight.Apply(sunDirection));
+            if (std.asin(std.min(std.max((double)pbrt.Dot(*zenith, *toSun), -1.0), 1.0)) < lowest)
             {
                 pbrt.ErrorExit(loc, pbrt.StringPrintf("\"%s\": the sun is lower than the model allows (%f degrees).", name,
                                                       (Float)(lowest * 180 / Math.PI)));

@@ -31,7 +31,7 @@ namespace pbrt
             return widths;
         }
 
-        private static void AgainstTessellation(List<RibbonSegment> segments, int rayCount, out int total, out int missed, out int extra, out double worstT)
+        private static void AgainstTessellation(List<RibbonSegment> segments, int rayCount, int* total, int* missed, int* extra, double* worstT)
         {
             int nu = 160, nv = 24;
             List<Vector3<double>[]> triangles = new List<Vector3<double>[]>();
@@ -55,10 +55,10 @@ namespace pbrt
                 }
             }
             Random random = new Random(7);
-            total = 0;
-            missed = 0;
-            extra = 0;
-            worstT = 0;
+            *total = 0;
+            *missed = 0;
+            *extra = 0;
+            *worstT = 0;
             for (int k = 0; k < rayCount; ++k)
             {
                 Vector3<double> dir = SafeNormalize(new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5));
@@ -67,7 +67,8 @@ namespace pbrt
                 double expected = double.MaxValue;
                 foreach (Vector3<double>[] triangle in triangles)
                 {
-                    if (SubdivisionSurfaceTests.MoellerHit(origin, dir, triangle, out double t) && t < expected)
+                    double t;
+                    if (SubdivisionSurfaceTests.MoellerHit(origin, dir, triangle, &t) && t < expected)
                     {
                         expected = t;
                     }
@@ -82,19 +83,19 @@ namespace pbrt
                 }
                 if (expected < double.MaxValue)
                 {
-                    ++total;
+                    ++*total;
                     if (actual == double.MaxValue)
                     {
-                        ++missed;
+                        ++*missed;
                     }
                     else
                     {
-                        worstT = std.max(worstT, std.abs(actual - expected));
+                        *worstT = std.max(*worstT, std.abs(actual - expected));
                     }
                 }
                 else if (actual < double.MaxValue)
                 {
-                    ++extra;
+                    ++*extra;
                 }
             }
         }
@@ -105,7 +106,11 @@ namespace pbrt
             Vector3<double>[] points = Spiral(9, 1.0, 0.35);
             List<RibbonSegment> segments = RibbonBuilder.Build(points, null, Widths(points.Length, 0.18));
             CHECK_EQ(segments.Count, 7);
-            AgainstTessellation(segments, 3000, out int total, out int missed, out int extra, out double worstT);
+            double worstT;
+            int extra;
+            int missed;
+            int total;
+            AgainstTessellation(segments, 3000, &total, &missed, &extra, &worstT);
             Console.WriteLine("ribbon3: hits " + total + " missed " + missed + " extra " + extra + " worst t " + worstT);
             CHECK_GT(total, 150);
             CHECK_LT(missed, 3);
@@ -124,7 +129,11 @@ namespace pbrt
                 normals[i] = SafeNormalize(new Vector3<double>(points[i].x, points[i].y, 0.6));
             }
             List<RibbonSegment> segments = RibbonBuilder.Build(points, normals, Widths(points.Length, 0.18));
-            AgainstTessellation(segments, 3000, out int total, out int missed, out int extra, out double worstT);
+            double worstT;
+            int extra;
+            int missed;
+            int total;
+            AgainstTessellation(segments, 3000, &total, &missed, &extra, &worstT);
             Console.WriteLine("ribbon3 with normals: hits " + total + " missed " + missed + " extra " + extra + " worst t " + worstT);
             CHECK_GT(total, 150);
             CHECK_LT(missed, 3);

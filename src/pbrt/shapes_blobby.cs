@@ -405,7 +405,7 @@ namespace pbrt
             return LeafAt(l, px, py, pz);
         }
 
-        private double LeafAt(int l, double px, double py, double pz)
+        private unsafe double LeafAt(int l, double px, double py, double pz)
         {
             if (kind[l] == Constant)
             {
@@ -416,20 +416,23 @@ namespace pbrt
                 return Profile(px * px + py * py + pz * pz);
             }
             double[] s = segment[l];
-            double distance2 = DistanceSquared(s, px, py, pz, out double nx, out double ny, out double nz);
+            double nz;
+            double ny;
+            double nx;
+            double distance2 = DistanceSquared(s, px, py, pz, &nx, &ny, &nz);
             return Profile(distance2 / (s[6] * s[6]));
         }
 
-        private static double DistanceSquared(double[] s, double px, double py, double pz, out double nx, out double ny, out double nz)
+        private static unsafe double DistanceSquared(double[] s, double px, double py, double pz, double* nx, double* ny, double* nz)
         {
             double ex = s[3] - s[0], ey = s[4] - s[1], ez = s[5] - s[2];
             double length2 = ex * ex + ey * ey + ez * ez;
             double u = length2 > 0 ? ((px - s[0]) * ex + (py - s[1]) * ey + (pz - s[2]) * ez) / length2 : 0;
             u = std.min(1, std.max(0, u));
-            nx = px - (s[0] + u * ex);
-            ny = py - (s[1] + u * ey);
-            nz = pz - (s[2] + u * ez);
-            return nx * nx + ny * ny + nz * nz;
+            *nx = px - (s[0] + u * ex);
+            *ny = py - (s[1] + u * ey);
+            *nz = pz - (s[2] + u * ez);
+            return *nx * *nx + *ny * *ny + *nz * *nz;
         }
 
         private unsafe double Program(Span<double> values)
@@ -530,7 +533,7 @@ namespace pbrt
         }
 
         // The interval of a leaf over [ta, tb]
-        private void LeafInterval(RayData rd, int l, double ta, double tb, out double lo, out double hi)
+        private unsafe void LeafInterval(RayData rd, int l, double ta, double tb, out double lo, out double hi)
         {
             if (kind[l] == Constant)
             {
@@ -561,8 +564,14 @@ namespace pbrt
                 double r2 = s[6] * s[6];
                 double pax = ox + ta * dx, pay = oy + ta * dy, paz = oz + ta * dz;
                 double pbx = ox + tb * dx, pby = oy + tb * dy, pbz = oz + tb * dz;
-                double ha2 = DistanceSquared(s, pax, pay, paz, out double ax, out double ay, out double az);
-                double hb2 = DistanceSquared(s, pbx, pby, pbz, out double bx, out double by, out double bz);
+                double az;
+                double ay;
+                double ax;
+                double ha2 = DistanceSquared(s, pax, pay, paz, &ax, &ay, &az);
+                double bz;
+                double by;
+                double bx;
+                double hb2 = DistanceSquared(s, pbx, pby, pbz, &bx, &by, &bz);
                 double ha = std.sqrt(ha2), hb = std.sqrt(hb2);
                 smax = std.max(ha2, hb2);
                 double dl = std.sqrt(dx * dx + dy * dy + dz * dz);
@@ -599,23 +608,23 @@ namespace pbrt
 
         // The interval of the slope of the profile over the squared radii [smin, smax]: d/ds of 1 - 22/9 s + 17/9 s^2 - 4/9 s^3 below
         // s = 1, which rises with s there (and is 0 at s = 1), and 0 above
-        private static void ProfileSlope(double smin, double smax, out double lo, out double hi)
+        private static unsafe void ProfileSlope(double smin, double smax, double* lo, double* hi)
         {
             if (smin >= 1)
             {
-                lo = 0;
-                hi = 0;
+                *lo = 0;
+                *hi = 0;
                 return;
             }
             double sa = std.max(smin, 0), sb = std.min(smax, 1);
-            lo = -22.0 / 9 + sa * (34.0 / 9 - sa * 12.0 / 9);
-            hi = std.min(0, -22.0 / 9 + sb * (34.0 / 9 - sb * 12.0 / 9));
+            *lo = -22.0 / 9 + sa * (34.0 / 9 - sa * 12.0 / 9);
+            *hi = std.min(0, -22.0 / 9 + sb * (34.0 / 9 - sb * 12.0 / 9));
         }
 
         // The interval of the derivative of a leaf along the ray over [ta, tb]: the slope of the profile times that of the squared
         // radius (the ellipsoid: a quadratic of t; the segment: the distance is convex along the ray, so its slope lies between the
         // slopes at the two ends)
-        private void LeafSlope(RayData rd, int l, double ta, double tb, out double lo, out double hi)
+        private unsafe void LeafSlope(RayData rd, int l, double ta, double tb, out double lo, out double hi)
         {
             if (kind[l] == Constant)
             {
@@ -646,8 +655,14 @@ namespace pbrt
             {
                 double[] s = segment[l];
                 double r2 = s[6] * s[6];
-                double ha2 = DistanceSquared(s, ox + ta * dx, oy + ta * dy, oz + ta * dz, out double ax, out double ay, out double az);
-                double hb2 = DistanceSquared(s, ox + tb * dx, oy + tb * dy, oz + tb * dz, out double bx, out double by, out double bz);
+                double az;
+                double ay;
+                double ax;
+                double ha2 = DistanceSquared(s, ox + ta * dx, oy + ta * dy, oz + ta * dz, &ax, &ay, &az);
+                double bz;
+                double by;
+                double bx;
+                double hb2 = DistanceSquared(s, ox + tb * dx, oy + tb * dy, oz + tb * dz, &bx, &by, &bz);
                 double ha = std.sqrt(ha2), hb = std.sqrt(hb2);
                 double dl = std.sqrt(dx * dx + dy * dy + dz * dz);
                 double sla = ha > 0 ? (ax * dx + ay * dy + az * dz) / ha : -dl, slb = hb > 0 ? (bx * dx + by * dy + bz * dz) / hb : dl;
@@ -658,14 +673,16 @@ namespace pbrt
                 rateLow = 2 * std.min(0, sla * hMax) / r2;
                 rateHigh = 2 * std.max(0, slb * hMax) / r2;
             }
-            ProfileSlope(smin, smax, out double profileLow, out double profileHigh);
+            double profileHigh;
+            double profileLow;
+            ProfileSlope(smin, smax, &profileLow, &profileHigh);
             Multiply(profileLow, profileHigh, rateLow, rateHigh, out lo, out hi);
         }
 
         // The interval of the program over [ta, tb], minus the threshold, and the interval of its derivative along the ray there (the
         // rules of the derivative for every operation, in interval arithmetic; a maximum or minimum has the slope of one of its
         // operands at every point, so the hull of their slopes)
-        private unsafe void ProgramSlope(RayData rd, double ta, double tb, out double lo, out double hi, out double slopeLow, out double slopeHigh)
+        private unsafe void ProgramSlope(RayData rd, double ta, double tb, double* lo, double* hi, double* slopeLow, double* slopeHigh)
         {
             int n = leafCount + operations.Length + 1;
             Span<double> vl = stackalloc double[n];
@@ -764,19 +781,19 @@ namespace pbrt
                 sh[total] = m1;
                 ++total;
             }
-            lo = vl[total - 1] - threshold;
-            hi = vh[total - 1] - threshold;
-            slopeLow = sl[total - 1];
-            slopeHigh = sh[total - 1];
-            if (double.IsNaN(slopeLow) || double.IsNaN(slopeHigh))
+            *lo = vl[total - 1] - threshold;
+            *hi = vh[total - 1] - threshold;
+            *slopeLow = sl[total - 1];
+            *slopeHigh = sh[total - 1];
+            if (double.IsNaN(*slopeLow) || double.IsNaN(*slopeHigh))
             {
-                slopeLow = double.NegativeInfinity;
-                slopeHigh = double.PositiveInfinity;
+                *slopeLow = double.NegativeInfinity;
+                *slopeHigh = double.PositiveInfinity;
             }
         }
 
         // The interval of the program over [ta, tb], minus the threshold
-        private unsafe void ProgramInterval(RayData rd, double ta, double tb, out double lo, out double hi)
+        private unsafe void ProgramInterval(RayData rd, double ta, double tb, double* lo, double* hi)
         {
             int n = leafCount + operations.Length + 1;
             Span<double> vl = stackalloc double[n];
@@ -856,8 +873,8 @@ namespace pbrt
                 vh[total] = h0;
                 ++total;
             }
-            lo = vl[total - 1] - threshold;
-            hi = vh[total - 1] - threshold;
+            *lo = vl[total - 1] - threshold;
+            *hi = vh[total - 1] - threshold;
         }
 
         private static void Multiply(double al, double ah, double bl, double bh, out double lo, out double hi)
@@ -885,17 +902,17 @@ namespace pbrt
             return count;
         }
 
-        private bool Search(RayData rd, double ta, double tb, double fa, double fb, double coarse, double fine, double[] roots, bool[] entering, int max,
+        private unsafe bool Search(RayData rd, double ta, double tb, double fa, double fb, double coarse, double fine, double[] roots, bool[] entering, int max,
                             ref int count)
         {
             double lo, hi, slopeLow = double.NegativeInfinity, slopeHigh = double.PositiveInfinity;
             if (slopeBounds)
             {
-                ProgramSlope(rd, ta, tb, out lo, out hi, out slopeLow, out slopeHigh);
+                ProgramSlope(rd, ta, tb, &lo, &hi, &slopeLow, &slopeHigh);
             }
             else
             {
-                ProgramInterval(rd, ta, tb, out lo, out hi);
+                ProgramInterval(rd, ta, tb, &lo, &hi);
             }
             if (hi < 0 || lo > 0)
             {
@@ -1185,10 +1202,10 @@ namespace pbrt
             return result;
         }
 
-        private static double NextUniform(ref ulong state)
+        private static double NextUniform(ulong* state)
         {
-            state += 0x9E3779B97F4A7C15UL;
-            ulong z = state;
+            *state += 0x9E3779B97F4A7C15UL;
+            ulong z = *state;
             z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
             z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
             z ^= z >> 31;
@@ -1266,8 +1283,8 @@ namespace pbrt
             double[] hits = new double[256];
             for (int attempt = 0; attempt < 200000; ++attempt)
             {
-                Ray line = LineFrom(NextUniform(ref state), NextUniform(ref state), NextUniform(ref state), NextUniform(ref state));
-                int slot = (int)(NextUniform(ref state) * slots);
+                Ray line = LineFrom(NextUniform(&state), NextUniform(&state), NextUniform(&state), NextUniform(&state));
+                int slot = (int)(NextUniform(&state) * slots);
                 int count = Entering(line, roots, entering, hits);
                 if (slot < count)
                 {

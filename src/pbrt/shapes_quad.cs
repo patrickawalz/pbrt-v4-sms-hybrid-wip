@@ -220,7 +220,7 @@ namespace pbrt
         // alpha = u (1 + v (a11 - 1)), beta = v (1 + u (b11 - 1)); eliminating v gives (b11 - 1) u^2 + (1 + (a11 - 1) beta - (b11 - 1) alpha) u - alpha = 0,
         // solved with the stable form of the quadratic formula: neither the case b11 = 1 (a parallelogram or a trapezoid) nor a nearly flat quadratic
         // needs a special case.
-        public static void SolveBilinear(double a11, double b11, double alpha, double beta, out double u, out double v)
+        public static void SolveBilinear(double a11, double b11, double alpha, double beta, double* u, double* v)
         {
             double a = a11 - 1;
             double b = b11 - 1;
@@ -262,17 +262,17 @@ namespace pbrt
                     best = candidate;
                 }
             }
-            u = std.min(1.0, std.max(0.0, best));
-            double denominator = 1 + u * b;
+            *u = std.min(1.0, std.max(0.0, best));
+            double denominator = 1 + *u * b;
             if (std.abs(denominator) > 1e-300)
             {
-                v = beta / denominator;
+                *v = beta / denominator;
             }
             else
             {
-                v = 0;
+                *v = 0;
             }
-            v = std.min(1.0, std.max(0.0, v));
+            *v = std.min(1.0, std.max(0.0, *v));
         }
 
         // The (u,v) of the quad as it was given (corner 0 at (0,0)) from the (u,v) of the frame that starts at corner k
@@ -308,7 +308,7 @@ namespace pbrt
             }
             double u;
             double v;
-            SolveBilinear(a11, b11, alpha, beta, out u, out v);
+            SolveBilinear(a11, b11, alpha, beta, &u, &v);
             return ToGivenFrame(rotation, u, v);
         }
 
@@ -335,9 +335,9 @@ namespace pbrt
         // Whether the four points (in order around the quad) are a planar, strictly convex, non-degenerate quadrilateral, and if so, the frame (the
         // corner it starts at, 0 to 3) that conditions the (u,v) solve best: the one whose q2 has the largest smaller coordinate (1 and 1 for a
         // parallelogram, whose frames are all as good; the given frame is kept then).
-        public static bool Classify(Point3f p0, Point3f p1, Point3f p2, Point3f p3, out int rotation)
+        public static bool Classify(Point3f p0, Point3f p1, Point3f p2, Point3f p3, int* rotation)
         {
-            rotation = 0;
+            *rotation = 0;
             double[][] c = { ToDouble(p0), ToDouble(p1), ToDouble(p2), ToDouble(p3) };
 
             // Degenerate: a zero edge, or a diagonal too short to measure against
@@ -401,7 +401,7 @@ namespace pbrt
                 if (score > bestScore * (1 + 1e-9) + 1e-12)
                 {
                     bestScore = score;
-                    rotation = k;
+                    *rotation = k;
                 }
             }
             return true;
@@ -442,12 +442,12 @@ namespace pbrt
         // The edge and distance tests of the watertight ray-triangle intersection for the edge functions e0, e1, e2 of a triangle whose vertices
         // (ray coordinate system, z scaled) are given; the bounds of the conservative t are those of pbrt::IntersectTriangle
         internal static bool TestTriangle(double e0, double e1, double e2, Float x0, Float y0, Float z0, Float x1, Float y1, Float z1,
-                                         Float x2, Float y2, Float z2, Float tMax, out double w0, out double w1, out double w2, out Float t)
+                                         Float x2, Float y2, Float z2, Float tMax, double* w0, double* w1, double* w2, Float* t)
         {
-            w0 = 0;
-            w1 = 0;
-            w2 = 0;
-            t = 0;
+            *w0 = 0;
+            *w1 = 0;
+            *w2 = 0;
+            *t = 0;
             if ((e0 < 0 || e1 < 0 || e2 < 0) && (e0 > 0 || e1 > 0 || e2 > 0))
             {
                 return false;
@@ -468,9 +468,9 @@ namespace pbrt
             }
 
             double invDet = 1 / det;
-            w0 = e0 * invDet;
-            w1 = e1 * invDet;
-            w2 = e2 * invDet;
+            *w0 = e0 * invDet;
+            *w1 = e1 * invDet;
+            *w2 = e2 * invDet;
             double tHit = tScaled * invDet;
 
             // The hit must be conservatively in front of the ray origin
@@ -487,13 +487,13 @@ namespace pbrt
             {
                 return false;
             }
-            t = (Float)tHit;
+            *t = (Float)tHit;
             return true;
         }
 
-        private bool IntersectQuad(BilinearPatchMesh mesh, Ray ray, Float tMax, out QuadHit hit)
+        private bool IntersectQuad(BilinearPatchMesh mesh, Ray ray, Float tMax, QuadHit* hit)
         {
-            hit = default;
+            *hit = default;
             Point3f q0 = Corner(mesh, 0);
             Point3f q1 = Corner(mesh, 1);
             Point3f q2 = Corner(mesh, 2);
@@ -516,29 +516,29 @@ namespace pbrt
 
             double w0, w1, w2;
             Float t;
-            if (TestTriangle(diagonal, side30, side01, x0, y0, z0, x1, y1, z1, x3, y3, z3, tMax, out w0, out w1, out w2, out t))
+            if (TestTriangle(diagonal, side30, side01, x0, y0, z0, x1, y1, z1, x3, y3, z3, tMax, &w0, &w1, &w2, &t))
             {
-                hit.second = false;
-                hit.w0 = w0;
-                hit.w1 = w1;
-                hit.w2 = w2;
-                hit.t = t;
+                hit->second = false;
+                hit->w0 = w0;
+                hit->w1 = w1;
+                hit->w2 = w2;
+                hit->t = t;
                 return true;
             }
-            if (TestTriangle(-diagonal, side12, side23, x2, y2, z2, x3, y3, z3, x1, y1, z1, tMax, out w0, out w1, out w2, out t))
+            if (TestTriangle(-diagonal, side12, side23, x2, y2, z2, x3, y3, z3, x1, y1, z1, tMax, &w0, &w1, &w2, &t))
             {
-                hit.second = true;
-                hit.w0 = w0;
-                hit.w1 = w1;
-                hit.w2 = w2;
-                hit.t = t;
+                hit->second = true;
+                hit->w0 = w0;
+                hit->w1 = w1;
+                hit->w2 = w2;
+                hit->t = t;
                 return true;
             }
             return false;
         }
 
         // The point of the hit, from the weights of the triangle that was hit
-        private Point3f PointOfHit(BilinearPatchMesh mesh, bool second, double w0, double w1, double w2, out Vector3f pError)
+        private Point3f PointOfHit(BilinearPatchMesh mesh, bool second, double w0, double w1, double w2, Vector3f* pError)
         {
             Point3f a, b, c;
             if (!second)
@@ -555,7 +555,7 @@ namespace pbrt
             }
             Float f0 = (Float)w0, f1 = (Float)w1, f2 = (Float)w2;
             Point3f pAbsSum = pbrt.Abs(f0 * a) + pbrt.Abs(f1 * b) + pbrt.Abs(f2 * c);
-            pError = pbrt.gamma(7) * (Vector3f)pAbsSum;
+            *pError = pbrt.gamma(7) * (Vector3f)pAbsSum;
             return f0 * a + f1 * b + f2 * c;
         }
 
@@ -563,7 +563,7 @@ namespace pbrt
         {
             BilinearPatchMesh mesh = GetMesh();
             QuadHit hit;
-            if (!IntersectQuad(mesh, ray, tMax, out hit))
+            if (!IntersectQuad(mesh, ray, tMax, &hit))
             {
                 return default;
             }
@@ -573,7 +573,7 @@ namespace pbrt
         public override bool IntersectP(Ray ray, Float tMax = Infinity)
         {
             QuadHit hit;
-            return IntersectQuad(GetMesh(), ray, tMax, out hit);
+            return IntersectQuad(GetMesh(), ray, tMax, &hit);
         }
 
         private SurfaceInteraction InteractionOfHit(BilinearPatchMesh mesh, QuadHit hit, Float time, Vector3f wo)
@@ -582,7 +582,7 @@ namespace pbrt
             SurfaceInteraction isect = BilinearPatch.InteractionFromIntersection(mesh, quadIndex, uv, time, wo);
             // The point of the triangle that was hit, with the error bounds of a triangle, instead of the point of the (u,v) solve
             Vector3f pError;
-            Point3f p = PointOfHit(mesh, hit.second, hit.w0, hit.w1, hit.w2, out pError);
+            Point3f p = PointOfHit(mesh, hit.second, hit.w0, hit.w1, hit.w2, &pError);
             isect.pi = new Point3fi(p, pError);
             return isect;
         }
@@ -626,7 +626,7 @@ namespace pbrt
         private ShapeSample SampleOfWeights(BilinearPatchMesh mesh, bool second, double w0, double w1, double w2, Float time, bool hasTime, Float pdf)
         {
             Vector3f pError;
-            Point3f p = PointOfHit(mesh, second, w0, w1, w2, out pError);
+            Point3f p = PointOfHit(mesh, second, w0, w1, w2, &pError);
             Point2f uv = UvOfWeights(second, w0, w1, w2);
             return SampleAt(mesh, p, pError, uv, time, hasTime, pdf);
         }
@@ -682,19 +682,19 @@ namespace pbrt
         }
 
         // The solid angles of the two triangles seen from p, and whether the quad is sampled by solid angle from the reference point
-        private bool SamplesBySolidAngle(BilinearPatchMesh mesh, ShapeSampleContext ctx, out Float omegaA, out Float omegaB)
+        private bool SamplesBySolidAngle(BilinearPatchMesh mesh, ShapeSampleContext ctx, Float* omegaA, Float* omegaB)
         {
             Point3f p = ctx.p();
             Vector3f v0 = pbrt.Normalize(Corner(mesh, 0) - p), v1 = pbrt.Normalize(Corner(mesh, 1) - p);
             Vector3f v2 = pbrt.Normalize(Corner(mesh, 2) - p), v3 = pbrt.Normalize(Corner(mesh, 3) - p);
-            omegaA = pbrt.SphericalTriangleArea(v0, v1, v3);
-            omegaB = pbrt.SphericalTriangleArea(v2, v3, v1);
+            *omegaA = pbrt.SphericalTriangleArea(v0, v1, v3);
+            *omegaB = pbrt.SphericalTriangleArea(v2, v3, v1);
             if (rectangle)
             {
                 return pbrt.SphericalQuadArea(v0, v1, v2, v3) > 1e-4f && !BilinearPatch.ReferencePointOnPlane(ctx, Corner(mesh, 0), Corner(mesh, 1), Corner(mesh, 3));
             }
-            if (omegaA < MinSphericalSampleArea || omegaB < MinSphericalSampleArea || omegaA > MaxSphericalSampleArea ||
-                omegaB > MaxSphericalSampleArea)
+            if (*omegaA < MinSphericalSampleArea || *omegaB < MinSphericalSampleArea || *omegaA > MaxSphericalSampleArea ||
+                *omegaB > MaxSphericalSampleArea)
             {
                 return false;
             }
@@ -709,14 +709,14 @@ namespace pbrt
 
         // The parts of the quad above and below the horizon of the reference point (the plane through it with the shading normal), as polygons for the sampling
         // by projected solid angle, and their projected solid angles. False if the quad is not sampled this way from the reference point.
-        private bool PrepareProjected(BilinearPatchMesh mesh, ShapeSampleContext ctx, out Basis basis, out ProjectedSolidAnglePolygon upper,
-                                      out ProjectedSolidAnglePolygon lower, out double upperArea, out double lowerArea)
+        private bool PrepareProjected(BilinearPatchMesh mesh, ShapeSampleContext ctx, Basis* basis, out ProjectedSolidAnglePolygon upper,
+                                      out ProjectedSolidAnglePolygon lower, double* upperArea, double* lowerArea)
         {
-            basis = default;
+            *basis = default;
             upper = null;
             lower = null;
-            upperArea = 0;
-            lowerArea = 0;
+            *upperArea = 0;
+            *lowerArea = 0;
             if (!projectedSampling || ctx.ns == new Normal3f(0, 0, 0))
             {
                 return false;
@@ -725,7 +725,7 @@ namespace pbrt
             {
                 return false;
             }
-            basis = new Basis(ctx.ns);
+            *basis = new Basis(ctx.ns);
             Point3f reference = ctx.p();
             double[] x = new double[4];
             double[] y = new double[4];
@@ -736,9 +736,9 @@ namespace pbrt
                 double ox = (double)c.x - reference.x;
                 double oy = (double)c.y - reference.y;
                 double oz = (double)c.z - reference.z;
-                x[k] = ox * basis.xx + oy * basis.xy + oz * basis.xz;
-                y[k] = ox * basis.yx + oy * basis.yy + oz * basis.yz;
-                z[k] = ox * basis.zx + oy * basis.zy + oz * basis.zz;
+                x[k] = ox * basis->xx + oy * basis->xy + oz * basis->xz;
+                y[k] = ox * basis->yx + oy * basis->yy + oz * basis->yz;
+                z[k] = ox * basis->zx + oy * basis->zy + oz * basis->zz;
             }
             if (upperPolygon == null)
             {
@@ -749,13 +749,13 @@ namespace pbrt
             lower = lowerPolygon;
             if (upper.Prepare(4, x, y, z, 1))
             {
-                upperArea = upper.ProjectedSolidAngle;
+                *upperArea = upper.ProjectedSolidAngle;
             }
             if (lower.Prepare(4, x, y, z, -1))
             {
-                lowerArea = lower.ProjectedSolidAngle;
+                *lowerArea = lower.ProjectedSolidAngle;
             }
-            return upperArea + lowerArea > MinProjectedSampleArea;
+            return *upperArea + *lowerArea > MinProjectedSampleArea;
         }
 
         // The sample of the direction w from the reference point: the point of the quad in that direction, with the density in solid angle
@@ -809,7 +809,7 @@ namespace pbrt
             double alpha = ((dy * e3z - dz * e3y) * nx + (dz * e3x - dx * e3z) * ny + (dx * e3y - dy * e3x) * nz) / nn;
             double beta = ((e1y * dz - e1z * dy) * nx + (e1z * dx - e1x * dz) * ny + (e1x * dy - e1y * dx) * nz) / nn;
             double u1, v1;
-            SolveBilinear(a11, b11, alpha, beta, out u1, out v1);
+            SolveBilinear(a11, b11, alpha, beta, &u1, &v1);
             Point2f uv = ToGivenFrame(rotation, u1, v1);
             Point3f point = new Point3f((Float)(reference.x + t * wx), (Float)(reference.y + t * wy), (Float)(reference.z + t * wz));
             Vector3f pError = pbrt.gamma(6) * (Vector3f)(pbrt.Abs(q0) + pbrt.Abs(q1) + pbrt.Abs(q2) + pbrt.Abs(q3));
@@ -822,12 +822,12 @@ namespace pbrt
             Basis projectedBasis;
             ProjectedSolidAnglePolygon upperPart, lowerPart;
             double upperArea, lowerArea;
-            if (PrepareProjected(mesh, ctx, out projectedBasis, out upperPart, out lowerPart, out upperArea, out lowerArea))
+            if (PrepareProjected(mesh, ctx, &projectedBasis, out upperPart, out lowerPart, &upperArea, &lowerArea))
             {
                 return SampleProjected(mesh, ctx, u, projectedBasis, upperPart, lowerPart, upperArea, lowerArea);
             }
             Float omegaA, omegaB;
-            if (!SamplesBySolidAngle(mesh, ctx, out omegaA, out omegaB))
+            if (!SamplesBySolidAngle(mesh, ctx, &omegaA, &omegaB))
             {
                 // Sample by area and convert the density to solid angle
                 pstd.optional<ShapeSample> ss = Sample(u);
@@ -917,22 +917,22 @@ namespace pbrt
             BilinearPatchMesh mesh = GetMesh();
             Ray ray = ctx.SpawnRay(wi);
             QuadHit hit;
-            if (!IntersectQuad(mesh, ray, Infinity, out hit))
+            if (!IntersectQuad(mesh, ray, Infinity, &hit))
             {
                 return 0;
             }
             Basis projectedBasis;
             ProjectedSolidAnglePolygon upperPart, lowerPart;
             double upperArea, lowerArea;
-            if (PrepareProjected(mesh, ctx, out projectedBasis, out upperPart, out lowerPart, out upperArea, out lowerArea))
+            if (PrepareProjected(mesh, ctx, &projectedBasis, out upperPart, out lowerPart, &upperArea, &lowerArea))
             {
                 double cosine = std.abs((double)wi.x * projectedBasis.zx + (double)wi.y * projectedBasis.zy + (double)wi.z * projectedBasis.zz);
                 return (Float)(cosine / (upperArea + lowerArea));
             }
             Float omegaA, omegaB;
             Vector3f pError;
-            Point3f pHit = PointOfHit(mesh, hit.second, hit.w0, hit.w1, hit.w2, out pError);
-            if (!SamplesBySolidAngle(mesh, ctx, out omegaA, out omegaB))
+            Point3f pHit = PointOfHit(mesh, hit.second, hit.w0, hit.w1, hit.w2, &pError);
+            if (!SamplesBySolidAngle(mesh, ctx, &omegaA, &omegaB))
             {
                 // The density of area sampling, in solid angle
                 Point3f q0 = Corner(mesh, 0);
@@ -988,7 +988,7 @@ namespace pbrt
                     r[k] = renderFromObject.Apply(P[c[k]]);
                 }
                 int rotation;
-                if (Classify(r[0], r[1], r[2], r[3], out rotation))
+                if (Classify(r[0], r[1], r[2], r[3], &rotation))
                 {
                     // Stored as a bilinear patch stores its corners: p00, p10, p01, p11
                     goodIndices.Add(c[0]);

@@ -376,17 +376,17 @@ namespace pbrt
                     Vector3<double> target = new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5) * 2;
                     ScConditioning conditioning = ScConditioning.Create(model.process, seed, origin, target);
                     Vector3<double> gradient;
-                    double value = model.process.EvaluateConditioned(origin, seed, conditioning, out gradient);
+                    double value = model.process.EvaluateConditioned(origin, seed, conditioning, &gradient);
                     worstValue = std.max(worstValue, std.abs(value));
                     worstGradient = std.max(worstGradient, Length(gradient - target));
                     Vector3<double> p = origin + 0.1 * new Vector3<double>(random.NextDouble() - 0.5, random.NextDouble() - 0.5, random.NextDouble() - 0.5);
                     Vector3<double> g;
-                    model.process.EvaluateConditioned(p, seed, conditioning, out g);
+                    model.process.EvaluateConditioned(p, seed, conditioning, &g);
                     double h = 1e-5;
                     Vector3<double> fd = new Vector3<double>(
-                        (model.process.EvaluateConditioned(p + new Vector3<double>(h, 0, 0), seed, conditioning, out gradient) - model.process.EvaluateConditioned(p - new Vector3<double>(h, 0, 0), seed, conditioning, out gradient)) / (2 * h),
-                        (model.process.EvaluateConditioned(p + new Vector3<double>(0, h, 0), seed, conditioning, out gradient) - model.process.EvaluateConditioned(p - new Vector3<double>(0, h, 0), seed, conditioning, out gradient)) / (2 * h),
-                        (model.process.EvaluateConditioned(p + new Vector3<double>(0, 0, h), seed, conditioning, out gradient) - model.process.EvaluateConditioned(p - new Vector3<double>(0, 0, h), seed, conditioning, out gradient)) / (2 * h));
+                        (model.process.EvaluateConditioned(p + new Vector3<double>(h, 0, 0), seed, conditioning, &gradient) - model.process.EvaluateConditioned(p - new Vector3<double>(h, 0, 0), seed, conditioning, &gradient)) / (2 * h),
+                        (model.process.EvaluateConditioned(p + new Vector3<double>(0, h, 0), seed, conditioning, &gradient) - model.process.EvaluateConditioned(p - new Vector3<double>(0, h, 0), seed, conditioning, &gradient)) / (2 * h),
+                        (model.process.EvaluateConditioned(p + new Vector3<double>(0, 0, h), seed, conditioning, &gradient) - model.process.EvaluateConditioned(p - new Vector3<double>(0, 0, h), seed, conditioning, &gradient)) / (2 * h));
                     worstDerivative = std.max(worstDerivative, Length(fd - g) / std.max(1, Length(g)));
                 }
             }
@@ -443,7 +443,7 @@ namespace pbrt
             {
                 Vector3<double> wi;
                 double pdf;
-                if (hit.CpneeSample(wo, axis, cosHalf, random.NextDouble(), random.NextDouble(), out wi, out pdf))
+                if (hit.CpneeSample(wo, axis, cosHalf, random.NextDouble(), random.NextDouble(), &wi, &pdf))
                 {
                     ++drawn;
                     if (Dot(wi, axis) >= cosHalf - 1e-9)
@@ -484,7 +484,7 @@ namespace pbrt
                 {
                     Vector3<double> wi;
                     double pdf;
-                    if (hit.CpneeSample(wo, axis, cosHalf, random.NextDouble(), random.NextDouble(), out wi, out pdf))
+                    if (hit.CpneeSample(wo, axis, cosHalf, random.NextDouble(), random.NextDouble(), &wi, &pdf))
                     {
                         cpnee += (1 + wi.x * wi.x + 0.5 * wi.y) / pdf;
                     }

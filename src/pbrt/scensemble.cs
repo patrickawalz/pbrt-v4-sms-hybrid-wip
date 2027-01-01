@@ -324,10 +324,10 @@ namespace pbrt
         }
 
         // The conditional product next event estimation: a direction towards the cone of a light, with its density
-        public bool CpneeSample(Vector3<double> wo, Vector3<double> axis, double cosHalf, double uv, double uu, out Vector3<double> wi, out double pdf)
+        public unsafe bool CpneeSample(Vector3<double> wo, Vector3<double> axis, double cosHalf, double uv, double uu, Vector3<double>* wi, double* pdf)
         {
-            wi = default;
-            pdf = 0;
+            *wi = default;
+            *pdf = 0;
             double gv = GpMath.NormalQuantile(std.min(std.max(uv, 1e-12), 1 - 1e-12));
             ScCapArc arc = Arc(gv, wo, axis, cosHalf);
             if (arc.kind == 0 || !(arc.mass > 1e-14))
@@ -363,9 +363,9 @@ namespace pbrt
             {
                 return false;
             }
-            wi = direction;
-            pdf = density / arc.mass;
-            return pdf > 0;
+            *wi = direction;
+            *pdf = density / arc.mass;
+            return *pdf > 0;
         }
 
         // The density of the direction wi for the conditional product sampling of the cone (0 outside it)
@@ -393,14 +393,14 @@ namespace pbrt
     // The cone of the directions to a light from a point (the bounding sphere of its shape: the exact cone of a sphere)
     public static class ScEnsembleLights
     {
-        public static bool Cone(Light light, Vector3<double> x, out Vector3<double> axis, out double cosHalf)
+        public static unsafe bool Cone(Light light, Vector3<double> x, Vector3<double>* axis, double* cosHalf)
         {
-            axis = default;
-            cosHalf = 1;
+            *axis = default;
+            *cosHalf = 1;
             DiffuseAreaLight area = light as DiffuseAreaLight;
             Point3f center;
             Float radius;
-            if (area == null || !area.BoundingSphere(out center, out radius))
+            if (area == null || !area.BoundingSphere(&center, &radius))
             {
                 return false;
             }
@@ -411,9 +411,9 @@ namespace pbrt
             {
                 return false;
             }
-            axis = toCentre / distance;
+            *axis = toCentre / distance;
             double sine = r / distance;
-            cosHalf = std.sqrt(std.max(0, 1 - sine * sine));
+            *cosHalf = std.sqrt(std.max(0, 1 - sine * sine));
             return true;
         }
     }

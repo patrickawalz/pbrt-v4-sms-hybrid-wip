@@ -447,8 +447,8 @@ namespace pbrt
                                          out BernsteinPolynomial s1, out BernsteinPolynomial s2);
 
         // (positional_check) What the bounds of the position and of the signs say of the part
-        protected void PositionalCheck<T>(BounderDomain domain, T u2p, T v2p, T k2, T s0, T s1, T s2, out bool badU, out bool badS, out bool possiblyBadU1, out bool possiblyBadU2,
-                             out bool possiblyBadS, out double denominatorMin, out double denominatorMax, out BounderDomain receiverDomain)
+        protected unsafe void PositionalCheck<T>(BounderDomain domain, T u2p, T v2p, T k2, T s0, T s1, T s2, bool* badU, bool* badS, bool* possiblyBadU1, bool* possiblyBadU2,
+                             bool* possiblyBadS, double* denominatorMin, double* denominatorMax, BounderDomain* receiverDomain)
             where T : IBoundPolynomial<T>
         {
             BoundingValue u2Bound = u2p.FBound(k2);
@@ -502,16 +502,16 @@ namespace pbrt
             BoundingValue s2Bound = s2.Bound();
             double tolerance = options.tolerance;
 
-            possiblyBadU2 = u2qBound.m * u2qBound.M > 0 &&
+            *possiblyBadU2 = u2qBound.m * u2qBound.M > 0 &&
                             (u2Bound.m < -tolerance || u2Bound.M > 1 + tolerance || v2Bound.M < -tolerance || v2Bound.m > 1 + tolerance);
-            badU = u2qBound.m * u2qBound.M > 0 && (u2Bound.M < 0 || u2Bound.m > 1 || v2Bound.M < 0 || v2Bound.m > 1) || domain.um + domain.vm > 1;
+            *badU = u2qBound.m * u2qBound.M > 0 && (u2Bound.M < 0 || u2Bound.m > 1 || v2Bound.M < 0 || v2Bound.m > 1) || domain.um + domain.vm > 1;
             // (the refraction does not test s2)
-            badS = s0Bound.M < 0 || s1Bound.M < 0 || (testsTriangleSide && s2Bound.M < 0);
-            possiblyBadS = s0Bound.m < 0 || s1Bound.m < 0 || (testsTriangleSide && s2Bound.m < 0);
-            possiblyBadU1 = domain.uM + domain.vM > 1 + tolerance;
-            denominatorMin = u2qBound.m;
-            denominatorMax = u2qBound.M;
-            receiverDomain = new BounderDomain(u2Bound.m, u2Bound.M, v2Bound.m, v2Bound.M);
+            *badS = s0Bound.M < 0 || s1Bound.M < 0 || (testsTriangleSide && s2Bound.M < 0);
+            *possiblyBadS = s0Bound.m < 0 || s1Bound.m < 0 || (testsTriangleSide && s2Bound.m < 0);
+            *possiblyBadU1 = domain.uM + domain.vM > 1 + tolerance;
+            *denominatorMin = u2qBound.m;
+            *denominatorMax = u2qBound.M;
+            *receiverDomain = new BounderDomain(u2Bound.m, u2Bound.M, v2Bound.m, v2Bound.M);
         }
 
         // (irradiance_explicit) The irradiance over the intensity is Jp / Jq up to the factors that the caller has: Jq is the Jacobian of the position on
@@ -547,17 +547,26 @@ namespace pbrt
 
         // The part `node` of the triangle: left where it sends no light to the receiver, cut in four where its bounds are too loose, and otherwise
         // written into the cells of its box of the receiver with the bound of its irradiance (bound_bfs)
-        protected virtual void BoundBfs(TriangleSequence sequence, BounderDomain node)
+        protected virtual unsafe void BoundBfs(TriangleSequence sequence, BounderDomain node)
         {
             // The positional stage
             Rational(sequence, node, false, out BernsteinPolynomial u2p, out BernsteinPolynomial v2p, out BernsteinPolynomial k2,
                      out BernsteinPolynomial C, out BernsteinPolynomial s0, out BernsteinPolynomial s1, out BernsteinPolynomial s2);
 
-            PositionalCheck(node, u2p, v2p, k2, s0, s1, s2, out bool badU, out bool badS, out bool possiblyBadU1, out bool possiblyBadU2,
-                            out bool possiblyBadS, out double denominatorMin, out double denominatorMax, out BounderDomain receiverDomain);
+            BounderDomain receiverDomain;
+            double denominatorMax;
+            double denominatorMin;
+            bool possiblyBadS;
+            bool possiblyBadU2;
+            bool possiblyBadU1;
+            bool badS;
+            bool badU;
+            PositionalCheck(node, u2p, v2p, k2, s0, s1, s2, &badU, &badS, &possiblyBadU1, &possiblyBadU2,
+                            &possiblyBadS, &denominatorMin, &denominatorMax, &receiverDomain);
 
-            double answer = PositionalAnswer(node, badU, badS, possiblyBadU1, possiblyBadU2, possiblyBadS, denominatorMin, denominatorMax, ref receiverDomain,
-                                             out bool left);
+            bool left;
+            double answer = PositionalAnswer(node, badU, badS, possiblyBadU1, possiblyBadU2, possiblyBadS, denominatorMin, denominatorMax, &receiverDomain,
+                                             &left);
             if (left)
             {
                 return;
@@ -578,8 +587,8 @@ namespace pbrt
         }
 
         // What the positional stage says: the part is left (`left`), must be cut (-1), or goes on to the irradiance (0)
-        protected double PositionalAnswer(BounderDomain node, bool badU, bool badS, bool possiblyBadU1, bool possiblyBadU2, bool possiblyBadS,
-                                          double denominatorMin, double denominatorMax, ref BounderDomain receiverDomain, out bool left)
+        protected unsafe double PositionalAnswer(BounderDomain node, bool badU, bool badS, bool possiblyBadU1, bool possiblyBadU2, bool possiblyBadS,
+                                          double denominatorMin, double denominatorMax, BounderDomain* receiverDomain, bool* left)
         {
             double answer = 0.0;
             double u1m = node.um, u1M = node.uM, v1m = node.vm, v1M = node.vM;
@@ -587,8 +596,8 @@ namespace pbrt
             {
                 possiblyBadS = false;
             }
-            left = badU || badS;
-            if (left)
+            *left = badU || badS;
+            if (*left)
             {
                 return answer;
             }
@@ -600,10 +609,10 @@ namespace pbrt
                     answer = 0;
                     if (denominatorMin * denominatorMax < 0)
                     {
-                        receiverDomain.um = 0;
-                        receiverDomain.uM = 1;
-                        receiverDomain.vm = 0;
-                        receiverDomain.vM = 1;
+                        receiverDomain->um = 0;
+                        receiverDomain->uM = 1;
+                        receiverDomain->vm = 0;
+                        receiverDomain->vM = 1;
                     }
                 }
             }
@@ -611,7 +620,7 @@ namespace pbrt
         }
 
         // The bound of the irradiance of the part from the bounds of Jq and of Jp / Jq, or -1 where the part must be cut
-        protected double IrradianceAnswer(TriangleSequence sequence, BounderDomain node, BounderDomain receiverDomain, BoundingValue irradianceDenominator,
+        protected unsafe double IrradianceAnswer(TriangleSequence sequence, BounderDomain node, BounderDomain receiverDomain, BoundingValue irradianceDenominator,
                                           BoundingValue irradiance)
         {
             Vector3<double> PL = sequence.pL;
@@ -619,7 +628,9 @@ namespace pbrt
             Vector3<double> P21 = sequence.p21, P22 = sequence.p22;
             double u1m = node.um, u1M = node.uM;
             double receiverArea = (receiverDomain.uM - receiverDomain.um) * (receiverDomain.vM - receiverDomain.vm);
-            PointTriangleDistRange(PL, P10, P11, P12, node, out double rm, out double rM);
+            double rM;
+            double rm;
+            PointTriangleDistRange(PL, P10, P11, P12, node, &rm, &rM);
             double h = std.abs(Dot(Normalize(Cross(P11, P12)), P10 - PL));
             double areaRatio = Length(Cross(P11, P12)) / Length(Cross(P21, P22));
             double fqm = irradianceDenominator.m, fqM = irradianceDenominator.M, fm = irradiance.m, fM = irradiance.M;
@@ -733,53 +744,55 @@ namespace pbrt
 
         // The point where the ray from `o` along `d` meets the plane of the corner p0 and the edges p1 and p2, in the parameters of the edges; (-1, -1)
         // where it is outside the triangle (intersect3d of utils.h, without its options)
-        protected static void Intersect3d(Vector3<double> o, Vector3<double> d, Vector3<double> p0, Vector3<double> p1, Vector3<double> p2, out double u, out double v)
+        protected static unsafe void Intersect3d(Vector3<double> o, Vector3<double> d, Vector3<double> p0, Vector3<double> p1, Vector3<double> p2, double* u, double* v)
         {
-            u = Dot(Cross(d, p2), o - p0);
-            v = Dot(Cross(o - p0, p1), d);
+            *u = Dot(Cross(d, p2), o - p0);
+            *v = Dot(Cross(o - p0, p1), d);
             double k = Dot(Cross(d, p2), p1);
-            u /= k;
-            v /= k;
-            if (u < 0 || v < 0 || u > 1 || v > 1 || u + v > 1)
+            *u /= k;
+            *v /= k;
+            if (*u < 0 || *v < 0 || *u > 1 || *v > 1 || *u + *v > 1)
             {
-                u = -1.0;
-                v = -1.0;
+                *u = -1.0;
+                *v = -1.0;
             }
         }
 
         // The least and the greatest distance of the light to the part of the triangle (point_triangle_dist_range of utils.h: the corners of the part and
         // the foot of the light on the plane, brought into the part)
-        protected static void PointTriangleDistRange(Vector3<double> pL, Vector3<double> p10, Vector3<double> p11, Vector3<double> p12, BounderDomain domain, out double rm,
-                                                     out double rM)
+        protected static unsafe void PointTriangleDistRange(Vector3<double> pL, Vector3<double> p10, Vector3<double> p11, Vector3<double> p12, BounderDomain domain, double* rm,
+                                                     double* rM)
         {
-            rm = 1e19;
-            rM = 0;
+            *rm = 1e19;
+            *rM = 0;
             double u1m = domain.um, u1M = domain.uM, v1m = domain.vm, v1M = domain.vM;
             Vector3<double> point = p10 + p11 * u1m + p12 * v1m;
             double r = Length(point - pL);
-            rm = std.min(rm, r);
-            rM = std.max(rM, r);
+            *rm = std.min(*rm, r);
+            *rM = std.max(*rM, r);
             point = p10 + p11 * u1m + p12 * v1M;
             r = Length(point - pL);
-            rm = std.min(rm, r);
-            rM = std.max(rM, r);
+            *rm = std.min(*rm, r);
+            *rM = std.max(*rM, r);
             point = p10 + p11 * u1M + p12 * v1m;
             r = Length(point - pL);
-            rm = std.min(rm, r);
-            rM = std.max(rM, r);
+            *rm = std.min(*rm, r);
+            *rM = std.max(*rM, r);
             point = p10 + p11 * u1M + p12 * v1M;
             r = Length(point - pL);
-            rm = std.min(rm, r);
-            rM = std.max(rM, r);
-            Intersect3d(pL, Cross(p11, p12), p10, p11, p12, out double u, out double v);
+            *rm = std.min(*rm, r);
+            *rM = std.max(*rM, r);
+            double v;
+            double u;
+            Intersect3d(pL, Cross(p11, p12), p10, p11, p12, &u, &v);
             if (u != -1.0)
             {
                 u = std.max(u1m, std.min(u1M, u));
                 v = std.max(v1m, std.min(v1M, v));
                 point = p10 + p11 * u + p12 * v;
                 r = Length(point - pL);
-                rm = std.min(rm, r);
-                rM = std.max(rM, r);
+                *rm = std.min(*rm, r);
+                *rM = std.max(*rM, r);
             }
         }
     }
@@ -871,25 +884,25 @@ namespace pbrt
         }
 
         // (compute_easy_approx_for_sqrt) The line a x + b for the square root over [l, r] that the derivatives use
-        static void EasyApproximationForSqrt(double l, double r, out double a, out double b)
+        static unsafe void EasyApproximationForSqrt(double l, double r, double* a, double* b)
         {
-            a = (1 / std.sqrt(l) + 1 / std.sqrt(r)) / 4;
+            *a = (1 / std.sqrt(l) + 1 / std.sqrt(r)) / 4;
             double mid = l;
-            b = std.sqrt(mid) - a * mid;
+            *b = std.sqrt(mid) - *a * mid;
         }
 
         // (compute_line_approx_for_sqrt) The line a x + b for the square root over [l, r]: the chord, raised by half of its greatest error
-        static void LineApproximationForSqrt(double l, double r, out double a, out double b)
+        static unsafe void LineApproximationForSqrt(double l, double r, double* a, double* b)
         {
-            a = std.sqrt(r) - std.sqrt(l);
-            a /= (r - l);
-            b = std.sqrt(l) - a * l;
-            double xm = 1.0 / (4.0 * a * a);
-            double delta = 0.5 * (std.sqrt(xm) - a * xm - b);
-            b += delta;
+            *a = std.sqrt(r) - std.sqrt(l);
+            *a /= (r - l);
+            *b = std.sqrt(l) - *a * l;
+            double xm = 1.0 / (4.0 * *a * *a);
+            double delta = 0.5 * (std.sqrt(xm) - *a * xm - *b);
+            *b += delta;
         }
 
-        protected override void Rational(TriangleSequence sequence, BounderDomain domain, bool approximateDerivative, out BernsteinPolynomial u2p,
+        protected override unsafe void Rational(TriangleSequence sequence, BounderDomain domain, bool approximateDerivative, out BernsteinPolynomial u2p,
                                          out BernsteinPolynomial v2p, out BernsteinPolynomial k2, out BernsteinPolynomial C, out BernsteinPolynomial s0,
                                          out BernsteinPolynomial s1, out BernsteinPolynomial s2)
         {
@@ -929,11 +942,11 @@ namespace pbrt
             double a1n, a0n;
             if (approximateDerivative)
             {
-                EasyApproximationForSqrt(betaBound.m, betaBound.M, out a1n, out a0n);
+                EasyApproximationForSqrt(betaBound.m, betaBound.M, &a1n, &a0n);
             }
             else
             {
-                LineApproximationForSqrt(betaBound.m, betaBound.M, out a1n, out a0n);
+                LineApproximationForSqrt(betaBound.m, betaBound.M, &a1n, &a0n);
             }
             BernsteinPolynomial a1 = new BernsteinPolynomial(a1n);
             BernsteinPolynomial a0 = new BernsteinPolynomial(a0n);

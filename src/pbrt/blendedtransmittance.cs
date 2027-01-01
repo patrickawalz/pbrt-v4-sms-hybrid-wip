@@ -353,12 +353,12 @@ namespace pbrt
         // distance is "hit" and where "T" is that at the hit. "gammaHit" and "sigmaHit" are the mode and the extinction of the step of the hit.
         // (The march keeps the optical depth that each transmittance inverts to under the mode of the step, which a step of the same mode only
         // adds to: the inverse is taken again only where the mode changes.)
-        public bool March(Medium medium, Ray ray, double distance, SampledWavelengths lambda, double[] T, double u, out double hit, out double gammaHit,
-                          out SampledSpectrum sigmaHit)
+        public bool March(Medium medium, Ray ray, double distance, SampledWavelengths lambda, double[] T, double u, double* hit, double* gammaHit,
+                          SampledSpectrum* sigmaHit)
         {
-            hit = 0;
-            gammaHit = 0;
-            sigmaHit = new SampledSpectrum(0f);
+            *hit = 0;
+            *gammaHit = 0;
+            *sigmaHit = new SampledSpectrum(0f);
             MarchState state = new MarchState();
             state.tau = new double[NSpectrumSamples];
             state.gamma = -1;
@@ -367,7 +367,7 @@ namespace pbrt
             if (uniform && ConstantMode())
             {
                 MediumProperties mp = medium.SamplePoint(ray.o, ray.d, lambda, ray.time);
-                found = StepOf(ref state, T, mp.sigma_a + mp.sigma_s, constantGamma, 0, distance, u, ref hit, ref gammaHit, ref sigmaHit);
+                found = StepOf(ref state, T, mp.sigma_a + mp.sigma_s, constantGamma, 0, distance, u, hit, gammaHit, sigmaHit);
             }
             else
             {
@@ -399,7 +399,7 @@ namespace pbrt
                         double start = a + n * h;
                         Point3f middle = ray.Apply((Float)(start + h / 2));
                         MediumProperties mp = medium.SamplePoint(middle, ray.d, lambda, ray.time);
-                        found = StepOf(ref state, T, mp.sigma_a + mp.sigma_s, Gamma(middle), start, start + h, u, ref hit, ref gammaHit, ref sigmaHit);
+                        found = StepOf(ref state, T, mp.sigma_a + mp.sigma_s, Gamma(middle), start, start + h, u, hit, gammaHit, sigmaHit);
                     }
                 }
             }
@@ -425,8 +425,8 @@ namespace pbrt
         }
 
         // One step of the march of constant extinction and mode. Returns whether the first wavelength reaches u in it
-        private bool StepOf(ref MarchState state, double[] T, SampledSpectrum sigma, double gamma, double start, double end, double u, ref double hit,
-                            ref double gammaHit, ref SampledSpectrum sigmaHit)
+        private bool StepOf(ref MarchState state, double[] T, SampledSpectrum sigma, double gamma, double start, double end, double u, double* hit,
+                            double* gammaHit, SampledSpectrum* sigmaHit)
         {
             if (state.gamma < 0)
             {
@@ -453,9 +453,9 @@ namespace pbrt
                 {
                     state.tau[i] += sigma[i] * h;
                 }
-                hit = start + h;
-                gammaHit = gamma;
-                sigmaHit = sigma;
+                *hit = start + h;
+                *gammaHit = gamma;
+                *sigmaHit = sigma;
                 return true;
             }
             for (int i = 0; i < NSpectrumSamples; ++i)
@@ -538,7 +538,7 @@ namespace pbrt
             double reach = IsInf(distance) ? double.PositiveInfinity : distance;
             double s, gamma;
             SampledSpectrum sigmaStep;
-            if (model.March(medium, ray, reach, lambda, T, u, out s, out gamma, out sigmaStep))
+            if (model.March(medium, ray, reach, lambda, T, u, &s, &gamma, &sigmaStep))
             {
                 P = ray.Apply((Float)s);
                 MediumProperties mp = medium.SamplePoint(P, direction, lambda, wi.time);
@@ -631,7 +631,7 @@ namespace pbrt
             double[] before = (double[])T.Clone();
             double s, gamma;
             SampledSpectrum sigmaStep;
-            model.March(medium, ray, length, m_ctx.lambda, T, -1, out s, out gamma, out sigmaStep);
+            model.March(medium, ray, length, m_ctx.lambda, T, -1, &s, &gamma, &sigmaStep);
             for (int i = 0; i < NSpectrumSamples; ++i)
             {
                 result[i] = before[i] > 0 ? (Float)(T[i] / before[i]) : 0;
@@ -670,7 +670,7 @@ namespace pbrt
             double u = rs.GenerateRandomNumber();
             double s, gamma;
             SampledSpectrum sigmaStep;
-            if (!(T[0] > u) || !model.March(medium, ray, IsInf(length) ? double.PositiveInfinity : length, lambda, T, u, out s, out gamma, out sigmaStep))
+            if (!(T[0] > u) || !model.March(medium, ray, IsInf(length) ? double.PositiveInfinity : length, lambda, T, u, &s, &gamma, &sigmaStep))
             {
                 return result;
             }

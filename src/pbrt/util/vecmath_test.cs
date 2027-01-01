@@ -116,11 +116,11 @@ namespace pbrt
             return new double[] { x / l, y / l, z / l };
         }
 
-        private static Vector3f RandomUnit(ref RNG rng)
+        private static Vector3f RandomUnit(RNG* rng)
         {
-            Float z = -1 + 2 * rng.Uniform<Float>();
-            Float y = -1 + 2 * rng.Uniform<Float>();
-            Float x = -1 + 2 * rng.Uniform<Float>();
+            Float z = -1 + 2 * rng->Uniform<Float>();
+            Float y = -1 + 2 * rng->Uniform<Float>();
+            Float x = -1 + 2 * rng->Uniform<Float>();
             return Normalize(new Vector3f(x, y, z));
         }
 
@@ -141,8 +141,8 @@ namespace pbrt
             for (int i = 0; i < 100000; ++i)
             {
                 RNG rng = new RNG((ulong)i);
-                Vector3f a = RandomUnit(ref rng);
-                Vector3f b = RandomUnit(ref rng);
+                Vector3f a = RandomUnit(&rng);
+                Vector3f b = RandomUnit(&rng);
 
                 double[] ad = NormalizeD(a.x, a.y, a.z);
                 double[] bd = NormalizeD(b.x, b.y, b.z);
@@ -159,8 +159,8 @@ namespace pbrt
             for (int i = 0; i < 100000; ++i)
             {
                 RNG rng = new RNG((ulong)(i + 10000000));
-                Vector3f a = RandomUnit(ref rng);
-                Vector3f b = RandomUnit(ref rng);
+                Vector3f a = RandomUnit(&rng);
+                Vector3f b = RandomUnit(&rng);
                 // Make them face in opposite-ish directions
                 a.x = std.copysign(a.x, -b.x);
                 a.y = std.copysign(a.y, -b.y);

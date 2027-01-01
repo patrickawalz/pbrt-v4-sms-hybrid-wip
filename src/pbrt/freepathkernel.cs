@@ -372,15 +372,15 @@ namespace pbrt
         }
 
         // The optical depth of the free flight from a scatterer (pp): `atom` is the impulse that was drawn, for the impulses, and -1 otherwise
-        public double SamplePp(VolumeServices rs, out int atom)
+        public unsafe double SamplePp(VolumeServices rs, int* atom)
         {
-            atom = -1;
+            *atom = -1;
             switch (design)
             {
             case FreePathDesign.DeltaSum:
             {
-                atom = ChooseByWeight(weights, rs.GenerateRandomNumber());
-                return positions[atom];
+                *atom = ChooseByWeight(weights, rs.GenerateRandomNumber());
+                return positions[*atom];
             }
             case FreePathDesign.Uniform:
                 return low + rs.GenerateRandomNumber() * (high - low);
@@ -856,7 +856,7 @@ namespace pbrt
             else
             {
                 fromCollision = m_ctx.freePathCollisionMedium == medium && Near(wi.o, m_ctx.freePathCollision);
-                tauStar = fromCollision ? kernel.SamplePp(rs, out atom) : kernel.SampleFp(rs);
+                tauStar = fromCollision ? kernel.SamplePp(rs, &atom) : kernel.SampleFp(rs);
             }
             m_ctx.freePathPieceMedium = null;
             m_ctx.freePathCollisionMedium = null;
@@ -1043,7 +1043,7 @@ namespace pbrt
                 }
             }
             int atom = -1;
-            double tauStar = fromCollision ? kernel.SamplePp(rs, out atom) : kernel.SampleFp(rs);
+            double tauStar = fromCollision ? kernel.SamplePp(rs, &atom) : kernel.SampleFp(rs);
             double s;
             if (!(tauStar > before[0]) || !path.Invert(tauStar - before[0], 0, out s))
             {

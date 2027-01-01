@@ -121,7 +121,7 @@ namespace pbrt
             "AttributeBegin\n  Material \"conductor\" \"float roughness\" 0.1\n  Translate -0.9 0.6 0.4\n  Shape \"sphere\" \"float radius\" 0.6\nAttributeEnd\n" +
             "AttributeBegin\n  Material \"coateddiffuse\" \"float roughness\" 0.05 \"rgb reflectance\" [0.7 0.3 0.2]\n  Translate 1 0.6 -0.2\n  Shape \"sphere\" \"float radius\" 0.6\nAttributeEnd\n";
 
-        private static double[] RenderMean(string options, int samples, out double firstPixel)
+        private static double[] RenderMean(string options, int samples, double* firstPixel)
         {
             string filename = Path.Combine(Path.GetTempPath(), "magi_footprint_test.exr");
             File.Delete(filename);
@@ -139,7 +139,7 @@ namespace pbrt
             Image image = Image.Read(filename).image;
             ImageChannelDesc desc = image.GetChannelDesc(new string[] { "R", "G", "B" });
             double[] sum = new double[3];
-            firstPixel = 0;
+            *firstPixel = 0;
             int count = 0;
             for (int y = 0; y < image.Resolution().y; ++y)
             {
@@ -152,7 +152,7 @@ namespace pbrt
                     }
                     if (count == 0)
                     {
-                        firstPixel = values[0];
+                        *firstPixel = values[0];
                     }
                     ++count;
                 }
@@ -176,10 +176,10 @@ namespace pbrt
         public static void TheMeanOfTheImageIsTheSame()
         {
             double offFirst, onFirst, strongFirst;
-            double[] off = RenderMean("", 128, out offFirst);
-            double[] on = RenderMean("\"bool footprint\" true", 128, out onFirst);
+            double[] off = RenderMean("", 128, &offFirst);
+            double[] on = RenderMean("\"bool footprint\" true", 128, &onFirst);
             // (a scale that turns the connections off at nearly every vertex after the first)
-            double[] strong = RenderMean("\"bool footprint\" true \"float footprintscale\" 40", 128, out strongFirst);
+            double[] strong = RenderMean("\"bool footprint\" true \"float footprintscale\" 40", 128, &strongFirst);
             for (int c = 0; c < 3; ++c)
             {
                 Console.WriteLine("channel " + c + ": off " + off[c].ToString("F5") + ", on " + on[c].ToString("F5") + ", on with the scale 40 " + strong[c].ToString("F5"));

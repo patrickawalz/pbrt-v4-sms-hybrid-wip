@@ -264,7 +264,7 @@ namespace pbrt
 
         // The triangles that have pv in their box, each with what it is predicted to send from pl to pv over the probability that it was found;
         // `next`: the random numbers of the nodes that are gone into by chance (null: every node is gone into)
-        void SpecularNeeCandidates(SpecularNeeObject o, SpecularNeeBounds bounds, Vector3<double> pv, Vector3<double> pl, Func<double> next, List<int> found, List<double> weights)
+        unsafe void SpecularNeeCandidates(SpecularNeeObject o, SpecularNeeBounds bounds, Vector3<double> pv, Vector3<double> pl, Func<double> next, List<int> found, List<double> weights)
         {
             if (bounds.nodes.Length == 0)
             {
@@ -303,7 +303,9 @@ namespace pbrt
                     continue;
                 }
                 int k = node.entry / 2;
-                if (SpecularNeeEntryOf(o, k, pv, pl) != node.entry || !SpecularNeeTriangle(o, k, pv, pl, slopes, out double weight, out double area) || !(weight > 0))
+                double area;
+                double weight;
+                if (SpecularNeeEntryOf(o, k, pv, pl) != node.entry || !SpecularNeeTriangle(o, k, pv, pl, slopes, &weight, &area) || !(weight > 0))
                 {
                     continue;
                 }
@@ -314,11 +316,11 @@ namespace pbrt
 
         // A point of the object for the connection of pv to pl of the light, among the triangles that have pv in their box: the point, and what
         // the estimate is divided by (over the area of the object: the density of the point where every node is gone into)
-        public bool SpecularNeeSampleBounded(ManifoldTracer tracer, CasterKey key, Light light, SpecularNeeLightRay lightRay, Point3f pvPoint, Point3f plPoint, Func<double> next,
-                                      double uTriangle, double u0, double u1, out Point3f point, out double divisor)
+        public unsafe bool SpecularNeeSampleBounded(ManifoldTracer tracer, CasterKey key, Light light, SpecularNeeLightRay lightRay, Point3f pvPoint, Point3f plPoint, Func<double> next,
+                                      double uTriangle, double u0, double u1, Point3f* point, double* divisor)
         {
-            point = pvPoint;
-            divisor = 0;
+            *point = pvPoint;
+            *divisor = 0;
             SpecularNeeObject o = SpecularNeeEntry(tracer, key);
             if (!o.valid)
             {
@@ -351,20 +353,24 @@ namespace pbrt
                 }
             }
             double[] slopes = new double[6];
-            if (!SpecularNeeTriangle(o, found[chosen], pv, pl, slopes, out double ownWeight, out double ownArea) ||
-                !SpecularNeeSampleInside(o, found[chosen], pv, pl, u0, u1, out Vector3<double> p, out double areaDensity))
+            double areaDensity;
+            Vector3<double> p;
+            double ownArea;
+            double ownWeight;
+            if (!SpecularNeeTriangle(o, found[chosen], pv, pl, slopes, &ownWeight, &ownArea) ||
+                !SpecularNeeSampleInside(o, found[chosen], pv, pl, u0, u1, &p, &areaDensity))
             {
                 return false;
             }
-            point = new Point3f((Float)p.x, (Float)p.y, (Float)p.z);
-            divisor = ownWeight / total * areaDensity;
-            return divisor > 0 && !double.IsNaN(divisor) && !double.IsInfinity(divisor);
+            *point = new Point3f((Float)p.x, (Float)p.y, (Float)p.z);
+            *divisor = ownWeight / total * areaDensity;
+            return *divisor > 0 && !double.IsNaN(*divisor) && !double.IsInfinity(*divisor);
         }
 
         // The density over the area of the object that the weights take for the point `at` of the object, for the connection of pv to pl of the
         // light: 0 where pv is outside the box of the triangle of the point. With every node gone into it is the density of SpecularNeeSampleBounded;
         // with nodes left out by chance, the one of the tree of the triangles (SpecularNeeDensity)
-        public double SpecularNeeDensityBounded(ManifoldTracer tracer, CasterKey key, Light light, SpecularNeeLightRay lightRay, Point3f pvPoint, Point3f plPoint, Point3f at)
+        public unsafe double SpecularNeeDensityBounded(ManifoldTracer tracer, CasterKey key, Light light, SpecularNeeLightRay lightRay, Point3f pvPoint, Point3f plPoint, Point3f at)
         {
             SpecularNeeObject o = SpecularNeeEntry(tracer, key);
             if (!o.valid)
@@ -372,7 +378,12 @@ namespace pbrt
                 return 0;
             }
             Vector3<double> pv = new Vector3<double>(pvPoint), pl = new Vector3<double>(plPoint), q = new Vector3<double>(at);
-            if (!SpecularNeeLocate(o, q, out int leafIndex, out int triangle, out double b0, out double b1, out double b2))
+            double b2;
+            double b1;
+            double b0;
+            int triangle;
+            int leafIndex;
+            if (!SpecularNeeLocate(o, q, &leafIndex, &triangle, &b0, &b1, &b2))
             {
                 return 0;
             }

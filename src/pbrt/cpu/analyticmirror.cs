@@ -66,7 +66,7 @@ namespace pbrt
         }
 
         // The residual of the reflection law at the angle t
-        static double Residual(double radius, double a, double bx, double by, double t, out double sideA, out double sideB)
+        static double Residual(double radius, double a, double bx, double by, double t, double* sideA, double* sideB)
         {
             double c = std.cos(t);
             double s = std.sin(t);
@@ -74,8 +74,8 @@ namespace pbrt
             double py = radius * s;
             double la = std.sqrt((a - px) * (a - px) + py * py);
             double lb = std.sqrt((bx - px) * (bx - px) + (by - py) * (by - py));
-            sideA = a * c - radius;
-            sideB = bx * c + by * s - radius;
+            *sideA = a * c - radius;
+            *sideB = bx * c + by * s - radius;
             if (la == 0 || lb == 0)
             {
                 return double.PositiveInfinity;
@@ -126,19 +126,25 @@ namespace pbrt
                 double t = candidates[i];
                 double sideA;
                 double sideB;
-                double g = Residual(radius, a, bx, by, t, out sideA, out sideB);
+                double g = Residual(radius, a, bx, by, t, &sideA, &sideB);
                 for (int step = 0; step < 4 && std.abs(g) > 1e-12 && !double.IsInfinity(g); ++step)
                 {
                     const double h = 1e-6;
-                    double gPlus = Residual(radius, a, bx, by, t + h, out double unusedPlusA, out double unusedPlusB);
-                    double gMinus = Residual(radius, a, bx, by, t - h, out double unusedMinusA, out double unusedMinusB);
+                    double unusedPlusB;
+                    double unusedPlusA;
+                    double gPlus = Residual(radius, a, bx, by, t + h, &unusedPlusA, &unusedPlusB);
+                    double unusedMinusB;
+                    double unusedMinusA;
+                    double gMinus = Residual(radius, a, bx, by, t - h, &unusedMinusA, &unusedMinusB);
                     double slope = (gPlus - gMinus) / (2 * h);
                     if (!(std.abs(slope) > 1e-14))
                     {
                         break;
                     }
                     double next = t - g / slope;
-                    double gNext = Residual(radius, a, bx, by, next, out double nextA, out double nextB);
+                    double nextB;
+                    double nextA;
+                    double gNext = Residual(radius, a, bx, by, next, &nextA, &nextB);
                     if (!(std.abs(gNext) < std.abs(g)))
                     {
                         break;
@@ -173,9 +179,9 @@ namespace pbrt
 
         // The points of the shape where the light from `from` reflects to `to`, with the outward normal there. Zero where the configuration is degenerate (the
         // point on the axis or at the center): the caller then has no exact solutions to offer.
-        public static int Solve(AnalyticMirrorShape shape, Point3f from, Point3f to, Point3f[] points, Vector3f[] normals, out bool degenerate)
+        public static int Solve(AnalyticMirrorShape shape, Point3f from, Point3f to, Point3f[] points, Vector3f[] normals, bool* degenerate)
         {
-            degenerate = false;
+            *degenerate = false;
             double radius = shape.radius;
             double a3x = (double)from.x - shape.center.x;
             double a3y = (double)from.y - shape.center.y;
@@ -205,7 +211,7 @@ namespace pbrt
             double a = std.sqrt(a3x * a3x + a3y * a3y + a3z * a3z);
             if (a < 1e-9 * radius)
             {
-                degenerate = true;
+                *degenerate = true;
                 return 0;
             }
             double e1x = a3x / a;
@@ -318,10 +324,10 @@ namespace pbrt
 
         // The miss at the entry angle t: the sine of the angle between the leaving ray and the way to the end (valid false where the ray does not enter, is
         // reflected totally inside or leaves away from the end), with the points of the path in the plane
-        static double Miss(double t, double radius, double eta, double ax, double endX, double endY, bool directional, out bool valid, out double p1x, out double p1y,
-                           out double p2x, out double p2y)
+        static unsafe double Miss(double t, double radius, double eta, double ax, double endX, double endY, bool directional, bool* valid, double* p1x, double* p1y,
+                           double* p2x, double* p2y)
         {
-            return MissAt(std.cos(t), std.sin(t), radius, eta, ax, endX, endY, directional, out valid, out p1x, out p1y, out p2x, out p2y);
+            return MissAt(std.cos(t), std.sin(t), radius, eta, ax, endX, endY, directional, out *valid, out *p1x, out *p1y, out *p2x, out *p2y);
         }
 
         // (the same at the cosine and the sine of the angle)
@@ -369,9 +375,9 @@ namespace pbrt
         // The entry points and the exit points of the solutions (3D, render space). false where the sphere cannot be solved this way (the start or the end inside
         // it, or the start, the center and the end on a line).
         public static unsafe bool Solve(Point3f center, Float radiusF, Float etaF, Point3f from, Point3f to, bool directional, Vector3f direction, Point3f[] entry,
-                                        Point3f[] exit, out int count)
+                                        Point3f[] exit, int* count)
         {
-            count = 0;
+            *count = 0;
             double radius = radiusF;
             double eta = etaF;
             double ux = from.x - center.x, uy = from.y - center.y, uz = from.z - center.z;
@@ -437,7 +443,12 @@ namespace pbrt
                     for (int it = 0; it < 80; ++it)
                     {
                         double mid = 0.5 * (lo + hi);
-                        double fm = Miss(mid, radius, eta, ul, endX, endY, directional, out bool vm, out double a, out double b, out double c, out double d);
+                        double d;
+                        double c;
+                        double b;
+                        double a;
+                        bool vm;
+                        double fm = Miss(mid, radius, eta, ul, endX, endY, directional, &vm, &a, &b, &c, &d);
                         if (!vm)
                         {
                             break;
@@ -465,7 +476,12 @@ namespace pbrt
                     for (int it = 0; it < 60; ++it)
                     {
                         double mid = 0.5 * (inside + outside);
-                        double fm = Miss(mid, radius, eta, ul, endX, endY, directional, out bool vm, out double a, out double b, out double c, out double d);
+                        double d;
+                        double c;
+                        double b;
+                        double a;
+                        bool vm;
+                        double fm = Miss(mid, radius, eta, ul, endX, endY, directional, &vm, &a, &b, &c, &d);
                         if (vm)
                         {
                             inside = mid;
@@ -483,7 +499,12 @@ namespace pbrt
                         for (int it = 0; it < 80; ++it)
                         {
                             double mid = 0.5 * (lo + hi);
-                            double fm = Miss(mid, radius, eta, ul, endX, endY, directional, out bool vm, out double a, out double b, out double c, out double d);
+                            double d;
+                            double c;
+                            double b;
+                            double a;
+                            bool vm;
+                            double fm = Miss(mid, radius, eta, ul, endX, endY, directional, &vm, &a, &b, &c, &d);
                             if (!vm)
                             {
                                 break;
@@ -509,8 +530,18 @@ namespace pbrt
                     double lo = ts[i - 1], hi = ts[i + 1];
                     const double invPhi = 0.6180339887498949;
                     double x1 = hi - invPhi * (hi - lo), x2 = lo + invPhi * (hi - lo);
-                    double g1 = sign * Miss(x1, radius, eta, ul, endX, endY, directional, out bool v1, out double a1, out double b1, out double c1, out double d1);
-                    double g2 = sign * Miss(x2, radius, eta, ul, endX, endY, directional, out bool v2, out double a2, out double b2, out double c2, out double d2);
+                    double d1;
+                    double c1;
+                    double b1;
+                    double a1;
+                    bool v1;
+                    double g1 = sign * Miss(x1, radius, eta, ul, endX, endY, directional, &v1, &a1, &b1, &c1, &d1);
+                    double d2;
+                    double c2;
+                    double b2;
+                    double a2;
+                    bool v2;
+                    double g2 = sign * Miss(x2, radius, eta, ul, endX, endY, directional, &v2, &a2, &b2, &c2, &d2);
                     if (!v1 || !v2)
                     {
                         continue;
@@ -523,7 +554,7 @@ namespace pbrt
                             x2 = x1;
                             g2 = g1;
                             x1 = hi - invPhi * (hi - lo);
-                            g1 = sign * Miss(x1, radius, eta, ul, endX, endY, directional, out v1, out a1, out b1, out c1, out d1);
+                            g1 = sign * Miss(x1, radius, eta, ul, endX, endY, directional, &v1, &a1, &b1, &c1, &d1);
                         }
                         else
                         {
@@ -531,11 +562,16 @@ namespace pbrt
                             x1 = x2;
                             g1 = g2;
                             x2 = lo + invPhi * (hi - lo);
-                            g2 = sign * Miss(x2, radius, eta, ul, endX, endY, directional, out v2, out a2, out b2, out c2, out d2);
+                            g2 = sign * Miss(x2, radius, eta, ul, endX, endY, directional, &v2, &a2, &b2, &c2, &d2);
                         }
                     }
                     double xm = 0.5 * (lo + hi);
-                    double gm = sign * Miss(xm, radius, eta, ul, endX, endY, directional, out bool vm2, out double am, out double bm, out double cm, out double dm);
+                    double dm;
+                    double cm;
+                    double bm;
+                    double am;
+                    bool vm2;
+                    double gm = sign * Miss(xm, radius, eta, ul, endX, endY, directional, &vm2, &am, &bm, &cm, &dm);
                     if (vm2 && gm < 0)
                     {
                         // two zeros: one on each side of the minimum
@@ -543,11 +579,21 @@ namespace pbrt
                         {
                             double l = side == 0 ? ts[i - 1] : xm;
                             double h = side == 0 ? xm : ts[i + 1];
-                            double fl = sign * Miss(l, radius, eta, ul, endX, endY, directional, out bool vl, out double al, out double bl, out double cl, out double dl);
+                            double dl;
+                            double cl;
+                            double bl;
+                            double al;
+                            bool vl;
+                            double fl = sign * Miss(l, radius, eta, ul, endX, endY, directional, &vl, &al, &bl, &cl, &dl);
                             for (int it = 0; it < 80; ++it)
                             {
                                 double mid = 0.5 * (l + h);
-                                double fm = sign * Miss(mid, radius, eta, ul, endX, endY, directional, out bool vv, out double a, out double b, out double c, out double d);
+                                double d;
+                                double c;
+                                double b;
+                                double a;
+                                bool vv;
+                                double fm = sign * Miss(mid, radius, eta, ul, endX, endY, directional, &vv, &a, &b, &c, &d);
                                 if (!vv)
                                 {
                                     break;
@@ -569,13 +615,18 @@ namespace pbrt
             }
             for (int r = 0; r < found; ++r)
             {
-                Miss(roots[r], radius, eta, ul, endX, endY, directional, out bool valid, out double p1x, out double p1y, out double p2x, out double p2y);
+                double p2y;
+                double p2x;
+                double p1y;
+                double p1x;
+                bool valid;
+                Miss(roots[r], radius, eta, ul, endX, endY, directional, &valid, &p1x, &p1y, &p2x, &p2y);
                 if (!valid)
                 {
                     continue;
                 }
                 bool duplicate = false;
-                for (int k = 0; k < count && !duplicate; ++k)
+                for (int k = 0; k < *count && !duplicate; ++k)
                 {
                     duplicate = std.abs(entry[k].x - (center.x + p1x * e1x + p1y * e2x)) + std.abs(entry[k].y - (center.y + p1x * e1y + p1y * e2y)) +
                                 std.abs(entry[k].z - (center.z + p1x * e1z + p1y * e2z)) < 1e-6 * radius;
@@ -584,9 +635,9 @@ namespace pbrt
                 {
                     continue;
                 }
-                entry[count] = new Point3f((Float)(center.x + p1x * e1x + p1y * e2x), (Float)(center.y + p1x * e1y + p1y * e2y), (Float)(center.z + p1x * e1z + p1y * e2z));
-                exit[count] = new Point3f((Float)(center.x + p2x * e1x + p2y * e2x), (Float)(center.y + p2x * e1y + p2y * e2y), (Float)(center.z + p2x * e1z + p2y * e2z));
-                ++count;
+                entry[*count] = new Point3f((Float)(center.x + p1x * e1x + p1y * e2x), (Float)(center.y + p1x * e1y + p1y * e2y), (Float)(center.z + p1x * e1z + p1y * e2z));
+                exit[*count] = new Point3f((Float)(center.x + p2x * e1x + p2y * e2x), (Float)(center.y + p2x * e1y + p2y * e2y), (Float)(center.z + p2x * e1z + p2y * e2z));
+                ++*count;
             }
             return true;
         }

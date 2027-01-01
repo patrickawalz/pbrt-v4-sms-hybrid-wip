@@ -8,16 +8,16 @@ namespace pbrt
     public static unsafe class ShellTests
     {
         // A prism over a random triangle whose offsets lean away from the normal (as the vertex normals of a curved mesh do)
-        private static ShellPrism RandomPrism(ref RNG rng, double lean)
+        private static ShellPrism RandomPrism(RNG* rng, double lean)
         {
             Vector3<double>[] p = new Vector3<double>[3];
             Vector3<double>[] n = new Vector3<double>[3];
             p[0] = new Vector3<double>(0, 0, 0);
-            p[1] = new Vector3<double>(1 + 0.3 * rng.Uniform<double>(), 0.2 * rng.Uniform<double>(), 0.1 * rng.Uniform<double>());
-            p[2] = new Vector3<double>(0.2 * rng.Uniform<double>(), 1 + 0.3 * rng.Uniform<double>(), 0.1 * rng.Uniform<double>());
+            p[1] = new Vector3<double>(1 + 0.3 * rng->Uniform<double>(), 0.2 * rng->Uniform<double>(), 0.1 * rng->Uniform<double>());
+            p[2] = new Vector3<double>(0.2 * rng->Uniform<double>(), 1 + 0.3 * rng->Uniform<double>(), 0.1 * rng->Uniform<double>());
             for (int i = 0; i < 3; ++i)
             {
-                n[i] = new Vector3<double>(lean * (rng.Uniform<double>() - 0.5), lean * (rng.Uniform<double>() - 0.5), 0.4 + 0.2 * rng.Uniform<double>());
+                n[i] = new Vector3<double>(lean * (rng->Uniform<double>() - 0.5), lean * (rng->Uniform<double>() - 0.5), 0.4 + 0.2 * rng->Uniform<double>());
             }
             return new ShellPrism(p, n);
         }
@@ -52,7 +52,7 @@ namespace pbrt
             int failures = 0;
             for (int i = 0; i < 3000; ++i)
             {
-                ShellPrism prism = RandomPrism(ref rng, 0.8);
+                ShellPrism prism = RandomPrism(&rng, 0.8);
                 double alpha = rng.Uniform<double>(), beta = (1 - alpha) * rng.Uniform<double>(), h = rng.Uniform<double>();
                 Vector3<double> q = prism.Point(alpha, beta, h);
                 int count = prism.Inverse(q, -1e-9, 1 + 1e-9, heights, alphas, betas);
@@ -81,7 +81,7 @@ namespace pbrt
             int tested = 0;
             for (int i = 0; i < 400; ++i)
             {
-                ShellPrism prism = RandomPrism(ref rng, 0.8);
+                ShellPrism prism = RandomPrism(&rng, 0.8);
                 Vector3<double> target = prism.Point(rng.Uniform<double>() * 0.3, rng.Uniform<double>() * 0.3, rng.Uniform<double>());
                 Vector3<double> w = SafeNormalize(new Vector3<double>(rng.Uniform<double>() - 0.5, rng.Uniform<double>() - 0.5, -1));
                 Vector3<double> o = target - w * 2;
@@ -116,7 +116,7 @@ namespace pbrt
             int tested = 0, wrong = 0;
             for (int i = 0; i < 600; ++i)
             {
-                ShellPrism prism = RandomPrism(ref rng, 0.8);
+                ShellPrism prism = RandomPrism(&rng, 0.8);
                 Vector3<double> target = prism.Point(rng.Uniform<double>() * 0.4, rng.Uniform<double>() * 0.4, rng.Uniform<double>());
                 Vector3<double> w = SafeNormalize(new Vector3<double>(rng.Uniform<double>() - 0.5, rng.Uniform<double>() - 0.5, rng.Uniform<double>() - 0.7));
                 Vector3<double> o = target - w * 3;

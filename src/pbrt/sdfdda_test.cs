@@ -185,12 +185,12 @@ namespace pbrt
         }
 
         // The values of the field that marching asks for per ray, for rays aimed at the box from outside
-        private static Float Evaluations(SdfNode field, SdfShapeOptions options, Point3f lower, Point3f upper, out int hits)
+        private static Float Evaluations(SdfNode field, SdfShapeOptions options, Point3f lower, Point3f upper, int* hits)
         {
             options.countEvaluations = true;
             SdfShape shape = new SdfShape(new Transform(), new Transform(), false, field, lower, upper, options);
             RNG rng = new RNG(77);
-            hits = 0;
+            *hits = 0;
             int rays = 60000;
             for (int i = 0; i < rays; ++i)
             {
@@ -199,7 +199,7 @@ namespace pbrt
                 Point3f target = new Point3f((Float)(lower.x + (upper.x - lower.x) * rng.Uniform<Float>()), (Float)(lower.y + (upper.y - lower.y) * rng.Uniform<Float>()),
                                              (Float)(lower.z + (upper.z - lower.z) * rng.Uniform<Float>()));
                 Point3f o = new Point3f(4 * from.x, 4 * from.y, 4 * from.z);
-                hits += shape.Intersect(new Ray(o, Normalize(target - o))).has_value() ? 1 : 0;
+                *hits += shape.Intersect(new Ray(o, Normalize(target - o))).has_value() ? 1 : 0;
             }
             return shape.marchEvaluations / (Float)rays;
         }
@@ -331,20 +331,28 @@ namespace pbrt
                 SdfShapeOptions slope3 = new SdfShapeOptions();
                 slope3.slopeRelaxation = true;
                 slope3.relaxation = 3;
-                Float global = Evaluations(new GlobalOnly(field), plain, lower, upper, out int h0);
-                Float standard = Evaluations(field, plain, lower, upper, out int h1);
-                Float unrelaxed = Evaluations(field, none, lower, upper, out int h2);
-                Float wide = Evaluations(field, fixed16, lower, upper, out int h3);
-                Float two = Evaluations(field, slope2, lower, upper, out int h4);
-                Float three = Evaluations(field, slope3, lower, upper, out int h5);
+                int h0;
+                Float global = Evaluations(new GlobalOnly(field), plain, lower, upper, &h0);
+                int h1;
+                Float standard = Evaluations(field, plain, lower, upper, &h1);
+                int h2;
+                Float unrelaxed = Evaluations(field, none, lower, upper, &h2);
+                int h3;
+                Float wide = Evaluations(field, fixed16, lower, upper, &h3);
+                int h4;
+                Float two = Evaluations(field, slope2, lower, upper, &h4);
+                int h5;
+                Float three = Evaluations(field, slope3, lower, upper, &h5);
                 SdfShapeOptions along = new SdfShapeOptions();
                 along.rayBounds = true;
-                Float ray = Evaluations(field, along, lower, upper, out int h6);
+                int h6;
+                Float ray = Evaluations(field, along, lower, upper, &h6);
                 SdfShapeOptions alongSlope = new SdfShapeOptions();
                 alongSlope.rayBounds = true;
                 alongSlope.slopeRelaxation = true;
                 alongSlope.relaxation = 2;
-                Float raySlope = Evaluations(field, alongSlope, lower, upper, out int h7);
+                int h7;
+                Float raySlope = Evaluations(field, alongSlope, lower, upper, &h7);
                 Console.WriteLine("  {0}: with the bound along the ray {1:F1}, with it and the slope relaxation {2:F1}; hits {3} {4}", names[e], ray, raySlope, h6, h7);
                 CHECK(h6 == h1 && h7 == h1);
                 Console.WriteLine("{0}: values per ray: no relaxation {1:F1}, fixed 1.2 {2:F1} (without local bounds {3:F1}), fixed 1.6 {4:F1}, slope up to 2 {5:F1}, slope up to 3 {6:F1}; hits {7} {8} {9} {10} {11} {12}",
@@ -354,12 +362,12 @@ namespace pbrt
         }
 
         // Rays against two shapes of one field: the number that hit both, hit one only, and hit at different distances
-        private static void CompareShapes(SdfShape first, SdfShape second, Float extent, out int hits, out int different, out int apart)
+        private static void CompareShapes(SdfShape first, SdfShape second, Float extent, int* hits, int* different, int* apart)
         {
             RNG rng = new RNG(83);
-            hits = 0;
-            different = 0;
-            apart = 0;
+            *hits = 0;
+            *different = 0;
+            *apart = 0;
             for (int i = 0; i < 40000; ++i)
             {
                 Vector3f from = Normalize(new Vector3f((Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1), (Float)(2 * rng.Uniform<Float>() - 1)));
@@ -370,12 +378,12 @@ namespace pbrt
                 pstd.optional<ShapeIntersection> ha = first.Intersect(ray), hb = second.Intersect(ray);
                 if (ha.has_value() != hb.has_value())
                 {
-                    ++different;
+                    ++*different;
                 }
                 else if (ha.has_value())
                 {
-                    ++hits;
-                    apart += SdfTesting.HitsApart(ha.value(), hb.value(), ray.d, 1e-5f) ? 1 : 0;
+                    ++*hits;
+                    *apart += SdfTesting.HitsApart(ha.value(), hb.value(), ray.d, 1e-5f) ? 1 : 0;
                 }
             }
         }
@@ -416,7 +424,10 @@ namespace pbrt
                     watch.Restart();
                     SdfShape second = new SdfShape(new Transform(), new Transform(), false, compiled, lower, upper, blocks);
                     Float blockSeconds = (Float)watch.Elapsed.TotalSeconds;
-                    CompareShapes(first, second, 1.2f, out int hits, out int different, out int apart);
+                    int apart;
+                    int different;
+                    int hits;
+                    CompareShapes(first, second, 1.2f, &hits, &different, &apart);
                     SdfShapeOptions walkedFlat = new SdfShapeOptions(), walkedBlocks = new SdfShapeOptions();
                     walkedFlat.ddaResolution = walkedBlocks.ddaResolution = 64;
                     walkedFlat.prune = walkedBlocks.prune = true;
@@ -500,7 +511,10 @@ namespace pbrt
                 cells.prune = true;
                 SdfShape first = new SdfShape(new Transform(), new Transform(), false, mesh, lower, upper, new SdfShapeOptions());
                 SdfShape second = new SdfShape(new Transform(), new Transform(), false, mesh, lower, upper, cells);
-                CompareShapes(first, second, 1.1f, out int hits, out int different, out int apart);
+                int apart;
+                int different;
+                int hits;
+                CompareShapes(first, second, 1.1f, &hits, &different, &apart);
                 Console.WriteLine("mesh of {0} triangles, sign by {1}: {2} of 3000 balls got a list, {3} of {4} values wrong; {5} fields of cells; {6} hits, {7} hit by one only, {8} apart",
                                   indices.Length / 3, sign, lists, wrong, triedPoints, second.PrunedFields(), hits, different, apart);
                 CHECK_GT(lists, 1000);

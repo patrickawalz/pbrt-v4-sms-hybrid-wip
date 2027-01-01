@@ -120,10 +120,12 @@ namespace pbrt
                     continue;
                 }
                 ManifoldVertex seed = ManifoldSolver.InitVertex(seedIntr, caster.etaVertex);
+                int ty;
+                int tx;
                 if (ManifoldSolver.SolveSingleVertex(tracer, shading, shading.time, ep, caster, caster.etaVertex, manifold.maxIterations, true, seed,
                                                      out ManifoldVertex vtx, out SurfaceInteraction finalIntr, out BSDF finalBsdf, out Float g, out Float det1,
                                                      out Float det2) &&
-                    sampler.TileOf(shading.p(), key, vtx.p, out int tx, out int ty))
+                    sampler.TileOf(shading.p(), key, vtx.p, &tx, &ty))
                 {
                     prior.Add(tx, ty);
                 }

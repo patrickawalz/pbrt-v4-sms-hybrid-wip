@@ -8,11 +8,11 @@ namespace pbrt
     public static unsafe class ColorTests
     {
         // RGB(a + b * rng.Uniform<Float>(), ...): gcc evaluates the constructor arguments right to left.
-        private static RGB RandomRGB(ref RNG rng, Float offset, Float scale)
+        private static RGB RandomRGB(RNG* rng, Float offset, Float scale)
         {
-            Float b = offset + scale * rng.Uniform<Float>();
-            Float g = offset + scale * rng.Uniform<Float>();
-            Float r = offset + scale * rng.Uniform<Float>();
+            Float b = offset + scale * rng->Uniform<Float>();
+            Float g = offset + scale * rng->Uniform<Float>();
+            Float r = offset + scale * rng->Uniform<Float>();
             return new RGB(r, g, b);
         }
 
@@ -81,7 +81,7 @@ namespace pbrt
             {
                 for (int i = 0; i < 100; ++i)
                 {
-                    RGB rgb = RandomRGB(ref rng, 0, 1);
+                    RGB rgb = RandomRGB(&rng, 0, 1);
                     rgb *= 10f;
                     RGBUnboundedSpectrum rs = new RGBUnboundedSpectrum(cs, rgb);
 
@@ -103,7 +103,7 @@ namespace pbrt
             {
                 for (int i = 0; i < 100; ++i)
                 {
-                    RGB rgb = RandomRGB(ref rng, 0, 1);
+                    RGB rgb = RandomRGB(&rng, 0, 1);
                     RGBAlbedoSpectrum rs = new RGBAlbedoSpectrum(cs, rgb);
 
                     Float m = rs.MaxValue();
@@ -121,7 +121,7 @@ namespace pbrt
             RNG rng = new RNG();
             for (int i = 0; i < 100; ++i)
             {
-                RGB rgb = RandomRGB(ref rng, offset, scale);
+                RGB rgb = RandomRGB(&rng, offset, scale);
                 RGBAlbedoSpectrum rs = new RGBAlbedoSpectrum(cs, rgb);
 
                 DenselySampledSpectrum rsIllum = DenselySampledSpectrum.SampleFunction(
@@ -154,7 +154,7 @@ namespace pbrt
             RNG rng = new RNG();
             for (int i = 0; i < 100; ++i)
             {
-                RGB rgb = RandomRGB(ref rng, offset, scale);
+                RGB rgb = RandomRGB(&rng, offset, scale);
                 RGBIlluminantSpectrum rs = new RGBIlluminantSpectrum(cs, rgb);
 
                 DenselySampledSpectrum rsIllum = DenselySampledSpectrum.SampleFunction(

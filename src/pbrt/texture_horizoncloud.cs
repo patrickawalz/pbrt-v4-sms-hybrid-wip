@@ -540,7 +540,7 @@ namespace pbrt
 
         // The curl noise at the point (x, y): ( dpsi/dy, -dpsi/dx ) of the potential at the lookup point, with the gradient by the point of the texture:
         // the Hessian of the potential, a central difference of its closed form gradient
-        private void Curl(Point3f p, out CloudDual curlX, out CloudDual curlY)
+        private void Curl(Point3f p, CloudDual* curlX, CloudDual* curlY)
         {
             Float qx = p.x * curlFrequency, qy = p.y * curlFrequency, qz = 0.5f;
             curlPotential.Sample(qx, qy, qz, out Vector3f slope);
@@ -551,8 +551,8 @@ namespace pbrt
             curlPotential.Sample(qx, qy - step, qz, out Vector3f gradientMinusY);
             Float dxx = (gradientPlusX.x - gradientMinusX.x) / (2 * step), dyx = (gradientPlusX.y - gradientMinusX.y) / (2 * step);
             Float dxy = (gradientPlusY.x - gradientMinusY.x) / (2 * step), dyy = (gradientPlusY.y - gradientMinusY.y) / (2 * step);
-            curlX = new CloudDual(slope.y, new Vector3f(dyx * curlFrequency, dyy * curlFrequency, 0));
-            curlY = new CloudDual(-slope.x, new Vector3f(-dxx * curlFrequency, -dxy * curlFrequency, 0));
+            *curlX = new CloudDual(slope.y, new Vector3f(dyx * curlFrequency, dyy * curlFrequency, 0));
+            *curlY = new CloudDual(-slope.x, new Vector3f(-dxx * curlFrequency, -dxy * curlFrequency, 0));
         }
 
         // SampleCloudDensity() of the chapter
@@ -583,7 +583,9 @@ namespace pbrt
             }
 
             // The detail: the point moved by the curl noise, less toward the top of the cloud
-            Curl(p, out CloudDual curlX, out CloudDual curlY);
+            CloudDual curlY;
+            CloudDual curlX;
+            Curl(p, &curlX, &curlY);
             CloudDual fade = CloudDual.Constant(1) - heightFraction;
             CloudDual dx = px + curlX * fade * curlDistortion;
             CloudDual dy = py + curlY * fade * curlDistortion;

@@ -14,11 +14,11 @@ namespace pbrt
         private const double TwoPi = 2 * Math.PI;
 
         // The vector field of a curling wave: the lateral displacement folds the surface over itself (dVx/du < -dP/du)
-        private static void Curl(double u, double v, out double x, out double y, out double z)
+        private static void Curl(double u, double v, double* x, double* y, double* z)
         {
-            x = -0.45 * std.sin(TwoPi * u);
-            y = 0.1 * std.sin(TwoPi * v);
-            z = 0.25 * std.cos(TwoPi * u) + 0.1 * std.sin(2 * TwoPi * v);
+            *x = -0.45 * std.sin(TwoPi * u);
+            *y = 0.1 * std.sin(TwoPi * v);
+            *z = 0.25 * std.cos(TwoPi * u) + 0.1 * std.sin(2 * TwoPi * v);
         }
 
         private static VectorMapImage MapOf(int cells, Func<double, double, double[]> field)
@@ -41,7 +41,10 @@ namespace pbrt
 
         private static double[] CurlField(double u, double v)
         {
-            Curl(u, v, out double x, out double y, out double z);
+            double z;
+            double y;
+            double x;
+            Curl(u, v, &x, &y, &z);
             return new double[] { x, y, z };
         }
 
@@ -125,16 +128,16 @@ namespace pbrt
             return list;
         }
 
-        private static double BruteForce(List<Vector3<double>[]> triangles, Ray ray, out int layers)
+        private static double BruteForce(List<Vector3<double>[]> triangles, Ray ray, int* layers)
         {
             double best = double.MaxValue;
-            layers = 0;
+            *layers = 0;
             foreach (Vector3<double>[] t in triangles)
             {
                 double d = Moller(ray.o, ray.d, t[0], t[1], t[2], double.MaxValue);
                 if (d > 0)
                 {
-                    ++layers;
+                    ++*layers;
                     best = std.min(best, d);
                 }
             }
@@ -178,7 +181,8 @@ namespace pbrt
             double worst = 0;
             foreach (Ray ray in rays)
             {
-                double expected = BruteForce(micro, ray, out int layers);
+                int layers;
+                double expected = BruteForce(micro, ray, &layers);
                 double actual = Closest(triangles, ray, out SurfaceInteraction unused);
                 if (layers >= 2)
                 {
@@ -403,7 +407,8 @@ namespace pbrt
             List<double> errors = new List<double>();
             foreach (Ray ray in rays)
             {
-                double expected = BruteForce(triangles, ray, out int layers);
+                int layers;
+                double expected = BruteForce(triangles, ray, &layers);
                 double actual = Closest(shellTriangles, ray, out SurfaceInteraction unused);
                 if ((expected < 0) == (actual < 0))
                 {
@@ -527,7 +532,8 @@ namespace pbrt
                 Point3f target = new Point3f(box.pMin.x + (box.pMax.x - box.pMin.x) * rng.Uniform<Float>(),
                                              box.pMin.y + (box.pMax.y - box.pMin.y) * rng.Uniform<Float>(), 0);
                 Ray ray = new Ray(new Point3f(target.x, target.y, box.pMax.z + 1), new Vector3f(0, 0, -1));
-                double expected = BruteForce(triangles, ray, out int layers);
+                int layers;
+                double expected = BruteForce(triangles, ray, &layers);
                 double actual = Closest(shellTriangles, ray, out SurfaceInteraction unused);
                 if ((expected < 0) != (actual < 0))
                 {
@@ -671,7 +677,8 @@ namespace pbrt
                 Vector3f d = new Vector3f((Float)(std.sin(theta) * std.cos(azimuth)), (Float)(std.sin(theta) * std.sin(azimuth)), (Float)std.cos(theta));
                 Point3f o = new Point3f((Float)(target.x - 3 * d.x), (Float)(target.y - 3 * d.y), (Float)(target.z - 3 * d.z));
                 Ray ray = new Ray(o, d);
-                double expected = BruteForce(micro, ray, out int layers);
+                int layers;
+                double expected = BruteForce(micro, ray, &layers);
                 double actual = Closest(triangles, ray, out SurfaceInteraction unused);
                 layered += layers >= 2 ? 1 : 0;
                 hits += expected >= 0 ? 1 : 0;
@@ -716,7 +723,10 @@ namespace pbrt
         {
             Func<double, double, double[]> rough = (double u, double v) =>
             {
-                Curl(u, v, out double x, out double y, out double z);
+                double z;
+                double y;
+                double x;
+                Curl(u, v, &x, &y, &z);
                 return new double[] { x + 0.01 * std.sin(190 * u + 3) * std.cos(170 * v), y + 0.01 * std.cos(230 * u) * std.sin(210 * v + 1), z + 0.02 * std.sin(150 * u) * std.sin(160 * v) };
             };
             Func<double, double, double[]> waves = (double u, double v) => new double[] { 0.05 * std.sin(40 * v), 0.05 * std.sin(36 * u), 0.2 * std.sin(25 * u + 8 * v) * std.cos(19 * v) };

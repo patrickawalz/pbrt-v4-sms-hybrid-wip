@@ -312,20 +312,20 @@ namespace pbrt
         }
 
         // The shading normals of the vertices of a triangle at a time (not normalized); the mesh must have normals
-        public void Normals(int v0, int v1, int v2, Float time, out Normal3f n0, out Normal3f n1, out Normal3f n2)
+        public void Normals(int v0, int v1, int v2, Float time, Normal3f* n0, Normal3f* n1, Normal3f* n2)
         {
             if (motionN == null)
             {
-                n0 = n[v0];
-                n1 = n[v1];
-                n2 = n[v2];
+                *n0 = n[v0];
+                *n1 = n[v1];
+                *n2 = n[v2];
                 return;
             }
             Locate(time, out int k, out Float dt);
             Normal3f[] a = motionN[k], b = motionN[k + 1];
-            n0 = (1 - dt) * a[v0] + dt * b[v0];
-            n1 = (1 - dt) * a[v1] + dt * b[v1];
-            n2 = (1 - dt) * a[v2] + dt * b[v2];
+            *n0 = (1 - dt) * a[v0] + dt * b[v0];
+            *n1 = (1 - dt) * a[v1] + dt * b[v1];
+            *n2 = (1 - dt) * a[v2] + dt * b[v2];
         }
 
         // The shading tangents of the vertices of a triangle at a time (not normalized); the mesh must have tangents

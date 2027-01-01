@@ -25,33 +25,33 @@ namespace pbrt
     public abstract unsafe partial class VolumePathSupport
     {
         // The shares of the emitter strategy and of CPNEE for a light, and its cone (CPNEE needs the cone of an area light that the point is outside of)
-        private static void EnsembleShares(ScEnsembleBxDF ensemble, Light light, out Float emitter, out Float cpnee, out Vector3<double> axis, out double cosHalf)
+        private static void EnsembleShares(ScEnsembleBxDF ensemble, Light light, Float* emitter, Float* cpnee, Vector3<double>* axis, double* cosHalf)
         {
             ScEnsembleHit hit = ensemble.Hit;
             bool cone = false;
-            axis = default;
-            cosHalf = 1;
+            *axis = default;
+            *cosHalf = 1;
             if (hit.model.nee == ScNeeStrategy.All || hit.model.nee == ScNeeStrategy.Cpnee)
             {
-                cone = light.Type() == LightType.Area && ScEnsembleLights.Cone(light, hit.position, out axis, out cosHalf);
+                cone = light.Type() == LightType.Area && ScEnsembleLights.Cone(light, hit.position, axis, cosHalf);
             }
             switch (hit.model.nee)
             {
                 case ScNeeStrategy.Uni:
-                    emitter = 0;
-                    cpnee = 0;
+                    *emitter = 0;
+                    *cpnee = 0;
                     break;
                 case ScNeeStrategy.Emitter:
-                    emitter = 1;
-                    cpnee = 0;
+                    *emitter = 1;
+                    *cpnee = 0;
                     break;
                 case ScNeeStrategy.Cpnee:
-                    emitter = cone ? 0 : 1;
-                    cpnee = cone ? 1 : 0;
+                    *emitter = cone ? 0 : 1;
+                    *cpnee = cone ? 1 : 0;
                     break;
                 default:
-                    emitter = cone ? 0.5f : 1;
-                    cpnee = cone ? 0.5f : 0;
+                    *emitter = cone ? 0.5f : 1;
+                    *cpnee = cone ? 0.5f : 0;
                     break;
             }
         }
@@ -62,7 +62,7 @@ namespace pbrt
             Float emitter, cpnee;
             Vector3<double> axis;
             double cosHalf;
-            EnsembleShares(ensemble, light, out emitter, out cpnee, out axis, out cosHalf);
+            EnsembleShares(ensemble, light, &emitter, &cpnee, &axis, &cosHalf);
             Float pdf = 0;
             if (emitter > 0)
             {
@@ -99,7 +99,7 @@ namespace pbrt
             Float emitter, cpnee;
             Vector3<double> axis;
             double cosHalf;
-            EnsembleShares(ensemble, light, out emitter, out cpnee, out axis, out cosHalf);
+            EnsembleShares(ensemble, light, &emitter, &cpnee, &axis, &cosHalf);
             if (!(emitter + cpnee > 0))
             {
                 return new SampledSpectrum(0f);
@@ -116,7 +116,7 @@ namespace pbrt
             {
                 Vector3<double> wiS;
                 double density;
-                if (!hit.CpneeSample(woS, axis, cosHalf, uLight.x, uLight.y, out wiS, out density))
+                if (!hit.CpneeSample(woS, axis, cosHalf, uLight.x, uLight.y, &wiS, &density))
                 {
                     return new SampledSpectrum(0f);
                 }
@@ -124,7 +124,7 @@ namespace pbrt
                 DiffuseAreaLight area = light as DiffuseAreaLight;
                 SurfaceInteraction onLight;
                 SampledSpectrum radiance;
-                if (area == null || !area.Emission(new Ray(lightContext.p(), wi, isect.time), ctx.lambda, out onLight, out radiance) || !(bool)radiance)
+                if (area == null || !area.Emission(new Ray(lightContext.p(), wi, isect.time), ctx.lambda, out onLight, &radiance) || !(bool)radiance)
                 {
                     return new SampledSpectrum(0f);
                 }

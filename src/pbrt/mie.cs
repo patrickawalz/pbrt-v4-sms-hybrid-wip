@@ -607,7 +607,7 @@ namespace pbrt
         }
 
         // The cell of the angle table that contains theta and the position inside it
-        public int FindCell(double theta, out double fraction)
+        public unsafe int FindCell(double theta, double* fraction)
         {
             int low = 0, high = Angles.Length - 1;
             while (high - low > 1)
@@ -622,7 +622,7 @@ namespace pbrt
                     high = middle;
                 }
             }
-            fraction = (theta - Angles[low]) / (Angles[low + 1] - Angles[low]);
+            *fraction = (theta - Angles[low]) / (Angles[low + 1] - Angles[low]);
             return low;
         }
 
@@ -637,7 +637,7 @@ namespace pbrt
 
         // Samples the scattering angle from the phase function of one table node (a wavelength of the table): returns theta and the density
         // of the sample per steradian, which is exactly the interpolated P11 that Lookup() returns for that node
-        public double SampleAngle(int node, double u, out double pdfPerSteradian)
+        public unsafe double SampleAngle(int node, double u, double* pdfPerSteradian)
         {
             double[] running = cumulative[node];
             int low = 0, high = Angles.Length - 1;
@@ -676,7 +676,7 @@ namespace pbrt
                 }
             }
             double thetaSample = theta0 + 0.5 * (lowT + highT);
-            pdfPerSteradian = std.max(p[low] + slope * (thetaSample - theta0), 0.0);
+            *pdfPerSteradian = std.max(p[low] + slope * (thetaSample - theta0), 0.0);
             return thetaSample;
         }
     }

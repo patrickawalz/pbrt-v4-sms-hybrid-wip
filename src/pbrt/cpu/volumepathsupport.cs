@@ -1226,18 +1226,18 @@ namespace pbrt
         // (not in pbrt-v4, fluorescence) A scattering at a fluorescent vertex of a camera path (Jarabo and Arellano 2017): the matrix of the path is
         // the product of the matrices of its vertices in order, the throughput since the last vertex a diagonal matrix between them
         // (F := F diag(beta) K, then beta := 1). What the first vertex receives polarised stays with the path before it
-        protected static void FluorescentScatter(VolumeContext ctx, SpectralMatrix matrix, ref SampledSpectrum beta, ref PAttenuation relative, bool polarised)
+        protected static void FluorescentScatter(VolumeContext ctx, SpectralMatrix matrix, SampledSpectrum* beta, PAttenuation* relative, bool polarised)
         {
             SpectralMatrix before = ctx.fluorActive ? ctx.fluorF : SpectralMatrix.Identity();
-            ctx.fluorF = before * SpectralMatrix.Diagonal(beta) * matrix;
+            ctx.fluorF = before * SpectralMatrix.Diagonal(*beta) * matrix;
             ctx.convertedNow = false;
             if (!ctx.fluorActive)
             {
-                ctx.fluorPre = relative;
+                ctx.fluorPre = *relative;
                 ctx.fluorActive = true;
             }
-            relative = PAttenuation.Identity();
-            beta = new SampledSpectrum(1f);
+            *relative = PAttenuation.Identity();
+            *beta = new SampledSpectrum(1f);
         }
 
         // The state of a collision whose light is gathered at the end of the path (lightsegments "path")

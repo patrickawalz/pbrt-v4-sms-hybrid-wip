@@ -486,12 +486,12 @@ namespace pbrt
             imageBytes += (long)(data.positionShare.Length + data.directionShare.Length + data.directionCumulative.Length) * sizeof(float);
         }
 
-        private int PositionCell(Float x, Float y, out bool inside)
+        private int PositionCell(Float x, Float y, bool* inside)
         {
             Float u = (x - x0) / width;
             Float v = (y - y0) / height;
-            inside = u >= 0 && u < 1 && v >= 0 && v < 1;
-            if (!inside)
+            *inside = u >= 0 && u < 1 && v >= 0 && v < 1;
+            if (!*inside)
                 return 0;
             int ix = std.min(data.positionCountX - 1, (int)(u * data.positionCountX));
             int iy = std.min(data.positionCountY - 1, (int)(v * data.positionCountY));
@@ -536,7 +536,7 @@ namespace pbrt
             if (!(cosine > 1e-7f))
                 return default;
             bool inside;
-            int positionCell = PositionCell(pLocal.x, pLocal.y, out inside);
+            int positionCell = PositionCell(pLocal.x, pLocal.y, &inside);
             if (!inside)
                 positionCell = std.min(data.positionCountX * data.positionCountY - 1, std.max(0, positionCell));
             SampledSpectrum L = Radiance(positionCell, DirectionCell(wLocal), cosine, lambda);
@@ -637,7 +637,7 @@ namespace pbrt
             *pdfPos = 0;
             *pdfDir = 0;
             bool inside;
-            int positionCell = PositionCell(pLocal.x, pLocal.y, out inside);
+            int positionCell = PositionCell(pLocal.x, pLocal.y, &inside);
             if (!inside)
                 return;
             wLocal = pbrt.Normalize(wLocal);

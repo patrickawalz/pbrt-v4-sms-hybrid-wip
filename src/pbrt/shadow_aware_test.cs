@@ -53,7 +53,9 @@ namespace pbrt
                 Vector3f toLight = new Vector3f(0, std.sin(elevation), std.cos(elevation));
                 double tMax = 400000.0 * rng.Uniform<Float>() + 1000.0;
                 ++rays;
-                bool any = ShadowAwareDistance.ShadowInterval(0, -PlanetRadius, 0, PlanetRadius, o, d, tMax, toLight, out double s0, out double s1);
+                double s1;
+                double s0;
+                bool any = ShadowAwareDistance.ShadowInterval(0, -PlanetRadius, 0, PlanetRadius, o, d, tMax, toLight, &s0, &s1);
                 if (any)
                 {
                     ++withShadow;

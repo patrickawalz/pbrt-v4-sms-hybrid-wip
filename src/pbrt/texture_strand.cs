@@ -25,9 +25,9 @@ namespace pbrt
             }
         }
 
-        public static bool TryColor(int number, Float x, out RGB color)
+        public static unsafe bool TryColor(int number, Float x, RGB* color)
         {
-            color = default;
+            *color = default;
             Entry entry;
             lock (entries)
             {
@@ -37,7 +37,7 @@ namespace pbrt
                 }
                 entry = entries[number - 1];
             }
-            color = Evaluate(entry.colors, entry.bezier, x);
+            *color = Evaluate(entry.colors, entry.bezier, x);
             return true;
         }
 
@@ -119,7 +119,8 @@ namespace pbrt
         public RGB Color(Float x, int faceIndex)
         {
             RGB result = global != null ? StrandColors.Evaluate(global, bezier, x) : new RGB(1, 1, 1);
-            if (local && StrandColors.TryColor(faceIndex, x, out RGB own))
+            RGB own;
+            if (local && StrandColors.TryColor(faceIndex, x, &own))
             {
                 result = new RGB(result.r * own.r, result.g * own.g, result.b * own.b);
             }

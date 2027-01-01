@@ -1900,13 +1900,13 @@ namespace pbrt
         }
 
         // A deterministic point of [-3, 3]^4
-        private static SimplexPoint RandomPoint(ref uint state)
+        private static SimplexPoint RandomPoint(uint* state)
         {
             float[] c = new float[4];
             for (int i = 0; i < 4; ++i)
             {
-                state = state * 1664525u + 1013904223u;
-                c[i] = ((state >> 8) & 0xffff) / 65536f * 6f - 3f;
+                *state = *state * 1664525u + 1013904223u;
+                c[i] = ((*state >> 8) & 0xffff) / 65536f * 6f - 3f;
             }
             return new SimplexPoint(c[0], c[1], c[2], c[3]);
         }
@@ -1935,7 +1935,7 @@ namespace pbrt
                             CyclesVoronoiParameters parameters = ParametersOf(dimensions, feature, metric, variant);
                             for (int trial = 0; trial < 6; ++trial)
                             {
-                                SimplexPoint q = RandomPoint(ref state);
+                                SimplexPoint q = RandomPoint(&state);
                                 SimplexPoint gradient;
                                 SimplexPoint[] colorGradients = new SimplexPoint[3];
                                 SimplexPoint[] positionGradients = new SimplexPoint[4];
@@ -2043,7 +2043,7 @@ namespace pbrt
                 CyclesVoronoiParameters smooth = new CyclesVoronoiParameters(dimensions, CyclesVoronoiFeature.SmoothF1, CyclesVoronoiMetric.Euclidean, 1f, 0f, 0.5f, 2f, 0.002f, 0.5f, 1f, false);
                 for (int trial = 0; trial < 20; ++trial)
                 {
-                    SimplexPoint q = RandomPoint(ref state);
+                    SimplexPoint q = RandomPoint(&state);
                     EXPECT_NEAR(CyclesVoronoi.Fractal(smooth, q, false).Distance, CyclesVoronoi.Fractal(f1, q, false).Distance, 2e-3f);
                 }
             }

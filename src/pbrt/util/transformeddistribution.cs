@@ -41,50 +41,50 @@ namespace pbrt
         public override Float D(Vector3f wm)
         {
             Float length;
-            Vector3f u = NormalToOriginal(wm, out length);
+            Vector3f u = NormalToOriginal(wm, &length);
             return determinant * original.D(u) / Sqr(Sqr(length));
         }
 
         public override Float Lambda(Vector3f w)
         {
             Float length;
-            return original.Lambda(ToOriginal(w, out length));
+            return original.Lambda(ToOriginal(w, &length));
         }
 
         public override Float Sigma(Vector3f w)
         {
             Float length;
-            Vector3f v = ToOriginal(w, out length);
+            Vector3f v = ToOriginal(w, &length);
             return length * original.Sigma(v);
         }
 
         public override Vector3f Sample_wm_SingleSided(Vector3f w, Point2f u)
         {
             Float length;
-            return NormalFromOriginal(original.Sample_wm_SingleSided(ToOriginal(w, out length), u));
+            return NormalFromOriginal(original.Sample_wm_SingleSided(ToOriginal(w, &length), u));
         }
 
         public override Vector3f Sample_wm(Vector3f w, Point2f u)
         {
             Float length;
-            return NormalFromOriginal(original.Sample_wm(ToOriginal(w, out length), u));
+            return NormalFromOriginal(original.Sample_wm(ToOriginal(w, &length), u));
         }
 
         // The density of the original, with the solid angle of its normals: du = |det M| dh / |M^T h|^3
         public override Float PDF(Vector3f w, Vector3f wm)
         {
             Float length, normalLength;
-            Vector3f v = ToOriginal(w, out length);
-            Vector3f u = NormalToOriginal(wm, out normalLength);
+            Vector3f v = ToOriginal(w, &length);
+            Vector3f u = NormalToOriginal(wm, &normalLength);
             return original.PDF(v, u) * determinant / (normalLength * Sqr(normalLength));
         }
 
         public override Float DG(Vector3f wo, Vector3f wi, Vector3f wm)
         {
             Float length, normalLength;
-            Vector3f vo = ToOriginal(wo, out length);
-            Vector3f vi = ToOriginal(wi, out length);
-            Vector3f u = NormalToOriginal(wm, out normalLength);
+            Vector3f vo = ToOriginal(wo, &length);
+            Vector3f vi = ToOriginal(wi, &length);
+            Vector3f u = NormalToOriginal(wm, &normalLength);
             return original.DG(vo, vi, u) * determinant / Sqr(Sqr(normalLength));
         }
 
@@ -115,19 +115,19 @@ namespace pbrt
         public override double SampleUnitSlopeAcross(double x, double u) { throw new NotSupportedException("TransformedDistribution has no V-cavity form"); }
 
         // M^-1 v, normalised
-        private Vector3f ToOriginal(Vector3f v, out Float length)
+        private Vector3f ToOriginal(Vector3f v, Float* length)
         {
             Vector3f w = new Vector3f(i00 * v.x + i01 * v.y, i10 * v.x + i11 * v.y, v.z);
-            length = Length(w);
-            return w / length;
+            *length = Length(w);
+            return w / *length;
         }
 
         // M^T h, normalised
-        private Vector3f NormalToOriginal(Vector3f h, out Float length)
+        private Vector3f NormalToOriginal(Vector3f h, Float* length)
         {
             Vector3f u = new Vector3f(m00 * h.x + m10 * h.y, m01 * h.x + m11 * h.y, h.z);
-            length = Length(u);
-            return u / length;
+            *length = Length(u);
+            return u / *length;
         }
 
         // M^-T u, normalised

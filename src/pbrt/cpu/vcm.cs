@@ -610,10 +610,10 @@ namespace pbrt
         }
 
         // The radii of the merging at a pixel: the pass's, or with "vcmplus" the pixel's own
-        void PixelRadii(Point2i pixel, out Float surface, out Float medium)
+        void PixelRadii(Point2i pixel, Float* surface, Float* medium)
         {
-            surface = surfaceRadius;
-            medium = mediumRadius;
+            *surface = surfaceRadius;
+            *medium = mediumRadius;
             VcmPixelRadius[] radii = pixelRadii;
             if (radii != null)
             {
@@ -621,8 +621,8 @@ namespace pbrt
                 if (pixel.x >= pixelBounds.pMin.x && pixel.x < pixelBounds.pMax.x && pixel.y >= pixelBounds.pMin.y && pixel.y < pixelBounds.pMax.y)
                 {
                     int index = (pixel.y - pixelBounds.pMin.y) * (pixelBounds.pMax.x - pixelBounds.pMin.x) + (pixel.x - pixelBounds.pMin.x);
-                    surface = radii[index].surfaceRadius;
-                    medium = radii[index].mediumRadius;
+                    *surface = radii[index].surfaceRadius;
+                    *medium = radii[index].mediumRadius;
                 }
             }
         }
@@ -636,7 +636,9 @@ namespace pbrt
                 Integrator.mergeEtaMedium = 0;
                 return;
             }
-            PixelRadii(pixel, out Float surface, out Float medium);
+            Float medium;
+            Float surface;
+            PixelRadii(pixel, &surface, &medium);
             Integrator.mergeEtaSurface = Pi * surface * surface * lightSubpathsPerSet;
             Integrator.mergeEtaMedium = (4.0f / 3.0f) * Pi * medium * medium * medium * lightSubpathsPerSet;
         }
@@ -1034,7 +1036,7 @@ namespace pbrt
                     Float misWeight = 0.0f;
                     AovSample strategyAov = t == 1 && camera.GetFilm().GetAovBuffer() != null ? camera.GetFilm().GetAovBuffer().CreateSample() : aov;
                     SampledSpectrum Lpath = BDPT.ConnectBDPT(this, ref lambda, lightVertices, cameraVertices, s, t, lightSampler, camera, sampler,
-                                                            ref pFilmNew, ref misWeight, sensor, -ray.d, strategyAov);
+                                                            &pFilmNew, &misWeight, sensor, -ray.d, strategyAov);
                     if (MergedShareOnly)
                     {
                         continue;
@@ -1138,7 +1140,9 @@ namespace pbrt
                 mergeFound = found;
             }
             Point2i pixel = CurrentPixel;
-            PixelRadii(pixel, out Float surfaceRadiusHere, out Float mediumRadiusHere);
+            Float mediumRadiusHere;
+            Float surfaceRadiusHere;
+            PixelRadii(pixel, &surfaceRadiusHere, &mediumRadiusHere);
             // ("vcmplus") The statistics of the pixel: a pixel is rendered by one thread at a time
             VcmPixelRadius[] radii = pixelRadii;
             int pixelIndex = -1;
@@ -1266,8 +1270,8 @@ namespace pbrt
                 pstd.optional<Point2f> pFilmNew = default;
                 Float misWeight = 0.0f;
                 AovSample splatAov = camera.GetFilm().GetAovBuffer() != null ? camera.GetFilm().GetAovBuffer().CreateSample() : null;
-                SampledSpectrum Lpath = BDPT.ConnectBDPT(this, ref lambda, lightVertices, cameraVertices, s, 1, lightSampler, camera, sampler, ref pFilmNew,
-                                                        ref misWeight, sensor, default, splatAov);
+                SampledSpectrum Lpath = BDPT.ConnectBDPT(this, ref lambda, lightVertices, cameraVertices, s, 1, lightSampler, camera, sampler, &pFilmNew,
+                                                        &misWeight, sensor, default, splatAov);
                 if ((bool)Lpath)
                 {
                     CHECK(pFilmNew.has_value());

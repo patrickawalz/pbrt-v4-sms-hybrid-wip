@@ -524,7 +524,7 @@ namespace pbrt
 
         // The point of the disk for the random numbers (e0, e1) in [0,1)^2, with the density 1 / SolidAngle in solid angle from the point. iterations is the number of
         // iterations of the inversion.
-        public void Sample(double e0, double e1, out double x, out double y, out double z, out int iterations)
+        public unsafe void Sample(double e0, double e1, out double x, out double y, out double z, out int iterations)
         {
             double xu, yu, zu;
             iterations = 0;
@@ -561,7 +561,7 @@ namespace pbrt
                 {
                     phi = Math.PI - phi;
                 }
-                LocalFromAzimuth(phi, e1, out xu, out yu, out zu);
+                LocalFromAzimuth(phi, e1, &xu, &yu, &zu);
             }
             else if (mapping == DiskSolidAngleMapping.Concentric)
             {
@@ -632,7 +632,7 @@ namespace pbrt
                 {
                     phi = Math.PI - phi;
                 }
-                LocalFromAzimuth(phi, radius * radius, out xu, out yu, out zu);
+                LocalFromAzimuth(phi, radius * radius, &xu, &yu, &zu);
             }
             else
             {
@@ -661,16 +661,16 @@ namespace pbrt
         }
 
         // The direction of the sphere at the azimuth phi (from the major axis), at the fraction v of the arc from the pole to the boundary of the ellipse
-        void LocalFromAzimuth(double phi, double v, out double xu, out double yu, out double zu)
+        unsafe void LocalFromAzimuth(double phi, double v, double* xu, double* yu, double* zu)
         {
             double sinPhi = std.sin(phi), cosPhi = std.cos(phi);
             double radius = a * b / std.sqrt(a * a * sinPhi * sinPhi + b * b * cosPhi * cosPhi);
             double boundaryHeight = std.sqrt(std.max(0.0, 1.0 - radius * radius));
             double height = 1.0 - (1.0 - boundaryHeight) * v;
             double sphereRadius = std.sqrt(std.max(0.0, 1.0 - height * height));
-            xu = sphereRadius * cosPhi;
-            yu = sphereRadius * sinPhi;
-            zu = height;
+            *xu = sphereRadius * cosPhi;
+            *yu = sphereRadius * sinPhi;
+            *zu = height;
         }
     }
 }

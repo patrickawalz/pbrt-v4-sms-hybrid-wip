@@ -327,17 +327,18 @@ namespace pbrt
             buffer = new openpgl.ImageSpaceGuidingBuffer(config);
         }
 
-        private bool BufferPixel(out openpgl.Vector2i at)
+        private unsafe bool BufferPixel(openpgl.Vector2i* at)
         {
-            at = new openpgl.Vector2i(pixel.x - bufferOrigin.x, pixel.y - bufferOrigin.y);
-            return buffer != null && at.x >= 0 && at.y >= 0 && at.x < bufferResolution.x && at.y < bufferResolution.y;
+            *at = new openpgl.Vector2i(pixel.x - bufferOrigin.x, pixel.y - bufferOrigin.y);
+            return buffer != null && at->x >= 0 && at->y >= 0 && at->x < bufferResolution.x && at->y < bufferResolution.y;
         }
 
         // One sample of a pixel for the image-space guiding buffer: all the light of the path as one number, and at the first point of the
         // path (a surface, or a point of a medium: `volume`) the albedo and the normal (for a medium, the direction of the ray of the camera)
-        public void PixelSample(Float light, bool volume, Float albedo, Vector3f normal)
+        public unsafe void PixelSample(Float light, bool volume, Float albedo, Vector3f normal)
         {
-            if (!BufferPixel(out openpgl.Vector2i at) || Float.IsNaN(light) || Float.IsInfinity(light) || light < 0)
+            openpgl.Vector2i at;
+            if (!BufferPixel(&at) || Float.IsNaN(light) || Float.IsInfinity(light) || light < 0)
             {
                 return;
             }
@@ -367,9 +368,10 @@ namespace pbrt
         }
 
         // The volume scattering probability for the ray of the camera of this pixel, or -1 where the buffer has none yet
-        public Float PixelVolumeScatterProbability()
+        public unsafe Float PixelVolumeScatterProbability()
         {
-            if (!vsp || !vspCamera || !BufferPixel(out openpgl.Vector2i at) || !buffer.isReady())
+            openpgl.Vector2i at;
+            if (!vsp || !vspCamera || !BufferPixel(&at) || !buffer.isReady())
             {
                 return -1;
             }
@@ -380,9 +382,10 @@ namespace pbrt
         // The probability that a path of this pixel survives the roulette at a point: `adjoint` is the light that the field has leave the
         // point towards where the path came from (-1 where the point has no distribution), `weight` the weight of the path at the point.
         // -1 where there is nothing to decide with, and the roulette of the integrator decides.
-        public Float Survival(Float adjoint, Float weight)
+        public unsafe Float Survival(Float adjoint, Float weight)
         {
-            if (!roulette || !(adjoint > 0) || Float.IsInfinity(adjoint) || !(weight > 0) || Float.IsInfinity(weight) || !BufferPixel(out openpgl.Vector2i at) || !buffer.isReady())
+            openpgl.Vector2i at;
+            if (!roulette || !(adjoint > 0) || Float.IsInfinity(adjoint) || !(weight > 0) || Float.IsInfinity(weight) || !BufferPixel(&at) || !buffer.isReady())
             {
                 return -1;
             }

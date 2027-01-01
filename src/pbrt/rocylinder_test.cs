@@ -160,7 +160,9 @@ namespace pbrt
             double chord = std.cos(Math.PI / sides);
             RocylinderMesh inside = new RocylinderMesh(segment, 1500, sides, chord * (1 - 1e-4)), outside = new RocylinderMesh(segment, 1500, sides, (1 + 1e-4) / chord);
             Random random = new Random(11);
-            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
+            Vector3<double> high;
+            Vector3<double> low;
+            segment.Bounds(&low, &high);
             Vector3<double> center = 0.5 * (low + high);
             double size = Length(high - low);
             total = missed = extra = 0;
@@ -181,16 +183,18 @@ namespace pbrt
         }
 
         // Rays at a low angle to the strand (1 to 10 degrees), and rays across it within a degree of the planes of its disks
-        private static void Graze(RocapSegment segment, int rays, bool across, out int total, out int missed, out int extra, out double worstT, out double worstSurface)
+        private static void Graze(RocapSegment segment, int rays, bool across, int* total, int* missed, int* extra, double* worstT, double* worstSurface)
         {
             const int sides = 96;
             double chord = std.cos(Math.PI / sides);
             RocylinderMesh inside = new RocylinderMesh(segment, 1500, sides, chord * (1 - 1e-4)), outside = new RocylinderMesh(segment, 1500, sides, (1 + 1e-4) / chord);
             Random random = new Random(23);
-            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
+            Vector3<double> high;
+            Vector3<double> low;
+            segment.Bounds(&low, &high);
             double size = Length(high - low);
-            total = missed = extra = 0;
-            worstT = worstSurface = 0;
+            *total = *missed = *extra = 0;
+            *worstT = *worstSurface = 0;
             double worstNormal = 0;
             for (int k = 0; k < rays; ++k)
             {
@@ -217,7 +221,7 @@ namespace pbrt
                     dir = -dir;
                 }
                 Vector3<double> origin = target - dir * (2 * size);
-                Check(segment, origin, dir, inside, outside, size, ref total, ref missed, ref extra, ref worstT, ref worstSurface, ref worstNormal);
+                Check(segment, origin, dir, inside, outside, size, ref *total, ref *missed, ref *extra, ref *worstT, ref *worstSurface, ref worstNormal);
             }
         }
 
@@ -250,7 +254,12 @@ namespace pbrt
                 for (int which = 0; which < 3; ++which)
                 {
                     RocapSegment segment = which == 0 ? Hook(0.12, 0.12, 0.12, 0.12) : which == 1 ? Hook(0.02, 0.03, 0.02, 0.025) : Hook(0.3, 0.2, 0.06, 0.02);
-                    Graze(segment, 800, across == 1, out int total, out int missed, out int extra, out double worstT, out double worstSurface);
+                    double worstSurface;
+                    double worstT;
+                    int extra;
+                    int missed;
+                    int total;
+                    Graze(segment, 800, across == 1, &total, &missed, &extra, &worstT, &worstSurface);
                     Console.WriteLine("rocylinder (" + Mode() + ") " + (across == 1 ? "rays across" : "grazing rays") + ", " + (which == 0 ? "constant" : which == 1 ? "thin" : "tapered") + ": hits " +
                                       total + " missed " + missed + " extra " + extra + " worst t " + worstT + " surface " + worstSurface);
                     CHECK_GT(total, 400);

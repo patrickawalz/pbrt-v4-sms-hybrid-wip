@@ -753,7 +753,7 @@ namespace pbrt
             // The rotation closest to the upper left 3x3 matrix, found in double precision and stored as a Float quaternion
             double w, x, y, z;
             RotationOfClosestFit((double)m[0][0], (double)m[0][1], (double)m[0][2], (double)m[1][0], (double)m[1][1],
-                                 (double)m[1][2], (double)m[2][0], (double)m[2][1], (double)m[2][2], out w, out x, out y, out z);
+                                 (double)m[1][2], (double)m[2][0], (double)m[2][1], (double)m[2][2], &w, &x, &y, &z);
             *R = new Quaternion(new Vector3f((Float)x, (Float)y, (Float)z), (Float)w);
 
             // The stretch S = R^T M with the rotation as it is stored, so that R * S gives back the matrix
@@ -778,13 +778,13 @@ namespace pbrt
         // The eigenvector is a row of the cofactor matrix of N - x I (which has rank 3 and is a multiple of q q^T).
         public static void RotationOfClosestFit(double m00, double m01, double m02, double m10, double m11, double m12,
                                                   double m20, double m21, double m22,
-                                                  out double w, out double x, out double y, out double z)
+                                                  double* w, double* x, double* y, double* z)
         {
             double sumSquares = m00 * m00 + m01 * m01 + m02 * m02 + m10 * m10 + m11 * m11 + m12 * m12 + m20 * m20 + m21 * m21 + m22 * m22;
             if (!(sumSquares > 0))
             {
-                w = 1;
-                x = y = z = 0;
+                *w = 1;
+                *x = *y = *z = 0;
                 return;
             }
 
@@ -819,7 +819,7 @@ namespace pbrt
             double c0;
             {
                 double r0, r1, r2, r3;
-                CofactorRow(n00, n01, n02, n03, n11, n12, n13, n22, n23, n33, 0, out r0, out r1, out r2, out r3);
+                CofactorRow(n00, n01, n02, n03, n11, n12, n13, n22, n23, n33, 0, &r0, &r1, &r2, &r3);
                 c0 = n00 * r0 + n01 * r1 + n02 * r2 + n03 * r3;
             }
 
@@ -845,7 +845,7 @@ namespace pbrt
             {
                 double c00, c01, c02, c03;
                 CofactorRow(n00 - lambda, n01, n02, n03, n11 - lambda, n12, n13, n22 - lambda, n23, n33 - lambda, row,
-                            out c00, out c01, out c02, out c03);
+                            &c00, &c01, &c02, &c03);
                 double norm = c00 * c00 + c01 * c01 + c02 * c02 + c03 * c03;
                 if (norm > best)
                 {
@@ -859,14 +859,14 @@ namespace pbrt
             double length = std.sqrt(best);
             if (!(length > 0))
             {
-                w = 1;
-                x = y = z = 0;
+                *w = 1;
+                *x = *y = *z = 0;
                 return;
             }
-            w = b0 / length;
-            x = b1 / length;
-            y = b2 / length;
-            z = b3 / length;
+            *w = b0 / length;
+            *x = b1 / length;
+            *y = b2 / length;
+            *z = b3 / length;
         }
 
         private static double Det3(double a, double b, double c, double d, double e, double f, double g, double h, double i)
@@ -877,33 +877,33 @@ namespace pbrt
         // The cofactors C_row,0 .. C_row,3 of a symmetric 4x4 matrix (the entries a_ij with i <= j are given)
         private static void CofactorRow(double a00, double a01, double a02, double a03, double a11, double a12, double a13,
                                         double a22, double a23, double a33, int row,
-                                        out double c0, out double c1, out double c2, out double c3)
+                                        double* c0, double* c1, double* c2, double* c3)
         {
             switch (row)
             {
                 case 0:
-                    c0 = Det3(a11, a12, a13, a12, a22, a23, a13, a23, a33);
-                    c1 = -Det3(a01, a12, a13, a02, a22, a23, a03, a23, a33);
-                    c2 = Det3(a01, a11, a13, a02, a12, a23, a03, a13, a33);
-                    c3 = -Det3(a01, a11, a12, a02, a12, a22, a03, a13, a23);
+                    *c0 = Det3(a11, a12, a13, a12, a22, a23, a13, a23, a33);
+                    *c1 = -Det3(a01, a12, a13, a02, a22, a23, a03, a23, a33);
+                    *c2 = Det3(a01, a11, a13, a02, a12, a23, a03, a13, a33);
+                    *c3 = -Det3(a01, a11, a12, a02, a12, a22, a03, a13, a23);
                     break;
                 case 1:
-                    c0 = -Det3(a01, a02, a03, a12, a22, a23, a13, a23, a33);
-                    c1 = Det3(a00, a02, a03, a02, a22, a23, a03, a23, a33);
-                    c2 = -Det3(a00, a01, a03, a02, a12, a23, a03, a13, a33);
-                    c3 = Det3(a00, a01, a02, a02, a12, a22, a03, a13, a23);
+                    *c0 = -Det3(a01, a02, a03, a12, a22, a23, a13, a23, a33);
+                    *c1 = Det3(a00, a02, a03, a02, a22, a23, a03, a23, a33);
+                    *c2 = -Det3(a00, a01, a03, a02, a12, a23, a03, a13, a33);
+                    *c3 = Det3(a00, a01, a02, a02, a12, a22, a03, a13, a23);
                     break;
                 case 2:
-                    c0 = Det3(a01, a02, a03, a11, a12, a13, a13, a23, a33);
-                    c1 = -Det3(a00, a02, a03, a01, a12, a13, a03, a23, a33);
-                    c2 = Det3(a00, a01, a03, a01, a11, a13, a03, a13, a33);
-                    c3 = -Det3(a00, a01, a02, a01, a11, a12, a03, a13, a23);
+                    *c0 = Det3(a01, a02, a03, a11, a12, a13, a13, a23, a33);
+                    *c1 = -Det3(a00, a02, a03, a01, a12, a13, a03, a23, a33);
+                    *c2 = Det3(a00, a01, a03, a01, a11, a13, a03, a13, a33);
+                    *c3 = -Det3(a00, a01, a02, a01, a11, a12, a03, a13, a23);
                     break;
                 default:
-                    c0 = -Det3(a01, a02, a03, a11, a12, a13, a12, a22, a23);
-                    c1 = Det3(a00, a02, a03, a01, a12, a13, a02, a22, a23);
-                    c2 = -Det3(a00, a01, a03, a01, a11, a13, a02, a12, a23);
-                    c3 = Det3(a00, a01, a02, a01, a11, a12, a02, a12, a22);
+                    *c0 = -Det3(a01, a02, a03, a11, a12, a13, a12, a22, a23);
+                    *c1 = Det3(a00, a02, a03, a01, a12, a13, a02, a22, a23);
+                    *c2 = -Det3(a00, a01, a03, a01, a11, a13, a02, a12, a23);
+                    *c3 = Det3(a00, a01, a02, a01, a11, a12, a02, a12, a22);
                     break;
             }
         }

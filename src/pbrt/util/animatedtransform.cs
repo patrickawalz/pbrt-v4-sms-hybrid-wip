@@ -176,9 +176,9 @@ namespace pbrt
         // (not in pbrt-v4) Whether every key is a similarity (a rotation, a translation and one uniform scale, no shear), with the
         // same scale in all of them; the scale is returned (1 for rigid keys). Then Interpolate() is a similarity with that scale at
         // every time, normals only rotate, and areas are multiplied by scale squared.
-        public bool IsSimilarity(out Float scale)
+        public bool IsSimilarity(Float* scale)
         {
-            scale = 1;
+            *scale = 1;
             for (int i = 0; i < nKeys; ++i)
             {
                 SquareMatrix4 m = keyTransforms[i].GetMatrix();
@@ -192,8 +192,8 @@ namespace pbrt
                     std.abs(Dot(c1, c2)) > tolerance * s)
                     return false;
                 if (i == 0)
-                    scale = s;
-                else if (std.abs(s - scale) > 1e-4f * scale)
+                    *scale = s;
+                else if (std.abs(s - *scale) > 1e-4f * *scale)
                     return false;
             }
             return true;

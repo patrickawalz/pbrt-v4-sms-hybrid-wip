@@ -890,14 +890,14 @@ namespace pbrt
             return value;
         }
 
-        private Float Shares(Vector3f wo, out Float retro, out Float glare, out Float diffuse)
+        private Float Shares(Vector3f wo, Float* retro, Float* glare, Float* diffuse)
         {
             Float covered = Covered(wo.z);
-            retro = covered * table.total;
+            *retro = covered * table.total;
             FrDielectricPolarised(wo.z, eta, out Float fs, out Float fp, out Float _, out Float _);
-            glare = covered * 0.5f * (fs + fp);
-            diffuse = (1 - covered) * baseReflectance.Average();
-            return retro + glare + diffuse + 1e-9f;
+            *glare = covered * 0.5f * (fs + fp);
+            *diffuse = (1 - covered) * baseReflectance.Average();
+            return *retro + *glare + *diffuse + 1e-9f;
         }
 
         public override Float PDF(Vector3f wo, Vector3f wi, TransportMode mode, BxDFReflTransFlags sampleFlags)
@@ -906,7 +906,10 @@ namespace pbrt
             {
                 return 0;
             }
-            Float sum = Shares(wo, out Float retro, out Float glare, out Float diffuse);
+            Float diffuse;
+            Float glare;
+            Float retro;
+            Float sum = Shares(wo, &retro, &glare, &diffuse);
             Float pdf = diffuse / sum * CosineHemispherePDF(wi.z) + glare / sum * CosineHemispherePDF(wi.z);
             Float epsilon = AngleBetween(wo, wi);
             int bin = RetroBeadTable.BinOf(epsilon);
@@ -924,7 +927,10 @@ namespace pbrt
             {
                 return default;
             }
-            Float sum = Shares(wo, out Float retro, out Float glare, out Float diffuse);
+            Float diffuse;
+            Float glare;
+            Float retro;
+            Float sum = Shares(wo, &retro, &glare, &diffuse);
             Float pick = uc * sum;
             Vector3f wi;
             BxDFFlags flags;

@@ -37,9 +37,9 @@ namespace pbrt
         public override DirectionCone NormalBounds() { return DirectionCone.EntireSphere(); }
 
         // The nearest ray parameter t in (0, tMax] of the sphere, in double precision; false if there is none
-        bool Solve(Ray r, Float tMax, out double tHit)
+        bool Solve(Ray r, Float tMax, double* tHit)
         {
-            tHit = 0;
+            *tHit = 0;
             double ox = r.o.x - cx, oy = r.o.y - cy, oz = r.o.z - cz;
             double dx = r.d.x, dy = r.d.y, dz = r.d.z;
             double a = dx * dx + dy * dy + dz * dz;
@@ -70,11 +70,11 @@ namespace pbrt
             {
                 return false;
             }
-            tHit = t0;
-            if (tHit <= 0)
+            *tHit = t0;
+            if (*tHit <= 0)
             {
-                tHit = t1;
-                if (tHit > tMax)
+                *tHit = t1;
+                if (*tHit > tMax)
                 {
                     return false;
                 }
@@ -85,7 +85,7 @@ namespace pbrt
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float tMax = Infinity)
         {
             double t;
-            if (!Solve(ray, tMax, out t))
+            if (!Solve(ray, tMax, &t))
             {
                 return default;
             }
@@ -125,7 +125,7 @@ namespace pbrt
         public override bool IntersectP(Ray ray, Float tMax = Infinity)
         {
             double t;
-            return Solve(ray, tMax, out t);
+            return Solve(ray, tMax, &t);
         }
 
         public override Float Area() { return (Float)(4 * Math.PI * radius * radius); }

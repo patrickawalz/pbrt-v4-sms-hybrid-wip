@@ -74,7 +74,7 @@ namespace pbrt
         private const int MaxInstanceGroups = 64;
 
         // PlySimulator Public Methods
-        public static PlyScatteringTable Run(PlyDescription ply, PlySimulationSettings settings, Action<string> log)
+        public static unsafe PlyScatteringTable Run(PlyDescription ply, PlySimulationSettings settings, Action<string> log)
         {
             double thetaMax = settings.thetaMaxDegrees * Math.PI / 180;
             double hMax = ply.plyRadius + ply.BeamCut;
@@ -117,7 +117,7 @@ namespace pbrt
                             double h = table.Position(n);
                             for (int r = 0; r < settings.raysPerInstance; ++r)
                             {
-                                TraceBeamRay(ply, settings, geometry, theta, h, ref rng, n, localMiss, localLost, localRefl, localHigh, bins);
+                                TraceBeamRay(ply, settings, geometry, theta, h, &rng, n, localMiss, localLost, localRefl, localHigh, bins);
                             }
                         }
                     }
@@ -173,11 +173,11 @@ namespace pbrt
         }
 
         // The part of the beam that goes into each of the three distributions, as the sums of the table over the sphere (a check)
-        public static void Energy(PlyScatteringTable table, int m, int n, int k, out double miss, out double refl, out double high)
+        public static unsafe void Energy(PlyScatteringTable table, int m, int n, int k, double* miss, double* refl, double* high)
         {
-            miss = table.rd[m * table.positionCount + n];
-            refl = 0;
-            high = 0;
+            *miss = table.rd[m * table.positionCount + n];
+            *refl = 0;
+            *high = 0;
             int reflBase = table.ReflIndex(m, n), highBase = table.HighIndex(m, n, k);
             for (int a = 0; a < table.thetaBins; ++a)
             {
@@ -185,8 +185,8 @@ namespace pbrt
                 for (int b = 0; b < table.phiBins; ++b)
                 {
                     int bin = a * table.phiBins + b;
-                    refl += table.refl[reflBase + bin] * solid;
-                    high += table.high[highBase + bin] * solid;
+                    *refl += table.refl[reflBase + bin] * solid;
+                    *high += table.high[highBase + bin] * solid;
                 }
             }
         }
@@ -202,7 +202,7 @@ namespace pbrt
             return h ^ (h >> 31);
         }
 
-        private static void TraceBeamRay(PlyDescription ply, PlySimulationSettings settings, PlyInstance geometry, double theta, double h, ref SimRng rng, int n,
+        private static unsafe void TraceBeamRay(PlyDescription ply, PlySimulationSettings settings, PlyInstance geometry, double theta, double h, SimRng* rng, int n,
                                          double[] miss, double[] lost, double[] refl, double[] high, int bins)
         {
             float cosT = (float)std.cos(theta), sinT = (float)std.sin(theta);
@@ -213,8 +213,8 @@ namespace pbrt
             // spread by the divergence of the beam, lambda / (pi w0), the deviation of it half of that
             float spatial = (float)(ply.beamWaist / 2);
             float angular = (float)(ply.wavelength / (2 * Math.PI * ply.beamWaist));
-            rng.Gaussian(out float g1, out float g2);
-            rng.Gaussian(out float a1, out float a2);
+            rng->Gaussian(out float g1, out float g2);
+            rng->Gaussian(out float a1, out float a2);
             Vector3 direction = Vector3.Normalize(-toLight + a1 * angular * e1 + a2 * angular * e2);
             Vector3 waist = new Vector3((float)h, 0, 0) + g1 * spatial * e1 + g2 * spatial * e2;
             float boundRadius = (float)ply.plyRadius;
@@ -271,7 +271,7 @@ namespace pbrt
                 bool reflect;
                 Vector3 next;
                 float factor = 1;
-                if (!Scatter(direction, normal, etaRatio, (float)ply.fiberRoughness, ref rng, out reflect, out next, out factor))
+                if (!Scatter(direction, normal, etaRatio, (float)ply.fiberRoughness, rng, &reflect, &next, &factor))
                 {
                     lost[n] += weight;
                     return;
@@ -297,7 +297,7 @@ namespace pbrt
                 if (depth > 6 && weight < 0.25f)
                 {
                     float survive = std.max(weight, 0.05f);
-                    if (rng.Uniform() >= survive)
+                    if (rng->Uniform() >= survive)
                     {
                         return;
                     }
@@ -332,22 +332,22 @@ namespace pbrt
         // The rough dielectric surface: the choice of reflection or refraction by the Fresnel term of a visible microfacet normal. The
         // weight is that of the masking and shadowing of the single scattering of the microfacets. False where the light is lost
         // (the sample goes below the surface).
-        private static bool Scatter(Vector3 direction, Vector3 normal, float eta, float alpha, ref SimRng rng, out bool reflect, out Vector3 next, out float weight)
+        private static unsafe bool Scatter(Vector3 direction, Vector3 normal, float eta, float alpha, SimRng* rng, bool* reflect, Vector3* next, float* weight)
         {
-            weight = 1;
+            *weight = 1;
             Vector3 wo = -direction;
             if (alpha < 1e-3f)
             {
                 float cosI = Vector3.Dot(wo, normal);
                 float fresnel = Fresnel(cosI, eta);
-                if (rng.Uniform() < fresnel)
+                if (rng->Uniform() < fresnel)
                 {
-                    reflect = true;
-                    next = direction + 2 * cosI * normal;
-                    return Vector3.Dot(next, normal) > 0;
+                    *reflect = true;
+                    *next = direction + 2 * cosI * normal;
+                    return Vector3.Dot(*next, normal) > 0;
                 }
-                reflect = false;
-                return Refract(wo, normal, eta, out next);
+                *reflect = false;
+                return Refract(wo, normal, eta, out *next);
             }
             // The frame of the normal
             Vector3 tangent = std.abs(normal.X) > 0.9f ? new Vector3(0, 1, 0) : new Vector3(1, 0, 0);
@@ -356,38 +356,38 @@ namespace pbrt
             Vector3 local = new Vector3(Vector3.Dot(wo, tangent), Vector3.Dot(wo, bitangent), Vector3.Dot(wo, normal));
             if (local.Z <= 1e-4f)
             {
-                reflect = true;
-                next = default;
+                *reflect = true;
+                *next = default;
                 return false;
             }
-            Vector3 half = SampleVisibleNormal(local, alpha, rng.Uniform(), rng.Uniform());
+            Vector3 half = SampleVisibleNormal(local, alpha, rng->Uniform(), rng->Uniform());
             Vector3 m = half.X * tangent + half.Y * bitangent + half.Z * normal;
             float cosM = Vector3.Dot(wo, m);
             float fresnelM = Fresnel(cosM, eta);
             float lambdaI = Lambda(local.Z, alpha);
-            if (rng.Uniform() < fresnelM)
+            if (rng->Uniform() < fresnelM)
             {
-                reflect = true;
-                next = direction + 2 * cosM * m;
-                float cosO = Vector3.Dot(next, normal);
+                *reflect = true;
+                *next = direction + 2 * cosM * m;
+                float cosO = Vector3.Dot(*next, normal);
                 if (cosO <= 1e-4f)
                 {
                     return false;
                 }
-                weight = (1 + lambdaI) / (1 + lambdaI + Lambda(cosO, alpha));
+                *weight = (1 + lambdaI) / (1 + lambdaI + Lambda(cosO, alpha));
                 return true;
             }
-            reflect = false;
-            if (!Refract(wo, m, eta, out next))
+            *reflect = false;
+            if (!Refract(wo, m, eta, out *next))
             {
                 return false;
             }
-            float cosT = -Vector3.Dot(next, normal);
+            float cosT = -Vector3.Dot(*next, normal);
             if (cosT <= 1e-4f)
             {
                 return false;
             }
-            weight = (1 + lambdaI) / (1 + lambdaI + Lambda(cosT, alpha));
+            *weight = (1 + lambdaI) / (1 + lambdaI + Lambda(cosT, alpha));
             return true;
         }
 

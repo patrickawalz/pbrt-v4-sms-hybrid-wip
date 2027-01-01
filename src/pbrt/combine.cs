@@ -60,7 +60,7 @@ namespace pbrt
                     surface.shading.n = new Normal3f(normal.x, normal.y, normal.z);
                     surface.n = surface.shading.n;
                     Attenuation whole;
-                    if (PolarisedPathIntegrator.SpecularAttenuation(bsdf.With(lobe), surface, bsdf.LocalToRender(wo), world, mode, out whole))
+                    if (PolarisedPathIntegrator.SpecularAttenuation(bsdf.With(lobe), surface, bsdf.LocalToRender(wo), world, mode, &whole))
                     {
                         polarised = PolarisedFacet.Normalise(whole, weight, new SampledSpectrum(1f), out matrix);
                     }

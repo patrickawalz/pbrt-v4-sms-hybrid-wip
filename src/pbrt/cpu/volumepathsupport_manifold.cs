@@ -280,9 +280,9 @@ namespace pbrt
         // The transmittance of the segments of a specular chain, from `x0` through the vertices to `target`: the volumes of the framework answer
         // for each segment, and what stands in the way of a segment makes it zero
         protected SampledSpectrum ChainTransmittance(Services rs, VolumeContext ctx, Interaction x0, ManifoldChainVertex[] chain, int n,
-                                                     Interaction target, out SampledSpectrum beamR)
+                                                     Interaction target, SampledSpectrum* beamR)
         {
-            beamR = new SampledSpectrum(1f);
+            *beamR = new SampledSpectrum(1f);
             SampledSpectrum T = new SampledSpectrum(1f);
             BoundaryStack stack = rs.stack;
             Interaction origin = x0;
@@ -291,7 +291,7 @@ namespace pbrt
                 Interaction next = i < n ? chain[i].surface.intr : target;
                 SampledSpectrum segmentR;
                 T *= ShadowTransmittance(rs, ctx, origin, next, stack, out segmentR, out BoundaryStack end);
-                beamR *= segmentR;
+                *beamR *= segmentR;
                 if (!T)
                 {
                     return T;
@@ -310,15 +310,15 @@ namespace pbrt
         // The factor of a specular vertex for a path that arrives from `wiPrev` (the direction to the previous point of the path), in the
         // radiance mode: the Fresnel reflectance of a mirror, the transmittance over the square of the relative index of a dielectric (the
         // static EvalSpecularTransmission of LuxCore, with the convention of pbrt's DielectricBxDF). False for a total internal reflection.
-        static bool SpecularFactor(ManifoldChainVertex vertex, Vector3f wiPrev, out SampledSpectrum factor)
+        static bool SpecularFactor(ManifoldChainVertex vertex, Vector3f wiPrev, SampledSpectrum* factor)
         {
-            factor = new SampledSpectrum(0f);
+            *factor = new SampledSpectrum(0f);
             ManifoldSurface surface = vertex.surface;
             Vector3f local = surface.bsdf.RenderToLocal(wiPrev);
             if (surface.conductor != null)
             {
-                factor = FrComplex(AbsCosTheta(local), surface.conductor.Eta(), surface.conductor.K());
-                return (bool)factor;
+                *factor = FrComplex(AbsCosTheta(local), surface.conductor.Eta(), surface.conductor.K());
+                return (bool)(*factor);
             }
             Float eta = surface.dielectric.Eta();
             Float cosTheta = CosTheta(local);
@@ -326,7 +326,7 @@ namespace pbrt
             {
                 // (the reflection of a dielectric: its Fresnel reflectance)
                 Float R = FrDielectric(cosTheta, eta);
-                factor = new SampledSpectrum(R);
+                *factor = new SampledSpectrum(R);
                 return R > 0;
             }
             Float etap = cosTheta > 0 ? eta : 1 / eta;
@@ -336,7 +336,7 @@ namespace pbrt
                 return false;
             }
             Float T = 1 - FrDielectric(cosTheta, eta);
-            factor = new SampledSpectrum(T / (etap * etap));
+            *factor = new SampledSpectrum(T / (etap * etap));
             return T > 0;
         }
 
@@ -452,7 +452,7 @@ namespace pbrt
                 if (options.cache.Lookup(seedKey, seedLightIndex, seedMesh, mirrorMode, out Point3f seedP, out Normal3f seedN, out failEvidence) &&
                     etaVertex == 1)
                 {
-                    hasSeed = ManifoldSolver.InitSeedVertex(seedP, seedN, etaVertex, out seedVertex);
+                    hasSeed = ManifoldSolver.InitSeedVertex(seedP, seedN, etaVertex, &seedVertex);
                 }
             }
             // A cell that failed twice gets a probe of a small budget: the outcome of a solve is nearly the same for the same cell
@@ -465,7 +465,8 @@ namespace pbrt
                 options.cache.Lookup(seedKey, seedLightIndex, seedMesh, mirrorMode, out Point3f rescueP, out Normal3f rescueN, out uint unusedEvidence))
             {
                 // The rescue of a failure: the entry is read again at the time of the failure (the solves of other threads keep storing)
-                ManifoldSolver.InitSeedVertex(rescueP, rescueN, etaVertex, out ManifoldVertex rescueVertex);
+                ManifoldVertex rescueVertex;
+                ManifoldSolver.InitSeedVertex(rescueP, rescueN, etaVertex, &rescueVertex);
                 solveOk = ManifoldSolver.SolveSingleVertex(tracer, x0, x0.time, ep, shadowSurface, etaVertex, options.maxIterations, true, rescueVertex,
                                                            out vtx, out finalIntr, out finalBsdf, out solvedG, out solvedDet1, out solvedDet2);
             }
@@ -565,8 +566,9 @@ namespace pbrt
                                                          ManifoldSurface shadowSurface)
         {
             SampledSpectrum none = new SampledSpectrum(0f);
+            SampledSpectrum exactLit;
             if (SampleLdExactSpecular(rs, ctx, x0, bsdf, phase, light, sampleDensity, ls, ep, tracer, shadowSurface, -1, shadowSurface.reflects && shadowSurface.dielectric != null,
-                                      out SampledSpectrum exactLit))
+                                      &exactLit))
             {
                 return exactLit;
             }
@@ -578,8 +580,11 @@ namespace pbrt
             // walks are for the other solutions of the connection (a walk that ends on the solution of the line is a walk that found none of them)
             SampledSpectrum total = none;
             CasterKey lineKey = new CasterKey(shadowSurface.intr.material, shadowSurface.intr.areaLight);
-            bool hasFirst = manifold.sms.FirstSolution(tracer, x0, ep, lineKey, shadowSurface.reflects, manifold.maxIterations, out ManifoldSurface lineSurface, out ManifoldVertex firstVertex,
-                                                       out SurfaceInteraction firstIntr, out BSDF firstBsdf, out Float firstG, out Float firstSlack);
+            Float firstSlack;
+            Float firstG;
+            ManifoldVertex firstVertex;
+            bool hasFirst = manifold.sms.FirstSolution(tracer, x0, ep, lineKey, shadowSurface.reflects, manifold.maxIterations, out ManifoldSurface lineSurface, &firstVertex,
+                                                       out SurfaceInteraction firstIntr, out BSDF firstBsdf, &firstG, &firstSlack);
             if (hasFirst)
             {
                 ManifoldChainVertex[] first = new ManifoldChainVertex[1];
@@ -633,9 +638,9 @@ namespace pbrt
         // surface of the line (`shadowSurface`) or the one chosen among all (`objectIndex`). False where the object's solutions are not known exactly.
         bool SampleLdExactSpecular(Services rs, VolumeContext ctx, Interaction x0, BSDF bsdf, PhaseFunction phase, Light light, Float sampleDensity,
                                    LightLiSample ls, ManifoldEndpoint ep, IntegratorManifoldTracer tracer, ManifoldSurface shadowSurface, int objectIndex,
-                                   bool reflect, out SampledSpectrum lit)
+                                   bool reflect, SampledSpectrum* lit)
         {
-            lit = new SampledSpectrum(0f);
+            *lit = new SampledSpectrum(0f);
             CasterKey key = objectIndex >= 0 ? manifold.sms.KeyAt(objectIndex) : new CasterKey(shadowSurface.intr.material, shadowSurface.intr.areaLight);
             List<ManifoldSurface> surfaces = new List<ManifoldSurface>();
             List<ManifoldVertex> vertices = new List<ManifoldVertex>();
@@ -685,11 +690,11 @@ namespace pbrt
                 single[0].surface = surfaces[i];
                 ctx.smsCaster = surfaces[i];
                 SampledSpectrum solution = AssembleThroughSpecular(rs, ctx, x0, bsdf, phase, light, sampleDensity, ls, ep, single, 1, terms[i], true);
-                lit += factors != null ? solution * factors[i] : solution;
+                *lit += factors != null ? solution * factors[i] : solution;
             }
             ctx.smsExact = false;
             ctx.manifoldBalance = savedBalance;
-            ManifoldStats.Count((bool)lit ? "sms-exact-lit" : "sms-black");
+            ManifoldStats.Count((bool)(*lit) ? "sms-exact-lit" : "sms-black");
             return true;
         }
 
@@ -810,13 +815,13 @@ namespace pbrt
 
         // The straight line from `origin` to the end `ep` (or along `direction`) has a surface that bends the light and that the solver models (the first, as
         // the estimates through the surfaces of the line take it), or none
-        protected SurfaceInteraction StraightSpecularBlocker(Interaction origin, Vector3f direction, Float tMax, out Ray blockerRay)
+        protected SurfaceInteraction StraightSpecularBlocker(Interaction origin, Vector3f direction, Float tMax, Ray* blockerRay)
         {
             // (a line to a point ends at the point: past a surface that does not stop it, the rest of the line is the ray to the point)
             bool toPoint = !std.isinf(tMax);
             Point3f target = origin.p() + direction;
             Ray ray = origin.SpawnRay(direction);
-            blockerRay = ray;
+            *blockerRay = ray;
             for (int guard = 0; guard < 64; ++guard)
             {
                 pstd.optional<ShapeIntersection> si = Intersect(ray, tMax);
@@ -826,7 +831,7 @@ namespace pbrt
                 }
                 if (StopsLine(si.value().intr, ray.d))
                 {
-                    blockerRay = ray;
+                    *blockerRay = ray;
                     return si.value().intr;
                 }
                 ray = toPoint ? si.value().intr.SpawnRayTo(target) : si.value().intr.SpawnRay(direction);
@@ -888,15 +893,19 @@ namespace pbrt
                 return none;
             }
             // (the reflections of a smooth dielectric that is a sphere, a cylinder or flat are known exactly, as those of a mirror)
-            if (SampleLdExactSpecular(rs, ctx, x0, bsdf, phase, light, sampleDensity, ls, ep, tracer, null, index, reflect, out SampledSpectrum exactLit))
+            SampledSpectrum exactLit;
+            if (SampleLdExactSpecular(rs, ctx, x0, bsdf, phase, light, sampleDensity, ls, ep, tracer, null, index, reflect, &exactLit))
             {
                 return exactLit;
             }
             // The solution that the solver finds from the seed aimed at the object (found with probability 1: no walks), then the walks for the others
             SampledSpectrum total = none;
             Float chooser = manifold.sms.ObjectProbability(index, light);
-            bool hasFirst = manifold.sms.FirstSolution(tracer, x0, ep, key, reflect, manifold.maxIterations, out ManifoldSurface aimSurface, out ManifoldVertex firstVertex,
-                                                       out SurfaceInteraction firstIntr, out BSDF firstBsdf, out Float firstG, out Float firstSlack);
+            Float firstSlack;
+            Float firstG;
+            ManifoldVertex firstVertex;
+            bool hasFirst = manifold.sms.FirstSolution(tracer, x0, ep, key, reflect, manifold.maxIterations, out ManifoldSurface aimSurface, &firstVertex,
+                                                       out SurfaceInteraction firstIntr, out BSDF firstBsdf, &firstG, &firstSlack);
             if (hasFirst)
             {
                 ManifoldChainVertex[] first = new ManifoldChainVertex[1];
@@ -922,8 +931,12 @@ namespace pbrt
                 return total + SampleLdBatchSpecularManifoldSampling(rs, ctx, x0, bsdf, phase, light, sampleDensity, ls, ep, tracer, null, index, reflect, hasFirst,
                                                                      firstVertex.p, firstSlack);
             }
-            if (!manifold.sms.WalkObject(tracer, x0, ep, index, reflect, ctx.lambda, manifold.maxIterations, rs, out ManifoldSurface caster, out ManifoldVertex vtx,
-                                         out SurfaceInteraction finalIntr, out BSDF finalBsdf, out Float solvedG, out Float solvedDet1, out Float solvedDet2))
+            Float solvedDet2;
+            Float solvedDet1;
+            Float solvedG;
+            ManifoldVertex vtx;
+            if (!manifold.sms.WalkObject(tracer, x0, ep, index, reflect, ctx.lambda, manifold.maxIterations, rs, out ManifoldSurface caster, &vtx,
+                                         out SurfaceInteraction finalIntr, out BSDF finalBsdf, &solvedG, &solvedDet1, &solvedDet2))
             {
                 ManifoldStats.Count("sms-first-failed");
                 return total;
@@ -1125,7 +1138,8 @@ namespace pbrt
                     ManifoldStats.Count("asm-same-side");
                 return none;
                 }
-                if (!SpecularFactor(chain[i], wi, out SampledSpectrum factor))
+                SampledSpectrum factor;
+                if (!SpecularFactor(chain[i], wi, &factor))
                 {
                     ManifoldStats.Count("asm-spec-tir");
                 return none;
@@ -1177,7 +1191,7 @@ namespace pbrt
                 return none;
             }
             SampledSpectrum beamR;
-            SampledSpectrum T = ChainTransmittance(rs, ctx, x0, chain, n, lightSample.pLight, out beamR);
+            SampledSpectrum T = ChainTransmittance(rs, ctx, x0, chain, n, lightSample.pLight, &beamR);
             if (!T)
             {
                 ManifoldStats.Count("asm-blocked");
@@ -1322,7 +1336,9 @@ namespace pbrt
             {
                 return 1;
             }
-            if (!ManifoldPairDensities(origin, originPdf, walkIntr, walkBsdf, hit, light, lambda, out Float scatterDensity, out Float lightDensity))
+            Float lightDensity;
+            Float scatterDensity;
+            if (!ManifoldPairDensities(origin, originPdf, walkIntr, walkBsdf, hit, light, lambda, &scatterDensity, &lightDensity))
             {
                 return 1;
             }
@@ -1371,8 +1387,10 @@ namespace pbrt
             }
             Vector3f wi = Normalize(cameraVertices[j + 1].p() - x0.p());
             Float originPdf = x0InMedium ? x0.mi.phase.PDF(x0.mi.wo, wi) : x0.bsdf.PDF(x0.si.wo, wi);
-            if (!ManifoldPairDensities(x0.GetInteraction(), originPdf, walkIntr, walkBsdf, hitVertex.si, hitVertex.si.areaLight, lambda, out Float scatterDensity,
-                                       out Float lightDensity))
+            Float lightDensity;
+            Float scatterDensity;
+            if (!ManifoldPairDensities(x0.GetInteraction(), originPdf, walkIntr, walkBsdf, hitVertex.si, hitVertex.si.areaLight, lambda, &scatterDensity,
+                                       &lightDensity))
             {
                 return 0;
             }
@@ -1405,7 +1423,9 @@ namespace pbrt
             Vector3f direction = Normalize(cameraVertices[t - 1].p() - cameraVertices[t - 2].p());
             Vector3f wi = Normalize(cameraVertices[j + 1].p() - x0.p());
             Float originPdf = x0InMedium ? x0.mi.phase.PDF(x0.mi.wo, wi) : x0.bsdf.PDF(x0.si.wo, wi);
-            if (!ManifoldPairDensitiesInfinite(x0.GetInteraction(), originPdf, walkIntr, walkBsdf, direction, soleInfiniteLight, lambda, out Float scatterDensity, out Float lightDensity))
+            Float lightDensity;
+            Float scatterDensity;
+            if (!ManifoldPairDensitiesInfinite(x0.GetInteraction(), originPdf, walkIntr, walkBsdf, direction, soleInfiniteLight, lambda, &scatterDensity, &lightDensity))
             {
                 return 0;
             }
@@ -1538,7 +1558,8 @@ namespace pbrt
             Float pLight = chosen.value().p * ls.pdf;
             bool toInfinity = light.Type() == LightType.DeltaDirection || light.Type() == LightType.Infinite;
             Vector3f lineDirection = toInfinity ? Normalize(ls.wi) : ls.pLight.p() - x0.p();
-            SurfaceInteraction lineBlocker = StraightSpecularBlocker(x0, lineDirection, toInfinity ? Infinity : 1 - ShadowEpsilon, out Ray lineRay);
+            Ray lineRay;
+            SurfaceInteraction lineBlocker = StraightSpecularBlocker(x0, lineDirection, toInfinity ? Infinity : 1 - ShadowEpsilon, &lineRay);
             if (lineBlocker == null)
             {
                 total += SampleLdUnblockedSpecular(rs, ctx, x0, bsdf, phase, light, pLight, ls);
@@ -1679,10 +1700,10 @@ namespace pbrt
         [ThreadStatic] public static Light unidirectionalLight;
 
         protected bool ManifoldPairDensities(Interaction origin, Float originPdf, List<SurfaceInteraction> walkIntr, List<BSDF> walkBsdf,
-                                             SurfaceInteraction hit, Light light, SampledWavelengths lambda, out Float scatterDensity, out Float lightDensity)
+                                             SurfaceInteraction hit, Light light, SampledWavelengths lambda, Float* scatterDensity, Float* lightDensity)
         {
-            scatterDensity = 0;
-            lightDensity = 0;
+            *scatterDensity = 0;
+            *lightDensity = 0;
             ManifoldStats.Count("pair-called");
             int n = walkIntr.Count;
             if (manifold == null || n < 1 || n > manifold.maxSpecular || light == null || !ManifoldNee.TakesLight(light) || light.Type() != LightType.Area ||
@@ -1773,18 +1794,19 @@ namespace pbrt
             ep.light = light;
             ep.pos = y;
             IntegratorManifoldTracer tracer = new IntegratorManifoldTracer(this, lambda);
-            if (!ManifoldSolver.ChainGeometry(tracer, origin.time, origin.p(), ep, chain, n, out Float geometricTerm))
+            Float geometricTerm;
+            if (!ManifoldSolver.ChainGeometry(tracer, origin.time, origin.p(), ep, chain, n, &geometricTerm))
             {
                 ManifoldStats.Count("pair-fail-6");
                 return false;
             }
             Vector3f towardHit = Normalize(y - pts[n]);
             Float cosLight = AbsDot(towardHit, hit.n);
-            scatterDensity = originPdf * ChainProbability(chain, n, pts) * geometricTerm * cosLight;
+            *scatterDensity = originPdf * ChainProbability(chain, n, pts) * geometricTerm * cosLight;
             LightSampleContext lightContext = new LightSampleContext(origin);
             Vector3f straight = Normalize(y - origin.p());
             Float pmf = SpecularLightPmf(lightContext, light);
-            lightDensity = manifold.sms != null
+            *lightDensity = manifold.sms != null
                 ? pmf * SpecularLightPointDensity(light, hit, -towardHit)
                 : pmf * light.PDF_Li(lightContext, straight, allowIncompletePdf) * AbsDot(straight, hit.n) / DistanceSquared(origin.p(), y);
             // The estimate of the manifold shares the path only where its solver, run from the origin to this point of the light, finds this very chain
@@ -1809,9 +1831,9 @@ namespace pbrt
                 }
                 smsHitChooser = n == 1 ? manifold.sms.ConnectionChooser(origin, new CasterKey(shadowSurface.intr.material, shadowSurface.intr.areaLight), pts[1], light,
                                                                         unblockedLine) : 1;
-                lightDensity *= smsHitChooser;
+                *lightDensity *= smsHitChooser;
                 ManifoldStats.Count("hit-sms");
-                return scatterDensity > 0 && lightDensity > 0 && !std.isnan(scatterDensity) && !std.isnan(lightDensity);
+                return *scatterDensity > 0 && *lightDensity > 0 && !std.isnan(*scatterDensity) && !std.isnan(*lightDensity);
             }
             if (unblockedLine || !ManifoldReproduces(tracer, origin, ep, shadowSurface, pts, n))
             {
@@ -1820,16 +1842,16 @@ namespace pbrt
                 return false;
             }
             ManifoldStats.Count("hit-reproduced");
-            return scatterDensity > 0 && lightDensity > 0 && !std.isnan(scatterDensity) && !std.isnan(lightDensity);
+            return *scatterDensity > 0 && *lightDensity > 0 && !std.isnan(*scatterDensity) && !std.isnan(*lightDensity);
         }
 
         // The densities of the two estimators of a path of the scattering function that went from the point `origin` through the delta surfaces `walk` and left
         // the scene in the direction `direction` to the infinite light: the walk's (of the direction it leaves in) and the manifold estimate's
         protected bool ManifoldPairDensitiesInfinite(Interaction origin, Float originPdf, List<SurfaceInteraction> walkIntr, List<BSDF> walkBsdf, Vector3f direction,
-                                                     Light light, SampledWavelengths lambda, out Float scatterDensity, out Float lightDensity)
+                                                     Light light, SampledWavelengths lambda, Float* scatterDensity, Float* lightDensity)
         {
-            scatterDensity = 0;
-            lightDensity = 0;
+            *scatterDensity = 0;
+            *lightDensity = 0;
             ManifoldStats.Count("inf-called");
             int n = walkIntr.Count;
             if (manifold == null || n < 1 || n > manifold.maxSpecular || light == null || light.Type() != LightType.Infinite || !(originPdf > 0))
@@ -1917,15 +1939,16 @@ namespace pbrt
             ep.isDir = true;
             ep.dir = direction;
             IntegratorManifoldTracer tracer = new IntegratorManifoldTracer(this, lambda);
-            if (!ManifoldSolver.ChainGeometry(tracer, origin.time, origin.p(), ep, chain, n, out Float geometricTerm))
+            Float geometricTerm;
+            if (!ManifoldSolver.ChainGeometry(tracer, origin.time, origin.p(), ep, chain, n, &geometricTerm))
             {
                 ManifoldStats.Count("inf-fail-6");
                 return false;
             }
-            scatterDensity = originPdf * ChainProbability(chain, n, pts) * geometricTerm;
+            *scatterDensity = originPdf * ChainProbability(chain, n, pts) * geometricTerm;
             pairEffectiveDensity = EffectiveDensity(light, ep, chain, n, pts, origin, null, geometricTerm, lambda);
             LightSampleContext lightContext = new LightSampleContext(origin);
-            lightDensity = InfiniteLightDensity(lightContext, direction);
+            *lightDensity = InfiniteLightDensity(lightContext, direction);
             smsHitPending = false;
             if (manifold.sms != null && (smsChain || (n == 1 && manifold.sms.Knows(shadowSurface))))
             {
@@ -1944,15 +1967,15 @@ namespace pbrt
                 }
                 smsHitChooser = n == 1 ? manifold.sms.ConnectionChooser(origin, new CasterKey(shadowSurface.intr.material, shadowSurface.intr.areaLight), pts[1], light,
                                                                         unblockedLine) : 1;
-                lightDensity *= smsHitChooser;
-                return scatterDensity > 0 && lightDensity > 0 && !std.isnan(scatterDensity) && !std.isnan(lightDensity);
+                *lightDensity *= smsHitChooser;
+                return *scatterDensity > 0 && *lightDensity > 0 && !std.isnan(*scatterDensity) && !std.isnan(*lightDensity);
             }
             if (unblockedLine || !ManifoldReproduces(tracer, origin, ep, shadowSurface, pts, n))
             {
                 ManifoldStats.Count("inf-fail-7");
                 return false;
             }
-            return scatterDensity > 0 && lightDensity > 0 && !std.isnan(scatterDensity) && !std.isnan(lightDensity);
+            return *scatterDensity > 0 && *lightDensity > 0 && !std.isnan(*scatterDensity) && !std.isnan(*lightDensity);
         }
 
         // The density with which the sampling of the lights gives a direction to the infinite lights (all of them: the path's geometry has the sum)
@@ -1970,7 +1993,9 @@ namespace pbrt
         protected Float ManifoldEscapeWeight(VolumeContext ctx, Interaction origin, Float originPdf, List<SurfaceInteraction> walkIntr, List<BSDF> walkBsdf, Vector3f direction,
                                              Light light, SampledWavelengths lambda)
         {
-            if (!ManifoldPairDensitiesInfinite(origin, originPdf, walkIntr, walkBsdf, direction, light, lambda, out Float scatterDensity, out Float lightDensity))
+            Float lightDensity;
+            Float scatterDensity;
+            if (!ManifoldPairDensitiesInfinite(origin, originPdf, walkIntr, walkBsdf, direction, light, lambda, &scatterDensity, &lightDensity))
             {
                 return 1;
             }
@@ -2068,12 +2093,12 @@ namespace pbrt
         // The light that reaches the camera vertex `pt` through the chain the manifold found, with the density of EffectiveDensity (0 when there is no
         // connection); `lit` is what SampleLd returns: the scattering at the vertex included, over the density of the choice of the light.
         public SampledSpectrum ManifoldEyeConnect(Vertex pt, SurfaceInteraction blocker, Ray blockerRay, Light light, Float pLight, LightLiSample ls,
-                                                  SampledWavelengths lambda, bool polarised, out Float density, out Float scatterRatio, out PLight arriving,
+                                                  SampledWavelengths lambda, bool polarised, Float* density, Float* scatterRatio, PLight* arriving,
                                                   bool unblocked, bool chains, ManifoldEyeWeight eyeWeight)
         {
-            density = 0;
-            scatterRatio = 0;
-            arriving = default;
+            *density = 0;
+            *scatterRatio = 0;
+            *arriving = default;
             smsPendingActive = false;
             smsPendingComplete = false;
             eyeChooser = 1;
@@ -2094,7 +2119,8 @@ namespace pbrt
                 {
                     return new SampledSpectrum(0f);
                 }
-                SurfaceInteraction lineBlocker = StraightSpecularBlocker(pt.GetInteraction(), lineDirection, toInfinity ? Infinity : 1 - ShadowEpsilon, out Ray lineRay);
+                Ray lineRay;
+                SurfaceInteraction lineBlocker = StraightSpecularBlocker(pt.GetInteraction(), lineDirection, toInfinity ? Infinity : 1 - ShadowEpsilon, &lineRay);
                 if (lineBlocker != null)
                 {
                     // (the connection through the surface of the line is taken here, with the sample of this call: for an area light the point of
@@ -2144,11 +2170,11 @@ namespace pbrt
                 return new SampledSpectrum(0f);
             }
             ManifoldStats.Count("eye-lit");
-            density = ctx.manifoldDensity;
-            scatterRatio = ctx.manifoldScatterRatio;
+            *density = ctx.manifoldDensity;
+            *scatterRatio = ctx.manifoldScatterRatio;
             if (polarised)
             {
-                arriving = ctx.polar.Take(lit);
+                *arriving = ctx.polar.Take(lit);
             }
             manifoldFirstSurface = ctx.manifoldFirst;
             manifoldChainCount = ctx.manifoldChain;
@@ -2344,7 +2370,8 @@ namespace pbrt
                 ep.pos = sourceAtInfinity ? new Point3f(0, 0, 0) : source.p();
                 ep.isDir = sourceAtInfinity;
                 ep.dir = sourceAtInfinity ? towardSource : new Vector3f(0, 0, 0);
-                if (!ManifoldSolver.ChainGeometry(tracer, x0.time(), x0.p(), ep, chain, n, out Float geometricTerm))
+                Float geometricTerm;
+                if (!ManifoldSolver.ChainGeometry(tracer, x0.time(), x0.p(), ep, chain, n, &geometricTerm))
                 {
                     ManifoldStats.Count("slot-geometry-failed");
                     return;
@@ -2361,7 +2388,8 @@ namespace pbrt
                 {
                     // ("sms") A line with a surface that bends the light has the connection through the surface of the line; a line with none has the connection
                     // through an object chosen among all
-                    SurfaceInteraction lineBlocker = StraightSpecularBlocker(x0.GetInteraction(), straightTarget - x0.p(), 1 - ShadowEpsilon, out Ray lineRay);
+                    Ray lineRay;
+                    SurfaceInteraction lineBlocker = StraightSpecularBlocker(x0.GetInteraction(), straightTarget - x0.p(), 1 - ShadowEpsilon, &lineRay);
                     if (lineBlocker == null)
                     {
                         chooser = 1f / manifold.sms.casterCount;
@@ -2456,7 +2484,8 @@ namespace pbrt
                     Float etap = cosTheta > 0 ? surface.dielectric.Eta() : 1 / surface.dielectric.Eta();
                     sample = new BSDFSample(new SampledSpectrum(1f), wiVertex, 1, BxDFFlags.SpecularTransmission, etap);
                 }
-                if (!PolarisedPathIntegrator.SpecularAttenuation(surface.bsdf, surface.intr, woVertex, sample, TransportMode.Radiance, out PAttenuation matrix))
+                PAttenuation matrix;
+                if (!PolarisedPathIntegrator.SpecularAttenuation(surface.bsdf, surface.intr, woVertex, sample, TransportMode.Radiance, &matrix))
                 {
                     return;
                 }

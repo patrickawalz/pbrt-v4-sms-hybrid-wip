@@ -9,15 +9,15 @@ namespace pbrt
 {
     public static unsafe class AnimatedPrimitiveSliceTests
     {
-        private static Primitive Cluster(ref RNG rng)
+        private static Primitive Cluster(RNG* rng)
         {
             Transform id = new Transform();
             List<Primitive> spheres = new List<Primitive>();
             for (int i = 0; i < 60; ++i)
             {
-                Float x = -1 + 2 * rng.Uniform<Float>();
-                Float y = -1 + 2 * rng.Uniform<Float>();
-                Float z = -1 + 2 * rng.Uniform<Float>();
+                Float x = -1 + 2 * rng->Uniform<Float>();
+                Float y = -1 + 2 * rng->Uniform<Float>();
+                Float z = -1 + 2 * rng->Uniform<Float>();
                 Transform t = Translate(new Vector3f(x, y, z));
                 spheres.Add(new SimplePrimitive(new Sphere(t, Inverse(t), false, 0.15f, -0.15f, 0.15f, 360), null));
             }
@@ -32,7 +32,7 @@ namespace pbrt
             try
             {
                 RNG rng = new RNG(7);
-                Primitive cluster = Cluster(ref rng);
+                Primitive cluster = Cluster(&rng);
                 List<Primitive> prims = new List<Primitive>();
                 for (int i = 0; i < 300; ++i)
                 {

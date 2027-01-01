@@ -429,14 +429,16 @@ namespace pbrt
             vz = scale * expressions[2].Evaluate(u, v);
         }
 
-        public override void NodeBox(int level, int i, int j, double[] box)
+        public override unsafe void NodeBox(int level, int i, int j, double[] box)
         {
             int size = 1 << level;
             double u0 = (double)(i * size) / cellsX, u1 = (double)std.min((i + 1) * size, cellsX) / cellsX;
             double v0 = (double)(j * size) / cellsY, v1 = (double)std.min((j + 1) * size, cellsY) / cellsY;
             for (int c = 0; c < 3; ++c)
             {
-                expressions[c].Bounds(u0, u1, v0, v1, out double low, out double high);
+                double high;
+                double low;
+                expressions[c].Bounds(u0, u1, v0, v1, &low, &high);
                 double a = scale * low, b = scale * high;
                 box[c] = std.min(a, b);
                 box[3 + c] = std.max(a, b);
@@ -759,11 +761,11 @@ namespace pbrt
         }
 
         // (a, b) of a grid point
-        private void GridToBarycentric(double x, double y, out double a, out double b)
+        private void GridToBarycentric(double x, double y, double* a, double* b)
         {
             double dx = x - corners[0], dy = y - corners[1];
-            a = dx * aX + dy * aY;
-            b = dx * bX + dy * bY;
+            *a = dx * aX + dy * aY;
+            *b = dx * bX + dy * bY;
         }
 
         // The box of the displaced surface of the triangle in render space
@@ -872,7 +874,7 @@ namespace pbrt
 
         // The box of the displaced surface under a node, in object space: the multi-affine extremes over the corners of the box of the
         // vectors and of the rectangle of (a, b) of the node (clamped to the triangle)
-        private void NodeSpace(VectorWorkspace ws, int level, int i, int j, out Vector3<double> low, out Vector3<double> high)
+        private void NodeSpace(VectorWorkspace ws, int level, int i, int j, Vector3<double>* low, Vector3<double>* high)
         {
             ShellVectorField field = mesh.field;
             field.NodeBox(level, i, j, ws.box);
@@ -881,7 +883,9 @@ namespace pbrt
             double a0 = double.MaxValue, a1 = double.MinValue, b0 = double.MaxValue, b1 = double.MinValue;
             for (int corner = 0; corner < 4; ++corner)
             {
-                GridToBarycentric((corner & 1) != 0 ? x1 : x0, (corner & 2) != 0 ? y1 : y0, out double a, out double b);
+                double b;
+                double a;
+                GridToBarycentric((corner & 1) != 0 ? x1 : x0, (corner & 2) != 0 ? y1 : y0, &a, &b);
                 a0 = std.min(a0, a);
                 a1 = std.max(a1, a);
                 b0 = std.min(b0, b);
@@ -909,8 +913,8 @@ namespace pbrt
                 double fz0 = rz + std.min(t0.z * vb[0], t0.z * vb[3]) + std.min(binormal0.z * vb[1], binormal0.z * vb[4]) + std.min(n0.z * vb[2], n0.z * vb[5]);
                 double fz1 = sz + std.max(t0.z * vb[0], t0.z * vb[3]) + std.max(binormal0.z * vb[1], binormal0.z * vb[4]) + std.max(n0.z * vb[2], n0.z * vb[5]);
                 double fastPad = 1e-9 * (std.abs(fx0) + std.abs(fy0) + std.abs(fz0) + std.abs(fx1) + std.abs(fy1) + std.abs(fz1) + 1);
-                low = new Vector3<double>(fx0 - fastPad, fy0 - fastPad, fz0 - fastPad);
-                high = new Vector3<double>(fx1 + fastPad, fy1 + fastPad, fz1 + fastPad);
+                *low = new Vector3<double>(fx0 - fastPad, fy0 - fastPad, fz0 - fastPad);
+                *high = new Vector3<double>(fx1 + fastPad, fy1 + fastPad, fz1 + fastPad);
                 return;
             }
             double lx = double.MaxValue, ly = double.MaxValue, lz = double.MaxValue;
@@ -939,15 +943,15 @@ namespace pbrt
                 hz = std.max(hz, point.z + std.max(tz0, tz1) + std.max(bz0, bz1) + std.max(nz0, nz1));
             }
             double pad = 1e-9 * (std.abs(lx) + std.abs(ly) + std.abs(lz) + std.abs(hx) + std.abs(hy) + std.abs(hz) + 1);
-            low = new Vector3<double>(lx - pad, ly - pad, lz - pad);
-            high = new Vector3<double>(hx + pad, hy + pad, hz + pad);
+            *low = new Vector3<double>(lx - pad, ly - pad, lz - pad);
+            *high = new Vector3<double>(hx + pad, hy + pad, hz + pad);
         }
 
         // The ray enters the box at tEnter and leaves at tExit (inside [0, tMax]); false when it misses
-        private static bool Slab(Vector3<double> o, Vector3<double> w, Vector3<double> low, Vector3<double> high, double tMax, out double tEnter, out double tExit)
+        private static bool Slab(Vector3<double> o, Vector3<double> w, Vector3<double> low, Vector3<double> high, double tMax, double* tEnter, double* tExit)
         {
             double t0 = 0, t1 = tMax;
-            tExit = 0;
+            *tExit = 0;
             for (int axis = 0; axis < 3; ++axis)
             {
                 double origin = axis == 0 ? o.x : axis == 1 ? o.y : o.z;
@@ -958,7 +962,7 @@ namespace pbrt
                 {
                     if (origin < lo || origin > hi)
                     {
-                        tEnter = 0;
+                        *tEnter = 0;
                         return false;
                     }
                     continue;
@@ -975,12 +979,12 @@ namespace pbrt
                 t1 = std.min(t1, far);
                 if (t0 > t1)
                 {
-                    tEnter = 0;
+                    *tEnter = 0;
                     return false;
                 }
             }
-            tEnter = t0;
-            tExit = t1;
+            *tEnter = t0;
+            *tExit = t1;
             return true;
         }
 
@@ -990,14 +994,16 @@ namespace pbrt
         // is off the plane of the parallelogram by what is left:
         //   n . (S - Sc) = sum over the frame axes k of  n . Fm_k e_k + n . (Fx_k dx + Fy_k dy) (Vx_k dx + Vy_k dy + e_k),
         // which is at most `thickness` in size. The part of the ray [tEnter, tExit] inside that slab; false when there is none.
-        private bool AffineSlab(VectorWorkspace ws, int level, int i, int j, Vector3<double> o, Vector3<double> w, ref double tEnter, ref double tExit)
+        private bool AffineSlab(VectorWorkspace ws, int level, int i, int j, Vector3<double> o, Vector3<double> w, double* tEnter, double* tExit)
         {
             double[] f = ws.affine;
             ShellVectorField field = mesh.field;
             int size = 1 << level;
             double x0 = i * size, y0 = j * size;
             double halfX = 0.5 * (std.min((i + 1) * size, field.cellsX) - x0), halfY = 0.5 * (std.min((j + 1) * size, field.cellsY) - y0);
-            GridToBarycentric(x0 + halfX, y0 + halfY, out double a, out double b);
+            double b;
+            double a;
+            GridToBarycentric(x0 + halfX, y0 + halfY, &a, &b);
             // (the vector at the centre of the node)
             double v0 = f[0] + f[3] * halfX + f[6] * halfY, v1 = f[1] + f[4] * halfX + f[7] * halfY, v2 = f[2] + f[5] * halfX + f[8] * halfY;
             Vector3<double> frameT = t0, frameB = binormal0, frameN = n0;
@@ -1049,9 +1055,9 @@ namespace pbrt
                 near = far;
                 far = swap;
             }
-            tEnter = std.max(tEnter, near);
-            tExit = std.min(tExit, far);
-            return tEnter <= tExit;
+            *tEnter = std.max(*tEnter, near);
+            *tExit = std.min(*tExit, far);
+            return *tEnter <= *tExit;
         }
 
         // Intersects the two micro triangles of cell (i, j), clipped to the base triangle, with the ray; updates the hit when one is
@@ -1074,7 +1080,9 @@ namespace pbrt
                 {
                     int corner = m == 0 ? (k == 0 ? 0 : k == 1 ? 1 : 3) : (k == 0 ? 0 : k == 1 ? 3 : 2);
                     double x = i + (corner & 1), y = j + ((corner >> 1) & 1);
-                    GridToBarycentric(x, y, out double a, out double b);
+                    double b;
+                    double a;
+                    GridToBarycentric(x, y, &a, &b);
                     polygon[7 * k] = x;
                     polygon[7 * k + 1] = y;
                     polygon[7 * k + 2] = a;
@@ -1262,12 +1270,16 @@ namespace pbrt
                         {
                             continue;
                         }
-                        NodeSpace(ws, level - 1, ci, cj, out Vector3<double> low, out Vector3<double> high);
-                        if (!Slab(o, w, low, high, best.t, out double tEnter, out double tExit))
+                        Vector3<double> high;
+                        Vector3<double> low;
+                        NodeSpace(ws, level - 1, ci, cj, &low, &high);
+                        double tExit;
+                        double tEnter;
+                        if (!Slab(o, w, low, high, best.t, &tEnter, &tExit))
                         {
                             continue;
                         }
-                        if (mesh.affineBounds && field.NodeAffine(level - 1, ci, cj, ws.affine) && !AffineSlab(ws, level - 1, ci, cj, o, w, ref tEnter, ref tExit))
+                        if (mesh.affineBounds && field.NodeAffine(level - 1, ci, cj, ws.affine) && !AffineSlab(ws, level - 1, ci, cj, o, w, &tEnter, &tExit))
                         {
                             ++ws.statistics.planeRejections;
                             continue;
@@ -1311,7 +1323,9 @@ namespace pbrt
                 // Only samples of the footprint of this triangle: an atlas has the data of other faces right next to it
                 int gx = std.max(footprintX0, std.min(footprintX1, x + dx[k])), gy = std.max(footprintY0, std.min(footprintY1, y + dy[k]));
                 field.Sample(gx, gy, out double vx, out double vy, out double vz);
-                GridToBarycentric(gx, gy, out double a, out double b);
+                double b;
+                double a;
+                GridToBarycentric(gx, gy, &a, &b);
                 neighbor[k] = Embed(a, b, vx, vy, vz);
             }
             Vector3<double> cross = Cross(neighbor[0] - neighbor[1], neighbor[2] - neighbor[3]) * mesh.normalSign[triIndex];

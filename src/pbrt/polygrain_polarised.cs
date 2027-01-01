@@ -93,7 +93,7 @@ namespace pbrt
                 return PolarisedFacet.Conductor(pol.bsdf, 1, a, b, n, eta[type], k[type], pol.fromCamera);
             }
             Float scalar;
-            return PolarisedFacet.Dielectric(pol.bsdf, 1, a, b, n, AbsDot(a, n), eta[type][0], true, pol.fromCamera, out scalar);
+            return PolarisedFacet.Dielectric(pol.bsdf, 1, a, b, n, AbsDot(a, n), eta[type][0], true, pol.fromCamera, &scalar);
         }
 
         // The bulk from a to b, with the first element `value`

@@ -237,7 +237,7 @@ namespace pbrt
             pstd.optional<BSDFSample> bs;
             if (ctx.st.polarised)
             {
-                bs = bsdf.Sample_f(wo, uc, u2, ctx.mode, BxDFReflTransFlags.All, out pathPolarised, out pathMatrix);
+                bs = bsdf.Sample_f(wo, uc, u2, ctx.mode, BxDFReflTransFlags.All, &pathPolarised, &pathMatrix);
             }
             else if (hook.NeedsReversePdf())
             {
@@ -416,7 +416,8 @@ namespace pbrt
                 BSDF bsdf = isect.GetBSDF(ctx.ray, ref ctx.lambda, ctx.camera, ctx.sampler);
                 if (!bsdf)
                 {
-                    if (ctx.st.polarised && PolarisedPathIntegrator.PassedCoat(isect, -ctx.ray.d, ctx.mode, out PolarisedLightSystem.Attenuation Ac))
+                    PolarisedLightSystem.Attenuation Ac;
+                    if (ctx.st.polarised && PolarisedPathIntegrator.PassedCoat(isect, -ctx.ray.d, ctx.mode, &Ac))
                     {
                         ctx.st.Apply(Ac);
                     }

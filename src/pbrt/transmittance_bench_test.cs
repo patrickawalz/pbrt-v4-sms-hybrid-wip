@@ -199,14 +199,14 @@ namespace pbrt
                             RNG rng = new RNG(7);
                             for (int i = 0; i < 3000; ++i)
                             {
-                                TextureMediumTests.ShadowEstimate(tracker, estimator, medium, ray, tMax, lambda, ref rng);
+                                TextureMediumTests.ShadowEstimate(tracker, estimator, medium, ray, tMax, lambda, &rng);
                             }
                             int count = 20000;
                             double[] sum = new double[NSpectrumSamples], sum2 = new double[NSpectrumSamples];
                             Stopwatch watch = Stopwatch.StartNew();
                             for (int i = 0; i < count; ++i)
                             {
-                                SampledSpectrum T = TextureMediumTests.ShadowEstimate(tracker, estimator, medium, ray, tMax, lambda, ref rng);
+                                SampledSpectrum T = TextureMediumTests.ShadowEstimate(tracker, estimator, medium, ray, tMax, lambda, &rng);
                                 for (int c = 0; c < NSpectrumSamples; ++c)
                                 {
                                     sum[c] += T[c];

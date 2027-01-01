@@ -56,12 +56,12 @@ namespace pbrt
                 }
             }
             int count = 0;
-            Isolate(coef, degree, bernstein, x0, x1, xError, roots, ref count);
+            Isolate(coef, degree, bernstein, x0, x1, xError, roots, &count);
             return count;
         }
 
         // BernsteinRoots Private Methods
-        private static void Isolate(double* coef, int degree, double* bernstein, double xa, double xb, double xError, double* roots, ref int count)
+        private static void Isolate(double* coef, int degree, double* bernstein, double xa, double xb, double xError, double* roots, int* count)
         {
             int changes = 0;
             bool negative = false, signed = false;
@@ -76,13 +76,13 @@ namespace pbrt
                 negative = now;
                 signed = true;
             }
-            if (changes == 0 || count == degree)
+            if (changes == 0 || *count == degree)
             {
                 return;
             }
             if (changes == 1)
             {
-                roots[count++] = Refine(coef, degree, xa, xb, bernstein[0] < 0 || (bernstein[0] == 0 && bernstein[degree] > 0), xError);
+                roots[(*count)++] = Refine(coef, degree, xa, xb, bernstein[0] < 0 || (bernstein[0] == 0 && bernstein[degree] > 0), xError);
                 return;
             }
             if (xb - xa <= xError)
@@ -90,7 +90,7 @@ namespace pbrt
                 // (roots nearer to each other than they are looked for: one where the polynomial changes sign over the part)
                 if ((bernstein[0] < 0) != (bernstein[degree] < 0))
                 {
-                    roots[count++] = 0.5 * (xa + xb);
+                    roots[(*count)++] = 0.5 * (xa + xb);
                 }
                 return;
             }
@@ -109,12 +109,12 @@ namespace pbrt
                 }
             }
             double middle = 0.5 * (xa + xb);
-            Isolate(coef, degree, left, xa, middle, xError, roots, ref count);
-            if (right[0] == 0 && count < degree)
+            Isolate(coef, degree, left, xa, middle, xError, roots, count);
+            if (right[0] == 0 && *count < degree)
             {
-                roots[count++] = middle;
+                roots[(*count)++] = middle;
             }
-            Isolate(coef, degree, right, middle, xb, xError, roots, ref count);
+            Isolate(coef, degree, right, middle, xb, xError, roots, count);
         }
 
         // The one root in [xa, xb]; negativeAtStart: the polynomial is below zero at xa

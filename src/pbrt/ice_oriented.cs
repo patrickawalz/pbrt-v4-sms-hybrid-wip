@@ -49,27 +49,27 @@ namespace pbrt
         public override bool DependsOnAngleOnly() { return false; }
 
         // Whether one of the directions is that of the sunlight, and the direction of travel of the other light
-        bool Sun(Vector3f wo, Vector3f wi, out double x, out double y, out double z)
+        bool Sun(Vector3f wo, Vector3f wi, double* x, double* y, double* z)
         {
             // incident light travels along -wi, scattered light along -wo; the phase function is reciprocal
             if (-(double)(wi.x * table.d0x + wi.y * table.d0y + wi.z * table.d0z) > sunCosine)
             {
-                x = -wo.x; y = -wo.y; z = -wo.z;
+                *x = -wo.x; *y = -wo.y; *z = -wo.z;
                 return true;
             }
             if (-(double)(wo.x * table.d0x + wo.y * table.d0y + wo.z * table.d0z) > sunCosine)
             {
-                x = -wi.x; y = -wi.y; z = -wi.z;
+                *x = -wi.x; *y = -wi.y; *z = -wi.z;
                 return true;
             }
-            x = y = z = 0;
+            *x = *y = *z = 0;
             return false;
         }
 
         public override Float p(Vector3f wo, Vector3f wi)
         {
             double x, y, z;
-            if (Sun(wo, wi, out x, out y, out z))
+            if (Sun(wo, wi, &x, &y, &z))
             {
                 return (Float)table.Value(table.p11, lambdas[0], x, y, z);
             }
@@ -79,7 +79,7 @@ namespace pbrt
         public override SampledSpectrum pSpectral(Vector3f wo, Vector3f wi)
         {
             double x, y, z;
-            if (Sun(wo, wi, out x, out y, out z))
+            if (Sun(wo, wi, &x, &y, &z))
             {
                 SampledSpectrum result = new SampledSpectrum(0f);
                 for (int i = 0; i < NSpectrumSamples; ++i)
@@ -106,7 +106,7 @@ namespace pbrt
         {
             double x, y, z;
             SampledSpectrum s12, s33, s34;
-            if (Sun(wo, wi, out x, out y, out z))
+            if (Sun(wo, wi, &x, &y, &z))
             {
                 s12 = new SampledSpectrum(0f);
                 s33 = new SampledSpectrum(0f);
@@ -124,7 +124,7 @@ namespace pbrt
             }
             else
             {
-                diffuse.MuellerRatios(-(double)Dot(wo, wi), out s12, out s33, out s34);
+                diffuse.MuellerRatios(-(double)Dot(wo, wi), &s12, &s33, &s34);
             }
             attenuation = PAttenuation.Spherical(-1f * s12, s33, s34);
             attenuation = attenuation.Scattered(wo, wi, fromCamera);

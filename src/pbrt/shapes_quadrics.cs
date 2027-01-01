@@ -93,17 +93,17 @@ namespace pbrt
         }
 
         // The extent in x and y of the annular sector rMin <= r <= rMax, 0 <= phi <= phiMax
-        public static void SectorExtent(Float rMin, Float rMax, Float phiMax, out Float xMin, out Float xMax, out Float yMin,
-                                        out Float yMax)
+        public static void SectorExtent(Float rMin, Float rMax, Float phiMax, Float* xMin, Float* xMax, Float* yMin,
+                                        Float* yMax)
         {
             if (phiMax >= 2 * Pi)
             {
-                xMin = yMin = -rMax;
-                xMax = yMax = rMax;
+                *xMin = *yMin = -rMax;
+                *xMax = *yMax = rMax;
                 return;
             }
-            xMin = yMin = Float.MaxValue;
-            xMax = yMax = -Float.MaxValue;
+            *xMin = *yMin = Float.MaxValue;
+            *xMax = *yMax = -Float.MaxValue;
             for (int k = 0; k < 5; ++k)
             {
                 Float angle = k == 0 ? (Float)0 : (k == 1 ? phiMax : (k - 1) * (Pi / 2));
@@ -115,18 +115,18 @@ namespace pbrt
                 for (int j = 0; j < 2; ++j)
                 {
                     Float r = j == 0 ? rMin : rMax;
-                    xMin = std.min(xMin, r * c);
-                    xMax = std.max(xMax, r * c);
-                    yMin = std.min(yMin, r * s);
-                    yMax = std.max(yMax, r * s);
+                    *xMin = std.min(*xMin, r * c);
+                    *xMax = std.max(*xMax, r * c);
+                    *yMin = std.min(*yMin, r * s);
+                    *yMax = std.max(*yMax, r * s);
                 }
             }
             // Round-off in the trigonometry must not leave a hit outside the box
             Float pad = 4e-6f * rMax;
-            xMin -= pad;
-            xMax += pad;
-            yMin -= pad;
-            yMax += pad;
+            *xMin -= pad;
+            *xMax += pad;
+            *yMin -= pad;
+            *yMax += pad;
         }
 
         // Converts a point sampled by area into a sample by solid angle from the reference point of ctx
@@ -155,41 +155,41 @@ namespace pbrt
 
         // The Weingarten equations: dn/du and dn/dv from the first and second derivatives of the parameterization
         public static void NormalDerivatives(Vector3f dpdu, Vector3f dpdv, Vector3f d2Pduu, Vector3f d2Pduv, Vector3f d2Pdvv,
-                                             out Normal3f dndu, out Normal3f dndv)
+                                             Normal3f* dndu, Normal3f* dndv)
         {
             Float E = Dot(dpdu, dpdu), F = Dot(dpdu, dpdv), G = Dot(dpdv, dpdv);
             Vector3f n = Normalize(Cross(dpdu, dpdv));
             Float e = Dot(n, d2Pduu), f = Dot(n, d2Pduv), g = Dot(n, d2Pdvv);
             Float EGF2 = DifferenceOfProducts(E, G, F, F);
             Float invEGF2 = (EGF2 == 0) ? (Float)0 : 1 / EGF2;
-            dndu = (Normal3f)((f * F - e * G) * invEGF2 * dpdu + (e * F - f * E) * invEGF2 * dpdv);
-            dndv = (Normal3f)((g * F - f * G) * invEGF2 * dpdu + (f * F - g * E) * invEGF2 * dpdv);
+            *dndu = (Normal3f)((f * F - e * G) * invEGF2 * dpdu + (e * F - f * E) * invEGF2 * dpdv);
+            *dndv = (Normal3f)((g * F - f * G) * invEGF2 * dpdu + (f * F - g * E) * invEGF2 * dpdv);
         }
 
         // The extent of cos and sin over the arc phiStart .. phiStart + sweep (radians, sweep <= 2 pi)
-        public static void ArcExtremes(double phiStart, double sweep, out double cosMin, out double cosMax, out double sinMin,
-                                       out double sinMax)
+        public static void ArcExtremes(double phiStart, double sweep, double* cosMin, double* cosMax, double* sinMin,
+                                       double* sinMax)
         {
             double a = phiStart, b = phiStart + sweep;
-            cosMin = std.min(std.cos(a), std.cos(b));
-            cosMax = std.max(std.cos(a), std.cos(b));
-            sinMin = std.min(std.sin(a), std.sin(b));
-            sinMax = std.max(std.sin(a), std.sin(b));
+            *cosMin = std.min(std.cos(a), std.cos(b));
+            *cosMax = std.max(std.cos(a), std.cos(b));
+            *sinMin = std.min(std.sin(a), std.sin(b));
+            *sinMax = std.max(std.sin(a), std.sin(b));
             if (ArcContains(phiStart, sweep, 0))
             {
-                cosMax = 1;
+                *cosMax = 1;
             }
             if (ArcContains(phiStart, sweep, Math.PI))
             {
-                cosMin = -1;
+                *cosMin = -1;
             }
             if (ArcContains(phiStart, sweep, Math.PI / 2))
             {
-                sinMax = 1;
+                *sinMax = 1;
             }
             if (ArcContains(phiStart, sweep, 3 * Math.PI / 2))
             {
-                sinMin = -1;
+                *sinMin = -1;
             }
         }
 
@@ -652,7 +652,7 @@ namespace pbrt
         {
             Float rMax = std.max(Radius(zMin), Radius(zMax));
             Float xMin, xMax, yMin, yMax;
-            QuadricUtil.SectorExtent(RadiusMin(), rMax, phiMax, out xMin, out xMax, out yMin, out yMax);
+            QuadricUtil.SectorExtent(RadiusMin(), rMax, phiMax, &xMin, &xMax, &yMin, &yMax);
             return new Bounds3f(new Point3f(xMin, yMin, zMin), new Point3f(xMax, yMax, zMax));
         }
 
@@ -738,7 +738,7 @@ namespace pbrt
 
             Point3f pHit;
             Float phi;
-            if (!TryHit(oi, di, tShapeHit, out pHit, out phi))
+            if (!TryHit(oi, di, tShapeHit, &pHit, &phi))
             {
                 // The nearest root is clipped: the second root of the full surface may be inside the partial one
                 if (tShapeHit == t1)
@@ -750,7 +750,7 @@ namespace pbrt
                 {
                     return default;
                 }
-                if (!TryHit(oi, di, tShapeHit, out pHit, out phi))
+                if (!TryHit(oi, di, tShapeHit, &pHit, &phi))
                 {
                     return default;
                 }
@@ -759,38 +759,38 @@ namespace pbrt
         }
 
         // The refined hit point at the ray parameter t and its angle phi relative to the generator; false if it is clipped
-        bool TryHit(Point3fi oi, Vector3fi di, Interval t, out Point3f pHit, out Float phi)
+        bool TryHit(Point3fi oi, Vector3fi di, Interval t, Point3f* pHit, Float* phi)
         {
-            pHit = (Point3f)oi + (Float)t * (Vector3f)di;
-            phi = 0;
-            if (pHit.z < zMin || pHit.z > zMax)
+            *pHit = (Point3f)oi + (Float)t * (Vector3f)di;
+            *phi = 0;
+            if (pHit->z < zMin || pHit->z > zMax)
             {
                 return false;
             }
 
             // Refine the hit point: reproject it onto the surface at its height
             Vector3f q, dq, ddq;
-            Profile(pHit.z, out q, out dq, out ddq);
+            Profile(pHit->z, out q, out dq, out ddq);
             Float qr = std.sqrt(q.x * q.x + q.y * q.y);
-            Float hr = std.sqrt(pHit.x * pHit.x + pHit.y * pHit.y);
+            Float hr = std.sqrt(pHit->x * pHit->x + pHit->y * pHit->y);
             if (hr > 0)
             {
                 Float k = qr / hr;
-                pHit.x *= k;
-                pHit.y *= k;
+                pHit->x *= k;
+                pHit->y *= k;
             }
             else
             {
-                pHit.x = q.x;
-                pHit.y = q.y;
+                pHit->x = q.x;
+                pHit->y = q.y;
             }
 
-            phi = std.atan2(q.x * pHit.y - q.y * pHit.x, q.x * pHit.x + q.y * pHit.y);
-            if (phi < 0)
+            *phi = std.atan2(q.x * pHit->y - q.y * pHit->x, q.x * pHit->x + q.y * pHit->y);
+            if (*phi < 0)
             {
-                phi += 2 * Pi;
+                *phi += 2 * Pi;
             }
-            return phi <= phiMax;
+            return *phi <= phiMax;
         }
 
         public override SurfaceInteraction InteractionFromIntersection(QuadricIntersection isect, Vector3f wo, Float time)
@@ -813,7 +813,7 @@ namespace pbrt
             Vector3f d2Pduv = phiMax * dz * new Vector3f(-rdq.y, rdq.x, 0);
             Vector3f d2Pdvv = dz * dz * rddq;
             Normal3f dndu, dndv;
-            QuadricUtil.NormalDerivatives(dpdu, dpdv, d2Pduu, d2Pduv, d2Pdvv, out dndu, out dndv);
+            QuadricUtil.NormalDerivatives(dpdu, dpdv, d2Pduu, d2Pduv, d2Pdvv, &dndu, &dndv);
 
             Vector3f pError = gamma(5) * Abs((Vector3f)pHit);
             return MakeInteraction(pHit, pError, new Point2f(u, v), wo, dpdu, dpdv, dndu, dndv, time);
@@ -1229,10 +1229,10 @@ namespace pbrt
         protected override Bounds3f ObjectBounds()
         {
             double cosMin, cosMax, sinMin, sinMax;
-            QuadricUtil.ArcExtremes(phiMin, phiSweep, out cosMin, out cosMax, out sinMin, out sinMax);
+            QuadricUtil.ArcExtremes(phiMin, phiSweep, &cosMin, &cosMax, &sinMin, &sinMax);
             Float rhoMin = (Float)(majorRadius + minorRadius * cosMin), rhoMax = (Float)(majorRadius + minorRadius * cosMax);
             Float xMin, xMax, yMin, yMax;
-            QuadricUtil.SectorExtent(std.max(rhoMin, 0), rhoMax, thetaMax, out xMin, out xMax, out yMin, out yMax);
+            QuadricUtil.SectorExtent(std.max(rhoMin, 0), rhoMax, thetaMax, &xMin, &xMax, &yMin, &yMax);
             Float pad = 1e-6f * (majorRadius + minorRadius);
             return new Bounds3f(new Point3f(xMin, yMin, (Float)(minorRadius * sinMin) - pad),
                                 new Point3f(xMax, yMax, (Float)(minorRadius * sinMax) + pad));
@@ -1360,7 +1360,7 @@ namespace pbrt
             Vector3f d2Pduv = thetaMax * phiSweep * minorRadius * sinPhi * new Vector3f(sinTheta, -cosTheta, 0);
             Vector3f d2Pdvv = -phiSweep * phiSweep * minorRadius * new Vector3f(cosPhi * cosTheta, cosPhi * sinTheta, sinPhi);
             Normal3f dndu, dndv;
-            QuadricUtil.NormalDerivatives(dpdu, dpdv, d2Pduu, d2Pduv, d2Pdvv, out dndu, out dndv);
+            QuadricUtil.NormalDerivatives(dpdu, dpdv, d2Pduu, d2Pduv, d2Pdvv, &dndu, &dndv);
 
             Vector3f pError = gamma(5) * Abs((Vector3f)pHit);
             return MakeInteraction(pHit, pError, new Point2f(u, v), wo, dpdu, dpdv, dndu, dndv, time);

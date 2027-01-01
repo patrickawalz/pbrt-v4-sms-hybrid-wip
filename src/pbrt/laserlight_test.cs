@@ -22,7 +22,7 @@ namespace pbrt
         }
 
         // The wavelengths of the tests: one at the centre of the line
-        private static SampledWavelengths AtLine(out double line)
+        private static SampledWavelengths AtLine(double* line)
         {
             Span<Float> lambda = stackalloc Float[NSpectrumSamples];
             Span<Float> pdf = stackalloc Float[NSpectrumSamples];
@@ -31,7 +31,7 @@ namespace pbrt
                 lambda[i] = (Float)Centre;
                 pdf[i] = 1;
             }
-            line = SpectralLineSampling.Gaussian((Float)Centre, Centre, Width);
+            *line = SpectralLineSampling.Gaussian((Float)Centre, Centre, Width);
             return SampledWavelengths.FromSamples(lambda, pdf);
         }
 
@@ -44,7 +44,8 @@ namespace pbrt
             foreach (double waistDistance in new double[] { 0.0, 1.0 })
             {
                 LaserLight laser = Laser(waistDistance);
-                SampledWavelengths lambda = AtLine(out double line);
+                double line;
+                SampledWavelengths lambda = AtLine(&line);
                 double[] planes = new double[] { 0.05, 0.4, 1.0, 2.0, 15.0 };
                 double[] fractions = new double[] { 0.5, 1.0, 1.5 };
                 double[,] inside = new double[planes.Length, fractions.Length];
@@ -104,7 +105,8 @@ namespace pbrt
             foreach (double waistDistance in new double[] { 0.0, 1.0 })
             {
                 LaserLight laser = Laser(waistDistance);
-                SampledWavelengths lambda = AtLine(out double line);
+                double line;
+                SampledWavelengths lambda = AtLine(&line);
                 RNG rng = new RNG(9);
                 foreach (double z in new double[] { 0.02, 0.5, 1.0, 3.0, 40.0 })
                 {
@@ -228,7 +230,8 @@ namespace pbrt
         {
             Vector3f w = new Vector3f(0, 0, 1);
             SampledSpectrum scalar = new SampledSpectrum(2.5f);
-            SampledWavelengths lambda = AtLine(out double line);
+            double line;
+            SampledWavelengths lambda = AtLine(&line);
             Interaction point = new Interaction(new Point3f(0, 0, 0), new MediumInterface());
 
             PLight linear = PolarisedEmission.AtPoint(Laser(0, 1, 0), point, w, lambda, scalar);
@@ -269,7 +272,8 @@ namespace pbrt
                                                   Width, 0, 0, 0, new Vector3f(1, 0, 0));
                 Light other = new PointLight(Translate(new Vector3f(1, 1, 1)), new MediumInterface(), new ConstantSpectrum(1), 1);
                 BVHLightSampler sampler = new BVHLightSampler(new pstd.span<Light>(new Light[] { laser, other }));
-                SampledWavelengths lambda = AtLine(out double line);
+                double line;
+                SampledWavelengths lambda = AtLine(&line);
                 RNG rng = new RNG(3);
                 int reached = 0;
                 for (int i = 0; i < 200000; ++i)
@@ -324,7 +328,9 @@ namespace pbrt
                 double mean = 0, squares = 0, near = 0, nearSquares = 0;
                 for (int i = 0; i < count; ++i)
                 {
-                    ASSERT_TRUE(laser.SampleDistance(origins[k], direction, tMax, rng.Uniform<Float>(), out Float t, out Float pdf));
+                    Float pdf;
+                    Float t;
+                    ASSERT_TRUE(laser.SampleDistance(origins[k], direction, tMax, rng.Uniform<Float>(), &t, &pdf));
                     EXPECT_TRUE(t >= 0 && t <= tMax);
                     Float again = laser.PdfDistance(origins[k], direction, tMax, t);
                     EXPECT_NEAR(1.0, again / pdf, 1e-5);
@@ -348,7 +354,9 @@ namespace pbrt
             }
             // (a ray without an end: all of it by the Gaussian)
             Vector3f crossing = Normalize(new Vector3f(1, -0.07f, 0.2f));
-            ASSERT_TRUE(laser.SampleDistance(origins[0], crossing, Float.PositiveInfinity, 0.4f, out Float open, out Float openPdf));
+            Float openPdf;
+            Float open;
+            ASSERT_TRUE(laser.SampleDistance(origins[0], crossing, Float.PositiveInfinity, 0.4f, &open, &openPdf));
             EXPECT_NEAR(1.0, laser.PdfDistance(origins[0], crossing, Float.PositiveInfinity, open) / openPdf, 1e-5);
             EXPECT_GT(openPdf, 100);
         }

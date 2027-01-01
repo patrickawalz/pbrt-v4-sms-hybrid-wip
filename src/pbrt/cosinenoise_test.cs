@@ -60,7 +60,7 @@ namespace pbrt
                 Float size = i % 3 == 0 ? 0.02f : (i % 3 == 1 ? 0.15f : 1.5f);
                 Bounds3f box = new Bounds3f(corner, corner + new Vector3f(size, size * 0.7f, size * 1.3f));
                 double lo, hi;
-                noise.FieldBounds(box, out lo, out hi);
+                noise.FieldBounds(box, &lo, &hi);
                 double least = double.MaxValue, most = double.MinValue;
                 for (int s = 0; s < 2000; ++s)
                 {
@@ -298,7 +298,7 @@ namespace pbrt
                     Float size = i % 2 == 0 ? 0.02f : 0.3f;
                     Bounds3f box = new Bounds3f(corner, corner + new Vector3f(size, size, size));
                     double lo, hi;
-                    noise.FieldBounds(box, out lo, out hi);
+                    noise.FieldBounds(box, &lo, &hi);
                     EXPECT_GE(lo, 0.0);
                     for (int k = 0; k < 500; ++k)
                     {

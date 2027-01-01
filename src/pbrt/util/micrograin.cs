@@ -568,7 +568,7 @@ namespace pbrt
 
             // Sampling (Appendix E). Slice k (index in sorted order) and type i. Choose (k,i) with probability
             // p(S_k) p(i|S_k) = p(S_k) a_i / B_k  (i sorted index >= k).
-            public void SampleSliceType(double u0, double u1, out int kOut, out int typeOut, out double pJoint)
+            public void SampleSliceType(double u0, double u1, int* kOut, int* typeOut, double* pJoint)
             {
                 int k = 0;
                 while (k < n - 1 && u0 >= pSliceCdf[k])
@@ -588,9 +588,9 @@ namespace pbrt
                 }
                 // ensure the chosen sorted index lies in [k, n-1]
                 int j = order[q];
-                kOut = k;
-                typeOut = j;
-                pJoint = pSlice[k] * a[j] / sliceB[k];
+                *kOut = k;
+                *typeOut = j;
+                *pJoint = pSlice[k] * a[j] / sliceB[k];
             }
 
             // Draw the normal inside (slice k, type i): height by inverting the slice CDF, sphere-space polar angle

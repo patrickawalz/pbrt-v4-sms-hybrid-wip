@@ -29,7 +29,8 @@ namespace pbrt
         public static void CoefficientsAndMatrix()
         {
             Fluorescence.Enable();
-            ASSERT_TRUE(Fluorophore.Preset("uranyl", out Spectrum absorption, out Spectrum emission, out Float yield));
+            Float yield;
+            ASSERT_TRUE(Fluorophore.Preset("uranyl", out Spectrum absorption, out Spectrum emission, &yield));
             Fluorophore fluorophore = new Fluorophore(absorption, emission, yield, 2.0f);
             FluorescentMediumData data = new FluorescentMediumData(fluorophore);
             Random random = new Random(3);
@@ -71,7 +72,8 @@ namespace pbrt
         {
             // the absorbing medium has the bin-averaged extinction of the fluorophore as its absorption, by wavelength
             Fluorescence.Enable();
-            ASSERT_TRUE(Fluorophore.Preset("uranyl", out Spectrum absorption, out Spectrum emission, out Float yield));
+            Float yield;
+            ASSERT_TRUE(Fluorophore.Preset("uranyl", out Spectrum absorption, out Spectrum emission, &yield));
             Fluorophore fluorophore = new Fluorophore(absorption, emission, 0f, 3.0f);
             string table = "";
             for (int l = 360; l <= 830; l += 5)

@@ -60,7 +60,7 @@ namespace pbrt
                     {
                         Bounds3f unit = majorantGrid.VoxelBounds(x, y, z);
                         double low, high;
-                        AltitudeRange(bounds.Lerp(unit.pMin), bounds.Lerp(unit.pMax), out low, out high);
+                        AltitudeRange(bounds.Lerp(unit.pMin), bounds.Lerp(unit.pMax), &low, &high);
                         bool on = false;
                         foreach (Layer layer in layers)
                         {
@@ -74,16 +74,16 @@ namespace pbrt
 
         // The least and the greatest altitude (m) over a box of the space of the medium: the distances from the centre of the planet to the
         // nearest point and to the farthest corner
-        private void AltitudeRange(Point3f low, Point3f high, out double least, out double greatest)
+        private void AltitudeRange(Point3f low, Point3f high, double* least, double* greatest)
         {
             double dx = std.max(std.max(low.x - centre.x, centre.x - high.x), 0);
             double dy = std.max(std.max(low.y - centre.y, centre.y - high.y), 0);
             double dz = std.max(std.max(low.z - centre.z, centre.z - high.z), 0);
-            least = std.sqrt(dx * dx + dy * dy + dz * dz) * mpu - planetRadius;
+            *least = std.sqrt(dx * dx + dy * dy + dz * dz) * mpu - planetRadius;
             double fx = std.max(std.abs(low.x - centre.x), std.abs(high.x - centre.x));
             double fy = std.max(std.abs(low.y - centre.y), std.abs(high.y - centre.y));
             double fz = std.max(std.abs(low.z - centre.z), std.abs(high.z - centre.z));
-            greatest = std.sqrt(fx * fx + fy * fy + fz * fz) * mpu - planetRadius;
+            *greatest = std.sqrt(fx * fx + fy * fy + fz * fz) * mpu - planetRadius;
         }
 
         // The waves and the patches: a plane wave across the sky (wavelength in metres, depth 0 to 1, phase, direction in x and z) and smooth
@@ -217,7 +217,7 @@ namespace pbrt
         public override Float EmissionBoundUnit(Bounds3f unitBox)
         {
             double low, high;
-            AltitudeRange(bounds.Lerp(unitBox.pMin), bounds.Lerp(unitBox.pMax), out low, out high);
+            AltitudeRange(bounds.Lerp(unitBox.pMin), bounds.Lerp(unitBox.pMax), &low, &high);
             double most = 1 + waveDepth, patches = 1 + patchDepth;
             double sum = 0;
             for (int k = 0; k < layers.Length; ++k)

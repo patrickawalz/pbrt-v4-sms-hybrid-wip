@@ -86,7 +86,7 @@ namespace pbrt
         }
 
         // The box of the points
-        public void Bounds(out Vector3f lower, out Vector3f upper)
+        public unsafe void Bounds(Vector3f* lower, Vector3f* upper)
         {
             Float minX = Float.PositiveInfinity, minY = Float.PositiveInfinity, minZ = Float.PositiveInfinity;
             Float maxX = Float.NegativeInfinity, maxY = Float.NegativeInfinity, maxZ = Float.NegativeInfinity;
@@ -97,8 +97,8 @@ namespace pbrt
             }
             // (moved out as the planes are)
             Float pad = 4 * CellSize();
-            lower = new Vector3f(minX - pad, minY - pad, minZ - pad);
-            upper = new Vector3f(maxX + pad, maxY + pad, maxZ + pad);
+            *lower = new Vector3f(minX - pad, minY - pad, minZ - pad);
+            *upper = new Vector3f(maxX + pad, maxY + pad, maxZ + pad);
         }
 
         // The planes of a convex volume around the points, four numbers each (the unit normal and the offset: a point p is inside
@@ -688,7 +688,7 @@ namespace pbrt
         // values are added as compensated products and sums (TwoProd, TwoSum), and what the roundings of the differences add is
         // added to the first order: the sign is that of the exact value unless the point is within some squared roundings of
         // the plane.
-        private static Float Orientation(Vector3f a, Vector3f b, Vector3f c, Vector3f p)
+        private static unsafe Float Orientation(Vector3f a, Vector3f b, Vector3f c, Vector3f p)
         {
             // (first the plain value, which is the answer where it is above what its roundings can add up to)
             Vector3f plainU = b - a, plainV = c - a, plainW = p - a;
@@ -703,12 +703,12 @@ namespace pbrt
             CompensatedFloat vx = TwoSum(c.x, -a.x), vy = TwoSum(c.y, -a.y), vz = TwoSum(c.z, -a.z);
             CompensatedFloat wx = TwoSum(p.x, -a.x), wy = TwoSum(p.y, -a.y), wz = TwoSum(p.z, -a.z);
             Float sum = 0, rest = 0;
-            AddTripleProduct(ref sum, ref rest, ux.v, vy.v, wz.v);
-            AddTripleProduct(ref sum, ref rest, ux.v, -vz.v, wy.v);
-            AddTripleProduct(ref sum, ref rest, uy.v, vz.v, wx.v);
-            AddTripleProduct(ref sum, ref rest, uy.v, -vx.v, wz.v);
-            AddTripleProduct(ref sum, ref rest, uz.v, vx.v, wy.v);
-            AddTripleProduct(ref sum, ref rest, uz.v, -vy.v, wx.v);
+            AddTripleProduct(&sum, &rest, ux.v, vy.v, wz.v);
+            AddTripleProduct(&sum, &rest, ux.v, -vz.v, wy.v);
+            AddTripleProduct(&sum, &rest, uy.v, vz.v, wx.v);
+            AddTripleProduct(&sum, &rest, uy.v, -vx.v, wz.v);
+            AddTripleProduct(&sum, &rest, uz.v, vx.v, wy.v);
+            AddTripleProduct(&sum, &rest, uz.v, -vy.v, wx.v);
             Vector3f u = new Vector3f(ux.v, uy.v, uz.v), v = new Vector3f(vx.v, vy.v, vz.v), w = new Vector3f(wx.v, wy.v, wz.v);
             Vector3f du = new Vector3f(ux.err, uy.err, uz.err), dv = new Vector3f(vx.err, vy.err, vz.err), dw = new Vector3f(wx.err, wy.err, wz.err);
             rest += Dot(Cross(du, v), w) + Dot(Cross(u, dv), w) + Dot(Cross(u, v), dw);
@@ -716,13 +716,13 @@ namespace pbrt
         }
 
         // sum + rest += a b c, with the roundings of the two products and of the sum kept in rest
-        private static void AddTripleProduct(ref Float sum, ref Float rest, Float a, Float b, Float c)
+        private static unsafe void AddTripleProduct(Float* sum, Float* rest, Float a, Float b, Float c)
         {
             CompensatedFloat ab = TwoProd(a, b);
             CompensatedFloat abc = TwoProd(ab.v, c);
-            CompensatedFloat total = TwoSum(sum, abc.v);
-            sum = total.v;
-            rest += total.err + abc.err + ab.err * c;
+            CompensatedFloat total = TwoSum(*sum, abc.v);
+            *sum = total.v;
+            *rest += total.err + abc.err + ab.err * c;
         }
 
         // A face with its normal away from the inner point
@@ -742,7 +742,7 @@ namespace pbrt
         // if the pieces together are not smaller than it by a tenth. The hulls of the two halves of the points do not
         // hold the object by themselves; as in the paper the plane is turned into a very large ball on the far side of it, added
         // to the balls, and the points where three balls meet are found again for each side. That needs no value of the field.
-        public SdfCarving[] Decompose(int parts)
+        public unsafe SdfCarving[] Decompose(int parts)
         {
             List<SdfCarving> pieces = new List<SdfCarving> { this };
             List<Float> volumes = new List<Float> { HullVolume(pointX, pointY, pointZ, pointCount, radius) };
@@ -763,7 +763,9 @@ namespace pbrt
                 }
                 SdfCarving piece = pieces[largest];
                 SdfCarving left = null, right = null;
-                if (!Float.IsInfinity(piece.BestCut(out Vector3f normal, out Float offset)))
+                Float offset;
+                Vector3f normal;
+                if (!Float.IsInfinity(piece.BestCut(&normal, &offset)))
                 {
                     left = new SdfCarving(piece, normal, offset);
                     right = new SdfCarving(piece, -normal, -offset);
@@ -834,7 +836,7 @@ namespace pbrt
         }
 
         // The cut of the points with the smallest volume of the hulls of its two halves: the volume, and the plane n . p = offset
-        private Float BestCut(out Vector3f normal, out Float offset)
+        private unsafe Float BestCut(Vector3f* normal, Float* offset)
         {
             // A share of the points is enough to compare cuts
             int stride = std.max(1, pointCount / 400), count = 0;
@@ -850,8 +852,8 @@ namespace pbrt
             Float[] rx = new Float[count], ry = new Float[count], rz = new Float[count];
             Float[] along = new Float[count], sorted = new Float[count];
             Float best = Float.PositiveInfinity;
-            normal = new Vector3f(1, 0, 0);
-            offset = 0;
+            *normal = new Vector3f(1, 0, 0);
+            *offset = 0;
             // The three axes and directions spread over the half sphere, eight cuts each at even shares of the points
             const int directions = 32;
             for (int d = 0; d < directions + 3; ++d)
@@ -897,8 +899,8 @@ namespace pbrt
                     if (volume > 0 && volume < best)
                     {
                         best = volume;
-                        normal = n;
-                        offset = at;
+                        *normal = n;
+                        *offset = at;
                     }
                 }
             }

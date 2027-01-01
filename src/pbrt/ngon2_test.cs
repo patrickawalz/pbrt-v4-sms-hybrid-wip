@@ -25,7 +25,9 @@ namespace pbrt
         // The corners of a random convex polygon (n corners) or rectangle (n = 4 and rectangle) in a random plane
         private static Point3f[] RandomPolygon(Random random, int n, bool rectangle)
         {
-            NgonTests_Plane(random, out Vector3f ex, out Vector3f ey);
+            Vector3f ey;
+            Vector3f ex;
+            NgonTests_Plane(random, &ex, &ey);
             Point3f center = new Point3f((Float)(random.NextDouble() * 4 - 2), (Float)(random.NextDouble() * 4 - 2), (Float)(random.NextDouble() * 4 - 2));
             Point3f[] p = new Point3f[n];
             if (rectangle)
@@ -45,9 +47,10 @@ namespace pbrt
             return p;
         }
 
-        private static void NgonTests_Plane(Random random, out Vector3f ex, out Vector3f ey)
+        private static void NgonTests_Plane(Random random, Vector3f* ex, Vector3f* ey)
         {
-            NgonTests.RandomPlane(random, out ex, out ey, out Vector3f ez);
+            Vector3f ez;
+            NgonTests.RandomPlane(random, ex, ey, &ez);
         }
 
         private static void Lists(Point3f[] p, int variant, out List<int> indices, out List<Normal3f> normals, out List<Point2f> uv)
@@ -104,7 +107,7 @@ namespace pbrt
         }
 
         // Rays toward the plane around the polygon: the hits of the two shapes must be the same
-        private static void CompareHits(Random random, Point3f[] p, Shape a, Shape b, ref int hits, ref int misses, ref int hitMismatches, ref int valueMismatches)
+        private static void CompareHits(Random random, Point3f[] p, Shape a, Shape b, int* hits, int* misses, int* hitMismatches, int* valueMismatches)
         {
             Point3f center = p[0];
             for (int k = 1; k < p.Length; ++k)
@@ -122,23 +125,23 @@ namespace pbrt
                 bool px = a.IntersectP(ray), py = b.IntersectP(ray);
                 if ((bool)x != (bool)y || px != py || px != (bool)x)
                 {
-                    ++hitMismatches;
+                    ++*hitMismatches;
                     continue;
                 }
                 if (!x)
                 {
-                    ++misses;
+                    ++*misses;
                     continue;
                 }
-                ++hits;
+                ++*hits;
                 if (!SameHit(x, y))
                 {
-                    ++valueMismatches;
+                    ++*valueMismatches;
                 }
             }
         }
 
-        private static void CompareSamples(Random random, Point3f[] p, Shape a, Shape b, ref int samples, ref int absent, ref int mismatches, ref int pdfMismatches)
+        private static void CompareSamples(Random random, Point3f[] p, Shape a, Shape b, int* samples, int* absent, int* mismatches, int* pdfMismatches)
         {
             Point3f center = p[0] + 0.5f * (p[2] - p[0]);
             for (int i = 0; i < 200; ++i)
@@ -148,35 +151,35 @@ namespace pbrt
                 pstd.optional<ShapeSample> sb = b.Sample(u);
                 if ((bool)sa != (bool)sb || (sa && !(Near((Vector3f)sa.value().intr.p(), (Vector3f)sb.value().intr.p(), 1e-6) && Near(sa.value().pdf, sb.value().pdf, 1e-5))))
                 {
-                    ++mismatches;
+                    ++*mismatches;
                 }
                 Point3f reference = center + QuadTests.RandomDirection(random) * (Float)(0.2 + random.NextDouble() * 6);
                 Normal3f ns = i % 4 == 0 ? new Normal3f(0, 0, 0) : (Normal3f)QuadTests.RandomDirection(random);
                 ShapeSampleContext ctx = new ShapeSampleContext(new Point3fi(reference, new Vector3f(0, 0, 0)), ns, ns, 0);
                 pstd.optional<ShapeSample> ca = a.Sample(ctx, u);
                 pstd.optional<ShapeSample> cb = b.Sample(ctx, u);
-                ++samples;
+                ++*samples;
                 if ((bool)ca != (bool)cb)
                 {
-                    ++mismatches;
+                    ++*mismatches;
                     continue;
                 }
                 if (!ca)
                 {
-                    ++absent;
+                    ++*absent;
                     continue;
                 }
                 if (!(Near((Vector3f)ca.value().intr.p(), (Vector3f)cb.value().intr.p(), 1e-5) && Near(ca.value().pdf, cb.value().pdf, 1e-4) &&
                       Near(ca.value().intr.uv[0], cb.value().intr.uv[0], 1e-4) && Near(ca.value().intr.uv[1], cb.value().intr.uv[1], 1e-4) &&
                       Near((Vector3f)ca.value().intr.n, (Vector3f)cb.value().intr.n, 1e-5)))
                 {
-                    ++mismatches;
+                    ++*mismatches;
                 }
                 Vector3f wi = pbrt.Normalize(ca.value().intr.p() - reference);
                 // At a grazing angle the density of area sampling is ill-conditioned (the point of the hit differs by rounding, the cosine is tiny): not compared
                 if (pbrt.AbsDot(ca.value().intr.n, wi) > 1e-3f && !Near(a.PDF(ctx, wi), b.PDF(ctx, wi), 1e-4))
                 {
-                    ++pdfMismatches;
+                    ++*pdfMismatches;
                 }
             }
         }
@@ -191,7 +194,7 @@ namespace pbrt
                 int n = 3 + trial % 7;
                 Point3f[] p = RandomPolygon(random, n, false);
                 MakeNgons(p, trial % 4, false, out Ngon ngon, out Ngon2 ngon2);
-                CompareHits(random, p, ngon, ngon2, ref hits, ref misses, ref hitMismatches, ref valueMismatches);
+                CompareHits(random, p, ngon, ngon2, &hits, &misses, &hitMismatches, &valueMismatches);
                 EXPECT_NEAR(ngon.Area(), ngon2.Area(), 1e-6 * ngon.Area());
             }
             Console.WriteLine("[Ngon2] hits " + hits + ", misses " + misses + ", hit/miss mismatches " + hitMismatches + ", value mismatches " + valueMismatches);
@@ -210,7 +213,7 @@ namespace pbrt
                 int n = 3 + trial % 7;
                 Point3f[] p = RandomPolygon(random, n, false);
                 MakeNgons(p, trial % 4, trial % 3 != 2, out Ngon ngon, out Ngon2 ngon2);
-                CompareSamples(random, p, ngon, ngon2, ref samples, ref absent, ref mismatches, ref pdfMismatches);
+                CompareSamples(random, p, ngon, ngon2, &samples, &absent, &mismatches, &pdfMismatches);
             }
             Console.WriteLine("[Ngon2] " + samples + " samples from points (" + absent + " without a sample), sample mismatches " + mismatches + ", PDF mismatches " + pdfMismatches);
             EXPECT_GT(samples, 40000);
@@ -227,7 +230,7 @@ namespace pbrt
             {
                 Point3f[] p = RandomPolygon(random, 4, true);
                 MakeRectangles(p, trial % 4, false, out Shape rectangle, out Shape rectangle2);
-                CompareHits(random, p, rectangle, rectangle2, ref hits, ref misses, ref hitMismatches, ref valueMismatches);
+                CompareHits(random, p, rectangle, rectangle2, &hits, &misses, &hitMismatches, &valueMismatches);
                 EXPECT_NEAR(rectangle.Area(), rectangle2.Area(), 1e-6 * rectangle.Area());
             }
             Console.WriteLine("[Rectangle2] hits " + hits + ", misses " + misses + ", hit/miss mismatches " + hitMismatches + ", value mismatches " + valueMismatches);
@@ -245,7 +248,7 @@ namespace pbrt
             {
                 Point3f[] p = RandomPolygon(random, 4, true);
                 MakeRectangles(p, trial % 4, trial % 2 == 1, out Shape rectangle, out Shape rectangle2);
-                CompareSamples(random, p, rectangle, rectangle2, ref samples, ref absent, ref mismatches, ref pdfMismatches);
+                CompareSamples(random, p, rectangle, rectangle2, &samples, &absent, &mismatches, &pdfMismatches);
             }
             Console.WriteLine("[Rectangle2] " + samples + " samples from points (" + absent + " without a sample), sample mismatches " + mismatches + ", PDF mismatches " + pdfMismatches);
             EXPECT_GT(samples, 40000);

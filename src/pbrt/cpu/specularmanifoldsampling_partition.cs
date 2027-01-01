@@ -46,19 +46,21 @@ namespace pbrt
         }
 
         // The tile of the seed of a solution (false where its direction from x0 is outside the cone of the object)
-        public bool TileOf(Point3f origin, CasterKey key, Point3f vertex, out int cx, out int cy)
+        public unsafe bool TileOf(Point3f origin, CasterKey key, Point3f vertex, int* cx, int* cy)
         {
-            cx = 0;
-            cy = 0;
+            *cx = 0;
+            *cy = 0;
             SmsSeedFrame frame = FrameOf(origin, key);
             Vector3f d = vertex - origin;
             Float length = Length(d);
-            if (!(length > 0) || !frame.Coordinates(d / length, out Float u0, out Float u1))
+            Float u1;
+            Float u0;
+            if (!(length > 0) || !frame.Coordinates(d / length, &u0, &u1))
             {
                 return false;
             }
-            cx = SmsTrustRegion.TileCoordinate(u0, tiles);
-            cy = SmsTrustRegion.TileCoordinate(u1, tiles);
+            *cx = SmsTrustRegion.TileCoordinate(u0, tiles);
+            *cy = SmsTrustRegion.TileCoordinate(u1, tiles);
             return true;
         }
 
@@ -87,13 +89,15 @@ namespace pbrt
 
         // P(C(u*)) of the solution at `vertex` that a walk from x0 found; 1 without a partition (and for the seeds outside the cone, which no walk reaches:
         // the mass is of the uniform density then, and the trials find none, as the walks of the method without a partition)
-        public Float MassOfSolution(Interaction x0, CasterKey key, Point3f vertex, Light light)
+        public unsafe Float MassOfSolution(Interaction x0, CasterKey key, Point3f vertex, Light light)
         {
             if (tiles <= 1)
             {
                 return 1;
             }
-            if (!TileOf(x0.p(), key, vertex, out int cx, out int cy))
+            int cy;
+            int cx;
+            if (!TileOf(x0.p(), key, vertex, &cx, &cy))
             {
                 return 1;
             }
@@ -101,20 +105,20 @@ namespace pbrt
         }
 
         // A tile from the density of the seeds (equation 7)
-        void DrawTile(SmsTileSet prior, VolumePathSupport.Services rs, out int tx, out int ty)
+        unsafe void DrawTile(SmsTileSet prior, VolumePathSupport.Services rs, int* tx, int* ty)
         {
             if (prior != null && rs.GenerateRandomNumber() < priorAlpha)
             {
                 Float pick = rs.GenerateRandomNumber();
-                prior.Nth(std.min((int)(pick * prior.Count), prior.Count - 1), out tx, out ty);
+                prior.Nth(std.min((int)(pick * prior.Count), prior.Count - 1), tx, ty);
                 return;
             }
-            tx = std.min((int)(rs.GenerateRandomNumber() * tiles), tiles - 1);
-            ty = std.min((int)(rs.GenerateRandomNumber() * tiles), tiles - 1);
+            *tx = std.min((int)(rs.GenerateRandomNumber() * tiles), tiles - 1);
+            *ty = std.min((int)(rs.GenerateRandomNumber() * tiles), tiles - 1);
         }
 
         // A tile of the seeds of the trials (equation 9): from the tiles of the prior inside C with the probability alpha', from all the tiles of C otherwise
-        void DrawConditionalTile(SmsTileSet prior, int cx, int cy, Float mass, VolumePathSupport.Services rs, out int tx, out int ty)
+        unsafe void DrawConditionalTile(SmsTileSet prior, int cx, int cy, Float mass, VolumePathSupport.Services rs, int* tx, int* ty)
         {
             int[] xs = new int[9];
             int[] ys = new int[9];
@@ -137,14 +141,14 @@ namespace pbrt
                 if (inside > 0 && rs.GenerateRandomNumber() < alphaPrime)
                 {
                     int pick = std.min((int)(rs.GenerateRandomNumber() * inside), inside - 1);
-                    tx = insideX[pick];
-                    ty = insideY[pick];
+                    *tx = insideX[pick];
+                    *ty = insideY[pick];
                     return;
                 }
             }
             int which = std.min((int)(rs.GenerateRandomNumber() * n), n - 1);
-            tx = xs[which];
-            ty = ys[which];
+            *tx = xs[which];
+            *ty = ys[which];
         }
 
         // The seed in the tile (a uniform point of it), traced from x0
@@ -161,7 +165,7 @@ namespace pbrt
         }
 
         // The seed of a walk with a partition: from the density p(u) (the main walk), or from the conditional density of a solution (a trial: `trialMass` > 0)
-        bool PartitionedSeed(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, CasterKey key, VolumePathSupport.Services rs, int trialX, int trialY, Float trialMass,
+        unsafe bool PartitionedSeed(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, CasterKey key, VolumePathSupport.Services rs, int trialX, int trialY, Float trialMass,
                              out SurfaceInteraction seedIntr, out BSDF seedBsdf, out SmsTrustRegion region)
         {
             SmsTileSet prior = CurrentPrior(key, ep.light);
@@ -169,11 +173,11 @@ namespace pbrt
             int ty;
             if (trialMass > 0)
             {
-                DrawConditionalTile(prior, trialX, trialY, trialMass, rs, out tx, out ty);
+                DrawConditionalTile(prior, trialX, trialY, trialMass, rs, &tx, &ty);
             }
             else
             {
-                DrawTile(prior, rs, out tx, out ty);
+                DrawTile(prior, rs, &tx, &ty);
             }
             return SampleSeedInTile(tracer, x0, key, rs, tx, ty, out seedIntr, out seedBsdf, out region);
         }
@@ -225,17 +229,17 @@ namespace pbrt
         }
 
         // The walk of WalkObject() with the partition
-        bool WalkObjectPartitioned(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, int index, bool reflect, SampledWavelengths lambda, int maxIterations,
-                                   VolumePathSupport.Services rs, out ManifoldSurface caster, out ManifoldVertex vtx, out SurfaceInteraction finalIntr,
-                                   out BSDF finalBsdf, out Float g, out Float det1, out Float det2)
+        unsafe bool WalkObjectPartitioned(ManifoldTracer tracer, Interaction x0, ManifoldEndpoint ep, int index, bool reflect, SampledWavelengths lambda, int maxIterations,
+                                   VolumePathSupport.Services rs, out ManifoldSurface caster, ManifoldVertex* vtx, out SurfaceInteraction finalIntr,
+                                   out BSDF finalBsdf, Float* g, Float* det1, Float* det2)
         {
             caster = null;
-            vtx = default;
+            *vtx = default;
             finalIntr = null;
             finalBsdf = default;
-            g = 0;
-            det1 = 0;
-            det2 = 0;
+            *g = 0;
+            *det1 = 0;
+            *det2 = 0;
             CasterKey key = keys[index];
             if (!PartitionedSeed(tracer, x0, ep, key, rs, 0, 0, 0, out SurfaceInteraction seedIntr, out BSDF seedBsdf, out SmsTrustRegion region) || !key.Matches(seedIntr))
             {
@@ -253,12 +257,12 @@ namespace pbrt
                 caster = caster.Reflecting();
             }
             ManifoldVertex seed = ManifoldSolver.InitVertex(seedIntr, caster.etaVertex);
-            bool solved = SolveInRegion(tracer, x0, ep, caster, caster.etaVertex, maxIterations, seed, region, out vtx, out finalIntr, out finalBsdf, out g, out det1,
-                                        out det2);
+            bool solved = SolveInRegion(tracer, x0, ep, caster, caster.etaVertex, maxIterations, seed, region, out *vtx, out finalIntr, out finalBsdf, out *g, out *det1,
+                                        out *det2);
             ManifoldStats.Count(solved ? "sms-walk-solved" : "sms-walk-failed");
             if (solved)
             {
-                LastMass = MassOfSolution(x0, key, vtx.p, ep.light);
+                LastMass = MassOfSolution(x0, key, vtx->p, ep.light);
             }
             return solved;
         }

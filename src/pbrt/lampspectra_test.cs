@@ -10,12 +10,12 @@ namespace pbrt
 {
     public static unsafe class LampSpectraTests
     {
-        private static double Cct(Spectrum s, out double x, out double y)
+        private static double Cct(Spectrum s, double* x, double* y)
         {
             Point2f xy = SpectrumToXYZ(s).xy();
-            x = xy.x;
-            y = xy.y;
-            double n = (x - 0.3320) / (0.1858 - y);
+            *x = xy.x;
+            *y = xy.y;
+            double n = (*x - 0.3320) / (0.1858 - *y);
             return 449 * n * n * n + 3525 * n * n + 6823.3 * n + 5520.33;
         }
 
@@ -50,7 +50,7 @@ namespace pbrt
             for (int i = 0; i < names.Length; ++i)
             {
                 double x, y;
-                double cct = Cct(GetNamedSpectrum(names[i]), out x, out y);
+                double cct = Cct(GetNamedSpectrum(names[i]), &x, &y);
                 Console.WriteLine($"lamp {names[i]}: xy {x:F4} {y:F4}, {cct:F0} K against {targets[i]}");
                 EXPECT_NEAR(targets[i], cct, tolerances[i]);
             }
@@ -66,8 +66,8 @@ namespace pbrt
             for (int i = 0; i < mine.Length; ++i)
             {
                 double x0, y0, x1, y1;
-                Cct(GetNamedSpectrum(mine[i]), out x0, out y0);
-                Cct(GetNamedSpectrum(cie[i]), out x1, out y1);
+                Cct(GetNamedSpectrum(mine[i]), &x0, &y0);
+                Cct(GetNamedSpectrum(cie[i]), &x1, &y1);
                 double distance = std.sqrt((x0 - x1) * (x0 - x1) + (y0 - y1) * (y0 - y1));
                 Console.WriteLine($"{mine[i]} xy {x0:F4} {y0:F4}, {cie[i]} xy {x1:F4} {y1:F4}: distance {distance:F4}");
                 EXPECT_LT(distance, tolerances[i]);
@@ -151,12 +151,12 @@ namespace pbrt
             for (int i = 0; i < names.Length; ++i)
             {
                 double x, y;
-                double cct = Cct(GetNamedSpectrum(names[i]), out x, out y);
+                double cct = Cct(GetNamedSpectrum(names[i]), &x, &y);
                 Console.WriteLine($"{names[i]}: xy {x:F4} {y:F4}, {cct:F0} K");
                 EXPECT_NEAR(targets[i], cct, 60);
             }
             double xr, yr;
-            Cct(GetNamedSpectrum("led-rgb-white"), out xr, out yr);
+            Cct(GetNamedSpectrum("led-rgb-white"), &xr, &yr);
             Console.WriteLine($"led-rgb-white: xy {xr:F4} {yr:F4}");
             EXPECT_NEAR(0.3127, xr, 0.002);
             EXPECT_NEAR(0.3290, yr, 0.002);
@@ -222,7 +222,7 @@ namespace pbrt
                 SpectralLineSampling.Clear();
                 SpectralLineSampling.Add(spectrum.centre, spectrum.width, spectrum.share, 0.5);
                 double X, Y, Z;
-                spectrum.Tristimulus(out X, out Y, out Z);
+                spectrum.Tristimulus(&X, &Y, &Z);
                 RNG rng = new RNG(5);
                 int count = 300000;
                 double[] mean = new double[3], squares = new double[3];

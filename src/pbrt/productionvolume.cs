@@ -126,20 +126,20 @@ namespace pbrt
         }
 
         // The cosine of an angle drawn as Angle() says; false: none
-        public static bool SampleAngle(PhaseFunction phase, Vector3f wo, Float u0, Float u1, out Float cos)
+        public static bool SampleAngle(PhaseFunction phase, Vector3f wo, Float u0, Float u1, Float* cos)
         {
             if (!phase.DependsOnAngleOnly())
             {
-                cos = 1 - 2 * u0;
+                *cos = 1 - 2 * u0;
                 return true;
             }
             pstd.optional<PhaseFunctionSample> ps = phase.Sample_p(wo, new Point2f(u0, u1));
             if (!ps || !(ps.value().pdf > 0))
             {
-                cos = 0;
+                *cos = 0;
                 return false;
             }
-            cos = Dot(-wo, ps.value().wi);
+            *cos = Dot(-wo, ps.value().wi);
             return true;
         }
 
@@ -464,7 +464,7 @@ namespace pbrt
             VisibleIntervals visible = default;
             Point3f start = ray.Apply(tMin);
             Point3f end = ray.Apply(tMax);
-            occluders.VisibleAlong(new Vector3<double>(pivot), new Vector3<double>(start), new Vector3<double>(end), ref visible);
+            occluders.VisibleAlong(new Vector3<double>(pivot), new Vector3<double>(start), new Vector3<double>(end), &visible);
             if (visible.count == 1 && visible.lower[0] == 0 && visible.upper[0] == 1)
             {
                 everything = true;
@@ -649,7 +649,7 @@ namespace pbrt
             return e;
         }
 
-        public Float Sample(Float xi)
+        public unsafe Float Sample(Float xi)
         {
             if (uniform)
             {
@@ -661,7 +661,9 @@ namespace pbrt
             }
             if (beam != null)
             {
-                return beam.SampleDistance(beamOrigin, beamDirection, tMax, xi, out Float distanceBeam, out Float pdfBeam) ? distanceBeam : -1;
+                Float pdfBeam;
+                Float distanceBeam;
+                return beam.SampleDistance(beamOrigin, beamDirection, tMax, xi, &distanceBeam, &pdfBeam) ? distanceBeam : -1;
             }
             if (line != null)
             {
@@ -1625,10 +1627,10 @@ namespace pbrt
         }
 
         // The point b of the arc for the angles (theta, alpha, phi) between c and a; false where it is not a point
-        private static bool OnceMorePoint(Point3f c, Point3f a, Float theta, Float alpha, Float phi, out Point3f b, out Float second)
+        private static bool OnceMorePoint(Point3f c, Point3f a, Float theta, Float alpha, Float phi, Point3f* b, Float* second)
         {
-            b = c;
-            second = 0;
+            *b = c;
+            *second = 0;
             Vector3f axis = a - c, v1, v2;
             Float s = Length(axis);
             Float sin = std.sin(theta);
@@ -1639,12 +1641,12 @@ namespace pbrt
             axis /= s;
             CoordinateSystem(axis, &v1, &v2);
             Float first = s * std.sin(theta - alpha) / sin;
-            second = s * std.sin(alpha) / sin;
-            if (!(first > 0) || !(second > 0) || IsInf(first) || IsInf(second))
+            *second = s * std.sin(alpha) / sin;
+            if (!(first > 0) || !(*second > 0) || IsInf(first) || IsInf(*second))
             {
                 return false;
             }
-            b = c + first * (std.cos(alpha) * axis + std.sin(alpha) * (std.cos(phi) * v1 + std.sin(phi) * v2));
+            *b = c + first * (std.cos(alpha) * axis + std.sin(alpha) * (std.cos(phi) * v1 + std.sin(phi) * v2));
             return true;
         }
 
@@ -1680,7 +1682,7 @@ namespace pbrt
             }
             Vector3f wo = start.point.wo;
             Float cos;
-            bool drawn = OnceMoreScattering.SampleAngle(proposal, wo, rs.GenerateRandomNumber(), rs.GenerateRandomNumber(), out cos);
+            bool drawn = OnceMoreScattering.SampleAngle(proposal, wo, rs.GenerateRandomNumber(), rs.GenerateRandomNumber(), &cos);
             Float alphaSample = rs.GenerateRandomNumber(), phi = 2 * Pi * rs.GenerateRandomNumber();
             if (!drawn)
             {
@@ -1693,7 +1695,7 @@ namespace pbrt
             Float theta = SafeACos(cos);
             Point3f b;
             Float second;
-            if (!OnceMorePoint(start.P(), light.point, theta, alphaSample * theta, phi, out b, out second))
+            if (!OnceMorePoint(start.P(), light.point, theta, alphaSample * theta, phi, &b, &second))
             {
                 return none;
             }
@@ -1751,7 +1753,7 @@ namespace pbrt
                 else
                 {
                     Float cos;
-                    if (!OnceMoreScattering.SampleAngle(proposal, wo, u0, u1, out cos))
+                    if (!OnceMoreScattering.SampleAngle(proposal, wo, u0, u1, &cos))
                     {
                         continue;
                     }
@@ -1760,7 +1762,7 @@ namespace pbrt
                 Float angle = OnceMoreScattering.Angle(VolumeOnceMore.OnceMore2, proposal, wo, theta);
                 Point3f b;
                 Float second;
-                if (!(angle > 0) || !OnceMorePoint(origin, light.point, theta, alphaSample * theta, phi, out b, out second))
+                if (!(angle > 0) || !OnceMorePoint(origin, light.point, theta, alphaSample * theta, phi, &b, &second))
                 {
                     continue;
                 }
@@ -2225,11 +2227,11 @@ namespace pbrt
 
         // Track() for the extinction sigma_a + scale sigma_s: ratio tracking with the tracker of the medium (its majorant bounds
         // the reduced extinction too)
-        protected SampledSpectrum TrackScaled(VolumeServices rs, Ray ray, Float tMax, Float scale, ref SampledSpectrum r)
+        protected SampledSpectrum TrackScaled(VolumeServices rs, Ray ray, Float tMax, Float scale, SampledSpectrum* r)
         {
             if (scale == 1)
             {
-                return Track(rs, ray, tMax, false, ref r);
+                return Track(rs, ray, tMax, false, ref *r);
             }
             SampledSpectrum T_ray = new SampledSpectrum(1f), rl = new SampledSpectrum(1f), ru = new SampledSpectrum(1f);
             // (the first number is drawn before the generator is copied: a connection has no sampler and draws it from the generator,
@@ -2252,7 +2254,7 @@ namespace pbrt
                 return T_ray;
             }
             MediumEvents.FinishSegment(ref T_ray, ref rl, ref ru, T_maj);
-            r *= rl;
+            *r *= rl;
             return T_ray;
         }
 
@@ -3543,7 +3545,7 @@ namespace pbrt
             Float distance;
             Ray ray = Between(P0, P1, m_ctx.time, out distance);
             SampledSpectrum r = m_ctx.r;
-            SampledSpectrum T = TrackScaled(rs, ray, distance, Contrast(), ref r);
+            SampledSpectrum T = TrackScaled(rs, ray, distance, Contrast(), &r);
             m_ctx.r = r;
             return T;
         }

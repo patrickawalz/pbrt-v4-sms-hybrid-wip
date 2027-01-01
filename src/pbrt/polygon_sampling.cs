@@ -263,11 +263,11 @@ namespace pbrt
         }
 
         // (identity + outer(ellipse, ellipse)) point
-        private static void EllipseTransform(Ellipse ellipse, double px, double py, out double rx, out double ry)
+        private static unsafe void EllipseTransform(Ellipse ellipse, double px, double py, double* rx, double* ry)
         {
             double d = ellipse.x * px + ellipse.y * py;
-            rx = px + d * ellipse.x;
-            ry = py + d * ellipse.y;
+            *rx = px + d * ellipse.x;
+            *ry = py + d * ellipse.y;
         }
 
         // The reciprocal square of the factor that moves a direction onto the ellipse
@@ -290,24 +290,24 @@ namespace pbrt
             return result > 0 ? 0.5 * result : 0.0;
         }
 
-        private static double AreaBetweenEllipsesInSector(Ellipse inner, double innerRsqrtDet, Ellipse outer, double outerRsqrtDet, double d0x, double d0y,
+        private static unsafe double AreaBetweenEllipsesInSector(Ellipse inner, double innerRsqrtDet, Ellipse outer, double outerRsqrtDet, double d0x, double d0y,
                                                           double d1x, double d1y)
         {
             double detDirs = std.max(0.0, CrossZ(d0x, d0y, d1x, d1y));
             double tx, ty;
-            EllipseTransform(inner, d1x, d1y, out tx, out ty);
+            EllipseTransform(inner, d1x, d1y, &tx, &ty);
             double innerDot = innerRsqrtDet * (d0x * tx + d0y * ty);
-            EllipseTransform(outer, d1x, d1y, out tx, out ty);
+            EllipseTransform(outer, d1x, d1y, &tx, &ty);
             double outerDot = outerRsqrtDet * (d0x * tx + d0y * ty);
             return AreaBetweenEllipsesFromTangents(innerRsqrtDet, detDirs / innerDot, outerRsqrtDet, detDirs / outerDot);
         }
 
-        private static double EllipseAreaInSector(Ellipse ellipse, double d0x, double d0y, double d1x, double d1y)
+        private static unsafe double EllipseAreaInSector(Ellipse ellipse, double d0x, double d0y, double d1x, double d1y)
         {
             double rsqrtDet = EllipseRsqrtDet(ellipse);
             double detDirs = std.max(0.0, CrossZ(d0x, d0y, d1x, d1y));
             double tx, ty;
-            EllipseTransform(ellipse, d1x, d1y, out tx, out ty);
+            EllipseTransform(ellipse, d1x, d1y, &tx, &ty);
             double ellipseDot = rsqrtDet * (d0x * tx + d0y * ty);
             double area = 0.5 * rsqrtDet * PositiveAtan(detDirs / ellipseDot);
             return rsqrtDet > 0 ? area : 0.0;
@@ -424,47 +424,47 @@ namespace pbrt
             return std.fma(a, y, std.fma(-a, x, x));
         }
 
-        private static void AddOuterProduct(ref Quadratic q, double cx, double cy, double rx, double ry, double scale)
+        private static unsafe void AddOuterProduct(Quadratic* q, double cx, double cy, double rx, double ry, double scale)
         {
-            q.a += scale * cx * rx;
-            q.b += scale * (cx * ry + cy * rx);
-            q.c += scale * cy * ry;
+            q->a += scale * cx * rx;
+            q->b += scale * (cx * ry + cy * rx);
+            q->c += scale * cy * ry;
         }
 
         // A non-zero root of the quadratic form, as proposed by Blinn (How to Solve a Quadratic Equation, Part 2): stable in all cases
-        private static void SolveHomogeneousQuadratic(Quadratic q, out double wx, out double wy)
+        private static unsafe void SolveHomogeneousQuadratic(Quadratic q, double* wx, double* wy)
         {
             double coefficientXY = 0.5 * q.b;
             double discriminant = std.max(0.0, coefficientXY * coefficientXY - q.a * q.c);
             double scaledRoot = std.abs(coefficientXY) + std.sqrt(discriminant);
             if (coefficientXY >= 0)
             {
-                wx = scaledRoot;
-                wy = -q.a;
+                *wx = scaledRoot;
+                *wy = -q.a;
             }
             else
             {
-                wx = q.c;
-                wy = scaledRoot;
+                *wx = q.c;
+                *wy = scaledRoot;
             }
         }
 
         // The area between the two ellipses from direction dir0 to the direction w (all of it in the sector), by the same formula the sectors use
-        private static double AreaToDirection(Ellipse inner, double innerRsqrtDet, Ellipse outer, double outerRsqrtDet, double d0x, double d0y, double wx, double wy)
+        private static unsafe double AreaToDirection(Ellipse inner, double innerRsqrtDet, Ellipse outer, double outerRsqrtDet, double d0x, double d0y, double wx, double wy)
         {
             double detDirs = std.max(0.0, CrossZ(d0x, d0y, wx, wy));
             double tx, ty;
-            EllipseTransform(inner, wx, wy, out tx, out ty);
+            EllipseTransform(inner, wx, wy, &tx, &ty);
             double innerDot = innerRsqrtDet * (d0x * tx + d0y * ty);
-            EllipseTransform(outer, wx, wy, out tx, out ty);
+            EllipseTransform(outer, wx, wy, &tx, &ty);
             double outerDot = outerRsqrtDet * (d0x * tx + d0y * ty);
             return AreaBetweenEllipsesFromTangents(innerRsqrtDet, detDirs / innerDot, outerRsqrtDet, detDirs / outerDot);
         }
 
         // A point in the sector between dir0 and dir1 and between the ellipses, uniform in area: xi0 selects the angle (the area up to it is targetArea, which is
         // xi0 times the area of the sector), xi1 the radius.
-        private void SampleSectorBetweenEllipses(double xi0, double xi1, double targetArea, double sectorTotalArea, Ellipse inner, Ellipse outer, double dir0x,
-                                                 double dir0y, double dir1x, double dir1y, out double sx, out double sy)
+        private unsafe void SampleSectorBetweenEllipses(double xi0, double xi1, double targetArea, double sectorTotalArea, Ellipse inner, Ellipse outer, double dir0x,
+                                                 double dir0y, double dir1x, double dir1y, double* sx, double* sy)
         {
             // Initialization: split the sector in half
             double length0 = std.sqrt(dir0x * dir0x + dir0y * dir0y);
@@ -513,8 +513,8 @@ namespace pbrt
             double normalInnerY = qdy[1] * factor[0, 1] + qdy[2] * factor[0, 2];
             double normalOuterX = qdx[1] * factor[1, 1] + qdx[2] * factor[1, 2];
             double normalOuterY = qdy[1] * factor[1, 1] + qdy[2] * factor[1, 2];
-            EllipseTransform(inner, normalInnerX, normalInnerY, out normalInnerX, out normalInnerY);
-            EllipseTransform(outer, normalOuterX, normalOuterY, out normalOuterX, out normalOuterY);
+            EllipseTransform(inner, normalInnerX, normalInnerY, &normalInnerX, &normalInnerY);
+            EllipseTransform(outer, normalOuterX, normalOuterY, &normalOuterX, &normalOuterY);
             double offsetInner = (normalInnerX * qdx[1] + normalInnerY * qdy[1]) * factor[0, 1];
             double offsetOuter = (normalOuterX * qdx[1] + normalOuterY * qdy[1]) * factor[1, 1];
 
@@ -522,11 +522,11 @@ namespace pbrt
             Quadratic quadratic = new Quadratic();
             double rotatedX = -qdy[2];
             double rotatedY = qdx[2];
-            AddOuterProduct(ref quadratic, offsetOuter * factor[1, 2] * rotatedX, offsetOuter * factor[1, 2] * rotatedY, normalInnerX, normalInnerY, 1);
-            AddOuterProduct(ref quadratic, offsetInner * factor[0, 2] * rotatedX + targetQuadArea * normalInnerX,
+            AddOuterProduct(&quadratic, offsetOuter * factor[1, 2] * rotatedX, offsetOuter * factor[1, 2] * rotatedY, normalInnerX, normalInnerY, 1);
+            AddOuterProduct(&quadratic, offsetInner * factor[0, 2] * rotatedX + targetQuadArea * normalInnerX,
                             offsetInner * factor[0, 2] * rotatedY + targetQuadArea * normalInnerY, normalOuterX, normalOuterY, -1);
             double currentX, currentY;
-            SolveHomogeneousQuadratic(quadratic, out currentX, out currentY);
+            SolveHomogeneousQuadratic(quadratic, &currentX, &currentY);
 
             // Refine the initialization (for the boundary values the initialization is perfect and the iteration may be unstable)
             double innerRsqrtDet = EllipseRsqrtDet(inner);
@@ -541,8 +541,8 @@ namespace pbrt
                 currentX *= scaling;
                 currentY *= scaling;
                 double innerDirX, innerDirY, outerDirX, outerDirY;
-                EllipseTransform(inner, currentX, currentY, out innerDirX, out innerDirY);
-                EllipseTransform(outer, currentX, currentY, out outerDirX, out outerDirY);
+                EllipseTransform(inner, currentX, currentY, &innerDirX, &innerDirY);
+                EllipseTransform(outer, currentX, currentY, &outerDirX, &outerDirY);
                 double detDirs = std.max(0.0, CrossZ(qdx[0], qdy[0], currentX, currentY));
                 double error = targetArea - AreaBetweenEllipsesFromTangents(innerRsqrtDet, detDirs / (innerRsqrtDet * (qdx[0] * innerDirX + qdy[0] * innerDirY)),
                                                                             outerRsqrtDet, detDirs / (outerRsqrtDet * (qdx[0] * outerDirX + qdy[0] * outerDirY)));
@@ -551,9 +551,9 @@ namespace pbrt
                     break;
                 }
                 quadratic = new Quadratic();
-                AddOuterProduct(ref quadratic, innerDirX - outerDirX, innerDirY - outerDirY, -currentY, currentX, 1);
-                AddOuterProduct(ref quadratic, 2 * error * innerDirX, 2 * error * innerDirY, outerDirX, outerDirY, -1);
-                SolveHomogeneousQuadratic(quadratic, out currentX, out currentY);
+                AddOuterProduct(&quadratic, innerDirX - outerDirX, innerDirY - outerDirY, -currentY, currentX, 1);
+                AddOuterProduct(&quadratic, 2 * error * innerDirX, 2 * error * innerDirY, outerDirX, outerDirY, -1);
+                SolveHomogeneousQuadratic(quadratic, &currentX, &currentY);
             }
             if (recordResidual)
             {
@@ -577,12 +577,12 @@ namespace pbrt
             double innerFactor = 1 / DirectionFactorRsq(inner, currentX, currentY);
             double outerFactor = 1 / DirectionFactorRsq(outer, currentX, currentY);
             double radius = std.sqrt(MixFma(innerFactor, outerFactor, xi1));
-            sx = currentX * radius;
-            sy = currentY * radius;
+            *sx = currentX * radius;
+            *sy = currentY * radius;
         }
 
         // A direction (unit vector, z >= 0) of the polygon with the density cos(w, z) / ProjectedSolidAngle, for uniform (u0, u1) in [0,1)^2
-        public void Sample(double u0, double u1, out double dx, out double dy, out double dz)
+        public unsafe void Sample(double u0, double u1, out double dx, out double dy, out double dz)
         {
             double target = u0 * projectedSolidAngle;
             double sx;
@@ -610,7 +610,7 @@ namespace pbrt
                 double sqrtDet = std.sqrt(EllipseDet(outer));
                 double angle = 2 * target * sqrtDet;
                 double tx, ty;
-                EllipseTransform(outer, dir0x, dir0y, out tx, out ty);
+                EllipseTransform(outer, dir0x, dir0y, &tx, &ty);
                 double cosine = std.cos(angle) * sqrtDet;
                 double sine = std.sin(angle);
                 sx = cosine * dir0x - sine * ty;
@@ -658,7 +658,7 @@ namespace pbrt
                     }
                 }
                 double xi0 = chosenArea > 0 ? std.min(target / chosenArea, 1.0) : 0.0;
-                SampleSectorBetweenEllipses(xi0, u1, target, chosenArea, inner, outer, dir0x, dir0y, dir1x, dir1y, out sx, out sy);
+                SampleSectorBetweenEllipses(xi0, u1, target, chosenArea, inner, outer, dir0x, dir0y, dir1x, dir1y, &sx, &sy);
             }
             dx = sx;
             dy = sy;

@@ -91,8 +91,13 @@ namespace pbrt
 
         public static pstd.optional<NgonIntersection> IntersectRectangle(in Ray ray, Float tMax, Point3f[] p, int firstVertex)
         {
-            if (PolygonSampling.IntersectFan4(ray, tMax, p[firstVertex], p[firstVertex + 1], p[firstVertex + 2], p[firstVertex + 3], out int fan, out double b0,
-                                              out double b1, out double b2, out Float t))
+            Float t;
+            double b2;
+            double b1;
+            double b0;
+            int fan;
+            if (PolygonSampling.IntersectFan4(ray, tMax, p[firstVertex], p[firstVertex + 1], p[firstVertex + 2], p[firstVertex + 3], &fan, &b0,
+                                              &b1, &b2, &t))
             {
                 return new NgonIntersection(fan, b0, b1, b2, t);
             }
@@ -178,13 +183,21 @@ namespace pbrt
             }
             Frame(mesh, out Point3f corner, out Vector3f edgeX, out Vector3f edgeY, out double lengthX, out double lengthY);
             Point3f p = ctx.p();
-            if (!Rectangle.Prepare(corner, edgeX, edgeY, lengthX, lengthY, p, out Rectangle.SphericalRectangle sr))
+            Rectangle.SphericalRectangle sr;
+            if (!Rectangle.Prepare(corner, edgeX, edgeY, lengthX, lengthY, p, &sr))
             {
                 return PolygonSampling.AreaSampleToSolidAngle(ctx, Sample(u));
             }
-            Rectangle.SampleDirection(sr, edgeX, edgeY, u, out double wx, out double wy, out double wz);
-            PolygonSampling.FanWeights(mesh.fan.p, first, 4, (double)p.x + wx, (double)p.y + wy, (double)p.z + wz, out int fan, out double b0, out double b1,
-                                       out double b2);
+            double wz;
+            double wy;
+            double wx;
+            Rectangle.SampleDirection(sr, edgeX, edgeY, u, &wx, &wy, &wz);
+            double b2;
+            double b1;
+            double b0;
+            int fan;
+            PolygonSampling.FanWeights(mesh.fan.p, first, 4, (double)p.x + wx, (double)p.y + wy, (double)p.z + wz, &fan, &b0, &b1,
+                                       &b2);
             return PolygonSampling.SampleAtFan(mesh.fan, first, mesh.planeNormal[rectangleIndex], fan, b0, b1, b2, ctx.time, true, (Float)(1 / sr.solidAngle));
         }
 
@@ -203,7 +216,8 @@ namespace pbrt
                 return 0;
             }
             Frame(mesh, out Point3f corner, out Vector3f edgeX, out Vector3f edgeY, out double lengthX, out double lengthY);
-            if (Rectangle.Prepare(corner, edgeX, edgeY, lengthX, lengthY, ctx.p(), out Rectangle.SphericalRectangle sr))
+            Rectangle.SphericalRectangle sr;
+            if (Rectangle.Prepare(corner, edgeX, edgeY, lengthX, lengthY, ctx.p(), &sr))
             {
                 return (Float)(1 / sr.solidAngle);
             }

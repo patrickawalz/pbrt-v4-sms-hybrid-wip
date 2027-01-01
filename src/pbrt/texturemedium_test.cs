@@ -246,7 +246,7 @@ namespace pbrt
 
         // One shadow-ray estimate of the transmittance with the estimator, as Track() makes it (the closed form, the estimator's own walk, or the walk of the
         // tracker with its steps)
-        public static SampledSpectrum ShadowEstimate(VolumeTracker tracker, TransmittanceEstimator estimator, Medium medium, Ray ray, Float tMax, SampledWavelengths lambda, ref RNG rng)
+        public static SampledSpectrum ShadowEstimate(VolumeTracker tracker, TransmittanceEstimator estimator, Medium medium, Ray ray, Float tMax, SampledWavelengths lambda, RNG* rng)
         {
             SampledSpectrum T_ray = new SampledSpectrum(1f), r_l = new SampledSpectrum(1f), r_u = new SampledSpectrum(1f);
             SampledSpectrum T_closed;
@@ -254,12 +254,12 @@ namespace pbrt
             {
                 return T_closed;
             }
-            if (estimator.TryEstimate(ray, medium, tMax, ref rng, lambda, ref T_ray, ref r_l, ref r_u))
+            if (estimator.TryEstimate(ray, medium, tMax, ref *rng, lambda, ref T_ray, ref r_l, ref r_u))
             {
                 return T_ray;
             }
-            Float firstStep = rng.Uniform<Float>();
-            RNG walk = rng;
+            Float firstStep = rng->Uniform<Float>();
+            RNG walk = *rng;
             SampledSpectrum T_maj = tracker.ForTransmittance().SampleT_maj(ray, medium, tMax, firstStep, ref walk, lambda,
                 (Point3f p, MediumProperties mp, SampledSpectrum sigma_maj, SampledSpectrum T_maj_) =>
                 {
@@ -267,7 +267,7 @@ namespace pbrt
                     estimator.Step(ref T_ray, ref r_l, ref r_u, T_maj_, sigma_maj, sigma_n, ref walk);
                     return (bool)T_ray;
                 });
-            rng = walk;
+            *rng = walk;
             if (!T_ray)
             {
                 return T_ray;
@@ -335,7 +335,7 @@ namespace pbrt
                         double estimateSum2 = 0;
                         for (int i = 0; i < perPass; ++i)
                         {
-                            double estimate = ShadowEstimate(new MajorantTracker(), estimator, medium, ray, tMax, lambda, ref rng)[0];
+                            double estimate = ShadowEstimate(new MajorantTracker(), estimator, medium, ray, tMax, lambda, &rng)[0];
                             passSum += estimate;
                             estimateSum2 += estimate * estimate;
                         }

@@ -68,15 +68,15 @@ namespace pbrt
 
         // a, b and c of one polarisation
         static void Coefficients(bool perpendicular, double containerEta, double cosContainer, double coatingEta, Complex cosCoating,
-                                 double substrateEta, Complex cosSubstrate, Complex coatingPhase, out Complex a, out Complex b, out Complex c)
+                                 double substrateEta, Complex cosSubstrate, Complex coatingPhase, Complex* a, Complex* b, Complex* c)
         {
             Complex outer = Fresnel(perpendicular, containerEta, cosContainer, coatingEta, cosCoating);
             Complex inner = Fresnel(perpendicular, coatingEta, cosCoating, substrateEta, cosSubstrate);
             Complex denominator = 1.0 + outer * inner * coatingPhase;
-            a = (outer + inner * coatingPhase) / denominator;
+            *a = (outer + inner * coatingPhase) / denominator;
             Complex below = -(inner + outer * coatingPhase) / denominator;
-            b = (1.0 - outer * outer) * (1.0 - inner * inner) * coatingPhase / (denominator * denominator) * below;
-            c = below * below;
+            *b = (1.0 - outer * outer) * (1.0 - inner * inner) * coatingPhase / (denominator * denominator) * below;
+            *c = below * below;
         }
 
         // The number of terms of the series for a ratio c: term k is of the size |c|^k gauss^(k^2), gauss = exp(-2 s^2) the
@@ -124,8 +124,8 @@ namespace pbrt
         // of what Attenuation.Fresnel() builds from the two phases (sqrt(Fs Fp) cos(Ds - Dp) and sin(Ds - Dp); smaller than
         // sqrt(Fs Fp) where the platelets of different thickness disagree about the phase: they depolarise).
         [SkipLocalsInit]
-        public static void Reflectance(double cosContainer, double wavelength, PearlescentStack stack, out double Fs, out double Fp, out double C,
-                                       out double S)
+        public static void Reflectance(double cosContainer, double wavelength, PearlescentStack stack, double* Fs, double* Fp, double* C,
+                                       double* S)
         {
             cosContainer = std.min(std.max(cosContainer, 1e-4), 1.0);
             double coatingEta = Cauchy(stack.coatingEta, stack.coatingAbbe, wavelength);
@@ -133,10 +133,16 @@ namespace pbrt
             Complex cosCoating = CosineIn(stack.containerEta, cosContainer, coatingEta);
             Complex cosSubstrate = CosineIn(stack.containerEta, cosContainer, substrateEta);
             Complex coatingPhase = Complex.Exp(new Complex(0, -2) * (2 * Math.PI * coatingEta * cosCoating * stack.coatingThickness / wavelength));
-            Coefficients(true, stack.containerEta, cosContainer, coatingEta, cosCoating, substrateEta, cosSubstrate, coatingPhase, out Complex aS,
-                         out Complex bS, out Complex cS);
-            Coefficients(false, stack.containerEta, cosContainer, coatingEta, cosCoating, substrateEta, cosSubstrate, coatingPhase, out Complex aP,
-                         out Complex bP, out Complex cP);
+            Complex cS;
+            Complex bS;
+            Complex aS;
+            Coefficients(true, stack.containerEta, cosContainer, coatingEta, cosCoating, substrateEta, cosSubstrate, coatingPhase, &aS,
+                         &bS, &cS);
+            Complex cP;
+            Complex bP;
+            Complex aP;
+            Coefficients(false, stack.containerEta, cosContainer, coatingEta, cosCoating, substrateEta, cosSubstrate, coatingPhase, &aP,
+                         &bP, &cP);
 
             if (std.abs(cosSubstrate.Imaginary) > 1e-9 || !(stack.substrateDeviation > 0))
             {
@@ -145,10 +151,10 @@ namespace pbrt
                 Complex across = Complex.Exp(new Complex(0, -2) * (2 * Math.PI * substrateEta * cosSubstrate * stack.substrateThickness / wavelength));
                 Complex rS = aS + bS * across / (1.0 - cS * across), rP = aP + bP * across / (1.0 - cP * across);
                 Complex cross = rS * Complex.Conjugate(rP);
-                Fs = std.min(rS.Real * rS.Real + rS.Imaginary * rS.Imaginary, 1.0);
-                Fp = std.min(rP.Real * rP.Real + rP.Imaginary * rP.Imaginary, 1.0);
-                C = cross.Real;
-                S = cross.Imaginary;
+                *Fs = std.min(rS.Real * rS.Real + rS.Imaginary * rS.Imaginary, 1.0);
+                *Fp = std.min(rP.Real * rP.Real + rP.Imaginary * rP.Imaginary, 1.0);
+                *C = cross.Real;
+                *S = cross.Imaginary;
                 return;
             }
 
@@ -167,17 +173,17 @@ namespace pbrt
                 gaussPower *= gaussStep;
                 gaussStep *= gaussSquared;
             }
-            Fs = std.min(std.max(Correlation(aS, bS, cS, aS, bS, cS, W, termsS).Real, 0.0), 1.0);
-            Fp = std.min(std.max(Correlation(aP, bP, cP, aP, bP, cP, W, termsP).Real, 0.0), 1.0);
+            *Fs = std.min(std.max(Correlation(aS, bS, cS, aS, bS, cS, W, termsS).Real, 0.0), 1.0);
+            *Fp = std.min(std.max(Correlation(aP, bP, cP, aP, bP, cP, W, termsP).Real, 0.0), 1.0);
             Complex between = Correlation(aS, bS, cS, aP, bP, cP, W, terms);
             // The mean of a product is never above the product of the root mean squares: what rounding may break
-            double limit = std.sqrt(Fs * Fp), size = Complex.Abs(between);
+            double limit = std.sqrt(*Fs * *Fp), size = Complex.Abs(between);
             if (size > limit && size > 0)
             {
                 between *= limit / size;
             }
-            C = between.Real;
-            S = between.Imaginary;
+            *C = between.Real;
+            *S = between.Imaginary;
         }
 
         // The reflectance for unpolarised light
@@ -190,10 +196,16 @@ namespace pbrt
             Complex cosCoating = CosineIn(stack.containerEta, cosContainer, coatingEta);
             Complex cosSubstrate = CosineIn(stack.containerEta, cosContainer, substrateEta);
             Complex coatingPhase = Complex.Exp(new Complex(0, -2) * (2 * Math.PI * coatingEta * cosCoating * stack.coatingThickness / wavelength));
-            Coefficients(true, stack.containerEta, cosContainer, coatingEta, cosCoating, substrateEta, cosSubstrate, coatingPhase, out Complex aS,
-                         out Complex bS, out Complex cS);
-            Coefficients(false, stack.containerEta, cosContainer, coatingEta, cosCoating, substrateEta, cosSubstrate, coatingPhase, out Complex aP,
-                         out Complex bP, out Complex cP);
+            Complex cS;
+            Complex bS;
+            Complex aS;
+            Coefficients(true, stack.containerEta, cosContainer, coatingEta, cosCoating, substrateEta, cosSubstrate, coatingPhase, &aS,
+                         &bS, &cS);
+            Complex cP;
+            Complex bP;
+            Complex aP;
+            Coefficients(false, stack.containerEta, cosContainer, coatingEta, cosCoating, substrateEta, cosSubstrate, coatingPhase, &aP,
+                         &bP, &cP);
 
             if (std.abs(cosSubstrate.Imaginary) > 1e-9 || !(stack.substrateDeviation > 0))
             {

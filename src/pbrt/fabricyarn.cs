@@ -103,7 +103,7 @@ namespace pbrt
         }
 
         // Bake: the whole of the model of a yarn from its description; the file of the cache directory is used when it has one
-        public static FabricYarn Bake(YarnSpecification specification, string cacheDirectory, Action<string> log)
+        public static unsafe FabricYarn Bake(YarnSpecification specification, string cacheDirectory, Action<string> log)
         {
             string path = null;
             if (!string.IsNullOrEmpty(cacheDirectory))
@@ -164,7 +164,9 @@ namespace pbrt
                 model = PlyModelFitter.Fit(absorbed, ply.plyRadius, ply.BeamCut, specification.fitIterations, log);
             }
             EdgeDiffraction edge = new EdgeDiffraction(ply.plyRadius, ply.beamWaist, ply.BeamCut, specification.incidentCount, settings.thetaMaxDegrees * Math.PI / 180, specification.positionCount);
-            FitAbsorption(absorbed, ply.plyRadius, out double a, out double b);
+            double b;
+            double a;
+            FitAbsorption(absorbed, ply.plyRadius, &a, &b);
             if (log != null)
             {
                 log("yarn: absorption a " + a + " b " + b);
@@ -179,7 +181,7 @@ namespace pbrt
 
         // The fit of the energy that a ply scatters when it is lit at theta_i = 0 by a wide beam, E(sigma) = A exp (a sigma), by least
         // squares on its logarithm; its inverse is equation S.42 with b = A^(1/a)
-        private static void FitAbsorption(PlyScatteringTable table, double plyRadius, out double a, out double b)
+        private static unsafe void FitAbsorption(PlyScatteringTable table, double plyRadius, double* a, double* b)
         {
             int m = table.incidentCount / 2;
             int count = table.sigma.Length;
@@ -194,7 +196,10 @@ namespace pbrt
                     {
                         continue;
                     }
-                    PlySimulator.Energy(table, m, n, k, out double miss, out double refl, out double high);
+                    double high;
+                    double refl;
+                    double miss;
+                    PlySimulator.Energy(table, m, n, k, &miss, &refl, &high);
                     // (a wide beam: the hit parts of the positions across the ply, weighted by the width of the ply that each covers)
                     double w = (n == 0 || h + table.hMax / (table.positionCount - 1) > plyRadius) ? 0.5 : 1;
                     sum += w * (refl + high);
@@ -221,15 +226,15 @@ namespace pbrt
             }
             if (used < 2)
             {
-                a = -4;
-                b = 1;
+                *a = -4;
+                *b = 1;
                 return;
             }
             double slope = (used * sxy - sx * sy) / (used * sxx - sx * sx);
             double intercept = (sy - slope * sx) / used;
-            a = std.min(-0.05, slope);
+            *a = std.min(-0.05, slope);
             // E(sigma) = (c / A) with c the albedo: the scale A is that of the energy at sigma = 0 (the albedo of a ply that does not absorb)
-            b = std.exp(intercept / a);
+            *b = std.exp(intercept / *a);
         }
 
         public void Save(string path)

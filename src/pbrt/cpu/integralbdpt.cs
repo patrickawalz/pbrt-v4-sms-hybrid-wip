@@ -114,7 +114,7 @@ namespace pbrt
                     Float misWeight = 0.0f;
                     AovSample strategyAov = t == 1 && camera.GetFilm().GetAovBuffer() != null ? camera.GetFilm().GetAovBuffer().CreateSample() : aov;
                     SampledSpectrum Lpath = BDPT.ConnectBDPT(this, ref lambda, lightVertices, cameraVertices, s, t, lightSampler, camera, sampler,
-                                                            ref pFilmNew, ref misWeight, sensor, -ray.d, strategyAov);
+                                                            &pFilmNew, &misWeight, sensor, -ray.d, strategyAov);
                     if (s >= 2 && (bool)Lpath)
                     {
                         // (photonguiding.cs: the light subpath was of use)
@@ -302,8 +302,8 @@ namespace pbrt
                 pstd.optional<Point2f> pFilmNew = default;
                 Float misWeight = 0.0f;
                 AovSample splatAov = camera.GetFilm().GetAovBuffer() != null ? camera.GetFilm().GetAovBuffer().CreateSample() : null;
-                SampledSpectrum Lpath = BDPT.ConnectBDPT(this, ref lambda, lightVertices, cameraVertices, s, 1, lightSampler, camera, sampler, ref pFilmNew,
-                                                        ref misWeight, sensor, default, splatAov);
+                SampledSpectrum Lpath = BDPT.ConnectBDPT(this, ref lambda, lightVertices, cameraVertices, s, 1, lightSampler, camera, sampler, &pFilmNew,
+                                                        &misWeight, sensor, default, splatAov);
                 if ((bool)Lpath)
                 {
                     CHECK(pFilmNew.has_value());

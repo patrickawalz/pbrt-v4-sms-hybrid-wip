@@ -119,13 +119,15 @@ namespace pbrt
         }
 
         // The importance of a state with luminance c at a raster position for a kind of chain: 0 pilot c, 1 noise c w, 2 tail c^beta w
-        public virtual Float KindImportance(MLTImportanceMap importance, int kind, Float cValue, Point2f pRaster)
+        public virtual unsafe Float KindImportance(MLTImportanceMap importance, int kind, Float cValue, Point2f pRaster)
         {
             if (kind == 0)
             {
                 return Target(cValue, 1) * importance.UserWeight(pRaster);
             }
-            importance.PixelWeights(pRaster, out Float noiseWeight, out Float tailWeight);
+            Float tailWeight;
+            Float noiseWeight;
+            importance.PixelWeights(pRaster, &noiseWeight, &tailWeight);
             return kind == 1 ? Target(cValue, 1) * noiseWeight : Target(cValue, TailExponent) * tailWeight;
         }
 

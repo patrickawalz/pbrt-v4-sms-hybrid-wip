@@ -15,35 +15,35 @@ namespace pbrt
 
         // The kind of transformation of the existing AnimatedTransform randoms test (wild: it contains very
         // large scales and rotations of many turns)
-        private static Transform WildTransform(ref RNG rng)
+        private static Transform WildTransform(RNG* rng)
         {
             Transform t = new Transform();
             for (int i = 0; i < 10; ++i)
             {
-                switch (rng.Uniform<uint32_t>(3))
+                switch (rng->Uniform<uint32_t>(3))
                 {
                     case 0:
                         {
-                            Float z = std.abs(-10f + 20f * rng.Uniform<Float>());
-                            Float y = std.abs(-10f + 20f * rng.Uniform<Float>());
-                            Float x = std.abs(-10f + 20f * rng.Uniform<Float>());
+                            Float z = std.abs(-10f + 20f * rng->Uniform<Float>());
+                            Float y = std.abs(-10f + 20f * rng->Uniform<Float>());
+                            Float x = std.abs(-10f + 20f * rng->Uniform<Float>());
                             t = t * Scale(x, y, z);
                             break;
                         }
                     case 1:
                         {
-                            Float z = -10f + 20f * rng.Uniform<Float>();
-                            Float y = -10f + 20f * rng.Uniform<Float>();
-                            Float x = -10f + 20f * rng.Uniform<Float>();
+                            Float z = -10f + 20f * rng->Uniform<Float>();
+                            Float y = -10f + 20f * rng->Uniform<Float>();
+                            Float x = -10f + 20f * rng->Uniform<Float>();
                             t = t * Translate(new Vector3f(x, y, z));
                             break;
                         }
                     case 2:
                         {
-                            Float v = rng.Uniform<Float>();
-                            Float u = rng.Uniform<Float>();
+                            Float v = rng->Uniform<Float>();
+                            Float u = rng->Uniform<Float>();
                             Vector3f axis = SampleUniformSphere(new Point2f(u, v));
-                            Float angle = (-10f + 20f * rng.Uniform<Float>()) * 20f;
+                            Float angle = (-10f + 20f * rng->Uniform<Float>()) * 20f;
                             t = t * Rotate(angle, axis);
                             break;
                         }
@@ -53,34 +53,34 @@ namespace pbrt
         }
 
         // A translation, a rotation about a random axis and a positive scale in the axes of the object
-        private static Transform MildTransform(ref RNG rng)
+        private static Transform MildTransform(RNG* rng)
         {
-            Float tz = -5f + 10f * rng.Uniform<Float>();
-            Float ty = -5f + 10f * rng.Uniform<Float>();
-            Float tx = -5f + 10f * rng.Uniform<Float>();
-            Float v = rng.Uniform<Float>();
-            Float u = rng.Uniform<Float>();
+            Float tz = -5f + 10f * rng->Uniform<Float>();
+            Float ty = -5f + 10f * rng->Uniform<Float>();
+            Float tx = -5f + 10f * rng->Uniform<Float>();
+            Float v = rng->Uniform<Float>();
+            Float u = rng->Uniform<Float>();
             Vector3f axis = SampleUniformSphere(new Point2f(u, v));
-            Float angle = -180f + 360f * rng.Uniform<Float>();
-            Float sz = 0.5f + 1.5f * rng.Uniform<Float>();
-            Float sy = 0.5f + 1.5f * rng.Uniform<Float>();
-            Float sx = 0.5f + 1.5f * rng.Uniform<Float>();
+            Float angle = -180f + 360f * rng->Uniform<Float>();
+            Float sz = 0.5f + 1.5f * rng->Uniform<Float>();
+            Float sy = 0.5f + 1.5f * rng->Uniform<Float>();
+            Float sx = 0.5f + 1.5f * rng->Uniform<Float>();
             return Translate(new Vector3f(tx, ty, tz)) * Rotate(angle, axis) * Scale(sx, sy, sz);
         }
 
-        private static Bounds3f RandomBox(ref RNG rng)
+        private static Bounds3f RandomBox(RNG* rng)
         {
             Float[] c = new Float[6];
             for (int k = 5; k >= 0; --k)
-                c[k] = -10f + 20f * rng.Uniform<Float>();
+                c[k] = -10f + 20f * rng->Uniform<Float>();
             return new Bounds3f(new Point3f(c[0], c[1], c[2]), new Point3f(c[3], c[4], c[5]));
         }
 
-        private static Point3f RandomPoint(ref RNG rng)
+        private static Point3f RandomPoint(RNG* rng)
         {
-            Float z = -10f + 20f * rng.Uniform<Float>();
-            Float y = -10f + 20f * rng.Uniform<Float>();
-            Float x = -10f + 20f * rng.Uniform<Float>();
+            Float z = -10f + 20f * rng->Uniform<Float>();
+            Float y = -10f + 20f * rng->Uniform<Float>();
+            Float x = -10f + 20f * rng->Uniform<Float>();
             return new Point3f(x, y, z);
         }
 
@@ -185,8 +185,8 @@ namespace pbrt
                 Transform t0, t1;
                 switch (i % 4)
                 {
-                    case 0: t0 = WildTransform(ref rng); t1 = WildTransform(ref rng); break;
-                    case 1: t0 = MildTransform(ref rng); t1 = MildTransform(ref rng); break;
+                    case 0: t0 = WildTransform(&rng); t1 = WildTransform(&rng); break;
+                    case 1: t0 = MildTransform(&rng); t1 = MildTransform(&rng); break;
                     case 2:
                         // no rotation: the bounds are those of the two end points
                         t0 = Translate(new Vector3f(rng.Uniform<Float>(), 2f, 3f)) * Scale(1f, 2f, 3f);
@@ -194,7 +194,7 @@ namespace pbrt
                         break;
                     default:
                         // a tiny rotation (below the hasRotation threshold) and equal transforms
-                        t0 = MildTransform(ref rng);
+                        t0 = MildTransform(&rng);
                         t1 = (i % 8 == 3) ? t0 : t0 * Rotate(1f, new Vector3f(0, 0, 1));
                         break;
                 }
@@ -219,7 +219,7 @@ namespace pbrt
                     Transform b = current.Interpolate(time);
                     Transform c = viaKeys.Interpolate(time);
                     bool same = NearTransform(a, b) && SameBits(b, c);
-                    Point3f p = RandomPoint(ref rng);
+                    Point3f p = RandomPoint(&rng);
                     same &= NearPoint(legacy.Apply(p, time), current.Apply(p, time));
                     same &= NearPoint(legacy.ApplyInverse(p, time), current.ApplyInverse(p, time), 3e-4);
                     if (!same)
@@ -228,8 +228,8 @@ namespace pbrt
                 }
                 for (int j = 0; j < 5; ++j)
                 {
-                    Bounds3f box = RandomBox(ref rng);
-                    Point3f p = RandomPoint(ref rng);
+                    Bounds3f box = RandomBox(&rng);
+                    Point3f p = RandomPoint(&rng);
                     bool same = NearBounds(legacy.MotionBounds(box), current.MotionBounds(box)) &&
                                 SameBits(current.MotionBounds(box), viaKeys.MotionBounds(box)) &&
                                 NearBounds(legacy.BoundPointMotion(p), current.BoundPointMotion(p));
@@ -259,7 +259,7 @@ namespace pbrt
                 Float time = -1f + 2f * rng.Uniform<Float>();
                 for (int k = 0; k < n; ++k)
                 {
-                    keys[k] = MildTransform(ref rng);
+                    keys[k] = MildTransform(&rng);
                     times[k] = time;
                     time += 0.25f + 2f * rng.Uniform<Float>();
                 }
@@ -282,7 +282,7 @@ namespace pbrt
                         Transform near = at.Interpolate(tNear);
                         for (int j = 0; j < 4; ++j)
                         {
-                            Point3f p = RandomPoint(ref rng);
+                            Point3f p = RandomPoint(&rng);
                             Float jump = Distance(near.Apply(p), keys[k].Apply(p));
                             worstJump = std.max(worstJump, jump);
                             EXPECT_LT(jump, 0.02f);
@@ -431,7 +431,7 @@ namespace pbrt
                 for (int s = 0; s < 30; ++s)
                 {
                     Float time = 3f * rng.Uniform<Float>();
-                    Point3f q = RandomPoint(ref rng);
+                    Point3f q = RandomPoint(&rng);
                     Point3f expected = Rotate(90f * time, axis).Apply(q);
                     EXPECT_LT(Distance(at.Apply(q, time), expected), 5e-4f);
                 }
@@ -462,7 +462,7 @@ namespace pbrt
                 Vector3f sc = (1 - dt) * scale[k] + dt * scale[k + 1];
                 Float an = (1 - dt) * angle[k] + dt * angle[k + 1];
                 Transform expected = Translate(tr) * Rotate(an, z) * Scale(sc.x, sc.y, sc.z);
-                Point3f p = RandomPoint(ref rng);
+                Point3f p = RandomPoint(&rng);
                 worst = std.max(worst, Distance(at.Apply(p, time), expected.Apply(p)) / (1f + Length(new Vector3f(p.x, p.y, p.z))));
             }
             Report("rotation + scale + translation, 4 keys: worst relative error " + worst);
@@ -482,7 +482,7 @@ namespace pbrt
                 Float[] times = new Float[n];
                 for (int k = 0; k < n; ++k)
                 {
-                    keys[k] = MildTransform(ref rng);
+                    keys[k] = MildTransform(&rng);
                     times[k] = k;
                 }
                 AnimatedTransform at = new AnimatedTransform(keys, times);
@@ -493,7 +493,7 @@ namespace pbrt
                     for (int s = 1; s < 8; ++s)
                     {
                         Float dt = s / 8f;
-                        Point3f p = RandomPoint(ref rng);
+                        Point3f p = RandomPoint(&rng);
                         // (k and dt are exact floats: the segment parameter is dt itself, the results are the same bits)
                         EXPECT_TRUE(SameBits(at.Interpolate(k + dt), seg.Interpolate(dt)));
                     }
@@ -591,7 +591,7 @@ namespace pbrt
         // Samples nTimes times in [t0, t1], transforms the points that points(tr) returns and counts the ones that
         // are outside of the bounds
         private static BoundsStats CheckBounds(Func<Float, Transform> interpolate, Float t0, Float t1, Bounds3f bounds,
-                                               Point3f[] points, int nTimes, ref RNG rng)
+                                               Point3f[] points, int nTimes, RNG* rng)
         {
             Bounds3f sampled = new Bounds3f();
             BoundsStats stats = new BoundsStats();
@@ -599,7 +599,7 @@ namespace pbrt
             Float tolerance = RoundingTolerance(bounds);
             for (int i = 0; i < nTimes; ++i)
             {
-                Float time = t0 + (t1 - t0) * ((i + rng.Uniform<Float>()) / nTimes);
+                Float time = t0 + (t1 - t0) * ((i + rng->Uniform<Float>()) / nTimes);
                 Transform tr = interpolate(time);
                 for (int c = 0; c < points.Length; ++c)
                 {
@@ -628,16 +628,16 @@ namespace pbrt
             return corners;
         }
 
-        private static void RandomKeys(ref RNG rng, int i, int n, out Transform[] keys, out Float[] times)
+        private static void RandomKeys(RNG* rng, int i, int n, out Transform[] keys, out Float[] times)
         {
             keys = new Transform[n];
             times = new Float[n];
-            Float time = rng.Uniform<Float>();
+            Float time = rng->Uniform<Float>();
             for (int k = 0; k < n; ++k)
             {
-                keys[k] = (i % 3 == 0) ? WildTransform(ref rng) : MildTransform(ref rng);
+                keys[k] = (i % 3 == 0) ? WildTransform(rng) : MildTransform(rng);
                 times[k] = time;
-                time += 0.2f + 1.5f * rng.Uniform<Float>();
+                time += 0.2f + 1.5f * rng->Uniform<Float>();
             }
         }
 
@@ -653,11 +653,11 @@ namespace pbrt
                 Transform[] keys;
                 Float[] times;
                 int n = 2 + (i % 7);
-                RandomKeys(ref rng, i, n, out keys, out times);
+                RandomKeys(&rng, i, n, out keys, out times);
                 AnimatedTransform at = new AnimatedTransform(keys, times);
-                Bounds3f box = RandomBox(ref rng);
+                Bounds3f box = RandomBox(&rng);
                 BoundsStats stats = CheckBounds((Float t) => at.Interpolate(t), times[0], times[n - 1], at.MotionBounds(box),
-                                                Corners(box), 100000, ref rng);
+                                                Corners(box), 100000, &rng);
                 total.samples += stats.samples;
                 total.outside += stats.outside;
                 total.outsideBeyondRounding += stats.outsideBeyondRounding;
@@ -677,11 +677,11 @@ namespace pbrt
             {
                 Transform[] keys;
                 Float[] times;
-                RandomKeys(ref rng, i, 2, out keys, out times);
+                RandomKeys(&rng, i, 2, out keys, out times);
                 LegacyAnimatedTransform legacy = new LegacyAnimatedTransform(keys[0], times[0], keys[1], times[1]);
-                Bounds3f box = RandomBox(ref rng);
+                Bounds3f box = RandomBox(&rng);
                 BoundsStats stats = CheckBounds((Float t) => legacy.Interpolate(t), times[0], times[1], legacy.MotionBounds(box),
-                                                Corners(box), 100000, ref rng);
+                                                Corners(box), 100000, &rng);
                 legacyTotal.samples += stats.samples;
                 legacyTotal.outside += stats.outside;
                 legacyTotal.outsideBeyondRounding += stats.outsideBeyondRounding;
@@ -706,11 +706,11 @@ namespace pbrt
                 Transform[] keys;
                 Float[] times;
                 int n = 2 + (i % 7);
-                RandomKeys(ref rng, i, n, out keys, out times);
+                RandomKeys(&rng, i, n, out keys, out times);
                 AnimatedTransform at = new AnimatedTransform(keys, times);
-                Point3f p = RandomPoint(ref rng);
+                Point3f p = RandomPoint(&rng);
                 BoundsStats stats = CheckBounds((Float t) => at.Interpolate(t), times[0], times[n - 1], at.BoundPointMotion(p),
-                                                new Point3f[] { p }, 100000, ref rng);
+                                                new Point3f[] { p }, 100000, &rng);
                 total.samples += stats.samples;
                 total.outside += stats.outside;
                 total.outsideBeyondRounding += stats.outsideBeyondRounding;
@@ -734,12 +734,12 @@ namespace pbrt
                 Float[] times = new Float[n];
                 for (int k = 0; k < n; ++k)
                 {
-                    keys[k] = (i % 3 == 0) ? WildTransform(ref rng) : MildTransform(ref rng);
+                    keys[k] = (i % 3 == 0) ? WildTransform(&rng) : MildTransform(&rng);
                     times[k] = 0.5f * k;
                 }
                 AnimatedTransform at = new AnimatedTransform(keys, times);
-                Bounds3f box = RandomBox(ref rng);
-                Point3f p = RandomPoint(ref rng);
+                Bounds3f box = RandomBox(&rng);
+                Point3f p = RandomPoint(&rng);
                 // The union of the bounds of the two key animations of the segments, with the original method
                 Bounds3f union = new Bounds3f();
                 Bounds3f unionPoint = new Bounds3f();
@@ -1431,8 +1431,8 @@ namespace pbrt
         public static void BenchmarkInterpolateAndBounds()
         {
             RNG rng = new RNG();
-            Transform t0 = MildTransform(ref rng);
-            Transform t1 = MildTransform(ref rng);
+            Transform t0 = MildTransform(&rng);
+            Transform t1 = MildTransform(&rng);
             LegacyAnimatedTransform legacy = new LegacyAnimatedTransform(t0, 0f, t1, 1f);
             AnimatedTransform current = new AnimatedTransform(t0, 0f, t1, 1f);
             Bounds3f box = new Bounds3f(new Point3f(-1, -2, -3), new Point3f(2, 1, 1));
@@ -1482,7 +1482,7 @@ namespace pbrt
                 Float[] keyTimes = new Float[n];
                 for (int k = 0; k < n; ++k)
                 {
-                    keys[k] = MildTransform(ref rng);
+                    keys[k] = MildTransform(&rng);
                     keyTimes[k] = k;
                 }
                 AnimatedTransform at = new AnimatedTransform(keys, keyTimes);

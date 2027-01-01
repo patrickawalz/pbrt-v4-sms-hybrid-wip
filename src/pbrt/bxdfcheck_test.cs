@@ -84,8 +84,8 @@ namespace pbrt
             BxDFCheckResult result = new BxDFCheckResult();
             RNG rng = new RNG(NameHash(name), (ulong)options.seed);
             bool transmissive = IsTransmissive(bxdf.Flags());
-            Reciprocity(bxdf, options, transmissive, ref rng, result);
-            EnergyAndSampling(bxdf, options, ref rng, result);
+            Reciprocity(bxdf, options, transmissive, &rng, result);
+            EnergyAndSampling(bxdf, options, &rng, result);
             Console.Error.WriteLine("MEASURE bxdf " + name + ": " + result);
             return result;
         }
@@ -144,14 +144,14 @@ namespace pbrt
             return total / repeats;
         }
 
-        static void Reciprocity(BxDF bxdf, BxDFCheckOptions options, bool transmissive, ref RNG rng, BxDFCheckResult result)
+        static void Reciprocity(BxDF bxdf, BxDFCheckOptions options, bool transmissive, RNG* rng, BxDFCheckResult result)
         {
             double chi2 = 0;
             int chi2Count = 0;
             for (int i = 0; i < options.pairs; ++i)
             {
-                Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-                Vector3f wi = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                Vector3f wo = SampleUniformSphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()));
+                Vector3f wi = SampleUniformSphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()));
                 if (!options.bothSides)
                 {
                     wo.z = std.abs(wo.z);
@@ -195,7 +195,7 @@ namespace pbrt
             result.reciprocityChi2 = chi2Count > 0 ? chi2 / chi2Count : 0;
         }
 
-        static void EnergyAndSampling(BxDF bxdf, BxDFCheckOptions options, ref RNG rng, BxDFCheckResult result)
+        static void EnergyAndSampling(BxDF bxdf, BxDFCheckOptions options, RNG* rng, BxDFCheckResult result)
         {
             result.albedoMin = Double.PositiveInfinity;
             result.pdfMin = Double.PositiveInfinity;
@@ -206,14 +206,14 @@ namespace pbrt
                 foreach (Float cosine in options.cosines)
                 {
                     Float sine = SafeSqrt(1 - cosine * cosine);
-                    Float phi = 2 * Pi * rng.Uniform<Float>();
+                    Float phi = 2 * Pi * rng->Uniform<Float>();
                     Vector3f wo = new Vector3f(sine * (Float)std.cos(phi), sine * (Float)std.sin(phi), side == 0 ? cosine : -cosine);
 
                     // The albedo by Sample_f, and what Sample_f returns against f() and PDF()
                     double sum = 0, sum2 = 0;
                     for (int i = 0; i < options.samples; ++i)
                     {
-                        pstd.optional<BSDFSample> bs = bxdf.Sample_f(wo, rng.Uniform<Float>(), new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()),
+                        pstd.optional<BSDFSample> bs = bxdf.Sample_f(wo, rng->Uniform<Float>(), new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()),
                                                                      TransportMode.Importance, BxDFReflTransFlags.All);
                         if (!bs.has_value() || bs.value().pdf == 0)
                         {
@@ -263,7 +263,7 @@ namespace pbrt
                     int uniformSamples = grid * grid;
                     for (int i = 0; i < uniformSamples; ++i)
                     {
-                        Vector3f wi = SampleUniformSphere(new Point2f((i % grid + rng.Uniform<Float>()) / grid, (i / grid + rng.Uniform<Float>()) / grid));
+                        Vector3f wi = SampleUniformSphere(new Point2f((i % grid + rng->Uniform<Float>()) / grid, (i / grid + rng->Uniform<Float>()) / grid));
                         double f = bxdf.f(wo, wi, TransportMode.Importance).Average();
                         double value = f * AbsCosTheta(wi) * 4 * Pi;
                         if (!(value >= 0) || Double.IsInfinity(value))
@@ -779,12 +779,12 @@ namespace pbrt
 
         // The difference of f(wo, wi, Radiance) and f(wi, wo, Importance) from `estimates` estimates of each, in units of its
         // standard error, and as a fraction
-        static void PairDifference(BxDF bxdf, Vector3f wo, Vector3f wi, int estimates, ref RNG rng, out double z, out double relative, out double mean, out double other)
+        static void PairDifference(BxDF bxdf, Vector3f wo, Vector3f wi, int estimates, RNG* rng, double* z, double* relative, double* mean, double* other)
         {
             double sumA = 0, sumA2 = 0, sumB = 0, sumB2 = 0;
             for (int i = 0; i < estimates; ++i)
             {
-                Vector3f d = 1e-4f * new Vector3f(rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>() - 0.5f, rng.Uniform<Float>() - 0.5f);
+                Vector3f d = 1e-4f * new Vector3f(rng->Uniform<Float>() - 0.5f, rng->Uniform<Float>() - 0.5f, rng->Uniform<Float>() - 0.5f);
                 Vector3f a = Normalize(wo + d), b = Normalize(wi - d);
                 double x = bxdf.f(a, b, TransportMode.Radiance).Average();
                 double y = bxdf.f(b, a, TransportMode.Importance).Average();
@@ -795,10 +795,10 @@ namespace pbrt
             }
             double meanA = sumA / estimates, meanB = sumB / estimates;
             double error = std.sqrt((sumA2 / estimates - meanA * meanA + sumB2 / estimates - meanB * meanB) / estimates);
-            mean = std.max(meanA, meanB);
-            other = std.min(meanA, meanB);
-            z = error > 0 ? std.abs(meanA - meanB) / error : 0;
-            relative = mean > 0 ? std.abs(meanA - meanB) / mean : 0;
+            *mean = std.max(meanA, meanB);
+            *other = std.min(meanA, meanB);
+            *z = error > 0 ? std.abs(meanA - meanB) / error : 0;
+            *relative = *mean > 0 ? std.abs(meanA - meanB) / *mean : 0;
         }
 
         // A pair whose difference stands out (above 3 sigma) is estimated again, independently and 16 times longer: a
@@ -818,7 +818,7 @@ namespace pbrt
                     continue;
                 }
                 double z, relative, mean, other;
-                PairDifference(bxdf, wo, wi, estimates, ref rng, out z, out relative, out mean, out other);
+                PairDifference(bxdf, wo, wi, estimates, &rng, &z, &relative, &mean, &other);
                 if (mean < 1e-3)
                 {
                     // Where the BSDF is next to nothing (it is of the order of 0.01 to 1 elsewhere) its estimate is made of
@@ -830,7 +830,7 @@ namespace pbrt
                 {
                     ++again;
                     double first = z;
-                    PairDifference(bxdf, wo, wi, 16 * estimates, ref rng, out z, out relative, out mean, out other);
+                    PairDifference(bxdf, wo, wi, 16 * estimates, &rng, &z, &relative, &mean, &other);
                     Console.Error.WriteLine(pbrt.StringPrintf("MEASURE bxdf %s: pair wo.z %.3f wi.z %.3f at %.1f sigma; again with %d estimates: %.1f sigma, relative %.2e (%.3g against %.3g)",
                                                               name, wo.z, wi.z, first, 16 * estimates, z, relative, mean, other));
                 }

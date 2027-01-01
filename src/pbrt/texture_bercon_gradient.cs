@@ -129,7 +129,10 @@ namespace pbrt
                 d = ShapeValue(shape, x, y, z);
                 if (derivativeU != null || derivativeV != null)
                 {
-                    ShapeGradient(shape, x, y, z, out float gradientX, out float gradientY, out float gradientZ);
+                    float gradientZ;
+                    float gradientY;
+                    float gradientX;
+                    ShapeGradient(shape, x, y, z, &gradientX, &gradientY, &gradientZ);
                     Vector3f dpdu = default;
                     Vector3f dpdv = default;
                     mapping.MapDerivatives(ctx, directions, derivativeU != null ? &dpdu : null, derivativeV != null ? &dpdv : null);
@@ -224,15 +227,15 @@ namespace pbrt
 
         // The gradient of the number of a shape in the point of the unit cube, in closed form (where the number has a kink, the side of it
         // that ShapeValue() takes; at the centre, where it has none to give, zero)
-        public static void ShapeGradient(Shape shape, float x, float y, float z, out float gradientX, out float gradientY, out float gradientZ)
+        public static void ShapeGradient(Shape shape, float x, float y, float z, float* gradientX, float* gradientY, float* gradientZ)
         {
-            gradientX = 0f;
-            gradientY = 0f;
-            gradientZ = 0f;
+            *gradientX = 0f;
+            *gradientY = 0f;
+            *gradientZ = 0f;
             switch (shape)
             {
                 case Shape.Linear:
-                    gradientX = 1f;
+                    *gradientX = 1f;
                     break;
                 case Shape.Radial:
                     {
@@ -241,8 +244,8 @@ namespace pbrt
                         float length = std.sqrt(x * x + y * y);
                         if (length > 0f)
                         {
-                            gradientX = -2f * x / length;
-                            gradientY = -2f * y / length;
+                            *gradientX = -2f * x / length;
+                            *gradientY = -2f * y / length;
                         }
                         break;
                     }
@@ -252,19 +255,19 @@ namespace pbrt
                         y -= 0.5f;
                         if (std.abs(x) > std.abs(y))
                         {
-                            gradientX = -2f * MathF.Sign(x);
+                            *gradientX = -2f * MathF.Sign(x);
                         }
                         else
                         {
-                            gradientY = -2f * MathF.Sign(y);
+                            *gradientY = -2f * MathF.Sign(y);
                         }
                         break;
                     }
                 case Shape.Diagonal:
                     {
                         float side = MathF.Sign(x - y);
-                        gradientX = -side;
-                        gradientY = side;
+                        *gradientX = -side;
+                        *gradientY = side;
                         break;
                     }
                 case Shape.Pong:
@@ -281,8 +284,8 @@ namespace pbrt
                         {
                             scale = -scale;
                         }
-                        gradientX = y * MathF.Sign(x) / lengthSquared * scale;
-                        gradientY = -std.abs(x) / lengthSquared * scale;
+                        *gradientX = y * MathF.Sign(x) / lengthSquared * scale;
+                        *gradientY = -std.abs(x) / lengthSquared * scale;
                         break;
                     }
                 case Shape.Spiral:
@@ -296,8 +299,8 @@ namespace pbrt
                         }
                         // The turn of a whole circle, whichever half of it the point is in
                         float scale = 1f / (2f * MathF.PI * lengthSquared);
-                        gradientX = y * scale;
-                        gradientY = -x * scale;
+                        *gradientX = y * scale;
+                        *gradientY = -x * scale;
                         break;
                     }
                 case Shape.Sweep:
@@ -308,8 +311,8 @@ namespace pbrt
                             break;
                         }
                         float scale = 2f / MathF.PI;
-                        gradientX = y * MathF.Sign(x) / lengthSquared * scale;
-                        gradientY = -std.abs(x) / lengthSquared * scale;
+                        *gradientX = y * MathF.Sign(x) / lengthSquared * scale;
+                        *gradientY = -std.abs(x) / lengthSquared * scale;
                         break;
                     }
                 case Shape.Tartan:
@@ -318,11 +321,11 @@ namespace pbrt
                         y -= 0.5f;
                         if (std.abs(x) < std.abs(y))
                         {
-                            gradientX = -2f * MathF.Sign(x);
+                            *gradientX = -2f * MathF.Sign(x);
                         }
                         else
                         {
-                            gradientY = -2f * MathF.Sign(y);
+                            *gradientY = -2f * MathF.Sign(y);
                         }
                         break;
                     }
@@ -334,9 +337,9 @@ namespace pbrt
                         float length = std.sqrt(x * x + y * y + z * z);
                         if (length > 0f)
                         {
-                            gradientX = -2f * x / length;
-                            gradientY = -2f * y / length;
-                            gradientZ = -2f * z / length;
+                            *gradientX = -2f * x / length;
+                            *gradientY = -2f * y / length;
+                            *gradientZ = -2f * z / length;
                         }
                         break;
                     }
@@ -350,15 +353,15 @@ namespace pbrt
                         float absoluteZ = std.abs(z);
                         if (absoluteX >= absoluteY && absoluteX >= absoluteZ)
                         {
-                            gradientX = -2f * MathF.Sign(x);
+                            *gradientX = -2f * MathF.Sign(x);
                         }
                         else if (absoluteY >= absoluteZ)
                         {
-                            gradientY = -2f * MathF.Sign(y);
+                            *gradientY = -2f * MathF.Sign(y);
                         }
                         else
                         {
-                            gradientZ = -2f * MathF.Sign(z);
+                            *gradientZ = -2f * MathF.Sign(z);
                         }
                         break;
                     }

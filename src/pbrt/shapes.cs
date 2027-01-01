@@ -321,16 +321,16 @@ namespace pbrt
 
         // (not in pbrt-v4, "sms") The sphere in render space where specular manifold sampling can solve a mirror on it exactly (analyticmirror.cs): a whole
         // sphere under a similarity
-        public bool AnalyticMirror(out AnalyticMirrorShape shape)
+        public bool AnalyticMirror(AnalyticMirrorShape* shape)
         {
-            shape = default(AnalyticMirrorShape);
+            *shape = default(AnalyticMirrorShape);
             if (!fullSphere || !xform.isUniform)
             {
                 return false;
             }
-            shape.cylinder = false;
-            shape.center = renderFromObject.Apply(new Point3f(0, 0, 0));
-            shape.radius = radius * xform.scale;
+            shape->cylinder = false;
+            shape->center = renderFromObject.Apply(new Point3f(0, 0, 0));
+            shape->radius = radius * xform.scale;
             return true;
         }
 
@@ -394,7 +394,7 @@ namespace pbrt
             }
 
             // Compute sphere hit position and $\phi$, and test them against the clipping parameters
-            if (!ClipHit(oi, di, tShapeHit, out pHit, out phi))
+            if (!ClipHit(oi, di, tShapeHit, &pHit, &phi))
             {
                 // The nearest root is clipped: the second root may be inside the partial sphere
                 if (tShapeHit == t1)
@@ -402,7 +402,7 @@ namespace pbrt
                 if (t1.UpperBound() > tMax)
                     return default;
                 tShapeHit = t1;
-                if (!ClipHit(oi, di, tShapeHit, out pHit, out phi))
+                if (!ClipHit(oi, di, tShapeHit, &pHit, &phi))
                     return default;
             }
 
@@ -412,20 +412,20 @@ namespace pbrt
 
         // The refined hit point at the ray parameter t and its phi; false if it is clipped
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        bool ClipHit(Point3fi oi, Vector3fi di, Interval t, out Point3f pHit, out Float phi)
+        bool ClipHit(Point3fi oi, Vector3fi di, Interval t, Point3f* pHit, Float* phi)
         {
-            pHit = (Point3f)oi + (Float)t * (Vector3f)di;
+            *pHit = (Point3f)oi + (Float)t * (Vector3f)di;
             // Refine sphere intersection point
-            pHit *= radius / Distance(pHit, new Point3f(0, 0, 0));
+            *pHit *= radius / Distance(*pHit, new Point3f(0, 0, 0));
 
-            if (pHit.x == 0 && pHit.y == 0)
-                pHit.x = 1e-5f * radius;
-            phi = std.atan2(pHit.y, pHit.x);
-            if (phi < 0)
-                phi += 2 * Pi;
+            if (pHit->x == 0 && pHit->y == 0)
+                pHit->x = 1e-5f * radius;
+            *phi = std.atan2(pHit->y, pHit->x);
+            if (*phi < 0)
+                *phi += 2 * Pi;
 
             // Test sphere intersection against clipping parameters
-            return !((zMin > -radius && pHit.z < zMin) || (zMax < radius && pHit.z > zMax) || phi > phiMax);
+            return !((zMin > -radius && pHit->z < zMin) || (zMax < radius && pHit->z > zMax) || *phi > phiMax);
         }
 
         public override SurfaceInteraction InteractionFromIntersection(QuadricIntersection isect, Vector3f wo, Float time)
@@ -450,7 +450,7 @@ namespace pbrt
             Vector3f d2Pduv = (thetaZMax - thetaZMin) * pHit.z * phiMax * new Vector3f(-sinPhi, cosPhi, 0.0f);
             Vector3f d2Pdvv = -Sqr(thetaZMax - thetaZMin) * new Vector3f(pHit.x, pHit.y, pHit.z);
             Normal3f dndu, dndv;
-            QuadricUtil.NormalDerivatives(dpdu, dpdv, d2Pduu, d2Pduv, d2Pdvv, out dndu, out dndv);
+            QuadricUtil.NormalDerivatives(dpdu, dpdv, d2Pduu, d2Pduv, d2Pdvv, &dndu, &dndv);
 
             // Compute error bounds for sphere intersection
             Vector3f pError = gamma(5) * Abs((Vector3f)pHit);
@@ -551,7 +551,7 @@ namespace pbrt
             Float rLow = SafeSqrt(radius * radius - zMin * zMin), rHigh = SafeSqrt(radius * radius - zMax * zMax);
             Float rMax = (zMin <= 0 && zMax >= 0) ? radius : std.max(rLow, rHigh);
             Float xMin, xMax, yMin, yMax;
-            QuadricUtil.SectorExtent(std.min(rLow, rHigh), rMax, phiMax, out xMin, out xMax, out yMin, out yMax);
+            QuadricUtil.SectorExtent(std.min(rLow, rHigh), rMax, phiMax, &xMin, &xMax, &yMin, &yMax);
             return new Bounds3f(new Point3f(xMin, yMin, zMin), new Point3f(xMax, yMax, zMax));
         }
 
@@ -739,31 +739,31 @@ namespace pbrt
         // Sets up the solid angle sampling of a whole disk from pRef. False where the disk is sampled by area: the sampling "area", an annulus or a sector, a
         // transform that is not a similarity, a point in the plane of the disk, a disk that subtends a vanishing solid angle.
         // (not in pbrt-v4, "sms") The plane of the disk in render space (its center and the unit normal)
-        public bool AnalyticPlane(out Point3f point, out Vector3f normal)
+        public bool AnalyticPlane(Point3f* point, Vector3f* normal)
         {
-            point = renderFromObject.Apply(new Point3f(0, 0, height));
+            *point = renderFromObject.Apply(new Point3f(0, 0, height));
             Normal3f n = Normalize(renderFromObject.Apply(new Normal3f(0, 0, 1)));
-            normal = new Vector3f(n.x, n.y, n.z);
+            *normal = new Vector3f(n.x, n.y, n.z);
             return true;
         }
 
-        public bool PrepareSolidAngleSampler(Point3f pRef, out DiskSolidAngleSampler sampler)
+        public bool PrepareSolidAngleSampler(Point3f pRef, DiskSolidAngleSampler* sampler)
         {
-            sampler = default(DiskSolidAngleSampler);
+            *sampler = default(DiskSolidAngleSampler);
             if (solidAngleMapping < 0 || innerRadius != 0 || phiMax < 2 * Pi || !xform.isUniform)
             {
                 return false;
             }
             Point3f center = renderFromObject.Apply(new Point3f(0, 0, height));
             Normal3f n = Normalize(renderFromObject.Apply(new Normal3f(0, 0, 1)));
-            return sampler.Prepare((DiskSolidAngleMapping)solidAngleMapping, pRef.x, pRef.y, pRef.z, center.x, center.y, center.z, n.x, n.y, n.z,
+            return sampler->Prepare((DiskSolidAngleMapping)solidAngleMapping, pRef.x, pRef.y, pRef.z, center.x, center.y, center.z, n.x, n.y, n.z,
                                    xform.scale * radius);
         }
 
         public override pstd.optional<ShapeSample> Sample(ShapeSampleContext ctx, Point2f u)
         {
             DiskSolidAngleSampler sampler;
-            if (!PrepareSolidAngleSampler(ctx.p(), out sampler))
+            if (!PrepareSolidAngleSampler(ctx.p(), &sampler))
             {
                 return QuadricUtil.ToSolidAngle(ctx, Sample(u));
             }
@@ -792,7 +792,7 @@ namespace pbrt
         public override Float PDF(ShapeSampleContext ctx, Vector3f wi)
         {
             DiskSolidAngleSampler sampler;
-            if (!PrepareSolidAngleSampler(ctx.p(), out sampler))
+            if (!PrepareSolidAngleSampler(ctx.p(), &sampler))
             {
                 return base.PDF(ctx, wi);
             }
@@ -895,7 +895,7 @@ namespace pbrt
         protected override Bounds3f ObjectBounds()
         {
             Float xMin, xMax, yMin, yMax;
-            QuadricUtil.SectorExtent(innerRadius, radius, phiMax, out xMin, out xMax, out yMin, out yMax);
+            QuadricUtil.SectorExtent(innerRadius, radius, phiMax, &xMin, &xMax, &yMin, &yMax);
             return new Bounds3f(new Point3f(xMin, yMin, height), new Point3f(xMax, yMax, height));
         }
 
@@ -1061,7 +1061,7 @@ namespace pbrt
             }
 
             // Compute cylinder hit point and $\phi$, and test them against the clipping parameters
-            if (!ClipHit(oi, di, tShapeHit, out pHit, out phi))
+            if (!ClipHit(oi, di, tShapeHit, &pHit, &phi))
             {
                 // The nearest root is clipped: the second root may be inside the partial cylinder
                 if (tShapeHit == t1)
@@ -1069,7 +1069,7 @@ namespace pbrt
                 tShapeHit = t1;
                 if (t1.UpperBound() > tMax)
                     return default;
-                if (!ClipHit(oi, di, tShapeHit, out pHit, out phi))
+                if (!ClipHit(oi, di, tShapeHit, &pHit, &phi))
                     return default;
             }
 
@@ -1079,20 +1079,20 @@ namespace pbrt
 
         // The refined hit point at the ray parameter t and its phi; false if it is clipped
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        bool ClipHit(Point3fi oi, Vector3fi di, Interval t, out Point3f pHit, out Float phi)
+        bool ClipHit(Point3fi oi, Vector3fi di, Interval t, Point3f* pHit, Float* phi)
         {
-            pHit = (Point3f)oi + (Float)t * (Vector3f)di;
+            *pHit = (Point3f)oi + (Float)t * (Vector3f)di;
             // Refine cylinder intersection point
-            Float hitRad = std.sqrt(Sqr(pHit.x) + Sqr(pHit.y));
-            pHit.x *= radius / hitRad;
-            pHit.y *= radius / hitRad;
+            Float hitRad = std.sqrt(Sqr(pHit->x) + Sqr(pHit->y));
+            pHit->x *= radius / hitRad;
+            pHit->y *= radius / hitRad;
 
-            phi = std.atan2(pHit.y, pHit.x);
-            if (phi < 0)
-                phi += 2 * Pi;
+            *phi = std.atan2(pHit->y, pHit->x);
+            if (*phi < 0)
+                *phi += 2 * Pi;
 
             // Test cylinder intersection against clipping parameters
-            return !(pHit.z < zMin || pHit.z > zMax || phi > phiMax);
+            return !(pHit->z < zMin || pHit->z > zMax || *phi > phiMax);
         }
 
         public override SurfaceInteraction InteractionFromIntersection(QuadricIntersection isect, Vector3f wo, Float time)
@@ -1110,7 +1110,7 @@ namespace pbrt
             Vector3f d2Pduu = -phiMax * phiMax * new Vector3f(pHit.x, pHit.y, 0);
             Vector3f d2Pduv = new Vector3f(0, 0, 0), d2Pdvv = new Vector3f(0, 0, 0);
             Normal3f dndu, dndv;
-            QuadricUtil.NormalDerivatives(dpdu, dpdv, d2Pduu, d2Pduv, d2Pdvv, out dndu, out dndv);
+            QuadricUtil.NormalDerivatives(dpdu, dpdv, d2Pduu, d2Pduv, d2Pdvv, &dndu, &dndv);
 
             // Compute error bounds for cylinder intersection
             Vector3f pError = gamma(3) * Abs(new Vector3f(pHit.x, pHit.y, 0));
@@ -1142,19 +1142,19 @@ namespace pbrt
 
         // (not in pbrt-v4, "sms") The cylinder in render space where specular manifold sampling can solve a mirror on it exactly (analyticmirror.cs): a whole
         // turn under a similarity
-        public bool AnalyticMirror(out AnalyticMirrorShape shape)
+        public bool AnalyticMirror(AnalyticMirrorShape* shape)
         {
-            shape = default(AnalyticMirrorShape);
+            *shape = default(AnalyticMirrorShape);
             if (phiMax < 2 * Pi || !xform.isUniform)
             {
                 return false;
             }
-            shape.cylinder = true;
-            shape.center = renderFromObject.Apply(new Point3f(0, 0, 0));
-            shape.axis = Normalize(renderFromObject.Apply(new Vector3f(0, 0, 1)));
-            shape.radius = radius * xform.scale;
-            shape.zLow = zMin * xform.scale;
-            shape.zHigh = zMax * xform.scale;
+            shape->cylinder = true;
+            shape->center = renderFromObject.Apply(new Point3f(0, 0, 0));
+            shape->axis = Normalize(renderFromObject.Apply(new Vector3f(0, 0, 1)));
+            shape->radius = radius * xform.scale;
+            shape->zLow = zMin * xform.scale;
+            shape->zHigh = zMax * xform.scale;
             return true;
         }
 
@@ -1185,7 +1185,7 @@ namespace pbrt
         protected override Bounds3f ObjectBounds()
         {
             Float xMin, xMax, yMin, yMax;
-            QuadricUtil.SectorExtent(radius, radius, phiMax, out xMin, out xMax, out yMin, out yMax);
+            QuadricUtil.SectorExtent(radius, radius, phiMax, &xMin, &xMax, &yMin, &yMax);
             return new Bounds3f(new Point3f(xMin, yMin, zMin), new Point3f(xMax, yMax, zMax));
         }
 
@@ -1412,7 +1412,7 @@ namespace pbrt
                 // the mesh gives them at every key)
                 Normal3f n0 = default, n1 = default, n2 = default;
                 if (mesh.n != null)
-                    mesh.Normals(v0, v1, v2, time, out n0, out n1, out n2);
+                    mesh.Normals(v0, v1, v2, time, &n0, &n1, &n2);
                 Vector3f s0 = default, s1 = default, s2 = default;
                 if (mesh.s != null)
                     mesh.Tangents(v0, v1, v2, time, out s0, out s1, out s2);
@@ -1536,7 +1536,10 @@ namespace pbrt
             Normal3f n = pbrt.Normalize((Normal3f)pbrt.Cross(p1 - p0, p2 - p0));
             if (mesh.n != null)
             {
-                mesh.Normals(v0, v1, v2, time, out Normal3f n0, out Normal3f n1, out Normal3f n2);
+                Normal3f n2;
+                Normal3f n1;
+                Normal3f n0;
+                mesh.Normals(v0, v1, v2, time, &n0, &n1, &n2);
                 Normal3f ns = b[0] * n0 + b[1] * n1 + (1 - b[0] - b[1]) * n2;
                 n = pbrt.FaceForward(n, ns);
             }
@@ -1622,7 +1625,10 @@ namespace pbrt
             Normal3f n = pbrt.Normalize((Normal3f)pbrt.Cross(p1 - p0, p2 - p0));
             if (mesh.n != null)
             {
-                mesh.Normals(v0, v1, v2, ctx.time, out Normal3f n0, out Normal3f n1, out Normal3f n2);
+                Normal3f n2;
+                Normal3f n1;
+                Normal3f n0;
+                mesh.Normals(v0, v1, v2, ctx.time, &n0, &n1, &n2);
                 Normal3f ns = b[0] * n0 + b[1] * n1 + (1 - b[0] - b[1]) * n2;
                 n = pbrt.FaceForward(n, ns);
             }
@@ -1859,7 +1865,7 @@ namespace pbrt
         }
 
         // (not in pbrt-v4) The test of Intersect without the SurfaceInteraction (built by ResolveDeferred)
-        public bool IntersectDeferred(in Ray ray, Float tMax, out TriangleIntersection hit)
+        public bool IntersectDeferred(in Ray ray, Float tMax, TriangleIntersection* hit)
         {
             ++nTriTests;
             TriangleMesh mesh = GetMesh();
@@ -1870,11 +1876,11 @@ namespace pbrt
             pstd.optional<TriangleIntersection> triIsect = pbrt.IntersectTriangle(ray, tMax, p0, p1, p2);
             if (!triIsect)
             {
-                hit = default;
+                *hit = default;
                 return false;
             }
             ++nTriHits;
-            hit = triIsect.value();
+            *hit = triIsect.value();
             return true;
         }
 
@@ -2194,10 +2200,10 @@ namespace pbrt
 
         // (not in pbrt-v4, "sms") The plane of the triangle in render space (a point of it, its centroid, and the unit normal); false where the triangle deforms or
         // has no area
-        public bool AnalyticPlane(out Point3f point, out Vector3f normal)
+        public bool AnalyticPlane(Point3f* point, Vector3f* normal)
         {
-            point = new Point3f(0, 0, 0);
-            normal = new Vector3f(0, 0, 0);
+            *point = new Point3f(0, 0, 0);
+            *normal = new Vector3f(0, 0, 0);
             TriangleMesh mesh = GetMesh();
             if (mesh.Deforms)
             {
@@ -2215,8 +2221,8 @@ namespace pbrt
             {
                 return false;
             }
-            normal = cross / length;
-            point = new Point3f((p0.x + p1.x + p2.x) / 3, (p0.y + p1.y + p2.y) / 3, (p0.z + p1.z + p2.z) / 3);
+            *normal = cross / length;
+            *point = new Point3f((p0.x + p1.x + p2.x) / 3, (p0.y + p1.y + p2.y) / 3, (p0.z + p1.z + p2.z) / 3);
             return true;
         }
 
@@ -3612,7 +3618,7 @@ namespace pbrt
 
         // (not in pbrt-v4) The corners (p00, p10, p01, p11, in render space), the texture coordinates at the corners (null without) and the face index,
         // for the diced displacement
-        public void GetCorners(out Point3f[] p, out Point2f[] uv, out int faceIndex)
+        public void GetCorners(out Point3f[] p, out Point2f[] uv, int* faceIndex)
         {
             BilinearPatchMesh mesh = GetMesh();
             int vi = 4 * blpIndex;
@@ -3626,7 +3632,7 @@ namespace pbrt
                     uv[i] = mesh.uv[mesh.vertexIndices[vi + i]];
                 }
             }
-            faceIndex = mesh.faceIndices != null ? mesh.faceIndices[blpIndex] : 0;
+            *faceIndex = mesh.faceIndices != null ? mesh.faceIndices[blpIndex] : 0;
         }
 
         // BilinearPatch Private Methods
@@ -3634,10 +3640,10 @@ namespace pbrt
 
         // (not in pbrt-v4, "sms") The plane of the patch in render space where its four corners are in one plane (a point of it, the mean of the corners, and
         // the unit normal); false where the patch is curved or deforms
-        public bool AnalyticPlane(out Point3f point, out Vector3f normal)
+        public bool AnalyticPlane(Point3f* point, Vector3f* normal)
         {
-            point = new Point3f(0, 0, 0);
-            normal = new Vector3f(0, 0, 0);
+            *point = new Point3f(0, 0, 0);
+            *normal = new Vector3f(0, 0, 0);
             BilinearPatchMesh mesh = GetMesh();
             if (mesh.motion != null)
             {
@@ -3654,13 +3660,13 @@ namespace pbrt
             {
                 return false;
             }
-            normal = cross / length;
+            *normal = cross / length;
             Float scale = length + pbrt.Length(p11 - p00);
-            if (std.abs(pbrt.Dot(normal, p11 - p00)) > 1e-5f * scale)
+            if (std.abs(pbrt.Dot(*normal, p11 - p00)) > 1e-5f * scale)
             {
                 return false;
             }
-            point = new Point3f(0.25f * (p00.x + p10.x + p01.x + p11.x), 0.25f * (p00.y + p10.y + p01.y + p11.y), 0.25f * (p00.z + p10.z + p01.z + p11.z));
+            *point = new Point3f(0.25f * (p00.x + p10.x + p01.x + p11.x), 0.25f * (p00.y + p10.y + p01.y + p11.y), 0.25f * (p00.z + p10.z + p01.z + p11.z));
             return true;
         }
 

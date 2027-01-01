@@ -84,12 +84,12 @@ namespace pbrt
         }
 
         // The direction of the light after a flake: false if the sample is not one
-        public bool Sample_p(Vector3f wo, Point2f u, out Vector3f wi)
+        public bool Sample_p(Vector3f wo, Point2f u, Vector3f* wi)
         {
             wo = pbrt.Normalize(wo);
             Vector3f m = SampleVisibleNormal(wo, u);
-            wi = pbrt.Normalize(2 * pbrt.Dot(wo, m) * m - wo);
-            Float pdf = p(wo, wi);
+            *wi = pbrt.Normalize(2 * pbrt.Dot(wo, m) * m - wo);
+            Float pdf = p(wo, *wi);
             return pdf > 0 && pdf < pbrt.Infinity;
         }
     }
@@ -173,7 +173,7 @@ namespace pbrt
 
         // The light scattered more than once: a walk from wo, and at each flake after the first the light of wi that the
         // flake sends along the walk, through what is left of the slab
-        private SampledSpectrum MultipleScatter(Vector3f wo, Vector3f wi, ref RNG rng)
+        private SampledSpectrum MultipleScatter(Vector3f wo, Vector3f wi, RNG* rng)
         {
             SampledSpectrum value = new SampledSpectrum(0f);
             // z = 0 is the side of wo: the walk goes in along -wo, seen from a frame where wo points up
@@ -187,7 +187,7 @@ namespace pbrt
             {
                 // The distance to the next flake along d
                 Float sigma = phase.Sigma(d);
-                Float distance = -std.log(std.max<Float>(1 - rng.Uniform<Float>(), 1e-30f)) / sigma;
+                Float distance = -std.log(std.max<Float>(1 - rng->Uniform<Float>(), 1e-30f)) / sigma;
                 z -= distance * d.z;
                 if (z <= 0 || z >= thickness)
                 {
@@ -206,7 +206,7 @@ namespace pbrt
                     }
                 }
                 Vector3f next;
-                if (!phase.Sample_p(-d, new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), out next))
+                if (!phase.Sample_p(-d, new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()), &next))
                 {
                     break;
                 }
@@ -231,7 +231,7 @@ namespace pbrt
                 // (the same walk for a pair of directions and for the pair the other way round would not be the same estimate:
                 // the two are equal in the mean)
                 RNG rng = new RNG(Hash(GetOptions().seed, wo), Hash(wi));
-                value += MultipleScatter(wo, wi, ref rng);
+                value += MultipleScatter(wo, wi, &rng);
             }
             return value;
         }
@@ -291,7 +291,7 @@ namespace pbrt
                     break;
                 }
                 Vector3f next;
-                if (!phase.Sample_p(-d, first ? u : new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), out next))
+                if (!phase.Sample_p(-d, first ? u : new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), &next))
                 {
                     break;
                 }

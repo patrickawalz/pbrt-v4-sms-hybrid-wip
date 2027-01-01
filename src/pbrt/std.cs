@@ -176,15 +176,15 @@ public static partial class std
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float  remainder(float x, float y)   => MathF.IEEERemainder(x, y);
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double remainder(double x, double y) => Math.IEEERemainder(x, y);
 
-    public static float modf(float x, out float ip)
+    public static unsafe float modf(float x, float* ip)
     {
-        ip = MathF.Truncate(x);
-        return float.IsInfinity(x) ? MathF.CopySign(0f, x) : x - ip;
+        *ip = MathF.Truncate(x);
+        return float.IsInfinity(x) ? MathF.CopySign(0f, x) : x - *ip;
     }
-    public static double modf(double x, out double ip)
+    public static unsafe double modf(double x, double* ip)
     {
-        ip = Math.Truncate(x);
-        return double.IsInfinity(x) ? Math.CopySign(0.0, x) : x - ip;
+        *ip = Math.Truncate(x);
+        return double.IsInfinity(x) ? Math.CopySign(0.0, x) : x - *ip;
     }
 
     // ---- sign / classification -----------------------------------------------

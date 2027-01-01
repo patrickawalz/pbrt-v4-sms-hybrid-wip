@@ -431,7 +431,7 @@ namespace pbrt
                 {
                     if (keep && hasChain)
                     {
-                        StackBxDF.Rebalance(ref beta, ref chain);
+                        StackBxDF.Rebalance(&beta, &chain);
                     }
                     if (events > 3 && beta.MaxComponentValue() < 0.25f)
                     {
@@ -633,7 +633,7 @@ namespace pbrt
             {
                 if (keep && hasChain)
                 {
-                    StackBxDF.Rebalance(ref beta, ref chain);
+                    StackBxDF.Rebalance(&beta, &chain);
                 }
                 if (events > 3 && beta.MaxComponentValue() < 0.25f)
                 {

@@ -201,7 +201,7 @@ namespace pbrt
         // Newton's method kept inside a bracket in place of its bisection (the derivative of the integral is the field). False
         // if the integral to tEnd, returned in toEnd, is short of the target.
         public bool InvertFieldIntegral(double ox, double oy, double oz, double dx, double dy, double dz, double tStart, double tEnd, double target,
-                                        out double t, out double toEnd)
+                                        double* t, double* toEnd)
         {
             if (squared)
             {
@@ -215,35 +215,35 @@ namespace pbrt
             {
                 if (hi == tEnd)
                 {
-                    t = tEnd;
-                    toEnd = valueHi;
+                    *t = tEnd;
+                    *toEnd = valueHi;
                     return false;
                 }
                 lo = hi;
                 hi = std.min(tEnd, tStart + 2.0 * (hi - tStart));
                 valueHi = squared ? PreparedIntegral(tStart, hi) : FieldIntegral(ox, oy, oz, dx, dy, dz, tStart, hi);
             }
-            toEnd = 0;
-            t = 0.5 * (lo + hi);
+            *toEnd = 0;
+            *t = 0.5 * (lo + hi);
             for (int iteration = 0; iteration < 64; ++iteration)
             {
-                double value = (squared ? PreparedIntegral(tStart, t) : FieldIntegral(ox, oy, oz, dx, dy, dz, tStart, t)) - target;
+                double value = (squared ? PreparedIntegral(tStart, *t) : FieldIntegral(ox, oy, oz, dx, dy, dz, tStart, *t)) - target;
                 if (std.abs(value) <= 1e-9 * target || hi - lo <= 1e-13 * std.max(1.0, std.abs(hi)))
                 {
                     break;
                 }
                 if (value < 0)
                 {
-                    lo = t;
+                    lo = *t;
                 }
                 else
                 {
-                    hi = t;
+                    hi = *t;
                 }
                 // (the field at t: of the square, from the cosines that the integral has just taken there)
-                double slope = squared ? preparedField : Field(ox + t * dx, oy + t * dy, oz + t * dz);
-                double next = slope > 0 ? t - value / slope : lo;
-                t = next > lo && next < hi ? next : 0.5 * (lo + hi);
+                double slope = squared ? preparedField : Field(ox + *t * dx, oy + *t * dy, oz + *t * dz);
+                double next = slope > 0 ? *t - value / slope : lo;
+                *t = next > lo && next < hi ? next : 0.5 * (lo + hi);
             }
             return true;
         }
@@ -251,27 +251,27 @@ namespace pbrt
         // The smallest and the largest value of the field over a box. Over a box the argument of a wave covers an interval, and
         // the bounds of a cosine over an interval are exact; the bounds of the sum are the sums of them (they hold, and are tight
         // where the box is small against the wavelengths).
-        public void FieldBounds(Bounds3f box, out double lo, out double hi)
+        public void FieldBounds(Bounds3f box, double* lo, double* hi)
         {
             double cx = 0.5 * ((double)box.pMin.x + box.pMax.x), cy = 0.5 * ((double)box.pMin.y + box.pMax.y), cz = 0.5 * ((double)box.pMin.z + box.pMax.z);
             double hx = 0.5 * ((double)box.pMax.x - box.pMin.x), hy = 0.5 * ((double)box.pMax.y - box.pMin.y), hz = 0.5 * ((double)box.pMax.z - box.pMin.z);
-            lo = offset;
-            hi = offset;
+            *lo = offset;
+            *hi = offset;
             for (int k = 0; k < count; ++k)
             {
                 double centre = sx[k] * cx + sy[k] * cy + sz[k] * cz + phase[k];
                 double half = std.abs(sx[k]) * hx + std.abs(sy[k]) * hy + std.abs(sz[k]) * hz;
                 double waveLo, waveHi;
-                CosineBounds(centre - half, centre + half, out waveLo, out waveHi);
-                lo += weight[k] * waveLo;
-                hi += weight[k] * waveHi;
+                CosineBounds(centre - half, centre + half, &waveLo, &waveHi);
+                *lo += weight[k] * waveLo;
+                *hi += weight[k] * waveHi;
             }
             if (squared)
             {
                 // The square of an interval
-                double least = lo <= 0 && hi >= 0 ? 0.0 : std.min(lo * lo, hi * hi);
-                hi = std.max(lo * lo, hi * hi);
-                lo = least;
+                double least = *lo <= 0 && *hi >= 0 ? 0.0 : std.min(*lo * *lo, *hi * *hi);
+                *hi = std.max(*lo * *lo, *hi * *hi);
+                *lo = least;
             }
         }
 
@@ -363,26 +363,26 @@ namespace pbrt
         }
 
         // The bounds of the cosine over [a, b]
-        private static void CosineBounds(double a, double b, out double lo, out double hi)
+        private static void CosineBounds(double a, double b, double* lo, double* hi)
         {
             const double twoPi = 2.0 * Math.PI;
             if (b - a >= twoPi)
             {
-                lo = -1;
-                hi = 1;
+                *lo = -1;
+                *hi = 1;
                 return;
             }
             double ca = std.cos(a), cb = std.cos(b);
-            lo = std.min(ca, cb);
-            hi = std.max(ca, cb);
+            *lo = std.min(ca, cb);
+            *hi = std.max(ca, cb);
             // A crest (a multiple of 2 pi) or a trough (an odd multiple of pi) inside the interval
             if (std.floor(b / twoPi) > std.floor(a / twoPi) || a == std.floor(a / twoPi) * twoPi)
             {
-                hi = 1;
+                *hi = 1;
             }
             if (std.floor((b - Math.PI) / twoPi) > std.floor((a - Math.PI) / twoPi))
             {
-                lo = -1;
+                *lo = -1;
             }
         }
 
@@ -442,7 +442,7 @@ namespace pbrt
                 box = (i == 0) ? new Bounds3f(corner) : pbrt.Union(box, corner);
             }
             double fieldLo, fieldHi;
-            noise.FieldBounds(box, out fieldLo, out fieldHi);
+            noise.FieldBounds(box, &fieldLo, &fieldHi);
             // (the arithmetic of the bounds and that of the value round differently)
             lo = (Float)std.max(0.0, density * std.max(0.0, fieldLo) / noise.Norm() - 1e-5);
             hi = (Float)std.min(density * noise.MaxDensity(), density * std.max(0.0, fieldHi) / noise.Norm() + 1e-5);
@@ -533,7 +533,7 @@ namespace pbrt
                             Bounds3f unit = densities.VoxelBounds(x, y, (int)z);
                             Bounds3f cell = new Bounds3f(bounds.Lerp(unit.pMin), bounds.Lerp(unit.pMax));
                             double fieldLo, fieldHi;
-                            noise.FieldBounds(cell, out fieldLo, out fieldHi);
+                            noise.FieldBounds(cell, &fieldLo, &fieldHi);
                             densities.Set(x, y, (int)z, (Float)(std.max(0.0, fieldHi) / noise.Norm() * (1 + 1e-5)));
                             // How the transmittance through the cell is taken ("closedform"):
                             //     >= 0        the closed form of the field, and ratio tracking of what the clamp adds against this
@@ -625,7 +625,7 @@ namespace pbrt
                 // The optical depth to the collision, in units of the density, and the distance that has it
                 double target = -std.log(1.0 - u) / sigma_t[0];
                 double t, toEnd;
-                bool collided = noise.InvertFieldIntegral(r.o.x, r.o.y, r.o.z, r.d.x, r.d.y, r.d.z, tStart, tEnd, target * noise.Norm(), out t, out toEnd);
+                bool collided = noise.InvertFieldIntegral(r.o.x, r.o.y, r.o.z, r.d.x, r.d.y, r.d.z, tStart, tEnd, target * noise.Norm(), &t, &toEnd);
                 double depth = collided ? target : toEnd / noise.Norm();
                 SampledSpectrum T_maj = new SampledSpectrum(1f);
                 for (int c = 0; c < NSpectrumSamples; ++c)

@@ -313,17 +313,17 @@ namespace pbrt
 
         // (for the tests) The area of the pupil of a table in the direction cosines and the width of its cells in metres (at
         // 550 nm); false where the table is empty
-        public bool DiffractionTableInfo(int i, int j, out double pupilArea, out double cellSize)
+        public bool DiffractionTableInfo(int i, int j, double* pupilArea, double* cellSize)
         {
-            pupilArea = 0;
-            cellSize = 0;
+            *pupilArea = 0;
+            *cellSize = 0;
             if (diffractionTables == null || diffractionTables[i, j] == null)
             {
                 return false;
             }
 
-            pupilArea = diffractionTables[i, j].pupilArea;
-            cellSize = diffractionTables[i, j].cellSize;
+            *pupilArea = diffractionTables[i, j].pupilArea;
+            *cellSize = diffractionTables[i, j].cellSize;
             return true;
         }
     }

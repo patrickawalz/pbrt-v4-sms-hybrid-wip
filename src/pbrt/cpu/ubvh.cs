@@ -725,11 +725,11 @@ namespace pbrt
             z /= length;
         }
 
-        static void CrossProduct(double ax, double ay, double az, double bx, double by, double bz, out double x, out double y, out double z)
+        static void CrossProduct(double ax, double ay, double az, double bx, double by, double bz, double* x, double* y, double* z)
         {
-            x = ay * bz - az * by;
-            y = az * bx - ax * bz;
-            z = ax * by - ay * bx;
+            *x = ay * bz - az * by;
+            *y = az * bx - ax * bz;
+            *z = ax * by - ay * bx;
         }
 
         // The slabs of a pair of triangles (the leaves of transform_aabb_ubvh_ext_64.comp of the reference), made at the place pairSlabs[12 * pair],
@@ -756,7 +756,7 @@ namespace pbrt
                     double e0x = v0x - v1x, e0y = v0y - v1y, e0z = v0z - v1z;
                     double e1x = v2x - v1x, e1y = v2y - v1y, e1z = v2z - v1z;
                     double e2x = v3x - v1x, e2y = v3y - v1y, e2z = v3z - v1z;
-                    CrossProduct(e1x, e1y, e1z, e0x, e0y, e0z, out n2x, out n2y, out n2z);
+                    CrossProduct(e1x, e1y, e1z, e0x, e0y, e0z, &n2x, &n2y, &n2z);
                     n2x = -n2x;
                     n2y = -n2y;
                     n2z = -n2z;
@@ -776,18 +776,18 @@ namespace pbrt
                         e2x = v3x - v1x;
                         e2y = v3y - v1y;
                         e2z = v3z - v1z;
-                        CrossProduct(e1x, e1y, e1z, e0x, e0y, e0z, out n2x, out n2y, out n2z);
+                        CrossProduct(e1x, e1y, e1z, e0x, e0y, e0z, &n2x, &n2y, &n2z);
                         n2x = -n2x;
                         n2y = -n2y;
                         n2z = -n2z;
                         leaf.first = second;
                         leaf.second = first;
                     }
-                    CrossProduct(e0x, e0y, e0z, e2x, e2y, e2z, out n1x, out n1y, out n1z);
+                    CrossProduct(e0x, e0y, e0z, e2x, e2y, e2z, &n1x, &n1y, &n1z);
                     n1x = -n1x;
                     n1y = -n1y;
                     n1z = -n1z;
-                    CrossProduct(e2x, e2y, e2z, e1x, e1y, e1z, out n0x, out n0y, out n0z);
+                    CrossProduct(e2x, e2y, e2z, e1x, e1y, e1z, &n0x, &n0y, &n0z);
                     n0x = -n0x;
                     n0y = -n0y;
                     n0z = -n0z;
@@ -803,11 +803,11 @@ namespace pbrt
                     // A parallelogram: the first triangle is v0, v1, v2; the second is the rest of the box
                     double e0x = v1x - v0x, e0y = v1y - v0y, e0z = v1z - v0z;
                     double e1x = v2x - v0x, e1y = v2y - v0y, e1z = v2z - v0z;
-                    CrossProduct(e0x, e0y, e0z, e1x, e1y, e1z, out n2x, out n2y, out n2z);
+                    CrossProduct(e0x, e0y, e0z, e1x, e1y, e1z, &n2x, &n2y, &n2z);
                     Normalize(ref n2x, ref n2y, ref n2z);
-                    CrossProduct(n2x, n2y, n2z, e0x, e0y, e0z, out n1x, out n1y, out n1z);
+                    CrossProduct(n2x, n2y, n2z, e0x, e0y, e0z, &n1x, &n1y, &n1z);
                     Normalize(ref n1x, ref n1y, ref n1z);
-                    CrossProduct(e1x, e1y, e1z, n2x, n2y, n2z, out n0x, out n0y, out n0z);
+                    CrossProduct(e1x, e1y, e1z, n2x, n2y, n2z, &n0x, &n0y, &n0z);
                     Normalize(ref n0x, ref n0y, ref n0z);
                     EncodeSlabOf(n0x, n0y, n0z, n0x * v0x + n0y * v0y + n0z * v0z, n0x * v1x + n0y * v1y + n0z * v1z, slabs);
                     EncodeSlabOf(n1x, n1y, n1z, n1x * v0x + n1y * v0y + n1z * v0z, n1x * v2x + n1y * v2y + n1z * v2z, slabs + 4);
@@ -1001,7 +1001,7 @@ namespace pbrt
                     int id = 0;
                     if (!inner)
                     {
-                        LeafSlabs(binaryItem[kid], slabs, out id);
+                        LeafSlabs(binaryItem[kid], slabs, &id);
                     }
                     else
                     {
@@ -1027,7 +1027,7 @@ namespace pbrt
         }
 
         // The slabs and the id of the leaf of a cluster
-        void LeafSlabs(int cluster, Float* slabs, out int id)
+        void LeafSlabs(int cluster, Float* slabs, int* id)
         {
             int first = clusterFirst[cluster];
             if (clusterSecond[cluster] >= 0)
@@ -1037,17 +1037,17 @@ namespace pbrt
                 {
                     slabs[e] = pairSlabs[ChildStride * pair + e];
                 }
-                id = ~(PairBit | pair);
+                *id = ~(PairBit | pair);
             }
             else if (itemKind[first] == 1)
             {
                 TriangleSlabs(first, slabs);
-                id = ~first;
+                *id = ~first;
             }
             else
             {
                 BoxSlabs(first, slabs);
-                id = ~(first | OpaqueBit);
+                *id = ~(first | OpaqueBit);
             }
         }
 
@@ -1072,11 +1072,20 @@ namespace pbrt
             double v2x = q2.x, v2y = q2.y, v2z = q2.z;
             double e0x = v1x - v2x, e0y = v1y - v2y, e0z = v1z - v2z;
             double e1x = v2x - v0x, e1y = v2y - v0y, e1z = v2z - v0z;
-            CrossProduct(e0x, e0y, e0z, e1x, e1y, e1z, out double n2x, out double n2y, out double n2z);
+            double n2z;
+            double n2y;
+            double n2x;
+            CrossProduct(e0x, e0y, e0z, e1x, e1y, e1z, &n2x, &n2y, &n2z);
             Normalize(ref n2x, ref n2y, ref n2z);
-            CrossProduct(e0x, e0y, e0z, n2x, n2y, n2z, out double n0x, out double n0y, out double n0z);
+            double n0z;
+            double n0y;
+            double n0x;
+            CrossProduct(e0x, e0y, e0z, n2x, n2y, n2z, &n0x, &n0y, &n0z);
             Normalize(ref n0x, ref n0y, ref n0z);
-            CrossProduct(e1x, e1y, e1z, n2x, n2y, n2z, out double n1x, out double n1y, out double n1z);
+            double n1z;
+            double n1y;
+            double n1x;
+            CrossProduct(e1x, e1y, e1z, n2x, n2y, n2z, &n1x, &n1y, &n1z);
             Normalize(ref n1x, ref n1y, ref n1z);
             EncodeSlabOf(n0x, n0y, n0z, n0x * v0x + n0y * v0y + n0z * v0z, n0x * v2x + n0y * v2y + n0z * v2z, slabs);
             EncodeSlabOf(n1x, n1y, n1z, n1x * v0x + n1y * v0y + n1z * v0z, n1x * v1x + n1y * v1y + n1z * v1z, slabs + 4);
@@ -1150,46 +1159,49 @@ namespace pbrt
             }
             if (recordArea)
             {
-                binaryArea[binaryNode] = FitSobb(dop, offset, out int i, out int j, out int k);
+                int k;
+                int j;
+                int i;
+                binaryArea[binaryNode] = FitSobb(dop, offset, &i, &j, &k);
             }
         }
 
         // The skewed oriented bounding box of the k-DOP at dop[offset ...]: FitSOBB_k2 of the reference implementation. The first slab is the thinnest
         // of the k-DOP; the other two make the parallelepiped of the least surface with it. Returns that surface (0 if there is none).
-        double FitSobb(double[] dop, int offset, out int besti, out int bestj, out int bestk)
+        double FitSobb(double[] dop, int offset, int* besti, int* bestj, int* bestk)
         {
             double* d = stackalloc double[DopSlabs];
-            besti = 0;
+            *besti = 0;
             for (int s = 0; s < DopSlabs; ++s)
             {
                 d[s] = dop[offset + DopSlabs + s] - dop[offset + s];
-                if (d[s] < d[besti])
+                if (d[s] < d[*besti])
                 {
-                    besti = s;
+                    *besti = s;
                 }
             }
-            bestj = (besti == 0) ? 1 : 0;
-            bestk = 0;
-            while (bestk == besti || bestk == bestj)
+            *bestj = (*besti == 0) ? 1 : 0;
+            *bestk = 0;
+            while (*bestk == *besti || *bestk == *bestj)
             {
-                ++bestk;
+                ++*bestk;
             }
             double bestArea = double.PositiveInfinity;
-            double n1x = dopNx[besti], n1y = dopNy[besti], n1z = dopNz[besti];
+            double n1x = dopNx[*besti], n1y = dopNy[*besti], n1z = dopNz[*besti];
             for (int j = 0; j < DopSlabs; ++j)
             {
-                if (j == besti)
+                if (j == *besti)
                 {
                     continue;
                 }
                 double detX = n1y * dopNz[j] - n1z * dopNy[j];
                 double detY = n1z * dopNx[j] - n1x * dopNz[j];
                 double detZ = n1x * dopNy[j] - n1y * dopNx[j];
-                double a1 = d[besti] * d[j];
-                double a2 = d[besti] + d[j];
+                double a1 = d[*besti] * d[j];
+                double a2 = d[*besti] + d[j];
                 for (int k = 0; k < DopSlabs; ++k)
                 {
-                    if (k == besti || k == j)
+                    if (k == *besti || k == j)
                     {
                         continue;
                     }
@@ -1198,17 +1210,17 @@ namespace pbrt
                     if (area < bestArea)
                     {
                         bestArea = area;
-                        bestk = k;
-                        bestj = j;
+                        *bestk = k;
+                        *bestj = j;
                     }
                 }
             }
             // The area of the encoded box (the widths of the slabs are not less than the floor of EncodeSlab)
             double floor = MinimumSlabWidth;
-            double wi = std.max(d[besti], floor), wj = std.max(d[bestj], floor), wk = std.max(d[bestk], floor);
-            double cdx = dopNy[bestj] * dopNz[bestk] - dopNz[bestj] * dopNy[bestk];
-            double cdy = dopNz[bestj] * dopNx[bestk] - dopNx[bestj] * dopNz[bestk];
-            double cdz = dopNx[bestj] * dopNy[bestk] - dopNy[bestj] * dopNx[bestk];
+            double wi = std.max(d[*besti], floor), wj = std.max(d[*bestj], floor), wk = std.max(d[*bestk], floor);
+            double cdx = dopNy[*bestj] * dopNz[*bestk] - dopNz[*bestj] * dopNy[*bestk];
+            double cdy = dopNz[*bestj] * dopNx[*bestk] - dopNx[*bestj] * dopNz[*bestk];
+            double cdz = dopNx[*bestj] * dopNy[*bestk] - dopNy[*bestj] * dopNx[*bestk];
             double determinant = std.abs(n1x * cdx + n1y * cdy + n1z * cdz);
             double result = 2 * (wi * wj + wi * wk + wj * wk) / determinant;
             return double.IsFinite(result) ? result : 0;
@@ -1217,7 +1229,10 @@ namespace pbrt
         // The slabs of the skewed oriented bounding box of the k-DOP
         void FitSlabs(double[] dop, int offset, Float* slabs)
         {
-            FitSobb(dop, offset, out int besti, out int bestj, out int bestk);
+            int bestk;
+            int bestj;
+            int besti;
+            FitSobb(dop, offset, &besti, &bestj, &bestk);
             EncodeSlab(dopNx[besti], dopNy[besti], dopNz[besti], dop[offset + besti], dop[offset + DopSlabs + besti], slabs);
             EncodeSlab(dopNx[bestj], dopNy[bestj], dopNz[bestj], dop[offset + bestj], dop[offset + DopSlabs + bestj], slabs + 4);
             EncodeSlab(dopNx[bestk], dopNy[bestk], dopNz[bestk], dop[offset + bestk], dop[offset + DopSlabs + bestk], slabs + 8);
@@ -1230,7 +1245,7 @@ namespace pbrt
         // SOBB for the t of the interval from the largest entry (and 0) to the smallest exit (and the limit). Returns the bits of the children whose
         // interval is not empty, and in "nearest" the entry of every child.
         static uint SlabLanes(Float* data, int offset, Vector128<Float> ox, Vector128<Float> oy, Vector128<Float> oz, Vector128<Float> dx,
-                              Vector128<Float> dy, Vector128<Float> dz, Vector128<Float> limit, out Vector128<Float> nearest)
+                              Vector128<Float> dy, Vector128<Float> dz, Vector128<Float> limit, Vector128<Float>* nearest)
         {
             Vector128<Float> zero = Vector128<Float>.Zero;
             Vector128<Float> epsilon = Vector128.Create((Float)ParallelDistance);
@@ -1253,42 +1268,42 @@ namespace pbrt
                 tNear = Vector128.Max(tNear, Vector128.Min(a, b));
                 tFar = Vector128.Min(tFar, Vector128.Max(a, b));
             }
-            nearest = tNear;
+            *nearest = tNear;
             return Vector128.GreaterThanOrEqual(tFar * Vector128.Create(FarScale), tNear).ExtractMostSignificantBits();
         }
 
         // The two distances at which the ray meets the planes of the slab s of a child
-        static void SlabDistances(Float* data, int child, int s, Float ox, Float oy, Float oz, Float dx, Float dy, Float dz, out Float a, out Float b)
+        static void SlabDistances(Float* data, int child, int s, Float ox, Float oy, Float oz, Float dx, Float dy, Float dz, Float* a, Float* b)
         {
             Float nx = data[16 * s + child], ny = data[16 * s + 4 + child], nz = data[16 * s + 8 + child], w = data[16 * s + 12 + child];
             Float o = nx * ox + ny * oy + nz * oz;
             Float v = nx * dx + ny * dy + nz * dz;
             Float denominator = std.abs(v) > (Float)ParallelDistance ? v : (v < 0 ? (Float)(-ParallelDistance) : (Float)ParallelDistance);
-            a = (w - o) / denominator;
-            b = (w + (Float)SlabScale - o) / denominator;
+            *a = (w - o) / denominator;
+            *b = (w + (Float)SlabScale - o) / denominator;
         }
 
         // The coordinates u, v, w of the point of the ray at t in the SOBB of a child, the one of the face the point is on (the slab whose interval
         // limit it is) rounded, as the reference does to drop the error of the projection
         static void SobbCoordinates(Float* data, int child, Float ox, Float oy, Float oz, Float dx, Float dy, Float dz, Float t, Float limit0, Float limit1,
-                                    Float limit2, out Float u, out Float v, out Float w)
+                                    Float limit2, Float* u, Float* v, Float* w)
         {
             Float px = ox + t * dx, py = oy + t * dy, pz = oz + t * dz;
             Float inverse = (Float)(1 / SlabScale);
-            u = (px * data[child] + py * data[4 + child] + pz * data[8 + child] - data[12 + child]) * inverse;
-            v = (px * data[16 + child] + py * data[20 + child] + pz * data[24 + child] - data[28 + child]) * inverse;
-            w = (px * data[32 + child] + py * data[36 + child] + pz * data[40 + child] - data[44 + child]) * inverse;
+            *u = (px * data[child] + py * data[4 + child] + pz * data[8 + child] - data[12 + child]) * inverse;
+            *v = (px * data[16 + child] + py * data[20 + child] + pz * data[24 + child] - data[28 + child]) * inverse;
+            *w = (px * data[32 + child] + py * data[36 + child] + pz * data[40 + child] - data[44 + child]) * inverse;
             if (t == limit0)
             {
-                u = (Float)Math.Round((double)u);
+                *u = (Float)Math.Round((double)(*u));
             }
             if (t == limit1)
             {
-                v = (Float)Math.Round((double)v);
+                *v = (Float)Math.Round((double)(*v));
             }
             if (t == limit2)
             {
-                w = (Float)Math.Round((double)w);
+                *w = (Float)Math.Round((double)(*w));
             }
         }
 
@@ -1298,9 +1313,15 @@ namespace pbrt
         // of the SOBB; here the triangle that is chosen is intersected exactly, so it is not left to the tolerance which of the two is hit.)
         static int ChooseTriangle(Float* data, int child, Float ox, Float oy, Float oz, Float dx, Float dy, Float dz, Float limit, int type, bool testAll)
         {
-            SlabDistances(data, child, 0, ox, oy, oz, dx, dy, dz, out Float a0, out Float b0);
-            SlabDistances(data, child, 1, ox, oy, oz, dx, dy, dz, out Float a1, out Float b1);
-            SlabDistances(data, child, 2, ox, oy, oz, dx, dy, dz, out Float a2, out Float b2);
+            Float b0;
+            Float a0;
+            SlabDistances(data, child, 0, ox, oy, oz, dx, dy, dz, &a0, &b0);
+            Float b1;
+            Float a1;
+            SlabDistances(data, child, 1, ox, oy, oz, dx, dy, dz, &a1, &b1);
+            Float b2;
+            Float a2;
+            SlabDistances(data, child, 2, ox, oy, oz, dx, dy, dz, &a2, &b2);
             Float near0 = std.min(a0, b0), near1 = std.min(a1, b1), near2 = std.min(a2, b2);
             Float far0 = std.max(a0, b0), far1 = std.max(a1, b1), far2 = std.max(a2, b2);
             Float tNear = std.max(std.max(near0, near1), std.max(near2, (Float)0));
@@ -1317,7 +1338,10 @@ namespace pbrt
                 return type == LeafTriangle ? 1 : 3;
             }
             Float tolerance = (Float)TriangleTolerance;
-            SobbCoordinates(data, child, ox, oy, oz, dx, dy, dz, tNear, near0, near1, near2, out Float u, out Float v, out Float w);
+            Float w;
+            Float v;
+            Float u;
+            SobbCoordinates(data, child, ox, oy, oz, dx, dy, dz, tNear, near0, near1, near2, &u, &v, &w);
             if (type == LeafTriangle)
             {
                 return u + v <= tolerance ? 1 : 0;
@@ -1340,7 +1364,7 @@ namespace pbrt
             {
                 chosen |= 2;
             }
-            SobbCoordinates(data, child, ox, oy, oz, dx, dy, dz, tFar, far0, far1, far2, out u, out v, out w);
+            SobbCoordinates(data, child, ox, oy, oz, dx, dy, dz, tFar, far0, far1, far2, &u, &v, &w);
             if (std.abs(w) <= faceTolerance && u + v <= tolerance)
             {
                 chosen |= 1;
@@ -1413,7 +1437,8 @@ namespace pbrt
                     uint lanes = 0;
                     for (int chunk = 0; chunk < Width; chunk += laneCount)
                     {
-                        lanes |= SlabLanes(node->data, chunk, vox, voy, voz, vdx, vdy, vdz, vlimit, out Vector128<Float> nearestLanes) << chunk;
+                        Vector128<Float> nearestLanes;
+                        lanes |= SlabLanes(node->data, chunk, vox, voy, voz, vdx, vdy, vdz, vlimit, &nearestLanes) << chunk;
                         nearestLanes.Store(nearest + chunk);
                     }
                     lanes &= (1u << node->count) - 1;

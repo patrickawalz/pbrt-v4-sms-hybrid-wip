@@ -63,7 +63,9 @@ namespace pbrt
             RealisticCamera camera = RealisticCameraPolarisedTests.MakeCamera(new Point2i(resolution, resolution),
                 "realisticcameradiffraction_test.exr", null, null, null, null, null, true);
             EXPECT_TRUE(camera.HasDiffraction());
-            EXPECT_TRUE(camera.DiffractionTableInfo(3, 3, out double area, out double cellSize));
+            double cellSize;
+            double area;
+            EXPECT_TRUE(camera.DiffractionTableInfo(3, 3, &area, &cellSize));
             double sine = std.sqrt(area / Math.PI);
             double[] xs = { 1.5, 3.8317, 5.1356, 7.0156 };
             Float[] wavelengths = { 450, 550, 650 };
@@ -98,8 +100,12 @@ namespace pbrt
             int resolution = 64;
             RealisticCamera camera = RealisticCameraPolarisedTests.MakeCamera(new Point2i(resolution, resolution),
                 "realisticcameradiffraction_test.exr", null, null, null, null, null, true);
-            EXPECT_TRUE(camera.DiffractionTableInfo(3, 3, out double centre, out double centreCell));
-            EXPECT_TRUE(camera.DiffractionTableInfo(0, 0, out double corner, out double cornerCell));
+            double centreCell;
+            double centre;
+            EXPECT_TRUE(camera.DiffractionTableInfo(3, 3, &centre, &centreCell));
+            double cornerCell;
+            double corner;
+            EXPECT_TRUE(camera.DiffractionTableInfo(0, 0, &corner, &cornerCell));
             EXPECT_LT(corner, 0.97 * centre, "corner " + corner + ", centre " + centre);
             EXPECT_GT(corner, 0.1 * centre);
         }
@@ -122,7 +128,9 @@ namespace pbrt
 
             RealisticCamera camera = RealisticCameraPolarisedTests.MakeCamera(new Point2i(resolution, resolution),
                 "realisticcameradiffraction_test.exr", null, null, null, null, null, true, square, 8);
-            EXPECT_TRUE(camera.DiffractionTableInfo(3, 3, out double area, out double cellSize));
+            double cellSize;
+            double area;
+            EXPECT_TRUE(camera.DiffractionTableInfo(3, 3, &area, &cellSize));
             double side = std.sqrt(area);
             double unit = 550e-9 / side;
             int axis = 0;

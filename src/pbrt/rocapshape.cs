@@ -20,7 +20,9 @@ namespace pbrt
             this.segment = segment;
             Vector3<double> chord = segment.Position(1) - segment.Position(0);
             reference = std.abs(chord.x) <= std.abs(chord.y) && std.abs(chord.x) <= std.abs(chord.z) ? new Vector3<double>(1, 0, 0) : std.abs(chord.y) <= std.abs(chord.z) ? new Vector3<double>(0, 1, 0) : new Vector3<double>(0, 0, 1);
-            segment.Bounds(out Vector3<double> low, out Vector3<double> high);
+            Vector3<double> high;
+            Vector3<double> low;
+            segment.Bounds(&low, &high);
             Bounds3f result = new Bounds3f();
             for (int corner = 0; corner < 8; ++corner)
             {
@@ -148,7 +150,11 @@ namespace pbrt
             Point3f referencePoint = settings.objectFromRender.Apply(ctx.p());
             Vector3<double> toward = new Vector3<double>(referencePoint.x, referencePoint.y, referencePoint.z);
             Span<double> weights = stackalloc double[Nodes + 1];
-            Shares(toward, table, weights, out double total, out double tubeShare, out double startShare, out double endShare);
+            double endShare;
+            double startShare;
+            double tubeShare;
+            double total;
+            Shares(toward, table, weights, &total, &tubeShare, &startShare, &endShare);
             for (int end = 0; end < 2; ++end)
             {
                 if (!OnCap(end, u, hitPoint, normal, table, 1e-4))
@@ -190,7 +196,10 @@ namespace pbrt
             {
                 return 0;
             }
-            double halfArc = VisibleArc(u, toward, out double middle, out double cosine, out double amplitude);
+            double amplitude;
+            double cosine;
+            double middle;
+            double halfArc = VisibleArc(u, toward, &middle, &cosine, &amplitude);
             if (!(halfArc > 0))
             {
                 return 0;
@@ -213,7 +222,7 @@ namespace pbrt
             double total = 0, tubeShare = table.tubeShare, startShare = table.capShare[0], endShare = table.capShare[1];
             if (facing)
             {
-                Shares(reference, table, weights, out total, out tubeShare, out startShare, out endShare);
+                Shares(reference, table, weights, &total, &tubeShare, &startShare, &endShare);
             }
             double choice = u.x;
             if (choice >= tubeShare)
@@ -243,7 +252,10 @@ namespace pbrt
             double angle = 2 * Math.PI * u.y, anglePdf = 1 / (2 * Math.PI);
             if (facing)
             {
-                double halfArc = VisibleArc(parameter, reference, out double center, out double cosine, out double amplitude);
+                double amplitude;
+                double cosine;
+                double center;
+                double halfArc = VisibleArc(parameter, reference, &center, &cosine, &amplitude);
                 if (!(halfArc > 0))
                 {
                     return default;
@@ -257,7 +269,9 @@ namespace pbrt
                 return default;
             }
             // With flat caps the solid is cut by the planes of the two ends: what the tube has beyond them is not there
-            if (segment.FlatCaps && ObjectPoint(parameter, angle, out Vector3<double> position, out Vector3<double> outward) && !InsideSlab(position))
+            Vector3<double> outward;
+            Vector3<double> position;
+            if (segment.FlatCaps && ObjectPoint(parameter, angle, &position, &outward) && !InsideSlab(position))
             {
                 return default;
             }
@@ -291,13 +305,13 @@ namespace pbrt
         private const int Nodes = 32;
 
         // The weights W at the nodes for a reference point, their integral, and the shares of the tube and the two caps
-        private void Shares(Vector3<double> reference, SamplingTable table, Span<double> weights, out double total, out double tubeShare, out double startShare,
-                            out double endShare)
+        private void Shares(Vector3<double> reference, SamplingTable table, Span<double> weights, double* total, double* tubeShare, double* startShare,
+                            double* endShare)
         {
-            total = 0;
-            tubeShare = table.tubeShare;
-            startShare = table.capShare[0];
-            endShare = table.capShare[1];
+            *total = 0;
+            *tubeShare = table.tubeShare;
+            *startShare = table.capShare[0];
+            *endShare = table.capShare[1];
             if (!SolidAngleSampling)
             {
                 return;
@@ -305,14 +319,17 @@ namespace pbrt
             for (int i = 0; i <= Nodes; ++i)
             {
                 double u = (double)i / Nodes;
-                double halfArc = VisibleArc(u, reference, out double middle, out double cosine, out double amplitude);
+                double amplitude;
+                double cosine;
+                double middle;
+                double halfArc = VisibleArc(u, reference, &middle, &cosine, &amplitude);
                 double distance = Length(reference - segment.Position(u));
                 double integral = amplitude > 0 ? 2 * amplitude * (std.sin(halfArc) - cosine * halfArc) : (halfArc > 0 ? 2 * Math.PI * (-cosine) : 0);
                 weights[i] = halfArc > 0 && distance > 0 ? std.max(0, Mass(u) / (2 * Math.PI) * integral / (distance * distance * distance)) : 0;
             }
             for (int i = 0; i < Nodes; ++i)
             {
-                total += 0.5 * (weights[i] + weights[i + 1]) / Nodes;
+                *total += 0.5 * (weights[i] + weights[i + 1]) / Nodes;
             }
             Span<double> caps = stackalloc double[2];
             for (int end = 0; end < 2; ++end)
@@ -322,7 +339,8 @@ namespace pbrt
                 {
                     continue;
                 }
-                Vector3<double> axis = EndAxis(end, out double slope);
+                double slope;
+                Vector3<double> axis = EndAxis(end, &slope);
                 Vector3<double> toReference = reference - segment.Position(end);
                 double distance = Length(toReference);
                 if (distance > 0)
@@ -331,15 +349,15 @@ namespace pbrt
                     caps[end] = table.capArea[end] * (0.25 + std.max(0, turned)) / (distance * distance);
                 }
             }
-            double all = total + caps[0] + caps[1];
+            double all = *total + caps[0] + caps[1];
             if (!(all > 0) || double.IsInfinity(all))
             {
-                total = 0;
+                *total = 0;
                 return;
             }
-            tubeShare = (1 - Defence) * total / all + Defence * table.tubeShare;
-            startShare = (1 - Defence) * caps[0] / all + Defence * table.capShare[0];
-            endShare = (1 - Defence) * caps[1] / all + Defence * table.capShare[1];
+            *tubeShare = (1 - Defence) * *total / all + Defence * table.tubeShare;
+            *startShare = (1 - Defence) * caps[0] / all + Defence * table.capShare[0];
+            *endShare = (1 - Defence) * caps[1] / all + Defence * table.capShare[1];
         }
 
         // The share of the choices that go by area
@@ -437,11 +455,11 @@ namespace pbrt
         // Half of the arc of the angle around the strand at u whose points face the reference point (0 if no point of the ring
         // faces it, pi if all do), the middle of the arc, and the A and k of n . (x - P) = A (cos phi - k) (with A = 0, for a
         // reference on the axis of the ring, the cosine is n . (x - P) itself with the sign turned)
-        private double VisibleArc(double u, Vector3<double> reference, out double middle, out double cosine, out double amplitude)
+        private double VisibleArc(double u, Vector3<double> reference, double* middle, double* cosine, double* amplitude)
         {
-            middle = 0;
-            cosine = 1;
-            amplitude = 0;
+            *middle = 0;
+            *cosine = 1;
+            *amplitude = 0;
             Vector3<double> velocity = segment.Velocity(u);
             double speed = Length(velocity), radius = segment.Radius(u);
             if (!(speed > 0) || !(radius > 0))
@@ -463,17 +481,17 @@ namespace pbrt
             double needed = radius - slope * alongAxis;
             if (!(across * ring > 0))
             {
-                cosine = needed;
+                *cosine = needed;
                 return needed < 0 ? Math.PI : 0;
             }
-            middle = std.atan2(y, x);
-            amplitude = across * ring;
-            cosine = needed / amplitude;
-            if (cosine >= 1)
+            *middle = std.atan2(y, x);
+            *amplitude = across * ring;
+            *cosine = needed / *amplitude;
+            if (*cosine >= 1)
             {
                 return 0;
             }
-            return cosine <= -1 ? Math.PI : std.acos(cosine);
+            return *cosine <= -1 ? Math.PI : std.acos(*cosine);
         }
 
         // Whether a point is between the planes of the two ends (always, without flat caps)
@@ -483,16 +501,18 @@ namespace pbrt
             {
                 return true;
             }
-            Vector3<double> first = EndAxis(0, out double firstSlope), second = EndAxis(1, out double secondSlope);
+            double secondSlope;
+            double firstSlope;
+            Vector3<double> first = EndAxis(0, &firstSlope), second = EndAxis(1, &secondSlope);
             return Dot(point - segment.Position(0), first) >= 0 && Dot(point - segment.Position(1), second) <= 0;
         }
 
         // The unit tangent of the curve at an end, and the slope -r' / |q'| of the tube there
-        private Vector3<double> EndAxis(int end, out double slope)
+        private Vector3<double> EndAxis(int end, double* slope)
         {
             Vector3<double> velocity = segment.Velocity(end);
             double speed = Length(velocity);
-            slope = speed > 0 ? -segment.RadiusDerivative(end) / speed : 0;
+            *slope = speed > 0 ? -segment.RadiusDerivative(end) / speed : 0;
             return speed > 0 ? velocity / speed : new Vector3<double>(0, 0, 1);
         }
 
@@ -505,7 +525,8 @@ namespace pbrt
         // The outward unit normal of the cap at a point of it (object space)
         private Vector3<double> CapNormal(int end, Vector3<double> point)
         {
-            Vector3<double> axis = EndAxis(end, out double slope);
+            double slope;
+            Vector3<double> axis = EndAxis(end, &slope);
             if (segment.FlatCaps)
             {
                 return end == 0 ? -axis : axis;
@@ -524,7 +545,8 @@ namespace pbrt
             {
                 return false;
             }
-            Vector3<double> axis = EndAxis(end, out double slope);
+            double slope;
+            Vector3<double> axis = EndAxis(end, &slope);
             Vector3<double> radial = point - segment.Position(end);
             double radius = segment.Radius(end), distance = Length(radial);
             double along = Dot(radial, axis);
@@ -564,31 +586,34 @@ namespace pbrt
 
         // The point of a cap for two numbers in [0, 1) (object space), with its outward normal; false for a point of the disk
         // of a flat cap that is not on the surface
-        private bool CapPoint(int end, SamplingTable table, double first, double second, out Vector3<double> point, out Vector3<double> normal)
+        private bool CapPoint(int end, SamplingTable table, double first, double second, Vector3<double>* point, Vector3<double>* normal)
         {
-            Vector3<double> axis = EndAxis(end, out double slope);
+            double slope;
+            Vector3<double> axis = EndAxis(end, &slope);
             Vector3<double> e1 = Frame(end, out Vector3<double> e2);
             double angle = 2 * Math.PI * second;
             Vector3<double> across = e1 * std.cos(angle) + e2 * std.sin(angle);
             if (segment.FlatCaps)
             {
-                normal = end == 0 ? -axis : axis;
-                point = segment.Position(end) + across * (table.capRadius[end] * std.sqrt(first));
+                *normal = end == 0 ? -axis : axis;
+                *point = segment.Position(end) + across * (table.capRadius[end] * std.sqrt(first));
                 // On the surface if a ray that comes at the plane from outside hits it there
                 double offset = 1e-2 * table.capRadius[end];
-                return segment.Intersect(point + normal * offset, -1 * normal, 0, 1e30, out double t, out double u, out Vector3<double> hitNormal) &&
+                return segment.Intersect(*point + *normal * offset, -1 * *normal, 0, 1e30, out double t, out double u, out Vector3<double> hitNormal) &&
                        std.abs(t - offset) <= 1e-3 * offset;
             }
             // Uniform in the cosine to the tangent: from -1 to the slope at the start, from the slope to 1 at the end
             double along = end == 0 ? -1 + first * (1 + slope) : slope + first * (1 - slope);
-            normal = axis * along + across * std.sqrt(std.max(0, 1 - along * along));
-            point = segment.Position(end) + normal * segment.Radius(end);
+            *normal = axis * along + across * std.sqrt(std.max(0, 1 - along * along));
+            *point = segment.Position(end) + *normal * segment.Radius(end);
             return true;
         }
 
         private pstd.optional<ShapeSample> SampleCap(int end, SamplingTable table, double first, double second)
         {
-            if (!CapPoint(end, table, first, second, out Vector3<double> point, out Vector3<double> normal))
+            Vector3<double> normal;
+            Vector3<double> point;
+            if (!CapPoint(end, table, first, second, &point, &normal))
             {
                 return default;
             }
@@ -662,8 +687,10 @@ namespace pbrt
                 {
                     for (int j = 0; j < nv; ++j)
                     {
+                        Vector3<double> outward;
+                        Vector3<double> position;
                         if (Surface((i + 0.5) / nu, 2 * Math.PI * (j + 0.5) / nv, out Point3f p, out Normal3f n, out double jacobian) &&
-                            (!segment.FlatCaps || (ObjectPoint((i + 0.5) / nu, 2 * Math.PI * (j + 0.5) / nv, out Vector3<double> position, out Vector3<double> outward) && InsideSlab(position))))
+                            (!segment.FlatCaps || (ObjectPoint((i + 0.5) / nu, 2 * Math.PI * (j + 0.5) / nv, &position, &outward) && InsideSlab(position))))
                         {
                             sum += jacobian;
                         }
@@ -678,7 +705,8 @@ namespace pbrt
                     {
                         continue;
                     }
-                    Vector3<double> axis = EndAxis(end, out double slope);
+                    double slope;
+                    Vector3<double> axis = EndAxis(end, &slope);
                     double radius = segment.Radius(end);
                     if (segment.FlatCaps)
                     {
@@ -701,7 +729,9 @@ namespace pbrt
                     {
                         for (int j = 0; j < grid; ++j)
                         {
-                            if (CapPoint(end, result, (i + 0.5) / grid, (j + 0.5) / grid, out Vector3<double> point, out Vector3<double> normal))
+                            Vector3<double> normal;
+                            Vector3<double> point;
+                            if (CapPoint(end, result, (i + 0.5) / grid, (j + 0.5) / grid, &point, &normal))
                             {
                                 capSum += AreaScale(normal);
                             }
@@ -725,7 +755,8 @@ namespace pbrt
         // with what the curve can move in half a step added.
         private double FlatCapRadius(int end)
         {
-            Vector3<double> axis = EndAxis(end, out double slope);
+            double slope;
+            Vector3<double> axis = EndAxis(end, &slope);
             Vector3<double> origin = segment.Position(end);
             double[] radii = segment.Radii;
             double largest = std.max(std.max(radii[0], radii[1]), std.max(radii[2], radii[3]));
@@ -776,14 +807,24 @@ namespace pbrt
             p = default;
             n = default;
             jacobian = 0;
-            if (!ObjectPoint(u, angle, out Vector3<double> position, out Vector3<double> normal))
+            Vector3<double> normal;
+            Vector3<double> position;
+            if (!ObjectPoint(u, angle, &position, &normal))
             {
                 return false;
             }
             const double h = 1e-5;
             double u0 = std.max(0, u - h), u1 = std.min(1, u + h);
-            if (!ObjectPoint(u0, angle, out Vector3<double> a0, out Vector3<double> n0) || !ObjectPoint(u1, angle, out Vector3<double> a1, out Vector3<double> n1) ||
-                !ObjectPoint(u, angle - h, out Vector3<double> b0, out Vector3<double> m0) || !ObjectPoint(u, angle + h, out Vector3<double> b1, out Vector3<double> m1))
+            Vector3<double> m1;
+            Vector3<double> b1;
+            Vector3<double> m0;
+            Vector3<double> b0;
+            Vector3<double> n1;
+            Vector3<double> a1;
+            Vector3<double> n0;
+            Vector3<double> a0;
+            if (!ObjectPoint(u0, angle, &a0, &n0) || !ObjectPoint(u1, angle, &a1, &n1) ||
+                !ObjectPoint(u, angle - h, &b0, &m0) || !ObjectPoint(u, angle + h, &b1, &m1))
             {
                 return false;
             }
@@ -824,10 +865,10 @@ namespace pbrt
                                  m[2][0] * point.x + m[2][1] * point.y + m[2][2] * point.z + m[2][3]);
         }
 
-        private bool ObjectPoint(double u, double angle, out Vector3<double> position, out Vector3<double> normal)
+        private bool ObjectPoint(double u, double angle, Vector3<double>* position, Vector3<double>* normal)
         {
-            position = default;
-            normal = default;
+            *position = default;
+            *normal = default;
             double speed = Length(segment.Velocity(u));
             double radius = segment.Radius(u);
             if (!(speed > 0) || !(radius > 0))
@@ -842,8 +883,8 @@ namespace pbrt
             Vector3<double> axis = segment.Velocity(u) / speed;
             Vector3<double> e1 = Frame(u, out Vector3<double> e2);
             double c = std.sqrt(1 - slope * slope);
-            normal = axis * slope + (e1 * std.cos(angle) + e2 * std.sin(angle)) * c;
-            position = segment.Position(u) + normal * radius;
+            *normal = axis * slope + (e1 * std.cos(angle) + e2 * std.sin(angle)) * c;
+            *position = segment.Position(u) + *normal * radius;
             return true;
         }
 

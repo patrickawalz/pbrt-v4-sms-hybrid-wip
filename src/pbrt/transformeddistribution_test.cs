@@ -169,11 +169,11 @@ namespace pbrt
                                            options), "Conductor on strata with a sheared one", 2e-3, 1.005, 5, 0.9);
         }
 
-        static double Worst(BxDF a, BxDF b, ulong seed, out int count)
+        static double Worst(BxDF a, BxDF b, ulong seed, int* count)
         {
             RNG rng = new RNG(seed);
             double worst = 0;
-            count = 0;
+            *count = 0;
             for (int i = 0; i < 6000; ++i)
             {
                 Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
@@ -186,7 +186,7 @@ namespace pbrt
                 if (std.max(x, y) > 1e-3)
                 {
                     worst = std.max(worst, std.abs(x - y) / std.max(x, y));
-                    ++count;
+                    ++*count;
                 }
             }
             return worst;
@@ -226,7 +226,7 @@ namespace pbrt
             ff.Surface once = surface.Clone();
             once.maxWalk = 1;
             int count;
-            double worst = Worst(new ConductorBxDF(d, new SampledSpectrum(0.2f), new SampledSpectrum(3.5f)), new FacetForgeBxDF(once, null, 1.5f, false), 3, out count);
+            double worst = Worst(new ConductorBxDF(d, new SampledSpectrum(0.2f), new SampledSpectrum(3.5f)), new FacetForgeBxDF(once, null, 1.5f, false), 3, &count);
             Console.WriteLine("MEASURE transformed ggx: the conductor of pbrt against the first reflection of facet forge {0:E2} ({1} pairs)", worst, count);
             EXPECT_GT(count, 500);
             EXPECT_LT(worst, 2e-3);
@@ -246,12 +246,12 @@ namespace pbrt
         }
 
         // The share of the albedo that leaves on the side of wo
-        static double ReflectedAlbedo(BxDF bxdf, Vector3f wo, int count, ref RNG rng, out double error, out double total)
+        static double ReflectedAlbedo(BxDF bxdf, Vector3f wo, int count, RNG* rng, double* error, double* total)
         {
             double sum = 0, squares = 0, all = 0;
             for (int i = 0; i < count; ++i)
             {
-                pstd.optional<BSDFSample> bs = bxdf.Sample_f(wo, rng.Uniform<Float>(), new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), TransportMode.Importance,
+                pstd.optional<BSDFSample> bs = bxdf.Sample_f(wo, rng->Uniform<Float>(), new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()), TransportMode.Importance,
                                                              BxDFReflTransFlags.All);
                 if (bs)
                 {
@@ -265,8 +265,8 @@ namespace pbrt
                 }
             }
             double mean = sum / count;
-            error = std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
-            total = all / count;
+            *error = std.sqrt(std.max(0.0, squares / count - mean * mean) / count);
+            *total = all / count;
             return mean;
         }
 
@@ -304,7 +304,7 @@ namespace pbrt
                 {
                     Vector3f wo = new Vector3f(0.6f * SafeSqrt(1 - cosine * cosine), 0.8f * SafeSqrt(1 - cosine * cosine), cosine);
                     double e0, e1, t0, t1;
-                    double a = ReflectedAlbedo(mine[which], wo, 100000, ref rng, out e0, out t0), b = ReflectedAlbedo(theirs[which], wo, 100000, ref rng, out e1, out t1);
+                    double a = ReflectedAlbedo(mine[which], wo, 100000, &rng, &e0, &t0), b = ReflectedAlbedo(theirs[which], wo, 100000, &rng, &e1, &t1);
                     Console.WriteLine("MEASURE walk of Heitz on two sheared parts, {0}, cosine {1}: reflected albedo {2:F4} against facet forge {3:F4} (+- {4:F4}); " +
                                       "whole albedo {5:F4} against {6:F4}", names[which], cosine, a, b, std.sqrt(e0 * e0 + e1 * e1), t0, t1);
                     EXPECT_LT(std.abs(a - b), 5 * std.sqrt(e0 * e0 + e1 * e1) + 2e-3);
@@ -318,7 +318,7 @@ namespace pbrt
             // A white furnace of the conductor
             MultiScatterConductorBxDF mirror = new MultiScatterConductorBxDF(d, height, new SampledSpectrum(1f), new SampledSpectrum(1e5f), 200);
             double e, t;
-            double white = ReflectedAlbedo(mirror, new Vector3f(0.48f, 0.64f, 0.6f), 100000, ref rng, out e, out t);
+            double white = ReflectedAlbedo(mirror, new Vector3f(0.48f, 0.64f, 0.6f), 100000, &rng, &e, &t);
             Console.WriteLine("MEASURE walk of Heitz on two sheared parts, conductor: white furnace {0:F4} (+- {1:F4})", white, e);
             EXPECT_LT(std.abs(white - 1), 5 * e + 3e-3);
         }
@@ -525,7 +525,7 @@ namespace pbrt
                 ConductorMaterial material = ConductorMaterial.Create(d, null, new FileLoc());
                 ConductorBxDF built = material.GetBxDF(new MaterialEvalContext(), ref lambda);
                 int count;
-                double worst = Worst(built, new ConductorBxDF(direct, eta, k), 17, out count);
+                double worst = Worst(built, new ConductorBxDF(direct, eta, k), 17, &count);
                 Console.WriteLine("MEASURE scene syntax, {0} transformed distribution(s): the conductor of the parameters against the one built directly {1:E2}", parts,
                                   worst);
                 EXPECT_GT(count, 300);

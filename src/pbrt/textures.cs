@@ -1121,7 +1121,7 @@ namespace pbrt
         // Range of the (pre-scale) filtered texel values: every filter is a convex combination of
         // level 0 texels (the coarser levels are averages of it), and Float lookups read channel 0
         // or the channel average, so the extremes over all channels of level 0 bound them.
-        private void ComputeTexelRange(out Float lo, out Float hi)
+        private void ComputeTexelRange(Float* lo, Float* hi)
         {
             // Scanning every texel is expensive and region bounds ask for this once per voxel, so it is done once
             lock (pyramidLock)
@@ -1131,14 +1131,16 @@ namespace pbrt
                     pbrt.MIPMapTexelRange(mipmap, out texelLo, out texelHi);
                     texelRangeKnown = true;
                 }
-                lo = texelLo;
-                hi = texelHi;
+                *lo = texelLo;
+                *hi = texelHi;
             }
         }
 
         public override Float MinValue()
         {
-            ComputeTexelRange(out Float lo, out Float hi);
+            Float hi;
+            Float lo;
+            ComputeTexelRange(&lo, &hi);
             Float a = scale * lo, b = scale * hi;
             if (invert)
                 return std.max<Float>(0, 1 - std.max(a, b));
@@ -1147,7 +1149,9 @@ namespace pbrt
 
         public override Float MaxValue()
         {
-            ComputeTexelRange(out Float lo, out Float hi);
+            Float hi;
+            Float lo;
+            ComputeTexelRange(&lo, &hi);
             Float a = scale * lo, b = scale * hi;
             if (invert)
                 return std.max<Float>(0, 1 - std.min(a, b));
@@ -1170,8 +1174,10 @@ namespace pbrt
                     pyramid = new ImageRangePyramid(mipmap.GetLevel(0));
             }
             // Image rows run top to bottom
+            Float thi;
+            Float tlo;
             if (!pbrt.ImageRegionRange(pyramid, mipmap.GetWrapMode(), st.pMin.x, st.pMax.x, 1 - st.pMax.y, 1 - st.pMin.y,
-                                       out Float tlo, out Float thi))
+                                       &tlo, &thi))
                 return;
             Float a = scale * tlo, b = scale * thi;
             Float vlo = std.min(a, b), vhi = std.max(a, b);

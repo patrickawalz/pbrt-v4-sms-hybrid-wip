@@ -73,11 +73,11 @@ namespace pbrt
 
         // The ends of the interval of the ray [0, tMax] that is in the planet's shadow, for the direction toward the light, in
         // double precision relative to the centre of the planet. False if the ray is lit all along or shadowed all along.
-        public static bool ShadowInterval(double cx, double cy, double cz, double radius, Point3f origin, Vector3f direction,
-                                          double tMax, Vector3f toLight, out double shadowStart, out double shadowEnd)
+        public static unsafe bool ShadowInterval(double cx, double cy, double cz, double radius, Point3f origin, Vector3f direction,
+                                          double tMax, Vector3f toLight, double* shadowStart, double* shadowEnd)
         {
-            shadowStart = 0;
-            shadowEnd = 0;
+            *shadowStart = 0;
+            *shadowEnd = 0;
             double lx = toLight.x, ly = toLight.y, lz = toLight.z;
             double ll = std.sqrt(lx * lx + ly * ly + lz * lz);
             lx /= ll;
@@ -136,10 +136,10 @@ namespace pbrt
             {
                 return false;
             }
-            shadowStart = std.max(lo, 0.0);
-            shadowEnd = std.min(hi, tMax);
+            *shadowStart = std.max(lo, 0.0);
+            *shadowEnd = std.min(hi, tMax);
             // No lit interval at all: shadowed all along
-            if (shadowStart <= 0 && shadowEnd >= tMax)
+            if (*shadowStart <= 0 && *shadowEnd >= tMax)
             {
                 return false;
             }
@@ -148,7 +148,7 @@ namespace pbrt
 
         // The lit pieces of the segment with the majorants of the medium. False if the strategy does not exist for this ray and
         // direction (the ray is lit all along, or shadowed all along, or the lit part has no collisions of the first wavelength).
-        public bool Build(AtmosphereMedium atmosphere, Point3f origin, Vector3f direction, Float tMax, Vector3f toLight,
+        public unsafe bool Build(AtmosphereMedium atmosphere, Point3f origin, Vector3f direction, Float tMax, Vector3f toLight,
                           SampledWavelengths lambda)
         {
             count = 0;
@@ -162,8 +162,10 @@ namespace pbrt
                 return false;
             }
             double extent = Float.IsInfinity(tMax) ? double.MaxValue : tMax;
+            double shadowEnd;
+            double shadowStart;
             if (!ShadowInterval(atmosphere.CenterX(), atmosphere.CenterY(), atmosphere.CenterZ(), atmosphere.PlanetRadiusUnits(), origin,
-                                direction, extent, toLight, out double shadowStart, out double shadowEnd))
+                                direction, extent, toLight, &shadowStart, &shadowEnd))
             {
                 return false;
             }

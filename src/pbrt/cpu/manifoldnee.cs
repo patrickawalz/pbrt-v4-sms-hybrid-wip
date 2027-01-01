@@ -299,52 +299,52 @@ namespace pbrt
         }
 
         // The coordinate system of the Cycles-like frame of LuxCore (MneeCoordinateSystem)
-        public static void CoordinateSystem(Vector3f n, out Vector3f s, out Vector3f t)
+        public static void CoordinateSystem(Vector3f n, Vector3f* s, Vector3f* t)
         {
             if (std.abs(n.x) > std.abs(n.y))
             {
                 Float invNorm = 1 / std.sqrt(n.x * n.x + n.z * n.z);
-                s = new Vector3f(-n.z * invNorm, 0, n.x * invNorm);
+                *s = new Vector3f(-n.z * invNorm, 0, n.x * invNorm);
             }
             else
             {
                 Float invNorm = 1 / std.sqrt(n.y * n.y + n.z * n.z);
-                s = new Vector3f(0, n.z * invNorm, -n.y * invNorm);
+                *s = new Vector3f(0, n.z * invNorm, -n.y * invNorm);
             }
-            t = Cross(n, s);
+            *t = Cross(n, *s);
         }
 
         // The orthonormal parameterization of the surface (make_orthonormal of Zeltner's ManifoldVertex)
-        static void Orthonormalize(ref ManifoldVertex v)
+        static void Orthonormalize(ManifoldVertex* v)
         {
-            Float invNorm1 = 1 / std.sqrt(LengthSquared(v.dpdu));
-            v.dpdu *= invNorm1;
-            v.dndu = new Normal3f(v.dndu.x * invNorm1, v.dndu.y * invNorm1, v.dndu.z * invNorm1);
+            Float invNorm1 = 1 / std.sqrt(LengthSquared(v->dpdu));
+            v->dpdu *= invNorm1;
+            v->dndu = new Normal3f(v->dndu.x * invNorm1, v->dndu.y * invNorm1, v->dndu.z * invNorm1);
 
-            Float dp = Dot(v.dpdu, v.dpdv);
-            Vector3f dpdvTmp = v.dpdv - dp * v.dpdu;
-            Normal3f dndvTmp = new Normal3f(v.dndv.x - dp * v.dndu.x, v.dndv.y - dp * v.dndu.y, v.dndv.z - dp * v.dndu.z);
+            Float dp = Dot(v->dpdu, v->dpdv);
+            Vector3f dpdvTmp = v->dpdv - dp * v->dpdu;
+            Normal3f dndvTmp = new Normal3f(v->dndv.x - dp * v->dndu.x, v->dndv.y - dp * v->dndu.y, v->dndv.z - dp * v->dndu.z);
             Float invNorm2 = 1 / std.sqrt(LengthSquared(dpdvTmp));
-            v.dpdv = dpdvTmp * invNorm2;
-            v.dndv = new Normal3f(dndvTmp.x * invNorm2, dndvTmp.y * invNorm2, dndvTmp.z * invNorm2);
+            v->dpdv = dpdvTmp * invNorm2;
+            v->dndv = new Normal3f(dndvTmp.x * invNorm2, dndvTmp.y * invNorm2, dndvTmp.z * invNorm2);
 
             // The tangents of the constraint are perpendicular to the shading normal (the s and t of Zeltner's ManifoldVertex): the half vector is
             // along that normal where both of its components along them vanish. dpdu and dpdv stay those of the surface itself, which the
             // derivatives dndu and dndv belong to and whose area the geometric term has.
-            Vector3f normal = AsVector(v.n);
-            Vector3f s = v.dpdu - normal * Dot(normal, v.dpdu);
+            Vector3f normal = AsVector(v->n);
+            Vector3f s = v->dpdu - normal * Dot(normal, v->dpdu);
             if (LengthSquared(s) < 1e-12f)
             {
-                s = v.dpdu;
+                s = v->dpdu;
             }
             s = Normalize(s);
             Vector3f t = Cross(normal, s);
-            if (Dot(t, v.dpdv) < 0)
+            if (Dot(t, v->dpdv) < 0)
             {
                 t = -t;
             }
-            v.s = s;
-            v.t = t;
+            v->s = s;
+            v->t = t;
         }
 
         // The vertex at an intersection (MneeInitVertex): the differentials of the shading geometry, the shading normal and the geometric normal
@@ -379,37 +379,39 @@ namespace pbrt
             Float dpduDpdv = Dot(v.dpdu, v.dpdv);
             if (dpduLenSq < 1e-24f || dpdvLenSq < 1e-24f || dpduDpdv * dpduDpdv > 0.9999f * 0.9999f * dpduLenSq * dpdvLenSq)
             {
-                CoordinateSystem(AsVector(v.n), out Vector3f s, out Vector3f t);
+                Vector3f t;
+                Vector3f s;
+                CoordinateSystem(AsVector(v.n), &s, &t);
                 v.dpdu = s;
                 v.dpdv = t;
                 v.dndu = new Normal3f(0, 0, 0);
                 v.dndv = new Normal3f(0, 0, 0);
                 v.exact = false;
             }
-            Orthonormalize(ref v);
+            Orthonormalize(&v);
             return v;
         }
 
         // The vertex of a seed of the cache: the point and the normal, a flat frame (the first proposal projects it on the surface again)
-        public static bool InitSeedVertex(Point3f p, Normal3f n, Float eta, out ManifoldVertex v)
+        public static bool InitSeedVertex(Point3f p, Normal3f n, Float eta, ManifoldVertex* v)
         {
-            v = new ManifoldVertex();
-            v.p = p;
-            v.n = n;
-            v.gn = n;
-            CoordinateSystem(AsVector(n), out v.dpdu, out v.dpdv);
-            v.dndu = new Normal3f(0, 0, 0);
-            v.dndv = new Normal3f(0, 0, 0);
-            v.eta = eta;
-            Orthonormalize(ref v);
+            *v = new ManifoldVertex();
+            v->p = p;
+            v->n = n;
+            v->gn = n;
+            CoordinateSystem(AsVector(n), &v->dpdu, &v->dpdv);
+            v->dndu = new Normal3f(0, 0, 0);
+            v->dndv = new Normal3f(0, 0, 0);
+            v->eta = eta;
+            Orthonormalize(v);
             return true;
         }
 
         // The half vector constraint: h = wi + eta wo (negated for eta != 1), C = (h . s, h . t); false for a degenerate configuration
-        public static bool Residual(Point3f x0p, ManifoldEndpoint ep, ManifoldVertex vtx, out Vector2f C, Float etaOverride = 0,
+        public static bool Residual(Point3f x0p, ManifoldEndpoint ep, ManifoldVertex vtx, Vector2f* C, Float etaOverride = 0,
                                     Float minDistance = 1e-3f)
         {
-            C = default;
+            *C = default;
             Vector3f wi = x0p - vtx.p;
             Float r01 = Length(wi);
             if (r01 < minDistance)
@@ -446,22 +448,22 @@ namespace pbrt
             }
             h *= 1 / Length(h);
 
-            C.x = Dot(vtx.s, h);
-            C.y = Dot(vtx.t, h);
+            C->x = Dot(vtx.s, h);
+            C->y = Dot(vtx.t, h);
             return true;
         }
 
         // The residual with its Jacobian and the geometric term (Zeltner's geometric_term, with the curvature terms of the differentials):
         // dw0/dx1 |det(inv(J1) J2)|; J1 is the Jacobian of the constraint of the vertex (the Newton step), J2 the one of the end
-        public static Float GeometricTermWithJacobians(Point3f x0p, ManifoldEndpoint ep, ManifoldVertex vtx, out ManifoldMat2 jacVertex,
-                                                       out Float det1Out, out Float det2Out, out Vector2f residualOut, out bool residualOk,
+        public static Float GeometricTermWithJacobians(Point3f x0p, ManifoldEndpoint ep, ManifoldVertex vtx, ManifoldMat2* jacVertex,
+                                                       Float* det1Out, Float* det2Out, Vector2f* residualOut, bool* residualOk,
                                                        Float minDistance = 1e-3f)
         {
-            jacVertex = default;
-            det1Out = 0;
-            det2Out = 0;
-            residualOut = default;
-            residualOk = false;
+            *jacVertex = default;
+            *det1Out = 0;
+            *det2Out = 0;
+            *residualOut = default;
+            *residualOk = false;
             Vector3f wi = x0p - vtx.p;
             Float r01 = Length(wi);
             if (r01 < minDistance)
@@ -505,9 +507,9 @@ namespace pbrt
             }
             Float ilh = 1 / hLen;
             h *= ilh;
-            residualOk = true;
-            residualOut.x = Dot(vtx.s, h);
-            residualOut.y = Dot(vtx.t, h);
+            *residualOk = true;
+            residualOut->x = Dot(vtx.s, h);
+            residualOut->y = Dot(vtx.t, h);
             // The coupling of wo to x1: for a point wo = Normalize(pos - x1) moves with x1; for a direction it is constant (the terms of the
             // motion of wo drop out of J1)
             Float ilo = ep.isDir ? 0 : (1 / r12) * eta * ilh;
@@ -541,7 +543,9 @@ namespace pbrt
             // (-wo); moving the position by eps s2 turns wo by (s2 - wo (wo . s2)) / r12, the factor ilo. For a direction the end is the
             // direction itself, so the factor is eta ilh (the 1/r12 of the position does not apply).
             Vector3f dLight = -wo;
-            CoordinateSystem(dLight, out Vector3f s2, out Vector3f t2);
+            Vector3f t2;
+            Vector3f s2;
+            CoordinateSystem(dLight, &s2, &t2);
             Float ilo2 = ep.isDir ? eta * ilh : ilo;
             Vector3f dhDdu2 = ilo2 * (s2 - wo * Dot(wo, s2));
             Vector3f dhDdv2 = ilo2 * (t2 - wo * Dot(wo, t2));
@@ -560,9 +564,9 @@ namespace pbrt
 
             Float det1 = j1.Determinant();
             Float det2 = j2.Determinant();
-            jacVertex = j1;
-            det1Out = det1;
-            det2Out = det2;
+            *jacVertex = j1;
+            *det1Out = det1;
+            *det2Out = det2;
             if (std.abs(det1) < 1e-9f || std.abs(det2) < 1e-15f)
             {
                 return 0;
@@ -663,7 +667,8 @@ namespace pbrt
             {
                 // One half vector for the residual and the Jacobian; `residualOk` tells "no valid h" (the residual fails: bail) from "g = 0
                 // for a singular Jacobian" (still an attempt of Newton)
-                Float g = GeometricTermWithJacobians(x0p, ep, vtx, out jac, out lastDet1, out lastDet2, out residual, out bool residualOk);
+                bool residualOk;
+                Float g = GeometricTermWithJacobians(x0p, ep, vtx, &jac, &lastDet1, &lastDet2, &residual, &residualOk);
                 lastG = g;
                 if (!residualOk)
                 {
@@ -723,7 +728,8 @@ namespace pbrt
                         continue;
                     }
                     ManifoldVertex vProp = InitVertex(propIntr, etaVertex);
-                    if (!Residual(x0p, ep, vProp, out Vector2f resProp))
+                    Vector2f resProp;
+                    if (!Residual(x0p, ep, vProp, &resProp))
                     {
                         beta *= 0.5f;
                         ++iteration;
@@ -777,8 +783,13 @@ namespace pbrt
             {
                 for (int polish = 0; polish < 3; ++polish)
                 {
-                    Float polishG = GeometricTermWithJacobians(x0p, ep, vtx, out ManifoldMat2 polishJac, out Float polishDet1, out Float polishDet2,
-                                                               out Vector2f polishResidual, out bool polishOk);
+                    bool polishOk;
+                    Vector2f polishResidual;
+                    Float polishDet2;
+                    Float polishDet1;
+                    ManifoldMat2 polishJac;
+                    Float polishG = GeometricTermWithJacobians(x0p, ep, vtx, &polishJac, &polishDet1, &polishDet2,
+                                                               &polishResidual, &polishOk);
                     if (!polishOk)
                     {
                         break;
@@ -801,7 +812,8 @@ namespace pbrt
                         break;
                     }
                     ManifoldVertex polishVertex = InitVertex(polishIntr, etaVertex);
-                    if (!Residual(x0p, ep, polishVertex, out Vector2f polishNext) ||
+                    Vector2f polishNext;
+                    if (!Residual(x0p, ep, polishVertex, &polishNext) ||
                         std.sqrt(polishNext.x * polishNext.x + polishNext.y * polishNext.y) >= polishNorm)
                     {
                         break;
@@ -817,8 +829,13 @@ namespace pbrt
             LastSolveSlack = 0;
             if (solved)
             {
-                Float slackG = GeometricTermWithJacobians(x0p, ep, vtx, out ManifoldMat2 slackJac, out Float slackDet1, out Float slackDet2,
-                                                          out Vector2f slackResidual, out bool slackOk);
+                bool slackOk;
+                Vector2f slackResidual;
+                Float slackDet2;
+                Float slackDet1;
+                ManifoldMat2 slackJac;
+                Float slackG = GeometricTermWithJacobians(x0p, ep, vtx, &slackJac, &slackDet1, &slackDet2,
+                                                          &slackResidual, &slackOk);
                 if (slackOk)
                 {
                     lastG = slackG;
@@ -938,9 +955,9 @@ namespace pbrt
 
         // The residuals of the whole chain (no access to the scene)
         static bool ChainResiduals(Point3f x0p, ManifoldEndpoint ep, ManifoldChainVertex[] chain, int n, Vector2f[] residual,
-                                   out Float maxResidual)
+                                   Float* maxResidual)
         {
-            maxResidual = 0;
+            *maxResidual = 0;
             Point3f[] pts = new Point3f[MaxChainVertices + 2];
             ChainPoints(x0p, ep, chain, n, pts);
             for (int i = 0; i < n; ++i)
@@ -950,7 +967,7 @@ namespace pbrt
                 {
                     return false;
                 }
-                maxResidual = std.max(maxResidual, std.sqrt(residual[i].x * residual[i].x + residual[i].y * residual[i].y));
+                *maxResidual = std.max(*maxResidual, std.sqrt(residual[i].x * residual[i].x + residual[i].y * residual[i].y));
             }
             return true;
         }
@@ -959,9 +976,9 @@ namespace pbrt
         // vertex is projected on its surface, so the rotation of the normal (the curvature) is in it. It is made even when the residuals are
         // zero (the line is the solution for a flat interface at normal incidence): the geometric term needs it.
         static bool ChainJacobian(ManifoldTracer tracer, Float time, Point3f x0p, ManifoldEndpoint ep, ManifoldChainVertex[] chain, int n,
-                                  ManifoldJacobianBlock[] blocks, Vector2f[] residual, out Float maxResidual)
+                                  ManifoldJacobianBlock[] blocks, Vector2f[] residual, Float* maxResidual)
         {
-            if (!ChainResiduals(x0p, ep, chain, n, residual, out maxResidual))
+            if (!ChainResiduals(x0p, ep, chain, n, residual, maxResidual))
             {
                 return false;
             }
@@ -1109,9 +1126,9 @@ namespace pbrt
 
         // The same recursion with a matrix on the right: a unit block at the last vertex gives the (1, N) block of the inverse Jacobian of the
         // constraints, the response of the chain to a motion of the light
-        static bool TridiagonalSolveMatrixRhs(ManifoldJacobianBlock[] blocks, int n, out ManifoldMat2 dxFirst)
+        static bool TridiagonalSolveMatrixRhs(ManifoldJacobianBlock[] blocks, int n, ManifoldMat2* dxFirst)
         {
-            dxFirst = default;
+            *dxFirst = default;
             ManifoldMat2[] tmp = new ManifoldMat2[MaxChainVertices];
             ManifoldMat2[] invLambda = new ManifoldMat2[MaxChainVertices];
             if (!TridiagonalInvert(blocks, n, tmp, invLambda))
@@ -1133,7 +1150,7 @@ namespace pbrt
             {
                 d[i] = invLambda[i] * (d[i] - blocks[i].next * d[i + 1]);
             }
-            dxFirst = d[0];
+            *dxFirst = d[0];
             return true;
         }
 
@@ -1142,7 +1159,9 @@ namespace pbrt
         {
             Vector3f wo = ep.isDir ? ep.dir : Normalize(ep.pos - v.p);
             Vector3f dLight = -wo;
-            CoordinateSystem(dLight, out Vector3f s2, out Vector3f t2);
+            Vector3f t2;
+            Vector3f s2;
+            CoordinateSystem(dLight, &s2, &t2);
 
             Vector3f wi = Normalize(pPrev - v.p);
             Float eta = etaVertex;
@@ -1396,7 +1415,7 @@ namespace pbrt
 
             while (iteration < maxIterations)
             {
-                if (!ChainJacobian(tracer, time, x0p, endpoint, chain, n, blocks, residual, out maxResidual))
+                if (!ChainJacobian(tracer, time, x0p, endpoint, chain, n, blocks, residual, &maxResidual))
                 {
                     failWhy = "jacobian";
                     return false;
@@ -1458,10 +1477,11 @@ namespace pbrt
                     if (ManifoldStats.iterationTrace)
                     {
                         Float tm = -1;
-                        bool okr = projected && ChainResiduals(x0p, endpoint, trial, n, trialRes, out tm);
+                        bool okr = projected && ChainResiduals(x0p, endpoint, trial, n, trialRes, &tm);
                         Console.Error.WriteLine("[TRIAL] beta " + beta + " projected " + projected + " resOk " + okr + " trial " + tm + " cur " + maxResidual + " linear " + (1 - beta) * maxResidual);
                     }
-                    if (projected && ChainResiduals(x0p, endpoint, trial, n, trialRes, out Float trialMax) && trialMax < maxResidual)
+                    Float trialMax;
+                    if (projected && ChainResiduals(x0p, endpoint, trial, n, trialRes, &trialMax) && trialMax < maxResidual)
                     {
                         // The crawl bail of the chain: each accepted step costs n projections, so a crawling joint solve burns the budget n times
                         // faster than one vertex (the same two strikes)
@@ -1501,16 +1521,17 @@ namespace pbrt
         // The geometric term of a chain that is already a solution (the vertices of a walk of the light, whose residual is zero up to the
         // rounding of the walk): the Jacobian of the chain at it, then the term. The tolerance of the residual is not asked.
         public static bool ChainGeometry(ManifoldTracer tracer, Float time, Point3f x0p, ManifoldEndpoint ep, ManifoldChainVertex[] chain, int n,
-                                         out Float geometricTerm)
+                                         Float* geometricTerm)
         {
-            geometricTerm = 0;
+            *geometricTerm = 0;
             ManifoldJacobianBlock[] blocks = new ManifoldJacobianBlock[MaxChainVertices];
             Vector2f[] residual = new Vector2f[MaxChainVertices];
-            if (!ChainJacobian(tracer, time, x0p, ep, chain, n, blocks, residual, out Float maxResidual))
+            Float maxResidual;
+            if (!ChainJacobian(tracer, time, x0p, ep, chain, n, blocks, residual, &maxResidual))
             {
                 return false;
             }
-            return ChainGeometricTerm(x0p, ep, chain, n, blocks, out geometricTerm, out string failWhy, tracer, time);
+            return ChainGeometricTerm(x0p, ep, chain, n, blocks, out *geometricTerm, out string failWhy, tracer, time);
         }
 
         // The geometric term of the solved chain: dw0/dx1 |det(dx_1/dy)| with dx_1/dy = (A^-1)_{1,N} dC_N/dy; `blocks` is the Jacobian at the
@@ -1534,7 +1555,8 @@ namespace pbrt
                 return true;
             }
             failWhy = "geo-tridiagonal";
-            if (!TridiagonalSolveMatrixRhs(blocks, n, out ManifoldMat2 dxFirst))
+            ManifoldMat2 dxFirst;
+            if (!TridiagonalSolveMatrixRhs(blocks, n, &dxFirst))
             {
                 return false;
             }

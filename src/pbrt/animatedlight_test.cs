@@ -118,12 +118,12 @@ namespace pbrt
         }
 
         // A receiver outside the emitters (they stay within 2.6 of the origin)
-        private static void RandomReceiver(ref RNG rng, out Point3f p, out Normal3f n)
+        private static void RandomReceiver(RNG* rng, Point3f* p, Normal3f* n)
         {
-            Vector3f dir = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
-            p = new Point3f(0, 0, 0) + (3.2f + 2.5f * rng.Uniform<Float>()) * dir;
-            Vector3f toward = Normalize(-dir + 0.5f * SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>())));
-            n = new Normal3f(toward.x, toward.y, toward.z);
+            Vector3f dir = SampleUniformSphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()));
+            *p = new Point3f(0, 0, 0) + (3.2f + 2.5f * rng->Uniform<Float>()) * dir;
+            Vector3f toward = Normalize(-dir + 0.5f * SampleUniformSphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>())));
+            *n = new Normal3f(toward.x, toward.y, toward.z);
         }
 
         private static LightSampleContext Context(Point3f p, Normal3f n, Float time)
@@ -174,7 +174,9 @@ namespace pbrt
                     RNG rng = new RNG(31, 7);
                     for (int i = 0; i < 300; ++i)
                     {
-                        RandomReceiver(ref rng, out Point3f p, out Normal3f n);
+                        Normal3f n;
+                        Point3f p;
+                        RandomReceiver(&rng, &p, &n);
                         Point2f u = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
                         LightSampleContext ctx = Context(p, n, 0.3f);
                         pstd.optional<LightLiSample> a = reference.SampleLi(ctx, u, lambda), b = same.SampleLi(ctx, u, lambda);
@@ -227,7 +229,9 @@ namespace pbrt
             RNG rng = new RNG((ulong)kind.Length * 977, (ulong)(time * 1000) + 5);
             for (int i = 0; i < 400; ++i)
             {
-                RandomReceiver(ref rng, out Point3f p, out Normal3f n);
+                Normal3f n;
+                Point3f p;
+                RandomReceiver(&rng, &p, &n);
                 Point2f u = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
                 LightSampleContext ctx = Context(p, n, time);
                 LightSampleContext ctxNear = Context(p + new Vector3f(1e-5f, -1e-5f, 1e-5f), n, time);
@@ -516,11 +520,11 @@ namespace pbrt
         }
 
         // The irradiance (cos weighted at the receiver) and the solid angle that the emitter at the time has, seen from the receiver, by quadrature
-        private static void Quadrature(List<Cell> cells, Transform renderFromLight, bool twoSided, Point3f p, Normal3f nr, double radiance, out double irradiance,
-                                       out double solidAngle)
+        private static void Quadrature(List<Cell> cells, Transform renderFromLight, bool twoSided, Point3f p, Normal3f nr, double radiance, double* irradiance,
+                                       double* solidAngle)
         {
-            irradiance = 0;
-            solidAngle = 0;
+            *irradiance = 0;
+            *solidAngle = 0;
             foreach (Cell c in cells)
             {
                 Point3f q = renderFromLight.Apply(c.p);
@@ -531,8 +535,8 @@ namespace pbrt
                 double cosL = Dot(nl, -wi);
                 cosL = twoSided ? std.abs(cosL) : std.max(0, cosL);
                 double cosR = std.max(0, Dot(new Vector3f(nr.x, nr.y, nr.z), wi));
-                solidAngle += cosL / d2 * c.dA;
-                irradiance += radiance * cosL * cosR / d2 * c.dA;
+                *solidAngle += cosL / d2 * c.dA;
+                *irradiance += radiance * cosL * cosR / d2 * c.dA;
             }
         }
 
@@ -554,8 +558,12 @@ namespace pbrt
                         Transform renderFromLight = motion.Interpolate(time);
                         SampledWavelengths lambda = SampledWavelengths.SampleUniform(0.5f);
                         RNG rng = new RNG(77, (ulong)(time * 100) + (ulong)keys + (ulong)kind.Length);
-                        RandomReceiver(ref rng, out Point3f p, out Normal3f nr);
-                        Quadrature(cells, renderFromLight, twoSided, p, nr, 3.0, out double irradiance, out double solidAngle);
+                        Normal3f nr;
+                        Point3f p;
+                        RandomReceiver(&rng, &p, &nr);
+                        double solidAngle;
+                        double irradiance;
+                        Quadrature(cells, renderFromLight, twoSided, p, nr, 3.0, &irradiance, &solidAngle);
                         LightSampleContext ctx = Context(p, nr, time);
                         double sum = 0, sum2 = 0, sumO = 0, sumO2 = 0;
                         for (int i = 0; i < samples; ++i)
@@ -602,7 +610,9 @@ namespace pbrt
                 {
                     DiffuseAreaLight light = MovingLight(kind, FourKeys(), TwoSidedByDefault(kind));
                     RNG rng = new RNG(3, (ulong)(time * 10) + (ulong)kind.Length);
-                    RandomReceiver(ref rng, out Point3f p, out Normal3f nr);
+                    Normal3f nr;
+                    Point3f p;
+                    RandomReceiver(&rng, &p, &nr);
                     LightSampleContext ctx = Context(p, nr, time);
                     DiffuseAreaLight reference = StaticLight(kind, FourKeys().Interpolate(time), TwoSidedByDefault(kind));
                     Shape shapeAtTime = MakeShape(kind, FourKeys().Interpolate(time));
@@ -636,16 +646,16 @@ namespace pbrt
 
         // Samples the moving shape at random times of the shutter and checks the points and normals against the bounds of the light. Returns the
         // largest distance outside the box (in units of the size of the box) and the largest angle outside the cone, in radians.
-        private static void CheckBounds(string kind, AnimatedTransform motion, int samples, out double outsideBox, out double outsideCone, out LightBounds lb)
+        private static void CheckBounds(string kind, AnimatedTransform motion, int samples, double* outsideBox, double* outsideCone, LightBounds* lb)
         {
             DiffuseAreaLight light = MovingLight(kind, motion, TwoSidedByDefault(kind));
-            lb = light.Bounds().value();
+            *lb = light.Bounds().value();
             Shape shape = MakeShape(kind, new Transform());
             RNG rng = new RNG(99, (ulong)kind.Length * 13);
-            outsideBox = 0;
-            outsideCone = 0;
-            Float extent = Length(lb.bounds.Diagonal());
-            double coneAngle = std.acos(std.max(-1, std.min(1, (double)lb.cosTheta_o)));
+            *outsideBox = 0;
+            *outsideCone = 0;
+            Float extent = Length(lb->bounds.Diagonal());
+            double coneAngle = std.acos(std.max(-1, std.min(1, (double)lb->cosTheta_o)));
             for (int i = 0; i < samples; ++i)
             {
                 Float time = i < 6 ? (Float)(i % 2) : rng.Uniform<Float>();
@@ -655,11 +665,11 @@ namespace pbrt
                 Transform t = motion.Interpolate(time);
                 Point3f p = t.Apply(ss.value().intr.p());
                 Vector3f n = Normalize(t.Apply(new Vector3f(ss.value().intr.n.x, ss.value().intr.n.y, ss.value().intr.n.z)));
-                double d = std.max(std.max(std.max(lb.bounds.pMin.x - p.x, p.x - lb.bounds.pMax.x), std.max(lb.bounds.pMin.y - p.y, p.y - lb.bounds.pMax.y)),
-                                    std.max(lb.bounds.pMin.z - p.z, p.z - lb.bounds.pMax.z));
-                outsideBox = std.max(outsideBox, d / extent);
-                if (lb.cosTheta_o > -1)
-                    outsideCone = std.max(outsideCone, AngleBetween(n, lb.w) - coneAngle);
+                double d = std.max(std.max(std.max(lb->bounds.pMin.x - p.x, p.x - lb->bounds.pMax.x), std.max(lb->bounds.pMin.y - p.y, p.y - lb->bounds.pMax.y)),
+                                    std.max(lb->bounds.pMin.z - p.z, p.z - lb->bounds.pMax.z));
+                *outsideBox = std.max(*outsideBox, d / extent);
+                if (lb->cosTheta_o > -1)
+                    *outsideCone = std.max(*outsideCone, AngleBetween(n, lb->w) - coneAngle);
             }
         }
 
@@ -676,7 +686,10 @@ namespace pbrt
             {
                 foreach (KeyValuePair<string, AnimatedTransform> kv in motions)
                 {
-                    CheckBounds(kind, kv.Value, 100000, out double outsideBox, out double outsideCone, out LightBounds lb);
+                    LightBounds lb;
+                    double outsideCone;
+                    double outsideBox;
+                    CheckBounds(kind, kv.Value, 100000, &outsideBox, &outsideCone, &lb);
                     Report(kind + ", " + kv.Key + ": 1e5 samples, largest distance outside the box " + outsideBox.ToString("E2", CultureInfo.InvariantCulture) +
                            " of its diagonal, largest angle outside the cone " + outsideCone.ToString("E2", CultureInfo.InvariantCulture) + " rad, cone half angle " +
                            (std.acos(std.max(-1, std.min(1, (double)lb.cosTheta_o))) * 180 / Math.PI).ToString("F3", CultureInfo.InvariantCulture) + " degrees");
@@ -698,7 +711,10 @@ namespace pbrt
                                                                                   Pose(0, 0, 0, 300, 0, 0, 1), Pose(0, 0, 0, 400, 0, 0, 1) },
                                                                new Float[] { 0, 0.25f, 0.5f, 0.75f, 1 });
             EXPECT_EQ(-1f, MovingLight("quad", fiveKeys, true).Bounds().value().cosTheta_o);
-            CheckBounds("quad", fiveKeys, 100000, out double ob, out double oc, out LightBounds lb5);
+            LightBounds lb5;
+            double oc;
+            double ob;
+            CheckBounds("quad", fiveKeys, 100000, &ob, &oc, &lb5);
             EXPECT_LT(ob, 2e-6);
         }
 
@@ -714,7 +730,9 @@ namespace pbrt
             RNG rng = new RNG(1234, 5);
             for (int receiver = 0; receiver < 4; ++receiver)
             {
-                RandomReceiver(ref rng, out Point3f p, out Normal3f n);
+                Normal3f n;
+                Point3f p;
+                RandomReceiver(&rng, &p, &n);
                 Float[] firstPmf = new Float[lights.Length];
                 foreach (Float time in new Float[] { 0.1f, 0.5f, 0.9f })
                 {
@@ -769,11 +787,15 @@ namespace pbrt
             foreach (Float time in new Float[] { 0.15f, 0.55f, 0.95f })
             {
                 RNG rng = new RNG(8, (ulong)(time * 100));
-                RandomReceiver(ref rng, out Point3f p, out Normal3f nr);
+                Normal3f nr;
+                Point3f p;
+                RandomReceiver(&rng, &p, &nr);
                 double truth = 0;
                 for (int i = 0; i < kinds.Length; ++i)
                 {
-                    Quadrature(SurfaceCells(kinds[i], 300), motions[i].Interpolate(time), TwoSidedByDefault(kinds[i]), p, nr, 3.0, out double e, out double omega);
+                    double omega;
+                    double e;
+                    Quadrature(SurfaceCells(kinds[i], 300), motions[i].Interpolate(time), TwoSidedByDefault(kinds[i]), p, nr, 3.0, &e, &omega);
                     truth += e;
                 }
                 LightSampleContext ctx = Context(p, nr, time);
@@ -829,13 +851,13 @@ namespace pbrt
                                          new Float[] { 0, 0.25f, 0.6f, 1 });
         }
 
-        private static Ray RandomVolumeRay(ref RNG rng, Float time, out Float tMax)
+        private static Ray RandomVolumeRay(RNG* rng, Float time, Float* tMax)
         {
-            Vector3f dir = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+            Vector3f dir = SampleUniformSphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()));
             Point3f origin = new Point3f(0, 0, 0) + 4.0f * dir;
-            Point3f target = new Point3f(-1.5f + 3 * rng.Uniform<Float>(), -1.5f + 3 * rng.Uniform<Float>(), -1.5f + 3 * rng.Uniform<Float>());
+            Point3f target = new Point3f(-1.5f + 3 * rng->Uniform<Float>(), -1.5f + 3 * rng->Uniform<Float>(), -1.5f + 3 * rng->Uniform<Float>());
             Vector3f d = Normalize(target - origin);
-            tMax = 8.0f;
+            *tMax = 8.0f;
             return new Ray(origin, d, time);
         }
 
@@ -901,7 +923,8 @@ namespace pbrt
                     int rays = 0;
                     for (int i = 0; i < 500; ++i)
                     {
-                        Ray ray = RandomVolumeRay(ref rng, time, out Float tMax);
+                        Float tMax;
+                        Ray ray = RandomVolumeRay(&rng, time, &tMax);
                         List<Segment> a = Segments(moving, ray, tMax, lambda), b = Segments(reference, ray, tMax, lambda);
                         double da = OpticalDepthBound(a), db = OpticalDepthBound(b);
                         // The majorants are bounds, not values. The static medium at that pose bounds the density of the box of a rotated cell, which is larger
@@ -933,7 +956,8 @@ namespace pbrt
                 for (int i = 0; i < 20000; ++i)
                 {
                     Float time = rng.Uniform<Float>();
-                    Ray ray = RandomVolumeRay(ref rng, time, out Float tMax);
+                    Float tMax;
+                    Ray ray = RandomVolumeRay(&rng, time, &tMax);
                     List<Segment> segments = Segments(moving, ray, tMax, lambda);
                     for (int k = 0; k < 16; ++k)
                     {
@@ -983,7 +1007,8 @@ namespace pbrt
             for (int r = 0; r < 6; ++r)
             {
                 Float time = (r + 0.5f) / 6;
-                Ray ray = RandomVolumeRay(ref rng, time, out Float tMax);
+                Float tMax;
+                Ray ray = RandomVolumeRay(&rng, time, &tMax);
                 SampledWavelengths lambda = SampledWavelengths.SampleVisible(rng.Uniform<Float>());
                 int steps = 8000;
                 double h = tMax / steps, tau = 0, reference = 0;
@@ -1273,7 +1298,8 @@ namespace pbrt
             for (int i = 0; i < 16000; ++i)
             {
                 Float time = rng.Uniform<Float>();
-                Ray ray = RandomVolumeRay(ref rng, time, out Float tMax);
+                Float tMax;
+                Ray ray = RandomVolumeRay(&rng, time, &tMax);
                 List<Segment> segments = Segments(moving, ray, tMax, lambda);
                 for (int k = 0; k < 8; ++k)
                 {

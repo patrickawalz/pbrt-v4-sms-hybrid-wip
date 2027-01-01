@@ -985,11 +985,11 @@ namespace pbrt
             }
         }
 
-        private static Float randomExp(ref RNG rng, int minExp = -10, int maxExp = 10)
+        private static Float randomExp(RNG* rng, int minExp = -10, int maxExp = 10)
         {
-            Float logu = Lerp(rng.Uniform<Float>(), minExp, maxExp);
+            Float logu = Lerp(rng->Uniform<Float>(), minExp, maxExp);
             Float val = (Float)std.pow(10, logu);
-            Float sign = rng.Uniform<Float>() < .5 ? -1.0f : 1.0f;
+            Float sign = rng->Uniform<Float>() < .5 ? -1.0f : 1.0f;
             return val * sign;
         }
 
@@ -999,7 +999,7 @@ namespace pbrt
             for (int i = 0; i < 100000; ++i)
             {
                 RNG rng = new RNG((uint64_t)i);
-                Float a = randomExp(ref rng), b = randomExp(ref rng);
+                Float a = randomExp(&rng), b = randomExp(&rng);
                 CompensatedFloat tp = TwoProd(a, b);
                 EXPECT_EQ((Float)tp, a * b);
                 EXPECT_EQ((double)tp, (double)a * (double)b);
@@ -1012,7 +1012,7 @@ namespace pbrt
             for (int i = 0; i < 100000; ++i)
             {
                 RNG rng = new RNG((uint64_t)i);
-                Float a = randomExp(ref rng), b = randomExp(ref rng);
+                Float a = randomExp(&rng), b = randomExp(&rng);
                 CompensatedFloat tp = TwoSum(a, b);
                 EXPECT_EQ((Float)tp, a + b);
                 EXPECT_EQ((double)tp, (double)a + (double)b);
@@ -1029,8 +1029,8 @@ namespace pbrt
                 Float[] a = new Float[4];
                 Float[] b = new Float[4];
                 // gcc evaluates the braced-init-list elements left to right.
-                for (int k = 0; k < 4; ++k) a[k] = randomExp(ref rng);
-                for (int k = 0; k < 4; ++k) b[k] = randomExp(ref rng);
+                for (int k = 0; k < 4; ++k) a[k] = randomExp(&rng);
+                for (int k = 0; k < 4; ++k) b[k] = randomExp(&rng);
                 Float ab = InnerProduct(a[0], b[0], a[1], b[1], a[2], b[2], a[3], b[3]);
                 Float dab = (Float)((double)a[0] * (double)b[0] + (double)a[1] * (double)b[1] +
                                     (double)a[2] * (double)b[2] + (double)a[3] * (double)b[3]);

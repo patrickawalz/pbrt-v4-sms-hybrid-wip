@@ -47,14 +47,14 @@ namespace pbrt
         }
 
         // The albedo and the light into the cone about `to`, by the samples of the walk or of the BxDF
-        static void Sampled(PolyGrainBxDF bxdf, bool walk, Vector3f wo, Vector3f to, Float cosCone, int count, ref RNG rng, out double albedo, out double error,
-                            out double cone, out double coneError)
+        static void Sampled(PolyGrainBxDF bxdf, bool walk, Vector3f wo, Vector3f to, Float cosCone, int count, RNG* rng, double* albedo, double* error,
+                            double* cone, double* coneError)
         {
             double sum = 0, squares = 0, inCone = 0, inCone2 = 0;
             for (int i = 0; i < count; ++i)
             {
-                Float uc = rng.Uniform<Float>();
-                Point2f u = new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>());
+                Float uc = rng->Uniform<Float>();
+                Point2f u = new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>());
                 pstd.optional<BSDFSample> bs = walk ? bxdf.WalkSample(wo, uc, u, TransportMode.Importance, BxDFReflTransFlags.All)
                                                     : bxdf.Sample_f(wo, uc, u, TransportMode.Importance, BxDFReflTransFlags.All);
                 if (!bs)
@@ -70,10 +70,10 @@ namespace pbrt
                     inCone2 += w * w;
                 }
             }
-            albedo = sum / count;
-            error = std.sqrt(std.max(0.0, squares / count - albedo * albedo) / count);
-            cone = inCone / count;
-            coneError = std.sqrt(std.max(0.0, inCone2 / count - cone * cone) / count);
+            *albedo = sum / count;
+            *error = std.sqrt(std.max(0.0, squares / count - *albedo * *albedo) / count);
+            *cone = inCone / count;
+            *coneError = std.sqrt(std.max(0.0, inCone2 / count - *cone * *cone) / count);
         }
 
         [TEST("PolyGrainWalk", "OneScatteringIsThePaper")]
@@ -98,8 +98,8 @@ namespace pbrt
                     Vector3f wo = Direction(cosine, 0.4f), to = Direction(0.7f, 2.9f);
                     Float cosCone = (Float)std.cos(0.5);
                     double a0, e0, c0, ce0, a1, e1, c1, ce1;
-                    Sampled(paper, false, wo, to, cosCone, 300000, ref rng, out a0, out e0, out c0, out ce0);
-                    Sampled(walk, true, wo, to, cosCone, 300000, ref rng, out a1, out e1, out c1, out ce1);
+                    Sampled(paper, false, wo, to, cosCone, 300000, &rng, &a0, &e0, &c0, &ce0);
+                    Sampled(walk, true, wo, to, cosCone, 300000, &rng, &a1, &e1, &c1, &ce1);
                     Console.WriteLine("MEASURE polygrain walk, one scattering, {0}, cosine {1}: albedo {2:F4} against the paper {3:F4} (+- {4:F4}); into a cone " +
                                       "{5:F5} against {6:F5} (+- {7:F5})", metal ? "conductor grains" : "diffuse grains", cosine, a1, a0, std.sqrt(e0 * e0 + e1 * e1), c1,
                                       c0, std.sqrt(ce0 * ce0 + ce1 * ce1));
@@ -125,12 +125,12 @@ namespace pbrt
                     {
                         Vector3f wo = Direction(cosine, 1.3f);
                         double a0, e0, a1, e1, unused, unusedError;
-                        Sampled(paper, false, wo, wo, 2, 60000, ref rng, out a0, out e0, out unused, out unusedError);
+                        Sampled(paper, false, wo, wo, 2, 60000, &rng, &a0, &e0, &unused, &unusedError);
                         walk.reciprocal = false;
-                        Sampled(walk, false, wo, wo, 2, 60000, ref rng, out a1, out e1, out unused, out unusedError);
+                        Sampled(walk, false, wo, wo, 2, 60000, &rng, &a1, &e1, &unused, &unusedError);
                         walk.reciprocal = true;
                         double a2, e2;
-                        Sampled(walk, false, wo, wo, 2, 60000, ref rng, out a2, out e2, out unused, out unusedError);
+                        Sampled(walk, false, wo, wo, 2, 60000, &rng, &a2, &e2, &unused, &unusedError);
                         Console.WriteLine("MEASURE polygrain white furnace, case {0}, {1}, cosine {2}: the paper {3:F4}, every scattering {4:F4}, from both " +
                                           "directions {5:F4} +- {6:F4}", c, metal ? "mirror grains" : "white grains", cosine, a0, a1, a2, e2);
                         furthest = std.max(furthest, std.abs(a2 - 1));
@@ -327,12 +327,12 @@ namespace pbrt
         }
 
         // The light that leaves, in all and after one scattering only, for light that arrives from wo
-        internal static void Simulate(Layout layout, Vector3f wo, bool mirrorGrains, double baseAlbedo, int rays, ref RNG rng, out double all, out double once)
+        internal static void Simulate(Layout layout, Vector3f wo, bool mirrorGrains, double baseAlbedo, int rays, RNG* rng, double* all, double* once)
         {
             double sumAll = 0, sumOnce = 0;
             for (int r = 0; r < rays; ++r)
             {
-                double px = layout.size * rng.Uniform<double>(), py = layout.size * rng.Uniform<double>(), pz = 1.0000001;
+                double px = layout.size * rng->Uniform<double>(), py = layout.size * rng->Uniform<double>(), pz = 1.0000001;
                 double dx = -wo.x, dy = -wo.y, dz = -wo.z;
                 double weight = 1;
                 for (int events = 0; events < 200 && weight > 0; ++events)
@@ -358,7 +358,7 @@ namespace pbrt
                     if (what == 0 || !mirrorGrains)
                     {
                         // a diffuse reflection about the normal
-                        Vector3f local = SampleCosineHemisphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
+                        Vector3f local = SampleCosineHemisphere(new Point2f(rng->Uniform<Float>(), rng->Uniform<Float>()));
                         Vector3f n = new Vector3f((Float)nx, (Float)ny, (Float)nz), tangent, bitangent;
                         CoordinateSystem(n, &tangent, &bitangent);
                         Vector3f w = local.x * tangent + local.y * bitangent + local.z * n;
@@ -379,8 +379,8 @@ namespace pbrt
                     dz /= length;
                 }
             }
-            all = sumAll / rays;
-            once = sumOnce / rays;
+            *all = sumAll / rays;
+            *once = sumOnce / rays;
         }
 
         [TEST("PolyGrainWalk", "AgainstGrainsLaidOut")]
@@ -407,13 +407,13 @@ namespace pbrt
                         {
                             Vector3f wo = Direction(cosine, 0.7f);
                             double all, once, a0, e0, a1, e1, unused, unusedError;
-                            Simulate(layout, wo, mirrorGrains, baseAlbedo, 150000, ref rng, out all, out once);
-                            Sampled(paper, false, wo, wo, 2, 80000, ref rng, out a0, out e0, out unused, out unusedError);
+                            Simulate(layout, wo, mirrorGrains, baseAlbedo, 150000, &rng, &all, &once);
+                            Sampled(paper, false, wo, wo, 2, 80000, &rng, &a0, &e0, &unused, &unusedError);
                             walk.reciprocal = false;
-                            Sampled(walk, false, wo, wo, 2, 80000, ref rng, out a1, out e1, out unused, out unusedError);
+                            Sampled(walk, false, wo, wo, 2, 80000, &rng, &a1, &e1, &unused, &unusedError);
                             walk.reciprocal = true;
                             double a2, e2;
-                            Sampled(walk, false, wo, wo, 2, 80000, ref rng, out a2, out e2, out unused, out unusedError);
+                            Sampled(walk, false, wo, wo, 2, 80000, &rng, &a2, &e2, &unused, &unusedError);
                             Console.WriteLine("MEASURE polygrain against grains laid out, tau0 {0}, {1} grains, base {2}, cosine {3}: one scattering {4:F4} (the paper " +
                                               "{5:F4}); every scattering {6:F4} (the walk {7:F4}, from both directions {8:F4} +- {9:F4})", tau,
                                               mirrorGrains ? "mirror" : "white", baseAlbedo, cosine, once, a0, all, a1, a2, e2);

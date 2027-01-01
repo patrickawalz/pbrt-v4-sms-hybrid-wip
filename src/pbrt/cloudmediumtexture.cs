@@ -94,7 +94,7 @@ namespace pbrt
                 box = (i == 0) ? new Bounds3f(corner) : pbrt.Union(box, corner);
             }
             Float fadeLo, fadeHi;
-            EdgeBounds(box, out fadeLo, out fadeHi);
+            EdgeBounds(box, &fadeLo, &fadeHi);
             if (uniform)
             {
                 Float flat = Clamp(density, 0, 1);
@@ -118,7 +118,9 @@ namespace pbrt
             Float noiseLo = 0, noiseHi = 0, omega = 0.5f, lambda = 1f;
             for (int i = 0; i < Octaves; ++i)
             {
-                NoiseBounds(new Bounds3f(lambda * lookups.pMin, lambda * lookups.pMax), out Float termLo, out Float termHi);
+                Float termHi;
+                Float termLo;
+                NoiseBounds(new Bounds3f(lambda * lookups.pMin, lambda * lookups.pMax), &termLo, &termHi);
                 noiseLo += omega * termLo;
                 noiseHi += omega * termHi;
                 omega *= 0.5f;
@@ -151,30 +153,30 @@ namespace pbrt
         }
 
         // min(t, 1 - t) over [t0, t1]
-        private static void NearestFaceBounds(Float t0, Float t1, out Float lo, out Float hi)
+        private static void NearestFaceBounds(Float t0, Float t1, Float* lo, Float* hi)
         {
             Float m0 = std.min(t0, 1 - t0), m1 = std.min(t1, 1 - t1);
-            lo = std.min(m0, m1);
-            hi = t0 <= 0.5f && t1 >= 0.5f ? 0.5f : std.max(m0, m1);
+            *lo = std.min(m0, m1);
+            *hi = t0 <= 0.5f && t1 >= 0.5f ? 0.5f : std.max(m0, m1);
         }
 
-        private void EdgeBounds(Bounds3f box, out Float lo, out Float hi)
+        private void EdgeBounds(Bounds3f box, Float* lo, Float* hi)
         {
-            lo = 1;
-            hi = 1;
+            *lo = 1;
+            *hi = 1;
             if (edgeFalloff <= 0)
             {
                 return;
             }
             Float xLo, xHi, zLo, zHi;
-            NearestFaceBounds(box.pMin.x, box.pMax.x, out xLo, out xHi);
-            NearestFaceBounds(box.pMin.z, box.pMax.z, out zLo, out zHi);
+            NearestFaceBounds(box.pMin.x, box.pMax.x, &xLo, &xHi);
+            NearestFaceBounds(box.pMin.z, box.pMax.z, &zLo, &zHi);
             Float edgeLo = std.min(std.min(xLo, zLo) / edgeFalloff, box.pMin.y / (0.5f * edgeFalloff));
             Float edgeHi = std.min(std.min(xHi, zHi) / edgeFalloff, box.pMax.y / (0.5f * edgeFalloff));
             edgeLo = Clamp(edgeLo, 0, 1);
             edgeHi = Clamp(edgeHi, 0, 1);
-            lo = edgeLo * edgeLo * (3 - 2 * edgeLo);
-            hi = edgeHi * edgeHi * (3 - 2 * edgeHi);
+            *lo = edgeLo * edgeLo * (3 - 2 * edgeLo);
+            *hi = edgeHi * edgeHi * (3 - 2 * edgeHi);
         }
 
         public static CloudMediumTexture Create(Transform renderFromTexture, TextureParameterDictionary parameters, FileLoc loc)

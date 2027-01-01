@@ -30,7 +30,7 @@ namespace pbrt
                     Complex rss, rsp, rps, rpp;
                     BerremanStack.Reflection(P, 1.0, cosTheta, 1.5, out rss, out rsp, out rps, out rpp);
                     Float Fs, Fp, Ds, Dp;
-                    FrThinFilmPolarised((Float)cosTheta, 1f, eta, thickness, (Float)wavelength, new pstd.complex(1.5f, 0f), out Fs, out Fp, out Ds, out Dp);
+                    FrThinFilmPolarised((Float)cosTheta, 1f, eta, thickness, (Float)wavelength, new pstd.complex(1.5f, 0f), &Fs, &Fp, &Ds, &Dp);
                     Check(std.abs(rss.Magnitude * rss.Magnitude - Fs) < 2e-4, "Fs " + Fs + " " + rss.Magnitude * rss.Magnitude + " at " + cosTheta + " " + wavelength);
                     Check(std.abs(rpp.Magnitude * rpp.Magnitude - Fp) < 2e-4, "Fp " + Fp + " " + rpp.Magnitude * rpp.Magnitude);
                     Check(rsp.Magnitude < 1e-9 && rps.Magnitude < 1e-9, "no coupling of the polarisations");
@@ -49,14 +49,14 @@ namespace pbrt
             EXPECT_TRUE(condition);
         }
 
-        private static void Reflectances(CholestericStack stack, double cosTheta, double wavelength, out double plus, out double minus, out double unpolarised)
+        private static void Reflectances(CholestericStack stack, double cosTheta, double wavelength, double* plus, double* minus, double* unpolarised)
         {
             double[] m = new double[16];
             stack.Mueller(cosTheta, wavelength, m);
-            unpolarised = m[0];
+            *unpolarised = m[0];
             // (incident Stokes vectors (1, 0, 0, +1) and (1, 0, 0, -1))
-            plus = m[0] + m[3];
-            minus = m[0] - m[3];
+            *plus = m[0] + m[3];
+            *minus = m[0] - m[3];
         }
 
         private static CholestericStack Beetle(double handedness)
@@ -78,7 +78,10 @@ namespace pbrt
             double bestWavelength = 0, best = 0, other = 0;
             for (double wavelength = 450; wavelength <= 700; wavelength += 1)
             {
-                Reflectances(right, 1.0, wavelength, out double plus, out double minus, out double u);
+                double u;
+                double minus;
+                double plus;
+                Reflectances(right, 1.0, wavelength, &plus, &minus, &u);
                 double reflected = std.max(plus, minus);
                 if (reflected > best)
                 {
@@ -92,8 +95,14 @@ namespace pbrt
             Check(best > 0.9, "the band reflects nearly all of one circular polarisation: " + best);
             Check(std.abs(bestWavelength - centre) < 25, "the band is where n p is");
             Check(other < 0.1, "the other handedness is not reflected: " + other);
-            Reflectances(right, 1.0, bestWavelength, out double rp, out double rm, out double ru);
-            Reflectances(left, 1.0, bestWavelength, out double lp, out double lm, out double lu);
+            double ru;
+            double rm;
+            double rp;
+            Reflectances(right, 1.0, bestWavelength, &rp, &rm, &ru);
+            double lu;
+            double lm;
+            double lp;
+            Reflectances(left, 1.0, bestWavelength, &lp, &lm, &lu);
             Console.WriteLine("right helix: V=+1 " + rp + " V=-1 " + rm + "; left helix: V=+1 " + lp + " V=-1 " + lm);
             Check(std.abs(rp - lm) < 1e-6 && std.abs(rm - lp) < 1e-6, "the mirror image helix reflects the other handedness");
             // (a right-handed helix reflects the right circular light, whose Stokes V of the renderer is negative: the light that turns clockwise as seen by the observer who faces the source)
@@ -108,7 +117,10 @@ namespace pbrt
             double first = 0, last = 0;
             for (double wavelength = 450; wavelength <= 700; wavelength += 0.5)
             {
-                Reflectances(stack, 1.0, wavelength, out double plus, out double minus, out double u);
+                double u;
+                double minus;
+                double plus;
+                Reflectances(stack, 1.0, wavelength, &plus, &minus, &u);
                 if (std.max(plus, minus) > 0.5)
                 {
                     if (first == 0)
@@ -135,7 +147,10 @@ namespace pbrt
                 double best = 0;
                 for (double wavelength = 380; wavelength <= 700; wavelength += 1)
                 {
-                    Reflectances(stack, cosines[a], wavelength, out double plus, out double minus, out double u);
+                    double u;
+                    double minus;
+                    double plus;
+                    Reflectances(stack, cosines[a], wavelength, &plus, &minus, &u);
                     double v = std.max(plus, minus);
                     if (v > best)
                     {

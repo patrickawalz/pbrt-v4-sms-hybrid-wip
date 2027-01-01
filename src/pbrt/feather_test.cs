@@ -26,16 +26,16 @@ namespace pbrt
         }
 
         // The wavelength of the peak of the reflectance between 380 and 780 nm
-        private static double Peak(FeatherStack stack, double cosine, double psi, out double best)
+        private static double Peak(FeatherStack stack, double cosine, double psi, double* best)
         {
             double at = 0;
-            best = -1;
+            *best = -1;
             for (double w = 380; w <= 780; w += 4)
             {
                 double r = Reflectance(stack, cosine, psi, w);
-                if (r > best)
+                if (r > *best)
                 {
-                    best = r;
+                    *best = r;
                     at = w;
                 }
             }
@@ -69,9 +69,9 @@ namespace pbrt
         public static void TheSpacingSetsTheColour()
         {
             double best;
-            double blue = Peak(Stack(150), 1, 0, out best);
-            double green = Peak(Stack(170), 1, 0, out best);
-            double yellow = Peak(Stack(190), 1, 0, out best);
+            double blue = Peak(Stack(150), 1, 0, &best);
+            double green = Peak(Stack(170), 1, 0, &best);
+            double yellow = Peak(Stack(190), 1, 0, &best);
             Console.WriteLine("peaks " + blue + " " + green + " " + yellow);
             EXPECT_LT((float)blue, (float)green);
             EXPECT_LT((float)green, (float)yellow);
@@ -82,9 +82,9 @@ namespace pbrt
         {
             FeatherStack stack = Stack(160);
             double best;
-            double normal = Peak(stack, 1, 0, out best);
-            double slanted = Peak(stack, 0.6, 0, out best);
-            double grazing = Peak(stack, 0.35, 0, out best);
+            double normal = Peak(stack, 1, 0, &best);
+            double slanted = Peak(stack, 0.6, 0, &best);
+            double grazing = Peak(stack, 0.35, 0, &best);
             Console.WriteLine("angles " + normal + " " + slanted + " " + grazing);
             EXPECT_GT((float)normal, (float)slanted);
             EXPECT_GT((float)slanted, (float)grazing);
@@ -115,8 +115,8 @@ namespace pbrt
             few.rodLayers = 3;
             many.rodLayers = 10;
             double b1, b2;
-            Peak(few, 1, 0, out b1);
-            Peak(many, 1, 0, out b2);
+            Peak(few, 1, 0, &b1);
+            Peak(many, 1, 0, &b2);
             Console.WriteLine("rows " + b1 + " " + b2);
             EXPECT_GT((float)b2, (float)b1);
         }

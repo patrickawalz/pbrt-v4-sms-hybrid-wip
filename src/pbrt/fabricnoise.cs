@@ -97,15 +97,15 @@ namespace pbrt
 
         // A tile: the two fields from white noise through the Gaussian spectrum of the correlation angle, the quadratic form, and the
         // filter along phi of the width 1 / cos(theta) (in tile cells)
-        private static float[] Tile(double correlationAngle, int seed)
+        private static unsafe float[] Tile(double correlationAngle, int seed)
         {
             double step = 2 * Math.PI * WavelengthRatio / PhiSize;
             RNG random = new RNG((ulong)seed);
             double[] re = new double[PhiSize * ThetaSize], im = new double[PhiSize * ThetaSize];
             for (int i = 0; i < re.Length; ++i)
             {
-                re[i] = FiberWave.RandomNormal(ref random);
-                im[i] = FiberWave.RandomNormal(ref random);
+                re[i] = FiberWave.RandomNormal(&random);
+                im[i] = FiberWave.RandomNormal(&random);
             }
             Transform2D(re, im, false);
             for (int t = 0; t < ThetaSize; ++t)
@@ -207,7 +207,7 @@ namespace pbrt
         // The direction at which the reflection noise is queried: the half vector between the incident direction (0, cos theta_i, sin
         // theta_i) and the outgoing one of the ply is the one between the nominal incident direction (0, 1, 0) and the queried one
         // (equation S.40)
-        public static void MemoryEffect(double thetaI, double ox, double oy, double oz, out double theta, out double phi)
+        public static unsafe void MemoryEffect(double thetaI, double ox, double oy, double oz, double* theta, double* phi)
         {
             double ix = 0, iy = std.cos(thetaI), iz = std.sin(thetaI);
             double hx = ix + ox, hy = iy + oy, hz = iz + oz;
@@ -229,8 +229,8 @@ namespace pbrt
                 qy = 2 * hy * hy - 1;
                 qz = 2 * hy * hz;
             }
-            theta = std.asin(std.max(-1, std.min(1, qz)));
-            phi = std.atan2(qy, qx);
+            *theta = std.asin(std.max(-1, std.min(1, qz)));
+            *phi = std.atan2(qy, qx);
         }
 
         private static readonly Dictionary<string, FabricNoise> cache = new Dictionary<string, FabricNoise>();

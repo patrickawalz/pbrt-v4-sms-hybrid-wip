@@ -323,7 +323,7 @@ namespace pbrt
                 bool polarised;
                 Attenuation A;
                 pstd.optional<BSDFSample> bs = bsdf.Sample_f(wo, rng.Uniform<Float>(), new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()),
-                                                             TransportMode.Radiance, BxDFReflTransFlags.All, out polarised, out A);
+                                                             TransportMode.Radiance, BxDFReflTransFlags.All, &polarised, &A);
                 if ((bool)bs && polarised)
                 {
                     ++polarisedSamples;
@@ -403,8 +403,10 @@ namespace pbrt
                 double square = 0;
                 for (int i = 0; i < samples; ++i)
                 {
+                    Attenuation A;
+                    bool polarised;
                     pstd.optional<BSDFSample> bs = bsdf.Sample_f(wo, rng.Uniform<Float>(), new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()), TransportMode.Radiance,
-                                                                 BxDFReflTransFlags.All, out bool polarised, out Attenuation A);
+                                                                 BxDFReflTransFlags.All, &polarised, &A);
                     if ((bool)bs && polarised)
                     {
                         SampledSpectrum weight = bs.value().f * AbsCosTheta(bs.value().wi) / bs.value().pdf;

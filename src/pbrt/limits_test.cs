@@ -369,7 +369,7 @@ namespace pbrt
         // The reflectance and the transmittance of films between two media (the second may absorb or reflect all the light),
         // by their characteristic matrices, in double precision
         static void Characteristic(double cosine, double ambient, Float[] eta, Float[] k, Float[] thickness, bool reversed, double wavelength,
-                                   double substrate, bool perpendicular, out double R, out double T)
+                                   double substrate, bool perpendicular, double* R, double* T)
         {
             System.Numerics.Complex i = new System.Numerics.Complex(0, 1);
             double snell = ambient * std.sqrt(1 - cosine * cosine);
@@ -402,8 +402,8 @@ namespace pbrt
             }
             System.Numerics.Complex sum = admittance * b + c;
             System.Numerics.Complex r = (admittance * b - c) / sum;
-            R = r.Real * r.Real + r.Imaginary * r.Imaginary;
-            T = 4 * admittance * last.Real / (sum.Real * sum.Real + sum.Imaginary * sum.Imaginary);
+            *R = r.Real * r.Real + r.Imaginary * r.Imaginary;
+            *T = 4 * admittance * last.Real / (sum.Real * sum.Real + sum.Imaginary * sum.Imaginary);
         }
 
         // Films that absorb on a dielectric: the reflectance and the transmittance are the films written out, from both sides
@@ -441,10 +441,14 @@ namespace pbrt
                 beyond += total ? 1 : 0;
                 for (int c = 0; c < NSpectrumSamples; ++c)
                 {
-                    Characteristic(cosine, inside ? substrate : 1, eta, k, thickness, inside, lambda[c], inside ? 1 : substrate, true, out double Rs,
-                                   out double Tss);
-                    Characteristic(cosine, inside ? substrate : 1, eta, k, thickness, inside, lambda[c], inside ? 1 : substrate, false, out double Rp,
-                                   out double Tpp);
+                    double Tss;
+                    double Rs;
+                    Characteristic(cosine, inside ? substrate : 1, eta, k, thickness, inside, lambda[c], inside ? 1 : substrate, true, &Rs,
+                                   &Tss);
+                    double Tpp;
+                    double Rp;
+                    Characteristic(cosine, inside ? substrate : 1, eta, k, thickness, inside, lambda[c], inside ? 1 : substrate, false, &Rp,
+                                   &Tpp);
                     worst = std.max(worst, std.max(std.max(std.abs(Rs - Fs[c]), std.abs(Rp - Fp[c])), std.max(std.abs(Tss - Ts[c]), std.abs(Tpp - Tp[c]))));
                     if (trial % 4 == 0)
                     {

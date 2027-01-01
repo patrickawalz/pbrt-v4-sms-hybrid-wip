@@ -330,7 +330,9 @@ namespace pbrt
         {
             w = default;
             pdf = 0;
-            if (!SamplePointInVolume(u, uz, time, out Point3f p, out Float pdfPoint))
+            Float pdfPoint;
+            Point3f p;
+            if (!SamplePointInVolume(u, uz, time, &p, &pdfPoint))
             {
                 return false;
             }

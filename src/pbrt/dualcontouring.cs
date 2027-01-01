@@ -67,18 +67,18 @@ namespace pbrt
             return (k * cellsY + j) * cellsX + i;
         }
 
-        public void CellCoordinates(int index, out int i, out int j, out int k)
+        public unsafe void CellCoordinates(int index, int* i, int* j, int* k)
         {
-            i = index % cellsX;
-            j = (index / cellsX) % cellsY;
-            k = index / (cellsX * cellsY);
+            *i = index % cellsX;
+            *j = (index / cellsX) % cellsY;
+            *k = index / (cellsX * cellsY);
         }
 
-        public void NodeCoordinates(int index, out int i, out int j, out int k)
+        public unsafe void NodeCoordinates(int index, int* i, int* j, int* k)
         {
-            i = index % (cellsX + 1);
-            j = (index / (cellsX + 1)) % (cellsY + 1);
-            k = index / ((cellsX + 1) * (cellsY + 1));
+            *i = index % (cellsX + 1);
+            *j = (index / (cellsX + 1)) % (cellsY + 1);
+            *k = index / ((cellsX + 1) * (cellsY + 1));
         }
 
         public Vector3<double> NodePosition(int i, int j, int k)
@@ -299,10 +299,10 @@ namespace pbrt
         }
 
         // The closest point of the triangles to p and the index of its triangle (the first of equally close triangles)
-        public int Closest(Vector3<double> p, out Vector3<double> closest, out double distanceSquared)
+        public unsafe int Closest(Vector3<double> p, Vector3<double>* closest, double* distanceSquared)
         {
-            closest = p;
-            distanceSquared = double.MaxValue;
+            *closest = p;
+            *distanceSquared = double.MaxValue;
             int best = -1;
             if (nodeCount == 0)
             {
@@ -314,7 +314,7 @@ namespace pbrt
             while (top > 0)
             {
                 int node = stack[--top];
-                if (BoxDistanceSquared(node, p) >= distanceSquared)
+                if (BoxDistanceSquared(node, p) >= *distanceSquared)
                 {
                     continue;
                 }
@@ -325,12 +325,12 @@ namespace pbrt
                         int triangle = order[t];
                         double wa, wb, wc;
                         Vector3<double> q = CarreraDualContouring.ClosestPointOnTriangle(p, vertices[triangles[3 * triangle]], vertices[triangles[3 * triangle + 1]],
-                            vertices[triangles[3 * triangle + 2]], out wa, out wb, out wc);
+                            vertices[triangles[3 * triangle + 2]], &wa, &wb, &wc);
                         double d = LengthSquared(q - p);
-                        if (d < distanceSquared || (d == distanceSquared && triangle < best))
+                        if (d < *distanceSquared || (d == *distanceSquared && triangle < best))
                         {
-                            distanceSquared = d;
-                            closest = q;
+                            *distanceSquared = d;
+                            *closest = q;
                             best = triangle;
                         }
                     }
@@ -446,7 +446,7 @@ namespace pbrt
 
 
         // The closest point of a triangle to p, and the barycentric weights of its three vertices (Ericson, Real-Time Collision Detection)
-        public static Vector3<double> ClosestPointOnTriangle(Vector3<double> p, Vector3<double> a, Vector3<double> b, Vector3<double> c, out double wa, out double wb, out double wc)
+        public static unsafe Vector3<double> ClosestPointOnTriangle(Vector3<double> p, Vector3<double> a, Vector3<double> b, Vector3<double> c, double* wa, double* wb, double* wc)
         {
             Vector3<double> ab = b - a;
             Vector3<double> ac = c - a;
@@ -455,7 +455,7 @@ namespace pbrt
             double d2 = Dot(ac, ap);
             if (d1 <= 0 && d2 <= 0)
             {
-                wa = 1; wb = 0; wc = 0;
+                *wa = 1; *wb = 0; *wc = 0;
                 return a;
             }
             Vector3<double> bp = p - b;
@@ -463,14 +463,14 @@ namespace pbrt
             double d4 = Dot(ac, bp);
             if (d3 >= 0 && d4 <= d3)
             {
-                wa = 0; wb = 1; wc = 0;
+                *wa = 0; *wb = 1; *wc = 0;
                 return b;
             }
             double vc = d1 * d4 - d3 * d2;
             if (vc <= 0 && d1 >= 0 && d3 <= 0)
             {
                 double v = d1 / (d1 - d3);
-                wa = 1 - v; wb = v; wc = 0;
+                *wa = 1 - v; *wb = v; *wc = 0;
                 return a + v * ab;
             }
             Vector3<double> cp = p - c;
@@ -478,27 +478,27 @@ namespace pbrt
             double d6 = Dot(ac, cp);
             if (d6 >= 0 && d5 <= d6)
             {
-                wa = 0; wb = 0; wc = 1;
+                *wa = 0; *wb = 0; *wc = 1;
                 return c;
             }
             double vb = d5 * d2 - d1 * d6;
             if (vb <= 0 && d2 >= 0 && d6 <= 0)
             {
                 double w = d2 / (d2 - d6);
-                wa = 1 - w; wb = 0; wc = w;
+                *wa = 1 - w; *wb = 0; *wc = w;
                 return a + w * ac;
             }
             double va = d3 * d6 - d5 * d4;
             if (va <= 0 && (d4 - d3) >= 0 && (d5 - d6) >= 0)
             {
                 double w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
-                wa = 0; wb = 1 - w; wc = w;
+                *wa = 0; *wb = 1 - w; *wc = w;
                 return b + w * (c - b);
             }
             double denominator = 1.0 / (va + vb + vc);
             double bv = vb * denominator;
             double cw = vc * denominator;
-            wa = 1 - bv - cw; wb = bv; wc = cw;
+            *wa = 1 - bv - cw; *wb = bv; *wc = cw;
             return a + bv * ab + cw * ac;
         }
 
@@ -1007,7 +1007,7 @@ namespace pbrt
             }
 
             // The spheres of the grid nodes assigned to the cell of their closest point of the mesh
-            private void AssignSpheres(Vector3<double>[] positions, int[] quads, int outer)
+            private unsafe void AssignSpheres(Vector3<double>[] positions, int[] quads, int outer)
             {
                 int quadCount = quads.Length / 4;
                 int[] triangles = new int[6 * quadCount];
@@ -1066,11 +1066,11 @@ namespace pbrt
                     int node = batch[b];
                     chosenCell[b] = -1;
                     int ci, cj, ck;
-                    grid.NodeCoordinates(node, out ci, out cj, out ck);
+                    grid.NodeCoordinates(node, &ci, &cj, &ck);
                     Vector3<double> centre = Node(ci, cj, ck);
                     Vector3<double> closest;
                     double distanceSquared;
-                    if (tree.Closest(centre, out closest, out distanceSquared) < 0)
+                    if (tree.Closest(centre, &closest, &distanceSquared) < 0)
                     {
                         return;
                     }
@@ -1128,7 +1128,7 @@ namespace pbrt
                     for (int n = 0; n < length; ++n)
                     {
                         int ci, cj, ck;
-                        grid.NodeCoordinates(items[n], out ci, out cj, out ck);
+                        grid.NodeCoordinates(items[n], &ci, &cj, &ck);
                         sphereCentre[begin + n] = Node(ci, cj, ck);
                         sphereRadius[begin + n] = keys[n];
                         sphereSign[begin + n] = (sbyte)(s[items[n]] >= 0 ? 1 : -1);
@@ -1200,7 +1200,7 @@ namespace pbrt
             }
 
             // Equations 6 and 7: the Hermite tuples of each edge move towards the plane that the four vertices around the edge fit
-            private void UpdateHermiteData()
+            private unsafe void UpdateHermiteData()
             {
                 for (int e = 0; e < edgeCells.Length / 4; ++e)
                 {
@@ -1231,7 +1231,7 @@ namespace pbrt
                     int cornerA = EdgePairs[2 * local0];
                     int cornerB = EdgePairs[2 * local0 + 1];
                     int ci, cj, ck;
-                    grid.CellCoordinates(cell0, out ci, out cj, out ck);
+                    grid.CellCoordinates(cell0, &ci, &cj, &ck);
                     Vector3<double> pA = Node(ci + CornerX[cornerA], cj + CornerY[cornerA], ck + CornerZ[cornerA]);
                     Vector3<double> pB = Node(ci + CornerX[cornerB], cj + CornerY[cornerB], ck + CornerZ[cornerB]);
                     double sA = NodeValue(ci + CornerX[cornerA], cj + CornerY[cornerA], ck + CornerZ[cornerA]);
@@ -1308,7 +1308,7 @@ namespace pbrt
 
             // The local mesh of a cell (the vertex, the Hermite points and the face points) and the closest point of it to each sphere; false
             // where the cell has no face points or no triangles
-            private bool Refine(int cell, Scratch scratch, Vector3<double> current)
+            private unsafe bool Refine(int cell, Scratch scratch, Vector3<double> current)
             {
                 if (faceMask[cell] == 0)
                 {
@@ -1375,7 +1375,7 @@ namespace pbrt
                         double wa, wb, wc;
                         Vector3<double> q = ClosestPointOnTriangle(centre, scratch.localVertex[scratch.localTriangle[3 * t]],
                             scratch.localVertex[scratch.localTriangle[3 * t + 1]], scratch.localVertex[scratch.localTriangle[3 * t + 2]],
-                            out wa, out wb, out wc);
+                            &wa, &wb, &wc);
                         double d = LengthSquared(q - centre);
                         if (d < best)
                         {

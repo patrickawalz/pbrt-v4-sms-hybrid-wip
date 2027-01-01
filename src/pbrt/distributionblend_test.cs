@@ -38,11 +38,11 @@ namespace pbrt
 
         static Float[] Shares() { return new Float[] { 0.3f, 0.5f, 0.2f }; }
 
-        static double Worst(BxDF a, BxDF b, bool through, ulong seed, out int count)
+        static double Worst(BxDF a, BxDF b, bool through, ulong seed, int* count)
         {
             RNG rng = new RNG(seed);
             double worst = 0;
-            count = 0;
+            *count = 0;
             for (int i = 0; i < 6000; ++i)
             {
                 Vector3f wo = SampleUniformSphere(new Point2f(rng.Uniform<Float>(), rng.Uniform<Float>()));
@@ -55,7 +55,7 @@ namespace pbrt
                 if (std.max(x, y) > 1e-3)
                 {
                     worst = std.max(worst, std.abs(x - y) / std.max(x, y));
-                    ++count;
+                    ++*count;
                 }
             }
             return worst;
@@ -108,7 +108,7 @@ namespace pbrt
             once.maxWalk = 1;
             int count;
             double worst = Worst(new ConductorBxDF(mixture, new SampledSpectrum(0.2f), new SampledSpectrum(3.5f)), new FacetForgeBxDF(once, null, 1.5f, false), false, 3,
-                                 out count);
+                                 &count);
             EXPECT_GT(count, 500);
             EXPECT_LT(worst, 2e-3);
 
@@ -144,10 +144,10 @@ namespace pbrt
             glass.maxWalk = 1;
             int c0, c1, c2;
             double conductor = Worst(new ConductorBxDF(strata, new SampledSpectrum(0.2f), new SampledSpectrum(3.5f)), new FacetForgeBxDF(metal, null, 1.5f, false), false, 5,
-                                     out c0);
+                                     &c0);
             DielectricBxDF mine = new DielectricBxDF(1.5f, strata);
             FacetForgeBxDF theirs = new FacetForgeBxDF(glass, null, 1.5f, true);
-            double reflection = Worst(mine, theirs, false, 7, out c1), refraction = Worst(mine, theirs, true, 11, out c2);
+            double reflection = Worst(mine, theirs, false, 7, &c1), refraction = Worst(mine, theirs, true, 11, &c2);
             Console.WriteLine("MEASURE strata of three against facet forge (one scattering): conductor {0:E2} ({1} pairs), dielectric reflection {2:E2} ({3}), " +
                               "refraction {4:E2} ({5})", conductor, c0, reflection, c1, refraction, c2);
             EXPECT_GT(c0, 300);
@@ -174,7 +174,7 @@ namespace pbrt
                                                                                               new TrowbridgeReitzDistribution(0.3f, 0.3f) }, new Float[] { 0.4f, 0.6f });
             int count;
             double worst = Worst(new ConductorBxDF(same, new SampledSpectrum(0.2f), new SampledSpectrum(3.5f)),
-                                 new ConductorBxDF(new TrowbridgeReitzDistribution(0.3f, 0.3f), new SampledSpectrum(0.2f), new SampledSpectrum(3.5f)), false, 13, out count);
+                                 new ConductorBxDF(new TrowbridgeReitzDistribution(0.3f, 0.3f), new SampledSpectrum(0.2f), new SampledSpectrum(3.5f)), false, 13, &count);
             Console.WriteLine("MEASURE strata of one distribution against that distribution: {0:E2}", worst);
             EXPECT_LT(worst, 1e-3);
         }
@@ -222,7 +222,7 @@ namespace pbrt
                 SampledSpectrum eta = GetNamedSpectrum("metal-Cu-eta").Sample(lambda), k = GetNamedSpectrum("metal-Cu-k").Sample(lambda);
                 MicrofacetDistribution direct = layering == "mixture" ? new MixtureDistribution(Parts(), Shares()) : new LayeredDistribution(Parts(), Shares());
                 int count;
-                double worst = Worst(built, new ConductorBxDF(direct, eta, k), false, 17, out count);
+                double worst = Worst(built, new ConductorBxDF(direct, eta, k), false, 17, &count);
                 Console.WriteLine("MEASURE scene syntax, layering {0}: the conductor of the parameters against the distribution built directly {1:E2}", layering, worst);
                 EXPECT_GT(count, 300);
                 EXPECT_LT(worst, 1e-4);

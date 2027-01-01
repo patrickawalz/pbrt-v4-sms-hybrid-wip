@@ -64,10 +64,10 @@ namespace pbrt
         // The point of the receiver that the light reaches by the reflection at the point (u, v) of the triangle, in the parameters of the receiver;
         // false where the path is not valid (the light behind the surface or behind its interpolated normal, or the reflected ray away from the receiver)
         static bool Reflect(Vector3<double> light, Vector3<double> p0, Vector3<double> e1, Vector3<double> e2, Vector3<double> n0, Vector3<double> m1, Vector3<double> m2,
-                            Vector3<double> origin, Vector3<double> edgeU, Vector3<double> edgeV, double u, double v, out double u2, out double v2)
+                            Vector3<double> origin, Vector3<double> edgeU, Vector3<double> edgeV, double u, double v, double* u2, double* v2)
         {
-            u2 = 0;
-            v2 = 0;
+            *u2 = 0;
+            *v2 = 0;
             Vector3<double> x = p0 + e1 * u + e2 * v;
             Vector3<double> n = n0 + m1 * u + m2 * v;
             Vector3<double> d0 = x - light;
@@ -95,8 +95,8 @@ namespace pbrt
             }
             Vector3<double> hit = x + d1 * t - origin;
             // (the receiver's edges are at right angles in the tests)
-            u2 = Dot(hit, edgeU) / Dot(edgeU, edgeU);
-            v2 = Dot(hit, edgeV) / Dot(edgeV, edgeV);
+            *u2 = Dot(hit, edgeU) / Dot(edgeU, edgeU);
+            *v2 = Dot(hit, edgeV) / Dot(edgeV, edgeV);
             return true;
         }
 
@@ -142,7 +142,9 @@ namespace pbrt
                         u = 1 - u;
                         v = 1 - v;
                     }
-                    if (!Reflect(light, p0, e1, e2, n0, m1, m2, origin, edgeU, edgeV, u, v, out double u2, out double v2))
+                    double v2;
+                    double u2;
+                    if (!Reflect(light, p0, e1, e2, n0, m1, m2, origin, edgeU, edgeV, u, v, &u2, &v2))
                     {
                         continue;
                     }
@@ -172,10 +174,18 @@ namespace pbrt
                     }
                     // The irradiance of a unit intensity: the solid angle at the light per area of the receiver, by differences
                     double h = 1e-5;
-                    if (!Reflect(light, p0, e1, e2, n0, m1, m2, origin, edgeU, edgeV, u + h, v, out double u2a, out double v2a) ||
-                        !Reflect(light, p0, e1, e2, n0, m1, m2, origin, edgeU, edgeV, u - h, v, out double u2b, out double v2b) ||
-                        !Reflect(light, p0, e1, e2, n0, m1, m2, origin, edgeU, edgeV, u, v + h, out double u2c, out double v2c) ||
-                        !Reflect(light, p0, e1, e2, n0, m1, m2, origin, edgeU, edgeV, u, v - h, out double u2d, out double v2d))
+                    double v2d;
+                    double u2d;
+                    double v2c;
+                    double u2c;
+                    double v2b;
+                    double u2b;
+                    double v2a;
+                    double u2a;
+                    if (!Reflect(light, p0, e1, e2, n0, m1, m2, origin, edgeU, edgeV, u + h, v, &u2a, &v2a) ||
+                        !Reflect(light, p0, e1, e2, n0, m1, m2, origin, edgeU, edgeV, u - h, v, &u2b, &v2b) ||
+                        !Reflect(light, p0, e1, e2, n0, m1, m2, origin, edgeU, edgeV, u, v + h, &u2c, &v2c) ||
+                        !Reflect(light, p0, e1, e2, n0, m1, m2, origin, edgeU, edgeV, u, v - h, &u2d, &v2d))
                     {
                         continue;
                     }
@@ -375,7 +385,8 @@ namespace pbrt
                     }
                     Vector3<double> x = p0 + e1 * u + e2 * v;
                     Vector3<double> n = n0 + m1 * u + m2 * v;
-                    if (!SpecularTriangleSolver.Leaving(x - light, n, eta, out Vector3<double> leaving))
+                    Vector3<double> leaving;
+                    if (!SpecularTriangleSolver.Leaving(x - light, n, eta, &leaving))
                     {
                         continue;
                     }
@@ -394,7 +405,8 @@ namespace pbrt
                         // every root is a path: the light leaves its point towards xD
                         Vector3<double> xr = p0 + e1 * roots[k] + e2 * roots[k + 1];
                         Vector3<double> nr = n0 + m1 * roots[k] + m2 * roots[k + 1];
-                        if (!SpecularTriangleSolver.Leaving(xr - light, nr, eta, out Vector3<double> lr) ||
+                        Vector3<double> lr;
+                        if (!SpecularTriangleSolver.Leaving(xr - light, nr, eta, &lr) ||
                             Length(Cross(Normalize(lr), Normalize(xD - xr))) > 1e-5)
                         {
                             ++wrong;
@@ -459,7 +471,8 @@ namespace pbrt
                         Vector3<double> x = p0 + e1 * u + e2 * v;
                         Vector3<double> n = n0 + m1 * u + m2 * v;
                         double distance = 0.5 + 3 * random.NextDouble();
-                        if (!SpecularTriangleSolver.Leaving(x - light, n, eta, out Vector3<double> leaving))
+                        Vector3<double> leaving;
+                        if (!SpecularTriangleSolver.Leaving(x - light, n, eta, &leaving))
                         {
                             continue;
                         }
@@ -549,10 +562,10 @@ namespace pbrt
         }
 
         // The light of a point through two triangles (into the glass through the first, out through the second), traced forward
-        static bool RefractTwice(TrianglePairSequence q, double eta, double u, double v, out double u3, out double v3)
+        static bool RefractTwice(TrianglePairSequence q, double eta, double u, double v, double* u3, double* v3)
         {
-            u3 = 0;
-            v3 = 0;
+            *u3 = 0;
+            *v3 = 0;
             Vector3<double> x1 = q.p10 + q.p11 * u + q.p12 * v;
             Vector3<double> n1 = q.n10 + q.n11 * u + q.n12 * v;
             Vector3<double> d0 = x1 - q.pL;
@@ -614,8 +627,8 @@ namespace pbrt
             }
             Vector3<double> hit = x2 + d2 * t2 - q.p30;
             double floorArea = Dot(floor, floor);
-            u3 = Dot(Cross(hit, q.p32), floor) / floorArea;
-            v3 = Dot(Cross(q.p31, hit), floor) / floorArea;
+            *u3 = Dot(Cross(hit, q.p32), floor) / floorArea;
+            *v3 = Dot(Cross(q.p31, hit), floor) / floorArea;
             return true;
         }
 
@@ -687,7 +700,9 @@ namespace pbrt
                         u = 1 - u;
                         v = 1 - v;
                     }
-                    if (!RefractTwice(q, eta, u, v, out double u3, out double v3))
+                    double v3;
+                    double u3;
+                    if (!RefractTwice(q, eta, u, v, &u3, &v3))
                     {
                         continue;
                     }
@@ -867,7 +882,9 @@ namespace pbrt
                             u = 1 - u;
                             v = 1 - v;
                         }
-                        if (!RefractTwice(q, eta, u, v, out double u3, out double v3) || u3 <= 0 || u3 >= 1 || v3 <= 0 || v3 >= 1)
+                        double v3;
+                        double u3;
+                        if (!RefractTwice(q, eta, u, v, &u3, &v3) || u3 <= 0 || u3 >= 1 || v3 <= 0 || v3 >= 1)
                         {
                             continue;
                         }

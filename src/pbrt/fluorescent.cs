@@ -261,114 +261,114 @@ namespace pbrt
         }
 
         // The model spectra of the named fluorophores
-        public static bool Preset(string name, out Spectrum absorption, out Spectrum emission, out Float quantumYield)
+        public static unsafe bool Preset(string name, out Spectrum absorption, out Spectrum emission, Float* quantumYield)
         {
             switch (name)
             {
             case "chlorophyll":
                 absorption = new GaussianSumSpectrum(435, 18, 0.9f, 410, 12, 0.4f, 615, 12, 0.15f, 662, 12, 0.8f);
                 emission = new GaussianSumSpectrum(680, 11, 1, 725, 16, 0.25f);
-                quantumYield = 0.3f;
+                *quantumYield = 0.3f;
                 return true;
             case "fluorescein":
                 absorption = new GaussianSumSpectrum(490, 16, 0.95f, 465, 12, 0.35f);
                 emission = new GaussianSumSpectrum(515, 16, 1, 545, 20, 0.35f);
-                quantumYield = 0.92f;
+                *quantumYield = 0.92f;
                 return true;
             case "rhodamine6g":
                 absorption = new GaussianSumSpectrum(530, 15, 0.95f, 500, 12, 0.4f);
                 emission = new GaussianSumSpectrum(555, 15, 1, 588, 20, 0.35f);
-                quantumYield = 0.95f;
+                *quantumYield = 0.95f;
                 return true;
             case "rhodamineb":
                 absorption = new GaussianSumSpectrum(554, 16, 0.95f, 520, 14, 0.35f);
                 emission = new GaussianSumSpectrum(578, 17, 1, 612, 22, 0.3f);
-                quantumYield = 0.65f;
+                *quantumYield = 0.65f;
                 return true;
             case "brightener":
                 absorption = new GaussianSumSpectrum(365, 22, 0.9f, 392, 15, 0.5f);
                 emission = new GaussianSumSpectrum(435, 20, 1, 462, 24, 0.5f);
-                quantumYield = 0.85f;
+                *quantumYield = 0.85f;
                 return true;
             case "highlighteryellow":
                 // a yellow highlighter (a pyranine-like dye): it takes in violet and blue and gives out yellow-green
                 absorption = new GaussianSumSpectrum(405, 20, 0.9f, 455, 26, 1.0f);
                 emission = new GaussianSumSpectrum(510, 22, 1, 545, 28, 0.45f);
-                quantumYield = 0.75f;
+                *quantumYield = 0.75f;
                 return true;
             case "highlightergreen":
                 absorption = new GaussianSumSpectrum(425, 22, 0.9f, 475, 22, 0.95f);
                 emission = new GaussianSumSpectrum(520, 20, 1, 555, 26, 0.35f);
-                quantumYield = 0.7f;
+                *quantumYield = 0.7f;
                 return true;
             case "highlighterorange":
                 absorption = new GaussianSumSpectrum(500, 30, 0.9f, 540, 24, 0.8f);
                 emission = new GaussianSumSpectrum(575, 20, 1, 610, 28, 0.4f);
-                quantumYield = 0.65f;
+                *quantumYield = 0.65f;
                 return true;
             case "highlighterpink":
                 // a pink highlighter (a rhodamine-like dye)
                 absorption = new GaussianSumSpectrum(530, 22, 0.95f, 565, 18, 0.7f);
                 emission = new GaussianSumSpectrum(590, 18, 1, 630, 28, 0.35f);
-                quantumYield = 0.55f;
+                *quantumYield = 0.55f;
                 return true;
             case "hivisyellow":
                 // the yellow-green of safety vests and tennis balls
                 absorption = new GaussianSumSpectrum(420, 26, 0.9f, 465, 30, 1.0f);
                 emission = new GaussianSumSpectrum(515, 24, 1, 550, 30, 0.5f);
-                quantumYield = 0.8f;
+                *quantumYield = 0.8f;
                 return true;
             case "quinine":
                 // quinine (tonic water): it takes in the near ultraviolet (the band is at 350 nm, and its tail reaches 390 nm) and gives out a broad blue
                 absorption = new GaussianSumSpectrum(350, 24, 0.95f, 330, 16, 0.5f);
                 emission = new GaussianSumSpectrum(450, 32, 1, 485, 40, 0.35f);
-                quantumYield = 0.55f;
+                *quantumYield = 0.55f;
                 return true;
             case "amber":
                 // (amber) fossil resin: it takes in the near ultraviolet and violet (the band is broad, 340 to 420 nm) and gives out a broad blue-green, strongest around 500 nm
                 absorption = new GaussianSumSpectrum(350, 30, 0.9f, 405, 32, 0.55f);
                 emission = new GaussianSumSpectrum(475, 38, 0.6f, 515, 48, 1);
-                quantumYield = 0.3f;
+                *quantumYield = 0.3f;
                 return true;
             case "uranyl":
                 // the uranyl ion (uranium glass): the violet and blue are absorbed, and the green comes out in the lines of the ion
                 absorption = new GaussianSumSpectrum(405, 26, 0.9f, 425, 18, 0.7f, 450, 14, 0.4f);
                 emission = new GaussianSumSpectrum(488, 5, 0.5f, 509, 5, 0.85f, 521, 5, 1, 545, 6, 0.8f, 572, 7, 0.35f);
-                quantumYield = 0.6f;
+                *quantumYield = 0.6f;
                 return true;
             case "zincsulfide":
                 // (phosphors) copper-doped zinc sulphide, the glow-in-the-dark of the old toys: charges in the violet and blue, glows green
                 absorption = new GaussianSumSpectrum(360, 40, 0.9f, 420, 36, 0.55f);
                 emission = new GaussianSumSpectrum(530, 38, 1);
-                quantumYield = 0.5f;
+                *quantumYield = 0.5f;
                 return true;
             case "strontiumaluminate":
                 // europium and dysprosium doped strontium aluminate, the long-lasting green
                 absorption = new GaussianSumSpectrum(365, 45, 0.9f, 420, 40, 0.6f);
                 emission = new GaussianSumSpectrum(520, 34, 1);
-                quantumYield = 0.7f;
+                *quantumYield = 0.7f;
                 return true;
             case "calciumsulfide":
                 // bismuth doped calcium sulphide, a violet-blue glow
                 absorption = new GaussianSumSpectrum(380, 40, 0.9f, 340, 30, 0.5f);
                 emission = new GaussianSumSpectrum(450, 30, 1);
-                quantumYield = 0.5f;
+                *quantumYield = 0.5f;
                 return true;
             case "calciumsulfideeu":
                 // europium doped calcium sulphide, a red glow
                 absorption = new GaussianSumSpectrum(450, 60, 0.9f, 400, 40, 0.5f);
                 emission = new GaussianSumSpectrum(650, 30, 1);
-                quantumYield = 0.55f;
+                *quantumYield = 0.55f;
                 return true;
             case "daylightorange":
                 absorption = new GaussianSumSpectrum(535, 38, 0.9f);
                 emission = new GaussianSumSpectrum(602, 24, 1, 645, 30, 0.3f);
-                quantumYield = 0.8f;
+                *quantumYield = 0.8f;
                 return true;
             }
             absorption = null;
             emission = null;
-            quantumYield = 0;
+            *quantumYield = 0;
             return false;
         }
     }
@@ -487,7 +487,8 @@ namespace pbrt
             Float concentration = parameters.GetOneFloat("concentration", 1f);
             if (name != "none")
             {
-                if (!Fluorophore.Preset(name, out Spectrum presetAbsorption, out Spectrum presetEmission, out Float presetYield))
+                Float presetYield;
+                if (!Fluorophore.Preset(name, out Spectrum presetAbsorption, out Spectrum presetEmission, &presetYield))
                 {
                     ErrorExit(loc, StringPrintf("\"fluorescent\": the fluorophore \"%s\" is unknown (\"chlorophyll\", \"fluorescein\", \"rhodamine6g\", \"rhodamineb\", \"brightener\", \"daylightorange\", \"highlighteryellow\", \"highlightergreen\", \"highlighterorange\", \"highlighterpink\", \"hivisyellow\", \"quinine\", \"uranyl\", \"zincsulfide\", \"strontiumaluminate\", \"calciumsulfide\", \"calciumsulfideeu\", \"none\").", name));
                 }

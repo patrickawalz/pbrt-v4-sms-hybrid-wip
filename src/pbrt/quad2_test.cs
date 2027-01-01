@@ -64,7 +64,7 @@ namespace pbrt
                 Float w = (Float)(0.2 + random.NextDouble() * 2), h = (Float)(0.2 + random.NextDouble() * 2);
                 return new Point3f[] { center - w * ex - h * ey, center + w * ex - h * ey, center + w * ex + h * ey, center - w * ex + h * ey };
             }
-            return QuadTests.RandomQuad(random, center, (Float)(0.1 + random.NextDouble() * 3), out ez);
+            return QuadTests.RandomQuad(random, center, (Float)(0.1 + random.NextDouble() * 3), &ez);
         }
 
         [TEST("Quad2", "HitsAndInteractionsMatchQuad")]

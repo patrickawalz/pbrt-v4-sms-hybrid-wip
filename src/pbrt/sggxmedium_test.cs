@@ -226,7 +226,7 @@ namespace pbrt
                 }
                 EXPECT_NEAR(1, integral, 1e-4);
                 Float cos;
-                CHECK(OnceMoreScattering.SampleAngle(here.phase, wo, 0.25f, 0.9f, out cos));
+                CHECK(OnceMoreScattering.SampleAngle(here.phase, wo, 0.25f, 0.9f, &cos));
                 EXPECT_NEAR(0.5f, cos, 1e-6f);
             }
         }

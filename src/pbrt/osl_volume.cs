@@ -840,7 +840,7 @@ namespace pbrt
             {
                 // The measured coefficients of the preset are the values of the parameters sigma_a and sigma_s of the shader, when it has them and they are not given
                 RGB sa, ss;
-                if (!pbrt.GetMediumScatteringRGB(preset, out sa, out ss))
+                if (!pbrt.GetMediumScatteringRGB(preset, &sa, &ss))
                 {
                     pbrt.Warning(loc, pbrt.StringPrintf("Material preset \"%s\" not found.", preset));
                 }

@@ -341,7 +341,7 @@ namespace pbrt
                 SpectralLineSampling.Clear();
                 SpectralLineSampling.Add(spectrum.centre, spectrum.width, spectrum.share, 0.5);
                 double X, Y, Z;
-                spectrum.Tristimulus(out X, out Y, out Z);
+                spectrum.Tristimulus(&X, &Y, &Z);
 
                 // (the ends of the range of the random number give wavelengths)
                 foreach (Float edge in new Float[] { 0f, 0.25f, 0.5f, 0.99999994f })

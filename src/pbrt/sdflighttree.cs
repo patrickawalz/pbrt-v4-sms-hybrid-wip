@@ -86,7 +86,7 @@ namespace pbrt
         }
 
         // The triangle closest to the point x
-        public int Closest(Vector3f x)
+        public unsafe int Closest(Vector3f x)
         {
             Float best = Float.MaxValue;
             int bestTriangle = 0;
@@ -103,8 +103,9 @@ namespace pbrt
                 }
                 if (node.triangle >= 0)
                 {
+                    int feature;
                     Vector3f q = SdfMeshDistance.ClosestOnTriangle(x, Vertex(node.triangle, 0), Vertex(node.triangle, 1),
-                                                                    Vertex(node.triangle, 2), out int feature);
+                                                                    Vertex(node.triangle, 2), &feature);
                     Float distanceSquared = LengthSquared(q - x);
                     if (distanceSquared < best)
                     {

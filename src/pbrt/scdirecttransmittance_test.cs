@@ -67,7 +67,7 @@ namespace pbrt
         // factor of their covariance; conditioned on the value 0 and the slope of the gradient at the origin for a ray from a vertex) that have no
         // zero between the sites
         private static double JointSampling(ScGpisModel model, Vector3<double> origin, Vector3<double> direction, double length, bool fromVertex,
-                                            Vector3<double> gradient, int sites, int samples, out double error)
+                                            Vector3<double> gradient, int sites, int samples, double* error)
         {
             ScCovariance covariance = model.process.covariance;
             ScKernel kernel = covariance.kernel;
@@ -150,7 +150,7 @@ namespace pbrt
                 }
             }
             double share = (double)clear / samples;
-            error = Math.Sqrt(share * (1 - share) / samples);
+            *error = Math.Sqrt(share * (1 - share) / samples);
             return share;
         }
 
@@ -174,7 +174,7 @@ namespace pbrt
                 {
                     bool fromVertex = c >= 2;
                     double jointError;
-                    double joint = JointSampling(model, origins[c], directions[c], lengths[c], fromVertex, gradients[c], 160, 40000, out jointError);
+                    double joint = JointSampling(model, origins[c], directions[c], lengths[c], fromVertex, gradients[c], 160, 40000, &jointError);
                     DirectTransmittanceRandom rng = new DirectTransmittanceRandom(7);
                     double sum = 0, sumSquared = 0;
                     int estimates = 40000;
