@@ -14,7 +14,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../ext/ptex/src/utils/ptxinfo.cs" />
+    <Compile Include="../../ext/ptex/utils/ptxinfo.cs" />
     <ProjectReference Include="../pbrt_lib.csproj" />
   </ItemGroup>
 </Project>

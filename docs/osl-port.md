@@ -13,7 +13,7 @@ with them off the results are those of the C++.
 | `oslc` | `oslc` command | writes `.oso` exactly as the C++ does, so compiled shaders of either side load in the other |
 | `liboslexec` (72k lines): `osolex.l`, `osogram.y` (the `.oso` reader), `shadingsys`, `instance`, `master`, `runtimeoptimize`, `constfold`, `closure`, the `op*.cpp` | `src/osl/oslexec` | the optimizer and constant folder are ported unchanged (they work on the instruction list, not on LLVM) |
 | `llvm_gen.cpp`, `llvm_instance.cpp`, `llvm_util.cpp`, `llvm_ops.cpp`, `backendllvm`, the batched backend | `src/osl/oslexec/il` | System.Reflection.Emit: see below |
-| `include/OSL` (19k lines), `liboslnoise`, `liboslquery` | `src/osl`, `liboslnoise` | `Dual<T>` stays (it is also the reference for the autodiff option) |
+| `include/OSL` (19k lines), `liboslnoise`, `liboslquery` | `src/osl` (the headers are the files at its root: no `include` directory), `liboslnoise` | `Dual<T>` stays (it is also the reference for the autodiff option) |
 | OpenImageIO pieces used (`TypeDesc`, `ustring`, `Strutil`, `Filesystem`, texture system) | `src/osl/oiio` | only what OSL calls; texture lookups go to the host through `RendererServices` as in OSL |
 | `testshade`, `testrender`, `testsuite` | `src/osl/testshade`, tests | the OSL testsuite's reference outputs are the tests |
 
