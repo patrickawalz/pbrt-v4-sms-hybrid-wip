@@ -352,9 +352,12 @@ namespace openpgl
             }
         }
 
-        public static void sincosf(float theta, out float sin, out float cos)
+        public static unsafe void sincosf(float theta, out float sin, out float cos)
         {
-            (sin, cos) = std.sincos(theta);
+            float s, c;
+            std.sincosf(theta, &s, &c);
+            sin = s;
+            cos = c;
         }
 
         public static Vector2 toSphericalCoordinates(Vector3 v)

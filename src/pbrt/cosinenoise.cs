@@ -310,7 +310,10 @@ namespace pbrt
         {
             for (int k = 0; k < count; ++k)
             {
-                (startSin[k], startCos[k]) = std.sincos(rayPhase[k] + rayRate[k] * t0);
+                double sine, cosine;
+                sincos(rayPhase[k] + rayRate[k] * t0, &sine, &cosine);
+                startSin[k] = sine;
+                startCos[k] = cosine;
             }
         }
 
@@ -323,7 +326,10 @@ namespace pbrt
             double g = offset;
             for (int k = 0; k < count; ++k)
             {
-                (s1[k], c1[k]) = std.sincos(a[k] + b[k] * t1);
+                double sine, cosine;
+                sincos(a[k] + b[k] * t1, &sine, &cosine);
+                s1[k] = sine;
+                c1[k] = cosine;
                 g += weight[k] * c1[k];
             }
             preparedField = g * g;
