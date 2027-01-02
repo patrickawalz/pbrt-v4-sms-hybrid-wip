@@ -296,9 +296,9 @@ namespace OSL
             object arr;
             switch (datatype.basetype)
             {
-                case (byte)TypeDesc.INT: arr = new int[Math.Max(1, n)]; break;
-                case (byte)TypeDesc.STRING: arr = new ustring[Math.Max(1, n)]; break;
-                default: arr = new float[Math.Max(1, n)]; break;
+                case (byte)TypeDesc.INT: arr = new int[std.max(1, n)]; break;
+                case (byte)TypeDesc.STRING: arr = new ustring[std.max(1, n)]; break;
+                default: arr = new float[std.max(1, n)]; break;
             }
             ustring dn = OslStrings.from_hash(dataname);
             bool status = texturesys().get_texture_info(texture_handle, texture_thread_info, subimage, dn, datatype, arr);
@@ -443,7 +443,7 @@ namespace OSL
                 int p = c;
                 for (int r = c + 1; r < 4; ++r)
                 {
-                    if (Math.Abs(a[r, c]) > Math.Abs(a[p, c]))
+                    if (std.abs(a[r, c]) > std.abs(a[p, c]))
                     {
                         p = r;
                     }

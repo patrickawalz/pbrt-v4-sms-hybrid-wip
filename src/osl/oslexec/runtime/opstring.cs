@@ -287,7 +287,7 @@ namespace OSL
                             exp2 += eneg ? -e : e;
                         }
                     }
-                    float hv = (float)(mant * Math.Pow(2.0, exp2));
+                    float hv = (float)(mant * std.pow(2.0, exp2));
                     return neg ? -hv : hv;
                 }
                 // just the "0" before the x
@@ -352,8 +352,8 @@ namespace OSL
             {
                 b += slen;
             }
-            b = Math.Clamp(b, 0, slen);
-            int len = Math.Clamp(length, 0, slen);
+            b = std.clamp(b, 0, slen);
+            int len = std.clamp(length, 0, slen);
             // ustring(s, b, len): at most len characters starting at b
             if (len > slen - b)
             {
@@ -449,9 +449,9 @@ namespace OSL
         {
             string str = string_from_hash(str_);
             string sep = string_from_hash(sep_);
-            maxsplit = Math.Clamp(maxsplit, 0, resultslen);
+            maxsplit = std.clamp(maxsplit, 0, resultslen);
             List<string> splits = strutil_split(str, sep, maxsplit);
-            int n = Math.Min(maxsplit, splits.Count);
+            int n = std.min(maxsplit, splits.Count);
             for (int i = 0; i < n; ++i)
             {
                 results[i] = hash_of_string(splits[i]);

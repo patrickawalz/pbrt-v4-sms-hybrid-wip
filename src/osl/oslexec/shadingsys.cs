@@ -579,7 +579,7 @@ namespace OSL.pvt
                 {
                     ++m_stat_pointcloud_failures;
                 }
-                m_stat_pointcloud_max_results = Math.Max(m_stat_pointcloud_max_results, results);
+                m_stat_pointcloud_max_results = std.max(m_stat_pointcloud_max_results, results);
                 m_stat_pointcloud_writes += writes;
             }
         }

@@ -525,7 +525,7 @@ namespace OSL
                 // If our bounds don't bracket the zero, just give up, and return the appropriate "edge" of the interval
                 return ((y < vmin) == increasing) ? xmin : xmax;
             }
-            if (MathF.Abs(v0 - v1) < eps) // already close enough
+            if (std.abs(v0 - v1) < eps) // already close enough
             {
                 return x;
             }
@@ -558,7 +558,7 @@ namespace OSL
                     xmax = x;
                     v1 = v;
                 }
-                if (MathF.Abs(xmax - xmin) < eps || MathF.Abs(v - y) < eps)
+                if (std.abs(xmax - xmin) < eps || std.abs(v - y) < eps)
                 {
                     return x; // converged
                 }

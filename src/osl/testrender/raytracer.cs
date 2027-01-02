@@ -46,7 +46,7 @@ namespace OSL
 
         public static void ortho(Vec3 n, out Vec3 x, out Vec3 y)
         {
-            float sign = MathF.CopySign(1.0f, n.z);
+            float sign = copysignf(1.0f, n.z);
             float a = -1.0f / (sign + n.z);
             float b = n.x * n.y * a;
             x = new Vec3(1.0f + sign * n.x * n.x * a, sign * b, -sign * n.x);
@@ -112,7 +112,7 @@ namespace OSL
 
         public void finalize()
         {
-            float k = fmath.fast_tan(fov * (float)(Math.PI / 360));
+            float k = fmath.fast_tan(fov * (float)(M_PI / 360));
             Vec3 right = V3.normalize(dir.cross(up));
             cx = right * (xres * k / yres);
             cy = V3.normalize(cx.cross(dir)) * k;
@@ -122,7 +122,7 @@ namespace OSL
         {
             Vec3 v = V3.normalize(cx * (x * invw - 0.5f) + cy * (0.5f - y * invh) + dir);
             float cos_a = dir.dot(v);
-            float spread = MathF.Sqrt(invw * invh * cx.length() * cy.length() * cos_a) * cos_a;
+            float spread = sqrtf(invw * invh * cx.length() * cy.length() * cos_a) * cos_a;
             return new Ray(eye, v, 0, spread, 0.0f, Ray.CAMERA);
         }
     }
@@ -304,12 +304,12 @@ namespace OSL
             for (int y = 0; y < H; y++)
             {
                 float t = (float)(y + 0.5f) / (float)H;
-                float z = MathF.Cos(t * (float)Math.PI);
-                float q = MathF.Sqrt(MathF.Max(0.0f, 1.0f - z * z));
+                float z = cosf(t * (float)M_PI);
+                float q = sqrtf(std.max(0.0f, 1.0f - z * z));
                 for (int x = 0; x < W; x++)
                 {
-                    float a = (float)(2 * Math.PI) * (float)x / (float)W;
-                    Vec3 n = new Vec3(q * -MathF.Sin(a), z, q * -MathF.Cos(a));
+                    float a = (float)(2 * M_PI) * (float)x / (float)W;
+                    Vec3 n = new Vec3(q * -sinf(a), z, q * -cosf(a));
                     verts.Add(c + r * n);
                     normals.Add(n);
                 }
@@ -513,10 +513,10 @@ namespace OSL
             Vec3 l = ((1 - xi - yi) * va + xi * vb + yi * vc) - x;
             float d2 = l.length2();
             Vec3 dir = V3.normalize(l);
-            float pdf = d2 / (0.5f * MathF.Abs(dir.dot(n)));
+            float pdf = d2 / (0.5f * fabsf(dir.dot(n)));
             LightSample s;
             s.dir = dir;
-            s.dist = MathF.Sqrt(d2);
+            s.dist = std.sqrt(d2);
             s.pdf = pdf;
             s.u = xi;
             s.v = yi;
@@ -532,7 +532,7 @@ namespace OSL
             Vec3 l = p - x;
             float d2 = l.length2();
             Vec3 dir = V3.normalize(l);
-            return d2 / (0.5f * MathF.Abs(dir.dot(n)));
+            return d2 / (0.5f * fabsf(dir.dot(n)));
         }
 
         public float primitivearea(int primID)
@@ -563,7 +563,7 @@ namespace OSL
         {
             Vec3 nI = V3.normalized(I);
             float cosI = (-nI).dot(N);
-            if (MathF.Abs(cosI) > 1e-3f)
+            if (fabsf(cosI) > 1e-3f)
             {
                 float deltaX = p.dx.dot(N) / cosI;
                 float deltaY = p.dy.dot(N) / cosI;
@@ -876,11 +876,11 @@ namespace OSL
             Vec3 dir = ray.direction;
             Vec3 rdir = new Vec3(1 / dir.x, 1 / dir.y, 1 / dir.z);
             int kz = 0;
-            if (MathF.Abs(dir.y) > MathF.Abs(comp(dir, kz)))
+            if (fabsf(dir.y) > fabsf(comp(dir, kz)))
             {
                 kz = 1;
             }
-            if (MathF.Abs(dir.z) > MathF.Abs(comp(dir, kz)))
+            if (fabsf(dir.z) > fabsf(comp(dir, kz)))
             {
                 kz = 2;
             }

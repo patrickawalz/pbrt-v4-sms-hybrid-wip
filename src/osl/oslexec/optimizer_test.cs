@@ -165,7 +165,7 @@ namespace OSL
                 ASSERT_EQ(got.Length, expected.Length);
                 for (int i = 0; i < expected.Length; ++i)
                 {
-                    EXPECT_NEAR(got[i], expected[i], 1e-5 + 1e-5 * Math.Abs(expected[i]));
+                    EXPECT_NEAR(got[i], expected[i], 1e-5 + 1e-5 * std.abs(expected[i]));
                 }
             }
 
@@ -365,7 +365,7 @@ namespace OSL
                     Built b = Build(sc, level);
                     EXPECT_TRUE(OnlyConstantAssigns(b.group[0]));
                     // sqrt(16) + floor(2.7) + ceil(2.1) + abs(-3) + pow(2,10) + radians(180) + degrees(pi)
-                    double expect = 4 + 2 + 3 + 3 + 1024 + Math.PI + 180.0;
+                    double expect = 4 + 2 + 3 + 3 + 1024 + M_PI + 180.0;
                     ExpectOutput(b, "r", (float)expect);
                     // normalize((0,3,4)) + color(32)
                     ExpectOutput(b, "c", 32.0f, 32.6f, 32.8f);
@@ -516,7 +516,7 @@ namespace OSL
                         ASSERT_EQ(got.Length, want.Length);
                         for (int i = 0; i < want.Length; ++i)
                         {
-                            EXPECT_NEAR(got[i], want[i], 1e-4 + 1e-4 * Math.Abs(want[i]));
+                            EXPECT_NEAR(got[i], want[i], 1e-4 + 1e-4 * std.abs(want[i]));
                         }
                     }
                 }

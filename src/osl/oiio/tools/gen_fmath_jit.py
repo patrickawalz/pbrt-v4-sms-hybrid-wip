@@ -9,7 +9,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(here, '..', 'fmath.cs')).read()
 src = src.replace('public static class fmath', 'public static class jitmath')
 src = re.sub(r'(\[MethodImpl\(MethodImplOptions\.AggressiveInlining\)\]\s*public static float madd\(float a, float b, float c\)\s*\{).*?(\n        \})',
-             r'\1\n            return MathF.FusedMultiplyAdd(a, b, c);\2', src, count=1, flags=re.S)
+             r'\1\n            return std.fma(a, b, c);\2', src, count=1, flags=re.S)
 header = '''// OSL port: OpenImageIO/fmath.h as the shading ops see it (GENERATED from fmath.cs by tools/gen_fmath_jit.py, do not edit)
 //
 // The ops of the OSL runtime library are LLVM bitcode that clang compiled from fmath.h; madd() has "#pragma clang fp contract(fast)", and the JIT

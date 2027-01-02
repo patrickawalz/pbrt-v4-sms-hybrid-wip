@@ -162,7 +162,7 @@ namespace OSL.pvt
                     // Use default value
                     int num_components = sym.typespec().simpletype().aggregate;
                     TypeSpec elemtype = sym.typespec().elementtype();
-                    int arraylen = Math.Max(1, sym.typespec().arraylength());
+                    int arraylen = std.max(1, sym.typespec().arraylength());
                     for (int a = 0, c = 0; a < arraylen; ++a)
                     {
                         ILValue arrind = sym.typespec().is_array() ? ll.constant(a) : null;
@@ -435,7 +435,7 @@ namespace OSL.pvt
                 {
                     if (sym.typespec().is_closure_based())
                     {
-                        int arraylen = Math.Max(1, sym.typespec().arraylength());
+                        int arraylen = std.max(1, sym.typespec().arraylength());
                         ILValue val = ll.void_ptr_null();
                         for (int a = 0; a < arraylen; ++a)
                         {

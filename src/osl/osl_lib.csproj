@@ -14,6 +14,7 @@
     <RootNamespace>OSL</RootNamespace>
     <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
     <RunAnalyzers>false</RunAnalyzers>
+    <DefineConstants>$(DefineConstants);STDLIB_INTERNAL</DefineConstants>
     <NoWarn>CS0162;CS0164;CS0168;CS0219;CS0649;CS0169;CS0414;CS8981;CS0660;CS0661</NoWarn>
   </PropertyGroup>
   <ItemGroup>
@@ -26,4 +27,5 @@
     <ProjectReference Include="../materialx/materialx_lib.csproj" />
     <Compile Remove="**/*_test.cs;bin/**;obj/**;oslc/**;testshade/**;testrender/**;oslinfo/**;osl_test/**" />
   </ItemGroup>
+  <Import Project="../stdlib/stdlib.projitems" Label="Shared" />
 </Project>

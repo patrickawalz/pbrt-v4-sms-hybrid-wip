@@ -737,8 +737,8 @@ namespace OSL.TestShade
 
         private static Matrix44 rotate_z(Matrix44 M, float angle)
         {
-            float c = MathF.Cos(angle);
-            float s = MathF.Sin(angle);
+            float c = std.cos(angle);
+            float s = std.sin(angle);
             Matrix44 R = Matrix44.identity;
             R.m00 = c;
             R.m01 = s;
@@ -767,13 +767,13 @@ namespace OSL.TestShade
             // Make a "shader" space that is translated one unit in x and rotated 45deg about the z axis.
             Matrix44 shad = Matrix44.identity;
             shad = translate(shad, new Vec3(1.0f, 0.0f, 0.0f));
-            shad = rotate_z(shad, (float)(Math.PI / 4.0));
+            shad = rotate_z(shad, (float)M_PI_4);
             *Mshad = shad;
 
             // Make an object space that is translated one unit in y and rotated 90deg about the z axis.
             Matrix44 obj = Matrix44.identity;
             obj = translate(obj, new Vec3(0.0f, 1.0f, 0.0f));
-            obj = rotate_z(obj, (float)(Math.PI / 2.0));
+            obj = rotate_z(obj, (float)M_PI_2);
             *Mobj = obj;
 
             Matrix44 Mmyspace = Matrix44.identity;
@@ -834,7 +834,7 @@ namespace OSL.TestShade
                 }
                 else
                 {
-                    sg.dudx = uscale / Math.Max(1, xres - 1);
+                    sg.dudx = uscale / std.max(1, xres - 1);
                 }
                 if (vary_vdxdy)
                 {
@@ -843,7 +843,7 @@ namespace OSL.TestShade
                 }
                 else
                 {
-                    sg.dvdy = vscale / Math.Max(1, yres - 1);
+                    sg.dvdy = vscale / std.max(1, yres - 1);
                 }
             }
 
@@ -857,8 +857,8 @@ namespace OSL.TestShade
             }
             else
             {
-                sg.dPdx = new Vec3(uscale / Math.Max(1, xres - 1), 0.0f, 0.0f);
-                sg.dPdy = new Vec3(0.0f, vscale / Math.Max(1, yres - 1), 0.0f);
+                sg.dPdx = new Vec3(uscale / std.max(1, xres - 1), 0.0f, 0.0f);
+                sg.dPdy = new Vec3(0.0f, vscale / std.max(1, yres - 1), 0.0f);
             }
             sg.dPdz = new Vec3(0.0f, 0.0f, 0.0f);  // just use 0 for volume tangent
             // Tangents of P with respect to surface u,v
@@ -1193,7 +1193,7 @@ namespace OSL.TestShade
                 shade_region(r, group, xbegin, xend, ybegin, yend, save);
                 return;
             }
-            int chunks = Math.Min(rows, nthreads * 4);
+            int chunks = std.min(rows, nthreads * 4);
             System.Threading.Tasks.ParallelOptions options = new System.Threading.Tasks.ParallelOptions();
             options.MaxDegreeOfParallelism = nthreads;
             System.Threading.Tasks.Parallel.For(0, chunks, options, delegate (int chunk)

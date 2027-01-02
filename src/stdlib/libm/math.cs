@@ -46,5 +46,9 @@ static partial class std
 
     public const double M_PI_2 = 1.57079632679489661923;
 
+    public const double M_PI_4 = 0.78539816339744830962;
+
+    public const double M_1_PI = 0.31830988618379067154;
+
     public const double M_E  = 2.7182818284590452354;
 }

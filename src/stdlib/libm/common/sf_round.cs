@@ -11,4 +11,10 @@ static partial class std
     {
         return MathF.Round(x, MidpointRounding.AwayFromZero);
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static float roundf(float x)
+    {
+        return round(x);
+    }
 }

@@ -39,7 +39,7 @@ namespace OSL.pvt
             // If either group or layer was specified for debug, surely they want debugging turned on.
             if (!shadingsys().debug_groupname().empty() || !shadingsys().debug_layername().empty())
             {
-                m_debug = Math.Max(m_debug, 1);
+                m_debug = std.max(m_debug, 1);
             }
 
             // Force debugging off if a specific group was selected for debug and we're not it, or a specific layer was selected for debug and we're
@@ -193,7 +193,7 @@ namespace OSL.pvt
                 }
                 if (code[i].opname() == Strings.op_exit)
                 {
-                    m_first_return = Math.Min(m_first_return, i);
+                    m_first_return = std.min(m_first_return, i);
                 }
             }
         }
@@ -1083,17 +1083,17 @@ namespace OSL.pvt
             if (m_bblockids.Count != 0)
             {
                 System.Diagnostics.Debug.Assert(m_bblockids.Count == code.Count - 1);
-                m_bblockids.Insert(opnum, m_bblockids[Math.Min(opnum, m_bblockids.Count - 1)]);
+                m_bblockids.Insert(opnum, m_bblockids[std.min(opnum, m_bblockids.Count - 1)]);
             }
             if (m_in_conditional.Count != 0)
             {
                 System.Diagnostics.Debug.Assert(m_in_conditional.Count == code.Count - 1);
-                m_in_conditional.Insert(opnum, m_in_conditional[Math.Min(opnum, m_in_conditional.Count - 1)]);
+                m_in_conditional.Insert(opnum, m_in_conditional[std.min(opnum, m_in_conditional.Count - 1)]);
             }
             if (m_in_loop.Count != 0)
             {
                 System.Diagnostics.Debug.Assert(m_in_loop.Count == code.Count - 1);
-                m_in_loop.Insert(opnum, m_in_loop[Math.Min(opnum, m_in_loop.Count - 1)]);
+                m_in_loop.Insert(opnum, m_in_loop[std.min(opnum, m_in_loop.Count - 1)]);
             }
             // If the first return happened after this, bump it up
             if (m_first_return >= opnum)

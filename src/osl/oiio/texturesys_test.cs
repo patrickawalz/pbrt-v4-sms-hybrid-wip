@@ -46,7 +46,7 @@ namespace OIIO
         private static float derivmag()
         {
             int k = (int)(rnd() * 12.0f);
-            float bas = MathF.ScaleB(1.0f, -k);
+            float bas = std.scalbn(1.0f, -k);
             return bas * (0.5f + rnd());
         }
 

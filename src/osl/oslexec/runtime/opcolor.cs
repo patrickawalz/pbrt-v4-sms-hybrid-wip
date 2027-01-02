@@ -142,7 +142,7 @@ namespace OSL.pvt
 
         public static float BB_TABLE_MAP(float i)
         {
-            float is_ = MathF.Sqrt(i);
+            float is_ = std.sqrt(i);
             float ip = is_ * is_ * is_; // ^3/2
             return ip * BB_TABLE_SPACING + BB_DRAPER;
         }
@@ -198,7 +198,7 @@ namespace OSL.pvt
 
         public static Color3 colpow(Color3 c, float p)
         {
-            return new Color3(MathF.Pow(c.x, p), MathF.Pow(c.y, p), MathF.Pow(c.z, p));
+            return new Color3(powf(c.x, p), powf(c.y, p), powf(c.z, p));
         }
 
         // Imath: Vec3 * Matrix33
@@ -243,7 +243,7 @@ namespace OSL.pvt
             {
                 return make_Color3(v, v, v);
             }
-            h = 6.0f * (h - MathF.Floor(h)); // expand to [0..6)
+            h = 6.0f * (h - floor(h)); // expand to [0..6)
             int hi = fmath.ifloor(h);
             float f = h - (float)hi;
             float p = v * (1.0f - s);
@@ -275,7 +275,7 @@ namespace OSL.pvt
             {
                 return make_Color3(v, v, v);
             }
-            h = 6.0f * (h - MathF.Floor(h.x)); // expand to [0..6)
+            h = 6.0f * (h - floor(h.x)); // expand to [0..6)
             int hi = fmath.ifloor(h.x);
             Dual2f f = h - dual_float(hi);
             Dual2f p = v * (1.0f - s);
@@ -845,7 +845,7 @@ namespace OSL.pvt
 
             // Mathematical imprecision can lead to the luminance scale not quite summing to 1.0.  If it's very close, adjust to make it exact.
             float lum2 = (1.0f - m_luminance_scale.x - m_luminance_scale.y);
-            if (MathF.Abs(lum2 - m_luminance_scale.z) < 0.001f)
+            if (fabsf(lum2 - m_luminance_scale.z) < 0.001f)
             {
                 m_luminance_scale.z = lum2;
             }

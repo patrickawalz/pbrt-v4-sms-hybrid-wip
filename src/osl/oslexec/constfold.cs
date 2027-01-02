@@ -357,16 +357,16 @@ namespace OSL.pvt
                 }
                 else if (A.typespec().is_float())
                 {
-                    int cind = rop.add_constant(A.typespec(), new float[] { Math.Abs(A.get_float()) });
+                    int cind = rop.add_constant(A.typespec(), new float[] { std.abs(A.get_float()) });
                     rop.turn_into_assign(op, cind, "abs(const)");
                     return 1;
                 }
                 else if (A.typespec().is_triple())
                 {
                     Vec3 result = A.get_vec3();
-                    result.x = Math.Abs(result.x);
-                    result.y = Math.Abs(result.y);
-                    result.z = Math.Abs(result.z);
+                    result.x = std.abs(result.x);
+                    result.y = std.abs(result.y);
+                    result.z = std.abs(result.z);
                     int cind = add_constant(rop, A.typespec(), result);
                     rop.turn_into_assign(op, cind, "abs(const)");
                     return 1;
@@ -779,7 +779,7 @@ namespace OSL.pvt
                 System.Diagnostics.Debug.Assert(PvtFunctions.equivalent(elemtype, R.typespec()));
                 int length = A.typespec().arraylength();
                 int orig_index = Index.get_int();
-                int index = Math.Clamp(orig_index, 0, length - 1);
+                int index = std.clamp(orig_index, 0, length - 1);
                 System.Diagnostics.Debug.Assert(index >= 0 && index < length);
                 int cind = rop.add_constant(elemtype, A.data(), new TypeDesc(), index * elemtype.simpletype().basevalues());
                 rop.turn_into_assign(op, cind, "aref const fold: const_array[const]");

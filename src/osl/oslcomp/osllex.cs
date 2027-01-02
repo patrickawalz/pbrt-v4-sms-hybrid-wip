@@ -366,7 +366,7 @@ namespace OSL
                     int e = MatchExponent(q);
                     if (e > q)
                     {
-                        best = Math.Max(best, e);
+                        best = std.max(best, e);
                     }
                 }
                 if (q < buffer.Length && buffer[q] == '.')
@@ -380,7 +380,7 @@ namespace OSL
                     if (integerDigits > 0 || fractionDigits > 0)
                     {
                         // FLT1 (D+ . D* E?) and FLT2 (D* . D+ E?)
-                        best = Math.Max(best, MatchExponent(f) > f ? MatchExponent(f) : f);
+                        best = std.max(best, MatchExponent(f) > f ? MatchExponent(f) : f);
                     }
                 }
                 return best;
@@ -628,7 +628,7 @@ namespace OSL
                 long value = 0;
                 while (p < s.Length && char.IsAsciiDigit(s[p]))
                 {
-                    value = Math.Min(value * 10 + (s[p] - '0'), int.MaxValue);
+                    value = std.min(value * 10 + (s[p] - '0'), int.MaxValue);
                     ++p;
                 }
                 return (int)(negative ? -value : value);

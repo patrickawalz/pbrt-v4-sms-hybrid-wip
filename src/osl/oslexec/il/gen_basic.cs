@@ -1006,7 +1006,7 @@ string safe_mod = is_float ? "osl_fmod_fff" : "osl_safe_mod_iii";
                 if (Index.is_constant())
                 {
                     int i = Index.get_int();
-                    i = Math.Clamp(i, 0, 2);
+                    i = std.clamp(i, 0, 2);
                     val = rop.il_load_value(Val, d, i);
                 }
                 else
@@ -1042,7 +1042,7 @@ string safe_mod = is_float ? "osl_fmod_fff" : "osl_safe_mod_iii";
                 if (Index.is_constant())
                 {
                     int i = Index.get_int();
-                    i = Math.Clamp(i, 0, 2);
+                    i = std.clamp(i, 0, 2);
                     rop.il_store_value(val, Result, d, i);
                 }
                 else
@@ -1083,8 +1083,8 @@ string safe_mod = is_float ? "osl_fmod_fff" : "osl_safe_mod_iii";
             ILValue val = null;
             if (Row.is_constant() && Col.is_constant())
             {
-                int r = Math.Clamp(Row.get_int(), 0, 3);
-                int c = Math.Clamp(Col.get_int(), 0, 3);
+                int r = std.clamp(Row.get_int(), 0, 3);
+                int c = std.clamp(Col.get_int(), 0, 3);
                 int comp = 4 * r + c;
                 val = rop.il_load_value(M, 0, comp);
             }
@@ -1125,8 +1125,8 @@ string safe_mod = is_float ? "osl_fmod_fff" : "osl_safe_mod_iii";
             ILValue val = rop.il_load_value(Val, 0, null, 0, TypeDescs.TypeFloat);
             if (Row.is_constant() && Col.is_constant())
             {
-                int r = Math.Clamp(Row.get_int(), 0, 3);
-                int c = Math.Clamp(Col.get_int(), 0, 3);
+                int r = std.clamp(Row.get_int(), 0, 3);
+                int c = std.clamp(Col.get_int(), 0, 3);
                 int comp = 4 * r + c;
                 rop.il_store_value(val, Result, 0, comp);
             }
@@ -1540,7 +1540,7 @@ string safe_mod = is_float ? "osl_fmod_fff" : "osl_safe_mod_iii";
                 rop.il_store_value(r, Result);
                 return true;
             }
-            int num_components = Math.Max(A.typespec().aggregate(), B.typespec().aggregate());
+            int num_components = std.max(A.typespec().aggregate(), B.typespec().aggregate());
             bool float_based = A.typespec().is_float_based() || B.typespec().is_float_based();
             TypeDesc cast = new TypeDesc(float_based ? TypeDesc.FLOAT : TypeDesc.UNKNOWN);
             ILValue final_result = null;

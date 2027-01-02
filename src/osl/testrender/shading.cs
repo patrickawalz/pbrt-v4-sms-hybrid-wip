@@ -92,11 +92,11 @@ namespace OSL
             {
                 eta = 1.0f / eta;
             }
-            float c = MathF.Abs(cosi);
+            float c = fabsf(cosi);
             float g = eta * eta - 1 + c * c;
             if (g > 0)
             {
-                g = MathF.Sqrt(g);
+                g = sqrtf(g);
                 float A = (g - c) / (g + c);
                 float B = (c * (g + c) - 1) / (c * (g - c) + 1);
                 return 0.5f * A * A * (1 + B * B);
@@ -123,7 +123,7 @@ namespace OSL
             float arg = 1.0f - (neta * neta * (1.0f - cosi * cosi));
             if (arg >= 0)
             {
-                float dnp = MathF.Sqrt(arg);
+                float dnp = sqrtf(arg);
                 float nK = (neta * cosi) - dnp;
                 T = I * neta + Nn * nK;
                 return 1 - fresnel_dielectric(cosi, eta);
@@ -176,7 +176,7 @@ namespace OSL
 
         public override BsdfSample eval(Vec3 wo, Vec3 wi)
         {
-            float pdf = MathF.Max(N.dot(wi), 0.0f) * (float)(1.0 / Math.PI);
+            float pdf = std.max(N.dot(wi), 0.0f) * (float)M_1_PI;
             return new BsdfSample(wi, new Color3(1.0f), pdf, 1.0f);
         }
 
@@ -210,7 +210,7 @@ namespace OSL
                 float cosRI = R.dot(wi);
                 if (cosRI > 0)
                 {
-                    float pdf = (exponent + 1) * (float)(1.0 / Math.PI / 2) * fmath.fast_safe_pow(cosRI, exponent);
+                    float pdf = (exponent + 1) * (float)(M_1_PI / 2) * fmath.fast_safe_pow(cosRI, exponent);
                     return new BsdfSample(wi, new Color3(cosNI * (exponent + 2) / (exponent + 1)), pdf, 1 / (1 + exponent));
                 }
             }
@@ -223,13 +223,13 @@ namespace OSL
             if (cosNO > 0)
             {
                 Vec3 R = (2 * cosNO) * N - wo;
-                float phi = 2 * (float)Math.PI * rx;
+                float phi = 2 * (float)M_PI * rx;
                 float sp;
                 float cp;
                 fmath.fast_sincos(phi, &sp, &cp);
                 float cosTheta = fmath.fast_safe_pow(ry, 1 / (exponent + 1));
                 float sinTheta2 = 1 - cosTheta * cosTheta;
-                float sinTheta = sinTheta2 > 0 ? MathF.Sqrt(sinTheta2) : 0;
+                float sinTheta = sinTheta2 > 0 ? sqrtf(sinTheta2) : 0;
                 Vec3 wi = TangentFrame.from_normal(R).get(cp * sinTheta, sp * sinTheta, cosTheta);
                 return eval(wo, wi);
             }
@@ -264,10 +264,10 @@ namespace OSL
                 float dotn = tf.getz(H);
                 float oh = H.dot(wi);
                 float e = fmath.fast_exp(-(dotx * dotx + doty * doty) / (dotn * dotn));
-                float c = (float)(4 * Math.PI) * ax * ay;
+                float c = (float)(4 * M_PI) * ax * ay;
                 float k = oh * dotn * dotn * dotn;
                 float pdf = e / (c * k);
-                return new BsdfSample(wi, new Color3(k * MathF.Sqrt(cosNI / cosNO)), pdf, MathF.Max(ax, ay));
+                return new BsdfSample(wi, new Color3(k * std.sqrt(cosNI / cosNO)), pdf, std.max(ax, ay));
             }
             return new BsdfSample();
         }
@@ -278,19 +278,19 @@ namespace OSL
             if (cosNO > 0)
             {
                 TangentFrame tf = TangentFrame.from_normal_and_tangent(N, T);
-                float phi = 2 * (float)Math.PI * rx;
+                float phi = 2 * (float)M_PI * rx;
                 float sp;
                 float cp;
                 fmath.fast_sincos(phi, &sp, &cp);
                 float cosPhi = ax * cp;
                 float sinPhi = ay * sp;
-                float k = 1 / MathF.Sqrt(cosPhi * cosPhi + sinPhi * sinPhi);
+                float k = 1 / sqrtf(cosPhi * cosPhi + sinPhi * sinPhi);
                 cosPhi *= k;
                 sinPhi *= k;
                 float thetaDenom = (cosPhi * cosPhi) / (ax * ax) + (sinPhi * sinPhi) / (ay * ay);
                 float tanTheta2 = -fmath.fast_log(1 - ry) / thetaDenom;
-                float cosTheta = 1 / MathF.Sqrt(1 + tanTheta2);
-                float sinTheta = cosTheta * MathF.Sqrt(tanTheta2);
+                float cosTheta = 1 / sqrtf(1 + tanTheta2);
+                float sinTheta = cosTheta * sqrtf(tanTheta2);
                 Vec3 h;
                 h.x = sinTheta * cosPhi;
                 h.y = sinTheta * sinPhi;
@@ -305,10 +305,10 @@ namespace OSL
                 if (cosNI > 0)
                 {
                     float e = fmath.fast_exp(-(dotx * dotx + doty * doty) / (dotn * dotn));
-                    float c = (float)(4 * Math.PI) * ax * ay;
+                    float c = (float)(4 * M_PI) * ax * ay;
                     float kk = oh * dotn * dotn * dotn;
                     float pdf = e / (c * kk);
-                    return new BsdfSample(wi, new Color3(kk * MathF.Sqrt(cosNI / cosNO)), pdf, MathF.Max(ax, ay));
+                    return new BsdfSample(wi, new Color3(kk * std.sqrt(cosNI / cosNO)), pdf, std.max(ax, ay));
                 }
             }
             return new BsdfSample();
@@ -367,11 +367,11 @@ namespace OSL
                     if (Refract == 2)
                     {
                         pdf *= Fr;
-                        return new BsdfSample(wi, new Color3(outv), pdf, MathF.Max(xalpha, yalpha));
+                        return new BsdfSample(wi, new Color3(outv), pdf, std.max(xalpha, yalpha));
                     }
                     else
                     {
-                        return new BsdfSample(wi, new Color3(outv * Fr), pdf, MathF.Max(xalpha, yalpha));
+                        return new BsdfSample(wi, new Color3(outv * Fr), pdf, std.max(xalpha, yalpha));
                     }
                 }
             }
@@ -403,16 +403,16 @@ namespace OSL
                         float G2 = evalG2(Lambda_o, Lambda_i);
                         float G1 = evalG1(Lambda_o);
                         float invHt2 = 1 / ht.dot(ht);
-                        float pdf = (MathF.Abs(cosHI * cosHO) * (eta * eta) * (G1 * Dt) * invHt2) / wo_l.z;
+                        float pdf = (fabsf(cosHI * cosHO) * (eta * eta) * (G1 * Dt) * invHt2) / wo_l.z;
                         float outv = G2 / G1;
                         if (Refract == 2)
                         {
                             pdf *= Ft;
-                            return new BsdfSample(wi, new Color3(outv), pdf, MathF.Max(xalpha, yalpha));
+                            return new BsdfSample(wi, new Color3(outv), pdf, std.max(xalpha, yalpha));
                         }
                         else
                         {
-                            return new BsdfSample(wi, new Color3(outv * Ft), pdf, MathF.Max(xalpha, yalpha));
+                            return new BsdfSample(wi, new Color3(outv * Ft), pdf, std.max(xalpha, yalpha));
                         }
                     }
                 }
@@ -445,9 +445,9 @@ namespace OSL
                 if (Refract == 2)
                 {
                     pdf *= F;
-                    return new BsdfSample(wi, new Color3(outv), pdf, MathF.Max(xalpha, yalpha));
+                    return new BsdfSample(wi, new Color3(outv), pdf, std.max(xalpha, yalpha));
                 }
-                return new BsdfSample(wi, new Color3(F * outv), pdf, MathF.Max(xalpha, yalpha));
+                return new BsdfSample(wi, new Color3(F * outv), pdf, std.max(xalpha, yalpha));
             }
             else
             {
@@ -464,14 +464,14 @@ namespace OSL
                 float G1 = evalG1(Lambda_o);
                 Vec3 ht = -(eta * wi_l + wo_l);
                 float invHt2 = 1.0f / ht.dot(ht);
-                float pdf = (MathF.Abs(cosHI * cosHO) * (eta * eta) * (G1 * D) * invHt2) / MathF.Abs(wo_l.z);
+                float pdf = (std.abs(cosHI * cosHO) * (eta * eta) * (G1 * D) * invHt2) / std.abs(wo_l.z);
                 float outv = G2 / G1;
                 if (Refract == 2)
                 {
                     pdf *= Ft;
-                    return new BsdfSample(wi, new Color3(outv), pdf, MathF.Max(xalpha, yalpha));
+                    return new BsdfSample(wi, new Color3(outv), pdf, std.max(xalpha, yalpha));
                 }
-                return new BsdfSample(wi, new Color3(Ft * outv), pdf, MathF.Max(xalpha, yalpha));
+                return new BsdfSample(wi, new Color3(Ft * outv), pdf, std.max(xalpha, yalpha));
             }
         }
 
@@ -485,18 +485,18 @@ namespace OSL
         {
             if (ggx)
             {
-                return 1 / ((float)Math.PI * (1 + tan_m2) * (1 + tan_m2));
+                return 1 / ((float)M_PI * (1 + tan_m2) * (1 + tan_m2));
             }
-            return (float)(1 / Math.PI) * fmath.fast_exp(-tan_m2);
+            return (float)(1 / M_PI) * fmath.fast_exp(-tan_m2);
         }
 
         private float dist_Lambda(float a2)
         {
             if (ggx)
             {
-                return 0.5f * (-1.0f + MathF.Sqrt(1.0f + 1.0f / a2));
+                return 0.5f * (-1.0f + sqrtf(1.0f + 1.0f / a2));
             }
-            float a = MathF.Sqrt(a2);
+            float a = sqrtf(a2);
             return a < 1.6f ? (1.0f - 1.259f * a + 0.396f * a2) / (3.535f * a + 2.181f * a2) : 0.0f;
         }
 
@@ -507,32 +507,32 @@ namespace OSL
                 Vec2f slope;
                 float c = cos_theta < 1e-6f ? 1e-6f : cos_theta;
                 float Q = (1 + c) * randu - c;
-                float num = c * MathF.Sqrt((1 - c) * (1 + c)) - Q * MathF.Sqrt((1 - Q) * (1 + Q));
+                float num = c * sqrtf((1 - c) * (1 + c)) - Q * sqrtf((1 - Q) * (1 + Q));
                 float den = (Q - c) * (Q + c);
                 float eps = 1.0f / 4294967296.0f;
-                den = MathF.Abs(den) < eps ? MathF.CopySign(eps, den) : den;
+                den = fabsf(den) < eps ? copysignf(eps, den) : den;
                 slope.x = num / den;
                 float Ru = 1 - 2 * randv;
-                float u2 = MathF.Abs(Ru);
+                float u2 = fabsf(Ru);
                 float z = (u2 * (u2 * (u2 * 0.27385f - 0.73369f) + 0.46341f)) / (u2 * (u2 * (u2 * 0.093073f + 0.309420f) - 1.0f) + 0.597999f);
-                slope.y = MathF.CopySign(1.0f, Ru) * z * MathF.Sqrt(1.0f + slope.x * slope.x);
+                slope.y = copysignf(1.0f, Ru) * z * sqrtf(1.0f + slope.x * slope.x);
                 return slope;
             }
             else
             {
-                float SQRT_PI_INV = 1 / MathF.Sqrt((float)Math.PI);
+                float SQRT_PI_INV = 1 / sqrtf((float)M_PI);
                 float ct = cos_theta < 1e-6f ? 1e-6f : cos_theta;
-                float tanThetaI = MathF.Sqrt(1 - ct * ct) / ct;
+                float tanThetaI = sqrtf(1 - ct * ct) / ct;
                 float cotThetaI = 1 / tanThetaI;
                 float c = fmath.fast_erf(cotThetaI);
                 float K = tanThetaI * SQRT_PI_INV;
                 float yApprox = randu * (1.0f + c + K * (1 - c * c));
                 float yExact = randu * (1.0f + c + K * fmath.fast_exp(-cotThetaI * cotThetaI));
-                float b = K > 0 ? (0.5f - MathF.Sqrt(K * (K - yApprox + 1.0f) + 0.25f)) / K : yApprox - 1.0f;
+                float b = K > 0 ? (0.5f - sqrtf(K * (K - yApprox + 1.0f) + 0.25f)) / K : yApprox - 1.0f;
                 float invErf = fmath.fast_ierf(b);
                 float value = 1.0f + b + K * fmath.fast_exp(-invErf * invErf) - yExact;
                 Vec2f slope;
-                if (MathF.Abs(value) > 1e-6f)
+                if (fabsf(value) > 1e-6f)
                 {
                     b -= value / (1 - invErf * tanThetaI);
                     invErf = fmath.fast_ierf(b);
@@ -588,12 +588,12 @@ namespace OSL
             swo.x *= xalpha;
             swo.y *= yalpha;
             swo = V3.normalize(swo);
-            float cos_theta = MathF.Max(swo.z, 0.0f);
+            float cos_theta = std.max(swo.z, 0.0f);
             float cos_phi = 1;
             float sin_phi = 0;
             if (cos_theta < 0.99999f)
             {
-                float invnorm = 1 / MathF.Sqrt(SQR(swo.x) + SQR(swo.y));
+                float invnorm = 1 / sqrtf(SQR(swo.x) + SQR(swo.y));
                 cos_phi = swo.x * invnorm;
                 sin_phi = swo.y * invnorm;
             }
@@ -601,8 +601,8 @@ namespace OSL
             Vec2f s = new Vec2f(cos_phi * slope.x - sin_phi * slope.y, sin_phi * slope.x + cos_phi * slope.y);
             s.x *= xalpha;
             s.y *= yalpha;
-            float mlen = MathF.Sqrt(s.x * s.x + s.y * s.y + 1);
-            return new Vec3(MathF.Abs(s.x) < mlen ? -s.x / mlen : 1.0f, MathF.Abs(s.y) < mlen ? -s.y / mlen : 1.0f, 1.0f / mlen);
+            float mlen = sqrtf(s.x * s.x + s.y * s.y + 1);
+            return new Vec3(std.abs(s.x) < mlen ? -s.x / mlen : 1.0f, std.abs(s.y) < mlen ? -s.y / mlen : 1.0f, 1.0f / mlen);
         }
     }
 
@@ -753,7 +753,7 @@ namespace OSL
                 if (rx < (pdfs[i] + accum))
                 {
                     rx = (rx - accum) / pdfs[i];
-                    rx = MathF.Min(rx, 0.99999994f);
+                    rx = std.min(rx, 0.99999994f);
                     BsdfSample s = bsdfs[i].sample(wo, rx, ry, rz);
                     s.weight *= weights[i] * (1 / pdfs[i]);
                     s.pdf *= pdfs[i];
@@ -982,7 +982,7 @@ namespace OSL
 
         private static Color3 clamp3(Color3 c, float min, float max)
         {
-            return new Color3(MathF.Max(min, MathF.Min(max, c.x)), MathF.Max(min, MathF.Min(max, c.y)), MathF.Max(min, MathF.Min(max, c.z)));
+            return new Color3(std.max(min, std.min(max, c.x)), std.max(min, std.min(max, c.y)), std.max(min, std.min(max, c.z)));
         }
 
         /// How much of the light the closures of a layer block: what is left of one minus the albedo of the lobes that can be told
@@ -1327,9 +1327,9 @@ namespace OSL
                             result.medium_data.priority = 0;  // always intersect
 
                             // clamp sigma_s to be less than sigma_t
-                            result.medium_data.sigma_s = new Color3(MathF.Min(result.medium_data.sigma_s.x, result.medium_data.sigma_t.x),
-                                                                    MathF.Min(result.medium_data.sigma_s.y, result.medium_data.sigma_t.y),
-                                                                    MathF.Min(result.medium_data.sigma_s.z, result.medium_data.sigma_t.z));
+                            result.medium_data.sigma_s = new Color3(std.min(result.medium_data.sigma_s.x, result.medium_data.sigma_t.x),
+                                                                    std.min(result.medium_data.sigma_s.y, result.medium_data.sigma_t.y),
+                                                                    std.min(result.medium_data.sigma_s.z, result.medium_data.sigma_t.z));
                             closure = null;
                             break;
                         }
@@ -1356,9 +1356,9 @@ namespace OSL
                                 result.medium_data.sigma_s = vdf->albedo * result.medium_data.sigma_t;
 
                                 // clamp sigma_s to be less than sigma_t
-                                result.medium_data.sigma_s = new Color3(MathF.Min(result.medium_data.sigma_s.x, result.medium_data.sigma_t.x),
-                                                                        MathF.Min(result.medium_data.sigma_s.y, result.medium_data.sigma_t.y),
-                                                                        MathF.Min(result.medium_data.sigma_s.z, result.medium_data.sigma_t.z));
+                                result.medium_data.sigma_s = new Color3(std.min(result.medium_data.sigma_s.x, result.medium_data.sigma_t.x),
+                                                                        std.min(result.medium_data.sigma_s.y, result.medium_data.sigma_t.y),
+                                                                        std.min(result.medium_data.sigma_s.z, result.medium_data.sigma_t.z));
                             }
                             result.medium_data.medium_g = vdf->anisotropy;
                             result.medium_data.refraction_ior = sg->backfacing != 0 ? 1.0f / vdf->ior : vdf->ior;
@@ -1390,7 +1390,7 @@ namespace OSL
                             if (!is_black(weight * new Color3(comp->w) * schlick->refr_tint))
                             {
                                 float avg_F0 = fmin(fmax((schlick->F0.x + schlick->F0.y + schlick->F0.z) / 3.0f, 0.0f), 0.99f);
-                                float sqrt_F0 = MathF.Sqrt(avg_F0);
+                                float sqrt_F0 = sqrtf(avg_F0);
                                 float ior = (1 + sqrt_F0) / (1 - sqrt_F0);
                                 float new_ior = sg->backfacing != 0 ? 1.0f / ior : ior;
                                 result.medium_data.refraction_ior = new_ior;

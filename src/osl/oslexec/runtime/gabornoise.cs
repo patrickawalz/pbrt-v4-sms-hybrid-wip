@@ -7,6 +7,7 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using OIIO;
+using static OIIO.fmath;
 
 namespace OSL
 {
@@ -95,7 +96,7 @@ namespace OSL
             {
                 float[] s = new float[4] { m11, -m01, -m10, m00 };
                 float r = m00 * m11 - m10 * m01;
-                if (MathF.Abs(r) >= 1.0f)
+                if (std.abs(r) >= 1.0f)
                 {
                     for (int i = 0; i < 4; ++i)
                     {
@@ -104,10 +105,10 @@ namespace OSL
                 }
                 else
                 {
-                    float mr = MathF.Abs(r) / 1.17549435e-38f;
+                    float mr = std.abs(r) / 1.17549435e-38f;
                     for (int i = 0; i < 4; ++i)
                     {
-                        if (mr > MathF.Abs(s[i]))
+                        if (mr > std.abs(s[i]))
                         {
                             s[i] /= r;
                         }
@@ -166,7 +167,7 @@ namespace OSL
                         x[3] * x[7] - x[6] * x[4], x[6] * x[1] - x[0] * x[7], x[0] * x[4] - x[3] * x[1],
                     };
                     float r = x[0] * s[0] + x[1] * s[3] + x[2] * s[6];
-                    if (MathF.Abs(r) >= 1.0f)
+                    if (std.abs(r) >= 1.0f)
                     {
                         for (int i = 0; i < 9; ++i)
                         {
@@ -175,10 +176,10 @@ namespace OSL
                     }
                     else
                     {
-                        float mr = MathF.Abs(r) / 1.17549435e-38f;
+                        float mr = std.abs(r) / 1.17549435e-38f;
                         for (int i = 0; i < 9; ++i)
                         {
-                            if (mr > MathF.Abs(s[i]))
+                            if (mr > std.abs(s[i]))
                             {
                                 s[i] /= r;
                             }
@@ -192,7 +193,7 @@ namespace OSL
                 }
                 s = new float[9] { x[4], -x[1], 0.0f, -x[3], x[0], 0.0f, 0.0f, 0.0f, 1.0f };
                 float r2 = x[0] * x[4] - x[3] * x[1];
-                if (MathF.Abs(r2) >= 1.0f)
+                if (std.abs(r2) >= 1.0f)
                 {
                     for (int i = 0; i < 2; ++i)
                     {
@@ -204,12 +205,12 @@ namespace OSL
                 }
                 else
                 {
-                    float mr = MathF.Abs(r2) / 1.17549435e-38f;
+                    float mr = std.abs(r2) / 1.17549435e-38f;
                     for (int i = 0; i < 2; ++i)
                     {
                         for (int j = 0; j < 2; ++j)
                         {
-                            if (mr > MathF.Abs(s[i * 3 + j]))
+                            if (mr > std.abs(s[i * 3 + j]))
                             {
                                 s[i * 3 + j] /= r2;
                             }
@@ -231,8 +232,6 @@ namespace OSL
             private const float Gabor_Frequency = 2.0f;
             private const float Gabor_Impulse_Weight = 1.0f;
             private const float Gabor_Truncate = 0.02f;
-            private const float M_TWO_PI_F = (float)(2.0 * Math.PI);
-            private const float M_PI_F = (float)Math.PI;
 
             // Very fast random number generator based on [Borosh & Niederreiter 1983] linear congruential generator.
             private struct fast_rng
@@ -259,7 +258,7 @@ namespace OSL
                 // Return poisson distribution with the given mean
                 public int poisson(float mean)
                 {
-                    float g = MathF.Exp(-mean);
+                    float g = expf(-mean);
                     uint em = 0;
                     float t = next();
                     while (t > g)
@@ -312,28 +311,28 @@ namespace OSL
                 // (TWO_to_bandwidth - 1.0) is a double expression in the C++
                 gp.a = (float)((double)Gabor_Frequency * (((double)TWO_to_bandwidth - 1.0) / ((double)TWO_to_bandwidth + 1.0)) * (double)SQRT_PI_OVER_LN2);
                 // Calculate the maximum radius from which we consider the kernel impulse centers -- derived from the threshold and bandwidth.
-                gp.radius = MathF.Sqrt(-MathF.Log(Gabor_Truncate) / M_PI_F) / gp.a;
+                gp.radius = sqrtf(-logf(Gabor_Truncate) / (float)M_PI) / gp.a;
                 gp.radius2 = gp.radius * gp.radius;
                 gp.radius3 = gp.radius2 * gp.radius;
                 gp.radius_inv = 1.0f / gp.radius;
                 // Lambda is the impulse density.
                 float impulses = clamp(opt->impulses, 1.0f, 32.0f);
-                gp.lambda = impulses / ((float)(1.33333 * Math.PI) * gp.radius3);
-                gp.sqrt_lambda_inv = 1.0f / MathF.Sqrt(gp.lambda);
+                gp.lambda = impulses / ((float)(1.33333 * M_PI) * gp.radius3);
+                gp.sqrt_lambda_inv = 1.0f / sqrtf(gp.lambda);
                 return gp;
             }
 
             // libm exp and cos of a Dual2 (OSL/dual.h, the non-fast flavours, which gabor uses)
             private static Dual2f exp(Dual2f a)
             {
-                float f = MathF.Exp(a.x);
+                float f = std.exp(a.x);
                 return DualMath.dualfunc(a, f, f);
             }
 
             private static Dual2f cos(Dual2f a)
             {
-                float sina = MathF.Sin(a.x);
-                float cosa = MathF.Cos(a.x);
+                float sina = std.sin(a.x);
+                float cosa = std.cos(a.x);
                 return DualMath.dualfunc(a, cosa, -sina);
             }
 
@@ -373,26 +372,26 @@ namespace OSL
             private static Dual2f gabor_kernel(Dual2f weight, Vec3 omega, Dual2f phi, float bandwidth, Dual2v3 x)
             {
                 // see Equation 1
-                Dual2f g = exp(-M_PI_F * (bandwidth * bandwidth) * DualMath.dot(x, x));
-                Dual2f h = cos(M_TWO_PI_F * dot(omega, x) + phi);
+                Dual2f g = exp((float)(-M_PI) * (bandwidth * bandwidth) * DualMath.dot(x, x));
+                Dual2f h = cos((float)M_TWO_PI * dot(omega, x) + phi);
                 return weight * g * h;
             }
 
             // The same kernel in 2D (Dual2<Vec2> x, Vec2 omega)
             private static Dual2f gabor_kernel_2d(Dual2f weight, float omega_x, float omega_y, Dual2f phi, float bandwidth, Dual2f xx, Dual2f xy)
             {
-                Dual2f g = exp(-M_PI_F * (bandwidth * bandwidth) * (xx * xx + xy * xy));
-                Dual2f h = cos(M_TWO_PI_F * (xx * omega_x + xy * omega_y) + phi);
+                Dual2f g = exp((float)(-M_PI) * (bandwidth * bandwidth) * (xx * xx + xy * xy));
+                Dual2f h = cos((float)M_TWO_PI * (xx * omega_x + xy * omega_y) + phi);
                 return weight * g * h;
             }
 
             private static void slice_gabor_kernel_3d(Dual2f d, float w, float a, Vec3 omega, float phi, out Dual2f w_s, out float omega_s_x, out float omega_s_y, out Dual2f phi_s)
             {
                 // Equation 6
-                w_s = w * exp(-M_PI_F * (a * a) * (d * d));
+                w_s = w * exp((float)(-M_PI) * (a * a) * (d * d));
                 omega_s_x = omega.x;
                 omega_s_y = omega.y;
-                phi_s = phi - M_TWO_PI_F * d * omega.z;
+                phi_s = phi - (float)M_TWO_PI * d * omega.z;
             }
 
             private static void gabor_mul_m22_v2(Matrix22f m, float vx, float vy, out float ox, out float oy)
@@ -407,20 +406,20 @@ namespace OSL
                 // Equation 10
                 Matrix22f Sigma_f = filter;
                 Dual2f c_G = w;
-                Matrix22f Sigma_G = (a * a / M_TWO_PI_F) * Matrix22f.identity();
-                float c_F = 1.0f / (M_TWO_PI_F * MathF.Sqrt(Sigma_f.determinant()));
-                Matrix22f Sigma_F = (float)(1.0 / (4.0 * Math.PI * Math.PI)) * Sigma_f.inverse();
+                Matrix22f Sigma_G = (a * a / (float)M_TWO_PI) * Matrix22f.identity();
+                float c_F = 1.0f / ((float)M_TWO_PI * sqrtf(Sigma_f.determinant()));
+                Matrix22f Sigma_F = (float)(1.0 / (4.0 * M_PI * M_PI)) * Sigma_f.inverse();
                 Matrix22f Sigma_G_Sigma_F = Sigma_G + Sigma_F;
                 float gx;
                 float gy;
                 gabor_mul_m22_v2(Sigma_G_Sigma_F.inverse(), omega_x, omega_y, out gx, out gy);
-                Dual2f c_GF = c_F * c_G * (1.0f / (M_TWO_PI_F * MathF.Sqrt(Sigma_G_Sigma_F.determinant()))) * MathF.Exp(-0.5f * (gx * omega_x + gy * omega_y));
+                Dual2f c_GF = c_F * c_G * (1.0f / ((float)M_TWO_PI * std.sqrt(Sigma_G_Sigma_F.determinant()))) * std.exp(-0.5f * (gx * omega_x + gy * omega_y));
                 Matrix22f Sigma_G_i = Sigma_G.inverse();
                 Matrix22f Sigma_GF = (Sigma_F.inverse() + Sigma_G_i).inverse();
                 Matrix22f Sigma_GF_Gi = Sigma_GF * Sigma_G_i;
                 gabor_mul_m22_v2(Sigma_GF_Gi, omega_x, omega_y, out omega_f_x, out omega_f_y);
                 w_f = c_GF;
-                a_f = MathF.Sqrt((float)((Math.PI * 2.0) * MathF.Sqrt(Sigma_GF.determinant()))); // M_TWO_PI is a double here
+                a_f = sqrtf((float)(M_TWO_PI * sqrtf(Sigma_GF.determinant())));
                 phi_f = phi;
             }
 
@@ -438,7 +437,7 @@ namespace OSL
             private static void make_orthonormals(ref Vec3 v, out Vec3 a, out Vec3 b)
             {
                 v = normalize(v);
-                if (MathF.Abs(v.x) < 0.9f)
+                if (fabsf(v.x) < 0.9f)
                 {
                     a = new Vec3(0.0f, v.z, -v.y); // v X (1,0,0)
                 }
@@ -460,9 +459,9 @@ namespace OSL
                 }
                 else if (gp.anisotropic == 0)
                 {
-                    float omega_t = M_TWO_PI_F * rng.next();
+                    float omega_t = (float)M_TWO_PI * rng.next();
                     float cos_omega_p = fmath.lerp(-1.0f, 1.0f, rng.next());
-                    float sin_omega_p = MathF.Sqrt(MathF.Max(0.0f, 1.0f - cos_omega_p * cos_omega_p));
+                    float sin_omega_p = std.sqrt(std.max(0.0f, 1.0f - cos_omega_p * cos_omega_p));
                     float sin_omega_t;
                     float cos_omega_t;
                     fmath.fast_sincos(omega_t, &sin_omega_t, &cos_omega_t);
@@ -472,13 +471,13 @@ namespace OSL
                 {
                     // otherwise hybrid
                     float omega_r = OslRuntime.Vec3Length(gp.omega);
-                    float omega_t = M_TWO_PI_F * rng.next();
+                    float omega_t = (float)M_TWO_PI * rng.next();
                     float sin_omega_t;
                     float cos_omega_t;
                     fmath.fast_sincos(omega_t, &sin_omega_t, &cos_omega_t);
                     omega = omega_r * new Vec3(cos_omega_t, sin_omega_t, 0.0f);
                 }
-                phi = M_TWO_PI_F * rng.next();
+                phi = (float)M_TWO_PI * rng.next();
             }
 
             // Multiply a row 3-vector by a 3x3 matrix (Imathx multMatrix), plain and with derivatives (dual_vec.h)
@@ -567,7 +566,7 @@ namespace OSL
             // Sum the contributions of gabor impulses in all neighboring cells surrounding position x_g.
             private static Dual2f gabor_grid(ref GaborParams gp, Dual2v3 x_g, int seed)
             {
-                Vec3 floor_x_g = new Vec3(MathF.Floor(x_g.x.x), MathF.Floor(x_g.x.y), MathF.Floor(x_g.x.z)); // Vec3 because floor has no derivs
+                Vec3 floor_x_g = new Vec3(std.floor(x_g.x.x), std.floor(x_g.x.y), std.floor(x_g.x.z)); // Vec3 because floor has no derivs
                 Dual2v3 x_c = x_g - floor_x_g;
                 Dual2f sum = new Dual2f(0.0f);
 
@@ -631,8 +630,8 @@ namespace OSL
 
             private static float result_scale(ref GaborParams gp)
             {
-                float gabor_variance = 1.0f / (4.0f * MathF.Sqrt(2.0f) * (gp.a * gp.a * gp.a));
-                float scale = 1.0f / (3.0f * MathF.Sqrt(gabor_variance));
+                float gabor_variance = 1.0f / (4.0f * sqrtf(2.0f) * (gp.a * gp.a * gp.a));
+                float scale = 1.0f / (3.0f * sqrtf(gabor_variance));
                 scale *= 0.5f; // empirical -- make it fit in [-1..1]
                 return scale;
             }

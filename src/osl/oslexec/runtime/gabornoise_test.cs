@@ -74,8 +74,8 @@ namespace OSL
                     Dual2f x = new Dual2f(0.37f * i, 0.0f, 0.0f);
                     Dual2f a = GaborNoise.pgabor(x, 4.0f, &opt);
                     Dual2f b = GaborNoise.gabor(x, &opt);
-                    EXPECT_TRUE(MathF.Abs(a.x) < 4.0f);
-                    EXPECT_TRUE(MathF.Abs(b.x) < 4.0f);
+                    EXPECT_TRUE(std.abs(a.x) < 4.0f);
+                    EXPECT_TRUE(std.abs(b.x) < 4.0f);
                 }
             }
 

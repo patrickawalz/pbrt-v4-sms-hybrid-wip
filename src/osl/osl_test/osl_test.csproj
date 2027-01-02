@@ -19,4 +19,5 @@
     <Compile Include="../**/*_test.cs" Exclude="../osl_test/**" />
     <ProjectReference Include="../osl_lib.csproj" />
   </ItemGroup>
+  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" />
 </Project>

@@ -259,10 +259,10 @@ namespace OIIO
                                 n += counts[i];
                             }
                             byte[] vals = new byte[256];
-                            Array.Copy(data, p, vals, 0, Math.Min(n, 256));
+                            Array.Copy(data, p, vals, 0, std.min(n, 256));
                             p += n;
                             HuffTable t = new HuffTable();
-                            build_huff(t, counts, vals, Math.Min(n, 256));
+                            build_huff(t, counts, vals, std.min(n, 256));
                             if (tc == 0)
                             {
                                 dec.dc[th] = t;
@@ -301,8 +301,8 @@ namespace OIIO
                                 c.tq = data[p + 2] & 3;
                                 p += 3;
                                 dec.comps.Add(c);
-                                dec.hmax = Math.Max(dec.hmax, c.h);
-                                dec.vmax = Math.Max(dec.vmax, c.v);
+                                dec.hmax = std.max(dec.hmax, c.h);
+                                dec.vmax = std.max(dec.vmax, c.v);
                             }
                             if (nc == 1)
                             {
@@ -841,8 +841,8 @@ namespace OIIO
                     // the nearer and the farther input row for this output row (rows past the edges repeat the edge row)
                     int row0 = y >> 1;
                     int row1 = (y & 1) == 0 ? row0 - 1 : row0 + 1;
-                    row1 = Math.Max(0, Math.Min(dh - 1, row1));
-                    row0 = Math.Min(dh - 1, row0);
+                    row1 = std.max(0, std.min(dh - 1, row1));
+                    row0 = std.min(dh - 1, row0);
                     int b0 = row0 * stride;
                     int b1 = row1 * stride;
                     for (int i = 0; i < dw; i++)
@@ -856,9 +856,9 @@ namespace OIIO
             {
                 for (int y = 0; y < h; y++)
                 {
-                    int row0 = Math.Min(dh - 1, y >> 1);
+                    int row0 = std.min(dh - 1, y >> 1);
                     int row1 = (y & 1) == 0 ? row0 - 1 : row0 + 1;
-                    row1 = Math.Max(0, Math.Min(dh - 1, row1));
+                    row1 = std.max(0, std.min(dh - 1, row1));
                     int bias = (y & 1) == 0 ? 1 : 2;
                     for (int x = 0; x < w; x++)
                     {
@@ -870,10 +870,10 @@ namespace OIIO
             {
                 for (int y = 0; y < h; y++)
                 {
-                    int sy = Math.Min(dh - 1, y / vs);
+                    int sy = std.min(dh - 1, y / vs);
                     for (int x = 0; x < w; x++)
                     {
-                        outp[y * w + x] = s[sy * stride + Math.Min(dw - 1, x / hs)];
+                        outp[y * w + x] = s[sy * stride + std.min(dw - 1, x / hs)];
                     }
                 }
             }
@@ -893,7 +893,7 @@ namespace OIIO
             }
             row[2 * (dw - 1)] = (byte)((s[soff + dw - 1] * 3 + s[soff + dw - 2] + 1) >> 2);
             row[2 * (dw - 1) + 1] = s[soff + dw - 1];
-            Array.Copy(row, 0, outp, ooff, Math.Min(w, row.Length));
+            Array.Copy(row, 0, outp, ooff, std.min(w, row.Length));
         }
 
         private static void h2v2_row(int[] cs, int dw, byte[] outp, int ooff, int w)
@@ -909,7 +909,7 @@ namespace OIIO
             }
             row[2 * (dw - 1)] = (byte)((cs[dw - 1] * 3 + cs[dw - 2] + 8) >> 4);
             row[2 * (dw - 1) + 1] = (byte)((cs[dw - 1] * 4 + 7) >> 4);
-            Array.Copy(row, 0, outp, ooff, Math.Min(w, row.Length));
+            Array.Copy(row, 0, outp, ooff, std.min(w, row.Length));
         }
 
         private static int fix(double x)

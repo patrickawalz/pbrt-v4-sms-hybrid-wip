@@ -81,7 +81,7 @@ namespace OSL
             private static Array Alloc(Symbol s)
             {
                 TypeDesc t = s.typespec().simpletype();
-                int n = Math.Max(t.basevalues(), 1);
+                int n = std.max(t.basevalues(), 1);
                 if (s.typespec().is_unsized_array() && s.data() != null)
                 {
                     n = ((Array)s.data()).Length;
@@ -173,7 +173,7 @@ namespace OSL
                         object d = s.data();
                         if (d != null)
                         {
-                            Array.Copy((Array)d, a, Math.Min(((Array)d).Length, a.Length));
+                            Array.Copy((Array)d, a, std.min(((Array)d).Length, a.Length));
                         }
                     }
                     m_store[layer][s] = a;
@@ -281,12 +281,12 @@ namespace OSL
             {
                 if (r is ustring[])
                 {
-                    Array.Copy(a, r, Math.Min(a.Length, r.Length));
+                    Array.Copy(a, r, std.min(a.Length, r.Length));
                     return;
                 }
                 if (a.Length == r.Length || at.is_array())
                 {
-                    int n = Math.Min(a.Length, r.Length);
+                    int n = std.min(a.Length, r.Length);
                     for (int i = 0; i < n; ++i)
                     {
                         SetValue(r, i, a, i);
@@ -435,7 +435,7 @@ namespace OSL
             {
                 if (a is int[])
                 {
-                    return ((int[])a)[Math.Min(i, ((int[])a).Length - 1)];
+                    return ((int[])a)[std.min(i, ((int[])a).Length - 1)];
                 }
                 float[] f = (float[])a;
                 return f[f.Length == 1 ? 0 : i];
@@ -487,34 +487,34 @@ namespace OSL
                     case "abs":
                         if (v[0] is int[])
                         {
-                            ((int[])v[0])[0] = Math.Abs(((int[])v[1])[0]);
+                            ((int[])v[0])[0] = std.abs(((int[])v[1])[0]);
                         }
                         else
                         {
-                            Unary(v, MathF.Abs);
+                            Unary(v, std.abs);
                         }
                         return;
                     case "floor":
-                        Unary(v, MathF.Floor);
+                        Unary(v, std.floor);
                         return;
                     case "ceil":
-                        Unary(v, MathF.Ceiling);
+                        Unary(v, std.ceil);
                         return;
                     case "sqrt":
-                        Unary(v, delegate (float x) { return x >= 0 ? MathF.Sqrt(x) : 0.0f; });
+                        Unary(v, delegate (float x) { return x >= 0 ? std.sqrt(x) : 0.0f; });
                         return;
                     case "sin":
-                        Unary(v, MathF.Sin);
+                        Unary(v, std.sin);
                         return;
                     case "cos":
-                        Unary(v, MathF.Cos);
+                        Unary(v, std.cos);
                         return;
                     case "min":
                     case "max":
                         if (v[0] is int[])
                         {
                             int a = ((int[])v[1])[0], b = ((int[])v[2])[0];
-                            ((int[])v[0])[0] = name == "min" ? Math.Min(a, b) : Math.Max(a, b);
+                            ((int[])v[0])[0] = name == "min" ? std.min(a, b) : std.max(a, b);
                         }
                         else
                         {
@@ -692,7 +692,7 @@ namespace OSL
                             rv[i] = b != 0.0f ? a / b : 0.0f;
                             break;
                         default:
-                            rv[i] = b != 0.0f ? a - b * MathF.Truncate(a / b) : 0.0f;
+                            rv[i] = b != 0.0f ? a - b * std.trunc(a / b) : 0.0f;
                             break;
                     }
                 }
@@ -708,7 +708,7 @@ namespace OSL
                 }
                 else
                 {
-                    int n = Math.Max(v[1].Length, v[2].Length);
+                    int n = std.max(v[1].Length, v[2].Length);
                     if (name == "eq" || name == "neq")
                     {
                         bool eq = true;

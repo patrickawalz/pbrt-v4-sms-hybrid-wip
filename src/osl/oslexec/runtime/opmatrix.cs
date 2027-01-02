@@ -195,7 +195,7 @@ namespace OSL
 
             float r = m.m00 * sx[0] + m.m01 * sx[4] + m.m02 * sx[8];
 
-            if (MathF.Abs(r) >= 1)
+            if (std.abs(r) >= 1)
             {
                 for (int i = 0; i < 3; ++i)
                 {
@@ -207,12 +207,12 @@ namespace OSL
             }
             else
             {
-                float mr = MathF.Abs(r) / fmath.float_min;
+                float mr = std.abs(r) / fmath.float_min;
                 for (int i = 0; i < 3; ++i)
                 {
                     for (int j = 0; j < 3; ++j)
                     {
-                        if (mr > MathF.Abs(sx[i * 4 + j]))
+                        if (mr > std.abs(sx[i * 4 + j]))
                         {
                             sx[i * 4 + j] /= r;
                         }

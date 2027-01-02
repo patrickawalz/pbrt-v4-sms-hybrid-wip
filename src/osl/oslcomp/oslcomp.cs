@@ -577,7 +577,7 @@ namespace OSL
             {
                 TypeDesc type = sym.typespec().simpletype();
                 TypeDesc elemtype = type.elementtype();
-                int nelements = Math.Max(1, type.arraylen);
+                int nelements = std.max(1, type.arraylen);
                 StringBuilder o = new StringBuilder();
                 string sep = nelements > 1 ? " " : "";
                 if (elemtype == new TypeDesc(TypeDesc.STRING))

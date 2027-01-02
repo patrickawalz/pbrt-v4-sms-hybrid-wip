@@ -38,7 +38,7 @@ namespace OSL
 
         public float eval(float c)
         {
-            float g = MathF.Sqrt(eta * eta - 1 + c * c);
+            float g = sqrtf(eta * eta - 1 + c * c);
             float A = (g - c) / (g + c);
             float B = (c * (g + c) - 1) / (c * (g - c) + 1);
             return 0.5f * A * A * (1 + B * B);
@@ -69,7 +69,7 @@ namespace OSL
         {
             float seta = Bsdl.CLAMP(eta < 1 ? 1 / eta : eta, IOR_MIN, IOR_MAX);
             float x = (seta - IOR_MIN) * (1 / (IOR_MAX - IOR_MIN));
-            return MathF.Sqrt(x);
+            return std.sqrt(x);
         }
     }
 
@@ -122,19 +122,19 @@ namespace OSL
         {
             cosNO = Bsdl.stdmin(cosNO, 1.0f);
             float inveta = 1 / eta();
-            float sinNI = inveta * MathF.Sqrt(1 - Bsdl.SQR(cosNO));
+            float sinNI = inveta * sqrtf(1 - Bsdl.SQR(cosNO));
             if (sinNI > 1.0f)
             {
                 return 1;
             }
-            float cosNI = -MathF.Sqrt(1 - Bsdl.SQR(sinNI));
+            float cosNI = -sqrtf(1 - Bsdl.SQR(sinNI));
             float refr_jacobian_entry = (1 + inveta * (cosNO / cosNI));
             float refr_jacobian_exit = (1 + eta() * (cosNI / cosNO));
             float refl_jacobian = 2;
             float refr_variance = Bsdl.SQR(refr_jacobian_entry) + Bsdl.SQR(refr_jacobian_exit);
             float refl_variance = Bsdl.SQR(refl_jacobian);
             float max_scale = 1 / roughness;
-            return Bsdl.stdmin(MathF.Sqrt((refr_variance / refl_variance) / cosNO), max_scale);
+            return Bsdl.stdmin(std.sqrt((refr_variance / refl_variance) / cosNO), max_scale);
         }
 
         public Vec3 scale_slopes(Vec3 m, float s)
@@ -179,11 +179,11 @@ namespace OSL
             {
                 return new BsdlSample();
             }
-            Vec3 wif = new Vec3(wi.x, wi.y, MathF.Abs(wi.z));
+            Vec3 wif = new Vec3(wi.x, wi.y, fabsf(wi.z));
             float cosNO = wo.z;
             float cosNM = m.z;
-            float sinNM = MathF.Sqrt(1 - Bsdl.stdmin(Bsdl.SQR(cosNM), 1.0f));
-            float tmp = MathF.Sqrt(Bsdl.SQR(refr_slope_scale * sinNM) + Bsdl.SQR(cosNM));
+            float sinNM = std.sqrt(1 - Bsdl.stdmin(Bsdl.SQR(cosNM), 1.0f));
+            float tmp = sqrtf(Bsdl.SQR(refr_slope_scale * sinNM) + Bsdl.SQR(cosNM));
             float J = isrefl ? 1 : tmp * tmp * tmp / Bsdl.SQR(refr_slope_scale);
             float D = d.D(m);
             float G1 = d.G1(wo);
@@ -197,7 +197,7 @@ namespace OSL
         {
             bool both = doreflect && dorefract;
             bool isrefl = wi.z > 0;
-            Vec3 wif = new Vec3(wi.x, wi.y, MathF.Abs(wi.z));  // Flipped reflection trick
+            Vec3 wif = new Vec3(wi.x, wi.y, std.abs(wi.z));  // Flipped reflection trick
             Vec3 mt = V3.normalized(wo + wif);
             float refr_slope_scale = refraction_slope_scale(wo.z);
             Vec3 m = isrefl ? mt : scale_slopes(mt, 1 / refr_slope_scale);
@@ -301,7 +301,7 @@ namespace OSL
             {
                 return;
             }
-            float dpdf = Eo * MathF.Abs(wi_l.z) * Bsdl.ONEOVERPI;
+            float dpdf = Eo * fabsf(wi_l.z) * Bsdl.ONEOVERPI;
             Power w = back ? trans_tint : diff_tint;
             s.update(w, dpdf, side_prob);
         }

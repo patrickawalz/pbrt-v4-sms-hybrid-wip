@@ -283,7 +283,7 @@ namespace OSL
             float ay = Bsdl.stdmin(rx, ry);
             float b = ay / ax;
             float aniso = (1 - b) / (1 + b);
-            float rough = globals.regularize_roughness(MathF.Sqrt(ax / (1 + aniso)));
+            float rough = globals.regularize_roughness(std.sqrt(ax / (1 + aniso)));
             float cosNO = frame.Z.dot(globals.wo);
             dist = new GGXDist(rough, aniso, rx < ry);
             fresnel = new ConductorFresnel(globals.wave(data.IOR), globals.wave(data.extinction), globals.lambda_0);
@@ -338,7 +338,7 @@ namespace OSL
             float g = (eta - 1.0f) * (eta + 1.0f) + c * c;
             if (g > 0)
             {
-                g = MathF.Sqrt(g);
+                g = sqrtf(g);
                 float A = (g - c) / (g + c);
                 float B = (c * (g + c) - 1) / (c * (g - c) + 1);
                 return new Power(0.5f * A * A * (1 + B * B), 1);
@@ -357,7 +357,7 @@ namespace OSL
             float feta = eta;
             float seta = Bsdl.CLAMP(feta < 1 ? 1 / feta : feta, IOR_MIN, IOR_MAX);
             float x = (seta - IOR_MIN) * (1 / (IOR_MAX - IOR_MIN));
-            return MathF.Sqrt(x);
+            return std.sqrt(x);
         }
 
         public float refraction_eta()
@@ -380,7 +380,7 @@ namespace OSL
             this.F0 = F0.clamped(0, 1);
             this.F90 = F90.clamped(0, 1);
             this.exponent = exponent;
-            tir_cos = dielectric.eta >= 1 ? 0 : MathF.Sqrt(1 - Bsdl.SQR(dielectric.eta));
+            tir_cos = dielectric.eta >= 1 ? 0 : std.sqrt(1 - Bsdl.SQR(dielectric.eta));
         }
 
         public float table_index()
@@ -542,7 +542,7 @@ namespace OSL
             float ay = Bsdl.stdmin(rx, ry);
             float b = ay / ax;
             float aniso = (1 - b) / (1 + b);
-            float rough = globals.regularize_roughness(MathF.Sqrt(ax / (1 + aniso)));
+            float rough = globals.regularize_roughness(std.sqrt(ax / (1 + aniso)));
             float cosNO = frame.Z.dot(globals.wo);
             float IOR = Bsdl.CLAMP(data.IOR, DielectricFresnel.IOR_MIN, DielectricFresnel.IOR_MAX);
             DielectricFresnel fresnel = new DielectricFresnel(globals.relative_eta(IOR), globals.backfacing);
@@ -568,7 +568,7 @@ namespace OSL
             {
                 float sinNO2 = 1 - Bsdl.SQR(cosNO);
                 float inveta2 = Bsdl.SQR(1 / fresnel.refraction_eta());
-                float cos_p = MathF.Sqrt(1 - Bsdl.stdmin(1.0f, inveta2 * sinNO2));
+                float cos_p = std.sqrt(1 - Bsdl.stdmin(1.0f, inveta2 * sinNO2));
                 float dist = 1 / Bsdl.stdmax(cos_p, Bsdl.FLOAT_MIN);
                 Power sigma_a = globals.wave(data.absorption);
                 wo_absorption = new Power(fmath.fast_exp(-sigma_a[0] * dist), fmath.fast_exp(-sigma_a[1] * dist), fmath.fast_exp(-sigma_a[2] * dist));
@@ -651,10 +651,10 @@ namespace OSL
             float ay = Bsdl.stdmin(rx, ry);
             float b = ay / ax;
             float aniso = (1 - b) / (1 + b);
-            float rough = globals.regularize_roughness(MathF.Sqrt(ax / (1 + aniso)));
+            float rough = globals.regularize_roughness(std.sqrt(ax / (1 + aniso)));
             float cosNO = frame.Z.dot(globals.wo);
             float avg_F0 = Bsdl.CLAMP(Bsdl.AVG_RGB(data.F0), 0.0f, 0.99f);
-            float sqrt_F0 = MathF.Sqrt(avg_F0);
+            float sqrt_F0 = sqrtf(avg_F0);
             float refraction_ior = (1 + sqrt_F0) / (1 - sqrt_F0);
             Power F0 = globals.wave(data.F0);
             Power F90 = globals.wave(data.F90);
@@ -813,7 +813,7 @@ namespace OSL
             float sigma = diff_roughness;
             float AF = 1.0f / (1.0f + constant1_FON * sigma);
             float BF = sigma * AF;
-            float Si = MathF.Sqrt(Bsdl.stdmax(0.0f, 1.0f - mu * mu));
+            float Si = std.sqrt(Bsdl.stdmax(0.0f, 1.0f - mu * mu));
             float G = Si * (fmath.fast_acos(mu) - Si * mu) + 2.0f * ((Si / Bsdl.stdmax(mu, 1e-7f)) * (1.0f - Si * Si * Si) - Si) * (1.0f / 3.0f);
             return AF + (BF * Bsdl.ONEOVERPI) * G;
         }
@@ -895,7 +895,7 @@ namespace OSL
             {
                 return new BsdlSample();
             }
-            return new BsdlSample(wi, tint, MathF.Abs(wi.z) * Bsdl.ONEOVERPI, 1.0f);
+            return new BsdlSample(wi, tint, std.abs(wi.z) * Bsdl.ONEOVERPI, 1.0f);
         }
 
         protected override BsdlSample sample_impl(Vec3 wo, Vec3 rnd)
@@ -925,7 +925,7 @@ namespace OSL
         public float D(Vec3 Hr)
         {
             float cos_theta = Bsdl.CLAMP(Hr.z, 0.0f, 1.0f);
-            float sin_theta = MathF.Sqrt(1.0f - Bsdl.SQR(cos_theta));
+            float sin_theta = sqrtf(1.0f - Bsdl.SQR(cos_theta));
             return fmath.fast_safe_pow(sin_theta, 1 / a) * (2 + 1 / a) * 0.5f * Bsdl.ONEOVERPI;
         }
 
@@ -1009,8 +1009,8 @@ namespace OSL
         {
             float row = Bsdl.CLAMP(roughness, 0.0f, Bsdl.ALMOSTONE) * (ltc_res - 1);
             float col = Bsdl.CLAMP(cosNO, 0.0f, Bsdl.ALMOSTONE) * (ltc_res - 1);
-            float r = MathF.Floor(row);
-            float c = MathF.Floor(col);
+            float r = std.floor(row);
+            float c = std.floor(col);
             float rf = row - r;
             float cf = col - c;
             int ri = (int)r;
@@ -1087,7 +1087,7 @@ namespace OSL
             Emiss = 1.0f;
             sheen_mode = data.mode;
             is_backfacing = globals.backfacing;
-            sheen_alpha = use_zeltner() ? Bsdl.MAX(ZeltnerBurleySheen.MIN_ROUGHNESS, MathF.Sqrt(roughness())) : Bsdl.MAX(ContyKullaDist.MIN_ROUGHNESS, roughness());
+            sheen_alpha = use_zeltner() ? Bsdl.MAX(ZeltnerBurleySheen.MIN_ROUGHNESS, std.sqrt(roughness())) : Bsdl.MAX(ContyKullaDist.MIN_ROUGHNESS, roughness());
             float cosNO = Bsdl.CLAMP(frame.Z.dot(globals.wo), 0.0f, 1.0f);
             if (is_backfacing)
             {

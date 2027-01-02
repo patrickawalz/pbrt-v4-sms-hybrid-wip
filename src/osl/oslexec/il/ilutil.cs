@@ -176,7 +176,7 @@ namespace OSL.pvt
 
         public override void create_data(ILDataRef d)
         {
-            int n = Math.Max(1, d.bytes.Length);
+            int n = std.max(1, d.bytes.Length);
             IntPtr p = (IntPtr)NativeMemory.AlignedAlloc((nuint)n, 16);
             Marshal.Copy(d.bytes, 0, p, d.bytes.Length);
             d.native = p;
@@ -739,7 +739,7 @@ namespace OSL.pvt
                 align = 16;
             }
             int off = (m_func.frame_size + align - 1) / align * align;
-            m_func.frame_size = off + Math.Max(size, 1);
+            m_func.frame_size = off + std.max(size, 1);
             ILValue v = new ILValue();
             v.kind = ILKind.Frame;
             v.type = ILType.Ptr;

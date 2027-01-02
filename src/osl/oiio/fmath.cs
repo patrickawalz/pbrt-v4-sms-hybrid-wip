@@ -16,9 +16,7 @@ namespace OIIO
 {
     public static class fmath
     {
-        public const double M_PI = 3.14159265358979323846;
-        public const double M_PI_2 = 1.57079632679489661923;
-        public const double M_PI_4 = 0.78539816339744830962;
+        public const double M_TWO_PI = M_PI * 2.0;
         public const double M_1_PI = 0.31830988618379067154;
         public const double M_LN2 = 0.69314718055994530942;
         public const double M_LN10 = 2.30258509299404568402;
@@ -71,7 +69,7 @@ namespace OIIO
         public static float madd(float a, float b, float c)
         {
 #if OSL_USE_FMA
-            return MathF.FusedMultiplyAdd(a, b, c);
+            return std.fma(a, b, c);
 #else
             return (float)(a * b) + c;
 #endif
@@ -116,28 +114,28 @@ namespace OIIO
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int ifloor(float x)
         {
-            return float_to_int(MathF.Floor(x));
+            return float_to_int(floorf(x));
         }
 
         // Round to nearest integer, returning as an int (used by the sin/cos/tan range reduction)
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int fast_rint(float x)
         {
-            return float_to_int(MathF.Round(x, MidpointRounding.ToEven));
+            return float_to_int(std.rint(x));
         }
 
         // Safe (clamping) sqrt: safe_sqrt(x<0) returns 0, not NaN.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float safe_sqrt(float x)
         {
-            return x >= 0.0f ? MathF.Sqrt(x) : 0.0f;
+            return x >= 0.0f ? std.sqrt(x) : 0.0f;
         }
 
         // Safe (clamping) inverse sqrt: safe_inversesqrt(x<=0) returns 0.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float safe_inversesqrt(float x)
         {
-            return x > 0.0f ? 1.0f / MathF.Sqrt(x) : 0.0f;
+            return x > 0.0f ? 1.0f / std.sqrt(x) : 0.0f;
         }
 
         // Safe fmod: guard against b==0.0 (in which case, return 0.0).
@@ -202,10 +200,10 @@ namespace OIIO
         {
             // Strip the integral part off, so the domain is [-1,1]
             float z = x - ((x + 25165824.0f) - 25165824.0f);
-            float y = z - z * MathF.Abs(z);
+            float y = z - z * fabsf(z);
             const float Q = 3.10396624f;
             const float P = 3.584135056f;
-            return y * (Q + P * MathF.Abs(y));
+            return y * (Q + P * fabsf(y));
         }
 
         /// Fast approximate cos(x * pi)
@@ -277,23 +275,23 @@ namespace OIIO
 
         public static float fast_acos(float x)
         {
-            float f = MathF.Abs(x);
+            float f = abs(x);
             float m = (f < 1.0f) ? 1.0f - (1.0f - f) : 1.0f; // clamp and crush denormals
-            float a = (float)(MathF.Sqrt(1.0f - m) * (1.5707963267f + (float)(m * (-0.213300989f + (float)(m * (0.077980478f + (float)(m * -0.02164095f)))))));
+            float a = (float)(sqrtf(1.0f - m) * (1.5707963267f + (float)(m * (-0.213300989f + (float)(m * (0.077980478f + (float)(m * -0.02164095f)))))));
             return x < 0 ? (float)M_PI - a : a;
         }
 
         public static float fast_asin(float x)
         {
-            float f = MathF.Abs(x);
+            float f = abs(x);
             float m = (f < 1.0f) ? 1.0f - (1.0f - f) : 1.0f; // clamp and crush denormals
-            float a = (float)M_PI_2 - (float)(MathF.Sqrt(1.0f - m) * (1.5707963267f + (float)(m * (-0.213300989f + (float)(m * (0.077980478f + (float)(m * -0.02164095f)))))));
-            return MathF.CopySign(a, x);
+            float a = (float)M_PI_2 - (float)(sqrtf(1.0f - m) * (1.5707963267f + (float)(m * (-0.213300989f + (float)(m * (0.077980478f + (float)(m * -0.02164095f)))))));
+            return copysignf(a, x);
         }
 
         public static float fast_atan(float x)
         {
-            float a = MathF.Abs(x);
+            float a = fabsf(x);
             float k = a > 1.0f ? 1 / a : a;
             float s = 1.0f - (1.0f - k); // crush denormals
             float t = s * s;
@@ -302,13 +300,13 @@ namespace OIIO
             {
                 r = 1.570796326794896557998982f - r;
             }
-            return MathF.CopySign(r, x);
+            return copysignf(r, x);
         }
 
         public static float fast_atan2(float y, float x)
         {
-            float a = MathF.Abs(x);
-            float b = MathF.Abs(y);
+            float a = fabsf(x);
+            float b = fabsf(y);
             bool b_is_greater_than_a = b > a;
             float k = (b == 0) ? 0.0f : ((a == b) ? 1.0f : (b > a ? a / b : b / a));
             float s = 1.0f - (1.0f - k); // crush denormals
@@ -322,7 +320,7 @@ namespace OIIO
             {
                 r = (float)M_PI - r;
             }
-            return MathF.CopySign(r, y);
+            return copysignf(r, y);
         }
 
         public static float fast_log2(float xval)
@@ -356,7 +354,7 @@ namespace OIIO
         public static float fast_logb(float x)
         {
             // don't bother with denormals
-            x = MathF.Abs(x);
+            x = abs(x);
             if (x < float_min)
             {
                 x = float_min;
@@ -394,10 +392,10 @@ namespace OIIO
 
         public static float fast_expm1(float x)
         {
-            if (MathF.Abs(x) < 0.03f)
+            if (abs(x) < 0.03f)
             {
                 float y = 1.0f - (1.0f - x); // crush denormals
-                return MathF.CopySign(madd(0.5f, (float)(y * y), y), x);
+                return copysignf(madd(0.5f, (float)(y * y), y), x);
             }
             else
             {
@@ -407,11 +405,11 @@ namespace OIIO
 
         public static float fast_sinh(float x)
         {
-            float a = MathF.Abs(x);
+            float a = fabsf(x);
             if (a > 1.0f)
             {
                 float e = fast_exp(a);
-                return MathF.CopySign((float)(0.5f * e) - (float)(0.5f / e), x);
+                return copysignf((float)(0.5f * e) - (float)(0.5f / e), x);
             }
             else
             {
@@ -421,20 +419,20 @@ namespace OIIO
                 r = madd(r, a2, 8.32990277558e-3f);
                 r = madd(r, a2, 0.1666673421859f);
                 r = madd((float)(r * a), a2, a);
-                return MathF.CopySign(r, x);
+                return copysignf(r, x);
             }
         }
 
         public static float fast_cosh(float x)
         {
-            float e = fast_exp(MathF.Abs(x));
+            float e = fast_exp(fabsf(x));
             return (float)(0.5f * e) + (float)(0.5f / e);
         }
 
         public static float fast_tanh(float x)
         {
-            float e = fast_exp(2.0f * MathF.Abs(x));
-            return MathF.CopySign(1 - 2 / (1 + e), x);
+            float e = fast_exp(2.0f * fabsf(x));
+            return copysignf(1 - 2 / (1 + e), x);
         }
 
         public static float fast_safe_pow(float x, float y)
@@ -454,7 +452,7 @@ namespace OIIO
             }
             if (y == 2.0f)
             {
-                return MathF.Min(x * x, float_max);
+                return std.min(x * x, float_max);
             }
             float sign = 1.0f;
             if (x < 0.0f)
@@ -484,19 +482,19 @@ namespace OIIO
                     return 0.0f; // not integer
                 }
             }
-            return sign * fast_exp2(y * fast_log2(MathF.Abs(x)));
+            return sign * fast_exp2(y * fast_log2(fabsf(x)));
         }
 
         // Fast cube root
         public static float fast_cbrt(float x)
         {
-            float x0 = MathF.Abs(x);
+            float x0 = fabsf(x);
             // from hacker's delight
             float a = bitcast_to_float(0x2a5137a0 + bitcast_to_int(x0) / 3); // Initial guess.
             a = 0.333333333f * ((float)(2.0f * a) + x0 / (float)(a * a)); // Newton step.
             a = 0.333333333f * ((float)(2.0f * a) + x0 / (float)(a * a)); // Newton step again.
             a = (x0 == 0) ? 0 : a; // Fix 0 case
-            return MathF.CopySign(a, x);
+            return copysignf(a, x);
         }
 
         public static float fast_erf(float x)
@@ -508,20 +506,20 @@ namespace OIIO
             const float a4 = 0.0001520143f;
             const float a5 = 0.0002765672f;
             const float a6 = 0.0000430638f;
-            float a = MathF.Abs(x);
+            float a = fabsf(x);
             float b = 1.0f - (1.0f - a); // crush denormals
             float r = madd(madd(madd(madd(madd(madd(a6, b, a5), b, a4), b, a3), b, a2), b, a1), b, 1.0f);
             float s = r * r; // ^2
             float t = s * s; // ^4
             float u = t * t; // ^8
             float v = u * u; // ^16
-            return MathF.CopySign(1.0f - 1.0f / v, x);
+            return copysignf(1.0f - 1.0f / v, x);
         }
 
         public static float fast_ierf(float x)
         {
             // from: Approximating the erfinv function by Mike Giles; to avoid trouble at the limit, clamp input to 1-eps
-            float a = MathF.Abs(x);
+            float a = fabsf(x);
             if (a > 0.99999994f)
             {
                 a = 0.99999994f;
@@ -543,7 +541,7 @@ namespace OIIO
             }
             else
             {
-                w = MathF.Sqrt(w) - 3.0f;
+                w = sqrtf(w) - 3.0f;
                 p = -0.000200214257f;
                 p = madd(p, w, 0.000100950558f);
                 p = madd(p, w, 0.00134934322f);
@@ -573,7 +571,7 @@ namespace OIIO
             {
                 return (float)(+M_PI_2);
             }
-            return MathF.Asin(x);
+            return std.asin(x);
         }
 
         // Safe (clamping) arccosine: clamp to the valid domain.
@@ -587,7 +585,7 @@ namespace OIIO
             {
                 return 0.0f;
             }
-            return MathF.Acos(x);
+            return std.acos(x);
         }
 
         public static float safe_log2(float x)
@@ -600,7 +598,7 @@ namespace OIIO
             {
                 x = float_max;
             }
-            return MathF.Log2(x);
+            return std.log2(x);
         }
 
         public static float safe_log(float x)
@@ -613,7 +611,7 @@ namespace OIIO
             {
                 x = float_max;
             }
-            return MathF.Log(x);
+            return std.log(x);
         }
 
         public static float safe_log10(float x)
@@ -626,7 +624,7 @@ namespace OIIO
             {
                 x = float_max;
             }
-            return MathF.Log10(x);
+            return log10f(x);
         }
 
         public static float safe_pow(float x, float y)
@@ -640,11 +638,11 @@ namespace OIIO
                 return 0.0f;
             }
             // if x is negative, only deal with integer powers
-            if ((x < 0.0f) && (y != MathF.Floor(y)))
+            if ((x < 0.0f) && (y != floor(y)))
             {
                 return 0.0f;
             }
-            float r = MathF.Pow(x, y);
+            float r = std.pow(x, y);
             // Clamp to avoid returning Inf.
             return clamp(r, -float_max, float_max);
         }

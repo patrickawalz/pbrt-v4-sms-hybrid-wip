@@ -143,7 +143,7 @@ namespace OSL.pvt
                 }
                 if (code[i].opname() == Strings.op_exit)
                 {
-                    m_first_return = Math.Min(m_first_return, i);
+                    m_first_return = std.min(m_first_return, i);
                 }
             }
         }
@@ -454,7 +454,7 @@ namespace OSL.pvt
             int n = derivs ? 3 : 1;
             int size = (int)t.size() * n;
             m_il_local_mem += size;
-            return ll.op_alloca(size, align > 0 ? align : Math.Max(4, Math.Min(16, t.basesize())), name);
+            return ll.op_alloca(size, align > 0 ? align : std.max(4, std.min(16, t.basesize())), name);
         }
 
         public bool can_treat_param_as_local(Symbol sym)
@@ -515,7 +515,7 @@ namespace OSL.pvt
             TypeDesc t = sym.typespec().simpletype();
             if (t.arraylen != 0 || has_derivs)
             {
-                int d = deriv * Math.Max(1, t.arraylen);
+                int d = deriv * std.max(1, t.arraylen);
                 if (arrayindex != null && d != 0)
                 {
                     arrayindex = ll.op_add(arrayindex, ll.constant(d));
@@ -590,7 +590,7 @@ namespace OSL.pvt
             TypeDesc t = type.simpletype();
             if (t.arraylen != 0 || deriv != 0)
             {
-                int d = deriv * Math.Max(1, t.arraylen);
+                int d = deriv * std.max(1, t.arraylen);
                 if (arrayindex != null)
                 {
                     arrayindex = d != 0 ? ll.op_add(arrayindex, ll.constant(d)) : arrayindex;
@@ -736,7 +736,7 @@ namespace OSL.pvt
             TypeDesc t = type.simpletype();
             if (t.arraylen != 0 || deriv != 0)
             {
-                int d = deriv * Math.Max(1, t.arraylen);
+                int d = deriv * std.max(1, t.arraylen);
                 if (arrayindex != null)
                 {
                     arrayindex = d != 0 ? ll.op_add(arrayindex, ll.constant(d)) : arrayindex;
@@ -890,7 +890,7 @@ namespace OSL.pvt
             {
                 ILValue resultptr = il_get_pointer(Result);
                 ILValue srcptr = il_get_pointer(Src);
-                int len = Math.Min(Result.size(), Src.size());
+                int len = std.min(Result.size(), Src.size());
                 int align = result_t.is_closure_based() ? sizeof(void*) : result_t.simpletype().basesize();
                 if (Result.has_derivs() && Src.has_derivs())
                 {
@@ -914,7 +914,7 @@ namespace OSL.pvt
             {
                 if (rt.is_array() && arrayindex == -1)
                 {
-                    int num_elements = Math.Min(rt.numelements(), src_t.simpletype().numelements());
+                    int num_elements = std.min(rt.numelements(), src_t.simpletype().numelements());
                     for (int a = 0; a < num_elements; ++a)
                     {
                         ILValue const_arrind = ll.constant(a);
@@ -1257,7 +1257,7 @@ namespace OSL.pvt
                     {
                         continue;
                     }
-                    int arraylen = Math.Max(1, sym.typespec().arraylength());
+                    int arraylen = std.max(1, sym.typespec().arraylength());
                     int derivSize = sym.has_derivs() ? 3 : 1;
                     ts.make_array(arraylen * derivSize);
                     m_groupdata_field_names.Add(Fmt.format("lay{}param_{}_", layer, sym.name()));

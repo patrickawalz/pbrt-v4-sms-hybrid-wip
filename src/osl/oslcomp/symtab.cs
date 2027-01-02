@@ -101,19 +101,19 @@ namespace OSL
                 int count = type.basevalues();
                 if (type.basetype == TypeDesc.FLOAT)
                 {
-                    set_dataptr(SymArena.Absolute, new float[Math.Max(count, 1)]);
+                    set_dataptr(SymArena.Absolute, new float[std.max(count, 1)]);
                 }
                 else if (type.basetype == TypeDesc.INT)
                 {
-                    set_dataptr(SymArena.Absolute, new int[Math.Max(count, 1)]);
+                    set_dataptr(SymArena.Absolute, new int[std.max(count, 1)]);
                 }
                 else if (type.basetype == TypeDesc.STRING)
                 {
-                    set_dataptr(SymArena.Absolute, new ustring[Math.Max(count, 1)]);
+                    set_dataptr(SymArena.Absolute, new ustring[std.max(count, 1)]);
                 }
                 else
                 {
-                    set_dataptr(SymArena.Absolute, new byte[Math.Max(type.size(), 1)]);
+                    set_dataptr(SymArena.Absolute, new byte[std.max(type.size(), 1)]);
                 }
             }
 

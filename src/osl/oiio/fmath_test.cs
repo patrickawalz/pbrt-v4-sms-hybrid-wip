@@ -68,10 +68,10 @@ namespace OIIO
             for (int i = -20; i <= 20; ++i)
             {
                 float x = i * 0.15f;
-                EXPECT_NEAR(fmath.fast_sin(x), MathF.Sin(x), 1e-5);
-                EXPECT_NEAR(fmath.fast_cos(x), MathF.Cos(x), 1e-5);
-                EXPECT_NEAR(fmath.fast_exp(x), MathF.Exp(x), 1e-4 * MathF.Exp(x));
-                EXPECT_NEAR(fmath.fast_tanh(x), MathF.Tanh(x), 1e-5);
+                EXPECT_NEAR(fmath.fast_sin(x), std.sin(x), 1e-5);
+                EXPECT_NEAR(fmath.fast_cos(x), std.cos(x), 1e-5);
+                EXPECT_NEAR(fmath.fast_exp(x), std.exp(x), 1e-4 * std.exp(x));
+                EXPECT_NEAR(fmath.fast_tanh(x), std.tanh(x), 1e-5);
             }
         }
 

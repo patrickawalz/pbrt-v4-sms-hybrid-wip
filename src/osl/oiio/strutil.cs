@@ -67,7 +67,7 @@ namespace OIIO
             {
                 pos = m_len;
             }
-            int len = Math.Min(n, m_len - pos);
+            int len = std.min(n, m_len - pos);
             return new string_view(m_s, m_pos + pos, len);
         }
 
@@ -85,7 +85,7 @@ namespace OIIO
 
         public int find_last_of(char c, int from = int.MaxValue)
         {
-            for (int i = Math.Min(from, m_len - 1); i >= 0; --i)
+            for (int i = std.min(from, m_len - 1); i >= 0; --i)
             {
                 if (m_s[m_pos + i] == c)
                 {
@@ -622,7 +622,7 @@ namespace OIIO
         private static string two_digit_exp(int e, bool upper)
         {
             string sign = e < 0 ? "-" : "+";
-            int a = Math.Abs(e);
+            int a = std.abs(e);
             return (upper ? "E" : "e") + sign + (a < 10 ? "0" : "") + a;
         }
 
@@ -664,7 +664,7 @@ namespace OIIO
             }
             else
             {
-                result = v.ToString("F" + Math.Max(0, prec - 1 - x), CultureInfo.InvariantCulture);
+                result = v.ToString("F" + std.max(0, prec - 1 - x), CultureInfo.InvariantCulture);
                 if (!alt && result.Contains("."))
                 {
                     result = result.TrimEnd('0').TrimEnd('.');
@@ -1023,7 +1023,7 @@ namespace OIIO
                 }
                 else
                 {
-                    text = float_body(Math.Abs(v), isfloat, type, prec, alt);
+                    text = float_body(std.abs(v), isfloat, type, prec, alt);
                 }
                 prefix = negative ? "-" : (sign == '+' ? "+" : (sign == ' ' ? " " : ""));
             }
@@ -1283,7 +1283,7 @@ namespace OIIO
         {
             try
             {
-                return Console.IsOutputRedirected ? 80 : Math.Max(20, Console.WindowWidth);
+                return Console.IsOutputRedirected ? 80 : std.max(20, Console.WindowWidth);
             }
             catch (Exception)
             {
@@ -1371,7 +1371,7 @@ namespace OIIO
         /// scalar (int, float, double, string, ustring), or an array (int[], float[], string[], ustring[], Vec3[], Color3[]).
         public static object copy_values(TypeDesc type, int nvalues, object val)
         {
-            int count = Math.Max(1, type.basevalues()) * nvalues;
+            int count = std.max(1, type.basevalues()) * nvalues;
             if (type.basetype == TypeDesc.INT)
             {
                 int[] r = new int[count];
@@ -1381,7 +1381,7 @@ namespace OIIO
                 }
                 else if (val is int[])
                 {
-                    Array.Copy((int[])val, r, Math.Min(count, ((int[])val).Length));
+                    Array.Copy((int[])val, r, std.min(count, ((int[])val).Length));
                 }
                 return r;
             }
@@ -1398,7 +1398,7 @@ namespace OIIO
                 }
                 else if (val is float[])
                 {
-                    Array.Copy((float[])val, r, Math.Min(count, ((float[])val).Length));
+                    Array.Copy((float[])val, r, std.min(count, ((float[])val).Length));
                 }
                 else if (val is Vec3)
                 {
@@ -1442,7 +1442,7 @@ namespace OIIO
                 else if (val is string[])
                 {
                     string[] s = (string[])val;
-                    for (int i = 0; i < Math.Min(count, s.Length); ++i)
+                    for (int i = 0; i < std.min(count, s.Length); ++i)
                     {
                         r[i] = new ustring(s[i]);
                     }
@@ -1450,7 +1450,7 @@ namespace OIIO
                 else if (val is ustring[])
                 {
                     ustring[] s = (ustring[])val;
-                    for (int i = 0; i < Math.Min(count, s.Length); ++i)
+                    for (int i = 0; i < std.min(count, s.Length); ++i)
                     {
                         r[i] = s[i];
                     }

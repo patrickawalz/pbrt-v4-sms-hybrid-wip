@@ -13,7 +13,7 @@ namespace OSL
     {
         public static Vec3 normalize(Vec3 v)
         {
-            float l = MathF.Sqrt(v.dot(v));
+            float l = std.sqrt(v.dot(v));
             if (l == 0.0f)
             {
                 return v;
@@ -23,7 +23,7 @@ namespace OSL
 
         public static Vec3 normalized(Vec3 v)
         {
-            float l = MathF.Sqrt(v.dot(v));
+            float l = std.sqrt(v.dot(v));
             if (l == 0.0f)
             {
                 return new Vec3(0.0f, 0.0f, 0.0f);
@@ -55,7 +55,7 @@ namespace OSL
 
         public static TangentFrame from_normal(Vec3 n)
         {
-            float sign = MathF.CopySign(1.0f, n.z);
+            float sign = copysignf(1.0f, n.z);
             float a = -1 / (sign + n.z);
             float b = n.x * n.y * a;
             TangentFrame f;
@@ -71,7 +71,7 @@ namespace OSL
             float xlen2 = x.dot(x);
             if (xlen2 > 0)
             {
-                x *= 1.0f / MathF.Sqrt(xlen2);
+                x *= 1.0f / sqrtf(xlen2);
                 TangentFrame f;
                 f.u = x;
                 f.v = n.cross(x);
@@ -105,8 +105,8 @@ namespace OSL
     {
         public static void to_unit_disk(ref float x, ref float y)
         {
-            const float PI_OVER_4 = (float)(Math.PI / 4);
-            const float PI_OVER_2 = (float)(Math.PI / 2);
+            const float PI_OVER_4 = (float)M_PI_4;
+            const float PI_OVER_2 = (float)M_PI_2;
             float phi;
             float r;
             float a = 2 * x - 1;
@@ -138,18 +138,18 @@ namespace OSL
         public static void sample_cosine_hemisphere(Vec3 N, float rndx, float rndy, out Vec3 outv, out float pdf)
         {
             to_unit_disk(ref rndx, ref rndy);
-            float cos_theta = MathF.Sqrt(MathF.Max(1 - rndx * rndx - rndy * rndy, 0.0f));
+            float cos_theta = sqrtf(std.max(1 - rndx * rndx - rndy * rndy, 0.0f));
             outv = TangentFrame.from_normal(N).get(rndx, rndy, cos_theta);
-            pdf = cos_theta * (float)(1.0 / Math.PI);
+            pdf = cos_theta * (float)M_1_PI;
         }
 
         public static void sample_uniform_hemisphere(Vec3 N, float rndx, float rndy, out Vec3 outv, out float pdf)
         {
-            float phi = (float)(2 * Math.PI) * rndx;
+            float phi = (float)(2 * M_PI) * rndx;
             float cos_theta = rndy;
-            float sin_theta = MathF.Sqrt(1 - cos_theta * cos_theta);
-            outv = TangentFrame.from_normal(N).get(sin_theta * MathF.Cos(phi), sin_theta * MathF.Sin(phi), cos_theta);
-            pdf = (float)(0.5 * (1.0 / Math.PI));
+            float sin_theta = sqrtf(1 - cos_theta * cos_theta);
+            outv = TangentFrame.from_normal(N).get(sin_theta * std.cos(phi), sin_theta * std.sin(phi), cos_theta);
+            pdf = (float)(0.5 * M_1_PI);
         }
     }
 
@@ -183,11 +183,11 @@ namespace OSL
             switch (mode)
             {
                 case MISMode.WEIGHT_WEIGHT:
-                    return MathF.Min(other_pdf, MAX) * mis;
+                    return std.min(other_pdf, MAX) * mis;
                 case MISMode.WEIGHT_EVAL:
                     return mis;
                 case MISMode.EVAL_WEIGHT:
-                    return mis * ((other_pdf > sampled_pdf) ? MathF.Min(1 / r, MAX) : r);
+                    return mis * ((other_pdf > sampled_pdf) ? std.min(1 / r, MAX) : r);
             }
             return 0;
         }

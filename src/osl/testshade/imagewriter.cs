@@ -93,7 +93,7 @@ namespace OSL.TestShade
                 else if (isint32)
                 {
                     // float to int32 as OIIO converts: the float is a fraction of the range of the integer type
-                    double scaled = Math.Round((double)v * 2147483647.0, MidpointRounding.AwayFromZero);
+                    double scaled = std.round((double)v * 2147483647.0);
                     int iv = scaled >= 2147483647.0 ? int.MaxValue : (scaled <= -2147483648.0 ? int.MinValue : (int)scaled);
                     BitConverter.GetBytes(iv).CopyTo(data, i * 4);
                 }

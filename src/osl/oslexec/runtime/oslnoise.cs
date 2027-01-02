@@ -849,12 +849,12 @@ namespace OSL
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static float wrap(float s, float period)
             {
-                period = MathF.Floor(period);
+                period = floorf(period);
                 if (period < 1.0f)
                 {
                     period = 1.0f;
                 }
-                return s - period * MathF.Floor(s / period);
+                return s - period * floorf(s / period);
             }
 
             // Scalar results of cellnoise (hash == false) and hashnoise (hash == true)

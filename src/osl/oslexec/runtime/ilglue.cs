@@ -848,7 +848,7 @@ namespace OSL.pvt
             {
                 TypeDesc td = TypeDescBits.from_long(type);
                 int udata_size = (userdata_has_derivs != 0 ? 3 : 1) * (int)td.size();
-                int n = Math.Min(symbol_data_size, udata_size);
+                int n = std.min(symbol_data_size, udata_size);
                 Buffer.MemoryCopy(userdata_data, symbol_data, n, n);
                 if (symbol_data_size > udata_size)
                 {
@@ -899,7 +899,7 @@ namespace OSL.pvt
         public static float osl_area(void* P_)
         {
             Vec3 N = calculatenormal(P_, false);
-            return MathF.Sqrt(N.x * N.x + N.y * N.y + N.z * N.z);
+            return sqrtf(N.x * N.x + N.y * N.y + N.z * N.z);
         }
 
         // ------------------------------------------------------------------------------------------------------------------------------------

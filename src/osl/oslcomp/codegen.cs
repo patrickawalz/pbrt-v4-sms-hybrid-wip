@@ -130,7 +130,7 @@ namespace OSL
                     }
                     if (arraylen != 0 || arr != 0)
                     {
-                        arr = Math.Max(1, arraylen) * Math.Max(1, arr);
+                        arr = std.max(1, arraylen) * std.max(1, arr);
                         type.make_array(arr);
                     }
                     Symbol sym = new Symbol(fieldname, type, symtype, node);
@@ -182,7 +182,7 @@ namespace OSL
                 }
                 ustring name = new ustring("$const" + (++m_next_const));
                 ConstantSymbol s = new ConstantSymbol(name, type);
-                Array.Copy(val, (Array)s.dataptr(), Math.Min(val.Length, ((Array)s.dataptr()).Length));
+                Array.Copy(val, (Array)s.dataptr(), std.min(val.Length, ((Array)s.dataptr()).Length));
                 symtab().insert(s);
                 m_const_syms.Add(s);
                 return s;
@@ -194,7 +194,7 @@ namespace OSL
                 {
                     return false;
                 }
-                int n = Math.Min(a.Length, b.Length);
+                int n = std.min(a.Length, b.Length);
                 for (int i = 0; i < n; ++i)
                 {
                     if (!a.GetValue(i).Equals(b.GetValue(i)))

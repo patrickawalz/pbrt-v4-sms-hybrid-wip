@@ -74,7 +74,7 @@ namespace OSL
             }
             float num = 0.25f * Bsdl.ONEOVERPI * (1 - g * g);
             float den = 1 + g * g + 2.0f * g * costheta;
-            return num / MathF.Sqrt(den * den * den);
+            return num / std.sqrt(den * den * den);
         }
 
         private static float phase_func(float costheta, float g1, float g2, float blend)
@@ -99,7 +99,7 @@ namespace OSL
                 x = (sample.x - blend) / (1 - blend);
             }
             float cosTheta;
-            if (MathF.Abs(g) < 1e-3f)
+            if (fabsf(g) < 1e-3f)
             {
                 cosTheta = 1 - 2 * x;
             }
@@ -108,7 +108,7 @@ namespace OSL
                 float k = (1 - g * g) / (1 - g + 2 * g * x);
                 cosTheta = (1 + g * g - k * k) / (2 * g);
             }
-            float sinTheta = MathF.Sqrt(Bsdl.MAX(0.0f, 1.0f - cosTheta * cosTheta));
+            float sinTheta = sqrtf(Bsdl.MAX(0.0f, 1.0f - cosTheta * cosTheta));
             float phi = 2 * sample.y;
             float cosPhi = fmath.fast_cospi(phi);
             float sinPhi = fmath.fast_sinpi(phi);
@@ -212,7 +212,7 @@ namespace OSL
         private static Color3 transmittance(Color3 sigma_t, float distance)
         {
             // Beer-Lambert law
-            return new Color3(MathF.Exp(-sigma_t.x * distance), MathF.Exp(-sigma_t.y * distance), MathF.Exp(-sigma_t.z * distance));
+            return new Color3(std.exp(-sigma_t.x * distance), std.exp(-sigma_t.y * distance), std.exp(-sigma_t.z * distance));
         }
 
         /// Lets the ray scatter inside the medium before it reaches the surface. Returns true if it did (r is the scattered ray then)
@@ -264,7 +264,7 @@ namespace OSL
 
             // sample distance along the ray using the selected channel's sigma_t
             float sigma_t_channel = current_params.sigma_t[channel];
-            float t_volume = -MathF.Log(1.0f - rand.x) / sigma_t_channel;
+            float t_volume = -logf(1.0f - rand.x) / sigma_t_channel;
             bool scatter = t_volume < hit.t;
             float t = scatter ? t_volume : hit.t;
             Color3 tr = transmittance(current_params.sigma_t, t);

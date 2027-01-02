@@ -46,7 +46,7 @@ namespace OSL
 
         public static float MAX_ABS_XYZ(Vec3 v)
         {
-            return stdmax(MathF.Abs(v.x), stdmax(MathF.Abs(v.y), MathF.Abs(v.z)));
+            return stdmax(std.abs(v.x), stdmax(std.abs(v.y), std.abs(v.z)));
         }
 
         public static float MAX_RGB(Color3 c)
@@ -122,41 +122,41 @@ namespace OSL
         public static Vec3 sample_cos_hemisphere(float randu, float randv)
         {
             float a = 2 * randu - 1;
-            float qa = MathF.Abs(a);
+            float qa = std.abs(a);
             float b = 2 * randv - 1;
-            float qb = MathF.Abs(b);
+            float qb = std.abs(b);
             float rad = qa > qb ? qa : qb;
             float phi = qa > qb ? qb / qa : ((qa == qb) ? 1.0f : 2 - qa / qb);
-            float x = MathF.CopySign(rad * fast_cos_quadrant(phi), a);
-            float y = MathF.CopySign(rad * fast_sin_quadrant(phi), b);
-            return new Vec3(x, y, MathF.Sqrt(1 - rad * rad));
+            float x = copysignf(rad * fast_cos_quadrant(phi), a);
+            float y = copysignf(rad * fast_sin_quadrant(phi), b);
+            return new Vec3(x, y, sqrtf(1 - rad * rad));
         }
 
         public static Vec3 sample_uniform_hemisphere(float randu, float randv)
         {
             float a = 2 * randu - 1;
-            float qa = MathF.Abs(a);
+            float qa = std.abs(a);
             float b = 2 * randv - 1;
-            float qb = MathF.Abs(b);
+            float qb = std.abs(b);
             float rad = qa > qb ? qa : qb;
             float phi = qa > qb ? qb / qa : ((qa == qb) ? 1.0f : 2 - qa / qb);
-            float x = MathF.CopySign(rad * fast_cos_quadrant(phi), a);
-            float y = MathF.CopySign(rad * fast_sin_quadrant(phi), b);
+            float x = copysignf(rad * fast_cos_quadrant(phi), a);
+            float y = copysignf(rad * fast_sin_quadrant(phi), b);
             float cos_theta = 1 - rad * rad;
-            float sin_theta = MathF.Sqrt(2 - rad * rad);
+            float sin_theta = sqrtf(2 - rad * rad);
             return new Vec3(sin_theta * x, sin_theta * y, cos_theta);
         }
 
         public static Vec2f square_to_unit_disc(Vec2f rnd)
         {
             float a = 2 * rnd.x - 1;
-            float qa = MathF.Abs(a);
+            float qa = std.abs(a);
             float b = 2 * rnd.y - 1;
-            float qb = MathF.Abs(b);
+            float qb = std.abs(b);
             float rad = qa > qb ? qa : qb;
             float phi = qa > qb ? qb / qa : ((qa == qb) ? 1.0f : 2 - qa / qb);
-            float x = MathF.CopySign(rad * fast_cos_quadrant(phi), a);
-            float y = MathF.CopySign(rad * fast_sin_quadrant(phi), b);
+            float x = copysignf(rad * fast_cos_quadrant(phi), a);
+            float y = copysignf(rad * fast_sin_quadrant(phi), b);
             return new Vec2f(x, y);
         }
 
@@ -189,7 +189,7 @@ namespace OSL
             float arg = 1 - (neta * neta * (1 - (cosi * cosi)));
             if (arg >= 0)
             {
-                float dnp = MathF.Sqrt(arg);
+                float dnp = sqrtf(arg);
                 float nK = (neta * cosi) - dnp;
                 R = V3.normalized(E * (-neta) + Nn * nK);
             }
@@ -211,11 +211,11 @@ namespace OSL
             {
                 eta = 1.0f / eta;
             }
-            float c = MathF.Abs(cosi);
+            float c = fabsf(cosi);
             float g = eta * eta - 1 + c * c;
             if (g > 0)
             {
-                g = MathF.Sqrt(g);
+                g = sqrtf(g);
                 float A = (g - c) / (g + c);
                 float B = (c * (g + c) - 1) / (c * (g - c) + 1);
                 return 0.5f * A * A * (1 + B * B);
@@ -343,7 +343,7 @@ namespace OSL
         public static Power sqrt(Power x)
         {
             x = x.clamped(0.0f, float.MaxValue);
-            return new Power(MathF.Sqrt(x.d0), MathF.Sqrt(x.d1), MathF.Sqrt(x.d2));
+            return new Power(std.sqrt(x.d0), std.sqrt(x.d1), std.sqrt(x.d2));
         }
 
         public static Power operator -(Power o)
@@ -490,7 +490,7 @@ namespace OSL
                 V = wo.cross(Ngf);
                 if (Bsdl.MAX_ABS_XYZ(V) < 1e-4f)
                 {
-                    float s = MathF.CopySign(1.0f, wo.z);
+                    float s = copysignf(1.0f, wo.z);
                     float a = -1.0f / (s + wo.z);
                     V = new Vec3(wo.x * wo.y * a, s + Bsdl.SQR(wo.y) * a, -wo.y);
                 }
@@ -535,7 +535,7 @@ namespace OSL
 
         private static void ortho_build(Vec3 Z, out Vec3 X, out Vec3 Y)
         {
-            float s = MathF.CopySign(1.0f, Z.z);
+            float s = copysignf(1.0f, Z.z);
             float a = -1.0f / (s + Z.z);
             float b = Z.x * Z.y * a;
             X = new Vec3(1.0f + s * Z.x * Z.x * a, s * b, -s * Z.x);
@@ -553,7 +553,7 @@ namespace OSL
             this.Z = Z;
             X = _X;
             Y = new Vec3();
-            if (Bsdl.MAX_ABS_XYZ(X) < 1e-4f || MathF.Abs(Z.dot(V3.normalized(X))) > 0.999f)
+            if (Bsdl.MAX_ABS_XYZ(X) < 1e-4f || fabsf(Z.dot(V3.normalized(X))) > 0.999f)
             {
                 ortho_build(Z, out X, out Y);
             }
@@ -630,8 +630,8 @@ namespace OSL
             Vec3 T2 = T1.cross(V);
             Vec2f p = Bsdl.square_to_unit_disc(new Vec2f(randu, randv));
             float s = 0.5f * (1 + V.z);
-            float p2o = s * p.y + (1 - s) * MathF.Sqrt(1 - p.x * p.x);
-            float p3 = MathF.Sqrt(Bsdl.stdmax(1.0f - Bsdl.SQR(p.x) - Bsdl.SQR(p2o), 0.0f));
+            float p2o = s * p.y + (1 - s) * sqrtf(1 - p.x * p.x);
+            float p3 = std.sqrt(Bsdl.stdmax(1.0f - Bsdl.SQR(p.x) - Bsdl.SQR(p2o), 0.0f));
             Vec3 N = p.x * T1 + p2o * T2 + p3 * V;
             return V3.normalized(new Vec3(ax * N.x, ay * N.y, Bsdl.stdmax(N.z, 0.0f)));
         }
@@ -642,13 +642,13 @@ namespace OSL
             Vec3 i_std = V3.normalized(new Vec3(wo.x * ax, wo.y * ay, wo.z));
             float phi = 2.0f * Bsdl.PI * randu;
             float a = Bsdl.CLAMP(Bsdl.stdmin(ax, ay), 0.0f, 1.0f);
-            float s = 1 + MathF.Sqrt(Bsdl.SQR(wo.x) + Bsdl.SQR(wo.y));
+            float s = 1 + std.sqrt(Bsdl.SQR(wo.x) + Bsdl.SQR(wo.y));
             float a2 = Bsdl.SQR(a);
             float s2 = Bsdl.SQR(s);
             float k = (1 - a2) * s2 / (s2 + a2 * Bsdl.SQR(wo.z));
             float b = k * i_std.z;
             float z = (1 - randv) * (1 + b) - b;
-            float sinTheta = MathF.Sqrt(Bsdl.CLAMP(1 - Bsdl.SQR(z), 0.0f, 1.0f));
+            float sinTheta = sqrtf(Bsdl.CLAMP(1 - Bsdl.SQR(z), 0.0f, 1.0f));
             Vec3 o_std = new Vec3(sinTheta * fmath.fast_cos(phi), sinTheta * fmath.fast_sin(phi), z);
             Vec3 m_std = i_std + o_std;
             return V3.normalized(new Vec3(m_std.x * ax, m_std.y * ay, m_std.z));
@@ -659,9 +659,9 @@ namespace OSL
         {
             Vec2f ai = new Vec2f(wo.x * ax, wo.y * ay);
             float len2 = ai.x * ai.x + ai.y * ai.y;
-            float t = MathF.Sqrt(len2 + Bsdl.SQR(wo.z));
+            float t = sqrtf(len2 + Bsdl.SQR(wo.z));
             float a = Bsdl.CLAMP(Bsdl.stdmin(ax, ay), 0.0f, 1.0f);
-            float s = 1 + MathF.Sqrt(Bsdl.SQR(wo.x) + Bsdl.SQR(wo.y));
+            float s = 1 + std.sqrt(Bsdl.SQR(wo.x) + Bsdl.SQR(wo.y));
             float a2 = Bsdl.SQR(a);
             float s2 = Bsdl.SQR(s);
             float k = (1 - a2) * s2 / (s2 + a2 * Bsdl.SQR(wo.z));
@@ -726,7 +726,7 @@ namespace OSL
             float[] storedE = table.data;
             float rf = roughness * (table.Nr - 1);
             int ra = (int)rf;
-            int rb = Math.Min(ra + 1, table.Nr - 1);
+            int rb = std.min(ra + 1, table.Nr - 1);
             rf -= ra;
             if (table.Nf == 1)
             {
@@ -736,7 +736,7 @@ namespace OSL
             {
                 float ff = fresnel_index * (table.Nf - 1);
                 int fa = (int)ff;
-                int fb = Math.Min(fa + 1, table.Nf - 1);
+                int fb = std.min(fa + 1, table.Nf - 1);
                 ff -= fa;
                 return Bsdl.LERP(ff,
                                  Bsdl.LERP(rf, storedE[(fa * table.Nr + ra) * table.Nc + i], storedE[(fa * table.Nr + rb) * table.Nc + i]),

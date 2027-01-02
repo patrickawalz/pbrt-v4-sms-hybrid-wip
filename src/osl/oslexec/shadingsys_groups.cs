@@ -259,7 +259,7 @@ namespace OSL.pvt
                             end = optstring.Length;
                         }
                         value = optstring.Substring(i + 1, end - i - 1);
-                        i = Math.Min(optstring.Length, end + 1);
+                        i = std.min(optstring.Length, end + 1);
                     }
                     else
                     {
@@ -591,7 +591,7 @@ namespace OSL.pvt
             if (name == "num_layers" && type == TypeDescs.TypeInt) { val = group.nlayers(); return true; }
             if (name == "layer_names" && type.basetype == TypeDesc.STRING)
             {
-                int n = Math.Min(type.numelements(), group.nlayers());
+                int n = std.min(type.numelements(), group.nlayers());
                 string[] r = new string[type.numelements()];
                 for (int i = 0; i < r.Length; ++i)
                 {
@@ -778,7 +778,7 @@ namespace OSL.pvt
             o.Append("  Time loading masters: ").Append(Strutil.timeintervalformat(m_stat_master_load_time, 2)).Append("\n");
             o.Append("  Shading groups:   ").Append(m_stat_groups).Append("\n");
             o.Append("    Total instances in all groups: ").Append(m_stat_groupinstances).Append("\n");
-            float iperg = (float)m_stat_groupinstances / Math.Max(m_stat_groups, 1);
+            float iperg = (float)m_stat_groupinstances / std.max(m_stat_groups, 1);
             o.Append("    Avg instances per group: ").Append(Fmt.format("{:.1f}", iperg)).Append("\n");
             o.Append("  Shading contexts: ").Append(m_stat_contexts).Append("\n");
             if (m_countlayerexecs)
@@ -801,16 +801,16 @@ namespace OSL.pvt
             if (m_stat_instances_compiled > 0 || m_stat_groups_compiled > 0)
             {
                 o.Append(Fmt.format("  Optimized {} ops to {} ({:.1f}%)\n", m_stat_preopt_ops, m_stat_postopt_ops,
-                                    100.0 * ((double)m_stat_postopt_ops / Math.Max(1, m_stat_preopt_ops) - 1.0)));
+                                    100.0 * ((double)m_stat_postopt_ops / std.max(1, m_stat_preopt_ops) - 1.0)));
                 o.Append(Fmt.format("  Optimized {} symbols to {} ({:.1f}%)\n", m_stat_preopt_syms, m_stat_postopt_syms,
-                                    100.0 * ((double)m_stat_postopt_syms / Math.Max(1, m_stat_preopt_syms) - 1.0)));
+                                    100.0 * ((double)m_stat_postopt_syms / std.max(1, m_stat_preopt_syms) - 1.0)));
                 o.Append(Fmt.format("  Optimized {} useparam ops into {} llvm run layer calls\n", m_stat_useparam_ops, m_stat_call_layers_inserted));
             }
             o.Append(Fmt.format("  Constant connections eliminated: {}\n", m_stat_const_connections));
             o.Append(Fmt.format("  Global connections eliminated: {}\n", m_stat_global_connections));
             o.Append(Fmt.format("  Middlemen eliminated: {}\n", m_stat_middlemen_eliminated));
             o.Append(Fmt.format("  Derivatives needed on {} / {} symbols ({:.1f}%)\n", m_stat_syms_with_derivs, m_stat_postopt_syms,
-                                (100.0 * m_stat_syms_with_derivs) / Math.Max(m_stat_postopt_syms, 1)));
+                                (100.0 * m_stat_syms_with_derivs) / std.max(m_stat_postopt_syms, 1)));
             o.Append("  Runtime optimization cost: ").Append(Strutil.timeintervalformat(m_stat_optimization_time, 2)).Append("\n");
             o.Append("    locking:                   ").Append(Strutil.timeintervalformat(m_stat_opt_locking_time, 2)).Append("\n");
             o.Append("    runtime specialization:    ").Append(Strutil.timeintervalformat(m_stat_specialization_time, 2)).Append("\n");
@@ -919,7 +919,7 @@ namespace OSL.pvt
                     {
                         return;
                     }
-                    int n = Math.Min(snap.ranked.Count, m_stat_rank_groups);
+                    int n = std.min(snap.ranked.Count, m_stat_rank_groups);
                     o.Append("      Top shader groups:\n");
                     for (int i = 0; i < n; ++i)
                     {
@@ -1363,7 +1363,7 @@ namespace OSL.pvt
                     if (type.is_unsized_array())
                     {
                         // For unsized arrays, now set the size based on how many values we actually read.
-                        type.arraylen = Math.Max(1, i / type.aggregate);
+                        type.arraylen = std.max(1, i / type.aggregate);
                     }
                     // Zero-pad if we parsed fewer values than we needed
                     while (intvals.Count < type.numelements() * type.aggregate)
@@ -1389,7 +1389,7 @@ namespace OSL.pvt
                     }
                     if (type.is_unsized_array())
                     {
-                        type.arraylen = Math.Max(1, i / type.aggregate);
+                        type.arraylen = std.max(1, i / type.aggregate);
                     }
                     while (floatvals.Count < type.numelements() * type.aggregate)
                     {
@@ -1425,7 +1425,7 @@ namespace OSL.pvt
                     }
                     if (type.is_unsized_array())
                     {
-                        type.arraylen = Math.Max(1, i / type.aggregate);
+                        type.arraylen = std.max(1, i / type.aggregate);
                     }
                     while (stringvals.Count < type.numelements() * type.aggregate)
                     {
@@ -1548,16 +1548,16 @@ namespace OSL.pvt
                 string msg = Fmt.format("ShaderGroupBegin: error parsing group description: {}\n        group: {}", errdesc, g.name());
                 if (errstatement.Length == 0)
                 {
-                    int offset = Math.Min(p.data_offset(), Math.Max(0, groupspec.Length - 1));
+                    int offset = std.min(p.data_offset(), std.max(0, groupspec.Length - 1));
                     int a = groupspec.Length == 0 ? -1 : groupspec.LastIndexOf(';', offset);
                     int b = groupspec.Length == 0 ? -1 : groupspec.LastIndexOf(',', offset);
-                    int begin_stmt = a < 0 ? b : (b < 0 ? a : Math.Min(a, b));
+                    int begin_stmt = a < 0 ? b : (b < 0 ? a : std.min(a, b));
                     int end_stmt = groupspec.IndexOf(';', begin_stmt + 1);
                     if (end_stmt < 0)
                     {
                         end_stmt = groupspec.Length;
                     }
-                    errstatement = groupspec.Substring(begin_stmt + 1, Math.Min(end_stmt - begin_stmt, groupspec.Length - (begin_stmt + 1)));
+                    errstatement = groupspec.Substring(begin_stmt + 1, std.min(end_stmt - begin_stmt, groupspec.Length - (begin_stmt + 1)));
                 }
                 if (errstatement.Length != 0)
                 {
@@ -1651,11 +1651,11 @@ namespace OSL.pvt
                 }
                 else if (val is int[] ia)
                 {
-                    Buffer.BlockCopy(ia, 0, payload, 0, Math.Min(size, ia.Length * 4));
+                    Buffer.BlockCopy(ia, 0, payload, 0, std.min(size, ia.Length * 4));
                 }
                 else if (val is float[] fa)
                 {
-                    Buffer.BlockCopy(fa, 0, payload, 0, Math.Min(size, fa.Length * 4));
+                    Buffer.BlockCopy(fa, 0, payload, 0, std.min(size, fa.Length * 4));
                 }
                 else if (val is int iv)
                 {
@@ -2080,7 +2080,7 @@ namespace OSL.pvt
             // Spawn a bunch of threads to do this in parallel -- just call this routine again (with threads=1) for each thread.
             if (nthreads < 1)  // threads <= 0 means use all hardware available
             {
-                nthreads = Math.Min(Environment.ProcessorCount, m_groups_to_compile_count);
+                nthreads = std.min(Environment.ProcessorCount, m_groups_to_compile_count);
             }
             if (nthreads > 1)
             {

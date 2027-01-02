@@ -36,7 +36,7 @@ namespace OSL
         public float dot(Vec3 b) { return x * b.x + y * b.y + z * b.z; }
         public Vec3 cross(Vec3 b) { return new Vec3(y * b.z - z * b.y, z * b.x - x * b.z, x * b.y - y * b.x); }
         public float length2() { return dot(this); }
-        public float length() { return MathF.Sqrt(length2()); }
+        public float length() { return std.sqrt(length2()); }
         public override string ToString() { return "(" + x + ", " + y + ", " + z + ")"; }
     }
 

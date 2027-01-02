@@ -933,47 +933,47 @@ namespace OSL
 
         public static float osl_floor_ff(float x)
         {
-            return MathF.Floor(x);
+            return floorf(x);
         }
 
         public static void osl_floor_vv(void* r, void* x_)
         {
             Vec3* x = (Vec3*)x_;
-            *(Vec3*)r = new Vec3(MathF.Floor(x->x), MathF.Floor(x->y), MathF.Floor(x->z));
+            *(Vec3*)r = new Vec3(std.floor(x->x), std.floor(x->y), std.floor(x->z));
         }
 
         public static float osl_ceil_ff(float x)
         {
-            return MathF.Ceiling(x);
+            return ceilf(x);
         }
 
         public static void osl_ceil_vv(void* r, void* x_)
         {
             Vec3* x = (Vec3*)x_;
-            *(Vec3*)r = new Vec3(MathF.Ceiling(x->x), MathF.Ceiling(x->y), MathF.Ceiling(x->z));
+            *(Vec3*)r = new Vec3(std.ceil(x->x), std.ceil(x->y), std.ceil(x->z));
         }
 
         // roundf rounds halfway cases away from zero
         public static float osl_round_ff(float x)
         {
-            return MathF.Round(x, MidpointRounding.AwayFromZero);
+            return roundf(x);
         }
 
         public static void osl_round_vv(void* r, void* x_)
         {
             Vec3* x = (Vec3*)x_;
-            *(Vec3*)r = new Vec3(MathF.Round(x->x, MidpointRounding.AwayFromZero), MathF.Round(x->y, MidpointRounding.AwayFromZero), MathF.Round(x->z, MidpointRounding.AwayFromZero));
+            *(Vec3*)r = new Vec3(roundf(x->x), roundf(x->y), roundf(x->z));
         }
 
         public static float osl_trunc_ff(float x)
         {
-            return MathF.Truncate(x);
+            return truncf(x);
         }
 
         public static void osl_trunc_vv(void* r, void* x_)
         {
             Vec3* x = (Vec3*)x_;
-            *(Vec3*)r = new Vec3(MathF.Truncate(x->x), MathF.Truncate(x->y), MathF.Truncate(x->z));
+            *(Vec3*)r = new Vec3(std.trunc(x->x), std.trunc(x->y), std.trunc(x->z));
         }
 
         public static float osl_sign_ff(float x)
@@ -1028,7 +1028,7 @@ namespace OSL
         // MAKE_UNARY_PERCOMPONENT_OP(abs)
         public static float osl_abs_ff(float a)
         {
-            return MathF.Abs(a);
+            return std.abs(a);
         }
 
         public static void osl_abs_dfdf(void* r, void* a)
@@ -1040,9 +1040,9 @@ namespace OSL
         {
             Vec3* r = (Vec3*)r_;
             Vec3* a = (Vec3*)a_;
-            r->x = MathF.Abs(a->x);
-            r->y = MathF.Abs(a->y);
-            r->z = MathF.Abs(a->z);
+            r->x = std.abs(a->x);
+            r->y = std.abs(a->y);
+            r->z = std.abs(a->z);
         }
 
         public static void osl_abs_dvdv(void* r_, void* a_)
@@ -1060,7 +1060,7 @@ namespace OSL
         // MAKE_UNARY_PERCOMPONENT_OP(fabs)
         public static float osl_fabs_ff(float a)
         {
-            return MathF.Abs(a);
+            return std.abs(a);
         }
 
         public static void osl_fabs_dfdf(void* r, void* a)
@@ -1072,9 +1072,9 @@ namespace OSL
         {
             Vec3* r = (Vec3*)r_;
             Vec3* a = (Vec3*)a_;
-            r->x = MathF.Abs(a->x);
-            r->y = MathF.Abs(a->y);
-            r->z = MathF.Abs(a->z);
+            r->x = std.abs(a->x);
+            r->y = std.abs(a->y);
+            r->z = std.abs(a->z);
         }
 
         public static void osl_fabs_dvdv(void* r_, void* a_)
@@ -1355,9 +1355,9 @@ namespace OSL
                 absX /= max;
                 absY /= max;
                 absZ /= max;
-                return max * MathF.Sqrt(absX * absX + absY * absY + absZ * absZ);
+                return max * std.sqrt(absX * absX + absY * absY + absZ * absZ);
             }
-            return MathF.Sqrt(length2);
+            return std.sqrt(length2);
         }
 
         public static float osl_length_fv(void* a)
@@ -1377,7 +1377,7 @@ namespace OSL
             float x = a->x - b->x;
             float y = a->y - b->y;
             float z = a->z - b->z;
-            return MathF.Sqrt(x * x + y * y + z * z);
+            return sqrtf(x * x + y * y + z * z);
         }
 
         public static void osl_distance_dfdvdv(void* result, void* a, void* b)
@@ -1399,7 +1399,7 @@ namespace OSL
         {
             // NOTE: must match with the Dual version of normalize
             Vec3 v = *(Vec3*)a;
-            float len = MathF.Sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+            float len = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
             if (len > 0.0f)
             {
                 float invlen = 1.0f / len;
@@ -1434,7 +1434,7 @@ namespace OSL
 
         private static float filter_width(float dx, float dy)
         {
-            return MathF.Sqrt(dx * dx + dy * dy);
+            return sqrtf(dx * dx + dy * dy);
         }
 
         public static float osl_filterwidth_fdf(void* x_)

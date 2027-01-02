@@ -157,7 +157,7 @@ namespace OSL.pvt
 
         public void parameters(ParamValueList paramlist, IList<ParamHints> hints)
         {
-            m_instoverrides = new SymOverrideInfo[Math.Max(0, lastparam())];
+            m_instoverrides = new SymOverrideInfo[std.max(0, lastparam())];
             m_paramdata = new object[m_instoverrides.Length];
             for (int i = 0, e = m_instoverrides.Length; i < e; ++i)
             {
@@ -237,7 +237,7 @@ namespace OSL.pvt
                         valuetype = paramtype;
                     }
 
-                    int nelements_total = Math.Max(1, valuetype.basevalues());
+                    int nelements_total = std.max(1, valuetype.basevalues());
                     object storage;
                     if (paramtype.arraylen < 0)
                     {
@@ -309,7 +309,7 @@ namespace OSL.pvt
             }
             if (a is int[] ia && b is int[] ib)
             {
-                n = Math.Min(n, Math.Min(ia.Length, ib.Length));
+                n = std.min(n, std.min(ia.Length, ib.Length));
                 for (int i = 0; i < n; ++i)
                 {
                     if (ia[i] != ib[i])
@@ -321,7 +321,7 @@ namespace OSL.pvt
             }
             if (a is float[] fa && b is float[] fb)
             {
-                n = Math.Min(n, Math.Min(fa.Length, fb.Length));
+                n = std.min(n, std.min(fa.Length, fb.Length));
                 for (int i = 0; i < n; ++i)
                 {
                     if (BitConverter.SingleToInt32Bits(fa[i]) != BitConverter.SingleToInt32Bits(fb[i]))
@@ -333,7 +333,7 @@ namespace OSL.pvt
             }
             if (a is ustring[] sa && b is ustring[] sb)
             {
-                n = Math.Min(n, Math.Min(sa.Length, sb.Length));
+                n = std.min(n, std.min(sa.Length, sb.Length));
                 for (int i = 0; i < n; ++i)
                 {
                     if (sa[i] != sb[i])
@@ -348,7 +348,7 @@ namespace OSL.pvt
 
         public static void copy_array(object src, object dst, int n)
         {
-            n = Math.Min(n, Math.Min(((Array)src).Length, ((Array)dst).Length));
+            n = std.min(n, std.min(((Array)src).Length, ((Array)dst).Length));
             Array.Copy((Array)src, (Array)dst, n);
         }
 
@@ -459,7 +459,7 @@ namespace OSL.pvt
             {
                 m_instsymbols.Add(clone_symbol(s));
             }
-            if (m_instoverrides.Length != Math.Max(0, lastparam()))
+            if (m_instoverrides.Length != std.max(0, lastparam()))
             {
                 throw new InvalidOperationException("instoverrides size mismatch");
             }
@@ -525,7 +525,7 @@ namespace OSL.pvt
             if (a.symtype() == SymType.SymTypeConst)
             {
                 int n = (int)(a.typespec().simpletype().size() / (a.typespec().simpletype().basetype == TypeDesc.STRING ? 8 : 4));
-                if (!arrays_equal(a.data(), b.data(), Math.Max(1, n)))
+                if (!arrays_equal(a.data(), b.data(), std.max(1, n)))
                 {
                     return false;
                 }
@@ -597,7 +597,7 @@ namespace OSL.pvt
                 if ((sym.valuesource() == Symbol.ValueSource.InstanceVal || sym.valuesource() == Symbol.ValueSource.DefaultVal))
                 {
                     TypeDesc t = sym.typespec().simpletype();
-                    int n = Math.Max(1, (int)(t.size() / (t.basetype == TypeDesc.STRING ? 8 : 4)));
+                    int n = std.max(1, (int)(t.size() / (t.basetype == TypeDesc.STRING ? 8 : 4)));
                     if (!arrays_equal(param_storage(i), b.param_storage(i), n) || b_sym.interactive())
                     {
                         return false;

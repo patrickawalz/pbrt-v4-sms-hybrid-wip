@@ -126,7 +126,7 @@ namespace OSL.pvt
                 ++attr_arg_offset;
             }
             int nattrs = (op.nargs() - attr_arg_offset) / 2;
-            int nalloc = Math.Max(1, nattrs);
+            int nalloc = std.max(1, nattrs);
             ILValue names = rop.ll.op_alloca(8 * nalloc, 16);
             ILValue types = rop.ll.op_alloca(8 * nalloc, 16);
             ILValue values = rop.ll.op_alloca(IntPtr.Size * nalloc, 16);
@@ -184,7 +184,7 @@ namespace OSL.pvt
                     }
                     extra_attrs++;
                 }
-                capacity = Math.Min((int)simpletype.numelements(), capacity);
+                capacity = std.min((int)simpletype.numelements(), capacity);
             }
             args[9] = rop.ll.constant(extra_attrs);
             args.Add(rop.ll.void_ptr(names));
@@ -192,7 +192,7 @@ namespace OSL.pvt
             args.Add(rop.ll.void_ptr(values));
             if (args[indicesArgumentIndex] == null)
             {
-                ILValue indices = rop.ll.op_alloca(4 * Math.Max(1, capacity == 0x7FFFFFFF ? 1 : capacity), 16);
+                ILValue indices = rop.ll.op_alloca(4 * std.max(1, capacity == 0x7FFFFFFF ? 1 : capacity), 16);
                 args[indicesArgumentIndex] = rop.ll.void_ptr(indices);
             }
             if (Max_points.is_constant())
@@ -230,7 +230,7 @@ namespace OSL.pvt
             Symbol Attr_name = rop.opargsym(op, 4);
             Symbol Data = rop.opargsym(op, 5);
             ILValue count = rop.il_load_value(Count);
-            int element_count = Math.Min(Data.typespec().arraylength(), Indices.typespec().arraylength());
+            int element_count = std.min(Data.typespec().arraylength(), Indices.typespec().arraylength());
             ILValue elem_count_val = rop.ll.constant(element_count);
             ILValue cond = rop.ll.op_le(elem_count_val, count);
             ILValue clampedCount = rop.ll.op_select(cond, elem_count_val, count);
@@ -255,7 +255,7 @@ namespace OSL.pvt
             Symbol Filename = rop.opargsym(op, 1);
             Symbol Pos = rop.opargsym(op, 2);
             int nattrs = (op.nargs() - 3) / 2;
-            int nalloc = Math.Max(1, nattrs);
+            int nalloc = std.max(1, nattrs);
             ILValue names = rop.ll.op_alloca(8 * nalloc, 16);
             ILValue types = rop.ll.op_alloca(8 * nalloc, 16);
             ILValue values = rop.ll.op_alloca(IntPtr.Size * nalloc, 16);

@@ -50,7 +50,7 @@ namespace OSL
                 res = 32;  // validate
             }
             invres = 1.0f / res;
-            invjacobian = res * res / (float)(4 * Math.PI);
+            invjacobian = res * res / (float)(4 * M_PI);
             values = new Vec3[res * res];
             rows = new float[res];
             cols = new float[res * res];
@@ -61,7 +61,7 @@ namespace OSL
                 for (int x = 0; x < res; x++, i++)
                 {
                     values[i] = cb(map(x + 0.5f, y + 0.5f));
-                    cols[i] = MathF.Max(MathF.Max(values[i].x, values[i].y), values[i].z) + ((x > 0) ? cols[i - 1] : 0.0f);
+                    cols[i] = std.max(std.max(values[i].x, values[i].y), values[i].z) + ((x > 0) ? cols[i - 1] : 0.0f);
                 }
                 rows[y] = cols[i - 1] + ((y > 0) ? rows[y - 1] : 0.0f);
                 // normalize the pdf for this scanline (if it was non-zero)
@@ -124,7 +124,7 @@ namespace OSL
             int i = y * res + x;
             float row_pdf = rows[y] - (y > 0 ? rows[y - 1] : 0.0f);
             float col_pdf = cols[i] - (x > 0 ? cols[i - 1] : 0.0f);
-            pdf = MathF.Max(0.0f, row_pdf * col_pdf * invjacobian);
+            pdf = std.max(0.0f, row_pdf * col_pdf * invjacobian);
             return values[i];
         }
 
@@ -137,7 +137,7 @@ namespace OSL
             ry = sample_cdf(rows, 0, res, ry, out y, out row_pdf);
             rx = sample_cdf(cols, y * res, res, rx, out x, out col_pdf);
             dir = map(x + rx, y + ry);
-            pdf = MathF.Max(0.0f, row_pdf * col_pdf * invjacobian);
+            pdf = std.max(0.0f, row_pdf * col_pdf * invjacobian);
             return values[y * res + x];
         }
 
@@ -182,7 +182,7 @@ namespace OSL
         {
             if (a.val > 0)
             {
-                float f = MathF.Sqrt(a.val);
+                float f = std.sqrt(a.val);
                 float df = 0.5f / f;
                 return dualfunc(a, f, df);
             }
@@ -194,7 +194,7 @@ namespace OSL
             // pixel coordinates of entry (x,y)
             Dual u = new Dual(x, 1, 0) * invres;
             Dual v = new Dual(y, 0, 1) * invres;
-            Dual theta = u * (float)(2 * Math.PI);
+            Dual theta = u * (float)(2 * M_PI);
             float sina;
             float cosa;
             fmath.fast_sincos(theta.val, &sina, &cosa);
@@ -226,7 +226,7 @@ namespace OSL
                 scaled_sample = (x - data[offset + idx - 1]) / (data[offset + idx] - data[offset + idx - 1]);
             }
             // keep result in [0,1)
-            return MathF.Min(scaled_sample, 0.99999994f);
+            return std.min(scaled_sample, 0.99999994f);
         }
     }
 }

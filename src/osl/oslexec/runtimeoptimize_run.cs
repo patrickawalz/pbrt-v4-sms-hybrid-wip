@@ -890,7 +890,7 @@ namespace OSL.pvt
                         {
                             ustring string_data = ((ustring[])s.data())[0];
                             byte[] hashbytes = BitConverter.GetBytes(string_data.hash());
-                            Buffer.BlockCopy(hashbytes, 0, block, 0, Math.Min(typesize, hashbytes.Length));
+                            Buffer.BlockCopy(hashbytes, 0, block, 0, std.min(typesize, hashbytes.Length));
                         }
                         else
                         {
@@ -1080,10 +1080,10 @@ namespace OSL.pvt
                 {
                     if (!group()[c.srclayer].unused())
                     {
-                        layer_depth[lay] = Math.Max(layer_depth[lay], layer_depth[c.srclayer] + 1);
+                        layer_depth[lay] = std.max(layer_depth[lay], layer_depth[c.srclayer] + 1);
                     }
                 }
-                max_network_depth = Math.Max(max_network_depth, layer_depth[lay]);
+                max_network_depth = std.max(max_network_depth, layer_depth[lay]);
             }
 
             group().stat_active_layers(active_layers);

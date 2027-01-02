@@ -352,7 +352,7 @@ namespace OSL
             public int numelements()
             {
                 System.Diagnostics.Debug.Assert(m_simple.arraylen >= 0, "Called numelements() on TypeSpec of array with unspecified length");
-                return Math.Max(1, m_simple.arraylen);
+                return std.max(1, m_simple.arraylen);
             }
 
             /// Alter this typespec to make it into an array of the given length (including 0 -> make it not be an array).
@@ -934,22 +934,22 @@ namespace OSL
             {
                 if (read)
                 {
-                    m_firstread = Math.Min(m_firstread, op);
-                    m_lastread = Math.Max(m_lastread, op);
+                    m_firstread = std.min(m_firstread, op);
+                    m_lastread = std.max(m_lastread, op);
                 }
                 if (write)
                 {
-                    m_firstwrite = Math.Min(m_firstwrite, op);
-                    m_lastwrite = Math.Max(m_lastwrite, op);
+                    m_firstwrite = std.min(m_firstwrite, op);
+                    m_lastwrite = std.max(m_lastwrite, op);
                 }
             }
 
             public void union_rw(int fr, int lr, int fw, int lw)
             {
-                m_firstread = Math.Min(m_firstread, fr);
-                m_lastread = Math.Max(m_lastread, lr);
-                m_firstwrite = Math.Min(m_firstwrite, fw);
-                m_lastwrite = Math.Max(m_lastwrite, lw);
+                m_firstread = std.min(m_firstread, fr);
+                m_lastread = std.max(m_lastread, lr);
+                m_firstwrite = std.min(m_firstwrite, fw);
+                m_lastwrite = std.max(m_lastwrite, lw);
             }
 
             // Mark the symbol as always being read (and, if write==true, also that it's always written).
@@ -968,8 +968,8 @@ namespace OSL
             public int lastread() { return m_lastread; }
             public int firstwrite() { return m_firstwrite; }
             public int lastwrite() { return m_lastwrite; }
-            public int firstuse() { return Math.Min(firstread(), firstwrite()); }
-            public int lastuse() { return Math.Max(lastread(), lastwrite()); }
+            public int firstuse() { return std.min(firstread(), firstwrite()); }
+            public int lastuse() { return std.max(lastread(), lastwrite()); }
             public bool everread() { return lastread() >= 0; }
             public bool everwritten() { return lastwrite() >= 0; }
             public bool everused() { return everread() || everwritten(); }
@@ -1064,7 +1064,7 @@ namespace OSL
                     return "";
                 }
                 TypeDesc t = typespec().simpletype();
-                int n = Math.Min(t.aggregate * t.numelements(), maxvals);
+                int n = std.min(t.aggregate * t.numelements(), maxvals);
                 if (t.basetype == TypeDesc.FLOAT)
                 {
                     for (int j = 0; j < n; ++j)
@@ -1261,7 +1261,7 @@ namespace OSL
                 int f = jump(0);
                 for (int i = 1; i < max_jumps; ++i)
                 {
-                    f = Math.Max(f, jump(i));
+                    f = std.max(f, jump(i));
                 }
                 return f;
             }

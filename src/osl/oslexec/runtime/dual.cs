@@ -367,7 +367,7 @@ namespace OSL
         public static Dual2f fast_acos(Dual2f a)
         {
             float f = jitmath.fast_acos(a.x);
-            float df = MathF.Abs(a.x) < 1.0f ? -1.0f / MathF.Sqrt(1.0f - a.x * a.x) : 0.0f;
+            float df = std.abs(a.x) < 1.0f ? -1.0f / std.sqrt(1.0f - a.x * a.x) : 0.0f;
             return dualfunc(a, f, df);
         }
 
@@ -375,7 +375,7 @@ namespace OSL
         public static Dual2f fast_asin(Dual2f a)
         {
             float f = jitmath.fast_asin(a.x);
-            float df = MathF.Abs(a.x) < 1.0f ? 1.0f / MathF.Sqrt(1.0f - a.x * a.x) : 0.0f;
+            float df = std.abs(a.x) < 1.0f ? 1.0f / std.sqrt(1.0f - a.x * a.x) : 0.0f;
             return dualfunc(a, f, df);
         }
 
@@ -497,7 +497,7 @@ namespace OSL
             Dual2f result;
             if (a.x > 0.0f)
             {
-                float f = MathF.Sqrt(a.x);
+                float f = std.sqrt(a.x);
                 float df = 0.5f / f;
                 result = dualfunc(a, f, df);
             }
@@ -514,7 +514,7 @@ namespace OSL
             Dual2f result;
             if (a.x > 0.0f)
             {
-                float f = 1.0f / MathF.Sqrt(a.x);
+                float f = 1.0f / std.sqrt(a.x);
                 float df = -0.5f * f / a.x;
                 result = dualfunc(a, f, df);
             }

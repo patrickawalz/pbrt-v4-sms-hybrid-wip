@@ -662,7 +662,7 @@ namespace OSL
                     float depthrange = (float)((double)m_yon - (double)m_hither);
                     if (m_projection == h_perspective)
                     {
-                        float tanhalffov = (float)Math.Tan(0.5f * m_fov * Math.PI / 180.0);
+                        float tanhalffov = tanf((float)(0.5f * m_fov * M_PI / 180.0));
                         Matrix44 camera_to_screen = new Matrix44(1 / tanhalffov, 0, 0, 0, 0, 1 / tanhalffov, 0, 0, 0, 0, m_yon / depthrange, 1, 0, 0,
                                                                  -m_yon * m_hither / depthrange, 0);
                         M = M * camera_to_screen;
@@ -1113,7 +1113,7 @@ namespace OSL
 
                     // uniform probability for each light
                     float xl = xi * lightprims_size;
-                    int ls = (int)MathF.Floor(xl);
+                    int ls = (int)floorf(xl);
                     xl -= ls;
 
                     uint lid = m_lightprims[ls];
@@ -1156,7 +1156,7 @@ namespace OSL
                 r.direction = p.wi;
                 r.radius = radius;
                 // Just simply use roughness as spread slope
-                r.spread = MathF.Max(r.spread, p.roughness);
+                r.spread = std.max(r.spread, p.roughness);
                 r.roughness = p.roughness;
 
                 // has the sampled dir crossed the surface?
@@ -1194,9 +1194,9 @@ namespace OSL
                 Vec3 j = no_jitter ? new Vec3(0.5f, 0.5f, 0) : sampler.get();
                 // warp distribution to approximate a tent filter [-1,+1)^2
                 j.x *= 2;
-                j.x = j.x < 1 ? MathF.Sqrt(j.x) - 1 : 1 - MathF.Sqrt(2 - j.x);
+                j.x = j.x < 1 ? sqrtf(j.x) - 1 : 1 - sqrtf(2 - j.x);
                 j.y *= 2;
-                j.y = j.y < 1 ? MathF.Sqrt(j.y) - 1 : 1 - MathF.Sqrt(2 - j.y);
+                j.y = j.y < 1 ? sqrtf(j.y) - 1 : 1 - sqrtf(2 - j.y);
                 // trace eye ray (apply jitter from center of the pixel)
                 Color3 r = subpixel_radiance(x + 0.5f + j.x, y + 0.5f + j.y, sampler, ctx);
                 // mix in result via lerp for numerical stability
@@ -1213,7 +1213,7 @@ namespace OSL
         public void prepare_render()
         {
             // Retrieve and validate options
-            aa = Math.Max(1, get_int("aa"));
+            aa = std.max(1, get_int("aa"));
             no_jitter = get_int("no_jitter") != 0;
             max_bounces = get_int("max_bounces");
             rr_depth = get_int("rr_depth");
@@ -1426,7 +1426,7 @@ namespace OSL
         {
             DateTime start = DateTime.UtcNow;
             int nthreads = m_num_threads > 0 ? m_num_threads : Environment.ProcessorCount;
-            int chunks = Math.Min(yres, nthreads);
+            int chunks = std.min(yres, nthreads);
             ParallelOptions po = new ParallelOptions();
             po.MaxDegreeOfParallelism = nthreads;
             Parallel.For(0, chunks, po, (int chunk) =>

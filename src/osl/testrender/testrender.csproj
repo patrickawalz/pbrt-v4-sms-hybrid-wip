@@ -18,4 +18,5 @@
     <Compile Include="../testshade/imagewriter.cs" />
     <Compile Include="../testshade/outputbuffer.cs" />
   </ItemGroup>
+  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" />
 </Project>

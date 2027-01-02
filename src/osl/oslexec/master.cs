@@ -97,7 +97,7 @@ namespace OSL.pvt
                 allsymptrs.Add(s);
                 if (s.typespec().is_closure())
                 {
-                    int alen = Math.Max(1, s.typespec().arraylength());
+                    int alen = std.max(1, s.typespec().arraylength());
                     s.size(alen * IntPtr.Size);  // heap stores ptrs to closures
                 }
                 else if (s.typespec().is_structure())
@@ -123,7 +123,7 @@ namespace OSL.pvt
                     {
                         TypeDesc st = s.typespec().simpletype();
                         // Defaults of an unsized array hold as many values as were given (m_sym_default_index of the reader)
-                        int nvals = st.aggregate * (st.is_unsized_array() ? Math.Max(0, s.initializers()) : st.numelements());
+                        int nvals = st.aggregate * (st.is_unsized_array() ? std.max(0, s.initializers()) : st.numelements());
                         if (st.basetype == TypeDesc.INT)
                         {
                             s.set_dataptr(SymArena.Absolute, slice(m_idefaults, s.dataoffset(), nvals));

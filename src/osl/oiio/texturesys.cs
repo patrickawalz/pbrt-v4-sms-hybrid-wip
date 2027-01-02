@@ -471,8 +471,8 @@ namespace OIIO
         public TextureHandle resolve_udim(TextureHandle udim_handle, TexturePerthread thread_info, float s, float t)
         {
             ImageTextureHandle h = udim_handle as ImageTextureHandle;
-            int utile = Math.Max(0, (int)s);
-            int vtile = Math.Max(0, (int)t);
+            int utile = std.max(0, (int)s);
+            int vtile = std.max(0, (int)t);
             return resolve_udim_tile(h, utile, vtile);
         }
 
@@ -596,8 +596,8 @@ namespace OIIO
                     continue;
                 }
                 list.Add(new KeyValuePair<string, int[]>(dirname == "." && !filename.StartsWith("./") ? fnpart : Path.Combine(dirname, fnpart), new int[] { u, v }));
-                nu = Math.Max(nu, u + 1);
-                nv = Math.Max(nv, v + 1);
+                nu = std.max(nu, u + 1);
+                nv = std.max(nv, v + 1);
             }
             h.udim_nutiles = nu;
             h.udim_nvtiles = nv;
@@ -749,7 +749,7 @@ namespace OIIO
                         int rps = tempspec.get_int_attribute("tiff:RowsPerStrip", 0);
                         if (rps > 1)
                         {
-                            autotile = round_to_multiple(Math.Max(autotile, 64), rps);
+                            autotile = round_to_multiple(std.max(autotile, 64), rps);
                         }
                         if (autotile != 0)
                         {
@@ -759,9 +759,9 @@ namespace OIIO
                             }
                             else
                             {
-                                tempspec.tile_width = Math.Min(tempspec.width, autotile);
+                                tempspec.tile_width = std.min(tempspec.width, autotile);
                             }
-                            tempspec.tile_height = Math.Min(tempspec.height, autotile);
+                            tempspec.tile_height = std.min(tempspec.height, autotile);
                         }
                         else
                         {
@@ -796,8 +796,8 @@ namespace OIIO
                     int hh = tempspec.full_height;
                     while (w > 1 || hh > 1)
                     {
-                        w = Math.Max(1, w / 2);
-                        hh = Math.Max(1, hh / 2);
+                        w = std.max(1, w / 2);
+                        hh = std.max(1, hh / 2);
                         ImageSpecData s = tempspec.clone();
                         s.width = w;
                         s.height = hh;
@@ -811,9 +811,9 @@ namespace OIIO
                             }
                             else
                             {
-                                s.tile_width = Math.Min(m_autotile, w);
+                                s.tile_width = std.min(m_autotile, w);
                             }
-                            s.tile_height = Math.Min(m_autotile, hh);
+                            s.tile_height = std.min(m_autotile, hh);
                         }
                         else
                         {
@@ -826,11 +826,11 @@ namespace OIIO
                     }
                 }
                 si.n_mip_levels = nmip;
-                si.min_mip_level = Math.Min(si.min_mip_level, nmip - 1);
+                si.min_mip_level = std.min(si.min_mip_level, nmip - 1);
                 si.minwh = new int[nmip + 1];
                 for (int m = 0; m < nmip; ++m)
                 {
-                    si.minwh[m] = Math.Min(si.levels[m].width, si.levels[m].height);
+                    si.minwh[m] = std.min(si.levels[m].width, si.levels[m].height);
                 }
                 si.minwh[nmip] = 0;
                 h.subimages.Add(si);
@@ -992,8 +992,8 @@ namespace OIIO
             }
             if (h.texformat == TexFormatCubeFaceEnv || h.texformat == TexFormatCubeFaceShadow)
             {
-                int w = Math.Max(dims.full_width, dims.tile_width);
-                int hh = Math.Max(dims.full_height, dims.tile_height);
+                int w = std.max(dims.full_width, dims.tile_width);
+                int hh = std.max(dims.full_height, dims.tile_height);
                 if (dims.width == 3 * w && dims.height == 2 * hh)
                 {
                     h.envlayout = LayoutCubeThreeByTwo;
@@ -1585,7 +1585,7 @@ namespace OIIO
                     return true;
                 case TextureOpt.WrapPeriodicSharedBorder:
                     {
-                        width = Math.Max(width, 2);
+                        width = std.max(width, 2);
                         coord -= origin;
                         coord = coord % (width - 1);
                         if (coord < 0)
@@ -1713,7 +1713,7 @@ namespace OIIO
             }
             else
             {
-                pole = t - MathF.Floor(t);
+                pole = t - floorf(t);
                 polecolor = pole_color(texturefile, options.subimage, miplevel, 1, out off);
             }
             pole = fmath.clamp(pole, 0.0f, 1.0f);
@@ -2119,7 +2119,7 @@ namespace OIIO
                 }
                 else
                 {
-                    float scale = eps / MathF.Sqrt(dylen2);
+                    float scale = eps / sqrtf(dylen2);
                     dsdx = dtdy * scale;
                     dtdx = -dsdy * scale;
                     dxlen2 = eps2;
@@ -2127,7 +2127,7 @@ namespace OIIO
             }
             else if (dylen2 < eps2)
             {
-                float scale = eps / MathF.Sqrt(dxlen2);
+                float scale = eps / sqrtf(dxlen2);
                 dsdy = -dtdx * scale;
                 dtdy = dsdx * scale;
                 dylen2 = eps2;
@@ -2140,8 +2140,8 @@ namespace OIIO
             {
                 float sintheta, costheta;
                 fmath.fast_sincos(theta, &sintheta, &costheta);
-                sintheta = MathF.Abs(sintheta);
-                costheta = MathF.Abs(costheta);
+                sintheta = fabsf(sintheta);
+                costheta = fabsf(costheta);
                 majorlength += sblur * costheta + tblur * sintheta;
                 minorlength += sblur * sintheta + tblur * costheta;
                 if (minorlength > majorlength)
@@ -2149,7 +2149,7 @@ namespace OIIO
                     float tmp = minorlength;
                     minorlength = majorlength;
                     majorlength = tmp;
-                    theta += (float)fmath.M_PI_2;
+                    theta += (float)M_PI_2;
                 }
             }
         }
@@ -2186,9 +2186,9 @@ namespace OIIO
             double root = double.Hypot(A - C, B);
             double Aprime = (A + C - root) * 0.5;
             double Cprime = (A + C + root) * 0.5;
-            majorlength = Math.Min(fmath.safe_sqrt((float)Cprime), 1000.0f);
-            minorlength = Math.Min(fmath.safe_sqrt((float)Aprime), 1000.0f);
-            theta = fmath.fast_atan2((float)B, (float)(A - C)) * 0.5f + (float)fmath.M_PI_2;
+            majorlength = std.min(fmath.safe_sqrt((float)Cprime), 1000.0f);
+            minorlength = std.min(fmath.safe_sqrt((float)Aprime), 1000.0f);
+            theta = fmath.fast_atan2((float)B, (float)(A - C)) * 0.5f + (float)M_PI_2;
         }
 
         private static void compute_miplevels(ImageTextureHandle texturefile, ref TextureOpt options, float majorlength, float minorlength, ref float aspect,
@@ -2224,7 +2224,7 @@ namespace OIIO
                 miplevel[1] = min_mip_level;
                 levelweight[0] = 1.0f;
                 levelweight[1] = 0.0f;
-                int r = Math.Max(si.spec.full_width, si.spec.full_height);
+                int r = std.max(si.spec.full_width, si.spec.full_height);
                 if (minorlength * r < 0.5f)
                 {
                     aspect = fmath.clamp(majorlength * r * 2.0f, 1.0f, (float)options.anisotropic);
@@ -2243,12 +2243,12 @@ namespace OIIO
         private static int compute_ellipse_sampling(float aspect, float theta, float majorlength, float minorlength, out float smajor, out float tmajor,
                                                     out float invsamples, float[] weights, float[] samplepos)
         {
-            tmajor = MathF.Sin(theta);
-            smajor = MathF.Cos(theta);
+            tmajor = std.sin(theta);
+            smajor = std.cos(theta);
             float LL = 2.0f * (majorlength - minorlength);
             smajor *= LL;
             tmajor *= LL;
-            int nsamples = Math.Max(1, (int)(2.0f * aspect - 1.0f));
+            int nsamples = std.max(1, (int)(2.0f * aspect - 1.0f));
             invsamples = 1.0f / nsamples;
             if (nsamples == 1)
             {
@@ -2316,10 +2316,10 @@ namespace OIIO
             adjust_width(ref dsdx, ref dtdx, ref dsdy, ref dtdy, options.swidth, options.twidth);
             int[] miplevel = new int[] { -1, -1 };
             float[] levelweight = new float[] { 0, 0 };
-            float sfilt = Math.Max(MathF.Abs(dsdx), MathF.Abs(dsdy));
-            float tfilt = Math.Max(MathF.Abs(dtdx), MathF.Abs(dtdy));
-            float filtwidth = options.conservative_filter != 0 ? Math.Max(sfilt, tfilt) : Math.Min(sfilt, tfilt);
-            filtwidth += Math.Max(options.sblur, options.tblur);
+            float sfilt = std.max(fabsf(dsdx), fabsf(dsdy));
+            float tfilt = std.max(fabsf(dtdx), fabsf(dtdy));
+            float filtwidth = options.conservative_filter != 0 ? std.max(sfilt, tfilt) : std.min(sfilt, tfilt);
+            filtwidth += std.max(options.sblur, options.tblur);
             float aspect = 1.0f;
             compute_miplevels(texturefile, ref options, filtwidth, filtwidth, ref aspect, miplevel, levelweight);
             Sampler sampler = sampler_for(options.interpmode);
@@ -2355,8 +2355,8 @@ namespace OIIO
                                     float dsdx, float dtdx, float dsdy, float dtdy, out Float4 result, bool want_derivs, out Float4 dresultds,
                                     out Float4 dresultdt)
         {
-            float sfilt_noblur = Math.Max(Math.Max(MathF.Abs(dsdx), MathF.Abs(dsdy)), 1e-8f);
-            float tfilt_noblur = Math.Max(Math.Max(MathF.Abs(dtdx), MathF.Abs(dtdy)), 1e-8f);
+            float sfilt_noblur = std.max(std.max(fabsf(dsdx), fabsf(dsdy)), 1e-8f);
+            float tfilt_noblur = std.max(std.max(fabsf(dtdx), fabsf(dtdy)), 1e-8f);
             int naturalsres = (int)(1.0f / sfilt_noblur);
             int naturaltres = (int)(1.0f / tfilt_noblur);
             adjust_width(ref dsdx, ref dtdx, ref dsdy, ref dtdy, options.swidth, options.twidth);
@@ -2371,10 +2371,10 @@ namespace OIIO
             float[] levelweight = new float[] { 0, 0 };
             compute_miplevels(texturefile, ref options, majorlength, minorlength, ref aspect, miplevel, levelweight);
             int maxsamples = ((2 * options.anisotropic) + 3) & ~3;
-            float[] lineweight = new float[Math.Max(maxsamples, 4)];
-            float[] samplepos = new float[Math.Max(maxsamples, 4)];
-            float[] sval = new float[Math.Max(maxsamples, 4)];
-            float[] tval = new float[Math.Max(maxsamples, 4)];
+            float[] lineweight = new float[std.max(maxsamples, 4)];
+            float[] samplepos = new float[std.max(maxsamples, 4)];
+            float[] sval = new float[std.max(maxsamples, 4)];
+            float[] tval = new float[std.max(maxsamples, 4)];
             float invsamples;
             int nsamples = compute_ellipse_sampling(aspect, theta, majorlength, minorlength, out smajor, out tmajor, out invsamples, lineweight, samplepos);
             smajor *= 0.5f;
@@ -2507,7 +2507,7 @@ namespace OIIO
                 int save_firstchannel = options.firstchannel;
                 while (nchannels != 0)
                 {
-                    int n = Math.Min(nchannels, 4);
+                    int n = std.min(nchannels, 4);
                     bool ok2 = texture(texture_handle, thread_info, ref options, s, t, dsdx, dtdx, dsdy, dtdy, n, result, dresultds, dresultdt);
                     if (!ok2)
                     {
@@ -2533,8 +2533,8 @@ namespace OIIO
             if (texturefile != null && texturefile.is_udim())
             {
                 texturefile = (ImageTextureHandle)resolve_udim(texture_handle, thread_info, s, t);
-                s -= MathF.Floor(s);
-                t -= MathF.Floor(t);
+                s -= floorf(s);
+                t -= floorf(t);
             }
             texturefile = verify_texturefile(texturefile);
             if (texturefile == null || texturefile.broken)
@@ -2547,7 +2547,7 @@ namespace OIIO
             }
             ImageSubimageInfo si = texturefile.subimages[options.subimage];
             ImageSpecData spec = si.spec;
-            int actualchannels = Math.Clamp(spec.nchannels - options.firstchannel, 0, nchannels);
+            int actualchannels = std.clamp(spec.nchannels - options.firstchannel, 0, nchannels);
             if (options.swrap == TextureOpt.WrapDefault)
             {
                 options.swrap = texturefile.swrap;
@@ -2667,13 +2667,13 @@ namespace OIIO
         {
             if (y_is_up)
             {
-                s = MathF.Atan2(-rx, rz) / (2.0f * (float)Math.PI) + 0.5f;
-                t = 0.5f - MathF.Atan2(ry, Hypotf(rz, -rx)) / (float)Math.PI;
+                s = std.atan2(-rx, rz) / (2.0f * (float)M_PI) + 0.5f;
+                t = 0.5f - std.atan2(ry, Hypotf(rz, -rx)) / (float)M_PI;
             }
             else
             {
-                s = MathF.Atan2(ry, rx) / (2.0f * (float)Math.PI) + 0.5f;
-                t = 0.5f - MathF.Atan2(rz, Hypotf(rx, ry)) / (float)Math.PI;
+                s = std.atan2(ry, rx) / (2.0f * (float)M_PI) + 0.5f;
+                t = 0.5f - std.atan2(rz, Hypotf(rx, ry)) / (float)M_PI;
             }
             if (float.IsNaN(s))
             {
@@ -2688,7 +2688,7 @@ namespace OIIO
         private static float Hypotf(float a, float b)
         {
             // glibc hypotf computes in double precision and rounds once
-            return (float)Math.Sqrt((double)a * a + (double)b * b);
+            return (float)std.sqrt((double)a * a + (double)b * b);
         }
 
         private static void normalize3(ref float x, ref float y, ref float z)
@@ -2699,17 +2699,17 @@ namespace OIIO
             if (length2 < 2 * fmath.float_min)
             {
                 // Imath's lengthTiny()
-                float absMax = Math.Max(MathF.Abs(x), Math.Max(MathF.Abs(y), MathF.Abs(z)));
+                float absMax = std.max(std.abs(x), std.max(std.abs(y), std.abs(z)));
                 if (absMax == 0.0f)
                 {
                     return;
                 }
                 float a = x / absMax, b = y / absMax, c = z / absMax;
-                length = absMax * MathF.Sqrt(a * a + b * b + c * c);
+                length = absMax * std.sqrt(a * a + b * b + c * c);
             }
             else
             {
-                length = MathF.Sqrt(length2);
+                length = std.sqrt(length2);
             }
             if (length == 0.0f)
             {
@@ -2728,7 +2728,7 @@ namespace OIIO
                 int save_firstchannel = options.firstchannel;
                 while (nchannels != 0)
                 {
-                    int n = Math.Min(nchannels, 4);
+                    int n = std.min(nchannels, 4);
                     bool ok2 = environment(texture_handle, thread_info, ref options, R, dRdx, dRdy, n, result, dresultds, dresultdt);
                     if (!ok2)
                     {
@@ -2762,7 +2762,7 @@ namespace OIIO
             options.swrap = texturefile.sample_border ? TextureOpt.WrapPeriodicSharedBorder : TextureOpt.WrapPeriodic;
             options.twrap = TextureOpt.WrapClamp;
             options.envlayout = LayoutLatLong;
-            int actualchannels = Math.Clamp(spec.nchannels - options.firstchannel, 0, nchannels);
+            int actualchannels = std.clamp(spec.nchannels - options.firstchannel, 0, nchannels);
             for (int c = 0; c < nchannels; ++c)
             {
                 result[c] = 0;
@@ -2788,9 +2788,9 @@ namespace OIIO
             normalize3(ref rxx, ref rxy, ref rxz);
             float ryx = R.x + dRdy.x, ryy = R.y + dRdy.y, ryz = R.z + dRdy.z;
             normalize3(ref ryx, ref ryy, ref ryz);
-            float xfilt_noblur = Math.Max(fmath.safe_acos(rx * rxx + ry * rxy + rz * rxz), 1e-8f);
-            float yfilt_noblur = Math.Max(fmath.safe_acos(rx * ryx + ry * ryy + rz * ryz), 1e-8f);
-            int naturalres = (int)((float)Math.PI / Math.Min(xfilt_noblur, yfilt_noblur));
+            float xfilt_noblur = std.max(fmath.safe_acos(rx * rxx + ry * rxy + rz * rxz), 1e-8f);
+            float yfilt_noblur = std.max(fmath.safe_acos(rx * ryx + ry * ryy + rz * ryz), 1e-8f);
+            int naturalres = (int)((float)M_PI / std.min(xfilt_noblur, yfilt_noblur));
             float xfilt = xfilt_noblur * options.swidth + options.sblur;
             float yfilt = yfilt_noblur * options.twidth + options.tblur;
             float rmx, rmy, rmz;
@@ -2822,7 +2822,7 @@ namespace OIIO
             {
                 aspect = anisotropic_aspect(ref majorlength, ref minorlength, ref options, out trueaspect);
                 filtwidth = minorlength;
-                nsamples = Math.Max(1, (int)MathF.Ceiling(aspect - 0.25f));
+                nsamples = std.max(1, (int)ceilf(aspect - 0.25f));
                 invsamples = 1.0f / nsamples;
             }
             else

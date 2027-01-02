@@ -633,7 +633,7 @@ namespace OIIO
                 {
                     long offs = get_int(ifd, 273, 0, s);
                     long cnt = get_int(ifd, 279, 0, s);
-                    int rows = Math.Min(rps, height - s * rps);
+                    int rows = std.min(rps, height - s * rps);
                     byte[] raw = decode_block(offs, cnt, compression, predictor, width, rows, spp, bytesPerSample, width * pixelBytes * rows, out error);
                     if (raw == null)
                     {
@@ -743,7 +743,7 @@ namespace OIIO
             switch (compression)
             {
                 case 1:
-                    Array.Copy(m_data, offset, outbuf, 0, Math.Min(count, expected));
+                    Array.Copy(m_data, offset, outbuf, 0, std.min(count, expected));
                     break;
                 case 8:
                 case 32946:
@@ -997,7 +997,7 @@ namespace OIIO
             float[] t = new float[256];
             for (int i = 0; i < 256; ++i)
             {
-                t[i] = (float)Math.ScaleB(1.0, i - (128 + 8));
+                t[i] = (float)std.scalbn(1.0, i - (128 + 8));
             }
             return t;
         }
@@ -1098,7 +1098,7 @@ namespace OIIO
             spec.attributes["Orientation"] = orientation;
             float[] pixels = new float[(long)width * height * 3];
             byte[] rgbe = new byte[4];
-            byte[] scan = new byte[4 * Math.Max(width, 1)];
+            byte[] scan = new byte[4 * std.max(width, 1)];
             for (int y = 0; y < height; ++y)
             {
                 float[] dst = pixels;
@@ -1343,9 +1343,9 @@ namespace OIIO
                         case 4:
                             {
                                 int p = a + b - c;
-                                int pa = Math.Abs(p - a);
-                                int pb = Math.Abs(p - b);
-                                int pc = Math.Abs(p - c);
+                                int pa = std.abs(p - a);
+                                int pb = std.abs(p - b);
+                                int pc = std.abs(p - c);
                                 int pr = (pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c);
                                 v = x + pr;
                             }
@@ -1528,7 +1528,7 @@ namespace OIIO
                 return null;
             }
             bool bottomup = h > 0;
-            h = Math.Abs(h);
+            h = std.abs(h);
             int bpp = bits / 8;
             int stride = ((w * bits + 31) / 32) * 4;
             int nch = bits == 32 ? 4 : 3;

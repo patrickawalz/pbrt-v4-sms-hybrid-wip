@@ -285,7 +285,7 @@ namespace OIIO
                 int count = 1;
                 if (level_mode != 0)
                 {
-                    int m = Math.Max(width, height);
+                    int m = std.max(width, height);
                     int n = 0;
                     while (m > 1)
                     {
@@ -364,7 +364,7 @@ namespace OIIO
                         int y = c.read_int();
                         int data_size = c.read_int();
                         int first = y - y_origin;
-                        int lines = Math.Min(lines_per_block, lv.height - first);
+                        int lines = std.min(lines_per_block, lv.height - first);
                         if (first < 0 || lines <= 0 || c.pos + data_size > file.Length)
                         {
                             error = "Could not open file: corrupt OpenEXR scanline block";
@@ -400,8 +400,8 @@ namespace OIIO
                             }
                             int x0 = tx * tile_w;
                             int y0 = ty * tile_h;
-                            int tw = Math.Min(tile_w, lv.width - x0);
-                            int th = Math.Min(tile_h, lv.height - y0);
+                            int tw = std.min(tile_w, lv.width - x0);
+                            int th = std.min(tile_h, lv.height - y0);
                             int raw_size = tw * th * bytes_per_pixel;
                             byte[] raw = unpack_block(file, c.pos, data_size, raw_size, compression, channels, tw, th, ref error);
                             if (raw == null)
@@ -452,7 +452,7 @@ namespace OIIO
             {
                 s = s >> level;
             }
-            return (int)Math.Max(1L, s);
+            return (int)std.max(1L, s);
         }
 
         // The block's bytes as the channels lie in an uncompressed block: for each line, for each channel (file order), the samples of that line
@@ -464,7 +464,7 @@ namespace OIIO
                 if (data_size == raw_size || compression == NO_COMPRESSION)
                 {
                     byte[] copy = new byte[raw_size];
-                    Array.Copy(file, pos, copy, 0, Math.Min(raw_size, data_size));
+                    Array.Copy(file, pos, copy, 0, std.min(raw_size, data_size));
                     return copy;
                 }
                 switch (compression)

@@ -69,7 +69,7 @@ namespace OSL.pvt
             const int maxconst = 256;  // Max number of points to consider a constant
             int[] indices = new int[maxconst + 1];  // Make room for one more!
             float[] distances = new float[maxconst + 1];
-            int maxpoints = Math.Min(maxconst + 1, Max_points.get_int());
+            int maxpoints = std.min(maxconst + 1, Max_points.get_int());
             ustring filename = Filename.get_string();
             int count = 0;
             if (!filename.empty())
@@ -124,7 +124,7 @@ namespace OSL.pvt
                 else
                 {
                     // Named queries.
-                    byte[] tmp = new byte[Math.Max((int)const_valtype.size(), 8)];  // temporary data
+                    byte[] tmp = new byte[std.max((int)const_valtype.size(), 8)];  // temporary data
                     bool ok;
                     fixed (byte* ptmp = tmp)
                     fixed (int* pindices = indices)
@@ -185,7 +185,7 @@ namespace OSL.pvt
             }
 
             TypeDesc valtype = Data.typespec().simpletype();
-            byte[] data = new byte[Math.Max((int)valtype.size(), 8)];
+            byte[] data = new byte[std.max((int)valtype.size(), 8)];
             int ok;
             Array constdata;
             fixed (byte* pdata = data)

@@ -611,7 +611,7 @@ namespace OSL
                 int c = a.Key.CompareTo(b.Key);
                 return c != 0 ? c : a.Value.CompareTo(b.Value);
             });
-            int count = Math.Min(found.Count, max_points);
+            int count = std.min(found.Count, max_points);
             for (int i = 0; i < count; i++)
             {
                 if (out_indices != null)
@@ -620,7 +620,7 @@ namespace OSL
                 }
                 if (out_distances != null)
                 {
-                    out_distances[i] = (float)Math.Sqrt(found[i].Key);
+                    out_distances[i] = (float)std.sqrt(found[i].Key);
                 }
             }
             if (out_distances != null && derivs_offset != 0)

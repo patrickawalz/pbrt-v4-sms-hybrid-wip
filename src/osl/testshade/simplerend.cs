@@ -46,7 +46,7 @@ namespace OSL.TestShade
 
         private int place(int fieldsize, int fieldalign)
         {
-            alignment = Math.Max(alignment, fieldalign);
+            alignment = std.max(alignment, fieldalign);
             size = (size + fieldalign - 1) / fieldalign * fieldalign;
             int offset = size;
             size += fieldsize;
@@ -435,7 +435,7 @@ namespace OSL.TestShade
                     float depthrange = (float)((double)m_yon - (double)m_hither);
                     if (m_projection == h_perspective)
                     {
-                        float tanhalffov = (float)Math.Tan(0.5f * m_fov * Math.PI / 180.0);
+                        float tanhalffov = tanf((float)(0.5f * m_fov * M_PI / 180.0));
                         Matrix44 camera_to_screen = new Matrix44(1 / tanhalffov, 0, 0, 0, 0, 1 / tanhalffov, 0, 0, 0, 0, m_yon / depthrange, 1, 0, 0,
                                                                  -m_yon * m_hither / depthrange, 0);
                         M = M * camera_to_screen;

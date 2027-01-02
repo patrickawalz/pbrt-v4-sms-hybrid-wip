@@ -25,9 +25,9 @@ namespace OSL.pvt
                 // The split string, separator string, and maxsplit are all constants. Compute the results with Strutil::split.
                 int resultslen = Results.typespec().arraylength();
                 int maxsplit = Maxsplit != null ? Maxsplit.get_int() : resultslen;
-                maxsplit = Math.Min(maxsplit, resultslen);
+                maxsplit = std.min(maxsplit, resultslen);
                 ustring sep = Sep != null ? Sep.get_string() : new ustring("");
-                ulong[] splits = new ulong[Math.Max(resultslen, 1)];
+                ulong[] splits = new ulong[std.max(resultslen, 1)];
                 int n;
                 fixed (ulong* psplits = splits)
                 {
@@ -485,7 +485,7 @@ namespace OSL.pvt
                 {
                     int[] x = (int[])X.data();
                     int[] y = (int[])Y.data();
-                    int result = Math.Min(x[0], y[0]);
+                    int result = std.min(x[0], y[0]);
                     int cind = rop.add_constant(result);
                     rop.turn_into_assign(op, cind, "const fold min");
                     return 1;
@@ -521,7 +521,7 @@ namespace OSL.pvt
                 {
                     int[] x = (int[])X.data();
                     int[] y = (int[])Y.data();
-                    int result = Math.Max(x[0], y[0]);
+                    int result = std.max(x[0], y[0]);
                     int cind = rop.add_constant(result);
                     rop.turn_into_assign(op, cind, "const fold max");
                     return 1;
@@ -557,12 +557,12 @@ namespace OSL.pvt
         // OIIO::degrees and OIIO::radians (the constants are converted from double to float as the C++ template does)
         private static float degrees(float rad)
         {
-            return rad * (float)(180.0 / Math.PI);
+            return rad * (float)(180.0 / M_PI);
         }
 
         private static float radians(float deg)
         {
-            return deg * (float)(Math.PI / 180.0);
+            return deg * (float)(M_PI / 180.0);
         }
 
         // Built with OSL_FAST_MATH, so cos, sin, acos, asin, exp, exp2, expm1, log, log10, log2 and cbrt use the OIIO fast_ functions
@@ -570,8 +570,8 @@ namespace OSL.pvt
         public static int constfold_inversesqrt(RuntimeOptimizer rop, int opnum) { return fold_float_or_triple(rop, opnum, fmath.safe_inversesqrt, "inversesqrt"); }
         public static int constfold_degrees(RuntimeOptimizer rop, int opnum) { return fold_float_or_triple(rop, opnum, degrees, "degrees"); }
         public static int constfold_radians(RuntimeOptimizer rop, int opnum) { return fold_float_or_triple(rop, opnum, radians, "radians"); }
-        public static int constfold_floor(RuntimeOptimizer rop, int opnum) { return fold_float_or_triple(rop, opnum, MathF.Floor, "floor"); }
-        public static int constfold_ceil(RuntimeOptimizer rop, int opnum) { return fold_float_or_triple(rop, opnum, MathF.Ceiling, "ceil"); }
+        public static int constfold_floor(RuntimeOptimizer rop, int opnum) { return fold_float_or_triple(rop, opnum, floorf, "floor"); }
+        public static int constfold_ceil(RuntimeOptimizer rop, int opnum) { return fold_float_or_triple(rop, opnum, ceilf, "ceil"); }
         public static int constfold_erf(RuntimeOptimizer rop, int opnum) { return fold_float_or_triple(rop, opnum, fmath.fast_erf, "erf"); }
         public static int constfold_erfc(RuntimeOptimizer rop, int opnum) { return fold_float_or_triple(rop, opnum, fmath.fast_erfc, "erfc"); }
         public static int constfold_logb(RuntimeOptimizer rop, int opnum) { return fold_float_or_triple(rop, opnum, fmath.fast_logb, "logb"); }
@@ -621,7 +621,7 @@ namespace OSL.pvt
                 float[] result = new float[3];
                 for (int i = 0; i < nxcomps; ++i)
                 {
-                    int j = Math.Min(i, nycomps - 1);
+                    int j = std.min(i, nycomps - 1);
                     result[i] = fmath.fast_safe_pow(x[i], y[j]);
                 }
                 int cind = rop.add_constant(X.typespec(), result);
@@ -1219,7 +1219,7 @@ namespace OSL.pvt
                 ustring filename = Filename.get_string();
                 ustring dataname = Dataname.get_string();
                 TypeDesc t = Data.typespec().simpletype();
-                byte[] mydata = new byte[Math.Max((int)t.size(), 8)];
+                byte[] mydata = new byte[std.max((int)t.size(), 8)];
                 // FIXME(ptex) -- exclude folding of ptex, since these things can vary per face.
                 ulong em = 0;
                 bool result;
