@@ -1,3 +1,6 @@
 [submodule "src/stdlib"]
 	path = src/stdlib
 	url = https://github.com/patrickawalz/stdlib
+[submodule "src/ext/googletest"]
+	path = src/ext/googletest
+	url = https://github.com/patrickawalz/googletest

@@ -135,7 +135,7 @@ namespace pbrt
 
         public static string Dataset(string name)
         {
-            string directory = Environment.GetEnvironmentVariable("PRAGUE_SKY_DATASETS");
+            string directory = System.Environment.GetEnvironmentVariable("PRAGUE_SKY_DATASETS");
             if (string.IsNullOrEmpty(directory) || !File.Exists(Path.Combine(directory, name)))
             {
                 Console.WriteLine("PRAGUE_SKY_DATASETS does not name a directory with " + name + ": not tested");

@@ -142,8 +142,8 @@ namespace pbrt
         public static void ManifoldNee_PartitionAgreesWithPlain()
         {
             string dir = Directory_();
-            string previous = Environment.GetEnvironmentVariable("MAGI_SMS_NOEXACT");
-            Environment.SetEnvironmentVariable("MAGI_SMS_NOEXACT", "1");
+            string previous = System.Environment.GetEnvironmentVariable("MAGI_SMS_NOEXACT");
+            System.Environment.SetEnvironmentVariable("MAGI_SMS_NOEXACT", "1");
             try
             {
                 string common = "\"bool sms\" true \"integer smsmaxspecular\" 1 \"integer smsmaxiterations\" 80 ";
@@ -169,7 +169,7 @@ namespace pbrt
             }
             finally
             {
-                Environment.SetEnvironmentVariable("MAGI_SMS_NOEXACT", previous);
+                System.Environment.SetEnvironmentVariable("MAGI_SMS_NOEXACT", previous);
             }
         }
 

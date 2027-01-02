@@ -309,7 +309,7 @@ namespace pbrt
                 }
                 if (bruteHit != b.has_value())
                 {
-                    if (hitDifferences < 6 && Environment.GetEnvironmentVariable("MAGI_UBVH_DEBUG") == "1")
+                    if (hitDifferences < 6 && System.Environment.GetEnvironmentVariable("MAGI_UBVH_DEBUG") == "1")
                     {
                         Console.WriteLine("   mismatch: o " + ray.o.x + " " + ray.o.y + " " + ray.o.z + " d " + ray.d.x + " " + ray.d.y + " " + ray.d.z +
                                           " brute " + bruteHit + " t " + bruteDistance + " tree " + b.has_value());
@@ -502,14 +502,14 @@ namespace pbrt
         [TEST("UnifiedBVH", "Benchmark")]
         public static void UnifiedBVH_Benchmark()
         {
-            if (Environment.GetEnvironmentVariable("MAGI_UBVH_BENCH") != "1")
+            if (System.Environment.GetEnvironmentVariable("MAGI_UBVH_BENCH") != "1")
             {
                 return;
             }
             Triangle.Init();
-            int soupCount = int.Parse(Environment.GetEnvironmentVariable("MAGI_UBVH_SOUP") ?? "300000");
-            int gridSize = int.Parse(Environment.GetEnvironmentVariable("MAGI_UBVH_GRID") ?? "400");
-            int rayCount = int.Parse(Environment.GetEnvironmentVariable("MAGI_UBVH_RAYS") ?? "400000");
+            int soupCount = int.Parse(System.Environment.GetEnvironmentVariable("MAGI_UBVH_SOUP") ?? "300000");
+            int gridSize = int.Parse(System.Environment.GetEnvironmentVariable("MAGI_UBVH_GRID") ?? "400");
+            int rayCount = int.Parse(System.Environment.GetEnvironmentVariable("MAGI_UBVH_RAYS") ?? "400000");
             Random random = new Random(23);
             TriangleMesh soup = Soup(random, soupCount, 5, 5, 5, 10, 0.12);
             TriangleMesh grid = Grid(gridSize, 10.0 / gridSize, 0, 0, 0);

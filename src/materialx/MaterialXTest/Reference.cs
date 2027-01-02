@@ -63,7 +63,7 @@ public static class ReferenceTests
     {
         if (OperatingSystem.IsWindows())
         {
-            return Path.Combine(Environment.SystemDirectory, "hostname.exe");
+            return Path.Combine(System.Environment.SystemDirectory, "hostname.exe");
         }
         return "/bin/true";
     }

@@ -11,11 +11,10 @@ piece of code does not meet yet is still the rule; `cohesion.md` lists what is n
    redesign, no easier approximation, no switch in the place of the real algorithm, no partial port. What cannot be
    ported is said before the work starts.
 3. The goal is that an update of the library can be brought in by reading its diff.
-3a. Where the original has a header and its source in the same folder (`foo.h`, `foo.cpp`), the port is one file,
-    `foo.cs`: the content of the .h first, that of the .c or .cpp after it. This is for every port.
-    Where the header and the source are in different folders (an include directory and a source directory), the
-    port keeps both folders and both file names, `include/.../foo.cs` and `src/.../foo.cs`, and the type is a partial
-    class or struct across the two.
+3a. A port has no `include` and no `src` directory. A header and its source are one file, the header's text first
+    and the source's after it (`foo.h` then `foo.cpp` in `foo.cs`), whichever folders the original keeps them in
+    (`include/gtest/gtest.h` and `src/gtest.cc` are `gtest.cs`). A header without a source and a source without a
+    header are a file each, beside the others.
 
 ## 2. Calls, constants and types are spelled as the original spells them
 
@@ -60,9 +59,8 @@ piece of code does not meet yet is still the rule; `cohesion.md` lists what is n
                                          utility.cs (swap, pair, make_pair), limits.cs (numeric_limits), cmath.cs (the
                                          integer overloads of <cmath>)
 
-    There is no include directory in stdlib (a rule of stdlib for now; a port keeps the directories of its
-    original). A header with no source of its own is a file beside the sources that it
-    declares.
+    There is no include directory in stdlib, as in no port (rule 3a). A header with no source of its own is a file
+    beside the sources that it declares.
 
     The structure is loose (the library is a hybrid of newlib, musl and the GCC library): close to the originals so
     that a file is found where one looks for it, not a copy of any one of them.

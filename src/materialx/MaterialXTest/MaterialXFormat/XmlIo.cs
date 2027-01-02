@@ -415,7 +415,7 @@ public static class FormatXmlIoTests
         // Verify that a permission failure is reported as an exception, rather than
         // silently writing nothing.  The root user bypasses permission checks, so
         // this case is only meaningful for other users.
-        if (!OperatingSystem.IsWindows() && !Environment.IsPrivilegedProcess)
+        if (!OperatingSystem.IsWindows() && !System.Environment.IsPrivilegedProcess)
         {
             FilePath readOnlyDir = tempDir / "readOnly";
             readOnlyDir.createDirectory();

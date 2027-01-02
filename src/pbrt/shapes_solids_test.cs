@@ -544,7 +544,7 @@ namespace pbrt
                         }
                         ShapeSampleContext ctx = new ShapeSampleContext(new Point3fi(p), new Normal3f(0, 0, 0), new Normal3f(0, 0, 0), 0);
                         QuadricTests.SolidAngleStatistics stats = QuadricTests.MeasureSolidAngle(shape, ctx, p, rng, 120000, 40000);
-                        if (Environment.GetEnvironmentVariable("QUADRIC_VERBOSE") != null)
+                        if (System.Environment.GetEnvironmentVariable("QUADRIC_VERBOSE") != null)
                         {
                             Console.WriteLine(label + ": " + stats);
                         }

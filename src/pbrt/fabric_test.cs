@@ -61,7 +61,7 @@ namespace pbrt
         [TEST("Fabric", "FurnaceEnergy")]
         public static void FurnaceEnergy()
         {
-            if (Environment.GetEnvironmentVariable("PBRT_FABRIC_FURNACE") == null)
+            if (System.Environment.GetEnvironmentVariable("PBRT_FABRIC_FURNACE") == null)
             {
                 return;
             }
@@ -140,7 +140,7 @@ namespace pbrt
         [TEST("Fabric", "PlyEnergy")]
         public static void PlyEnergy()
         {
-            if (Environment.GetEnvironmentVariable("PBRT_FABRIC_FURNACE") == null)
+            if (System.Environment.GetEnvironmentVariable("PBRT_FABRIC_FURNACE") == null)
             {
                 return;
             }
@@ -197,7 +197,7 @@ namespace pbrt
         [TEST("Fabric", "GapEnergy")]
         public static void GapEnergy()
         {
-            if (Environment.GetEnvironmentVariable("PBRT_FABRIC_FURNACE") == null)
+            if (System.Environment.GetEnvironmentVariable("PBRT_FABRIC_FURNACE") == null)
             {
                 return;
             }
@@ -225,7 +225,7 @@ namespace pbrt
         [TEST("Fabric", "MediumPointCost")]
         public static void MediumPointCost()
         {
-            if (Environment.GetEnvironmentVariable("PBRT_POINTCOST") == null)
+            if (System.Environment.GetEnvironmentVariable("PBRT_POINTCOST") == null)
             {
                 return;
             }

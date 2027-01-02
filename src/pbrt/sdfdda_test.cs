@@ -209,7 +209,7 @@ namespace pbrt
         [TEST("SdfDda", "ConvexStepsGiveTheSameHits")]
         public static void SdfDda_ConvexStepsGiveTheSameHits()
         {
-            int clusterParts = int.TryParse(Environment.GetEnvironmentVariable("MAGI_CONVEX_PARTS"), out int partsAsked) ? partsAsked : 4;
+            int clusterParts = int.TryParse(System.Environment.GetEnvironmentVariable("MAGI_CONVEX_PARTS"), out int partsAsked) ? partsAsked : 4;
             string cluster = "";
             RNG layout = new RNG(5);
             for (int i = 0; i < clusterParts; ++i)

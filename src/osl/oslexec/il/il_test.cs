@@ -589,7 +589,7 @@ namespace OSL
                     + "nz = noise(point(1, 2, 3)); }"
                 };
                 string[] conns = new string[] { "a.x:t.x", "a.s:t.s" };
-                string file = Path.Combine(Path.GetTempPath(), "osl_il_persisted_" + Environment.ProcessId + ".dll");
+                string file = Path.Combine(Path.GetTempPath(), "osl_il_persisted_" + System.Environment.ProcessId + ".dll");
                 float f0;
                 float nz0;
                 using (IlRun r1 = new IlRun())
@@ -629,7 +629,7 @@ namespace OSL
             public static void OslIL_ShadeopReport()
             {
                 string report = ILRuntimeTable.report();
-                string path = Environment.GetEnvironmentVariable("OSL_IL_REPORT");
+                string path = System.Environment.GetEnvironmentVariable("OSL_IL_REPORT");
                 if (!string.IsNullOrEmpty(path))
                 {
                     File.WriteAllText(path, report);

@@ -64,8 +64,8 @@ namespace pbrt
         {
             string[] names = new string[] { "surface", "fog", "glass", "materials", "smoke" };
             // (for a longer check of one scene: MAGI_GUIDING_TEST_SPP samples per pixel, MAGI_GUIDING_TEST_KIND the scene alone)
-            int spp = int.TryParse(Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_SPP"), out int sppAsked) ? sppAsked : 384;
-            bool oneKind = int.TryParse(Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_KIND"), out int kindAsked);
+            int spp = int.TryParse(System.Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_SPP"), out int sppAsked) ? sppAsked : 384;
+            bool oneKind = int.TryParse(System.Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_KIND"), out int kindAsked);
             for (int kind = first; kind <= last; ++kind)
             {
                 if (oneKind && kind != kindAsked)
@@ -80,7 +80,7 @@ namespace pbrt
                                                    "\"bool guiding\" true \"integer guidingtrainingsamples\" 0 \"bool polarised\" true",
                                                    "\"bool guiding\" true \"float guidingprobability\" 0.9 \"float guidingvolumeprobability\" 0.9" };
                 string[] suffixes = new string[] { "", "_p", "_9" };
-                bool oneVariant = int.TryParse(Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_VARIANT"), out int variantAsked);
+                bool oneVariant = int.TryParse(System.Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_VARIANT"), out int variantAsked);
                 for (int variant = 0; variant < variants.Length; ++variant)
                 {
                     if (oneVariant && variant != variantAsked)
@@ -183,8 +183,8 @@ namespace pbrt
         static void EarsAgrees(int first, int last)
         {
             string[] names = new string[] { "surface", "fog", "glass", "materials", "smoke" };
-            int spp = int.TryParse(Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_SPP"), out int sppAsked) ? sppAsked : 384;
-            bool oneKind = int.TryParse(Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_KIND"), out int kindAsked);
+            int spp = int.TryParse(System.Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_SPP"), out int sppAsked) ? sppAsked : 384;
+            bool oneKind = int.TryParse(System.Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_KIND"), out int kindAsked);
             for (int kind = first; kind <= last; ++kind)
             {
                 if (oneKind && kind != kindAsked)
@@ -372,8 +372,8 @@ namespace pbrt
         static void LightGuidingAgrees(string integrator, string options)
         {
             string[] names = new string[] { "surface", "fog", "glass", "materials", "smoke" };
-            int spp = int.TryParse(Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_SPP"), out int sppAsked) ? sppAsked : 384;
-            bool oneKind = int.TryParse(Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_KIND"), out int kindAsked);
+            int spp = int.TryParse(System.Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_SPP"), out int sppAsked) ? sppAsked : 384;
+            bool oneKind = int.TryParse(System.Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_KIND"), out int kindAsked);
             for (int kind = 0; kind <= 4; ++kind)
             {
                 if (oneKind && kind != kindAsked)
@@ -437,7 +437,7 @@ namespace pbrt
         static void ParallelLightGuidingAgrees(string integrator)
         {
             string[] names = new string[] { "distant", "infinite", "both" };
-            int spp = int.TryParse(Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_SPP"), out int sppAsked) ? sppAsked : 384;
+            int spp = int.TryParse(System.Environment.GetEnvironmentVariable("MAGI_GUIDING_TEST_SPP"), out int sppAsked) ? sppAsked : 384;
             for (int kind = 0; kind < 3; ++kind)
             {
                 OslRender reference = OslRenderTools.Render("parallelguiding_ref_" + integrator + "_" + names[kind], OpenScene(integrator, "", kind), spp, 9);

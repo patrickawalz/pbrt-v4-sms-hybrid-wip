@@ -159,7 +159,7 @@ namespace pbrt
         [TEST("TransmittanceBench", "TrackerEstimatorGrid")]
         public static void TransmittanceBench_TrackerEstimatorGrid()
         {
-            if (Environment.GetEnvironmentVariable("PBRT_TRANSMITTANCE_BENCH") == null)
+            if (System.Environment.GetEnvironmentVariable("PBRT_TRANSMITTANCE_BENCH") == null)
             {
                 return;
             }

@@ -77,9 +77,10 @@ namespace pbrt
             SumSpectrum sum = new SumSpectrum(new Spectrum[] { blue, edge }, new Float[] { 0.7f, 1.5f });
             ScaledSpectrum scaled = new ScaledSpectrum(edge, 2.5f);
             LerpSpectrum lerp = new LerpSpectrum(blue, edge, 0.25f);
-            EXPECT_NEAR(0.7 * blue.Integral(400, 700) + 1.5 * edge.Integral(400, 700), sum.Integral(400, 700), 1e-5);
-            EXPECT_NEAR(2.5 * edge.Integral(400, 700), scaled.Integral(400, 700), 1e-5);
-            EXPECT_NEAR(0.75 * blue.Integral(400, 700) + 0.25 * edge.Integral(400, 700), lerp.Integral(400, 700), 1e-5);
+            // (Integral returns a Float: at these magnitudes, 200 to 300, one float step is 1.5e-5 to 3e-5)
+            EXPECT_NEAR(0.7 * blue.Integral(400, 700) + 1.5 * edge.Integral(400, 700), sum.Integral(400, 700), 1e-4);
+            EXPECT_NEAR(2.5 * edge.Integral(400, 700), scaled.Integral(400, 700), 1e-4);
+            EXPECT_NEAR(0.75 * blue.Integral(400, 700) + 0.25 * edge.Integral(400, 700), lerp.Integral(400, 700), 1e-4);
             // And the numeric integral of the sum
             double sumNumeric = 0;
             int n = 100000;

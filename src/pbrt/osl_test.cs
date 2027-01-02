@@ -1692,7 +1692,7 @@ namespace pbrt
                 for (int k = 0; k < integrators.Length; ++k)
                 {
                     string integratorName = integrators[k].Split('"')[1];
-                    string only = Environment.GetEnvironmentVariable("OSL_TEST_INTEGRATORS");
+                    string only = System.Environment.GetEnvironmentVariable("OSL_TEST_INTEGRATORS");
                     if (only != null && Array.IndexOf(only.Split(','), integratorName) < 0)
                     {
                         continue;

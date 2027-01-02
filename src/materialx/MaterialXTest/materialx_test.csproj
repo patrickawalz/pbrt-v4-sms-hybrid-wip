@@ -18,7 +18,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="../../ext/gtest/gtest.cs" />
     <Compile Include="*.cs" />
     <Compile Include="../tools/mtlxgold/mtlxgold.cs" />
     <Compile Include="../MaterialXGenOsl/LibsToOso.cs" />
@@ -29,5 +28,6 @@
     <ProjectReference Include="../materialx_lib.csproj" />
   </ItemGroup>
 
-  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" Condition="Exists('../../stdlib/stdlib.projitems')" />
+  <Import Project="../../stdlib/src/stdlib.projitems" Label="Shared" Condition="Exists('../../stdlib/src/stdlib.projitems')" />
+  <Import Project="../../ext/googletest/googletest/gtest.projitems" Label="Shared" Condition="Exists('../../ext/googletest/googletest/gtest.projitems')" />
 </Project>

@@ -94,6 +94,15 @@ namespace pbrt
                 if (argIndex >= args.Length)
                     LOG_FATAL("Not enough optional values passed to Printf.");
                 object v = args[argIndex++];
+                // size_t and ptrdiff_t (System.UIntPtr, System.IntPtr) are formatted as the 64-bit integers
+                if (v is nuint sizeValue)
+                {
+                    v = (ulong)sizeValue;
+                }
+                else if (v is nint differenceValue)
+                {
+                    v = (long)differenceValue;
+                }
 
                 string body;
                 bool numeric = false;

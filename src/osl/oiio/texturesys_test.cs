@@ -21,7 +21,7 @@ namespace OIIO
     {
         private static string texture_dir()
         {
-            string d = Environment.GetEnvironmentVariable("OSL_TEXTURE_DIR");
+            string d = System.Environment.GetEnvironmentVariable("OSL_TEXTURE_DIR");
             if (string.IsNullOrEmpty(d))
             {
                 d = "/home/claude/OpenShadingLanguage/testsuite/common/textures";
@@ -79,7 +79,7 @@ namespace OIIO
             {
                 return g;
             }
-            string f = Environment.GetEnvironmentVariable("OSL_TEX_GOLDEN");
+            string f = System.Environment.GetEnvironmentVariable("OSL_TEX_GOLDEN");
             if (!string.IsNullOrEmpty(f) && File.Exists(f))
             {
                 return File.ReadAllLines(f);

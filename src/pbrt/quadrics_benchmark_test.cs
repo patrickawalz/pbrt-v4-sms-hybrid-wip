@@ -70,7 +70,7 @@ namespace pbrt
         [TEST("QuadricBench", "CurrentVersusBaseline")]
         public static void CurrentVersusBaseline()
         {
-            if (Environment.GetEnvironmentVariable("QUADRIC_BENCH") == null)
+            if (System.Environment.GetEnvironmentVariable("QUADRIC_BENCH") == null)
             {
                 return;
             }

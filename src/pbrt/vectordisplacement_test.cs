@@ -732,7 +732,7 @@ namespace pbrt
             Func<double, double, double[]> waves = (double u, double v) => new double[] { 0.05 * std.sin(40 * v), 0.05 * std.sin(36 * u), 0.2 * std.sin(25 * u + 8 * v) * std.cos(19 * v) };
             Func<double, double, double[]>[] maps = { CurlField, rough, waves };
             string[] names = { "curl", "rough curl", "waves" };
-            int minimumLevel = int.TryParse(Environment.GetEnvironmentVariable("MAGI_AFFINE_LEVEL"), out int levelAsked) ? levelAsked : 2;
+            int minimumLevel = int.TryParse(System.Environment.GetEnvironmentVariable("MAGI_AFFINE_LEVEL"), out int levelAsked) ? levelAsked : 2;
             foreach (int cells in new int[] { 256, 1024 })
             {
                 for (int m = 0; m < maps.Length; ++m)

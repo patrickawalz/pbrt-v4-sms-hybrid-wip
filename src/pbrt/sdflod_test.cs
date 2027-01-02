@@ -176,7 +176,7 @@ namespace pbrt
         [TEST("SdfLod", "PlacedProxies")]
         public static void PlacedProxies()
         {
-            string path = Environment.GetEnvironmentVariable("SDFLOD_FIELD");
+            string path = System.Environment.GetEnvironmentVariable("SDFLOD_FIELD");
             if (path == null)
             {
                 return;

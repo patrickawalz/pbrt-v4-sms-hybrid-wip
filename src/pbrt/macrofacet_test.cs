@@ -303,7 +303,7 @@ namespace pbrt
         [TEST("Macrofacet", "VdbGenerator")]
         public static void VdbGenerator()
         {
-            string directory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "macrofacetvdb_test_" + Environment.ProcessId);
+            string directory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "macrofacetvdb_test_" + System.Environment.ProcessId);
             System.IO.Directory.CreateDirectory(directory);
             string meshFilename = System.IO.Path.Combine(directory, "sphere.ply");
             string gridFilename = System.IO.Path.Combine(directory, "sphere.nvdb");

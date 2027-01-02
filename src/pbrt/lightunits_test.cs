@@ -539,7 +539,7 @@ namespace pbrt
             double[] vertical = new double[37];
             for (int i = 0; i < vertical.Length; ++i)
                 vertical[i] = 2.5 * i;
-            string path = Path.Combine(Path.GetTempPath(), "bdptdarkoutside_" + Environment.ProcessId + ".ies");
+            string path = Path.Combine(Path.GetTempPath(), "bdptdarkoutside_" + System.Environment.ProcessId + ".ies");
             File.WriteAllText(path, BuildIes(1, vertical, new double[] { 0 }, (h, v) => v <= 45 ? 1000 * std.pow(std.cos(v * Math.PI / 180), 40) : 0));
             try
             {

@@ -14,10 +14,10 @@
     <NoWarn>CS0162;CS0164;CS0168;CS0219;CS0649;CS0169;CS0414;CS8981;CS0660;CS0661</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../ext/gtest/gtest.cs" />
     <Compile Include="osl_test.cs" />
     <Compile Include="../**/*_test.cs" Exclude="../osl_test/**" />
     <ProjectReference Include="../osl_lib.csproj" />
   </ItemGroup>
-  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" Condition="Exists('../../stdlib/stdlib.projitems')" />
+  <Import Project="../../stdlib/src/stdlib.projitems" Label="Shared" Condition="Exists('../../stdlib/src/stdlib.projitems')" />
+  <Import Project="../../ext/googletest/googletest/gtest.projitems" Label="Shared" Condition="Exists('../../ext/googletest/googletest/gtest.projitems')" />
 </Project>

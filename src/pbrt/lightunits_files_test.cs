@@ -17,7 +17,7 @@ namespace pbrt
         [TEST("LightUnits", "PhotometricFilesOfAFolder")]
         public static void PhotometricFilesOfAFolder()
         {
-            string folder = Environment.GetEnvironmentVariable("MAGI_PHOTOMETRY_DIR");
+            string folder = System.Environment.GetEnvironmentVariable("MAGI_PHOTOMETRY_DIR");
             if (string.IsNullOrEmpty(folder))
                 return;
             List<string> names = new List<string>();

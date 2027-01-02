@@ -827,7 +827,7 @@ namespace pbrt
                     if (std.abs(shape.PDF(ctx, wi) - ss.value().pdf) > 2e-3f * ss.value().pdf)
                     {
                         ++stats.inconsistent;
-                        if (stats.inconsistent <= 5 && Environment.GetEnvironmentVariable("QUADRIC_VERBOSE") != null)
+                        if (stats.inconsistent <= 5 && System.Environment.GetEnvironmentVariable("QUADRIC_VERBOSE") != null)
                         {
                             Console.WriteLine("MISMATCH ratio " + (shape.PDF(ctx, wi) / ss.value().pdf) + " cos " + AbsDot(first.value().intr.n, -wi) +
                                               " sampleCos " + AbsDot(ss.value().intr.n, -wi) + " dist " + distance + " uv " + first.value().intr.uv + " sampleUv " + ss.value().intr.uv);

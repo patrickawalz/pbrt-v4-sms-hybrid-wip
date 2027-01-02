@@ -534,7 +534,7 @@ namespace pbrt
             }
 
             double[] Reference = OpenPglTests.Reference;
-            string referenceFile = Environment.GetEnvironmentVariable("MAGI_OPENPGL_REFERENCE");
+            string referenceFile = System.Environment.GetEnvironmentVariable("MAGI_OPENPGL_REFERENCE");
             if (referenceFile != null)
             {
                 // (a check: the numbers of another run of the C++ driver, one a line)
@@ -556,7 +556,7 @@ namespace pbrt
                 if (std.abs(values[i] - Reference[i]) > 1e-3 * std.max(1e-3, std.abs(Reference[i])))
                 {
                     ++beyond;
-                    if (Environment.GetEnvironmentVariable("MAGI_OPENPGL_DIFFERENCES") != null)
+                    if (System.Environment.GetEnvironmentVariable("MAGI_OPENPGL_DIFFERENCES") != null)
                     {
                         Console.WriteLine($"[OpenPgl] value {i}: {values[i]:G9} against {Reference[i]:G9}");
                     }

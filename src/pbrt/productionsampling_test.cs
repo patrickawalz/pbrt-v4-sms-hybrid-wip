@@ -1037,7 +1037,7 @@ namespace pbrt
         [TEST("AdaptiveGrids", "Slices")]
         public static void GridSlices()
         {
-            string folder = Environment.GetEnvironmentVariable("GRID_SLICES");
+            string folder = System.Environment.GetEnvironmentVariable("GRID_SLICES");
             if (string.IsNullOrEmpty(folder))
             {
                 return;

@@ -744,8 +744,8 @@ namespace pbrt
             Func<double, double, double> ramps = (double u, double v) => { double x = u * 8 + v * 3; return 0.05 + 0.9 * (x - std.floor(x)); };
             Func<double, double, double>[] maps = { Hills, bricks, dunes, ramps };
             string[] names = { "hills", "bricks", "dunes", "ramps" };
-            int minimumLevel = int.TryParse(Environment.GetEnvironmentVariable("MAGI_AFFINE_LEVEL"), out int levelAsked) ? levelAsked : 2;
-            double gain = double.TryParse(Environment.GetEnvironmentVariable("MAGI_AFFINE_GAIN"), System.Globalization.CultureInfo.InvariantCulture, out double gainAsked) ? gainAsked : 0.6;
+            int minimumLevel = int.TryParse(System.Environment.GetEnvironmentVariable("MAGI_AFFINE_LEVEL"), out int levelAsked) ? levelAsked : 2;
+            double gain = double.TryParse(System.Environment.GetEnvironmentVariable("MAGI_AFFINE_GAIN"), System.Globalization.CultureInfo.InvariantCulture, out double gainAsked) ? gainAsked : 0.6;
             foreach (int resolution in new int[] { 1025, 4097 })
             {
                 for (int m = 0; m < maps.Length; ++m)

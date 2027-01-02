@@ -209,7 +209,7 @@ namespace pbrt
             {
                 lock (threads)
                 {
-                    threads.Add(Environment.CurrentManagedThreadId);
+                    threads.Add(System.Environment.CurrentManagedThreadId);
                 }
             });
             EXPECT_EQ(threads.Count, 1);
@@ -222,7 +222,7 @@ namespace pbrt
                 Thread.Sleep(1);
                 lock (threads)
                 {
-                    threads.Add(Environment.CurrentManagedThreadId);
+                    threads.Add(System.Environment.CurrentManagedThreadId);
                 }
             });
             EXPECT_GE(threads.Count, 2);

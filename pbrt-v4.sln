@@ -7,7 +7,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pbrt", "pbrt", "{847A08B9-AEF6-3D04-41C5-695BEA590268}"
 EndProject
-Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "stdlib", "src\stdlib\stdlib.shproj", "{5B0C1F0E-7A3D-4C1B-9B6E-2F4D8A91C3E7}"
+Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "stdlib", "src\stdlib\src\stdlib.shproj", "{5B0C1F0E-7A3D-4C1B-9B6E-2F4D8A91C3E7}"
+EndProject
+Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "gtest", "src\ext\googletest\googletest\gtest.shproj", "{2F6C8D0A-91B4-4E37-8A5D-7C3E1B9F4D62}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "pbrt_lib", "src\pbrt\pbrt_lib.csproj", "{6AE57BD0-C6FB-4B99-9BF4-20A04A0B9F0A}"
 EndProject
@@ -90,8 +92,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "osdtest", "src\pbrt\cmd\osd
 EndProject
 Global
 	GlobalSection(SharedMSBuildProjectFiles) = preSolution
-		src\stdlib\stdlib.projitems*{5b0c1f0e-7a3d-4c1b-9b6e-2f4d8a91c3e7}*SharedItemsImports = 13
-		src\stdlib\stdlib.projitems*{6ae57bd0-c6fb-4b99-9bf4-20a04a0b9f0a}*SharedItemsImports = 5
+		src\stdlib\src\stdlib.projitems*{5b0c1f0e-7a3d-4c1b-9b6e-2f4d8a91c3e7}*SharedItemsImports = 13
+		src\stdlib\src\stdlib.projitems*{6ae57bd0-c6fb-4b99-9bf4-20a04a0b9f0a}*SharedItemsImports = 5
+		src\ext\googletest\googletest\gtest.projitems*{2f6c8d0a-91b4-4e37-8a5d-7c3e1b9f4d62}*SharedItemsImports = 13
+		src\ext\googletest\googletest\gtest.projitems*{2455be50-e601-4b87-bec3-f8cc69fb5811}*SharedItemsImports = 5
+		src\ext\googletest\googletest\gtest.projitems*{1264e79f-4ffb-4520-b258-7834acd58577}*SharedItemsImports = 5
+		src\ext\googletest\googletest\gtest.projitems*{520b2be5-7eba-4287-9da8-6a70f02efb64}*SharedItemsImports = 5
 	EndGlobalSection
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

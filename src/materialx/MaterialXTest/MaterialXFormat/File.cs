@@ -279,7 +279,7 @@ public static class FormatFileTests
             // Verify that a failure to create the directory is reported as an exception,
             // rather than returning a path that does not exist.  The root user bypasses
             // permission checks, so this case is only meaningful for other users.
-            if (!Environment.IsPrivilegedProcess)
+            if (!System.Environment.IsPrivilegedProcess)
             {
                 FilePath readOnlyParent = tempDir / "readOnly";
                 readOnlyParent.createDirectory();

@@ -1,5 +1,5 @@
 // (not in MaterialX) Catch.cs: the Catch2 assertions used by MaterialXTest,
-// expressed with the gtest port in src/ext/gtest so the test bodies keep the
+// expressed with the GoogleTest port (src/ext/googletest) so the test bodies keep the
 // form they have upstream.
 
 using System;
@@ -13,17 +13,17 @@ namespace MaterialXTest
     {
         public static void REQUIRE(bool condition, [CallerArgumentExpression("condition")] string expression = "", [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
         {
-            Gtest.ASSERT_TRUE(condition, expression, file, line);
+            Gtest.ASSERT_TRUE(condition, null, expression, file, line);
         }
 
         public static void REQUIRE_FALSE(bool condition, [CallerArgumentExpression("condition")] string expression = "", [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
         {
-            Gtest.ASSERT_FALSE(condition, expression, file, line);
+            Gtest.ASSERT_FALSE(condition, null, expression, file, line);
         }
 
         public static void CHECK(bool condition, [CallerArgumentExpression("condition")] string expression = "", [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
         {
-            Gtest.EXPECT_TRUE(condition, expression, file, line);
+            Gtest.EXPECT_TRUE(condition, null, expression, file, line);
         }
 
         public static void REQUIRE_THROWS_AS<T>(Action statement, [CallerArgumentExpression("statement")] string expression = "", [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) where T : System.Exception
