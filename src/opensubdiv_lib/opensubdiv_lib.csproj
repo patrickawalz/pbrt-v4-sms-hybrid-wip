@@ -13,8 +13,7 @@
     <NoWarn>CS0108;CS0162;CS0164;CS0168;CS0219;CS0649;CS0169;CS0414;CS8981</NoWarn>
     <DefineConstants>$(DefineConstants);STDLIB_INTERNAL</DefineConstants>
   </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../ext/opensubdiv/sdc/*.cs;../ext/opensubdiv/vtr/*.cs;../ext/opensubdiv/far/*.cs" />
-  </ItemGroup>
+  <!-- the sources: the shared project of the submodule src/ext/opensubdiv (https://github.com/patrickawalz/OpenSubdiv) -->
+  <Import Project="../ext/opensubdiv/opensubdiv.projitems" Label="Shared" Condition="Exists('../ext/opensubdiv/opensubdiv.projitems')" />
   <Import Project="../stdlib/src/stdlib.projitems" Label="Shared" Condition="Exists('../stdlib/src/stdlib.projitems')" />
 </Project>

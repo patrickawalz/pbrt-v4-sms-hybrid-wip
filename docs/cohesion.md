@@ -346,3 +346,10 @@ The bodies of methods, constructors, operators and local functions that were on 
 - `pbrt_exe`, `pbrt_test` and `magiview3` copy the weights from both folders.
 - `src/osl/include` and `src/ext/ptex/src` are gone (rule 3a): the OSL headers are at `src/osl/`, Ptex is
   `src/ext/ptex/{ptex,tests,utils}`.
+
+## OpenSubdiv in a repository of its own (2 Jan 2027)
+
+- The port (Sdc, Vtr, Far) is https://github.com/patrickawalz/OpenSubdiv, here as the submodule `src/ext/opensubdiv`
+  (its sources are in `opensubdiv/{sdc,vtr,far}`, its test in `regression/`). `src/opensubdiv_lib/opensubdiv_lib.csproj`
+  imports its shared project and stays the default: `opensubdiv_lib.dll`. With `-p:OpenSubdivAsDll=false` pbrt_lib
+  compiles the sources itself. `osdtest.csproj` compiles `regression/osdtest.cs`.

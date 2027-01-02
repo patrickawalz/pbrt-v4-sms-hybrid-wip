@@ -7,3 +7,6 @@
 [submodule "src/ext/oidn"]
 	path = src/ext/oidn
 	url = https://github.com/patrickawalz/oidn
+[submodule "src/ext/opensubdiv"]
+	path = src/ext/opensubdiv
+	url = https://github.com/patrickawalz/OpenSubdiv

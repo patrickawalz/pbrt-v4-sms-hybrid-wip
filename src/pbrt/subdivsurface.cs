@@ -2,7 +2,7 @@
 //
 // Catmull-Clark subdivision surfaces ray traced directly with Bezier clipping, after
 //   Tejima, Fujita, Matsuoka: "Direct Ray Tracing of Full-Featured Subdivision Surfaces with Bezier Clipping", JCGT 2015.
-// Feature adaptive subdivision (the OpenSubdiv port in src/ext/opensubdiv) isolates the extraordinary vertices and the creases; the regular B-spline
+// Feature adaptive subdivision (the OpenSubdiv port, src/ext/opensubdiv) isolates the extraordinary vertices and the creases; the regular B-spline
 // patches are converted to Bezier patches, the Gregory patches at extraordinary vertices are replaced by Bezier patches with the averaged inner
 // control points for the intersection. The exact limit surface (B-spline and Gregory bases) is evaluated at the hit.
 

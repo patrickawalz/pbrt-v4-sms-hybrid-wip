@@ -20,7 +20,7 @@
     <Compile Remove="../../osl/osl_test/**" />  <!-- the host of the OSL tests has its own Main -->
     <ProjectReference Include="../pbrt_lib.csproj" />
     <ProjectReference Include="../../osl/osl_lib.csproj" />
-    <ProjectReference Include="../../opensubdiv_lib/opensubdiv_lib.csproj" />
+    <ProjectReference Include="../../opensubdiv_lib/opensubdiv_lib.csproj" Condition="'$(OpenSubdivAsDll)' != 'false'" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../../oidn/weights/*.tza;../../ext/oidn/weights/*.tza" Link="weights/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
