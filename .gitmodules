@@ -10,3 +10,6 @@
 [submodule "src/ext/opensubdiv"]
 	path = src/ext/opensubdiv
 	url = https://github.com/patrickawalz/OpenSubdiv
+[submodule "src/materialx"]
+	path = src/materialx
+	url = https://github.com/patrickawalz/MaterialX

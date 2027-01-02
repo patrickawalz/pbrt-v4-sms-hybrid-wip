@@ -24,8 +24,10 @@
     <Content Include="../materialx/libraries/**" Link="materialx/libraries/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../materialx/resources/Materials/Examples/**" Link="materialx/resources/Materials/Examples/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../materialx/LICENSE" Link="materialx/LICENSE" CopyToOutputDirectory="PreserveNewest" />
-    <ProjectReference Include="../materialx/materialx_lib.csproj" />
+    <!-- MaterialX: materialx_lib.dll, or with -p:MaterialXAsDll=false its shared sources compiled into this library -->
+    <ProjectReference Include="../materialx_lib/materialx_lib.csproj" Condition="'$(MaterialXAsDll)' != 'false'" />
     <Compile Remove="**/*_test.cs;bin/**;obj/**;oslc/**;testshade/**;testrender/**;oslinfo/**;osl_test/**" />
   </ItemGroup>
   <Import Project="../stdlib/src/stdlib.projitems" Label="Shared" Condition="Exists('../stdlib/src/stdlib.projitems')" />
+  <Import Project="../materialx/materialx.projitems" Label="Shared" Condition="'$(MaterialXAsDll)' == 'false' And Exists('../materialx/materialx.projitems')" />
 </Project>

@@ -1,6 +1,6 @@
 # MaterialX in C#
 
-`src/materialx` is a C# port of the MaterialX library, version 1.39.6
+`src/materialx` (a submodule: https://github.com/patrickawalz/MaterialX, which has this document as `docs/port-status.md`; the project file of the library in this repository is `src/materialx_lib/materialx_lib.csproj`) is a C# port of the MaterialX library, version 1.39.6
 (commit 48106ed). It is written file by file from the C++ with the names
 kept, and it is checked against the C++ library byte for byte.
 
@@ -23,7 +23,7 @@ The data libraries (`libraries`) and the test documents
 
 Build and test:
 
-    dotnet build src/materialx/materialx_lib.csproj -c Release
+    dotnet build src/materialx_lib/materialx_lib.csproj -c Release
     dotnet run -c Release --project src/materialx/MaterialXTest
 
 ## What is not ported
