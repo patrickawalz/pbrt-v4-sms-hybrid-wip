@@ -35,7 +35,7 @@ namespace openpgl
 
         public void reserve(ulong size)
         {
-            if ((uint)m_max_sample_size == size)
+            if ((uint32_t)m_max_sample_size == size)
             {
                 return;
             }

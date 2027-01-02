@@ -188,7 +188,7 @@ namespace Ptex
             return (x & (x - 1)) == 0;
         }
 
-        public static uint ones(uint x)
+        public static uint32_t ones(uint32_t x)
         {
             // count number of ones
             x = (x & 0x55555555) + ((x >> 1) & 0x55555555);  // add pairs of bits
@@ -199,7 +199,7 @@ namespace Ptex
             return (x & 0xff);
         }
 
-        public static uint floor_log2(uint x)
+        public static uint32_t floor_log2(uint32_t x)
         {
             // floor(log2(n))
             x |= (x >> 1);
@@ -210,7 +210,7 @@ namespace Ptex
             return ones(x >> 1);
         }
 
-        public static uint ceil_log2(uint x)
+        public static uint32_t ceil_log2(uint32_t x)
         {
             // ceil(log2(n))
             bool isPow2 = isPowerOfTwo((int)x);
@@ -374,8 +374,8 @@ namespace Ptex
         {
             switch (dt)
             {
-                case DataType.dt_uint8: encodeDifference((byte*)data, size); break;
-                case DataType.dt_uint16: encodeDifference((ushort*)data, size); break;
+                case DataType.dt_uint8: encodeDifference((uint8_t*)data, size); break;
+                case DataType.dt_uint16: encodeDifference((uint16_t*)data, size); break;
                 default: break;  // skip other types
             }
         }
@@ -397,8 +397,8 @@ namespace Ptex
         {
             switch (dt)
             {
-                case DataType.dt_uint8: decodeDifference((byte*)data, size); break;
-                case DataType.dt_uint16: decodeDifference((ushort*)data, size); break;
+                case DataType.dt_uint8: decodeDifference((uint8_t*)data, size); break;
+                case DataType.dt_uint16: decodeDifference((uint16_t*)data, size); break;
                 default: break;  // skip other types
             }
         }

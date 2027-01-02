@@ -1703,7 +1703,7 @@ namespace pbrt
 
             pbrt.nFilesAccessed += (long)stats.filesAccessed;
             pbrt.nBlockReads += (long)stats.blockReads;
-            pbrt.peakMemoryUsed = std.max(pbrt.peakMemoryUsed, (long)stats.peakMemUsed);
+            pbrt.peakMemoryUsed = std.max(pbrt.peakMemoryUsed, (int64_t)stats.peakMemUsed);
         }
 
         public int SampleTexture(TextureEvalContext ctx, float* result)
@@ -1735,7 +1735,7 @@ namespace pbrt
                 // encoding, but it's probably fine.
                 byte[] result8 = new byte[3];
                 for (int i = 0; i < nc; ++i)
-                    result8[i] = (byte)pbrt.Clamp(result[i] * 255f + 0.5f, 0, 255);
+                    result8[i] = (uint8_t)pbrt.Clamp(result[i] * 255f + 0.5f, 0, 255);
 
                 // Handle Float == double.
                 Float[] fResult = new Float[3];

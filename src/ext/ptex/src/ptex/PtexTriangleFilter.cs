@@ -138,7 +138,7 @@ namespace Ptex
 
             // init kernel
             float w = 1.0f - u - v;
-            k.set(new Res((sbyte)reslog2, (sbyte)reslog2), u, v, u - uw, v - vw, w - ww, u + uw, v + vw, w + ww, A, B, C);
+            k.set(new Res((int8_t)reslog2, (int8_t)reslog2), u, v, u - uw, v - vw, w - ww, u + uw, v + vw, w + ww, A, B, C);
         }
 
         protected void splitAndApply(ref PtexTriangleKernel k, int faceid, FaceInfo f)

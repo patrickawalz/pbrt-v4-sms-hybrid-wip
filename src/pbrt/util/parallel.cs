@@ -165,7 +165,7 @@ namespace pbrt
             if (start == end)
                 return;
             // Compute chunk size for parallel loop
-            long chunkSize = std.max<long>(1, (end - start) / (8 * RunningThreads()));
+            int64_t chunkSize = std.max<int64_t>(1, (end - start) / (8 * RunningThreads()));
 
             // Create and enqueue _ParallelForLoop1D_ for this loop
             ParallelForLoop1D loop = new ParallelForLoop1D(start, end, (int)chunkSize, func);
@@ -216,7 +216,7 @@ namespace pbrt
             });
         }
 
-        public static void ParallelFor(long start, long end, Action<int> func)
+        public static void ParallelFor(int64_t start, int64_t end, Action<int> func)
         {
             ParallelFor(start, end, (long s, long e) =>
             {
@@ -443,7 +443,7 @@ namespace pbrt
 
         public void Add(double v)
         {
-            ulong oldBits = Volatile.Read(ref bits), newBits;
+            uint64_t oldBits = Volatile.Read(ref bits), newBits;
             while (true)
             {
                 newBits = FloatToBits(BitsToFloat(oldBits) + v);
@@ -1016,7 +1016,7 @@ namespace pbrt
         {
             // Determine the range of loop iterations to run in this step
             long indexStart = startIndex + chunk * chunkSize;
-            long indexEnd = std.min(indexStart + chunkSize, endIndex);
+            int64_t indexEnd = std.min(indexStart + chunkSize, endIndex);
             func(indexStart, indexEnd);
         }
 

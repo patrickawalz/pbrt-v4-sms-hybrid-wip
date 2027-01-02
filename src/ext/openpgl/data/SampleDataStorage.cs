@@ -107,7 +107,7 @@ namespace openpgl
             return m_surfaceContainer.samples.size();
         }
 
-        public SampleData getSampleSurface(uint idx)
+        public SampleData getSampleSurface(uint32_t idx)
         {
             OPENPGL_ASSERT(idx < m_surfaceContainer.samples.size());
             SampleData sd = new SampleData();
@@ -138,7 +138,7 @@ namespace openpgl
             return m_volumeContainer.samples.size();
         }
 
-        public SampleData getSampleVolume(uint idx)
+        public SampleData getSampleVolume(uint32_t idx)
         {
             OPENPGL_ASSERT(idx < m_volumeContainer.samples.size());
             SampleData sd = new SampleData();
@@ -169,7 +169,7 @@ namespace openpgl
             return m_surfaceContainer.zeroValueSamples.size();
         }
 
-        public ZeroValueSampleData getZeroValueSampleSurface(uint idx)
+        public ZeroValueSampleData getZeroValueSampleSurface(uint32_t idx)
         {
             OPENPGL_ASSERT(idx < m_surfaceContainer.zeroValueSamples.size());
             ZeroValueSampleData isd = new ZeroValueSampleData();
@@ -200,7 +200,7 @@ namespace openpgl
             return m_volumeContainer.zeroValueSamples.size();
         }
 
-        public ZeroValueSampleData getZeroValueSampleVolume(uint idx)
+        public ZeroValueSampleData getZeroValueSampleVolume(uint32_t idx)
         {
             OPENPGL_ASSERT(idx < m_volumeContainer.zeroValueSamples.size());
             ZeroValueSampleData isd = new ZeroValueSampleData();
@@ -310,12 +310,12 @@ namespace openpgl
         public bool validate()
         {
             bool valid = true;
-            for (uint i = 0; i < m_surfaceContainer.samples.size(); i++)
+            for (uint32_t i = 0; i < m_surfaceContainer.samples.size(); i++)
             {
                 valid = valid && isValid(m_surfaceContainer.samples[i]);
             }
 
-            for (uint i = 0; i < m_volumeContainer.samples.size(); i++)
+            for (uint32_t i = 0; i < m_volumeContainer.samples.size(); i++)
             {
                 valid = valid && isValid(m_volumeContainer.samples[i]);
             }
@@ -324,22 +324,22 @@ namespace openpgl
 
         public void merge(SampleDataStorage b)
         {
-            for (uint i = 0; i < b.m_surfaceContainer.samples.size(); i++)
+            for (uint32_t i = 0; i < b.m_surfaceContainer.samples.size(); i++)
             {
                 m_surfaceContainer.samples.push_back(b.m_surfaceContainer.samples[i]);
             }
 
-            for (uint i = 0; i < b.m_volumeContainer.samples.size(); i++)
+            for (uint32_t i = 0; i < b.m_volumeContainer.samples.size(); i++)
             {
                 m_volumeContainer.samples.push_back(b.m_volumeContainer.samples[i]);
             }
 
-            for (uint i = 0; i < b.m_surfaceContainer.zeroValueSamples.size(); i++)
+            for (uint32_t i = 0; i < b.m_surfaceContainer.zeroValueSamples.size(); i++)
             {
                 m_surfaceContainer.zeroValueSamples.push_back(b.m_surfaceContainer.zeroValueSamples[i]);
             }
 
-            for (uint i = 0; i < b.m_volumeContainer.zeroValueSamples.size(); i++)
+            for (uint32_t i = 0; i < b.m_volumeContainer.zeroValueSamples.size(); i++)
             {
                 m_volumeContainer.zeroValueSamples.push_back(b.m_volumeContainer.zeroValueSamples[i]);
             }
@@ -419,7 +419,7 @@ namespace openpgl
         {
             CultureInfo c = CultureInfo.InvariantCulture;
             SampleData[] subSampledData = new SampleData[sampleContainer.size()];
-            for (uint i = 0; i < sampleContainer.size(); i++)
+            for (uint32_t i = 0; i < sampleContainer.size(); i++)
             {
                 subSampledData[i] = sampleContainer[i];
             }

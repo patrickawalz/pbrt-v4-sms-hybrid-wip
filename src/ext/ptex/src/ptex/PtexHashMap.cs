@@ -26,7 +26,7 @@ namespace Ptex
 
     public static unsafe class PtexHashMapFunctions
     {
-        public static uint memHash(byte[] val, int len)
+        public static uint32_t memHash(byte[] val, int len)
         {
             int len64 = len & ~7;
             ulong[] val64 = new ulong[4];
@@ -65,8 +65,8 @@ namespace Ptex
     public sealed class StringKey : IPtexKey<StringKey>
     {
         volatile byte[] _val;
-        volatile uint _len;
-        volatile uint _hash;
+        volatile uint32_t _len;
+        volatile uint32_t _hash;
         volatile bool _ownsVal;
 
         public StringKey() { _val = null; _len = 0; _hash = 0; _ownsVal = false; }
@@ -141,7 +141,7 @@ namespace Ptex
 
         void deleteContents()
         {
-            for (uint i = 0; i < _numEntries; ++i)
+            for (uint32_t i = 0; i < _numEntries; ++i)
             {
                 if (_entries[i].value != null && _entries[i].value is IDisposable d) d.Dispose();  // delete _entries[i].value
             }
@@ -160,16 +160,16 @@ namespace Ptex
             initContents();
         }
 
-        public uint size() { return _size; }
+        public uint32_t size() { return _size; }
 
         public Value get(Key key)
         {
-            uint mask = _numEntries - 1;
+            uint32_t mask = _numEntries - 1;
             Entry[] entries = getEntries();
-            uint hash = key.hash();
+            uint32_t hash = key.hash();
 
             Value result = null;
-            for (uint i = hash; ; ++i)
+            for (uint32_t i = hash; ; ++i)
             {
                 Entry e = entries[i & mask];
                 if (e.key.matches(key))
@@ -189,11 +189,11 @@ namespace Ptex
         public Value tryInsert(Key key, Value value, ref ulong newMemUsed)
         {
             Entry[] entries = lockEntriesAndGrowIfNeeded(ref newMemUsed);
-            uint mask = _numEntries - 1;
-            uint hash = key.hash();
+            uint32_t mask = _numEntries - 1;
+            uint32_t hash = key.hash();
 
             Value result = null;
-            for (uint i = hash; ; ++i)
+            for (uint32_t i = hash; ; ++i)
             {
                 Entry e = entries[i & mask];
                 if (e.value == null)
@@ -219,7 +219,7 @@ namespace Ptex
         public void foreach_(Action<Value> fn)
         {
             Entry[] entries = getEntries();
-            for (uint i = 0; i < _numEntries; ++i)
+            for (uint32_t i = 0; i < _numEntries; ++i)
             {
                 Value v = entries[i].value;
                 if (v != null) fn(v);
@@ -265,12 +265,12 @@ namespace Ptex
         Entry[] grow(Entry[] oldEntries, ref ulong newMemUsed)
         {
             _oldEntries.Add(oldEntries);
-            uint numNewEntries = _numEntries * 2;
+            uint32_t numNewEntries = _numEntries * 2;
             Entry[] entries = new Entry[numNewEntries];
             for (int i = 0; i < entries.Length; ++i) entries[i] = new Entry();
             newMemUsed = numNewEntries * 16;  // sizeof(Entry) in the C++ (Key + Value on a 64-bit target)
-            uint mask = numNewEntries - 1;
-            for (uint oldIndex = 0; oldIndex < _numEntries; ++oldIndex)
+            uint32_t mask = numNewEntries - 1;
+            for (uint32_t oldIndex = 0; oldIndex < _numEntries; ++oldIndex)
             {
                 Entry oldEntry = oldEntries[oldIndex];
                 if (oldEntry.value != null)
@@ -292,8 +292,8 @@ namespace Ptex
         }
 
         Entry[] _entries;
-        volatile uint _numEntries;
-        volatile uint _size;
+        volatile uint32_t _numEntries;
+        volatile uint32_t _size;
         List<Entry[]> _oldEntries = new List<Entry[]>();
     }
 }

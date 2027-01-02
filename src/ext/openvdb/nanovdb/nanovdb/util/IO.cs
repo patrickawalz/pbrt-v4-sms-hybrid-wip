@@ -40,14 +40,14 @@ namespace nanovdb
             public static bool USE_ZIP = false;
 
             // Standard hash function to use on strings
-            public static ulong stringHash(string str)
+            public static uint64_t stringHash(string str)
             {
                 ulong hash = 0;
                 if (str == null) return hash;
                 byte[] bytes = Encoding.UTF8.GetBytes(str);
                 for (int i = 0; i < bytes.Length && bytes[i] != 0; ++i)
                 {
-                    ulong overflow = hash >> (64 - 8);
+                    uint64_t overflow = hash >> (64 - 8);
                     hash *= 67;  // Next-ish prime after 26 + 26 + 10
                     hash += (ulong)bytes[i] + overflow;
                 }
@@ -55,7 +55,7 @@ namespace nanovdb
             }
 
             // Return a uint64_t with its bytes reversed so we can check for endianness
-            public static ulong reverseEndianness(ulong val)
+            public static uint64_t reverseEndianness(uint64_t val)
             {
                 return System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(val);
             }
@@ -130,7 +130,7 @@ namespace nanovdb
             // plus the grid name (io::GridMetaData).
             public class GridMetaData
             {
-                public ulong gridSize, fileSize, nameKey, voxelCount;
+                public uint64_t gridSize, fileSize, nameKey, voxelCount;
                 public GridType gridType;
                 public GridClass gridClass;
                 public BBox<double> worldBBox;
@@ -203,7 +203,7 @@ namespace nanovdb
 
                 public ulong memUsage()
                 {
-                    ulong sum = Header.SIZEOF;
+                    uint64_t sum = Header.SIZEOF;
                     foreach (GridMetaData m in meta) sum += m.memUsage();
                     return sum;
                 }
@@ -276,7 +276,7 @@ namespace nanovdb
             }
 
             // Read the n'th grid
-            public static GridHandle<BufferT> readGrid<BufferT>(string fileName, ulong n, int verbose, BufferT buffer)
+            public static GridHandle<BufferT> readGrid<BufferT>(string fileName, uint64_t n, int verbose, BufferT buffer)
                 where BufferT : class, IGridBuffer<BufferT>, new()
             {
                 using (Stream @is = OpenInput(fileName))
@@ -288,7 +288,7 @@ namespace nanovdb
                 }
             }
 
-            public static GridHandle<BufferT> readGrid<BufferT>(Stream @is, ulong n, BufferT buffer)
+            public static GridHandle<BufferT> readGrid<BufferT>(Stream @is, uint64_t n, BufferT buffer)
                 where BufferT : class, IGridBuffer<BufferT>, new()
             {
                 Segment s = new Segment();

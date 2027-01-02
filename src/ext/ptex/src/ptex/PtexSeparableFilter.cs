@@ -88,7 +88,7 @@ namespace Ptex
                 uw = uw * width + blur * 2.0f;
                 vw = vw * width + blur * 2.0f;
                 buildKernel(k, u * .5f, v * .5f, uw * .5f, vw * .5f,
-                            new Res((sbyte)(f.res.ulog2 + 1), (sbyte)(f.res.vlog2 + 1)));
+                            new Res((int8_t)(f.res.ulog2 + 1), (int8_t)(f.res.vlog2 + 1)));
                 if (k.res.ulog2 == 0) k.upresU();
                 if (k.res.vlog2 == 0) k.upresV();
                 k.res.ulog2--; k.res.vlog2--;

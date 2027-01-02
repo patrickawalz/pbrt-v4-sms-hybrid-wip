@@ -153,7 +153,7 @@ namespace MaterialX
 
         // Add all function calls for a graph. If a classification mask is given only functions for
         // nodes matching this classification will be emitted.
-        public virtual void emitFunctionCalls(ShaderGraph graph, GenContext context, ShaderStage stage, uint classification = 0u)
+        public virtual void emitFunctionCalls(ShaderGraph graph, GenContext context, ShaderStage stage, uint32_t classification = 0u)
         {
 
             foreach (ShaderNode node in graph.getNodes())
@@ -168,7 +168,7 @@ namespace MaterialX
         // Add function calls for nodes connected directly upstream from the given node.
         // If a classification mask is given only functions for nodes matching this classification
         // will be emitted.
-        public virtual void emitDependentFunctionCalls(ShaderNode node, GenContext context, ShaderStage stage, uint classification = 0u)
+        public virtual void emitDependentFunctionCalls(ShaderNode node, GenContext context, ShaderStage stage, uint32_t classification = 0u)
         {
             foreach (ShaderInput input in node.getInputs())
             {

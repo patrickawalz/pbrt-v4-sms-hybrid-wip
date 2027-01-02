@@ -43,7 +43,7 @@ namespace openpgl
             return m_id;
         }
 
-        public void setId(uint id)
+        public void setId(uint32_t id)
         {
             m_id = id;
         }

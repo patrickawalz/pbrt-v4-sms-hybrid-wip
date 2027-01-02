@@ -28,7 +28,7 @@ namespace openpgl
             return (splitDimAndNodeIdx >> 30) < ELeafNode;
         }
 
-        public void setLeftChildIdx(uint idx)
+        public void setLeftChildIdx(uint32_t idx)
         {
             OPENPGL_ASSERT(idx < (1U << 31));
             OPENPGL_ASSERT((splitDimAndNodeIdx & (3U << 30)) != (3U << 30));
@@ -51,11 +51,11 @@ namespace openpgl
         /////////////////////////////
         // Inner node functions
         /////////////////////////////
-        public void setToInnerNode(byte _splitDim, float _splitPos, uint _leftChildIdx)
+        public void setToInnerNode(uint8_t _splitDim, float _splitPos, uint32_t _leftChildIdx)
         {
             splitPosition = _splitPos;
             splitDimAndNodeIdx = 0;
-            splitDimAndNodeIdx = ((uint)_splitDim << 30);
+            splitDimAndNodeIdx = ((uint32_t)_splitDim << 30);
             splitDimAndNodeIdx = ((splitDimAndNodeIdx >> 30) << 30) | _leftChildIdx;
             OPENPGL_ASSERT(_splitDim == getSplitDim());
             OPENPGL_ASSERT(_leftChildIdx == getLeftChildIdx());
@@ -75,7 +75,7 @@ namespace openpgl
             return (splitDimAndNodeIdx >> 30) == 3;
         }
 
-        public void setChildNodeIdx(uint idx)
+        public void setChildNodeIdx(uint32_t idx)
         {
             OPENPGL_ASSERT(idx < (1U << 31));
             OPENPGL_ASSERT((splitDimAndNodeIdx & (3U << 30)) != (3U << 30));
@@ -86,7 +86,7 @@ namespace openpgl
             OPENPGL_ASSERT(idx == getLeftChildIdx());
         }
 
-        public void setDataNodeIdx(uint idx)
+        public void setDataNodeIdx(uint32_t idx)
         {
             OPENPGL_ASSERT(idx < (1U << 31));  // checks if the idx is in the right range
             setLeaf();
@@ -109,10 +109,10 @@ namespace openpgl
             return (byte)(splitDimAndNodeIdx >> 30);
         }
 
-        public void setSplitDim(byte splitAxis)
+        public void setSplitDim(uint8_t splitAxis)
         {
             OPENPGL_ASSERT(splitAxis < ELeafNode);
-            splitDimAndNodeIdx = ((uint)splitAxis << 30);
+            splitDimAndNodeIdx = ((uint32_t)splitAxis << 30);
             OPENPGL_ASSERT(splitAxis == getSplitDim());
         }
 
@@ -214,11 +214,11 @@ namespace openpgl
             return m_bounds;
         }
 
-        public void rearrangeNodeForCompare(KDNode node, int idx, List<KDNode> newNodes, List<uint> dataStorageIndices)
+        public void rearrangeNodeForCompare(KDNode node, int idx, List<KDNode> newNodes, List<uint32_t> dataStorageIndices)
         {
             if (!node.isLeaf())
             {
-                uint leftIdx = node.getLeftChildIdx();
+                uint32_t leftIdx = node.getLeftChildIdx();
                 KDNode nodeLeft = m_nodes[leftIdx];
                 KDNode nodeRight = m_nodes[leftIdx + 1];
                 uint newIdx = (uint)newNodes.Count;
@@ -232,7 +232,7 @@ namespace openpgl
             }
             else
             {
-                uint dataIdx = node.getDataIdx();
+                uint32_t dataIdx = node.getDataIdx();
                 uint newDataIdx = (uint)dataStorageIndices.Count;
                 dataStorageIndices.Add(dataIdx);
                 KDNode changed = newNodes[idx];
@@ -241,7 +241,7 @@ namespace openpgl
             }
         }
 
-        public void rearrangeNodesForCompare(List<KDNode> newNodes, List<uint> dataStorageIndices)
+        public void rearrangeNodesForCompare(List<KDNode> newNodes, List<uint32_t> dataStorageIndices)
         {
             if (m_nodes.size() > 0)
             {
@@ -258,7 +258,7 @@ namespace openpgl
             if (nNodes > 0)
             {
                 m_nodesPtr = new KDNode[nNodes];
-                for (uint n = 0; n < nNodes; n++)
+                for (uint32_t n = 0; n < nNodes; n++)
                 {
                     m_nodesPtr[n] = m_nodes[n];
                 }
@@ -296,17 +296,17 @@ namespace openpgl
             treeLets[at] = changed;
         }
 
-        public uint insertNode(KDNode node, uint nodeIdx, uint treeLetIdx, uint treeDepth, List<KDNode> treeLets)
+        public uint32_t insertNode(KDNode node, uint32_t nodeIdx, uint32_t treeLetIdx, uint32_t treeDepth, List<KDNode> treeLets)
         {
-            uint treeLetLevel = treeDepth % 3;
-            uint globalNodeId = (treeLetIdx * 8) + nodeIdx;
+            uint32_t treeLetLevel = treeDepth % 3;
+            uint32_t globalNodeId = (treeLetIdx * 8) + nodeIdx;
             treeLets[(int)(treeLetIdx * TreeLetSize + nodeIdx)] = node;
             if (!node.isLeaf())
             {
                 if (treeLetLevel == 0)
                 {
-                    uint childIdx = node.getLeftChildIdx();
-                    uint newChildIdx = insertNode(m_nodesPtr[childIdx], 1, treeLetIdx, treeDepth + 1, treeLets);
+                    uint32_t childIdx = node.getLeftChildIdx();
+                    uint32_t newChildIdx = insertNode(m_nodesPtr[childIdx], 1, treeLetIdx, treeDepth + 1, treeLets);
                     insertNode(m_nodesPtr[childIdx + 1], 2, treeLetIdx, treeDepth + 1, treeLets);
                     setTreeLetLeftChildIdx(treeLets, treeLetIdx, nodeIdx, newChildIdx);
                 }
@@ -314,15 +314,15 @@ namespace openpgl
                 {
                     if (nodeIdx == 1)
                     {
-                        uint childIdx = node.getLeftChildIdx();
-                        uint newChildIdx = insertNode(m_nodesPtr[childIdx], 3, treeLetIdx, treeDepth + 1, treeLets);
+                        uint32_t childIdx = node.getLeftChildIdx();
+                        uint32_t newChildIdx = insertNode(m_nodesPtr[childIdx], 3, treeLetIdx, treeDepth + 1, treeLets);
                         insertNode(m_nodesPtr[childIdx + 1], 4, treeLetIdx, treeDepth + 1, treeLets);
                         setTreeLetLeftChildIdx(treeLets, treeLetIdx, nodeIdx, newChildIdx);
                     }
                     else if (nodeIdx == 2)
                     {
-                        uint childIdx = node.getLeftChildIdx();
-                        uint newChildIdx = insertNode(m_nodesPtr[childIdx], 5, treeLetIdx, treeDepth + 1, treeLets);
+                        uint32_t childIdx = node.getLeftChildIdx();
+                        uint32_t newChildIdx = insertNode(m_nodesPtr[childIdx], 5, treeLetIdx, treeDepth + 1, treeLets);
                         insertNode(m_nodesPtr[childIdx + 1], 6, treeLetIdx, treeDepth + 1, treeLets);
                         setTreeLetLeftChildIdx(treeLets, treeLetIdx, nodeIdx, newChildIdx);
                     }
@@ -333,7 +333,7 @@ namespace openpgl
                 }
                 else
                 {
-                    uint childIdx = node.getLeftChildIdx();
+                    uint32_t childIdx = node.getLeftChildIdx();
                     addTreeLet(treeLets);
                     addTreeLet(treeLets);
                     uint leftTreeLetIdx = (uint)(treeLets.Count / TreeLetSize) - 2;
@@ -345,7 +345,7 @@ namespace openpgl
             return globalNodeId;
         }
 
-        public uint getDataIdxAtPos(Vector3 pos)
+        public uint32_t getDataIdxAtPos(Vector3 pos)
         {
             OPENPGL_ASSERT(m_isInit);
 
@@ -356,8 +356,8 @@ namespace openpgl
             uint treeLet = treeIdx * TreeLetSize;
             while (!treeLets[treeLet + nodeIdx].isLeaf())
             {
-                byte splitDim = treeLets[treeLet + nodeIdx].getSplitDim();
-                uint childIdx = treeLets[treeLet + nodeIdx].getLeftChildIdx();
+                uint8_t splitDim = treeLets[treeLet + nodeIdx].getSplitDim();
+                uint32_t childIdx = treeLets[treeLet + nodeIdx].getLeftChildIdx();
                 float pivot = treeLets[treeLet + nodeIdx].getSplitPivot();
 
                 if (depth % 3 == 2)
@@ -377,7 +377,7 @@ namespace openpgl
             return treeLets[treeLet + nodeIdx].getDataIdx();
         }
 
-        public uint getMaxNodeDepth(KDNode node)
+        public uint32_t getMaxNodeDepth(KDNode node)
         {
             if (node.isLeaf())
             {
@@ -385,9 +385,9 @@ namespace openpgl
             }
             else
             {
-                uint leftNodeId = node.getLeftChildIdx();
-                uint leftMaxNodeDepth = getMaxNodeDepth(m_nodes[leftNodeId]);
-                uint rightMaxNodeDepth = getMaxNodeDepth(m_nodes[leftNodeId + 1]);
+                uint32_t leftNodeId = node.getLeftChildIdx();
+                uint32_t leftMaxNodeDepth = getMaxNodeDepth(m_nodes[leftNodeId]);
+                uint32_t rightMaxNodeDepth = getMaxNodeDepth(m_nodes[leftNodeId + 1]);
                 return 1 + std.max(leftMaxNodeDepth, rightMaxNodeDepth);
             }
         }
@@ -457,12 +457,12 @@ namespace openpgl
             vertexIDOffset += 8;
         }
 
-        public void exportKDNodeToObj(StreamWriter objFile, KDNode node, BBox bbox, ref uint vertexIDOffset)
+        public void exportKDNodeToObj(StreamWriter objFile, KDNode node, BBox bbox, ref uint32_t vertexIDOffset)
         {
             if (!node.isLeaf())
             {
-                uint leftNodeId = node.getLeftChildIdx();
-                byte splitDim = node.getSplitDim();
+                uint32_t leftNodeId = node.getLeftChildIdx();
+                uint8_t splitDim = node.getSplitDim();
                 float splitPosition = node.getSplitPivot();
 
                 BBox bboxLeft = bbox;
@@ -478,7 +478,7 @@ namespace openpgl
             }
             else
             {
-                uint leafNodeId = node.getDataIdx();
+                uint32_t leafNodeId = node.getDataIdx();
                 objFile.Write("# KDLeafNode" + leafNodeId + "\n");
                 writeBox(objFile, bbox, ref vertexIDOffset);
             }
@@ -500,8 +500,8 @@ namespace openpgl
         {
             if (!node.isLeaf())
             {
-                uint leftNodeId = node.getLeftChildIdx();
-                byte splitDim = node.getSplitDim();
+                uint32_t leftNodeId = node.getLeftChildIdx();
+                uint8_t splitDim = node.getSplitDim();
                 float splitPosition = node.getSplitPivot();
 
                 BBox bboxLeft = bbox;
@@ -517,7 +517,7 @@ namespace openpgl
             }
             else
             {
-                uint leafNodeId = node.getDataIdx();
+                uint32_t leafNodeId = node.getDataIdx();
                 objFile.Write("# SampleBound" + leafNodeId + "\n");
                 writeBox(objFile, sampleBound(leafNodeId), ref vertexIDOffset);
             }
@@ -566,7 +566,7 @@ namespace openpgl
 
             if (m_nodes.size() == b.m_nodes.size())
             {
-                for (uint n = 0; n < m_nodes.size(); n++)
+                for (uint32_t n = 0; n < m_nodes.size(); n++)
                 {
                     if (!m_nodes[n].Equals(b.m_nodes[n]))
                     {

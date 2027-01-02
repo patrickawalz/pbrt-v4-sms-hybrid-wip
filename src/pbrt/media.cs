@@ -1702,7 +1702,7 @@ namespace pbrt
             clear();
         }
 
-        public void init(ulong size)
+        public void init(uint64_t size)
         {
             if (size == bytesAllocated)
                 return;
@@ -1737,7 +1737,7 @@ namespace pbrt
             ptr = null;
         }
 
-        public static NanoVDBBuffer create(ulong size, NanoVDBBuffer context)
+        public static NanoVDBBuffer create(uint64_t size, NanoVDBBuffer context)
         {
             return new NanoVDBBuffer(size);
         }

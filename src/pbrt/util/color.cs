@@ -74,7 +74,7 @@ namespace pbrt
             return p / q * value;
         }
 
-        public static byte LinearToSRGB8(Float value, Float dither = 0)
+        public static uint8_t LinearToSRGB8(Float value, Float dither = 0)
         {
             if (value <= 0)
                 return 0;
@@ -142,7 +142,7 @@ namespace pbrt
             0.9734454751f, 0.9822505713f, 0.9911022186f, 1.0000000000f
         };
 
-        public static Float SRGB8ToLinear(byte value)
+        public static Float SRGB8ToLinear(uint8_t value)
         {
             return SRGBToLinearLUT[value];
         }
@@ -687,8 +687,8 @@ namespace pbrt
     public abstract class ColorEncoding
     {
         // ColorEncoding Public Methods
-        public abstract void ToLinear(pstd.span<byte> vin, pstd.span<Float> vout);
-        public abstract void FromLinear(pstd.span<Float> vin, pstd.span<byte> vout);
+        public abstract void ToLinear(pstd.span<uint8_t> vin, pstd.span<Float> vout);
+        public abstract void FromLinear(pstd.span<Float> vin, pstd.span<uint8_t> vout);
         public abstract Float ToFloatLinear(Float v);
         public abstract override string ToString();
 
@@ -757,7 +757,7 @@ namespace pbrt
     // LinearColorEncoding Definition
     public sealed class LinearColorEncoding : ColorEncoding
     {
-        public override void ToLinear(pstd.span<byte> vin, pstd.span<Float> vout)
+        public override void ToLinear(pstd.span<uint8_t> vin, pstd.span<Float> vout)
         {
             DCHECK_EQ(vin.size(), vout.size());
             for (size_t i = 0; i < vin.size(); ++i)
@@ -779,11 +779,11 @@ namespace pbrt
             return (byte)Clamp(v * 255f + 0.5f, 0, 255);
         }
 
-        public override void FromLinear(pstd.span<Float> vin, pstd.span<byte> vout)
+        public override void FromLinear(pstd.span<Float> vin, pstd.span<uint8_t> vout)
         {
             DCHECK_EQ(vin.size(), vout.size());
             for (size_t i = 0; i < vin.size(); ++i)
-                vout[i] = (byte)Clamp(vin[i] * 255f + 0.5f, 0, 255);
+                vout[i] = (uint8_t)Clamp(vin[i] * 255f + 0.5f, 0, 255);
         }
 
         public override string ToString()
@@ -801,14 +801,14 @@ namespace pbrt
             return "[ sRGBColorEncoding ]";
         }
 
-        public override void FromLinear(pstd.span<Float> vin, pstd.span<byte> vout)
+        public override void FromLinear(pstd.span<Float> vin, pstd.span<uint8_t> vout)
         {
             DCHECK_EQ(vin.size(), vout.size());
             for (size_t i = 0; i < vin.size(); ++i)
                 vout[i] = LinearToSRGB8(vin[i]);
         }
 
-        public override void ToLinear(pstd.span<byte> vin, pstd.span<Float> vout)
+        public override void ToLinear(pstd.span<uint8_t> vin, pstd.span<Float> vout)
         {
             DCHECK_EQ(vin.size(), vout.size());
             for (size_t i = 0; i < vin.size(); ++i)
@@ -851,7 +851,7 @@ namespace pbrt
             }
         }
 
-        public override void ToLinear(pstd.span<byte> vin, pstd.span<Float> vout)
+        public override void ToLinear(pstd.span<uint8_t> vin, pstd.span<Float> vout)
         {
             DCHECK_EQ(vin.size(), vout.size());
             for (size_t i = 0; i < vin.size(); ++i)
@@ -868,7 +868,7 @@ namespace pbrt
             return applyLUT[v];
         }
 
-        public override void FromLinear(pstd.span<Float> vin, pstd.span<byte> vout)
+        public override void FromLinear(pstd.span<Float> vin, pstd.span<uint8_t> vout)
         {
             DCHECK_EQ(vin.size(), vout.size());
             for (size_t i = 0; i < vin.size(); ++i)

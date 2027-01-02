@@ -181,7 +181,7 @@ namespace Ptex
             _header.meshtype = (uint)mt;
             _header.datatype = (uint)dt;
             _header.alphachan = alphachan;
-            _header.nchannels = (ushort)nchannels;
+            _header.nchannels = (uint16_t)nchannels;
             _header.nfaces = (uint)nfaces;
             _header.nlevels = 0;
             _header.extheadersize = (uint)sizeof(ExtHeader);
@@ -260,7 +260,7 @@ namespace Ptex
             }
 
             // set new flags
-            f.flags |= (byte)flags;
+            f.flags |= (uint8_t)flags;
             return true;
         }
 
@@ -279,7 +279,7 @@ namespace Ptex
 
         public override void writeMeta(string key, short* value, int count)
         {
-            addMetaData(key, MetaDataType.mdt_int16, value, count * sizeof(short));
+            addMetaData(key, MetaDataType.mdt_int16, value, count * sizeof(int16_t));
         }
 
         public override void writeMeta(string key, int* value, int count)
@@ -530,8 +530,8 @@ namespace Ptex
             // choose u and v sizes for roughly square result (u ~= v ~= n/2)
             // and make sure tile isn't larger than face
             Res tileres = new Res((ushort)0);
-            tileres.ulog2 = (sbyte)PtexUtils.min((n + 1) / 2, (int)faceres.ulog2);
-            tileres.vlog2 = (sbyte)PtexUtils.min(n - tileres.ulog2, (int)faceres.vlog2);
+            tileres.ulog2 = (int8_t)PtexUtils.min((n + 1) / 2, (int)faceres.ulog2);
+            tileres.vlog2 = (int8_t)PtexUtils.min(n - tileres.ulog2, (int)faceres.vlog2);
             return tileres;
         }
 
@@ -636,7 +636,7 @@ namespace Ptex
         protected void writeReduction(FileStream fp, void* data, int stride, Res res)
         {
             // reduce and write to file
-            Res newres = new Res((sbyte)(res.ulog2 - 1), (sbyte)(res.vlog2 - 1));
+            Res newres = new Res((int8_t)(res.ulog2 - 1), (int8_t)(res.vlog2 - 1));
             int buffsize = newres.size() * _pixelSize;
             byte* buff = PtexMem.NewBytes(buffsize);
 
@@ -653,7 +653,7 @@ namespace Ptex
             byte[] keyz = new byte[keysize];
             Array.Copy(keybytes, keyz, keybytes.Length);
             byte datatypeval = (byte)val.datatype;
-            uint datasize = (uint)val.data.Length;
+            uint32_t datasize = (uint32_t)val.data.Length;
             writeZipBlock(fp, &keysize, sizeof(byte), false);
             fixed (byte* kp = keyz) writeZipBlock(fp, kp, keysize, false);
             writeZipBlock(fp, &datatypeval, sizeof(byte), false);
@@ -921,8 +921,8 @@ namespace Ptex
             flagConstantNeighorhoods();
 
             // update header
-            _header.nlevels = (ushort)_levels.Count;
-            _header.nfaces = (uint)_faceinfo.Length;
+            _header.nlevels = (uint16_t)_levels.Count;
+            _header.nfaces = (uint32_t)_faceinfo.Length;
 
             // create new file
             FileStream newfp;
@@ -1137,8 +1137,8 @@ namespace Ptex
                     // output current reduction for face (previously generated)
                     int faceid = (int)_faceids_r[rfaceid];
                     Res res = _faceinfo[faceid].res;
-                    res.ulog2 = (sbyte)(res.ulog2 - i);
-                    res.vlog2 = (sbyte)(res.vlog2 - i);
+                    res.ulog2 = (int8_t)(res.ulog2 - i);
+                    res.vlog2 = (int8_t)(res.vlog2 - i);
                     int stride = res.u() * _pixelSize;
                     int blocksize = res.size() * _pixelSize;
                     fseeko(_tmpfp, _rpos[faceid], SeekOrigin.Begin);
@@ -1192,7 +1192,7 @@ namespace Ptex
             }
 
             // write compatibility barrier
-            writeBlank(fp, sizeof(ulong));
+            writeBlank(fp, sizeof(uint64_t));
 
             // write large items as separate blocks
             int nLmd = lmdEntries.Count;
@@ -1218,8 +1218,8 @@ namespace Ptex
                     byte[] keyz = new byte[keysize];
                     Array.Copy(keybytes, keyz, keybytes.Length);
                     byte datatypeval = (byte)e.datatype;
-                    uint datasize = (uint)e.data.Length;
-                    uint zipsize = lmdzipsize[i];
+                    uint32_t datasize = (uint32_t)e.data.Length;
+                    uint32_t zipsize = lmdzipsize[i];
                     writeZipBlock(fp, &keysize, sizeof(byte), false);
                     fixed (byte* kp = keyz) writeZipBlock(fp, kp, keysize, false);
                     writeZipBlock(fp, &datatypeval, sizeof(byte), false);
@@ -1362,7 +1362,7 @@ namespace Ptex
 
                 // first copy to temp buffer
                 int rowlen = f.res.u() * _pixelSize, nrows = f.res.v();
-                byte* temp = PtexMem.NewBytes(rowlen * nrows);
+                uint8_t* temp = PtexMem.NewBytes(rowlen * nrows);
                 PtexUtils.copy(data, stride, temp, rowlen, nrows, rowlen);
 
                 // multiply alpha
@@ -1451,7 +1451,7 @@ namespace Ptex
             emdh.metadatazipsize = (uint)writeZipBlock(_fp, null, 0, /*finish*/ true);
 
             // update headers
-            editsize = (uint)(sizeof(EditMetaDataHeader) + emdh.metadatazipsize);
+            editsize = (uint32_t)(sizeof(EditMetaDataHeader) + emdh.metadatazipsize);
 
             // rewind and write headers
             fseeko(_fp, pos, SeekOrigin.Begin);
@@ -1481,7 +1481,7 @@ namespace Ptex
             // rewrite extheader for updated editdatasize
             if (_extheader.editdatapos != 0)
             {
-                _extheader.editdatasize = (ulong)ftello(_fp) - _extheader.editdatapos;
+                _extheader.editdatasize = (uint64_t)ftello(_fp) - _extheader.editdatapos;
                 fseeko(_fp, PtexIO.HeaderSize, SeekOrigin.Begin);
                 int n = PtexUtils.min((int)PtexIO.ExtHeaderSize, (int)_header.extheadersize);
                 fixed (ExtHeader* ep = &_extheader)

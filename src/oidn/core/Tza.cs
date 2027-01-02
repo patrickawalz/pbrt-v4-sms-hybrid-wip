@@ -105,7 +105,7 @@ namespace Oidn
             // wrap the pointer around to below the blob, and merely forming such a pointer is already
             // undefined behavior, regardless of the bounds check performed on it afterwards.
             ulong tableOffset = readUInt64(ref input, bufferBegin, bufferEnd);
-            if (!Platform.isRangeValid(tableOffset, sizeof(uint), size))
+            if (!Platform.isRangeValid(tableOffset, sizeof(uint32_t), size))
             {
                 throw new OidnException(Error.InvalidOperation, "invalid or corrupted weights blob");
             }

@@ -646,7 +646,7 @@ namespace pbrt
         public Array2D<Float> GetSamplingDistribution(Func<Point2f, Float> dxdA, Bounds2f domain)
         {
             Array2D<Float> dist = new Array2D<Float>(resolution[0], resolution[1]);
-            ParallelFor(0, resolution[1], (long y0, long y1) =>
+            ParallelFor(0, resolution[1], (int64_t y0, int64_t y1) =>
             {
                 for (int y = (int)y0; y < y1; ++y)
                 {
@@ -759,7 +759,7 @@ namespace pbrt
             // desired channels along the way.
             Image blurx = new Image(PixelFormat.Float, resolution, ChannelNames(desc));
             int nc = (int)desc.size();
-            ParallelFor(0, resolution.y, (long y0, long y1) =>
+            ParallelFor(0, resolution.y, (int64_t y0, int64_t y1) =>
             {
                 for (int y = (int)y0; y < y1; ++y)
                 {
@@ -780,7 +780,7 @@ namespace pbrt
             // Now blur in y from blur x to the result; blurx has just the
             // channels we want already.
             Image blury = new Image(PixelFormat.Float, resolution, ChannelNames(desc));
-            ParallelFor(0, resolution.y, (long y0, long y1) =>
+            ParallelFor(0, resolution.y, (int64_t y0, int64_t y1) =>
             {
                 for (int y = (int)y0; y < y1; ++y)
                 {
@@ -963,7 +963,7 @@ namespace pbrt
                 // Downsample _image_ to create next level and update _pyramid_
                 Image curImage = image;
                 int level = i;
-                ParallelFor(0, nextResolution[1], (long y) =>
+                ParallelFor(0, nextResolution[1], (int64_t y) =>
                 {
                     // Loop over pixels in scanline $y$ and downsample for the next pyramid level
                     int srcOffset = (int)curImage.PixelOffset(new Point2i(0, 2 * (int)y));
@@ -1569,7 +1569,7 @@ namespace pbrt
                 fy.Add(Gaussian(i, 0, xySigma[1]));
             }
 
-            ParallelFor(0, resolution.y, (long y0, long y1) =>
+            ParallelFor(0, resolution.y, (int64_t y0, int64_t y1) =>
             {
                 for (int y = (int)y0; y < y1; ++y)
                 {
@@ -2116,7 +2116,7 @@ namespace pbrt
         }
 
         // Quantization for 8-bit output formats
-        private byte[] QuantizePixelsToU256(int* nOutOfGamut)
+        private uint8_t[] QuantizePixelsToU256(int* nOutOfGamut)
         {
             byte[] u256 = new byte[(size_t)NChannels() * (size_t)resolution.x * (size_t)resolution.y];
             for (int y = 0; y < resolution.y; ++y)
@@ -2294,7 +2294,7 @@ namespace pbrt
             }
             else
             {
-                byte[] pix8 = QuantizePixelsToU256(&nOutOfGamut);
+                uint8_t[] pix8 = QuantizePixelsToU256(&nOutOfGamut);
                 error = lodepng.lodepng_encode_memory(out png, out pngSize, pix8, (uint)resolution.x,
                                                       (uint)resolution.y, pngColor, 8 /* bitdepth */);
             }
@@ -2363,7 +2363,7 @@ namespace pbrt
             else
             {
                 int nOutOfGamut = 0;
-                byte[] rgba8 = QuantizePixelsToU256(&nOutOfGamut);
+                uint8_t[] rgba8 = QuantizePixelsToU256(&nOutOfGamut);
                 if (nOutOfGamut > 0)
                     Warning($"{filename}: {nOutOfGamut} out of gamut pixel channels clamped to [0,1].");
 

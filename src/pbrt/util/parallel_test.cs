@@ -17,12 +17,12 @@ namespace pbrt
             EXPECT_EQ(1000, counter);
 
             counter = 0;
-            ParallelFor(10, 1010, (long start, long end) =>
+            ParallelFor(10, 1010, (int64_t start, int64_t end) =>
             {
                 EXPECT_GT(end, start);
                 EXPECT_TRUE(start >= 10 && start < 1010);
                 EXPECT_TRUE(end > 10 && end <= 1010);
-                for (long i = start; i < end; ++i)
+                for (int64_t i = start; i < end; ++i)
                     Interlocked.Increment(ref counter);
             });
             EXPECT_EQ(1000, counter);
@@ -70,7 +70,7 @@ namespace pbrt
                 Interlocked.Add(ref dummy, result);
             };
 
-            ParallelFor(0, 1000, (long index) =>
+            ParallelFor(0, 1000, (int64_t index) =>
             {
                 EXPECT_EQ(Thread.CurrentThread.ManagedThreadId, tids.Get());
                 busywork(index);
@@ -90,7 +90,7 @@ namespace pbrt
             for (int i = 0; i < 100; ++i)
                 jobs[i].GetResult();
 
-            ParallelFor(0, 1000, (long index) =>
+            ParallelFor(0, 1000, (int64_t index) =>
             {
                 EXPECT_EQ(Thread.CurrentThread.ManagedThreadId, tids.Get());
                 busywork(index);
@@ -154,7 +154,7 @@ namespace pbrt
             meddler.Start();
             for (int round = 0; round < 20; ++round)
             {
-                ParallelFor(0, count, (long index) =>
+                ParallelFor(0, count, (int64_t index) =>
                 {
                     Interlocked.Increment(ref visits[index]);
                     if (index % 500 == 0)
@@ -205,7 +205,7 @@ namespace pbrt
             }
             EXPECT_EQ(RunningThreads(), 1);
             HashSet<int> threads = new HashSet<int>();
-            ParallelFor(0, 2000, (long index) =>
+            ParallelFor(0, 2000, (int64_t index) =>
             {
                 lock (threads)
                 {
@@ -217,7 +217,7 @@ namespace pbrt
             EXPECT_EQ(with, 2);
             EXPECT_EQ(pool.AddThread(), 3);
             threads.Clear();
-            ParallelFor(0, 300, (long index) =>
+            ParallelFor(0, 300, (int64_t index) =>
             {
                 Thread.Sleep(1);
                 lock (threads)

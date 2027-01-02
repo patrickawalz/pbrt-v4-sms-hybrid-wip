@@ -59,7 +59,7 @@ namespace pbrt
             // Return pointer to data if _buf_ contents are already in the cache
             T[] lookupArray = buf.ToArray();
             Buffer lookupBuffer = new Buffer(lookupArray, 0, lookupArray.Length);
-            int shardIndex = (int)((uint)lookupBuffer.hash >> (32 - logShards));
+            int shardIndex = (int)((uint32_t)lookupBuffer.hash >> (32 - logShards));
             DCHECK(shardIndex >= 0 && shardIndex < nShards);
             lock (mutex[shardIndex])
             {

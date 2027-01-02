@@ -43,9 +43,9 @@ namespace nanovdb
         // Return a reference to the buffer
         public BufferT buffer() { return mBuffer; }
 
-        public byte* data() { return mBuffer.data(); }
+        public uint8_t* data() { return mBuffer.data(); }
         // Returns the size in bytes of the raw memory buffer managed by this GridHandle's allocator.
-        public ulong size() { return mBuffer.size(); }
+        public uint64_t size() { return mBuffer.size(); }
 
         // Return true if this handle is empty, i.e. has no allocated memory
         public bool empty() { return size() == 0; }
@@ -80,7 +80,7 @@ namespace nanovdb
 
         NanoGrid<ValueT> getGrid<ValueT>(uint index) where ValueT : unmanaged, INumber<ValueT>
         {
-            byte* data = mBuffer.data();
+            uint8_t* data = mBuffer.data();
             NanoGrid<ValueT> grid = new NanoGrid<ValueT>(data);
             if (grid.p == null || index >= grid.gridCount())  // un-initialized or index is out of range
                 return new NanoGrid<ValueT>(null);

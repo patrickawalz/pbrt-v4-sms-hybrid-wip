@@ -1693,7 +1693,7 @@ namespace pbrt
             {
                 if (texname == "imagemap")
                 {
-                    List<byte> tri = dict.GetBoolArray("trilinear");
+                    List<uint8_t> tri = dict.GetBoolArray("trilinear");
                     if (tri.Count == 1)
                     {
                         dict.RemoveBool("trilinear");

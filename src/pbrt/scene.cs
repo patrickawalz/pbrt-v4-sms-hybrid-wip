@@ -1323,7 +1323,7 @@ namespace pbrt
             object instanceDefinitionsMutex = new object();
             List<KeyValuePair<string, InstanceDefinitionSceneEntity>> instanceDefinitionIterators =
                 new List<KeyValuePair<string, InstanceDefinitionSceneEntity>>(this.instanceDefinitions);
-            ParallelFor(0, instanceDefinitionIterators.Count, (long i) =>
+            ParallelFor(0, instanceDefinitionIterators.Count, (int64_t i) =>
             {
                 KeyValuePair<string, InstanceDefinitionSceneEntity> inst = instanceDefinitionIterators[(int)i];
 
@@ -1490,7 +1490,7 @@ namespace pbrt
             public bool reverseOrientation = false;
             public RGBColorSpace colorSpace = RGBColorSpace.sRGB;
             public TransformSet ctm = new TransformSet();
-            public uint activeTransformBits = AllTransformsBits;
+            public uint32_t activeTransformBits = AllTransformsBits;
             public Float transformStartTime = 0, transformEndTime = 1;
         }
 

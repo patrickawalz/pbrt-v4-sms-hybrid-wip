@@ -275,7 +275,7 @@ namespace pbrt
             return lookupArray(name, IntegerTraits);
         }
 
-        public List<byte> GetBoolArray(string name)
+        public List<uint8_t> GetBoolArray(string name)
         {
             return lookupArray(name, BooleanTraits);
         }
@@ -881,7 +881,7 @@ namespace pbrt
             return dict.GetIntArray(name);
         }
 
-        public List<byte> GetBoolArray(string name)
+        public List<uint8_t> GetBoolArray(string name)
         {
             return dict.GetBoolArray(name);
         }

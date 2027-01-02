@@ -796,7 +796,7 @@ namespace openpgl
             return true;
         }
 
-        public void selectComponent(ref uint selectedVector, ref uint selectedComponent, ref Vector2 _sample)
+        public void selectComponent(ref uint32_t selectedVector, ref uint32_t selectedComponent, ref Vector2 _sample)
         {
             float searched = _sample[1];
             float sumWeights = 0.0f;
@@ -819,7 +819,7 @@ namespace openpgl
                 }
             }
 
-            uint maxSelectedComponent = selectedVector == quot ? rem + 1 : VectorSize;
+            uint32_t maxSelectedComponent = selectedVector == quot ? rem + 1 : VectorSize;
 
             while (true)
             {
@@ -838,7 +838,7 @@ namespace openpgl
             _sample[1] = std.min(1 - FLT_EPSILON, (searched - sumWeights) / cdf);
         }
 
-        public void selectComponentSIMD(ref uint selectedVector, ref uint selectedComponent, ref Vector2 _sample)
+        public void selectComponentSIMD(ref uint32_t selectedVector, ref uint32_t selectedComponent, ref Vector2 _sample)
         {
             vfloatN cdfs = new vfloatN();
             float searched = _sample[1];
@@ -865,7 +865,7 @@ namespace openpgl
                 }
             }
 
-            uint maxSelectedComponent = selectedVector == quot ? rem + 1 : VectorSize;
+            uint32_t maxSelectedComponent = selectedVector == quot ? rem + 1 : VectorSize;
             cdfs[(int)selectedVector] += new vfloat(sumWeights);
             selectedComponent = (uint)select_min(cdfs[(int)selectedVector] >= new vfloat(searched), cdfs[(int)selectedVector]);
             selectedComponent = std.min(selectedComponent, maxSelectedComponent - 1);

@@ -65,10 +65,10 @@ namespace Ptex
     {
         public uint data;  // bits 0..29 = blocksize, bits 30..31 = encoding
 
-        public readonly uint blocksize() { return data & 0x3fffffff; }
+        public readonly uint32_t blocksize() { return data & 0x3fffffff; }
         public readonly Encoding encoding() { return (Encoding)((data >> 30) & 0x3); }
         public uint val { readonly get { return data; } set { data = value; } }
-        public void set(uint blocksizeArg, Encoding encodingArg)
+        public void set(uint32_t blocksizeArg, Encoding encodingArg)
         {
             data = (blocksizeArg & 0x3fffffff) | (((uint)encodingArg & 0x3) << 30);
         }

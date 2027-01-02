@@ -237,14 +237,14 @@ namespace OSL
         public Vec3 get()
         {
             seed += 4;
-            uint scrambled_index = owen_scramble(index, hash(seed - 4)) & 0xFFFFFF;
+            uint32_t scrambled_index = owen_scramble(index, hash(seed - 4)) & 0xFFFFFF;
             uint result_x = scrambled_index;
             uint result_y = 0;
             uint result_z = 0;
             uint ymatrix = 1;
             for (int c = 0; c < 24; c++)
             {
-                uint bit = (scrambled_index >> c) & 1;
+                uint32_t bit = (scrambled_index >> c) & 1;
                 result_y ^= bit * ymatrix;
                 result_z ^= bit * zmatrix[c];
                 ymatrix ^= ymatrix << 1;
@@ -253,7 +253,7 @@ namespace OSL
                             (owen_scramble(result_z, hash(seed - 1)) >> 8) * 5.96046448e-8f);
         }
 
-        private static uint hash(uint s)
+        private static uint32_t hash(uint32_t s)
         {
             s ^= s >> 16;
             s *= 0x21f0aaadu;
@@ -263,7 +263,7 @@ namespace OSL
             return s;
         }
 
-        private static uint reversebits(uint x)
+        private static uint32_t reversebits(uint32_t x)
         {
             x = (x << 16) | (x >> 16);
             x = ((x & 0x00ff00ffu) << 8) | ((x & 0xff00ff00u) >> 8);
@@ -273,7 +273,7 @@ namespace OSL
             return x;
         }
 
-        private static uint owen_scramble(uint p, uint s)
+        private static uint32_t owen_scramble(uint32_t p, uint32_t s)
         {
             p ^= p * 0x3d20adeau;
             p += s;

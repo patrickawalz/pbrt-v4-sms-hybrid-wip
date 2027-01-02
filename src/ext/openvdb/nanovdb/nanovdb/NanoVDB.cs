@@ -70,7 +70,7 @@ namespace nanovdb
     }
 
     // GridFlags Enumeration
-    public enum GridFlags : uint
+    public enum GridFlags : uint32_t
     {
         HasLongGridName = 1 << 0,
         HasBBox = 1 << 1,
@@ -144,7 +144,7 @@ namespace nanovdb
         // AlignUp<wordSize>(byteCount)
         public static ulong AlignUp(ulong wordSize, ulong byteCount)
         {
-            ulong r = byteCount % wordSize;
+            uint64_t r = byteCount % wordSize;
             return r != 0 ? byteCount - r + wordSize : byteCount;
         }
 
@@ -246,7 +246,7 @@ namespace nanovdb
                       (uint)Defs.NANOVDB_PATCH_VERSION_NUMBER;
             return v;
         }
-        public Version(uint major, uint minor, uint patch)
+        public Version(uint32_t major, uint32_t minor, uint32_t patch)
         {
             mData = major << 21 | minor << 10 | patch;
         }
@@ -259,10 +259,10 @@ namespace nanovdb
         public static bool operator >=(Version a, Version b) { return a.mData >= b.mData; }
         public override bool Equals(object obj) { return obj is Version v && v.mData == mData; }
         public override int GetHashCode() { return (int)mData; }
-        public uint id() { return mData; }
-        public uint getMajor() { return (mData >> 21) & ((1u << 11) - 1); }
-        public uint getMinor() { return (mData >> 10) & ((1u << 11) - 1); }
-        public uint getPatch() { return mData & ((1u << 10) - 1); }
+        public uint32_t id() { return mData; }
+        public uint32_t getMajor() { return (mData >> 21) & ((1u << 11) - 1); }
+        public uint32_t getMinor() { return (mData >> 10) & ((1u << 11) - 1); }
+        public uint32_t getPatch() { return mData & ((1u << 10) - 1); }
         public string c_str() { return getMajor() + "." + getMinor() + "." + getPatch(); }
     }
 
@@ -280,8 +280,8 @@ namespace nanovdb
         public int y() { return x1; }
         public int z() { return x2; }
 
-        public static Coord max() { return new Coord((int)((1u << 31) - 1)); }
-        public static Coord min() { return new Coord(-(int)((1u << 31) - 1) - 1); }
+        public static Coord max() { return new Coord((int32_t)((1u << 31) - 1)); }
+        public static Coord min() { return new Coord(-(int32_t)((1u << 31) - 1) - 1); }
         public static ulong memUsage() { return 12; }
 
         public int this[int i]
@@ -457,7 +457,7 @@ namespace nanovdb
             return mCoord0[0] > mCoord1[0] || mCoord0[1] > mCoord1[1] || mCoord0[2] > mCoord1[2];
         }
         public Coord dim() { return empty() ? new Coord(0) : max() - min() + new Coord(1); }
-        public ulong volume() { Coord d = dim(); return (ulong)d[0] * (ulong)d[1] * (ulong)d[2]; }
+        public uint64_t volume() { Coord d = dim(); return (uint64_t)d[0] * (uint64_t)d[1] * (uint64_t)d[2]; }
         public bool isInside(Coord p) { return !(Coord.lessThan(p, min()) || Coord.lessThan(max(), p)); }
         public bool isInside(CoordBBox b) { return !(Coord.lessThan(b.min(), min()) || Coord.lessThan(max(), b.max())); }
         public BBox<RealT> asReal<RealT>() where RealT : unmanaged, INumber<RealT>
@@ -476,23 +476,23 @@ namespace nanovdb
         public Mask(void* p, uint log2dim) { mWords = (ulong*)p; LOG2DIM = log2dim; }
         public uint SIZE { get { return 1u << (int)(3 * LOG2DIM); } }
         public uint WORD_COUNT { get { return SIZE >> 6; } }
-        public bool isOn(uint n) { return 0 != (mWords[n >> 6] & (1UL << (int)(n & 63))); }
+        public bool isOn(uint32_t n) { return 0 != (mWords[n >> 6] & (1UL << (int)(n & 63))); }
         public bool isOff()
         {
-            for (uint i = 0; i < WORD_COUNT; ++i)
+            for (uint32_t i = 0; i < WORD_COUNT; ++i)
                 if (mWords[i] != 0) return false;
             return true;
         }
         public bool isOn()
         {
-            for (uint i = 0; i < WORD_COUNT; ++i)
+            for (uint32_t i = 0; i < WORD_COUNT; ++i)
                 if (mWords[i] != ulong.MaxValue) return false;
             return true;
         }
         public uint countOn()
         {
             uint sum = 0;
-            for (uint i = 0; i < WORD_COUNT; ++i)
+            for (uint32_t i = 0; i < WORD_COUNT; ++i)
                 sum += (uint)BitOperations.PopCount(mWords[i]);
             return sum;
         }
@@ -585,7 +585,7 @@ namespace nanovdb
         // (padded to 672 bytes)
         public const int SIZEOF = 672;
 
-        public GridBlindMetaData* blindMetaData(uint n)
+        public GridBlindMetaData* blindMetaData(uint32_t n)
         {
             fixed (GridData* t = &this)
                 return (GridBlindMetaData*)((byte*)t + mBlindMetadataOffset) + n;
@@ -657,12 +657,12 @@ namespace nanovdb
 
         public const uint LOG2DIM = 3;
         public const uint TOTAL = LOG2DIM;
-        public const uint DIM = 1u << (int)TOTAL;
+        public const uint32_t DIM = 1u << (int)TOTAL;
         public const uint SIZE = 1u << (int)(3 * LOG2DIM);
         public const uint MASK = (1u << (int)LOG2DIM) - 1u;
         public const uint LEVEL = 0;
 
-        public static uint dim() { return 1u << (int)LOG2DIM; }
+        public static uint32_t dim() { return 1u << (int)LOG2DIM; }
 
         public Mask valueMask() { return new Mask(p + Layout<BuildT>.leafMask, LOG2DIM); }
         public BuildT minimum() { return *(BuildT*)(p + Layout<BuildT>.leafMinimum); }
@@ -697,7 +697,7 @@ namespace nanovdb
             return bbox;
         }
 
-        public static uint voxelCount() { return 1u << (int)(3 * LOG2DIM); }
+        public static uint32_t voxelCount() { return 1u << (int)(3 * LOG2DIM); }
 
         public BuildT getValue(uint offset) { return ((BuildT*)(p + Layout<BuildT>.leafValues))[offset]; }
         public BuildT getValue(Coord ijk) { return getValue(CoordToOffset(ijk)); }
@@ -706,7 +706,7 @@ namespace nanovdb
         public bool isActive() { return (flags() & 2) != 0; }
         public bool probeValue(Coord ijk, out BuildT v)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             v = getValue(n);
             return valueMask().isOn(n);
         }
@@ -716,7 +716,7 @@ namespace nanovdb
         {
             return (((uint)ijk[0] & MASK) << (int)(2 * LOG2DIM)) | (((uint)ijk[1] & MASK) << (int)LOG2DIM) | ((uint)ijk[2] & MASK);
         }
-        public static Coord OffsetToLocalCoord(uint n)
+        public static Coord OffsetToLocalCoord(uint32_t n)
         {
             uint m = n & (uint)((1 << (int)(2 * LOG2DIM)) - 1);
             return new Coord((int)(n >> (int)(2 * LOG2DIM)), (int)(m >> (int)LOG2DIM), (int)(m & MASK));
@@ -741,14 +741,14 @@ namespace nanovdb
 
         public const uint LOG2DIM = 4;
         public const uint TOTAL = LOG2DIM + NanoLeaf<BuildT>.TOTAL;
-        public const uint DIM = 1u << (int)TOTAL;
+        public const uint32_t DIM = 1u << (int)TOTAL;
         public const uint SIZE = 1u << (int)(3 * LOG2DIM);
-        public const uint MASK = (1u << (int)TOTAL) - 1u;
+        public const uint32_t MASK = (1u << (int)TOTAL) - 1u;
         public const uint LEVEL = 1;
 
         static int T { get { return Layout<BuildT>.internalTable((int)LOG2DIM); } }
 
-        public static uint dim() { return 1u << (int)TOTAL; }
+        public static uint32_t dim() { return 1u << (int)TOTAL; }
         public Mask valueMask() { return new Mask(p + 32, LOG2DIM); }
         public Mask childMask() { return new Mask(p + 32 + Layout<BuildT>.internalMaskBytes((int)LOG2DIM), LOG2DIM); }
         public CoordBBox bbox() { return *(CoordBBox*)p; }
@@ -771,17 +771,17 @@ namespace nanovdb
                    ((((uint)ijk[1] & MASK) >> (int)NanoLeaf<BuildT>.TOTAL) << (int)LOG2DIM) |
                    (((uint)ijk[2] & MASK) >> (int)NanoLeaf<BuildT>.TOTAL);
         }
-        public static Coord OffsetToLocalCoord(uint n)
+        public static Coord OffsetToLocalCoord(uint32_t n)
         {
             uint m = n & (uint)((1 << (int)(2 * LOG2DIM)) - 1);
-            return new Coord((int)(n >> (int)(2 * LOG2DIM)), (int)(m >> (int)LOG2DIM), (int)(m & (uint)((1 << (int)LOG2DIM) - 1)));
+            return new Coord((int)(n >> (int)(2 * LOG2DIM)), (int)(m >> (int)LOG2DIM), (int)(m & (uint32_t)((1 << (int)LOG2DIM) - 1)));
         }
         public void localToGlobalCoord(ref Coord ijk)
         {
             ijk = ijk << (int)NanoLeaf<BuildT>.TOTAL;
             ijk = ijk + origin();
         }
-        public Coord offsetToGlobalCoord(uint n)
+        public Coord offsetToGlobalCoord(uint32_t n)
         {
             Coord ijk = OffsetToLocalCoord(n);
             localToGlobalCoord(ref ijk);
@@ -790,17 +790,17 @@ namespace nanovdb
 
         public BuildT getValue(Coord ijk)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             return childMask().isOn(n) ? getChild(n).getValue(ijk) : tableValue(n);
         }
         public bool isActive(Coord ijk)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             return childMask().isOn(n) ? getChild(n).isActive(ijk) : valueMask().isOn(n);
         }
         public bool probeValue(Coord ijk, out BuildT v)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             if (childMask().isOn(n))
                 return getChild(n).probeValue(ijk, out v);
             v = tableValue(n);
@@ -808,7 +808,7 @@ namespace nanovdb
         }
         public NanoLeaf<BuildT> probeLeaf(Coord ijk)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             if (childMask().isOn(n))
                 return getChild(n).probeLeaf(ijk);
             return new NanoLeaf<BuildT>(null);
@@ -816,7 +816,7 @@ namespace nanovdb
 
         internal BuildT getValueAndCache(Coord ijk, ReadAccessor<BuildT> acc)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             if (!childMask().isOn(n))
                 return tableValue(n);
             NanoLeaf<BuildT> child = getChild(n);
@@ -825,7 +825,7 @@ namespace nanovdb
         }
         internal bool isActiveAndCache(Coord ijk, ReadAccessor<BuildT> acc)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             if (!childMask().isOn(n))
                 return valueMask().isOn(n);
             NanoLeaf<BuildT> child = getChild(n);
@@ -834,7 +834,7 @@ namespace nanovdb
         }
         internal bool probeValueAndCache(Coord ijk, out BuildT v, ReadAccessor<BuildT> acc)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             if (!childMask().isOn(n))
             {
                 v = tableValue(n);
@@ -846,7 +846,7 @@ namespace nanovdb
         }
         internal NanoLeaf<BuildT> probeLeafAndCache(Coord ijk, ReadAccessor<BuildT> acc)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             if (!childMask().isOn(n))
                 return new NanoLeaf<BuildT>(null);
             NanoLeaf<BuildT> child = getChild(n);
@@ -863,14 +863,14 @@ namespace nanovdb
 
         public const uint LOG2DIM = 5;
         public const uint TOTAL = LOG2DIM + NanoLower<BuildT>.TOTAL;
-        public const uint DIM = 1u << (int)TOTAL;
+        public const uint32_t DIM = 1u << (int)TOTAL;
         public const uint SIZE = 1u << (int)(3 * LOG2DIM);
-        public const uint MASK = (1u << (int)TOTAL) - 1u;
+        public const uint32_t MASK = (1u << (int)TOTAL) - 1u;
         public const uint LEVEL = 2;
 
         static int T { get { return Layout<BuildT>.internalTable((int)LOG2DIM); } }
 
-        public static uint dim() { return 1u << (int)TOTAL; }
+        public static uint32_t dim() { return 1u << (int)TOTAL; }
         public Mask valueMask() { return new Mask(p + 32, LOG2DIM); }
         public Mask childMask() { return new Mask(p + 32 + Layout<BuildT>.internalMaskBytes((int)LOG2DIM), LOG2DIM); }
         public CoordBBox bbox() { return *(CoordBBox*)p; }
@@ -893,17 +893,17 @@ namespace nanovdb
                    ((((uint)ijk[1] & MASK) >> (int)NanoLower<BuildT>.TOTAL) << (int)LOG2DIM) |
                    (((uint)ijk[2] & MASK) >> (int)NanoLower<BuildT>.TOTAL);
         }
-        public static Coord OffsetToLocalCoord(uint n)
+        public static Coord OffsetToLocalCoord(uint32_t n)
         {
             uint m = n & (uint)((1 << (int)(2 * LOG2DIM)) - 1);
-            return new Coord((int)(n >> (int)(2 * LOG2DIM)), (int)(m >> (int)LOG2DIM), (int)(m & (uint)((1 << (int)LOG2DIM) - 1)));
+            return new Coord((int)(n >> (int)(2 * LOG2DIM)), (int)(m >> (int)LOG2DIM), (int)(m & (uint32_t)((1 << (int)LOG2DIM) - 1)));
         }
         public void localToGlobalCoord(ref Coord ijk)
         {
             ijk = ijk << (int)NanoLower<BuildT>.TOTAL;
             ijk = ijk + origin();
         }
-        public Coord offsetToGlobalCoord(uint n)
+        public Coord offsetToGlobalCoord(uint32_t n)
         {
             Coord ijk = OffsetToLocalCoord(n);
             localToGlobalCoord(ref ijk);
@@ -912,17 +912,17 @@ namespace nanovdb
 
         public BuildT getValue(Coord ijk)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             return childMask().isOn(n) ? getChild(n).getValue(ijk) : tableValue(n);
         }
         public bool isActive(Coord ijk)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             return childMask().isOn(n) ? getChild(n).isActive(ijk) : valueMask().isOn(n);
         }
         public bool probeValue(Coord ijk, out BuildT v)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             if (childMask().isOn(n))
                 return getChild(n).probeValue(ijk, out v);
             v = tableValue(n);
@@ -930,7 +930,7 @@ namespace nanovdb
         }
         public NanoLeaf<BuildT> probeLeaf(Coord ijk)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             if (childMask().isOn(n))
                 return getChild(n).probeLeaf(ijk);
             return new NanoLeaf<BuildT>(null);
@@ -938,7 +938,7 @@ namespace nanovdb
 
         internal BuildT getValueAndCache(Coord ijk, ReadAccessor<BuildT> acc)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             if (!childMask().isOn(n))
                 return tableValue(n);
             NanoLower<BuildT> child = getChild(n);
@@ -947,7 +947,7 @@ namespace nanovdb
         }
         internal bool isActiveAndCache(Coord ijk, ReadAccessor<BuildT> acc)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             if (!childMask().isOn(n))
                 return valueMask().isOn(n);
             NanoLower<BuildT> child = getChild(n);
@@ -956,7 +956,7 @@ namespace nanovdb
         }
         internal bool probeValueAndCache(Coord ijk, out BuildT v, ReadAccessor<BuildT> acc)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             if (!childMask().isOn(n))
             {
                 v = tableValue(n);
@@ -968,7 +968,7 @@ namespace nanovdb
         }
         internal NanoLeaf<BuildT> probeLeafAndCache(Coord ijk, ReadAccessor<BuildT> acc)
         {
-            uint n = CoordToOffset(ijk);
+            uint32_t n = CoordToOffset(ijk);
             if (!childMask().isOn(n))
                 return new NanoLeaf<BuildT>(null);
             NanoLower<BuildT> child = getChild(n);
@@ -995,7 +995,7 @@ namespace nanovdb
         }
         public static Coord KeyToCoord(ulong key)
         {
-            const ulong MASK = (1u << 21) - 1;
+            const uint64_t MASK = (1u << 21) - 1;
             return new Coord((int)(((key >> 42) & MASK) << (int)NanoUpper<BuildT>.TOTAL),
                              (int)(((key >> 21) & MASK) << (int)NanoUpper<BuildT>.TOTAL),
                              (int)((key & MASK) << (int)NanoUpper<BuildT>.TOTAL));
@@ -1026,7 +1026,7 @@ namespace nanovdb
         {
             ulong key = CoordToKey(ijk);
             uint n = tileCount();
-            for (uint i = 0; i < n; ++i)
+            for (uint32_t i = 0; i < n; ++i)
             {
                 byte* t = tile(i);
                 if (tileKey(t) == key) return t;
@@ -1163,7 +1163,7 @@ namespace nanovdb
         public GridData* data() { return (GridData*)p; }
 
         public Version version() { return data()->mVersion; }
-        public static ulong memUsage() { return GridData.SIZEOF; }
+        public static uint64_t memUsage() { return GridData.SIZEOF; }
         public ulong gridSize() { return data()->mGridSize; }
         public uint gridIndex() { return data()->mGridIndex; }
         public uint gridCount() { return data()->mGridCount; }
@@ -1192,7 +1192,7 @@ namespace nanovdb
 
         public BBox<double> worldBBox() { return data()->mWorldBBox; }
         public CoordBBox indexBBox() { return tree().bbox(); }
-        public ulong activeVoxelCount() { return tree().activeVoxelCount(); }
+        public uint64_t activeVoxelCount() { return tree().activeVoxelCount(); }
 
         public bool isValid() { return data()->mMagic == Defs.NANOVDB_MAGIC_NUMBER; }
         public GridType gridType() { return data()->mGridType; }
@@ -1204,12 +1204,12 @@ namespace nanovdb
         public bool isPointData() { return data()->mGridClass == GridClass.PointData; }
         public bool isMask() { return data()->mGridClass == GridClass.Topology; }
         public bool isUnknown() { return data()->mGridClass == GridClass.Unknown; }
-        public bool hasMinMax() { return (data()->mFlags & (uint)GridFlags.HasMinMax) != 0; }
-        public bool hasBBox() { return (data()->mFlags & (uint)GridFlags.HasBBox) != 0; }
-        public bool hasLongGridName() { return (data()->mFlags & (uint)GridFlags.HasLongGridName) != 0; }
-        public bool hasAverage() { return (data()->mFlags & (uint)GridFlags.HasAverage) != 0; }
-        public bool hasStdDeviation() { return (data()->mFlags & (uint)GridFlags.HasStdDeviation) != 0; }
-        public bool isBreadthFirst() { return (data()->mFlags & (uint)GridFlags.IsBreadthFirst) != 0; }
+        public bool hasMinMax() { return (data()->mFlags & (uint32_t)GridFlags.HasMinMax) != 0; }
+        public bool hasBBox() { return (data()->mFlags & (uint32_t)GridFlags.HasBBox) != 0; }
+        public bool hasLongGridName() { return (data()->mFlags & (uint32_t)GridFlags.HasLongGridName) != 0; }
+        public bool hasAverage() { return (data()->mFlags & (uint32_t)GridFlags.HasAverage) != 0; }
+        public bool hasStdDeviation() { return (data()->mFlags & (uint32_t)GridFlags.HasStdDeviation) != 0; }
+        public bool isBreadthFirst() { return (data()->mFlags & (uint32_t)GridFlags.IsBreadthFirst) != 0; }
 
         // Return the name of this grid
         public string gridName()
@@ -1316,9 +1316,9 @@ namespace nanovdb
         public bool IsNull { get { return grid.p == null; } }
 
         public bool isValid() { return grid.isValid(); }
-        public ulong gridSize() { return grid.gridSize(); }
-        public uint gridIndex() { return grid.gridIndex(); }
-        public uint gridCount() { return grid.gridCount(); }
+        public uint64_t gridSize() { return grid.gridSize(); }
+        public uint32_t gridIndex() { return grid.gridIndex(); }
+        public uint32_t gridCount() { return grid.gridCount(); }
         public string shortGridName() { return grid.shortGridName(); }
         public GridType gridType() { return grid.gridType(); }
         public GridClass gridClass() { return grid.gridClass(); }
@@ -1334,10 +1334,10 @@ namespace nanovdb
         public CoordBBox indexBBox() { return grid.indexBBox(); }
         public Vec3<double> voxelSize() { return grid.voxelSize(); }
         public int blindDataCount() { return grid.blindDataCount(); }
-        public ulong activeVoxelCount() { return grid.activeVoxelCount(); }
-        public uint activeTileCount(uint n) { return grid.tree().activeTileCount(n); }
-        public uint nodeCount(uint level) { return grid.tree().nodeCount((int)level); }
-        public ulong checksum() { return grid.checksum(); }
+        public uint64_t activeVoxelCount() { return grid.activeVoxelCount(); }
+        public uint32_t activeTileCount(uint32_t n) { return grid.tree().activeTileCount(n); }
+        public uint32_t nodeCount(uint32_t level) { return grid.tree().nodeCount((int)level); }
+        public uint64_t checksum() { return grid.checksum(); }
         public bool isEmpty() { return grid.isEmpty(); }
         public Version version() { return grid.version(); }
     }

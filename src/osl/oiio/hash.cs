@@ -21,7 +21,7 @@ namespace OIIO
 
         // Mix up the bits of a, b, and c (changing their values in place).
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void bjmix(ref uint a, ref uint b, ref uint c)
+        public static void bjmix(ref uint32_t a, ref uint32_t b, ref uint32_t c)
         {
             a -= c; a ^= rotl32(c, 4); c += b;
             b -= a; b ^= rotl32(a, 6); a += c;
@@ -33,7 +33,7 @@ namespace OIIO
 
         // Mix up and combine the bits of a, b, and c (doesn't change them, but returns a hash of those three original values).
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint bjfinal(uint a, uint b, uint c)
+        public static uint32_t bjfinal(uint32_t a, uint32_t b, uint32_t c)
         {
             c ^= b; c -= rotl32(b, 14);
             a ^= c; a -= rotl32(c, 11);

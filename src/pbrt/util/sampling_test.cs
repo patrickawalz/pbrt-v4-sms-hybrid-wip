@@ -999,11 +999,11 @@ namespace pbrt
 
             int[] count = new int[n];
             int64_t nTrials = 1000000;
-            ParallelFor(0, nTrials, (long start, long end) =>
+            ParallelFor(0, nTrials, (int64_t start, int64_t end) =>
             {
                 int[] localCount = new int[n];
 
-                for (long i = start; i < end; ++i)
+                for (int64_t i = start; i < end; ++i)
                 {
                     WeightedReservoirSampler<int> wrs = new WeightedReservoirSampler<int>((uint64_t)i);
                     int[] perm = new int[n];
@@ -1046,11 +1046,11 @@ namespace pbrt
 
             int[] count = new int[n];
             int64_t nTrials = 1000000;
-            ParallelFor(0, nTrials, (long start, long end) =>
+            ParallelFor(0, nTrials, (int64_t start, int64_t end) =>
             {
                 int[] localCount = new int[n];
 
-                for (long i = start; i < end; ++i)
+                for (int64_t i = start; i < end; ++i)
                 {
                     WeightedReservoirSampler<int> wrs0 = new WeightedReservoirSampler<int>((uint64_t)i);
                     WeightedReservoirSampler<int> wrs1 = new WeightedReservoirSampler<int>((uint64_t)(i + 1));

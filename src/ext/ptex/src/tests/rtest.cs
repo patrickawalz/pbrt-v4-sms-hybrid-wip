@@ -5,6 +5,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using Ptex;
+using uint8_t = System.Byte;
 
 public static unsafe class RTest
 {
@@ -34,7 +35,7 @@ public static unsafe class RTest
             for (int ui = 0; ui < ures; ui++)
             {
                 if (ui == 8 && ures > 16) { ui = ures - 8; cout.Write("... "); }
-                byte* dpixel = (byte*)data + (vi * ures + ui) * pixelSize;
+                uint8_t* dpixel = (uint8_t*)data + (vi * ures + ui) * pixelSize;
                 PtexGlobals.ConvertToFloat(pixel, dpixel, dt, nchan);
                 PtexGlobals.ConvertFromFloat(cpixel, pixel, DataType.dt_uint8, nchan);
                 for (int c = 0; c < nchan; c++)

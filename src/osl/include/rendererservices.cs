@@ -146,7 +146,7 @@ namespace OSL
         }
 
         public virtual void filefmt(ShaderGlobals* sg, ulong filename_hash, ulong fmt_specification, int arg_count, EncodedType* arg_types,
-                                    uint arg_values_size, byte* arg_values)
+                                    uint32_t arg_values_size, uint8_t* arg_values)
         {
             string message = Journal.decode_message(fmt_specification, arg_count, arg_types, arg_values);
             string file_message = Fmt.format("{}:{}", OslStrings.from_hash(filename_hash), message);

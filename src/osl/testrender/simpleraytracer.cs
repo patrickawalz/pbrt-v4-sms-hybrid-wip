@@ -1116,7 +1116,7 @@ namespace OSL
                     int ls = (int)floorf(xl);
                     xl -= ls;
 
-                    uint lid = m_lightprims[ls];
+                    uint32_t lid = m_lightprims[ls];
                     if (lid != hit.id)
                     {
                         int lightShaderID = scene.shaderid((int)lid);

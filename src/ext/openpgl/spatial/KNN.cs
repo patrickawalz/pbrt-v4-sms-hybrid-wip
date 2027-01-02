@@ -18,9 +18,9 @@ namespace openpgl
         public const int NUM_KNN = 4;
         public const int NUM_KNN_NEIGHBOURS = 8;
 
-        public static uint draw(ref float sample, uint size)
+        public static uint32_t draw(ref float sample, uint32_t size)
         {
-            size = std.min((uint)NUM_KNN, size);
+            size = std.min((uint32_t)NUM_KNN, size);
             uint selected = (uint)(sample * size);
             sample = (sample - (float)selected / size) * size;
             OPENPGL_ASSERT(sample >= 0.0f && sample < 1.0f);
@@ -34,7 +34,7 @@ namespace openpgl
             public Vec3v points;
             public uint size;
 
-            public void set(uint i, uint id, float x, float y, float z)
+            public void set(uint32_t i, uint32_t id, float x, float y, float z)
             {
                 ids = ids.WithElement((int)i, id);
                 points.x[(int)i] = x;
@@ -42,14 +42,14 @@ namespace openpgl
                 points.z[(int)i] = z;
             }
 
-            public (uint, float, float, float) get(uint i)
+            public (uint32_t, float, float, float) get(uint32_t i)
             {
                 return (ids.GetElement((int)i), points.x[(int)i], points.y[(int)i], points.z[(int)i]);
             }
 
             public unsafe uint sampleApproximateClosestRegionIdx(Vector3 p, ref float sample)
             {
-                uint selected = draw(ref sample, size);
+                uint32_t selected = draw(ref sample, size);
 
                 Vec3v _p = new Vec3v(new vfloat(p[0]), new vfloat(p[1]), new vfloat(p[2]));
                 Vec3v d = points - _p;
@@ -133,7 +133,7 @@ namespace openpgl
                 for (; i < num_results; i++)
                 {
                     uint idx = ret_index[i];
-                    selfIsIn = selfIsIn || idx == (uint)n;
+                    selfIsIn = selfIsIn || idx == (uint32_t)n;
                     nh.set(i, idx, points[idx].x, points[idx].y, points[idx].z);
                 }
                 for (; i < NUM_KNN_NEIGHBOURS; i++)
@@ -199,7 +199,7 @@ namespace openpgl
             if (_isBuild)
             {
                 stream.Write(num_points);
-                for (uint n = 0; n < num_points; n++)
+                for (uint32_t n = 0; n < num_points; n++)
                 {
                     // (embree::Vec3fa: three floats and a fourth for the alignment)
                     write(stream, points[n]);
@@ -224,7 +224,7 @@ namespace openpgl
             {
                 num_points = stream.ReadUInt32();
                 points = new Vector3[num_points];
-                for (uint n = 0; n < num_points; n++)
+                for (uint32_t n = 0; n < num_points; n++)
                 {
                     points[n] = readVector3(stream);
                     stream.ReadSingle();

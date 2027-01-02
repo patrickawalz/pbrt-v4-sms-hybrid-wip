@@ -3868,9 +3868,9 @@ namespace pbrt
 
             // Generate bootstrap samples in parallel
             ProgressReporter progress = new ProgressReporter(nBootstrap, "Generating bootstrap paths", Options.quiet);
-            ParallelFor(0, nBootstrap, (long start, long end) =>
+            ParallelFor(0, nBootstrap, (int64_t start, int64_t end) =>
             {
-                for (long i = start; i < end; ++i)
+                for (int64_t i = start; i < end; ++i)
                 {
                     // Generate _i_th bootstrap sample
                     for (int depth = 0; depth < nDepths; ++depth)
@@ -4573,7 +4573,7 @@ namespace pbrt
             if (!(shareSum > 0))
                 ErrorExit("No light carrying paths found during bootstrap sampling! Are you trying to render a black image?");
 
-            long pixelCount = (long)film.SampleBounds().Area();
+            int64_t pixelCount = (int64_t)film.SampleBounds().Area();
             Point2i boundsMin = film.PixelBounds().pMin;
             MLTImportanceMap importance = importanceModel.CreateMap(film, importanceRange);
             // (the detector of the paths of the noise model is the one of the split: the candidates are recorded once)

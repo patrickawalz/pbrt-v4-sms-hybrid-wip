@@ -31,6 +31,8 @@ piece of code does not meet yet is still the rule; `cohesion.md` lists what is n
    `double`, never `Float` in a ported library). pbrt code uses pbrt's constants (`Pi`, `InvPi`, `Inv2Pi`, `Inv4Pi`,
    `PiOver2`, `PiOver4`, `Sqrt2`).
 9. The C and C++ type names are kept through global using aliases (`int32_t`, `uint8_t`, `size_t`, `ptrdiff_t`, ...),
+9a. SIMD code that the original writes with intrinsics is written with the same intrinsics and types (`__m256`, `_mm256_add_ps`):
+    they are in `src/stdlib/libc/machine/intrinsics.cs`, which gets a stub when a port first calls one.
    the same ones in every project; they come from `src/stdlib`. A type name with a space in it (`unsigned int`,
    `long long`) cannot be an alias: those are listed and dealt with in a pass of their own.
 

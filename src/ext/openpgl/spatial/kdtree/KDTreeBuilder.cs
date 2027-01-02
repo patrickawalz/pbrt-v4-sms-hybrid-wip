@@ -150,7 +150,7 @@ namespace openpgl
         }
 
         // embree::serial_partitioning(array, begin, end, is_left)
-        ulong pivotSplitSamplesParallel(SampleData[] samples, ulong begin, ulong end, byte splitDimension, float pivot)
+        ulong pivotSplitSamplesParallel(SampleData[] samples, ulong begin, ulong end, uint8_t splitDimension, float pivot)
         {
             long l = (long)begin;
             long r = (long)end - 1;
@@ -177,7 +177,7 @@ namespace openpgl
             return (ulong)l;
         }
 
-        ulong pivotSplitSamplesParallel(ZeroValueSampleData[] samples, ulong begin, ulong end, byte splitDimension, float pivot)
+        ulong pivotSplitSamplesParallel(ZeroValueSampleData[] samples, ulong begin, ulong end, uint8_t splitDimension, float pivot)
         {
             long l = (long)begin;
             long r = (long)end - 1;
@@ -205,7 +205,7 @@ namespace openpgl
         }
 
         // embree::serial_partitioning(array, begin, end, leftReduction, rightReduction, is_left, reduction_t)
-        ulong pivotSplitSamplesWithIntegerStatsParallel(BBox bounds, SampleData[] samples, ulong begin, ulong end, byte splitDimension, float pivot, ref SampleStatistics statsLeft,
+        ulong pivotSplitSamplesWithIntegerStatsParallel(BBox bounds, SampleData[] samples, ulong begin, ulong end, uint8_t splitDimension, float pivot, ref SampleStatistics statsLeft,
                                                         ref SampleStatistics statsRight)
         {
             IntegerSampleStatistics iStatsLeft = new IntegerSampleStatistics(bounds);
@@ -241,12 +241,12 @@ namespace openpgl
             return (ulong)l;
         }
 
-        static byte maxDimension(Vector3 v)
+        static uint8_t maxDimension(Vector3 v)
         {
             return v[v[1] > v[0] ? 1 : 0] > v[2] ? (byte)(v[1] > v[0] ? 1 : 0) : (byte)2;
         }
 
-        void getSplitDimensionAndPosition(in SampleStatistics sampleStats, ref byte splitDim, ref float splitPos)
+        void getSplitDimensionAndPosition(in SampleStatistics sampleStats, ref uint8_t splitDim, ref float splitPos)
         {
             Vector3 sampleVariance = sampleStats.variance;
             Vector3 sampleMean = sampleStats.mean;
@@ -276,7 +276,7 @@ namespace openpgl
         }
 
         // (`nodeIdx` is the index of the node in the tree where the C++ has the reference to it)
-        void updateTreeNode(KDTree kdTree, ulong nodeIdx, byte parentSplitDim, ulong depth, BBox bounds, ContainerInternal<SampleData> samples, Range sampleRange,
+        void updateTreeNode(KDTree kdTree, ulong nodeIdx, uint8_t parentSplitDim, ulong depth, BBox bounds, ContainerInternal<SampleData> samples, Range sampleRange,
                             SampleStatistics sampleStats, ConcurrentVector<RegionAndRange> dataStorage, Settings buildSettings)
         {
             if (sampleRange.size() <= 0)
@@ -297,7 +297,7 @@ namespace openpgl
 
             if (node.isLeaf())
             {
-                uint dataIdx = node.getDataIdx();
+                uint32_t dataIdx = node.getDataIdx();
                 ref RegionAndRange regionAndRangeData = ref dataStorage[dataIdx];
                 SampleStatistics mergedSampleStats = regionAndRangeData.first.sampleStatistics;
                 mergedSampleStats.merge(sampleStats);
@@ -407,7 +407,7 @@ namespace openpgl
 
             if (node.isLeaf())
             {
-                uint dataIdx = node.getDataIdx();
+                uint32_t dataIdx = node.getDataIdx();
                 ref RegionAndRange regionAndRangeData = ref dataStorage[dataIdx];
                 regionAndRangeData.first.sampleStatistics.addNumZeroValueSamples((int)sampleRange.size());
                 regionAndRangeData.first.numZeroValueSamples = sampleRange.size();

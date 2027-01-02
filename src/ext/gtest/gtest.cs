@@ -248,7 +248,15 @@ namespace testing
                 catch (TargetInvocationException tie)
                 {
                     if (!(tie.InnerException is AssertFailure))
+                    {
                         Failures.Add("Unhandled exception: " + tie.InnerException.GetType().Name + ": " + tie.InnerException.Message + "\n" + tie.InnerException.StackTrace);
+                        // (not in googletest) the first exception of a parallel loop, which is where the fault is
+                        if (tie.InnerException is AggregateException aggregate && aggregate.InnerException != null)
+                        {
+                            Failures.Add("First inner exception: " + aggregate.InnerException.GetType().Name + ": " + aggregate.InnerException.Message + "\n" +
+                                         aggregate.InnerException.StackTrace);
+                        }
+                    }
                 }
                 if (Failures.Count > 0)
                 {

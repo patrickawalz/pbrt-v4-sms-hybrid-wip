@@ -5450,7 +5450,7 @@ namespace pbrt
                     total_size *= shape[(int)j];
                 }
 
-                byte[] data = new byte[total_size];
+                uint8_t[] data = new uint8_t[total_size];
 
                 long cur_pos = pos;
                 if (offset + total_size > (size_t)bytes.Length)

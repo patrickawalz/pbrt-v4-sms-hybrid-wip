@@ -5,15 +5,17 @@ using System;
 using static std;
 using System.Globalization;
 using Ptex;
+using uint16_t = System.UInt16;
+using uint32_t = System.UInt32;
 
 public static unsafe class HalfTest
 {
-    static float h2f(ushort h)
+    static float h2f(uint16_t h)
     {
         return PtexHalf.toFloat(h);
     }
 
-    static ushort f2h(float f)
+    static uint16_t f2h(float f)
     {
         return PtexHalf.fromFloat(f);
     }
@@ -207,7 +209,7 @@ public static unsafe class HalfTest
         return count;
     }
 
-    static int excheck(uint val)
+    static int excheck(uint32_t val)
     {
         float f = bitsToFloat(val);
         int i = f2h(f);
@@ -236,7 +238,7 @@ public static unsafe class HalfTest
 
     static int overflowtest(float f)
     {
-        uint fi = floatToBits(f);
+        uint32_t fi = floatToBits(f);
         int i = f2h(f);
         int e = 0x7c00 | (int)((fi >> 16) & 0x8000);
         if (i != e)

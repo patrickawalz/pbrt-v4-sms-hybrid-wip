@@ -68,7 +68,7 @@ namespace MaterialX
         // TypeDesc Public Methods
 
         // Constructor.
-        public TypeDesc(string name, byte basetype, byte semantic, ushort size, DataBlock data)
+        public TypeDesc(string name, uint8_t basetype, uint8_t semantic, uint16_t size, DataBlock data)
         {
             // Note: We only store the hash to keep the class size minimal.
             _idOffset = unchecked(constexpr_hash(name) - NONE_ID);

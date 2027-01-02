@@ -29,13 +29,13 @@ namespace pbrt
             state = PCG32_DEFAULT_STATE;
             inc = PCG32_DEFAULT_STREAM;
         }
-        public RNG(ulong seqIndex, ulong offset)
+        public RNG(uint64_t seqIndex, uint64_t offset)
         {
             state = 0;
             inc = 0;
             SetSequence(seqIndex, offset);
         }
-        public RNG(ulong seqIndex)
+        public RNG(uint64_t seqIndex)
         {
             state = 0;
             inc = 0;
@@ -86,7 +86,7 @@ namespace pbrt
             state += seed;
             Uniform<uint>();
         }
-        public void SetSequence(ulong sequenceIndex)
+        public void SetSequence(uint64_t sequenceIndex)
         {
             SetSequence(sequenceIndex, MixBits(sequenceIndex));
         }
@@ -102,22 +102,22 @@ namespace pbrt
                     uint mixed = (uint)MixBits(BitConverter.SingleToUInt32Bits(NextOfTrackingStream()));
                     return Unsafe.As<uint, T>(ref mixed);
                 }
-                ulong oldstate = state;
+                uint64_t oldstate = state;
                 state = oldstate * PCG32_MULT + inc;
-                uint xorshifted = (uint)(((oldstate >> 18) ^ oldstate) >> 27);
-                uint rot = (uint)(oldstate >> 59);
+                uint32_t xorshifted = (uint32_t)(((oldstate >> 18) ^ oldstate) >> 27);
+                uint32_t rot = (uint32_t)(oldstate >> 59);
                 uint v = (xorshifted >> (int)rot) | (xorshifted << (int)((~rot + 1u) & 31));
                 return Unsafe.As<uint, T>(ref v);
             }
             else if (typeof(T) == typeof(ulong))
             {
-                ulong v0 = Uniform<uint>(), v1 = Uniform<uint>();
+                uint64_t v0 = Uniform<uint32_t>(), v1 = Uniform<uint32_t>();
                 ulong v = (v0 << 32) | v1;
                 return Unsafe.As<ulong, T>(ref v);
             }
             else if (typeof(T) == typeof(int))
             {
-                uint v = Uniform<uint>();
+                uint32_t v = Uniform<uint32_t>();
                 int r;
                 if (v <= (uint)int.MaxValue)
                     r = (int)v;
@@ -226,10 +226,10 @@ namespace pbrt
             throw new NotSupportedException("RNG.Uniform<T>(T): integral types only");
         }
 
-        public void Advance(long idelta)
+        public void Advance(int64_t idelta)
         {
-            ulong curMult = PCG32_MULT, curPlus = inc, accMult = 1u;
-            ulong accPlus = 0u, delta = (ulong)idelta;
+            uint64_t curMult = PCG32_MULT, curPlus = inc, accMult = 1u;
+            uint64_t accPlus = 0u, delta = (uint64_t)idelta;
             while (delta > 0)
             {
                 if ((delta & 1) != 0)
@@ -244,11 +244,11 @@ namespace pbrt
             state = accMult * state + accPlus;
         }
 
-        public static long operator -(RNG a, RNG other)
+        public static int64_t operator -(RNG a, RNG other)
         {
             CHECK_EQ(a.inc, other.inc);
-            ulong curMult = PCG32_MULT, curPlus = a.inc, curState = other.state;
-            ulong theBit = 1u, distance = 0u;
+            uint64_t curMult = PCG32_MULT, curPlus = a.inc, curState = other.state;
+            uint64_t theBit = 1u, distance = 0u;
             while (a.state != curState)
             {
                 // Adjust _curState_ and _distance_ for next bit
@@ -271,7 +271,7 @@ namespace pbrt
         }
 
         // RNG Private Members
-        private ulong state, inc;
+        private uint64_t state, inc;
     }
 
 }  // namespace pbrt

@@ -16,53 +16,53 @@ namespace openpgl
     // embree::vbool<8>
     public struct vbool
     {
-        public Vector256<float> v;
+        public __m256 v;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public vbool(Vector256<float> v)
+        public vbool(__m256 v)
         {
             this.v = v;
         }
 
         public vbool(bool a)
         {
-            v = a ? Vector256<float>.AllBitsSet : Vector256<float>.Zero;
+            v = a ? _mm256_castsi256_ps(_mm256_set1_epi32(unchecked((int)0xFFFFFFFF))) : _mm256_setzero_ps();
         }
 
         public bool this[int index]
         {
             get
             {
-                return v.AsInt32().GetElement(index) != 0;
+                return ((_mm256_movemask_ps(v) >> index) & 1) != 0;
             }
             set
             {
-                v = v.AsInt32().WithElement(index, value ? -1 : 0).AsSingle();
+                v = ((Vector256<float>)v).AsInt32().WithElement(index, value ? -1 : 0).AsSingle();
             }
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vbool operator &(vbool a, vbool b)
         {
-            return new vbool(a.v & b.v);
+            return new vbool(_mm256_and_ps(a.v, b.v));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vbool operator |(vbool a, vbool b)
         {
-            return new vbool(a.v | b.v);
+            return new vbool(_mm256_or_ps(a.v, b.v));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vbool operator ^(vbool a, vbool b)
         {
-            return new vbool(a.v ^ b.v);
+            return new vbool(_mm256_xor_ps(a.v, b.v));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vbool operator !(vbool a)
         {
-            return new vbool(~a.v);
+            return new vbool(_mm256_xor_ps(a.v, new vbool(true).v));
         }
     }
 
@@ -71,10 +71,10 @@ namespace openpgl
     {
         public const int size = 8;
 
-        public Vector256<float> v;
+        public __m256 v;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public vfloat(Vector256<float> v)
+        public vfloat(__m256 v)
         {
             this.v = v;
         }
@@ -82,12 +82,12 @@ namespace openpgl
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public vfloat(float a)
         {
-            v = Vector256.Create(a);
+            v = _mm256_set1_ps(a);
         }
 
         public vfloat(float a, float b, float c, float d, float e, float f, float g, float h)
         {
-            v = Vector256.Create(a, b, c, d, e, f, g, h);
+            v = _mm256_set_ps(h, g, f, e, d, c, b, a);
         }
 
         public float this[int index]
@@ -95,12 +95,12 @@ namespace openpgl
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                return v.GetElement(index);
+                return ((Vector256<float>)v).GetElement(index);
             }
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set
             {
-                v = v.WithElement(index, value);
+                v = ((Vector256<float>)v).WithElement(index, value);
             }
         }
 
@@ -113,68 +113,68 @@ namespace openpgl
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vfloat operator +(vfloat a, vfloat b)
         {
-            return new vfloat(a.v + b.v);
+            return new vfloat(_mm256_add_ps(a.v, b.v));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vfloat operator -(vfloat a, vfloat b)
         {
-            return new vfloat(a.v - b.v);
+            return new vfloat(_mm256_sub_ps(a.v, b.v));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vfloat operator *(vfloat a, vfloat b)
         {
-            return new vfloat(a.v * b.v);
+            return new vfloat(_mm256_mul_ps(a.v, b.v));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vfloat operator /(vfloat a, vfloat b)
         {
-            return new vfloat(a.v / b.v);
+            return new vfloat(_mm256_div_ps(a.v, b.v));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vfloat operator -(vfloat a)
         {
-            return new vfloat(-a.v);
+            return new vfloat(_mm256_xor_ps(a.v, _mm256_castsi256_ps(_mm256_set1_epi32(unchecked((int)0x80000000)))));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vbool operator <(vfloat a, vfloat b)
         {
-            return new vbool(Vector256.LessThan(a.v, b.v));
+            return new vbool(_mm256_cmp_ps(a.v, b.v, _CMP_LT_OS));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vbool operator >(vfloat a, vfloat b)
         {
-            return new vbool(Vector256.GreaterThan(a.v, b.v));
+            return new vbool(_mm256_cmp_ps(a.v, b.v, _CMP_NLE_US));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vbool operator <=(vfloat a, vfloat b)
         {
-            return new vbool(Vector256.LessThanOrEqual(a.v, b.v));
+            return new vbool(_mm256_cmp_ps(a.v, b.v, _CMP_LE_OS));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vbool operator >=(vfloat a, vfloat b)
         {
-            return new vbool(Vector256.GreaterThanOrEqual(a.v, b.v));
+            return new vbool(_mm256_cmp_ps(a.v, b.v, _CMP_NLT_US));
         }
 
         // (operator == and != of embree::vfloat<8>, which give a mask)
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vbool eq(vfloat a, vfloat b)
         {
-            return new vbool(Vector256.Equals(a.v, b.v));
+            return new vbool(_mm256_cmp_ps(a.v, b.v, _CMP_EQ_OQ));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vbool ne(vfloat a, vfloat b)
         {
-            return new vbool(~Vector256.Equals(a.v, b.v));
+            return new vbool(_mm256_cmp_ps(a.v, b.v, _CMP_NEQ_UQ));
         }
     }
 
@@ -348,12 +348,10 @@ namespace openpgl
 
     public static class embree
     {
-        static readonly Vector256<float> One = Vector256.Create(1.0f);
-
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vfloat select(vbool m, vfloat t, vfloat f)
         {
-            return new vfloat(Vector256.ConditionalSelect(m.v, t.v, f.v));
+            return new vfloat(_mm256_blendv_ps(f.v, t.v, m.v));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -371,7 +369,7 @@ namespace openpgl
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int movemask(vbool a)
         {
-            return (int)a.v.ExtractMostSignificantBits();
+            return _mm256_movemask_ps(a.v);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -404,40 +402,31 @@ namespace openpgl
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vfloat min(vfloat a, vfloat b)
         {
-            // (_mm256_min_ps: the second operand where either is NaN)
-            if (Avx.IsSupported)
-            {
-                return new vfloat(Avx.Min(a.v, b.v));
-            }
-            return new vfloat(Vector256.ConditionalSelect(Vector256.LessThan(a.v, b.v), a.v, b.v));
+            return new vfloat(_mm256_min_ps(a.v, b.v));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vfloat max(vfloat a, vfloat b)
         {
-            if (Avx.IsSupported)
-            {
-                return new vfloat(Avx.Max(a.v, b.v));
-            }
-            return new vfloat(Vector256.ConditionalSelect(Vector256.GreaterThan(a.v, b.v), a.v, b.v));
+            return new vfloat(_mm256_max_ps(a.v, b.v));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vfloat abs(vfloat a)
         {
-            return new vfloat(Vector256.Abs(a.v));
+            return new vfloat(_mm256_and_ps(a.v, _mm256_castsi256_ps(_mm256_set1_epi32(0x7fffffff))));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vfloat sqrt(vfloat a)
         {
-            return new vfloat(Vector256.Sqrt(a.v));
+            return new vfloat(_mm256_sqrt_ps(a.v));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static vfloat floor(vfloat a)
         {
-            return new vfloat(Vector256.Floor(a.v));
+            return new vfloat(_mm256_floor_ps(a.v));
         }
 
         // rcp of vfloat8_avx.h (the AVX2 path: _mm256_rcp_ps and one Newton-Raphson step)
@@ -446,13 +435,13 @@ namespace openpgl
         {
             if (Fma.IsSupported)
             {
-                Vector256<float> r = Avx.Reciprocal(a.v);
+                vfloat r = new vfloat(_mm256_rcp_ps(a.v));
                 // First, compute 1 - a * r (which will be very close to 0)
-                Vector256<float> h_n = Fma.MultiplyAddNegated(a.v, r, One);
+                vfloat h_n = new vfloat(_mm256_fnmadd_ps(a.v, r.v, new vfloat(1.0f).v));
                 // Then compute r + r * h_n
-                return new vfloat(Fma.MultiplyAdd(r, h_n, r));
+                return new vfloat(_mm256_fmadd_ps(r.v, h_n.v, r.v));
             }
-            return new vfloat(One / a.v);
+            return new vfloat(1.0f) / a;
         }
 
         // rsqrt of vfloat8_avx.h (the AVX2 path)
@@ -461,10 +450,11 @@ namespace openpgl
         {
             if (Fma.IsSupported)
             {
-                Vector256<float> r = Avx.ReciprocalSqrt(a.v);
-                return new vfloat(Fma.MultiplyAdd(Vector256.Create(1.5f), r, ((a.v * Vector256.Create(-0.5f)) * r) * (r * r)));
+                __m256 r = _mm256_rsqrt_ps(a.v);
+                return new vfloat(_mm256_fmadd_ps(_mm256_set1_ps(1.5f), r,
+                                                  _mm256_mul_ps(_mm256_mul_ps(_mm256_mul_ps(a.v, _mm256_set1_ps(-0.5f)), r), _mm256_mul_ps(r, r))));
             }
-            return new vfloat(One / Vector256.Sqrt(a.v));
+            return new vfloat(1.0f) / sqrt(a);
         }
 
         // sqrt, exp, log and cos of emath.h for a float: ::sqrtf, ::expf, ::logf, ::cosf
@@ -498,24 +488,24 @@ namespace openpgl
         {
             if (Fma.IsSupported)
             {
-                Vector128<float> a = Vector128.CreateScalar(x);
-                Vector128<float> r = Sse.ReciprocalScalar(a);
-                return Sse.MultiplyScalar(r, Fma.MultiplyAddNegatedScalar(r, a, Vector128.CreateScalar(2.0f))).ToScalar();
+                __m128 a = _mm_set_ss(x);
+                __m128 r = _mm_rcp_ss(a);
+                return _mm_cvtss_f32(_mm_mul_ss(r, _mm_fnmadd_ss(r, a, _mm_set_ss(2.0f))));
             }
             return 1.0f / x;
         }
 
-        // rsqrt of emath.h for a float (the AVX2 path)
+        // rsqrt of emath.h for a float
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float rsqrt(float x)
         {
-            if (Fma.IsSupported)
+            if (Sse.IsSupported)
             {
-                Vector128<float> a = Vector128.CreateScalar(x);
-                Vector128<float> r = Sse.ReciprocalSqrtScalar(a);
-                return Fma.MultiplyAddScalar(Vector128.CreateScalar(1.5f), r,
-                                             Sse.MultiplyScalar(Sse.MultiplyScalar(Sse.MultiplyScalar(a, Vector128.CreateScalar(-0.5f)), r), Sse.MultiplyScalar(r, r)))
-                    .ToScalar();
+                __m128 a = _mm_set_ss(x);
+                __m128 r = _mm_rsqrt_ss(a);
+                __m128 c = _mm_add_ss(_mm_mul_ss(_mm_set_ss(1.5f), r),
+                                      _mm_mul_ss(_mm_mul_ss(_mm_mul_ss(a, _mm_set_ss(-0.5f)), r), _mm_mul_ss(r, r)));
+                return _mm_cvtss_f32(c);
             }
             return 1.0f / std.sqrt(x);
         }
@@ -542,7 +532,7 @@ namespace openpgl
         {
             if (Fma.IsSupported)
             {
-                return new vfloat(Fma.MultiplyAdd(a.v, b.v, c.v));
+                return new vfloat(_mm256_fmadd_ps(a.v, b.v, c.v));
             }
             return a * b + c;
         }
@@ -552,7 +542,7 @@ namespace openpgl
         {
             if (Fma.IsSupported)
             {
-                return new vfloat(Fma.MultiplySubtract(a.v, b.v, c.v));
+                return new vfloat(_mm256_fmsub_ps(a.v, b.v, c.v));
             }
             return a * b - c;
         }
@@ -682,20 +672,12 @@ namespace openpgl
         public static vfloat dot(Vec3v a, Vec3v b)
         {
             // (madd(a.x, b.x, madd(a.y, b.y, a.z * b.z)) of vec3.h)
-            if (Fma.IsSupported)
-            {
-                return new vfloat(Fma.MultiplyAdd(a.x.v, b.x.v, Fma.MultiplyAdd(a.y.v, b.y.v, a.z.v * b.z.v)));
-            }
-            return a.x * b.x + (a.y * b.y + a.z * b.z);
+            return madd(a.x, b.x, madd(a.y, b.y, a.z * b.z));
         }
 
         public static vfloat dot(Vec2v a, Vec2v b)
         {
-            if (Fma.IsSupported)
-            {
-                return new vfloat(Fma.MultiplyAdd(a.x.v, b.x.v, a.y.v * b.y.v));
-            }
-            return a.x * b.x + a.y * b.y;
+            return madd(a.x, b.x, a.y * b.y);
         }
 
         public static vfloat length(Vec3v a)

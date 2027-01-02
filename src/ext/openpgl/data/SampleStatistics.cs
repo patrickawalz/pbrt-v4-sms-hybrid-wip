@@ -102,7 +102,7 @@ namespace openpgl
             return numZeroValueSamples;
         }
 
-        public void split(byte splitDim, float splitPos, float decay, bool splitLower)
+        public void split(uint8_t splitDim, float splitPos, float decay, bool splitLower)
         {
             OPENPGL_ASSERT(decay > 0.0f && decay <= 1.0f);
             if (numSamples > 0.0f)

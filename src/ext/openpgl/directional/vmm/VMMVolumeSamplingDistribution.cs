@@ -94,7 +94,7 @@ namespace openpgl
             OPENPGL_ASSERT(m_numDistributions > 0);
 
             float pdf = 0.0f;
-            for (uint i = 0; i < m_numDistributions; ++i)
+            for (uint32_t i = 0; i < m_numDistributions; ++i)
             {
                 pdf += m_weights[i] * m_distributions[i].pdf(dir);
             }
@@ -159,7 +159,7 @@ namespace openpgl
         {
             CultureInfo c = CultureInfo.InvariantCulture;
             string oss = "GuidingData [\n";
-            for (uint i = 0; i < m_numDistributions; ++i)
+            for (uint32_t i = 0; i < m_numDistributions; ++i)
             {
                 oss += "[" + i + "]: " + m_distributions[i].toString() + '\n' + "weight: " + m_weights[i].ToString(c) + '\n';
             }

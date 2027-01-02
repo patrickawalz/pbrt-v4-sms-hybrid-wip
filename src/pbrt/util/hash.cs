@@ -21,7 +21,7 @@ namespace pbrt
             const ulong m = 0xc6a4a7935bd1e995UL;
             const int r = 47;
 
-            ulong h = seed ^ (len * m);
+            uint64_t h = seed ^ (len * m);
 
             byte* end = key + 8 * (len / 8);
             while (key != end)
@@ -43,7 +43,7 @@ namespace pbrt
             if (rem > 0)
             {
                 for (int i = rem; i >= 1; --i)
-                    h ^= (ulong)key[i - 1] << (8 * (i - 1));
+                    h ^= (uint64_t)key[i - 1] << (8 * (i - 1));
                 h *= m;
             }
 
@@ -55,7 +55,7 @@ namespace pbrt
 
         // https://gist.github.com/badboy/6267743
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static ulong MixBits(ulong v)
+        public static uint64_t MixBits(uint64_t v)
         {
             v ^= (v >> 31);
             v *= 0x7fb5d329728ea185UL;

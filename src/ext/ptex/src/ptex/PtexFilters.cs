@@ -103,7 +103,7 @@ namespace Ptex
             return x < 1.0f ? (2.0f * x - 3.0f) * x * x + 1.0f : 0.0f;
         }
 
-        void buildKernelAxis(ref sbyte k_ureslog2, ref int k_u, ref int k_uw, float[] ku,
+        void buildKernelAxis(ref int8_t k_ureslog2, ref int k_u, ref int k_uw, float[] ku,
                              float u, float uw, int f_ureslog2)
         {
             // build 1 axis (note: "u" labels may repesent either u or v axis)
@@ -112,7 +112,7 @@ namespace Ptex
             uw = PtexUtils.max(uw, PtexUtils.reciprocalPow2(f_ureslog2));
 
             // compute desired texture res based on filter width
-            k_ureslog2 = (sbyte)PtexUtils.calcResFromWidth(uw);
+            k_ureslog2 = (int8_t)PtexUtils.calcResFromWidth(uw);
             int resu = 1 << k_ureslog2;
             float uwlo = 1.0f / (float)resu;  // smallest filter width for this res
 
@@ -292,8 +292,8 @@ namespace Ptex
             vw = PtexUtils.max(vw, PtexUtils.reciprocalPow2(faceRes.vlog2));
 
             // compute desired texture res based on filter width
-            byte ureslog2 = (byte)PtexUtils.calcResFromWidth(uw);
-            byte vreslog2 = (byte)PtexUtils.calcResFromWidth(vw);
+            uint8_t ureslog2 = (uint8_t)PtexUtils.calcResFromWidth(uw);
+            uint8_t vreslog2 = (uint8_t)PtexUtils.calcResFromWidth(vw);
             Res res = new Res((sbyte)ureslog2, (sbyte)vreslog2);
             k.res = res;
 
@@ -352,8 +352,8 @@ namespace Ptex
             uw = PtexUtils.max(uw, PtexUtils.reciprocalPow2(faceRes.ulog2));
             vw = PtexUtils.max(vw, PtexUtils.reciprocalPow2(faceRes.vlog2));
 
-            byte ureslog2 = (byte)PtexUtils.calcResFromWidth(uw);
-            byte vreslog2 = (byte)PtexUtils.calcResFromWidth(vw);
+            uint8_t ureslog2 = (uint8_t)PtexUtils.calcResFromWidth(uw);
+            uint8_t vreslog2 = (uint8_t)PtexUtils.calcResFromWidth(vw);
             Res res = new Res((sbyte)ureslog2, (sbyte)vreslog2);
             k.res = res;
 

@@ -106,15 +106,15 @@ namespace Ptex
         public sbyte ulog2;  // log base 2 of u resolution, in texels
         public sbyte vlog2;  // log base 2 of v resolution, in texels
 
-        public Res(sbyte ulog2_, sbyte vlog2_) { ulog2 = ulog2_; vlog2 = vlog2_; }
-        public Res(ushort value) { ulog2 = (sbyte)(byte)(value & 0xff); vlog2 = (sbyte)(byte)((value >> 8) & 0xff); }
+        public Res(int8_t ulog2_, int8_t vlog2_) { ulog2 = ulog2_; vlog2 = vlog2_; }
+        public Res(uint16_t value) { ulog2 = (int8_t)(byte)(value & 0xff); vlog2 = (int8_t)(byte)((value >> 8) & 0xff); }
 
         // U resolution in texels.
         public readonly int u() { return 1 << (int)(uint)ulog2; }
         // V resolution in texels.
         public readonly int v() { return 1 << (int)(uint)vlog2; }
         // Resolution as a single 16-bit integer value.
-        public readonly ushort val() { return (ushort)(ulog2 | (vlog2 << 8)); }
+        public readonly uint16_t val() { return (uint16_t)(ulog2 | (vlog2 << 8)); }
         // Total size of specified texture in texels (u * v).
         public readonly int size() { return u() * v(); }
 
@@ -207,7 +207,7 @@ namespace Ptex
         }
         public void setadjedges(int e0, int e1, int e2, int e3)
         {
-            adjedges = (byte)((e0 & 3) | ((e1 & 3) << 2) | ((e2 & 3) << 4) | ((e3 & 3) << 6));
+            adjedges = (uint8_t)((e0 & 3) | ((e1 & 3) << 2) | ((e2 & 3) << 4) | ((e3 & 3) << 6));
         }
 
         public const int flag_constant = 1, flag_hasedits = 2, flag_nbconstant = 4, flag_subface = 8;
@@ -235,7 +235,7 @@ namespace Ptex
         public abstract void getValue(string key, out string value);
         public abstract void getValue(int index, out string value);
         public abstract void getValue(string key, out sbyte* value, out int count);
-        public abstract void getValue(int index, out sbyte* value, out int count);
+        public abstract void getValue(int index, out int8_t* value, out int count);
         public abstract void getValue(string key, out short* value, out int count);
         public abstract void getValue(int index, out short* value, out int count);
         public abstract void getValue(string key, out int* value, out int count);

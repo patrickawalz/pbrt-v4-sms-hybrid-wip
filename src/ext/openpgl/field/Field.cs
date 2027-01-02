@@ -86,12 +86,12 @@ namespace openpgl
                 {
                     if (USE_PRECOMPUTED_NN)
                     {
-                        uint regionIdx = getApproximateClosestRegionIdx(m_regionKNNSearchTree, p, ref sample1D, ref id);
+                        uint32_t regionIdx = getApproximateClosestRegionIdx(m_regionKNNSearchTree, p, ref sample1D, ref id);
                         return m_regionStorageContainer[regionIdx].first;
                     }
                     else
                     {
-                        uint regionIdx = getClosestRegionIdx(m_regionKNNSearchTree, p, ref sample1D, ref id);
+                        uint32_t regionIdx = getClosestRegionIdx(m_regionKNNSearchTree, p, ref sample1D, ref id);
                         if (regionIdx != ~0u)
                         {
                             return m_regionStorageContainer[regionIdx].first;
@@ -104,7 +104,7 @@ namespace openpgl
                 }
                 else
                 {
-                    uint dataIdx = m_spatialSubdiv.getDataIdxAtPos(p);
+                    uint32_t dataIdx = m_spatialSubdiv.getDataIdxAtPos(p);
                     OPENPGL_ASSERT(dataIdx < m_regionStorageContainer.size());
                     id = dataIdx;
                     return m_regionStorageContainer[dataIdx].first;
@@ -300,7 +300,7 @@ namespace openpgl
         {
             bool valid = true;
             ulong nGuidingRegions = m_regionStorageContainer.size();
-            for (uint n = 0; n < nGuidingRegions; n++)
+            for (uint32_t n = 0; n < nGuidingRegions; n++)
             {
                 valid = valid && m_regionStorageContainer[n].first.isValid() && m_regionStorageContainer[n].first.valid;
                 valid = valid && m_regionStorageContainer[n].second.isValid();
@@ -333,18 +333,18 @@ namespace openpgl
             }
         }
 
-        uint getClosestRegionIdx(KNearestRegionsSearchTree knnTree, Vector3 p, ref float sample, ref uint id)
+        uint32_t getClosestRegionIdx(KNearestRegionsSearchTree knnTree, Vector3 p, ref float sample, ref uint32_t id)
         {
             OPENPGL_ASSERT(knnTree.isBuild());
-            uint regionIdx = knnTree.sampleClosestRegionIdx(p, ref sample);
+            uint32_t regionIdx = knnTree.sampleClosestRegionIdx(p, ref sample);
             id = regionIdx;
             return regionIdx;
         }
 
-        uint getApproximateClosestRegionIdx(KNearestRegionsSearchTree knnTree, Vector3 p, ref float sample, ref uint id)
+        uint32_t getApproximateClosestRegionIdx(KNearestRegionsSearchTree knnTree, Vector3 p, ref float sample, ref uint32_t id)
         {
             OPENPGL_ASSERT(knnTree.isBuildNeighbours());
-            uint dataIdx = m_spatialSubdiv.getDataIdxAtPos(p);
+            uint32_t dataIdx = m_spatialSubdiv.getDataIdxAtPos(p);
             OPENPGL_ASSERT(dataIdx < m_regionStorageContainer.size());
             id = dataIdx;
             if (m_useISNNLookUp)

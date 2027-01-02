@@ -512,7 +512,11 @@ namespace pbrt
                 {
                     if (type.basetype == TypeDesc.INT)
                     {
-                        result[0] = result[1] = result[2] = (float)*(int*)data;
+                        // result has count entries: a caller that asks for one value passes the address of one float
+                        for (int i = 0; i < count; ++i)
+                        {
+                            result[i] = (float)*(int*)data;
+                        }
                         return true;
                     }
                     return false;

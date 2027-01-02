@@ -252,7 +252,7 @@ namespace pbrt
         [TEST("FullSphere", "Reintersect")]
         public static void FullSphere_Reintersect()
         {
-            ParallelFor(0, nReintersect, (long i) =>
+            ParallelFor(0, nReintersect, (int64_t i) =>
             {
                 RNG rng = new RNG((uint64_t)i);
                 Transform identity = new Transform();
@@ -313,7 +313,7 @@ namespace pbrt
         [TEST("PartialSphere", "Reintersect")]
         public static void PartialSphere_Reintersect()
         {
-            ParallelFor(0, nReintersect, (long i) =>
+            ParallelFor(0, nReintersect, (int64_t i) =>
             {
                 RNG rng = new RNG((uint64_t)i);
                 Transform identity = new Transform();
@@ -330,7 +330,7 @@ namespace pbrt
         [TEST("Cylinder", "Reintersect")]
         public static void Cylinder_Reintersect()
         {
-            ParallelFor(0, nReintersect, (long i) =>
+            ParallelFor(0, nReintersect, (int64_t i) =>
             {
                 RNG rng = new RNG((uint64_t)i);
                 Transform identity = new Transform();

@@ -21,39 +21,39 @@ namespace Ptex
         public static implicit operator float(PtexHalf h) { return toFloat(h.bits); }
         public static implicit operator PtexHalf(float v) { return new PtexHalf(v); }
 
-        public static float toFloat(ushort h)
+        public static float toFloat(uint16_t h)
         {
             return BitConverter.UInt32BitsToSingle(PtexHalfTables.h2fTable[h]);
         }
 
-        public static ushort fromFloat(float val)
+        public static uint16_t fromFloat(float val)
         {
             if (val == 0) return 0;
             uint i = BitConverter.SingleToUInt32Bits(val);
             int e = PtexHalfTables.f2hTable[(i >> 23) & 0x1ff];
-            if (e != 0) return (ushort)(e + (((i & 0x7fffff) + 0x1000) >> 13));
+            if (e != 0) return (uint16_t)(e + (((i & 0x7fffff) + 0x1000) >> 13));
             return fromFloat_except(i);
         }
 
         // Handle exceptional cases for half-to-float conversion
-        static ushort fromFloat_except(uint i)
+        static uint16_t fromFloat_except(uint32_t i)
         {
-            uint s = ((i >> 16) & 0x8000);
+            uint32_t s = ((i >> 16) & 0x8000);
             int e = (int)((i >> 13) & 0x3fc00) - 0x1c000;
 
             if (e <= 0)
             {
                 // denormalized
                 float f = BitConverter.UInt32BitsToSingle(i);
-                return (ushort)(s | (uint)(int)(fabs((double)f) * 1.6777216e7 + .5));
+                return (uint16_t)(s | (uint)(int)(fabs((double)f) * 1.6777216e7 + .5));
             }
 
             if (e == 0x23c00)
                 // inf/nan, preserve msb bits of m for nan code
-                return (ushort)(s | 0x7c00 | ((i & 0x7fffff) >> 13));
+                return (uint16_t)(s | 0x7c00 | ((i & 0x7fffff) >> 13));
             else
                 // overflow - convert to inf
-                return (ushort)(s | 0x7c00);
+                return (uint16_t)(s | 0x7c00);
         }
     }
 }

@@ -379,7 +379,7 @@ options:
             (Point3f v0, Point3f v1) => { return Distance(v0, v1); }, edgeLength,
             (Point3f[] p, Normal3f[] n, Point2f[] uv, int nVertices) =>
             {
-                ParallelFor(0, nVertices, (long i) =>
+                ParallelFor(0, nVertices, (int64_t i) =>
                 {
                     Point2f uvp = new Point2f(uvScale * uv[i][0], 1 - uvScale * uv[i][1]);
                     Float d = immeta.image.Bilerp(uvp, WrapMode.Repeat).Average();

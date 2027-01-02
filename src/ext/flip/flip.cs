@@ -396,7 +396,7 @@ namespace flip_detail
             mHistogram.clear();
         }
 
-        public void update(uint xcoord, uint ycoord, double value)
+        public void update(uint32_t xcoord, uint32_t ycoord, double value)
         {
             mValueCount++;
             mValueSum += value;

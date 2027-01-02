@@ -224,7 +224,7 @@ public static unsafe partial class ImgToolMain
 
         RGBColorSpace colorSpace = RGBColorSpace.ACES2065_1;
 
-        ParallelFor(0, resolution, (long start, long end2) =>
+        ParallelFor(0, resolution, (int64_t start, int64_t end2) =>
         {
             Float[] skyv = new Float[lambda.Length];
             for (long iy = start; iy < end2; ++iy)
@@ -2346,7 +2346,7 @@ public static unsafe partial class ImgToolMain
         WrapMode2D latlongWrap = new WrapMode2D(WrapMode.Repeat, WrapMode.Clamp);
         int resolutionC = resolution;
 
-        ParallelFor(0, resolutionC, (long v0, long v1) =>
+        ParallelFor(0, resolutionC, (int64_t v0, int64_t v1) =>
         {
             RNG rng = new RNG((ulong)v0);
             for (int v = (int)v0; v < (int)v1; ++v)

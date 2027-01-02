@@ -315,7 +315,7 @@ namespace Ptex
                 }
             }
 
-            Entry newEntry(byte keysize, byte* key, byte datatype, uint datasize, ref ulong metaDataMemUsed)
+            Entry newEntry(byte keysize, byte* key, byte datatype, uint32_t datasize, ref ulong metaDataMemUsed)
             {
                 string keystr = System.Text.Encoding.UTF8.GetString(key, keysize);
                 Entry e;
@@ -1107,14 +1107,14 @@ namespace Ptex
                 byte* end = ptr + memsize;
                 while (ptr < end)
                 {
-                    byte keysize = *ptr++;
-                    byte* key = ptr; ptr += keysize;
+                    uint8_t keysize = *ptr++;
+                    uint8_t* key = ptr; ptr += keysize;
                     key[keysize - 1] = 0;
-                    byte datatypeval = *ptr++;
+                    uint8_t datatypeval = *ptr++;
                     uint datasize; Buffer.MemoryCopy(ptr, &datasize, sizeof(uint), sizeof(uint));
                     ptr += sizeof(uint);
                     byte* data = ptr; ptr += datasize;
-                    metadata.addEntry((byte)(keysize - 1), key, datatypeval, datasize, data, ref metaDataMemUsed);
+                    metadata.addEntry((uint8_t)(keysize - 1), key, datatypeval, datasize, data, ref metaDataMemUsed);
                 }
             }
             PtexMem.Delete(buff);
@@ -1136,14 +1136,14 @@ namespace Ptex
                 byte* end = ptr + memsize;
                 while (ptr < end)
                 {
-                    byte keysize = *ptr++;
-                    byte* key = ptr; ptr += keysize;
-                    byte datatypeval = *ptr++;
+                    uint8_t keysize = *ptr++;
+                    uint8_t* key = ptr; ptr += keysize;
+                    uint8_t datatypeval = *ptr++;
                     uint datasize; Buffer.MemoryCopy(ptr, &datasize, sizeof(uint), sizeof(uint));
                     ptr += sizeof(uint);
                     uint zipsizeval; Buffer.MemoryCopy(ptr, &zipsizeval, sizeof(uint), sizeof(uint));
                     ptr += sizeof(uint);
-                    metadata.addLmdEntry((byte)(keysize - 1), key, datatypeval, datasize, pos, zipsizeval, ref metaDataMemUsed);
+                    metadata.addLmdEntry((uint8_t)(keysize - 1), key, datatypeval, datasize, pos, zipsizeval, ref metaDataMemUsed);
                     pos += zipsizeval;
                 }
             }
@@ -1199,7 +1199,7 @@ namespace Ptex
             _faceinfo[faceid].flags |= FaceInfo.flag_hasedits;
 
             // read const value now
-            byte* constdata = _constdata + _pixelsize * faceid;
+            uint8_t* constdata = _constdata + _pixelsize * faceid;
             if (!readBlock(constdata, _pixelsize)) return;
             if (_premultiply && _header.hasAlpha())
                 PtexUtils.multalpha(constdata, 1, datatype(), _header.nchannels, _header.alphachan);
@@ -1319,7 +1319,7 @@ namespace Ptex
             return level;
         }
 
-        protected byte* getConstData() { return _constdata; }
+        protected uint8_t* getConstData() { return _constdata; }
         protected FaceData getFace(int levelid, Level level, int faceid, Res res)
         {
             ref FaceData face = ref level.faces[faceid];
@@ -1573,7 +1573,7 @@ namespace Ptex
             }
 
             // dynamic reduction required - look in dynamic reduction cache
-            ReductionKey key = new ReductionKey((uint)faceid, res);
+            ReductionKey key = new ReductionKey((uint32_t)faceid, res);
             FaceData face = _reductions.get(key);
             if (face != null)
             {
@@ -1603,7 +1603,7 @@ namespace Ptex
                 }
                 else
                 {
-                    using (PtexPtr<PtexFaceData> psrc = new PtexPtr<PtexFaceData>(getData(faceid, new Res((sbyte)(res.ulog2 + 1), (sbyte)(res.vlog2 + 1)))))
+                    using (PtexPtr<PtexFaceData> psrc = new PtexPtr<PtexFaceData>(getData(faceid, new Res((int8_t)(res.ulog2 + 1), (int8_t)(res.vlog2 + 1)))))
                     {
                         FaceData src = (FaceData)psrc.get();
                         newface = src.reduce(this, res, PtexUtils.reduceTri, ref newMemUsed);
@@ -1624,7 +1624,7 @@ namespace Ptex
                 if (blendu)
                 {
                     // get next-higher u-res and reduce in u
-                    using (PtexPtr<PtexFaceData> psrc = new PtexPtr<PtexFaceData>(getData(faceid, new Res((sbyte)(res.ulog2 + 1), (sbyte)res.vlog2))))
+                    using (PtexPtr<PtexFaceData> psrc = new PtexPtr<PtexFaceData>(getData(faceid, new Res((int8_t)(res.ulog2 + 1), (int8_t)res.vlog2))))
                     {
                         FaceData src = (FaceData)psrc.get();
                         newface = src.reduce(this, res, PtexUtils.reduceu, ref newMemUsed);
@@ -1633,7 +1633,7 @@ namespace Ptex
                 else
                 {
                     // get next-higher v-res and reduce in v
-                    using (PtexPtr<PtexFaceData> psrc = new PtexPtr<PtexFaceData>(getData(faceid, new Res((sbyte)res.ulog2, (sbyte)(res.vlog2 + 1)))))
+                    using (PtexPtr<PtexFaceData> psrc = new PtexPtr<PtexFaceData>(getData(faceid, new Res((int8_t)res.ulog2, (int8_t)(res.vlog2 + 1)))))
                     {
                         FaceData src = (FaceData)psrc.get();
                         newface = src.reduce(this, res, PtexUtils.reducev, ref newMemUsed);
@@ -1818,11 +1818,11 @@ namespace Ptex
             long _val;
 
             public ReductionKey() { _val = -1; }
-            public ReductionKey(uint faceid, Res res)
+            public ReductionKey(uint32_t faceid, Res res)
             {
                 unchecked
                 {
-                    _val = (long)faceid << 32 | (uint)(16777619 * ((res.val() << 16) ^ (int)faceid));
+                    _val = (int64_t)faceid << 32 | (uint32_t)(16777619 * ((res.val() << 16) ^ (int)faceid));
                 }
             }
 

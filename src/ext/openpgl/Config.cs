@@ -82,9 +82,9 @@ namespace openpgl
         public bool partialReFit = true;
         public uint maxSplitItr = 1;
 
-        public uint minSamplesForSplitting = Config.PGL_TREE_MAX_SAMPLE_PER_LEAF / 8;
-        public uint minSamplesForPartialRefitting = Config.PGL_TREE_MAX_SAMPLE_PER_LEAF / 8;
-        public uint minSamplesForMerging = Config.PGL_TREE_MAX_SAMPLE_PER_LEAF / 4;
+        public uint32_t minSamplesForSplitting = Config.PGL_TREE_MAX_SAMPLE_PER_LEAF / 8;
+        public uint32_t minSamplesForPartialRefitting = Config.PGL_TREE_MAX_SAMPLE_PER_LEAF / 8;
+        public uint32_t minSamplesForMerging = Config.PGL_TREE_MAX_SAMPLE_PER_LEAF / 4;
     }
 
     public class PGLDebugArguments

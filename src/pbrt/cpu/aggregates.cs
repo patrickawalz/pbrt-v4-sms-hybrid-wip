@@ -530,7 +530,7 @@ namespace pbrt
             // Compute Morton indices of primitives
             MortonPrimitive[] mortonPrims = new MortonPrimitive[bvhPrimitives.Length];
             Bounds3f centroidBoundsAll = bounds;
-            ParallelFor(0, bvhPrimitives.Length, (long i) =>
+            ParallelFor(0, bvhPrimitives.Length, (int64_t i) =>
             {
                 // Initialize _mortonPrims[i]_ for _i_th primitive
                 const int mortonBits = 10;

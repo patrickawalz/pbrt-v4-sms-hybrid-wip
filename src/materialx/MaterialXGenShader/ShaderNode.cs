@@ -80,13 +80,13 @@ namespace MaterialX
     public class ShaderPortFlag
     {
         // ShaderPortFlag Public Members
-        public static readonly uint UNIFORM = 1u << 0;
+        public static readonly uint32_t UNIFORM = 1u << 0;
 
-        public static readonly uint EMITTED = 1u << 1;
+        public static readonly uint32_t EMITTED = 1u << 1;
 
-        public static readonly uint BIND_INPUT = 1u << 2;
+        public static readonly uint32_t BIND_INPUT = 1u << 2;
 
-        public static readonly uint AUTHORED_VALUE = 1u << 3;
+        public static readonly uint32_t AUTHORED_VALUE = 1u << 3;
     }
 
     // ShaderPort Definition
@@ -240,7 +240,7 @@ namespace MaterialX
         }
 
         // Set flags on this port.
-        public void setFlags(uint flags)
+        public void setFlags(uint32_t flags)
         {
             _flags = flags;
         }
@@ -252,13 +252,13 @@ namespace MaterialX
         }
 
         // Set the on|off state of a given flag.
-        public void setFlag(uint flag, bool value)
+        public void setFlag(uint32_t flag, bool value)
         {
             _flags = value ? (_flags | flag) : (_flags & ~flag);
         }
 
         // Return the on|off state of a given flag.
-        public bool getFlag(uint flag)
+        public bool getFlag(uint32_t flag)
         {
             return ((_flags & flag) != 0);
         }
@@ -762,7 +762,7 @@ namespace MaterialX
 
         // Set classification bits for this node,
         // replacing any previous set bits.
-        public void setClassification(uint c)
+        public void setClassification(uint32_t c)
         {
             _classification = c;
         }
@@ -774,13 +774,13 @@ namespace MaterialX
         }
 
         // Add classification bits to this node.
-        public void addClassification(uint c)
+        public void addClassification(uint32_t c)
         {
             _classification |= c;
         }
 
         // Return true if this node matches the given classification.
-        public bool hasClassification(uint c)
+        public bool hasClassification(uint32_t c)
         {
             return (_classification & c) == c;
         }

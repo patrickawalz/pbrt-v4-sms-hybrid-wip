@@ -833,25 +833,25 @@ namespace MaterialX.PugiXml
             // U+0080..U+07FF
             else if (ch < 0x800)
             {
-                result[at] = (byte)(0xC0 | (ch >> 6));
-                result[at + 1] = (byte)(0x80 | (ch & 0x3F));
+                result[at] = (uint8_t)(0xC0 | (ch >> 6));
+                result[at + 1] = (uint8_t)(0x80 | (ch & 0x3F));
                 return at + 2;
             }
             // U+0800..U+FFFF
             else if (ch < 0x10000)
             {
-                result[at] = (byte)(0xE0 | (ch >> 12));
-                result[at + 1] = (byte)(0x80 | ((ch >> 6) & 0x3F));
-                result[at + 2] = (byte)(0x80 | (ch & 0x3F));
+                result[at] = (uint8_t)(0xE0 | (ch >> 12));
+                result[at + 1] = (uint8_t)(0x80 | ((ch >> 6) & 0x3F));
+                result[at + 2] = (uint8_t)(0x80 | (ch & 0x3F));
                 return at + 3;
             }
             // U+10000..U+10FFFF
             else
             {
-                result[at] = (byte)(0xF0 | (ch >> 18));
-                result[at + 1] = (byte)(0x80 | ((ch >> 12) & 0x3F));
-                result[at + 2] = (byte)(0x80 | ((ch >> 6) & 0x3F));
-                result[at + 3] = (byte)(0x80 | (ch & 0x3F));
+                result[at] = (uint8_t)(0xF0 | (ch >> 18));
+                result[at + 1] = (uint8_t)(0x80 | ((ch >> 12) & 0x3F));
+                result[at + 2] = (uint8_t)(0x80 | ((ch >> 6) & 0x3F));
+                result[at + 3] = (uint8_t)(0x80 | (ch & 0x3F));
                 return at + 4;
             }
         }

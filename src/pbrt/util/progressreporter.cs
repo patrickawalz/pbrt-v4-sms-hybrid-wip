@@ -45,7 +45,7 @@ namespace pbrt
             return finishTime.HasValue ? finishTime.Value : timer.ElapsedSeconds();
         }
 
-        public void Update(long num = 1)
+        public void Update(int64_t num = 1)
         {
             if (num == 0 || quiet)
                 return;
@@ -57,7 +57,7 @@ namespace pbrt
             quiet = true;
         }
 
-        public ProgressReporter(long totalWork, string title, bool quiet, bool gpu = false)
+        public ProgressReporter(int64_t totalWork, string title, bool quiet, bool gpu = false)
         {
             this.totalWork = std.max<long>(1, totalWork);
             this.title = title;

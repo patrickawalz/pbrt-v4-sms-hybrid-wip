@@ -3,11 +3,12 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using Ptex;
+using int16_t = System.Int16;
 
 public static unsafe class WTest
 {
     static void writeMeta(PtexWriter w,
-                          string sval, double[] dvals, int ndvals, short[] ivals, int nivals,
+                          string sval, double[] dvals, int ndvals, int16_t[] ivals, int nivals,
                           string xval)
     {
         if (sval != null) w.writeMeta("sval", sval);
@@ -17,7 +18,7 @@ public static unsafe class WTest
     }
 
     static bool checkMeta(string path,
-                          string sval, double[] dvals, int ndvals, short[] ivals, int nivals,
+                          string sval, double[] dvals, int ndvals, int16_t[] ivals, int nivals,
                           string xval)
     {
         string error = "";
