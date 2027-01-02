@@ -16,5 +16,5 @@
   <ItemGroup>
     <Compile Include="rgb2spec_opt.cs" />
   </ItemGroup>
-  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" />
+  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" Condition="Exists('../../stdlib/stdlib.projitems')" />
 </Project>

@@ -16,5 +16,5 @@
   <ItemGroup>
     <Compile Include="../ext/opensubdiv/sdc/*.cs;../ext/opensubdiv/vtr/*.cs;../ext/opensubdiv/far/*.cs" />
   </ItemGroup>
-  <Import Project="../stdlib/stdlib.projitems" Label="Shared" />
+  <Import Project="../stdlib/stdlib.projitems" Label="Shared" Condition="Exists('../stdlib/stdlib.projitems')" />
 </Project>

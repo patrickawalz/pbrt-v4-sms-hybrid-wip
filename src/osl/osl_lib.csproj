@@ -27,5 +27,5 @@
     <ProjectReference Include="../materialx/materialx_lib.csproj" />
     <Compile Remove="**/*_test.cs;bin/**;obj/**;oslc/**;testshade/**;testrender/**;oslinfo/**;osl_test/**" />
   </ItemGroup>
-  <Import Project="../stdlib/stdlib.projitems" Label="Shared" />
+  <Import Project="../stdlib/stdlib.projitems" Label="Shared" Condition="Exists('../stdlib/stdlib.projitems')" />
 </Project>

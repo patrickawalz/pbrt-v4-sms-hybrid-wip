@@ -29,5 +29,5 @@
     <ProjectReference Include="../materialx_lib.csproj" />
   </ItemGroup>
 
-  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" />
+  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" Condition="Exists('../../stdlib/stdlib.projitems')" />
 </Project>

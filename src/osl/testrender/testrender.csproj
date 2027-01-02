@@ -18,5 +18,5 @@
     <Compile Include="../testshade/imagewriter.cs" />
     <Compile Include="../testshade/outputbuffer.cs" />
   </ItemGroup>
-  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" />
+  <Import Project="../../stdlib/stdlib.projitems" Label="Shared" Condition="Exists('../../stdlib/stdlib.projitems')" />
 </Project>
