@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- (not in Open Image Denoise) oidn_lib: the C# port of Open Image Denoise (CPU device, RT and RTLightmap filters) -->
+  <!-- (not in Open Image Denoise) oidn_lib: the C# port of Open Image Denoise (src/ext/oidn, a git submodule of
+       https://github.com/patrickawalz/oidn) with the Progressive Denoising extension of this repository, as a library of
+       its own. It is what pbrt_lib and the viewer reference unless they are built with -p:OidnAsDll=false, which compiles
+       the same sources into pbrt_lib. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <AssemblyName>oidn_lib</AssemblyName>
@@ -13,7 +16,8 @@
     <DefineConstants>$(DefineConstants);STDLIB_INTERNAL</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
+    <Compile Include="ProgressiveDenoiser.cs" />
   </ItemGroup>
+  <Import Project="../ext/oidn/oidn.projitems" Label="Shared" Condition="Exists('../ext/oidn/oidn.projitems')" />
   <Import Project="../stdlib/src/stdlib.projitems" Label="Shared" Condition="Exists('../stdlib/src/stdlib.projitems')" />
 </Project>

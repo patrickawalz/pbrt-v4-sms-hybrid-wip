@@ -28,8 +28,8 @@
     <Resource Include="magiview_icon.png" />
     <ProjectReference Include="../pbrt/pbrt_lib.csproj" />
     <ProjectReference Include="../controls/controls.csproj" />
-    <ProjectReference Include="../oidn/oidn_lib.csproj" />
+    <ProjectReference Include="../oidn/oidn_lib.csproj" Condition="'$(OidnAsDll)' != 'false'" />
     <!-- (the weights of Open Image Denoise, next to the program: WeightsStore reads weights/<name>.tza) -->
-    <None Include="../oidn/weights/*.tza" Link="weights/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../oidn/weights/*.tza;../ext/oidn/weights/*.tza" Link="weights/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

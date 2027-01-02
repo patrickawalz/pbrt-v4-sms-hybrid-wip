@@ -23,7 +23,7 @@
     <ProjectReference Include="../../opensubdiv_lib/opensubdiv_lib.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="../../oidn/weights/*.tza" Link="weights/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../oidn/weights/*.tza;../../ext/oidn/weights/*.tza" Link="weights/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="../../ext/googletest/googletest/gtest.projitems" Label="Shared" Condition="Exists('../../ext/googletest/googletest/gtest.projitems')" />
 </Project>

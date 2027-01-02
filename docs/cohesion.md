@@ -334,3 +334,15 @@ The bodies of methods, constructors, operators and local functions that were on 
   place of a Lanczos approximation, `fmaxf`/`fminf` that ignore a NaN as C's do (they were `Math.Max`/`Math.Min`),
   `hypot` from the runtime, `NAN`, `INFINITY`, `HUGE_VAL`.
 - In the test files, `Environment.X` is written `System.Environment.X`: GoogleTest has a class `testing::Environment`.
+
+## Open Image Denoise in a repository of its own (2 Jan 2027)
+
+- The port is https://github.com/patrickawalz/oidn and is here as the submodule `src/ext/oidn` (common, core,
+  devices/cpu, weights, and the entry point `apps/OidnDenoiser.cs`). `src/oidn` keeps what is ours: the Progressive
+  Denoising extension (`ProgressiveDenoiser.cs`), its weights file, and `oidn_lib.csproj`.
+- The build option: by default `oidn_lib.csproj` builds the library with the extension as `oidn_lib.dll`, which pbrt_lib
+  and the viewer reference. With `-p:OidnAsDll=false` the same sources are compiled into pbrt_lib (the shared project
+  `oidn.projitems`) and there is no `oidn_lib.dll`.
+- `pbrt_exe`, `pbrt_test` and `magiview3` copy the weights from both folders.
+- `src/osl/include` and `src/ext/ptex/src` are gone (rule 3a): the OSL headers are at `src/osl/`, Ptex is
+  `src/ext/ptex/{ptex,tests,utils}`.

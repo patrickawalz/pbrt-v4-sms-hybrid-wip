@@ -4,3 +4,6 @@
 [submodule "src/ext/googletest"]
 	path = src/ext/googletest
 	url = https://github.com/patrickawalz/googletest
+[submodule "src/ext/oidn"]
+	path = src/ext/oidn
+	url = https://github.com/patrickawalz/oidn
