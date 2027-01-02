@@ -1,4 +1,5 @@
-// (not in OpenShadingLanguage) materialx.cs: a MaterialX document as an Open Shading Language shader.
+// (not in OpenShadingLanguage) materialx.cs: a MaterialX document as an Open Shading Language shader. It is compiled into osl_lib of
+// this repository beside the sources of the Open Shading Language port (src/osl), as ProgressiveDenoiser.cs is beside those of OIDN.
 //
 // MaterialX describes a material as a graph of nodes, and its library writes Open Shading Language source for such a graph with the OSL
 // shader generator. src/materialx is a port of that library. This file asks the port for the shader of one material of a document and adds

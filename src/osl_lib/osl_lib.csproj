@@ -12,22 +12,27 @@
     <Optimize>true</Optimize>
     <InvariantGlobalization>true</InvariantGlobalization>
     <RootNamespace>OSL</RootNamespace>
-    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
     <RunAnalyzers>false</RunAnalyzers>
     <DefineConstants>$(DefineConstants);STDLIB_INTERNAL</DefineConstants>
     <NoWarn>CS0162;CS0164;CS0168;CS0219;CS0649;CS0169;CS0414;CS8981;CS0660;CS0661</NoWarn>
   </PropertyGroup>
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
   <ItemGroup>
-    <!-- stdosl.h, beside the program in the directory "shaders": the shaders written from MaterialX documents need it -->
-    <Content Include="shaders/**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- (not in OpenShadingLanguage) MaterialXTranslator: a MaterialX document as an OSL shader -->
+    <Compile Include="materialx.cs" />
     <!-- The MaterialX data libraries and example documents, beside the program in the directory "materialx" -->
     <Content Include="../materialx/libraries/**" Link="materialx/libraries/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../materialx/resources/Materials/Examples/**" Link="materialx/resources/Materials/Examples/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../materialx/LICENSE" Link="materialx/LICENSE" CopyToOutputDirectory="PreserveNewest" />
     <!-- MaterialX: materialx_lib.dll, or with -p:MaterialXAsDll=false its shared sources compiled into this library -->
     <ProjectReference Include="../materialx_lib/materialx_lib.csproj" Condition="'$(MaterialXAsDll)' != 'false'" />
-    <Compile Remove="**/*_test.cs;bin/**;obj/**;oslc/**;testshade/**;testrender/**;oslinfo/**;osl_test/**" />
   </ItemGroup>
+  <!-- the sources: the shared project of the submodule src/osl (https://github.com/patrickawalz/OpenShadingLanguage);
+       osl_content.targets: stdosl.h, beside the program in the directory "shaders" -->
+  <Import Project="../osl/src/osl.projitems" Label="Shared" Condition="Exists('../osl/src/osl.projitems')" />
+  <Import Project="../osl/src/osl_content.targets" Condition="Exists('../osl/src/osl_content.targets')" />
   <Import Project="../stdlib/src/stdlib.projitems" Label="Shared" Condition="Exists('../stdlib/src/stdlib.projitems')" />
   <Import Project="../materialx/materialx.projitems" Label="Shared" Condition="'$(MaterialXAsDll)' == 'false' And Exists('../materialx/materialx.projitems')" />
 </Project>

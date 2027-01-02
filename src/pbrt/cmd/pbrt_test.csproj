@@ -17,9 +17,10 @@
   <ItemGroup>
     <Compile Include="../**/*_test.cs" />
     <Compile Include="../../osl/**/*_test.cs" />
-    <Compile Remove="../../osl/osl_test/**" />  <!-- the host of the OSL tests has its own Main -->
+    <Compile Remove="../../osl/src/osl_test/**;../../osl/ext/stdlib/**;../../osl/ext/googletest/**;../../osl/out/**" />  <!-- the host of the OSL tests has its own Main -->
+    <Compile Include="../../osl_lib/*_test.cs" />
     <ProjectReference Include="../pbrt_lib.csproj" />
-    <ProjectReference Include="../../osl/osl_lib.csproj" />
+    <ProjectReference Include="../../osl_lib/osl_lib.csproj" Condition="'$(OSLAsDll)' != 'false'" />
     <ProjectReference Include="../../opensubdiv_lib/opensubdiv_lib.csproj" Condition="'$(OpenSubdivAsDll)' != 'false'" />
   </ItemGroup>
   <ItemGroup>

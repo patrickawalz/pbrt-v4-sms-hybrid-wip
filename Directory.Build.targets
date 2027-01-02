@@ -13,19 +13,21 @@
     <OidnProjitems>$(RepositoryRoot)src/ext/oidn/oidn.projitems</OidnProjitems>
     <OpenSubdivProjitems>$(RepositoryRoot)src/ext/opensubdiv/opensubdiv.projitems</OpenSubdivProjitems>
     <MaterialXProjitems>$(RepositoryRoot)src/materialx/materialx.projitems</MaterialXProjitems>
+    <OslProjitems>$(RepositoryRoot)src/osl/src/osl.projitems</OslProjitems>
   </PropertyGroup>
 
-  <Target Name="FetchExternalLibraries" BeforeTargets="Restore;_GenerateRestoreGraph;CollectPackageReferences" Condition="!Exists('$(StdlibProjitems)') Or !Exists('$(GTestProjitems)') Or !Exists('$(OidnProjitems)') Or !Exists('$(OpenSubdivProjitems)') Or !Exists('$(MaterialXProjitems)')">
+  <Target Name="FetchExternalLibraries" BeforeTargets="Restore;_GenerateRestoreGraph;CollectPackageReferences" Condition="!Exists('$(StdlibProjitems)') Or !Exists('$(GTestProjitems)') Or !Exists('$(OidnProjitems)') Or !Exists('$(OpenSubdivProjitems)') Or !Exists('$(MaterialXProjitems)') Or !Exists('$(OslProjitems)')">
     <Message Importance="high" Text="Fetching the external libraries (git submodules) ..." />
     <Exec Condition="Exists('$(RepositoryRoot).git')" WorkingDirectory="$(RepositoryRoot)" Command="git submodule update --init" />
     <Exec Condition="!Exists('$(RepositoryRoot).git') And !Exists('$(StdlibProjitems)')" WorkingDirectory="$(RepositoryRoot)" Command="git clone --depth 1 https://github.com/patrickawalz/stdlib src/stdlib" />
     <Exec Condition="!Exists('$(RepositoryRoot).git') And !Exists('$(MaterialXProjitems)')" WorkingDirectory="$(RepositoryRoot)" Command="git clone --depth 1 https://github.com/patrickawalz/MaterialX src/materialx" />
+    <Exec Condition="!Exists('$(RepositoryRoot).git') And !Exists('$(OslProjitems)')" WorkingDirectory="$(RepositoryRoot)" Command="git clone --depth 1 https://github.com/patrickawalz/OpenShadingLanguage src/osl" />
     <Exec Condition="!Exists('$(RepositoryRoot).git') And !Exists('$(OpenSubdivProjitems)')" WorkingDirectory="$(RepositoryRoot)" Command="git clone --depth 1 https://github.com/patrickawalz/OpenSubdiv src/ext/opensubdiv" />
     <Exec Condition="!Exists('$(RepositoryRoot).git') And !Exists('$(OidnProjitems)')" WorkingDirectory="$(RepositoryRoot)" Command="git clone --depth 1 https://github.com/patrickawalz/oidn src/ext/oidn" />
     <Exec Condition="!Exists('$(RepositoryRoot).git') And !Exists('$(GTestProjitems)')" WorkingDirectory="$(RepositoryRoot)" Command="git clone --depth 1 https://github.com/patrickawalz/googletest src/ext/googletest" />
   </Target>
 
-  <Target Name="CheckExternalLibraries" BeforeTargets="BeforeBuild;CoreCompile" Condition="!Exists('$(StdlibProjitems)') Or !Exists('$(GTestProjitems)') Or !Exists('$(OidnProjitems)') Or !Exists('$(OpenSubdivProjitems)') Or !Exists('$(MaterialXProjitems)')">
-    <Error Text="src/stdlib or one of the libraries src/ext/googletest, src/ext/oidn, src/ext/opensubdiv, src/materialx is missing. Build with restore (plain &quot;dotnet build&quot;), or run: git submodule update --init" />
+  <Target Name="CheckExternalLibraries" BeforeTargets="BeforeBuild;CoreCompile" Condition="!Exists('$(StdlibProjitems)') Or !Exists('$(GTestProjitems)') Or !Exists('$(OidnProjitems)') Or !Exists('$(OpenSubdivProjitems)') Or !Exists('$(MaterialXProjitems)') Or !Exists('$(OslProjitems)')">
+    <Error Text="src/stdlib or one of the libraries src/ext/googletest, src/ext/oidn, src/ext/opensubdiv, src/materialx, src/osl is missing. Build with restore (plain &quot;dotnet build&quot;), or run: git submodule update --init" />
   </Target>
 </Project>

@@ -47,7 +47,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "wtest", "src\pbrt\cmd\wtest
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "opensubdiv_lib", "src\opensubdiv_lib\opensubdiv_lib.csproj", "{8388CEA3-E727-44FA-B639-1E1B912226E7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "osl_lib", "src\osl\osl_lib.csproj", "{454A4444-8771-4324-B4D1-AAD36F64AC77}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "osl_lib", "src\osl_lib\osl_lib.csproj", "{454A4444-8771-4324-B4D1-AAD36F64AC77}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "materialx_lib", "src\materialx_lib\materialx_lib.csproj", "{F44133AA-7C44-4E44-9993-35A8CD0463E7}"
 EndProject
@@ -70,15 +70,15 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "magiview2_logic_test", "src
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "osl", "osl", "{9F3323A7-1C83-883B-99F6-0E0A80C24006}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "osl_test", "src\osl\osl_test\osl_test.csproj", "{1264E79F-4FFB-4520-B258-7834ACD58577}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "osl_test", "src\osl\src\osl_test\osl_test.csproj", "{1264E79F-4FFB-4520-B258-7834ACD58577}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "oslc", "src\osl\oslc\oslc.csproj", "{1F0F0F62-695F-4CE1-B47C-1E1FFE21C684}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "oslc", "src\osl\src\oslc\oslc.csproj", "{1F0F0F62-695F-4CE1-B47C-1E1FFE21C684}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "oslinfo", "src\osl\oslinfo\oslinfo.csproj", "{4F04F9D5-EAEB-4993-92B9-2F06852F81DD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "oslinfo", "src\osl\src\oslinfo\oslinfo.csproj", "{4F04F9D5-EAEB-4993-92B9-2F06852F81DD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "testrender", "src\osl\testrender\testrender.csproj", "{081DA577-C225-4C07-A1BC-FC71FEF1CC19}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "testrender", "src\osl\src\testrender\testrender.csproj", "{081DA577-C225-4C07-A1BC-FC71FEF1CC19}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "testshade", "src\osl\testshade\testshade.csproj", "{8ED8DC13-7A50-4E67-BC45-A0980589A1B1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "testshade", "src\osl\src\testshade\testshade.csproj", "{8ED8DC13-7A50-4E67-BC45-A0980589A1B1}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "materialx", "materialx", "{13F33B88-8AD8-761E-597B-B6224E3D4267}"
 EndProject

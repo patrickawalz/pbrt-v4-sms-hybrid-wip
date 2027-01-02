@@ -32,7 +32,10 @@
   <ItemGroup>
     <ProjectReference Include="../opensubdiv_lib/opensubdiv_lib.csproj" Condition="'$(OpenSubdivAsDll)' != 'false'" />
     <ProjectReference Include="$(RgbSpecProject)" />
-    <ProjectReference Include="../osl/osl_lib.csproj" />
+    <!-- Open Shading Language: osl_lib.dll, or with -p:OSLAsDll=false its shared sources compiled into this library
+         (MaterialX then as materialx_lib.dll, or with -p:MaterialXAsDll=false as shared sources too) -->
+    <ProjectReference Include="../osl_lib/osl_lib.csproj" Condition="'$(OSLAsDll)' != 'false'" />
+    <ProjectReference Include="../materialx_lib/materialx_lib.csproj" Condition="'$(OSLAsDll)' == 'false' And '$(MaterialXAsDll)' != 'false'" />
     <ProjectReference Include="../oidn/oidn_lib.csproj" Condition="'$(OidnAsDll)' != 'false'" />
     <Compile Include="../oidn/ProgressiveDenoiser.cs" Condition="'$(OidnAsDll)' == 'false'" />
   </ItemGroup>
@@ -42,4 +45,13 @@
   <Import Project="../stdlib/src/stdlib.projitems" Label="Shared" Condition="Exists('../stdlib/src/stdlib.projitems')" />
   <Import Project="../ext/oidn/oidn.projitems" Label="Shared" Condition="'$(OidnAsDll)' == 'false' And Exists('../ext/oidn/oidn.projitems')" />
   <Import Project="../ext/opensubdiv/opensubdiv.projitems" Label="Shared" Condition="'$(OpenSubdivAsDll)' == 'false' And Exists('../ext/opensubdiv/opensubdiv.projitems')" />
+  <ItemGroup Condition="'$(OSLAsDll)' == 'false'">
+    <Compile Include="../osl_lib/materialx.cs" />
+    <Content Include="../materialx/libraries/**" Link="materialx/libraries/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../materialx/resources/Materials/Examples/**" Link="materialx/resources/Materials/Examples/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../materialx/LICENSE" Link="materialx/LICENSE" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="../osl/src/osl.projitems" Label="Shared" Condition="'$(OSLAsDll)' == 'false' And Exists('../osl/src/osl.projitems')" />
+  <Import Project="../osl/src/osl_content.targets" Condition="'$(OSLAsDll)' == 'false' And Exists('../osl/src/osl_content.targets')" />
+  <Import Project="../materialx/materialx.projitems" Label="Shared" Condition="'$(OSLAsDll)' == 'false' And '$(MaterialXAsDll)' == 'false' And Exists('../materialx/materialx.projitems')" />
 </Project>

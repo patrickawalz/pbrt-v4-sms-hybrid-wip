@@ -1,4 +1,4 @@
-# Open Shading Language in C# (`src/osl`)
+# Open Shading Language in C# (`src/osl`, a submodule: https://github.com/patrickawalz/OpenShadingLanguage, which has this document as `docs/port-status.md`; the paths below are those before the move, see its README for the layout)
 
 A port of OpenShadingLanguage (commit 4483c00, 2026-10-30) in the style of the pbrt-v4 port: the C++ is followed file by file and
 function by function, with its names, its structure and its two stages (`oslc` writes `.oso`, the runtime loads and optimizes it). Where

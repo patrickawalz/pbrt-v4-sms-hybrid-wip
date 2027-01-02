@@ -13,3 +13,6 @@
 [submodule "src/materialx"]
 	path = src/materialx
 	url = https://github.com/patrickawalz/MaterialX
+[submodule "src/osl"]
+	path = src/osl
+	url = https://github.com/patrickawalz/OpenShadingLanguage
