@@ -45,62 +45,62 @@ public static unsafe class pstd
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float sqrt(float f)
     {
-        return MathF.Sqrt(f);
+        return sqrtf(f);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double sqrt(double f)
     {
-        return Math.Sqrt(f);
+        return std.sqrt(f);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float abs(float f)
     {
-        return MathF.Abs(f);
+        return fabsf(f);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double abs(double f)
     {
-        return Math.Abs(f);
+        return fabs(f);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float copysign(float mag, float sign)
     {
-        return MathF.CopySign(mag, sign);
+        return copysignf(mag, sign);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double copysign(double mag, double sign)
     {
-        return Math.CopySign(mag, sign);
+        return std.copysign(mag, sign);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float floor(float arg)
     {
-        return MathF.Floor(arg);
+        return floorf(arg);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double floor(double arg)
     {
-        return Math.Floor(arg);
+        return std.floor(arg);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float ceil(float arg)
     {
-        return MathF.Ceiling(arg);
+        return ceilf(arg);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double ceil(double arg)
     {
-        return Math.Ceiling(arg);
+        return std.ceil(arg);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float round(float arg)
     {
-        return MathF.Round(arg, MidpointRounding.AwayFromZero);
+        return roundf(arg);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double round(double arg)
     {
-        return Math.Round(arg, MidpointRounding.AwayFromZero);
+        return std.round(arg);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float fmod(float x, float y)
@@ -389,7 +389,7 @@ public static unsafe class pstd
 
         public vector(ulong n)
         {
-            data_ = new T[Math.Max(4, (int)n)];
+            data_ = new T[std.max(4, (int)n)];
             count = (int)n;
         }
 
@@ -476,7 +476,7 @@ public static unsafe class pstd
         public void resize(ulong n)
         {
             int nn = (int)n;
-            if (nn > data_.Length) Array.Resize(ref data_, Math.Max(nn, data_.Length * 2));
+            if (nn > data_.Length) Array.Resize(ref data_, std.max(nn, data_.Length * 2));
             if (nn < count) Array.Clear(data_, nn, count - nn);
             count = nn;
         }
