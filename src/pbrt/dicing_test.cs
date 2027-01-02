@@ -310,7 +310,7 @@ namespace pbrt
         private static Primitive Aggregate(pstd.vector<Shape> shapes)
         {
             List<Primitive> primitives = new List<Primitive>();
-            for (ulong s = 0; s < shapes.size(); ++s)
+            for (size_t s = 0; s < shapes.size(); ++s)
             {
                 primitives.Add(new SimplePrimitive(shapes[s], null, 0));
             }
@@ -499,7 +499,7 @@ namespace pbrt
             Primitive aggregate = Aggregate(shapes);
             // the area of the triangle shapes is the area of the mesh
             double area = 0;
-            for (ulong s = 0; s < shapes.size(); ++s)
+            for (size_t s = 0; s < shapes.size(); ++s)
             {
                 area += shapes[s].Area();
             }
@@ -546,7 +546,7 @@ namespace pbrt
             ShapeSampleContext ctx = new ShapeSampleContext(new Point3fi(reference), new Normal3f(0, 0, 0), new Normal3f(0, 0, 0), 0);
             int perTriangle = 48;
             double sampled = 0, sampledVariance = 0;
-            for (ulong s = 0; s < shapes.size(); ++s)
+            for (size_t s = 0; s < shapes.size(); ++s)
             {
                 double sumTriangle = 0, sumTriangle2 = 0;
                 for (int k = 0; k < perTriangle; ++k)
@@ -569,7 +569,7 @@ namespace pbrt
         private static double ExactArea(pstd.vector<Shape> exact)
         {
             double sum = 0;
-            for (ulong i = 0; i < exact.size(); ++i)
+            for (size_t i = 0; i < exact.size(); ++i)
             {
                 sum += exact[i].Area();
             }
@@ -635,7 +635,7 @@ namespace pbrt
                     Vector3<double> o = q + 0.02 * fn;
                     Ray ray = new Ray(new Point3f((Float)o.x, (Float)o.y, (Float)o.z), new Vector3f((Float)(-fn.x), (Float)(-fn.y), (Float)(-fn.z)));
                     ++tried;
-                    for (ulong s = 0; s < exact.size(); ++s)
+                    for (size_t s = 0; s < exact.size(); ++s)
                     {
                         pstd.optional<ShapeIntersection> si = exact[s].Intersect(ray, 0.04f);
                         if (si)
@@ -668,7 +668,7 @@ namespace pbrt
                 pstd.vector<Shape> viaCreate = Shape.Create(name, identity, identity, false, Dictionary(parameters), textures, null);
                 pstd.vector<Shape> exact = Shape.CreateExact(name, identity, identity, false, Dictionary(parameters), textures, null);
                 EXPECT_EQ(exact.size(), viaCreate.size());
-                for (ulong i = 0; i < exact.size() && i < viaCreate.size(); ++i)
+                for (size_t i = 0; i < exact.size() && i < viaCreate.size(); ++i)
                 {
                     // the same class, and for the quadrics the same description down to the last parameter
                     EXPECT_TRUE(viaCreate[i].GetType() == exact[i].GetType());
@@ -813,7 +813,7 @@ namespace pbrt
             pstd.vector<Shape> shapes = Shape.Create("trianglemesh", identity, identity, false, Dictionary(tessellated.ToArray()), textures, null);
             EXPECT_GT(shapes.size(), 2);
             Bounds3f box = shapes[0].Bounds();
-            for (ulong i = 1; i < shapes.size(); ++i)
+            for (size_t i = 1; i < shapes.size(); ++i)
             {
                 box = pbrt.Union(box, shapes[i].Bounds());
             }

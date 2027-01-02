@@ -13,7 +13,7 @@ global using uint32_t = System.UInt32;
 global using int64_t = System.Int64;
 global using uint64_t = System.UInt64;
 global using uint8_t = System.Byte;
-global using size_t = System.UInt64;
+global using size_t = System.UIntPtr;
 
 using System;
 using System.Collections.Generic;

@@ -55,7 +55,7 @@ namespace testing
         private static bool IsNumeric(object o)
         {
             return o is sbyte || o is byte || o is short || o is ushort || o is int || o is uint || o is long || o is ulong ||
-                   o is float || o is double || o is char || o is bool || o is Enum;
+                   o is float || o is double || o is char || o is bool || o is Enum || o is nuint || o is nint;
         }
         private static bool IsFloating(object o) { return o is float || o is double; }
 
@@ -68,6 +68,11 @@ namespace testing
             {
                 if (oa is Enum) oa = System.Convert.ToInt64(oa);
                 if (ob is Enum) ob = System.Convert.ToInt64(ob);
+                // size_t and ptrdiff_t (System.UIntPtr, System.IntPtr) compare as the 64-bit integers
+                if (oa is nuint na) oa = (ulong)na;
+                if (ob is nuint nb) ob = (ulong)nb;
+                if (oa is nint ia) oa = (long)ia;
+                if (ob is nint ib) ob = (long)ib;
                 if (oa is bool ba) oa = ba ? 1 : 0;
                 if (ob is bool bb) ob = bb ? 1 : 0;
                 if (IsFloating(oa) || IsFloating(ob))

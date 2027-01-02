@@ -373,7 +373,7 @@ namespace pbrt
             }
             List<BezierClipPatchShape> bezier = new List<BezierClipPatchShape>();
             List<BilinearPatch> bilinear = new List<BilinearPatch>();
-            for (ulong i = 0; i < exact.size(); ++i)
+            for (size_t i = 0; i < exact.size(); ++i)
             {
                 if (exact[i] is BezierClipPatchShape b)
                 {

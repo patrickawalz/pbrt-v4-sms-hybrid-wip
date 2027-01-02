@@ -598,7 +598,7 @@ namespace pbrt
             pixelTileSize =
                 1 << (Log4Int(nPMJ02bnSamples) - Log4Int(RoundUpPow4(samplesPerPixel)));
             int nPixelSamples = pixelTileSize * pixelTileSize * samplesPerPixel;
-            pixelSamples = new pstd.vector<Point2f>((ulong)nPixelSamples);
+            pixelSamples = new pstd.vector<Point2f>((size_t)nPixelSamples);
 
             // Loop over pmj02bn samples and associate them with their pixels
             int[] nStored = new int[pixelTileSize * pixelTileSize];
@@ -1109,7 +1109,7 @@ namespace pbrt
         {
             // Enlarge _MLTSampler::X_ if necessary and get current $\VEC{X}_i$
             if ((ulong)index >= X.size())
-                X.resize((ulong)(index + 1));
+                X.resize((size_t)(index + 1));
             ref PrimarySample X_i = ref X[index];
 
             // Reset $\VEC{X}_i$ if a large step took place in the meantime
@@ -1162,7 +1162,7 @@ namespace pbrt
 
         public void Reject()
         {
-            for (ulong i = 0; i < X.size(); ++i)
+            for (size_t i = 0; i < X.size(); ++i)
             {
                 ref PrimarySample X_i = ref X[i];
                 if (X_i.lastModificationIteration == currentIteration)
@@ -1227,7 +1227,7 @@ namespace pbrt
         public string DumpState()
         {
             string state = "";
-            for (ulong i = 0; i < X.size(); ++i)
+            for (size_t i = 0; i < X.size(); ++i)
                 state += StringPrintf("%f,", X[i].value);
             state += "0";
             return state;

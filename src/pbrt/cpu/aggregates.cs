@@ -493,11 +493,11 @@ namespace pbrt
                             pstd.span<BVHPrimitive> bvhCopy = new pstd.span<BVHPrimitive>((void*)bvhPtr, bvhCount);
                             if (i == 0)
                                 children[0] = buildRecursive(
-                                    bvhCopy.subspan(0, (ulong)midCopy), totalNodes,
+                                    bvhCopy.subspan(0, (size_t)midCopy), totalNodes,
                                     orderedPrimsOffset, orderedPrims);
                             else
                                 children[1] =
-                                    buildRecursive(bvhCopy.subspan((ulong)midCopy),
+                                    buildRecursive(bvhCopy.subspan((size_t)midCopy),
                                                    totalNodes, orderedPrimsOffset, orderedPrims);
                         });
                     }
@@ -505,10 +505,10 @@ namespace pbrt
                     {
                         // Recursively build child BVHs sequentially
                         children[0] =
-                            buildRecursive(bvhPrimitives.subspan(0, (ulong)mid),
+                            buildRecursive(bvhPrimitives.subspan(0, (size_t)mid),
                                            totalNodes, orderedPrimsOffset, orderedPrims);
                         children[1] =
-                            buildRecursive(bvhPrimitives.subspan((ulong)mid),
+                            buildRecursive(bvhPrimitives.subspan((size_t)mid),
                                            totalNodes, orderedPrimsOffset, orderedPrims);
                     }
 
@@ -1833,12 +1833,12 @@ namespace pbrt
             Float tSplit = edges[bestAxis][bestOffset].t;
             Bounds3f bounds0 = nodeBounds, bounds1 = nodeBounds;
             bounds0.pMax[bestAxis] = bounds1.pMin[bestAxis] = tSplit;
-            buildTree(nodeNum + 1, bounds0, allPrimBounds, prims0.subspan(0, (ulong)n0), depth - 1,
-                      edges, prims0, prims1.subspan((ulong)n1), badRefines);
+            buildTree(nodeNum + 1, bounds0, allPrimBounds, prims0.subspan(0, (size_t)n0), depth - 1,
+                      edges, prims0, prims1.subspan((size_t)n1), badRefines);
             int aboveChild = nextFreeNode;
             nodes[nodeNum].InitInterior(bestAxis, aboveChild, tSplit);
-            buildTree(aboveChild, bounds1, allPrimBounds, prims1.subspan(0, (ulong)n1), depth - 1, edges,
-                      prims0, prims1.subspan((ulong)n1), badRefines);
+            buildTree(aboveChild, bounds1, allPrimBounds, prims1.subspan(0, (size_t)n1), depth - 1, edges,
+                      prims0, prims1.subspan((size_t)n1), badRefines);
         }
 
         public override pstd.optional<ShapeIntersection> Intersect(Ray ray, Float rayTMax = Infinity)

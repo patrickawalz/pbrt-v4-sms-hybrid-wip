@@ -313,7 +313,7 @@ namespace pbrt
 
                 if (formatting && param.type == "bool")
                 {
-                    for (ulong i = 0; i < param.strings.size(); ++i)
+                    for (size_t i = 0; i < param.strings.size(); ++i)
                     {
                         string b = param.strings[i];
                         if (b == "true")
@@ -911,16 +911,16 @@ namespace pbrt
             string str = "";
             str += "\"" + type + " " + name + "\" [ ";
             if (!floats.empty())
-                for (ulong i = 0; i < floats.size(); ++i)
+                for (size_t i = 0; i < floats.size(); ++i)
                     str += StringPrintf("%f ", floats[i]);
             else if (!ints.empty())
-                for (ulong i = 0; i < ints.size(); ++i)
+                for (size_t i = 0; i < ints.size(); ++i)
                     str += StringPrintf("%d ", ints[i]);
             else if (!strings.empty())
-                for (ulong i = 0; i < strings.size(); ++i)
+                for (size_t i = 0; i < strings.size(); ++i)
                     str += '\"' + strings[i] + "\" ";
             else if (!bools.empty())
-                for (ulong i = 0; i < bools.size(); ++i)
+                for (size_t i = 0; i < bools.size(); ++i)
                     str += bools[i] != 0 ? "true " : "false ";
             str += "] ";
 

@@ -1338,7 +1338,7 @@ namespace pbrt
             Float rFilmRadius = std.sqrt(pbrt.Sqr(pFilm.x) + pbrt.Sqr(pFilm.y));
             int rIndex = (int)(rFilmRadius / (film.Diagonal() / 2) * exitPupilBounds.size());
             rIndex = std.min((int)exitPupilBounds.size() - 1, rIndex);
-            Bounds2f pupilBounds = exitPupilBounds[(ulong)rIndex];
+            Bounds2f pupilBounds = exitPupilBounds[(size_t)rIndex];
             if (pupilBounds.IsDegenerate())
             {
                 return false;
@@ -1549,7 +1549,7 @@ namespace pbrt
         Float LensFrontZ()
         {
             Float zSum = 0;
-            for (ulong i = 0; i < elementInterfaces.size(); ++i)
+            for (size_t i = 0; i < elementInterfaces.size(); ++i)
                 zSum += elementInterfaces[i].thickness;
             return zSum;
         }
@@ -1776,12 +1776,12 @@ namespace pbrt
 
             // Compute exit pupil bounds at sampled points on the film
             int nSamples = 64;
-            exitPupilBounds.resize((ulong)nSamples);
+            exitPupilBounds.resize((size_t)nSamples);
             pbrt.ParallelFor(0, nSamples, (int i) =>
             {
                 Float r0 = (Float)i / nSamples * film.Diagonal() / 2;
                 Float r1 = (Float)(i + 1) / nSamples * film.Diagonal() / 2;
-                exitPupilBounds[(ulong)i] = BoundExitPupil(r0, r1);
+                exitPupilBounds[(size_t)i] = BoundExitPupil(r0, r1);
             });
 
             // (not in pbrt-v4) The point spread functions of diffraction at the pupil
@@ -1804,7 +1804,7 @@ namespace pbrt
 
             for (int i = (int)elementInterfaces.size() - 1; i >= 0; --i)
             {
-                LensElementInterface element = elementInterfaces[(ulong)i];
+                LensElementInterface element = elementInterfaces[(size_t)i];
                 // Update ray from film accounting for interaction with _element_
                 elementZ -= element.thickness;
                 // Compute intersection of ray with lens element
@@ -1850,8 +1850,8 @@ namespace pbrt
                 {
                     Vector3f w;
                     Float eta_i = ElementEta(element, wavelength);
-                    Float eta_t = (i > 0 && elementInterfaces[(ulong)(i - 1)].eta != 0)
-                                      ? ElementEta(elementInterfaces[(ulong)(i - 1)], wavelength)
+                    Float eta_t = (i > 0 && elementInterfaces[(size_t)(i - 1)].eta != 0)
+                                      ? ElementEta(elementInterfaces[(size_t)(i - 1)], wavelength)
                                       : 1;
                     if (!pbrt.Refract(pbrt.Normalize(-rLens.d), n, eta_t / eta_i, null, &w))
                         return 0;
@@ -1977,7 +1977,7 @@ namespace pbrt
             Float rFilm = std.sqrt(pbrt.Sqr(pFilm.x) + pbrt.Sqr(pFilm.y));
             int rIndex = (int)(rFilm / (film.Diagonal() / 2) * exitPupilBounds.size());
             rIndex = std.min((int)exitPupilBounds.size() - 1, rIndex);
-            Bounds2f pupilBounds = exitPupilBounds[(ulong)rIndex];
+            Bounds2f pupilBounds = exitPupilBounds[(size_t)rIndex];
             if (pupilBounds.IsDegenerate())
                 return default;
 
@@ -2092,7 +2092,7 @@ namespace pbrt
             Ray rLens = LensFromCamera.Apply(rCamera);
             for (int i = 0; i < (int)elementInterfaces.size(); ++i)
             {
-                LensElementInterface element = elementInterfaces[(ulong)i];
+                LensElementInterface element = elementInterfaces[(size_t)i];
                 // Compute intersection of ray with lens element
                 Float t;
                 Normal3f n = default;
@@ -2121,10 +2121,10 @@ namespace pbrt
                 if (!isStop)
                 {
                     Vector3f wt;
-                    Float eta_i = (i == 0 || elementInterfaces[(ulong)(i - 1)].eta == 0)
+                    Float eta_i = (i == 0 || elementInterfaces[(size_t)(i - 1)].eta == 0)
                                       ? 1
-                                      : ElementEta(elementInterfaces[(ulong)(i - 1)], wavelength);
-                    Float eta_t = (elementInterfaces[(ulong)i].eta != 0) ? ElementEta(elementInterfaces[(ulong)i], wavelength) : 1;
+                                      : ElementEta(elementInterfaces[(size_t)(i - 1)], wavelength);
+                    Float eta_t = (elementInterfaces[(size_t)i].eta != 0) ? ElementEta(elementInterfaces[(size_t)i], wavelength) : 1;
                     if (!pbrt.Refract(pbrt.Normalize(-rLens.d), n, eta_t / eta_i, null, &wt))
                         return 0;
                     if (recorder != null)
@@ -2148,7 +2148,7 @@ namespace pbrt
             Float z = sumz;
             for (int i = 0; i < (int)elementInterfaces.size(); ++i)
             {
-                LensElementInterface element = elementInterfaces[(ulong)i];
+                LensElementInterface element = elementInterfaces[(size_t)i];
                 Float r = element.curvatureRadius;
                 if (r == 0)
                 {
@@ -2179,7 +2179,7 @@ namespace pbrt
                     {
                         // connect top/bottom to next element
                         pbrt.CHECK_LT((ulong)(i + 1), elementInterfaces.size());
-                        Float nextApertureRadius = elementInterfaces[(ulong)(i + 1)].apertureRadius;
+                        Float nextApertureRadius = elementInterfaces[(size_t)(i + 1)].apertureRadius;
                         Float h = std.max(element.apertureRadius, nextApertureRadius);
                         Float hlow = std.min(element.apertureRadius, nextApertureRadius);
 
@@ -2195,7 +2195,7 @@ namespace pbrt
                                   element.apertureRadius / std.tan(theta);
                         }
 
-                        Float nextCurvatureRadius = elementInterfaces[(ulong)(i + 1)].curvatureRadius;
+                        Float nextCurvatureRadius = elementInterfaces[(size_t)(i + 1)].curvatureRadius;
                         Float nextTheta =
                             std.abs(pbrt.SafeASin(nextApertureRadius / nextCurvatureRadius));
                         if (nextCurvatureRadius > 0)
@@ -2251,7 +2251,7 @@ namespace pbrt
 
             for (int i = (int)elementInterfaces.size() - 1; i >= 0; --i)
             {
-                LensElementInterface element = elementInterfaces[(ulong)i];
+                LensElementInterface element = elementInterfaces[(size_t)i];
                 elementZ -= element.thickness;
                 bool isStop = (element.curvatureRadius == 0);
                 // Compute intersection of ray with lens element
@@ -2281,8 +2281,8 @@ namespace pbrt
                 {
                     Vector3f wt;
                     Float eta_i = element.eta;
-                    Float eta_t = (i > 0 && elementInterfaces[(ulong)(i - 1)].eta != 0)
-                                      ? elementInterfaces[(ulong)(i - 1)].eta
+                    Float eta_t = (i > 0 && elementInterfaces[(size_t)(i - 1)].eta != 0)
+                                      ? elementInterfaces[(size_t)(i - 1)].eta
                                       : 1;
                     if (!pbrt.Refract(pbrt.Normalize(-ray.d), n, eta_t / eta_i, null, &wt))
                         goto done;
@@ -2319,7 +2319,7 @@ namespace pbrt
             Ray ray = LensFromCamera.Apply(r);
             for (int i = 0; i < (int)elementInterfaces.size(); ++i)
             {
-                LensElementInterface element = elementInterfaces[(ulong)i];
+                LensElementInterface element = elementInterfaces[(size_t)i];
                 bool isStop = (element.curvatureRadius == 0);
                 // Compute intersection of ray with lens element
                 Float t;
@@ -2347,11 +2347,11 @@ namespace pbrt
                 if (!isStop)
                 {
                     Vector3f wt;
-                    Float eta_i = (i == 0 || elementInterfaces[(ulong)(i - 1)].eta == 0.0f)
+                    Float eta_i = (i == 0 || elementInterfaces[(size_t)(i - 1)].eta == 0.0f)
                                       ? 1.0f
-                                      : elementInterfaces[(ulong)(i - 1)].eta;
+                                      : elementInterfaces[(size_t)(i - 1)].eta;
                     Float eta_t =
-                        (elementInterfaces[(ulong)i].eta != 0.0f) ? elementInterfaces[(ulong)i].eta : 1.0f;
+                        (elementInterfaces[(size_t)i].eta != 0.0f) ? elementInterfaces[(size_t)i].eta : 1.0f;
                     if (!pbrt.Refract(pbrt.Normalize(-ray.d), n, eta_t / eta_i, null, &wt))
                         return;
                     ray.d = wt;
@@ -2412,9 +2412,9 @@ namespace pbrt
             Float r = pFilm.x / (filmDiagonal / 2);
             int pupilIndex = std.min((int)exitPupilBounds.size() - 1,
                                      (int)std.floor(r * (exitPupilBounds.size() - 1)));
-            Bounds2f pupilBounds = exitPupilBounds[(ulong)pupilIndex];
+            Bounds2f pupilBounds = exitPupilBounds[(size_t)pupilIndex];
             if (pupilIndex + 1 < (int)exitPupilBounds.size())
-                pupilBounds = pbrt.Union(pupilBounds, exitPupilBounds[(ulong)(pupilIndex + 1)]);
+                pupilBounds = pbrt.Union(pupilBounds, exitPupilBounds[(size_t)(pupilIndex + 1)]);
 
             // Now, randomly pick points on the aperture and see if any are outside
             // of pupil bounds...

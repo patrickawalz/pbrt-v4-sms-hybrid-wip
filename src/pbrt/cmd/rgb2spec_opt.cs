@@ -292,7 +292,7 @@ public static class Rgb2SpecOpt
             imax = i;
 
             for (k = i; k < N; k++)
-                if ((absA = std.abs(A[k][i])) > maxA)
+                if ((absA = fabs(A[k][i])) > maxA)
                 {
                     maxA = absA;
                     imax = k;

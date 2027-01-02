@@ -24,7 +24,7 @@ namespace pbrt
         {
             pstd.vector<Shape> triangles = Triangle.CreateTriangles(mesh);
             List<Primitive> primitives = new List<Primitive>();
-            for (ulong i = 0; i < triangles.size(); ++i)
+            for (size_t i = 0; i < triangles.size(); ++i)
             {
                 primitives.Add(new SimplePrimitive(triangles[i], null, 0));
             }

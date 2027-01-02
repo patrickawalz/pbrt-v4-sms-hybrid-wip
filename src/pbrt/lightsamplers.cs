@@ -16,7 +16,7 @@ namespace pbrt
         public UniformLightSampler(pstd.span<Light> lights)
         {
             this.lights = new pstd.vector<Light>();
-            for (ulong i = 0; i < lights.size(); ++i)
+            for (size_t i = 0; i < lights.size(); ++i)
                 this.lights.push_back(lights[i]);
         }
 
@@ -25,7 +25,7 @@ namespace pbrt
             if (lights.empty())
                 return default;
             int lightIndex = std.min((int)(u * (Float)lights.size()), (int)lights.size() - 1);
-            return new SampledLight { light = lights[(ulong)lightIndex], p = 1.0f / lights.size() };
+            return new SampledLight { light = lights[(size_t)lightIndex], p = 1.0f / lights.size() };
         }
 
         public override Float PMF(Light light)
@@ -64,7 +64,7 @@ namespace pbrt
                 return default;
             Float pmf;
             int lightIndex = aliasTable.Sample(u, &pmf);
-            return new SampledLight { light = lights[(ulong)lightIndex], p = pmf };
+            return new SampledLight { light = lights[(size_t)lightIndex], p = pmf };
         }
 
         public override pstd.optional<SampledLight> Sample(LightSampleContext ctx, Float u)
@@ -82,7 +82,7 @@ namespace pbrt
         public PowerLightSampler(pstd.span<Light> lights)
         {
             this.lights = new pstd.vector<Light>();
-            for (ulong i = 0; i < lights.size(); ++i)
+            for (size_t i = 0; i < lights.size(); ++i)
                 this.lights.push_back(lights[i]);
             lightToIndex = new HashMap<Light, size_t>();
             aliasTable = new AliasTable();
@@ -96,7 +96,7 @@ namespace pbrt
             // Compute lights' power and initialize alias table
             Float[] lightPower = new Float[lights.size()];
             SampledWavelengths lambda = SampledWavelengths.SampleVisible(0.5f);
-            for (ulong i = 0; i < lights.size(); ++i)
+            for (size_t i = 0; i < lights.size(); ++i)
             {
                 Light light = lights[i];
                 SampledSpectrum phi = pbrt.SafeDiv(light.Phi(lambda), lambda.PDF());
@@ -344,7 +344,7 @@ namespace pbrt
                 u /= pInfinite;
                 int index = std.min((int)(u * infiniteLights.size()), (int)infiniteLights.size() - 1);
                 Float pmf = pInfinite / infiniteLights.size();
-                return new SampledLight { light = infiniteLights[(ulong)index], p = pmf };
+                return new SampledLight { light = infiniteLights[(size_t)index], p = pmf };
             }
             else
             {
@@ -361,11 +361,11 @@ namespace pbrt
                 while (true)
                 {
                     // Process light BVH node for light sampling
-                    LightBVHNode node = nodes[(ulong)nodeIndex];
+                    LightBVHNode node = nodes[(size_t)nodeIndex];
                     if (node.isLeaf == 0)
                     {
                         // Compute light BVH child node importances
-                        LightBVHNode child0 = nodes[(ulong)(nodeIndex + 1)];
+                        LightBVHNode child0 = nodes[(size_t)(nodeIndex + 1)];
                         LightBVHNode child1 = nodes[node.childOrLightIndex];
                         Float[] ci = {
                             child0.lightBounds.Importance(p, n, allLightBounds),
@@ -397,7 +397,7 @@ namespace pbrt
             if (lights.empty())
                 return default;
             int lightIndex = std.min((int)(u * lights.size()), (int)lights.size() - 1);
-            return new SampledLight { light = lights[(ulong)lightIndex], p = 1.0f / lights.size() };
+            return new SampledLight { light = lights[(size_t)lightIndex], p = 1.0f / lights.size() };
         }
 
         public override Float PMF(LightSampleContext ctx, Light light)
@@ -420,7 +420,7 @@ namespace pbrt
             // Compute light's PMF by walking down tree nodes to the light
             while (true)
             {
-                LightBVHNode node = nodes[(ulong)nodeIndex];
+                LightBVHNode node = nodes[(size_t)nodeIndex];
                 if (node.isLeaf != 0)
                 {
                     pbrt.DCHECK(light == lights[node.childOrLightIndex]);
@@ -432,7 +432,7 @@ namespace pbrt
                     return pmf;
                 }
                 // Compute child importances and update PMF for current node
-                LightBVHNode child0 = nodes[(ulong)(nodeIndex + 1)];
+                LightBVHNode child0 = nodes[(size_t)(nodeIndex + 1)];
                 LightBVHNode child1 = nodes[node.childOrLightIndex];
                 Float[] ci = { child0.lightBounds.Importance(p, n, allLightBounds),
                                child1.lightBounds.Importance(p, n, allLightBounds) };
@@ -472,7 +472,7 @@ namespace pbrt
         public BVHLightSampler(pstd.span<Light> lights)
         {
             this.lights = new pstd.vector<Light>();
-            for (ulong i = 0; i < lights.size(); ++i)
+            for (size_t i = 0; i < lights.size(); ++i)
                 this.lights.push_back(lights[i]);
             infiniteLights = new pstd.vector<Light>();
             nodes = new pstd.vector<LightBVHNode>();
@@ -513,7 +513,7 @@ namespace pbrt
                 CompactLightBounds cb = new CompactLightBounds(bvhLights[start].Item2, allLightBounds);
                 int lightIndex = bvhLights[start].Item1;
                 nodes.push_back(LightBVHNode.MakeLeaf((uint)lightIndex, cb));
-                lightToBitTrail.Insert(lights[(ulong)lightIndex], bitTrail);
+                lightToBitTrail.Insert(lights[(size_t)lightIndex], bitTrail);
                 return (nodeIndex, bvhLights[start].Item2);
             }
 
@@ -632,7 +632,7 @@ namespace pbrt
             // Initialize interior node and return node index and bounds
             LightBounds lb2 = pbrt.Union(child0.Item2, child1.Item2);
             CompactLightBounds cb2 = new CompactLightBounds(lb2, allLightBounds);
-            nodes[(ulong)nodeIndex2] = LightBVHNode.MakeInterior((uint)child1.Item1, cb2);
+            nodes[(size_t)nodeIndex2] = LightBVHNode.MakeInterior((uint)child1.Item1, cb2);
             return (nodeIndex2, lb2);
         }
 
@@ -664,7 +664,7 @@ namespace pbrt
                 u /= pInfinite;
                 int index = std.min((int)(u * infiniteLights.size()), (int)infiniteLights.size() - 1);
                 Float pdf = pInfinite * 1.0f / infiniteLights.size();
-                return new SampledLight { light = infiniteLights[(ulong)index], p = pdf };
+                return new SampledLight { light = infiniteLights[(size_t)index], p = pdf };
             }
             else
             {
@@ -673,7 +673,7 @@ namespace pbrt
                 uint64_t seed = pbrt.MixBits(pbrt.FloatToBits(u));
                 WeightedReservoirSampler<Light> wrs = new WeightedReservoirSampler<Light>(seed);
 
-                for (ulong i = 0; i < boundedLights.size(); ++i)
+                for (size_t i = 0; i < boundedLights.size(); ++i)
                     wrs.Add(boundedLights[i], lightBounds[i].Importance(ctx.p(), ctx.n));
 
                 if (wrs.HasSample() == 0)
@@ -690,7 +690,7 @@ namespace pbrt
                 return default;
 
             int lightIndex = std.min((int)(u * lights.size()), (int)lights.size() - 1);
-            return new SampledLight { light = lights[(ulong)lightIndex], p = 1.0f / lights.size() };
+            return new SampledLight { light = lights[(size_t)lightIndex], p = 1.0f / lights.size() };
         }
 
         public override Float PMF(LightSampleContext ctx, Light light)
@@ -700,7 +700,7 @@ namespace pbrt
 
             Float importanceSum = 0;
             Float lightImportance = 0;
-            for (ulong i = 0; i < boundedLights.size(); ++i)
+            for (size_t i = 0; i < boundedLights.size(); ++i)
             {
                 Float importance = lightBounds[i].Importance(ctx.p(), ctx.n);
                 importanceSum += importance;
@@ -716,14 +716,14 @@ namespace pbrt
         public ExhaustiveLightSampler(pstd.span<Light> lights)
         {
             this.lights = new pstd.vector<Light>();
-            for (ulong i = 0; i < lights.size(); ++i)
+            for (size_t i = 0; i < lights.size(); ++i)
                 this.lights.push_back(lights[i]);
             boundedLights = new pstd.vector<Light>();
             infiniteLights = new pstd.vector<Light>();
             lightBounds = new pstd.vector<LightBounds>();
             lightToBoundedIndex = new HashMap<Light, size_t>();
 
-            for (ulong i = 0; i < lights.size(); ++i)
+            for (size_t i = 0; i < lights.size(); ++i)
             {
                 Light light = lights[i];
                 pstd.optional<LightBounds> lb = light.Bounds();

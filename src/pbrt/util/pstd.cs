@@ -65,7 +65,7 @@ public static unsafe class pstd
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float copysign(float mag, float sign)
     {
-        return copysignf(mag, sign);
+        return std.copysign(mag, sign);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double copysign(double mag, double sign)
@@ -75,7 +75,7 @@ public static unsafe class pstd
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float floor(float arg)
     {
-        return floorf(arg);
+        return std.floor(arg);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double floor(double arg)
@@ -85,7 +85,7 @@ public static unsafe class pstd
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float ceil(float arg)
     {
-        return ceilf(arg);
+        return std.ceil(arg);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double ceil(double arg)
@@ -95,7 +95,7 @@ public static unsafe class pstd
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float round(float arg)
     {
-        return roundf(arg);
+        return std.round(arg);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double round(double arg)
@@ -105,12 +105,12 @@ public static unsafe class pstd
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static float fmod(float x, float y)
     {
-        return x % y;
+        return std.fmod(x, y);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)] public static double fmod(double x, double y)
     {
-        return x % y;
+        return std.fmod(x, y);
     }
 
     // pstd::optional
@@ -339,7 +339,7 @@ public static unsafe class pstd
         return new span<T>(a);
     }
 
-    public static span<T> MakeSpan<T>(T[] a, ulong size)
+    public static span<T> MakeSpan<T>(T[] a, size_t size)
     {
         return new span<T>(a, 0, (int)size);
     }
@@ -354,7 +354,7 @@ public static unsafe class pstd
         return new span<T>(a);
     }
 
-    public static span<T> MakeConstSpan<T>(T[] a, ulong size)
+    public static span<T> MakeConstSpan<T>(T[] a, size_t size)
     {
         return new span<T>(a, 0, (int)size);
     }
@@ -387,13 +387,13 @@ public static unsafe class pstd
             count = 0;
         }
 
-        public vector(ulong n)
+        public vector(size_t n)
         {
             data_ = new T[std.max(4, (int)n)];
             count = (int)n;
         }
 
-        public vector(ulong n, T v) : this(n)
+        public vector(size_t n, T v) : this(n)
         {
             for (int i = 0; i < count; ++i) data_[i] = v;
         }
@@ -412,9 +412,9 @@ public static unsafe class pstd
             if (data_.Length == 0) data_ = new T[4];
         }
 
-        public ulong size()
+        public size_t size()
         {
-            return (ulong)count;
+            return (size_t)count;
         }
 
         public bool empty()
@@ -422,16 +422,16 @@ public static unsafe class pstd
             return count == 0;
         }
 
-        public ulong capacity()
+        public size_t capacity()
         {
-            return (ulong)data_.Length;
+            return (size_t)data_.Length;
         }
 
         public ref T this[int i] { [MethodImpl(MethodImplOptions.AggressiveInlining)] get { return ref data_[i]; } }
         public ref T this[long i] { [MethodImpl(MethodImplOptions.AggressiveInlining)] get { return ref data_[(int)i]; } }
-        public ref T this[ulong i] { [MethodImpl(MethodImplOptions.AggressiveInlining)] get { return ref data_[(int)i]; } }
+        public ref T this[size_t i] { [MethodImpl(MethodImplOptions.AggressiveInlining)] get { return ref data_[(int)i]; } }
 
-        public void reserve(ulong n)
+        public void reserve(size_t n)
         {
             if ((int)n > data_.Length) Array.Resize(ref data_, (int)n);
         }
@@ -473,14 +473,14 @@ public static unsafe class pstd
             data_[count] = default;
         }
 
-        public void resize(ulong n)
+        public void resize(size_t n)
         {
             int nn = (int)n;
             if (nn > data_.Length) Array.Resize(ref data_, std.max(nn, data_.Length * 2));
             if (nn < count) Array.Clear(data_, nn, count - nn);
             count = nn;
         }
-        public void resize(ulong n, T v)
+        public void resize(size_t n, T v)
         {
             int old = count;
             resize(n);

@@ -204,11 +204,11 @@ namespace pbrt
         // BSSRDFTable Public Methods
         public BSSRDFTable(int nRhoSamples, int nRadiusSamples)
         {
-            rhoSamples = new pstd.vector<Float>((ulong)nRhoSamples);
-            radiusSamples = new pstd.vector<Float>((ulong)nRadiusSamples);
-            profile = new pstd.vector<Float>((ulong)(nRadiusSamples * nRhoSamples));
-            rhoEff = new pstd.vector<Float>((ulong)nRhoSamples);
-            profileCDF = new pstd.vector<Float>((ulong)(nRadiusSamples * nRhoSamples));
+            rhoSamples = new pstd.vector<Float>((size_t)nRhoSamples);
+            radiusSamples = new pstd.vector<Float>((size_t)nRadiusSamples);
+            profile = new pstd.vector<Float>((size_t)(nRadiusSamples * nRhoSamples));
+            rhoEff = new pstd.vector<Float>((size_t)nRhoSamples);
+            profileCDF = new pstd.vector<Float>((size_t)(nRadiusSamples * nRhoSamples));
         }
 
         public override string ToString()

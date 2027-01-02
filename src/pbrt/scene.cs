@@ -999,9 +999,9 @@ namespace pbrt
                     SceneEntity areaLightEntity = areaLights[lightIndex];
                     // (not in pbrt-v4) The area of all the shapes of the statement: the power of the light is theirs together (see DiffuseAreaLight.Create)
                     Float objectArea = 0;
-                    for (ulong k = 0; k < shapeObjects.size(); ++k)
+                    for (size_t k = 0; k < shapeObjects.size(); ++k)
                         objectArea += shapeObjects[k].Area();
-                    for (ulong k = 0; k < shapeObjects.size(); ++k)
+                    for (size_t k = 0; k < shapeObjects.size(); ++k)
                     {
                         Shape ps = shapeObjects[k];
                         Light area;
@@ -1154,7 +1154,7 @@ namespace pbrt
                         {
                             // (not in pbrt-v4) what OSL shaders can ask about the object: its name, transformation and surface area
                             Float oslArea = 0;
-                            for (ulong j = 0; j < shapeObjs.size(); ++j)
+                            for (size_t j = 0; j < shapeObjs.size(); ++j)
                                 oslArea += shapeObjs[j].Area();
                             string oslName = sh.parameters.GetOneString("name", sh.name);
                             OSLScene.AddObject(ObjectIds.Hash(sh.loc), oslName, sh.renderFromObject, null, oslArea);
@@ -1185,7 +1185,7 @@ namespace pbrt
                             alphaTex = alphaTex != null ? new FloatScaledTexture(alphaTex, opacityTex) : opacityTex;
 
                         shapeIndexToAreaLights.TryGetValue(i, out List<Light> areaList);
-                        for (ulong j = 0; j < shapeObjs.size(); ++j)
+                        for (size_t j = 0; j < shapeObjs.size(); ++j)
                         {
                             // Possibly create area light for shape
                             Light area = null;
@@ -1278,7 +1278,7 @@ namespace pbrt
                             shapeIndexToAreaLights.TryGetValue(-1 - shapeIndex, out areaList);
 
                         List<Primitive> prims = new List<Primitive>();
-                        for (ulong k = 0; k < shapeObjs.size(); ++k)
+                        for (size_t k = 0; k < shapeObjs.size(); ++k)
                         {
                             Shape s = shapeObjs[k];
                             Light area = null;

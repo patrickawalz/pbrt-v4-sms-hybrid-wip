@@ -30,7 +30,7 @@ namespace pbrt
             pstd.vector<Shape> triangles = Triangle.CreateTriangles(mesh);
             List<Primitive> primitives = new List<Primitive>();
             bounds = new Bounds3f();
-            for (ulong i = 0; i < triangles.size(); ++i)
+            for (size_t i = 0; i < triangles.size(); ++i)
             {
                 primitives.Add(new SimplePrimitive(triangles[i], null));
                 bounds = pbrt.Union(bounds, triangles[i].Bounds());

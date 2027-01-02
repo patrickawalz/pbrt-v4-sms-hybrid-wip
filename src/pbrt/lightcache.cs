@@ -51,7 +51,7 @@ namespace pbrt
         public LightCacheSampler(pstd.span<Light> lights)
         {
             tree = new BVHLightSampler(lights);
-            for (ulong i = 0; i < lights.size(); ++i)
+            for (size_t i = 0; i < lights.size(); ++i)
             {
                 Light light = lights[i];
                 if (light.Bounds())

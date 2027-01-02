@@ -1723,7 +1723,7 @@ namespace pbrt
                 allMeshes.Add(mesh);
             }
 
-            pstd.vector<Shape> tris = new pstd.vector<Shape>((ulong)mesh.nTriangles);
+            pstd.vector<Shape> tris = new pstd.vector<Shape>((size_t)mesh.nTriangles);
             for (int i = 0; i < mesh.nTriangles; ++i)
                 tris[i] = new Triangle(meshIndex, i);
 
@@ -2440,7 +2440,7 @@ namespace pbrt
             CurveCommon common = new CurveCommon(c, w0, w1, type, norm, renderFromObject, objectFromRender,
                                                  reverseOrientation, motion);
             int nSegments = 1 << splitDepth;
-            pstd.vector<Shape> segments = new pstd.vector<Shape>((ulong)nSegments);
+            pstd.vector<Shape> segments = new pstd.vector<Shape>((size_t)nSegments);
             for (int i = 0; i < nSegments; ++i)
             {
                 Float uMin = i / (Float)nSegments;
@@ -3226,7 +3226,7 @@ namespace pbrt
                 allMeshes.Add(mesh);
             }
 
-            pstd.vector<Shape> blps = new pstd.vector<Shape>((ulong)mesh.nPatches);
+            pstd.vector<Shape> blps = new pstd.vector<Shape>((size_t)mesh.nPatches);
             for (int i = 0; i < mesh.nPatches; ++i)
                 blps[i] = new BilinearPatch(mesh, meshIndex, i);
 

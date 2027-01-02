@@ -435,21 +435,21 @@ namespace pbrt
                 switch (format)
                 {
                     case PixelFormat.U256:
-                        p8 = new pstd.vector<uint8_t>((ulong)nativeCount);
+                        p8 = new pstd.vector<uint8_t>((size_t)nativeCount);
                         fixed (byte* destination = p8.data())
                         {
                             Buffer.MemoryCopy(nativePixels, destination, nativeCount, nativeCount);
                         }
                         break;
                     case PixelFormat.Half:
-                        p16 = new pstd.vector<Half>((ulong)nativeCount);
+                        p16 = new pstd.vector<Half>((size_t)nativeCount);
                         fixed (Half* destination = p16.data())
                         {
                             Buffer.MemoryCopy(nativePixels, destination, nativeCount * sizeof(ushort), nativeCount * sizeof(ushort));
                         }
                         break;
                     default:
-                        p32 = new pstd.vector<float>((ulong)nativeCount);
+                        p32 = new pstd.vector<float>((size_t)nativeCount);
                         fixed (float* destination = p32.data())
                         {
                             Buffer.MemoryCopy(nativePixels, destination, nativeCount * sizeof(float), nativeCount * sizeof(float));
@@ -935,7 +935,7 @@ namespace pbrt
             // Initialize levels of pyramid from _image_
             int nLevels = 1 + Log2Int(std.max(image.resolution[0], image.resolution[1]));
             pstd.vector<Image> pyramid = new pstd.vector<Image>();
-            pyramid.reserve((ulong)nLevels);
+            pyramid.reserve((size_t)nLevels);
             for (int i = 0; i < nLevels - 1; ++i)
             {
                 // Initialize $i+1$st level from $i$th level and copy $i$th into pyramid
@@ -1099,13 +1099,13 @@ namespace pbrt
             p32 = new pstd.vector<float>();
             if (Is8Bit(format))
             {
-                p8.resize((ulong)NChannels() * (ulong)resolution[0] * (ulong)resolution[1]);
+                p8.resize((size_t)NChannels() * (size_t)resolution[0] * (size_t)resolution[1]);
                 CHECK(encoding != null);
             }
             else if (Is16Bit(format))
-                p16.resize((ulong)NChannels() * (ulong)resolution[0] * (ulong)resolution[1]);
+                p16.resize((size_t)NChannels() * (size_t)resolution[0] * (size_t)resolution[1]);
             else if (Is32Bit(format))
-                p32.resize((ulong)NChannels() * (ulong)resolution[0] * (ulong)resolution[1]);
+                p32.resize((size_t)NChannels() * (size_t)resolution[0] * (size_t)resolution[1]);
             else
                 LOG_FATAL("Unhandled format in Image::Image()");
         }

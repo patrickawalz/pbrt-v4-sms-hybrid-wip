@@ -8,6 +8,7 @@ global using Float = System.Double;
 #else
 global using Float = System.Single;
 #endif
+global using int64_t = System.Int64;
 
 using System;
 using System.Collections.Generic;

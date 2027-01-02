@@ -990,7 +990,7 @@ namespace pbrt
 
         public static pstd.vector<Float> Sample1DFunction(Func<Float, Float> f, int nSteps, int nSamples, Float min = 0, Float max = 1)
         {
-            pstd.vector<Float> values = new pstd.vector<Float>((ulong)nSteps, (Float)0);
+            pstd.vector<Float> values = new pstd.vector<Float>((size_t)nSteps, (Float)0);
             for (int i = 0; i < nSteps; ++i)
             {
                 double accum = 0;
@@ -1223,7 +1223,7 @@ namespace pbrt
             this.max = max;
             CHECK_GT(max, min);
             // Take absolute value of _func_
-            for (ulong i = 0; i < func.size(); ++i)
+            for (size_t i = 0; i < func.size(); ++i)
                 func[i] = std.abs(func[i]);
 
             // Compute integral of step function at $x_i$
@@ -1296,7 +1296,7 @@ namespace pbrt
             CHECK_EQ(da.cdf.size(), db.cdf.size());
             CHECK_EQ(da.min, db.min);
             CHECK_EQ(da.max, db.max);
-            for (ulong i = 0; i < da.func.size(); ++i)
+            for (size_t i = 0; i < da.func.size(); ++i)
             {
                 Float pdfa = da.func[i] / da.funcInt, pdfb = db.func[i] / db.funcInt;
                 Float err = std.abs(pdfa - pdfb) / ((pdfa + pdfb) / 2);
@@ -1339,15 +1339,15 @@ namespace pbrt
             this.domain = domain;
             pConditionalV = new pstd.vector<PiecewiseConstant1D>();
             CHECK_EQ(func.size(), (size_t)nu * (size_t)nv);
-            pConditionalV.reserve((ulong)nv);
+            pConditionalV.reserve((size_t)nv);
             for (int v = 0; v < nv; ++v)
                 // Compute conditional sampling distribution for $\tilde{v}$
-                pConditionalV.emplace_back(new PiecewiseConstant1D(func.subspan((ulong)(v * nu), (ulong)nu), domain.pMin[0],
+                pConditionalV.emplace_back(new PiecewiseConstant1D(func.subspan((size_t)(v * nu), (size_t)nu), domain.pMin[0],
                                            domain.pMax[0]));
 
             // Compute marginal sampling distribution $p[\tilde{v}]$
             pstd.vector<Float> marginalFunc = new pstd.vector<Float>();
-            marginalFunc.reserve((ulong)nv);
+            marginalFunc.reserve((size_t)nv);
             for (int v = 0; v < nv; ++v)
                 marginalFunc.push_back(pConditionalV[v].Integral());
             pMarginal =
@@ -1425,7 +1425,7 @@ namespace pbrt
 
             CHECK_EQ(da.pConditionalV.size(), db.pConditionalV.size());
             CHECK(da.domain == db.domain);
-            for (ulong i = 0; i < da.pConditionalV.size(); ++i)
+            for (size_t i = 0; i < da.pConditionalV.size(); ++i)
                 PiecewiseConstant1D.TestCompareDistributions(da.pConditionalV[i],
                                                              db.pConditionalV[i], eps);
         }
@@ -1455,12 +1455,12 @@ namespace pbrt
                 dsum += weights[i];
             Float sum = (Float)dsum;
             CHECK_GT(sum, 0);
-            for (ulong i = 0; i < weights.size(); ++i)
+            for (size_t i = 0; i < weights.size(); ++i)
                 bins[i].p = weights[i] / sum;
 
             // Create alias table work lists
             List<Outcome> under = new List<Outcome>(), over = new List<Outcome>();
-            for (ulong i = 0; i < bins.size(); ++i)
+            for (size_t i = 0; i < bins.size(); ++i)
             {
                 // Add outcome _i_ to an alias table work list
                 Float pHat = bins[i].p * bins.size();
@@ -1556,7 +1556,7 @@ namespace pbrt
         public override string ToString()
         {
             string s = "[ AliasTable bins: [ ";
-            for (ulong i = 0; i < bins.size(); ++i)
+            for (size_t i = 0; i < bins.size(); ++i)
                 s += $"[ Bin q: {bins[i].q} p: {bins[i].p} alias: {bins[i].alias} ] ";
             return s + "] ]";
         }

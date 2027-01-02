@@ -98,7 +98,7 @@ namespace pbrt
                 for (int y = 0; y < res[1]; ++y)
                     for (int x = 0; x < res[0]; ++x)
                     {
-                        image.SetChannel(new Point2i(x, y), 0, yPixels[(ulong)(y * res[0] + x)]);
+                        image.SetChannel(new Point2i(x, y), 0, yPixels[(size_t)(y * res[0] + x)]);
                     }
 
                 ImageChannelDesc yDesc = image.GetChannelDesc(Names("Y"));
@@ -118,10 +118,10 @@ namespace pbrt
                         EXPECT_EQ(v, cv[0]);
 
                         if (format == PixelFormat.U256)
-                            EXPECT_LT(std.abs(v - Clamp(yPixels[(ulong)(y * res[0] + x)], 0.0f, 1.0f)), 0.501f / 255.0f,
-                                      v + " vs " + Clamp(yPixels[(ulong)(y * res[0] + x)], 0.0f, 1.0f));
+                            EXPECT_LT(std.abs(v - Clamp(yPixels[(size_t)(y * res[0] + x)], 0.0f, 1.0f)), 0.501f / 255.0f,
+                                      v + " vs " + Clamp(yPixels[(size_t)(y * res[0] + x)], 0.0f, 1.0f));
                         else
-                            EXPECT_EQ(v, modelQuantization(yPixels[(ulong)(y * res[0] + x)], format));
+                            EXPECT_EQ(v, modelQuantization(yPixels[(size_t)(y * res[0] + x)], format));
                     }
             }
         }
@@ -138,7 +138,7 @@ namespace pbrt
                 for (int y = 0; y < res[1]; ++y)
                     for (int x = 0; x < res[0]; ++x)
                         for (int c = 0; c < 3; ++c)
-                            image.SetChannel(new Point2i(x, y), c, rgbPixels[(ulong)(3 * y * res[0] + 3 * x + c)]);
+                            image.SetChannel(new Point2i(x, y), c, rgbPixels[(size_t)(3 * y * res[0] + 3 * x + c)]);
 
                 ImageChannelDesc rgbDesc = image.GetChannelDesc(Names("R", "G", "B"));
                 EXPECT_TRUE((bool)rgbDesc);
@@ -160,10 +160,10 @@ namespace pbrt
                             EXPECT_EQ(rgb[c], image.GetChannel(new Point2i(x, y), c));
                             int offset = 3 * y * res[0] + 3 * x + c;
                             if (format == PixelFormat.U256)
-                                EXPECT_LT(std.abs(rgb[c] - Clamp(rgbPixels[(ulong)offset], 0.0f, 1.0f)), 0.501f / 255.0f);
+                                EXPECT_LT(std.abs(rgb[c] - Clamp(rgbPixels[(size_t)offset], 0.0f, 1.0f)), 0.501f / 255.0f);
                             else
                             {
-                                Float qv = modelQuantization(rgbPixels[(ulong)offset], format);
+                                Float qv = modelQuantization(rgbPixels[(size_t)offset], format);
                                 EXPECT_EQ(rgb[c], qv);
                             }
                         }
@@ -183,7 +183,7 @@ namespace pbrt
                 for (int y = 0; y < res[1]; ++y)
                     for (int x = 0; x < res[0]; ++x)
                         for (int c = 0; c < 3; ++c)
-                            image.SetChannel(new Point2i(x, y), c, rgbPixels[(ulong)(3 * y * res[0] + 3 * x + c)]);
+                            image.SetChannel(new Point2i(x, y), c, rgbPixels[(size_t)(3 * y * res[0] + 3 * x + c)]);
 
                 ImageChannelDesc bgrDesc = image.GetChannelDesc(Names("B", "G", "R"));
                 EXPECT_TRUE((bool)bgrDesc);
@@ -204,10 +204,10 @@ namespace pbrt
                             EXPECT_EQ(rgb[c], image.GetChannel(new Point2i(x, y), c));
                             int offset = 3 * y * res[0] + 3 * x + c;
                             if (format == PixelFormat.U256)
-                                EXPECT_LT(std.abs(rgb[c] - Clamp(rgbPixels[(ulong)offset], 0.0f, 1.0f)), 0.501f / 255.0f);
+                                EXPECT_LT(std.abs(rgb[c] - Clamp(rgbPixels[(size_t)offset], 0.0f, 1.0f)), 0.501f / 255.0f);
                             else
                             {
-                                Float qv = modelQuantization(rgbPixels[(ulong)offset], format);
+                                Float qv = modelQuantization(rgbPixels[(size_t)offset], format);
                                 EXPECT_EQ(rgb[c], qv);
                             }
                         }
@@ -232,7 +232,7 @@ namespace pbrt
 
                     Image image = new Image(format, res, channelNames, ColorEncoding.Linear);
 
-                    ulong origIter = 0;
+                    size_t origIter = 0;
                     for (int y = 0; y < res[1]; ++y)
                         for (int x = 0; x < res[0]; ++x)
                             for (int c = 0; c < nc; ++c, ++origIter)
@@ -276,7 +276,7 @@ namespace pbrt
                         channelNames.Add(((char)('A' + 1)).ToString());
 
                     Image image = new Image(format, res, channelNames, ColorEncoding.Linear);
-                    ulong origIter = 0;
+                    size_t origIter = 0;
                     for (int y = 0; y < res[1]; ++y)
                         for (int x = 0; x < res[0]; ++x)
                             for (int c = 0; c < nc; ++c, ++origIter)
@@ -349,7 +349,7 @@ namespace pbrt
                 image.CopyRectIn(new Bounds2i(new Point2i(0, 0), res), rgbPixels);
 
                 // Check CopyRectIn()
-                ulong offset = 0;
+                size_t offset = 0;
                 for (int y = 0; y < res.y; ++y)
                     for (int x = 0; x < res.x; ++x)
                         for (int c = 0; c < 3; ++c, ++offset)
@@ -505,9 +505,9 @@ namespace pbrt
 
             for (int y = 0; y < res[1]; ++y)
                 for (int x = 0; x < res[0]; ++x)
-                    EXPECT_EQ(SRGB8ToLinear(rgbPixels[(ulong)(y * res[0] + x)]),
+                    EXPECT_EQ(SRGB8ToLinear(rgbPixels[(size_t)(y * res[0] + x)]),
                               read.image.GetChannel(new Point2i(x, y), 0),
-                              " x " + x + ", y " + y + ", orig " + rgbPixels[(ulong)(y * res[0] + x)]);
+                              " x " + x + ", y " + y + ", orig " + rgbPixels[(size_t)(y * res[0] + x)]);
 
             EXPECT_TRUE(RemoveFile("test.png"));
         }
@@ -529,9 +529,9 @@ namespace pbrt
                 for (int x = 0; x < res[0]; ++x)
                     for (int c = 0; c < 3; ++c)
                     {
-                        EXPECT_EQ(SRGB8ToLinear(rgbPixels[(ulong)(c + 3 * (y * res[0] + x))]),
+                        EXPECT_EQ(SRGB8ToLinear(rgbPixels[(size_t)(c + 3 * (y * res[0] + x))]),
                                   image.GetChannel(new Point2i(x, y), c),
-                                  " x " + x + ", y " + y + ", c " + c + ", orig " + rgbPixels[(ulong)(3 * y * res[0] + 3 * x + c)]);
+                                  " x " + x + ", y " + y + ", c " + c + ", orig " + rgbPixels[(size_t)(3 * y * res[0] + 3 * x + c)]);
                     }
 
             EXPECT_TRUE(RemoveFile(filename));
@@ -586,8 +586,8 @@ namespace pbrt
                 {
                     ImageChannelValues v = image.GetChannels(new Point2i(x, y), desc);
                     for (int c = 0; c < 4; ++c)
-                        EXPECT_EQ(SRGB8ToLinear(rgbPixels[(ulong)(c + 4 * (y * res[0] + x))]), v[c],
-                                  " x " + x + ", y " + y + ", c " + c + ", orig " + rgbPixels[(ulong)(c + 4 * (y * res[0] + x))]);
+                        EXPECT_EQ(SRGB8ToLinear(rgbPixels[(size_t)(c + 4 * (y * res[0] + x))]), v[c],
+                                  " x " + x + ", y " + y + ", c " + c + ", orig " + rgbPixels[(size_t)(c + 4 * (y * res[0] + x))]);
                 }
 
             EXPECT_TRUE(RemoveFile("test-rgba.qoi"));
