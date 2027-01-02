@@ -148,7 +148,7 @@ namespace controls
                 action(hwnd);
         }
 
-        private static uint ToColorRef(Color c) => (uint)(c.R | (c.G << 8) | (c.B << 16));
+        private static uint ToColorRef(Color c) { return (uint)(c.R | (c.G << 8) | (c.B << 16)); }
 
         private static void ApplyTintOverlay(Window window, BackdropType backdrop, bool useDarkMode, Color? tintColor, double tintOpacity)
         {

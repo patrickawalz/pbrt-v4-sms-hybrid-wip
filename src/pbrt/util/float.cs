@@ -529,11 +529,11 @@ namespace pbrt
         // Half Private Members
         private uint16_t h;
 
-        private static int HalfNegativeZero => pbrt.HalfNegativeZero;
-        private static int HalfPositiveZero => pbrt.HalfPositiveZero;
-        private static int HalfPositiveInfinity => pbrt.HalfPositiveInfinity;
-        private static int HalfNegativeInfinity => pbrt.HalfNegativeInfinity;
-        private static int HalfExponentMask => pbrt.HalfExponentMask;
-        private static int HalfSignificandMask => pbrt.HalfSignificandMask;
+        private static int HalfNegativeZero { get { return pbrt.HalfNegativeZero; } }
+        private static int HalfPositiveZero { get { return pbrt.HalfPositiveZero; } }
+        private static int HalfPositiveInfinity { get { return pbrt.HalfPositiveInfinity; } }
+        private static int HalfNegativeInfinity { get { return pbrt.HalfNegativeInfinity; } }
+        private static int HalfExponentMask { get { return pbrt.HalfExponentMask; } }
+        private static int HalfSignificandMask { get { return pbrt.HalfSignificandMask; } }
     }
 }

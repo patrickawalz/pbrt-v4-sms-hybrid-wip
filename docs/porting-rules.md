@@ -80,7 +80,7 @@ piece of code does not meet yet is still the rule; `cohesion.md` lists what is n
     per-type overloads) and the interfaces of pbrt-v4 and of the ports stay.
 16. Per-type overloads and unrolled helpers rather than generics and loops, with a generic catch-all where it helps;
     the compound assignment operators of the C++ as in-place operators; the standard dispose pattern.
-17. Style: explicit types (no `var`), braces on their own lines, no one-line bodies, full names (no short aliases).
+17. Style: explicit types (no `var`), braces on their own lines, full names (no short aliases). No expression-bodied members (`=>`) anywhere: a method, operator, constructor, property, indexer, accessor or local function has a block body. A member short enough for one line is written `public static int max_exponent() { return 0; }`. Lambdas are not members and keep `=>`.
 18. Nothing is seeded from the clock.
 
 ## 5. Rendering
