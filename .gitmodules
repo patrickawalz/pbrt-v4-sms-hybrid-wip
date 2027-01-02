@@ -1,0 +1,3 @@
+[submodule "src/stdlib"]
+	path = src/stdlib
+	url = https://github.com/patrickawalz/stdlib

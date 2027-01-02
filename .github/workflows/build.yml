@@ -14,9 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
       - name: Memory available
         run: free -g
       - name: Build pbrt_lib
@@ -29,4 +31,4 @@ jobs:
           dotnet build src/pbrt/cmd/pbrt_test.csproj -c Release -nologo -v minimal
       - name: Run tests
         working-directory: ${{ runner.temp }}
-        run: dotnet ${{ github.workspace }}/src/pbrt/cmd/bin/Release/net10.0/pbrt_test.dll
+        run: dotnet ${{ github.workspace }}/src/pbrt/cmd/bin/Release/net11.0/pbrt_test.dll
